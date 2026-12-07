@@ -17,7 +17,7 @@
  *   node scripts/check-land-ready.mjs --base HEAD~1      # a different landing base
  *   node scripts/check-land-ready.mjs --root /tmp/other  # another checkout (a worktree at an old commit)
  *
- * Three sections, reported separately so a failure names its own artifact:
+ * Four sections, reported separately so a failure names its own artifact:
  *   1. generated artifacts - every generator's own `--check`, one line each.
  *   2. registry symbols - in a file this landing touches, a top-level array of bare identifiers (a
  *      registry) must have every element bound: imported, declared, or an enum member. The 750
@@ -37,6 +37,13 @@
  *      landing does not touch is reported as the base's, not as this landing's failure. The rest of
  *      the template (tsc, `check`, lint, render verification) stays with the author: it does not fit
  *      in seconds, and a slow pre-land check is the check that gets skipped.
+ *   5. eslint on the touched files, with warnings as errors. This is the one class no gate could
+ *      catch: `@typescript-eslint/no-unused-vars` is a warning in eslint.config.mjs, CI runs eslint
+ *      without `--max-warnings`, and Biome's two hook rules say nothing about an unused import, so a
+ *      dead import reaches main as a warning nobody reads. A landing is the last cheap place to
+ *      catch it, and this file is the thing a landing runs on the tree it is about to push. It is
+ *      here rather than in a workflow because Actions does not run on this repo, and a check that
+ *      never runs is the defect this file exists to stop.
  *
  * Exit 0 when every section passes, 1 when any fails, 2 when it could not run (a base git cannot
  * resolve). 2 is the repo's could-not-run, and a landing must not read it as a pass.
@@ -61,9 +68,19 @@ const failures = []
 const couldNotRun = []
 const lines = []
 
-function run(command, commandArgs) {
-  return spawnSync(command, commandArgs, { cwd: root, encoding: 'utf8' })
+function run(command, commandArgs, options = {}) {
+  return spawnSync(command, commandArgs, { cwd: root, encoding: 'utf8', ...options })
 }
+
+/**
+ * V8's default old-space ceiling on the worker box is smaller than `check-scope-order` needs: it
+ * scans 5,095 files under `apps/web` in one `tsc --noResolve` pass and peaks around 1.4 GB, which
+ * the default heap aborts on (SIGABRT, reported as COULD-NOT-RUN). Raising the ceiling lets the
+ * same single scan finish in about 25 s; nothing about what the gate proves changes.
+ */
+const GATE_NODE_OPTIONS = [process.env.NODE_OPTIONS, '--max-old-space-size=2560']
+  .filter(Boolean)
+  .join(' ')
 
 /** 1. Every generator's own verdict, named separately. */
 function checkGenerators() {
@@ -87,13 +104,23 @@ function checkGenerators() {
     const result = run(command, [script, '--check'])
     ran += 1
     if (result.status === 0) continue
-    const first = `${result.stdout ?? ''}${result.stderr ?? ''}`
+    // A generator that died - missing module, missing binary, killed - prints a stack whose first
+    // line is a file position and says nothing. Quote the line that names the error instead, and
+    // say so when there was no verdict at all: a crash is not a finding.
+    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+    const lines = output
       .split('\n')
       .map((line) => line.trim())
-      .find(Boolean)
-    failures.push(
-      `${generator.label}: ${first || `--check exited ${result.status}`} (${generator.script} --check)`,
-    )
+      .filter(Boolean)
+    const named = lines.find((line) => /(Error|ERR_[A-Z_]+|Cannot find|not installed|SIG[A-Z]+|killed)/.test(line))
+    const reason = named ?? lines[0] ?? `--check exited ${result.status}`
+    const how = result.signal
+      ? `killed by ${result.signal}`
+      : result.status === null
+        ? 'did not exit'
+        : `exit ${result.status}`
+    const verdict = named ? '' : ' - this is the crash, not a verdict on the tree'
+    failures.push(`${generator.label}: ${reason} (${generator.script} --check, ${how})${verdict}`)
   }
   lines.push(
     `generated artifacts: ${failures.length > before ? 'FAIL' : 'ok'} (${ran} generator(s) checked)`,
@@ -132,7 +159,7 @@ function checkTemplateGates() {
       failures.push(`${gate.label}: could not run - ${gate.script} is missing`)
       continue
     }
-    const result = run(process.execPath, [script])
+    const result = run(process.execPath, [script], { env: { ...process.env, NODE_OPTIONS: GATE_NODE_OPTIONS } })
     ran += 1
     if (result.status === 0) continue
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
@@ -301,14 +328,51 @@ async function checkTouchedFiles() {
   failures.push(...registryFailures, ...duplicateFailures)
 }
 
+/** 5. eslint on the touched files, warnings as errors. */
+function checkLint(touched) {
+  const before = failures.length
+  const binary = join(root, 'node_modules', '.bin', 'eslint')
+  if (!existsSync(binary)) {
+    couldNotRun.push('eslint: node_modules/.bin/eslint is missing')
+    lines.push('eslint on the touched files: COULD-NOT-RUN (0 file(s))')
+    return
+  }
+  const files = touched
+    .filter((file) => /\.(ts|tsx|mts|cts)$/.test(file) && !file.endsWith('.d.ts'))
+    .filter((file) => existsSync(join(root, file)))
+  if (!files.length) {
+    lines.push('eslint on the touched files: ok (0 file(s))')
+    return
+  }
+  // `--max-warnings 0` is the point of this section, not a detail: every rule that would have
+  // caught the classes above is configured as a warning, so without it this section reports ok on
+  // the very tree it exists to stop.
+  const result = run(binary, ['--max-warnings', '0', '--no-warn-ignored', ...files])
+  if (result.status === 0) {
+    lines.push(`eslint on the touched files: ok (${files.length} file(s), warnings as errors)`)
+    return
+  }
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+  const diagnostics = output.filter((line) => /\s(error|warning)\s/.test(line))
+  for (const line of (diagnostics.length ? diagnostics : output).slice(0, 5)) {
+    failures.push(`eslint: ${line}`)
+  }
+  if (failures.length === before) failures.push(`eslint: exited ${result.status} with no diagnostic line`)
+  lines.push(`eslint on the touched files: FAIL (${files.length} file(s), warnings as errors)`)
+}
+
 checkGenerators()
 checkTemplateGates()
 await checkTouchedFiles()
+checkLint(touchedFiles())
 
 for (const line of lines) console.log(`land-ready: ${line}`)
 if (!failures.length && !couldNotRun.length) {
   console.log(
-    `land-ready: ok - nothing this landing would push is stale, unbound or duplicated (base ${base})`,
+    `land-ready: ok - nothing this landing would push is stale, unbound, duplicated or unlinted (base ${base})`,
   )
   process.exit(0)
 }

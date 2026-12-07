@@ -12,6 +12,7 @@
 'use client'
 
 import React, { useEffect, useState, useTransition } from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import type {
   AdaptiveAssessmentSession,
   KnowledgeStructure,
@@ -49,24 +50,32 @@ export function KnowledgeSpaceStudio() {
   const [selectedOption, setSelectedOption] = useState<number | null>(null)
   const [feedback, setFeedback] = useState<{ isCorrect: boolean; text: string } | null>(null)
   const [isLoading, startTransition] = useTransition()
+  // The spaces read used to log to the console and leave an empty list, which is what a studio
+  // with nothing in it looks like (#5662 census). The failure is kept and drawn.
+  const [spacesError, setSpacesError] = useState<unknown>(null)
+  const [spacesAttempt, setSpacesAttempt] = useState(0)
 
   // 1. Fetch canonical spaces on mount
   useEffect(() => {
+    // `spacesAttempt` is the retry counter, and reading it here is what makes the list true: the read
+    // below is the same one every time, and the counter is the only thing that says to run it again.
+    void spacesAttempt
     async function loadSpaces() {
       try {
         const res = await apiGet<{ success: boolean; spaces: KnowledgeStructure[] }>(
           '/api/knowledge-space',
         )
+        setSpacesError(null)
         if (res.success && res.spaces.length > 0) {
           setSpaces(res.spaces)
           startSessionForDomain(res.spaces[0]!.domainId)
         }
       } catch (err) {
-        console.error('Failed to load knowledge spaces:', err)
+        setSpacesError(err)
       }
     }
     loadSpaces()
-  }, [])
+  }, [spacesAttempt])
 
   // 2. Start a new Markovian session
   const startSessionForDomain = async (domainId: string) => {
@@ -184,6 +193,16 @@ export function KnowledgeSpaceStudio() {
 
   return (
     <MotionSurface id="studio.knowledge-space" className="space-y-6">
+      {spacesError ? (
+        <LocalizedLoadFailure
+          error={spacesError}
+          what="the knowledge spaces"
+          onRetry={() => {
+            setSpacesError(null)
+            setSpacesAttempt((n) => n + 1)
+          }}
+        />
+      ) : null}
       {/* HUD Telemetry Banner */}
       <KnowledgeSpaceHUD
         session={session}

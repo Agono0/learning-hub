@@ -97,6 +97,13 @@ export function useReadResult<T>(
 
   useEffect(() => {
     if (!enabled) return
+    // `key` and `attempt` are read here on purpose, and this is the shape every reader in the tree
+    // follows: a retry calls the load, and the effect depends on the reader rather than on a counter
+    // it never reads. The load itself arrives through `loadRef` so a caller that builds it inline
+    // does not refetch every render, which leaves these two as the only things that say when to run
+    // it again. Naming them in the body is what makes the dependency list true.
+    void key
+    void attempt
     let live = true
     setState(loadingResult<T>())
     loadRef.current().then(

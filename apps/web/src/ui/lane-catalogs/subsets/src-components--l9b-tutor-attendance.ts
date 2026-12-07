@@ -32,6 +32,7 @@ registerLaneCatalogs({
     "l9.cap.none": "No limit is set.",
     "l9.cap.save": "Save limit",
     "l9.cap.saved": "Limit saved.",
+    "l9.cap.state": "the weekly limit",
     "l9.cap.title": "Weekly limit as a tutor",
   },
 })

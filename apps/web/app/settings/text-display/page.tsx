@@ -112,13 +112,16 @@ export default function TextDisplaySettingsPage() {
   const contrastOk = markContrastOk('#111111', '#ffffff')
 
   const report = useMemo(
-    () =>
-      buildProbeReport(
+    () => {
+      // `probeRun` is the re-run trigger, and reading it here is what makes the list true: the probe
+      // is measured again when the button bumps the counter, and nothing else in this body changes.
+      void probeRun
+      return buildProbeReport(
         measureCapabilities(),
         typeof navigator === 'undefined' ? 'server' : navigator.userAgent,
         new Date().toISOString(),
-      ),
-    // probeRun is the re-run trigger.
+      )
+    },
     [probeRun],
   )
   const diagnostics = textProbeDiagnostics(report)

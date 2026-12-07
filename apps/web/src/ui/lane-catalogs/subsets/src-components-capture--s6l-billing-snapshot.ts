@@ -12,5 +12,6 @@ registerLaneCatalogs({
   "s6l-billing-snapshot": {
     "s6l.snapshot.deleteNow": "Delete it now",
     "s6l.snapshot.openSource": "Open the stored source",
+    "s6l.snapshot.state": "the kept source",
   },
 })

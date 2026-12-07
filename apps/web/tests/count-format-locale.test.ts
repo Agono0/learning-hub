@@ -22,9 +22,9 @@ describe('formatCount', () => {
   })
 
   it('takes its numerals from the reader, through the app formatter', () => {
-    // Digits stay Latin in UI chrome (spec 13.11): core's formatter is what enforces that, and
-    // reaching for `Intl.NumberFormat` directly is what `check:numbers` forbids here.
-    expect(formatCount('ar-EG', 1234)).toBe('1,234')
+    // A quantity follows the reader's preference (spec 13.11): the app formatter is what applies it,
+    // and reaching for `Intl.NumberFormat` directly is what `check:numbers` forbids here.
+    expect(formatCount('ar-EG', 1234)).toBe('١٬٢٣٤')
   })
 
   it('keeps the count param rule: a non-finite count is zero', () => {

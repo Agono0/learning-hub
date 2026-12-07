@@ -51,6 +51,8 @@ import {
   type Bookmark as Mark,
   type OutlineNode,
 } from '@learning-hub/core/pdf/outline'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { useReadResult } from '@/lib/read-state'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { VectorInkPad } from './VectorInkPad'
@@ -153,7 +155,6 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
   const [outline, setOutline] = useState<{ nodes: OutlineNode[]; pageCount: number | null } | null>(
     null,
   )
-  const [inkStrokes, setInkStrokes] = useState<InkStroke[]>([])
   // The reader's own pens (the same list /api/ink/presets serves everywhere). Undefined until loaded, so
   // the pad never draws a stroke at a width the reader did not pick.
   const [inkPresets, setInkPresets] = useState<InkPreset[] | undefined>(undefined)
@@ -341,28 +342,22 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
 
   // Ink for the current page, on the same owner the ink API already stores strokes for. Loaded for every
   // page, not only when the pad is open, so the layer panel can count the page's strokes (LYR-001 rule 7).
-  useEffect(() => {
-    let live = true
-    void (async () => {
-      try {
-        const body = await apiGet<{ strokes: { id: string; payload: unknown }[] }>(strokesUrl)
-        if (!live) return
-        // The stored form is the compact payload, not a stroke: decoding here is what keeps the pad
-        // from being handed a stroke with no points.
-        setInkStrokes(
-          body.strokes.flatMap((s) => {
-            const stroke = decodeStroke(s.id, s.payload)
-            return stroke ? [stroke] : []
-          }),
-        )
-      } catch {
-        if (live) setInkStrokes([])
-      }
-    })()
-    return () => {
-      live = false
-    }
-  }, [strokesUrl])
+  // The read is `useReadResult`, not a `catch` that writes `[]`: a rejection used to leave a page that
+  // simply had no ink, so the pad and the count both claimed the page was blank when nobody answered
+  // (#5662 census).
+  const ink = useReadResult(
+    async () => {
+      const body = await apiGet<{ strokes: { id: string; payload: unknown }[] }>(strokesUrl)
+      // The stored form is the compact payload, not a stroke: decoding here is what keeps the pad
+      // from being handed a stroke with no points.
+      return body.strokes.flatMap((s) => {
+        const stroke = decodeStroke(s.id, s.payload)
+        return stroke ? [stroke] : []
+      })
+    },
+    strokesUrl,
+  )
+  const inkStrokes: InkStroke[] = ink.state.status === 'ready' ? ink.state.data : []
 
   // The pinned hiding this device remembers, read once when the reader opens (LYR-005 rule 5).
   useEffect(() => {
@@ -783,6 +778,15 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
                   data-layer-z={layerZ('ink')}
                   style={{ position: 'relative', zIndex: layerZ('ink') }}
                 >
+                  {ink.state.status === 'failed' ? (
+                    <div className="p-2">
+                      <LocalizedLoadFailure
+                        error={ink.state.error}
+                        what={t('s5ink.ink.strokes')}
+                        onRetry={ink.reload}
+                      />
+                    </div>
+                  ) : null}
                   {heavyInk ? (
                     <>
                       <img

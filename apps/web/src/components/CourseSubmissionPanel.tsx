@@ -47,6 +47,9 @@ export function submissionErrorKey(code: unknown): string {
   if (code === 'too_long') return 'l9.sub.err.long'
   if (code === 'too_many_files' || code === 'too_large' || code === 'submission_too_large')
     return 'l9.sub.err.files'
+  if (code === 'not_enrolled') return 'l9.sub.err.notEnrolled'
+  if (code === 'too_many_files' || code === 'too_large' || code === 'submission_too_large')
+    return 'l9.sub.err.files'
   // The codes the submission and assignment routes send (packages/core/src/assignments and the
   // submissions handlers). Before this they fell through to the generic line, so a closed
   // assignment and an already-turned-in one read as "that did not send, try again" - advice that

@@ -19,28 +19,52 @@
  *
  * Pure: milliseconds in, decisions out. No clock reads.
  */
-import { z } from 'zod'
-
 /** The decision the classify dialog renders. */
 export type IdleVerdict = 'active' | 'suggest-break' | 'suggest-discard'
 
 /** Thresholds (SP-ish defaults: 2 min ignore, 10 min discard). */
-export const idleThresholdsSchema = z.object({
-  /** Idle shorter than this is jitter — never prompt (default 2 min). */
-  ignoreMs: z
-    .number()
-    .int()
-    .min(0)
-    .default(2 * 60_000),
-  /** Idle at/over this suggests discarding the gap (default 10 min). */
-  discardMs: z
-    .number()
-    .int()
-    .min(60_000)
-    .default(10 * 60_000),
-})
+export interface IdleThresholds {
+  /** Idle shorter than this is jitter — never prompt. */
+  ignoreMs: number
+  /** Idle at/over this suggests discarding the gap. */
+  discardMs: number
+}
 
-export type IdleThresholds = z.infer<typeof idleThresholdsSchema>
+/** The defaults, named once: `idleThresholdsSchema.parse({})` used to supply them. */
+export const DEFAULT_IDLE_THRESHOLDS: IdleThresholds = {
+  ignoreMs: 2 * 60_000,
+  discardMs: 10 * 60_000,
+}
+
+function assertIdleThreshold(field: keyof IdleThresholds, value: number, min: number): void {
+  if (!Number.isInteger(value) || value < min) {
+    throw new RangeError(
+      `IdleThresholds.${field} must be a whole number of milliseconds, at least ${min}, got ${String(value)}`,
+    )
+  }
+}
+
+/**
+ * Resolve partial thresholds into the pair the classifier runs with.
+ *
+ * `classifyIdle` used to do this with `idleThresholdsSchema.parse({ ignoreMs: 2 * 60_000,
+ * ...thresholds })`, so the defaults and the bounds below are behaviour, not decoration: a
+ * caller that passes nothing gets 2 minutes and 10 minutes. A value outside the bounds was a
+ * thrown ZodError and is a RangeError naming the field now. The cross-field rule is unchanged
+ * and stays here: the ignore threshold must sit at least 30 s below the discard threshold, and
+ * when it does not, both fall back to the defaults rather than guessing which one was meant.
+ */
+export function resolveIdleThresholds(partial?: Partial<IdleThresholds>): IdleThresholds {
+  const candidate: IdleThresholds = {
+    ignoreMs: partial?.ignoreMs ?? DEFAULT_IDLE_THRESHOLDS.ignoreMs,
+    discardMs: partial?.discardMs ?? DEFAULT_IDLE_THRESHOLDS.discardMs,
+  }
+  assertIdleThreshold('ignoreMs', candidate.ignoreMs, 0)
+  assertIdleThreshold('discardMs', candidate.discardMs, 60_000)
+  return candidate.ignoreMs + 30_000 <= candidate.discardMs
+    ? candidate
+    : { ...DEFAULT_IDLE_THRESHOLDS }
+}
 
 /** Why the gate did not prompt (for honest logs). */
 export type IdleSuppressReason = 'max-focus' | 'unknown-gap' | null
@@ -65,11 +89,8 @@ export function classifyIdle(
   thresholds?: Partial<IdleThresholds>,
   opts: { maxFocusActive?: boolean } = {},
 ): IdleClassification {
-  const parsed = idleThresholdsSchema.parse({ ignoreMs: 2 * 60_000, ...thresholds })
-  // The ignore threshold must sit below the discard threshold (30 s apart at
-  // least); a wrong order would make the discard band unreachable, so both
-  // fall back to the defaults.
-  const t = parsed.ignoreMs + 30_000 <= parsed.discardMs ? parsed : idleThresholdsSchema.parse({})
+  // Defaults, bounds and the cross-field rule all live in resolveIdleThresholds.
+  const t = resolveIdleThresholds(thresholds)
   // A NaN or infinite gap is an unknown gap: never prompt, say why.
   if (!Number.isFinite(idleMs)) {
     return { verdict: 'active', idleMs: 0, subtractMs: 0, suppressedBy: 'unknown-gap' }

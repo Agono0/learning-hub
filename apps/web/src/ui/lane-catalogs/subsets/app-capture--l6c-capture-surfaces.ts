@@ -26,6 +26,7 @@ registerLaneCatalogs({
     "l6c.scan.clean": "No warning. This is not a guarantee the site is safe.",
     "l6c.scan.copied": "Copied",
     "l6c.scan.copy": "Copy",
+    "l6c.scan.copyFailed": "Could not copy. Allow clipboard access and try again.",
     "l6c.scan.hint": "Paste the text your scanner app read. Nothing is opened or looked up.",
     "l6c.scan.host": "Host",
     "l6c.scan.input": "Scanned text",

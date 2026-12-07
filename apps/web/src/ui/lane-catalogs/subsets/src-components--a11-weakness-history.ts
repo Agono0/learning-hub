@@ -13,7 +13,6 @@ registerLaneCatalogs({
     "a11.weaknessHistory.body": "One row a day, counted from the same cards the radar reads. Nothing here changes a card or a due date.",
     "a11.weaknessHistory.checkToday": "Check today",
     "a11.weaknessHistory.days": "{count, plural, =0 {no days} one {# day} other {# days}} recorded",
-    "a11.weaknessHistory.failed": "The history did not load. Try again.",
     "a11.weaknessHistory.lastChecked": "Last checked",
     "a11.weaknessHistory.leeches": "Leeches",
     "a11.weaknessHistory.needTwo": "The direction appears once there are two days to compare.",

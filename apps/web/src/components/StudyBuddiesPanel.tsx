@@ -161,13 +161,7 @@ export function PeerCheckList({
   )
 }
 
-function PairingDetail({
-  pairing,
-  t,
-}: {
-  pairing: BuddyPairingView
-  t: Translator
-}) {
+function PairingDetail({ pairing, t }: { pairing: BuddyPairingView; t: Translator }) {
   const [share, setShare] = useState<ShareView | null>(null)
   const [checks, setChecks] = useState<BuddyCheckView[]>([])
   const [text, setText] = useState('')
@@ -338,9 +332,14 @@ export function StudyBuddiesPanel({ locale: requestedLocale }: { locale?: string
           {note}
         </p>
         {error ? (
-          <p role="alert" className="text-sm text-faint">
-            {t.t('l9.buddies.error')}
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p role="alert" className="text-sm text-faint">
+              {t.t('l9.buddies.error')}
+            </p>
+            <Button variant="ghost" className="text-xs" onClick={() => void load()}>
+              {t.t('l9.buddies.retry')}
+            </Button>
+          </div>
         ) : rows === null ? (
           <p role="status" className="text-sm text-faint">
             {t.t('l9.buddies.loading')}
@@ -384,9 +383,7 @@ export function StudyBuddiesPanel({ locale: requestedLocale }: { locale?: string
                     </Button>
                   </div>
                 </div>
-                {open === p.id && p.state === 'active' ? (
-                  <PairingDetail pairing={p} t={t} />
-                ) : null}
+                {open === p.id && p.state === 'active' ? <PairingDetail pairing={p} t={t} /> : null}
               </li>
             ))}
           </ul>

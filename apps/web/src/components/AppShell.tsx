@@ -618,6 +618,29 @@ function TabPill() {
   )
 }
 
+/**
+ * The phone sheet's open state, with a navigation closing it in the render that first sees the new
+ * route.
+ *
+ * The render that first sees a new route already knows the sheet belonged to the old one, so it
+ * closes there instead of in an effect that watches `pathname`: an effect would leave the old
+ * route's sheet on screen for a frame, and `pathname` is a change signal here, not a value the close
+ * reads. Extracted so the behaviour has a render test of its own: the shell is not mountable without
+ * the router, the query client and the sync hooks, and a test that mocks all of those proves less
+ * than one that mounts this.
+ */
+export function useSheetClosedOnNavigation(pathname: string | null) {
+  const [sheet, setSheet] = useState<{ open: boolean; at: string | null }>({
+    open: false,
+    at: pathname,
+  })
+  if (sheet.open && sheet.at !== pathname) setSheet({ open: false, at: pathname })
+  return {
+    open: sheet.open,
+    setOpen: (open: boolean) => setSheet({ open, at: pathname }),
+  }
+}
+
 /** Phone top bar + bottom tab bar (< md). */
 function PhoneChrome({
   pathname,
@@ -632,17 +655,11 @@ function PhoneChrome({
   const t = useShellT()
   const primaryItems = sections.flatMap((group) => group.items).filter((item) => item.primary)
   const router = useRouter()
-  const [moreSheet, setMoreSheet] = useState<{ open: boolean; at: string | null }>({
-    open: false,
-    at: pathname
-  })
-  // A navigation closes the sheet (back button included). The render that first sees the new route
-  // already knows the sheet belonged to the old one, so it closes there instead of in an effect that
-  // watches `pathname`: an effect would leave the old route's sheet on screen for a frame, and
-  // `pathname` is a change signal here, not a value the close reads.
-  if (moreSheet.open && moreSheet.at !== pathname) setMoreSheet({ open: false, at: pathname })
+  // A navigation closes the sheet (back button included); the rule lives in the hook so it has a
+  // render test of its own.
+  const moreSheet = useSheetClosedOnNavigation(pathname)
   const moreOpen = moreSheet.open
-  const setMoreOpen = (open: boolean) => setMoreSheet({ open, at: pathname })
+  const setMoreOpen = moreSheet.setOpen
   // Names the sheet for `aria-controls` on the trigger. The sheet only exists while it is open, so
   // the attribute is emitted with it (an `aria-controls` pointing at nothing is invalid).
   const moreSheetId = useId()

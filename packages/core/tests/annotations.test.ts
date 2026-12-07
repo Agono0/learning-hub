@@ -2,18 +2,20 @@ import { describe, expect, it } from 'vitest'
 import {
   ANNOTATION_CSV_COLUMNS,
   CSV_BOM,
-  MAX_BULK_CARD_DRAFTS,
   annotationsToCitations,
   annotationsToCsv,
   annotationsToMarkdown,
+} from '../src/annotations/export'
+import {
+  MAX_BULK_CARD_DRAFTS,
   countAnnotations,
   draftCardsFromAnnotations,
   filterAnnotations,
   invertSelection,
-  searchAnnotations,
   selectAllIds,
-  type AnnotationRecord,
-} from '../src/annotations'
+} from '../src/annotations/filter'
+import { searchAnnotations } from '../src/annotations/search'
+import type { AnnotationRecord } from '../src/annotations/types'
 
 let n = 0
 function rec(p: Partial<AnnotationRecord> = {}): AnnotationRecord {

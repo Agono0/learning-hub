@@ -345,6 +345,28 @@ export function computeOscillationIndex(
 }
 
 /**
+ * The threshold concept a request names, or a throw (#5851).
+ *
+ * Both functions below used to end their lookup with `?? concepts[0]`, so an id that named nothing
+ * answered about the first concept: a mistyped id returned another concept's diagnostic, and
+ * `bridgeThresholdToCurriculum` returned another concept's curriculum bridge. The REST route and the
+ * CLI already resolve the id before calling in; this is the guard for every other caller.
+ */
+function thresholdConceptOrThrow(conceptId: string): ThresholdConcept {
+  const concepts = getStandardThresholdConcepts()
+  const concept = concepts.find((c) => c.id === conceptId)
+  if (!concept) {
+    throw new Error(
+      `Unknown threshold concept '${conceptId}'. Known: ${concepts
+        .map((c) => c.id)
+        .sort()
+        .join(', ')}.`,
+    )
+  }
+  return concept
+}
+
+/**
  * Diagnoses Liminal Phase & Mimicry from responses and trajectory.
  */
 export function evaluateLiminalTrajectory(
@@ -353,8 +375,7 @@ export function evaluateLiminalTrajectory(
   previousState?: LiminalTrajectoryState,
 ): ThresholdDiagnosticResult {
   const probes = getStandardMimicryProbes().filter((p) => p.thresholdConceptId === conceptId)
-  const concepts = getStandardThresholdConcepts()
-  const concept = concepts.find((c) => c.id === conceptId) ?? concepts[0]
+  const concept = thresholdConceptOrThrow(conceptId)
 
   let genuineCount = 0
   let mimicryCount = 0
@@ -428,8 +449,7 @@ export function bridgeThresholdToCurriculum(
   phase: LiminalPhase,
   conceptId: string,
 ): ThresholdCurriculumBridge {
-  const concepts = getStandardThresholdConcepts()
-  const concept = concepts.find((c) => c.id === conceptId) ?? concepts[0]
+  const concept = thresholdConceptOrThrow(conceptId)
   const unlockedCount = concept.unlockedDownstreamConcepts.length
 
   let gatewayMultiplier = 1.0

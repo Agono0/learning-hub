@@ -40,6 +40,7 @@ registerLaneCatalogs({
     "design.field.name": "Name",
     "design.fixed": "{n, plural, zero {no adjustments applied} one {# adjustment applied} two {# adjustments applied} few {# adjustments applied} many {# adjustments applied} other {# adjustments applied}}",
     "design.grayscale.advice": "This is advice. Nothing is blocked by it.",
+    "design.grayscale.check": "the colour check",
     "design.grayscale.close": "{a} and {b} look alike without colour ({distance}).",
     "design.grayscale.markFails": "The highlight is close to the text, so a mark also gets {options}.",
     "design.grayscale.markOk": "The mark highlight stands off the text on its own.",
