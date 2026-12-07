@@ -100,3 +100,15 @@ stylesheet is not loaded, so panels run edge to edge and controls overlap. Read 
 direction, not the geometry. And assert a known string from the catalog before trusting a frame
 labelled Arabic: a harness entry that never loads the catalog chunk flips `dir` to `rtl` while every
 string falls back to English, which looks like a translation bug and is an entry bug.
+
+## The browser binary
+
+Playwright's own Chromium is **not** installed on these boxes, so a fresh worktree fails every shoot with
+`Executable doesn't exist at .../chromium_headless_shell-<rev>/chrome-headless-shell-linux64/chrome-headless-shell`.
+Two routes work, and both are in use:
+
+- `npx playwright install chromium-headless-shell` (about 2 MB of download; installs into
+  `~/.cache/ms-playwright` and the harness then finds it on its own), or
+- point the harness at the system browser: `BROWSER_RENDER_CHROME=/usr/bin/google-chrome node scripts/browser-render.mjs <spec>`.
+
+Do not read the launch error as a broken spec: it is a missing binary.

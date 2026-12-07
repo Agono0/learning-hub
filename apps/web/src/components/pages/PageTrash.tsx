@@ -179,18 +179,26 @@ export function PageTrash() {
 
             {recent ? (
               <Callout tone="info" title={t('ptrash.restore')}>
-                <p>{recent.statement}</p>
-                <p>
-                  {recent.restored.length} restored
-                  {recent.notRestored.length > 0
-                    ? `, ${recent.notRestored.length} left in the trash`
-                    : ''}
+                {/*
+                  The statement is the server's sentence, in its own language: `dir="auto"` lets it
+                  run the way its first strong character says, so an English sentence keeps its full
+                  stop at the end instead of the bidi algorithm moving it to the front in an RTL page.
+                */}
+                <p dir="auto">{recent.statement}</p>
+                {/*
+                  One string in an explicitly left-to-right line: separate text nodes, and even one
+                  string in an RTL block, let bidi move the leading count to the end, which rendered
+                  as "restored, 3 left in the trash 2" in Arabic. The sentence is English, so the
+                  direction that matches its own words is the honest one.
+                */}
+                <p dir="ltr">
+                  {`${recent.restored.length} restored, ${recent.notRestored.length} left in the trash`}
                 </p>
                 {recent.notRestored.length > 0 ? (
                   <ul className="mt-1 list-disc ps-5">
                     {recent.notRestored.map((row) => (
                       <li key={row.id}>
-                        {row.title || row.id} ({row.reason})
+                        {row.title || row.id} (<bdi dir="ltr">{row.reason}</bdi>)
                       </li>
                     ))}
                   </ul>
