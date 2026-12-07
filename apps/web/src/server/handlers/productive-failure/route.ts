@@ -18,8 +18,10 @@ import {
   evaluateStudentRepresentation,
   generatePFFSRSCards,
   getCanonicalPFScenarios,
-  getPFScenarioById,
   ImpasseAnalysisSchema,
+  resolvePFRequest,
+  resolvePFScenario,
+  resolveRepresentationInput,
   StudentGeneratedRepresentationSchema,
 } from '@learning-hub/core/productive-failure'
 import { readJson, withRoute } from '@/lib/api'
@@ -70,55 +72,27 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, PFActionSchema)
-  const scenario = getPFScenarioById(body.scenarioId) || getCanonicalPFScenarios()[0]
+  const { scenario, scenarioFallback } = resolvePFScenario(body.scenarioId)
 
   if (body.action === 'evaluate_representation') {
-    const input = body.representationInput || {
-      title: 'Intuitive Hypothesis',
-      description: '',
-      mechanism: '',
-      structuralFeatures: [],
-    }
-
+    const { input, substituted } = resolveRepresentationInput(body.representationInput)
     const evaluation = evaluateStudentRepresentation(scenario.id, input)
 
     return Response.json({
       success: true,
       action: body.action,
       representation: evaluation,
+      scenarioId: scenario.id,
+      scenarioFallback,
+      substituted: substituted ? ['representationInput'] : [],
     })
   }
 
-  const representations =
-    body.representations && body.representations.length > 0
-      ? body.representations
-      : scenario.exemplarStudentRepresentations.slice(0, 2)
-
-  const impasse = body.impasse || {
-    impasseEncountered: true,
-    failureModeIdentified: 'Boundary distribution breakdown',
-    boundaryConditionsTested: ['Outliers', 'Zeros'],
-    knowledgeGapArticulated: 'Need canonical invariant mapping',
-    affectiveImpasseRating: 4,
-    impasseDepthScore: 75,
-  }
-
-  const consolidationRatings = body.consolidationRatings || {
-    featureAlignment: 80,
-    parameterMapping: 80,
-    invariantGrasp: 80,
-  }
-
-  const transferResults = body.transferResults || [
-    { probeId: scenario.transferProbes[0].probeId, isCorrect: true, confidence: 4 },
-  ]
-
-  const metrics = calculatePFMetrics({
-    representations,
-    impasse,
-    consolidationRatings,
-    transferResults,
-  })
+  // Every stand-in the metrics are computed from is named in the response: a bare POST is scored
+  // against the scenario's exemplars and these constants, and a caller that shows the numbers
+  // without reading `substituted` would be showing invented inputs as the learner's own.
+  const { params, substituted } = resolvePFRequest(body.scenarioId, body)
+  const metrics = calculatePFMetrics(params)
 
   if (body.action === 'generate_deck') {
     const deck = generatePFFSRSCards(scenario, metrics)
@@ -126,6 +100,8 @@ export const POST = withRoute(async (req: Request) => {
       success: true,
       action: body.action,
       scenarioId: scenario.id,
+      scenarioFallback,
+      substituted,
       metrics,
       deck,
     })
@@ -135,6 +111,8 @@ export const POST = withRoute(async (req: Request) => {
     success: true,
     action: body.action,
     scenarioId: scenario.id,
+    scenarioFallback,
+    substituted,
     metrics,
   })
 })
