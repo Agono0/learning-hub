@@ -217,12 +217,21 @@ describe('listSharedExamDates (ARE-080 rule 3)', () => {
   it('returns shared dates from every workspace and leaves unshared ones out', async () => {
     const db = await setup()
     const { examDatesRepo } = await import('../src/repos')
-    examDatesRepo.createExamDate(dateDraft({ title: 'Our school', workspaceId: 'ws-own' }), { db })
-    examDatesRepo.createExamDate(
-      dateDraft({ title: 'Another school', date: '2026-12-22', workspaceId: 'ws-other' }),
-      { db },
-    )
-    examDatesRepo.createExamDate(dateDraft({ title: 'Kept private', date: '2026-12-24' }), { db })
+    // The workspace a date belongs to comes from the options, not the draft: `createExamDate`
+    // writes `opts.workspaceId` over whatever the draft carries, so a draft field here would be
+    // silently dropped and every row would land unscoped.
+    examDatesRepo.createExamDate(dateDraft({ title: 'Our school' }), { db, workspaceId: 'ws-own' })
+    examDatesRepo.createExamDate(dateDraft({ title: 'Another school', date: '2026-12-22' }), {
+      db,
+      workspaceId: 'ws-other',
+    })
+    const kept = examDatesRepo.createExamDate(dateDraft({ title: 'Kept private', date: '2026-12-24' }), {
+      db,
+      workspaceId: 'ws-own',
+    })
+    // An unshared row is one no workspace owns. The repo cannot create one - every write names a
+    // workspace - so this is the row a build older than the tenancy column left behind.
+    db.$client.prepare('UPDATE exam_dates SET workspace_id = NULL WHERE id = ?').run(kept.id)
     expect(examDatesRepo.listSharedExamDates({ db }).map((d) => d.title)).toEqual([
       'Our school',
       'Another school',
