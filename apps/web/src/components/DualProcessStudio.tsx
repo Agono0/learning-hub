@@ -446,7 +446,7 @@ export function DualProcessStudio() {
             <span className="text-xs font-bold uppercase tracking-wider text-secondary">
               {t('s4m.dualprocess.01')}
             </span>
-            <Badge tone="accent">Kahneman · Stanovich · Croskerry</Badge>
+            <Badge tone="accent">{t('s4m.dualprocess.49')}</Badge>
           </div>
           <h1 className="text-2xl font-bold text-strong tracking-tight">
             {t('s4m.dualprocess.02')}
@@ -713,8 +713,7 @@ export function DualProcessStudio() {
               </div>
               <h2 className="text-lg font-bold text-strong">{t('s4m.dualprocess.19')}</h2>
               <p className="text-xs text-secondary mt-1">
-                Mandatory metacognitive gates designed to interrupt automatic System 1 closure,
-                audit search satisficing, and force cognitive decoupling.
+                {t('s4m.dualprocess.50')}
               </p>
             </div>
 
@@ -739,9 +738,11 @@ export function DualProcessStudio() {
               <div className="text-xs font-bold uppercase tracking-wider text-ac-text dark:text-ac-text">
                 {t('s4m.dualprocess.22')}
               </div>
-              <div className="text-3xl font-extrabold text-strong">{pauseCountdown}s remaining</div>
+              <div className="text-3xl font-extrabold text-strong">
+                {pauseCountdown} {t('s4m.dualprocess.57')}
+              </div>
               <p className="text-xs text-secondary">
-                Halt all execution. Interrogate: &ldquo;What else could this presentation be?&rdquo;
+                {t('s4m.dualprocess.51')}
               </p>
             </div>
           )}
@@ -822,8 +823,7 @@ export function DualProcessStudio() {
             </div>
 
             <p className="text-xs text-secondary">
-              Default System 1 ignores anomalies that contradict the favored theory. Click to
-              investigate and audit each critical diagnostic anomaly:
+              {t('s4m.dualprocess.52')}
             </p>
 
             <div className="space-y-2">
@@ -879,8 +879,7 @@ export function DualProcessStudio() {
               </div>
               <h2 className="text-lg font-bold text-strong">{t('s4m.dualprocess.30')}</h2>
               <p className="text-xs text-secondary mt-1">
-                Having applied Cognitive Forcing and investigated contradictory anomalies, commit
-                your final calibrated System 2 diagnosis.
+                {t('s4m.dualprocess.53')}
               </p>
             </div>
 
@@ -1009,13 +1008,12 @@ export function DualProcessStudio() {
               <div className="flex items-center gap-2 mb-1">
                 <Badge tone="success">{t('s4m.dualprocess.43')}</Badge>
                 <span className="text-xs text-secondary">
-                  Spaced Repetition Cognitive Forcing Cards ({debiasingCards.length} generated)
+                  {t('s4m.dualprocess.55')} ({debiasingCards.length} {t('s4m.dualprocess.56')})
                 </span>
               </div>
               <h2 className="text-lg font-bold text-strong">{t('s4m.dualprocess.44')}</h2>
               <p className="text-xs text-secondary mt-1">
-                Retain Croskerry forcing functions and Popperian falsification rules in long-term
-                memory using FSRS-6 spaced retrieval.
+                {t('s4m.dualprocess.54')}
               </p>
             </div>
 
