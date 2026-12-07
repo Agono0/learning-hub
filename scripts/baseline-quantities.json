@@ -556,7 +556,7 @@
       "unit": "errors",
       "shape": "number",
       "path": "errorCount",
-      "count": 18,
+      "count": 17,
       "measuredBy": "scripts/typecheck-bounded.mjs",
       "command": "node scripts/typecheck-bounded.mjs",
       "measured": "2026-12-07",
