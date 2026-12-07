@@ -84,43 +84,43 @@ ability to run anything, and the difference has cost a lane a night before, so i
 here.
 
 **Runs on a 1993 MB box:** `node --test` over the repo's own `.mjs` suites; `bun test` over plain
-TypeScript with no DOM; `esbuild` and `tsx` once Node 24 is on `PATH`; `git`, `rg`, and any gate
-that is pure file reading. The 28-test harness suite in `scripts/ux-shots.test.mjs` is `node --test`
-and runs in about a second.
+TypeScript; `vitest` with `apps/web` as the root once the install has completed (measured 2026-12-07:
+3 files, 22 tests, 4.5 s, exit 0); `esbuild` and `tsx`; `git`, `rg`, and any gate that is pure file
+reading.
 
-**Does not run here, and why it is not the same reason:**
+**Does not run here:**
 
 | what | outcome | cause |
 | --- | --- | --- |
 | `next dev`, `next build`, `next start` | killed at 1.5-1.8 GB | server memory, measured above |
 | `scripts/typecheck-web.sh` | exit 137 at ~1.70 GB | program closure, measured above |
-| `vitest run` with `apps/web` as the root | exit 135, SIGBUS, in under a second | an interrupted install: `npm ci` cannot finish here (see below) |
+| `npm ci` | killed at ~1.75 GB, about 60 s in | the install itself does not fit (below) |
 
-**The vitest SIGBUS is a truncated dependency, and the truncation is this box's install ceiling.**
-Measured 2026-12-07: `npm ci --ignore-scripts` is killed by the kernel at anon-rss ~1.75 GB after
-about 60 s - three attempts, offline and online alike - so a clean `node_modules` cannot be produced
-here, and a tree left behind by an interrupted install is what a lane on this box gets. A truncated
-native module then faults at mmap, which is the SIGBUS vitest reports before it collects anything:
-`node_modules/lightningcss-linux-x64-gnu/lightningcss.linux-x64-gnu.node` was 336,766 bytes while its
-own ELF program headers describe segments out to 10,029,936 bytes, and `ws` was missing
-`wrapper.mjs`. Repairing those two by hand from the registry tarballs made vitest start, transform
-for 4 s and then fail on the next incomplete package (`tailwind-merge` had no resolvable entry),
-which is how broad the damage is.
+### The install, and the SIGBUS that comes from getting it wrong
 
-So it is not the `apps/web` root, not Node 22 against 24, not the pool, not the DOM environment, and
-not one file - each was ruled out by a run. On a box where the install completed, `vitest run` with
-`apps/web` as the root is ordinary: another lane on this fleet reports 3 files, 23 tests, 5.5 s,
-exit 0.
+`npm ci` does not finish on this box: three attempts, offline and online alike, were killed by the
+kernel at anon-rss ~1.75 GB after about 60 s. `bun install --frozen-lockfile --ignore-scripts` does
+finish - 756 packages in 4 seconds - and that is the fastest way to a usable tree here.
 
-Consequence: install where the install fits and bring `node_modules` in - a `cp -al` hardlink farm
-keeps the relative `@learning-hub/*` links inside the checkout, a plain symlink sends them back to
-the source checkout and every esbuild gate then measures the wrong sources. A lane that cannot do
-that has a tree whose vitest will not start, and should name the package that failed rather than
+An interrupted install does not announce itself. `npm ci` removes `node_modules` first, so a killed
+run leaves the whole directory skeleton with empty package directories (950 of them here) and a few
+truncated files in the packages it had reached. A test runner then dies with `Bus error` (exit 135)
+in under a second, before it collects anything, because a truncated native binary faults at mmap:
+the `lightningcss` binding in this tree was 336,766 bytes against ELF program headers that describe
+segments out to 10,029,936. The same damage also shows up as `Cannot find module .../ws/wrapper.mjs`
+or as "Failed to resolve entry for package tailwind-merge", depending on which package the run
+reaches first.
+
+So a SIGBUS from a test runner here is a statement about the tree, not about the box and not about
+the suite. `bun install` repaired this one and the DOM file that had been failing then passed 10 of
+10. Check the install before writing the failure down, and name the package that failed rather than
 calling the suite red.
 
-Consequence for a lane: a vitest-based suite on a box this size is `did-not-fit` - not a failure of
-the branch and never a pass. Where the test is plain TypeScript, run it through `node --test` or
-`bun test` and say which; where it needs a DOM, write it as unrun and name the file.
+A worktree can share an install instead of repeating it: `cp -al <source>/node_modules
+<worktree>/node_modules` hardlinks the files, and because the `@learning-hub/*` entries inside
+`node_modules` are relative (`core -> ../../packages/core`) a copy resolves inside the worktree. A
+plain symlink does not: it sends every `@learning-hub/*` import back to the source checkout, and
+every esbuild-based gate then measures the wrong sources.
 
 ## Running a server across shell calls
 
