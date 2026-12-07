@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import Database from 'better-sqlite3'
 import { OwnerRequest as Request } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-priming-handler-')), 'priming.db')
@@ -117,5 +118,56 @@ describe('GET /api/physio/priming', () => {
   it('refuses an anonymous read', async () => {
     const res = await H.GET(new globalThis.Request('http://localhost/api/physio/priming'))
     expect(res.status).toBe(401)
+  })
+})
+
+describe('the row the handler wrote, read out of the store itself', () => {
+  it('lands in priming_sessions with the numbers from the body, the start day and an allowed source', async () => {
+    // Started at 23:59:30 local and finished at 00:00:20 the next day, so the row belongs to the day
+    // it started. A date bug that keyed the row off the finish would land it on 2026-12-08 and show
+    // here and nowhere else.
+    const payload = body({
+      plannedSeconds: 50,
+      practicedSeconds: 50,
+      completedCycles: 5,
+      taps: 2,
+      startedAt: '2026-12-07T21:59:30.000Z',
+      endedAt: '2026-12-07T22:00:20.000Z',
+      source: 'focus',
+      // A reader two hours ahead of UTC, which is the offset shape the studio posts.
+      tzOffset: -120,
+    })
+    const res = await post(payload)
+    expect(res.status).toBe(201)
+    const { session } = (await res.json()) as { session: { id: string } }
+
+    // A second connection to the same file: this is the store, not the handler's own view of it.
+    const raw = new Database(process.env.LEARNING_HUB_DB as string, {
+      readonly: true,
+      fileMustExist: true,
+    })
+    try {
+      const row = raw.prepare('SELECT * FROM priming_sessions WHERE id = ?').get(session.id) as
+        Record<string, unknown> | undefined
+      expect(row).toBeTruthy()
+      expect(row).toMatchObject({
+        id: session.id,
+        protocol: 'resonance_0_1hz',
+        started_at: '2026-12-07T21:59:30.000Z',
+        ended_at: '2026-12-07T22:00:20.000Z',
+        planned_seconds: 50,
+        practiced_seconds: 50,
+        completed_cycles: 5,
+        taps: 2,
+      })
+      // The day the session started in the reader's own offset, not the day it finished and not UTC's.
+      expect(row?.local_date).toBe('2026-12-07')
+      // A value the schema allows, not merely something non-null: a column storing the wrong enum
+      // passes a not-null check.
+      expect(['physiology', 'review', 'focus']).toContain(row?.source)
+      expect(row?.source).toBe('focus')
+    } finally {
+      raw.close()
+    }
   })
 })
