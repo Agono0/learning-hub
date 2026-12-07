@@ -53,6 +53,22 @@ interface ShareList {
   handle: string
 }
 
+/**
+ * A row is not a payload either. The card maps over `included`, `excluded`, `accepted` and `invites`
+ * on each share, so a row that carries an id but not those lists would throw inside the map even
+ * though the list itself passed the guard. A row the server did not describe is dropped rather than
+ * given a card of its own: there is nothing to show about it.
+ */
+function isShareRow(share: OwnerShare | null | undefined): share is OwnerShare {
+  return Boolean(
+    share &&
+      Array.isArray(share.included) &&
+      Array.isArray(share.excluded) &&
+      Array.isArray(share.accepted) &&
+      Array.isArray(share.invites),
+  )
+}
+
 interface CreatedShare {
   id: string
   token: string
@@ -155,6 +171,9 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
     )
   }
   if (!data) return null
+
+  // The rows this panel can actually render (see `isShareRow`).
+  const shares = data.shares.filter(isShareRow)
 
   const linkFor = (token: string) =>
     typeof window === 'undefined' ? '' : `${window.location.origin}/share/plan/${token}`
@@ -268,10 +287,10 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
         )}
       </Panel>
 
-      {data.shares.length > 0 ? (
+      {shares.length > 0 ? (
         <Panel title={t('planShare.panel.included')}>
           <ul className="space-y-3">
-            {data.shares.map((share) => (
+            {shares.map((share) => (
               <li key={share.shareId} className="space-y-1.5 border-t border-neutral-500/20 pt-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone={share.active ? 'success' : 'neutral'}>

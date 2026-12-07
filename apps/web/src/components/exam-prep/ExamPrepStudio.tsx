@@ -209,7 +209,7 @@ function PrepPreview({ result }: { result: ExamPrepResponse }) {
     )
   }
   const cram = cramLine(plan)
-  const examDay = plan?.exam.slice(0, 10) ?? ''
+  const examDay = plan?.exam?.slice(0, 10) ?? ''
   const todayKey = plan?.from ?? ''
   return (
     <div className="space-y-4">
