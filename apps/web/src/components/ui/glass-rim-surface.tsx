@@ -1,35 +1,32 @@
 'use client'
 
 /**
- * The app's panel optics: a sharp refractive rim band over a frosted body.
+ * The app's panel optics: ui-layouts' lens, ported to a live DOM backdrop.
  *
- * Why two layers instead of one material at one strength. The body has to be frosted or the page's
- * text stays legible through the pane and collides with the pane's own words (measured: 3.58:1 at the
- * library's frost 0.4, 4.68:1 at frost 8). But a frosted backdrop is a wash, and displacing a wash is
- * invisible, so a single layer can either be legible or refractive and not both. Splitting the surface
- * gives the edge a sharp refracted band - no blur inside it - sitting around a soft, legible body:
- * the eye reads the edge as thickness and the body as frosted glass, and neither compromises.
+ * The reference (github.com/ui-layouts/uilayouts, `components/ui/liquid-glass.tsx`) renders its
+ * backdrop through a lens: a rounded-rect signed-distance field feeds Snell's law, the whole pane
+ * samples the backdrop pulled slightly toward its centre, and a Fresnel reflection traces the curve.
+ * When it is given a photograph it does that in WebGL; with no image it falls back to
+ * `backdrop-filter: url(#filter)` over the live page, which is our case.
  *
- * The two layers carry complementary masks generated from the same rounded-rect distance field, so
- * the band paints only the band and the body paints everything else. Both are `glass-surface`, so the
- * stylesheet raises the panel's content above them (`.glass-panel > :not(.glass-surface)`).
+ * Two layers, as the reference has two: the lens (frost + displacement + a 3.5% white tint) and the
+ * reflection (the Fresnel image plus a 1px inset ring and a 3px inner glow). The single lens layer
+ * replaces the band/body pair this file used to paint, and that pair is why the old material showed a
+ * seam: a mask edge inside a displacement is a discontinuity, and the reference has no mask at all.
  */
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { buildRimFilterSvg, buildRimLightDataUrl, buildRimMapDataUrl, buildRimMaskDataUrl } from './glass-rim-map'
+import { buildLensField, buildLensFilterSvg, type LensField } from './glass-lens-field'
 
 export type GlassRimSurfaceProps = {
   radius: number
+  /** White tint over the lens, 0-1. The reference's own value is 0.035. */
   tint?: number
-  /** Depth of the sharp refractive band, in CSS px. Tied to the radius, not to the panel's size. */
-  band?: number
-  /** Peak displacement in CSS px, at the rim. */
-  gain?: number
-  /** Blur of the body, in CSS px. Never applied inside the band. */
+  /** Thickness of the rounded bevel, as a fraction of the shorter side. Reference default 0.16. */
+  bevel?: number
+  /** Strength of the optical displacement. Reference default 1.15. */
+  refraction?: number
+  /** Frost radius in CSS px, applied inside the filter. Reference `blurIntensity="sm"` is 1. */
   frost?: number
-  /** Channel separation in the band, in CSS px. Small on purpose: the colour should be a hint. */
-  aberration?: number
-  /** Blur applied after the band's displacement, in px, to soften backdrop edges folded by the bend. */
-  bandBlur?: number
   className?: string
 }
 
@@ -45,46 +42,44 @@ function supportsUrlBackdropFilter() {
 
 export function GlassRimSurface({
   radius,
-  tint = 0.14,
-  band = 14,
-  gain = 28,
-  frost = 8,
-  bandBlur = 10,
-  aberration = 0,
+  tint = 0.035,
+  bevel = 0.16,
+  refraction = 1.15,
+  frost = 1,
   className,
 }: GlassRimSurfaceProps) {
-  // Harness override, so one build can be photographed at several optical settings without a rebuild
-  // per setting: `?rim=flat` removes the band's displacement entirely, `?rim=wide` widens the band to
-  // 18 and drops the gain to 8. With no parameter - which is every real render - nothing changes.
+  // Harness overrides, so one build can be photographed at several optical settings without a rebuild
+  // per setting: `?rim=flat` removes the displacement, `?rim=wide` widens the bevel. With no parameter
+  // - which is every real render - nothing changes.
   const rimParam =
     typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('rim')
-  if (rimParam === 'flat') {
-    band = 14
-    gain = 0
-  } else if (rimParam === 'wide') {
-    band = 18
-    gain = 8
-  }
-  // `?rim=solid` keeps the optics but makes the band itself carry more of its own light, so the page
-  // behind it cannot show through the band as a smudge.
-  if (rimParam === 'blur10') bandBlur = 10
-  if (rimParam === 'blur12') bandBlur = 12
-  const hideBody = rimParam === 'nobody'
+  if (rimParam === 'flat') refraction = 0
+  else if (rimParam === 'wide') bevel = bevel * 1.6
+  else if (rimParam === 'solid') tint = 0.12
+  if (rimParam === 'blur10') frost = 10
+  if (rimParam === 'blur12') frost = 12
+  // `?tint=0.14` photographs the same build at a different tint, which is the lever that decides
+  // whether the pane's own text stays legible over the page. Harness only; no parameter, no change.
+  const tintParam = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('tint')
+  if (tintParam !== null && Number.isFinite(Number(tintParam))) tint = Number(tintParam)
+  const hideLens = rimParam === 'nobody'
   const hideLight = rimParam === 'nolight'
-  const ringTint = rimParam === 'solid' ? 0.42 : rimParam === 'opaque' ? 1 : tint
+
   const rawId = useId().replace(/:/g, '')
   const ref = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 0, h: 0 })
-  const [mode, setMode] = useState<'pending' | 'simple' | 'opaque'>('pending')
-  const [svg, setSvg] = useState('')
-  const [masks, setMasks] = useState<{ ring: string; body: string; edge: string }>({ ring: '', body: '', edge: '' })
-  const [rimLight, setRimLight] = useState('')
+  const [mode, setMode] = useState<'pending' | 'simple' | 'opaque'>(() => {
+    if (typeof window === 'undefined') return 'pending'
+    return rimParam === 'opaque' ? 'opaque' : 'pending'
+  })
+  const [field, setField] = useState<LensField | null>(null)
 
   useEffect(() => {
+    if (rimParam === 'opaque') return setMode('opaque')
     if (prefersReducedTransparency()) setMode('opaque')
     else if (!supportsUrlBackdropFilter()) setMode('simple')
     else setMode('pending')
-  }, [])
+  }, [rimParam])
 
   useEffect(() => {
     const el = ref.current
@@ -100,77 +95,74 @@ export function GlassRimSurface({
     return () => ro.disconnect()
   }, [mode])
 
-  const filterId = useMemo(() => `rim-${rawId}-${size.w}x${size.h}`, [rawId, size.w, size.h])
+  const filterId = useMemo(() => `lens-${rawId}-${size.w}x${size.h}`, [rawId, size.w, size.h])
 
   useEffect(() => {
     if (mode !== 'pending' || size.w <= 1 || size.h <= 1) return
-    const mapUrl = buildRimMapDataUrl({ width: size.w, height: size.h, radius, band, gain })
-    if (!mapUrl) return
-    setSvg(buildRimFilterSvg({ id: filterId, mapUrl, width: size.w, height: size.h, gain, frost: 0, aberration, preBlur: bandBlur }))
-    setRimLight(buildRimLightDataUrl({ width: size.w, height: size.h, radius, band }))
-    setMasks({
-      ring: buildRimMaskDataUrl({ width: size.w, height: size.h, radius, band, inset: 0 }),
-      edge: buildRimMaskDataUrl({ width: size.w, height: size.h, radius, band: 16, inset: 0 }),
-      body: buildRimMaskDataUrl({ width: size.w, height: size.h, radius, band, inset: 0, invert: true }),
+    setField(buildLensField({ width: size.w, height: size.h, radius, bevel, refraction }))
+  }, [mode, size.w, size.h, radius, bevel, refraction])
+
+  const svg = useMemo(() => {
+    if (!field || size.w <= 1 || size.h <= 1) return ''
+    // The bend moves the backdrop by up to ~0.94 * bevel * refraction at the cut edge, so the filter
+    // region has to reach that far past the element or the displacement is clipped at the boundary.
+    const pad = Math.ceil(field.bevelWidth * refraction * 1.2 + frost * 3 + 8)
+    return buildLensFilterSvg({
+      id: filterId,
+      mapUrl: field.mapUrl,
+      scale: field.scale,
+      frost,
+      width: size.w,
+      height: size.h,
+      pad,
     })
-  }, [mode, size.w, size.h, radius, band, gain, aberration, filterId])
+  }, [field, filterId, frost, refraction, size.w, size.h])
 
-  const maskStyle = (url: string): React.CSSProperties =>
-    url ? { maskImage: `url(${url})`, WebkitMaskImage: `url(${url})`, maskSize: '100% 100%', maskRepeat: 'no-repeat' } : {}
-
-  const bodyBackdrop =
-    mode === 'opaque' ? 'none' : mode === 'simple' ? 'blur(20px) saturate(1.4)' : `blur(${frost}px) saturate(1.85) brightness(1.02)`
-  // The band bends the backdrop, and the backdrop is a page: its cards have edges of their own, and a
-  // 28px bend stretches an edge that crosses the band into a long arc that reads as a line drawn inside
-  // the rim. Measured: over the real page that arc is there, over a flat gradient it is not, so it is
-  // displaced page content and no amount of padding inside the panel touches it. A small blur after the
-  // displacement softens those edges into the band. It is applied after, not instead, so the bend keeps
-  // its full strength; the mask's feather takes the blur to zero at the band's inner edge, so it cannot
-  // bleed into the body.
-  const rimBackdrop =
-    mode === 'opaque' || mode === 'simple'
+  const lensBackdrop =
+    mode === 'opaque'
       ? 'none'
-      : svg
-        ? `url(#${filterId}) saturate(0.6) brightness(1.02)`
-        : 'none'
+      : mode === 'simple'
+        ? 'blur(20px) saturate(1.4)'
+        : svg
+          ? `url(#${filterId}) saturate(1.15)`
+          : 'none'
 
   return (
-    <div ref={ref} aria-hidden data-refract={mode === 'pending' && svg ? 'true' : 'false'} style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
-      {/* The band: displacement with no blur inside it, and the specular that makes the edge catch light. */}
+    <div
+      ref={ref}
+      aria-hidden
+      data-refract={mode === 'pending' && svg ? 'true' : 'false'}
+      className={className ?? 'glass-surface'}
+      style={{
+        position: 'absolute',
+        inset: 0,
+        zIndex: 0,
+        borderRadius: radius,
+        // The reference's drop shadow at `glowIntensity="sm"`: 0.45 * 8 / 23 px, 0.45 * 0.26 alpha.
+        boxShadow: '0 3.6px 10.35px rgba(13,22,25,0.117)',
+      }}
+    >
+      {svg ? (
+        <span
+          aria-hidden
+          style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden' }}
+          dangerouslySetInnerHTML={{ __html: svg }}
+        />
+      ) : null}
+      {/* The lens: one layer over the whole pane. Frost and displacement are in the filter; the tint is
+          the reference's 3.5% white, which is what keeps the pane clear rather than milky. */}
       <div
-        className={className ?? 'glass-surface'}
-        style={{
-          position: 'absolute',
-          inset: 0,
-          borderRadius: radius,
-          backgroundColor: mode === 'opaque' ? 'rgb(255 255 255)' : `rgb(255 255 255 / ${ringTint})`,
-          backdropFilter: rimBackdrop,
-          WebkitBackdropFilter: rimBackdrop,
-          boxShadow:
-            mode === 'opaque'
-              ? undefined
-              : 'inset 0 0 0 1px rgb(255 255 255 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.30), inset 0 0 8px rgb(0 0 0 / 0.07)',
-          ...maskStyle(masks.ring),
-        }}
-      />
-      {/* The body: frosted, and masked out of the band so the two never paint over each other. */}
-      <div
-        className={className ?? 'glass-surface'}
         style={{
           position: 'absolute',
           inset: 0,
           borderRadius: radius,
           backgroundColor: mode === 'opaque' ? 'rgb(255 255 255)' : `rgb(255 255 255 / ${tint})`,
-          backdropFilter: bodyBackdrop,
-          WebkitBackdropFilter: bodyBackdrop,
-          opacity: hideBody ? 0 : 1,
-          ...maskStyle(masks.body),
+          backdropFilter: lensBackdrop,
+          WebkitBackdropFilter: lensBackdrop,
+          opacity: hideLens ? 0 : 1,
         }}
       />
-      {/* The rim, matched to the reference profile rather than tuned by eye: a near-white hairline at
-          the cut edge, a grade inward over ~12 CSS px, and a soft dark band inside that. Masked to a
-          band that starts at the boundary and feathers out, so it is one profile applied round the
-          whole perimeter - identical at the corners and along every straight edge. */}
+      {/* The face and edge: the Fresnel reflection image, plus the reference's inset ring and glow. */}
       {mode !== 'opaque' && !hideLight ? (
         <div
           aria-hidden
@@ -179,22 +171,12 @@ export function GlassRimSurface({
             inset: 0,
             borderRadius: radius,
             pointerEvents: 'none',
-            // The rim is white light, so on a dark pane the same alpha is a much bigger perceptual step:
-            // measured 0.51 luminance against a 0.04 body, where light measures 0.64 against 0.26. The
-            // theme scales it down through this variable rather than a second map.
-            opacity: 'var(--glass-rim-strength, 1)',
-            backgroundImage: rimLight ? `url(${rimLight})` : undefined,
+            backgroundImage: field ? `url("${field.reflectionUrl}")` : undefined,
             backgroundSize: '100% 100%',
             backgroundRepeat: 'no-repeat',
-            boxShadow: 'inset 0 0 26px -8px rgb(0 0 0 / 0.16)',
+            boxShadow:
+              'inset 0 0 0 1px rgba(255,255,255,0.575), inset 0 0 3px rgba(255,255,255,0.234)',
           }}
-        />
-      ) : null}
-      {svg ? (
-        <span
-          aria-hidden
-          style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden' }}
-          dangerouslySetInnerHTML={{ __html: svg }}
         />
       ) : null}
     </div>

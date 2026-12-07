@@ -198,6 +198,33 @@ export function CommandPalette() {
     announce(searchOutcomeText(isError ? null : (data?.hits?.length ?? 0)))
   }, [announce, open, cut.query, isFetching, isError, data])
 
+  /*
+   * The list is taller than the pane whenever a group has a few rows, and the pane's bottom edge used
+   * to slice the last row through the middle of its text. The mask fades the rows into the padding
+   * ring instead, so the list resolves. It is applied only while there is more to scroll to: at the
+   * end of the list the last row is a row, not a fade. The height is measured rather than assumed,
+   * because the content is search results and changes on every keystroke.
+   */
+  const [listFades, setListFades] = useState(false)
+  // A callback ref, not an effect: cmdk portals the list, so the node does not exist until the dialog
+  // opens. Setting it up on attach is the only point where the element is guaranteed to be there.
+  const listRef = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return
+    const update = () => setListFades(el.scrollHeight - el.scrollTop - el.clientHeight > 2)
+    update()
+    el.addEventListener('scroll', update, { passive: true })
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    const mo = new MutationObserver(update)
+    mo.observe(el, { childList: true, subtree: true })
+  }, [])
+  const listMask = listFades
+    ? {
+        maskImage: 'linear-gradient(to bottom, #000 calc(100% - 44px), transparent 100%)',
+        WebkitMaskImage: 'linear-gradient(to bottom, #000 calc(100% - 44px), transparent 100%)',
+      }
+    : undefined
+
   const go = (href: string) => {
     setOpen(false)
     setQuery('')
@@ -223,6 +250,8 @@ export function CommandPalette() {
        */}
       <GlassPanel
         radius={16}
+        tint={0.10}
+        frost={1}
         positioned
         className="fixed inset-x-4 top-[12dvh] mx-auto max-w-xl overflow-hidden shadow-2xl"
       >
@@ -246,16 +275,24 @@ export function CommandPalette() {
           <p className="text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">Everything, one search</p>
           <p className="text-[11px] text-neutral-600 dark:text-neutral-400">Commands, workspaces and notes</p>
         </div>
+        {/*
+         * The focus treatment is not a class here. The app's focus standard in globals.css is
+         * unlayered, so it outranks every Tailwind utility: `outline-none` and any `ring-*` on this
+         * input paint underneath a 2px accent stroke that is already there, which is why two earlier
+         * attempts to change the class changed nothing on screen. `data-glass-field` is the hook the
+         * scoped rule in globals.css targets instead.
+         */}
         <Command.Input
           autoFocus
           value={query}
           onValueChange={setQuery}
           placeholder={t('palette.placeholder')}
-          className="w-full bg-transparent px-4 py-3 text-sm outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[color-mix(in_oklab,var(--ac-text)_12%,transparent)]"
+          data-glass-field
+          className="palette-search w-full bg-transparent px-4 py-3 text-sm outline-none"
         />
         <p className="px-4 pt-2 text-11 text-tertiary">{t('palette.commandsHint')}</p>
         {cutNotice && <p className="px-4 pt-1 text-11 text-tertiary">{cutNotice}</p>}
-        <Command.List className="max-h-[50dvh] overflow-y-auto p-2">
+        <Command.List ref={listRef} className="max-h-[50dvh] overflow-y-auto p-2" style={listMask}>
           <Command.Empty className="px-3 py-6 text-center text-sm text-tertiary">
             {isFetching
               ? 'Searching…'

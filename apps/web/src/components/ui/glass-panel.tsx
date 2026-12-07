@@ -93,12 +93,14 @@ export function GlassLayer({
   scale = 48,
   aberration = 14,
   frost = 8,
-  band = 14,
-  gain = 28,
+  bevel = 0.16,
+  refraction = 1.15,
   optics = 'rim',
 }: Pick<GlassPanelOwnProps, 'radius' | 'tint' | 'bevelDepth' | 'scale' | 'aberration' | 'frost'> & {
-  band?: number
-  gain?: number
+  /** Bevel thickness as a fraction of the shorter side (ui-layouts' `bevel`). */
+  bevel?: number
+  /** Optical displacement strength (ui-layouts' `refraction`). */
+  refraction?: number
   optics?: 'rim' | 'capsule'
 }) {
   if (optics === 'capsule') {
@@ -120,8 +122,8 @@ export function GlassLayer({
     <GlassRimSurface
       radius={radius}
       tint={tint}
-      band={band}
-      gain={gain}
+      bevel={bevel}
+      refraction={refraction}
       frost={frost}
       className="glass-surface"
     />
