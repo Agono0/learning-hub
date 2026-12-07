@@ -1027,6 +1027,11 @@
       ]
     },
     {
+      "path": "scripts/check-surface-subsets-against-base.mjs",
+      "sha256": "03c0bef86bbe4cf9c043353eea1228b50765e88dbf710fbc76ec95bf8d77e0a8",
+      "directScriptReferences": []
+    },
+    {
       "path": "scripts/check-test-collection.mjs",
       "sha256": "f82f9d21a485b0f1217038f3f33ef58d0481b14e1b8002199239b25bb45f11bd",
       "directScriptReferences": [
