@@ -19,6 +19,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { useDesignerHistory } from '../use-designer-history'
 import { SettingsSearch } from '../SettingsSearch'
 import { useLayoutEditor } from './use-layout-editor'
+import { LoadFailure } from '@/ui/LoadFailure'
 import {
   WIDGET_CATALOG,
   WIDGET_CONSTRAINTS,
@@ -65,8 +66,20 @@ const MIGRATIONS = {
 export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useAppTranslator(locale)
-  const { layouts, doc, updatedAt, loading, error, saving, save, create } =
-    useLayoutEditor(layoutId)
+  const {
+    layouts,
+    doc,
+    updatedAt,
+    loading,
+    error,
+    saving,
+    save,
+    create,
+    listError,
+    docError,
+    reloadList,
+    reloadDoc,
+  } = useLayoutEditor(layoutId)
   const [tab, setTab] = useState<Tab>('catalog')
   const [selected, setSelected] = useState<string | null>(null)
   const [level, setLevel] = useState<DesignerLevel>('standard')
@@ -194,6 +207,12 @@ export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
 
       <SettingsSearch entries={entries} onJump={(match) => setSelected(match.entry.widgetId)} />
 
+      {listError ? (
+        <LoadFailure error={listError} what="failure.what.this" onRetry={() => void reloadList()} />
+      ) : null}
+      {docError ? (
+        <LoadFailure error={docError} what="failure.what.this" onRetry={() => void reloadDoc()} />
+      ) : null}
       {error && (
         <p dir="auto" role="alert" className="text-xs text-danger-text">
           {error}

@@ -11,7 +11,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { LayoutDoc } from '@learning-hub/core/layout-engine'
 import { apiGet, apiSend } from '@/lib/transport'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
 
 export interface LayoutRow {
   id: string
@@ -24,9 +23,15 @@ export function useLayoutEditor(layoutId: string | null) {
   const [doc, setDoc] = useState<LayoutDoc | null>(null)
   const [updatedAt, setUpdatedAt] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  // A write that failed keeps its sentence; the two reads keep their errors, so the editor can
+  // offer the read that failed. A hook that flattens them to a string cannot be retried: the loader
+  // is gone by the time anything renders.
   const [error, setError] = useState<string | null>(null)
+  const [listError, setListError] = useState<unknown>(null)
+  const [docError, setDocError] = useState<unknown>(null)
   const [saving, setSaving] = useState(false)
   const mounted = useRef(true)
+  const docRun = useRef(0)
 
   useEffect(() => {
     mounted.current = true
@@ -38,43 +43,46 @@ export function useLayoutEditor(layoutId: string | null) {
   const loadList = useCallback(async () => {
     try {
       const result = await apiGet<{ layouts: LayoutRow[] }>('/api/layouts?surface=page')
-      if (mounted.current) setLayouts(result.layouts ?? [])
+      if (!mounted.current) return
+      setLayouts(result.layouts ?? [])
+      setListError(null)
     } catch (cause) {
-      if (mounted.current) setError(loadFailureText(cause, 'failure.what.this'))
+      if (mounted.current) setListError(cause)
     }
   }, [])
+
+  const loadDoc = useCallback(async () => {
+    if (!layoutId) {
+      setDoc(null)
+      setUpdatedAt(null)
+      setDocError(null)
+      setLoading(false)
+      return
+    }
+    const run = ++docRun.current
+    setLoading(true)
+    setDocError(null)
+    try {
+      const result = await apiGet<{ doc: LayoutDoc; updatedAt: string }>(
+        `/api/layouts?id=${encodeURIComponent(layoutId)}`,
+      )
+      if (docRun.current !== run) return
+      setDoc(result.doc)
+      setUpdatedAt(result.updatedAt)
+    } catch (cause) {
+      if (docRun.current === run) setDocError(cause)
+    } finally {
+      if (docRun.current === run) setLoading(false)
+    }
+  }, [layoutId])
 
   useEffect(() => {
     void loadList()
   }, [loadList])
 
   useEffect(() => {
-    if (!layoutId) {
-      setDoc(null)
-      setUpdatedAt(null)
-      setLoading(false)
-      return
-    }
-    let cancelled = false
-    setLoading(true)
-    setError(null)
-    apiGet<{ doc: LayoutDoc; updatedAt: string }>(`/api/layouts?id=${encodeURIComponent(layoutId)}`)
-      .then((result) => {
-        if (cancelled) return
-        setDoc(result.doc)
-        setUpdatedAt(result.updatedAt)
-      })
-      .catch((cause: unknown) => {
-        if (cancelled) return
-        setError(loadFailureText(cause, 'failure.what.this'))
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [layoutId])
+    void loadDoc()
+  }, [loadDoc])
 
   const save = useCallback(
     async (next: LayoutDoc) => {
@@ -127,5 +135,21 @@ export function useLayoutEditor(layoutId: string | null) {
     [loadList],
   )
 
-  return { layouts, doc, updatedAt, loading, error, saving, save, create, reload: loadList }
+  return {
+    layouts,
+    doc,
+    updatedAt,
+    loading,
+    saving,
+    /** A write that failed: the sentence the editor shows next to the save state. */
+    error,
+    /** The saved-layouts read and the open layout's read, each with the loader its retry calls. */
+    listError,
+    docError,
+    reloadList: loadList,
+    reloadDoc: loadDoc,
+    save,
+    create,
+    reload: loadList,
+  }
 }
