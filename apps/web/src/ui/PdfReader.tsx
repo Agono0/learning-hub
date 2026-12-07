@@ -73,6 +73,7 @@ import {
   type HideState,
 } from '@learning-hub/core/ink/visibility'
 import { pageIsHeavy } from '@learning-hub/core/ink/heavy-page'
+import { pdfPageOwnerId } from '@learning-hub/core/ink/page'
 import { InkSaveQueue } from '@learning-hub/core/ink/save-queue'
 import { documentTextState, searchWording } from '@learning-hub/core/pdf/text-state'
 import { InkLayerPanel } from '@/components/ink/InkLayerPanel'
@@ -85,6 +86,7 @@ import {
   type PageDirection,
 } from '@learning-hub/core/reading/ink-rtl'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import './lane-catalogs/subsets/src-ui--l6-learning-capture'
 import './lane-catalogs/subsets/src-ui--s5-rv5a-textsearch'
 import './lane-catalogs/subsets/src-ui--s5ink-layers'
@@ -162,7 +164,9 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
 
   const pageCount = pages.length > 0 ? Math.max(...pages.map((p) => p.page)) : 0
   const current = pages.find((p) => p.page === page) ?? null
-  const strokesUrl = `/api/ink/pdf-page/${documentId}-${page}/strokes`
+  // One ink owner per page of one document, built where the route parses it, so the pen and the
+  // server cannot disagree about the id again (#5116).
+  const strokesUrl = `/api/ink/pdf-page/${pdfPageOwnerId(documentId, page)}/strokes`
   // What kind of document this is (TLR-001): computed from the pages already loaded, so a 400 page
   // scan costs nothing extra, and an empty search can tell "no match" from "no text yet".
   const textReport = documentTextState(pages)
@@ -446,8 +450,10 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
         </span>
       </header>
 
-      <div
-        className="flex flex-wrap items-center gap-2"
+      <GlassPanel
+        as="div"
+        radius={18}
+        className="flex flex-wrap items-center gap-2 p-2"
         role="toolbar"
         aria-label={t('l6.reader.toolbar')}
       >
@@ -592,7 +598,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
           <Layers className="h-4 w-4" aria-hidden />
           {showAnnotations ? t('l6.reader.hideAnnotations') : t('l6.reader.showAnnotations')}
         </button>
-      </div>
+      </GlassPanel>
 
       {findOpen ? (
         <DocTextSearch

@@ -1,5 +1,6 @@
 import React, { type ReactNode } from 'react'
 import { ArrowDown, ArrowUp, Minus } from 'lucide-react'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import { cx } from './cx'
 import { AuraSvg, type AuraShape } from '@/components/ui/card-aura'
 
@@ -83,10 +84,15 @@ export function trendMeaning(
   return direction === goodDirection ? 'moving the right way' : 'moving the wrong way'
 }
 
+/**
+ * The variants differ by the spotlight and nothing else: all three are the glass material now.
+ * `panel` used to be here and it was the CSS pane - translucent and blurred, but flat, with no
+ * refraction - so a metric tile was the one surface on the dashboard that never bent the field.
+ */
 const VARIANT_STYLES = {
-  glass: 'panel bento-tile p-4',
-  elevated: 'panel p-4',
-  standard: 'panel p-4',
+  glass: 'bento-tile p-4',
+  elevated: 'p-4',
+  standard: 'p-4',
 } as const
 
 /**
@@ -126,7 +132,9 @@ export function StatCard({
   const Tag = (isInteractive ? 'button' : 'div') as 'button' | 'div'
 
   return (
-    <Tag
+    <GlassPanel
+      as={Tag}
+      radius={18}
       {...(isInteractive ? { type: 'button' as const, onClick } : {})}
       className={cx(
         VARIANT_STYLES[variant],
@@ -207,6 +215,6 @@ export function StatCard({
       )}
 
       {hint && <div className="mt-1 text-xs text-tertiary dark:text-faint">{hint}</div>}
-    </Tag>
+    </GlassPanel>
   )
 }

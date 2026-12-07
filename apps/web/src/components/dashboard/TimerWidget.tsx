@@ -26,6 +26,7 @@ import { useGlobalTimer } from '@/lib/use-global-timer'
 import { progress01 } from '@learning-hub/core/focus-timer'
 import type { WidgetDef } from './widgets'
 import { useDashCopy } from '@/lib/dashboard-copy'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 const QUICK_MINUTES = [15, 25, 45, 60]
 
@@ -104,7 +105,12 @@ export function TimerWidget() {
   const awaitingBreak = state.phase === 'awaiting_break'
 
   return (
-    <section className="panel space-y-3" aria-label={c('dash.widget.timer', 'Focus timer')}>
+    <GlassPanel
+      as="section"
+      radius={18}
+      className="p-4 space-y-3"
+      aria-label={c('dash.widget.timer', 'Focus timer')}
+    >
       {running ? (
         <div className="flex flex-wrap items-center gap-4">
           <SpringRing
@@ -234,7 +240,7 @@ export function TimerWidget() {
           </p>
         </div>
       )}
-    </section>
+    </GlassPanel>
   )
 }
 

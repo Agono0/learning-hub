@@ -36,6 +36,7 @@ registerLaneCatalogs({
     "publish.regenerate": "New address",
     "publish.searchIndex": "Let search engines index this page",
     "publish.searchIndexHint": "Off by default. While off, the page tells search engines not to index it.",
+    "publish.shareFirst": "Share first",
     "publish.switch": "Publish this page",
     "publish.title": "Publish to the web",
   },
