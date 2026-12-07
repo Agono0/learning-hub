@@ -10,7 +10,7 @@
  * the payload shape is fixed and carries no user identifier (rule 4), and reporting is
  * fire-and-forget so a failing endpoint never affects the app (rule 6).
  */
-import { redactCrashText } from '../logging/scrub'
+import { redactCrashText, redactUrlCredentials } from '../logging/scrub'
 
 /** The proxy path crash reports go to (rule 3). */
 export const CRASH_ENDPOINT = '/api/v1/telemetry/crash'
@@ -84,7 +84,6 @@ const SECRET_PATTERNS: ReadonlyArray<[RegExp, string]> = [
   [/gh[pousr]_[A-Za-z0-9_]{20,}/g, '[REDACTED_GH_TOKEN]'],
   [/github_pat_[A-Za-z0-9_]{20,}/g, '[REDACTED_GH_TOKEN]'],
   [/Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi, 'Bearer [REDACTED_TOKEN]'],
-  [/(https?:\/\/[^/\s:@]+):[^/\s@]+@/g, '$1:[REDACTED]@'],
   [
     /(password|passwd|secret[_\w]*|api_?key|access_?token|auth_?token)\s*([:=])\s*["']?[^\s,"']+["']?/gi,
     '$1$2[REDACTED]',
@@ -100,7 +99,9 @@ export function stripCrashSecrets(text: string): string {
   for (const [pattern, replacement] of SECRET_PATTERNS) {
     out = out.replace(pattern, replacement)
   }
-  return out
+  // URL userinfo is a scanner, not a regex: the pattern it replaced backtracked quadratically on
+  // long input, and core owns the linear one.
+  return redactUrlCredentials(out)
 }
 
 /** Sanitize a report's text: secrets first, then core's known-item redaction (rule 1). */

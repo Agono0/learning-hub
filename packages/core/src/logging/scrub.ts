@@ -61,6 +61,34 @@ export function redactTokenRuns(text: string): string {
   return out
 }
 
+/**
+ * Redacts the password in `scheme://user:password@host` in a single linear pass.
+ * (The previous regex backtracked quadratically on long inputs.) The userinfo ends at the
+ * last `@` inside the authority, which stops at the first `/`, `?`, `#` or whitespace.
+ */
+export function redactUrlCredentials(text: string): string {
+  let out = ''
+  let pos = 0
+  for (;;) {
+    const i = text.indexOf('://', pos)
+    if (i < 0) break
+    const start = i + 3
+    let end = start
+    while (end < text.length && !/[\/?#\s]/.test(text[end] as string)) end++
+    const authority = text.slice(start, end)
+    const at = authority.lastIndexOf('@')
+    const colon = authority.indexOf(':')
+    if (at > 0 && colon > 0 && colon < at) {
+      out += text.slice(pos, start + colon + 1) + '[REDACTED]'
+      pos = start + at
+    } else {
+      out += text.slice(pos, start)
+      pos = start
+    }
+  }
+  return out + text.slice(pos)
+}
+
 /** A base64 or base64url run long enough to be content rather than an id. */
 const LONG_BASE64 = /[A-Za-z0-9+/_-]{41,}={0,2}/g
 
@@ -96,6 +124,7 @@ export function redactCrashText(
   // Base64 first: a long run of one character is content, not a credential, and the token rules
   // below would otherwise claim it as a base32 secret and change a label an existing test asserts.
   let out = text.replace(LONG_BASE64, '[redacted:base64]')
+  out = redactUrlCredentials(out)
   out = redactTokenRuns(out)
   out = out.replace(QUERY_URL, '[redacted:url]')
   out = out.replace(EMAIL, '[redacted:email]')
