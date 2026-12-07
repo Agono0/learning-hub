@@ -149,13 +149,15 @@ describe('the classification matches what the handlers do', () => {
     expect(verdict('/api/databases', 'GET')).toBe('seat:databaseScope')
   })
 
-  it('leaves one `refuse`, and it refuses a key in its own words', () => {
+  it('leaves no `refuse`, and the last control was public by design all along', () => {
     // `/api/focus`, then `/api/ambient/presets`, then `/api/settings/at-rest`, then the reader's
     // page-order route were this control until their handlers named a capability at the identity
-    // call. One is left: the public form submit, which reads the caller with `resolvePrincipal` and
-    // refuses a key itself rather than asking it for a capability.
-    expect(committed.counts.refuse).toBe(1)
-    expect(verdict('/api/f/[publicId]/submit', 'POST')).toBe('refuse')
+    // call. The last one, the public form submit, was never a hole: it refuses an API key outright
+    // (`key_route_ungated`) before it reads the body, and `PUBLIC_ROUTES` in core already lists the
+    // route, so the table calls it `public` and the seed carries the reason. Nothing is left: no
+    // route-method in this tree answers a key on identity alone.
+    expect(committed.counts.refuse).toBe(0)
+    expect(verdict('/api/f/[publicId]/submit', 'POST')).toBe('public')
     expect(verdict('/api/reader/documents/[id]/pages/[page]/order', 'GET')).toBe(
       'capability:content.read',
     )
