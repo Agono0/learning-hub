@@ -129,10 +129,13 @@ Desirable Difficulties :: Learning tasks that require effortful processing and e
 export function UniversalIngestStudio() {
   const { t } = useAppTranslator()
   const [media, setMedia] = useState<IngestMediaType>('youtube')
-  const [title, setTitle] = useState(SAMPLE_DATA.youtube.title)
-  const [sourceUrl, setSourceUrl] = useState(SAMPLE_DATA.youtube.urlOrFile ?? '')
+  // Empty on purpose: the sample material is one button away ("Load Sample Material"), and a form
+  // that opens holding a lecture nobody pasted invites the reader to submit a source that does not
+  // exist.
+  const [title, setTitle] = useState('')
+  const [sourceUrl, setSourceUrl] = useState('')
   const [filename, setFilename] = useState('main.ts')
-  const [rawText, setRawText] = useState(SAMPLE_DATA.youtube.content)
+  const [rawText, setRawText] = useState('')
   const [deckId, setDeckId] = useState<number | ''>('')
   const [customTags, setCustomTags] = useState('ingest')
 
@@ -222,11 +225,11 @@ export function UniversalIngestStudio() {
 
   const handleMediaChange = (newMedia: IngestMediaType) => {
     setMedia(newMedia)
-    const sample = SAMPLE_DATA[newMedia]
-    setTitle(sample.title)
-    setRawText(sample.content)
-    if (newMedia === 'youtube') setSourceUrl(sample.urlOrFile ?? '')
-    if (newMedia === 'code') setFilename(sample.urlOrFile ?? 'code.ts')
+    // Switching medium clears rather than refills: filling it with the sample would put invented
+    // material back in the form the reader just emptied.
+    setTitle('')
+    setSourceUrl('')
+    setRawText('')
     setCards([])
     ingestMutation.reset()
     saveMutation.reset()

@@ -60,7 +60,11 @@ export function AudioDigestCard({ className }: AudioDigestCardProps) {
     staleTime: 120_000,
   })
 
-  const cues = q.data?.script.cues ?? []
+  // A 200 is not a payload: the script is what this card plays, so a body without it (a proxy, a
+  // partial deploy, a handler answering `{}`) is the same failure as a rejected read and takes the
+  // error line below, not the empty one. The `?.` on the query data guarded the data, not the field.
+  const script = q.data?.script && Array.isArray(q.data.script.cues) ? q.data.script : null
+  const cues = script?.cues ?? []
 
   const sequencerRef = useRef<ReturnType<typeof createCueSequencer> | null>(null)
 
@@ -94,7 +98,7 @@ export function AudioDigestCard({ className }: AudioDigestCardProps) {
     setPlaying(false)
   }
 
-  const minutes = Math.ceil((q.data?.script.totalEstimatedSeconds ?? 0) / 60)
+  const minutes = Math.ceil((script?.totalEstimatedSeconds ?? 0) / 60)
 
   return (
     <div className={cx('panel space-y-3', className)} data-testid="audio-digest-card">
@@ -103,17 +107,17 @@ export function AudioDigestCard({ className }: AudioDigestCardProps) {
           <BookOpenCheck className="h-4 w-4 text-ac-text" />
           {t('s4n.commute.digest')}
         </h3>
-        {q.data?.script && (
+        {script && (
           <span className="inline-flex items-center gap-1 text-xs text-tertiary dark:text-faint">
             <Clock className="h-3.5 w-3.5" />
-            {q.data.script.cardCount} cards · ~{minutes} min
+            {script.cardCount} cards · ~{minutes} min
           </span>
         )}
       </div>
 
       {q.isLoading ? (
         <div className="h-16 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-800" />
-      ) : q.isError ? (
+      ) : q.isError || script === null ? (
         <p role="alert" className="text-xs text-danger-text dark:text-danger-text">
           {t('s4n.commute.digestErr')}
         </p>

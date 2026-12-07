@@ -511,6 +511,7 @@ export const en: Record<string, string> = {
   'shell.sync.complete': 'Cloud sync complete',
   'shell.sync.merged': 'Merged cleanly with {provider}.',
   'shell.settings': 'Settings',
+  'shell.settings.all': 'All settings',
   'shell.aria.main': 'Main',
   'shell.aria.allSections': 'All sections',
   'shell.aria.primary': 'Primary',
@@ -1167,6 +1168,8 @@ export const en: Record<string, string> = {
   'pagesWs.saved': 'Page saved.',
   'pagesWs.savedQueued':
     'No connection. The page is kept on this device and sent when the server answers.',
+  'pagesWs.savedQueuedDropped':
+    'No connection. This page is kept on this device and sent when the server answers. {count, plural, zero {No older edits were dropped.} one {# older edit was dropped to make room and did not save: open it and save it again.} other {# older edits were dropped to make room and did not save: open them and save them again.}}',
   'pagesWs.moved': 'Page moved.',
   'pagesWs.restored': 'Page restored.',
   'pagesWs.restoredRoot': 'Restored at root because the old parent is unavailable.',
@@ -2059,6 +2062,8 @@ export const en: Record<string, string> = {
   'dash.action.review.detail': 'Your queue is ready. A short session keeps them fresh.',
   'dash.action.review.cta': 'Start review',
   'dash.action.continue.meta': 'Picked up where you stopped',
+  'dash.action.continue.metaMinutes':
+    '{count, plural, one {# minute in} other {# minutes in}}',
   'dash.action.continue.cta': 'Continue',
   'dash.rail.also': 'Also on today',
   'dash.mark.chosen': 'Chosen',

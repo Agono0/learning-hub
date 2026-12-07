@@ -213,9 +213,12 @@ export function providerFor(
 
 export type EmbedDecision =
   | { kind: 'frame'; providerId: string; src: string; sandbox: string[] }
-  | { kind: 'bookmark'; reason: 'unlisted-host' | 'no-id' }
+  | { kind: 'bookmark'; reason: 'unlisted-host' | 'listed-host' | 'no-id' }
 
-/** A host not on the list, or one with no usable id, renders as a bookmark card. */
+/**
+ * A host on neither list, a host only on the workspace list, or a provider link with no usable id
+ * renders as a bookmark card: a link card that opens in a new tab, never a frame.
+ */
 export function decideEmbed(input: {
   url: string
   workspaceHosts?: readonly string[]
@@ -231,9 +234,13 @@ export function decideEmbed(input: {
   const providers = input.providers ?? EMBED_PROVIDERS
   const provider = providerFor(u.hostname, providers)
   if (!provider) {
+    // A host on the workspace list frames nothing: `frame-src` is built from EMBED_PROVIDERS alone
+    // (apps/web/next.config.ts), so a frame at a provider-less origin would be refused by the app's
+    // own header. The list therefore buys a link card, and the decision says that in its own words
+    // instead of borrowing `no-id`, which claims the link has nothing to embed (#4791).
     const listed = (input.workspaceHosts ?? []).some((h) => hostMatches(h, u.hostname))
     return listed
-      ? { kind: 'bookmark', reason: 'no-id' }
+      ? { kind: 'bookmark', reason: 'listed-host' }
       : { kind: 'bookmark', reason: 'unlisted-host' }
   }
   const built = provider.build ? provider.build(u) : null
