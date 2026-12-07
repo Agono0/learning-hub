@@ -1317,7 +1317,8 @@ export const ar: Record<string, string> = {
   'editor.render.bookmark.plain': 'لا توجد معاينة. تفتح هذه البطاقة العنوان مباشرة.',
   'editor.render.card.field': 'عنوان الويب',
   'editor.render.card.submit': 'إضافة',
-  'editor.render.card.invalid': 'لا يمكن استخدام هذا العنوان. أدخل عنوان ويب يبدأ بـ http أو https.',
+  'editor.render.card.invalid':
+    'لا يمكن استخدام هذا العنوان. أدخل عنوان ويب يبدأ بـ http أو https.',
   'editor.render.card.empty': 'لا يوجد عنوان بعد.',
   'editor.render.embed.empty': 'لا يوجد عنوان بعد.',
   'editor.render.embed.field': 'العنوان المراد تضمينه',
