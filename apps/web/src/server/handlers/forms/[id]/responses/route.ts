@@ -5,10 +5,9 @@
  * submission's form version (rule 3) on the client side.
  */
 import { z } from 'zod'
-import { countSubmissions, getForm, listSubmissions } from '@learning-hub/db/repos/forms'
+import { countSubmissions, listSubmissions } from '@learning-hub/db/repos/forms'
 import { readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { formParams, getOwnedForm, notFound } from '../../guard'
+import { formInScope, notFound } from '../../guard'
 
 const querySchema = z.object({
   status: z.enum(['new', 'read', 'archived']).optional(),
@@ -17,9 +16,9 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
-  const { id } = formParams(req)
-  if (!getOwnedForm(principal, id)) return notFound()
+  const form = formInScope(req, 'content.read')
+  if (!form) return notFound()
+  const id = form.id
   const { status, cursor, limit } = readQuery(req, querySchema)
   const page = listSubmissions(id, { status, cursor, limit })
   // EMB-004 rule 9: single-question answers are counted apart from whole-form

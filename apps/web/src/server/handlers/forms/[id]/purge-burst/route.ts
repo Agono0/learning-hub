@@ -8,8 +8,8 @@ import { z } from 'zod'
 import { listSubmissions, previewBurst, purgeBurst } from '@learning-hub/db/repos/forms'
 import { suggestBursts } from '@learning-hub/core/forms'
 import { readJson, withRoute } from '@/lib/api'
-import { assertClaim, requireKeyHolds, requirePrincipal } from '@/lib/auth'
-import { formParams, getOwnedForm, notFound } from '../../guard'
+import { assertClaim, requireKeyHolds } from '@/lib/auth'
+import { formInScope, formScope, notFound } from '../../guard'
 
 const bodySchema = z.object({
   actorId: z.string().trim().min(1).max(200),
@@ -20,10 +20,11 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const scope = formScope(req)
+  if (!scope) return notFound()
+  const { principal, form } = scope
   requireKeyHolds(principal, 'content.delete')
-  const { id } = formParams(req)
-  if (!getOwnedForm(principal, id)) return notFound()
+  const id = form.id
   const body = await readJson(req, bodySchema)
   assertClaim(principal, body.actorId)
   const window = { since: body.since, until: body.until }
@@ -36,10 +37,9 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
-  const { id } = formParams(req)
-  if (!getOwnedForm(principal, id)) return notFound()
-  const { rows } = listSubmissions(id, { status: 'new', limit: 200 })
+  const form = formInScope(req, 'content.read')
+  if (!form) return notFound()
+  const { rows } = listSubmissions(form.id, { status: 'new', limit: 200 })
   return Response.json({
     suggestions: suggestBursts(
       rows.map((r) => ({ id: r.id, values: r.values, createdAt: r.createdAt })),

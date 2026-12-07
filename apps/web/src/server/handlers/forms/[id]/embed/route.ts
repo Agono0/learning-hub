@@ -8,10 +8,11 @@
  * who can show someone else's form (rule 10). Removing embedding takes effect on the next load:
  * the embed route reads this row on every request (rule 8).
  */
+import { requireKeyHolds } from '@/lib/auth'
 import {
-  getForm,
   logFormAction,
   readFormEmbed,
+  type FormRow,
   upsertFormEmbed,
 } from '@learning-hub/db/repos/forms'
 import {
@@ -24,17 +25,15 @@ import {
 import { embedSnippetHtml } from '@learning-hub/core/sites'
 import { z } from 'zod'
 import { withRoute, ApiError, readJson } from '@/lib/api'
-import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
-import { formParams, getOwnedForm, notFound } from '../../guard'
+import { formInScope, formScope, notFound } from '../../guard'
 import { formHasFileUpload, plainQuestionsOf } from '../../../f/[publicId]/plain/questions'
 
 /** The settings as the panel reads them, plus the snippet when it may be offered. */
-function embedState(req: Request, formId: string, hasFileUpload: boolean) {
-  const embed = readFormEmbed(formId)
+function embedState(req: Request, form: FormRow, hasFileUpload: boolean) {
+  const embed = readFormEmbed(form.id)
   const mode: EmbedMode = embed?.mode ?? 'restricted'
   const origins = embed?.allowedOrigins ?? []
   const decision = embedDecision({ mode, origins, hasFileUpload })
-  const form = getForm(formId)!
   const origin = new URL(req.url).origin
   // The snippet is offered only when the form can really be embedded: an empty
   // allow-list offers nothing (rule 5), and it never carries a key or a token
@@ -88,11 +87,9 @@ function embedState(req: Request, formId: string, hasFileUpload: boolean) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
-  const { id } = formParams(req)
-  const form = getOwnedForm(principal, id)
+  const form = formInScope(req, 'content.read')
   if (!form) return notFound()
-  return Response.json({ embed: embedState(req, id, formHasFileUpload(form)) })
+  return Response.json({ embed: embedState(req, form, formHasFileUpload(form)) })
 })
 
 const embedPatchSchema = z
@@ -104,11 +101,11 @@ const embedPatchSchema = z
   .passthrough()
 
 export const PATCH = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const scope = formScope(req)
+  if (!scope) return notFound()
+  const { principal, form } = scope
   requireKeyHolds(principal, 'content.edit')
-  const { id } = formParams(req)
-  const form = getOwnedForm(principal, id)
-  if (!form) return notFound()
+  const id = form.id
   const body = await readJson(req, embedPatchSchema)
   const mode: EmbedMode = body.mode === 'anyone' ? 'anyone' : 'restricted'
   const rawOrigins = Array.isArray(body.origins) ? body.origins.map(String) : []
@@ -144,5 +141,5 @@ export const PATCH = withRoute(async (req: Request) => {
     origins: saved.allowedOrigins,
     singleQuestionFullLink: saved.singleQuestionFullLink !== 0,
   })
-  return Response.json({ embed: embedState(req, id, hasFileUpload) })
+  return Response.json({ embed: embedState(req, form, hasFileUpload) })
 })
