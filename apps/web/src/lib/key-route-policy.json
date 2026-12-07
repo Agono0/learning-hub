@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1086,
     "methods": 1736,
-    "refuse": 25,
+    "refuse": 17,
     "scopes": 277,
     "seat": 87,
-    "capability": 1220,
+    "capability": 1228,
     "none": 127
   },
   "bounds": {
@@ -5157,8 +5157,8 @@
       "POST": "none"
     },
     "/api/social/duels": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/social/enforcement": {
       "GET": "none",
@@ -5229,20 +5229,20 @@
       "POST": "none"
     },
     "/api/social/seasons": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/social/shared-decks": {
       "GET": "none",
       "POST": "none"
     },
     "/api/social/tutor-attendance": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/social/tutor-negotiation": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/social/tutor-requests": {
       "GET": "none",
