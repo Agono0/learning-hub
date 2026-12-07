@@ -182,7 +182,7 @@ export function DigestPanel({
           </Button>
         ) : null}
       </div>
-      {on ? (
+      {on && !statusQ.isError ? (
         <div className="space-y-1" role="status" aria-live="polite">
           <p className="text-xs text-tertiary">
             {status?.nextAt
@@ -200,7 +200,7 @@ export function DigestPanel({
           ) : null}
         </div>
       ) : null}
-      {on ? (
+      {on && !statusQ.isError ? (
         status?.preview ? (
           <div className="rounded-xl bg-surface-sunken p-3">
             <p className="mb-1 text-xs font-medium text-secondary">

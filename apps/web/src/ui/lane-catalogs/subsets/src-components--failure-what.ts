@@ -17,6 +17,7 @@ registerLaneCatalogs({
     "failure.what.history": "your history",
     "failure.what.pinnedQuotes": "your pinned quotes",
     "failure.what.probeResult": "the probe result",
+    "failure.what.snoozes": "your snoozed alerts",
     "failure.what.workspaces": "your workspaces",
   },
 })
