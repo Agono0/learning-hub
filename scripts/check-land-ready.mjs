@@ -548,6 +548,7 @@ function checkTemplateGates() {
   const gates = [
     { label: 'check:direction', script: 'scripts/check-logical-direction.mjs', when: true },
     { label: 'check:scope-order', script: 'scripts/check-scope-order.mjs', when: touchedWeb },
+    { label: 'check:arg-order', script: 'scripts/check-arg-order.mjs', when: true },
   ]
   let ran = 0
   const skipped = []

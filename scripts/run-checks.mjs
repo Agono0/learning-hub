@@ -146,6 +146,10 @@ export const MEMBERS = [
   'check:honest-refusal',
   'check:anonymous-refusal',
   'check:scope-order',
+  // An argument whose name matches a different parameter than the slot it fills is how
+  // `createNote(input, { db })` wrote blank notes for as long as it existed. The baseline holds the
+  // call sites that are name coincidences; anything new fails.
+  'check:arg-order',
   'check:numbers',
   'check:plural-args',
   'check:plural-args:test',
