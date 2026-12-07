@@ -26,6 +26,8 @@ registerLaneCatalogs({
     "tch.mine.sessionLimit": "Cards per session",
     "tch.mine.title": "Your adaptation for this course",
     "tch.onlySelf": "A course owner can never see or set this.",
+    "tch.profile.mechanisms": "What it does, and the limit of each",
+    "tch.profile.notYet": "Not built yet, and what each one needs first",
     "tch.rejected.title": "Not offered, and why",
     "tch.resolved": "What your next session will do",
     "tch.save": "Save",
