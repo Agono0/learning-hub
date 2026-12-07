@@ -69,6 +69,13 @@ export default function PairPage() {
           value={secret}
           onChange={(e) => setSecret(e.target.value)}
           autoComplete="off"
+          // A pairing secret is `lhp_` plus 32 random base64url bytes: case-sensitive, with no words
+          // to correct. The phone must not capitalise the first character or replace a run with a
+          // suggestion, and the keyboard stays a text one (#2936).
+          autoCapitalize="none"
+          autoCorrect="off"
+          inputMode="text"
+          maxLength={200}
           spellCheck={false}
           dir="ltr"
           required
