@@ -1188,4 +1188,6 @@ export const en: Record<string, string> = {
   's4m.categorization.kind.artificial_dimensional': 'artificial dimensional',
   's4m.categorization.kind.binary_structure': 'binary structure',
   's4m.categorization.kind.rule_boundary': 'rule boundary',
+  's4m.selfexplanation.copied': 'Copied Self-Explanation JSON to clipboard!',
+  's4m.selfexplanation.copyFailed': 'Could not copy. Select the text and copy it by hand.',
 }

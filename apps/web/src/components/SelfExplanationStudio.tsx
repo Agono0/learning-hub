@@ -21,6 +21,7 @@ import {
 } from '@learning-hub/core/explanation/self-explanation-engine'
 import { Badge, Button, Panel } from '@/ui'
 import { writeClipboardText } from '@/lib/clipboard'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { SelfExplanationHUD } from '@/ui/SelfExplanationHUD'
 import { Markdown } from '@/ui/Markdown'
 import { getSharedAudioContext } from '@/lib/audio-graph'
@@ -74,6 +75,7 @@ export function SelfExplanationStudio({
   initialProblems = CALIBRATED_EXPLANATION_PROBLEMS,
   onExportCards,
 }: SelfExplanationStudioProps) {
+  const { t } = useAppTranslator()
   const [session, setSession] = useState(() => new SelfExplanationSession(initialProblems))
   const [activeTab, setActiveTab] = useState<StudioTab>('derivation_workbench')
 
@@ -173,8 +175,8 @@ export function SelfExplanationStudio({
     const ok = await writeClipboardText(JSON.stringify(fsrsCards, null, 2))
     setCopyStatus(
       ok
-        ? 'Copied Self-Explanation JSON to clipboard!'
-        : 'Could not copy. Select the text and copy it by hand.',
+        ? t('s4m.selfexplanation.copied')
+        : t('s4m.selfexplanation.copyFailed'),
     )
     setTimeout(() => setCopyStatus(null), 3000)
   }
