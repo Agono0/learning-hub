@@ -61,10 +61,7 @@ does nothing about a rim that fills the element.
   element, so these become a wrapper plus a positioned surface, and the scroll container has to stay
   outside the material. That structural work is why `Sheet` is 37 files of blast radius rather than
   one.
-- **Untested:** nested overlays - a confirm dialog over the palette, or a menu inside a dialog. One
-  filtered pane sampling another's filtered output has not been framed. The packed-versus-spread
-  measurement (4 packed 21.5ms vs 4 spread 21.8ms) says spacing costs nothing, but it measured
-  side-by-side panes, not stacked ones.
+- **Measured, and it changes the order:** stacked overlays. See below.
 
 ## The readers: verified chrome-only
 
@@ -79,11 +76,53 @@ or over the PDF canvas. Checked in the tree:
 
 Both readers are in flow, so the toolbar never overlaps the canvas. No violation on main today.
 
+## Stacked overlays: the scrim is what breaks it
+
+Framed on the real `/access` page at 390 with the palette open, dark and light
+(`render-preview/glass-nested-entry.tsx`, `?shape=a` a real `Dialog` over the palette, `?shape=b` a
+glass dialog over the palette):
+
+| | dialog body luminance | body text | contrast |
+| --- | --- | --- | --- |
+| light, `.panel-elevated` dialog (today) | 0.395 | 0.012 | 7.2:1 |
+| light, glass dialog | 0.178 | 0.012 | **3.7:1 - fails** |
+| dark, `.panel-elevated` dialog (today) | 0.022 | 0.904 | 13.3:1 |
+| dark, glass dialog | 0.106 | 0.904 | 6.1:1 |
+
+The cause is not the second filter, it is the **scrim**. A dialog paints `bg-black/55` under itself,
+which flattens the page before the glass ever samples it: the pane has nothing left with an edge to
+bend, so the material can only add its white tint on top of an already-dimmed backdrop. In light mode
+that reads as a grey slab where today's dialog is white, and the body text drops below 4.5:1. In dark
+mode it is a milky grey card rather than glass.
+
+So the rule that comes out of this, and it is the useful one for every overlay in this document:
+
+> **A surface that paints its own scrim stays opaque.** Glass under a scrim has nothing to refract,
+> and its tint only washes the pane. The material works on surfaces that sit over live content with
+> no dimming layer between them - which is exactly why the command palette is the case that works.
+
+That also explains the menu-inside-dialog frame (`?shape=c`): both surfaces are `.panel-elevated`, and
+two panes at the same elevation with the same fill and no rim read as one continuous slab - the menu's
+edge is visible only as a hairline. Converting either one alone does not fix that; they would need to
+differ in elevation, not in material.
+
+One measurement worth recording: the palette renders at `z-[60]` (`CommandPalette.tsx:213`, present
+since `a314b6fcc`) while `Dialog`, `Sheet`, `Modal`, `Popover` and `AlertDialog` all paint at `z-50`.
+A dialog raised while the palette is open therefore paints *under* it. Most palette actions call
+`setOpen(false)` before doing anything, so this may not be reachable in practice - it is recorded as a
+stacking fact, not a defect, and it is why the frames above raise the dialog layer to shoot it.
+
 ## Order, if the owner says go
 
-1. `Dialog` - same shape as the palette, already proven.
-2. `Modal` at sm/md - after its own frames.
-3. `Popover` - with a reduced bevel.
+1. `Popover` - the only text-carrying overlay with no scrim of its own, so it keeps the backdrop the
+   material needs. Reduced bevel if it is short.
+2. Nothing else, on the evidence so far.
 
-Leave `Sheet`, `AlertDialog`, `DropdownMenu` and `Tooltip` opaque unless he asks. Each has a one-line
-reason, and the reasons are better than the conversion.
+`Dialog` was the first candidate before it was framed and it is now the clearest no: converting it
+costs 3.5 points of light-mode contrast to gain a tint that reads as grey. `Modal` and `AlertDialog`
+paint the same scrim and inherit the same verdict. `Sheet`, `DropdownMenu` and `Tooltip` stay opaque
+for the size reasons above, and `Sheet` also by the owner's instruction.
+
+If someone wants the material inside a modal later, the shape to try is not "glass dialog" but "no
+scrim, glass panel": let the page stay visible and let the pane do the separating. That is a design
+change, not a class change, and it is the owner's call.
