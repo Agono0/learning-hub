@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1086,
     "methods": 1736,
-    "refuse": 33,
+    "refuse": 25,
     "scopes": 277,
     "seat": 87,
-    "capability": 1212,
+    "capability": 1220,
     "none": 127
   },
   "bounds": {
@@ -2189,26 +2189,26 @@
       "POST": "capability:content.edit"
     },
     "/api/arena/card/[id]": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/arena/export": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/arena/history/[id]": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/arena/history": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/arena/nemesis": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/arena/progress": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/arena": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/argumentation": {
       "GET": "capability:content.read",
