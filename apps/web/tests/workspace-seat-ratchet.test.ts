@@ -37,11 +37,23 @@ const files = Object.fromEntries(
   walk(ROOT).map((p) => [p.slice(ROOT.length + 1), readFileSync(p, 'utf8')]),
 )
 
-type BaselineEntry = { file: string; method: string }
+type BaselineEntry = { file: string; method: string; removedBy?: string }
 
-const baseline: BaselineEntry[] = JSON.parse(
+/**
+ * The baseline carries where it was measured. A count measured on a branch, or on a tree some
+ * commits behind main, is not this count: it certifies a shape that does not exist, which is how
+ * this file spent an evening saying 18 while main had 20. `measuredAt` is asserted below so it
+ * cannot be dropped quietly.
+ */
+type BaselineFile = {
+  measuredAt: { sha: string; date: string; command: string; note?: string }
+  entries: BaselineEntry[]
+}
+
+const baselineFile: BaselineFile = JSON.parse(
   readFileSync(join(WEB, 'tests/fixtures/workspace-seat-baseline.json'), 'utf8'),
 )
+const baseline = baselineFile.entries
 
 const key = (v: Violation | BaselineEntry) => `${v.file}:${v.method}`
 
@@ -52,6 +64,13 @@ it('fails on a handler that reads a workspace id and does not check the seat', (
     fresh.map(key),
     'a handler reads a workspace id from the request without a seat check - pass that id to requireSeat, or to one of the checks listed in helpers/seat-scan.ts',
   ).toEqual([])
+})
+
+it('the baseline says which tree it was measured on, and how', () => {
+  const { sha, date, command } = baselineFile.measuredAt
+  expect(sha, 'name the commit the count was measured at').toMatch(/^[0-9a-f]{7,40}$/)
+  expect(date, 'name the date it was measured').toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  expect(command.length, 'name the command that measured it').toBeGreaterThan(20)
 })
 
 it('the baseline is not stale: every entry still names a handler in the tree', () => {
