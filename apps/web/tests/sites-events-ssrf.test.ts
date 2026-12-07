@@ -10,6 +10,9 @@ import type { AddressInfo } from 'node:net'
 import { afterEach, describe, expect, it } from 'vitest'
 import { siteEventSender } from '../src/server/handlers/sites/events'
 import { inboundWebhookSender } from '../src/server/handlers/hooks/[pathToken]/route'
+import { webhookManageEventSender } from '../src/server/handlers/webhooks/manage-events'
+import { inboundTestEventSender } from '../src/server/handlers/webhooks/inbound/[id]/test/route'
+import { accessChangedSender } from '../src/server/handlers/workspace/access/events'
 import { attemptDigestDelivery } from '../src/server/platform/digest-run'
 import { getPinnedSender, setPinnedSender } from '../src/server/pinned-sender'
 import { createPinnedNodePost } from '../src/server/pinned-fetch-node'
@@ -39,6 +42,12 @@ describe('with nothing registered the send is refused, not sent with global fetc
       error: 'blocked',
       durationMs: expect.any(Number),
     })
+    for (const sender of [webhookManageEventSender, inboundTestEventSender, accessChangedSender]) {
+      expect(await sender(inboundDelivery)).toEqual({
+        error: 'blocked',
+        durationMs: expect.any(Number),
+      })
+    }
     expect(await attemptDigestDelivery('https://hooks.example.com/deliver')).toEqual({
       error: expect.any(Error),
     })
@@ -57,7 +66,12 @@ describe('a hostname that resolves to a private address is refused at delivery t
     expect(result.error).toBe('blocked')
     expect(result.status).toBeUndefined()
     expect((await inboundWebhookSender(inboundDelivery)).error).toBe('blocked')
-    expect((await attemptDigestDelivery('https://hooks.example.com/deliver')).status).toBeUndefined()
+    for (const sender of [webhookManageEventSender, inboundTestEventSender, accessChangedSender]) {
+      expect((await sender(inboundDelivery)).error).toBe('blocked')
+    }
+    expect(
+      (await attemptDigestDelivery('https://hooks.example.com/deliver')).status,
+    ).toBeUndefined()
   })
 
   it('refuses private literals without consulting DNS', async () => {
@@ -145,9 +159,9 @@ describe('a public destination still delivers', () => {
           url: `http://hooks.example.com:${port}/inbound`,
         }),
       ).toMatchObject({ status: 202 })
-      expect(
-        (await attemptDigestDelivery(`http://hooks.example.com:${port}/digest`)).status,
-      ).toBe(202)
+      expect((await attemptDigestDelivery(`http://hooks.example.com:${port}/digest`)).status).toBe(
+        202,
+      )
       expect(seen).toEqual([
         { method: 'POST', body: '{"event":"site.published"}' },
         { method: 'POST', body: '{}' },
@@ -156,5 +170,21 @@ describe('a public destination still delivers', () => {
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()))
     }
+  })
+})
+
+describe('every event sender in the class goes through the registered transport', () => {
+  it('uses the registered sender for each one', async () => {
+    const seen: string[] = []
+    setPinnedSender(async (url) => {
+      seen.push(url)
+      return new Response(null, { status: 204 })
+    })
+    expect((await siteEventSender(inboundDelivery)).status).toBe(204)
+    expect((await inboundWebhookSender(inboundDelivery)).status).toBe(204)
+    for (const sender of [webhookManageEventSender, inboundTestEventSender, accessChangedSender]) {
+      expect((await sender(inboundDelivery)).status).toBe(204)
+    }
+    expect(seen).toEqual(Array(5).fill(inboundDelivery.url))
   })
 })

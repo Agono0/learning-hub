@@ -2,6 +2,10 @@
  * POST /api/webhooks/inbound/:id/test : the owner's "does my rule hear it" button (WHK-007 UI).
  * Emits one `webhook.received` event with a marked synthetic payload, so a test never looks like
  * a sender's call: it writes no row in the idempotency ledger and does not touch last-call.
+ *
+ * The send goes through the registered address-pinned transport and is refused when none is
+ * registered, the same contract as the inbound delivery route: a stored destination is checked at
+ * connect time, not only by the host string.
  */
 import { z } from 'zod'
 import { dispatchEvent } from '@learning-hub/db/automation-engine'
@@ -11,15 +15,19 @@ import { publishEvent, type Sender } from '@learning-hub/db/webhook-delivery'
 import * as inboundWebhooksRepo from '@learning-hub/db/repos/inbound-webhooks'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { getPinnedSender } from '@/server/pinned-sender'
 
 const schema = z.object({ workspaceId: z.string().trim().min(1).max(200).optional() })
 
-const send: Sender = async (req) => {
+/** The sender the test delivery goes through. Exported so tests can drive it directly. */
+export const inboundTestEventSender: Sender = async (req) => {
   const started = Date.now()
+  const send = getPinnedSender()
+  if (!send) return { error: 'blocked', durationMs: Date.now() - started }
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), req.timeoutMs)
   try {
-    const res = await fetch(req.url, {
+    const res = await send(req.url, {
       method: 'POST',
       headers: req.headers,
       body: req.body,
@@ -28,8 +36,9 @@ const send: Sender = async (req) => {
     })
     return { status: res.status, durationMs: Date.now() - started }
   } catch (error) {
+    const name = error instanceof Error ? error.name : 'network'
     return {
-      error: error instanceof Error ? error.name : 'network',
+      error: name === 'AddressRefusedError' ? 'blocked' : name,
       durationMs: Date.now() - started,
     }
   } finally {
@@ -52,7 +61,7 @@ export const POST = withRoute(async (req: Request) => {
   const data = { endpointId: id, receivedAt, payload: { test: true } }
   const { eventId, delivered, failed, disabled } = await publishEvent(
     { workspaceId: workspace, type: 'webhook.received', data },
-    { send, ownHosts: [new URL(req.url).hostname] },
+    { send: inboundTestEventSender, ownHosts: [new URL(req.url).hostname] },
   )
   try {
     await dispatchEvent(
