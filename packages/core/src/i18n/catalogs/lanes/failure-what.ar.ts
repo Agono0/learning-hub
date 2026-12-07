@@ -166,4 +166,5 @@ export const ar: Record<string, string> = {
   'failure.what.unscheduledTasks': 'المهام غير المجدولة',
   'failure.what.examCertificate': 'شهادة الامتحان',
   'failure.what.printSet': 'إعدادات الطباعة',
+  'failure.what.onlineIdentity': 'هويتك على الإنترنت',
 }

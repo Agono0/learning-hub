@@ -13,6 +13,10 @@ registerLaneCatalogs({
     "failure.what.calendarFeed": "your calendar feed",
     "failure.what.calendarPauses": "your calendar pauses",
     "failure.what.encryptionSetting": "your encryption setting",
+<<<<<<< HEAD
     "failure.what.settings": "your settings",
+=======
+    "failure.what.onlineIdentity": "your online identity",
+>>>>>>> a9ae81bd8 (fix(web): a failed identity read can no longer save its defaults)
   },
 })

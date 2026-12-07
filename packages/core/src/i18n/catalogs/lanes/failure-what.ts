@@ -166,4 +166,5 @@ export const en: Record<string, string> = {
   'failure.what.unscheduledTasks': 'the unscheduled tasks',
   'failure.what.examCertificate': 'your exam certificate',
   'failure.what.printSet': 'the print set',
+  'failure.what.onlineIdentity': 'your online identity',
 }
