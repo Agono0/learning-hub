@@ -7,12 +7,16 @@
  * a merge:
  *   npx tsx scripts/check-migration-order.ts
  */
-import { resolve } from 'node:path'
-import { migrationFileIds } from './lib/migration-file-ids.mjs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 async function main() {
+  // Loaded with a dynamic import: the module reads TypeScript with a top-level await, and a static
+  // import pulls that into this file's CommonJS transform, which cannot compile it
+  // (ERR_REQUIRE_ASYNC_MODULE).
+  const { migrationFileIds } = await import('./lib/migration-file-ids.mjs')
   const { checked, findings } = migrationFileIds(
-    resolve(__dirname, '../packages/db/src/migrations'),
+    resolve(dirname(fileURLToPath(import.meta.url)), '../packages/db/src/migrations'),
   )
   if (findings.length || checked === 0) {
     for (const finding of findings)
