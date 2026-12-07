@@ -21,6 +21,13 @@ const req = (body: unknown) =>
 const view = async (id: number) =>
   (await (await R.GET(new Request(`http://x/api?courseId=${id}`))).json()) as {
     view: { availability: { kind: string }; record: { state: string } | null }
+  }
+/**
+ * The roster is its own read: `?roster=1`, and the handler refuses it to anyone who is not course
+ * staff. The plain view is the caller's own enrolment, which is why it never carries the list.
+ */
+const roster = async (id: number) =>
+  (await (await R.GET(new Request(`http://x/api?courseId=${id}&roster=1`))).json()) as {
     learners: unknown[]
   }
 
@@ -101,7 +108,7 @@ describe('a course by approval', () => {
         .state,
     ).toBe('requested')
     expect((await view(id)).view.availability).toEqual({ kind: 'pending' })
-    expect((await view(id)).learners).toHaveLength(1)
+    expect((await roster(id)).learners).toHaveLength(1)
     expect((await R.POST(req({ action: 'approve', courseId: id, userId: OWNER }))).status).toBe(200)
     expect((await view(id)).view.record!.state).toBe('active')
   })
