@@ -17,6 +17,12 @@ export interface PlanStoredBlock {
   examId?: number | null
   label: string
   source?: string
+  /**
+   * The slot this block was moved out of, `date:startMinute` (#5598). Carried through the reschedule
+   * model unchanged: a block the learner moved stays the learner's block wherever a later re-place
+   * puts it, so the slot it came from is still the one a template rebuild must not fill again.
+   */
+  movedFrom?: string | null
   /** How the block went (F13): null or absent reads as planned. */
   status?: string | null
   /** Seconds banked by a session that ended early. */
@@ -94,6 +100,7 @@ export function rowsToStored(
       examId: meta.examId ?? null,
       label: meta.label,
       source: meta.source ?? 'study-plan',
+      movedFrom: meta.movedFrom ?? null,
       status: sameSlot ? (meta.status ?? null) : null,
       partialSeconds: sameSlot ? (meta.partialSeconds ?? null) : null,
       actualSeconds: sameSlot ? (meta.actualSeconds ?? null) : null,

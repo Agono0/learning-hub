@@ -102,6 +102,7 @@ function dayBlocks(day: string): PlanStoredBlock[] {
     examId: b.examId,
     label: b.label,
     source: b.source,
+    movedFrom: b.movedFrom,
   }))
 }
 

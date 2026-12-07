@@ -89,7 +89,7 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ ok: true, dryRun: true, from, to, ...placement })
   }
 
-  const stored = replacePlannedBlocks(placement.blocks, { from, to })
+  const stored = replacePlannedBlocks(placement.blocks, { from, to }, { preserveMoved: true })
   return Response.json({ ok: true, dryRun: false, from, to, ...placement, stored })
 })
 

@@ -71,6 +71,7 @@ export const POST = withRoute(async (req: Request) => {
       examId: r.examId,
       label: r.label,
       source: r.source,
+      movedFrom: r.movedFrom,
     }),
   )
   const items = blocksToItems(stored, body.today)

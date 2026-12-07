@@ -314,6 +314,15 @@ export const plannedBlocks = table(
      * made last time instead of adding a second one.
      */
     sourceUid: text('source_uid'),
+    /**
+     * `date:startMinute` of the slot this block left when the learner moved it to another day (#5598),
+     * or null for a block still where it was placed. Set once, on the first move across days, and kept
+     * from then on. A rebuild of the week keeps a block that has it and drops the template placement
+     * for the slot it names, which is what stops the template from putting a second copy back where the
+     * learner moved the block out of. Nullable with no default: every existing row keeps today's
+     * behaviour, where a rebuild replaces the week from the template.
+     */
+    movedFrom: text('moved_from'),
     /** How the block went (F13): null reads as planned; 'in-progress', 'done' and the like are set by write-back. */
     status: text('status'),
     /** Seconds banked on the block by a session that ended early. Null = none. */

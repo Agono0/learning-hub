@@ -12,7 +12,7 @@
  * - the zone that produced that day key is recorded on the row, and the device's own offset is
  *   recorded beside it for diagnosis only (PLN-275). A device offset never moves a day.
  */
-import { and, asc, eq, gte, isNotNull, isNull, lte, sql } from 'drizzle-orm'
+import { and, asc, eq, gte, inArray, isNotNull, isNull, lte, notInArray, sql } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
 import { focusSessionRecords, plannedBlocks, type PlannedBlockRow } from '../schema'
@@ -27,6 +27,11 @@ const NO_STATE: BlockState = { status: null, partialSeconds: null, actualSeconds
 
 function stateKey(date: string, startMinute: number): string {
   return `${date}|${startMinute}`
+}
+
+/** The slot a moved block records it came from, and the key a template placement is matched against. */
+function slotKey(date: string, startMinute: number): string {
+  return `${date}:${startMinute}`
 }
 
 /** One block to store: the shape `placeWeeklyPlan` returns. */
@@ -46,6 +51,22 @@ export interface PlannedBlockInput {
   examId?: number | null
   label: string
   source?: string
+  /**
+   * The slot this block was moved out of (`date:startMinute`), carried so a re-place that hands the
+   * stored rows back keeps the learner's move (#5598). Absent or null for a block still where it was
+   * placed; written straight through to the row.
+   */
+  movedFrom?: string | null
+}
+
+export interface ReplacePlannedBlocksOptions {
+  db?: LearningHubDB
+  /**
+   * Keep the blocks the learner moved to another day where they were put (#5598). Set by a caller
+   * that places from the saved plan, which cannot know about a move; off by default, which is the
+   * behaviour every existing caller had.
+   */
+  preserveMoved?: boolean
 }
 
 /**
@@ -61,16 +82,37 @@ export interface PlannedBlockInput {
  * another date, keeps its time but loses its state and reads as planned again, on purpose: the
  * minutes that were focused belong to the slot they were focused in. State is never carried
  * across dates.
+ *
+ * A block the learner moved to another day (`moved_from` set, #5598) is the one thing a template
+ * rebuild does not own, so a caller placing from the plan passes `preserveMoved`: that row is left
+ * out of the delete and left where the learner put it, and the placement for the slot it came from
+ * is dropped instead, so the week comes back with one copy of the block rather than one at the
+ * origin and one where it was moved to. Two slots are then never placed into: the origin a moved
+ * block names, and the slot it now occupies. A re-place that hands the stored rows back (rebalance,
+ * reschedule) leaves the option off, because it already holds the moved row and re-places it itself;
+ * it carries `movedFrom` through the row instead, so the marker survives its own write. The origin a
+ * moved block names is also honoured when the block itself has left the range (moved to another
+ * week), so a rebuild does not put a second copy back in a week the block has left.
  */
 export function replacePlannedBlocks(
   blocks: readonly PlannedBlockInput[],
   range: { from: string; to: string },
-  opts: { db?: LearningHubDB } = {},
+  opts: ReplacePlannedBlocksOptions = {},
 ): { deleted: number; created: number } {
   return withTransaction((tx) => {
     const inRange = and(gte(plannedBlocks.date, range.from), lte(plannedBlocks.date, range.to))
+    const preserve = opts.preserveMoved === true
     const kept = new Map<string, BlockState>()
+    /** Ids of the blocks the learner moved here: the rebuild leaves them where they were put. */
+    const preserved: number[] = []
+    /** Slots the template may not place into: where a moved block came from, and where it now sits. */
+    const occupied = new Set<string>()
     for (const row of tx.select().from(plannedBlocks).where(inRange).all()) {
+      if (preserve && row.movedFrom != null) {
+        preserved.push(row.id)
+        occupied.add(row.movedFrom)
+        occupied.add(slotKey(row.date, row.startMinute))
+      }
       if (row.status == null && row.partialSeconds == null && row.actualSeconds == null) continue
       kept.set(stateKey(row.date, row.startMinute), {
         status: row.status,
@@ -78,13 +120,32 @@ export function replacePlannedBlocks(
         actualSeconds: row.actualSeconds,
       })
     }
-    const deleted = tx
-      .delete(plannedBlocks)
-      .where(and(gte(plannedBlocks.date, range.from), lte(plannedBlocks.date, range.to)))
-      .run()
+    if (preserve && blocks.length) {
+      // A moved row can sit outside this range (the learner moved it to another week) while the slot it
+      // came from is inside it. Those are found by origin, so the plan does not place a second copy in a
+      // week the block has left.
+      const origins = tx
+        .select({ movedFrom: plannedBlocks.movedFrom })
+        .from(plannedBlocks)
+        .where(
+          inArray(
+            plannedBlocks.movedFrom,
+            blocks.map((b) => slotKey(b.date, b.startMinute)),
+          ),
+        )
+        .all()
+      for (const row of origins) if (row.movedFrom != null) occupied.add(row.movedFrom)
+    }
+    const deleted = preserved.length
+      ? tx
+          .delete(plannedBlocks)
+          .where(and(inRange, notInArray(plannedBlocks.id, preserved)))
+          .run()
+      : tx.delete(plannedBlocks).where(inRange).run()
     const removed = deleted?.changes ?? 0
-    if (!blocks.length) return { deleted: removed, created: 0 }
-    const rows = blocks.map((b) => ({
+    const placements = blocks.filter((b) => !occupied.has(slotKey(b.date, b.startMinute)))
+    if (!placements.length) return { deleted: removed, created: 0 }
+    const rows = placements.map((b) => ({
       ...(kept.get(stateKey(b.date, b.startMinute)) ?? NO_STATE),
       date: b.date,
       planningZone: b.planningZone ?? null,
@@ -96,6 +157,7 @@ export function replacePlannedBlocks(
       examId: b.examId ?? null,
       label: b.label,
       source: b.source ?? 'study-plan',
+      movedFrom: b.movedFrom ?? null,
     }))
     tx.insert(plannedBlocks).values(rows).run()
     return { deleted: removed, created: rows.length }
@@ -171,6 +233,12 @@ export function setPlannedBlockStatus(
  * write onto a block that is already there. State is deliberately not cleared here: a block that
  * already has time on it is the caller's to refuse, because state never travels across dates.
  *
+ * A move to another day also records where the block came from, once (#5598): `moved_from` holds the
+ * `date:startMinute` of the slot it left, a second move keeps the first value, and a rebuild of the
+ * week keeps the block where the learner put it instead of re-placing its origin from the template.
+ * A move within the same day records nothing, because the template places by day and start minute
+ * and the row it would re-create is already refused by that index.
+ *
  * Returns the row after the write, or null when the block is gone (nothing is created).
  */
 export function movePlannedBlock(
@@ -185,6 +253,9 @@ export function movePlannedBlock(
       date: to.date,
       startMinute: to.startMinute,
       endMinute: to.endMinute,
+    }
+    if (to.date !== before.date) {
+      set.movedFrom = before.movedFrom ?? slotKey(before.date, before.startMinute)
     }
     tx.update(plannedBlocks).set(set).where(eq(plannedBlocks.id, id)).run()
     return { ...before, ...set }

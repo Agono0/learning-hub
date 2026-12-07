@@ -4405,6 +4405,7 @@ CREATE TABLE IF NOT EXISTS `planned_blocks` (
   `label` text NOT NULL,
   `source` text NOT NULL DEFAULT 'study-plan',
   `source_uid` text,
+  `moved_from` text,
   `status` text,
   `partial_seconds` integer,
   `actual_seconds` integer,

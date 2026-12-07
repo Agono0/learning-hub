@@ -475,6 +475,7 @@ import { primingSessionsMigration } from './755-priming-sessions'
 import { captureAddressFormatMigration } from './756-capture-address-format'
 import { deckNamePerWorkspaceMigration } from './757-deck-name-per-workspace'
 import { scenesWorkspaceDimensionMigration } from './760-scenes-workspace-dimension'
+import { plannedBlockMovedFromMigration } from './762-planned-block-moved-from'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1152,6 +1153,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // already held them, so this takes the number the integration lead allocated. Step 1 of two; NOT
   // NULL needs every function in `repos/scenes.ts` to take a required scope first.
   scenesWorkspaceDimensionMigration,
+  // One nullable `moved_from` on `planned_blocks`: the slot a block left when the learner moved it
+  // to another day, so a rebuild of the week keeps the block where it was put instead of placing a
+  // second copy at the origin (#5598). Additive and nullable; existing rows keep today's behaviour.
+  plannedBlockMovedFromMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
