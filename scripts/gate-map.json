@@ -1998,7 +1998,7 @@
     },
     {
       "name": "check:touch-targets",
-      "command": "tsx scripts/check-touch-targets.mjs",
+      "command": "node scripts/check-touch-targets.mjs",
       "groups": [
         "members"
       ],
@@ -2010,7 +2010,7 @@
     },
     {
       "name": "check:touch-targets:test",
-      "command": "tsx --test scripts/check-touch-targets.test.mjs",
+      "command": "node --test scripts/check-touch-targets.test.mjs",
       "groups": [
         "members"
       ],
