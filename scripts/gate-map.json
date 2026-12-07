@@ -723,7 +723,7 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "762255b3e39aef901e33f9138b09215b09068e0eb7a608d75447c4265f697c81",
+      "sha256": "90381020fcee54cdd8bd5988b0e8c6bc05c3a217ff00ef31bbd074a9a6bbbabe",
       "directScriptReferences": [
         "check:land-ready"
       ]
@@ -913,7 +913,7 @@
     },
     {
       "path": "scripts/check-source-literals.mjs",
-      "sha256": "3afa41cc7d623aacabdd360fbb6d1019e9f9c6dbf67e960dfb7601f5214594c9",
+      "sha256": "3add46c9aa19606d315b9fbe85fd63b2e6a9ad7134f19bed0c4cfb4a4c90ea31",
       "directScriptReferences": [
         "check:source-literals"
       ]
