@@ -223,7 +223,7 @@
       "aggregate": {
         "path": "routes",
         "unit": "bytes",
-        "recorded": 262120039,
+        "recorded": 258936795,
         "note": "The sum of the 294 recorded rows: the total eager bytes this baseline says the tree loads. check-route-bytes.mjs compares the measured total against the pinned total when the file has one and against this sum otherwise, and a row that moves without the total moving is the failure #3987 describes."
       }
     },
