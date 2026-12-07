@@ -4,7 +4,7 @@ What the app records about itself, what a host answers when someone asks
 whether it is working, and how a build says which build it is. The code lives in
 `packages/core/src/observability`, `packages/core/src/health`,
 `packages/core/src/release`, `packages/core/src/flags` and
-`packages/core/src/test-health`. Spec: `docs/product-spec/22-observability-testing-release`.
+`packages/core/src/test-health`. Spec: `docs/spec-inventory.md`.
 
 ## Events
 
