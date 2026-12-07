@@ -87,11 +87,12 @@
       "quantity": "mutating route-methods whose generated policy is 'refuse'",
       "unit": "mutating",
       "shape": "mutating",
-      "count": 3,
+      "count": 0,
       "measuredBy": "scripts/check-key-route-ratchet.mjs",
       "command": "node scripts/check-key-route-ratchet.mjs",
       "measured": "2026-12-07",
-      "compared": "per-entry"
+      "compared": "per-entry",
+      "note": "0 at c98cb4e8d: the three pairs the file held left the tree because other lanes bounded them, and the one pair that arrived - the public form submit - is a bound now that it refuses a key through `refuseApiKey`, so the baseline was written down to zero rather than left holding three phantom allowances."
     },
     "scripts/knip-baseline.json": {
       "quantity": "unused files, exports, types, duplicates and dependencies, with the accepted ceiling per category",
