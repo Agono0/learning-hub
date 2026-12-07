@@ -399,7 +399,7 @@ export function PlatformCapabilitiesPanel() {
                 className="w-72 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 text-sm"
                 value={markup}
                 onChange={(event) => setMarkup(event.target.value)}
-                lang="en" aria-label="Markup to paste"
+                aria-label={t('c6.platform.capabilities.markup.aria')}
               />
             </Bench>
           ) : null}

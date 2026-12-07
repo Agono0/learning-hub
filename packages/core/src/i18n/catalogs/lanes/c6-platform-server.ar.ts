@@ -71,7 +71,9 @@ export const ar: Record<string, string> = {
   'c6.platform.capabilities.text.aria': 'النص المراد فحصه',
   'c6.platform.links.link.aria': 'الرابط المراد فحصه',
   'c6.platform.capabilities.typedTime.aria': 'الوقت المكتوب',
+  'c6.platform.capabilities.markup.aria': 'الترميز المراد لصقه',
 }
+
 
 
 

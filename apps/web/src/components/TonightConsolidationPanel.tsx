@@ -216,7 +216,7 @@ export function TonightConsolidationPanel({
               value={maxAcousticDba}
               onChange={(e) => setMaxAcousticDba(Number(e.target.value))}
               className="w-full accent-(--ac-strong)"
-              lang="en" aria-label="Maximum acoustic dBa"
+              aria-label={t('l11b.consolidation.maxDb.aria')}
             />
           </label>
         </div>
