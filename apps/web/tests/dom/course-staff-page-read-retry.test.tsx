@@ -15,6 +15,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { en as failureWhatEn } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+import { expectArabicFailure } from '../support/arabic-failure'
+import { primeLocale } from '../support/render-in-locale'
 
 const h = vi.hoisted(() => ({ courses: vi.fn() }))
 
@@ -51,6 +53,19 @@ afterEach(() => {
 })
 
 describe('the staff frame course list', () => {
+  it('says the failed course list in Arabic, on the rendered text', async () => {
+    window.localStorage.setItem('language.locale', JSON.stringify('ar'))
+    try {
+      h.courses.mockRejectedValue(new Error('offline'))
+      mount()
+      const notice = await screen.findByTestId('localized-load-failure')
+      expectArabicFailure(notice, 'course list read')
+    } finally {
+      window.localStorage.removeItem('language.locale')
+      primeLocale('en')
+    }
+  })
+
   it('names the course staff and retries that read', async () => {
     h.courses.mockRejectedValue(new Error('offline'))
     mount()

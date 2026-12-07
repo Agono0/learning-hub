@@ -34,6 +34,8 @@ import { ReadingEmptyState } from '../../src/components/reading/ReadingEmptyStat
 import { FIRST_READ_KEY, parseFirstRead } from '@learning-hub/core/firstread/state'
 import { LEGACY_EN as en_legacy } from '@learning-hub/core/i18n/catalogs/legacy-en'
 import { en as en_s5_reading_welcome } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-welcome'
+import { expectArabicFailure } from '../support/arabic-failure'
+import { primeLocale } from '../support/render-in-locale'
 
 function page() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -220,17 +222,18 @@ describe('welcome page', () => {
     // The rendered text, not the key: a failure state is where an untranslated string is most likely
     // and least excusable, and a key that resolves to nothing still passes a key-exists assertion.
     lang.current = 'ar'
+    // A client render reads the stored locale from storage, not from the server-side priming the
+    // renderInLocale helper does, so this is the one place the storage itself is the input.
     window.localStorage.setItem('language.locale', JSON.stringify('ar'))
     get.mockRejectedValueOnce({})
     page()
     const failed = await screen.findByTestId('localized-load-failure')
-    const text = failed.textContent ?? ''
-    expect(text).toContain(ar['wlc.library.what'])
-    expect(/[\u0621-\u064A]/.test(text)).toBe(true)
-    expect(/[A-Za-z]{3,}/.test(text)).toBe(false)
-    expect(text).not.toContain('wlc.')
-    expect(text).not.toContain('s4.')
-    expect(/[\u0621-\u064A]/.test(within(failed).getByRole('button').textContent ?? '')).toBe(true)
+    expect(failed.textContent).toContain(ar['wlc.library.what'])
+    expectArabicFailure(failed, 'library read')
+    // The settings store caches the first read for the life of the process: put it back, or every
+    // later test in this file renders Arabic.
+    window.localStorage.removeItem('language.locale')
+    primeLocale('en')
   })
 
   it('renders in Arabic, right to left, with the Arabic sample', () => {

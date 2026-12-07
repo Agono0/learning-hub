@@ -11,6 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { en as failureWhatEn } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+import { expectArabicFailure } from '../support/arabic-failure'
+import { primeLocale } from '../support/render-in-locale'
 
 const h = vi.hoisted(() => ({ apiGet: vi.fn(), apiSend: vi.fn(async () => ({ ok: true })) }))
 
@@ -35,6 +37,20 @@ beforeEach(() => {
 afterEach(() => cleanup())
 
 describe('library panels when their read fails', () => {
+  it('says the failed read in Arabic, on the rendered text', async () => {
+    // The shared notice is the same component in every language, so the Arabic it paints is only
+    // proven by rendering it: a key would pass every catalog gate and still reach the reader.
+    window.localStorage.setItem('language.locale', JSON.stringify('ar'))
+    try {
+      mount(<GovernanceChecklistPanel />)
+      const notice = await screen.findByTestId('localized-load-failure')
+      expectArabicFailure(notice, 'governance checklist read')
+    } finally {
+      window.localStorage.removeItem('language.locale')
+      primeLocale('en')
+    }
+  })
+
   it('GovernanceChecklistPanel names the checklist it could not read and retries it', async () => {
     mount(<GovernanceChecklistPanel />)
     const notice = await screen.findByTestId('localized-load-failure')
