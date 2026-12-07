@@ -38,7 +38,7 @@ export const ar: Record<string, string> = {
   'interference.drills.heading':
     'التدريبات في آخر {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'interference.drills.row':
-    '#{a} و#{b}: {correct} من {total} صحيحة ({accuracy}) خلال {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
+    '#{a} و#{b}: {correct} من {total, plural, zero {لا إجابات صحيحة} one {إجابة واحدة صحيحة} two {إجابتين صحيحتين} few {# إجابات صحيحة} many {# إجابة صحيحة} other {# إجابة صحيحة}} ({accuracy}) خلال {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
 
   'interference.kind.same-cue-different-target': 'السؤال نفسه، إجابات مختلفة',
   'interference.kind.same-target-different-cue': 'أسئلة مختلفة، الإجابة نفسها',

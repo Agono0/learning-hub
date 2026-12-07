@@ -12,7 +12,8 @@ export const ar: Record<string, string> = {
     '{kb} ك.ب في {files, plural, zero {لا ملفات} one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}}',
   'l11d.publish.languages': 'اللغات',
   'l11d.publish.noteLabel': 'ما الذي تغيّر',
-  'l11d.publish.noteHint': '{count} من {limit} حرفًا. يقرأ المتعلّمون هذا في سجل التغييرات.',
+  'l11d.publish.noteHint':
+    '{count, plural, zero {لا شيء} one {واحد} two {اثنان} few {#} many {#} other {#}} من {limit, plural, zero {لا أحرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}. يقرأ المتعلّمون هذا في سجل التغييرات.',
   'l11d.publish.handle': 'معرّفك',
   'l11d.publish.visibility': 'من يستطيع التثبيت',
   'l11d.publish.visibility.invite': 'يستطيع التثبيت من لديه دعوة فقط.',

@@ -19,7 +19,8 @@ export const ar: Record<string, string> = {
   's61.coherence.protocol.calm_parasympathetic': 'تنشيط مبهمي مهدّئ',
   's61.coherence.protocol.box_focus': 'تركيز الصندوق التكتيكي',
   's61.coherence.protocol.energizing_gamma': 'إيقاع جاما المنبّه',
-  's61.coherence.breaths-per-minute': '{n} نفس/دقيقة',
+  's61.coherence.breaths-per-minute':
+    '{n, plural, zero {لا أنفاس/دقيقة} one {نفس واحد/دقيقة} two {نفسان/دقيقة} few {# أنفاس/دقيقة} many {# نفسًا/دقيقة} other {# نفس/دقيقة}}',
 
   's61.coherence.phase.inhale': 'شهيق',
   's61.coherence.phase.hold': 'احبس',

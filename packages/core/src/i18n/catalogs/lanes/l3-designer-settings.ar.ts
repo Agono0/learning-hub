@@ -554,11 +554,13 @@ export const ar: Record<string, string> = {
   'notif.save': 'احفظ التفضيلات',
   'notif.unsaved': 'تغييرات غير محفوظة',
   'notif.channel.capture_waiting.title': 'التقاطات في الانتظار',
-  'notif.channel.capture_waiting.description': 'عدد عندما تنتظر التقاطات مشتركة الإرسال، أو عندما يتعذّر إرسال مشاركة.',
+  'notif.channel.capture_waiting.description':
+    'عدد عندما تنتظر التقاطات مشتركة الإرسال، أو عندما يتعذّر إرسال مشاركة.',
   'notif.channel.course_announcement.title': 'إعلانات الدورة',
   'notif.channel.course_announcement.description': 'رسالة من معلّم إلى كل المسجّلين في دورة تأخذها.',
   'notif.channel.billing_renewal.title': 'مواعيد الاشتراك',
-  'notif.channel.billing_renewal.description': 'موعد التجديد قبل الخصم، وتذكيرا التجربة، والاستئناف بعد الإيقاف، ونهاية الفترة الملغاة.',
+  'notif.channel.billing_renewal.description':
+    'موعد التجديد قبل الخصم، وتذكيرا التجربة، والاستئناف بعد الإيقاف، ونهاية الفترة الملغاة.',
   'notif.channel.collab_mention.title': 'الإشارات إليك',
   'notif.channel.collab_mention.description': 'شخص يذكرك في تعليق على صفحة تستطيع قراءتها.',
   'notif.channel.collab_reply.title': 'ردود التعليقات',
@@ -2040,7 +2042,8 @@ export const ar: Record<string, string> = {
   'boards.column.q2': 'ظبّط ميعادها (مهمة)',
   'boards.column.q3': 'خلصها بسرعة (مستعجلة)',
   'boards.column.q4': 'يوم من الأيام أو ارميها',
-  'boards.column.aria': 'عمود {column}، {count} مهمة',
+  'boards.column.aria':
+    'عمود {column}، {count, plural, zero {لا مهام} one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمة} other {# مهمة}}',
   'diagnostics.duplicates.unchecked.reason.acceptedAnswer':
     'لا يوجد جدول يحمل إجابة لكل سؤال: كل عنصر يحتفظ بإجابته داخل مستند تمرينه',
   'diagnostics.duplicates.unchecked.reason.unknown':
@@ -2157,18 +2160,12 @@ export const ar: Record<string, string> = {
 
   // Every permission id has a title, so `usePermissionCopy.title` never falls back to the
   // English catalog: the readiness line and the Permission Center both list these by id.
-  'permission.notifications.title':
-    'الإشعارات',
-  'permission.push.title':
-    'إشعارات الويب (المتصفح، والتطبيق مغلق)',
-  'permission.exact_alarms.title':
-    'المنبهات الدقيقة (أندرويد)',
-  'permission.battery_optimization.title':
-    'بطارية بلا قيود (أندرويد)',
-  'permission.local_network.title':
-    'الشبكة المحلية (آبل)',
-  'permission.nearby_devices.title':
-    'الأجهزة القريبة (أندرويد)',
+  'permission.notifications.title': 'الإشعارات',
+  'permission.push.title': 'إشعارات الويب (المتصفح، والتطبيق مغلق)',
+  'permission.exact_alarms.title': 'المنبهات الدقيقة (أندرويد)',
+  'permission.battery_optimization.title': 'بطارية بلا قيود (أندرويد)',
+  'permission.local_network.title': 'الشبكة المحلية (آبل)',
+  'permission.nearby_devices.title': 'الأجهزة القريبة (أندرويد)',
   'notif.channel.achievement.description': 'احتفل بسلاسل الأيام والشارات والمعالم.',
   'notif.channel.achievement.title': 'الإنجازات',
   'notif.channel.break_complete.description': 'ينبهك للعودة عند انتهاء استراحة مجدولة.',
@@ -2246,22 +2243,40 @@ export const ar: Record<string, string> = {
   'notifications.channel.streak_saver.description': 'ينبّهك قبل انقطاع السلسلة',
   'notifications.channel.streak_saver.maxFrequency': 'مرة واحدة يوميًا كحد أقصى',
   'notifications.channel.streak_saver.offConsequence': 'لن تصلك تنبيهات قبل انقطاع السلسلة',
-  'notif.channel.focus_complete.description': 'يعمل لحظة اكتمال جلسة التركيز، حتى والتطبيق في الخلفية.',
-  'notif.channel.form_responses.description': 'ملخص (أو تنبيه لكل رد إن اخترت) عندما تصل ردود على نموذج لك.',
-  'notif.channel.idea_resurface.description': 'يعيد إظهار فكرة أو ملاحظة خبا ذكرها لإعادة النظر فيها عمدًا.',
-  'notif.channel.max_focus.description': 'يعمل عند تفعيل قفل التركيز الأقصى وعند فتحه: بالمؤقت أو رمز PIN أو البطارية أو العبث.',
-  'notifications.channel.billing_renewal.description': 'تاريخ التجديد قبل التحصيل، وتذكيرا التجربة، والاستئناف بعد الإيقاف، ونهاية الفترة الملغاة.',
-  'notifications.channel.billing_renewal.maxFrequency': 'تذكير واحد لكل تجديد، ورسالتان لكل تجربة، وإشعار واحد لكل إيقاف.',
-  'notifications.channel.billing_renewal.offConsequence': 'لن تعرف بموعد التحصيل إلا من سجلاتك أنت.',
-  'notifications.channel.capture_waiting.description': 'يخبرك بعدد اللقطات المشاركة المنتظرة للإرسال أو بتعذر إرسال إحداها',
-  'notifications.channel.capture_waiting.offConsequence': 'لن يتم إبلاغك بوجود لقطة مشاركة منتظرة أو بتعذر إرسالها',
-  'notifications.channel.collab_access_granted.description': 'يخبرك عندما تُمنح الوصول إلى صفحة أو مساحة عمل',
-  'notifications.channel.collab_access_removed.description': 'يخبرك عندما يُزال وصولك إلى صفحة أو مساحة عمل',
-  'notifications.channel.collab_mention.description': 'يخبرك عندما يشير إليك أحد في تعليق على صفحة يمكنك قراءتها',
-  'notifications.channel.collab_reply.description': 'يخبرك عندما يرد أحد في سلسلة تعليقات أنت طرف فيها',
-  'notifications.channel.collab_resolution.description': 'يخبرك عندما تُحل سلسلة تعليقات أنت طرف فيها أو يُعاد فتحها',
-  'notifications.channel.collab_resolution.offConsequence': 'لن يتم إبلاغك عندما تُحل سلاسل تعليقاتك أو يُعاد فتحها',
-  'notifications.channel.collab_review_request.offConsequence': 'لن يتم إبلاغك عندما يطلب منك أحد مراجعة صفحة',
-  'notifications.channel.course_announcement.description': 'يخبرك عندما ينشر المعلم رسالة في دورة أنت مسجل فيها',
-  'notifications.channel.course_announcement.offConsequence': 'تبقى الإعلانات ظاهرة في صفحة الدورة، لكن لن يصلك إشعار بها',
+  'notif.channel.focus_complete.description':
+    'يعمل لحظة اكتمال جلسة التركيز، حتى والتطبيق في الخلفية.',
+  'notif.channel.form_responses.description':
+    'ملخص (أو تنبيه لكل رد إن اخترت) عندما تصل ردود على نموذج لك.',
+  'notif.channel.idea_resurface.description':
+    'يعيد إظهار فكرة أو ملاحظة خبا ذكرها لإعادة النظر فيها عمدًا.',
+  'notif.channel.max_focus.description':
+    'يعمل عند تفعيل قفل التركيز الأقصى وعند فتحه: بالمؤقت أو رمز PIN أو البطارية أو العبث.',
+  'notifications.channel.billing_renewal.description':
+    'تاريخ التجديد قبل التحصيل، وتذكيرا التجربة، والاستئناف بعد الإيقاف، ونهاية الفترة الملغاة.',
+  'notifications.channel.billing_renewal.maxFrequency':
+    'تذكير واحد لكل تجديد، ورسالتان لكل تجربة، وإشعار واحد لكل إيقاف.',
+  'notifications.channel.billing_renewal.offConsequence':
+    'لن تعرف بموعد التحصيل إلا من سجلاتك أنت.',
+  'notifications.channel.capture_waiting.description':
+    'يخبرك بعدد اللقطات المشاركة المنتظرة للإرسال أو بتعذر إرسال إحداها',
+  'notifications.channel.capture_waiting.offConsequence':
+    'لن يتم إبلاغك بوجود لقطة مشاركة منتظرة أو بتعذر إرسالها',
+  'notifications.channel.collab_access_granted.description':
+    'يخبرك عندما تُمنح الوصول إلى صفحة أو مساحة عمل',
+  'notifications.channel.collab_access_removed.description':
+    'يخبرك عندما يُزال وصولك إلى صفحة أو مساحة عمل',
+  'notifications.channel.collab_mention.description':
+    'يخبرك عندما يشير إليك أحد في تعليق على صفحة يمكنك قراءتها',
+  'notifications.channel.collab_reply.description':
+    'يخبرك عندما يرد أحد في سلسلة تعليقات أنت طرف فيها',
+  'notifications.channel.collab_resolution.description':
+    'يخبرك عندما تُحل سلسلة تعليقات أنت طرف فيها أو يُعاد فتحها',
+  'notifications.channel.collab_resolution.offConsequence':
+    'لن يتم إبلاغك عندما تُحل سلاسل تعليقاتك أو يُعاد فتحها',
+  'notifications.channel.collab_review_request.offConsequence':
+    'لن يتم إبلاغك عندما يطلب منك أحد مراجعة صفحة',
+  'notifications.channel.course_announcement.description':
+    'يخبرك عندما ينشر المعلم رسالة في دورة أنت مسجل فيها',
+  'notifications.channel.course_announcement.offConsequence':
+    'تبقى الإعلانات ظاهرة في صفحة الدورة، لكن لن يصلك إشعار بها',
 }

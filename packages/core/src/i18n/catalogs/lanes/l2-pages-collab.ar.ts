@@ -106,7 +106,8 @@ export const ar: Record<string, string> = {
   'graph.path.type': 'نوع الرابط: {type}',
   'graph.path.same-page': 'الطرفان الصفحة نفسها.',
   'graph.path.not-connected': '{from} و{to} غير متصلتين.',
-  'graph.path.too-far': '{from} و{to} تفصلهما أكثر من {limit, plural, zero {صفر خطوة} one {خطوة واحدة} two {خطوتين} few {# خطوات} many {# خطوة} other {# خطوة}}.',
+  'graph.path.too-far':
+    '{from} و{to} تفصلهما أكثر من {limit, plural, zero {صفر خطوة} one {خطوة واحدة} two {خطوتين} few {# خطوات} many {# خطوة} other {# خطوة}}.',
   'graph.path.nearest-common': 'أقرب صفحة تشير إليها كلتاهما هي {title}.',
   'graph.path.failed': 'تعذر إيجاد المسار.',
   'graph.path.empty': 'اختر صفحتين لترى كيف تتصلان.',
@@ -152,7 +153,8 @@ export const ar: Record<string, string> = {
   'synthesis.failed': 'تعذر قراءة الاقتراحات.',
   'synthesis.failed-write': 'تعذر تغيير ذلك الزوج.',
   'graph.insights.title': 'رؤى الرسم',
-  'graph.insights.min-pages': 'تبدأ بطاقات الرؤى عند {min, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}.',
+  'graph.insights.min-pages':
+    'تبدأ بطاقات الرؤى عند {min, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}.',
   'graph.insights.quiet': 'الوضع الهادئ',
   'graph.insights.quiet-on': 'البطاقات متوقفة في الوضع الهادئ.',
   'graph.insights.empty': 'لا توجد بطاقات رؤى لهذا الرسم الآن.',
@@ -382,7 +384,8 @@ export const ar: Record<string, string> = {
   'links.type.all': 'كل الأنواع',
   'links.type.untyped': 'افتراضي',
   'links.type.change': 'نوع الرابط',
-  'links.type.related-count': '{count} مرتبطة',
+  'links.type.related-count':
+    '{count, plural, zero {لا روابط مرتبطة} one {رابط واحد مرتبط} two {رابطان مرتبطان} few {# روابط مرتبطة} many {# رابطًا مرتبطًا} other {# رابط مرتبط}}',
   'links.type.failed': 'تعذر تحميل أنواع الروابط.',
   'links.type.save-failed': 'لم يُحفظ نوع الرابط.',
   'links.context.label': 'سبب الربط',
@@ -412,7 +415,8 @@ export const ar: Record<string, string> = {
   'index.build.stalled': 'توقف البناء عند {pageId}',
   'index.build.estimate': 'نحو {seconds} ثانية لـ {pages} صفحة و{rows} صفًا',
   'diagnostics.rebuild': 'أعد بناء الفهرس',
-  'diagnostics.rebuild-progress': '{done} من {total} صفحة',
+  'diagnostics.rebuild-progress':
+    '{done} من {total, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}',
   'diagnostics.rebuild-done':
     'بُنيت {done} صفحة: {changed} متغيرة، {skipped} متجاوزة، {failed} فاشلة، {rows} صفًا.',
   'diagnostics.rebuild-failed': 'لم يكتمل إعادة البناء.',

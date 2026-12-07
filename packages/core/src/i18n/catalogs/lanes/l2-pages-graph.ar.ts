@@ -61,7 +61,8 @@ export const ar: Record<string, string> = {
   'graph.local.direction.out': 'روابط خارجة',
   'graph.local.direction.in': 'روابط واردة',
   'graph.local.refresh': 'تحديث',
-  'graph.local.counts': '{nodes, plural, zero {صفر ملاحظة} one {ملاحظة واحدة} two {ملاحظتين} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}} · {edges, plural, zero {صفر رابط} one {رابط واحد} two {رابطين} few {# روابط} many {# رابطًا} other {# رابط}}',
+  'graph.local.counts':
+    '{nodes, plural, zero {صفر ملاحظة} one {ملاحظة واحدة} two {ملاحظتين} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}} · {edges, plural, zero {صفر رابط} one {رابط واحد} two {رابطين} few {# روابط} many {# رابطًا} other {# رابط}}',
   'graph.local.hidden-neighbors':
     '{count, plural, zero {لا جيران آخرون مخفيون عند هذا العمق} one {جار آخر مخفي عند هذا العمق} two {جاران آخران مخفيان عند هذا العمق} few {# جيران آخرون مخفيون عند هذا العمق} many {# جارًا آخر مخفيًا عند هذا العمق} other {# جار آخر مخفي عند هذا العمق}}',
   'graph.local.too-large': 'هذه الجيرة كبيرة. تبقى المرشحات مفعلة ليبقى الرسم مقروءا.',
@@ -81,7 +82,8 @@ export const ar: Record<string, string> = {
   'graph.local.edit-groups': 'تحرير المجموعات',
   'graph.local.group-count':
     '{name}: {count, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}}',
-  'graph.local.filtered-count': '{count} من {total} باهتة',
+  'graph.local.filtered-count':
+    '{count, plural, zero {لا شيء} one {واحد} two {اثنان} few {#} many {#} other {#}} من {total, plural, zero {لا عناصر باهتة} one {عنصر واحد باهت} two {عنصرين باهتين} few {# عناصر باهتة} many {# عنصرًا باهتًا} other {# عنصر باهت}}',
   'graph.local.pinned': '(مثبتة)',
   'graph.local.degree':
     '{count, plural, zero {لا روابط} one {رابط واحد} two {رابطان} few {# روابط} many {# رابطًا} other {# رابط}}',
@@ -100,7 +102,8 @@ export const ar: Record<string, string> = {
   'graph.filter.property-key': 'اسم الخاصية',
   'graph.filter.add-condition': 'أضف شرطا',
   'graph.filter.remove-condition': 'احذف الشرط',
-  'graph.filter.cap': 'يحمل المرشح {cap, plural, zero {صفر شرط} one {شرط واحد} two {شرطين} few {# شروط} many {# شرطًا} other {# شرط}} على الأكثر.',
+  'graph.filter.cap':
+    'يحمل المرشح {cap, plural, zero {صفر شرط} one {شرط واحد} two {شرطين} few {# شروط} many {# شرطًا} other {# شرط}} على الأكثر.',
   'graph.filter.combine': 'الدمج',
   'graph.filter.combine.all': 'كل الشروط',
   'graph.filter.combine.any': 'أي شرط',
@@ -125,7 +128,8 @@ export const ar: Record<string, string> = {
   'graph.filter.op.atMost': 'على الأكثر',
   'graph.groups.title': 'المجموعات',
   'graph.groups.add': 'أضف مجموعة',
-  'graph.groups.cap': 'يحمل الرسم {cap, plural, zero {صفر مجموعة} one {مجموعة واحدة} two {مجموعتين} few {# مجموعات} many {# مجموعة} other {# مجموعة}} على الأكثر.',
+  'graph.groups.cap':
+    'يحمل الرسم {cap, plural, zero {صفر مجموعة} one {مجموعة واحدة} two {مجموعتين} few {# مجموعات} many {# مجموعة} other {# مجموعة}} على الأكثر.',
   'graph.groups.first-match': 'أول مجموعة مطابقة تلوّن العقدة.',
   'graph.groups.name': 'اسم المجموعة',
   'graph.groups.color': 'اللون',
@@ -177,7 +181,8 @@ export const ar: Record<string, string> = {
   'graph.presets.name': 'اسم الإعداد',
   'graph.presets.name-placeholder': 'سمّ هذا العرض',
   'graph.presets.save': 'احفظ الإعداد',
-  'graph.presets.cap': 'يمكنك الاحتفاظ بـ {cap, plural, zero {صفر إعداد} one {إعداد واحد} two {إعدادين} few {# إعدادات} many {# إعدادًا} other {# إعداد}} على الأكثر.',
+  'graph.presets.cap':
+    'يمكنك الاحتفاظ بـ {cap, plural, zero {صفر إعداد} one {إعداد واحد} two {إعدادين} few {# إعدادات} many {# إعدادًا} other {# إعداد}} على الأكثر.',
   'graph.presets.shared': 'مشترك',
   'graph.presets.default': 'افتراضي',
   'graph.presets.modified': 'معدّل',
@@ -265,7 +270,8 @@ export const ar: Record<string, string> = {
   'graph.history.continue': 'تابع التشغيل',
   'graph.history.play-reduced-motion': 'التشغيل متوقف مع تقليل الحركة؛ حرّك المنزلق يدويا.',
   'graph.history.load-failed': 'تعذرت قراءة التاريخ.',
-  'graph.history.counts': '{nodes, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} · {links, plural, zero {صفر رابط} one {رابط واحد} two {رابطين} few {# روابط} many {# رابطًا} other {# رابط}}',
+  'graph.history.counts':
+    '{nodes, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} · {links, plural, zero {صفر رابط} one {رابط واحد} two {رابطين} few {# روابط} many {# رابطًا} other {# رابط}}',
   'search.scope.label': 'ابحث في',
   // /search scope names (#2573)
   'search.scope.all': 'الكل',
@@ -439,7 +445,8 @@ export const ar: Record<string, string> = {
   'related.reason.pinned-one-way': 'مثبتة من هذه الصفحة',
   'related.reason.same-parent': 'ضمن الصفحة الأم نفسها',
   'related.reason.tags': 'تشترك في {tags}',
-  'related.reason.tags-more': 'تشترك في {tags} و{count} أخرى',
+  'related.reason.tags-more':
+    'تشترك في {tags} و{count, plural, zero {لا غيرها} one {واحدة أخرى} two {اثنتين أخريين} few {# أخريات} many {# أخرى} other {# أخرى}}',
   'related.retry': 'إعادة المحاولة',
   'related.section.linked-from': 'مرتبطة بهذه الصفحة',
   'related.section.links-to': 'ترتبط بها هذه الصفحة',
