@@ -591,7 +591,7 @@ describe('swept Arabic count messages', () => {
       'يصلح هذا ١١ صفًّا وجدها الفحص: ف. لا يمكن التراجع.',
     )
     expect(say('l7.review.setup.criterion.many', 2)).toBe('استدعاءان صحيحان متباعدان')
-    expect(say('designerPanels.widgets', 3)).toBe('3 عناصر')
+    expect(say('designerPanels.widgets', 3)).toBe('٣ عناصر')
   })
 
   it('agrees the noun in the nine batch-5 lanes at 1, 2, 3, 11 and 100', () => {
@@ -620,7 +620,7 @@ describe('swept Arabic count messages', () => {
     )
     expect(say('l11b.replace.ran', 2)).toBe('تم الاستبدال في بطاقتين')
     expect(say('studios.repr.cardsCount', 2)).toBe('بطاقتان')
-    expect(say('l6b.nav.slot.marks', 3, { n: 4, kind: 'x' })).toBe('الموضع 4: 3 علامات، أغلبها x')
+    expect(say('l6b.nav.slot.marks', 3, { n: 4, kind: 'x' })).toBe('الموضع 4: ٣ علامات، أغلبها x')
   })
 
   it('agrees the noun in the l6 lanes', () => {
@@ -635,33 +635,33 @@ describe('swept Arabic count messages', () => {
       'الأيام الأقدم من يومين مستبعدة. فهي تاريخ وليست عملًا.',
     )
     expect(say('l6.catchUp.older', 11, { days: 11 })).toBe(
-      'الأيام الأقدم من 11 يومًا مستبعدة. فهي تاريخ وليست عملًا.',
+      'الأيام الأقدم من ١١ يومًا مستبعدة. فهي تاريخ وليست عملًا.',
     )
     expect(say('l6.idle.autoEnded', 2, { minutes: 2 })).toBe(
       'انتهت هذه الجلسة تلقائيًا بعد دقيقتين دون إجابة.',
     )
     expect(say('l6.idle.autoEnded', 30, { minutes: 30 })).toBe(
-      'انتهت هذه الجلسة تلقائيًا بعد 30 دقيقة دون إجابة.',
+      'انتهت هذه الجلسة تلقائيًا بعد ٣٠ دقيقة دون إجابة.',
     )
     expect(say('l6.importUndo.errClosed', 7, { days: 7 })).toBe(
-      'انتهت مهلة التراجع عن هذا الاستيراد (7 أيام).',
+      'انتهت مهلة التراجع عن هذا الاستيراد (٧ أيام).',
     )
     expect(say('l6.deckOptions.maxIntervalHint', 4, { days: 4 })).toBe(
-      'يحدد أقصى مدة لتأجيل البطاقة. 4 أيام على الأقل، أو اتركه فارغًا.',
+      'يحدد أقصى مدة لتأجيل البطاقة. ٤ أيام على الأقل، أو اتركه فارغًا.',
     )
     expect(say('l6.deckOptions.errInterval', 4, { days: 4 })).toBe(
-      'أدخل 4 أيام على الأقل، أو اتركه فارغًا.',
+      'أدخل ٤ أيام على الأقل، أو اتركه فارغًا.',
     )
-    expect(say('l6.rules.preview', 20, { count: 20 })).toBe('معاينة على آخر 20 لقطة')
+    expect(say('l6.rules.preview', 20, { count: 20 })).toBe('معاينة على آخر ٢٠ لقطة')
     expect(say('l6.rules.previewNone', 2, { count: 2 })).toBe('لا قاعدة تلمس آخر لقطتين.')
-    expect(say('l6.rules.errTooLong', 200, { max: 200 })).toBe('اجعل القيم أقل من 200 حرف.')
-    expect(say('l6.rules.errLimit', 100, { limit: 100 })).toBe('بلغت حد 100 قاعدة.')
+    expect(say('l6.rules.errTooLong', 200, { max: 200 })).toBe('اجعل القيم أقل من ٢٠٠ حرف.')
+    expect(say('l6.rules.errLimit', 100, { limit: 100 })).toBe('بلغت حد ١٠٠ قاعدة.')
     expect(say('l6.rcopy.hlSkippedCap', 50, { count: 2, cap: 50 })).toBe(
-      'المستبعد: 2. الحد الأقصى 50 مسودة لكل إجراء.',
+      'المستبعد: 2. الحد الأقصى ٥٠ مسودة لكل إجراء.',
     )
-    expect(say('l6.savedSearch.namePlaceholder', 60, { max: 60 })).toBe('الاسم، حتى 60 حرفًا')
+    expect(say('l6.savedSearch.namePlaceholder', 60, { max: 60 })).toBe('الاسم، حتى ٦٠ حرفًا')
     expect(say('l6.savedSearch.errQueryLong', 200, { max: 200 })).toBe(
-      'هذا البحث أطول من أن يُحفظ (200 حرف كحد أقصى).',
+      'هذا البحث أطول من أن يُحفظ (٢٠٠ حرف كحد أقصى).',
     )
     expect(say('l6.rpage.youtubeHint', 1, { minutes: 1 })).toBe(
       'يستورد مسارات الترجمة مجمّعة في مقاطع مدتها دقيقة واحدة بطوابع زمنية جاهزة لـ SQ3R.',
@@ -670,7 +670,7 @@ describe('swept Arabic count messages', () => {
       'الحد: ≥لقاءين على ≥يومين',
     )
     expect(say('l6.rpage.ambientNote', 5, { encounters: 5, days: 3 })).toContain(
-      'عبر 5 جلسات متباعدة أو أكثر على ≥3 أيام مختلفة',
+      'عبر ٥ جلسات متباعدة أو أكثر على ≥٣ أيام مختلفة',
     )
   })
 
@@ -757,8 +757,8 @@ describe('swept Arabic count messages', () => {
       '١١ ملفًا ينتظر أطول مما يسمح به الطابور. لم يُشغَّل فحصه.',
     )
     expect(say('stepup.attempts', 2)).toBe('بقيت محاولتان قبل أن يُقفل هذا الإجراء.')
-    expect(say('health.count.reused', 3)).toBe('3 مكرّرة')
-    expect(say('health.count.old', 11)).toBe('11 قديمًا')
+    expect(say('health.count.reused', 3)).toBe('٣ مكرّرة')
+    expect(say('health.count.old', 11)).toBe('١١ قديمًا')
     expect(say('tokens.field.expiryOption', 2)).toBe('يومان')
     expect(say('tokens.expiry.days', 0)).toBe('انتهت المدة')
     expect(say('tokens.used.minutes', 0)).toBe('استُخدم الآن')
@@ -813,10 +813,10 @@ describe('swept Arabic count messages', () => {
       'تعذّرت جدولة ١١ بطاقةً (ربما حُذفت البطاقة؟)',
     )
     expect(say('s4l.audio-commute.gradeFailed', 100)).toBe(
-      'تعذّرت جدولة 100 بطاقة (ربما حُذفت البطاقة؟)',
+      'تعذّرت جدولة ١٠٠ بطاقة (ربما حُذفت البطاقة؟)',
     )
     expect(say('s4l.audio-commute.tmrQueued', 1)).toBe('أُضيفت بطاقة واحدة إلى إعادة النوم الليلة')
-    expect(say('s4l.audio-commute.tmrQueued', 100)).toBe('أُضيفت 100 بطاقة إلى إعادة النوم الليلة')
+    expect(say('s4l.audio-commute.tmrQueued', 100)).toBe('أُضيفت ١٠٠ بطاقة إلى إعادة النوم الليلة')
   })
   describe('batch 4: the review flow and deck study lane', () => {
     it('agrees the card noun through the review session', () => {
@@ -930,7 +930,7 @@ describe('swept Arabic count messages', () => {
     it('agrees the noun in a count of reviews, days and cards', () => {
       expect(
         say('contextVariability.audit.summary', 2, { reviews: 2, days: 3, inside: 40, spread: 12 }),
-      ).toBe('مراجعتان خلال 3 أيام، منها 40% داخل جلسة مسجّلة، وانتشار السياق 12%.')
+      ).toBe('مراجعتان خلال ٣ أيام، منها 40% داخل جلسة مسجّلة، وانتشار السياق 12%.')
       expect(
         say('contextVariability.audit.summary', 100, {
           reviews: 100,
@@ -938,7 +938,7 @@ describe('swept Arabic count messages', () => {
           inside: 40,
           spread: 12,
         }),
-      ).toBe('100 مراجعة خلال 100 يوم، منها 40% داخل جلسة مسجّلة، وانتشار السياق 12%.')
+      ).toBe('١٠٠ مراجعة خلال ١٠٠ يوم، منها 40% داخل جلسة مسجّلة، وانتشار السياق 12%.')
       expect(
         say('contextVariability.transfer.result', 2, {
           cards: 2,
@@ -950,9 +950,9 @@ describe('swept Arabic count messages', () => {
         }),
       ).toBe('في المنزل س، وخارجه ص. الفرق 3 (المدى 95% من 1 إلى 5)، على بطاقتين.')
       expect(say('contextVariability.rate.reviews', 2)).toBe('مراجعتان')
-      expect(say('contextVariability.rate.reviews', 11)).toBe('11 مراجعةً')
+      expect(say('contextVariability.rate.reviews', 11)).toBe('١١ مراجعةً')
       expect(say('contextVariability.goals.more', 2)).toBe('نحو مراجعتين إضافيتين ستجعله مألوفًا.')
-      expect(say('contextVariability.goals.more', 100)).toBe('نحو 100 مراجعة إضافية ستجعله مألوفًا.')
+      expect(say('contextVariability.goals.more', 100)).toBe('نحو ١٠٠ مراجعة إضافية ستجعله مألوفًا.')
       expect(
         say('contextVariability.bound.line', 2, {
           id: 'a1',
@@ -973,35 +973,35 @@ describe('swept Arabic count messages', () => {
         'تحتوي قائمة التحقق على عنصرين كحد أقصى.',
       )
       expect(say('designer.checklist.full', 11, { max: 11 })).toBe(
-        'تحتوي قائمة التحقق على 11 عنصرًا كحد أقصى.',
+        'تحتوي قائمة التحقق على ١١ عنصرًا كحد أقصى.',
       )
       expect(say('designer.checklist.full', 100, { max: 100 })).toBe(
-        'تحتوي قائمة التحقق على 100 عنصر كحد أقصى.',
+        'تحتوي قائمة التحقق على ١٠٠ عنصر كحد أقصى.',
       )
-      expect(say('designer.code.limit', 3, { max: 3 })).toBe('توقف عند 3 أحرف.')
-      expect(say('designer.code.limit', 11, { max: 11 })).toBe('توقف عند 11 حرفًا.')
+      expect(say('designer.code.limit', 3, { max: 3 })).toBe('توقف عند ٣ أحرف.')
+      expect(say('designer.code.limit', 11, { max: 11 })).toBe('توقف عند ١١ حرفًا.')
       expect(say('designer.footer.limit', 2, { max: 2 })).toBe('توقف عند حرفين.')
       expect(say('designer.links.full', 2, { max: 2 })).toBe(
         'يحتوي المكوّن على رابطين كحد أقصى. يبقى هذا الرابط كلمات.',
       )
       expect(say('designer.links.full', 3, { max: 3 })).toBe(
-        'يحتوي المكوّن على 3 روابط كحد أقصى. يبقى هذا الرابط كلمات.',
+        'يحتوي المكوّن على ٣ روابط كحد أقصى. يبقى هذا الرابط كلمات.',
       )
       expect(say('designer.long.full', 2, { max: 2 })).toBe('تحتوي الصفحة على بطاقتين كحد أقصى.')
       expect(say('designer.long.help', 2, { max: 2 })).toBe(
         'تُمرَّر الصفحة ككتلة واحدة وتتسع إلى بطاقتين كحد أقصى.',
       )
       expect(say('designer.long.help', 100, { max: 100 })).toBe(
-        'تُمرَّر الصفحة ككتلة واحدة وتتسع إلى 100 بطاقة كحد أقصى.',
+        'تُمرَّر الصفحة ككتلة واحدة وتتسع إلى ١٠٠ بطاقة كحد أقصى.',
       )
       expect(say('diagnostics.integrity.confirm.all', 11, { checks: 11 })).toBe(
-        'يشغّل هذا 11 عملية إصلاح دفعة واحدة ويغيّر صفوفا مخزنة. لا يمكن التراجع.',
+        'يشغّل هذا ١١ عملية إصلاح دفعة واحدة ويغيّر صفوفا مخزنة. لا يمكن التراجع.',
       )
       expect(say('pagesWs.snapCreated', 2)).toBe(
         'تم إنشاء لقطتين للملاحظات. تبقى الملاحظات هي المرجع.',
       )
       expect(say('pagesWs.snapCreated', 100)).toBe(
-        'تم إنشاء 100 لقطة للملاحظات. تبقى الملاحظات هي المرجع.',
+        'تم إنشاء ١٠٠ لقطة للملاحظات. تبقى الملاحظات هي المرجع.',
       )
     })
 
@@ -1082,16 +1082,16 @@ describe('swept Arabic count messages', () => {
       'الملاحظة تحمل حتى حرفين. ضع الباقي في البطاقة.',
     )
     expect(say('l11b.note.tooLong', 11, { max: 11 })).toBe(
-      'الملاحظة تحمل حتى 11 حرفًا. ضع الباقي في البطاقة.',
+      'الملاحظة تحمل حتى ١١ حرفًا. ضع الباقي في البطاقة.',
     )
     expect(say('l11b.note.tooLong', 100, { max: 100 })).toBe(
-      'الملاحظة تحمل حتى 100 حرف. ضع الباقي في البطاقة.',
+      'الملاحظة تحمل حتى ١٠٠ حرف. ضع الباقي في البطاقة.',
     )
     expect(say('l11b.versions.cap', 2, { cap: 2 })).toBe('يُحفظ آخر إصدارين. الأقدم يسقط.')
-    expect(say('l11b.versions.cap', 100, { cap: 100 })).toBe('يُحفظ آخر 100 إصدار. الأقدم يسقط.')
-    expect(say('l11b.selection.part.states', 11, { states: 11 })).toBe('11 بطاقة')
+    expect(say('l11b.versions.cap', 100, { cap: 100 })).toBe('يُحفظ آخر ١٠٠ إصدار. الأقدم يسقط.')
+    expect(say('l11b.selection.part.states', 11, { states: 11 })).toBe('١١ بطاقة')
     expect(say('l11b.goal.suggestion', 3, { days: 3, goal: 20 })).toBe(
-      'وسيطك في آخر 3 أيام هو 20 في اليوم. والرقم رقمك تختاره.',
+      'وسيطك في آخر ٣ أيام هو 20 في اليوم. والرقم رقمك تختاره.',
     )
   })
 })
