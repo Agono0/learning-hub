@@ -475,6 +475,24 @@ export const ar: Record<string, string> = {
     'فصّل التكيّف التكتيكي الدقيق الذي ستطبّقه في مرحلة التمهيد التالية...',
 
   // ---- Universal ingest and share wizard ----
+  'studios.ingest.heading': 'بيانات المصدر والنص الخام',
+  'studios.ingest.loadSample': 'حمّل مثال جاهز',
+  'studios.ingest.tab.youtube': 'نص الفيديو',
+  'studios.ingest.tab.pdf': 'بحث علمي / LaTeX',
+  'studios.ingest.tab.code': 'كود / صياغة',
+  'studios.ingest.tab.notes': 'Markdown ومذكرات مذاكرة',
+  'studios.ingest.rawLabel.youtube': 'نص الفيديو (VTT أو SRT أو توقيتات)',
+  'studios.ingest.rawLabel.pdf': 'نص البحث (تعريفات ونظريات ومعادلات LaTeX)',
+  'studios.ingest.rawLabel.code': 'الكود (دوال وواجهات وكلاسات)',
+  'studios.ingest.rawLabel.notes':
+    'مذكرات Markdown (عناوين وأسئلة وأجوبة وتعريفات بخط عريض وفراغات)',
+  'studios.ingest.extract': 'استخرج البطاقات واعملها',
+  'studios.ingest.selectAll': 'اختار الكل',
+  'studios.ingest.deselectAll': 'شيل الاختيار',
+  'studios.ingest.extracted':
+    '{n, plural, zero {مفيش بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
+  'studios.ingest.selected':
+    '{n, plural, zero {مفيش حاجة مختارة} one {واحدة مختارة} two {اتنين مختارين} few {# مختارين} many {# مختارة} other {# مختارة}}',
   'studios.ingest.formatLabel': 'صيغة المصدر',
   'studios.ingest.titleLabel': 'عنوان المصدر',
   'studios.ingest.titlePlaceholder': 'مثال: محاضرة ١ من CS229',

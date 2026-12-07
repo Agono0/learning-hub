@@ -502,6 +502,23 @@ export const en: Record<string, string> = {
     'Detail the exact tactical adaptation you will apply in the next Forethought phase...',
 
   // ---- Universal ingest and share wizard ----
+  'studios.ingest.heading': 'Source Details & Raw Input',
+  'studios.ingest.loadSample': 'Load Sample Material',
+  'studios.ingest.tab.youtube': 'Video Transcript',
+  'studios.ingest.tab.pdf': 'Academic Paper / LaTeX',
+  'studios.ingest.tab.code': 'Codebase / Syntax',
+  'studios.ingest.tab.notes': 'Markdown & Study Notes',
+  'studios.ingest.rawLabel.youtube': 'Video Transcript (VTT, SRT or timestamped cues)',
+  'studios.ingest.rawLabel.pdf': 'Paper Text (Definitions, Theorems, LaTeX equations)',
+  'studios.ingest.rawLabel.code': 'Source Code (Functions, Interfaces, Classes)',
+  'studios.ingest.rawLabel.notes':
+    'Markdown Notes (Headings, Q&A blocks, Bold definitions, Clozes)',
+  'studios.ingest.extract': 'Extract & Generate Flashcards',
+  'studios.ingest.selectAll': 'Select All',
+  'studios.ingest.deselectAll': 'Deselect All',
+  'studios.ingest.extracted':
+    '{n, plural, one {# card extracted} other {# cards extracted}}',
+  'studios.ingest.selected': '{n, plural, one {# card selected} other {# cards selected}}',
   'studios.ingest.formatLabel': 'Source format',
   'studios.ingest.titleLabel': 'Source Title',
   'studios.ingest.titlePlaceholder': 'e.g. CS229 Lecture 1',

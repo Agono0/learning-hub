@@ -280,10 +280,18 @@ export function UniversalIngestStudio() {
         value={media}
         onChange={handleMediaChange}
         items={[
-          { key: 'youtube', label: 'Video Transcript', icon: <Video className="h-4 w-4" /> },
-          { key: 'pdf', label: 'Academic Paper / LaTeX', icon: <FileText className="h-4 w-4" /> },
-          { key: 'code', label: 'Codebase / Syntax', icon: <Code2 className="h-4 w-4" /> },
-          { key: 'notes', label: 'Markdown & Study Notes', icon: <BookOpen className="h-4 w-4" /> },
+          {
+            key: 'youtube',
+            label: t('studios.ingest.tab.youtube'),
+            icon: <Video className="h-4 w-4" />,
+          },
+          { key: 'pdf', label: t('studios.ingest.tab.pdf'), icon: <FileText className="h-4 w-4" /> },
+          { key: 'code', label: t('studios.ingest.tab.code'), icon: <Code2 className="h-4 w-4" /> },
+          {
+            key: 'notes',
+            label: t('studios.ingest.tab.notes'),
+            icon: <BookOpen className="h-4 w-4" />,
+          },
         ]}
       />
 
@@ -291,14 +299,14 @@ export function UniversalIngestStudio() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
-              Source Details & Raw Input
+              {t('studios.ingest.heading')}
             </h3>
             <button
               type="button"
               onClick={loadSample}
               className="text-xs text-ac-text hover:text-ac-text dark:text-indigo-400 font-medium flex items-center gap-1"
             >
-              <Copy className="h-3 w-3" /> Load Sample Material
+              <Copy className="h-3 w-3" /> {t('studios.ingest.loadSample')}
             </button>
           </div>
 
@@ -340,15 +348,7 @@ export function UniversalIngestStudio() {
           </div>
 
           <TextArea
-            label={
-              media === 'youtube'
-                ? 'Video Transcript (VTT, SRT or timestamped cues)'
-                : media === 'pdf'
-                  ? 'Paper Text (Definitions, Theorems, LaTeX equations)'
-                  : media === 'code'
-                    ? 'Source Code (Functions, Interfaces, Classes)'
-                    : 'Markdown Notes (Headings, Q&A blocks, Bold definitions, Clozes)'
-            }
+            label={t(`studios.ingest.rawLabel.${media}`)}
             className="font-mono text-xs leading-relaxed"
             value={rawText}
             rows={10}
@@ -372,7 +372,7 @@ export function UniversalIngestStudio() {
                 ingestMutation.mutate()
               }}
             >
-              Extract & Generate Flashcards
+              {t('studios.ingest.extract')}
             </Button>
           </div>
 
@@ -391,9 +391,9 @@ export function UniversalIngestStudio() {
             <div className="flex items-center justify-between w-full">
               <div className="flex items-center gap-2">
                 <span>{t('studios.ingest.previewHeading')}</span>
-                <Badge tone="cyan">{cards.length} extracted</Badge>
+                <Badge tone="cyan">{t('studios.ingest.extracted', { n: cards.length })}</Badge>
                 <Badge tone={selectedCount > 0 ? 'success' : 'neutral'}>
-                  {selectedCount} selected
+                  {t('studios.ingest.selected', { n: selectedCount })}
                 </Badge>
               </div>
               <div className="flex items-center gap-2">
@@ -402,7 +402,7 @@ export function UniversalIngestStudio() {
                   onClick={() => selectAll(true)}
                   className="text-xs text-ac-text hover:underline"
                 >
-                  Select All
+                  {t('studios.ingest.selectAll')}
                 </button>
                 <span className="text-faint">·</span>
                 <button
@@ -410,7 +410,7 @@ export function UniversalIngestStudio() {
                   onClick={() => selectAll(false)}
                   className="text-xs text-tertiary hover:underline"
                 >
-                  Deselect All
+                  {t('studios.ingest.deselectAll')}
                 </button>
               </div>
             </div>
