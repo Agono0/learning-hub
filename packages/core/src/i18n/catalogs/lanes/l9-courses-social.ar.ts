@@ -1651,6 +1651,7 @@ export const ar: Record<string, string> = {
   'l9.outline.checks': 'فحوص المخطط',
   'l9.outline.clean': 'لا مشاكل في البنية.',
   'l9.outline.copy': 'نسخ كـ Markdown',
+  'l9.outline.copy-failed': 'تعذّر نسخ المخطط. اسمح بالوصول إلى الحافظة ثم حاول مرة أخرى.',
   'l9.outline.copied': 'تم النسخ',
   'l9.outline.download': 'تنزيل المخطط',
   'l9.outline.error': 'تعذّر تحميل المخطط. حاول بعد قليل.',
