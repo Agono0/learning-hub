@@ -7,6 +7,7 @@ import { useIdParam } from '@/lib/use-id-param'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
 import { curriculumKeys } from '@/lib/curriculum-api'
+import { assignmentsView } from '@/lib/assignment-desks'
 import { Button, ButtonLink, EmptyState, Panel, Skeleton } from '@/ui'
 import { CourseStaffPage } from '@/components/CourseStaffPage'
 import { CourseAssignmentPanel } from '@/components/CourseAssignmentPanel'
@@ -204,8 +205,19 @@ function AssignmentsRoute() {
       </div>
     )
   }
-  if (mine.data.role === 'publisher') return <Desk />
-  return <LearnerWork work={mine.data.work ?? []} locale={locale} />
+  // Being staff does not mean you are not also a learner in your own course: the branch follows the
+  // work the server returned, so the owner of a single-user install, enrolled in their own course,
+  // gets the composer as well as the desk.
+  const work = mine.data.work ?? []
+  const view = assignmentsView(mine.data.role, work)
+  if (view === 'work') return <LearnerWork work={work} locale={locale} />
+  const withWork = work.filter((course) => course.assignments.length > 0)
+  return (
+    <>
+      <Desk />
+      {view === 'staff-and-work' ? <LearnerWork work={withWork} locale={locale} /> : null}
+    </>
+  )
 }
 
 export default function Page() {

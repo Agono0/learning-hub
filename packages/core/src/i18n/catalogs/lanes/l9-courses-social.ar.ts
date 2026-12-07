@@ -1014,6 +1014,8 @@ export const ar: Record<string, string> = {
   'l9.tch.learner': 'المتعلم',
   'l9.tch.grade': 'قيّم هذه النسخة',
   'l9.tch.graded': 'مُقيَّمة',
+  'l9.tch.secondMark': 'تصحيح ثانٍ',
+  'l9.tch.result': 'افتح النتيجة',
   'l9.tch.reopen': 'أعد الفتح لنسخة أخرى',
   'l9.tch.reopened': 'أُعيد الفتح. يستطيع المتعلم التسليم مرة أخرى.',
   'l9.tch.extension': 'أعطه وقتًا أطول',
