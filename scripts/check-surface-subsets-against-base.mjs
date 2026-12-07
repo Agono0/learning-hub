@@ -58,9 +58,13 @@ function touched() {
   return [...names]
 }
 
-// A surface is a file the generator reads: the manifest modules it walks. The subsets are generated
-// from them, so a branch that changes neither a surface nor a subset cannot have moved the drift.
-const SURFACE = /^apps\/web\/(?:app|src)\/.*\.tsx?$/
+// A surface is a file the generator reads, which is narrower than "a file under apps/web": it walks
+// apps/web/{app,src} and reads only the manifest modules, `-lanes.ts`. Matching every source file
+// here would tell a branch that touched an unrelated component to regenerate subsets it did not
+// move, which is the false positive the merge-base rule exists to prevent - a gate worse than none.
+// The pattern is the generator's own (`MANIFEST` in gen-surface-catalogs.mjs); the test compares the
+// two sources so they cannot drift apart.
+const SURFACE = /^apps\/web\/(?:app|src)\/.*-lanes\.ts$/
 const SUBSET = /^apps\/web\/src\/ui\/lane-catalogs\/subsets\//
 
 const changed = touched()
