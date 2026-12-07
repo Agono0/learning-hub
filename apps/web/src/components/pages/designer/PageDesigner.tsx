@@ -75,7 +75,8 @@ import { keepInView, useBlockArrows } from './use-block-arrows'
 import { useAddBlockShortcut } from './use-add-block-shortcut'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../pages-lane-catalogs'
-import { loadFailureText, writeFailureText } from '@/lib/write-failure'
+import { writeFailureText } from '@/lib/write-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useActivePagesWorkspace } from '@/lib/use-active-pages-workspace'
 
 const btn = 'min-h-9 rounded-lg border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-600'
@@ -108,7 +109,11 @@ export function PageDesigner() {
   const [blocks, setBlocks] = useState<Block[]>([])
   const [loaded, setLoaded] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  // A read that failed and a save that failed are two different sentences: the first names what
+  // did not load and offers the retry, the second says the change did not save.
+  const [loadError, setLoadError] = useState<unknown>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const [selected, setSelected] = useState<string[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
   const [findOpen, setFindOpen] = useState(false)
@@ -135,14 +140,14 @@ export function PageDesigner() {
         setPages(live)
         setPageId((current) => current || (live[0]?.id ?? ''))
       })
-      .catch((e) => setError(loadFailureText(e, 'failure.what.page')))
-  }, [workspaceId])
+      .catch((e) => setLoadError(e))
+  }, [workspaceId, attempt])
 
   useEffect(() => {
     if (!workspaceId || !pageId) return
     let alive = true
     setLoaded(false)
-    setError(null)
+    setLoadError(null)
     Promise.all([
       pagesRequest<{ pages: Page[] }>('pages', workspaceId),
       fetchPageBlocks(pageId, workspaceId),
@@ -153,11 +158,11 @@ export function PageDesigner() {
         setBlocks(tree)
         setLoaded(true)
       })
-      .catch((e) => alive && setError(loadFailureText(e, 'failure.what.page')))
+      .catch((e) => alive && setLoadError(e))
     return () => {
       alive = false
     }
-  }, [workspaceId, pageId])
+  }, [workspaceId, pageId, attempt])
 
   const save = useCallback(
     async (ops: BlockOp[]) => {
@@ -166,9 +171,9 @@ export function PageDesigner() {
       try {
         const next = await sendBlockOps(pageId, workspaceId, ops)
         setBlocks(next)
-        setError(null)
+        setActionError(null)
       } catch (e) {
-        setError(writeFailureText(e, 'failure.what.designChange'))
+        setActionError(writeFailureText(e, 'failure.what.designChange'))
       } finally {
         setSaving(false)
       }
@@ -197,9 +202,9 @@ export function PageDesigner() {
       setBlocks([])
       setSelected([])
       setPageId(remaining[0]?.id ?? '')
-      setError(null)
+      setActionError(null)
     } catch (e) {
-      setError(writeFailureText(e, 'failure.what.designChange'))
+      setActionError(writeFailureText(e, 'failure.what.designChange'))
     } finally {
       setSaving(false)
     }
@@ -221,9 +226,9 @@ export function PageDesigner() {
           setPage(updated)
           setPages((list) => list.map((p) => (p.id === updated.id ? updated : p)))
         }
-        setError(null)
+        setActionError(null)
       } catch (e) {
-        setError(writeFailureText(e, 'failure.what.designChange'))
+        setActionError(writeFailureText(e, 'failure.what.designChange'))
       } finally {
         setSaving(false)
       }
@@ -607,9 +612,18 @@ export function PageDesigner() {
           />
         ) : null}
 
-        {error !== null ? (
+        {loadError ? (
+          <div className="rounded border border-rose-300 p-2">
+            <LoadFailure
+              error={loadError}
+              what="failure.what.page"
+              onRetry={() => setAttempt((n) => n + 1)}
+            />
+          </div>
+        ) : null}
+        {actionError !== null ? (
           <p dir="auto" role="alert" className="rounded border border-rose-300 p-2 text-sm">
-            {error}
+            {actionError}
           </p>
         ) : null}
         {stayed !== null ? <LockedStayedLine noticeKey={stayed} locale={locale} /> : null}

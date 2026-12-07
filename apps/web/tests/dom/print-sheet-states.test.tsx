@@ -59,6 +59,17 @@ describe('the print sheet', () => {
     pagesRequest.mockRejectedValue(new Error('Request failed (500)'))
     render(<PrintView />)
     const alert = await screen.findByRole('alert')
-    expect(alert.className).toContain('print:hidden')
+    // The notice is the house <LoadFailure>, whose own class list belongs to the component, so the
+    // paper check walks up to the wrapper that keeps it off the sheet.
+    let node: HTMLElement | null = alert
+    let hidden = false
+    while (node) {
+      if (node.className.includes('print:hidden')) {
+        hidden = true
+        break
+      }
+      node = node.parentElement
+    }
+    expect(hidden).toBe(true)
   })
 })

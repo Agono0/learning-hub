@@ -12,10 +12,10 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { abuseTotals, abuseKindCode, abuseActionCode } from '@/lib/form-owner'
 import { formatBytes } from '@/lib/form-fill'
 import { Button, Callout } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
 
 interface AbuseData {
   counts: { kind: string; day: string; count: number }[]
@@ -32,7 +32,10 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
   const [bursts, setBursts] = useState<{ sampleId: string; count: number }[]>([])
   const [preview, setPreview] = useState<{ sampleId: string; count: number } | null>(null)
   const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
+  // A read that failed and a save that failed are two different sentences: the first names what
+  // did not load and offers the retry, the second says the change did not save.
+  const [loadError, setLoadError] = useState<unknown>(null)
+  const [actionError, setActionError] = useState('')
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
@@ -45,9 +48,9 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
       ])
       setData(a)
       setBursts(b.suggestions)
-      setError('')
+      setLoadError(null)
     } catch (e) {
-      setError(loadFailureText(e, 'failure.what.this'))
+      setLoadError(e)
     }
   }, [formId])
   useEffect(() => {
@@ -72,7 +75,7 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
       setPreview({ sampleId, count: r.count })
       setMessage('')
     } catch (e) {
-      setError(writeFailureText(e, 'failure.what.change'))
+      setActionError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -92,15 +95,15 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
       setPreview(null)
       await load()
     } catch (e) {
-      setError(writeFailureText(e, 'failure.what.change'))
+      setActionError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
   }
 
   if (!data)
-    return error ? (
-      <Callout tone="danger">{error}</Callout>
+    return loadError ? (
+      <LoadFailure error={loadError} what="failure.what.this" onRetry={() => void load()} />
     ) : (
       <p role="status">{t('l7.common.loading')}</p>
     )
@@ -113,7 +116,7 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
       <h2 id="fa-title" className="text-lg font-semibold">
         {t('l7.forms.abuse.title')}
       </h2>
-      {error ? <Callout tone="danger">{error}</Callout> : null}
+      {actionError ? <Callout tone="danger">{actionError}</Callout> : null}
       {message ? <Callout tone="success">{message}</Callout> : null}
 
       <div className="panel space-y-2">

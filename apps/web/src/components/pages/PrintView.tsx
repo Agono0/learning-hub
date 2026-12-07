@@ -21,7 +21,7 @@ import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
 import { PrintSheets, loadedFromStored, type Loaded } from './PrintSheets'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './pages-lane-catalogs'
-import { loadFailureText } from '@/lib/write-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useActivePagesWorkspace } from '@/lib/use-active-pages-workspace'
 
 const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border-neutral-600'
@@ -43,7 +43,11 @@ export function PrintView() {
   const [withSubpages, setWithSubpages] = useState(false)
   const [loaded, setLoaded] = useState<Loaded[]>([])
   const [blockBodies, setBlockBodies] = useState<Record<string, Block[]>>({})
-  const [error, setError] = useState('')
+  // A read that failed and an action that failed are two different sentences: the first names what
+  // did not load and offers the retry, the second says the action did not run.
+  const [loadError, setLoadError] = useState<unknown>(null)
+  const [actionError, setActionError] = useState('')
+  const [attempt, setAttempt] = useState(0)
   // Pages whose block read failed: the sheet still prints, and says what it is missing.
   const [blocksFailed, setBlocksFailed] = useState<string[]>([])
 
@@ -58,8 +62,8 @@ export function PrintView() {
     if (!workspaceId) return
     pagesRequest<{ pages: Page[] }>('pages', workspaceId)
       .then((r) => setPages(r.pages.filter((p) => p.deletedAt === null)))
-      .catch((e) => setError(loadFailureText(e, 'failure.what.printView')))
-  }, [workspaceId])
+      .catch((e) => setLoadError(e))
+  }, [workspaceId, attempt])
 
   const ids = useMemo(
     () => (rootId ? printOrder(pages, rootId, withSubpages) : []),
@@ -67,7 +71,7 @@ export function PrintView() {
   )
   useEffect(() => {
     let alive = true
-    setError('')
+    setLoadError(null)
     setBlocksFailed([])
     const blocksFailedIds: string[] = []
     Promise.all(
@@ -90,11 +94,11 @@ export function PrintView() {
         setBlockBodies(Object.fromEntries(all.map((entry) => [entry.detail.id, entry.blocks])))
         setBlocksFailed(blocksFailedIds)
       })
-      .catch((e) => alive && setError(loadFailureText(e, 'failure.what.printView')))
+      .catch((e) => alive && setLoadError(e))
     return () => {
       alive = false
     }
-  }, [ids, workspaceId])
+  }, [ids, workspaceId, attempt])
 
   return (
     <div className="mx-auto max-w-3xl p-4 print:max-w-none print:p-0">
@@ -140,7 +144,7 @@ export function PrintView() {
             // body, and nothing in it or in the app could tell it from a page that really has no
             // blocks, so it is not written at all.
             if (blocksFailed.includes(root.id)) {
-              setError(t('vault.print.exportUnavailable'))
+              setActionError(t('vault.print.exportUnavailable'))
               return
             }
             const file = pageExportFile(
@@ -162,9 +166,18 @@ export function PrintView() {
           {t('vault.canvas.back')}
         </a>
       </div>
-      {error && (
+      {loadError ? (
+        <div className="mb-3 print:hidden">
+          <LoadFailure
+            error={loadError}
+            what="failure.what.printView"
+            onRetry={() => setAttempt((n) => n + 1)}
+          />
+        </div>
+      ) : null}
+      {actionError && (
         <p dir="auto" role="alert" className="mb-3 text-rose-800 print:hidden dark:text-rose-200">
-          {error}
+          {actionError}
         </p>
       )}
       {blocksFailed.length > 0 && (
@@ -172,7 +185,7 @@ export function PrintView() {
           {t('vault.print.blocksFailed', { count: blocksFailed.length })}
         </p>
       )}
-      {loaded.length === 0 && !error ? (
+      {loaded.length === 0 && !loadError && !actionError ? (
         <p dir="auto" className="mb-3 text-sm print:hidden">
           {t('a3.pages.printNothing')}
         </p>

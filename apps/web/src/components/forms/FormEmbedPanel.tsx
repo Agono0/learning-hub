@@ -19,10 +19,10 @@ import React, { useEffect, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { writeClipboardText } from '@/lib/clipboard'
 import { Button, Callout, SelectField, TextArea, Toggle } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
 
 /** One question's own embed state, as the settings route reports it. */
 interface QuestionEmbed {
@@ -58,7 +58,10 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
   const [mode, setMode] = useState<'restricted' | 'anyone'>('restricted')
   const [origins, setOrigins] = useState('')
   const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
+  // A read that failed and a save that failed are two different sentences: the first names what
+  // did not load and offers the retry, the second says the change did not save.
+  const [loadError, setLoadError] = useState<unknown>(null)
+  const [actionError, setActionError] = useState('')
   const [copied, setCopied] = useState(false)
   const [copyFailed, setCopyFailed] = useState(false)
   // Which snippet was copied last, so one question's button does not light up
@@ -78,7 +81,7 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
         setOrigins(embed.origins.join('\n'))
         setFullLink(embed.singleQuestionFullLink)
       },
-      (e) => setError(loadFailureText(e, 'failure.what.this')),
+      (e) => setLoadError(e),
     )
     return () => {
       live = false
@@ -93,7 +96,7 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
     if (!state) return
     setBusy(true)
     setMessage('')
-    setError('')
+    setActionError('')
     try {
       const { embed } = await apiSend<{ embed: EmbedState }>(
         `/api/forms/${formId}/embed`,
@@ -113,7 +116,7 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
       setFullLink(embed.singleQuestionFullLink)
       setMessage(t('l7.forms.embed.saved'))
     } catch (e) {
-      setError(writeFailureText(e, 'failure.what.change'))
+      setActionError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -147,7 +150,8 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
       <h2 id="fe-title" className="text-lg font-semibold">
         {t('l7.forms.embed.title')}
       </h2>
-      {error ? <Callout tone="danger">{error}</Callout> : null}
+      {loadError ? <LoadFailure error={loadError} what="failure.what.this" /> : null}
+      {actionError ? <Callout tone="danger">{actionError}</Callout> : null}
       {message ? <Callout tone="success">{message}</Callout> : null}
       {state?.hasFileUpload ? (
         <Callout tone="warning">{t('l7.forms.embed.fileUpload')}</Callout>

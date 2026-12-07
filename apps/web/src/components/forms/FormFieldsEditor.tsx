@@ -29,10 +29,11 @@ import {
 } from '@/lib/form-editor'
 import { FormPrefillLinkBuilder } from './FormPrefillLinkBuilder'
 import { Badge, Button, Callout, SelectField, TextArea, TextField, Toggle } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
+
 
 export function FormFieldsEditor({
   formId,
@@ -54,7 +55,7 @@ export function FormFieldsEditor({
   const [fields, setFields] = useState<EditorField[]>([])
   const [editing, setEditing] = useState<string | null>(null)
   const [removing, setRemoving] = useState<string | null>(null)
-  const [error, setError] = useState('')
+  const [actionError, setActionError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   // Add form
@@ -76,17 +77,16 @@ export function FormFieldsEditor({
   const [prefill, setPrefill] = useState(false)
   // The builder's own loading and error states (the page error line is shared).
   const [loaded, setLoaded] = useState(false)
-  const [loadError, setLoadError] = useState(false)
+  // The read's failure is the error itself, so the house component can name it and offer the retry.
+  const [loadError, setLoadError] = useState<unknown>(null)
 
   const load = useCallback(async () => {
     try {
       const r = await apiGet<{ fields: EditorField[] }>(`/api/forms/${formId}`)
       setFields(r.fields)
-      setError('')
-      setLoadError(false)
+      setLoadError(null)
     } catch (e) {
-      setError(loadFailureText(e, 'failure.what.this'))
-      setLoadError(true)
+      setLoadError(e)
     } finally {
       setLoaded(true)
     }
@@ -100,7 +100,7 @@ export function FormFieldsEditor({
 
   async function run(action: () => Promise<unknown>, done: string) {
     setBusy(true)
-    setError('')
+    setActionError('')
     setNotice('')
     try {
       await action()
@@ -109,7 +109,7 @@ export function FormFieldsEditor({
       changed()
       return true
     } catch (e) {
-      setError(writeFailureText(e, 'failure.what.change'))
+      setActionError(writeFailureText(e, 'failure.what.change'))
       return false
     } finally {
       setBusy(false)
@@ -131,7 +131,7 @@ export function FormFieldsEditor({
     event.preventDefault()
     const parsed = rulesFromInputs(f.propertyType, inputs, f.rules)
     if ('error' in parsed) {
-      setError(parsed.error)
+      setActionError(parsed.error)
       return
     }
     const ok = await run(
@@ -156,16 +156,14 @@ export function FormFieldsEditor({
       <h2 id="fe-title" className="text-lg font-semibold">
         Fields
       </h2>
-      {error ? <Callout tone="danger">{error}</Callout> : null}
+      {actionError ? <Callout tone="danger">{actionError}</Callout> : null}
       {notice ? <Callout tone="success">{notice}</Callout> : null}
       {/* A read that failed is not a form with no fields: the list is empty
           because nothing arrived, and "add one below" would have the owner
           build on top of fields they never saw. */}
-      {!loadError && fields.length === 0 ? <p>{tr.t('s4.el.forms.fields.none')}</p> : null}
-      {loadError ? (
-        <Button type="button" variant="secondary" onClick={() => void load()}>
-          {tr.t('s4.failure.retry')}
-        </Button>
+      {loadError === null && fields.length === 0 ? <p>{tr.t('s4.el.forms.fields.none')}</p> : null}
+      {loadError !== null ? (
+        <LoadFailure error={loadError} what="failure.what.this" onRetry={() => void load()} />
       ) : null}
       <ol className="space-y-2">
         {fields.map((f, i) => {
@@ -505,7 +503,7 @@ export function FormFieldsEditor({
         properties={properties}
         publicId={publicId}
         loading={!loaded}
-        error={loadError}
+        error={loadError !== null}
         locale={locale}
       />
 
