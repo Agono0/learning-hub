@@ -25,7 +25,7 @@
 
 
 import type { CognitiveIllusionType, TrialMetacognitiveRecord } from './hypercorrection-engine.schema'
-import { EPISTEMIC_CRUCIBLE_PROBLEMS } from './hypercorrection-engine.schema'
+import { EPISTEMIC_CRUCIBLE_PROBLEMS } from './content'
 export type { CognitiveIllusionType, CrucibleOption, EpistemicCrucibleItem, TrialMetacognitiveRecord } from './hypercorrection-engine.schema'
 
 // ---------------------------------------------------------------------------
