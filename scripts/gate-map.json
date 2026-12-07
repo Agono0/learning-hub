@@ -451,7 +451,7 @@
     },
     {
       "path": "scripts/check-baseline-quantity.mjs",
-      "sha256": "6556b0d492e05ce808ac9d3fec40df83265add01b5af1a8960cecd854871aeb4",
+      "sha256": "2c21f3f5b980a5ebdff7059afe0296333fb1bcea378fde84989943b30e293f34",
       "directScriptReferences": [
         "check:baseline-quantity"
       ]
@@ -491,7 +491,7 @@
     },
     {
       "path": "scripts/check-copy-literals.mjs",
-      "sha256": "eedbc9af219046e98bb86b81856f5e140a764c838be31d85730ea5eb85428c1a",
+      "sha256": "73547225a967a8191d67d0264db54ca21bd10fae9b45ba56c250bd2630d8e6e1",
       "directScriptReferences": [
         "check:copy-literals"
       ]
