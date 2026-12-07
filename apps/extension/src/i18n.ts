@@ -63,7 +63,7 @@ export function resolveLocale(
 }
 
 /** The browser's UI language, from the extension API when it is there. */
-export function browserLanguage(): string | null {
+function browserLanguage(): string | null {
   try {
     const fromChrome = chrome.i18n?.getUILanguage?.()
     if (fromChrome) return fromChrome
@@ -123,7 +123,7 @@ const PORT_RANGE_KEY = 'capture.a11y.pairing.portRange'
 const PORT_RANGE_NO_FALLBACK_KEY = 'capture.ext.popup.portRange'
 
 /** The key whose sentence can be filled completely from `params`. */
-export function resolveKey(key: string, params: TextParams = {}): string {
+function resolveKey(key: string, params: TextParams = {}): string {
   return key === PORT_RANGE_KEY && !('fallback' in params) ? PORT_RANGE_NO_FALLBACK_KEY : key
 }
 

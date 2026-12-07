@@ -50,7 +50,7 @@ function header(req: IncomingMessage, name: string): string | null {
 }
 
 /** Run the guard on a node request. Sends the refusal and returns false when it is blocked. */
-export function guardRequest(req: IncomingMessage, res: ServerResponse, cfg: GuardConfig): boolean {
+function guardRequest(req: IncomingMessage, res: ServerResponse, cfg: GuardConfig): boolean {
   const verdict = checkRequest(
     {
       method: req.method ?? 'GET',
