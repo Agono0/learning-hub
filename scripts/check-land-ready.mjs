@@ -415,6 +415,17 @@ function checkBuild() {
     .split('\n')
     .map((line) => line.trim())
     .filter(Boolean)
+  // A box without the bundler installed is not a tree that does not build. Node exits 1 on
+  // ERR_MODULE_NOT_FOUND, which without this reads as a compile failure: a build check that fails
+  // for want of its own dependency teaches every lane to ignore the build line, which ends the same
+  // way as having no build check at all.
+  if (/Cannot find package 'esbuild'|ERR_MODULE_NOT_FOUND/.test(output)) {
+    couldNotRun.push(
+      `build: the compile check could not run (the bundler is not installed): ${all[0] ?? 'no output'}`,
+    )
+    lines.push('build: COULD-NOT-RUN (esbuild is not installed in this checkout)')
+    return
+  }
   if (result.status === 2 || result.signal) {
     couldNotRun.push(
       `build: the compile check could not run (${result.signal ?? `exit ${result.status}`}): ${all[0] ?? 'no output'}`,
