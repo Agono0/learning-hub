@@ -107,7 +107,7 @@ export const ar: Record<string, string> = {
   'billing.records.refusal.currency-no-price':
     'لا يوجد في دفتر الأسعار سعر لهذه الخطة بتلك العملة.',
   'billing.records.refusal.currency-window':
-    'تغيير العملة مسموح مرة كل {months} شهرًا؛ الموعد التالي {from}.',
+    'تغيير العملة مسموح مرة كل {months, plural, zero {صفر شهر} one {شهر واحد} two {شهرين} few {# أشهر} many {# شهرًا} other {# شهر}}؛ الموعد التالي {from}.',
   'billing.records.refusal.plan-owner-already':
     'المالك يغيّر الخطة بنفسه؛ الطلب لمن لا يستطيع من الأعضاء.',
   'billing.records.refusal.plan-limit': 'يذكر الطلب الحد الذي أوقفك.',
@@ -118,7 +118,7 @@ export const ar: Record<string, string> = {
   'billing.records.refusal.ledger-role': 'سجل الرسوم يحتاج دور الفوترة؛ لا يستطيع العضو تصديره.',
   'billing.records.refusal.seller':
     'بيانات البائع تنقصها: {fields}. تُرفض الفاتورة بدل طبع مستند غير صحيح.',
-  'billing.records.refusal.reference-too-long': 'أقصى طول للمرجع {max} حرفًا.',
+  'billing.records.refusal.reference-too-long': 'أقصى طول للمرجع {max, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}.',
   'billing.records.refusal.reference-characters':
     'يُسمح في المرجع بالحروف والأرقام والمسافات وعلامات الترقيم العادية فقط.',
   'billing.records.refusal.reference-who': 'جهة اتصال الفوترة أو المالك هي التي تضبط المرجع.',
@@ -133,7 +133,7 @@ export const ar: Record<string, string> = {
   'billing.records.refusal.recipient-reauth': 'تغيير من يتلقى الفواتير يحتاج تسجيل دخول جديدًا.',
   'billing.records.refusal.recipient-format': 'هذا لا يبدو بريدًا إلكترونيًا صحيحًا.',
   'billing.records.refusal.recipient-duplicate': 'هذا العنوان موجود في القائمة بالفعل.',
-  'billing.records.refusal.recipient-limit': 'القائمة تستوعب {max} عنوانًا كحد أقصى.',
+  'billing.records.refusal.recipient-limit': 'القائمة تستوعب {max, plural, zero {صفر عنوان} one {عنوان واحد} two {عنوانين} few {# عناوين} many {# عنوانًا} other {# عنوان}} كحد أقصى.',
   'billing.records.refusal.recipient-missing': 'هذا العنوان غير موجود في القائمة.',
   'billing.records.refusal.recipient-token': 'رابط التأكيد لا يطابق.',
   'billing.records.refusal.exemption-owner': 'المالك وحده يقدّم طلب الإعفاء الضريبي.',

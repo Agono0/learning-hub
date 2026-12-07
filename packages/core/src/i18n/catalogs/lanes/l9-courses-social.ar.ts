@@ -348,7 +348,7 @@ export const ar: Record<string, string> = {
   'l9.tutor.err.too_short':
     'يحتاج الوقت إلى {min, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} على الأقل.',
   'l9.tutor.err.overlap': 'هذا يتداخل مع وقت آخر حددته.',
-  'l9.tutor.err.too_many': 'يمكنك تحديد {max} وقتًا كحد أقصى.',
+  'l9.tutor.err.too_many': 'يمكنك تحديد {max, plural, zero {صفر وقت} one {وقت واحد} two {وقتين} few {# أوقات} many {# وقتًا} other {# وقت}} كحد أقصى.',
   'l9.tutor.err.no_profile': 'احفظ أوقاتك أولًا.',
   'l9.tutor.err.generic': 'لم تنجح العملية. حاول مرة أخرى.',
   'l9.waitlist.title': 'قائمة الانتظار',
@@ -356,7 +356,7 @@ export const ar: Record<string, string> = {
   'l9.waitlist.loading': 'جارٍ تحميل قائمة الانتظار',
   'l9.waitlist.error': 'لم تُحمّل قائمة الانتظار. حاول بعد قليل.',
   'l9.waitlist.count':
-    '{count, plural, zero {لا أماكن مشغولة} one {مكان واحد مشغول} two {مكانان مشغولان} few {# أماكن مشغولة} many {# مكانًا مشغولة} other {# مكان مشغولة}} من {limit}',
+    '{count, plural, zero {لا أماكن مشغولة} one {مكان واحد مشغول} two {مكانان مشغولان} few {# أماكن مشغولة} many {# مكانًا مشغولة} other {# مكان مشغولة}} من أصل {limit, plural, zero {صفر مكان} one {مكان واحد} two {مكانين} few {# أماكن} many {# مكانًا} other {# مكان}}',
   'l9.waitlist.noLimit':
     '{count, plural, zero {لا أعضاء، بلا حد محدد} one {عضو واحد، بلا حد محدد} two {عضوان، بلا حد محدد} few {# أعضاء، بلا حد محدد} many {# عضوًا، بلا حد محدد} other {# عضو، بلا حد محدد}}',
   'l9.waitlist.empty': 'لا أحد في الانتظار.',
@@ -1471,7 +1471,7 @@ export const ar: Record<string, string> = {
   'l9.rec.error': 'تعذّر تحميل سجلك. حاول بعد قليل.',
   'l9.rec.window.active':
     'ما زال المقرر متاحًا لك. بعد انتهائه تبقى أعمالك مقروءة لمدة {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
-  'l9.rec.window.readable': 'تبقى أعمالك مقروءة حتى {date}. بقي {days} يومًا.',
+  'l9.rec.window.readable': 'تبقى أعمالك مقروءة حتى {date}. بقي {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'l9.rec.window.expired': 'انتهت المدة في {date}. لم يعد سجلك محفوظًا.',
   'l9.rec.zone': 'التواريخ بالتوقيت العالمي.',
   'l9.rec.certificate': 'رمز الشهادة',

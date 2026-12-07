@@ -98,9 +98,9 @@ export const ar: Record<string, string> = {
     'الخانات الرمادية فيها أقل من {n, plural, zero {صفر مراجعات} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}} — بيانات غير كافية',
   's4.el.analytics.leaks.label': 'تسريبات التركيز — تبديلات التبويب يوميًا (الصراحة أولًا)',
   's4.el.analytics.leaks.empty': 'لا جلسات تركيز بعد.',
-  's4.el.analytics.leaks.cell': '⁨{date}⁩: {leaks} تسريبة في {sessions} جلسات',
+  's4.el.analytics.leaks.cell': '⁨{date}⁩: {leaks, plural, zero {صفر تسريب} one {تسريب واحد} two {تسريبين} few {# تسريبات} many {# تسريبًا} other {# تسريب}} في {sessions, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}}',
   's4.el.analytics.leaks.row':
-    '⁨{date}⁩: {leaks} تسريبة / {sessions, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}}',
+    '⁨{date}⁩: {leaks, plural, zero {صفر تسريب} one {تسريب واحد} two {تسريبين} few {# تسريبات} many {# تسريبًا} other {# تسريب}} / {sessions, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}}',
   's4.el.analytics.leaks.rowAvg': '· متوسط {avg}',
 
   // ---- /forms ----
@@ -162,7 +162,7 @@ export const ar: Record<string, string> = {
   's4.el.platformServer.delivery.timeout.value': '{ms} م.ث',
   's4.el.platformServer.delivery.policy': 'السياسة',
   's4.el.platformServer.delivery.policy.value':
-    '{attempts} محاولات، أساس {baseMs} م.ث، سقف {maxMs} م.ث',
+    '{attempts, plural, zero {صفر محاولة} one {محاولة واحدة} two {محاولتين} few {# محاولات} many {# محاولة} other {# محاولة}}، أساس {baseMs} م.ث، سقف {maxMs} م.ث',
   's4.el.platformServer.delivery.schedule': 'الجدول',
   's4.el.platformServer.delivery.totalWait': 'إجمالي الانتظار',
   's4.el.platformServer.delivery.totalWait.value': '{s} ث',
@@ -243,7 +243,7 @@ export const ar: Record<string, string> = {
   's4.el.probe.route.system.no': 'لا، فيمر بالحارس العادي',
   's4.el.probe.route.table': 'الجدول',
   's4.el.probe.route.table.value':
-    '{entries} مدخلًا من {files} ملفات مسارات، {dynamic} منها ديناميكية',
+    '{entries, plural, zero {صفر مدخل} one {مدخل واحد} two {مدخلين} few {# مدخلات} many {# مدخلًا} other {# مدخل}} من {files, plural, zero {صفر ملف مسارات} one {ملف مسارات واحد} two {ملفَي مسارات} few {# ملفات مسارات} many {# ملف مسارات} other {# ملف مسارات}}، و{dynamic, plural, zero {صفر مدخل ديناميكي} one {مدخل ديناميكي واحد} two {مدخلين ديناميكيين} few {# مدخلات ديناميكية} many {# مدخلًا ديناميكيًا} other {# مدخل ديناميكي}} منها.',
   's4.el.probe.token.q': 'هل يجيب هذا الطلب دون رمز؟',
   's4.el.probe.token.body': 'جسم قد يعيده المسبار',
   's4.el.probe.token.body.exact': 'إجابة المسبار تمامًا',
@@ -410,13 +410,13 @@ export const ar: Record<string, string> = {
     'اكتمل الدمج الذكي — +{inserted} مُدرج، {updated} محدَّث{rescheduledSuffix}',
   's4.el.backup.restore.mergeDone.rescheduled':
     '، {count, plural, zero {لم تُعَد جدولة أي بطاقة} one {أُعيد جدولة بطاقة واحدة} two {أُعيد جدولة بطاقتين} few {أُعيد جدولة # بطاقات} many {أُعيد جدولة # بطاقة} other {أُعيد جدولة # بطاقة}}',
-  's4.el.backup.restore.done': 'استُعيدت النسخة — {rows} صفًّا في {tables} جدولًا',
+  's4.el.backup.restore.done': 'استُعيدت النسخة — {rows, plural, zero {صفر صف} one {صف واحد} two {صفين} few {# صفوف} many {# صفًا} other {# صف}} في {tables, plural, zero {صفر جدول} one {جدول واحد} two {جدولين} few {# جداول} many {# جدولًا} other {# جدول}}',
   's4.el.backup.dialog.title': 'استيراد لقطة النسخة الاحتياطية',
   's4.el.backup.dialog.encrypted.pre': ' محميّة بـ ',
   's4.el.backup.dialog.encrypted.post': '. أدخل عبارة مرور التشفير لفتحها أدناه.',
   's4.el.backup.dialog.plain.mid': ' تحوي ',
   's4.el.backup.dialog.plain.post':
-    ' صفًّا في {tables} جدولًا (غير متحقق منها). افحصها قبل اختيار طريقة تطبيقها.',
+    '{rows} صفًّا في {tables, plural, zero {صفر جدول} one {جدول واحد} two {جدولين} few {# جداول} many {# جدولًا} other {# جدول}} (غير متحقق منها). افحصها قبل اختيار طريقة تطبيقها.',
   's4.el.backup.dialog.passphrase.placeholder': 'أدخل عبارة مرور التشفير للفتح',
   's4.el.backup.dialog.passphrase.aria': 'عبارة مرور تشفير النسخة الاحتياطية',
   's4.el.backup.dialog.cancel': 'إلغاء',

@@ -33,11 +33,11 @@ export const ar: Record<string, string> = {
   'billing.usage.state.over': 'تجاوز الحد',
   'billing.usage.state.unreadable': 'الحد غير مقروء',
   'billing.usage.automation.unreadable':
-    '{used} تشغيلًا مسجلًا. تعذّرت قراءة حد التشغيل في الخطة، لذا تُحتجز التشغيلات ولا يُوقف أي شيء.',
+    '{used, plural, zero {صفر تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} مسجلًا. تعذّرت قراءة حد التشغيل في الخطة، لذا تُحتجز التشغيلات ولا يُوقف أي شيء.',
   'billing.usage.automation.dropped':
     'تم احتجاز {count, plural, zero {لا تشغيلات} one {تشغيل واحد} two {تشغيلان} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} هذا الشهر لأن حد التشغيل قد بلغ.',
   'billing.usage.automation.enabled':
-    '{count} من {cap, plural, zero {لا قواعد} one {قاعدة واحدة} two {قاعدتين} few {# قواعد} many {# قاعدة} other {# قاعدة}} من قواعد الأتمتة مفعّلة.',
+    '{count, plural, zero {صفر قاعدة مفعّلة} one {قاعدة واحدة مفعّلة} two {قاعدتين مفعّلتين} few {# قواعد مفعّلة} many {# قاعدة مفعّلة} other {# قاعدة مفعّلة}} من {cap, plural, zero {لا قواعد} one {قاعدة واحدة} two {قاعدتين} few {# قواعد} many {# قاعدة} other {# قاعدة}} في قواعد الأتمتة.',
   'billing.usage.automation.enabled.uncapped':
     '{count, plural, zero {لا قواعد أتمتة مفعّلة} one {قاعدة أتمتة واحدة مفعّلة} two {قاعدتا أتمتة مفعّلتان} few {# قواعد أتمتة مفعّلة} many {# قاعدة أتمتة مفعّلة} other {# قاعدة أتمتة مفعّلة}}',
   'billing.usage.automation.unavailable': 'تعذّرت قراءة عدد التشغيلات من محرك الأتمتة الآن.',

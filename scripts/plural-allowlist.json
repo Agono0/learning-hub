@@ -280,5 +280,11 @@
   "consistency.source.days": "the counted variable already carries its block; {digits} is the preformatted number handed in for the numerals preference, not a second count",
   "consistency.standing.counted": "the counted variable already carries its block; {digits} is the preformatted number handed in for the numerals preference, not a second count",
   "consistency.window": "the counted variable already carries its block; {digits} is the preformatted number handed in for the numerals preference, not a second count",
-  "consistency.reconcile.agrees": "a streak length in parentheses; no noun agrees with it in the sentence"
+  "consistency.reconcile.agrees": "a streak length in parentheses; no noun agrees with it in the sentence",
+  "c6.delivery.devices": "a bare tally after a label (\"أجهزة الإشعارات: {count}\"); no noun agrees with the number",
+  "c6.digest.devices": "a bare tally after a label (\"أجهزة الإشعارات: {count}\"); no noun agrees with the number",
+  "c6.server.duplicates": "a bare tally after a label (\"أجهزة الإشعارات: {count}\"); no noun agrees with the number",
+  "c6.digest.retryDue": "a bare tally after a label (\"أجهزة الإشعارات: {count}\"); no noun agrees with the number",
+  "c6.digest.retry": "a retry interval in milliseconds ({schedule}/{maxMs}); the millisecond value does not agree with a number, and the attempts half of the sentence carries its own block",
+  "s4.el.platformServer.delivery.policy.value": "a retry interval in milliseconds ({schedule}/{maxMs}); the millisecond value does not agree with a number, and the attempts half of the sentence carries its own block"
 }

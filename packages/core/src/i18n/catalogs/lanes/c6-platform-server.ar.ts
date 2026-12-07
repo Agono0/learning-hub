@@ -20,7 +20,7 @@ export const ar: Record<string, string> = {
   'c6.digest.subscribers.delivery': 'الإرسال',
   'c6.digest.subscriber.targets': 'يصل إليه',
   'c6.digest.subscriber.skipped': 'مُستبعَد: {reason}',
-  'c6.digest.retry': 'إذا فشل الإرسال: {attempts} محاولات، بفواصل {schedule} مللي ثانية',
+  'c6.digest.retry': 'إذا فشل الإرسال: {attempts, plural, zero {صفر محاولة} one {محاولة واحدة} two {محاولتين} few {# محاولات} many {# محاولة} other {# محاولة}}، بفواصل {schedule} مللي ثانية',
   'c6.digest.ledger':
     'السجل: {records, plural, zero {لا توجد محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}، {delivered} ناجحة، {givenUp} متروكة، {awaitingRetry, plural, zero {لا شيء في انتظار إعادة المحاولة} one {محاولة واحدة في انتظار إعادة المحاولة} two {محاولتان في انتظار إعادة المحاولة} few {# محاولات في انتظار إعادة المحاولة} many {# محاولة في انتظار إعادة المحاولة} other {# محاولة في انتظار إعادة المحاولة}}',
   'c6.digest.ledger.lastRun': 'آخر تشغيل: {at}',
