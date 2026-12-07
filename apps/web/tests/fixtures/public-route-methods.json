@@ -36,6 +36,7 @@
     "api/s/[publicId]/sitemap.xml": ["GET"],
     "api/share/[token]": ["GET"],
     "api/share/plan/view": ["GET"],
+    "api/v1/telemetry/crash": ["POST"],
     "api/verify/certificate": ["GET"],
     "api/verify/exam-certificate": ["GET"],
     "capture/share-target": ["DELETE", "GET", "POST"]
