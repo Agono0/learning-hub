@@ -32,6 +32,8 @@
     "test:hardcoded-white": "node --test scripts/check-hardcoded-white.test.mjs",
     "check:a11y-labels:test": "node --test scripts/check-aria-labels.test.mjs",
     "check:unrun-tests": "node scripts/check-unrun-tests.mjs",
+    "check:bundle-budget": "node scripts/check-bundle-budget.mjs",
+    "check:i18n-keys": "node scripts/check-i18n-keys.mjs --strict",
     "check:dupe-keys": "node scripts/check-duplicate-keys.mjs",
     "check:dupbind": "node scripts/check-duplicate-bindings.mjs",
     "check:close-proof": "node scripts/check-close-proof.mjs",
