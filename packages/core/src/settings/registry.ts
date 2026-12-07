@@ -254,8 +254,11 @@ export const SETTINGS_REGISTRY = defineRegistry(
       type: 'enum',
       // One direction: 58ch, 68ch, 80ch, then the unbounded choice last. `full` was first, which read
       // as a scale that starts at its largest step, drops, and climbs again.
+      // The default is the bounded measure, not `full`: this setting exists to shorten a line, and a
+      // reading surface that opens on the longest line it can draw opens on the setting a reader is
+      // most likely to change. 68ch is the range the type is cut for, and `full` stays one press away.
       options: ['narrow', 'normal', 'wide', 'full'],
-      default: 'full',
+      default: 'normal',
       scope: 'device',
       apply: 'live',
     },
