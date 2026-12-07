@@ -31,6 +31,9 @@ export const POST = withRoute(async (req: Request) => {
     itemId: ref.itemId,
     imported: outcome.imported,
     skipped: outcome.skipped,
+    // A number the store holds with a different body. Nothing was written for it: the answer names
+    // it so a device can tell "the server has this" from "the server has something else here".
+    conflicted: outcome.conflicted,
     pinned: outcome.pinned,
     pinRefused: outcome.pinRefused,
     dropped: outcome.dropped,

@@ -138,6 +138,8 @@ export function getItemVersion(
 
 /** What one sync wrote, kept and refused. */
 export interface SyncOutcome {
+  /** Versions the server already holds under that number with a different body. Nothing was written. */
+  conflicted: readonly number[]
   /** Versions this sync wrote. */
   imported: readonly number[]
   /** Versions the server already held, so nothing was written for them. */
@@ -185,6 +187,7 @@ export function syncItemVersions(
   const limit = limitState.limit
   const imported: number[] = []
   const skipped: number[] = []
+  const conflicted: number[] = []
   const pinnedApplied: number[] = []
   const pinRefused: number[] = []
   const dropped: number[] = []
@@ -193,7 +196,11 @@ export function syncItemVersions(
   withTransaction((tx) => {
     const handle = tx as unknown as LearningHubDB
     const existing = handle
-      .select({ version: vaultItemVersions.version, pinned: vaultItemVersions.pinned })
+      .select({
+        version: vaultItemVersions.version,
+        pinned: vaultItemVersions.pinned,
+        fingerprint: vaultItemVersions.fingerprint,
+      })
       .from(vaultItemVersions)
       .where(
         and(
@@ -204,13 +211,23 @@ export function syncItemVersions(
       )
       .all()
     const held = new Set(existing.map((row) => row.version))
+    const heldFingerprints = new Map(existing.map((row) => [row.version, row.fingerprint]))
     const alreadyPinned = new Set(
       existing.filter((row) => row.pinned === 1).map((row) => row.version),
     )
     let pinCount = alreadyPinned.size
     for (const input of [...versions].sort((a, b) => a.version - b.version)) {
       if (held.has(input.version)) {
-        skipped.push(input.version)
+        // The number belongs to the device. If the body it now sends under that number is not the one
+        // the store holds, the store keeps its copy and says which number disagreed. A sync that
+        // rewrote the row would let any client - a renumbering device, a buggy one, a hostile one -
+        // replace history the server already accepted, a pinned version included. Reported, never
+        // resolved: which body is right is a question only the person holding the vault can answer.
+        if (heldFingerprints.get(input.version) !== input.fingerprint) {
+          conflicted.push(input.version)
+        } else {
+          skipped.push(input.version)
+        }
         continue
       }
       handle
@@ -244,7 +261,7 @@ export function syncItemVersions(
     // refused and the version stays unpinned rather than the whole sync failing: the body is what
     // matters, and a device that sent eleven pins gets ten pins and the rest kept.
     for (const wanted of [...versions]
-      .filter((v) => v.pinned === true)
+      .filter((v) => v.pinned === true && !conflicted.includes(v.version))
       .sort((a, b) => a.version - b.version)) {
       if (alreadyPinned.has(wanted.version)) continue
       if (pinCount >= PINNED_VERSIONS_LIMIT) {
@@ -310,6 +327,7 @@ export function syncItemVersions(
   return {
     imported,
     skipped,
+    conflicted,
     pinned: pinnedApplied,
     pinRefused,
     dropped,

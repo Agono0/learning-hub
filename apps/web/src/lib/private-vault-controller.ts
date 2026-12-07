@@ -140,6 +140,13 @@ export interface StoredRevision {
   savedAt: number
   pinned: boolean
   /**
+   * The number this revision keeps for good. Absent on revisions written before numbers were stored,
+   * which read as their position in the list. A number is never handed to a different revision: the
+   * version in force takes one above the highest revision it replaced, so pruning the oldest
+   * revision leaves every remaining number where it was.
+   */
+  version?: number
+  /**
    * Who saved it, as the shell named them at the time. Absent on rows written before the store
    * recorded an actor, which is honest: nothing on this device can name the person who wrote them.
    */
@@ -185,6 +192,25 @@ export interface VaultHistoryMirror {
   upload(batch: MirroredItemHistory): Promise<boolean>
   /** The item is gone, so its versions go with it (ENC-380 rule 6). Best effort, never awaited. */
   remove?(vaultId: string, itemId: string): Promise<void>
+}
+
+/**
+ * The number a revision keeps, or its position for a revision written before numbers were stored.
+ *
+ * Position was the original scheme, and it is the reason numbers moved: a revision's identity was
+ * whatever slot it occupied, so a save that pushed the oldest one out of the cap renumbered every
+ * revision above it, and the numbers already sent to the server came to mean different bodies.
+ */
+function revisionNumber(revision: StoredRevision, index: number): number {
+  return revision.version ?? index + 1
+}
+
+/** The number of the version in force: one above the highest revision it replaced. */
+function inForceNumber(item: StoredItem): number {
+  const kept = item.history ?? []
+  return (
+    kept.reduce((top, revision, index) => Math.max(top, revisionNumber(revision, index)), 0) + 1
+  )
 }
 
 /** How many items one unlock mirrors, so a vault with a long history still opens at once. */
@@ -807,6 +833,7 @@ export class PrivateVaultController {
             savedAt: previous.updatedAt,
             pinned: false,
             author: input.author ?? null,
+            version: inForceNumber(previous),
           },
         ]
       : []
@@ -822,6 +849,9 @@ export class PrivateVaultController {
       items: {
         ...v.items,
         [id]: {
+          // The mirror's stamps belong to the item, not to the save: a fresh object here would
+          // forget which versions the server already has and re-seal the whole history every unlock.
+          ...previous,
           sealed,
           updatedAt,
           epoch: v.vaultEpoch ?? FIRST_EPOCH,
@@ -846,8 +876,8 @@ export class PrivateVaultController {
     const item = v?.items[id]
     if (!this.key || !v || !item) return { ok: false, error: 'locked' }
     const history = item.history ?? []
-    const index = version - 1
-    if (index < 0 || index >= history.length) return { ok: false, error: 'not_found' }
+    const index = history.findIndex((revision, i) => revisionNumber(revision, i) === version)
+    if (index < 0) return { ok: false, error: 'not_found' }
     const chosen = history[index]
     const key = this.key
     let plain: { title: string; body: string; expiry?: Expiry | null }
@@ -949,7 +979,7 @@ export class PrivateVaultController {
       sealed: SealedItem
     }> = []
     kept.forEach((revision, index) => {
-      const version = index + 1
+      const version = revisionNumber(revision, index)
       if (version <= last) return
       wanted.push({
         version,
@@ -959,7 +989,7 @@ export class PrivateVaultController {
         sealed: revision.sealed,
       })
     })
-    const inForce = kept.length + 1
+    const inForce = inForceNumber(item)
     if (full || inForce > last)
       wanted.push({
         version: inForce,
@@ -1074,7 +1104,7 @@ export class PrivateVaultController {
     const kept = item.history ?? []
     const rows: VersionRecord[] = kept.map((revision, index) => ({
       itemId: id,
-      version: index + 1,
+      version: revisionNumber(revision, index),
       savedAt: revision.savedAt,
       author: revision.author ?? null,
       authorUnverified: false,
@@ -1085,7 +1115,7 @@ export class PrivateVaultController {
     }))
     rows.push({
       itemId: id,
-      version: kept.length + 1,
+      version: inForceNumber(item),
       savedAt: item.updatedAt,
       author: item.author ?? null,
       authorUnverified: false,
@@ -1106,8 +1136,8 @@ export class PrivateVaultController {
     const item = v?.items[id]
     if (!v || !item) return false
     const history = item.history ?? []
-    const index = version - 1
-    if (index < 0 || index >= history.length) return false
+    const index = history.findIndex((revision, i) => revisionNumber(revision, i) === version)
+    if (index < 0) return false
     const next = history.map((revision, i) => (i === index ? { ...revision, pinned } : revision))
     this.write({ ...v, items: { ...v.items, [id]: { ...item, history: next } } })
     this.emit()

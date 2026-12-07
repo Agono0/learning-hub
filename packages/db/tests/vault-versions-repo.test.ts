@@ -80,6 +80,32 @@ describe('syncItemVersions', () => {
     expect(countItemVersions(item)).toBe(3)
   })
 
+  it('reports a number whose body disagrees with the row it holds, and writes nothing', () => {
+    const item = ref('sync-conflict')
+    syncItemVersions(item, [version(1), version(2)], { limit: 200 })
+
+    const outcome = syncItemVersions(
+      item,
+      [
+        // Another device, or a buggy one, sending different content under a number already stored.
+        { ...version(2), fingerprint: 'fp-2-elsewhere', ciphertext: 'ct-elsewhere', pinned: true },
+        version(3),
+      ],
+      { limit: 200 },
+    )
+    // Reported, never resolved: the new number is written, the disagreeing one is left alone.
+    expect(outcome.imported).toEqual([3])
+    expect(outcome.conflicted).toEqual([2])
+    expect(outcome.skipped).toEqual([])
+    expect(outcome.pinned).toEqual([])
+    expect(getItemVersion(item, 2)).toMatchObject({
+      fingerprint: 'fp-2',
+      ciphertext: 'ct-2',
+      pinned: 0,
+    })
+    expect(countItemVersions(item)).toBe(3)
+  })
+
   it('keeps the newest `limit` unpinned versions and destroys the rest, oldest first', () => {
     const item = ref('sync-count')
     const many = Array.from({ length: 60 }, (_, i) => version(i + 1))
