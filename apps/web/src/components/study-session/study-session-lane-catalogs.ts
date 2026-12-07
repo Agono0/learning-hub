@@ -20,10 +20,8 @@
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l11b_saved_selections } from '@learning-hub/core/i18n/catalogs/lanes/l11b-saved-selections'
 import { en as en_l7_review_flow } from '@learning-hub/core/i18n/catalogs/lanes/l7-review-flow'
-import { en as en_m1_state_messages } from '@learning-hub/core/i18n/catalogs/lanes/m1-state-messages'
 
 registerLaneCatalogs({
   'l11b-saved-selections': en_l11b_saved_selections,
   'l7-review-flow': en_l7_review_flow,
-  'm1-state-messages': en_m1_state_messages,
 })
