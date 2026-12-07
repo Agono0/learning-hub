@@ -21,9 +21,8 @@
  *   unreviewed              names a person, has no account key, and nobody has decided. Listed so it
  *                           is visible; not assumed safe.
  *
- * Counts today: 32 go with the database, 5 need revocation, none unreviewed. `unreviewed` stays in the
- * type so a new table can be listed before it is decided, and the test fails while one is in that
- * state: a list that tolerates undecided entries reports the problem as a pass.
+ * Counts today: 27 go with the database, 5 need revocation, 5 are unreviewed. The unreviewed ones
+ * are the honest part: this file does not claim they are fine, only that they are known.
  */
 
 export type OrphanDecision = 'goes-with-the-database' | 'needs-revocation' | 'unreviewed'
@@ -89,16 +88,16 @@ export const ORPHAN_PERSONAL_TABLES: readonly OrphanPersonalTable[] = [
   {
     table: 'channel_collections',
     columns: ['owner_handle'],
-    decision: 'goes-with-the-database',
+    decision: 'unreviewed',
     reason:
-      '`owner_handle` is the learner-chosen handle of the person whose own channels the collection bundles (the MCP tool describes it as "Learner-chosen handle, never a real name"). The row is that collection, stored in the publisher\'s own database; someone who imports it gets their own copy. It grants nobody access to the deleted person\'s objects.',
+      '`owner_handle` is free text sent by the client: `ChannelCollection.ownerHandle` reaches the row through `saveCollection`. A match at deletion time can therefore hit someone else\'s row or miss the account\'s, so revoking on it would be a guess. What settles it is a product call: write the account\'s own handle or an account id at insert, then revoke on that.',
   },
   {
     table: 'channel_proposals',
     columns: ['author_handle'],
-    decision: 'goes-with-the-database',
+    decision: 'unreviewed',
     reason:
-      '`author_handle` is the pseudonym on a proposal against a channel. A proposal is a request the channel owner accepts or declines, so it grants no access, and the row sits in the owner\'s database as the owner\'s own content - the same shape as a sender on a local mail mirror, which leaves with the database.',
+      '`author_handle` is free text sent by the client (`input.authorHandle` in `packages/db/src/repos/share-channel-proposals.ts`), so a match can hit someone else\'s row or miss the account\'s. The same product call settles it: write the account\'s own handle or an account id at insert, then revoke on that.',
   },
   {
     table: 'community_items',
@@ -138,23 +137,23 @@ export const ORPHAN_PERSONAL_TABLES: readonly OrphanPersonalTable[] = [
   {
     table: 'league_achievements',
     columns: ['handle'],
-    decision: 'goes-with-the-database',
+    decision: 'unreviewed',
     reason:
-      'The same display handle as `league_players`, copied onto the achievements earned in a practice-only local league. No account is bound to it and no other person\'s object is involved.',
+      '`handle` is the same request-body handle as `league_players`, copied onto the achievement rows. It can only be decided together with that table\'s handle-to-account column.',
   },
   {
     table: 'league_elo_events',
     columns: ['handle'],
-    decision: 'goes-with-the-database',
+    decision: 'unreviewed',
     reason:
-      'The same display handle as `league_players`, copied onto the rating history of a practice-only local league. Nothing here binds to an account, so there is no other person\'s object to reach and the row leaves with the database.',
+      '`handle` is the same request-body handle as `league_players`, copied onto the rating history. It can only be decided together with that table\'s handle-to-account column.',
   },
   {
     table: 'league_players',
     columns: ['handle'],
-    decision: 'goes-with-the-database',
+    decision: 'unreviewed',
     reason:
-      'Leagues are `mode: \'practice\'` only: `leagues` documents it as "local & friendly play with no ranked effects (Elo stays frozen). Ranked/shared competition is disabled until leagues bind to the online identity + worker-verified scoring." The handle is a display name typed on this device (`joinLeagueRow(slug, body.handle)`) and the scoring cursor beside it says it cannot identify who performed the activity on a shared device. The row is this database\'s own game state and grants nobody access to another person\'s object.',
+      '`handle` comes from the request body (`joinLeagueRow(slug, body.handle)`), and several people can play on one device with no account between them. Settling it needs a handle-to-account column on this table; until then a match would be a guess.',
   },
   {
     table: 'library_licences',
