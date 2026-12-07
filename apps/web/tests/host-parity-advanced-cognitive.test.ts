@@ -67,7 +67,11 @@ function createMockHttp(method: string, path: string, body?: unknown) {
     statusCode: 200,
     setHeader: vi.fn(),
     writeHead: (code: number) => {
+      // The status has to land on the response, not only in this closure: `execute()` reads it back
+      // off `res`, so a handler that refuses with 400 was indistinguishable from one that answered
+      // 200 and a refusal could only be asserted through the body (#6064).
       statusCode = code
+      res.statusCode = code
       return res
     },
     end: (chunk?: string | Buffer) => {
@@ -78,7 +82,7 @@ function createMockHttp(method: string, path: string, body?: unknown) {
   const execute = async () => {
     await dispatch(req, res)
     return {
-      statusCode: (res as unknown as { statusCode: number }).statusCode ?? statusCode,
+      statusCode: (res as unknown as { statusCode: number }).statusCode,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       data: responseData ? (JSON.parse(responseData) as Record<string, any>) : {},
     }
@@ -2192,5 +2196,16 @@ describe('Host Parity Suite — Advanced Cognitive Engines', () => {
       expect(result.data.ok).toBe(true)
       expect(result.data.cardsCount).toBeGreaterThanOrEqual(1)
     })
+  })
+})
+
+// The mock used to answer a literal 200 to every assertion, so a refusal could only be asserted
+// through the body. One case that reads the status is what keeps that from coming back (#6064).
+describe('Host Parity Suite — the status the handler wrote', () => {
+  it('an unknown route reports 404, not the mock default', async () => {
+    const mock = createMockHttp('GET', '/cognitive/this-route-does-not-exist')
+    const result = await mock.execute()
+    expect(result.statusCode).toBe(404)
+    expect(result.data.error).toBeTruthy()
   })
 })
