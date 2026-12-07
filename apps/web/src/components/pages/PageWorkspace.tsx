@@ -30,6 +30,7 @@ import { PageCopyMenu } from './PageCopyMenu'
 import { PageInsightsPanel } from './PageInsightsPanel'
 import { DiscussionFooter } from './DiscussionFooter'
 import { ShareDialog } from './ShareDialog'
+import { PublishControl } from './PublishDialog'
 import { SuggestionPanel } from './SuggestionPanel'
 import { ThreadPanel } from './ThreadPanel'
 import { AccessRequestPanel } from './AccessRequestPanel'
@@ -1603,7 +1604,7 @@ export function PageWorkspace() {
                       <p className="mt-2 text-sm opacity-60">{tr(BACKLINK_EMPTY_KEY)}</p>
                     )}
                   </div>
-                  <div className="mt-6 flex justify-end">
+                  <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setShareOpen(true)}
@@ -1611,6 +1612,15 @@ export function PageWorkspace() {
                     >
                       {tr('pagesWs.share')}
                     </button>
+                    {/* Publishing sits beside Share because the two are one decision: the server
+                        refuses a publish until the page is shared "anyone with the link", and the
+                        refusal the dialog shows names that step. The control reads the page's own
+                        publish state, so a page that is already live says so here. */}
+                    <PublishControl
+                      workspaceId={workspaceId}
+                      pageId={detail.page.id}
+                      t={(key, params) => translator.t(key, params)}
+                    />
                   </div>
                   <ShareDialog
                     workspaceId={workspaceId}
