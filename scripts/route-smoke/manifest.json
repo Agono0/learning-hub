@@ -3,8 +3,8 @@
   "appDir": "apps/web/app",
   "counts": {
     "page": 294,
-    "api": 1087,
-    "total": 1381,
+    "api": 1088,
+    "total": 1382,
     "dynamicPages": 6
   },
   "routes": [
@@ -4522,6 +4522,11 @@
       "file": "apps/web/app/api/selections/[id]/run/route.ts",
       "kind": "api",
       "probe": "/api/selections/1/run"
+    },
+    {
+      "path": "/api/self-explanation/cards",
+      "file": "apps/web/app/api/self-explanation/cards/route.ts",
+      "kind": "api"
     },
     {
       "path": "/api/session-notes",

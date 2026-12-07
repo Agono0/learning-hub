@@ -14,17 +14,15 @@ export const PYTHON_ALLOWLIST = ['.claude/skills/ui-ux-pro-max/']
 /**
  * The one Python file this repo keeps outside the vendored tree, by exact path.
  *
- * `scripts/spec-status-census.py` is the classifier behind every status mark in
- * `docs/product-spec/00-remaining-work.md` (that document names it and its re-run command at
- * lines 3 and 1384). It is a reading tool, not lane tooling: it touches no app code and its
+ * `scripts/spec-status-census.py` was the classifier behind status marks in the deleted
+ * remaining-work document; its former path is listed in `docs/spec-inventory.md`. It is a reading tool, not lane tooling: it touches no app code and its
  * output is the document's counts. Allowing the directory would be the wrong shape - a second
  * script dropped beside it would pass - so this is one path, matched exactly, and a `.pyc` or a
  * `-v2` neighbour still fails.
  */
 /**
  * `scripts/spec-13-manifest.py` was the second tool of the same shape: it read the settings spec
- * folder and wrote its countable form (`docs/product-spec/13-settings-i18n/`) and touched no app
- * code. It went with the folder in phase 4 of the 0.1 alpha. Its path stays listed as history and
+ * folder and wrote its countable form, and touched no app code. It went with the folder in phase 4 of the 0.1 alpha. Its path stays listed as history and
  * the rule stays one exact path, so a `.pyc`, a `-v2` neighbour or a second script dropped beside it
  * still fails.
  */

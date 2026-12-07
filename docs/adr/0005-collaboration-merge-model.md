@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-01
-- Spec: `docs/product-spec/09-collab-sync-ai/01-collaboration-core.md` (COL-001)
+- Spec: `docs/spec-inventory.md` (COL-001)
 
 ## Context
 

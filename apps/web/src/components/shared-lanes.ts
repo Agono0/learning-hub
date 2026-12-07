@@ -48,6 +48,7 @@ export const SHARED_COMPONENT_LANES = [
   'l18-terms-glossary',
   'l18-terms-glossary-S6-I',
   'l19-vault-shred',
+  'l2-pages-collab',
   'l2-pages-graph',
   'l20-billing',
   'l3-designer-settings',

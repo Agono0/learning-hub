@@ -373,6 +373,7 @@ export * from './saved-selections'
 export * from './workspace-access'
 // ==== end lane 11b / spec 10.99 additions ===================================================
 export * from './peer-reviews'
+export * from './page-assignments'
 export * from './page-turn-ins'
 export * from './workspace-presence'
 export * from './deck-presets'

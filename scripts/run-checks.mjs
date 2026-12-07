@@ -149,7 +149,6 @@ export const MEMBERS = [
   // ran it; its nine unit cases pass on main. The guard below named it one name at a time.
   'check:plan-shape',
   'check:callers',
-  'check:spec',
   'check:tests',
   // The committed render-sweep baseline (reading and scene routes): every page in it shot at both
   // widths and both themes, every scene state complete, no page crashed or empty. Its own file could
@@ -185,6 +184,7 @@ export const MEMBERS = [
   'test:shot-manifest',
   'check:copy-literals',
   'check:source-literals',
+  'check:transactions-immediate',
   'check:ui-strings',
   'check:deps',
   'check:hub-registry',

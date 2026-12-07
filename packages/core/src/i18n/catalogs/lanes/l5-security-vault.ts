@@ -28,6 +28,9 @@ export const en: Record<string, string> = {
     'Use at least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}.',
   'privatevault.error.mismatch': 'The two passphrases do not match.',
   'privatevault.error.exists': 'A vault already exists on this device.',
+  'settings.vault.historyLimit.label': 'Versions kept per note',
+  'settings.vault.historyLimit.description':
+    'How many earlier versions of a vault note this device keeps. The vault keeps between {min} and {max}, and pins are counted separately.',
   'privatevault.unlock.heading': 'Vault is locked',
   'privatevault.unlock.action': 'Unlock',
   'privatevault.unlock.wrong': 'That passphrase did not open the vault.',
