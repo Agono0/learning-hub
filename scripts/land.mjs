@@ -278,6 +278,12 @@ export function staleBaseCollisions({ repo, mainSha, headSha }) {
     })
     const commits = (moved && moved.failed ? '' : moved).split('\n').filter(Boolean)
     if (commits.length === 0) continue
+    // A file main moved is only a collision if the branch would push a different copy of it. After a
+    // rebase onto main the branch already carries main's version, and main moves every thirty seconds
+    // (2026-12-07: 417192b93 -> 176f6fc523 -> 30be5d06cc in three minutes), so refusing on the move
+    // alone refuses every rebased branch. Compare content, not the fact that main touched the file.
+    const differs = git(['diff', '--quiet', mainSha, headSha, '--', file], { cwd: repo, allowFail: true })
+    if (!differs || !differs.failed) continue
     collisions.push({
       file,
       commits,
