@@ -33,6 +33,12 @@ interface Status {
 interface Data {
   /** The signed-in person's id, so the panel knows whether they are a reviewer. */
   me: string
+  /**
+   * Whether this reader may set the page's rule. Setting it stays with the owner (it decides who
+   * counts as the page's author for approvals), so the control is offered only when the route says
+   * so: a button that always refuses teaches people the app is broken.
+   */
+  canSetRule?: boolean
   rule: Rule | null
   status: Status
 }
@@ -150,7 +156,7 @@ export function PageApprovals({
             : t('approvals.ui.waiting', { have: status.approved.length, need: status.required })}
         </span>
       ) : null}
-      {!readOnly ? (
+      {!readOnly && data.canSetRule ? (
         <button
           type="button"
           className={`${BUTTON} ms-auto`}
@@ -239,7 +245,7 @@ export function PageApprovals({
           </div>
         </div>
       ) : null}
-      {editing && !readOnly ? (
+      {editing && !readOnly && data.canSetRule ? (
         <form
           className="mt-3 grid gap-2 border-t border-neutral-200/70 pt-3 dark:border-neutral-700/60"
           onSubmit={(e) => {
