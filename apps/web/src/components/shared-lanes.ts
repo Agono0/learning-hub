@@ -87,6 +87,7 @@ export const SHARED_COMPONENT_LANES = [
   's4-system-leftovers',
   's40-billing-copy',
   's40-diagnostics-copy',
+  's54-hud-keys',
   's60-metrics',
   's61-coherence-studio',
   's6ad-library-copy',
