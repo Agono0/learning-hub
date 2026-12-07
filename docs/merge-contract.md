@@ -1,0 +1,45 @@
+# The merge contract
+
+What a pull request needs before it lands on `main`, and what the merge step will and will not do. Written down because the rules kept living in messages between agents, and a lane's operating context does not survive a restart.
+
+## The closure line
+
+Every pull request carries a closure line before it lands. It names the head it applies to and it does not hide what was actually run.
+
+- A run on a different tree is acceptable **if it says so**. The same run presented as if it were the head is not.
+- When the check cannot run, saying so is the line: "types unproven for this file's closure", with the reason. Honesty about what ran is the rule; a green result is not required.
+- A pull request that is silent about checks, or that names a different sha than the head being landed, does not land.
+- The line may live in the body or in any comment. Where it lives does not matter; what it says does.
+
+The merge comment records which checks the pull request **claimed**. It never implies the merger ran them. The merging box has no `bun`, no `node_modules` and 1 GB of RAM, so no closure check runs there.
+
+## Identity is the address, not the display name
+
+A commit belongs to the owner when its author address is `100796146+Agono0@users.noreply.github.com` or `Agono0@users.noreply.github.com`, checked over `merge-base(main, head)..head`. The display name is free: `Agono-TOKENMAXXING <Agono0@users.noreply.github.com>` is the owner's commit and passes. A sandbox address (`agent@instinct.com`, `agent@instinct.local`, `noreply@instinct.invalid`) is a wrong address and is refused, whatever name sits on it.
+
+Commits are composed locally with all four identity variables set. Nothing is merged through the GitHub API: an API squash takes no author and inherits the account's commit identity.
+
+## One pull request, one decision
+
+A merge step handles one pull request at a time. A batch that keeps going after a failure lands the rest on a tree nobody checked.
+
+## Branches belong to the lane that wrote them
+
+The merge step never rebases, re-cuts, or adds commits to another lane's branch. When a pull request cannot land as it stands, the refusal names the pull request, the branch, the lane, and the files that conflict, and the lane does the work.
+
+Generated files are the same rule: a collision in a generated file goes back for a rebase and a generator run. It is never resolved by hand, because a hand-resolved generated file is a new change pretending to be an old one.
+
+## When a merge is a no-op
+
+A pull request whose content already reached `main` by another route merges to nothing. It is closed with this sentence, and the reason it is written this way is that a no-op is a fact about content, not a failure:
+
+> the merge is a no-op against main, so the content is main's; the commit is not an ancestor, which is why this is recorded as landed-by-content rather than by squash sha
+
+## What never lands
+
+- The glass dashboard drafts #6272 and #6273. The frames were rejected; they stay for review only.
+- #6267 and #6268, which are other lanes' drafts.
+
+## The invisible-pull-request signature
+
+A pull ref that resolves (`git ls-remote origin refs/pull/N/head`) while the pull request object returns 404 to the repository owner's own token was created by an account whose objects the owner cannot see. Those are not opened, commented on, or landed. The number is reported, and the work is recovered from the ref by rebuilding the branch with the owner's identity - never by rewriting the original.
