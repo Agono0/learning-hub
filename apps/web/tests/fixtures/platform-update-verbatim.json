@@ -1,0 +1,2442 @@
+{
+ "en": [
+  {
+   "facts": [
+    {
+     "key": "verify",
+     "group": "verify",
+     "label": "Signature and file hashes",
+     "value": "Verified: sha256 over every file, and the manifest signature. The update proceeds.",
+     "rule": "platform-updater: verificationOutcome, PLAT-121"
+    },
+    {
+     "key": "signature-retry",
+     "group": "verify",
+     "label": "A signature that does not verify",
+     "value": "Never retried with the same artifact.",
+     "rule": "platform-updater: signatureRetryAllowed, PLAT-587 rule 1"
+    },
+    {
+     "key": "downgrade",
+     "group": "verify",
+     "label": "Offer 13 over 12",
+     "value": "Accepted: the same version or newer.",
+     "rule": "platform-errors: updatePackageAccepted, PLAT-156 rule 3"
+    },
+    {
+     "key": "session",
+     "group": "apply",
+     "label": "No session open",
+     "value": "Applies now.",
+     "rule": "platform-updater: canApplyUpdate, PLAT-124"
+    },
+    {
+     "key": "metered",
+     "group": "apply",
+     "label": "Unmetered connection",
+     "value": "Background download runs.",
+     "rule": "platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4"
+    },
+    {
+     "key": "delta",
+     "group": "apply",
+     "label": "A delta that does not apply",
+     "value": "Applied.",
+     "rule": "platform-updater: deltaOutcome, PLAT-590 rule 1"
+    },
+    {
+     "key": "corrupt-download",
+     "group": "apply",
+     "label": "Corrupt download, 0 re-fetches so far",
+     "value": "Discarded and fetched once more.",
+     "rule": "platform-updater: corruptDownloadAction, PLAT-586 rule 2"
+    },
+    {
+     "key": "retry-pause",
+     "group": "apply",
+     "label": "0 failures in a row",
+     "value": "Auto-retry continues; it pauses after 3 in a row.",
+     "rule": "platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4"
+    },
+    {
+     "key": "forced",
+     "group": "apply",
+     "label": "regular update",
+     "value": "Never forced; it is offered. Deferral allowed.",
+     "rule": "platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592"
+    },
+    {
+     "key": "check-interval",
+     "group": "apply",
+     "label": "When it looks for an update",
+     "value": "At launch, then every 24 hours; never per keystroke.",
+     "rule": "platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4"
+    },
+    {
+     "key": "notification",
+     "group": "apply",
+     "label": "The ready notice",
+     "value": "Sent once for this version, not again.",
+     "rule": "platform-updater: readyNotificationAllowed, PLAT-126 rule 2"
+    },
+    {
+     "key": "data-safety",
+     "group": "install",
+     "label": "A failed update and your data",
+     "value": "Nothing is lost: the database and settings live outside the update slots.",
+     "rule": "platform-updater: failureLosesUserData, PLAT-128 rule 5"
+    },
+    {
+     "key": "channels",
+     "group": "install",
+     "label": "The stable channel",
+     "value": "Data root learning-hub; channels do not share data; its updater offers only its own builds.",
+     "rule": "platform-install: channelDataRoot, PLAT-343"
+    },
+    {
+     "key": "uninstall",
+     "group": "install",
+     "label": "An uninstall",
+     "value": "App data, caches, registrations and scheduled tasks go; exported files are never touched; no survey opens on its own.",
+     "rule": "platform-install: uninstallRemoves, PLAT-342"
+    },
+    {
+     "key": "first-run",
+     "group": "install",
+     "label": "A first launch",
+     "value": "No permission is asked, signing in can be skipped, no carousel; the target is the first interaction within 3 seconds.",
+     "rule": "platform-install: PLAT-341"
+    },
+    {
+     "key": "size",
+     "group": "install",
+     "label": "Install size",
+     "value": "Budgets: 50 MB mobile bundle, 120 MB desktop installer, 2048 KB compressed web shell. A release more than 10% larger than the one before fails the pipeline.",
+     "rule": "platform-install: sizeRegressionFails, PLAT-340"
+    },
+    {
+     "key": "partial-install",
+     "group": "install",
+     "label": "An interrupted install",
+     "value": "rollback on interruption; a partial state found on the next launch offers repair-offer.",
+     "rule": "platform-install: partialInstallAction, PLAT-858"
+    },
+    {
+     "key": "integrity",
+     "group": "install",
+     "label": "A tampered install",
+     "value": "refuse-typed-error: it refuses to run with a typed reason rather than a generic one.",
+     "rule": "platform-install: installIntegrityVerdict, PLAT-865 rule 2"
+    },
+    {
+     "key": "going-back",
+     "group": "install",
+     "label": "Going back to an older version",
+     "value": "Warned before it completes where the data allows it (warn-then-proceed), blocked where it does not (block); never silently corrupting data.",
+     "rule": "platform-install: downgradeAction, PLAT-863 rule 2"
+    },
+    {
+     "key": "reinstall",
+     "group": "install",
+     "label": "Reinstalling after a full cleanup",
+     "value": "first-install: a managed install may skip the consumer first run per policy.",
+     "rule": "platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864"
+    },
+    {
+     "key": "cert",
+     "group": "release",
+     "label": "180 days on the signing certificate",
+     "value": "No alert yet; alerts start at 90 days.",
+     "rule": "platform-release-edge: certExpiryAlert, PLAT-650"
+    }
+   ],
+   "standing": [
+    {
+     "key": "slots",
+     "group": "apply",
+     "label": "Where an update lands",
+     "value": "In the inactive slot (b while a runs); promotion flips the pointer, and an unconfirmed boot rolls back to the slot that was running.",
+     "rule": "platform-updater: otherSlot, bootReconcile, PLAT-122"
+    },
+    {
+     "key": "android-variant",
+     "group": "apply",
+     "label": "A device with no matching Android package",
+     "value": "A named failure, never an install built for another ABI.",
+     "rule": "platform-updater: selectApkVariant, PLAT-125 rule 2"
+    },
+    {
+     "key": "notarization",
+     "group": "release",
+     "label": "Notarization and metadata",
+     "value": "Notarization is never skipped as a workaround; a metadata rejection is fixed without a new build where the store allows.",
+     "rule": "platform-release-edge: PLAT-651, PLAT-652"
+    },
+    {
+     "key": "sideload",
+     "group": "release",
+     "label": "A sideloaded build",
+     "value": "Signed and checksummed like a store build, differing only in update-channel.",
+     "rule": "platform-release-edge: sideloadBuildUnsigned, PLAT-653"
+    },
+    {
+     "key": "key-rotation",
+     "group": "release",
+     "label": "Rotating a signing key",
+     "value": "staging-channel-first: rehearsed before it touches a shipping channel.",
+     "rule": "platform-release-edge: rotationRehearsal, PLAT-654 rule 3"
+    },
+    {
+     "key": "beta",
+     "group": "release",
+     "label": "A beta build",
+     "value": "Reports its channel in diagnostics, and ships through platform-sanctioned for managed installs.",
+     "rule": "platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656"
+    },
+    {
+     "key": "notices",
+     "group": "release",
+     "label": "Third-party notices",
+     "value": "Regenerated dependency-manifest-per-release - from the manifest, not by hand.",
+     "rule": "platform-release-edge: noticesSource, PLAT-657 rule 2"
+    }
+   ],
+   "summary": "What the platform layer decides about an update\nSignature and file hashes: Verified: sha256 over every file, and the manifest signature. The update proceeds. (platform-updater: verificationOutcome, PLAT-121)\nA signature that does not verify: Never retried with the same artifact. (platform-updater: signatureRetryAllowed, PLAT-587 rule 1)\nOffer 13 over 12: Accepted: the same version or newer. (platform-errors: updatePackageAccepted, PLAT-156 rule 3)\nNo session open: Applies now. (platform-updater: canApplyUpdate, PLAT-124)\nUnmetered connection: Background download runs. (platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4)\nA delta that does not apply: Applied. (platform-updater: deltaOutcome, PLAT-590 rule 1)\nCorrupt download, 0 re-fetches so far: Discarded and fetched once more. (platform-updater: corruptDownloadAction, PLAT-586 rule 2)\n0 failures in a row: Auto-retry continues; it pauses after 3 in a row. (platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4)\nregular update: Never forced; it is offered. Deferral allowed. (platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592)\nWhen it looks for an update: At launch, then every 24 hours; never per keystroke. (platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4)\nThe ready notice: Sent once for this version, not again. (platform-updater: readyNotificationAllowed, PLAT-126 rule 2)\nA failed update and your data: Nothing is lost: the database and settings live outside the update slots. (platform-updater: failureLosesUserData, PLAT-128 rule 5)\nThe stable channel: Data root learning-hub; channels do not share data; its updater offers only its own builds. (platform-install: channelDataRoot, PLAT-343)\nAn uninstall: App data, caches, registrations and scheduled tasks go; exported files are never touched; no survey opens on its own. (platform-install: uninstallRemoves, PLAT-342)\nA first launch: No permission is asked, signing in can be skipped, no carousel; the target is the first interaction within 3 seconds. (platform-install: PLAT-341)\nInstall size: Budgets: 50 MB mobile bundle, 120 MB desktop installer, 2048 KB compressed web shell. A release more than 10% larger than the one before fails the pipeline. (platform-install: sizeRegressionFails, PLAT-340)\nAn interrupted install: rollback on interruption; a partial state found on the next launch offers repair-offer. (platform-install: partialInstallAction, PLAT-858)\nA tampered install: refuse-typed-error: it refuses to run with a typed reason rather than a generic one. (platform-install: installIntegrityVerdict, PLAT-865 rule 2)\nGoing back to an older version: Warned before it completes where the data allows it (warn-then-proceed), blocked where it does not (block); never silently corrupting data. (platform-install: downgradeAction, PLAT-863 rule 2)\nReinstalling after a full cleanup: first-install: a managed install may skip the consumer first run per policy. (platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864)\n180 days on the signing certificate: No alert yet; alerts start at 90 days. (platform-release-edge: certExpiryAlert, PLAT-650)\nWhere an update lands: In the inactive slot (b while a runs); promotion flips the pointer, and an unconfirmed boot rolls back to the slot that was running. (platform-updater: otherSlot, bootReconcile, PLAT-122)\nA device with no matching Android package: A named failure, never an install built for another ABI. (platform-updater: selectApkVariant, PLAT-125 rule 2)\nNotarization and metadata: Notarization is never skipped as a workaround; a metadata rejection is fixed without a new build where the store allows. (platform-release-edge: PLAT-651, PLAT-652)\nA sideloaded build: Signed and checksummed like a store build, differing only in update-channel. (platform-release-edge: sideloadBuildUnsigned, PLAT-653)\nRotating a signing key: staging-channel-first: rehearsed before it touches a shipping channel. (platform-release-edge: rotationRehearsal, PLAT-654 rule 3)\nA beta build: Reports its channel in diagnostics, and ships through platform-sanctioned for managed installs. (platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656)\nThird-party notices: Regenerated dependency-manifest-per-release - from the manifest, not by hand. (platform-release-edge: noticesSource, PLAT-657 rule 2)"
+  },
+  {
+   "facts": [
+    {
+     "key": "verify",
+     "group": "verify",
+     "label": "Signature and file hashes",
+     "value": "Aborts and keeps the running version. Nothing is applied.",
+     "rule": "platform-updater: verificationOutcome, PLAT-121"
+    },
+    {
+     "key": "signature-retry",
+     "group": "verify",
+     "label": "A signature that does not verify",
+     "value": "Never retried with the same artifact.",
+     "rule": "platform-updater: signatureRetryAllowed, PLAT-587 rule 1"
+    },
+    {
+     "key": "downgrade",
+     "group": "verify",
+     "label": "Offer 13 over 12",
+     "value": "Accepted: the same version or newer.",
+     "rule": "platform-errors: updatePackageAccepted, PLAT-156 rule 3"
+    },
+    {
+     "key": "session",
+     "group": "apply",
+     "label": "A session is open",
+     "value": "Waits: it applies when the session ends, without downloading again (no second download), and the download itself may continue (it may).",
+     "rule": "platform-updater: canApplyUpdate, PLAT-124"
+    },
+    {
+     "key": "metered",
+     "group": "apply",
+     "label": "Metered connection",
+     "value": "Held while the connection is metered.",
+     "rule": "platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4"
+    },
+    {
+     "key": "delta",
+     "group": "apply",
+     "label": "A delta that does not apply",
+     "value": "Applied.",
+     "rule": "platform-updater: deltaOutcome, PLAT-590 rule 1"
+    },
+    {
+     "key": "corrupt-download",
+     "group": "apply",
+     "label": "Corrupt download, 0 re-fetches so far",
+     "value": "Discarded and fetched once more.",
+     "rule": "platform-updater: corruptDownloadAction, PLAT-586 rule 2"
+    },
+    {
+     "key": "retry-pause",
+     "group": "apply",
+     "label": "0 failures in a row",
+     "value": "Auto-retry continues; it pauses after 3 in a row.",
+     "rule": "platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4"
+    },
+    {
+     "key": "forced",
+     "group": "apply",
+     "label": "regular update",
+     "value": "Never forced; it is offered. Deferral allowed.",
+     "rule": "platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592"
+    },
+    {
+     "key": "check-interval",
+     "group": "apply",
+     "label": "When it looks for an update",
+     "value": "At launch, then every 24 hours; never per keystroke.",
+     "rule": "platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4"
+    },
+    {
+     "key": "notification",
+     "group": "apply",
+     "label": "The ready notice",
+     "value": "Sent once for this version, not again.",
+     "rule": "platform-updater: readyNotificationAllowed, PLAT-126 rule 2"
+    },
+    {
+     "key": "data-safety",
+     "group": "install",
+     "label": "A failed update and your data",
+     "value": "Nothing is lost: the database and settings live outside the update slots.",
+     "rule": "platform-updater: failureLosesUserData, PLAT-128 rule 5"
+    },
+    {
+     "key": "channels",
+     "group": "install",
+     "label": "The stable channel",
+     "value": "Data root learning-hub; channels do not share data; its updater offers only its own builds.",
+     "rule": "platform-install: channelDataRoot, PLAT-343"
+    },
+    {
+     "key": "uninstall",
+     "group": "install",
+     "label": "An uninstall",
+     "value": "App data, caches, registrations and scheduled tasks go; exported files are never touched; no survey opens on its own.",
+     "rule": "platform-install: uninstallRemoves, PLAT-342"
+    },
+    {
+     "key": "first-run",
+     "group": "install",
+     "label": "A first launch",
+     "value": "No permission is asked, signing in can be skipped, no carousel; the target is the first interaction within 3 seconds.",
+     "rule": "platform-install: PLAT-341"
+    },
+    {
+     "key": "size",
+     "group": "install",
+     "label": "Install size",
+     "value": "Budgets: 50 MB mobile bundle, 120 MB desktop installer, 2048 KB compressed web shell. A release more than 10% larger than the one before fails the pipeline.",
+     "rule": "platform-install: sizeRegressionFails, PLAT-340"
+    },
+    {
+     "key": "partial-install",
+     "group": "install",
+     "label": "An interrupted install",
+     "value": "rollback on interruption; a partial state found on the next launch offers repair-offer.",
+     "rule": "platform-install: partialInstallAction, PLAT-858"
+    },
+    {
+     "key": "integrity",
+     "group": "install",
+     "label": "A tampered install",
+     "value": "refuse-typed-error: it refuses to run with a typed reason rather than a generic one.",
+     "rule": "platform-install: installIntegrityVerdict, PLAT-865 rule 2"
+    },
+    {
+     "key": "going-back",
+     "group": "install",
+     "label": "Going back to an older version",
+     "value": "Warned before it completes where the data allows it (warn-then-proceed), blocked where it does not (block); never silently corrupting data.",
+     "rule": "platform-install: downgradeAction, PLAT-863 rule 2"
+    },
+    {
+     "key": "reinstall",
+     "group": "install",
+     "label": "Reinstalling after a full cleanup",
+     "value": "first-install: a managed install may skip the consumer first run per policy.",
+     "rule": "platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864"
+    },
+    {
+     "key": "cert",
+     "group": "release",
+     "label": "180 days on the signing certificate",
+     "value": "No alert yet; alerts start at 90 days.",
+     "rule": "platform-release-edge: certExpiryAlert, PLAT-650"
+    }
+   ],
+   "standing": [
+    {
+     "key": "slots",
+     "group": "apply",
+     "label": "Where an update lands",
+     "value": "In the inactive slot (b while a runs); promotion flips the pointer, and an unconfirmed boot rolls back to the slot that was running.",
+     "rule": "platform-updater: otherSlot, bootReconcile, PLAT-122"
+    },
+    {
+     "key": "android-variant",
+     "group": "apply",
+     "label": "A device with no matching Android package",
+     "value": "A named failure, never an install built for another ABI.",
+     "rule": "platform-updater: selectApkVariant, PLAT-125 rule 2"
+    },
+    {
+     "key": "notarization",
+     "group": "release",
+     "label": "Notarization and metadata",
+     "value": "Notarization is never skipped as a workaround; a metadata rejection is fixed without a new build where the store allows.",
+     "rule": "platform-release-edge: PLAT-651, PLAT-652"
+    },
+    {
+     "key": "sideload",
+     "group": "release",
+     "label": "A sideloaded build",
+     "value": "Signed and checksummed like a store build, differing only in update-channel.",
+     "rule": "platform-release-edge: sideloadBuildUnsigned, PLAT-653"
+    },
+    {
+     "key": "key-rotation",
+     "group": "release",
+     "label": "Rotating a signing key",
+     "value": "staging-channel-first: rehearsed before it touches a shipping channel.",
+     "rule": "platform-release-edge: rotationRehearsal, PLAT-654 rule 3"
+    },
+    {
+     "key": "beta",
+     "group": "release",
+     "label": "A beta build",
+     "value": "Reports its channel in diagnostics, and ships through platform-sanctioned for managed installs.",
+     "rule": "platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656"
+    },
+    {
+     "key": "notices",
+     "group": "release",
+     "label": "Third-party notices",
+     "value": "Regenerated dependency-manifest-per-release - from the manifest, not by hand.",
+     "rule": "platform-release-edge: noticesSource, PLAT-657 rule 2"
+    }
+   ],
+   "summary": "What the platform layer decides about an update\nSignature and file hashes: Aborts and keeps the running version. Nothing is applied. (platform-updater: verificationOutcome, PLAT-121)\nA signature that does not verify: Never retried with the same artifact. (platform-updater: signatureRetryAllowed, PLAT-587 rule 1)\nOffer 13 over 12: Accepted: the same version or newer. (platform-errors: updatePackageAccepted, PLAT-156 rule 3)\nA session is open: Waits: it applies when the session ends, without downloading again (no second download), and the download itself may continue (it may). (platform-updater: canApplyUpdate, PLAT-124)\nMetered connection: Held while the connection is metered. (platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4)\nA delta that does not apply: Applied. (platform-updater: deltaOutcome, PLAT-590 rule 1)\nCorrupt download, 0 re-fetches so far: Discarded and fetched once more. (platform-updater: corruptDownloadAction, PLAT-586 rule 2)\n0 failures in a row: Auto-retry continues; it pauses after 3 in a row. (platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4)\nregular update: Never forced; it is offered. Deferral allowed. (platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592)\nWhen it looks for an update: At launch, then every 24 hours; never per keystroke. (platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4)\nThe ready notice: Sent once for this version, not again. (platform-updater: readyNotificationAllowed, PLAT-126 rule 2)\nA failed update and your data: Nothing is lost: the database and settings live outside the update slots. (platform-updater: failureLosesUserData, PLAT-128 rule 5)\nThe stable channel: Data root learning-hub; channels do not share data; its updater offers only its own builds. (platform-install: channelDataRoot, PLAT-343)\nAn uninstall: App data, caches, registrations and scheduled tasks go; exported files are never touched; no survey opens on its own. (platform-install: uninstallRemoves, PLAT-342)\nA first launch: No permission is asked, signing in can be skipped, no carousel; the target is the first interaction within 3 seconds. (platform-install: PLAT-341)\nInstall size: Budgets: 50 MB mobile bundle, 120 MB desktop installer, 2048 KB compressed web shell. A release more than 10% larger than the one before fails the pipeline. (platform-install: sizeRegressionFails, PLAT-340)\nAn interrupted install: rollback on interruption; a partial state found on the next launch offers repair-offer. (platform-install: partialInstallAction, PLAT-858)\nA tampered install: refuse-typed-error: it refuses to run with a typed reason rather than a generic one. (platform-install: installIntegrityVerdict, PLAT-865 rule 2)\nGoing back to an older version: Warned before it completes where the data allows it (warn-then-proceed), blocked where it does not (block); never silently corrupting data. (platform-install: downgradeAction, PLAT-863 rule 2)\nReinstalling after a full cleanup: first-install: a managed install may skip the consumer first run per policy. (platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864)\n180 days on the signing certificate: No alert yet; alerts start at 90 days. (platform-release-edge: certExpiryAlert, PLAT-650)\nWhere an update lands: In the inactive slot (b while a runs); promotion flips the pointer, and an unconfirmed boot rolls back to the slot that was running. (platform-updater: otherSlot, bootReconcile, PLAT-122)\nA device with no matching Android package: A named failure, never an install built for another ABI. (platform-updater: selectApkVariant, PLAT-125 rule 2)\nNotarization and metadata: Notarization is never skipped as a workaround; a metadata rejection is fixed without a new build where the store allows. (platform-release-edge: PLAT-651, PLAT-652)\nA sideloaded build: Signed and checksummed like a store build, differing only in update-channel. (platform-release-edge: sideloadBuildUnsigned, PLAT-653)\nRotating a signing key: staging-channel-first: rehearsed before it touches a shipping channel. (platform-release-edge: rotationRehearsal, PLAT-654 rule 3)\nA beta build: Reports its channel in diagnostics, and ships through platform-sanctioned for managed installs. (platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656)\nThird-party notices: Regenerated dependency-manifest-per-release - from the manifest, not by hand. (platform-release-edge: noticesSource, PLAT-657 rule 2)"
+  },
+  {
+   "facts": [
+    {
+     "key": "verify",
+     "group": "verify",
+     "label": "Signature and file hashes",
+     "value": "Verified: sha256 over every file, and the manifest signature. The update proceeds.",
+     "rule": "platform-updater: verificationOutcome, PLAT-121"
+    },
+    {
+     "key": "signature-retry",
+     "group": "verify",
+     "label": "A signature that does not verify",
+     "value": "Never retried with the same artifact.",
+     "rule": "platform-updater: signatureRetryAllowed, PLAT-587 rule 1"
+    },
+    {
+     "key": "downgrade",
+     "group": "verify",
+     "label": "Offer 13 over 12",
+     "value": "Accepted: the same version or newer.",
+     "rule": "platform-errors: updatePackageAccepted, PLAT-156 rule 3"
+    },
+    {
+     "key": "session",
+     "group": "apply",
+     "label": "No session open",
+     "value": "Applies now.",
+     "rule": "platform-updater: canApplyUpdate, PLAT-124"
+    },
+    {
+     "key": "metered",
+     "group": "apply",
+     "label": "Unmetered connection",
+     "value": "Background download runs.",
+     "rule": "platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4"
+    },
+    {
+     "key": "delta",
+     "group": "apply",
+     "label": "A delta that does not apply",
+     "value": "Applied.",
+     "rule": "platform-updater: deltaOutcome, PLAT-590 rule 1"
+    },
+    {
+     "key": "corrupt-download",
+     "group": "apply",
+     "label": "Corrupt download, 0 re-fetches so far",
+     "value": "Discarded and fetched once more.",
+     "rule": "platform-updater: corruptDownloadAction, PLAT-586 rule 2"
+    },
+    {
+     "key": "retry-pause",
+     "group": "apply",
+     "label": "5 failures in a row",
+     "value": "Auto-retry pauses after 3 in a row; the failure is named, not generic (7 named states).",
+     "rule": "platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4"
+    },
+    {
+     "key": "forced",
+     "group": "apply",
+     "label": "security update",
+     "value": "Never forced; it is offered. Deferral allowed (security updates escalate after 7 days).",
+     "rule": "platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592"
+    },
+    {
+     "key": "check-interval",
+     "group": "apply",
+     "label": "When it looks for an update",
+     "value": "At launch, then every 24 hours; never per keystroke.",
+     "rule": "platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4"
+    },
+    {
+     "key": "notification",
+     "group": "apply",
+     "label": "The ready notice",
+     "value": "Sent once for this version, not again.",
+     "rule": "platform-updater: readyNotificationAllowed, PLAT-126 rule 2"
+    },
+    {
+     "key": "data-safety",
+     "group": "install",
+     "label": "A failed update and your data",
+     "value": "Nothing is lost: the database and settings live outside the update slots.",
+     "rule": "platform-updater: failureLosesUserData, PLAT-128 rule 5"
+    },
+    {
+     "key": "channels",
+     "group": "install",
+     "label": "The nightly channel",
+     "value": "Data root learning-hub-beta; channels do not share data; its updater offers only its own builds.",
+     "rule": "platform-install: channelDataRoot, PLAT-343"
+    },
+    {
+     "key": "uninstall",
+     "group": "install",
+     "label": "An uninstall",
+     "value": "App data, caches, registrations and scheduled tasks go; exported files are never touched; no survey opens on its own.",
+     "rule": "platform-install: uninstallRemoves, PLAT-342"
+    },
+    {
+     "key": "first-run",
+     "group": "install",
+     "label": "A first launch",
+     "value": "No permission is asked, signing in can be skipped, no carousel; the target is the first interaction within 3 seconds.",
+     "rule": "platform-install: PLAT-341"
+    },
+    {
+     "key": "size",
+     "group": "install",
+     "label": "Install size",
+     "value": "Budgets: 50 MB mobile bundle, 120 MB desktop installer, 2048 KB compressed web shell. A release more than 10% larger than the one before fails the pipeline.",
+     "rule": "platform-install: sizeRegressionFails, PLAT-340"
+    },
+    {
+     "key": "partial-install",
+     "group": "install",
+     "label": "An interrupted install",
+     "value": "rollback on interruption; a partial state found on the next launch offers repair-offer.",
+     "rule": "platform-install: partialInstallAction, PLAT-858"
+    },
+    {
+     "key": "integrity",
+     "group": "install",
+     "label": "A tampered install",
+     "value": "refuse-typed-error: it refuses to run with a typed reason rather than a generic one.",
+     "rule": "platform-install: installIntegrityVerdict, PLAT-865 rule 2"
+    },
+    {
+     "key": "going-back",
+     "group": "install",
+     "label": "Going back to an older version",
+     "value": "Warned before it completes where the data allows it (warn-then-proceed), blocked where it does not (block); never silently corrupting data.",
+     "rule": "platform-install: downgradeAction, PLAT-863 rule 2"
+    },
+    {
+     "key": "reinstall",
+     "group": "install",
+     "label": "Reinstalling after a full cleanup",
+     "value": "first-install: a managed install may skip the consumer first run per policy.",
+     "rule": "platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864"
+    },
+    {
+     "key": "cert",
+     "group": "release",
+     "label": "180 days on the signing certificate",
+     "value": "No alert yet; alerts start at 90 days.",
+     "rule": "platform-release-edge: certExpiryAlert, PLAT-650"
+    }
+   ],
+   "standing": [
+    {
+     "key": "slots",
+     "group": "apply",
+     "label": "Where an update lands",
+     "value": "In the inactive slot (b while a runs); promotion flips the pointer, and an unconfirmed boot rolls back to the slot that was running.",
+     "rule": "platform-updater: otherSlot, bootReconcile, PLAT-122"
+    },
+    {
+     "key": "android-variant",
+     "group": "apply",
+     "label": "A device with no matching Android package",
+     "value": "A named failure, never an install built for another ABI.",
+     "rule": "platform-updater: selectApkVariant, PLAT-125 rule 2"
+    },
+    {
+     "key": "notarization",
+     "group": "release",
+     "label": "Notarization and metadata",
+     "value": "Notarization is never skipped as a workaround; a metadata rejection is fixed without a new build where the store allows.",
+     "rule": "platform-release-edge: PLAT-651, PLAT-652"
+    },
+    {
+     "key": "sideload",
+     "group": "release",
+     "label": "A sideloaded build",
+     "value": "Signed and checksummed like a store build, differing only in update-channel.",
+     "rule": "platform-release-edge: sideloadBuildUnsigned, PLAT-653"
+    },
+    {
+     "key": "key-rotation",
+     "group": "release",
+     "label": "Rotating a signing key",
+     "value": "staging-channel-first: rehearsed before it touches a shipping channel.",
+     "rule": "platform-release-edge: rotationRehearsal, PLAT-654 rule 3"
+    },
+    {
+     "key": "beta",
+     "group": "release",
+     "label": "A beta build",
+     "value": "Reports its channel in diagnostics, and ships through platform-sanctioned for managed installs.",
+     "rule": "platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656"
+    },
+    {
+     "key": "notices",
+     "group": "release",
+     "label": "Third-party notices",
+     "value": "Regenerated dependency-manifest-per-release - from the manifest, not by hand.",
+     "rule": "platform-release-edge: noticesSource, PLAT-657 rule 2"
+    }
+   ],
+   "summary": "What the platform layer decides about an update\nSignature and file hashes: Verified: sha256 over every file, and the manifest signature. The update proceeds. (platform-updater: verificationOutcome, PLAT-121)\nA signature that does not verify: Never retried with the same artifact. (platform-updater: signatureRetryAllowed, PLAT-587 rule 1)\nOffer 13 over 12: Accepted: the same version or newer. (platform-errors: updatePackageAccepted, PLAT-156 rule 3)\nNo session open: Applies now. (platform-updater: canApplyUpdate, PLAT-124)\nUnmetered connection: Background download runs. (platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4)\nA delta that does not apply: Applied. (platform-updater: deltaOutcome, PLAT-590 rule 1)\nCorrupt download, 0 re-fetches so far: Discarded and fetched once more. (platform-updater: corruptDownloadAction, PLAT-586 rule 2)\n5 failures in a row: Auto-retry pauses after 3 in a row; the failure is named, not generic (7 named states). (platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4)\nsecurity update: Never forced; it is offered. Deferral allowed (security updates escalate after 7 days). (platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592)\nWhen it looks for an update: At launch, then every 24 hours; never per keystroke. (platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4)\nThe ready notice: Sent once for this version, not again. (platform-updater: readyNotificationAllowed, PLAT-126 rule 2)\nA failed update and your data: Nothing is lost: the database and settings live outside the update slots. (platform-updater: failureLosesUserData, PLAT-128 rule 5)\nThe nightly channel: Data root learning-hub-beta; channels do not share data; its updater offers only its own builds. (platform-install: channelDataRoot, PLAT-343)\nAn uninstall: App data, caches, registrations and scheduled tasks go; exported files are never touched; no survey opens on its own. (platform-install: uninstallRemoves, PLAT-342)\nA first launch: No permission is asked, signing in can be skipped, no carousel; the target is the first interaction within 3 seconds. (platform-install: PLAT-341)\nInstall size: Budgets: 50 MB mobile bundle, 120 MB desktop installer, 2048 KB compressed web shell. A release more than 10% larger than the one before fails the pipeline. (platform-install: sizeRegressionFails, PLAT-340)\nAn interrupted install: rollback on interruption; a partial state found on the next launch offers repair-offer. (platform-install: partialInstallAction, PLAT-858)\nA tampered install: refuse-typed-error: it refuses to run with a typed reason rather than a generic one. (platform-install: installIntegrityVerdict, PLAT-865 rule 2)\nGoing back to an older version: Warned before it completes where the data allows it (warn-then-proceed), blocked where it does not (block); never silently corrupting data. (platform-install: downgradeAction, PLAT-863 rule 2)\nReinstalling after a full cleanup: first-install: a managed install may skip the consumer first run per policy. (platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864)\n180 days on the signing certificate: No alert yet; alerts start at 90 days. (platform-release-edge: certExpiryAlert, PLAT-650)\nWhere an update lands: In the inactive slot (b while a runs); promotion flips the pointer, and an unconfirmed boot rolls back to the slot that was running. (platform-updater: otherSlot, bootReconcile, PLAT-122)\nA device with no matching Android package: A named failure, never an install built for another ABI. (platform-updater: selectApkVariant, PLAT-125 rule 2)\nNotarization and metadata: Notarization is never skipped as a workaround; a metadata rejection is fixed without a new build where the store allows. (platform-release-edge: PLAT-651, PLAT-652)\nA sideloaded build: Signed and checksummed like a store build, differing only in update-channel. (platform-release-edge: sideloadBuildUnsigned, PLAT-653)\nRotating a signing key: staging-channel-first: rehearsed before it touches a shipping channel. (platform-release-edge: rotationRehearsal, PLAT-654 rule 3)\nA beta build: Reports its channel in diagnostics, and ships through platform-sanctioned for managed installs. (platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656)\nThird-party notices: Regenerated dependency-manifest-per-release - from the manifest, not by hand. (platform-release-edge: noticesSource, PLAT-657 rule 2)"
+  },
+  {
+   "facts": [
+    {
+     "key": "verify",
+     "group": "verify",
+     "label": "Signature and file hashes",
+     "value": "Verified: sha256 over every file, and the manifest signature. The update proceeds.",
+     "rule": "platform-updater: verificationOutcome, PLAT-121"
+    },
+    {
+     "key": "signature-retry",
+     "group": "verify",
+     "label": "A signature that does not verify",
+     "value": "Never retried with the same artifact.",
+     "rule": "platform-updater: signatureRetryAllowed, PLAT-587 rule 1"
+    },
+    {
+     "key": "downgrade",
+     "group": "verify",
+     "label": "Offer 3 over 12",
+     "value": "Rejected: an older package never installs, and nothing downgrades automatically.",
+     "rule": "platform-errors: updatePackageAccepted, PLAT-156 rule 3"
+    },
+    {
+     "key": "session",
+     "group": "apply",
+     "label": "No session open",
+     "value": "Applies now.",
+     "rule": "platform-updater: canApplyUpdate, PLAT-124"
+    },
+    {
+     "key": "metered",
+     "group": "apply",
+     "label": "Unmetered connection",
+     "value": "Background download runs.",
+     "rule": "platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4"
+    },
+    {
+     "key": "delta",
+     "group": "apply",
+     "label": "A delta that does not apply",
+     "value": "Applied.",
+     "rule": "platform-updater: deltaOutcome, PLAT-590 rule 1"
+    },
+    {
+     "key": "corrupt-download",
+     "group": "apply",
+     "label": "Corrupt download, 0 re-fetches so far",
+     "value": "Discarded and fetched once more.",
+     "rule": "platform-updater: corruptDownloadAction, PLAT-586 rule 2"
+    },
+    {
+     "key": "retry-pause",
+     "group": "apply",
+     "label": "0 failures in a row",
+     "value": "Auto-retry continues; it pauses after 3 in a row.",
+     "rule": "platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4"
+    },
+    {
+     "key": "forced",
+     "group": "apply",
+     "label": "critical-security update",
+     "value": "Applies at a safe-point, explained plainly.",
+     "rule": "platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592"
+    },
+    {
+     "key": "check-interval",
+     "group": "apply",
+     "label": "When it looks for an update",
+     "value": "At launch, then every 24 hours; never per keystroke.",
+     "rule": "platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4"
+    },
+    {
+     "key": "notification",
+     "group": "apply",
+     "label": "The ready notice",
+     "value": "Sent once for this version, not again.",
+     "rule": "platform-updater: readyNotificationAllowed, PLAT-126 rule 2"
+    },
+    {
+     "key": "data-safety",
+     "group": "install",
+     "label": "A failed update and your data",
+     "value": "Nothing is lost: the database and settings live outside the update slots.",
+     "rule": "platform-updater: failureLosesUserData, PLAT-128 rule 5"
+    },
+    {
+     "key": "channels",
+     "group": "install",
+     "label": "The stable channel",
+     "value": "Data root learning-hub; channels do not share data; its updater offers only its own builds.",
+     "rule": "platform-install: channelDataRoot, PLAT-343"
+    },
+    {
+     "key": "uninstall",
+     "group": "install",
+     "label": "An uninstall",
+     "value": "App data, caches, registrations and scheduled tasks go; exported files are never touched; no survey opens on its own.",
+     "rule": "platform-install: uninstallRemoves, PLAT-342"
+    },
+    {
+     "key": "first-run",
+     "group": "install",
+     "label": "A first launch",
+     "value": "No permission is asked, signing in can be skipped, no carousel; the target is the first interaction within 3 seconds.",
+     "rule": "platform-install: PLAT-341"
+    },
+    {
+     "key": "size",
+     "group": "install",
+     "label": "Install size",
+     "value": "Budgets: 50 MB mobile bundle, 120 MB desktop installer, 2048 KB compressed web shell. A release more than 10% larger than the one before fails the pipeline.",
+     "rule": "platform-install: sizeRegressionFails, PLAT-340"
+    },
+    {
+     "key": "partial-install",
+     "group": "install",
+     "label": "An interrupted install",
+     "value": "rollback on interruption; a partial state found on the next launch offers repair-offer.",
+     "rule": "platform-install: partialInstallAction, PLAT-858"
+    },
+    {
+     "key": "integrity",
+     "group": "install",
+     "label": "A tampered install",
+     "value": "refuse-typed-error: it refuses to run with a typed reason rather than a generic one.",
+     "rule": "platform-install: installIntegrityVerdict, PLAT-865 rule 2"
+    },
+    {
+     "key": "going-back",
+     "group": "install",
+     "label": "Going back to an older version",
+     "value": "Warned before it completes where the data allows it (warn-then-proceed), blocked where it does not (block); never silently corrupting data.",
+     "rule": "platform-install: downgradeAction, PLAT-863 rule 2"
+    },
+    {
+     "key": "reinstall",
+     "group": "install",
+     "label": "Reinstalling after a full cleanup",
+     "value": "first-install: a managed install may skip the consumer first run per policy.",
+     "rule": "platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864"
+    },
+    {
+     "key": "cert",
+     "group": "release",
+     "label": "10 days on the signing certificate",
+     "value": "Alerts, at 90, 30, 7 days; renewal never changes the app's identity (it does not).",
+     "rule": "platform-release-edge: certExpiryAlert, PLAT-650"
+    }
+   ],
+   "standing": [
+    {
+     "key": "slots",
+     "group": "apply",
+     "label": "Where an update lands",
+     "value": "In the inactive slot (b while a runs); promotion flips the pointer, and an unconfirmed boot rolls back to the slot that was running.",
+     "rule": "platform-updater: otherSlot, bootReconcile, PLAT-122"
+    },
+    {
+     "key": "android-variant",
+     "group": "apply",
+     "label": "A device with no matching Android package",
+     "value": "A named failure, never an install built for another ABI.",
+     "rule": "platform-updater: selectApkVariant, PLAT-125 rule 2"
+    },
+    {
+     "key": "notarization",
+     "group": "release",
+     "label": "Notarization and metadata",
+     "value": "Notarization is never skipped as a workaround; a metadata rejection is fixed without a new build where the store allows.",
+     "rule": "platform-release-edge: PLAT-651, PLAT-652"
+    },
+    {
+     "key": "sideload",
+     "group": "release",
+     "label": "A sideloaded build",
+     "value": "Signed and checksummed like a store build, differing only in update-channel.",
+     "rule": "platform-release-edge: sideloadBuildUnsigned, PLAT-653"
+    },
+    {
+     "key": "key-rotation",
+     "group": "release",
+     "label": "Rotating a signing key",
+     "value": "staging-channel-first: rehearsed before it touches a shipping channel.",
+     "rule": "platform-release-edge: rotationRehearsal, PLAT-654 rule 3"
+    },
+    {
+     "key": "beta",
+     "group": "release",
+     "label": "A beta build",
+     "value": "Reports its channel in diagnostics, and ships through platform-sanctioned for managed installs.",
+     "rule": "platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656"
+    },
+    {
+     "key": "notices",
+     "group": "release",
+     "label": "Third-party notices",
+     "value": "Regenerated dependency-manifest-per-release - from the manifest, not by hand.",
+     "rule": "platform-release-edge: noticesSource, PLAT-657 rule 2"
+    }
+   ],
+   "summary": "What the platform layer decides about an update\nSignature and file hashes: Verified: sha256 over every file, and the manifest signature. The update proceeds. (platform-updater: verificationOutcome, PLAT-121)\nA signature that does not verify: Never retried with the same artifact. (platform-updater: signatureRetryAllowed, PLAT-587 rule 1)\nOffer 3 over 12: Rejected: an older package never installs, and nothing downgrades automatically. (platform-errors: updatePackageAccepted, PLAT-156 rule 3)\nNo session open: Applies now. (platform-updater: canApplyUpdate, PLAT-124)\nUnmetered connection: Background download runs. (platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4)\nA delta that does not apply: Applied. (platform-updater: deltaOutcome, PLAT-590 rule 1)\nCorrupt download, 0 re-fetches so far: Discarded and fetched once more. (platform-updater: corruptDownloadAction, PLAT-586 rule 2)\n0 failures in a row: Auto-retry continues; it pauses after 3 in a row. (platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4)\ncritical-security update: Applies at a safe-point, explained plainly. (platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592)\nWhen it looks for an update: At launch, then every 24 hours; never per keystroke. (platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4)\nThe ready notice: Sent once for this version, not again. (platform-updater: readyNotificationAllowed, PLAT-126 rule 2)\nA failed update and your data: Nothing is lost: the database and settings live outside the update slots. (platform-updater: failureLosesUserData, PLAT-128 rule 5)\nThe stable channel: Data root learning-hub; channels do not share data; its updater offers only its own builds. (platform-install: channelDataRoot, PLAT-343)\nAn uninstall: App data, caches, registrations and scheduled tasks go; exported files are never touched; no survey opens on its own. (platform-install: uninstallRemoves, PLAT-342)\nA first launch: No permission is asked, signing in can be skipped, no carousel; the target is the first interaction within 3 seconds. (platform-install: PLAT-341)\nInstall size: Budgets: 50 MB mobile bundle, 120 MB desktop installer, 2048 KB compressed web shell. A release more than 10% larger than the one before fails the pipeline. (platform-install: sizeRegressionFails, PLAT-340)\nAn interrupted install: rollback on interruption; a partial state found on the next launch offers repair-offer. (platform-install: partialInstallAction, PLAT-858)\nA tampered install: refuse-typed-error: it refuses to run with a typed reason rather than a generic one. (platform-install: installIntegrityVerdict, PLAT-865 rule 2)\nGoing back to an older version: Warned before it completes where the data allows it (warn-then-proceed), blocked where it does not (block); never silently corrupting data. (platform-install: downgradeAction, PLAT-863 rule 2)\nReinstalling after a full cleanup: first-install: a managed install may skip the consumer first run per policy. (platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864)\n10 days on the signing certificate: Alerts, at 90, 30, 7 days; renewal never changes the app's identity (it does not). (platform-release-edge: certExpiryAlert, PLAT-650)\nWhere an update lands: In the inactive slot (b while a runs); promotion flips the pointer, and an unconfirmed boot rolls back to the slot that was running. (platform-updater: otherSlot, bootReconcile, PLAT-122)\nA device with no matching Android package: A named failure, never an install built for another ABI. (platform-updater: selectApkVariant, PLAT-125 rule 2)\nNotarization and metadata: Notarization is never skipped as a workaround; a metadata rejection is fixed without a new build where the store allows. (platform-release-edge: PLAT-651, PLAT-652)\nA sideloaded build: Signed and checksummed like a store build, differing only in update-channel. (platform-release-edge: sideloadBuildUnsigned, PLAT-653)\nRotating a signing key: staging-channel-first: rehearsed before it touches a shipping channel. (platform-release-edge: rotationRehearsal, PLAT-654 rule 3)\nA beta build: Reports its channel in diagnostics, and ships through platform-sanctioned for managed installs. (platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656)\nThird-party notices: Regenerated dependency-manifest-per-release - from the manifest, not by hand. (platform-release-edge: noticesSource, PLAT-657 rule 2)"
+  },
+  {
+   "facts": [
+    {
+     "key": "verify",
+     "group": "verify",
+     "label": "Signature and file hashes",
+     "value": "Aborts and keeps the running version. Nothing is applied.",
+     "rule": "platform-updater: verificationOutcome, PLAT-121"
+    },
+    {
+     "key": "signature-retry",
+     "group": "verify",
+     "label": "A signature that does not verify",
+     "value": "Never retried with the same artifact.",
+     "rule": "platform-updater: signatureRetryAllowed, PLAT-587 rule 1"
+    },
+    {
+     "key": "downgrade",
+     "group": "verify",
+     "label": "Offer 13 over 12",
+     "value": "Accepted: the same version or newer.",
+     "rule": "platform-errors: updatePackageAccepted, PLAT-156 rule 3"
+    },
+    {
+     "key": "session",
+     "group": "apply",
+     "label": "No session open",
+     "value": "Applies now.",
+     "rule": "platform-updater: canApplyUpdate, PLAT-124"
+    },
+    {
+     "key": "metered",
+     "group": "apply",
+     "label": "Unmetered connection",
+     "value": "Background download runs.",
+     "rule": "platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4"
+    },
+    {
+     "key": "delta",
+     "group": "apply",
+     "label": "A delta that does not apply",
+     "value": "Falls back to the full download automatically.",
+     "rule": "platform-updater: deltaOutcome, PLAT-590 rule 1"
+    },
+    {
+     "key": "corrupt-download",
+     "group": "apply",
+     "label": "Corrupt download, 2 re-fetches so far",
+     "value": "Surfaces the error instead of fetching again.",
+     "rule": "platform-updater: corruptDownloadAction, PLAT-586 rule 2"
+    },
+    {
+     "key": "retry-pause",
+     "group": "apply",
+     "label": "0 failures in a row",
+     "value": "Auto-retry continues; it pauses after 3 in a row.",
+     "rule": "platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4"
+    },
+    {
+     "key": "forced",
+     "group": "apply",
+     "label": "regular update",
+     "value": "Never forced; it is offered. Deferral allowed.",
+     "rule": "platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592"
+    },
+    {
+     "key": "check-interval",
+     "group": "apply",
+     "label": "When it looks for an update",
+     "value": "At launch, then every 24 hours; never per keystroke.",
+     "rule": "platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4"
+    },
+    {
+     "key": "notification",
+     "group": "apply",
+     "label": "The ready notice",
+     "value": "Sent once for this version, not again.",
+     "rule": "platform-updater: readyNotificationAllowed, PLAT-126 rule 2"
+    },
+    {
+     "key": "data-safety",
+     "group": "install",
+     "label": "A failed update and your data",
+     "value": "Nothing is lost: the database and settings live outside the update slots.",
+     "rule": "platform-updater: failureLosesUserData, PLAT-128 rule 5"
+    },
+    {
+     "key": "channels",
+     "group": "install",
+     "label": "The stable channel",
+     "value": "Data root learning-hub; channels do not share data; its updater offers only its own builds.",
+     "rule": "platform-install: channelDataRoot, PLAT-343"
+    },
+    {
+     "key": "uninstall",
+     "group": "install",
+     "label": "An uninstall",
+     "value": "App data, caches, registrations and scheduled tasks go; exported files are never touched; no survey opens on its own.",
+     "rule": "platform-install: uninstallRemoves, PLAT-342"
+    },
+    {
+     "key": "first-run",
+     "group": "install",
+     "label": "A first launch",
+     "value": "No permission is asked, signing in can be skipped, no carousel; the target is the first interaction within 3 seconds.",
+     "rule": "platform-install: PLAT-341"
+    },
+    {
+     "key": "size",
+     "group": "install",
+     "label": "Install size",
+     "value": "Budgets: 50 MB mobile bundle, 120 MB desktop installer, 2048 KB compressed web shell. A release more than 10% larger than the one before fails the pipeline.",
+     "rule": "platform-install: sizeRegressionFails, PLAT-340"
+    },
+    {
+     "key": "partial-install",
+     "group": "install",
+     "label": "An interrupted install",
+     "value": "rollback on interruption; a partial state found on the next launch offers repair-offer.",
+     "rule": "platform-install: partialInstallAction, PLAT-858"
+    },
+    {
+     "key": "integrity",
+     "group": "install",
+     "label": "A tampered install",
+     "value": "refuse-typed-error: it refuses to run with a typed reason rather than a generic one.",
+     "rule": "platform-install: installIntegrityVerdict, PLAT-865 rule 2"
+    },
+    {
+     "key": "going-back",
+     "group": "install",
+     "label": "Going back to an older version",
+     "value": "Warned before it completes where the data allows it (warn-then-proceed), blocked where it does not (block); never silently corrupting data.",
+     "rule": "platform-install: downgradeAction, PLAT-863 rule 2"
+    },
+    {
+     "key": "reinstall",
+     "group": "install",
+     "label": "Reinstalling after a full cleanup",
+     "value": "first-install: a managed install may skip the consumer first run per policy.",
+     "rule": "platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864"
+    },
+    {
+     "key": "cert",
+     "group": "release",
+     "label": "180 days on the signing certificate",
+     "value": "No alert yet; alerts start at 90 days.",
+     "rule": "platform-release-edge: certExpiryAlert, PLAT-650"
+    }
+   ],
+   "standing": [
+    {
+     "key": "slots",
+     "group": "apply",
+     "label": "Where an update lands",
+     "value": "In the inactive slot (b while a runs); promotion flips the pointer, and an unconfirmed boot rolls back to the slot that was running.",
+     "rule": "platform-updater: otherSlot, bootReconcile, PLAT-122"
+    },
+    {
+     "key": "android-variant",
+     "group": "apply",
+     "label": "A device with no matching Android package",
+     "value": "A named failure, never an install built for another ABI.",
+     "rule": "platform-updater: selectApkVariant, PLAT-125 rule 2"
+    },
+    {
+     "key": "notarization",
+     "group": "release",
+     "label": "Notarization and metadata",
+     "value": "Notarization is never skipped as a workaround; a metadata rejection is fixed without a new build where the store allows.",
+     "rule": "platform-release-edge: PLAT-651, PLAT-652"
+    },
+    {
+     "key": "sideload",
+     "group": "release",
+     "label": "A sideloaded build",
+     "value": "Signed and checksummed like a store build, differing only in update-channel.",
+     "rule": "platform-release-edge: sideloadBuildUnsigned, PLAT-653"
+    },
+    {
+     "key": "key-rotation",
+     "group": "release",
+     "label": "Rotating a signing key",
+     "value": "staging-channel-first: rehearsed before it touches a shipping channel.",
+     "rule": "platform-release-edge: rotationRehearsal, PLAT-654 rule 3"
+    },
+    {
+     "key": "beta",
+     "group": "release",
+     "label": "A beta build",
+     "value": "Reports its channel in diagnostics, and ships through platform-sanctioned for managed installs.",
+     "rule": "platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656"
+    },
+    {
+     "key": "notices",
+     "group": "release",
+     "label": "Third-party notices",
+     "value": "Regenerated dependency-manifest-per-release - from the manifest, not by hand.",
+     "rule": "platform-release-edge: noticesSource, PLAT-657 rule 2"
+    }
+   ],
+   "summary": "What the platform layer decides about an update\nSignature and file hashes: Aborts and keeps the running version. Nothing is applied. (platform-updater: verificationOutcome, PLAT-121)\nA signature that does not verify: Never retried with the same artifact. (platform-updater: signatureRetryAllowed, PLAT-587 rule 1)\nOffer 13 over 12: Accepted: the same version or newer. (platform-errors: updatePackageAccepted, PLAT-156 rule 3)\nNo session open: Applies now. (platform-updater: canApplyUpdate, PLAT-124)\nUnmetered connection: Background download runs. (platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4)\nA delta that does not apply: Falls back to the full download automatically. (platform-updater: deltaOutcome, PLAT-590 rule 1)\nCorrupt download, 2 re-fetches so far: Surfaces the error instead of fetching again. (platform-updater: corruptDownloadAction, PLAT-586 rule 2)\n0 failures in a row: Auto-retry continues; it pauses after 3 in a row. (platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4)\nregular update: Never forced; it is offered. Deferral allowed. (platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592)\nWhen it looks for an update: At launch, then every 24 hours; never per keystroke. (platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4)\nThe ready notice: Sent once for this version, not again. (platform-updater: readyNotificationAllowed, PLAT-126 rule 2)\nA failed update and your data: Nothing is lost: the database and settings live outside the update slots. (platform-updater: failureLosesUserData, PLAT-128 rule 5)\nThe stable channel: Data root learning-hub; channels do not share data; its updater offers only its own builds. (platform-install: channelDataRoot, PLAT-343)\nAn uninstall: App data, caches, registrations and scheduled tasks go; exported files are never touched; no survey opens on its own. (platform-install: uninstallRemoves, PLAT-342)\nA first launch: No permission is asked, signing in can be skipped, no carousel; the target is the first interaction within 3 seconds. (platform-install: PLAT-341)\nInstall size: Budgets: 50 MB mobile bundle, 120 MB desktop installer, 2048 KB compressed web shell. A release more than 10% larger than the one before fails the pipeline. (platform-install: sizeRegressionFails, PLAT-340)\nAn interrupted install: rollback on interruption; a partial state found on the next launch offers repair-offer. (platform-install: partialInstallAction, PLAT-858)\nA tampered install: refuse-typed-error: it refuses to run with a typed reason rather than a generic one. (platform-install: installIntegrityVerdict, PLAT-865 rule 2)\nGoing back to an older version: Warned before it completes where the data allows it (warn-then-proceed), blocked where it does not (block); never silently corrupting data. (platform-install: downgradeAction, PLAT-863 rule 2)\nReinstalling after a full cleanup: first-install: a managed install may skip the consumer first run per policy. (platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864)\n180 days on the signing certificate: No alert yet; alerts start at 90 days. (platform-release-edge: certExpiryAlert, PLAT-650)\nWhere an update lands: In the inactive slot (b while a runs); promotion flips the pointer, and an unconfirmed boot rolls back to the slot that was running. (platform-updater: otherSlot, bootReconcile, PLAT-122)\nA device with no matching Android package: A named failure, never an install built for another ABI. (platform-updater: selectApkVariant, PLAT-125 rule 2)\nNotarization and metadata: Notarization is never skipped as a workaround; a metadata rejection is fixed without a new build where the store allows. (platform-release-edge: PLAT-651, PLAT-652)\nA sideloaded build: Signed and checksummed like a store build, differing only in update-channel. (platform-release-edge: sideloadBuildUnsigned, PLAT-653)\nRotating a signing key: staging-channel-first: rehearsed before it touches a shipping channel. (platform-release-edge: rotationRehearsal, PLAT-654 rule 3)\nA beta build: Reports its channel in diagnostics, and ships through platform-sanctioned for managed installs. (platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656)\nThird-party notices: Regenerated dependency-manifest-per-release - from the manifest, not by hand. (platform-release-edge: noticesSource, PLAT-657 rule 2)"
+  },
+  {
+   "facts": [
+    {
+     "key": "verify",
+     "group": "verify",
+     "label": "Signature and file hashes",
+     "value": "Verified: sha256 over every file, and the manifest signature. The update proceeds.",
+     "rule": "platform-updater: verificationOutcome, PLAT-121"
+    },
+    {
+     "key": "signature-retry",
+     "group": "verify",
+     "label": "A signature that does not verify",
+     "value": "Never retried with the same artifact.",
+     "rule": "platform-updater: signatureRetryAllowed, PLAT-587 rule 1"
+    },
+    {
+     "key": "downgrade",
+     "group": "verify",
+     "label": "Offer 6 over 7",
+     "value": "Rejected: an older package never installs, and nothing downgrades automatically.",
+     "rule": "platform-errors: updatePackageAccepted, PLAT-156 rule 3"
+    },
+    {
+     "key": "session",
+     "group": "apply",
+     "label": "No session open",
+     "value": "Applies now.",
+     "rule": "platform-updater: canApplyUpdate, PLAT-124"
+    },
+    {
+     "key": "metered",
+     "group": "apply",
+     "label": "Unmetered connection",
+     "value": "Background download runs.",
+     "rule": "platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4"
+    },
+    {
+     "key": "delta",
+     "group": "apply",
+     "label": "A delta that does not apply",
+     "value": "Applied.",
+     "rule": "platform-updater: deltaOutcome, PLAT-590 rule 1"
+    },
+    {
+     "key": "corrupt-download",
+     "group": "apply",
+     "label": "Corrupt download, 0 re-fetches so far",
+     "value": "Discarded and fetched once more.",
+     "rule": "platform-updater: corruptDownloadAction, PLAT-586 rule 2"
+    },
+    {
+     "key": "retry-pause",
+     "group": "apply",
+     "label": "0 failures in a row",
+     "value": "Auto-retry continues; it pauses after 3 in a row.",
+     "rule": "platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4"
+    },
+    {
+     "key": "forced",
+     "group": "apply",
+     "label": "regular update",
+     "value": "Never forced; it is offered. Deferral refused.",
+     "rule": "platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592"
+    },
+    {
+     "key": "check-interval",
+     "group": "apply",
+     "label": "When it looks for an update",
+     "value": "At launch, then every 24 hours; never per keystroke.",
+     "rule": "platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4"
+    },
+    {
+     "key": "notification",
+     "group": "apply",
+     "label": "The ready notice",
+     "value": "Sent once for this version, not again.",
+     "rule": "platform-updater: readyNotificationAllowed, PLAT-126 rule 2"
+    },
+    {
+     "key": "data-safety",
+     "group": "install",
+     "label": "A failed update and your data",
+     "value": "Nothing is lost: the database and settings live outside the update slots.",
+     "rule": "platform-updater: failureLosesUserData, PLAT-128 rule 5"
+    },
+    {
+     "key": "channels",
+     "group": "install",
+     "label": "The stable channel",
+     "value": "Data root learning-hub; channels do not share data; its updater offers only its own builds.",
+     "rule": "platform-install: channelDataRoot, PLAT-343"
+    },
+    {
+     "key": "uninstall",
+     "group": "install",
+     "label": "An uninstall",
+     "value": "App data, caches, registrations and scheduled tasks go; exported files are never touched; no survey opens on its own.",
+     "rule": "platform-install: uninstallRemoves, PLAT-342"
+    },
+    {
+     "key": "first-run",
+     "group": "install",
+     "label": "A first launch",
+     "value": "No permission is asked, signing in can be skipped, no carousel; the target is the first interaction within 3 seconds.",
+     "rule": "platform-install: PLAT-341"
+    },
+    {
+     "key": "size",
+     "group": "install",
+     "label": "Install size",
+     "value": "Budgets: 50 MB mobile bundle, 120 MB desktop installer, 2048 KB compressed web shell. A release more than 10% larger than the one before fails the pipeline.",
+     "rule": "platform-install: sizeRegressionFails, PLAT-340"
+    },
+    {
+     "key": "partial-install",
+     "group": "install",
+     "label": "An interrupted install",
+     "value": "rollback on interruption; a partial state found on the next launch offers repair-offer.",
+     "rule": "platform-install: partialInstallAction, PLAT-858"
+    },
+    {
+     "key": "integrity",
+     "group": "install",
+     "label": "A tampered install",
+     "value": "refuse-typed-error: it refuses to run with a typed reason rather than a generic one.",
+     "rule": "platform-install: installIntegrityVerdict, PLAT-865 rule 2"
+    },
+    {
+     "key": "going-back",
+     "group": "install",
+     "label": "Going back to an older version",
+     "value": "Warned before it completes where the data allows it (warn-then-proceed), blocked where it does not (block); never silently corrupting data.",
+     "rule": "platform-install: downgradeAction, PLAT-863 rule 2"
+    },
+    {
+     "key": "reinstall",
+     "group": "install",
+     "label": "Reinstalling after a full cleanup",
+     "value": "first-install: a managed install may skip the consumer first run per policy.",
+     "rule": "platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864"
+    },
+    {
+     "key": "cert",
+     "group": "release",
+     "label": "180 days on the signing certificate",
+     "value": "No alert yet; alerts start at 90 days.",
+     "rule": "platform-release-edge: certExpiryAlert, PLAT-650"
+    }
+   ],
+   "standing": [
+    {
+     "key": "slots",
+     "group": "apply",
+     "label": "Where an update lands",
+     "value": "In the inactive slot (b while a runs); promotion flips the pointer, and an unconfirmed boot rolls back to the slot that was running.",
+     "rule": "platform-updater: otherSlot, bootReconcile, PLAT-122"
+    },
+    {
+     "key": "android-variant",
+     "group": "apply",
+     "label": "A device with no matching Android package",
+     "value": "A named failure, never an install built for another ABI.",
+     "rule": "platform-updater: selectApkVariant, PLAT-125 rule 2"
+    },
+    {
+     "key": "notarization",
+     "group": "release",
+     "label": "Notarization and metadata",
+     "value": "Notarization is never skipped as a workaround; a metadata rejection is fixed without a new build where the store allows.",
+     "rule": "platform-release-edge: PLAT-651, PLAT-652"
+    },
+    {
+     "key": "sideload",
+     "group": "release",
+     "label": "A sideloaded build",
+     "value": "Signed and checksummed like a store build, differing only in update-channel.",
+     "rule": "platform-release-edge: sideloadBuildUnsigned, PLAT-653"
+    },
+    {
+     "key": "key-rotation",
+     "group": "release",
+     "label": "Rotating a signing key",
+     "value": "staging-channel-first: rehearsed before it touches a shipping channel.",
+     "rule": "platform-release-edge: rotationRehearsal, PLAT-654 rule 3"
+    },
+    {
+     "key": "beta",
+     "group": "release",
+     "label": "A beta build",
+     "value": "Reports its channel in diagnostics, and ships through platform-sanctioned for managed installs.",
+     "rule": "platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656"
+    },
+    {
+     "key": "notices",
+     "group": "release",
+     "label": "Third-party notices",
+     "value": "Regenerated dependency-manifest-per-release - from the manifest, not by hand.",
+     "rule": "platform-release-edge: noticesSource, PLAT-657 rule 2"
+    }
+   ],
+   "summary": "What the platform layer decides about an update\nSignature and file hashes: Verified: sha256 over every file, and the manifest signature. The update proceeds. (platform-updater: verificationOutcome, PLAT-121)\nA signature that does not verify: Never retried with the same artifact. (platform-updater: signatureRetryAllowed, PLAT-587 rule 1)\nOffer 6 over 7: Rejected: an older package never installs, and nothing downgrades automatically. (platform-errors: updatePackageAccepted, PLAT-156 rule 3)\nNo session open: Applies now. (platform-updater: canApplyUpdate, PLAT-124)\nUnmetered connection: Background download runs. (platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4)\nA delta that does not apply: Applied. (platform-updater: deltaOutcome, PLAT-590 rule 1)\nCorrupt download, 0 re-fetches so far: Discarded and fetched once more. (platform-updater: corruptDownloadAction, PLAT-586 rule 2)\n0 failures in a row: Auto-retry continues; it pauses after 3 in a row. (platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4)\nregular update: Never forced; it is offered. Deferral refused. (platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592)\nWhen it looks for an update: At launch, then every 24 hours; never per keystroke. (platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4)\nThe ready notice: Sent once for this version, not again. (platform-updater: readyNotificationAllowed, PLAT-126 rule 2)\nA failed update and your data: Nothing is lost: the database and settings live outside the update slots. (platform-updater: failureLosesUserData, PLAT-128 rule 5)\nThe stable channel: Data root learning-hub; channels do not share data; its updater offers only its own builds. (platform-install: channelDataRoot, PLAT-343)\nAn uninstall: App data, caches, registrations and scheduled tasks go; exported files are never touched; no survey opens on its own. (platform-install: uninstallRemoves, PLAT-342)\nA first launch: No permission is asked, signing in can be skipped, no carousel; the target is the first interaction within 3 seconds. (platform-install: PLAT-341)\nInstall size: Budgets: 50 MB mobile bundle, 120 MB desktop installer, 2048 KB compressed web shell. A release more than 10% larger than the one before fails the pipeline. (platform-install: sizeRegressionFails, PLAT-340)\nAn interrupted install: rollback on interruption; a partial state found on the next launch offers repair-offer. (platform-install: partialInstallAction, PLAT-858)\nA tampered install: refuse-typed-error: it refuses to run with a typed reason rather than a generic one. (platform-install: installIntegrityVerdict, PLAT-865 rule 2)\nGoing back to an older version: Warned before it completes where the data allows it (warn-then-proceed), blocked where it does not (block); never silently corrupting data. (platform-install: downgradeAction, PLAT-863 rule 2)\nReinstalling after a full cleanup: first-install: a managed install may skip the consumer first run per policy. (platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864)\n180 days on the signing certificate: No alert yet; alerts start at 90 days. (platform-release-edge: certExpiryAlert, PLAT-650)\nWhere an update lands: In the inactive slot (b while a runs); promotion flips the pointer, and an unconfirmed boot rolls back to the slot that was running. (platform-updater: otherSlot, bootReconcile, PLAT-122)\nA device with no matching Android package: A named failure, never an install built for another ABI. (platform-updater: selectApkVariant, PLAT-125 rule 2)\nNotarization and metadata: Notarization is never skipped as a workaround; a metadata rejection is fixed without a new build where the store allows. (platform-release-edge: PLAT-651, PLAT-652)\nA sideloaded build: Signed and checksummed like a store build, differing only in update-channel. (platform-release-edge: sideloadBuildUnsigned, PLAT-653)\nRotating a signing key: staging-channel-first: rehearsed before it touches a shipping channel. (platform-release-edge: rotationRehearsal, PLAT-654 rule 3)\nA beta build: Reports its channel in diagnostics, and ships through platform-sanctioned for managed installs. (platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656)\nThird-party notices: Regenerated dependency-manifest-per-release - from the manifest, not by hand. (platform-release-edge: noticesSource, PLAT-657 rule 2)"
+  }
+ ],
+ "ar": [
+  {
+   "facts": [
+    {
+     "key": "verify",
+     "group": "verify",
+     "label": "التوقيع وبصمات الملفات",
+     "value": "تم التحقق: بصمة ⁨SHA-256⁩ لكل ملف، وتوقيع قائمة الملفات. يتابع التحديث.",
+     "rule": "platform-updater: verificationOutcome, PLAT-121"
+    },
+    {
+     "key": "signature-retry",
+     "group": "verify",
+     "label": "توقيع لا يتحقق",
+     "value": "لا تُعاد المحاولة بالملف نفسه أبدًا.",
+     "rule": "platform-updater: signatureRetryAllowed, PLAT-587 rule 1"
+    },
+    {
+     "key": "downgrade",
+     "group": "verify",
+     "label": "عرض النسخة ١٣ فوق النسخة ١٢",
+     "value": "مقبول: النسخة نفسها أو أحدث منها.",
+     "rule": "platform-errors: updatePackageAccepted, PLAT-156 rule 3"
+    },
+    {
+     "key": "session",
+     "group": "apply",
+     "label": "لا توجد جلسة مفتوحة",
+     "value": "يُطبَّق الآن.",
+     "rule": "platform-updater: canApplyUpdate, PLAT-124"
+    },
+    {
+     "key": "metered",
+     "group": "apply",
+     "label": "اتصال غير محدود الباقة",
+     "value": "يعمل التنزيل في الخلفية.",
+     "rule": "platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4"
+    },
+    {
+     "key": "delta",
+     "group": "apply",
+     "label": "تحديث جزئي لا ينطبق",
+     "value": "يُطبَّق.",
+     "rule": "platform-updater: deltaOutcome, PLAT-590 rule 1"
+    },
+    {
+     "key": "corrupt-download",
+     "group": "apply",
+     "label": "تنزيل تالف، عدد مرات إعادة الجلب حتى الآن: ٠",
+     "value": "يُتجاهل ويُجلب مرة أخرى.",
+     "rule": "platform-updater: corruptDownloadAction, PLAT-586 rule 2"
+    },
+    {
+     "key": "retry-pause",
+     "group": "apply",
+     "label": "عدد الإخفاقات المتتالية: ٠",
+     "value": "تستمر إعادة المحاولة التلقائية، وتتوقف بعد ٣ إخفاقات متتالية.",
+     "rule": "platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4"
+    },
+    {
+     "key": "forced",
+     "group": "apply",
+     "label": "تحديث عادي",
+     "value": "لا يُفرض أبدًا، بل يُعرض. التأجيل مسموح.",
+     "rule": "platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592"
+    },
+    {
+     "key": "check-interval",
+     "group": "apply",
+     "label": "متى يبحث عن تحديث",
+     "value": "عند التشغيل، ثم كل ٢٤ ساعة، ولا يبحث أبدًا مع كل ضغطة مفتاح.",
+     "rule": "platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4"
+    },
+    {
+     "key": "notification",
+     "group": "apply",
+     "label": "إشعار الجاهزية",
+     "value": "يُرسل مرة واحدة لهذه النسخة، ولا يتكرر.",
+     "rule": "platform-updater: readyNotificationAllowed, PLAT-126 rule 2"
+    },
+    {
+     "key": "data-safety",
+     "group": "install",
+     "label": "تحديث فاشل وبياناتك",
+     "value": "لا يضيع شيء: قاعدة البيانات والإعدادات خارج خانتي التحديث.",
+     "rule": "platform-updater: failureLosesUserData, PLAT-128 rule 5"
+    },
+    {
+     "key": "channels",
+     "group": "install",
+     "label": "قناة الإصدار المستقر",
+     "value": "جذر البيانات ⁨learning-hub⁩؛ القنوات لا تتشارك البيانات؛ ومحدّثها يعرض إصداراته وحدها.",
+     "rule": "platform-install: channelDataRoot, PLAT-343"
+    },
+    {
+     "key": "uninstall",
+     "group": "install",
+     "label": "إلغاء التثبيت",
+     "value": "تُحذف بيانات التطبيق والذاكرة المؤقتة والتسجيلات والمهام المجدولة؛ والملفات المُصدَّرة لا تُمَس أبدًا؛ ولا يُفتح أي استبيان من تلقاء نفسه.",
+     "rule": "platform-install: uninstallRemoves, PLAT-342"
+    },
+    {
+     "key": "first-run",
+     "group": "install",
+     "label": "التشغيل الأول",
+     "value": "لا تُطلب أي أذونات، وتسجيل الدخول يمكن تخطيه، ولا شاشات تعريفية؛ والهدف أن يبدأ أول تفاعل خلال ٣ ثوانٍ.",
+     "rule": "platform-install: PLAT-341"
+    },
+    {
+     "key": "size",
+     "group": "install",
+     "label": "حجم التثبيت",
+     "value": "الحدود: ٥٠ ميغابايت لحزمة الجوال، و١٢٠ ميغابايت لمثبّت سطح المكتب، و٢٬٠٤٨ كيلوبايت لواجهة الويب المضغوطة. أي إصدار يزيد حجمه على الذي قبله بأكثر من ١٠٪ يفشل في خط البناء.",
+     "rule": "platform-install: sizeRegressionFails, PLAT-340"
+    },
+    {
+     "key": "partial-install",
+     "group": "install",
+     "label": "تثبيت انقطع",
+     "value": "عند الانقطاع: رجوع إلى النسخة السابقة؛ وإذا وُجدت حالة ناقصة عند التشغيل التالي فيُعرض: عرض إصلاح.",
+     "rule": "platform-install: partialInstallAction, PLAT-858"
+    },
+    {
+     "key": "integrity",
+     "group": "install",
+     "label": "تثبيت جرى العبث به",
+     "value": "يرفض التشغيل: يرفض التشغيل مع سبب محدد النوع بدل رسالة عامة.",
+     "rule": "platform-install: installIntegrityVerdict, PLAT-865 rule 2"
+    },
+    {
+     "key": "going-back",
+     "group": "install",
+     "label": "الرجوع إلى نسخة أقدم",
+     "value": "يُحذَّر قبل أن يكتمل حيث تسمح البيانات (تحذير ثم متابعة)، ويُمنع حيث لا تسمح (منع)؛ ولا تتلف البيانات بصمت أبدًا.",
+     "rule": "platform-install: downgradeAction, PLAT-863 rule 2"
+    },
+    {
+     "key": "reinstall",
+     "group": "install",
+     "label": "إعادة التثبيت بعد تنظيف كامل",
+     "value": "تثبيت جديد: يجوز للتثبيت المُدار أن يتخطى التشغيل الأول الخاص بالأفراد بحسب السياسة.",
+     "rule": "platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864"
+    },
+    {
+     "key": "cert",
+     "group": "release",
+     "label": "المتبقي من شهادة التوقيع: ١٨٠ يومًا",
+     "value": "لا تنبيه بعد؛ يبدأ التنبيه عند بقاء ٩٠ يومًا.",
+     "rule": "platform-release-edge: certExpiryAlert, PLAT-650"
+    }
+   ],
+   "standing": [
+    {
+     "key": "slots",
+     "group": "apply",
+     "label": "أين يُوضع التحديث",
+     "value": "في الخانة غير النشطة (⁨b⁩ بينما تعمل ⁨a⁩)؛ والترقية تبدّل المؤشر، وأي إقلاع غير مؤكَّد يعود إلى الخانة التي كانت تعمل.",
+     "rule": "platform-updater: otherSlot, bootReconcile, PLAT-122"
+    },
+    {
+     "key": "android-variant",
+     "group": "apply",
+     "label": "جهاز بلا حزمة أندرويد مطابقة",
+     "value": "إخفاق مسمّى، ولا يُثبَّت أبدًا ما بُني لمعمارية معالج أخرى.",
+     "rule": "platform-updater: selectApkVariant, PLAT-125 rule 2"
+    },
+    {
+     "key": "notarization",
+     "group": "release",
+     "label": "التوثيق والبيانات الوصفية",
+     "value": "التوثيق لا يُتخطى أبدًا كحل بديل؛ ورفض البيانات الوصفية يُصلح دون بناء جديد حيث يسمح المتجر.",
+     "rule": "platform-release-edge: PLAT-651, PLAT-652"
+    },
+    {
+     "key": "sideload",
+     "group": "release",
+     "label": "نسخة مثبّتة خارج المتجر",
+     "value": "موقّعة ومعها بصمة تحقق مثل نسخة المتجر، وتختلف فقط في قناة التحديث.",
+     "rule": "platform-release-edge: sideloadBuildUnsigned, PLAT-653"
+    },
+    {
+     "key": "key-rotation",
+     "group": "release",
+     "label": "تدوير مفتاح التوقيع",
+     "value": "قناة التجربة أولًا: يُجرَّب قبل أن يمس أي قناة منشورة.",
+     "rule": "platform-release-edge: rotationRehearsal, PLAT-654 rule 3"
+    },
+    {
+     "key": "beta",
+     "group": "release",
+     "label": "نسخة تجريبية",
+     "value": "تذكر قناتها في التشخيص، وتُوزَّع عبر القنوات التي تعتمدها المنصة للتثبيتات المُدارة.",
+     "rule": "platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656"
+    },
+    {
+     "key": "notices",
+     "group": "release",
+     "label": "إشعارات الأطراف الثالثة",
+     "value": "تُولَّد من جديد من قائمة الاعتمادات مع كل إصدار، من قائمة الاعتمادات لا يدويًا.",
+     "rule": "platform-release-edge: noticesSource, PLAT-657 rule 2"
+    }
+   ],
+   "summary": "ما تقرره طبقة المنصة بشأن التحديث\nالتوقيع وبصمات الملفات: تم التحقق: بصمة ⁨SHA-256⁩ لكل ملف، وتوقيع قائمة الملفات. يتابع التحديث. (platform-updater: verificationOutcome, PLAT-121)\nتوقيع لا يتحقق: لا تُعاد المحاولة بالملف نفسه أبدًا. (platform-updater: signatureRetryAllowed, PLAT-587 rule 1)\nعرض النسخة ١٣ فوق النسخة ١٢: مقبول: النسخة نفسها أو أحدث منها. (platform-errors: updatePackageAccepted, PLAT-156 rule 3)\nلا توجد جلسة مفتوحة: يُطبَّق الآن. (platform-updater: canApplyUpdate, PLAT-124)\nاتصال غير محدود الباقة: يعمل التنزيل في الخلفية. (platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4)\nتحديث جزئي لا ينطبق: يُطبَّق. (platform-updater: deltaOutcome, PLAT-590 rule 1)\nتنزيل تالف، عدد مرات إعادة الجلب حتى الآن: ٠: يُتجاهل ويُجلب مرة أخرى. (platform-updater: corruptDownloadAction, PLAT-586 rule 2)\nعدد الإخفاقات المتتالية: ٠: تستمر إعادة المحاولة التلقائية، وتتوقف بعد ٣ إخفاقات متتالية. (platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4)\nتحديث عادي: لا يُفرض أبدًا، بل يُعرض. التأجيل مسموح. (platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592)\nمتى يبحث عن تحديث: عند التشغيل، ثم كل ٢٤ ساعة، ولا يبحث أبدًا مع كل ضغطة مفتاح. (platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4)\nإشعار الجاهزية: يُرسل مرة واحدة لهذه النسخة، ولا يتكرر. (platform-updater: readyNotificationAllowed, PLAT-126 rule 2)\nتحديث فاشل وبياناتك: لا يضيع شيء: قاعدة البيانات والإعدادات خارج خانتي التحديث. (platform-updater: failureLosesUserData, PLAT-128 rule 5)\nقناة الإصدار المستقر: جذر البيانات ⁨learning-hub⁩؛ القنوات لا تتشارك البيانات؛ ومحدّثها يعرض إصداراته وحدها. (platform-install: channelDataRoot, PLAT-343)\nإلغاء التثبيت: تُحذف بيانات التطبيق والذاكرة المؤقتة والتسجيلات والمهام المجدولة؛ والملفات المُصدَّرة لا تُمَس أبدًا؛ ولا يُفتح أي استبيان من تلقاء نفسه. (platform-install: uninstallRemoves, PLAT-342)\nالتشغيل الأول: لا تُطلب أي أذونات، وتسجيل الدخول يمكن تخطيه، ولا شاشات تعريفية؛ والهدف أن يبدأ أول تفاعل خلال ٣ ثوانٍ. (platform-install: PLAT-341)\nحجم التثبيت: الحدود: ٥٠ ميغابايت لحزمة الجوال، و١٢٠ ميغابايت لمثبّت سطح المكتب، و٢٬٠٤٨ كيلوبايت لواجهة الويب المضغوطة. أي إصدار يزيد حجمه على الذي قبله بأكثر من ١٠٪ يفشل في خط البناء. (platform-install: sizeRegressionFails, PLAT-340)\nتثبيت انقطع: عند الانقطاع: رجوع إلى النسخة السابقة؛ وإذا وُجدت حالة ناقصة عند التشغيل التالي فيُعرض: عرض إصلاح. (platform-install: partialInstallAction, PLAT-858)\nتثبيت جرى العبث به: يرفض التشغيل: يرفض التشغيل مع سبب محدد النوع بدل رسالة عامة. (platform-install: installIntegrityVerdict, PLAT-865 rule 2)\nالرجوع إلى نسخة أقدم: يُحذَّر قبل أن يكتمل حيث تسمح البيانات (تحذير ثم متابعة)، ويُمنع حيث لا تسمح (منع)؛ ولا تتلف البيانات بصمت أبدًا. (platform-install: downgradeAction, PLAT-863 rule 2)\nإعادة التثبيت بعد تنظيف كامل: تثبيت جديد: يجوز للتثبيت المُدار أن يتخطى التشغيل الأول الخاص بالأفراد بحسب السياسة. (platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864)\nالمتبقي من شهادة التوقيع: ١٨٠ يومًا: لا تنبيه بعد؛ يبدأ التنبيه عند بقاء ٩٠ يومًا. (platform-release-edge: certExpiryAlert, PLAT-650)\nأين يُوضع التحديث: في الخانة غير النشطة (⁨b⁩ بينما تعمل ⁨a⁩)؛ والترقية تبدّل المؤشر، وأي إقلاع غير مؤكَّد يعود إلى الخانة التي كانت تعمل. (platform-updater: otherSlot, bootReconcile, PLAT-122)\nجهاز بلا حزمة أندرويد مطابقة: إخفاق مسمّى، ولا يُثبَّت أبدًا ما بُني لمعمارية معالج أخرى. (platform-updater: selectApkVariant, PLAT-125 rule 2)\nالتوثيق والبيانات الوصفية: التوثيق لا يُتخطى أبدًا كحل بديل؛ ورفض البيانات الوصفية يُصلح دون بناء جديد حيث يسمح المتجر. (platform-release-edge: PLAT-651, PLAT-652)\nنسخة مثبّتة خارج المتجر: موقّعة ومعها بصمة تحقق مثل نسخة المتجر، وتختلف فقط في قناة التحديث. (platform-release-edge: sideloadBuildUnsigned, PLAT-653)\nتدوير مفتاح التوقيع: قناة التجربة أولًا: يُجرَّب قبل أن يمس أي قناة منشورة. (platform-release-edge: rotationRehearsal, PLAT-654 rule 3)\nنسخة تجريبية: تذكر قناتها في التشخيص، وتُوزَّع عبر القنوات التي تعتمدها المنصة للتثبيتات المُدارة. (platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656)\nإشعارات الأطراف الثالثة: تُولَّد من جديد من قائمة الاعتمادات مع كل إصدار، من قائمة الاعتمادات لا يدويًا. (platform-release-edge: noticesSource, PLAT-657 rule 2)"
+  },
+  {
+   "facts": [
+    {
+     "key": "verify",
+     "group": "verify",
+     "label": "التوقيع وبصمات الملفات",
+     "value": "يتوقف ويُبقي النسخة الحالية. لا يُطبَّق شيء.",
+     "rule": "platform-updater: verificationOutcome, PLAT-121"
+    },
+    {
+     "key": "signature-retry",
+     "group": "verify",
+     "label": "توقيع لا يتحقق",
+     "value": "لا تُعاد المحاولة بالملف نفسه أبدًا.",
+     "rule": "platform-updater: signatureRetryAllowed, PLAT-587 rule 1"
+    },
+    {
+     "key": "downgrade",
+     "group": "verify",
+     "label": "عرض النسخة ١٣ فوق النسخة ١٢",
+     "value": "مقبول: النسخة نفسها أو أحدث منها.",
+     "rule": "platform-errors: updatePackageAccepted, PLAT-156 rule 3"
+    },
+    {
+     "key": "session",
+     "group": "apply",
+     "label": "توجد جلسة مفتوحة",
+     "value": "ينتظر: يُطبَّق عند انتهاء الجلسة دون تنزيل جديد (لا يلزم تنزيل ثانٍ)، ويمكن أن يستمر التنزيل نفسه (نعم).",
+     "rule": "platform-updater: canApplyUpdate, PLAT-124"
+    },
+    {
+     "key": "metered",
+     "group": "apply",
+     "label": "اتصال محدود الباقة",
+     "value": "يتوقف ما دام الاتصال محدود الباقة.",
+     "rule": "platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4"
+    },
+    {
+     "key": "delta",
+     "group": "apply",
+     "label": "تحديث جزئي لا ينطبق",
+     "value": "يُطبَّق.",
+     "rule": "platform-updater: deltaOutcome, PLAT-590 rule 1"
+    },
+    {
+     "key": "corrupt-download",
+     "group": "apply",
+     "label": "تنزيل تالف، عدد مرات إعادة الجلب حتى الآن: ٠",
+     "value": "يُتجاهل ويُجلب مرة أخرى.",
+     "rule": "platform-updater: corruptDownloadAction, PLAT-586 rule 2"
+    },
+    {
+     "key": "retry-pause",
+     "group": "apply",
+     "label": "عدد الإخفاقات المتتالية: ٠",
+     "value": "تستمر إعادة المحاولة التلقائية، وتتوقف بعد ٣ إخفاقات متتالية.",
+     "rule": "platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4"
+    },
+    {
+     "key": "forced",
+     "group": "apply",
+     "label": "تحديث عادي",
+     "value": "لا يُفرض أبدًا، بل يُعرض. التأجيل مسموح.",
+     "rule": "platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592"
+    },
+    {
+     "key": "check-interval",
+     "group": "apply",
+     "label": "متى يبحث عن تحديث",
+     "value": "عند التشغيل، ثم كل ٢٤ ساعة، ولا يبحث أبدًا مع كل ضغطة مفتاح.",
+     "rule": "platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4"
+    },
+    {
+     "key": "notification",
+     "group": "apply",
+     "label": "إشعار الجاهزية",
+     "value": "يُرسل مرة واحدة لهذه النسخة، ولا يتكرر.",
+     "rule": "platform-updater: readyNotificationAllowed, PLAT-126 rule 2"
+    },
+    {
+     "key": "data-safety",
+     "group": "install",
+     "label": "تحديث فاشل وبياناتك",
+     "value": "لا يضيع شيء: قاعدة البيانات والإعدادات خارج خانتي التحديث.",
+     "rule": "platform-updater: failureLosesUserData, PLAT-128 rule 5"
+    },
+    {
+     "key": "channels",
+     "group": "install",
+     "label": "قناة الإصدار المستقر",
+     "value": "جذر البيانات ⁨learning-hub⁩؛ القنوات لا تتشارك البيانات؛ ومحدّثها يعرض إصداراته وحدها.",
+     "rule": "platform-install: channelDataRoot, PLAT-343"
+    },
+    {
+     "key": "uninstall",
+     "group": "install",
+     "label": "إلغاء التثبيت",
+     "value": "تُحذف بيانات التطبيق والذاكرة المؤقتة والتسجيلات والمهام المجدولة؛ والملفات المُصدَّرة لا تُمَس أبدًا؛ ولا يُفتح أي استبيان من تلقاء نفسه.",
+     "rule": "platform-install: uninstallRemoves, PLAT-342"
+    },
+    {
+     "key": "first-run",
+     "group": "install",
+     "label": "التشغيل الأول",
+     "value": "لا تُطلب أي أذونات، وتسجيل الدخول يمكن تخطيه، ولا شاشات تعريفية؛ والهدف أن يبدأ أول تفاعل خلال ٣ ثوانٍ.",
+     "rule": "platform-install: PLAT-341"
+    },
+    {
+     "key": "size",
+     "group": "install",
+     "label": "حجم التثبيت",
+     "value": "الحدود: ٥٠ ميغابايت لحزمة الجوال، و١٢٠ ميغابايت لمثبّت سطح المكتب، و٢٬٠٤٨ كيلوبايت لواجهة الويب المضغوطة. أي إصدار يزيد حجمه على الذي قبله بأكثر من ١٠٪ يفشل في خط البناء.",
+     "rule": "platform-install: sizeRegressionFails, PLAT-340"
+    },
+    {
+     "key": "partial-install",
+     "group": "install",
+     "label": "تثبيت انقطع",
+     "value": "عند الانقطاع: رجوع إلى النسخة السابقة؛ وإذا وُجدت حالة ناقصة عند التشغيل التالي فيُعرض: عرض إصلاح.",
+     "rule": "platform-install: partialInstallAction, PLAT-858"
+    },
+    {
+     "key": "integrity",
+     "group": "install",
+     "label": "تثبيت جرى العبث به",
+     "value": "يرفض التشغيل: يرفض التشغيل مع سبب محدد النوع بدل رسالة عامة.",
+     "rule": "platform-install: installIntegrityVerdict, PLAT-865 rule 2"
+    },
+    {
+     "key": "going-back",
+     "group": "install",
+     "label": "الرجوع إلى نسخة أقدم",
+     "value": "يُحذَّر قبل أن يكتمل حيث تسمح البيانات (تحذير ثم متابعة)، ويُمنع حيث لا تسمح (منع)؛ ولا تتلف البيانات بصمت أبدًا.",
+     "rule": "platform-install: downgradeAction, PLAT-863 rule 2"
+    },
+    {
+     "key": "reinstall",
+     "group": "install",
+     "label": "إعادة التثبيت بعد تنظيف كامل",
+     "value": "تثبيت جديد: يجوز للتثبيت المُدار أن يتخطى التشغيل الأول الخاص بالأفراد بحسب السياسة.",
+     "rule": "platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864"
+    },
+    {
+     "key": "cert",
+     "group": "release",
+     "label": "المتبقي من شهادة التوقيع: ١٨٠ يومًا",
+     "value": "لا تنبيه بعد؛ يبدأ التنبيه عند بقاء ٩٠ يومًا.",
+     "rule": "platform-release-edge: certExpiryAlert, PLAT-650"
+    }
+   ],
+   "standing": [
+    {
+     "key": "slots",
+     "group": "apply",
+     "label": "أين يُوضع التحديث",
+     "value": "في الخانة غير النشطة (⁨b⁩ بينما تعمل ⁨a⁩)؛ والترقية تبدّل المؤشر، وأي إقلاع غير مؤكَّد يعود إلى الخانة التي كانت تعمل.",
+     "rule": "platform-updater: otherSlot, bootReconcile, PLAT-122"
+    },
+    {
+     "key": "android-variant",
+     "group": "apply",
+     "label": "جهاز بلا حزمة أندرويد مطابقة",
+     "value": "إخفاق مسمّى، ولا يُثبَّت أبدًا ما بُني لمعمارية معالج أخرى.",
+     "rule": "platform-updater: selectApkVariant, PLAT-125 rule 2"
+    },
+    {
+     "key": "notarization",
+     "group": "release",
+     "label": "التوثيق والبيانات الوصفية",
+     "value": "التوثيق لا يُتخطى أبدًا كحل بديل؛ ورفض البيانات الوصفية يُصلح دون بناء جديد حيث يسمح المتجر.",
+     "rule": "platform-release-edge: PLAT-651, PLAT-652"
+    },
+    {
+     "key": "sideload",
+     "group": "release",
+     "label": "نسخة مثبّتة خارج المتجر",
+     "value": "موقّعة ومعها بصمة تحقق مثل نسخة المتجر، وتختلف فقط في قناة التحديث.",
+     "rule": "platform-release-edge: sideloadBuildUnsigned, PLAT-653"
+    },
+    {
+     "key": "key-rotation",
+     "group": "release",
+     "label": "تدوير مفتاح التوقيع",
+     "value": "قناة التجربة أولًا: يُجرَّب قبل أن يمس أي قناة منشورة.",
+     "rule": "platform-release-edge: rotationRehearsal, PLAT-654 rule 3"
+    },
+    {
+     "key": "beta",
+     "group": "release",
+     "label": "نسخة تجريبية",
+     "value": "تذكر قناتها في التشخيص، وتُوزَّع عبر القنوات التي تعتمدها المنصة للتثبيتات المُدارة.",
+     "rule": "platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656"
+    },
+    {
+     "key": "notices",
+     "group": "release",
+     "label": "إشعارات الأطراف الثالثة",
+     "value": "تُولَّد من جديد من قائمة الاعتمادات مع كل إصدار، من قائمة الاعتمادات لا يدويًا.",
+     "rule": "platform-release-edge: noticesSource, PLAT-657 rule 2"
+    }
+   ],
+   "summary": "ما تقرره طبقة المنصة بشأن التحديث\nالتوقيع وبصمات الملفات: يتوقف ويُبقي النسخة الحالية. لا يُطبَّق شيء. (platform-updater: verificationOutcome, PLAT-121)\nتوقيع لا يتحقق: لا تُعاد المحاولة بالملف نفسه أبدًا. (platform-updater: signatureRetryAllowed, PLAT-587 rule 1)\nعرض النسخة ١٣ فوق النسخة ١٢: مقبول: النسخة نفسها أو أحدث منها. (platform-errors: updatePackageAccepted, PLAT-156 rule 3)\nتوجد جلسة مفتوحة: ينتظر: يُطبَّق عند انتهاء الجلسة دون تنزيل جديد (لا يلزم تنزيل ثانٍ)، ويمكن أن يستمر التنزيل نفسه (نعم). (platform-updater: canApplyUpdate, PLAT-124)\nاتصال محدود الباقة: يتوقف ما دام الاتصال محدود الباقة. (platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4)\nتحديث جزئي لا ينطبق: يُطبَّق. (platform-updater: deltaOutcome, PLAT-590 rule 1)\nتنزيل تالف، عدد مرات إعادة الجلب حتى الآن: ٠: يُتجاهل ويُجلب مرة أخرى. (platform-updater: corruptDownloadAction, PLAT-586 rule 2)\nعدد الإخفاقات المتتالية: ٠: تستمر إعادة المحاولة التلقائية، وتتوقف بعد ٣ إخفاقات متتالية. (platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4)\nتحديث عادي: لا يُفرض أبدًا، بل يُعرض. التأجيل مسموح. (platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592)\nمتى يبحث عن تحديث: عند التشغيل، ثم كل ٢٤ ساعة، ولا يبحث أبدًا مع كل ضغطة مفتاح. (platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4)\nإشعار الجاهزية: يُرسل مرة واحدة لهذه النسخة، ولا يتكرر. (platform-updater: readyNotificationAllowed, PLAT-126 rule 2)\nتحديث فاشل وبياناتك: لا يضيع شيء: قاعدة البيانات والإعدادات خارج خانتي التحديث. (platform-updater: failureLosesUserData, PLAT-128 rule 5)\nقناة الإصدار المستقر: جذر البيانات ⁨learning-hub⁩؛ القنوات لا تتشارك البيانات؛ ومحدّثها يعرض إصداراته وحدها. (platform-install: channelDataRoot, PLAT-343)\nإلغاء التثبيت: تُحذف بيانات التطبيق والذاكرة المؤقتة والتسجيلات والمهام المجدولة؛ والملفات المُصدَّرة لا تُمَس أبدًا؛ ولا يُفتح أي استبيان من تلقاء نفسه. (platform-install: uninstallRemoves, PLAT-342)\nالتشغيل الأول: لا تُطلب أي أذونات، وتسجيل الدخول يمكن تخطيه، ولا شاشات تعريفية؛ والهدف أن يبدأ أول تفاعل خلال ٣ ثوانٍ. (platform-install: PLAT-341)\nحجم التثبيت: الحدود: ٥٠ ميغابايت لحزمة الجوال، و١٢٠ ميغابايت لمثبّت سطح المكتب، و٢٬٠٤٨ كيلوبايت لواجهة الويب المضغوطة. أي إصدار يزيد حجمه على الذي قبله بأكثر من ١٠٪ يفشل في خط البناء. (platform-install: sizeRegressionFails, PLAT-340)\nتثبيت انقطع: عند الانقطاع: رجوع إلى النسخة السابقة؛ وإذا وُجدت حالة ناقصة عند التشغيل التالي فيُعرض: عرض إصلاح. (platform-install: partialInstallAction, PLAT-858)\nتثبيت جرى العبث به: يرفض التشغيل: يرفض التشغيل مع سبب محدد النوع بدل رسالة عامة. (platform-install: installIntegrityVerdict, PLAT-865 rule 2)\nالرجوع إلى نسخة أقدم: يُحذَّر قبل أن يكتمل حيث تسمح البيانات (تحذير ثم متابعة)، ويُمنع حيث لا تسمح (منع)؛ ولا تتلف البيانات بصمت أبدًا. (platform-install: downgradeAction, PLAT-863 rule 2)\nإعادة التثبيت بعد تنظيف كامل: تثبيت جديد: يجوز للتثبيت المُدار أن يتخطى التشغيل الأول الخاص بالأفراد بحسب السياسة. (platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864)\nالمتبقي من شهادة التوقيع: ١٨٠ يومًا: لا تنبيه بعد؛ يبدأ التنبيه عند بقاء ٩٠ يومًا. (platform-release-edge: certExpiryAlert, PLAT-650)\nأين يُوضع التحديث: في الخانة غير النشطة (⁨b⁩ بينما تعمل ⁨a⁩)؛ والترقية تبدّل المؤشر، وأي إقلاع غير مؤكَّد يعود إلى الخانة التي كانت تعمل. (platform-updater: otherSlot, bootReconcile, PLAT-122)\nجهاز بلا حزمة أندرويد مطابقة: إخفاق مسمّى، ولا يُثبَّت أبدًا ما بُني لمعمارية معالج أخرى. (platform-updater: selectApkVariant, PLAT-125 rule 2)\nالتوثيق والبيانات الوصفية: التوثيق لا يُتخطى أبدًا كحل بديل؛ ورفض البيانات الوصفية يُصلح دون بناء جديد حيث يسمح المتجر. (platform-release-edge: PLAT-651, PLAT-652)\nنسخة مثبّتة خارج المتجر: موقّعة ومعها بصمة تحقق مثل نسخة المتجر، وتختلف فقط في قناة التحديث. (platform-release-edge: sideloadBuildUnsigned, PLAT-653)\nتدوير مفتاح التوقيع: قناة التجربة أولًا: يُجرَّب قبل أن يمس أي قناة منشورة. (platform-release-edge: rotationRehearsal, PLAT-654 rule 3)\nنسخة تجريبية: تذكر قناتها في التشخيص، وتُوزَّع عبر القنوات التي تعتمدها المنصة للتثبيتات المُدارة. (platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656)\nإشعارات الأطراف الثالثة: تُولَّد من جديد من قائمة الاعتمادات مع كل إصدار، من قائمة الاعتمادات لا يدويًا. (platform-release-edge: noticesSource, PLAT-657 rule 2)"
+  },
+  {
+   "facts": [
+    {
+     "key": "verify",
+     "group": "verify",
+     "label": "التوقيع وبصمات الملفات",
+     "value": "تم التحقق: بصمة ⁨SHA-256⁩ لكل ملف، وتوقيع قائمة الملفات. يتابع التحديث.",
+     "rule": "platform-updater: verificationOutcome, PLAT-121"
+    },
+    {
+     "key": "signature-retry",
+     "group": "verify",
+     "label": "توقيع لا يتحقق",
+     "value": "لا تُعاد المحاولة بالملف نفسه أبدًا.",
+     "rule": "platform-updater: signatureRetryAllowed, PLAT-587 rule 1"
+    },
+    {
+     "key": "downgrade",
+     "group": "verify",
+     "label": "عرض النسخة ١٣ فوق النسخة ١٢",
+     "value": "مقبول: النسخة نفسها أو أحدث منها.",
+     "rule": "platform-errors: updatePackageAccepted, PLAT-156 rule 3"
+    },
+    {
+     "key": "session",
+     "group": "apply",
+     "label": "لا توجد جلسة مفتوحة",
+     "value": "يُطبَّق الآن.",
+     "rule": "platform-updater: canApplyUpdate, PLAT-124"
+    },
+    {
+     "key": "metered",
+     "group": "apply",
+     "label": "اتصال غير محدود الباقة",
+     "value": "يعمل التنزيل في الخلفية.",
+     "rule": "platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4"
+    },
+    {
+     "key": "delta",
+     "group": "apply",
+     "label": "تحديث جزئي لا ينطبق",
+     "value": "يُطبَّق.",
+     "rule": "platform-updater: deltaOutcome, PLAT-590 rule 1"
+    },
+    {
+     "key": "corrupt-download",
+     "group": "apply",
+     "label": "تنزيل تالف، عدد مرات إعادة الجلب حتى الآن: ٠",
+     "value": "يُتجاهل ويُجلب مرة أخرى.",
+     "rule": "platform-updater: corruptDownloadAction, PLAT-586 rule 2"
+    },
+    {
+     "key": "retry-pause",
+     "group": "apply",
+     "label": "عدد الإخفاقات المتتالية: ٥",
+     "value": "تتوقف إعادة المحاولة التلقائية بعد ٣ إخفاقات متتالية، ويُسمّى الإخفاق باسمه لا بعبارة عامة (٧ حالة مسمّاة).",
+     "rule": "platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4"
+    },
+    {
+     "key": "forced",
+     "group": "apply",
+     "label": "تحديث أمني",
+     "value": "لا يُفرض أبدًا، بل يُعرض. التأجيل مسموح (تتصاعد التحديثات الأمنية بعد ٧ أيام).",
+     "rule": "platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592"
+    },
+    {
+     "key": "check-interval",
+     "group": "apply",
+     "label": "متى يبحث عن تحديث",
+     "value": "عند التشغيل، ثم كل ٢٤ ساعة، ولا يبحث أبدًا مع كل ضغطة مفتاح.",
+     "rule": "platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4"
+    },
+    {
+     "key": "notification",
+     "group": "apply",
+     "label": "إشعار الجاهزية",
+     "value": "يُرسل مرة واحدة لهذه النسخة، ولا يتكرر.",
+     "rule": "platform-updater: readyNotificationAllowed, PLAT-126 rule 2"
+    },
+    {
+     "key": "data-safety",
+     "group": "install",
+     "label": "تحديث فاشل وبياناتك",
+     "value": "لا يضيع شيء: قاعدة البيانات والإعدادات خارج خانتي التحديث.",
+     "rule": "platform-updater: failureLosesUserData, PLAT-128 rule 5"
+    },
+    {
+     "key": "channels",
+     "group": "install",
+     "label": "قناة الإصدار الليلي",
+     "value": "جذر البيانات ⁨learning-hub-beta⁩؛ القنوات لا تتشارك البيانات؛ ومحدّثها يعرض إصداراته وحدها.",
+     "rule": "platform-install: channelDataRoot, PLAT-343"
+    },
+    {
+     "key": "uninstall",
+     "group": "install",
+     "label": "إلغاء التثبيت",
+     "value": "تُحذف بيانات التطبيق والذاكرة المؤقتة والتسجيلات والمهام المجدولة؛ والملفات المُصدَّرة لا تُمَس أبدًا؛ ولا يُفتح أي استبيان من تلقاء نفسه.",
+     "rule": "platform-install: uninstallRemoves, PLAT-342"
+    },
+    {
+     "key": "first-run",
+     "group": "install",
+     "label": "التشغيل الأول",
+     "value": "لا تُطلب أي أذونات، وتسجيل الدخول يمكن تخطيه، ولا شاشات تعريفية؛ والهدف أن يبدأ أول تفاعل خلال ٣ ثوانٍ.",
+     "rule": "platform-install: PLAT-341"
+    },
+    {
+     "key": "size",
+     "group": "install",
+     "label": "حجم التثبيت",
+     "value": "الحدود: ٥٠ ميغابايت لحزمة الجوال، و١٢٠ ميغابايت لمثبّت سطح المكتب، و٢٬٠٤٨ كيلوبايت لواجهة الويب المضغوطة. أي إصدار يزيد حجمه على الذي قبله بأكثر من ١٠٪ يفشل في خط البناء.",
+     "rule": "platform-install: sizeRegressionFails, PLAT-340"
+    },
+    {
+     "key": "partial-install",
+     "group": "install",
+     "label": "تثبيت انقطع",
+     "value": "عند الانقطاع: رجوع إلى النسخة السابقة؛ وإذا وُجدت حالة ناقصة عند التشغيل التالي فيُعرض: عرض إصلاح.",
+     "rule": "platform-install: partialInstallAction, PLAT-858"
+    },
+    {
+     "key": "integrity",
+     "group": "install",
+     "label": "تثبيت جرى العبث به",
+     "value": "يرفض التشغيل: يرفض التشغيل مع سبب محدد النوع بدل رسالة عامة.",
+     "rule": "platform-install: installIntegrityVerdict, PLAT-865 rule 2"
+    },
+    {
+     "key": "going-back",
+     "group": "install",
+     "label": "الرجوع إلى نسخة أقدم",
+     "value": "يُحذَّر قبل أن يكتمل حيث تسمح البيانات (تحذير ثم متابعة)، ويُمنع حيث لا تسمح (منع)؛ ولا تتلف البيانات بصمت أبدًا.",
+     "rule": "platform-install: downgradeAction, PLAT-863 rule 2"
+    },
+    {
+     "key": "reinstall",
+     "group": "install",
+     "label": "إعادة التثبيت بعد تنظيف كامل",
+     "value": "تثبيت جديد: يجوز للتثبيت المُدار أن يتخطى التشغيل الأول الخاص بالأفراد بحسب السياسة.",
+     "rule": "platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864"
+    },
+    {
+     "key": "cert",
+     "group": "release",
+     "label": "المتبقي من شهادة التوقيع: ١٨٠ يومًا",
+     "value": "لا تنبيه بعد؛ يبدأ التنبيه عند بقاء ٩٠ يومًا.",
+     "rule": "platform-release-edge: certExpiryAlert, PLAT-650"
+    }
+   ],
+   "standing": [
+    {
+     "key": "slots",
+     "group": "apply",
+     "label": "أين يُوضع التحديث",
+     "value": "في الخانة غير النشطة (⁨b⁩ بينما تعمل ⁨a⁩)؛ والترقية تبدّل المؤشر، وأي إقلاع غير مؤكَّد يعود إلى الخانة التي كانت تعمل.",
+     "rule": "platform-updater: otherSlot, bootReconcile, PLAT-122"
+    },
+    {
+     "key": "android-variant",
+     "group": "apply",
+     "label": "جهاز بلا حزمة أندرويد مطابقة",
+     "value": "إخفاق مسمّى، ولا يُثبَّت أبدًا ما بُني لمعمارية معالج أخرى.",
+     "rule": "platform-updater: selectApkVariant, PLAT-125 rule 2"
+    },
+    {
+     "key": "notarization",
+     "group": "release",
+     "label": "التوثيق والبيانات الوصفية",
+     "value": "التوثيق لا يُتخطى أبدًا كحل بديل؛ ورفض البيانات الوصفية يُصلح دون بناء جديد حيث يسمح المتجر.",
+     "rule": "platform-release-edge: PLAT-651, PLAT-652"
+    },
+    {
+     "key": "sideload",
+     "group": "release",
+     "label": "نسخة مثبّتة خارج المتجر",
+     "value": "موقّعة ومعها بصمة تحقق مثل نسخة المتجر، وتختلف فقط في قناة التحديث.",
+     "rule": "platform-release-edge: sideloadBuildUnsigned, PLAT-653"
+    },
+    {
+     "key": "key-rotation",
+     "group": "release",
+     "label": "تدوير مفتاح التوقيع",
+     "value": "قناة التجربة أولًا: يُجرَّب قبل أن يمس أي قناة منشورة.",
+     "rule": "platform-release-edge: rotationRehearsal, PLAT-654 rule 3"
+    },
+    {
+     "key": "beta",
+     "group": "release",
+     "label": "نسخة تجريبية",
+     "value": "تذكر قناتها في التشخيص، وتُوزَّع عبر القنوات التي تعتمدها المنصة للتثبيتات المُدارة.",
+     "rule": "platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656"
+    },
+    {
+     "key": "notices",
+     "group": "release",
+     "label": "إشعارات الأطراف الثالثة",
+     "value": "تُولَّد من جديد من قائمة الاعتمادات مع كل إصدار، من قائمة الاعتمادات لا يدويًا.",
+     "rule": "platform-release-edge: noticesSource, PLAT-657 rule 2"
+    }
+   ],
+   "summary": "ما تقرره طبقة المنصة بشأن التحديث\nالتوقيع وبصمات الملفات: تم التحقق: بصمة ⁨SHA-256⁩ لكل ملف، وتوقيع قائمة الملفات. يتابع التحديث. (platform-updater: verificationOutcome, PLAT-121)\nتوقيع لا يتحقق: لا تُعاد المحاولة بالملف نفسه أبدًا. (platform-updater: signatureRetryAllowed, PLAT-587 rule 1)\nعرض النسخة ١٣ فوق النسخة ١٢: مقبول: النسخة نفسها أو أحدث منها. (platform-errors: updatePackageAccepted, PLAT-156 rule 3)\nلا توجد جلسة مفتوحة: يُطبَّق الآن. (platform-updater: canApplyUpdate, PLAT-124)\nاتصال غير محدود الباقة: يعمل التنزيل في الخلفية. (platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4)\nتحديث جزئي لا ينطبق: يُطبَّق. (platform-updater: deltaOutcome, PLAT-590 rule 1)\nتنزيل تالف، عدد مرات إعادة الجلب حتى الآن: ٠: يُتجاهل ويُجلب مرة أخرى. (platform-updater: corruptDownloadAction, PLAT-586 rule 2)\nعدد الإخفاقات المتتالية: ٥: تتوقف إعادة المحاولة التلقائية بعد ٣ إخفاقات متتالية، ويُسمّى الإخفاق باسمه لا بعبارة عامة (٧ حالة مسمّاة). (platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4)\nتحديث أمني: لا يُفرض أبدًا، بل يُعرض. التأجيل مسموح (تتصاعد التحديثات الأمنية بعد ٧ أيام). (platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592)\nمتى يبحث عن تحديث: عند التشغيل، ثم كل ٢٤ ساعة، ولا يبحث أبدًا مع كل ضغطة مفتاح. (platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4)\nإشعار الجاهزية: يُرسل مرة واحدة لهذه النسخة، ولا يتكرر. (platform-updater: readyNotificationAllowed, PLAT-126 rule 2)\nتحديث فاشل وبياناتك: لا يضيع شيء: قاعدة البيانات والإعدادات خارج خانتي التحديث. (platform-updater: failureLosesUserData, PLAT-128 rule 5)\nقناة الإصدار الليلي: جذر البيانات ⁨learning-hub-beta⁩؛ القنوات لا تتشارك البيانات؛ ومحدّثها يعرض إصداراته وحدها. (platform-install: channelDataRoot, PLAT-343)\nإلغاء التثبيت: تُحذف بيانات التطبيق والذاكرة المؤقتة والتسجيلات والمهام المجدولة؛ والملفات المُصدَّرة لا تُمَس أبدًا؛ ولا يُفتح أي استبيان من تلقاء نفسه. (platform-install: uninstallRemoves, PLAT-342)\nالتشغيل الأول: لا تُطلب أي أذونات، وتسجيل الدخول يمكن تخطيه، ولا شاشات تعريفية؛ والهدف أن يبدأ أول تفاعل خلال ٣ ثوانٍ. (platform-install: PLAT-341)\nحجم التثبيت: الحدود: ٥٠ ميغابايت لحزمة الجوال، و١٢٠ ميغابايت لمثبّت سطح المكتب، و٢٬٠٤٨ كيلوبايت لواجهة الويب المضغوطة. أي إصدار يزيد حجمه على الذي قبله بأكثر من ١٠٪ يفشل في خط البناء. (platform-install: sizeRegressionFails, PLAT-340)\nتثبيت انقطع: عند الانقطاع: رجوع إلى النسخة السابقة؛ وإذا وُجدت حالة ناقصة عند التشغيل التالي فيُعرض: عرض إصلاح. (platform-install: partialInstallAction, PLAT-858)\nتثبيت جرى العبث به: يرفض التشغيل: يرفض التشغيل مع سبب محدد النوع بدل رسالة عامة. (platform-install: installIntegrityVerdict, PLAT-865 rule 2)\nالرجوع إلى نسخة أقدم: يُحذَّر قبل أن يكتمل حيث تسمح البيانات (تحذير ثم متابعة)، ويُمنع حيث لا تسمح (منع)؛ ولا تتلف البيانات بصمت أبدًا. (platform-install: downgradeAction, PLAT-863 rule 2)\nإعادة التثبيت بعد تنظيف كامل: تثبيت جديد: يجوز للتثبيت المُدار أن يتخطى التشغيل الأول الخاص بالأفراد بحسب السياسة. (platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864)\nالمتبقي من شهادة التوقيع: ١٨٠ يومًا: لا تنبيه بعد؛ يبدأ التنبيه عند بقاء ٩٠ يومًا. (platform-release-edge: certExpiryAlert, PLAT-650)\nأين يُوضع التحديث: في الخانة غير النشطة (⁨b⁩ بينما تعمل ⁨a⁩)؛ والترقية تبدّل المؤشر، وأي إقلاع غير مؤكَّد يعود إلى الخانة التي كانت تعمل. (platform-updater: otherSlot, bootReconcile, PLAT-122)\nجهاز بلا حزمة أندرويد مطابقة: إخفاق مسمّى، ولا يُثبَّت أبدًا ما بُني لمعمارية معالج أخرى. (platform-updater: selectApkVariant, PLAT-125 rule 2)\nالتوثيق والبيانات الوصفية: التوثيق لا يُتخطى أبدًا كحل بديل؛ ورفض البيانات الوصفية يُصلح دون بناء جديد حيث يسمح المتجر. (platform-release-edge: PLAT-651, PLAT-652)\nنسخة مثبّتة خارج المتجر: موقّعة ومعها بصمة تحقق مثل نسخة المتجر، وتختلف فقط في قناة التحديث. (platform-release-edge: sideloadBuildUnsigned, PLAT-653)\nتدوير مفتاح التوقيع: قناة التجربة أولًا: يُجرَّب قبل أن يمس أي قناة منشورة. (platform-release-edge: rotationRehearsal, PLAT-654 rule 3)\nنسخة تجريبية: تذكر قناتها في التشخيص، وتُوزَّع عبر القنوات التي تعتمدها المنصة للتثبيتات المُدارة. (platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656)\nإشعارات الأطراف الثالثة: تُولَّد من جديد من قائمة الاعتمادات مع كل إصدار، من قائمة الاعتمادات لا يدويًا. (platform-release-edge: noticesSource, PLAT-657 rule 2)"
+  },
+  {
+   "facts": [
+    {
+     "key": "verify",
+     "group": "verify",
+     "label": "التوقيع وبصمات الملفات",
+     "value": "تم التحقق: بصمة ⁨SHA-256⁩ لكل ملف، وتوقيع قائمة الملفات. يتابع التحديث.",
+     "rule": "platform-updater: verificationOutcome, PLAT-121"
+    },
+    {
+     "key": "signature-retry",
+     "group": "verify",
+     "label": "توقيع لا يتحقق",
+     "value": "لا تُعاد المحاولة بالملف نفسه أبدًا.",
+     "rule": "platform-updater: signatureRetryAllowed, PLAT-587 rule 1"
+    },
+    {
+     "key": "downgrade",
+     "group": "verify",
+     "label": "عرض النسخة ٣ فوق النسخة ١٢",
+     "value": "مرفوض: الحزمة الأقدم لا تُثبَّت أبدًا، ولا شيء يعود إلى نسخة أقدم تلقائيًا.",
+     "rule": "platform-errors: updatePackageAccepted, PLAT-156 rule 3"
+    },
+    {
+     "key": "session",
+     "group": "apply",
+     "label": "لا توجد جلسة مفتوحة",
+     "value": "يُطبَّق الآن.",
+     "rule": "platform-updater: canApplyUpdate, PLAT-124"
+    },
+    {
+     "key": "metered",
+     "group": "apply",
+     "label": "اتصال غير محدود الباقة",
+     "value": "يعمل التنزيل في الخلفية.",
+     "rule": "platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4"
+    },
+    {
+     "key": "delta",
+     "group": "apply",
+     "label": "تحديث جزئي لا ينطبق",
+     "value": "يُطبَّق.",
+     "rule": "platform-updater: deltaOutcome, PLAT-590 rule 1"
+    },
+    {
+     "key": "corrupt-download",
+     "group": "apply",
+     "label": "تنزيل تالف، عدد مرات إعادة الجلب حتى الآن: ٠",
+     "value": "يُتجاهل ويُجلب مرة أخرى.",
+     "rule": "platform-updater: corruptDownloadAction, PLAT-586 rule 2"
+    },
+    {
+     "key": "retry-pause",
+     "group": "apply",
+     "label": "عدد الإخفاقات المتتالية: ٠",
+     "value": "تستمر إعادة المحاولة التلقائية، وتتوقف بعد ٣ إخفاقات متتالية.",
+     "rule": "platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4"
+    },
+    {
+     "key": "forced",
+     "group": "apply",
+     "label": "تحديث أمني حرج",
+     "value": "يُطبَّق عند نقطة آمنة مع شرح بسيط.",
+     "rule": "platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592"
+    },
+    {
+     "key": "check-interval",
+     "group": "apply",
+     "label": "متى يبحث عن تحديث",
+     "value": "عند التشغيل، ثم كل ٢٤ ساعة، ولا يبحث أبدًا مع كل ضغطة مفتاح.",
+     "rule": "platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4"
+    },
+    {
+     "key": "notification",
+     "group": "apply",
+     "label": "إشعار الجاهزية",
+     "value": "يُرسل مرة واحدة لهذه النسخة، ولا يتكرر.",
+     "rule": "platform-updater: readyNotificationAllowed, PLAT-126 rule 2"
+    },
+    {
+     "key": "data-safety",
+     "group": "install",
+     "label": "تحديث فاشل وبياناتك",
+     "value": "لا يضيع شيء: قاعدة البيانات والإعدادات خارج خانتي التحديث.",
+     "rule": "platform-updater: failureLosesUserData, PLAT-128 rule 5"
+    },
+    {
+     "key": "channels",
+     "group": "install",
+     "label": "قناة الإصدار المستقر",
+     "value": "جذر البيانات ⁨learning-hub⁩؛ القنوات لا تتشارك البيانات؛ ومحدّثها يعرض إصداراته وحدها.",
+     "rule": "platform-install: channelDataRoot, PLAT-343"
+    },
+    {
+     "key": "uninstall",
+     "group": "install",
+     "label": "إلغاء التثبيت",
+     "value": "تُحذف بيانات التطبيق والذاكرة المؤقتة والتسجيلات والمهام المجدولة؛ والملفات المُصدَّرة لا تُمَس أبدًا؛ ولا يُفتح أي استبيان من تلقاء نفسه.",
+     "rule": "platform-install: uninstallRemoves, PLAT-342"
+    },
+    {
+     "key": "first-run",
+     "group": "install",
+     "label": "التشغيل الأول",
+     "value": "لا تُطلب أي أذونات، وتسجيل الدخول يمكن تخطيه، ولا شاشات تعريفية؛ والهدف أن يبدأ أول تفاعل خلال ٣ ثوانٍ.",
+     "rule": "platform-install: PLAT-341"
+    },
+    {
+     "key": "size",
+     "group": "install",
+     "label": "حجم التثبيت",
+     "value": "الحدود: ٥٠ ميغابايت لحزمة الجوال، و١٢٠ ميغابايت لمثبّت سطح المكتب، و٢٬٠٤٨ كيلوبايت لواجهة الويب المضغوطة. أي إصدار يزيد حجمه على الذي قبله بأكثر من ١٠٪ يفشل في خط البناء.",
+     "rule": "platform-install: sizeRegressionFails, PLAT-340"
+    },
+    {
+     "key": "partial-install",
+     "group": "install",
+     "label": "تثبيت انقطع",
+     "value": "عند الانقطاع: رجوع إلى النسخة السابقة؛ وإذا وُجدت حالة ناقصة عند التشغيل التالي فيُعرض: عرض إصلاح.",
+     "rule": "platform-install: partialInstallAction, PLAT-858"
+    },
+    {
+     "key": "integrity",
+     "group": "install",
+     "label": "تثبيت جرى العبث به",
+     "value": "يرفض التشغيل: يرفض التشغيل مع سبب محدد النوع بدل رسالة عامة.",
+     "rule": "platform-install: installIntegrityVerdict, PLAT-865 rule 2"
+    },
+    {
+     "key": "going-back",
+     "group": "install",
+     "label": "الرجوع إلى نسخة أقدم",
+     "value": "يُحذَّر قبل أن يكتمل حيث تسمح البيانات (تحذير ثم متابعة)، ويُمنع حيث لا تسمح (منع)؛ ولا تتلف البيانات بصمت أبدًا.",
+     "rule": "platform-install: downgradeAction, PLAT-863 rule 2"
+    },
+    {
+     "key": "reinstall",
+     "group": "install",
+     "label": "إعادة التثبيت بعد تنظيف كامل",
+     "value": "تثبيت جديد: يجوز للتثبيت المُدار أن يتخطى التشغيل الأول الخاص بالأفراد بحسب السياسة.",
+     "rule": "platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864"
+    },
+    {
+     "key": "cert",
+     "group": "release",
+     "label": "المتبقي من شهادة التوقيع: ١٠ أيام",
+     "value": "يُنبَّه عند بقاء ٩٠ و٣٠ و٧ (بالأيام)؛ والتجديد لا يغيّر هوية التطبيق أبدًا (لا يغيّرها).",
+     "rule": "platform-release-edge: certExpiryAlert, PLAT-650"
+    }
+   ],
+   "standing": [
+    {
+     "key": "slots",
+     "group": "apply",
+     "label": "أين يُوضع التحديث",
+     "value": "في الخانة غير النشطة (⁨b⁩ بينما تعمل ⁨a⁩)؛ والترقية تبدّل المؤشر، وأي إقلاع غير مؤكَّد يعود إلى الخانة التي كانت تعمل.",
+     "rule": "platform-updater: otherSlot, bootReconcile, PLAT-122"
+    },
+    {
+     "key": "android-variant",
+     "group": "apply",
+     "label": "جهاز بلا حزمة أندرويد مطابقة",
+     "value": "إخفاق مسمّى، ولا يُثبَّت أبدًا ما بُني لمعمارية معالج أخرى.",
+     "rule": "platform-updater: selectApkVariant, PLAT-125 rule 2"
+    },
+    {
+     "key": "notarization",
+     "group": "release",
+     "label": "التوثيق والبيانات الوصفية",
+     "value": "التوثيق لا يُتخطى أبدًا كحل بديل؛ ورفض البيانات الوصفية يُصلح دون بناء جديد حيث يسمح المتجر.",
+     "rule": "platform-release-edge: PLAT-651, PLAT-652"
+    },
+    {
+     "key": "sideload",
+     "group": "release",
+     "label": "نسخة مثبّتة خارج المتجر",
+     "value": "موقّعة ومعها بصمة تحقق مثل نسخة المتجر، وتختلف فقط في قناة التحديث.",
+     "rule": "platform-release-edge: sideloadBuildUnsigned, PLAT-653"
+    },
+    {
+     "key": "key-rotation",
+     "group": "release",
+     "label": "تدوير مفتاح التوقيع",
+     "value": "قناة التجربة أولًا: يُجرَّب قبل أن يمس أي قناة منشورة.",
+     "rule": "platform-release-edge: rotationRehearsal, PLAT-654 rule 3"
+    },
+    {
+     "key": "beta",
+     "group": "release",
+     "label": "نسخة تجريبية",
+     "value": "تذكر قناتها في التشخيص، وتُوزَّع عبر القنوات التي تعتمدها المنصة للتثبيتات المُدارة.",
+     "rule": "platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656"
+    },
+    {
+     "key": "notices",
+     "group": "release",
+     "label": "إشعارات الأطراف الثالثة",
+     "value": "تُولَّد من جديد من قائمة الاعتمادات مع كل إصدار، من قائمة الاعتمادات لا يدويًا.",
+     "rule": "platform-release-edge: noticesSource, PLAT-657 rule 2"
+    }
+   ],
+   "summary": "ما تقرره طبقة المنصة بشأن التحديث\nالتوقيع وبصمات الملفات: تم التحقق: بصمة ⁨SHA-256⁩ لكل ملف، وتوقيع قائمة الملفات. يتابع التحديث. (platform-updater: verificationOutcome, PLAT-121)\nتوقيع لا يتحقق: لا تُعاد المحاولة بالملف نفسه أبدًا. (platform-updater: signatureRetryAllowed, PLAT-587 rule 1)\nعرض النسخة ٣ فوق النسخة ١٢: مرفوض: الحزمة الأقدم لا تُثبَّت أبدًا، ولا شيء يعود إلى نسخة أقدم تلقائيًا. (platform-errors: updatePackageAccepted, PLAT-156 rule 3)\nلا توجد جلسة مفتوحة: يُطبَّق الآن. (platform-updater: canApplyUpdate, PLAT-124)\nاتصال غير محدود الباقة: يعمل التنزيل في الخلفية. (platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4)\nتحديث جزئي لا ينطبق: يُطبَّق. (platform-updater: deltaOutcome, PLAT-590 rule 1)\nتنزيل تالف، عدد مرات إعادة الجلب حتى الآن: ٠: يُتجاهل ويُجلب مرة أخرى. (platform-updater: corruptDownloadAction, PLAT-586 rule 2)\nعدد الإخفاقات المتتالية: ٠: تستمر إعادة المحاولة التلقائية، وتتوقف بعد ٣ إخفاقات متتالية. (platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4)\nتحديث أمني حرج: يُطبَّق عند نقطة آمنة مع شرح بسيط. (platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592)\nمتى يبحث عن تحديث: عند التشغيل، ثم كل ٢٤ ساعة، ولا يبحث أبدًا مع كل ضغطة مفتاح. (platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4)\nإشعار الجاهزية: يُرسل مرة واحدة لهذه النسخة، ولا يتكرر. (platform-updater: readyNotificationAllowed, PLAT-126 rule 2)\nتحديث فاشل وبياناتك: لا يضيع شيء: قاعدة البيانات والإعدادات خارج خانتي التحديث. (platform-updater: failureLosesUserData, PLAT-128 rule 5)\nقناة الإصدار المستقر: جذر البيانات ⁨learning-hub⁩؛ القنوات لا تتشارك البيانات؛ ومحدّثها يعرض إصداراته وحدها. (platform-install: channelDataRoot, PLAT-343)\nإلغاء التثبيت: تُحذف بيانات التطبيق والذاكرة المؤقتة والتسجيلات والمهام المجدولة؛ والملفات المُصدَّرة لا تُمَس أبدًا؛ ولا يُفتح أي استبيان من تلقاء نفسه. (platform-install: uninstallRemoves, PLAT-342)\nالتشغيل الأول: لا تُطلب أي أذونات، وتسجيل الدخول يمكن تخطيه، ولا شاشات تعريفية؛ والهدف أن يبدأ أول تفاعل خلال ٣ ثوانٍ. (platform-install: PLAT-341)\nحجم التثبيت: الحدود: ٥٠ ميغابايت لحزمة الجوال، و١٢٠ ميغابايت لمثبّت سطح المكتب، و٢٬٠٤٨ كيلوبايت لواجهة الويب المضغوطة. أي إصدار يزيد حجمه على الذي قبله بأكثر من ١٠٪ يفشل في خط البناء. (platform-install: sizeRegressionFails, PLAT-340)\nتثبيت انقطع: عند الانقطاع: رجوع إلى النسخة السابقة؛ وإذا وُجدت حالة ناقصة عند التشغيل التالي فيُعرض: عرض إصلاح. (platform-install: partialInstallAction, PLAT-858)\nتثبيت جرى العبث به: يرفض التشغيل: يرفض التشغيل مع سبب محدد النوع بدل رسالة عامة. (platform-install: installIntegrityVerdict, PLAT-865 rule 2)\nالرجوع إلى نسخة أقدم: يُحذَّر قبل أن يكتمل حيث تسمح البيانات (تحذير ثم متابعة)، ويُمنع حيث لا تسمح (منع)؛ ولا تتلف البيانات بصمت أبدًا. (platform-install: downgradeAction, PLAT-863 rule 2)\nإعادة التثبيت بعد تنظيف كامل: تثبيت جديد: يجوز للتثبيت المُدار أن يتخطى التشغيل الأول الخاص بالأفراد بحسب السياسة. (platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864)\nالمتبقي من شهادة التوقيع: ١٠ أيام: يُنبَّه عند بقاء ٩٠ و٣٠ و٧ (بالأيام)؛ والتجديد لا يغيّر هوية التطبيق أبدًا (لا يغيّرها). (platform-release-edge: certExpiryAlert, PLAT-650)\nأين يُوضع التحديث: في الخانة غير النشطة (⁨b⁩ بينما تعمل ⁨a⁩)؛ والترقية تبدّل المؤشر، وأي إقلاع غير مؤكَّد يعود إلى الخانة التي كانت تعمل. (platform-updater: otherSlot, bootReconcile, PLAT-122)\nجهاز بلا حزمة أندرويد مطابقة: إخفاق مسمّى، ولا يُثبَّت أبدًا ما بُني لمعمارية معالج أخرى. (platform-updater: selectApkVariant, PLAT-125 rule 2)\nالتوثيق والبيانات الوصفية: التوثيق لا يُتخطى أبدًا كحل بديل؛ ورفض البيانات الوصفية يُصلح دون بناء جديد حيث يسمح المتجر. (platform-release-edge: PLAT-651, PLAT-652)\nنسخة مثبّتة خارج المتجر: موقّعة ومعها بصمة تحقق مثل نسخة المتجر، وتختلف فقط في قناة التحديث. (platform-release-edge: sideloadBuildUnsigned, PLAT-653)\nتدوير مفتاح التوقيع: قناة التجربة أولًا: يُجرَّب قبل أن يمس أي قناة منشورة. (platform-release-edge: rotationRehearsal, PLAT-654 rule 3)\nنسخة تجريبية: تذكر قناتها في التشخيص، وتُوزَّع عبر القنوات التي تعتمدها المنصة للتثبيتات المُدارة. (platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656)\nإشعارات الأطراف الثالثة: تُولَّد من جديد من قائمة الاعتمادات مع كل إصدار، من قائمة الاعتمادات لا يدويًا. (platform-release-edge: noticesSource, PLAT-657 rule 2)"
+  },
+  {
+   "facts": [
+    {
+     "key": "verify",
+     "group": "verify",
+     "label": "التوقيع وبصمات الملفات",
+     "value": "يتوقف ويُبقي النسخة الحالية. لا يُطبَّق شيء.",
+     "rule": "platform-updater: verificationOutcome, PLAT-121"
+    },
+    {
+     "key": "signature-retry",
+     "group": "verify",
+     "label": "توقيع لا يتحقق",
+     "value": "لا تُعاد المحاولة بالملف نفسه أبدًا.",
+     "rule": "platform-updater: signatureRetryAllowed, PLAT-587 rule 1"
+    },
+    {
+     "key": "downgrade",
+     "group": "verify",
+     "label": "عرض النسخة ١٣ فوق النسخة ١٢",
+     "value": "مقبول: النسخة نفسها أو أحدث منها.",
+     "rule": "platform-errors: updatePackageAccepted, PLAT-156 rule 3"
+    },
+    {
+     "key": "session",
+     "group": "apply",
+     "label": "لا توجد جلسة مفتوحة",
+     "value": "يُطبَّق الآن.",
+     "rule": "platform-updater: canApplyUpdate, PLAT-124"
+    },
+    {
+     "key": "metered",
+     "group": "apply",
+     "label": "اتصال غير محدود الباقة",
+     "value": "يعمل التنزيل في الخلفية.",
+     "rule": "platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4"
+    },
+    {
+     "key": "delta",
+     "group": "apply",
+     "label": "تحديث جزئي لا ينطبق",
+     "value": "يعود تلقائيًا إلى التنزيل الكامل.",
+     "rule": "platform-updater: deltaOutcome, PLAT-590 rule 1"
+    },
+    {
+     "key": "corrupt-download",
+     "group": "apply",
+     "label": "تنزيل تالف، عدد مرات إعادة الجلب حتى الآن: ٢",
+     "value": "يُظهر الخطأ بدل أن يجلب من جديد.",
+     "rule": "platform-updater: corruptDownloadAction, PLAT-586 rule 2"
+    },
+    {
+     "key": "retry-pause",
+     "group": "apply",
+     "label": "عدد الإخفاقات المتتالية: ٠",
+     "value": "تستمر إعادة المحاولة التلقائية، وتتوقف بعد ٣ إخفاقات متتالية.",
+     "rule": "platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4"
+    },
+    {
+     "key": "forced",
+     "group": "apply",
+     "label": "تحديث عادي",
+     "value": "لا يُفرض أبدًا، بل يُعرض. التأجيل مسموح.",
+     "rule": "platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592"
+    },
+    {
+     "key": "check-interval",
+     "group": "apply",
+     "label": "متى يبحث عن تحديث",
+     "value": "عند التشغيل، ثم كل ٢٤ ساعة، ولا يبحث أبدًا مع كل ضغطة مفتاح.",
+     "rule": "platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4"
+    },
+    {
+     "key": "notification",
+     "group": "apply",
+     "label": "إشعار الجاهزية",
+     "value": "يُرسل مرة واحدة لهذه النسخة، ولا يتكرر.",
+     "rule": "platform-updater: readyNotificationAllowed, PLAT-126 rule 2"
+    },
+    {
+     "key": "data-safety",
+     "group": "install",
+     "label": "تحديث فاشل وبياناتك",
+     "value": "لا يضيع شيء: قاعدة البيانات والإعدادات خارج خانتي التحديث.",
+     "rule": "platform-updater: failureLosesUserData, PLAT-128 rule 5"
+    },
+    {
+     "key": "channels",
+     "group": "install",
+     "label": "قناة الإصدار المستقر",
+     "value": "جذر البيانات ⁨learning-hub⁩؛ القنوات لا تتشارك البيانات؛ ومحدّثها يعرض إصداراته وحدها.",
+     "rule": "platform-install: channelDataRoot, PLAT-343"
+    },
+    {
+     "key": "uninstall",
+     "group": "install",
+     "label": "إلغاء التثبيت",
+     "value": "تُحذف بيانات التطبيق والذاكرة المؤقتة والتسجيلات والمهام المجدولة؛ والملفات المُصدَّرة لا تُمَس أبدًا؛ ولا يُفتح أي استبيان من تلقاء نفسه.",
+     "rule": "platform-install: uninstallRemoves, PLAT-342"
+    },
+    {
+     "key": "first-run",
+     "group": "install",
+     "label": "التشغيل الأول",
+     "value": "لا تُطلب أي أذونات، وتسجيل الدخول يمكن تخطيه، ولا شاشات تعريفية؛ والهدف أن يبدأ أول تفاعل خلال ٣ ثوانٍ.",
+     "rule": "platform-install: PLAT-341"
+    },
+    {
+     "key": "size",
+     "group": "install",
+     "label": "حجم التثبيت",
+     "value": "الحدود: ٥٠ ميغابايت لحزمة الجوال، و١٢٠ ميغابايت لمثبّت سطح المكتب، و٢٬٠٤٨ كيلوبايت لواجهة الويب المضغوطة. أي إصدار يزيد حجمه على الذي قبله بأكثر من ١٠٪ يفشل في خط البناء.",
+     "rule": "platform-install: sizeRegressionFails, PLAT-340"
+    },
+    {
+     "key": "partial-install",
+     "group": "install",
+     "label": "تثبيت انقطع",
+     "value": "عند الانقطاع: رجوع إلى النسخة السابقة؛ وإذا وُجدت حالة ناقصة عند التشغيل التالي فيُعرض: عرض إصلاح.",
+     "rule": "platform-install: partialInstallAction, PLAT-858"
+    },
+    {
+     "key": "integrity",
+     "group": "install",
+     "label": "تثبيت جرى العبث به",
+     "value": "يرفض التشغيل: يرفض التشغيل مع سبب محدد النوع بدل رسالة عامة.",
+     "rule": "platform-install: installIntegrityVerdict, PLAT-865 rule 2"
+    },
+    {
+     "key": "going-back",
+     "group": "install",
+     "label": "الرجوع إلى نسخة أقدم",
+     "value": "يُحذَّر قبل أن يكتمل حيث تسمح البيانات (تحذير ثم متابعة)، ويُمنع حيث لا تسمح (منع)؛ ولا تتلف البيانات بصمت أبدًا.",
+     "rule": "platform-install: downgradeAction, PLAT-863 rule 2"
+    },
+    {
+     "key": "reinstall",
+     "group": "install",
+     "label": "إعادة التثبيت بعد تنظيف كامل",
+     "value": "تثبيت جديد: يجوز للتثبيت المُدار أن يتخطى التشغيل الأول الخاص بالأفراد بحسب السياسة.",
+     "rule": "platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864"
+    },
+    {
+     "key": "cert",
+     "group": "release",
+     "label": "المتبقي من شهادة التوقيع: ١٨٠ يومًا",
+     "value": "لا تنبيه بعد؛ يبدأ التنبيه عند بقاء ٩٠ يومًا.",
+     "rule": "platform-release-edge: certExpiryAlert, PLAT-650"
+    }
+   ],
+   "standing": [
+    {
+     "key": "slots",
+     "group": "apply",
+     "label": "أين يُوضع التحديث",
+     "value": "في الخانة غير النشطة (⁨b⁩ بينما تعمل ⁨a⁩)؛ والترقية تبدّل المؤشر، وأي إقلاع غير مؤكَّد يعود إلى الخانة التي كانت تعمل.",
+     "rule": "platform-updater: otherSlot, bootReconcile, PLAT-122"
+    },
+    {
+     "key": "android-variant",
+     "group": "apply",
+     "label": "جهاز بلا حزمة أندرويد مطابقة",
+     "value": "إخفاق مسمّى، ولا يُثبَّت أبدًا ما بُني لمعمارية معالج أخرى.",
+     "rule": "platform-updater: selectApkVariant, PLAT-125 rule 2"
+    },
+    {
+     "key": "notarization",
+     "group": "release",
+     "label": "التوثيق والبيانات الوصفية",
+     "value": "التوثيق لا يُتخطى أبدًا كحل بديل؛ ورفض البيانات الوصفية يُصلح دون بناء جديد حيث يسمح المتجر.",
+     "rule": "platform-release-edge: PLAT-651, PLAT-652"
+    },
+    {
+     "key": "sideload",
+     "group": "release",
+     "label": "نسخة مثبّتة خارج المتجر",
+     "value": "موقّعة ومعها بصمة تحقق مثل نسخة المتجر، وتختلف فقط في قناة التحديث.",
+     "rule": "platform-release-edge: sideloadBuildUnsigned, PLAT-653"
+    },
+    {
+     "key": "key-rotation",
+     "group": "release",
+     "label": "تدوير مفتاح التوقيع",
+     "value": "قناة التجربة أولًا: يُجرَّب قبل أن يمس أي قناة منشورة.",
+     "rule": "platform-release-edge: rotationRehearsal, PLAT-654 rule 3"
+    },
+    {
+     "key": "beta",
+     "group": "release",
+     "label": "نسخة تجريبية",
+     "value": "تذكر قناتها في التشخيص، وتُوزَّع عبر القنوات التي تعتمدها المنصة للتثبيتات المُدارة.",
+     "rule": "platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656"
+    },
+    {
+     "key": "notices",
+     "group": "release",
+     "label": "إشعارات الأطراف الثالثة",
+     "value": "تُولَّد من جديد من قائمة الاعتمادات مع كل إصدار، من قائمة الاعتمادات لا يدويًا.",
+     "rule": "platform-release-edge: noticesSource, PLAT-657 rule 2"
+    }
+   ],
+   "summary": "ما تقرره طبقة المنصة بشأن التحديث\nالتوقيع وبصمات الملفات: يتوقف ويُبقي النسخة الحالية. لا يُطبَّق شيء. (platform-updater: verificationOutcome, PLAT-121)\nتوقيع لا يتحقق: لا تُعاد المحاولة بالملف نفسه أبدًا. (platform-updater: signatureRetryAllowed, PLAT-587 rule 1)\nعرض النسخة ١٣ فوق النسخة ١٢: مقبول: النسخة نفسها أو أحدث منها. (platform-errors: updatePackageAccepted, PLAT-156 rule 3)\nلا توجد جلسة مفتوحة: يُطبَّق الآن. (platform-updater: canApplyUpdate, PLAT-124)\nاتصال غير محدود الباقة: يعمل التنزيل في الخلفية. (platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4)\nتحديث جزئي لا ينطبق: يعود تلقائيًا إلى التنزيل الكامل. (platform-updater: deltaOutcome, PLAT-590 rule 1)\nتنزيل تالف، عدد مرات إعادة الجلب حتى الآن: ٢: يُظهر الخطأ بدل أن يجلب من جديد. (platform-updater: corruptDownloadAction, PLAT-586 rule 2)\nعدد الإخفاقات المتتالية: ٠: تستمر إعادة المحاولة التلقائية، وتتوقف بعد ٣ إخفاقات متتالية. (platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4)\nتحديث عادي: لا يُفرض أبدًا، بل يُعرض. التأجيل مسموح. (platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592)\nمتى يبحث عن تحديث: عند التشغيل، ثم كل ٢٤ ساعة، ولا يبحث أبدًا مع كل ضغطة مفتاح. (platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4)\nإشعار الجاهزية: يُرسل مرة واحدة لهذه النسخة، ولا يتكرر. (platform-updater: readyNotificationAllowed, PLAT-126 rule 2)\nتحديث فاشل وبياناتك: لا يضيع شيء: قاعدة البيانات والإعدادات خارج خانتي التحديث. (platform-updater: failureLosesUserData, PLAT-128 rule 5)\nقناة الإصدار المستقر: جذر البيانات ⁨learning-hub⁩؛ القنوات لا تتشارك البيانات؛ ومحدّثها يعرض إصداراته وحدها. (platform-install: channelDataRoot, PLAT-343)\nإلغاء التثبيت: تُحذف بيانات التطبيق والذاكرة المؤقتة والتسجيلات والمهام المجدولة؛ والملفات المُصدَّرة لا تُمَس أبدًا؛ ولا يُفتح أي استبيان من تلقاء نفسه. (platform-install: uninstallRemoves, PLAT-342)\nالتشغيل الأول: لا تُطلب أي أذونات، وتسجيل الدخول يمكن تخطيه، ولا شاشات تعريفية؛ والهدف أن يبدأ أول تفاعل خلال ٣ ثوانٍ. (platform-install: PLAT-341)\nحجم التثبيت: الحدود: ٥٠ ميغابايت لحزمة الجوال، و١٢٠ ميغابايت لمثبّت سطح المكتب، و٢٬٠٤٨ كيلوبايت لواجهة الويب المضغوطة. أي إصدار يزيد حجمه على الذي قبله بأكثر من ١٠٪ يفشل في خط البناء. (platform-install: sizeRegressionFails, PLAT-340)\nتثبيت انقطع: عند الانقطاع: رجوع إلى النسخة السابقة؛ وإذا وُجدت حالة ناقصة عند التشغيل التالي فيُعرض: عرض إصلاح. (platform-install: partialInstallAction, PLAT-858)\nتثبيت جرى العبث به: يرفض التشغيل: يرفض التشغيل مع سبب محدد النوع بدل رسالة عامة. (platform-install: installIntegrityVerdict, PLAT-865 rule 2)\nالرجوع إلى نسخة أقدم: يُحذَّر قبل أن يكتمل حيث تسمح البيانات (تحذير ثم متابعة)، ويُمنع حيث لا تسمح (منع)؛ ولا تتلف البيانات بصمت أبدًا. (platform-install: downgradeAction, PLAT-863 rule 2)\nإعادة التثبيت بعد تنظيف كامل: تثبيت جديد: يجوز للتثبيت المُدار أن يتخطى التشغيل الأول الخاص بالأفراد بحسب السياسة. (platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864)\nالمتبقي من شهادة التوقيع: ١٨٠ يومًا: لا تنبيه بعد؛ يبدأ التنبيه عند بقاء ٩٠ يومًا. (platform-release-edge: certExpiryAlert, PLAT-650)\nأين يُوضع التحديث: في الخانة غير النشطة (⁨b⁩ بينما تعمل ⁨a⁩)؛ والترقية تبدّل المؤشر، وأي إقلاع غير مؤكَّد يعود إلى الخانة التي كانت تعمل. (platform-updater: otherSlot, bootReconcile, PLAT-122)\nجهاز بلا حزمة أندرويد مطابقة: إخفاق مسمّى، ولا يُثبَّت أبدًا ما بُني لمعمارية معالج أخرى. (platform-updater: selectApkVariant, PLAT-125 rule 2)\nالتوثيق والبيانات الوصفية: التوثيق لا يُتخطى أبدًا كحل بديل؛ ورفض البيانات الوصفية يُصلح دون بناء جديد حيث يسمح المتجر. (platform-release-edge: PLAT-651, PLAT-652)\nنسخة مثبّتة خارج المتجر: موقّعة ومعها بصمة تحقق مثل نسخة المتجر، وتختلف فقط في قناة التحديث. (platform-release-edge: sideloadBuildUnsigned, PLAT-653)\nتدوير مفتاح التوقيع: قناة التجربة أولًا: يُجرَّب قبل أن يمس أي قناة منشورة. (platform-release-edge: rotationRehearsal, PLAT-654 rule 3)\nنسخة تجريبية: تذكر قناتها في التشخيص، وتُوزَّع عبر القنوات التي تعتمدها المنصة للتثبيتات المُدارة. (platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656)\nإشعارات الأطراف الثالثة: تُولَّد من جديد من قائمة الاعتمادات مع كل إصدار، من قائمة الاعتمادات لا يدويًا. (platform-release-edge: noticesSource, PLAT-657 rule 2)"
+  },
+  {
+   "facts": [
+    {
+     "key": "verify",
+     "group": "verify",
+     "label": "التوقيع وبصمات الملفات",
+     "value": "تم التحقق: بصمة ⁨SHA-256⁩ لكل ملف، وتوقيع قائمة الملفات. يتابع التحديث.",
+     "rule": "platform-updater: verificationOutcome, PLAT-121"
+    },
+    {
+     "key": "signature-retry",
+     "group": "verify",
+     "label": "توقيع لا يتحقق",
+     "value": "لا تُعاد المحاولة بالملف نفسه أبدًا.",
+     "rule": "platform-updater: signatureRetryAllowed, PLAT-587 rule 1"
+    },
+    {
+     "key": "downgrade",
+     "group": "verify",
+     "label": "عرض النسخة ٦ فوق النسخة ٧",
+     "value": "مرفوض: الحزمة الأقدم لا تُثبَّت أبدًا، ولا شيء يعود إلى نسخة أقدم تلقائيًا.",
+     "rule": "platform-errors: updatePackageAccepted, PLAT-156 rule 3"
+    },
+    {
+     "key": "session",
+     "group": "apply",
+     "label": "لا توجد جلسة مفتوحة",
+     "value": "يُطبَّق الآن.",
+     "rule": "platform-updater: canApplyUpdate, PLAT-124"
+    },
+    {
+     "key": "metered",
+     "group": "apply",
+     "label": "اتصال غير محدود الباقة",
+     "value": "يعمل التنزيل في الخلفية.",
+     "rule": "platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4"
+    },
+    {
+     "key": "delta",
+     "group": "apply",
+     "label": "تحديث جزئي لا ينطبق",
+     "value": "يُطبَّق.",
+     "rule": "platform-updater: deltaOutcome, PLAT-590 rule 1"
+    },
+    {
+     "key": "corrupt-download",
+     "group": "apply",
+     "label": "تنزيل تالف، عدد مرات إعادة الجلب حتى الآن: ٠",
+     "value": "يُتجاهل ويُجلب مرة أخرى.",
+     "rule": "platform-updater: corruptDownloadAction, PLAT-586 rule 2"
+    },
+    {
+     "key": "retry-pause",
+     "group": "apply",
+     "label": "عدد الإخفاقات المتتالية: ٠",
+     "value": "تستمر إعادة المحاولة التلقائية، وتتوقف بعد ٣ إخفاقات متتالية.",
+     "rule": "platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4"
+    },
+    {
+     "key": "forced",
+     "group": "apply",
+     "label": "تحديث عادي",
+     "value": "لا يُفرض أبدًا، بل يُعرض. التأجيل مرفوض.",
+     "rule": "platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592"
+    },
+    {
+     "key": "check-interval",
+     "group": "apply",
+     "label": "متى يبحث عن تحديث",
+     "value": "عند التشغيل، ثم كل ٢٤ ساعة، ولا يبحث أبدًا مع كل ضغطة مفتاح.",
+     "rule": "platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4"
+    },
+    {
+     "key": "notification",
+     "group": "apply",
+     "label": "إشعار الجاهزية",
+     "value": "يُرسل مرة واحدة لهذه النسخة، ولا يتكرر.",
+     "rule": "platform-updater: readyNotificationAllowed, PLAT-126 rule 2"
+    },
+    {
+     "key": "data-safety",
+     "group": "install",
+     "label": "تحديث فاشل وبياناتك",
+     "value": "لا يضيع شيء: قاعدة البيانات والإعدادات خارج خانتي التحديث.",
+     "rule": "platform-updater: failureLosesUserData, PLAT-128 rule 5"
+    },
+    {
+     "key": "channels",
+     "group": "install",
+     "label": "قناة الإصدار المستقر",
+     "value": "جذر البيانات ⁨learning-hub⁩؛ القنوات لا تتشارك البيانات؛ ومحدّثها يعرض إصداراته وحدها.",
+     "rule": "platform-install: channelDataRoot, PLAT-343"
+    },
+    {
+     "key": "uninstall",
+     "group": "install",
+     "label": "إلغاء التثبيت",
+     "value": "تُحذف بيانات التطبيق والذاكرة المؤقتة والتسجيلات والمهام المجدولة؛ والملفات المُصدَّرة لا تُمَس أبدًا؛ ولا يُفتح أي استبيان من تلقاء نفسه.",
+     "rule": "platform-install: uninstallRemoves, PLAT-342"
+    },
+    {
+     "key": "first-run",
+     "group": "install",
+     "label": "التشغيل الأول",
+     "value": "لا تُطلب أي أذونات، وتسجيل الدخول يمكن تخطيه، ولا شاشات تعريفية؛ والهدف أن يبدأ أول تفاعل خلال ٣ ثوانٍ.",
+     "rule": "platform-install: PLAT-341"
+    },
+    {
+     "key": "size",
+     "group": "install",
+     "label": "حجم التثبيت",
+     "value": "الحدود: ٥٠ ميغابايت لحزمة الجوال، و١٢٠ ميغابايت لمثبّت سطح المكتب، و٢٬٠٤٨ كيلوبايت لواجهة الويب المضغوطة. أي إصدار يزيد حجمه على الذي قبله بأكثر من ١٠٪ يفشل في خط البناء.",
+     "rule": "platform-install: sizeRegressionFails, PLAT-340"
+    },
+    {
+     "key": "partial-install",
+     "group": "install",
+     "label": "تثبيت انقطع",
+     "value": "عند الانقطاع: رجوع إلى النسخة السابقة؛ وإذا وُجدت حالة ناقصة عند التشغيل التالي فيُعرض: عرض إصلاح.",
+     "rule": "platform-install: partialInstallAction, PLAT-858"
+    },
+    {
+     "key": "integrity",
+     "group": "install",
+     "label": "تثبيت جرى العبث به",
+     "value": "يرفض التشغيل: يرفض التشغيل مع سبب محدد النوع بدل رسالة عامة.",
+     "rule": "platform-install: installIntegrityVerdict, PLAT-865 rule 2"
+    },
+    {
+     "key": "going-back",
+     "group": "install",
+     "label": "الرجوع إلى نسخة أقدم",
+     "value": "يُحذَّر قبل أن يكتمل حيث تسمح البيانات (تحذير ثم متابعة)، ويُمنع حيث لا تسمح (منع)؛ ولا تتلف البيانات بصمت أبدًا.",
+     "rule": "platform-install: downgradeAction, PLAT-863 rule 2"
+    },
+    {
+     "key": "reinstall",
+     "group": "install",
+     "label": "إعادة التثبيت بعد تنظيف كامل",
+     "value": "تثبيت جديد: يجوز للتثبيت المُدار أن يتخطى التشغيل الأول الخاص بالأفراد بحسب السياسة.",
+     "rule": "platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864"
+    },
+    {
+     "key": "cert",
+     "group": "release",
+     "label": "المتبقي من شهادة التوقيع: ١٨٠ يومًا",
+     "value": "لا تنبيه بعد؛ يبدأ التنبيه عند بقاء ٩٠ يومًا.",
+     "rule": "platform-release-edge: certExpiryAlert, PLAT-650"
+    }
+   ],
+   "standing": [
+    {
+     "key": "slots",
+     "group": "apply",
+     "label": "أين يُوضع التحديث",
+     "value": "في الخانة غير النشطة (⁨b⁩ بينما تعمل ⁨a⁩)؛ والترقية تبدّل المؤشر، وأي إقلاع غير مؤكَّد يعود إلى الخانة التي كانت تعمل.",
+     "rule": "platform-updater: otherSlot, bootReconcile, PLAT-122"
+    },
+    {
+     "key": "android-variant",
+     "group": "apply",
+     "label": "جهاز بلا حزمة أندرويد مطابقة",
+     "value": "إخفاق مسمّى، ولا يُثبَّت أبدًا ما بُني لمعمارية معالج أخرى.",
+     "rule": "platform-updater: selectApkVariant, PLAT-125 rule 2"
+    },
+    {
+     "key": "notarization",
+     "group": "release",
+     "label": "التوثيق والبيانات الوصفية",
+     "value": "التوثيق لا يُتخطى أبدًا كحل بديل؛ ورفض البيانات الوصفية يُصلح دون بناء جديد حيث يسمح المتجر.",
+     "rule": "platform-release-edge: PLAT-651, PLAT-652"
+    },
+    {
+     "key": "sideload",
+     "group": "release",
+     "label": "نسخة مثبّتة خارج المتجر",
+     "value": "موقّعة ومعها بصمة تحقق مثل نسخة المتجر، وتختلف فقط في قناة التحديث.",
+     "rule": "platform-release-edge: sideloadBuildUnsigned, PLAT-653"
+    },
+    {
+     "key": "key-rotation",
+     "group": "release",
+     "label": "تدوير مفتاح التوقيع",
+     "value": "قناة التجربة أولًا: يُجرَّب قبل أن يمس أي قناة منشورة.",
+     "rule": "platform-release-edge: rotationRehearsal, PLAT-654 rule 3"
+    },
+    {
+     "key": "beta",
+     "group": "release",
+     "label": "نسخة تجريبية",
+     "value": "تذكر قناتها في التشخيص، وتُوزَّع عبر القنوات التي تعتمدها المنصة للتثبيتات المُدارة.",
+     "rule": "platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656"
+    },
+    {
+     "key": "notices",
+     "group": "release",
+     "label": "إشعارات الأطراف الثالثة",
+     "value": "تُولَّد من جديد من قائمة الاعتمادات مع كل إصدار، من قائمة الاعتمادات لا يدويًا.",
+     "rule": "platform-release-edge: noticesSource, PLAT-657 rule 2"
+    }
+   ],
+   "summary": "ما تقرره طبقة المنصة بشأن التحديث\nالتوقيع وبصمات الملفات: تم التحقق: بصمة ⁨SHA-256⁩ لكل ملف، وتوقيع قائمة الملفات. يتابع التحديث. (platform-updater: verificationOutcome, PLAT-121)\nتوقيع لا يتحقق: لا تُعاد المحاولة بالملف نفسه أبدًا. (platform-updater: signatureRetryAllowed, PLAT-587 rule 1)\nعرض النسخة ٦ فوق النسخة ٧: مرفوض: الحزمة الأقدم لا تُثبَّت أبدًا، ولا شيء يعود إلى نسخة أقدم تلقائيًا. (platform-errors: updatePackageAccepted, PLAT-156 rule 3)\nلا توجد جلسة مفتوحة: يُطبَّق الآن. (platform-updater: canApplyUpdate, PLAT-124)\nاتصال غير محدود الباقة: يعمل التنزيل في الخلفية. (platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4)\nتحديث جزئي لا ينطبق: يُطبَّق. (platform-updater: deltaOutcome, PLAT-590 rule 1)\nتنزيل تالف، عدد مرات إعادة الجلب حتى الآن: ٠: يُتجاهل ويُجلب مرة أخرى. (platform-updater: corruptDownloadAction, PLAT-586 rule 2)\nعدد الإخفاقات المتتالية: ٠: تستمر إعادة المحاولة التلقائية، وتتوقف بعد ٣ إخفاقات متتالية. (platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4)\nتحديث عادي: لا يُفرض أبدًا، بل يُعرض. التأجيل مرفوض. (platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592)\nمتى يبحث عن تحديث: عند التشغيل، ثم كل ٢٤ ساعة، ولا يبحث أبدًا مع كل ضغطة مفتاح. (platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4)\nإشعار الجاهزية: يُرسل مرة واحدة لهذه النسخة، ولا يتكرر. (platform-updater: readyNotificationAllowed, PLAT-126 rule 2)\nتحديث فاشل وبياناتك: لا يضيع شيء: قاعدة البيانات والإعدادات خارج خانتي التحديث. (platform-updater: failureLosesUserData, PLAT-128 rule 5)\nقناة الإصدار المستقر: جذر البيانات ⁨learning-hub⁩؛ القنوات لا تتشارك البيانات؛ ومحدّثها يعرض إصداراته وحدها. (platform-install: channelDataRoot, PLAT-343)\nإلغاء التثبيت: تُحذف بيانات التطبيق والذاكرة المؤقتة والتسجيلات والمهام المجدولة؛ والملفات المُصدَّرة لا تُمَس أبدًا؛ ولا يُفتح أي استبيان من تلقاء نفسه. (platform-install: uninstallRemoves, PLAT-342)\nالتشغيل الأول: لا تُطلب أي أذونات، وتسجيل الدخول يمكن تخطيه، ولا شاشات تعريفية؛ والهدف أن يبدأ أول تفاعل خلال ٣ ثوانٍ. (platform-install: PLAT-341)\nحجم التثبيت: الحدود: ٥٠ ميغابايت لحزمة الجوال، و١٢٠ ميغابايت لمثبّت سطح المكتب، و٢٬٠٤٨ كيلوبايت لواجهة الويب المضغوطة. أي إصدار يزيد حجمه على الذي قبله بأكثر من ١٠٪ يفشل في خط البناء. (platform-install: sizeRegressionFails, PLAT-340)\nتثبيت انقطع: عند الانقطاع: رجوع إلى النسخة السابقة؛ وإذا وُجدت حالة ناقصة عند التشغيل التالي فيُعرض: عرض إصلاح. (platform-install: partialInstallAction, PLAT-858)\nتثبيت جرى العبث به: يرفض التشغيل: يرفض التشغيل مع سبب محدد النوع بدل رسالة عامة. (platform-install: installIntegrityVerdict, PLAT-865 rule 2)\nالرجوع إلى نسخة أقدم: يُحذَّر قبل أن يكتمل حيث تسمح البيانات (تحذير ثم متابعة)، ويُمنع حيث لا تسمح (منع)؛ ولا تتلف البيانات بصمت أبدًا. (platform-install: downgradeAction, PLAT-863 rule 2)\nإعادة التثبيت بعد تنظيف كامل: تثبيت جديد: يجوز للتثبيت المُدار أن يتخطى التشغيل الأول الخاص بالأفراد بحسب السياسة. (platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864)\nالمتبقي من شهادة التوقيع: ١٨٠ يومًا: لا تنبيه بعد؛ يبدأ التنبيه عند بقاء ٩٠ يومًا. (platform-release-edge: certExpiryAlert, PLAT-650)\nأين يُوضع التحديث: في الخانة غير النشطة (⁨b⁩ بينما تعمل ⁨a⁩)؛ والترقية تبدّل المؤشر، وأي إقلاع غير مؤكَّد يعود إلى الخانة التي كانت تعمل. (platform-updater: otherSlot, bootReconcile, PLAT-122)\nجهاز بلا حزمة أندرويد مطابقة: إخفاق مسمّى، ولا يُثبَّت أبدًا ما بُني لمعمارية معالج أخرى. (platform-updater: selectApkVariant, PLAT-125 rule 2)\nالتوثيق والبيانات الوصفية: التوثيق لا يُتخطى أبدًا كحل بديل؛ ورفض البيانات الوصفية يُصلح دون بناء جديد حيث يسمح المتجر. (platform-release-edge: PLAT-651, PLAT-652)\nنسخة مثبّتة خارج المتجر: موقّعة ومعها بصمة تحقق مثل نسخة المتجر، وتختلف فقط في قناة التحديث. (platform-release-edge: sideloadBuildUnsigned, PLAT-653)\nتدوير مفتاح التوقيع: قناة التجربة أولًا: يُجرَّب قبل أن يمس أي قناة منشورة. (platform-release-edge: rotationRehearsal, PLAT-654 rule 3)\nنسخة تجريبية: تذكر قناتها في التشخيص، وتُوزَّع عبر القنوات التي تعتمدها المنصة للتثبيتات المُدارة. (platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656)\nإشعارات الأطراف الثالثة: تُولَّد من جديد من قائمة الاعتمادات مع كل إصدار، من قائمة الاعتمادات لا يدويًا. (platform-release-edge: noticesSource, PLAT-657 rule 2)"
+  }
+ ]
+}

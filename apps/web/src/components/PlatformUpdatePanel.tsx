@@ -63,13 +63,19 @@ const NUMBERS: Array<{ key: keyof UpdateCase; labelKey: string }> = [
   { key: 'certDaysRemaining', labelKey: 'chrome.number.certDays' },
 ]
 
-function FactList({ facts }: { facts: UpdateFact[] }) {
+function FactList({
+  facts,
+  t,
+}: {
+  facts: UpdateFact[]
+  t: (key: string, params?: Record<string, string | number>, options?: { isolate?: boolean }) => string
+}) {
   return (
     <dl className="grid gap-2 text-sm sm:grid-cols-2">
       {facts.map((fact) => (
         <div key={fact.key} className="flex flex-col gap-0.5">
-          <dt className="text-tertiary">{fact.label}</dt>
-          <dd>{fact.value}</dd>
+          <dt className="text-tertiary">{t(fact.labelKey, fact.params, { isolate: false })}</dt>
+          <dd>{t(fact.valueKey, fact.params, { isolate: false })}</dd>
           <dd dir="ltr" className="text-start text-xs text-tertiary [overflow-wrap:anywhere]">
             {fact.rule}
           </dd>
@@ -86,17 +92,17 @@ export function PlatformUpdatePanel() {
   const [input, setInput] = useState<UpdateCase>(() => defaultUpdateCase())
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
 
-  const facts = useMemo(() => updateFacts(input, lang), [input, lang])
-  const standing = useMemo(() => standingUpdateRules(lang), [lang])
+  const facts = useMemo(() => updateFacts(input, t, lang), [input, t, lang])
+  const standing = useMemo(() => standingUpdateRules(t, lang), [t, lang])
 
   const copy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(updateSummary(input, lang))
+      await navigator.clipboard.writeText(updateSummary(input, t, lang))
       setCopied('copied')
     } catch {
       setCopied('failed')
     }
-  }, [input, lang])
+  }, [input, t, lang])
 
   return (
     <Panel
@@ -187,7 +193,7 @@ export function PlatformUpdatePanel() {
           <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
             {t(`platform.update.${group.titleKey}`)}
           </h3>
-          <FactList facts={facts.filter((fact) => fact.group === group.id)} />
+          <FactList facts={facts.filter((fact) => fact.group === group.id)} t={t} />
         </div>
       ))}
 
@@ -195,7 +201,7 @@ export function PlatformUpdatePanel() {
         <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
           {t('platform.update.chrome.always')}
         </h3>
-        <FactList facts={standing} />
+        <FactList facts={standing} t={t} />
       </div>
 
       {copied === 'copied' ? (

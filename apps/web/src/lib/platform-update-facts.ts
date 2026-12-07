@@ -70,12 +70,22 @@ export type UpdateLang = 'en' | 'ar'
 /** Which question a line answers, so the panel can head it. */
 export type UpdateGroup = 'verify' | 'apply' | 'install' | 'release'
 
+/** Fills a catalog sentence. `isolate: false` because every parameter is already formatted the
+ * way the sentence needs it - `num()` writes the reader's digits, `days()` the Arabic agreement,
+ * `iso()` the direction - and a second isolation would change the string that ships. */
+export type Translate = (
+  key: string,
+  params?: Record<string, string | number>,
+  options?: { isolate?: boolean },
+) => string
+
 /** One line of the answer: what was decided, and which rule decided it. */
 export interface UpdateFact {
   key: string
   group: UpdateGroup
-  label: string
-  value: string
+  labelKey: string
+  valueKey: string
+  params: Record<string, string | number>
   rule: string
 }
 
@@ -138,20 +148,6 @@ const WEB_KB = Math.round(SIZE_BUDGETS.webShellCompressedBytes / 1024)
 const REGRESSION_PERCENT = Math.round(SIZE_REGRESSION_FAIL_RATIO * 100)
 
 /** The state names core returns, in words. A name core adds later falls back to itself. */
-const STATE_WORDS: Record<string, string> = {
-  rollback: 'رجوع إلى النسخة السابقة',
-  'repair-offer': 'عرض إصلاح',
-  'warn-then-proceed': 'تحذير ثم متابعة',
-  block: 'منع',
-  'refuse-typed-error': 'يرفض التشغيل',
-  'first-install': 'تثبيت جديد',
-  'staging-channel-first': 'قناة التجربة أولًا',
-  'platform-sanctioned': 'القنوات التي تعتمدها المنصة',
-  'dependency-manifest-per-release': 'من قائمة الاعتمادات مع كل إصدار',
-  'update-channel': 'قناة التحديث',
-  'safe-point': 'نقطة آمنة',
-  sha256: 'SHA-256',
-}
 
 /** Digits in the reader's own numerals. */
 function num(lang: UpdateLang, n: number): string {
@@ -176,11 +172,21 @@ function iso(lang: UpdateLang, text: string): string {
   return lang === 'ar' ? `\u2068${text}\u2069` : text
 }
 
+
+/** A state name core returns, in the reader's words. A name the catalog does not have stays the
+ * token it is, which is what the page showed before the words moved. */
+function stateName(t: Translate, token: string): string {
+  const key = `platform.update.state.${token}`
+  const text = t(key, undefined, { isolate: false })
+  return text === key ? token : text
+}
+
 /** The decisions that depend on the case in front of us. */
-export function updateFacts(input: UpdateCase, lang: UpdateLang = 'en'): UpdateFact[] {
-  const ar = lang === 'ar'
-  const t = (en: string, arabic: string) => (ar ? arabic : en)
-  const word = (state: string) => (ar ? (STATE_WORDS[state] ?? state) : state)
+export function updateFacts(input: UpdateCase, t: Translate, lang: UpdateLang = 'en'): UpdateFact[] {
+  /** A state name as the sentence wants it: the token in English, the Arabic name inside an
+   * isolate in Arabic. This is exactly what the two inline tables did before the move. */
+  const word = (token: string) => (lang === 'ar' ? stateName(t, token) : token)
+  const isoWord = (token: string) => (lang === 'ar' ? iso(lang, stateName(t, token)) : token)
   const verification = verificationOutcome(input.manifestSignatureOk, input.fileHashesOk)
   const accepted = updatePackageAccepted(input.offeredVersion, input.runningVersion)
   const applyNow = canApplyUpdate(input.sessionActive)
@@ -193,272 +199,377 @@ export function updateFacts(input: UpdateCase, lang: UpdateLang = 'en'): UpdateF
   // Nightly ships from the beta channel. Narrowed on the channel itself rather than on `nightly`,
   // so the value stays 'stable' | 'beta' for the helpers below that take that union.
   const coreChannel: 'stable' | 'beta' = input.channel === 'nightly' ? 'beta' : input.channel
-  const kindName = ar
-    ? { regular: 'عادي', security: 'أمني', 'critical-security': 'أمني حرج' }[input.updateKind]
-    : input.updateKind
+  const kindName = t(`platform.update.kind.${input.updateKind}`, undefined, { isolate: false })
 
   return [
     {
       key: 'verify',
       group: 'verify',
-      label: t('Signature and file hashes', 'التوقيع وبصمات الملفات'),
-      value:
+      labelKey: 'platform.update.fact.verify.label',
+      valueKey:
         verification === 'apply'
-          ? t(
-              `Verified: ${updateHashAlgorithm()} over every file, and the manifest signature. The update proceeds.`,
-              `تم التحقق: بصمة ${iso(lang, word(updateHashAlgorithm()))} لكل ملف، وتوقيع قائمة الملفات. يتابع التحديث.`,
-            )
-          : t(
-              'Aborts and keeps the running version. Nothing is applied.',
-              'يتوقف ويُبقي النسخة الحالية. لا يُطبَّق شيء.',
-            ),
+          ? 'platform.update.fact.verify.value.applied'
+          : 'platform.update.fact.verify.value.aborts',
+      params:
+        verification === 'apply' ? { algorithm: isoWord(updateHashAlgorithm()) } : {},
       rule: 'platform-updater: verificationOutcome, PLAT-121',
     },
     {
       key: 'signature-retry',
       group: 'verify',
-      label: t('A signature that does not verify', 'توقيع لا يتحقق'),
-      value: signatureRetryAllowed()
-        ? t('Retried with the same artifact.', 'تُعاد المحاولة بالملف نفسه.')
-        : t('Never retried with the same artifact.', 'لا تُعاد المحاولة بالملف نفسه أبدًا.'),
+      labelKey: 'platform.update.fact.signatureRetry.label',
+      valueKey: signatureRetryAllowed()
+        ? 'platform.update.fact.signatureRetry.value.retried'
+        : 'platform.update.fact.signatureRetry.value.never',
+      params: {},
       rule: 'platform-updater: signatureRetryAllowed, PLAT-587 rule 1',
     },
     {
       key: 'downgrade',
       group: 'verify',
-      label: t(
-        `Offer ${input.offeredVersion} over ${input.runningVersion}`,
-        `عرض النسخة ${num(lang, input.offeredVersion)} فوق النسخة ${num(lang, input.runningVersion)}`,
-      ),
-      value: accepted
-        ? t('Accepted: the same version or newer.', 'مقبول: النسخة نفسها أو أحدث منها.')
-        : t(
-            'Rejected: an older package never installs, and nothing downgrades automatically.',
-            'مرفوض: الحزمة الأقدم لا تُثبَّت أبدًا، ولا شيء يعود إلى نسخة أقدم تلقائيًا.',
-          ),
+      labelKey: 'platform.update.fact.downgrade.label',
+      valueKey: accepted
+        ? 'platform.update.fact.downgrade.value.accepted'
+        : 'platform.update.fact.downgrade.value.rejected',
+      params: {
+        offered: num(lang, input.offeredVersion),
+        running: num(lang, input.runningVersion),
+      },
       rule: 'platform-errors: updatePackageAccepted, PLAT-156 rule 3',
     },
     {
       key: 'session',
       group: 'apply',
-      label: input.sessionActive
-        ? t('A session is open', 'توجد جلسة مفتوحة')
-        : t('No session open', 'لا توجد جلسة مفتوحة'),
-      value: applyNow
-        ? t('Applies now.', 'يُطبَّق الآن.')
-        : t(
-            `Waits: it applies when the session ends, without downloading again (${queuedApplyNeedsSecondDownload() ? 'a second download would be needed' : 'no second download'}), and the download itself may continue (${downloadAllowedDuringSession() ? 'it may' : 'it may not'}).`,
-            `ينتظر: يُطبَّق عند انتهاء الجلسة دون تنزيل جديد (${queuedApplyNeedsSecondDownload() ? 'يلزم تنزيل ثانٍ' : 'لا يلزم تنزيل ثانٍ'})، ويمكن أن يستمر التنزيل نفسه (${downloadAllowedDuringSession() ? 'نعم' : 'لا'}).`,
-          ),
+      labelKey: input.sessionActive
+        ? 'platform.update.fact.session.label.open'
+        : 'platform.update.fact.session.label.none',
+      valueKey: applyNow
+        ? 'platform.update.fact.session.value.applies'
+        : 'platform.update.fact.session.value.waits',
+      params: applyNow
+        ? {}
+        : {
+            second: t(
+              queuedApplyNeedsSecondDownload()
+                ? 'platform.update.word.secondDownload'
+                : 'platform.update.word.noSecondDownload',
+              undefined,
+              { isolate: false },
+            ),
+            may: t(
+              downloadAllowedDuringSession()
+                ? 'platform.update.word.downloadMay'
+                : 'platform.update.word.downloadMayNot',
+              undefined,
+              { isolate: false },
+            ),
+          },
       rule: 'platform-updater: canApplyUpdate, PLAT-124',
     },
     {
       key: 'metered',
       group: 'apply',
-      label: input.metered
-        ? t('Metered connection', 'اتصال محدود الباقة')
-        : t('Unmetered connection', 'اتصال غير محدود الباقة'),
-      value: backgroundDownloadAllowed(input.metered)
-        ? t('Background download runs.', 'يعمل التنزيل في الخلفية.')
-        : t('Held while the connection is metered.', 'يتوقف ما دام الاتصال محدود الباقة.'),
+      labelKey: input.metered
+        ? 'platform.update.fact.metered.label.on'
+        : 'platform.update.fact.metered.label.off',
+      valueKey: backgroundDownloadAllowed(input.metered)
+        ? 'platform.update.fact.metered.value.runs'
+        : 'platform.update.fact.metered.value.held',
+      params: {},
       rule: 'platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4',
     },
     {
       key: 'delta',
       group: 'apply',
-      label: t('A delta that does not apply', 'تحديث جزئي لا ينطبق'),
-      value:
+      labelKey: 'platform.update.fact.delta.label',
+      valueKey:
         deltaOutcome(input.deltaApplies) === 'applied'
-          ? t('Applied.', 'يُطبَّق.')
-          : t('Falls back to the full download automatically.', 'يعود تلقائيًا إلى التنزيل الكامل.'),
+          ? 'platform.update.fact.delta.value.applied'
+          : 'platform.update.fact.delta.value.fallback',
+      params: {},
       rule: 'platform-updater: deltaOutcome, PLAT-590 rule 1',
     },
     {
       key: 'corrupt-download',
       group: 'apply',
-      label: t(
-        `Corrupt download, ${input.refetchesSoFar} re-fetch${input.refetchesSoFar === 1 ? '' : 'es'} so far`,
-        `تنزيل تالف، عدد مرات إعادة الجلب حتى الآن: ${num(lang, input.refetchesSoFar)}`,
-      ),
-      value:
+      labelKey: 'platform.update.fact.corruptDownload.label',
+      valueKey:
         corruptDownloadAction(input.refetchesSoFar) === 'refetch'
-          ? t('Discarded and fetched once more.', 'يُتجاهل ويُجلب مرة أخرى.')
-          : t('Surfaces the error instead of fetching again.', 'يُظهر الخطأ بدل أن يجلب من جديد.'),
+          ? 'platform.update.fact.corruptDownload.value.discarded'
+          : 'platform.update.fact.corruptDownload.value.surfaced',
+      params: {
+        count: num(lang, input.refetchesSoFar),
+        refetch: t(
+          input.refetchesSoFar === 1
+            ? 'platform.update.word.refetchOne'
+            : 'platform.update.word.refetchMany',
+          undefined,
+          { isolate: false },
+        ),
+      },
       rule: 'platform-updater: corruptDownloadAction, PLAT-586 rule 2',
     },
     {
       key: 'retry-pause',
       group: 'apply',
-      label: t(
-        `${input.failuresInARow} failure${input.failuresInARow === 1 ? '' : 's'} in a row`,
-        `عدد الإخفاقات المتتالية: ${num(lang, input.failuresInARow)}`,
-      ),
-      value: autoRetryPaused(input.failuresInARow)
-        ? t(
-            `Auto-retry pauses after ${FAILURE_PAUSE_THRESHOLD} in a row; the failure is named, not generic (${UPDATE_FAILURES.length} named states).`,
-            `تتوقف إعادة المحاولة التلقائية بعد ${num(lang, FAILURE_PAUSE_THRESHOLD)} إخفاقات متتالية، ويُسمّى الإخفاق باسمه لا بعبارة عامة (${num(lang, UPDATE_FAILURES.length)} حالة مسمّاة).`,
-          )
-        : t(
-            `Auto-retry continues; it pauses after ${FAILURE_PAUSE_THRESHOLD} in a row.`,
-            `تستمر إعادة المحاولة التلقائية، وتتوقف بعد ${num(lang, FAILURE_PAUSE_THRESHOLD)} إخفاقات متتالية.`,
-          ),
+      labelKey: 'platform.update.fact.retryPause.label',
+      valueKey: autoRetryPaused(input.failuresInARow)
+        ? 'platform.update.fact.retryPause.value.paused'
+        : 'platform.update.fact.retryPause.value.continues',
+      params: {
+        count: num(lang, input.failuresInARow),
+        failure: t(
+          input.failuresInARow === 1
+            ? 'platform.update.word.failureOne'
+            : 'platform.update.word.failureMany',
+          undefined,
+          { isolate: false },
+        ),
+        threshold: num(lang, FAILURE_PAUSE_THRESHOLD),
+        states: num(lang, UPDATE_FAILURES.length),
+      },
       rule: 'platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4',
     },
     {
       key: 'forced',
       group: 'apply',
-      label: t(`${input.updateKind} update`, `تحديث ${kindName}`),
-      value: forcedUpdateAllowed(
+      labelKey: 'platform.update.fact.forced.label',
+      valueKey: forcedUpdateAllowed(
         input.updateKind === 'critical-security' ? 'critical-security' : 'regular',
       )
-        ? t(
-            `Applies at a ${forcedInstallPoint()}, explained plainly.`,
-            `يُطبَّق عند ${word(forcedInstallPoint())} مع شرح بسيط.`,
-          )
-        : t(
-            `Never forced; it is offered. Deferral ${defer ? 'allowed' : 'refused'}${
-              input.updateKind === 'security'
-                ? ` (security updates escalate after ${SECURITY_DEFERRAL_WINDOW_DAYS} days)`
-                : ''
-            }.`,
-            `لا يُفرض أبدًا، بل يُعرض. التأجيل ${defer ? 'مسموح' : 'مرفوض'}${
-              input.updateKind === 'security'
-                ? ` (تتصاعد التحديثات الأمنية بعد ${days(lang, SECURITY_DEFERRAL_WINDOW_DAYS)})`
-                : ''
-            }.`,
-          ),
+        ? 'platform.update.fact.forced.value.at'
+        : input.updateKind === 'security'
+          ? 'platform.update.fact.forced.value.offeredEscalating'
+          : 'platform.update.fact.forced.value.offered',
+      params: forcedUpdateAllowed(
+        input.updateKind === 'critical-security' ? 'critical-security' : 'regular',
+      )
+        ? { kind: kindName, point: word(forcedInstallPoint()) }
+        : input.updateKind === 'security'
+          ? {
+              kind: kindName,
+              deferral: t(
+                defer ? 'platform.update.word.deferralAllowed' : 'platform.update.word.deferralRefused',
+                undefined,
+                { isolate: false },
+              ),
+              days: days(lang, SECURITY_DEFERRAL_WINDOW_DAYS),
+            }
+          : {
+              kind: kindName,
+              deferral: t(
+                defer ? 'platform.update.word.deferralAllowed' : 'platform.update.word.deferralRefused',
+                undefined,
+                { isolate: false },
+              ),
+            },
       rule: 'platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592',
     },
     {
       key: 'check-interval',
       group: 'apply',
-      label: t('When it looks for an update', 'متى يبحث عن تحديث'),
-      value: t(
-        `At launch, then every ${HOURS} hours; never per keystroke.`,
-        `عند التشغيل، ثم كل ${num(lang, HOURS)} ساعة، ولا يبحث أبدًا مع كل ضغطة مفتاح.`,
-      ),
+      labelKey: 'platform.update.fact.checkInterval.label',
+      valueKey: 'platform.update.fact.checkInterval.value',
+      params: { hours: num(lang, HOURS) },
       rule: 'platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4',
     },
     {
       key: 'notification',
       group: 'apply',
-      label: t('The ready notice', 'إشعار الجاهزية'),
-      value: readyNotificationAllowed(String(input.offeredVersion), String(input.runningVersion))
-        ? t('Sent once for this version, not again.', 'يُرسل مرة واحدة لهذه النسخة، ولا يتكرر.')
-        : t('Already sent for this version.', 'أُرسل من قبل لهذه النسخة.'),
+      labelKey: 'platform.update.fact.notification.label',
+      valueKey: readyNotificationAllowed(String(input.offeredVersion), String(input.runningVersion))
+        ? 'platform.update.fact.notification.value.once'
+        : 'platform.update.fact.notification.value.already',
+      params: {},
       rule: 'platform-updater: readyNotificationAllowed, PLAT-126 rule 2',
     },
     {
       key: 'data-safety',
       group: 'install',
-      label: t('A failed update and your data', 'تحديث فاشل وبياناتك'),
-      value: failureLosesUserData()
-        ? t('Data is lost.', 'تضيع البيانات.')
-        : t(
-            'Nothing is lost: the database and settings live outside the update slots.',
-            'لا يضيع شيء: قاعدة البيانات والإعدادات خارج خانتي التحديث.',
-          ),
+      labelKey: 'platform.update.fact.dataSafety.label',
+      valueKey: failureLosesUserData()
+        ? 'platform.update.fact.dataSafety.value.lost'
+        : 'platform.update.fact.dataSafety.value.kept',
+      params: {},
       rule: 'platform-updater: failureLosesUserData, PLAT-128 rule 5',
     },
     {
       key: 'channels',
       group: 'install',
-      label: t(
-        `The ${input.channel} channel`,
-        `قناة ${nightly ? 'الإصدار الليلي' : 'الإصدار المستقر'}`,
-      ),
-      value: t(
-        `Data root ${channelDataRoot(coreChannel)}; ${channelsShareDataRoot() ? 'channels share data' : 'channels do not share data'}; its updater offers ${updaterOffersChannel(coreChannel, coreChannel) ? 'only its own builds' : 'every build'}.`,
-        `جذر البيانات ${iso(lang, channelDataRoot(coreChannel))}؛ ${channelsShareDataRoot() ? 'القنوات تتشارك البيانات' : 'القنوات لا تتشارك البيانات'}؛ ومحدّثها يعرض ${updaterOffersChannel(coreChannel, coreChannel) ? 'إصداراته وحدها' : 'كل الإصدارات'}.`,
-      ),
+      labelKey: 'platform.update.fact.channels.label',
+      valueKey: 'platform.update.fact.channels.value',
+      params: {
+        channel: t(
+          nightly ? 'platform.update.channelName.nightly' : 'platform.update.channelName.stable',
+          undefined,
+          { isolate: false },
+        ),
+        root: iso(lang, channelDataRoot(coreChannel)),
+        share: t(
+          channelsShareDataRoot()
+            ? 'platform.update.word.channelsShare'
+            : 'platform.update.word.channelsDoNotShare',
+          undefined,
+          { isolate: false },
+        ),
+        offers: t(
+          updaterOffersChannel(coreChannel, coreChannel)
+            ? 'platform.update.word.onlyOwnBuilds'
+            : 'platform.update.word.everyBuild',
+          undefined,
+          { isolate: false },
+        ),
+      },
       rule: 'platform-install: channelDataRoot, PLAT-343',
     },
     {
       key: 'uninstall',
       group: 'install',
-      label: t('An uninstall', 'إلغاء التثبيت'),
-      value: t(
-        `App data, caches, registrations and scheduled tasks go; exported files ${uninstallRemoves('user-exports') ? 'go too' : 'are never touched'}; ${uninstallSurveyAllowed() ? 'a survey opens' : 'no survey opens on its own'}.`,
-        `تُحذف بيانات التطبيق والذاكرة المؤقتة والتسجيلات والمهام المجدولة؛ والملفات المُصدَّرة ${uninstallRemoves('user-exports') ? 'تُحذف أيضًا' : 'لا تُمَس أبدًا'}؛ و${uninstallSurveyAllowed() ? 'يُفتح استبيان' : 'لا يُفتح أي استبيان من تلقاء نفسه'}.`,
-      ),
+      labelKey: 'platform.update.fact.uninstall.label',
+      valueKey: 'platform.update.fact.uninstall.value',
+      params: {
+        exports: t(
+          uninstallRemoves('user-exports')
+            ? 'platform.update.word.exportsGo'
+            : 'platform.update.word.exportsKept',
+          undefined,
+          { isolate: false },
+        ),
+        survey: t(
+          uninstallSurveyAllowed()
+            ? 'platform.update.word.surveyOpens'
+            : 'platform.update.word.noSurvey',
+          undefined,
+          { isolate: false },
+        ),
+      },
       rule: 'platform-install: uninstallRemoves, PLAT-342',
     },
     {
       key: 'first-run',
       group: 'install',
-      label: t('A first launch', 'التشغيل الأول'),
-      value: t(
-        `${firstLaunchPermissionAskAllowed() ? 'Permissions are asked' : 'No permission is asked'}, signing in ${signInSkippable() ? 'can be skipped' : 'is required'}, ${firstRunCarouselAllowed() ? 'a carousel runs' : 'no carousel'}; the target is the first interaction within ${FIRST_INTERACTION_TARGET_MS / 1000} seconds.`,
-        `${firstLaunchPermissionAskAllowed() ? 'تُطلب الأذونات' : 'لا تُطلب أي أذونات'}، وتسجيل الدخول ${signInSkippable() ? 'يمكن تخطيه' : 'مطلوب'}، و${firstRunCarouselAllowed() ? 'تظهر شاشات تعريفية' : 'لا شاشات تعريفية'}؛ والهدف أن يبدأ أول تفاعل خلال ${num(lang, FIRST_INTERACTION_TARGET_MS / 1000)} ثوانٍ.`,
-      ),
+      labelKey: 'platform.update.fact.firstRun.label',
+      valueKey: 'platform.update.fact.firstRun.value',
+      params: {
+        permissions: t(
+          firstLaunchPermissionAskAllowed()
+            ? 'platform.update.word.permissionsAsked'
+            : 'platform.update.word.noPermissionsAsked',
+          undefined,
+          { isolate: false },
+        ),
+        signIn: t(
+          signInSkippable() ? 'platform.update.word.signInSkippable' : 'platform.update.word.signInRequired',
+          undefined,
+          { isolate: false },
+        ),
+        carousel: t(
+          firstRunCarouselAllowed()
+            ? 'platform.update.word.carouselRuns'
+            : 'platform.update.word.noCarousel',
+          undefined,
+          { isolate: false },
+        ),
+        seconds: num(lang, FIRST_INTERACTION_TARGET_MS / 1000),
+      },
       rule: 'platform-install: PLAT-341',
     },
     {
       key: 'size',
       group: 'install',
-      label: t('Install size', 'حجم التثبيت'),
-      value: t(
-        `Budgets: ${BUNDLE_MB} MB mobile bundle, ${DESKTOP_MB} MB desktop installer, ${WEB_KB} KB compressed web shell. A release more than ${REGRESSION_PERCENT}% larger than the one before ${sizeRegressionFails(100, 150) ? 'fails the pipeline' : 'passes'}.`,
-        `الحدود: ${num(lang, BUNDLE_MB)} ميغابايت لحزمة الجوال، و${num(lang, DESKTOP_MB)} ميغابايت لمثبّت سطح المكتب، و${num(lang, WEB_KB)} كيلوبايت لواجهة الويب المضغوطة. أي إصدار يزيد حجمه على الذي قبله بأكثر من ${num(lang, REGRESSION_PERCENT)}٪ ${sizeRegressionFails(100, 150) ? 'يفشل في خط البناء' : 'يمر'}.`,
-      ),
+      labelKey: 'platform.update.fact.size.label',
+      valueKey: 'platform.update.fact.size.value',
+      // The English sentence printed these four without a group separator and the Arabic one with
+      // the reader's digits, so the parameter is formatted per language rather than through num()
+      // alone: 2048 KB is what shipped, not 2,048 KB.
+      params: {
+        mobile: lang === 'ar' ? num(lang, BUNDLE_MB) : String(BUNDLE_MB),
+        desktop: lang === 'ar' ? num(lang, DESKTOP_MB) : String(DESKTOP_MB),
+        web: lang === 'ar' ? num(lang, WEB_KB) : String(WEB_KB),
+        percent: lang === 'ar' ? num(lang, REGRESSION_PERCENT) : String(REGRESSION_PERCENT),
+        verdict: t(
+          sizeRegressionFails(100, 150)
+            ? 'platform.update.word.failsPipeline'
+            : 'platform.update.word.passes',
+          undefined,
+          { isolate: false },
+        ),
+      },
       rule: 'platform-install: sizeRegressionFails, PLAT-340',
     },
     {
       key: 'partial-install',
       group: 'install',
-      label: t('An interrupted install', 'تثبيت انقطع'),
-      value: t(
-        `${partialInstallAction('interrupted')} on interruption; a partial state found on the next launch offers ${partialInstallAction('detected-on-launch')}.`,
-        `عند الانقطاع: ${word(partialInstallAction('interrupted'))}؛ وإذا وُجدت حالة ناقصة عند التشغيل التالي فيُعرض: ${word(partialInstallAction('detected-on-launch'))}.`,
-      ),
+      labelKey: 'platform.update.fact.partialInstall.label',
+      valueKey: 'platform.update.fact.partialInstall.value',
+      params: {
+        interrupted: word(partialInstallAction('interrupted')),
+        detected: word(partialInstallAction('detected-on-launch')),
+      },
       rule: 'platform-install: partialInstallAction, PLAT-858',
     },
     {
       key: 'integrity',
       group: 'install',
-      label: t('A tampered install', 'تثبيت جرى العبث به'),
-      value: t(
-        `${installIntegrityVerdict(false)}: it refuses to run with a typed reason rather than a generic one.`,
-        `${word(installIntegrityVerdict(false))}: يرفض التشغيل مع سبب محدد النوع بدل رسالة عامة.`,
-      ),
+      labelKey: 'platform.update.fact.integrity.label',
+      valueKey: 'platform.update.fact.integrity.value',
+      params: { verdict: word(installIntegrityVerdict(false)) },
       rule: 'platform-install: installIntegrityVerdict, PLAT-865 rule 2',
     },
     {
       key: 'going-back',
       group: 'install',
-      label: t('Going back to an older version', 'الرجوع إلى نسخة أقدم'),
-      value: t(
-        `Warned before it completes where the data allows it (${downgradeAction(true)}), blocked where it does not (${downgradeAction(false)}); never silently corrupting data.`,
-        `يُحذَّر قبل أن يكتمل حيث تسمح البيانات (${word(downgradeAction(true))})، ويُمنع حيث لا تسمح (${word(downgradeAction(false))})؛ ولا تتلف البيانات بصمت أبدًا.`,
-      ),
+      labelKey: 'platform.update.fact.goingBack.label',
+      valueKey: 'platform.update.fact.goingBack.value',
+      params: {
+        warned: word(downgradeAction(true)),
+        blocked: word(downgradeAction(false)),
+      },
       rule: 'platform-install: downgradeAction, PLAT-863 rule 2',
     },
     {
       key: 'reinstall',
       group: 'install',
-      label: t('Reinstalling after a full cleanup', 'إعادة التثبيت بعد تنظيف كامل'),
-      value: t(
-        `${reinstallAfterFullCleanup()}: ${managedInstallSkipsFirstRun(true) ? 'a managed install may skip the consumer first run per policy' : 'first run always shows'}.`,
-        `${word(reinstallAfterFullCleanup())}: ${managedInstallSkipsFirstRun(true) ? 'يجوز للتثبيت المُدار أن يتخطى التشغيل الأول الخاص بالأفراد بحسب السياسة' : 'يظهر التشغيل الأول دائمًا'}.`,
-      ),
+      labelKey: 'platform.update.fact.reinstall.label',
+      valueKey: 'platform.update.fact.reinstall.value',
+      params: {
+        verdict: word(reinstallAfterFullCleanup()),
+        managed: t(
+          managedInstallSkipsFirstRun(true)
+            ? 'platform.update.word.managedMaySkip'
+            : 'platform.update.word.firstRunAlways',
+          undefined,
+          { isolate: false },
+        ),
+      },
       rule: 'platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864',
     },
     {
       key: 'cert',
       group: 'release',
-      label: t(
-        `${input.certDaysRemaining} days on the signing certificate`,
-        `المتبقي من شهادة التوقيع: ${days(lang, input.certDaysRemaining)}`,
-      ),
-      value: certExpiryAlert(input.certDaysRemaining)
-        ? t(
-            `Alerts, at ${CERT_EXPIRY_ALERT_DAYS.join(', ')} days; renewal never changes the app's identity (${renewalChangesIdentity() ? 'it does' : 'it does not'}).`,
-            `يُنبَّه عند بقاء ${CERT_EXPIRY_ALERT_DAYS.map((d) => num(lang, d)).join(' و')} (بالأيام)؛ والتجديد لا يغيّر هوية التطبيق أبدًا (${renewalChangesIdentity() ? 'يغيّرها' : 'لا يغيّرها'}).`,
-          )
-        : t(
-            `No alert yet; alerts start at ${CERT_EXPIRY_ALERT_DAYS[0]} days.`,
-            `لا تنبيه بعد؛ يبدأ التنبيه عند بقاء ${days(lang, CERT_EXPIRY_ALERT_DAYS[0] ?? 0)}.`,
-          ),
+      labelKey: 'platform.update.fact.cert.label',
+      valueKey: certExpiryAlert(input.certDaysRemaining)
+        ? 'platform.update.fact.cert.value.alerting'
+        : 'platform.update.fact.cert.value.none',
+      params: certExpiryAlert(input.certDaysRemaining)
+        ? {
+            days: days(lang, input.certDaysRemaining),
+            thresholds:
+              lang === 'ar'
+                ? CERT_EXPIRY_ALERT_DAYS.map((d) => num(lang, d)).join(' و')
+                : CERT_EXPIRY_ALERT_DAYS.join(', '),
+            changes: t(
+              renewalChangesIdentity()
+                ? 'platform.update.word.changesIdentity'
+                : 'platform.update.word.keepsIdentity',
+              undefined,
+              { isolate: false },
+            ),
+          }
+        : {
+            days: days(lang, input.certDaysRemaining),
+            first: lang === 'ar' ? days(lang, CERT_EXPIRY_ALERT_DAYS[0] ?? 0) : String(CERT_EXPIRY_ALERT_DAYS[0] ?? 0),
+          },
       rule: 'platform-release-edge: certExpiryAlert, PLAT-650',
     },
   ]
@@ -468,94 +579,118 @@ export function updateFacts(input: UpdateCase, lang: UpdateLang = 'en'): UpdateF
  * The decisions that hold whatever the case is. These are about a release rather than about the
  * machine the page runs on, so they are stated as rules and not as an answer.
  */
-export function standingUpdateRules(lang: UpdateLang = 'en'): UpdateFact[] {
-  const ar = lang === 'ar'
-  const t = (en: string, arabic: string) => (ar ? arabic : en)
-  const word = (state: string) => (ar ? (STATE_WORDS[state] ?? state) : state)
+export function standingUpdateRules(t: Translate, lang: UpdateLang = 'en'): UpdateFact[] {
+  const word = (token: string) => (lang === 'ar' ? stateName(t, token) : token)
+  const isoWord = (token: string) => (lang === 'ar' ? iso(lang, stateName(t, token)) : token)
   return [
     {
       key: 'slots',
       group: 'apply',
-      label: t('Where an update lands', 'أين يُوضع التحديث'),
-      value: t(
-        `In the inactive slot (${otherSlot('a')} while ${'a'} runs); promotion flips the pointer, and an unconfirmed boot rolls back to the slot that was running.`,
-        `في الخانة غير النشطة (${iso(lang, otherSlot('a'))} بينما تعمل ${iso(lang, 'a')})؛ والترقية تبدّل المؤشر، وأي إقلاع غير مؤكَّد يعود إلى الخانة التي كانت تعمل.`,
-      ),
+      labelKey: 'platform.update.fact.slots.label',
+      valueKey: 'platform.update.fact.slots.value',
+      params: { other: isoWord(otherSlot('a')), running: iso(lang, 'a') },
       rule: 'platform-updater: otherSlot, bootReconcile, PLAT-122',
     },
     {
       key: 'android-variant',
       group: 'apply',
-      label: t('A device with no matching Android package', 'جهاز بلا حزمة أندرويد مطابقة'),
-      value:
+      labelKey: 'platform.update.fact.androidVariant.label',
+      valueKey:
         selectApkVariant('arm64-v8a', ['armeabi-v7a']).kind === 'named-failure'
-          ? t(
-              'A named failure, never an install built for another ABI.',
-              'إخفاق مسمّى، ولا يُثبَّت أبدًا ما بُني لمعمارية معالج أخرى.',
-            )
-          : t('Installs the matching variant.', 'تُثبَّت الحزمة المطابقة.'),
+          ? 'platform.update.fact.androidVariant.value.named'
+          : 'platform.update.fact.androidVariant.value.installs',
+      params: {},
       rule: 'platform-updater: selectApkVariant, PLAT-125 rule 2',
     },
     {
       key: 'notarization',
       group: 'release',
-      label: t('Notarization and metadata', 'التوثيق والبيانات الوصفية'),
-      value: t(
-        `Notarization is ${notarizationSkippable() ? 'skippable' : 'never skipped as a workaround'}; a metadata rejection ${metadataRejectionNeedsBuild() ? 'needs a new build' : 'is fixed without a new build where the store allows'}.`,
-        `التوثيق ${notarizationSkippable() ? 'يمكن تخطيه' : 'لا يُتخطى أبدًا كحل بديل'}؛ ورفض البيانات الوصفية ${metadataRejectionNeedsBuild() ? 'يستلزم بناءً جديدًا' : 'يُصلح دون بناء جديد حيث يسمح المتجر'}.`,
-      ),
+      labelKey: 'platform.update.fact.notarization.label',
+      valueKey: 'platform.update.fact.notarization.value',
+      params: {
+        notarization: t(
+          notarizationSkippable()
+            ? 'platform.update.word.notarizationSkippable'
+            : 'platform.update.word.notarizationNever',
+          undefined,
+          { isolate: false },
+        ),
+        metadata: t(
+          metadataRejectionNeedsBuild()
+            ? 'platform.update.word.metadataNeedsBuild'
+            : 'platform.update.word.metadataFixed',
+          undefined,
+          { isolate: false },
+        ),
+      },
       rule: 'platform-release-edge: PLAT-651, PLAT-652',
     },
     {
       key: 'sideload',
       group: 'release',
-      label: t('A sideloaded build', 'نسخة مثبّتة خارج المتجر'),
-      value: t(
-        `${sideloadBuildUnsigned() ? 'Unsigned' : 'Signed and checksummed like a store build'}, differing only in ${sideloadDiffersFromStore().join(', ')}.`,
-        `${sideloadBuildUnsigned() ? 'غير موقّعة' : 'موقّعة ومعها بصمة تحقق مثل نسخة المتجر'}، وتختلف فقط في ${sideloadDiffersFromStore().map(word).join('، ')}.`,
-      ),
+      labelKey: 'platform.update.fact.sideloadBuild.label',
+      valueKey: 'platform.update.fact.sideloadBuild.value',
+      params: {
+        signing: t(
+          sideloadBuildUnsigned()
+            ? 'platform.update.word.unsigned'
+            : 'platform.update.word.signedLikeStore',
+          undefined,
+          { isolate: false },
+        ),
+        differences:
+          lang === 'ar'
+            ? sideloadDiffersFromStore().map(word).join('، ')
+            : sideloadDiffersFromStore().join(', '),
+      },
       rule: 'platform-release-edge: sideloadBuildUnsigned, PLAT-653',
     },
     {
       key: 'key-rotation',
       group: 'release',
-      label: t('Rotating a signing key', 'تدوير مفتاح التوقيع'),
-      value: t(
-        `${rotationRehearsal()}: rehearsed before it touches a shipping channel.`,
-        `${word(rotationRehearsal())}: يُجرَّب قبل أن يمس أي قناة منشورة.`,
-      ),
+      labelKey: 'platform.update.fact.keyRotation.label',
+      valueKey: 'platform.update.fact.keyRotation.value',
+      params: { verdict: word(rotationRehearsal()) },
       rule: 'platform-release-edge: rotationRehearsal, PLAT-654 rule 3',
     },
     {
       key: 'beta',
       group: 'release',
-      label: t('A beta build', 'نسخة تجريبية'),
-      value: t(
-        `${betaReportsChannel() ? 'Reports its channel' : 'Hides its channel'} in diagnostics, and ships through ${enterpriseChannel()} for managed installs.`,
-        `${betaReportsChannel() ? 'تذكر قناتها' : 'تُخفي قناتها'} في التشخيص، وتُوزَّع عبر ${word(enterpriseChannel())} للتثبيتات المُدارة.`,
-      ),
+      labelKey: 'platform.update.fact.beta.label',
+      valueKey: 'platform.update.fact.beta.value',
+      params: {
+        reports: t(
+          betaReportsChannel()
+            ? 'platform.update.word.reportsChannel'
+            : 'platform.update.word.hidesChannel',
+          undefined,
+          { isolate: false },
+        ),
+        channel: word(enterpriseChannel()),
+      },
       rule: 'platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656',
     },
     {
       key: 'notices',
       group: 'release',
-      label: t('Third-party notices', 'إشعارات الأطراف الثالثة'),
-      value: t(
-        `Regenerated ${noticesSource()} - from the manifest, not by hand.`,
-        `تُولَّد من جديد ${word(noticesSource())}، من قائمة الاعتمادات لا يدويًا.`,
-      ),
+      labelKey: 'platform.update.fact.notices.label',
+      valueKey: 'platform.update.fact.notices.value',
+      params: { source: word(noticesSource()) },
       rule: 'platform-release-edge: noticesSource, PLAT-657 rule 2',
     },
   ]
 }
 
 /** Every line, in one text block, for a support report the person copies themselves. */
-export function updateSummary(input: UpdateCase, lang: UpdateLang = 'en'): string {
-  const facts = [...updateFacts(input, lang), ...standingUpdateRules(lang)]
+export function updateSummary(input: UpdateCase, t: Translate, lang: UpdateLang = 'en'): string {
+  const facts = [...updateFacts(input, t, lang), ...standingUpdateRules(t, lang)]
   return [
-    lang === 'ar'
-      ? 'ما تقرره طبقة المنصة بشأن التحديث'
-      : 'What the platform layer decides about an update',
-    ...facts.map((fact) => `${fact.label}: ${fact.value} (${fact.rule})`),
+    t('platform.update.summaryTitle', undefined, { isolate: false }),
+    ...facts.map(
+      (fact) =>
+        `${t(fact.labelKey, fact.params, { isolate: false })}: ${t(fact.valueKey, fact.params, {
+          isolate: false,
+        })} (${fact.rule})`,
+    ),
   ].join('\n')
 }

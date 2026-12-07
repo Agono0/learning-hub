@@ -3,9 +3,25 @@ import {
   defaultUpdateCase,
   standingUpdateRules,
   updateFacts,
+  type UpdateFact,
   updateSummary,
   type UpdateCase,
 } from '@/lib/platform-update-facts'
+import { createTranslator } from '@learning-hub/core/i18n'
+import { en as laneEn } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform'
+import { ar as laneAr } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform.ar'
+
+/** The two translators the page itself builds, so the tests read the sentences a reader gets. */
+const EN_TRANSLATOR = createTranslator('en', { en: laneEn, ar: laneAr })
+const AR_TRANSLATOR = createTranslator('ar', { en: laneEn, ar: laneAr })
+const EN = EN_TRANSLATOR.t.bind(EN_TRANSLATOR)
+const AR = AR_TRANSLATOR.t.bind(AR_TRANSLATOR)
+
+const sayOf = (fact: UpdateFact | undefined): string =>
+  fact ? AR(fact.valueKey, fact.params, { isolate: false }) : ''
+const labelOf = (fact: UpdateFact | undefined): string =>
+  fact ? AR(fact.labelKey, fact.params, { isolate: false }) : ''
+
 
 const CASES: UpdateCase[] = [
   defaultUpdateCase(),
@@ -28,34 +44,34 @@ function strayEnglish(text: string): string[] {
 describe('the update facts in Arabic', () => {
   it('say the same things as the English, line for line', () => {
     for (const input of CASES) {
-      expect(updateFacts(input, 'ar').map((f) => f.key)).toEqual(
-        updateFacts(input, 'en').map((f) => f.key),
+      expect(updateFacts(input, AR, 'ar').map((f) => f.key)).toEqual(
+        updateFacts(input, EN, 'en').map((f) => f.key),
       )
     }
-    expect(standingUpdateRules('ar').map((f) => f.key)).toEqual(
-      standingUpdateRules('en').map((f) => f.key),
+    expect(standingUpdateRules(AR, 'ar').map((f) => f.key)).toEqual(
+      standingUpdateRules(EN, 'en').map((f) => f.key),
     )
   })
 
   it('leave no English sentence or state name behind in a label or a value', () => {
     for (const input of CASES)
-      for (const fact of [...updateFacts(input, 'ar'), ...standingUpdateRules('ar')]) {
-        expect(fact.label, fact.key).toMatch(/[\u0600-\u06FF]/)
-        expect(fact.value, fact.key).toMatch(/[\u0600-\u06FF]/)
-        expect(strayEnglish(fact.label), `label of ${fact.key}`).toEqual([])
-        expect(strayEnglish(fact.value), `value of ${fact.key}`).toEqual([])
+      for (const fact of [...updateFacts(input, AR, 'ar'), ...standingUpdateRules(AR, 'ar')]) {
+        expect(labelOf(fact), fact.key).toMatch(/[\u0600-\u06FF]/)
+        expect(sayOf(fact), fact.key).toMatch(/[\u0600-\u06FF]/)
+        expect(strayEnglish(labelOf(fact)), `label of ${fact.key}`).toEqual([])
+        expect(strayEnglish(sayOf(fact)), `value of ${fact.key}`).toEqual([])
       }
   })
 
   it('keeps the rule ids as they are, so a support report still names the rule', () => {
-    const ar = updateFacts(defaultUpdateCase(), 'ar')
-    const en = updateFacts(defaultUpdateCase(), 'en')
+    const ar = updateFacts(defaultUpdateCase(), AR, 'ar')
+    const en = updateFacts(defaultUpdateCase(), EN, 'en')
     expect(ar.map((f) => f.rule)).toEqual(en.map((f) => f.rule))
   })
 
   it('English output is unchanged when no language is given', () => {
-    expect(updateFacts(defaultUpdateCase())).toEqual(updateFacts(defaultUpdateCase(), 'en'))
-    expect(updateSummary(defaultUpdateCase())).toContain(
+    expect(updateFacts(defaultUpdateCase(), EN)).toEqual(updateFacts(defaultUpdateCase(), EN, 'en'))
+    expect(updateSummary(defaultUpdateCase(), EN)).toContain(
       'What the platform layer decides about an update',
     )
   })

@@ -9,14 +9,30 @@ import {
   defaultUpdateCase,
   standingUpdateRules,
   updateFacts,
+  type UpdateFact,
   updateSummary,
   type UpdateCase,
 } from '@/lib/platform-update-facts'
+import { createTranslator } from '@learning-hub/core/i18n'
+import { en as laneEn } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform'
+import { ar as laneAr } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform.ar'
+
+/** The two translators the page itself builds, so the tests read the sentences a reader gets. */
+const EN_TRANSLATOR = createTranslator('en', { en: laneEn, ar: laneAr })
+const AR_TRANSLATOR = createTranslator('ar', { en: laneEn, ar: laneAr })
+const EN = EN_TRANSLATOR.t.bind(EN_TRANSLATOR)
+const AR = AR_TRANSLATOR.t.bind(AR_TRANSLATOR)
+
+const sayOf = (fact: UpdateFact | undefined): string =>
+  fact ? EN(fact.valueKey, fact.params, { isolate: false }) : ''
+const labelOf = (fact: UpdateFact | undefined): string =>
+  fact ? EN(fact.labelKey, fact.params, { isolate: false }) : ''
+
 
 const base: UpdateCase = defaultUpdateCase()
 
 const value = (input: UpdateCase, key: string): string =>
-  updateFacts(input).find((fact) => fact.key === key)?.value ?? ''
+  sayOf(updateFacts(input, EN).find((fact) => fact.key === key))
 
 describe('updateFacts', () => {
   it('applies only when the signature and every hash verified, and keeps the running version otherwise', () => {
@@ -122,32 +138,32 @@ describe('updateFacts', () => {
 
 describe('standingUpdateRules', () => {
   it('lands an update in the inactive slot and rolls back an unconfirmed boot', () => {
-    const rule = standingUpdateRules().find((fact) => fact.key === 'slots')
-    expect(rule?.value).toContain('In the inactive slot (b while a runs)')
-    expect(rule?.value).toContain('rolls back')
+    const rule = standingUpdateRules(EN).find((fact) => fact.key === 'slots')
+    expect(sayOf(rule)).toContain('In the inactive slot (b while a runs)')
+    expect(sayOf(rule)).toContain('rolls back')
   })
 
   it('names a missing Android ABI as a failure rather than installing the wrong one', () => {
-    const rule = standingUpdateRules().find((fact) => fact.key === 'android-variant')
-    expect(rule?.value).toContain('A named failure')
+    const rule = standingUpdateRules(EN).find((fact) => fact.key === 'android-variant')
+    expect(sayOf(rule)).toContain('A named failure')
   })
 
   it('never skips notarization and never leaves a sideload build unsigned', () => {
-    const notarization = standingUpdateRules().find((fact) => fact.key === 'notarization')
-    expect(notarization?.value).toContain('never skipped as a workaround')
-    const sideload = standingUpdateRules().find((fact) => fact.key === 'sideload')
-    expect(sideload?.value).toContain('Signed and checksummed')
-    expect(sideload?.value).toContain('update-channel')
+    const notarization = standingUpdateRules(EN).find((fact) => fact.key === 'notarization')
+    expect(sayOf(notarization)).toContain('never skipped as a workaround')
+    const sideload = standingUpdateRules(EN).find((fact) => fact.key === 'sideload')
+    expect(sayOf(sideload)).toContain('Signed and checksummed')
+    expect(sayOf(sideload)).toContain('update-channel')
   })
 })
 
 describe('updateSummary', () => {
   it('carries every line with the rule that produced it, and no duplicate keys', () => {
-    const summary = updateSummary(base)
-    const facts = [...updateFacts(base), ...standingUpdateRules()]
+    const summary = updateSummary(base, EN)
+    const facts = [...updateFacts(base, EN), ...standingUpdateRules(EN)]
     for (const fact of facts) {
-      expect(summary).toContain(`${fact.label}: ${fact.value}`)
-      expect(fact.value.trim()).not.toBe('')
+      expect(summary).toContain(`${labelOf(fact)}: ${sayOf(fact)}`)
+      expect(sayOf(fact).trim()).not.toBe('')
       expect(fact.rule.trim()).not.toBe('')
     }
     const keys = facts.map((fact) => fact.key)
