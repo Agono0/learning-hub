@@ -155,20 +155,27 @@ export type PageTextLayerRow = typeof pageTextLayers.$inferSelect
  * One task import (19.08, PLN-174). `createdIdsJson` and `filledIdsJson` are what an undo acts on, so
  * it never has to match on titles; `undoneAt` is set once and kept, so a second undo does nothing.
  */
-export const importBatches = table('import_batches', {
-  id: text('id').primaryKey(),
-  userId: text('user_id').notNull(),
-  /** 'tasks' — the only kind today. */
-  kind: text('kind').notNull(),
-  rowCount: integer('row_count').notNull(),
-  createdIdsJson: text('created_ids_json', { mode: 'json' })
-    .$type<string[]>()
-    .notNull()
-    .default([]),
-  filledIdsJson: text('filled_ids_json', { mode: 'json' }).$type<string[]>().notNull().default([]),
-  createdAt: integer('created_at').notNull(),
-  undoneAt: integer('undone_at'),
-})
+export const importBatches = table(
+  'import_batches',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    /** 'tasks' — the only kind today. */
+    kind: text('kind').notNull(),
+    rowCount: integer('row_count').notNull(),
+    createdIdsJson: text('created_ids_json', { mode: 'json' })
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    filledIdsJson: text('filled_ids_json', { mode: 'json' })
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    createdAt: integer('created_at').notNull(),
+    undoneAt: integer('undone_at'),
+  },
+  (t) => [index('import_batches_user_idx').on(t.userId, t.createdAt)],
+)
 export type ImportBatchRow = typeof importBatches.$inferSelect
 // ==== end T2 ===================================================================================
 // ==== T713: subject skill graph (spec 05.26 KNW-351, the editor behind core/knowledge-space/skill-graph) ====

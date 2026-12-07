@@ -304,30 +304,37 @@ export const examDateReminders = table(
 )
 
 /** Countdown anchors that drive exam-day / cram planning. */
-export const examDates = table('exam_dates', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  courseId: integer('course_id'),
-  title: text('title').notNull(),
-  date: text('date').notNull(), // ISO date
-  // spec 24/06 ARE-080: the columns below are additive; pre-24/06 rows read as
-  // an untimed, unzoned, unlinked date.
-  /** Start clock, HH:MM in `zoneId`; null for an all-day date. */
-  time: text('time'),
-  /** IANA zone the date is read in; null follows the reader's zone. */
-  zoneId: text('zone_id'),
-  /** The exam profile this date sits for (ARE-080 rule 2). */
-  profileId: integer('profile_id'),
-  /** Workspace that shared this date; members see it read-only (ARE-080 rule 3). */
-  workspaceId: text('workspace_id'),
-  notes: text('notes').notNull().default(''),
-  /** Relative weight when one plan splits capacity across exams (ARE-082 rule 3). */
-  weight: integer('weight').notNull().default(1),
-  /** Set when the date passed and the row moved to history (ARE-082 rule 4). */
-  archivedAt: text('archived_at'),
-  createdAt: text('created_at')
-    .notNull()
-    .$defaultFn(() => new Date().toISOString()),
-})
+export const examDates = table(
+  'exam_dates',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id'),
+    title: text('title').notNull(),
+    date: text('date').notNull(), // ISO date
+    // spec 24/06 ARE-080: the columns below are additive; pre-24/06 rows read as
+    // an untimed, unzoned, unlinked date.
+    /** Start clock, HH:MM in `zoneId`; null for an all-day date. */
+    time: text('time'),
+    /** IANA zone the date is read in; null follows the reader's zone. */
+    zoneId: text('zone_id'),
+    /** The exam profile this date sits for (ARE-080 rule 2). */
+    profileId: integer('profile_id'),
+    /** Workspace that shared this date; members see it read-only (ARE-080 rule 3). */
+    workspaceId: text('workspace_id'),
+    notes: text('notes').notNull().default(''),
+    /** Relative weight when one plan splits capacity across exams (ARE-082 rule 3). */
+    weight: integer('weight').notNull().default(1),
+    /** Set when the date passed and the row moved to history (ARE-082 rule 4). */
+    archivedAt: text('archived_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    index('exam_dates_archived_idx').on(t.archivedAt),
+    index('exam_dates_profile_idx').on(t.profileId),
+  ],
+)
 
 /**
  * Per-lesson study progress (Coursera-style "in progress / completed"), one row per learner per lesson.
@@ -580,19 +587,23 @@ export const certificateHistory = table(
 )
 
 /** Concrete projects with milestones, optionally promoted from ideas. */
-export const projects = table('projects', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  title: text('title').notNull(),
-  description: text('description'),
-  ideaId: integer('idea_id'), // promoted from the idea system
-  trackId: integer('track_id'),
-  status: text('status').notNull().default('active'), // active|done|dropped
-  dueDate: text('due_date'),
-  milestones: text('milestones', { mode: 'json' })
-    .$type<{ label: string; done: boolean }[]>()
-    .notNull()
-    .default([]),
-  createdAt: text('created_at')
-    .notNull()
-    .$defaultFn(() => new Date().toISOString()),
-})
+export const projects = table(
+  'projects',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    title: text('title').notNull(),
+    description: text('description'),
+    ideaId: integer('idea_id'), // promoted from the idea system
+    trackId: integer('track_id'),
+    status: text('status').notNull().default('active'), // active|done|dropped
+    dueDate: text('due_date'),
+    milestones: text('milestones', { mode: 'json' })
+      .$type<{ label: string; done: boolean }[]>()
+      .notNull()
+      .default([]),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('projects_idea_idx').on(t.ideaId)],
+)

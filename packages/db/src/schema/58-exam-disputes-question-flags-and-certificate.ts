@@ -450,19 +450,23 @@ export type ItemCorrectionRow = typeof itemCorrections.$inferSelect
  * Property conversions an author may undo (DBS-064): one row per conversion, holding the undo entry
  * the rule built. `undo` is that entry verbatim, so undoing needs no second rule.
  */
-export const dbPropertyConversions = table('db_property_conversions', {
-  id: text('id').primaryKey(),
-  workspaceId: text('workspace_id').notNull(),
-  databaseId: text('database_id').notNull(),
-  propertyId: text('property_id').notNull(),
-  fromType: text('from_type').notNull(),
-  toType: text('to_type').notNull(),
-  undo: text('undo', { mode: 'json' })
-    .$type<import('@learning-hub/core/databases/convert').ConversionUndo>()
-    .notNull(),
-  at: integer('at').notNull(),
-  undoneAt: integer('undone_at'),
-})
+export const dbPropertyConversions = table(
+  'db_property_conversions',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    databaseId: text('database_id').notNull(),
+    propertyId: text('property_id').notNull(),
+    fromType: text('from_type').notNull(),
+    toType: text('to_type').notNull(),
+    undo: text('undo', { mode: 'json' })
+      .$type<import('@learning-hub/core/databases/convert').ConversionUndo>()
+      .notNull(),
+    at: integer('at').notNull(),
+    undoneAt: integer('undone_at'),
+  },
+  (t) => [index('db_property_conversions_db_idx').on(t.workspaceId, t.databaseId, t.at)],
+)
 
 /**
  * Plan shares (spec 19.14, PLN-230 to PLN-237): the row behind a link that lets another person
@@ -572,15 +576,22 @@ export type OnboardingTipRow = typeof onboardingTips.$inferSelect
  * ENC-178). Number 674. No column here can hold a secret value: the console refuses a
  * secret-shaped parameter before the row is built, and the table has nowhere to put one.
  */
-export const operatorActions = table('operator_actions', {
-  id: text('id').primaryKey(),
-  actor: text('actor').notNull(),
-  target: text('target').notNull(),
-  action: text('action').notNull(),
-  reason: text('reason').notNull(),
-  allowed: integer('allowed').notNull(),
-  params: text('params', { mode: 'json' })
-    .$type<Record<string, string | number | boolean>>()
-    .notNull(),
-  at: integer('at').notNull(),
-})
+export const operatorActions = table(
+  'operator_actions',
+  {
+    id: text('id').primaryKey(),
+    actor: text('actor').notNull(),
+    target: text('target').notNull(),
+    action: text('action').notNull(),
+    reason: text('reason').notNull(),
+    allowed: integer('allowed').notNull(),
+    params: text('params', { mode: 'json' })
+      .$type<Record<string, string | number | boolean>>()
+      .notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [
+    index('operator_actions_at_idx').on(t.at),
+    index('operator_actions_target_idx').on(t.target, t.at),
+  ],
+)

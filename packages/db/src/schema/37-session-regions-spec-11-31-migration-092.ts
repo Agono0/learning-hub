@@ -9,14 +9,18 @@ import { sqliteTable as table, index, real, text } from 'drizzle-orm/sqlite-core
  * judged against the previous label rather than against a history nobody needs. The point is kept
  * only to judge distance, and the row is dropped after thirty days (rule 5).
  */
-export const sessionRegions = table('session_regions', {
-  sessionId: text('session_id').primaryKey(),
-  region: text('region').notNull(),
-  lat: real('lat').notNull(),
-  lon: real('lon').notNull(),
-  seenAt: text('seen_at').notNull(),
-  confirmedAt: text('confirmed_at'),
-})
+export const sessionRegions = table(
+  'session_regions',
+  {
+    sessionId: text('session_id').primaryKey(),
+    region: text('region').notNull(),
+    lat: real('lat').notNull(),
+    lon: real('lon').notNull(),
+    seenAt: text('seen_at').notNull(),
+    confirmedAt: text('confirmed_at'),
+  },
+  (t) => [index('session_regions_seen_idx').on(t.seenAt)],
+)
 export type SessionRegionRow = typeof sessionRegions.$inferSelect
 
 /**

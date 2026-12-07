@@ -136,6 +136,7 @@
         "check:route-handlers",
         "check:route-wiring",
         "check:schema-ddl",
+        "check:schema-drift",
         "check:scope-order",
         "check:scripts",
         "check:server-barrel-imports",
@@ -396,6 +397,7 @@
         "check:route-handlers",
         "check:route-wiring",
         "check:schema-ddl",
+        "check:schema-drift",
         "check:scope-order",
         "check:scripts",
         "check:server-barrel-imports",
@@ -965,6 +967,13 @@
       "sha256": "cf3798f84fcf108c48665d4a952f14e5c3f9b792a19740322cb706e5e173446d",
       "directScriptReferences": [
         "check:route-wiring"
+      ]
+    },
+    {
+      "path": "scripts/check-schema-drift.ts",
+      "sha256": "b719cc99496169424a9d8ba6dd2f0c37442565cecee3226bc6c75f898a52647d",
+      "directScriptReferences": [
+        "check:schema-drift"
       ]
     },
     {
@@ -2258,6 +2267,18 @@
     {
       "name": "check:schema-ddl",
       "command": "tsx scripts/gen-schema-ddl-snapshot.ts --check",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:schema-drift",
+      "command": "tsx scripts/check-schema-drift.ts",
       "groups": [
         "members"
       ],

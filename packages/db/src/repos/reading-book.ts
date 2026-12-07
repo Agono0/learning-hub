@@ -225,7 +225,12 @@ export function saveReadingPosition(
       },
     })
     .run()
-  return values
+  // The row the table holds, not the six fields this lane wrote: `reading_positions` also carries the
+  // document lane's columns (migration 388), and their defaults belong to the database, not to us.
+  return (
+    db.select().from(readingOffsets).where(eq(readingOffsets.sourceId, input.sourceId)).all()[0] ??
+    values
+  )
 }
 
 export function getReadingPosition(

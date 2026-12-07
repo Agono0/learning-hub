@@ -282,37 +282,48 @@ export const taskRepeatCfgs = table('task_repeat_cfgs', {
  * SP-parity task item (S3-03): one nesting level via parent_id; per-day time
  * map; won't-do state; order = list ordinal (habits.'order' house style).
  */
-export const taskItems = table('task_items', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  parentId: integer('parent_id'), // one nesting level (SP subtasks)
-  projectId: integer('project_id'),
-  title: text('title').notNull(),
-  notes: text('notes'),
-  priority: text('priority').notNull().default('none'), // 'none' | 'low' | 'medium' | 'high'
-  estimateMs: integer('estimate_ms'),
-  /** The import batch that made this task (19.8); null on every task not made by an import. */
-  importBatchId: text('import_batch_id'),
-  timeSpentOnDay: text('time_spent_on_day', { mode: 'json' })
-    .$type<Record<string, number>>()
-    .notNull()
-    .default({}), // date (YYYY-MM-DD) → ms tracked that day
-  due: text('due'), // YYYY-MM-DD, or full ISO when dueWithTime
-  dueWithTime: integer('due_with_time', { mode: 'boolean' }).notNull().default(false),
-  deadline: text('deadline'),
-  isDone: integer('is_done', { mode: 'boolean' }).notNull().default(false),
-  doneAt: text('done_at'),
-  wonthado: integer('wonthado', { mode: 'boolean' }).notNull().default(false), // SP "won't do"
-  repeatCfgId: integer('repeat_cfg_id'),
-  /** S3-20: owning section header row within the list (null = unsectioned). */
-  sectionId: integer('section_id'),
-  order: integer('order').notNull().default(0),
-  createdAt: text('created_at')
-    .notNull()
-    .$defaultFn(() => new Date().toISOString()),
-  updatedAt: text('updated_at')
-    .notNull()
-    .$defaultFn(() => new Date().toISOString()),
-})
+export const taskItems = table(
+  'task_items',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    parentId: integer('parent_id'), // one nesting level (SP subtasks)
+    projectId: integer('project_id'),
+    title: text('title').notNull(),
+    notes: text('notes'),
+    priority: text('priority').notNull().default('none'), // 'none' | 'low' | 'medium' | 'high'
+    estimateMs: integer('estimate_ms'),
+    /** The import batch that made this task (19.8); null on every task not made by an import. */
+    importBatchId: text('import_batch_id'),
+    timeSpentOnDay: text('time_spent_on_day', { mode: 'json' })
+      .$type<Record<string, number>>()
+      .notNull()
+      .default({}), // date (YYYY-MM-DD) → ms tracked that day
+    due: text('due'), // YYYY-MM-DD, or full ISO when dueWithTime
+    dueWithTime: integer('due_with_time', { mode: 'boolean' }).notNull().default(false),
+    deadline: text('deadline'),
+    isDone: integer('is_done', { mode: 'boolean' }).notNull().default(false),
+    doneAt: text('done_at'),
+    wonthado: integer('wonthado', { mode: 'boolean' }).notNull().default(false), // SP "won't do"
+    repeatCfgId: integer('repeat_cfg_id'),
+    /** S3-20: owning section header row within the list (null = unsectioned). */
+    sectionId: integer('section_id'),
+    order: integer('order').notNull().default(0),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    index('task_items_done_idx').on(t.isDone),
+    index('task_items_due_idx').on(t.due),
+    index('task_items_import_batch_idx').on(t.importBatchId),
+    index('task_items_parent_idx').on(t.parentId),
+    index('task_items_project_idx').on(t.projectId),
+    index('task_items_repeat_idx').on(t.repeatCfgId),
+  ],
+)
 
 /** task_items ↔ task_tags many-to-many (composite PK covers item→tags). */
 export const taskItemTags = table(
@@ -321,37 +332,51 @@ export const taskItemTags = table(
     itemId: integer('item_id').notNull(),
     tagId: integer('tag_id').notNull(),
   },
-  (t) => [primaryKey({ columns: [t.itemId, t.tagId] })],
+  (t) => [
+    index('task_item_tags_tag_idx').on(t.tagId),
+    primaryKey({ columns: [t.itemId, t.tagId] }),
+  ],
 )
 
 /** SP per-task reminders (S3-08); exact_alarm flags the Android exact-alarm path. */
-export const taskReminders = table('task_reminders', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  taskId: integer('task_id').notNull(),
-  remindAt: text('remind_at').notNull(),
-  /** S3-08: relative-reminder offset from the due moment, in ms (at_time: null). */
-  offsetMs: integer('offset_ms'),
-  type: text('type').notNull().default('at_time'), // 'at_time' | 'relative'
-  exactAlarm: integer('exact_alarm', { mode: 'boolean' }).notNull().default(false),
-  createdAt: text('created_at')
-    .notNull()
-    .$defaultFn(() => new Date().toISOString()),
-})
+export const taskReminders = table(
+  'task_reminders',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    taskId: integer('task_id').notNull(),
+    remindAt: text('remind_at').notNull(),
+    /** S3-08: relative-reminder offset from the due moment, in ms (at_time: null). */
+    offsetMs: integer('offset_ms'),
+    type: text('type').notNull().default('at_time'), // 'at_time' | 'relative'
+    exactAlarm: integer('exact_alarm', { mode: 'boolean' }).notNull().default(false),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    index('task_reminders_at_idx').on(t.remindAt),
+    index('task_reminders_task_idx').on(t.taskId),
+  ],
+)
 
 /** ─── SP parity: task system batch B (S3-02; time logs, sections, views) ── */
 
 /** SP time logs (S3-10): one row per tracked session per task per day. */
-export const taskTimeLogs = table('task_time_logs', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  taskId: integer('task_id').notNull(),
-  day: text('day').notNull(), // YYYY-MM-DD
-  sessionMs: integer('session_ms').notNull(),
-  startedAt: text('started_at'),
-  source: text('source').notNull().default('manual'), // 'manual' | 'focus' | 'idle'
-  createdAt: text('created_at')
-    .notNull()
-    .$defaultFn(() => new Date().toISOString()),
-})
+export const taskTimeLogs = table(
+  'task_time_logs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    taskId: integer('task_id').notNull(),
+    day: text('day').notNull(), // YYYY-MM-DD
+    sessionMs: integer('session_ms').notNull(),
+    startedAt: text('started_at'),
+    source: text('source').notNull().default('manual'), // 'manual' | 'focus' | 'idle'
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('task_time_logs_task_day_idx').on(t.taskId, t.day)],
+)
 
 /** SP task list sections (S3-02): ordered groupings inside a task list. */
 export const taskSections = table('task_sections', {
@@ -364,27 +389,35 @@ export const taskSections = table('task_sections', {
 })
 
 /** SP task attachments (S3-37): files, URLs and shell commands. */
-export const taskAttachments = table('task_attachments', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  taskId: integer('task_id').notNull(),
-  type: text('type').notNull(), // 'file' | 'url' | 'command'
-  value: text('value').notNull(),
-  title: text('title'),
-  createdAt: text('created_at')
-    .notNull()
-    .$defaultFn(() => new Date().toISOString()),
-})
+export const taskAttachments = table(
+  'task_attachments',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    taskId: integer('task_id').notNull(),
+    type: text('type').notNull(), // 'file' | 'url' | 'command'
+    value: text('value').notNull(),
+    title: text('title'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('task_attachments_task_idx').on(t.taskId)],
+)
 
 /** SP archive tiers (S3-11): young → old auto-archive state per archived task. */
-export const taskArchiveTiers = table('task_archive_tiers', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  taskId: integer('task_id').notNull().unique(),
-  tier: text('tier').notNull().default('young'), // 'young' | 'old'
-  archivedAt: text('archived_at').notNull(),
-  createdAt: text('created_at')
-    .notNull()
-    .$defaultFn(() => new Date().toISOString()),
-})
+export const taskArchiveTiers = table(
+  'task_archive_tiers',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    taskId: integer('task_id').notNull().unique(),
+    tier: text('tier').notNull().default('young'), // 'young' | 'old'
+    archivedAt: text('archived_at').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('task_archive_tiers_tier_idx').on(t.tier)],
+)
 
 /** SP simple counters (S3-31): free-floating habit counters (habits kept). */
 export const simpleCounters = table('simple_counters', {
@@ -432,17 +465,21 @@ export const metricDays = table('metric_days', {
 })
 
 /** SP saved views / boards (S3-24/S3-44): built-ins are seeded, these are user views. */
-export const taskViews = table('task_views', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  name: text('name').notNull(),
-  kind: text('kind').notNull().default('custom'), // 'kanban' | 'eisenhower' | 'custom'
-  filter: text('filter', { mode: 'json' }).$type<Record<string, unknown>>().notNull().default({}), // rule chips
-  sortBy: text('sort_by'),
-  groupBy: text('group_by'),
-  createdAt: text('created_at')
-    .notNull()
-    .$defaultFn(() => new Date().toISOString()),
-  updatedAt: text('updated_at')
-    .notNull()
-    .$defaultFn(() => new Date().toISOString()),
-})
+export const taskViews = table(
+  'task_views',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    name: text('name').notNull(),
+    kind: text('kind').notNull().default('custom'), // 'kanban' | 'eisenhower' | 'custom'
+    filter: text('filter', { mode: 'json' }).$type<Record<string, unknown>>().notNull().default({}), // rule chips
+    sortBy: text('sort_by'),
+    groupBy: text('group_by'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('task_views_kind_idx').on(t.kind)],
+)

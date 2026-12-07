@@ -186,25 +186,29 @@ export const deckSettingsUndos = table(
   (t) => [index('deck_settings_undos_deck_idx').on(t.deckId, t.createdAt)],
 )
 
-export const deckPresets = table('deck_presets', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
-  workspaceId: text('workspace_id'),
-  /** Identity a sync recognises: `default` for the seeded row, `name:<normalized>` otherwise. */
-  presetKey: text('preset_key'),
-  name: text('name').notNull(),
-  isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
-  maxReviewsPerDay: integer('max_reviews_per_day'),
-  newCardsIgnoreReviewCap: integer('new_cards_ignore_review_cap', { mode: 'boolean' })
-    .notNull()
-    .default(false),
-  maxIntervalDays: integer('max_interval_days'),
-  newCardOrder: text('new_card_order').notNull().default('added'),
-  siblingHoldDays: integer('sibling_hold_days').notNull().default(1),
-  easyWeekdays: integer('easy_weekdays').notNull().default(0),
-  createdAt: text('created_at').notNull(),
-  updatedAt: text('updated_at').notNull(),
-})
+export const deckPresets = table(
+  'deck_presets',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
+    /** Identity a sync recognises: `default` for the seeded row, `name:<normalized>` otherwise. */
+    presetKey: text('preset_key'),
+    name: text('name').notNull(),
+    isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
+    maxReviewsPerDay: integer('max_reviews_per_day'),
+    newCardsIgnoreReviewCap: integer('new_cards_ignore_review_cap', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+    maxIntervalDays: integer('max_interval_days'),
+    newCardOrder: text('new_card_order').notNull().default('added'),
+    siblingHoldDays: integer('sibling_hold_days').notNull().default(1),
+    easyWeekdays: integer('easy_weekdays').notNull().default(0),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('deck_presets_preset_key_idx').on(t.presetKey)],
+)
 
 /**
  * What a card used to say (spec 10.106 CVH-001): the content an edit replaced, its format, who

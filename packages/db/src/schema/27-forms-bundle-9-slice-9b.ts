@@ -274,6 +274,7 @@ export const formSubmissions = table(
     createdAt: text('created_at').notNull(),
   },
   (t) => [
+    index('form_submissions_partial_idx').on(t.formId, t.partial),
     index('form_submissions_form_idx').on(t.formId, t.createdAt),
     index('form_submissions_database_idx').on(t.databaseId),
   ],

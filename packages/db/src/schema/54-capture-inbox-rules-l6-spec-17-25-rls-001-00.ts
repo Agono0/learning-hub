@@ -81,29 +81,33 @@ export type CaptureRuleLogRow = typeof captureRuleLog.$inferSelect
  * Source library (migration 524, spec 17.29 REF-001). One row per document, link or book that
  * captures come from. `urlKey` is the core `urlKey` of `url`, kept for duplicate detection.
  */
-export const captureSources = table('capture_sources', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  kind: text('kind').notNull().default('web'), // 'web' | 'book' | 'article' | 'document'
-  title: text('title').notNull(),
-  authors: text('authors', { mode: 'json' }).$type<string[]>(),
-  year: integer('year'),
-  url: text('url'),
-  urlKey: text('url_key'),
-  publisher: text('publisher'),
-  container: text('container'),
-  doi: text('doi'),
-  isbn: text('isbn'),
-  pages: text('pages'),
-  captureIds: text('capture_ids', { mode: 'json' }).$type<number[]>(),
-  createdAt: text('created_at')
-    .notNull()
-    .$defaultFn(() => new Date().toISOString()),
-  updatedAt: text('updated_at')
-    .notNull()
-    .$defaultFn(() => new Date().toISOString()),
-  /** Tombstone so sync carries the deletion. */
-  deletedAt: text('deleted_at'),
-})
+export const captureSources = table(
+  'capture_sources',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    kind: text('kind').notNull().default('web'), // 'web' | 'book' | 'article' | 'document'
+    title: text('title').notNull(),
+    authors: text('authors', { mode: 'json' }).$type<string[]>(),
+    year: integer('year'),
+    url: text('url'),
+    urlKey: text('url_key'),
+    publisher: text('publisher'),
+    container: text('container'),
+    doi: text('doi'),
+    isbn: text('isbn'),
+    pages: text('pages'),
+    captureIds: text('capture_ids', { mode: 'json' }).$type<number[]>(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    /** Tombstone so sync carries the deletion. */
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [index('capture_sources_url_key_idx').on(t.urlKey)],
+)
 export type CaptureSourceRow = typeof captureSources.$inferSelect
 
 /** Merge audit (migration 524, spec 17.26 MSC-001): the core MergeRecord as JSON, so undo needs nothing else. */
@@ -236,7 +240,9 @@ export const tags = table(
     deletedAt: text('deleted_at'),
   },
   (t) => [
-    uniqueIndex('tags_name_normalized_uq').on(t.nameNormalized),
+    uniqueIndex('tags_name_normalized_uq')
+      .on(t.nameNormalized)
+      .where(sql`"deleted_at" IS NULL`),
     index('tags_parent_idx').on(t.parentId),
   ],
 )
@@ -264,7 +270,9 @@ export const tagLinks = table(
     deletedAt: text('deleted_at'),
   },
   (t) => [
-    uniqueIndex('tag_links_natural_uq').on(t.tagId, t.targetKind, t.targetId),
+    uniqueIndex('tag_links_natural_uq')
+      .on(t.tagId, t.targetKind, t.targetId)
+      .where(sql`"deleted_at" IS NULL`),
     index('tag_links_target_idx').on(t.targetKind, t.targetId),
   ],
 )

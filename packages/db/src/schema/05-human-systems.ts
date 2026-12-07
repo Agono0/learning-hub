@@ -190,7 +190,7 @@ export const ideas = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [index('ideas_stage_idx').on(t.stage)],
+  (t) => [index('ideas_project_idx').on(t.projectId), index('ideas_stage_idx').on(t.stage)],
 )
 
 /** Directed links between ideas (related/contradicts/…, Zettelkasten). */
@@ -210,5 +210,9 @@ export const ideaLinks = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [index('idea_links_from_idx').on(t.fromIdeaId), index('idea_links_to_idx').on(t.toIdeaId)],
+  (t) => [
+    uniqueIndex('idea_links_edge_uq').on(t.fromIdeaId, t.toIdeaId, t.type),
+    index('idea_links_from_idx').on(t.fromIdeaId),
+    index('idea_links_to_idx').on(t.toIdeaId),
+  ],
 )
