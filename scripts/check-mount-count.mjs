@@ -10,9 +10,12 @@
  *                       panel ends up on screen twice with two independent copies of its state
  *
  * Two mount sites is not automatically wrong: a shared control may belong in two pages. So the
- * multi-mount set is baselined and the ratchet only fails on a new one. The orphan set is reported
- * and not ratcheted, because knip already fails on unused files and this is the same fact counted
- * at the component level.
+ * multi-mount set is baselined and the ratchet fails on a new one, and on an entry the tree no
+ * longer violates: a stale allowance is a second mount a real regression could spend unnoticed.
+ * The stale half fails in every mode, not only under --strict, because a person running this by
+ * hand is the reader most likely to act on it.
+ * The orphan set is reported and not ratcheted, because knip already fails on unused files and
+ * this is the same fact counted at the component level.
  *
  *   npx tsx scripts/check-mount-count.mjs
  *   npx tsx scripts/check-mount-count.mjs --write-baseline
@@ -20,6 +23,7 @@
  */
 import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs'
 import { join, resolve, relative, dirname } from 'node:path'
+import { reportSlack } from './lib/baseline-slack.mjs'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const WEB = join(ROOT, 'apps/web')
@@ -164,6 +168,20 @@ if (writeBaseline) {
   if (added.length) {
     for (const m of added)
       console.log(`  new multi-mount: ${m.name} ${m.def} -> ${m.sites.join(', ')}`)
+  }
+  // The stale half. An entry the tree no longer violates is allowance a real second mount could
+  // spend without this check noticing, which is the same rule check:load-failure-adoption and
+  // check:raw-local-storage enforce through the shared helper (#6521).
+  const slackFound = reportSlack({
+    gate: 'mounts',
+    entries: fixed,
+    command: 'node scripts/check-mount-count.mjs --write-baseline',
+    unit: 'multi-mount allowance(s)',
+  })
+  // A stale allowance fails whenever the gate runs, the same rule check:raw-local-storage follows:
+  // a stale baseline is a defect whether CI or a person running this by hand finds it (#6521).
+  if (slackFound) process.exit(1)
+  if (added.length) {
     if (strict) process.exit(1)
   } else if (strict) {
     console.log('ratchet holds')
