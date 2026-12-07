@@ -21,9 +21,11 @@
  *
  * What it measures, and with what: the same functions the tests call. `analyseContributorDocs` over
  * AGENTS.md, CONTRIBUTING.md, README.md and every `docs/**` markdown file (the inputs
- * packages/core/tests/contributor-docs-ratchet.test.ts builds), and `analyseSpec` over
- * docs/product-spec plus the depth-proposal archive the folder 24 index cites (the tree
- * packages/core/tests/spec-honesty-ratchet.test.ts reads).
+ * packages/core/tests/contributor-docs-ratchet.test.ts builds), and `analyseSpec` over the
+ * depth-proposal archive the folder 24 index cites, plus `docs/product-spec` when the checkout still
+ * has it. The spec folder left main in `97ddee9` and `docs/spec-inventory.md` is its record, so this
+ * script says which tree it measured and leaves the spec baseline alone when the folder is absent:
+ * the numbers that baseline holds are the folder's, and the archive alone is a different tree.
  *
  * What it does not do: it does not change either comparison. The flip to equality is a four-line
  * follow-up that lands after this has been run once and its output committed, because equality
@@ -88,13 +90,30 @@ function measureContributorDocs(): Record<string, number> {
   }).counts as unknown as Record<string, number>
 }
 
-function measureSpecHonesty(): Record<string, number> {
+/**
+ * The spec-honesty counts, and whether the tree they belong to was in the checkout.
+ *
+ * `docs/product-spec` was removed from main in `97ddee9` and `docs/spec-inventory.md` is its record,
+ * so a checkout without it can measure only the archive. Those counts belong to a different tree, and
+ * writing them would replace the folder's record with them: `main` reports that instead of passing
+ * the archive's numbers off as the folder's.
+ */
+interface SpecMeasurement {
+  readonly counts: Record<string, number>
+  readonly wholeTree: boolean
+}
+
+function measureSpecHonesty(): SpecMeasurement {
   const tree = join(ROOT, 'docs/product-spec')
   const archive = join(ROOT, 'docs/spec/archive/24-depth-proposal')
-  return analyseSpec([
-    ...(existsSync(tree) ? specTree(tree, tree, '') : []),
-    ...specTree(archive, archive, 'archive/24-depth-proposal/'),
-  ]).counts as unknown as Record<string, number>
+  const wholeTree = existsSync(tree)
+  return {
+    wholeTree,
+    counts: analyseSpec([
+      ...(wholeTree ? specTree(tree, tree, '') : []),
+      ...specTree(archive, archive, 'archive/24-depth-proposal/'),
+    ]).counts as unknown as Record<string, number>,
+  }
 }
 
 /** The recorded numbers, read out of the baseline module itself, so the check needs no second source. */
@@ -142,9 +161,16 @@ function main(): void {
     throw new Error(
       'REBASELINE_COMMIT must be set to the commit this measurement belongs to; there is no default',
     )
+  const spec = measureSpecHonesty()
+  if (!spec.wholeTree)
+    process.stdout.write(
+      'spec-honesty: docs/product-spec is not in this checkout (removed in 97ddee9; docs/spec-inventory.md is its record), so the counts the baseline holds belong to a tree this checkout does not have: not compared and not written, because the archive alone measures a different tree\n',
+    )
   const targets = [
     { path: CONTRIBUTOR_BASELINE, measured: measureContributorDocs(), name: 'contributor-docs' },
-    { path: SPEC_BASELINE, measured: measureSpecHonesty(), name: 'spec-honesty' },
+    ...(spec.wholeTree
+      ? [{ path: SPEC_BASELINE, measured: spec.counts, name: 'spec-honesty' }]
+      : []),
   ]
 
   let drift = 0

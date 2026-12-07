@@ -50,8 +50,17 @@ Rules that keep it safe:
 
 The `static` job also runs these checks that are cheap and catch drift:
 
-- (`check:spec` retired with `docs/product-spec`: the folder is gone, its record is
-  `docs/spec-inventory.md`, and a gate over zero folders passed over nothing.)
+- `check:spec` and `scripts/spec-status-census.mjs` were retired with `docs/product-spec`
+  (`97ddee9`, `63384cfee`): the folder's record is `docs/spec-inventory.md`, and a gate over zero
+  folders passed over nothing.
+- Four gates that read the same folder were retired with it in `97ddee9` and replaced by nothing:
+  `check:spec-13-manifest` (with `scripts/spec-13-manifest.py` and its coverage test),
+  `packages/core/tests/spec-registry-ratchet.test.ts`,
+  `packages/core/tests/spec-honesty-ratchet.test.ts` and
+  `apps/web/tests/spec-test-map.test.ts`. Each is deleted, not skipped, so a reader looking for a
+  gate over the spec tree finds this line rather than a green check that read nothing. The two
+  baselines those ratchets wrote stay as records, and `scripts/baseline-quantities.json` says of
+  each that nothing re-measures it.
 - `npm run check:tests` (`scripts/check-test-hygiene.mjs`): a quarantined test has
   an owner, a reason and a deadline that has not passed, and no fixture carries a
   real mail provider address. It also prints, without failing, the files that use
