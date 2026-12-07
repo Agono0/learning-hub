@@ -59,11 +59,16 @@ class FocusTimerService : Service() {
             ACTION_START, ACTION_UPDATE -> {
                 val payload = intent.getStringExtra(EXTRA_PAYLOAD)
                 if (payload != null) store(payload)
+                // startForeground() FIRST, unconditionally: a service started with
+                // startForegroundService() must reach it within five seconds even when the payload
+                // turns out to be unusable, or the exit is a RemoteServiceException rather than a
+                // clean stop.
+                startForeground(NOTIFICATION_ID, buildNotification())
                 if (readPhase() == null) {
+                    stopForeground(STOP_FOREGROUND_REMOVE)
                     stopSelf()
                     return START_NOT_STICKY
                 }
-                startForeground(NOTIFICATION_ID, buildNotification())
                 armEndAlarm()
             }
 
@@ -90,7 +95,10 @@ class FocusTimerService : Service() {
             else -> {
                 // Restarted by the system with a null intent (START_STICKY): rebuild from what was
                 // stored. A block that ended while the process was gone is settled, not revived.
+                // The service was foreground before the restart, so it has to be again immediately.
+                startForeground(NOTIFICATION_ID, buildNotification())
                 if (readPhase() == null) {
+                    stopForeground(STOP_FOREGROUND_REMOVE)
                     stopSelf()
                     return START_NOT_STICKY
                 }
@@ -98,7 +106,6 @@ class FocusTimerService : Service() {
                     settleAtEnd()
                     return START_NOT_STICKY
                 }
-                startForeground(NOTIFICATION_ID, buildNotification())
                 armEndAlarm()
             }
         }
@@ -341,17 +348,22 @@ class FocusTimerService : Service() {
     }
 
     private fun storePaused(remainingSeconds: Long) {
+        // Remember which phase was paused: a paused break resumes as a break, and calling it
+        // "Focus 3" until the webview corrects it would be a lie for the length of a shade look.
         prefs().edit()
+            .putString(KEY_PAUSED_PHASE, readPhase() ?: PHASE_FOCUSING)
             .putString(KEY_PHASE, PHASE_PAUSED)
             .putLong(KEY_PAUSED_REMAINING, remainingSeconds)
             .apply()
     }
 
     private fun storeRunning(endsAt: Long) {
+        val resumed = prefs().getString(KEY_PAUSED_PHASE, PHASE_FOCUSING) ?: PHASE_FOCUSING
         prefs().edit()
-            .putString(KEY_PHASE, PHASE_FOCUSING)
+            .putString(KEY_PHASE, resumed)
             .putLong(KEY_ENDS_AT, endsAt)
             .putLong(KEY_PAUSED_REMAINING, 0L)
+            .remove(KEY_PAUSED_PHASE)
             .apply()
     }
 
@@ -360,6 +372,7 @@ class FocusTimerService : Service() {
             .remove(KEY_PHASE)
             .remove(KEY_ENDS_AT)
             .remove(KEY_PAUSED_REMAINING)
+            .remove(KEY_PAUSED_PHASE)
             .remove(KEY_CYCLE)
             .remove(KEY_TASK)
             .apply()
@@ -399,6 +412,7 @@ class FocusTimerService : Service() {
         private const val KEY_PHASE = "phase"
         private const val KEY_ENDS_AT = "endsAtMs"
         private const val KEY_PAUSED_REMAINING = "pausedRemainingSeconds"
+        private const val KEY_PAUSED_PHASE = "pausedPhase"
         private const val KEY_CYCLE = "cycle"
         private const val KEY_TASK = "task"
         const val KEY_PENDING_ACTION = "pendingAction"
