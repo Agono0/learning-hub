@@ -83,10 +83,6 @@ export function WorkspacePrincipalsStudio() {
   // A member or an admin holds a session too, and the workspace list is owner-only, so a 403 here is
   // a permission answer rather than a failed load.
   const [refused, setRefused] = useState(false)
-  // A retry has to re-run the read that failed. The member list and the workspace list are two
-  // reads and the panel cannot tell which one failed, so it runs both: this key re-runs the
-  // workspace read, and `load` below re-runs the members.
-  const [reloadKey, setReloadKey] = useState(0)
   const [failed, setFailed] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   // PRM-103 rule 1: the removal dialog needs a target before confirm enables.
@@ -108,25 +104,27 @@ export function WorkspacePrincipalsStudio() {
   // save shows could never be reached.
   const editing = roleChange !== null || removing !== null
 
-  useEffect(() => {
-    let alive = true
-    apiGet<{ workspaces?: WorkspaceRow[] }>('/api/admin/workspaces')
-      .then((body) => {
-        if (!alive) return
-        const list = body.workspaces ?? []
-        setWorkspaces(list)
-        setWorkspaceId((cur) => cur || (list[0]?.id ?? ''))
-      })
-      .catch((err: unknown) => {
-        if (!alive) return
-        const status = apiFailureStatus(err)
-        setRefused(status === 401 || status === 403)
-        setFailed(true)
-      })
-    return () => {
-      alive = false
+  // A retry has to re-run the read that failed. The member list and the workspace list are two
+  // reads and the panel cannot tell which one failed, so it runs both: `loadWorkspaces` re-runs the
+  // workspace read, `load` re-runs the members. The retry calls the readers rather than bumping a
+  // counter the effect would have to depend on: a dependency the effect never reads is a hooks-gate
+  // finding, and the counter bought nothing the call does not.
+  const loadWorkspaces = useCallback(async () => {
+    try {
+      const body = await apiGet<{ workspaces?: WorkspaceRow[] }>('/api/admin/workspaces')
+      const list = body.workspaces ?? []
+      setWorkspaces(list)
+      setWorkspaceId((cur) => cur || (list[0]?.id ?? ''))
+    } catch (err: unknown) {
+      const status = apiFailureStatus(err)
+      setRefused(status === 401 || status === 403)
+      setFailed(true)
     }
-  }, [reloadKey])
+  }, [])
+
+  useEffect(() => {
+    void loadWorkspaces()
+  }, [loadWorkspaces])
 
   // The seat cap belongs to the plan, so it comes from the billing summary, which reports it as
   // `seats.limit` (null when the plan sets no limit). A refusal leaves the cap unknown, not zero.
@@ -187,9 +185,9 @@ export function WorkspacePrincipalsStudio() {
     setFailed(false)
     setRefused(false)
     setPrincipals(null)
-    setReloadKey((key) => key + 1)
+    void loadWorkspaces()
     void load()
-  }, [load])
+  }, [load, loadWorkspaces])
 
   /**
    * A write from a panel whose actor has just been narrowed is refused here rather than sent: the
