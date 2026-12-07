@@ -30,7 +30,7 @@ import { PageApprovals } from './PageApprovals'
 import { PageCopyMenu } from './PageCopyMenu'
 import { PageInsightsPanel } from './PageInsightsPanel'
 import { DiscussionFooter } from './DiscussionFooter'
-import { PublishControl } from './PublishDialog'
+import { PublishControl, PublishedBadge } from './PublishDialog'
 import { ShareDialog } from './ShareDialog'
 import { SuggestionPanel } from './SuggestionPanel'
 import { ThreadPanel } from './ThreadPanel'
@@ -282,6 +282,10 @@ export function PageWorkspace() {
   const [pages, setPages] = useState<Page[]>([]),
     [trash, setTrash] = useState<Page[]>([]),
     [detail, setDetail] = useState<StoredPageDetail | null>(null)
+  // The pages the server says are live. One list read carries them (GET pages answers
+  // `publishedPageIds`), so the tree marks every row it shows without a request per page, and the
+  // publish control adds or removes one here as soon as it knows.
+  const [publishedIds, setPublishedIds] = useState<ReadonlySet<string>>(new Set())
   const [title, setTitle] = useState(''),
     [markdown, setMarkdown] = useState(''),
     [parentId, setParentId] = useState('')
@@ -498,9 +502,13 @@ export function PageWorkspace() {
   const classes =
     'min-h-11 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-600'
   async function refresh(scope: string) {
-    const all = await pagesRequest<{ pages: Page[] }>('pages?trash=1', scope)
+    const all = await pagesRequest<{ pages: Page[]; publishedPageIds?: string[] }>(
+      'pages?trash=1',
+      scope,
+    )
     setPages(all.pages.filter((p) => p.deletedAt === null))
     setTrash(all.pages.filter((p) => p.deletedAt !== null))
+    setPublishedIds(new Set(all.publishedPageIds ?? []))
   }
   useEffect(() => {
     let current = true
@@ -544,11 +552,12 @@ export function PageWorkspace() {
     let current = true
     setDirty(false)
     setError('')
-    pagesRequest<{ pages: Page[] }>('pages?trash=1', workspaceId)
+    pagesRequest<{ pages: Page[]; publishedPageIds?: string[] }>('pages?trash=1', workspaceId)
       .then((r) => {
         if (current) {
           setPages(r.pages.filter((p) => p.deletedAt === null))
           setTrash(r.pages.filter((p) => p.deletedAt !== null))
+          setPublishedIds(new Set(r.publishedPageIds ?? []))
           setPagesReady(true)
         }
       })
@@ -963,6 +972,7 @@ export function PageWorkspace() {
             }
             onVisibleRows={treeSelection.setVisibleRows}
             pinnedIds={new Set(favorites.pins.map((p) => p.pageId))}
+            publishedIds={publishedIds}
             onTogglePin={(id, pinned) => void (pinned ? favorites.unpin(id) : favorites.pin(id))}
             pages={pages}
             workspaceId={workspaceId}
@@ -1316,9 +1326,12 @@ export function PageWorkspace() {
                       className="mt-4"
                     />
                   )}
-                  <label htmlFor="page-title" className="block text-sm font-medium">
-                    {tr('pagesWs.titleLabel')}
-                  </label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label htmlFor="page-title" className="block text-sm font-medium">
+                      {tr('pagesWs.titleLabel')}
+                    </label>
+                    {publishedIds.has(detail.page.id) && <PublishedBadge t={tr} />}
+                  </div>
                   <input
                     id="page-title"
                     dir="auto"
@@ -1665,6 +1678,14 @@ export function PageWorkspace() {
                       pageId={detail.page.id}
                       t={(key, params) => translator.t(key, params)}
                       onRequestShare={() => setShareOpen(true)}
+                      onPublishedChange={(id, published) =>
+                        setPublishedIds((previous) => {
+                          const next = new Set(previous)
+                          if (published) next.add(id)
+                          else next.delete(id)
+                          return next
+                        })
+                      }
                     />
                     <button
                       type="button"
