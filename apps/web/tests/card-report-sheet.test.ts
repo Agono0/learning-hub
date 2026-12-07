@@ -59,7 +59,9 @@ describe('the report sheet', () => {
 describe('the mount that makes it reachable', () => {
   it('opens from an item on the channel detail page, for a subscription copy', () => {
     const page = read('app/shared/detail/page.tsx')
-    expect(page).toContain("from '@/components/share/CardReportSheet'")
+    // Loaded on first open rather than in the route's eager graph (#5943), so the mount is the
+    // dynamic import, not a static one.
+    expect(page).toContain("import('@/components/share/CardReportSheet')")
     expect(page).toContain('channelId={channelId}')
     expect(page).toContain('sourceKey={reporting.id}')
     // The subscriber's copy, not the channel you host: there is nobody upstream of your own deck.
