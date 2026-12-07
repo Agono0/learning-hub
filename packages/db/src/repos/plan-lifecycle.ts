@@ -166,7 +166,7 @@ export function evaluateWarningsForMeter(
   const db = opts.db ?? getDb()
   const workspaceId = input.workspaceId ?? LOCAL_WORKSPACE_ID
   const now = input.now ?? new Date().toISOString()
-  const entitlements = resolveWorkspaceEntitlements(workspaceId, { db })
+  const entitlements = resolveWorkspaceEntitlements(now, { db, workspaceId })
   const limitValue = entitlements.set.limits[input.limitKey]
   // The resolved set carries Infinity for unlimited, which the reading models as a
   // null limit (rule 3: an unlimited limit never warns). An unknown key warns about
