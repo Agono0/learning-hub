@@ -16,10 +16,12 @@
  *   bun run gen:surface-catalogs            # write
  *   bun run check:surface-catalogs          # exit 1 when a committed subset is stale
  *
- * Run it through `tsx`, like the other catalog scripts: it imports LANE_FILES from the TypeScript
- * catalog, which plain node cannot resolve. `check:surface-catalogs` is the npm script for
- * `--check` and it is listed in `scripts/run-checks.mjs`, so the runner fails on a stale subset
- * under src/ui/lane-catalogs/subsets.
+ * It runs under plain node as well as under tsx. LANE_FILES comes from the TypeScript catalog, whose
+ * lane modules import their siblings without an extension, which node's resolver refuses; the script
+ * registers the hook in `scripts/lib/ts-extensionless.mjs` and imports that catalog dynamically,
+ * because a static import is resolved before the hook could be installed (#5973).
+ * `check:surface-catalogs` is the npm script for `--check` and it is listed in `scripts/run-checks.mjs`,
+ * so the runner fails on a stale subset under src/ui/lane-catalogs/subsets.
  *
  * A call written as a template - `t(\`studios.repr.tier.${tier}\`)` - is read as the namespace its
  * head names, and every lane key under that namespace joins the subset, so the key is there when the
@@ -33,10 +35,11 @@
  * comment describing a guard that does not run is worse than no comment, because it stops the next
  * reader from looking.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
+import './lib/ts-extensionless.mjs'
+const { LANE_FILES } = await import('../packages/core/src/i18n/catalogs/lanes/files.ts')
 import { templateKeyStem } from './lib/i18n-key-args.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
@@ -188,6 +191,16 @@ ${pairs}
 
 const check = process.argv.includes('--check')
 const stale = []
+// A committed subset this run would not write is not a subset any more: the surface stopped painting
+// those keys, or a lane it registers whole took the file over. `--check` compared only the files it
+// wrote, so an orphan sat in the tree green forever, and the next `--write` put a hand-deleted one
+// back (issue #4932).
+const orphans = existsSync(OUT)
+  ? readdirSync(OUT)
+      .filter((name) => name.endsWith('.ts'))
+      .map((name) => join(OUT, name))
+      .filter((path) => !written.has(path))
+  : []
 // A write run reports what it actually rewrote, not what it looked at. Every run regenerates all
 // subsets in memory, so "wrote 484 subset(s)" was printed whether or not a byte changed, and that
 // line read as evidence of 484 changed files when the diff had none. A subset whose text already
@@ -204,6 +217,7 @@ for (const [path, text] of written) {
   }
 }
 if (check) {
+  for (const path of orphans) stale.push(`${relative(root, path)} (no surface writes it: orphan)`)
   if (stale.length) {
     console.error(`surface catalogs: ${stale.length} stale subset(s) - run scripts/gen-surface-catalogs.mjs`)
     for (const p of stale) console.error(`  ${p}`)
@@ -212,5 +226,9 @@ if (check) {
   console.log(`surface catalogs: ${written.size} subset(s) current`)
   process.exit(0)
 }
-console.log(`surface catalogs: ${written.size} subset(s) current, ${rewritten.length} rewritten`)
+for (const path of orphans) {
+  rmSync(path)
+  console.log(`  removed ${relative(root, path)} (no surface writes it)`)
+}
+console.log(`surface catalogs: ${written.size} subset(s) current, ${rewritten.length} rewritten, ${orphans.length} removed`)
 for (const p of rewritten) console.log(`  ${p}`)

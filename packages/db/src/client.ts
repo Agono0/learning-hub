@@ -196,7 +196,7 @@ function ensureCascadeForeignKeys(sqlite: RawSqliteHandle, tableNames: Set<strin
         for (const trigger of existingTriggers) {
           sqlite.exec(trigger.sql)
         }
-      })()
+      }).immediate()
     } finally {
       sqlite.pragma(`foreign_keys = ${fkBefore ? 'ON' : 'OFF'}`)
     }

@@ -31,7 +31,6 @@ import {
   Trash2,
   Upload,
   Video,
-  Wrench,
   X,
 } from 'lucide-react'
 import { readingGlossList } from '@/lib/reading-gloss'
@@ -771,12 +770,6 @@ export default function ReadingPage() {
                 className="hidden min-h-11 items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 text-sm text-secondary sm:inline-flex h-6 [@media(pointer:coarse)]:min-h-11"
               >
                 <Columns2 className="h-4 w-4" aria-hidden /> {tIdle('l6m.split.pageTitle')}
-              </Link>
-              <Link
-                href="/reading/tools"
-                className="hidden min-h-11 items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 text-sm text-secondary sm:inline-flex h-6 [@media(pointer:coarse)]:min-h-11"
-              >
-                <Wrench className="h-4 w-4" aria-hidden /> {tIdle('l6.nav.tools')}
               </Link>
               <Button
                 variant="primary"

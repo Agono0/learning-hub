@@ -52,7 +52,7 @@ function translateField(field: string, locale: string): string {
 
 function parseId(id: string): number {
   const deckId = Number(id)
-  if (!Number.isInteger(deckId) || deckId <= 0) throw new ApiError(400, 'invalid id')
+  if (!Number.isInteger(deckId) || deckId <= 0) throw new ApiError(400, 'invalid id', undefined, 'invalid_deck_id')
   return deckId
 }
 

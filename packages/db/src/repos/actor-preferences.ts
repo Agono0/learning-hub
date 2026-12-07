@@ -12,6 +12,7 @@
 import { and, eq } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
 import { actorPreferences } from '../schema'
+import { withTransaction } from '../transaction'
 
 /** The setting ids this table holds. Anything else is refused before it reaches storage. */
 export const ACTOR_PREFERENCE_KEYS = ['theme', 'hapticsEnabled', 'sidebarCollapsedGroups'] as const
@@ -59,7 +60,7 @@ export function writeActorPreferences(
 ): void {
   const db = opts.db ?? getDb()
   const updatedAt = opts.now ?? Date.now()
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     for (const [key, value] of Object.entries(values)) {
       if (value === undefined) continue
       ;(tx as unknown as LearningHubDB)
@@ -71,7 +72,7 @@ export function writeActorPreferences(
         })
         .run()
     }
-  })
+  }, db)
 }
 
 /** Removes one actor's rows, for an account that is being deleted. */

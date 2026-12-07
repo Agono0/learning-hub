@@ -16,6 +16,7 @@
 import { asc, desc, eq, gt } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
 import { syncEvents, type SyncEventRow } from '../schema'
+import { withTransaction } from '../transaction'
 
 type Opts = { db?: LearningHubDB }
 
@@ -81,7 +82,7 @@ export function appendSyncEvents(inputs: readonly SyncEventInput[], opts: Opts =
   if (inputs.length === 0) return 0
   const db = opts.db ?? getDb()
   let appended = 0
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     for (const input of inputs) {
       const existing = tx.select().from(syncEvents).where(eq(syncEvents.id, input.id)).get()
       if (existing) continue
@@ -99,7 +100,7 @@ export function appendSyncEvents(inputs: readonly SyncEventInput[], opts: Opts =
         .run()
       appended += 1
     }
-  })
+  }, db)
   return appended
 }
 

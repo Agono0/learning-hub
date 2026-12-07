@@ -520,7 +520,7 @@ export function restoreAll(data: unknown, database: RawSqliteHandle = getRawDb()
       emptied,
       skippedDeviceLocal,
     }
-  })
+  }).immediate
 
   return restore()
 }

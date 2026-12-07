@@ -1,0 +1,970 @@
+[
+  {
+    "path": "packages/core/src/i18n/catalogs/ar.ts",
+    "key": "habits.insights.percent"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/ar.ts",
+    "key": "vault.canvas.zoomLevel"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/a11-weakness-radar.ar.ts",
+    "key": "a11.weakness.pairs.probability"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/a11-weakness-radar.ts",
+    "key": "a11.weakness.pairs.probability"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/a14-hand-marks.ar.ts",
+    "key": "a14.hand.matches.overlap"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/a14-hand-marks.ts",
+    "key": "a14.hand.matches.overlap"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/a16-capture-quick.ar.ts",
+    "key": "capture.speech.downloading"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/a16-capture-quick.ts",
+    "key": "capture.speech.downloading"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/a16-capture-storage.ar.ts",
+    "key": "capture.storage.warnConsequence"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/a16-capture-storage.ts",
+    "key": "capture.storage.warnConsequence"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/are-disputes.ar.ts",
+    "key": "exam.dispute.decision"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/are-disputes.ar.ts",
+    "key": "exam.result.percent"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/are-disputes.ts",
+    "key": "exam.dispute.decision"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/are-disputes.ts",
+    "key": "exam.result.percent"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/bil-documents.ar.ts",
+    "key": "billing.usage.warning"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/bil-documents.ts",
+    "key": "billing.usage.warning"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/c1-capture-intake.ar.ts",
+    "key": "capture.camera.quality"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/c1-capture-intake.ar.ts",
+    "key": "capture.quick.warn"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/c1-capture-intake.ts",
+    "key": "capture.camera.quality"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/c1-capture-intake.ts",
+    "key": "capture.quick.warn"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/context-variability-page.ar.ts",
+    "key": "contextVariability.audit.summary"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/context-variability-page.ar.ts",
+    "key": "contextVariability.bound.line"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/context-variability-page.ar.ts",
+    "key": "contextVariability.goals.line"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/context-variability-page.ts",
+    "key": "contextVariability.audit.summary"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/context-variability-page.ts",
+    "key": "contextVariability.bound.line"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/context-variability-page.ts",
+    "key": "contextVariability.goals.line"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/courses-index.ar.ts",
+    "key": "courses.index.ringLabel"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/courses-index.ts",
+    "key": "courses.index.ringLabel"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/courses-learner.ar.ts",
+    "key": "cls.course.best"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/courses-learner.ar.ts",
+    "key": "cls.course.examMeta"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/courses-learner.ar.ts",
+    "key": "cls.courses.ringLabel"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/courses-learner.ar.ts",
+    "key": "cls.exam.best"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/courses-learner.ar.ts",
+    "key": "cls.exam.failed"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/courses-learner.ar.ts",
+    "key": "cls.exam.passed"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/courses-learner.ar.ts",
+    "key": "cls.exam.subtitle"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/courses-learner.ar.ts",
+    "key": "cls.lesson.examBest"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/courses-learner.ts",
+    "key": "cls.course.best"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/courses-learner.ts",
+    "key": "cls.course.examMeta"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/courses-learner.ts",
+    "key": "cls.courses.ringLabel"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/courses-learner.ts",
+    "key": "cls.exam.best"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/courses-learner.ts",
+    "key": "cls.exam.failed"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/courses-learner.ts",
+    "key": "cls.exam.passed"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/courses-learner.ts",
+    "key": "cls.exam.subtitle"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/courses-learner.ts",
+    "key": "cls.lesson.examBest"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/curriculum-mock.ar.ts",
+    "key": "cls.mock.radar.skill"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/curriculum-mock.ar.ts",
+    "key": "cls.mock.result"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/curriculum-mock.ts",
+    "key": "cls.mock.radar.skill"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/curriculum-mock.ts",
+    "key": "cls.mock.result"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/interference-page.ar.ts",
+    "key": "interference.similarity.pct"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/interference-page.ts",
+    "key": "interference.similarity.pct"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l10a-arena-economy.ar.ts",
+    "key": "arena.bestiary.win"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l10a-arena-economy.ar.ts",
+    "key": "arena.record.deckAcc"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l10a-arena-economy.ar.ts",
+    "key": "arena.record.deckWin"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l10a-arena-economy.ar.ts",
+    "key": "arena.record.insightDown"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l10a-arena-economy.ar.ts",
+    "key": "arena.record.insightUp"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l10a-arena-economy.ar.ts",
+    "key": "arena.settlement.summary"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l10a-arena-economy.ar.ts",
+    "key": "arena.share.stats"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l10a-arena-economy.ts",
+    "key": "arena.bestiary.win"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l10a-arena-economy.ts",
+    "key": "arena.record.deckAcc"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l10a-arena-economy.ts",
+    "key": "arena.record.deckWin"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l10a-arena-economy.ts",
+    "key": "arena.record.insightDown"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l10a-arena-economy.ts",
+    "key": "arena.record.insightUp"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l10a-arena-economy.ts",
+    "key": "arena.settlement.summary"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l10a-arena-economy.ts",
+    "key": "arena.share.stats"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l11b-calendar-feed.ar.ts",
+    "key": "settings.sounds.volumeValue"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l11b-calendar-feed.ts",
+    "key": "settings.sounds.volumeValue"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l2-pages-graph.ar.ts",
+    "key": "canvas.minimap.summary"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l2-pages-graph.ts",
+    "key": "canvas.minimap.summary"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ar.ts",
+    "key": "dash.stat.pctToLevel"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ar.ts",
+    "key": "semantic.phase.loadingPct"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ar.ts",
+    "key": "settings.online.intro"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ar.ts",
+    "key": "settings.scheduler.retentionWarning"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts",
+    "key": "dash.stat.pctToLevel"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts",
+    "key": "semantic.phase.loadingPct"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts",
+    "key": "settings.online.intro"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts",
+    "key": "settings.scheduler.retentionWarning"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l47-debate-page.ar.ts",
+    "key": "debate.studio.lakatos.score"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l47-debate-page.ar.ts",
+    "key": "debate.studio.protege.coverage"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l47-debate-page.ts",
+    "key": "debate.studio.lakatos.score"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l47-debate-page.ts",
+    "key": "debate.studio.protege.coverage"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l48-practice-studios.ar.ts",
+    "key": "fbStudio.analyzer.confidence"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l48-practice-studios.ar.ts",
+    "key": "iiStudio.projection.intro"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l48-practice-studios.ts",
+    "key": "fbStudio.analyzer.confidence"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l48-practice-studios.ts",
+    "key": "iiStudio.projection.intro"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-ink-S6-H.ar.ts",
+    "key": "nearby.sync.percent"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-ink-S6-H.ts",
+    "key": "nearby.sync.percent"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ar.ts",
+    "key": "l6.pace.over"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ar.ts",
+    "key": "l6.reader.percent"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ar.ts",
+    "key": "l6.reader.progress"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ar.ts",
+    "key": "l6.reader.recent.progress"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ar.ts",
+    "key": "l6.reader.resume.note"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ar.ts",
+    "key": "l6.reader.zoom.level"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ar.ts",
+    "key": "l6.rpage.coverageBand"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ar.ts",
+    "key": "l6.rpage.coverageEffortless"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ar.ts",
+    "key": "l6.rpage.coverageFrustration"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ar.ts",
+    "key": "l6.rpage.coverageOptimal"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ar.ts",
+    "key": "l6.rpage.zoneEffortlessNote"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ar.ts",
+    "key": "l6.rpage.zoneFrustrationNote"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ar.ts",
+    "key": "l6.rpage.zoneOptimalNote"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts",
+    "key": "l6.pace.over"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts",
+    "key": "l6.reader.percent"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts",
+    "key": "l6.reader.progress"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts",
+    "key": "l6.reader.recent.progress"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts",
+    "key": "l6.reader.resume.note"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts",
+    "key": "l6.reader.zoom.level"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts",
+    "key": "l6.rpage.coverageBand"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts",
+    "key": "l6.rpage.coverageEffortless"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts",
+    "key": "l6.rpage.coverageFrustration"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts",
+    "key": "l6.rpage.coverageOptimal"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts",
+    "key": "l6.rpage.zoneEffortlessNote"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts",
+    "key": "l6.rpage.zoneFrustrationNote"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts",
+    "key": "l6.rpage.zoneOptimalNote"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-reading-literals.ar.ts",
+    "key": "l6x.lib.rowSummary"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6-reading-literals.ts",
+    "key": "l6x.lib.rowSummary"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6m-multidoc.ar.ts",
+    "key": "l6m.split.offset"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6m-multidoc.ts",
+    "key": "l6m.split.offset"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6v-ambient-prefs.ar.ts",
+    "key": "ambient.prefs.volumeAnnounce"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6v-ambient-prefs.ar.ts",
+    "key": "ambient.prefs.volumeStart"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6v-ambient-prefs.ts",
+    "key": "ambient.prefs.volumeAnnounce"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6v-ambient-prefs.ts",
+    "key": "ambient.prefs.volumeStart"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6y-shelf.ar.ts",
+    "key": "l6y.shelf.progress"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l6y-shelf.ts",
+    "key": "l6y.shelf.progress"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l7-forms-export.ar.ts",
+    "key": "l7.forms.abuse.storage.line"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l7-forms-export.ts",
+    "key": "l7.forms.abuse.storage.line"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l7-review-flow.ar.ts",
+    "key": "l7.review.summary.speedSprint"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l7-review-flow.ts",
+    "key": "l7.review.summary.speedSprint"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l7a-prompts.ar.ts",
+    "key": "l7a.prompts.resume"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l7a-prompts.ts",
+    "key": "l7a.prompts.resume"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l8-platform-a11y.ar.ts",
+    "key": "examsim.toast.submittedBody"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l8-platform-a11y.ts",
+    "key": "examsim.toast.submittedBody"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l9-courses-social.ar.ts",
+    "key": "l9.outline.progress.summary"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l9-courses-social.ar.ts",
+    "key": "l9.outline.progresspage.module.counts"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l9-courses-social.ar.ts",
+    "key": "l9.raid.resultBonus"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l9-courses-social.ar.ts",
+    "key": "l9.sheet.score"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l9-courses-social.ts",
+    "key": "l9.outline.progress.summary"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l9-courses-social.ts",
+    "key": "l9.outline.progresspage.module.counts"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l9-courses-social.ts",
+    "key": "l9.raid.resultBonus"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/l9-courses-social.ts",
+    "key": "l9.sheet.score"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/lms-feedback.ar.ts",
+    "key": "lmsfb.insight.item.figure"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/lms-feedback.ts",
+    "key": "lmsfb.insight.item.figure"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/online-hub.ar.ts",
+    "key": "online.hub.clans.xpBonus"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/online-hub.ts",
+    "key": "online.hub.clans.xpBonus"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/pln-page.ar.ts",
+    "key": "pln.mx.done"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/pln-page.ar.ts",
+    "key": "pln.page.engagement"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/pln-page.ts",
+    "key": "pln.mx.done"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/pln-page.ts",
+    "key": "pln.page.engagement"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/reliability-panel.ar.ts",
+    "key": "reliability.shareLine"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/reliability-panel.ar.ts",
+    "key": "reliability.spentLine"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/reliability-panel.ar.ts",
+    "key": "reliability.targetLine"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/reliability-panel.ts",
+    "key": "reliability.shareLine"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/reliability-panel.ts",
+    "key": "reliability.spentLine"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/reliability-panel.ts",
+    "key": "reliability.targetLine"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s39-settings-states.ar.ts",
+    "key": "s39.dfp.v.cache"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s39-settings-states.ar.ts",
+    "key": "s39.dfp.v.scale.holds"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s39-settings-states.ar.ts",
+    "key": "s39.dfp.v.scale.past"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s39-settings-states.ts",
+    "key": "s39.dfp.v.cache"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s39-settings-states.ts",
+    "key": "s39.dfp.v.scale.holds"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s39-settings-states.ts",
+    "key": "s39.dfp.v.scale.past"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-leftovers.ar.ts",
+    "key": "s4l.weekly.mature"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-leftovers.ts",
+    "key": "s4l.weekly.mature"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ar.ts",
+    "key": "s4m.categorization.diag.sysBody"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ar.ts",
+    "key": "s4m.categorization.history.accuracy"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ar.ts",
+    "key": "s4m.categorization.map.stats"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ar.ts",
+    "key": "s4m.chrome.learningBand"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ar.ts",
+    "key": "s4m.chrome.masteredBand"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ar.ts",
+    "key": "s4m.chrome.prerequisiteGap"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ar.ts",
+    "key": "s4n.dyn.adlL"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ar.ts",
+    "key": "s4n.dyn.autonomy"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ar.ts",
+    "key": "s4n.dyn.frustration"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ar.ts",
+    "key": "s4q.cf.crisscross"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ar.ts",
+    "key": "s4q.dd.ssrs"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ar.ts",
+    "key": "s4q.eq.credence"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ts",
+    "key": "s4m.categorization.diag.sysBody"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ts",
+    "key": "s4m.categorization.history.accuracy"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ts",
+    "key": "s4m.categorization.map.stats"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ts",
+    "key": "s4m.chrome.learningBand"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ts",
+    "key": "s4m.chrome.masteredBand"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ts",
+    "key": "s4m.chrome.prerequisiteGap"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ts",
+    "key": "s4n.dyn.adlL"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ts",
+    "key": "s4n.dyn.autonomy"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ts",
+    "key": "s4n.dyn.frustration"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ts",
+    "key": "s4q.cf.crisscross"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ts",
+    "key": "s4q.dd.ssrs"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ts",
+    "key": "s4q.eq.credence"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ar.ts",
+    "key": "s4.el.analytics.bestHours.single"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ar.ts",
+    "key": "s4.el.analytics.bestHours.spread"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ar.ts",
+    "key": "s4.el.analytics.bestHours.steady"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ar.ts",
+    "key": "s4.el.analytics.calibration.bias"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ar.ts",
+    "key": "s4.el.analytics.hour.rate"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ar.ts",
+    "key": "s4.el.analytics.retention.footnote"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ar.ts",
+    "key": "s4.el.analytics.score.focus"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ar.ts",
+    "key": "s4.el.analytics.score.retention"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ar.ts",
+    "key": "s4.el.analytics.score.volume"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ar.ts",
+    "key": "s4.el.triage.percentDecided"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ts",
+    "key": "s4.el.analytics.bestHours.single"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ts",
+    "key": "s4.el.analytics.bestHours.spread"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ts",
+    "key": "s4.el.analytics.bestHours.steady"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ts",
+    "key": "s4.el.analytics.calibration.bias"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ts",
+    "key": "s4.el.analytics.hour.rate"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ts",
+    "key": "s4.el.analytics.retention.footnote"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ts",
+    "key": "s4.el.analytics.score.focus"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ts",
+    "key": "s4.el.analytics.score.retention"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ts",
+    "key": "s4.el.analytics.score.volume"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ts",
+    "key": "s4.el.triage.percentDecided"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-s50.ar.ts",
+    "key": "physiology.circadian.barLabel"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s4-s50.ts",
+    "key": "physiology.circadian.barLabel"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s54-hud-keys.ar.ts",
+    "key": "s54.adaptive-exam.converged"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s54-hud-keys.ar.ts",
+    "key": "s54.adaptive-exam.predicted-success"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s54-hud-keys.ar.ts",
+    "key": "s54.apprenticeship.autonomy"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s54-hud-keys.ar.ts",
+    "key": "s54.loadflow.match"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s54-hud-keys.ts",
+    "key": "s54.adaptive-exam.converged"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s54-hud-keys.ts",
+    "key": "s54.adaptive-exam.predicted-success"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s54-hud-keys.ts",
+    "key": "s54.apprenticeship.autonomy"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s54-hud-keys.ts",
+    "key": "s54.loadflow.match"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s57-hud-keys.ar.ts",
+    "key": "s57.interleavinghud.15"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s57-hud-keys.ar.ts",
+    "key": "s57.metacalibrationhud.15"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s57-hud-keys.ar.ts",
+    "key": "s57.metacalibrationhud.16"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s57-hud-keys.ar.ts",
+    "key": "s57.metacalibrationhud.17"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s57-hud-keys.ar.ts",
+    "key": "s57.metacalibrationhud.21"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s57-hud-keys.ts",
+    "key": "s57.interleavinghud.15"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s57-hud-keys.ts",
+    "key": "s57.metacalibrationhud.15"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s57-hud-keys.ts",
+    "key": "s57.metacalibrationhud.16"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s57-hud-keys.ts",
+    "key": "s57.metacalibrationhud.17"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s57-hud-keys.ts",
+    "key": "s57.metacalibrationhud.21"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s6j-product-areas.ar.ts",
+    "key": "planShare.view.coverage"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/s6j-product-areas.ts",
+    "key": "planShare.view.coverage"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/t1-study-sync.ar.ts",
+    "key": "chunks.progress.line"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/t1-study-sync.ts",
+    "key": "chunks.progress.line"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/t7-ambient-resurface.ar.ts",
+    "key": "t7.resume.here"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/t7-ambient-resurface.ar.ts",
+    "key": "t7.resume.there"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/t7-ambient-resurface.ts",
+    "key": "t7.resume.here"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/t7-ambient-resurface.ts",
+    "key": "t7.resume.there"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/ui-exercises.ar.ts",
+    "key": "ux.partly"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/ui-exercises.ts",
+    "key": "ux.partly"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/ui-kit-telemetry.ar.ts",
+    "key": "ui.kit.radar.over"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/ui-kit-telemetry.ar.ts",
+    "key": "ui.kit.radar.under"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/ui-kit-telemetry.ts",
+    "key": "ui.kit.radar.over"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/ui-kit-telemetry.ts",
+    "key": "ui.kit.radar.under"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/vault-items.ar.ts",
+    "key": "vaultitems.history.quota"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/lanes/vault-items.ts",
+    "key": "vaultitems.history.quota"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/legacy-en.ts",
+    "key": "habits.insights.percent"
+  },
+  {
+    "path": "packages/core/src/i18n/catalogs/legacy-en.ts",
+    "key": "vault.canvas.zoomLevel"
+  }
+]

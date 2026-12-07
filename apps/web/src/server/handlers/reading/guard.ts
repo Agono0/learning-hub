@@ -41,7 +41,7 @@ function mayActIn(principal: ActingPrincipal, workspaceId: string): boolean {
 }
 
 /** What a reading route asks for. The names are the capability names the routes already used. */
-export type ReadingNeed = 'content.read' | 'content.edit' | 'content.delete'
+export type ReadingNeed = 'content.read' | 'content.edit' | 'content.delete' | 'reading.read'
 
 /**
  * Whether the caller may DO this in the row's workspace.

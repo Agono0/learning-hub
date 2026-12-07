@@ -13,7 +13,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { initDb, setDb, type LearningHubDB } from '../src/index'
-import { PAGE_ID_COLUMNS_UNDECIDED, PAGE_ID_COLUMNS_WITHOUT_FK } from '../src/repos/pages'
+import {
+  PAGE_ID_COLUMNS_INK,
+  PAGE_ID_COLUMNS_UNDECIDED,
+  PAGE_ID_COLUMNS_WITHOUT_FK,
+} from '../src/repos/pages'
 
 let db: LearningHubDB
 beforeEach(async () => {
@@ -45,7 +49,11 @@ const named = (e: { table: string; column: string }) => `${e.table}.${e.column}`
 
 describe('page-id columns in the schema', () => {
   it('is foreign-keyed, in the purge list, or named as undecided', () => {
-    const accounted = new Set([...PAGE_ID_COLUMNS_WITHOUT_FK, ...PAGE_ID_COLUMNS_UNDECIDED].map(named))
+    const accounted = new Set(
+      [...PAGE_ID_COLUMNS_WITHOUT_FK, ...PAGE_ID_COLUMNS_INK, ...PAGE_ID_COLUMNS_UNDECIDED].map(
+        named,
+      ),
+    )
     const unaccounted = pageIdColumns()
       .filter((c) => !c.fk && !accounted.has(named(c)))
       .map(named)
@@ -57,7 +65,7 @@ describe('page-id columns in the schema', () => {
 
   it('lists no column that has gone', () => {
     const present = new Set(pageIdColumns().map(named))
-    const gone = [...PAGE_ID_COLUMNS_WITHOUT_FK, ...PAGE_ID_COLUMNS_UNDECIDED]
+    const gone = [...PAGE_ID_COLUMNS_WITHOUT_FK, ...PAGE_ID_COLUMNS_INK, ...PAGE_ID_COLUMNS_UNDECIDED]
       .map(named)
       .filter((k) => !present.has(k))
       .sort()

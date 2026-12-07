@@ -168,6 +168,21 @@ export function notANumber(expression, helpers = new Set()) {
   return Boolean(call && helpers.has(call[1]))
 }
 
+/**
+ * Whether a selector is written as a member access (`p.total`, `n.left`), which can be undefined at
+ * runtime and which nothing static proves finite. A call site that has made the number finite
+ * (`p.total ?? 0`) or that passes a local (`const total = ...`) does not match (#5891).
+ */
+const MEMBER_ACCESS = /^[A-Za-z_$][\w$]*(?:\??\.[A-Za-z_$][\w$]*)+$/
+
+export function mayBeUndefined(expression) {
+  const trimmed = expression.trim()
+  if (!trimmed) return false
+  const alternatives = branches(trimmed)
+  if (alternatives) return alternatives.some((branch) => mayBeUndefined(branch))
+  return MEMBER_ACCESS.test(trimmed)
+}
+
 /** Findings for one file's source: `{ name, key, arg, value }` per offending argument. */
 export function scanText(text, file, pluralArgs) {
   const found = []
@@ -183,14 +198,22 @@ export function scanText(text, file, pluralArgs) {
     for (const key of keys) {
       for (const arg of pluralArgs.get(key)) {
         const value = valueAt(second, arg)
-        if (value === null || !notANumber(value, helpers)) continue
-        found.push({
-          name: `${file}|${key}|${arg}`,
-          where: `${file}:${line}`,
-          key,
-          arg,
-          value,
-        })
+        if (value === null) continue
+        const where = `${file}:${line}`
+        if (notANumber(value, helpers)) {
+          found.push({ name: `${file}|${key}|${arg}`, where, key, arg, value })
+        } else if (mayBeUndefined(value)) {
+          // A bare member access is not provably finite: the payload may not carry the field, the
+          // Arabic message selects on it, and the throw lands during render (#5891). The call site
+          // makes it finite (`?? 0`); this rule is the one that keeps the next call site honest.
+          found.push({
+            name: `${file}|${key}|${arg}|may-be-undefined`,
+            where,
+            key,
+            arg,
+            value,
+          })
+        }
       }
     }
   }

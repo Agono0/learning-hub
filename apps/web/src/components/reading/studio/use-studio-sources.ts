@@ -10,8 +10,18 @@
  * done), and `paused` is device-local because the library has no column for it — a pause is the
  * reader's own choice (state.ts), so it lives where the reader made it.
  */
+import { countWords } from '@learning-hub/core/word-count'
 import { sharedRead } from '@/lib/shared-read'
-import { useCallback, useEffect, useState } from 'react'
+import {
+  createContext,
+  createElement,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
+import type { ReactNode } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 
@@ -21,7 +31,9 @@ export interface SourceRow {
   kind: string
   title: string
   url: string | null
-  content: string
+  content?: string
+  /** Present on the lean projection: the server counted the words it does not send. */
+  wordCount?: number
   priority: number
   position: number
   positionWord: number | null
@@ -64,21 +76,11 @@ export function writePaused(ids: readonly string[]): void {
   writeDeviceStorage(PAUSED_KEY, JSON.stringify(ids))
 }
 
-/** Count words without splitting a megabyte of text into an array twice. */
-export function countWords(text: string): number {
-  let words = 0
-  let inWord = false
-  for (let i = 0; i < text.length; i += 1) {
-    const code = text.charCodeAt(i)
-    const space = code === 32 || code === 9 || code === 10 || code === 13
-    if (space) inWord = false
-    else if (!inWord) {
-      inWord = true
-      words += 1
-    }
-  }
-  return words
-}
+/**
+ * The shelf asks for the lean projection (#2378): the route answers with what the panels render plus
+ * a word count, so the client no longer receives every document body to count it itself.
+ */
+export { countWords }
 
 export function toStudioSource(row: SourceRow, paused: readonly string[]): StudioSource {
   return {
@@ -91,7 +93,7 @@ export function toStudioSource(row: SourceRow, paused: readonly string[]): Studi
     status: row.status,
     addedAt: row.addedAt,
     lastReadAt: row.lastReadAt,
-    wordCount: countWords(row.content),
+    wordCount: row.wordCount ?? countWords(row.content ?? ''),
     paused: paused.includes(String(row.id)),
   }
 }
@@ -105,7 +107,29 @@ export interface StudioSourcesState {
   patch: (id: string, change: Partial<StudioSource>) => void
 }
 
+/**
+ * One library read per view (#2378). The studio mounts five panels that all need the shelf, and
+ * each of them calling the hook used to mean five independent reads of up to 100 full documents
+ * and five word counts per render. The provider owns the one read; `useStudioSources()` inside it
+ * reads what it already fetched, and a panel rendered on its own still gets its own copy.
+ */
+const StudioSourcesContext = createContext<StudioSourcesState | null>(null)
+
+export function StudioSourcesProvider({ children }: { children: ReactNode }) {
+  const state = useStudioSourcesState(true)
+  // `createElement` rather than JSX so this stays a `.ts` module.
+  return createElement(StudioSourcesContext.Provider, { value: state }, children)
+}
+
 export function useStudioSources(): StudioSourcesState {
+  const shared = useContext(StudioSourcesContext)
+  // The fallback instance is inert when a provider owns the read, so a panel inside the studio
+  // does not fetch a second copy of the library just to throw it away.
+  const own = useStudioSourcesState(shared === null)
+  return shared ?? own
+}
+
+function useStudioSourcesState(enabled: boolean): StudioSourcesState {
   const [rows, setRows] = useState<SourceRow[]>([])
   const [paused, setPaused] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
@@ -117,11 +141,12 @@ export function useStudioSources(): StudioSourcesState {
   }, [])
 
   useEffect(() => {
+    if (!enabled) return
     let live = true
     setLoading(true)
     setError(false)
     sharedRead(`library:${nonce}`, () =>
-      apiGet<{ sources: SourceRow[] }>('/api/reading', { limit: 100 }),
+      apiGet<{ sources: SourceRow[] }>('/api/reading', { limit: 100, fields: 'lean' }),
     )
       .then((result) => {
         if (!live) return
@@ -136,11 +161,15 @@ export function useStudioSources(): StudioSourcesState {
     return () => {
       live = false
     }
-  }, [nonce])
+  }, [nonce, enabled])
 
   const reload = useCallback(() => setNonce((n) => n + 1), [])
 
-  const sources = rows.map((row) => toStudioSource(row, paused))
+  // #2378: one conversion per data change, not one per render. Every consumer re-rendered for any
+  // reason used to rebuild the whole list, and countWords walked every document body each time.
+  // Memoised on (rows, paused): `toStudioSource` counts every document's words, so a render that
+  // changes neither must not walk every text again.
+  const sources = useMemo(() => rows.map((row) => toStudioSource(row, paused)), [rows, paused])
 
   const patch = useCallback((id: string, change: Partial<StudioSource>) => {
     setRows((current) =>

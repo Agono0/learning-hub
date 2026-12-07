@@ -28,6 +28,7 @@ import {
   workspaceTermsAcceptances,
 } from '../schema'
 import { requireCapability, writeAudit } from './workspace-admin'
+import { withTransaction } from '../transaction'
 
 type Opts = { db?: LearningHubDB; now?: string }
 
@@ -129,7 +130,7 @@ export function setWorkspaceTerms(
 ): WorkspaceTerms {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const actor = requireCapability(t, input.workspaceId, input.actorId, 'settings.workspace')
     const current = readCurrentTerms(input.workspaceId, { db: t })
@@ -152,7 +153,7 @@ export function setWorkspaceTerms(
       newValue: { version: decision.terms.version },
     })
     return decision.terms
-  })
+  }, db)
 }
 
 /** The owner pauses their own workspace's hosted work; reads, exports and downloads stay. */
@@ -162,7 +163,7 @@ export function suspendByOwnerRequest(
 ): Suspension {
   const db = opts.db ?? getDb()
   const now = Date.parse(opts.now ?? new Date().toISOString())
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     requireCapability(t, input.workspaceId, input.actorId, 'settings.workspace')
     if (readSuspension(input.workspaceId, { db: t }))
@@ -185,7 +186,7 @@ export function suspendByOwnerRequest(
       newValue: { reason: suspension.reason },
     })
     return suspension
-  })
+  }, db)
 }
 
 /**
@@ -197,7 +198,7 @@ export function liftOwnerSuspension(
   opts: Opts = {},
 ): void {
   const db = opts.db ?? getDb()
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     requireCapability(t, input.workspaceId, input.actorId, 'settings.workspace')
     const current = readSuspension(input.workspaceId, { db: t })
@@ -214,7 +215,7 @@ export function liftOwnerSuspension(
       target: 'workspace.suspension',
       oldValue: { reason: current.reason },
     })
-  })
+  }, db)
 }
 
 /** The workspace an invite token belongs to and its terms, before the invite is accepted. */

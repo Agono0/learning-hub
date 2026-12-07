@@ -366,4 +366,6 @@ export const ar: Record<string, string> = {
   'l7.decks.error.network': 'مقدرناش نوصل للسيرفر. اتأكد من النت وجرب تاني.',
   'l7.decks.error.generate': 'مقدرناش نطلع كروت من النص ده. جرب تاني.',
   'l7.decks.error.save': 'الكارت ما اتحفظش. جرب تاني.',
+  'l7.review.insights': 'ما قاسته هذه الجلسة',
+  'l7.review.insights.hint': 'الحمل والمعايرة والثقة، محسوبة من إجاباتك',
 }

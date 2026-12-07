@@ -128,7 +128,7 @@ export function setValidity(
         .run()
     }
     log(db, courseId, actor, 'validity.set', now, { months })
-  })()
+  }).immediate()
   return { ok: true, value: { months } }
 }
 
@@ -296,7 +296,7 @@ export function reissue(
       contentVersion: gate.contentVersion,
       ruleVersion: gate.ruleVersion,
     })
-  })()
+  }).immediate()
   return { ok: true, value: { code: row.code, issuedAt } }
 }
 
@@ -328,7 +328,7 @@ export function revoke(
       .where(eq(certificates.id, row.id))
       .run()
     log(db, courseId, actor, 'certificate.revoked', now, { reason: input.reason })
-  })()
+  }).immediate()
   return { ok: true, value: { revokedAt } }
 }
 
@@ -389,7 +389,7 @@ export function recertify(
       .where(eq(certificates.id, row.id))
       .run()
     log(db, courseId, actor, 'certificate.recertified', now, { previousExpired: row.expiresAt })
-  })()
+  }).immediate()
   return { ok: true, value: { code, expiresAt } }
 }
 
@@ -467,6 +467,6 @@ export function setHolderName(
   db.$client.transaction(() => {
     db.update(certificates).set({ holderName: value }).where(eq(certificates.id, row.id)).run()
     log(db, courseId, actor, 'certificate.holder_name', now, { shown: value !== null })
-  })()
+  }).immediate()
   return { ok: true, value: { holderName: value } }
 }

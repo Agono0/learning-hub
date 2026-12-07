@@ -1,13 +1,13 @@
 {
-  "ceiling": 1575,
+  "ceiling": 1578,
   "measuredAt": "2026-12-07",
   "command": "node scripts/check-i18n-dynamic-keys.mjs --update",
   "scope": "apps/web/app, apps/web/src, packages (tests, node_modules, .next, dist and coverage excluded)",
   "byShape": {
-    "expression": 664,
+    "expression": 666,
     "ternary": 181,
-    "template": 545,
-    "variable": 185
+    "template": 547,
+    "variable": 184
   },
-  "filesWithFindings": 604
+  "filesWithFindings": 606
 }

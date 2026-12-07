@@ -190,3 +190,12 @@ it('a key pinned to another workspace gets 403 wrong_workspace here', async () =
   expect(res.status).toBe(403)
   expect(((await res.json()) as { code?: string }).code).toBe('wrong_workspace')
 })
+it('refuses a call that omits the need, instead of falling back to read access', async () => {
+  const mod = (await LOADERS['pages/route']()) as {
+    pageScope: (req: Request, need: string) => string
+  }
+  const oneArgument = mod.pageScope as unknown as (req: Request) => string
+  expect(() => oneArgument(new Request(`http://localhost/api/pages?workspaceId=${WS}`))).toThrow(
+    /needs the need/,
+  )
+})

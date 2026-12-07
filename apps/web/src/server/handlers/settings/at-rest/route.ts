@@ -67,12 +67,12 @@ function badTransition(err: unknown): never {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.read' })
   return Response.json(view(), { headers: noStore })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.write' })
   const body = await readJson(req, postSchema)
   try {
     if (body.action === 'enable') {

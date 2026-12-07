@@ -131,6 +131,14 @@ const COLUMN_KEYS: Record<string, string> = {
   'eisenhower-q2': 'boards.column.q2',
   'eisenhower-q3': 'boards.column.q3',
   'eisenhower-q4': 'boards.column.q4',
+  // A saved custom view stores the preset chip beside each column, so the column can be named
+  // from the catalog at read time instead of showing the English label it was built with (#5198).
+  'preset:high': 'boards.column.high',
+  'preset:medium': 'boards.column.medium',
+  'preset:overdue': 'boards.column.overdue',
+  'preset:week': 'boards.column.dueSoon',
+  'preset:someday': 'boards.column.someday',
+  'preset:done': 'boards.column.done',
 }
 
 function columnLabel(t: (key: string) => string, id: string, fallback: string): string {
@@ -454,7 +462,7 @@ export default function BoardsPage() {
           ) : null}
           {board.columns.map(({ column, tasks: colTasks }) => {
             const focused = tab === 'eisenhower' && quadrantCursor === column.id
-            const label = columnLabel(t, column.id, column.label)
+            const label = columnLabel(t, column.chip?.id ?? column.id, column.label)
             return (
               <section
                 key={column.id}
@@ -569,17 +577,14 @@ export default function BoardsPage() {
           icon={<Columns3 className="h-8 w-8" aria-hidden />}
           title={t('boards.custom.empty')}
         >
-          Build one below: pick rule chips as columns, name it, save. Dragging applies the chips.
+          {t('boards.custom.emptyBody')}
         </EmptyState>
       ) : null}
 
       {tab === 'custom' ? (
-        <section className="panel space-y-3" lang="en" aria-label="Build a custom board view">
-          <h2 className="text-sm font-semibold text-strong">Build a custom view</h2>
-          <p className="text-xs text-tertiary">
-            Tap chips to add them as columns (in order) — dropping a task onto a column applies its
-            rule.
-          </p>
+        <section className="panel space-y-3" aria-label={t('boards.custom.builderAria')}>
+          <h2 className="text-sm font-semibold text-strong">{t('boards.custom.builderTitle')}</h2>
+          <p className="text-xs text-tertiary">{t('boards.custom.builderHint')}</p>
           <div className="scroll-x flex gap-2 pb-1">
             {PRESET_CHIPS.map(({ labelKey, chip }) => (
               <Button
@@ -593,13 +598,15 @@ export default function BoardsPage() {
           </div>
           {draftChips.length > 0 ? (
             <p className="text-xs text-secondary">
-              Columns: {draftChips.map((c) => c.label).join(' → ')}{' '}
+              {t('boards.custom.columns', {
+                columns: draftChips.map((c) => columnLabel(t, c.id, c.label)).join(' → '),
+              })}{' '}
               <button
                 type="button"
                 className="text-tertiary underline"
                 onClick={() => setDraftChips((chips) => chips.slice(0, -1))}
               >
-                undo last
+                {t('boards.custom.undo')}
               </button>
             </p>
           ) : null}
@@ -626,7 +633,7 @@ export default function BoardsPage() {
 
       {applyMove.isError ? (
         <p role="alert" className="text-sm text-secondary">
-          That move didn&apos;t stick — try again.
+          {t('boards.move.failed')}
         </p>
       ) : null}
 

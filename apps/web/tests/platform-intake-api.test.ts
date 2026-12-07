@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { createManifest, updateFile } from '@learning-hub/core/platform-intake'
-import { ownerHeaders } from './helpers/principal'
+import { makeTestOwner, ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-intake-')), 'api.db')
 
@@ -153,5 +153,45 @@ describe('who may use the intake route', () => {
       new Request(URL_, { method: 'POST', headers, body: JSON.stringify({ action: 'clear-log' }) }),
     )
     expect(w.status).toBe(403)
+  })
+})
+
+describe("a key cannot reach another principal's intake rows", () => {
+  it('refuses a real key at the capability door, and the batch and the log survive', async () => {
+    const db = await import('@learning-hub/db')
+    const owner = await makeTestOwner()
+    const workspaceId = db.createWorkspace({
+      name: 'Intake',
+      creatorId: owner.actorId,
+      creatorEmail: 'owner@example.test',
+      creatorLanguage: 'en',
+    }).workspaceId
+    const key = db.apiKeysRepo.createApiKey({
+      workspaceId,
+      principalId: owner.actorId,
+      label: 'intake',
+      scopes: ['page:read'],
+    }).value
+
+    const batch = createManifest('batch-key-1', '2026-12-02T10:00:00Z', [
+      { name: 'k.md', sizeBytes: 2 },
+    ])
+    expect((await post({ action: 'manifest', manifest: batch })).status).toBe(200)
+    await post({ action: 'log', kind: 'share', outcome: 'rejected', reason: 'too_large' })
+    const before = (await read()).events.length
+
+    const asKey = (body: unknown) =>
+      H.post(
+        new Request(URL_, {
+          method: 'POST',
+          headers: { ...owner.bearer(key), 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        }),
+      )
+
+    expect((await asKey({ action: 'discard', batchId: 'batch-key-1' })).status).toBe(403)
+    expect((await asKey({ action: 'clear-log' })).status).toBe(403)
+    expect((await read()).unfinishedImport?.batchId).toBe('batch-key-1')
+    expect((await read()).events.length).toBe(before)
   })
 })

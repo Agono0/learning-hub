@@ -63,7 +63,7 @@ export function PreviewSheet({ p, t }: { p: RecertPreview; t: Translator }) {
         </ul>
       ) : null}
       <p className="text-xs text-faint">
-        {t.t('l9.recert.batches', { total: p.total, batches: p.batches })}
+        {t.t('l9.recert.batches', { total: p.total ?? 0, batches: p.batches ?? 0 })}
       </p>
     </div>
   )

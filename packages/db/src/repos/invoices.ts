@@ -15,6 +15,7 @@ import type { ListableInvoice } from '@learning-hub/core/billing/invoice-list'
 import type { SummaryInvoice } from '@learning-hub/core/billing/annual-summary'
 import { getDb, type LearningHubDB } from '../client'
 import { invoiceLines, invoices, workspaces } from '../schema'
+import { withTransaction } from '../transaction'
 
 export interface InvoiceLineInput {
   description: string
@@ -54,7 +55,7 @@ export function recordInvoice(
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
   const id = opts.id ?? `inv_${randomUUID()}`
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     tx.insert(invoices)
       .values({
         id,
@@ -92,7 +93,7 @@ export function recordInvoice(
         .run()
     }
     return { id, number: input.number }
-  })
+  }, db)
 }
 
 /** Every stored invoice for a workspace, oldest first; the list's own order is the core's job. */

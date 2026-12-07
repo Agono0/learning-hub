@@ -9,6 +9,7 @@ import {
   baseOf,
   blobSha,
   canShoot,
+  classifyStale,
   isPageFile,
   normalizePath,
   KNOWN_VERDICTS,
@@ -215,7 +216,7 @@ test('a route is gateable only when a spec can visit it', () => {
   assert.equal(normalizePath('/notes/?x=1'), '/notes')
 })
 
-test('the gate demands only what a spec can shoot, and names the rest', () => {
+test('a changed page is a demand when a spec can shoot it, and a count only when no route maps to it', () => {
   const changed = [
     'apps/web/app/page.tsx',
     'apps/web/app/decks/page.tsx',
@@ -256,4 +257,53 @@ test('a verdict the gate does not know is refused, not counted as unseen', () =>
   for (const verdict of KNOWN_VERDICTS) {
     assert.deepEqual(unknownVerdicts([{ route: 'x', verdict }]), [], `${verdict} is known`)
   }
+})
+
+test('a changed page no spec can shoot is a red; only a file with no route is a count', () => {
+  const changed = [
+    'apps/web/app/page.tsx',
+    'apps/web/app/decks/page.tsx',
+    'apps/web/app/tasks/page.tsx',
+    'apps/web/app/ghost/page.tsx', // no live route maps to it
+  ]
+  const stale = staleRoutes(ROWS, ROUTE_FILES, changed, (route) => route === 'decks')
+  const { blocked, unshootable, unmapped } = classifyStale(stale)
+  // decks has a spec that visits it: the verdict is waiting on a picture someone can take.
+  assert.deepEqual(
+    blocked.map((s) => s.route),
+    ['decks'],
+  )
+  // / and tasks changed with no spec visiting them: no run can move their verdict, which is the
+  // gap the rule names. These two used to be a printed count that exited 0.
+  assert.deepEqual(
+    unshootable.map((s) => [s.route, s.verdict]),
+    [
+      ['/', 'unrun'],
+      ['tasks', 'failed'],
+    ],
+  )
+  // ghost/page.tsx maps to no live route: there is no route for a shot to describe, so it stays a
+  // count and the run prints why.
+  assert.deepEqual(
+    unmapped.map((s) => s.file),
+    ['apps/web/app/ghost/page.tsx'],
+  )
+  assert.equal(unmapped[0].mapped, false)
+  assert.equal(
+    stale.length,
+    blocked.length + unshootable.length + unmapped.length,
+    'every stale row lands in exactly one class',
+  )
+})
+
+test('every class of stale row is accounted for, and a seen verdict is in none of them', () => {
+  // A mapped, shootable row with a seen verdict never reaches the classifier.
+  assert.equal(staleRoutes(ROWS, ROUTE_FILES, ['apps/web/app/notes/page.tsx']).length, 0)
+  // A row a caller builds without `mapped` is read as mapped: an unshootable page is a red until
+  // something in the row says it has no route.
+  const { unshootable, unmapped } = classifyStale([
+    { file: 'apps/web/app/x/page.tsx', route: 'x', name: 'x', verdict: 'unrun', shootable: false },
+  ])
+  assert.equal(unshootable.length, 1)
+  assert.equal(unmapped.length, 0)
 })

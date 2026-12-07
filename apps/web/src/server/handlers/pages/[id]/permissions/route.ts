@@ -19,6 +19,7 @@ import {
   brokenBadge,
   brokenLine,
   canManageInheritance,
+  levelOnPage,
 } from '@learning-hub/core/pages/share-inheritance'
 import { availableStates } from '@learning-hub/core/pages/link-access'
 import { levelRank } from '@learning-hub/core/pages/share-levels'
@@ -76,16 +77,22 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 const bodySchema = z.object({ inherit: z.boolean(), confirm: z.boolean().default(false) }).strict()
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req, 'sharing.invite')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
     scopedPage(pageId, workspaceId)
     const settings = getPagePermissionSettings(pageId)
-    // The local user owns every page in this build, so the inheritance guard always passes here;
-    // it stays in place so a multi-user build keeps one rule for break and restore.
-    if (!canManageInheritance({ level: 'full' })) refuse('share.inheritance.forbidden')
+    // The level is the caller's on this page, not a literal: the owner holds full access, and
+    // anyone else holds whatever their direct grant says, or nothing. Passing 'full' made the
+    // refusal below unreachable, which is not a guard.
+    const level = levelOnPage({
+      isOwner: principal.isOwner,
+      actorId: principal.actorId,
+      grants: listPageGrants(pageId),
+    })
+    if (!canManageInheritance({ level })) refuse('share.inheritance.forbidden')
     if (input.inherit) {
       if (settings.inheritPermissions) {
         return Response.json({ settings, removed: 0 })
