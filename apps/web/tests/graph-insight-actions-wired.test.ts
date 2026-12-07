@@ -1,9 +1,9 @@
 /**
  * The graph insight cards' one action goes somewhere real (spec 05 KNW-208, KNW-1032).
  *
- * Each card carried an action button with no handler: "Open report", "Open the pair" and "Repair
- * links" were all clicks that did nothing, on a panel whose other controls (dismiss, quiet mode,
- * both exports) worked. The three destinations already existed in the app, so nothing here rebuilds
+ * Each card carried an action button with no handler: the report, the pair and the repair were all
+ * clicks that did nothing, on a panel whose other controls (dismiss, quiet mode, both exports)
+ * worked. The labels below come from the catalog, so a reworded button changes the test with it. The three destinations already existed in the app, so nothing here rebuilds
  * them: a report opens in the graph metrics panel, a pair opens in the common context panel, and the
  * repair is a link to the link index in developer settings.
  *
@@ -20,6 +20,7 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { InsightCard } from '@learning-hub/core/knowledge-graph/insights'
 import { GraphInsightsPanelView } from '../src/components/pages/GraphInsightsPanel'
+import { copy } from './support/copy'
 
 const WEB = pathResolve(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (rel: string): string => readFileSync(join(WEB, rel), 'utf8')
@@ -38,7 +39,7 @@ const card = (over: Partial<InsightCard> = {}): InsightCard => ({
   surface: 'page-panel',
   stale: false,
   computedAt: 1_800_000_000_000,
-  params: { title: 'Hub', in: 6, out: 3, number: 9 },
+  params: { title: 'fixture-hub', in: 6, out: 3, number: 9 },
   ...over,
 })
 
@@ -57,7 +58,8 @@ const render = (cards: InsightCard[]) =>
 describe('a graph insight card action', () => {
   it('renders a report action as a button that can be clicked', () => {
     const html = render([card()])
-    expect(html).toMatch(/<button[^>]*>Open report<\/button>/)
+    const label = copy('insight.action.open-report')
+    expect(html).toMatch(new RegExp(`<button[^>]*>${label}</button>`))
     // A button, not a link: the report opens on this page, in the metrics panel.
     expect(html).not.toContain('href="/settings/developer"')
   })
@@ -70,10 +72,11 @@ describe('a graph insight card action', () => {
         textKey: 'insight.broken-link',
         numberKey: 'insight.broken-link.number',
         actionKey: 'insight.action.open-repair',
-        params: { title: 'Notes', number: 2 },
+        params: { title: 'fixture-notes', number: 2 },
       }),
     ])
-    expect(html).toMatch(/<a[^>]*href="\/settings\/developer"[^>]*>Repair links<\/a>/)
+    const label = copy('insight.action.open-repair')
+    expect(html).toMatch(new RegExp(`<a[^>]*href="/settings/developer"[^>]*>${label}</a>`))
   })
 
   it('renders the pair action as a button, with the dismiss beside it', () => {
@@ -87,8 +90,8 @@ describe('a graph insight card action', () => {
         params: { other: 'p2', number: 4 },
       }),
     ])
-    expect(html).toContain('Open the pair')
-    expect(html).toContain('Dismiss')
+    expect(html).toContain(copy('insight.action.open-pair'))
+    expect(html).toContain(copy('insight.action.dismiss'))
   })
 })
 
