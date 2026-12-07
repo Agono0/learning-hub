@@ -491,6 +491,7 @@ export async function land({
   tokenFile,
   repo,
   dryRun = false,
+  attempts = 3,
   allowDraft = false,
   reconciled = '',
   landerOverride = '',
@@ -538,13 +539,13 @@ export async function land({
   let commit = ''
   let pushed = ''
   let regenerated = []
-  const attempts = []
+  const attemptLog = []
   let landedOnAttempt = 0
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
     if (attempt > 1) {
       fetchRefs()
       ;({ mainSha, headSha } = readShas())
-      log(`attempt ${attempt} of 3: rebuilding onto main ${mainSha.slice(0, 10)}`)
+      log(`attempt ${attempt} of ${attempts}: rebuilding onto main ${mainSha.slice(0, 10)}`)
     }
     try {
     assertBaseIsCurrent({ repo, mainSha, headSha, reconciled, log })
@@ -630,21 +631,21 @@ export async function land({
     } catch (err) {
       // Only a race is worth another attempt. A refusal about the tree - a stale artefact that would
       // not regenerate, a lost line, a red gate - is a finding about the branch and is thrown as is.
-      const raced = /main moved|main is at .*expected|expected .*main is at/i.test(err.message)
-      attempts.push({ attempt, main: mainSha.slice(0, 10), refused: err.message.slice(0, 200) })
-      if (!raced || attempt === 3) {
-        if (attempts.length > 1) {
-          log(`landing stopped after ${attempts.length} attempt(s):`)
-          for (const a of attempts) log(`  attempt ${a.attempt} on main ${a.main}: ${a.refused}`)
+      const raced = /main moved|main is at .*expected|expected .*main is at|cannot lock ref|is at [0-9a-f]+ but expected/i.test(err.message)
+      attemptLog.push({ attempt, main: mainSha.slice(0, 10), refused: err.message.slice(0, 200) })
+      if (!raced || attempt === attempts) {
+        if (attemptLog.length > 1) {
+          log(`landing stopped after ${attemptLog.length} attempt(s):`)
+          for (const a of attemptLog) log(`  attempt ${a.attempt} on main ${a.main}: ${a.refused}`)
         }
         throw err
       }
-      log(`attempt ${attempt} of 3 refused for traffic: ${err.message.slice(0, 160)}`)
+      log(`attempt ${attempt} of ${attempts} refused for traffic: ${err.message.slice(0, 160)}`)
     }
   }
   if (!landedOnAttempt) throw new Error('landing did not complete an attempt')
   if (landedOnAttempt > 1) {
-    log(`landed on attempt ${landedOnAttempt} of 3; main moved between attempts: ${attempts.map((a) => a.main).join(' -> ')}`)
+    log(`landed on attempt ${landedOnAttempt} of ${attempts}; main moved between attempts: ${attemptLog.map((a) => a.main).join(' -> ')}`)
   }
 
   // Post-landing, on what the remote now holds rather than on what was written here. Everything
@@ -718,11 +719,13 @@ if (isMain) {
   const repo = repoIndex >= 0 ? argv[repoIndex + 1] : git(['rev-parse', '--show-toplevel'], { cwd: process.cwd() })
   const reconciledIndex = argv.indexOf('--reconciled')
   const reconciled = reconciledIndex >= 0 ? (argv[reconciledIndex + 1] ?? '') : ''
+  const attemptsIndex = argv.indexOf('--attempts')
+  const attempts = attemptsIndex >= 0 ? Number(argv[attemptsIndex + 1]) || 3 : 3
   const landerIndex = argv.indexOf('--lander-override')
   const landerOverride = landerIndex >= 0 ? (argv[landerIndex + 1] ?? '') : ''
   if (!number) {
     console.error(
-      'usage: node scripts/land.mjs <pr-number> [--dry-run] [--allow-draft] [--token-file PATH] [--repo-dir PATH] [--reconciled "<what you did>"] [--lander-override "<why this copy differs>"]',
+      'usage: node scripts/land.mjs <pr-number> [--dry-run] [--allow-draft] [--attempts N] [--token-file PATH] [--repo-dir PATH] [--reconciled "<what you did>"] [--lander-override "<why this copy differs>"]',
     )
     process.exit(2)
   }
@@ -733,6 +736,7 @@ if (isMain) {
       tokenFile,
       repo,
       dryRun: argv.includes('--dry-run'),
+      attempts,
       allowDraft: argv.includes('--allow-draft'),
       reconciled,
       landerOverride,
