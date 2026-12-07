@@ -249,6 +249,16 @@ export function CardBrowser() {
 
   const rows = page.data?.cards ?? []
   const visible = rows.map((row) => String(row.id))
+  // The server clamps a page size it will not serve and echoes the one it used, so paging follows
+  // the page that actually came back rather than the number the reader typed (#2796).
+  const servedPageSize = page.data?.pageSize ?? pageSize
+  // A floor total is a lower bound, so the end is only known when the answer is exact, or when a
+  // page came back short.
+  const hasNextPage = page.data
+    ? page.data.totalIsFloor
+      ? rows.length >= servedPageSize
+      : page.data.total > nextOffset(offset, servedPageSize)
+    : false
   /** Selected cards that are not on this page, so a selection is never silently bigger than it looks. */
   const hiddenSelected = hiddenSelectedCount(selection.ids, visible)
   // The confirm said "1 card" and named nothing, so at 390 a person tapping Suspend could not tell
@@ -986,7 +996,7 @@ export function CardBrowser() {
         <button
           className="btn-ghost"
           disabled={offset === 0}
-          onClick={() => setOffset(previousOffset(offset, page.data?.pageSize ?? pageSize))}
+          onClick={() => setOffset(previousOffset(offset, servedPageSize))}
           // The glyph is the whole visible label, so a screen reader had nothing but "‹" to announce.
           aria-label={t('cards.browser.pagePrev')}
         >
@@ -994,8 +1004,11 @@ export function CardBrowser() {
         </button>
         <button
           className="btn-ghost"
-          disabled={(page.data?.total ?? 0) <= nextOffset(offset, page.data?.pageSize ?? pageSize)}
-          onClick={() => setOffset(nextOffset(offset, page.data?.pageSize ?? pageSize))}
+          // The bound is computed above from the page that came back: a floor total says nothing
+          // about where the end is, so a full page keeps Next open instead of stranding the rows
+          // past the number the read happened to reach (#2796).
+          disabled={!hasNextPage}
+          onClick={() => setOffset(nextOffset(offset, servedPageSize))}
           aria-label={t('cards.browser.pageNext')}
         >
           ›
