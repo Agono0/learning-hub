@@ -158,7 +158,7 @@ export function DatabaseCalendar({
   // two lines and clips the rest; the day panel and the row page carry the whole title.
   const eventLink = (event: CalendarEvent) => (
     <a
-      className="block min-h-8 max-h-14 overflow-hidden rounded border border-neutral-300 px-1 py-1 text-xs underline dark:border-neutral-600"
+      className="flex min-h-11 max-h-14 items-center overflow-hidden rounded border border-neutral-300 px-1 py-1 text-xs underline dark:border-neutral-600"
       href={`/p?pageId=${encodeURIComponent(event.row.pageId)}`}
     >
       <bdi className="line-clamp-2 break-words">

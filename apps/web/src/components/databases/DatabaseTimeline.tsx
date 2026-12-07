@@ -148,7 +148,7 @@ export function DatabaseTimeline({
   }
   const eventLink = (event: TimelineEvent) => (
     <a
-      className="block min-h-9 truncate px-2 py-1 text-sm underline"
+      className="flex min-h-11 items-center truncate px-2 py-1 text-sm underline"
       href={`/p?pageId=${encodeURIComponent(event.row.pageId)}`}
     >
       <bdi>{event.row.title || t('database.timeline.untitled')}</bdi>
@@ -324,13 +324,20 @@ export function DatabaseTimeline({
                 >
                   <div className="relative min-w-[760px]">
                     <div className="sticky top-0 z-10 h-16 border-b bg-neutral-50 dark:bg-neutral-950">
-                      {ticks.map((date) => (
+                      {ticks.map((date, index) => (
+                        // The last tick sits at 100%, where a label drawn from its left edge runs
+                        // out of the panel. It anchors to the right edge instead, so the label the
+                        // axis ends on is readable.
                         <span
                           key={date}
                           className="absolute top-2 max-w-28 border-s px-1 text-xs"
-                          style={{
-                            left: `${(100 * (civilStamp(date) - civilStamp(focus))) / (civilStamp(until) - civilStamp(focus))}%`,
-                          }}
+                          style={
+                            index === ticks.length - 1
+                              ? { right: 0 }
+                              : {
+                                  left: `${(100 * (civilStamp(date) - civilStamp(focus))) / (civilStamp(until) - civilStamp(focus))}%`,
+                                }
+                          }
                         >
                           {label(date)}
                         </span>
