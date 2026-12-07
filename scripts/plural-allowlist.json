@@ -941,6 +941,8 @@
   "synthesis.accepted": "a name, id, path, title or label substituted into the sentence; no counted noun",
   "synthesis.shared": "a list of names; no counted noun",
   "taskspanels.addbar-suggestions": "the argument is the kind of suggestion, not a number; the English plural noun after it is what the shape rule reads",
+  "taskspanels.summary.projectFallback": "a name, id, path, title or label substituted into the sentence; no counted noun",
+  "taskspanels.summary.taskFallback": "a name, id, path, title or label substituted into the sentence; no counted noun",
   "template.action.refused": "free text, a reason or an error message substituted into the sentence; no counted noun",
   "template.action.startedReview": "a name, id, channel or label substituted into the sentence; no counted noun",
   "template.bind.bound": "a name, id, channel or label substituted into the sentence; no counted noun",
