@@ -79,6 +79,8 @@ import {
   workspaceRoles,
   workspaceSettings,
   workspaceSlugRedirects,
+  workspaceSuspensions,
+  workspaceLegalHolds,
   workspaces,
   accessGrants,
 } from '../schema'
@@ -361,6 +363,7 @@ export function changeWorkspaceSlug(
     )
     const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
     if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
+    assertDeletionMayStart(tx as unknown as LearningHubDB, input.workspaceId)
     const decision = decideSlugChange({
       createdAt: ws.createdAt,
       priorChanges: ws.slugChangeCount,
@@ -1160,6 +1163,37 @@ export function setWorkspaceSetting(
 
 // ─── Workspace delete (ADX-006, WCR-004) ────────────────────────────────────
 
+/**
+ * Suspension and legal hold are the two states that freeze deletion (SUS-001 rule 7, SUS-002): the
+ * delete path waits for reactivation, and a hold freezes deletion outright. The admin surface asks
+ * `workspaceRules()` before it offers the button, but the repo's two delete steps answered only
+ * their own scheduling rules, so a suspended or held workspace could be scheduled and confirmed by
+ * anything that called them directly (#5885). Read here rather than through `workspace-rules.ts`,
+ * which imports this file.
+ */
+function assertDeletionMayStart(db: LearningHubDB, workspaceId: string): void {
+  const hold = db
+    .select()
+    .from(workspaceLegalHolds)
+    .where(eq(workspaceLegalHolds.workspaceId, workspaceId))
+    .get()
+  if (hold) {
+    throw new ValidationError(
+      'A legal hold freezes deletion for this workspace. It has to be lifted before a delete can start.',
+    )
+  }
+  const suspension = db
+    .select()
+    .from(workspaceSuspensions)
+    .where(eq(workspaceSuspensions.workspaceId, workspaceId))
+    .get()
+  if (suspension) {
+    throw new ValidationError(
+      'This workspace is suspended, so deletion cannot start. It waits for reactivation.',
+    )
+  }
+}
+
 export function scheduleWorkspaceDelete(
   input: { workspaceId: string; actorId: string; typedName: string },
   opts: { db?: LearningHubDB; now?: string } = {},
@@ -1268,6 +1302,7 @@ export function confirmWorkspaceDelete(
   const now = opts.now ?? new Date().toISOString()
   return withTransaction((tx) => {
     const actor = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.actorId)
+    assertDeletionMayStart(tx as unknown as LearningHubDB, input.workspaceId)
     const row = tx
       .select()
       .from(workspaceDeletions)

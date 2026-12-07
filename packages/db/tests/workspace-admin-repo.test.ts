@@ -20,7 +20,8 @@ import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { eq } from 'drizzle-orm'
 import { isWorkspaceEmpty } from '@learning-hub/core/workspace'
-import { workspaceDomains } from '../src/schema'
+import { workspaceDomains, workspaceLegalHolds } from '../src/schema'
+import { suspendByOwnerRequest } from '../src/repos/workspace-rules'
 import {
   acceptInvite,
   cancelWorkspaceDelete,
@@ -699,5 +700,58 @@ describe('custom roles and domains (ADX-002, INV-004)', () => {
       via: 'domain',
       domain: 'team.com',
     })
+  })
+})
+
+describe('suspension and legal hold freeze deletion (#5885)', () => {
+  it('refuses to schedule a delete for a suspended workspace', () => {
+    const { created, owner } = setup()
+    const invite = createInvite(
+      { workspaceId: created.workspaceId, actorId: owner.id, email: 's@x.com', role: 'viewer' },
+      { db, now: NOW },
+    )
+    acceptInvite(
+      { token: invite.token, signedInEmail: 's@x.com', acceptedBy: 's@x.com' },
+      { db, now: NOW },
+    )
+    suspendByOwnerRequest({ workspaceId: created.workspaceId, actorId: owner.id }, { db, now: NOW })
+    expect(() =>
+      scheduleWorkspaceDelete(
+        { workspaceId: created.workspaceId, actorId: owner.id, typedName: 'Team' },
+        { db, now: NOW },
+      ),
+    ).toThrow(/suspended/)
+  })
+
+  it('refuses to confirm a delete while a legal hold is in place', () => {
+    const { created, owner } = setup()
+    const invite = createInvite(
+      { workspaceId: created.workspaceId, actorId: owner.id, email: 'h@x.com', role: 'viewer' },
+      { db, now: NOW },
+    )
+    acceptInvite(
+      { token: invite.token, signedInEmail: 'h@x.com', acceptedBy: 'h@x.com' },
+      { db, now: NOW },
+    )
+    scheduleWorkspaceDelete(
+      { workspaceId: created.workspaceId, actorId: owner.id, typedName: 'Team' },
+      { db, now: NOW },
+    )
+    db.insert(workspaceLegalHolds)
+      .values({
+        workspaceId: created.workspaceId,
+        authorityRef: 'case-1',
+        endsAtMs: null,
+        openEnded: true,
+        sinceMs: Date.parse(NOW),
+        setBy: owner.id,
+      })
+      .run()
+    expect(() =>
+      confirmWorkspaceDelete(
+        { workspaceId: created.workspaceId, actorId: owner.id, freshConfirmation: true },
+        { db, now: '2026-03-01T12:00:00.000Z' },
+      ),
+    ).toThrow(/legal hold/i)
   })
 })
