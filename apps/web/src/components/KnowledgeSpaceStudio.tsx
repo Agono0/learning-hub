@@ -114,7 +114,7 @@ export function KnowledgeSpaceStudio() {
   }
 
   const activeStructure = spaces.find((s) => s.domainId === selectedDomainId) || spaces[0]
-  const currentItem = activeStructure?.domainItems.find(
+  const currentItem = activeStructure?.domainItems?.find(
     (i) => i.id === session?.nextSuggestedItemId,
   )
 
@@ -176,7 +176,7 @@ export function KnowledgeSpaceStudio() {
         session={session}
         diagnosis={diagnosis}
         domainTitle={activeStructure?.title}
-        totalDomainItems={activeStructure?.domainItems.length ?? 6}
+        totalDomainItems={activeStructure?.domainItems?.length ?? 6}
       />
 
       {/* Domain Selection Bar */}
@@ -424,8 +424,8 @@ export function KnowledgeSpaceStudio() {
               </p>
 
               <div className="space-y-2 max-h-72 overflow-y-auto pe-1">
-                {activeStructure?.states.map((st) => {
-                  const prob = session?.stateProbabilities[st.stateId] ?? 0
+                {activeStructure?.states?.map((st) => {
+                  const prob = session?.stateProbabilities?.[st.stateId] ?? 0
                   const pct = Math.round(prob * 100)
                   const isMostLikely = session?.mostLikelyStateId === st.stateId
 
@@ -472,7 +472,7 @@ export function KnowledgeSpaceStudio() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {activeStructure?.domainItems.map((item) => (
+            {activeStructure?.domainItems?.map((item) => (
               <div key={item.id} className="panel-inset p-4 space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <h5 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
@@ -515,7 +515,7 @@ export function KnowledgeSpaceStudio() {
                 Well-Graded Learning Space Lattices
               </h4>
               <p className="text-xs text-neutral-500">
-                {activeStructure?.states.length} valid states • Closed under union & intersection
+                {activeStructure?.states?.length ?? 0} valid states • Closed under union & intersection
               </p>
             </div>
             <Badge tone="success">Well-Graded: True</Badge>
@@ -533,7 +533,7 @@ export function KnowledgeSpaceStudio() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-200/60 dark:divide-neutral-800">
-                {activeStructure?.states.map((st) => {
+                {activeStructure?.states?.map((st) => {
                   const isCurrent = session?.mostLikelyStateId === st.stateId
                   return (
                     <tr
@@ -548,7 +548,7 @@ export function KnowledgeSpaceStudio() {
                         {st.itemIds.slice(0, 2).join(', ') || '∅'}
                       </td>
                       <td className="py-2.5 px-3 text-teal-700 dark:text-teal-400 font-medium">
-                        {activeStructure.domainItems
+                        {(activeStructure?.domainItems ?? [])
                           .filter((i) => !st.itemIds.includes(i.id))
                           .slice(0, 2)
                           .map((i) => i.id)

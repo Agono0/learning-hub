@@ -927,20 +927,20 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
     : ''
 
   // ── Closed sitting: the result the server recorded ───────────────────────
-  const finalScore: PaperScore | null = result?.attempt.score ?? sitting.attempt.score
+  const finalScore: PaperScore | null = result?.attempt?.score ?? sitting.attempt.score
   const closed = !running
 
   if (closed) {
     const bandName = result
       ? arabicUi
-        ? (result.attempt.bandNameAr ?? result.attempt.bandNameEn)
-        : (result.attempt.bandNameEn ?? result.attempt.bandNameAr)
+        ? (result.attempt?.bandNameAr ?? result.attempt?.bandNameEn)
+        : (result.attempt?.bandNameEn ?? result.attempt?.bandNameAr)
       : arabicUi
         ? (sitting.attempt.bandNameAr ?? sitting.attempt.bandNameEn)
         : (sitting.attempt.bandNameEn ?? sitting.attempt.bandNameAr)
-    const passed = result ? result.attempt.passed : sitting.attempt.passed
+    const passed = result ? result.attempt?.passed : sitting.attempt.passed
     const percent = finalScore ? Math.round(finalScore.fraction * 100) : 0
-    const late = result?.excludedCardIds.length ?? 0
+    const late = result?.excludedCardIds?.length ?? 0
     const perSection = finalScore?.perSection ?? []
 
     return (
