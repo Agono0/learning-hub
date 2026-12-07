@@ -29,6 +29,10 @@ const rule = (name: string) => ({
 })
 beforeAll(async () => {
   seatWorkspace('w')
+  // The empty-index case is about a workspace with no rules, not about a workspace the caller never
+  // joined: an id with no row behind it is refused by `requireSeat` (403), which is the guard
+  // working, so this id is seated like every other id the lane names.
+  seatWorkspace('empty')
   H = routes({
     auto: await import('@/server/handlers/automations/route'),
     enable: await import('@/server/handlers/automations/[id]/enable/route'),
