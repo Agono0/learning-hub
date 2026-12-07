@@ -11,7 +11,10 @@
  * next one still runs, because one bad workspace must not stop the sweep for the rest.
  *
  * The rest of PGS-004 rule 5 - asset reclaim and the `page.purged` / `page.restored` events - is not
- * here. Those are their own change; this file only makes the purge run on a schedule.
+ * in this file, and does not need to be: the reclaim and both events live in the store
+ * (`packages/db/src/repos/pages.ts`, `purgeStoredPageOperations` and `changeStoredPageTree`), so the
+ * scheduled sweep and the on-list purge emit the same events and reclaim the same assets. This file
+ * only decides when the purge runs.
  */
 import { listPageWorkspaces, purgeExpiredStoredPageTrash } from '@learning-hub/db'
 

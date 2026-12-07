@@ -30,6 +30,7 @@ import {
 import { getDb, type LearningHubDB } from '../client'
 import { reclaimBlobsForHashes } from './orphan-blobs'
 import { filesOnlyPurgedPagesNamed, retireFileRows } from './page-purge-assets'
+import { appendEvent } from './webhooks'
 import { assertScopeHeld, scopeHeld } from './scope-guard'
 import {
   pageSearchIndex,
@@ -296,6 +297,23 @@ export function purgeStoredPageOperations(
   // After the commit: the blob reclaim owns its own transaction and the byte deletion, so a purge
   // that failed above leaves every byte where it was.
   reclaimBlobsForHashes(hashes, db)
+  // PGS-004 rule 5 names this event and nothing emitted it (#3844). One event per purge, carrying
+  // every operation the call took: emptying a trash of two hundred deletions is one purge, and two
+  // hundred events would describe the same fact once each. Emitted after the commit, so a listener
+  // that reads the tree sees the pages gone rather than mid-delete.
+  appendEvent(
+    {
+      workspaceId,
+      type: 'page.purged',
+      data: {
+        operationIds: [...ops],
+        pageIds: ids,
+        pages: ids.length,
+        filesRetired: hashes.length,
+      },
+    },
+    db,
+  )
   return ids
 }
 
@@ -812,7 +830,7 @@ export function changeStoredPageTree(
     | { kind: 'restore' },
   db: LearningHubDB = getDb(),
 ) {
-  return withTransaction((tx) => {
+  const result = withTransaction((tx) => {
     const handle = tx as unknown as LearningHubDB,
       pages = pageMap(handle, workspaceId)
     const change =
@@ -838,6 +856,20 @@ export function changeStoredPageTree(
       missingParentId: 'missingParentId' in change ? change.missingParentId : null,
     }
   }, db)
+  // PGS-004 rule 5 names `page.restored` and no restore path emitted it (#3844). This function is
+  // the one restore path - the trash route, the content-restore plan, a daily note and a note-system
+  // restore all arrive here - so the event is emitted once, here, after the commit, rather than in
+  // each caller that would have to remember.
+  if (action.kind === 'restore')
+    appendEvent(
+      {
+        workspaceId,
+        type: 'page.restored',
+        data: { pageId: result.page.id, title: result.page.title, kind: result.page.kind },
+      },
+      db,
+    )
+  return result
 }
 
 /** Archive changes only the metadata listing state. Bodies, aliases, shares and descendants stay. */
