@@ -32,7 +32,6 @@ export const ar = {
   'form.sendBlocked': 'يتوفر الإرسال بعد رفع كل الملفات. أعد المحاولة أو أزل الملف الذي فشل.',
   'form.honeypotLabel': 'اتركه فارغًا',
   'form.madeWith': 'صُنع بـ',
-  'form.madeWithLink': 'Learning HUB',
   'form.tooManyTries': 'محاولات كثيرة. انتظر قليلًا ثم أرسل مرة أخرى.',
   'form.sendFailed': 'تعذّر إرسال النموذج. إجاباتك ما زالت هنا، حاول مرة أخرى.',
   'form.noScriptLink': 'السكربتات متوقفة. افتح نسخة النموذج التي تعمل بدونها.',
@@ -60,7 +59,7 @@ export const ar = {
   'form.timedStartFailed': 'تعذّر بدء الساعة. تحقق من الاتصال وأعد المحاولة.',
   'form.refusal.tooLarge': 'حجم هذا الملف أكبر من {size}.',
   'form.refusal.tooMany':
-    'يمكنك إرفاق {count, plural, zero {صفر ملف} one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف} كحد أقصى.}',
+    'يمكنك إرفاق {count, plural, zero {صفر ملف} one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}} كحد أقصى.',
   'form.refusal.typeNotAccepted': 'نوع هذا الملف غير مقبول. استخدم {types}.',
   'form.refusal.markup': 'ملفات صفحات الويب وSVG غير مقبولة.',
   'form.refusal.mismatch': 'الملف لا يطابق نوعه.',

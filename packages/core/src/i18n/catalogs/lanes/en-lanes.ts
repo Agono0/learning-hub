@@ -172,6 +172,7 @@ import { en as en_l22_account_deletion } from './l22-account-deletion'
 import { en as en_l23_original_ideas } from './l23-original-ideas'
 import { en as en_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I'
 import { en as en_l26_timezone } from './l26-timezone'
+import { en as en_l29_published_form } from './l29-published-form'
 import { en as en_l3_design_marketplace } from './l3-design-marketplace'
 import { en as en_l3_designer_settings } from './l3-designer-settings'
 import { en as en_l3_page_designer_layout } from './l3-page-designer-layout'
@@ -492,6 +493,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l23_original_ideas,
   en_l24_exam_profiles_S6_I,
   en_l26_timezone,
+  en_l29_published_form,
   en_l3_design_marketplace,
   en_l3_designer_settings,
   en_l3_page_designer_layout,

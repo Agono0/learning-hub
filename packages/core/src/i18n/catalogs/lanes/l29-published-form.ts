@@ -36,7 +36,6 @@ export const en = {
   'form.sendBlocked': 'Send is available when every file is uploaded. Retry or remove a failed file.',
   'form.honeypotLabel': 'Leave this empty',
   'form.madeWith': 'Made with',
-  'form.madeWithLink': 'Learning HUB',
   'form.tooManyTries': 'Too many tries. Wait a moment and send again.',
   'form.sendFailed': 'The form could not be sent. Your answers are still here, try again.',
   'form.noScriptLink': 'Scripts are off. Open the version of this form that works without them.',

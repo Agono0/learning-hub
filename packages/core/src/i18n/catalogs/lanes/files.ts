@@ -173,6 +173,7 @@ import { en as en_l22_account_deletion } from './l22-account-deletion'
 import { en as en_l23_original_ideas } from './l23-original-ideas'
 import { en as en_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I'
 import { en as en_l26_timezone } from './l26-timezone'
+import { en as en_l29_published_form } from './l29-published-form'
 import { en as en_l3_design_marketplace } from './l3-design-marketplace'
 import { en as en_l3_designer_settings } from './l3-designer-settings'
 import { en as en_l3_page_designer_layout } from './l3-page-designer-layout'
@@ -491,6 +492,7 @@ import { ar as ar_l22_account_deletion } from './l22-account-deletion.ar'
 import { ar as ar_l23_original_ideas } from './l23-original-ideas.ar'
 import { ar as ar_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I.ar'
 import { ar as ar_l26_timezone } from './l26-timezone.ar'
+import { ar as ar_l29_published_form } from './l29-published-form.ar'
 import { ar as ar_l3_design_marketplace } from './l3-design-marketplace.ar'
 import { ar as ar_l3_designer_settings } from './l3-designer-settings.ar'
 import { ar as ar_l3_page_designer_layout } from './l3-page-designer-layout.ar'
@@ -820,6 +822,7 @@ export const LANE_FILES: Record<
   'l23-original-ideas': { en: en_l23_original_ideas, ar: ar_l23_original_ideas },
   'l24-exam-profiles-S6-I': { en: en_l24_exam_profiles_S6_I, ar: ar_l24_exam_profiles_S6_I },
   'l26-timezone': { en: en_l26_timezone, ar: ar_l26_timezone },
+  'l29-published-form': { en: en_l29_published_form, ar: ar_l29_published_form },
   'l3-design-marketplace': { en: en_l3_design_marketplace, ar: ar_l3_design_marketplace },
   'l3-designer-settings': { en: en_l3_designer_settings, ar: ar_l3_designer_settings },
   'l3-page-designer-layout': { en: en_l3_page_designer_layout, ar: ar_l3_page_designer_layout },

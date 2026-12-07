@@ -175,6 +175,7 @@ export const LANE_LOADERS = {
   'l23-original-ideas': () => import('./l23-original-ideas'),
   'l24-exam-profiles-S6-I': () => import('./l24-exam-profiles-S6-I'),
   'l26-timezone': () => import('./l26-timezone'),
+  'l29-published-form': () => import('./l29-published-form'),
   'l3-design-marketplace': () => import('./l3-design-marketplace'),
   'l3-designer-settings': () => import('./l3-designer-settings'),
   'l3-page-designer-layout': () => import('./l3-page-designer-layout'),

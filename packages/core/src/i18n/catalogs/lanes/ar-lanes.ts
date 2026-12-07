@@ -171,6 +171,7 @@ import { ar as ar_l22_account_deletion } from './l22-account-deletion.ar'
 import { ar as ar_l23_original_ideas } from './l23-original-ideas.ar'
 import { ar as ar_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I.ar'
 import { ar as ar_l26_timezone } from './l26-timezone.ar'
+import { ar as ar_l29_published_form } from './l29-published-form.ar'
 import { ar as ar_l3_design_marketplace } from './l3-design-marketplace.ar'
 import { ar as ar_l3_designer_settings } from './l3-designer-settings.ar'
 import { ar as ar_l3_page_designer_layout } from './l3-page-designer-layout.ar'
@@ -491,6 +492,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l23_original_ideas,
   ar_l24_exam_profiles_S6_I,
   ar_l26_timezone,
+  ar_l29_published_form,
   ar_l3_design_marketplace,
   ar_l3_designer_settings,
   ar_l3_page_designer_layout,
