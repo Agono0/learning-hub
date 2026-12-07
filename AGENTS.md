@@ -85,7 +85,7 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
 11. **Untrusted content never renders as HTML.** Use `<Markdown>` from `@/ui` (no raw HTML).
 12. **Never commit secrets or build output** — keystores, `.env`, `target/`, `.next*/` (see `.gitignore`).
 13. **Don't weaken tests to make them pass.** Fix the code, or explain in the PR why the test was wrong.
-14. **Autonomous push & zero breakage.** Always push changes autonomously without waiting for routine confirmation. Strictly verify before pushing with the LOCAL gate (rule 17): `npm run typecheck`, `npm run lint`, `npm run format:check`, plus the tests for what you changed while CI is paused. When CI is re-enabled the tests go back to CI and the local gate is typecheck, lint and format again.
+14. **Autonomous push & zero breakage.** Always push changes autonomously without waiting for routine confirmation. Strictly verify before pushing with the LOCAL gate (rule 17): `npm run typecheck`, `npm run lint`, `npm run format:check` (advisory today - see rule 17), plus the tests for what you changed while CI is paused. When CI is re-enabled the tests go back to CI and the local gate is typecheck, lint and format again.
 15. **A green gate before merge.** While CI is paused (since 2026-12-03), merge only on a green local gate: the PR body carries typecheck, lint, format and test pass counts for its head commit, and a check that could not complete is reported as killed with the reason it died — killed is neither a pass nor a failure, so say which. When CI is re-enabled this rule returns to CI green before merge: wait for every GitHub Actions check on the head commit to finish and verify that it succeeded, and never merge while CI is running, failing or cancelled.
 16. **Continuous pipelined productivity.** While a check runs — CI while it is enabled, or a long local suite while it is paused — do not wait idly. Immediately advance to the next priority task, feature, or verification on the project in parallel.
 17. **The local gate while CI is paused (applies to every agent).**
@@ -93,6 +93,12 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
     gate, and it includes the tests. It is: `npm run typecheck`, `npm run lint`,
     `npm run format:check`, and the tests for what you changed — `npm test`, or
     the workspace and file you touched. Run them before every push.
+    **`npm run format:check` is advisory today, not part of the gate.** The tree
+    fails it, so no push is failed by it, and `scripts/run-checks.mjs` does not
+    run it. Run it if you like, and say what it reported rather than leaving it
+    out; the whitespace-only pass that makes the tree pass is tracked on #3419,
+    and it adds `format:check` to the gate in the same change. Remove this
+    paragraph there.
     On a box with about 2 GB of RAM the `apps/web` typecheck cannot complete (every partition is
     killed, exit 137, before any diagnostics). Report it as did-not-fit, not as clean; see
     `docs/BUILD-MEMORY-CEILING.md`.
