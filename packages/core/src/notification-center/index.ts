@@ -20,7 +20,6 @@
  * inspectable, never hidden.
  */
 
-import { z } from 'zod'
 import { localDayKey } from '../streaks'
 import { isQuietHours } from '../reminders'
 
@@ -298,53 +297,136 @@ export const REMINDER_KIND_TO_CHANNEL = {
 /* Prefs schema — persisted as JSON in user_settings.notification_prefs */
 /* ------------------------------------------------------------------ */
 
-const HHMM = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Must be HH:MM (24-hour)')
+const HHMM_RE = /^([01]\d|2[0-3]):[0-5]\d$/
 
-export const notificationChannelPrefSchema = z.object({
-  enabled: z.boolean(),
+/** One channel's delivery preference. Was `notificationChannelPrefSchema`. */
+export interface NotificationChannelPref {
+  enabled: boolean
   /** Deliver through the OS (true) or keep it in-app (false). */
-  viaOs: z.boolean(),
-})
+  viaOs: boolean
+}
 
-export type NotificationChannelPref = z.infer<typeof notificationChannelPrefSchema>
+/** Persisted notification policy. Was `notificationPrefsSchema`. */
+export interface NotificationPrefs {
+  masterEnabled: boolean
+  channels: Record<string, NotificationChannelPref>
+  quietHours: { enabled: boolean; start: string; end: string }
+  channelHours: Record<string, { start: string; end: string }>
+  dailyCap: number
+  doNotDisturbUntil: string | null
+  digest: { frequency: 'off' | 'hourly' | 'daily'; hour: number }
+}
 
-export const notificationPrefsSchema = z.object({
-  /** Master switch — off means the app never contacts the OS for anything. */
-  masterEnabled: z.boolean().default(true),
-  channels: z.record(z.string(), notificationChannelPrefSchema).default({}),
-  quietHours: z
-    .object({
-      enabled: z.boolean().default(true),
-      start: HHMM.default('22:00'),
-      end: HHMM.default('08:00'),
-    })
-    // NOTE: the default spells out every field — a bare `.default({})` in zod 3
-    // bypasses the inner defaults and would yield `{}` (found by tests).
-    .default({ enabled: true, start: '22:00', end: '08:00' }),
-  /**
-   * Optional allowed-hours window per channel (NTF-006). It only narrows the
-   * day: the global quiet hours still apply on top of it.
-   */
-  channelHours: z.record(z.string(), z.object({ start: HHMM, end: HHMM })).default({}),
-  /** Max OS notifications per calendar day, across all channels. */
-  dailyCap: z.number().int().min(1).max(30).default(8),
-  /** ISO timestamp: while now < until, suppress everything (one-click silence). */
-  doNotDisturbUntil: z
-    .string()
-    .refine((v) => Number.isFinite(new Date(v).getTime()), 'Must be an ISO timestamp')
-    .nullable()
-    .default(null),
-  /** The collaboration digest (spec 09 COL-039): off until the person turns it on. */
-  digest: z
-    .object({
-      frequency: z.enum(['off', 'hourly', 'daily']).default('off'),
-      /** Local hour a daily digest lands at. */
-      hour: z.number().int().min(0).max(23).default(9),
-    })
-    .default({ frequency: 'off', hour: 9 }),
-})
+const DIGEST_FREQUENCIES = ['off', 'hourly', 'daily'] as const
 
-export type NotificationPrefs = z.infer<typeof notificationPrefsSchema>
+const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+
+const isIntIn = (v: unknown, lo: number, hi: number): v is number =>
+  typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi
+
+const isHHMM = (v: unknown): v is string => typeof v === 'string' && HHMM_RE.test(v)
+
+function parseChannelPrefValue(v: unknown): NotificationChannelPref | null {
+  if (!isPlainObject(v)) return null
+  if (typeof v.enabled !== 'boolean' || typeof v.viaOs !== 'boolean') return null
+  return { enabled: v.enabled, viaOs: v.viaOs }
+}
+
+function parseChannelPrefsValue(v: unknown): Record<string, NotificationChannelPref> | null {
+  if (!isPlainObject(v)) return null
+  const out: Record<string, NotificationChannelPref> = {}
+  for (const [id, raw] of Object.entries(v)) {
+    const pref = parseChannelPrefValue(raw)
+    if (!pref) return null
+    out[id] = pref
+  }
+  return out
+}
+
+function parseQuietHoursValue(v: unknown): NotificationPrefs['quietHours'] | null {
+  if (v === undefined) return { enabled: true, start: '22:00', end: '08:00' }
+  if (!isPlainObject(v)) return null
+  const enabled = v.enabled === undefined ? true : v.enabled
+  const start = v.start === undefined ? '22:00' : v.start
+  const end = v.end === undefined ? '08:00' : v.end
+  if (typeof enabled !== 'boolean' || !isHHMM(start) || !isHHMM(end)) return null
+  return { enabled, start, end }
+}
+
+function parseChannelHoursValue(v: unknown): Record<string, { start: string; end: string }> | null {
+  if (v === undefined) return {}
+  if (!isPlainObject(v)) return null
+  const out: Record<string, { start: string; end: string }> = {}
+  for (const [id, raw] of Object.entries(v)) {
+    if (!isPlainObject(raw) || !isHHMM(raw.start) || !isHHMM(raw.end)) return null
+    out[id] = { start: raw.start, end: raw.end }
+  }
+  return out
+}
+
+function parseDigestValue(v: unknown): NotificationPrefs['digest'] | null {
+  if (v === undefined) return { frequency: 'off', hour: 9 }
+  if (!isPlainObject(v)) return null
+  const frequency = v.frequency === undefined ? 'off' : v.frequency
+  const hour = v.hour === undefined ? 9 : v.hour
+  if (typeof frequency !== 'string') return null
+  if (!(DIGEST_FREQUENCIES as readonly string[]).includes(frequency)) return null
+  if (!isIntIn(hour, 0, 23)) return null
+  return { frequency: frequency as NotificationPrefs['digest']['frequency'], hour }
+}
+
+/**
+ * Validate stored prefs. Returns null exactly where `safeParse` used to fail,
+ * and applies the same defaults the schema applied, so callers see one shape.
+ */
+export function parseNotificationPrefsValue(raw: unknown): NotificationPrefs | null {
+  if (!isPlainObject(raw)) return null
+  const masterEnabled = raw.masterEnabled === undefined ? true : raw.masterEnabled
+  if (typeof masterEnabled !== 'boolean') return null
+  const channels = parseChannelPrefsValue(raw.channels === undefined ? {} : raw.channels)
+  const quietHours = parseQuietHoursValue(raw.quietHours)
+  const channelHours = parseChannelHoursValue(raw.channelHours)
+  const digest = parseDigestValue(raw.digest)
+  const dailyCap = raw.dailyCap === undefined ? 8 : raw.dailyCap
+  if (!isIntIn(dailyCap, 1, 30)) return null
+  const dnd = raw.doNotDisturbUntil === undefined ? null : raw.doNotDisturbUntil
+  if (dnd !== null && (typeof dnd !== 'string' || !Number.isFinite(new Date(dnd).getTime())))
+    return null
+  if (!channels || !quietHours || !channelHours || !digest) return null
+  return {
+    masterEnabled,
+    channels,
+    quietHours,
+    channelHours,
+    dailyCap,
+    doNotDisturbUntil: dnd,
+    digest,
+  }
+}
+
+/**
+ * Compatibility shim for the two call sites that used the zod schema:
+ * `defaultNotificationPrefs` in this file, and the notifications prefs route.
+ * `tests/notification-prefs-differential.test.ts` pins it against the schema
+ * it replaced, field by field.
+ */
+export const notificationPrefsSchema = {
+  parse(raw: unknown): NotificationPrefs {
+    const value = parseNotificationPrefsValue(raw)
+    if (!value) throw new Error('invalid notification prefs')
+    return value
+  },
+  safeParse(raw: unknown) {
+    const value = parseNotificationPrefsValue(raw)
+    return value
+      ? { success: true as const, data: value }
+      : {
+          success: false as const,
+          error: { issues: [{ path: [] as string[], message: 'invalid notification prefs' }] },
+        }
+  },
+}
 
 /** Build the default prefs from the catalog (single source of truth). */
 export function defaultNotificationPrefs(): NotificationPrefs {
@@ -538,21 +620,69 @@ export function localDayBoundsIso(
 /* Append-only delivery ledger row shape (history feed / search).      */
 /* ------------------------------------------------------------------ */
 
-export const notificationLogEntrySchema = z.object({
+export interface NotificationLogEntry {
   /**
-   * The ledger row's own id, when the row came from the database. Optional because the schema also
-   * validates entries a caller builds before writing them, and those have no id yet. The history
-   * feed keys its rows on it, so a row that arrives while the panel is open animates once and the
-   * rows already on screen do not.
+   * The ledger row's own id, when the row came from the database. Optional because the shape also
+   * validates entries a caller builds before writing them, and those have no id yet.
    */
-  id: z.number().int().nonnegative().optional(),
-  channel: z.enum(NOTIFICATION_CHANNEL_IDS),
-  title: z.string().min(1).max(200),
-  body: z.string().max(500).default(''),
-  actionUrl: z.string().max(500).nullable().default(null),
-  decision: z.enum(DELIVERY_DECISIONS),
+  id?: number
+  channel: NotificationChannelId
+  title: string
+  body: string
+  actionUrl: string | null
+  decision: DeliveryDecision
   /** ISO instant of the decision. */
-  createdAt: z.string(),
-})
+  createdAt: string
+}
 
-export type NotificationLogEntry = z.infer<typeof notificationLogEntrySchema>
+/** Validate one ledger row. Returns null where `safeParse` used to fail. */
+export function parseNotificationLogEntryValue(raw: unknown): NotificationLogEntry | null {
+  if (!isPlainObject(raw)) return null
+  const id = raw.id
+  if (id !== undefined && !(typeof id === 'number' && Number.isInteger(id) && id >= 0)) return null
+  if (
+    typeof raw.channel !== 'string' ||
+    !(NOTIFICATION_CHANNEL_IDS as readonly string[]).includes(raw.channel)
+  )
+    return null
+  if (
+    typeof raw.decision !== 'string' ||
+    !(DELIVERY_DECISIONS as readonly string[]).includes(raw.decision)
+  )
+    return null
+  const title = raw.title
+  if (typeof title !== 'string' || title.length < 1 || title.length > 200) return null
+  const body = raw.body === undefined ? '' : raw.body
+  if (typeof body !== 'string' || body.length > 500) return null
+  const actionUrl = raw.actionUrl === undefined ? null : raw.actionUrl
+  if (actionUrl !== null && (typeof actionUrl !== 'string' || actionUrl.length > 500)) return null
+  if (typeof raw.createdAt !== 'string') return null
+  const out: NotificationLogEntry = {
+    channel: raw.channel as NotificationChannelId,
+    title,
+    body,
+    actionUrl,
+    decision: raw.decision as DeliveryDecision,
+    createdAt: raw.createdAt,
+  }
+  if (id !== undefined) out.id = id
+  return out
+}
+
+/** Compatibility shim for callers that used the zod schema's two methods. */
+export const notificationLogEntrySchema = {
+  parse(raw: unknown): NotificationLogEntry {
+    const value = parseNotificationLogEntryValue(raw)
+    if (!value) throw new Error('invalid notification log entry')
+    return value
+  },
+  safeParse(raw: unknown) {
+    const value = parseNotificationLogEntryValue(raw)
+    return value
+      ? { success: true as const, data: value }
+      : {
+          success: false as const,
+          error: { issues: [{ path: [] as string[], message: 'invalid notification log entry' }] },
+        }
+  },
+}
