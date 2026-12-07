@@ -64,7 +64,7 @@ async function room(name: string) {
     await H.workspaces.POST(req('workspaces', 'POST', owner(), { action: 'create', name }))
   ).json()
   const scope = `workspaceId=${workspace.id}`
-  const make = async (title: string, markdown = 'One', parentId?: string) =>
+  const make = async (title: string, markdown = 'Fixture body text', parentId?: string) =>
     (
       await (
         await H.pages.POST(req(`pages?${scope}`, 'POST', owner(), { title, markdown, parentId }))
@@ -172,10 +172,10 @@ async function pair(name: string) {
   const r = await room(name)
   const folder = await r.make('Folder A')
   const other = await r.make('Folder B')
-  const a = await r.make('Alpha', 'One', folder.id)
-  const a2 = await r.make('Alpha two', 'One', folder.id)
-  const b = await r.make('Beta', 'One', other.id)
-  const b2 = await r.make('Beta two', 'One', other.id)
+  const a = await r.make('Alpha', 'Fixture body text', folder.id)
+  const a2 = await r.make('Alpha two', 'Fixture body text', folder.id)
+  const b = await r.make('Bravo', 'Fixture body text', other.id)
+  const b2 = await r.make('Bravo two', 'Fixture body text', other.id)
   const middle = await r.make('Middle')
   const write = (id: string, markdown: string) =>
     H.detail.PATCH(req(`pages/${id}?${r.scope}`, 'PATCH', owner(), { markdown }), ctx(id))
@@ -225,7 +225,7 @@ it('syntheses: accept and dismiss answer 404 for a page the member cannot reach,
 })
 
 it('templates: save-from-page answers 404 for a hidden page, saves nothing, and works on a reachable one (5722)', async () => {
-  const r = await room('Templates')
+  const r = await room('Save from page')
   const save = (pageId: string) =>
     H.templates.POST(
       req(`templates?${r.scope}`, 'POST', asEditor(), {
