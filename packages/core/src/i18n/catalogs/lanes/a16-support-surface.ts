@@ -151,6 +151,7 @@ export const en: Record<string, string> = {
   'support.case.noExcerpt': 'The file is kept whole. No excerpt is stored beside it.',
 
   'support.error.load': 'The check could not run just now. Nothing was sent.',
+  'support.error.copy': 'Could not copy the check. Select it above and copy it yourself.',
   'support.bundle.sections': 'Sections',
   'support.crash.sample':
     'The preview uses a sample event and a sample stack line, so you can see what the filter does.',

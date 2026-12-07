@@ -85,6 +85,9 @@ export function SupportPanel({ locale }: { locale?: string }) {
 
   const [states, setStates] = useState<Record<string, SelfCheckState> | null>(null)
   const [copied, setCopied] = useState(false)
+  // Its own flag: a copy that failed is not the bundle, the crash preview or the log failing, and
+  // it must not borrow their sentence - that one says the check could not run (#5661).
+  const [copyFailed, setCopyFailed] = useState(false)
   const [included, setIncluded] = useState<string[]>([...BUNDLE_SECTIONS])
   const [includeTitles, setIncludeTitles] = useState(false)
   const [bundle, setBundle] = useState<BundleAnswer | null>(null)
@@ -139,9 +142,10 @@ export function SupportPanel({ locale }: { locale?: string }) {
     try {
       await navigator.clipboard.writeText(selfCheckText({ states }))
       setCopied(true)
+      setCopyFailed(false)
     } catch {
       setCopied(false)
-      setFailed(true)
+      setCopyFailed(true)
     }
   }, [states])
 
@@ -228,6 +232,11 @@ export function SupportPanel({ locale }: { locale?: string }) {
             </span>
           ) : null}
         </div>
+        {copyFailed ? (
+          <p role="alert" className="text-xs text-danger">
+            {t('support.error.copy')}
+          </p>
+        ) : null}
         {check ? (
           <>
             <dl

@@ -21,6 +21,7 @@ registerLaneCatalogs({
     "transport.prompt.show": "Show prompt",
     "transport.promptLabel": "Prompt to copy",
     "transport.replyLabel": "Reply from your chatbot",
+    "transport.retry": "Try again",
     "transport.schema": "Expected reply shape:",
     "transport.title": "Prompt transport — {title}",
     "transport.validate": "Validate & use",
