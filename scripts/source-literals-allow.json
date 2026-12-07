@@ -38,10 +38,5 @@
     "file": "apps/web/src/components/workspace-admin/WorkspaceAdminConsole.tsx",
     "text": ": writeFailureText(error, 'failure.what.newName'),",
     "reason": "An object property whose value is a call: the catalog key is the argument, not copy. The heuristic reads the property and its call as prose because of the colon and the comma."
-  },
-  {
-    "file": "apps/web/src/server/handlers/self-explanation/cards/route.ts",
-    "text": "Self Explanation",
-    "reason": "A stored data value, not copy: this is the name the export writes into the decks row on first use, and the deck list later renders the name from that row, not from this constant. A server route cannot render it through t() without freezing one language into the user's own data, so it cannot carry a catalog key."
   }
 ]

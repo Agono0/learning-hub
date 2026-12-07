@@ -15,6 +15,7 @@ import Link from 'next/link'
  */
 import { DeckExportToggle } from '@/components/decks/DeckExportToggle'
 import type { DeckOptions } from '@learning-hub/core/deck-options/index'
+import { systemDeckNameKey } from '@learning-hub/core/cards/deck-system-names'
 import { useStoredSetting } from '@/lib/settings-store'
 import { dayPlaceholder, displayDay, readTypedDay } from '@/lib/day-field'
 import { VacationSwitch } from '@/components/decks/VacationSwitch'
@@ -413,7 +414,17 @@ export default function DecksPage() {
     onError: () => setPauseNote(t('l11b.pause.endFailed')),
   })
 
-  const deckName = (id: number) => decks.data?.decks?.find((d) => d.id === id)?.name ?? `deck ${id}`
+  /**
+   * A deck the app created for a studio stores an id; the name a person reads comes from the
+   * catalog, so the same row is "Self Explanation" in English and its own name in Arabic. A deck
+   * the learner named has no key and is shown exactly as they typed it.
+   */
+  const deckLabel = (name: string) => {
+    const key = systemDeckNameKey(name)
+    return key ? t(key) : name
+  }
+  const deckName = (id: number) =>
+    deckLabel(decks.data?.decks?.find((d) => d.id === id)?.name ?? `deck ${id}`)
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ['cards'] })
     void qc.invalidateQueries({ queryKey: queryKeys.decks })
@@ -606,7 +617,7 @@ export default function DecksPage() {
                     className={`me-1.5 inline-block h-2.5 w-2.5 rounded-full ${deckColorChip(d.color)}`}
                   />
                 ) : null}
-                {d.emoji} {d.name}
+                {d.emoji} {deckLabel(d.name)}
                 <span className="ms-2 text-xs text-tertiary">
                   <bdi dir="ltr">
                     {d.due}/{d.total}
