@@ -1,4 +1,5 @@
 'use client'
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useState } from 'react'
 import { apiGet } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
@@ -75,7 +76,7 @@ export interface GraphMetricsPayload {
   crossPairs: { a: string; b: string; shared: number }[]
 }
 
-const pct = (v: number) => `${Math.round(v * 100)}%`
+const pct = (v: number) => `${formatAppPercent(v)}`
 
 export type GraphReportKind = 'bridges' | 'orphans' | 'pairs' | 'broken-links'
 
@@ -107,7 +108,10 @@ export function GraphReportView({
   t?: Translate
 }) {
   return (
-    <div className="mt-3 rounded-xl border border-neutral-300/60 p-3 dark:border-neutral-600/60">
+    <div
+      data-testid="graph-report"
+      className="mt-3 rounded-xl border border-neutral-300/60 p-3 dark:border-neutral-600/60"
+    >
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-xs font-medium">{t(`report.${report.kind}`)}</h3>
         <button type="button" className="min-h-9 text-xs underline" onClick={onClose}>
@@ -315,10 +319,16 @@ export function GraphMetricsView({
 export function GraphMetricsPanel({
   workspaceId = '',
   onOpenPage,
+  requestedReport = null,
   t,
 }: {
   workspaceId?: string
   onOpenPage?: (pageId: string) => void
+  /**
+   * A report another panel asked for, for example a graph insight card's action. Each request is a
+   * new object, so asking for the same report twice opens it again.
+   */
+  requestedReport?: { kind: GraphReportKind; at: number } | null
   t?: Translate
 }) {
   const translate = t ?? t0
@@ -340,6 +350,13 @@ export function GraphMetricsPanel({
     void load()
   }, [load])
 
+  // The report renders below the metrics, which is a long panel: without this the action that asked
+  // for it would look like it did nothing.
+  useEffect(() => {
+    if (!report) return
+    document.querySelector('[data-testid="graph-report"]')?.scrollIntoView({ block: 'start' })
+  }, [report])
+
   const openReport = useCallback(
     async (kind: GraphReportKind) => {
       if (!workspaceId) return
@@ -352,6 +369,13 @@ export function GraphMetricsPanel({
     },
     [workspaceId],
   )
+
+  // A request from another panel opens that report here. Declared after `openReport` so the effect
+  // runs against the callback it calls.
+  useEffect(() => {
+    if (!requestedReport) return
+    void openReport(requestedReport.kind)
+  }, [requestedReport, openReport])
 
   if (failed)
     return (

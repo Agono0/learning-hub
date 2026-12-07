@@ -10,6 +10,6 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l2-pages-graph": {
-    "share.inheritance.restore.confirm": "Restore inheritance and change {count} rows?",
+    "share.inheritance.restore.confirm": "Restore inheritance and change {count, plural, zero {no rows} one {# row} two {# rows} few {# rows} many {# rows} other {# rows}}?",
   },
 })

@@ -8,7 +8,9 @@
  * dialog and the render.
  */
 export const en: Record<string, string> = {
+  'publish.privateCountNone': 'No blocks are marked private',
   'publish.open': 'Publish',
+  'publish.shareFirst': 'Share first',
   'publish.title': 'Publish to the web',
   'publish.close': 'Close',
   'publish.loading': 'Loading the publish settings',
@@ -51,10 +53,6 @@ export const en: Record<string, string> = {
   'publish.refusal.link_not_public':
     'Turn on "Anyone with the link" in Share first. Publishing needs the right to share the page.',
   'publish.refusal.page_locked': 'This page is locked. Unlock it to publish it.',
-  'publish.refusal.children_choice_required':
-    'Choose whether the pages inside this one publish too.',
-  'publish.refusal.not_published': 'This page is not published.',
-  'publish.refusal.invalid_expiry': 'That date is in the past. Choose a later date.',
   'publish.reader.empty': 'Nothing on this page is public yet.',
   'publish.reader.children': 'Pages inside this one',
   'publish.reader.gone': 'This page is not available',

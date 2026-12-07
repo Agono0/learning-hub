@@ -133,6 +133,7 @@ import { pageAliasesMigration } from './711-page-aliases'
 import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
+import { planImportSourceUidMigration } from './724-plan-import-source-uid'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
 import { accountDeletionMigration } from './723-account-deletion'
 import { courseOwnerMigration } from './726-course-owner'
@@ -148,6 +149,7 @@ import { templateUpdatesMigration } from './722-template-updates-change-log-and-
 import { inviteAcceptedIdentityMigration } from './725-invite-accepted-identity'
 import { sourceTrashWorkspaceMigration } from './728-source-trash-workspace'
 import { databaseTemplatesMigration } from './745-database-templates'
+import { guildMembersUniqueAliasMigration } from './747-guild-members-unique-alias'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -232,6 +234,9 @@ import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
 import { studySessionsMigration } from './325-study-sessions'
 import { studySessionEditsMigration } from './326-study-session-edits'
+import { studySessionBreakMinutesMigration } from './746-study-session-break-minutes'
+import { focusSessionProtocolMigration } from './748-focus-session-protocol'
+import { actorPreferencesMigration } from './749-actor-preferences'
 import { captureAutoTagPatternsMigration } from './327-capture-auto-tag-patterns'
 import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
 import { oneTimeSecretsMigration } from './329-one-time-secrets'
@@ -459,6 +464,7 @@ import { settingsSyncWritesMigration } from './696-settings-sync-writes'
 import { databasePropertyConversionsMigration } from './671-database-property-conversions'
 import { announcementDeliveryMigration } from './735-announcement-delivery'
 import { readingInboxMigration } from './720-reading-inbox'
+import { readingQueueWorkspaceUrlKeyMigration } from './751-reading-queue-workspace-url-key'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1041,6 +1047,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // Account deletion: requests, runs, pauses and the audit row (spec 22.17). Number 723,
   // provisional: the lanes in flight took 717 to 722.
   accountDeletionMigration,
+  // The UID an imported plan block came from, allocated to #3742. Number 724, from the ledger.
+  planImportSourceUidMigration,
   // Who accepted a workspace invite, from what the server knew (issue #3934). Number 730, provisional:
   // three nullable columns and a backfill that marks what it cannot resolve instead of guessing.
   inviteAcceptedIdentityMigration,
@@ -1083,6 +1091,25 @@ export const MIGRATIONS: readonly Migration[] = [
   // reserved for this lane, but 720 and 722 landed on main while it was open, so the ledger's next
   // free number above main's 744 is what it takes.
   databaseTemplatesMigration,
+  // The break length a study session was run at. Number 746, from the ledger: 727 collided with
+  // main's xp-dedupe, so this head renumbered and the ledger row is the claim.
+  studySessionBreakMinutesMigration,
+  // One guild per person, kept by the database (issue #3954). Number 747: 729 collided with
+  // main while this was open, so it renumbers to main's next free number. It refuses to run
+  // while two rows share an alias, names them, and leaves the choice of survivor to a human;
+  // then it makes the alias unique. Exact alias, matching every repo's comparison.
+  guildMembersUniqueAliasMigration,
+  // The pre-session phone protocol a focus session began with (#2311). Number 748: one nullable
+  // JSON column on `focus_sessions`, so the five toggles on /focus record instead of storing
+  // nothing. Nothing gates on it and no earlier row is backfilled.
+  focusSessionProtocolMigration,
+  // Per-actor preferences: theme, haptics and the collapsed sidebar groups in their own table, so a
+  // member session can carry them without touching the install-wide `user_settings` row that holds
+  // the owner's AI key. Number 749, the ledger's next free number. The backfill copies the owner's
+  // three values in and is idempotent (`ON CONFLICT DO NOTHING`).
+  actorPreferencesMigration,
+  // Make duplicate URL keys unique within, not across, workspace inboxes.
+  readingQueueWorkspaceUrlKeyMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -10,15 +10,22 @@
  * A surface is a directory holding a `*-lanes.ts` manifest (see scripts/check-surface-lanes.mjs),
  * and its subtree until a nested manifest takes over.
  *
- *   tsx scripts/gen-surface-catalogs.mjs           # write
+ *   tsx scripts/gen-surface-catalogs.mjs           # write, and say how many it rewrote
  *   tsx scripts/gen-surface-catalogs.mjs --check   # exit 1 when a committed subset is stale
  *
  *   bun run gen:surface-catalogs            # write
  *   bun run check:surface-catalogs          # exit 1 when a committed subset is stale
  *
  * Run it through `tsx`, like the other catalog scripts: it imports LANE_FILES from the TypeScript
- * catalog, which plain node cannot resolve. `check:surface-catalogs` is part of `check:i18n`, so CI
- * proves the committed subsets under src/ui/lane-catalogs/subsets are current.
+ * catalog, which plain node cannot resolve. `check:surface-catalogs` is the npm script for
+ * `--check` and it is listed in `scripts/run-checks.mjs`, so the runner fails on a stale subset
+ * under src/ui/lane-catalogs/subsets.
+ *
+ * That sentence used to claim `check:surface-catalogs` was part of `check:i18n` and that CI proved
+ * the committed subsets current. It was not and CI did not: no package script named it, so twelve
+ * stale subsets accumulated behind a gate that was described in this header and never applied. A
+ * comment describing a guard that does not run is worse than no comment, because it stops the next
+ * reader from looking.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
@@ -146,12 +153,19 @@ ${pairs}
 
 const check = process.argv.includes('--check')
 const stale = []
+// A write run reports what it actually rewrote, not what it looked at. Every run regenerates all
+// subsets in memory, so "wrote 484 subset(s)" was printed whether or not a byte changed, and that
+// line read as evidence of 484 changed files when the diff had none. A subset whose text already
+// matches is not written and is not counted.
+const rewritten = []
 for (const [path, text] of written) {
   if (check) {
     if (!existsSync(path) || readFileSync(path, 'utf8') !== text) stale.push(relative(root, path))
   } else {
+    if (existsSync(path) && readFileSync(path, 'utf8') === text) continue
     mkdirSync(dirname(path), { recursive: true })
     writeFileSync(path, text)
+    rewritten.push(relative(root, path))
   }
 }
 if (check) {
@@ -163,5 +177,5 @@ if (check) {
   console.log(`surface catalogs: ${written.size} subset(s) current`)
   process.exit(0)
 }
-const keys = [...written.values()].reduce((n, t) => n + (t.match(/: "/g) ?? []).length, 0)
-console.log(`surface catalogs: wrote ${written.size} subset(s), ${keys} key(s)`)
+console.log(`surface catalogs: ${written.size} subset(s) current, ${rewritten.length} rewritten`)
+for (const p of rewritten) console.log(`  ${p}`)

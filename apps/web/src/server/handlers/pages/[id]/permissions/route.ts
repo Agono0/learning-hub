@@ -10,11 +10,11 @@
 import { z } from 'zod'
 import {
   getPagePermissionSettings,
-  grantPrincipalNames,
   listPageGrants,
   removePageGrant,
   setPageInheritance,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/page-permissions'
+import { grantPrincipalNames } from '@learning-hub/db/repos/workspace-grants'
 import {
   brokenBadge,
   brokenLine,

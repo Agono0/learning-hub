@@ -278,6 +278,7 @@ export function CommentsInbox() {
             {rows.map((row, i) => (
               <MotionItem key={row.threadId} index={i}>
                 <Link
+                  prefetch={false}
                   href={pageLink(row.pageId)}
                   onClick={() => markRead(row)}
                   data-testid={`inbox-row-${row.threadId}`}

@@ -8,6 +8,7 @@
  * The Arabic keeps labels short and reads the prose the way an Egyptian user would say it.
  */
 export const en: Record<string, string> = {
+  'a14.hand.authoringTools': 'Authoring tools',
   'a14.hand.title': 'Hand marks',
   'a14.hand.intro':
     'The automatic checks read words, not meaning. Here you can overrule them on a course you are editing. Your value is kept next to the automatic one, and nothing in the course file changes.',
@@ -19,7 +20,8 @@ export const en: Record<string, string> = {
     'Open the course authoring page, paste or import a course, then come back here.',
   'a14.hand.empty.action': 'Go to course authoring',
   'a14.hand.error.title': 'This course could not be read',
-  'a14.hand.error.more': '{count} more problems not shown.',
+  'a14.hand.error.more':
+    'There {count, plural, zero {are no more problems} one {is # more problem} two {are # more problems} few {are # more problems} many {are # more problems} other {are # more problems}} not shown.',
   'a14.hand.copyFailed': 'Copying the marks failed. Try again.',
   'a14.hand.saveFailed':
     'Your browser blocked saving. Your marks work on this page but will be lost when you leave.',
@@ -27,7 +29,6 @@ export const en: Record<string, string> = {
   'a14.hand.computed': 'Automatic',
   'a14.hand.byHand': 'By hand',
   'a14.hand.clear': 'Clear',
-  'a14.hand.note': 'Why (optional)',
   'a14.hand.noteLimit': 'Up to {max} characters.',
   'a14.hand.issues.title': '{count, plural, one {# mark needs a look} other {# marks need a look}}',
   'a14.hand.issue.stale-exercise': 'That exercise is no longer in the course. The mark is ignored.',
@@ -66,7 +67,6 @@ export const en: Record<string, string> = {
   'a14.hand.slug.hint':
     'A slug is the short name a lesson or module is known by. Changing it changes the key learner progress is stored under.',
   'a14.hand.slug.field': 'Slug for {title}',
-  'a14.hand.slug.free': 'Free',
   'a14.hand.slug.suggest': 'Use "{slug}"',
   'a14.hand.slug.problem.empty': 'The slug is empty.',
   'a14.hand.slug.problem.too-long': 'The slug is too long.',
@@ -76,7 +76,6 @@ export const en: Record<string, string> = {
   'a14.hand.slug.problem.taken': 'Another item already uses this slug.',
   'a14.hand.slug.renameLearners':
     'Learners already have progress under "{from}". Renaming it to "{to}" will not carry that progress over.',
-  'a14.hand.slug.renameNone': '"{from}" will become "{to}".',
   'a14.hand.plan.title': 'Plan from time estimates',
   'a14.hand.plan.hint':
     'Lays the lessons you have not finished into study days, in course order. A lesson with no time uses a guess from its content size.',

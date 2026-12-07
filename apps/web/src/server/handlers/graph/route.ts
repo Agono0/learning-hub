@@ -7,21 +7,19 @@
  * the course mind map (M5).
  */
 import { queryId } from '@/lib/query-params'
-import { eq } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
+import { db } from '@learning-hub/db/client'
+import { listIdeaLinks } from '@learning-hub/db/repos/ideas'
+import { cards, noteLinks, notes } from '@learning-hub/db/schema/01-content'
 import {
-  db,
-  cards,
   courses,
-  ideas,
   lessonProgress,
   lessons,
-  listIdeaLinks,
-  noteLinks,
-  notes,
   skillEdges,
   skills,
   units,
-} from '@learning-hub/db'
+} from '@learning-hub/db/schema/04-curriculum'
+import { ideas } from '@learning-hub/db/schema/05-human-systems'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -38,7 +36,7 @@ interface GraphNode {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const courseId = queryId(new URL(req.url).searchParams, 'courseId')
   if (courseId !== null) {
     return courseMindMap(courseId)
@@ -87,11 +85,13 @@ async function courseMindMap(courseId: number) {
   }
   // the skills those lessons teach (course-scoped subgraph)
   if (skillIds.size > 0) {
-    const skillRows = await db.select().from(skills)
+    // Only the skills these lessons teach, not the whole catalog filtered in JS.
+    const skillRows = await db
+      .select({ id: skills.id, name: skills.name })
+      .from(skills)
+      .where(inArray(skills.id, [...skillIds]))
     for (const s of skillRows) {
-      if (skillIds.has(s.id)) {
-        nodes.push({ id: `skill:${s.id}`, kind: 'skill', label: s.name, refId: s.id })
-      }
+      nodes.push({ id: `skill:${s.id}`, kind: 'skill', label: s.name, refId: s.id })
     }
   }
   const nodeIds = new Set(nodes.map((n) => n.id))

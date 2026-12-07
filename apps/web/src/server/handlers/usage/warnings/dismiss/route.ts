@@ -4,7 +4,7 @@
  * later still shows, because a bigger number is new information.
  */
 import { z } from 'zod'
-import { dismissWarning } from '@learning-hub/db'
+import { dismissWarning } from '@learning-hub/db/repos/plan-lifecycle'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -15,7 +15,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   if (body.share >= 1) {
     throw new ApiError(400, 'the at-limit state is not dismissible; only approach warnings are')

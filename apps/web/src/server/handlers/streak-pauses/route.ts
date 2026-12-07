@@ -6,8 +6,8 @@
  * so an ended pause can come back.
  */
 import { z } from 'zod'
-import { dayKeyInZone, isValidZone } from '@learning-hub/core'
-import { addPause, listPauses, removePause, restorePause } from '@learning-hub/db'
+import { dayKeyInZone, isValidZone } from '@learning-hub/core/time-prefs/zone'
+import { addPause, listPauses, removePause, restorePause } from '@learning-hub/db/repos/time-prefs'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -22,12 +22,12 @@ const addSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ ok: true, pauses: listPauses() })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, addSchema)
   if (!isValidZone(body.zone)) throw new ApiError(400, 'Unknown time zone')
   const today = dayKeyInZone(new Date(), body.zone, body.dayStartHour)
@@ -37,14 +37,14 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const id = Number(new URL(req.url).searchParams.get('id'))
   if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'id is required')
   return Response.json({ ok: removePause(id), pauses: listPauses() })
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, restoreSchema)
   const restored = restorePause(body.id)
   return Response.json({ ok: restored, pauses: listPauses() }, { status: restored ? 200 : 404 })

@@ -49,6 +49,7 @@ export const MEMBERS = [
   'check:gate-map',
   'check:gate-map:test',
   'check:parses',
+  'check:schema-ddl',
   'check:dupe-keys',
   'check:dupbind',
   'check:stray-python',
@@ -80,6 +81,21 @@ export const MEMBERS = [
   // lang="en", and nine translator shapes it must not report as defects.
   'check:a11y-labels:test',
   'check:surface-lanes',
+  // The subset half of the same question: a surface ships only the keys its committed subset
+  // under src/ui/lane-catalogs/subsets carries, and a missing key is a raw key on screen.
+  // gen-surface-catalogs --check has exited 1 on a stale subset since it shipped and no script
+  // named it, so twelve stale subsets accumulated across seven landings - including one made
+  // stale by a copy change alone. This is the entry that makes that drift fail a build.
+  'check:surface-catalogs',
+  // The write half of the same drift. gen-surface-manifests has taken --check since it shipped
+  // (it derives every *-lanes.ts from the surface's own files and exits 1 when the committed array
+  // differs), but no script named that mode, so the only thing that ran the generator was a human
+  // running it in write mode - which is how 39 unrelated manifests got rewritten in one pass
+  // (#3925). check:surface-lane-manifests asserts the same derivation through vitest; this is the
+  // generator's own verdict, and it is the one that fails a build when the two disagree.
+  'check:surface-manifests',
+  // Check declared and registered lanes against the surface graph, not only key coverage.
+  'check:surface-lane-manifests',
   // check-surface-lanes checks each surface's manifest; this checks what the surface actually
   // registers, the half that was unguarded. The script shipped without an npm script, so nothing
   // ran it: seven findings sat in the tree, six of them one harness entry filling the English
@@ -101,6 +117,7 @@ export const MEMBERS = [
   'check:client-graph',
   'check:shim-exports',
   'check:touch-targets',
+  'check:touch-targets:test',
   'check:route-bytes',
   // The gate's own unit cases. They sat in NOT_IN_RUNNER under "covered by check:tooling
   // (route-bytes-domains) and check:route-bytes", and neither covered them: check:tooling runs
@@ -108,6 +125,12 @@ export const MEMBERS = [
   // gate rather than its cases. One case was red on main behind that sentence.
   'test:route-bytes',
   'check:workflow-routing',
+  // The workflow files' shape check shipped with its unit cases in check:tooling and no runner
+  // entry, so a build never ran it; the guard below named it instead. It passes on main today.
+  'check:workflow-shape',
+  // The plan files' shape check. Declared in package.json with no runner entry, so a build never
+  // ran it; its nine unit cases pass on main. The guard below named it one name at a time.
+  'check:plan-shape',
   'check:callers',
   'check:spec',
   // The spec-13 manifest is a snapshot of the settings registry, so it goes stale the moment a
@@ -124,6 +147,9 @@ export const MEMBERS = [
   'check:upsert-scope',
   'check:upsert-scope:test',
   'check:migration-order',
+  // The migration registry ids: 446 files, no id problem. Declared in package.json with no runner
+  // entry, so a build never ran it either.
+  'check:migration-ids',
   // Migrations are numbered by hand on separate branches, so two open PRs can claim the same number
   // and no single PR's CI can see it (#3796). The script reads every open PR from the API, so it
   // needs GITHUB_TOKEN: on CI it refuses without one rather than passing quietly, and locally it
@@ -135,6 +161,10 @@ export const MEMBERS = [
   'check:jsx-scope',
   'check:motion-numbers',
   'check:render-manifest',
+  // A lane that vendors a component writes docs/motion/vendored/<lane>.json; this fails on the same
+  // component in two fragments, the same path in two fragments, or a row whose hash is not the file.
+  'check:vendored',
+  'check:vendored:test',
   // Wired from the orphan list. Each was run once and printed a real verdict before it was added.
   'check:assets',
   'check:conflict-markers',
@@ -148,6 +178,10 @@ export const MEMBERS = [
   'check:motion',
   'check:motion-map',
   'check:perf',
+  // The eager-reach budget's own unit case. #4968 added the gate as a runner step and its case
+  // with no membership in either list, so a build never ran the case and the guard in
+  // run-checks.test.mjs was red on main for it. It passes: one case, exit 0.
+  'test:perf-budget',
   'check:plural',
   'check:plural:test',
   // check:plural-calls and its test existed, passed, and were in no list: not a runner step, and
@@ -169,6 +203,13 @@ export const MEMBERS = [
   'typecheck:changed',
   // Guards the list above: a test file under scripts/ that no script or workflow step runs
   // is not coverage. Ten of the thirteen #3224 found are members now, two carry a reason there.
+  // An extensionless import of a file whose extension no resolver tries by default is how one
+  // rename (#4531, lane-loaders .ts -> .mjs) took out four instruments in a day, each reporting
+  // "Could not resolve" from inside a build it could not explain.
+  'check:extensionless-imports',
+  // Its own test, so the gate's failing case is a regression test and not a one-off run: a
+  // planted .mjs-only target has to fail with the finding, and this tree has to pass.
+  'check:extensionless-imports:test',
   'check:unrun-tests',
   // The CI planner and the changed-file helper each shipped a test that nothing ran. Both pass in
   // under two seconds together, so they are members rather than a stated exception.

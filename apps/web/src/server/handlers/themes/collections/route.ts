@@ -6,7 +6,10 @@
  * body says whether it is a personal or a team collection, never who the person is.
  */
 import { z } from 'zod'
-import { createThemeCollection, listThemeCollections } from '@learning-hub/db'
+import {
+  createThemeCollection,
+  listThemeCollections,
+} from '@learning-hub/db/repos/theme-collections'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -35,12 +38,12 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  await requirePrincipal(req)
+  await requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ collections: listThemeCollections() })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = await requirePrincipal(req)
+  const principal = await requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const { ownerKind, ...rest } = body
   const created = createThemeCollection({

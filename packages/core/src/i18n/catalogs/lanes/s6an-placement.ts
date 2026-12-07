@@ -8,7 +8,8 @@
  * orchestra applies once (see SHARED-EDITS-S6-AN.md), so until that lands `t()` returns the key.
  */
 export const en: Record<string, string> = {
-  'placementCheck.meta': '{count} questions, about {minutes} minutes',
+  'placementCheck.meta':
+    '{count, plural, zero {no questions} one {# question} two {# questions} few {# questions} many {# questions} other {# questions}}, about {minutes, plural, zero {# minutes} one {# minute} two {# minutes} few {# minutes} many {# minutes} other {# minutes}}',
   'placementCheck.skipNote':
     'Skipping starts the course at its first lesson. Nothing is saved when you skip.',
   'placementCheck.multiHint': 'Choose every answer that applies.',

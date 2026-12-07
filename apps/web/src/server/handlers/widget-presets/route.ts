@@ -16,7 +16,7 @@ import {
   PresetConflictError,
   PresetValidationError,
   savePreset,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/widget-presets'
 import { readJson, withRoute } from '@/lib/api'
 import { safeMessage } from '@/server/handlers/errors'
 import { requirePrincipal } from '@/lib/auth'
@@ -30,12 +30,12 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ presets: listPresets() })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSchema)
   try {
     return Response.json({ ok: true, preset: savePreset(body) })

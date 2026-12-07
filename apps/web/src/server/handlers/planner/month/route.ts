@@ -7,7 +7,8 @@
  */
 import { z } from 'zod'
 import { monthBounds, rollupMonth, type PeriodDay } from '@learning-hub/core/planner/periods'
-import { listPlannedBlocks, listTimeLogs } from '@learning-hub/db'
+import { listPlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
+import { listTimeLogs } from '@learning-hub/db/repos/tasks'
 import { requirePrincipal } from '@/lib/auth'
 import { readQuery, withRoute } from '@/lib/api'
 
@@ -18,7 +19,7 @@ const querySchema = z.object({
 
 /** GET /api/planner/month */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const { from, to } = monthBounds(q.month)
   const blocks = listPlannedBlocks({ from, to })

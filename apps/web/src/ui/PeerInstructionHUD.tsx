@@ -11,6 +11,7 @@
  * - Peer Discussion Convergence Ratio (DCR)
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import type { PIMetrics } from '@learning-hub/core/peer-instruction'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -94,7 +95,7 @@ export function PeerInstructionHUD({
 
   return (
     <Panel
-      className={`p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4 ${className}`}
+      className={`p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) space-y-4 ${className}`}
     >
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
@@ -156,7 +157,7 @@ export function PeerInstructionHUD({
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-xl font-bold font-mono text-ac-text dark:text-indigo-400">
-              {`${(metrics.mazurPolarizationIndex * 100).toFixed(0)}%`}
+              {`${formatAppPercent(metrics.mazurPolarizationIndex)}`}
             </span>
             <span className="text-11 text-secondary">{t('s57.peerinstructionhud.18')}</span>
           </div>
@@ -171,7 +172,7 @@ export function PeerInstructionHUD({
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-xl font-bold font-mono text-strong">
-              {`${(metrics.peerDiscussionConvergence * 100).toFixed(0)}%`}
+              {`${formatAppPercent(metrics.peerDiscussionConvergence)}`}
             </span>
             <span className="text-11 text-secondary">{t('s57.peerinstructionhud.21')}</span>
           </div>

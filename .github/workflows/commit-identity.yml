@@ -14,6 +14,14 @@ name: Commit identity
 # after it: a wrong author, a wrong committer, a placeholder address, a co-author who is neither the
 # owner nor listed in `scripts/commit-identity.allowed-co-authors.txt`, or a merge commit.
 #
+# It checks exactly `watermark..HEAD`. The watermark moves forward only in a commit that states the
+# reason for the move, and never to turn a red run green: a gate that is red on every push is a gate
+# nobody reads.
+#
+# Identity is the address, not the display name. A commit carrying either of the owner's noreply
+# addresses is his commit whatever name the clone or the tool wrote on it; any other address is
+# refused, under any name.
+#
 # It cannot rewrite anything, and does not try: correcting a commit already on main means rewriting
 # pushed history, which is the owner's decision and has never been given. It reports and fails.
 #

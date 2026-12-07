@@ -28,6 +28,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, EmptyState, Sheet, TextField, useToast } from '@/ui'
+import { useConfirm } from '@/components/ui/use-confirm'
 import './tasks-lane-catalogs'
 
 /** One template as the API returns it. */
@@ -76,6 +77,7 @@ export function TaskTemplatePicker({ onCreated }: { onCreated: () => void }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   const { toast } = useToast()
+  const { ask, confirmDialog } = useConfirm()
 
   const [open, setOpen] = useState(false)
   const [templates, setTemplates] = useState<TemplateRow[] | null>(null)
@@ -107,7 +109,7 @@ export function TaskTemplatePicker({ onCreated }: { onCreated: () => void }) {
     [filling],
   )
 
-  async function useTemplate(): Promise<void> {
+  async function applyTemplate(): Promise<void> {
     if (!filling || busy) return
     setBusy(true)
     setError(null)
@@ -170,6 +172,14 @@ export function TaskTemplatePicker({ onCreated }: { onCreated: () => void }) {
 
   async function removeTemplate(row: TemplateRow): Promise<void> {
     if (busy) return
+    // A template delete is final, so the control names the template and asks first (#5067).
+    const ok = await ask({
+      title: t('pln.templates.deleteTitle', { name: row.titlePattern }),
+      confirmLabel: t('pln.templates.delete'),
+      cancelLabel: t('pln.templates.cancel'),
+      destructive: true,
+    })
+    if (!ok) return
     setBusy(true)
     setError(null)
     try {
@@ -261,7 +271,7 @@ export function TaskTemplatePicker({ onCreated }: { onCreated: () => void }) {
                   type="button"
                   className="min-h-[44px]"
                   disabled={busy}
-                  onClick={() => void useTemplate()}
+                  onClick={() => void applyTemplate()}
                 >
                   {t('pln.templates.createTask')}
                 </Button>
@@ -435,6 +445,7 @@ export function TaskTemplatePicker({ onCreated }: { onCreated: () => void }) {
           )}
         </div>
       </Sheet>
+      {confirmDialog}
     </>
   )
 }

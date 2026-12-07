@@ -6,7 +6,7 @@
  */
 import { z } from 'zod'
 import { searchAnnotations } from '@learning-hub/core/annotations/search'
-import { listAnnotations } from '@learning-hub/db'
+import { listAnnotations } from '@learning-hub/db/repos/annotations'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -16,7 +16,7 @@ const params = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const parsed = params.safeParse(Object.fromEntries(new URL(req.url).searchParams))
   if (!parsed.success) throw new ApiError(400, parsed.error.issues[0]?.message ?? 'invalid query')
   return Response.json({

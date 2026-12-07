@@ -5,7 +5,7 @@
  * disables the pack at the next app start. The listing row is kept either way.
  */
 import { z } from 'zod'
-import { withdrawAudioPack } from '@learning-hub/db'
+import { withdrawAudioPack } from '@learning-hub/db/repos/audio-pack-marketplace'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -13,7 +13,7 @@ const schema = z.object({ packId: z.string().min(1).max(128), safety: z.boolean(
 
 /** POST /api/marketplace/sound-packs/withdraw */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, schema)
   const listing = withdrawAudioPack(body.packId, body.safety)
   if (!listing) return Response.json({ ok: false, error: 'unknown-pack' }, { status: 404 })

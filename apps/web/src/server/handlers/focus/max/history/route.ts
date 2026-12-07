@@ -7,7 +7,7 @@
  * reuse it unchanged.
  */
 import { z } from 'zod'
-import { listMaxFocusExits, listMaxFocusSessions } from '@learning-hub/db'
+import { listMaxFocusExits, listMaxFocusSessions } from '@learning-hub/db/repos/focus-lock'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -16,7 +16,7 @@ const historyQuerySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const query = readQuery(req, historyQuerySchema)
   const sessions = listMaxFocusSessions({ limit: query.limit })
   const exits = listMaxFocusExits({ limit: query.limit })

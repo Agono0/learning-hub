@@ -17,14 +17,14 @@
  * is edited afterwards stops matching and every row after it stops linking.
  */
 import { z } from 'zod'
-import { vaultKeysRepo } from '@learning-hub/db'
+import * as vaultKeysRepo from '@learning-hub/db/repos/vault-keys'
 import {
   SHRED_CONFIRM_WORD,
   shredNotice,
   type ShredScope,
 } from '@learning-hub/core/private-vault/shred'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { runServerShred } from '@/lib/vault-shred-server'
 import {
   parseShredSteps,
@@ -74,7 +74,7 @@ function chainRows() {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'vault.read' })
   const rows = vaultKeysRepo.listShredLog()
   const chain = chainRows()
   return Response.json({
@@ -98,6 +98,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'vault.write')
   const input = await readJson(req, bodySchema)
   try {
     const outcome = await runServerShred(

@@ -66,6 +66,4 @@ export const ar: Record<string, string> = {
   's6ak.grants.unused': 'غير مستخدمة',
   's6ak.grants.approvedBy': 'بموافقة',
   's6ak.grants.expires': 'تنتهي {at}',
-  's6ak.grants.count':
-    '{total, plural, zero {لا منح} one {منحة واحدة} two {منحتان} few {# منح} many {# منحة} other {# منحة}} فُتحت على مساحة العمل هذه.',
 }

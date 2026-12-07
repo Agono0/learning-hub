@@ -3,40 +3,23 @@
  * l23-original-ideas.ts for the contract.
  */
 export const ar: Record<string, string> = {
-  'l23.page.title': 'عرض النص',
-  'l23.page.intro':
-    'أسطح قراءة النص العربي: مقدار التشكيل الذي تظهره البطاقة، وحجم الحركات، وما يستطيع هذا الجهاز عرضه.',
+  'ideas.page.title': 'الأفكار',
+  'ideas.page.subtitle': 'التقط الفكرة واجمعها مع غيرها واستجوبها، ودع الأفكار القديمة تعود إلى السطح من تلقاء نفسها.',
+  'ideas.capture.placeholder': 'التقط فكرة…',
+  'ideas.empty.title': 'لا أفكار بعد',
+  'ideas.empty.body': 'التقط أول بذرة أعلاه — كل مشروع بدأ فكرة غير مرتبة.',
+  'ideas.tags.label': 'الوسوم',
+  'ideas.tags.clear': 'مسح',
+  'ideas.resurface': 'أعدها إلى السطح',
+  'ideas.brainwriting.title': 'جلسة الكتابة الدماغية',
+  'ideas.brainwriting.topicLabel': 'الموضوع',
+  'ideas.brainwriting.topicPlaceholder': 'الموضوع…',
+  'ideas.brainwriting.linesLabel': 'أفكارك، سطر لكل فكرة',
+  'ideas.brainwriting.linesPlaceholder': 'أفكارك، سطر لكل فكرة…\nسأضيف زوايا مختلفة (بعد إزالة المكرر من أفكارك).',
+  'ideas.brainwriting.roundsLabel': 'جولات 6-3-5 الخاصة بك، فكرة في كل سطر',
+  'ideas.brainwriting.roundsPlaceholder': 'لا روبوت محادثة أيضاً؟ الصق جولات 6-3-5 هنا، فكرة في كل سطر — وتُجرى عليها نفس عملية الدمج وإزالة التكرار.',
+  'ideas.copyClose': 'انسخ وأغلق',
 
-  'l23.vocalization.title': 'كثافة التشكيل',
-  'l23.vocalization.intro':
-    'الكثافة خاصية تربطك أنت بهذه البطاقة، وليست إعدادًا للرزمة كلها. يسجَّل في سجلّك مقدارُ التشكيل الذي راجعتَ عنده.',
-  'l23.vocalization.full': 'تشكيل كامل',
-  'l23.vocalization.core': 'الحركات الأساسية فقط',
-  'l23.vocalization.none': 'بدون تشكيل',
-  'l23.vocalization.sampleCaption': 'بطاقة تجريبية بالكثافة المختارة',
-  'l23.vocalization.coreNote': 'الوضع الأساسي يُبقي فقط الحركات التي تغيّر القراءة.',
-  'l23.vocalization.provisional': 'مقترح',
 
-  'l23.marks.title': 'حركات أكبر',
-  'l23.marks.intro':
-    'كبّر الحركات دون تكبير الصفحة كلها. يزيد ارتفاع السطر ليتسع لها، فلا يُقتطع شيء.',
-  'l23.marks.scale': 'حجم الحركات',
-  'l23.marks.preview': 'عاين أصعب الحالات',
-  'l23.marks.contrastOk': 'لون الحركات واضح على هذه الخلفية.',
-  'l23.marks.contrastFail': 'لون الحركات صعب القراءة على هذه الخلفية. اختر لونًا أغمق.',
-  'l23.marks.clamped': 'هذا الخط لا يستطيع رسم الحركات بهذا الحجم، فقُلِّل الحجم.',
-  'l23.marks.lineHeight': 'يزيد ارتفاع السطر ليتسع للحركات',
 
-  'l23.probe.title': 'ما يستطيع هذا الجهاز عرضه',
-  'l23.probe.intro':
-    'فحص لمرة واحدة لقدرات النص على هذا الجهاز. إن غابت قدرة منها، ينتقل التطبيق إلى بديل موثّق.',
-  'l23.probe.rerun': 'أعد الفحص',
-  'l23.probe.runtime': 'بيئة التشغيل',
-  'l23.probe.state.supported': 'مدعومة',
-  'l23.probe.state.missing': 'غائبة',
-  'l23.probe.state.unknown': 'لا يمكن قياسها هنا',
-  'l23.probe.fallback': 'البديل المستخدَم',
-  'l23.probe.capability.bidi-isolates': 'عزل النص ثنائي الاتجاه',
-  'l23.probe.capability.font-mark-positioning': 'تموضع الحركات في الخط',
-  'l23.probe.capability.input-composition-events': 'أحداث تركيب الإدخال',
 }

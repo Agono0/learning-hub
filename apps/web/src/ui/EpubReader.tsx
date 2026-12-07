@@ -8,6 +8,7 @@
  * reader uses (the row's page holds the chapter number), so the shelf and a reload agree for both kinds.
  * Typography is the reader's own: text size, line height, line length and theme, all clamped by core.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Highlighter, List, Minus, Plus, Trash2 } from 'lucide-react'
 import {
@@ -30,6 +31,7 @@ import { HIGHLIGHT_COLORS, type HighlightColor } from '@learning-hub/core/annota
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import './lane-catalogs/subsets/src-ui--l6-learning-capture'
 
 interface Highlight {
@@ -237,8 +239,10 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
         </span>
       </header>
 
-      <div
-        className="flex flex-wrap items-center gap-2"
+      <GlassPanel
+        as="div"
+        radius={18}
+        className="flex flex-wrap items-center gap-2 p-2"
         role="toolbar"
         aria-label={t('l6.reader.toolbar')}
       >
@@ -277,17 +281,17 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
         <span className="flex items-center gap-1 text-sm">
           <button
             type="button"
-            className="rounded border px-1"
+            className="rounded border px-1 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
             onClick={() => changeTypography(stepFontScale(typo, -1))}
             aria-label={t('l6.epub.smallerText')}
             data-testid="epub-text-smaller"
           >
             <Minus className="h-3 w-3" aria-hidden />
           </button>
-          <span className="w-10 text-center text-xs">{Math.round(typo.fontScale * 100)}%</span>
+          <span className="w-10 text-center text-xs">{formatAppPercent(typo.fontScale)}</span>
           <button
             type="button"
-            className="rounded border px-1"
+            className="rounded border px-1 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
             onClick={() => changeTypography(stepFontScale(typo, 1))}
             aria-label={t('l6.epub.biggerText')}
             data-testid="epub-text-bigger"
@@ -301,7 +305,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
           onClick={() => changeTypography(stepLineHeight(typo, 1))}
           data-testid="epub-line-height"
         >
-          {t('l6.epub.lineHeight')} {typo.lineHeight.toFixed(1)}
+          {t('l6.epub.lineHeight', { value: typo.lineHeight })}
         </button>
         <button
           type="button"
@@ -309,7 +313,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
           onClick={() => changeTypography(stepMeasure(typo, 1))}
           data-testid="epub-measure"
         >
-          {t('l6.epub.measure')} {typo.measure}
+          {t('l6.epub.measure', { value: typo.measure })}
         </button>
         <label className="flex items-center gap-1 text-xs">
           <span className="sr-only">{t('l6.epub.theme')}</span>
@@ -326,7 +330,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
             <option value="night">{t('l6.epub.theme.night')}</option>
           </select>
         </label>
-      </div>
+      </GlassPanel>
 
       <div className="grid min-h-0 gap-4 md:grid-cols-[minmax(0,1fr)_16rem]">
         <div
@@ -404,7 +408,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
                     >
                       {entry.title}
                       <span className="ms-1 text-xs opacity-60">
-                        {Math.round(entry.share * 100)}%
+                        {formatAppPercent(entry.share)}
                       </span>
                     </button>
                   </li>

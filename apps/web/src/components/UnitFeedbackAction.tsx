@@ -31,8 +31,9 @@ import {
 } from '@learning-hub/core/courses/feedback-queue'
 import { Button, Callout, Panel, SelectField, TextArea, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { EDITION_EXAMPLE } from '@/lib/feedback-edition'
 import { sendQueuedNote } from '@/lib/feedback-send'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--lms-feedback'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
 const QUEUE_KEY = 'course-feedback-queue'
@@ -88,7 +89,7 @@ export function UnitFeedbackAction({
     setError(null)
     const editionValue = (edition || rememberedEdition()).trim()
     if (editionValue === '') {
-      setError(t('lmsfb.unit.needEdition'))
+      setError(t('lmsfb.unit.needEdition', { example: EDITION_EXAMPLE }))
       return
     }
     const stored = restoreQueue(window.localStorage.getItem(QUEUE_KEY))
@@ -169,11 +170,11 @@ export function UnitFeedbackAction({
         hint={t('lmsfb.chars', { count: body.length, max: FEEDBACK_NOTE_MAX })}
       />
       <TextField
-        label={t('lmsfb.edition')}
+        label={t('lmsfb.edition', { example: EDITION_EXAMPLE })}
         value={edition}
         onChange={(e) => setEdition(e.target.value)}
       />
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
           checked={shareName}

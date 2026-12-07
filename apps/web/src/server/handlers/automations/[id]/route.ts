@@ -1,8 +1,8 @@
 /** /api/automations/:id?workspaceId= : read, replace or delete one rule. */
 import { z } from 'zod'
-import { automationsRepo } from '@learning-hub/db'
+import * as automationsRepo from '@learning-hub/db/repos/automations'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import type { Principal } from '@learning-hub/core/auth/index'
 import { requireRuleWorkspace } from '../rule-guard'
 import { l7Guard } from '../../l7-errors'
@@ -25,6 +25,7 @@ function owned(principal: Principal, id: string, workspaceId: string) {
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'automation.read')
   const { id } = await ctx.params
   const { workspaceId } = readQuery(req, querySchema)
   return Response.json({ rule: owned(principal, id, workspaceId) })
@@ -32,6 +33,7 @@ export const GET = withRoute(async (req: Request, ctx: Ctx) => {
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'automation.write')
   const { id } = await ctx.params
   const body = await readJson(req, patchSchema)
   owned(principal, id, body.workspaceId)
@@ -40,6 +42,7 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
 
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'automation.write')
   const { id } = await ctx.params
   const { workspaceId } = readQuery(req, querySchema)
   owned(principal, id, workspaceId)

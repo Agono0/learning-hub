@@ -2,12 +2,12 @@
  * /api/hud/quick-review — Returns top due cards for fast desktop HUD micro-review.
  */
 import { queryLimit } from '@/lib/query-params'
-import { getDueCardsForAudio } from '@learning-hub/db'
+import { getDueCardsForAudio } from '@learning-hub/db/repos/audio'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 3, 10)
 

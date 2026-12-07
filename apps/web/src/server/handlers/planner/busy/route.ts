@@ -12,7 +12,7 @@
  */
 import { z } from 'zod'
 import { busyFromAcademicPeriods } from '@learning-hub/core/planner/conflicts'
-import { examDatesRepo } from '@learning-hub/db'
+import * as examDatesRepo from '@learning-hub/db/repos/exam-dates'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -24,7 +24,7 @@ const rangeSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { from, to } = readQuery(req, rangeSchema)
   if (to < from) throw new ApiError(400, 'to must not be before from')
 

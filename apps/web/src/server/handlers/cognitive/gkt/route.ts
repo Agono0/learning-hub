@@ -8,14 +8,20 @@
  *        atomically, with a root-cause alert naming the weakest prerequisite).
  */
 import { z } from 'zod'
-import { propagateGktBelief, topologicalSortGkt, wouldIntroduceCycle, type GktEdge, type GktNode } from '@learning-hub/core/gkt'
+import {
+  propagateGktBelief,
+  topologicalSortGkt,
+  wouldIntroduceCycle,
+  type GktEdge,
+  type GktNode,
+} from '@learning-hub/core/gkt'
 import {
   addConceptDagEdge,
   getConceptDag,
   getConceptDagNode,
   updateNodeMasteries,
   upsertConceptDagNode,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/gkt'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -72,7 +78,7 @@ function toCoreEdge(e: DagRows['edges'][number]): GktEdge {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { courseId } = readQuery(req, gktQuerySchema)
   const { nodes, edges } = getConceptDag(courseId)
   const coreEdges = edges.map(toCoreEdge)
@@ -84,7 +90,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, gktPostSchema)
 
   switch (body.action) {

@@ -20,11 +20,12 @@ import { dayKey } from '@learning-hub/core/streaks'
 import { exportHistoryTable, sceneOptions } from '@learning-hub/core/focus/session-history'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { type FocusSessionRecord } from '@learning-hub/core/focus/session-record'
-import { endedEarly, historyPage, weeklyTotal } from '@learning-hub/core'
+import { endedEarly, historyPage, weeklyTotal } from '@learning-hub/core/focus/session-history'
 import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
+import { currentNumerals } from '@/lib/format'
 
 type Row = FocusSessionRecord & { deletedAt?: string | null }
 
@@ -61,7 +62,7 @@ export function SessionHistory({ locale }: { locale: string }) {
   const week = useMemo(() => (today ? weeklyTotal(rows, today) : null), [rows, today])
   const view = useMemo(() => historyPage(rows, { page, scene: scene || null }), [rows, page, scene])
   const scenes = useMemo(() => sceneOptions(rows), [rows])
-  const n = (v: number) => formatNumber(v, locale)
+  const n = (v: number) => formatNumber(v, locale, undefined, currentNumerals())
 
   const removeOne = async (id: string) => {
     // One confirmation, and it says deletion is permanent (AMB-4002 rules 1-2).

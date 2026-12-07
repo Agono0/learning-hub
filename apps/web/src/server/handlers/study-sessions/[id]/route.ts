@@ -10,7 +10,7 @@
  * or card scheduling, so a correction cannot change a card's due date.
  */
 import { z } from 'zod'
-import { studySessionsRepo } from '@learning-hub/db'
+import * as studySessionsRepo from '@learning-hub/db/repos/study-sessions'
 import {
   STUDY_CORRECTION_REASONS,
   STUDY_NOTE_MAX,
@@ -54,7 +54,7 @@ function respond(r: ReturnType<typeof studySessionsRepo.correctSession>): Respon
 }
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const body = await readJson(req, patchSchema)
   return respond(
@@ -67,7 +67,7 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await ctx.params
   const body = await readJson(req, deleteSchema)
   return respond(

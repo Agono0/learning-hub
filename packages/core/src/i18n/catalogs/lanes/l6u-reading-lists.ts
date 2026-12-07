@@ -14,7 +14,6 @@ export const en: Record<string, string> = {
   'l6.lists.empty.course': 'No readings for {name} yet.',
   'l6.lists.empty.due': 'Nothing is due in {name}.',
   'l6u.lists.title': 'Reading lists',
-  'l6u.lists.pageTitle': 'Reading lists',
   'l6u.lists.pageSubtitle': 'Group what you read, in the order you chose, and see what is next.',
   'l6u.lists.back': 'Back to reading',
   'l6u.lists.intro':
@@ -32,7 +31,8 @@ export const en: Record<string, string> = {
   'l6u.lists.delete': 'Delete list',
   'l6u.lists.pages': '{read} of {total} pages',
   'l6u.lists.missingDoc': 'A document that is no longer on the shelf',
-  'l6u.lists.missingCount': '{count} documents in this list are no longer on the shelf.',
+  'l6u.lists.missingCount':
+    '{count, plural, zero {no documents} one {# document} two {# documents} few {# documents} many {# documents} other {# documents}} in this list are no longer on the shelf.',
   'l6u.lists.itemNote': 'Your line about it',
   'l6u.lists.up': 'Move up',
   'l6u.lists.down': 'Move down',
@@ -47,7 +47,8 @@ export const en: Record<string, string> = {
   'l6u.next.pin': 'Pin',
   'l6u.next.unpin': 'Unpin',
   'l6u.next.skip': 'Skip',
-  'l6u.next.skippedCount': '{count} skipped. Skipping leaves the list alone.',
+  'l6u.next.skippedCount':
+    '{count, plural, zero {none skipped} one {# skipped} two {# skipped} few {# skipped} many {# skipped} other {# skipped}}. Skipping leaves the list alone.',
   'l6u.next.restore': 'Bring skipped back',
   'l6u.views.title': 'Views',
   'l6u.views.intro': 'A view is a saved filter and a sort.',
@@ -72,7 +73,8 @@ export const en: Record<string, string> = {
   'l6u.export.plain': 'Plain text',
   'l6u.export.includeNotes': 'Include your lines',
   'l6u.export.includeNotesHint': 'Turn this off to export titles only.',
-  'l6u.export.preview': '{count} documents, saved as {filename}',
+  'l6u.export.preview':
+    '{count, plural, zero {no documents} one {# document} two {# documents} few {# documents} many {# documents} other {# documents}}, saved as {filename}',
   'l6u.export.confirm': 'This copies the list and downloads the file.',
   'l6u.export.confirmAction': 'Yes, export it',
   'l6u.export.cancel': 'Cancel',
@@ -80,15 +82,6 @@ export const en: Record<string, string> = {
   'l6u.export.done': 'Copied and downloaded.',
 
   // The whole device state as a file (slice S15, READ-5).
-  'l6u.state.title': 'Your lists and tabs, as a file',
-  'l6u.state.intro':
-    'The file carries every list with its order, due days, saved views, pins and skips, plus the tabs and pairs you have open.',
-  'l6u.state.download': 'Download the file',
-  'l6u.state.import': 'Choose a file',
   'l6u.state.ready':
     'Ready to import {lists} lists, {views} views and {tabs} tabs. This replaces what is on this device.',
-  'l6u.state.confirmAction': 'Replace',
-  'l6u.state.cancel': 'Cancel',
-  'l6u.state.failed': 'That file is not a reading state file. Nothing was changed.',
-  'l6u.state.done': 'Imported.',
 }

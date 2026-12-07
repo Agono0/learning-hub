@@ -49,6 +49,8 @@ import { WorkloadCard } from '@/components/planner/WorkloadCard'
 import { TodayBlocksCard } from '@/components/planner/TodayBlocksCard'
 import { DeadlinesCard } from '@/components/planner/DeadlinesCard'
 import { WeekSuggestionsCard } from '@/components/planner/WeekSuggestionsCard'
+import { PlanExportCard } from '@/components/planner/PlanExportCard'
+import { PlanImportCard } from '@/components/planner/PlanImportCard'
 import { MonthCard } from '@/components/planner/MonthCard'
 import { RebalanceCard } from '@/components/planner/RebalanceCard'
 import { PlanHistoryCard } from '@/components/planner/PlanHistoryCard'
@@ -295,6 +297,52 @@ export default function PlannerPage() {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['study-plan'] }),
   })
 
+  // One planned block out of today's list (spec 08.05): the row carries the button, the route
+  // removes that block and nothing else, and the day is refetched so the counts and the conflict
+  // marks are read again rather than adjusted here.
+  const [deletingBlockId, setDeletingBlockId] = useState<string | null>(null)
+  const deleteBlockMutation = useMutation({
+    onError: (err) => {
+      setDeletingBlockId(null)
+      reportWriteFailure(err, 'failure.what.plannedBlock')
+    },
+    mutationFn: (id: number) => apiSend(`/api/planner/blocks/${id}`, 'DELETE'),
+    onSuccess: () => {
+      setDeletingBlockId(null)
+      void qc.invalidateQueries({ queryKey: ['planner-blocks', todayKey] })
+    },
+  })
+
+  // The night guard's move answer needs the block that is still open tonight, and a write that really
+  // moves it: the block keeps its id, and tomorrow takes it at the earliest free time that holds it.
+  // A block with any time on it is not offered, because the route refuses to carry state across days.
+  const tonightBlock = useMemo(() => {
+    const open = (todayBlocks?.blocks ?? [])
+      .filter(
+        (block) =>
+          block.status !== 'done' &&
+          (block.actualSeconds ?? 0) === 0 &&
+          (block.partialSeconds ?? 0) === 0,
+      )
+      .sort((a, b) => (a.startMinute ?? 0) - (b.startMinute ?? 0))[0]
+    return open ? { id: String(open.id), minutes: open.minutes } : null
+  }, [todayBlocks])
+  // No `onError` here: the sheet catches the rejection so it can tell "tomorrow is full" (409) from a
+  // write that failed, and reports the second one itself.
+  const moveBlockMutation = useMutation({
+    mutationFn: (args: { id: string; date: string }) =>
+      apiSend<{ ok: boolean; block: { startMinute: number } }>(
+        `/api/planner/blocks/${args.id}`,
+        'PATCH',
+        { date: args.date },
+      ),
+    onSuccess: () => {
+      // Both readers of the day: this page's list and the today-blocks card, which asks under its own key.
+      void qc.invalidateQueries({ queryKey: ['planner-blocks'] })
+      void qc.invalidateQueries({ queryKey: ['planner-today-blocks'] })
+    },
+  })
+
   const derivedExams = (data?.courses ?? [])
     .filter((c): c is PlannerCourse & { examDate: string } => !!c.examDate)
     .map((c) => ({
@@ -418,6 +466,11 @@ export default function PlannerPage() {
           today={todayKey}
           calendarFailed={busyFailed}
           loading={blocksLoading}
+          deletingId={deletingBlockId}
+          onDelete={(block) => {
+            setDeletingBlockId(block.id)
+            deleteBlockMutation.mutate(block.id)
+          }}
         />
       </section>
 
@@ -489,6 +542,8 @@ export default function PlannerPage() {
           <DeadlinesCard />
 
           <WeekSuggestionsCard />
+          <PlanExportCard />
+          <PlanImportCard />
 
           <MonthCard />
 
@@ -528,6 +583,12 @@ export default function PlannerPage() {
             today={todayKey}
             nowMinute={nowMinute}
             sessionRunning={focusBlockRunning(timerState)}
+            block={tonightBlock ?? undefined}
+            onMovedToTomorrow={(block) =>
+              moveBlockMutation
+                .mutateAsync(block)
+                .then((res) => ({ startMinute: res.block.startMinute }))
+            }
           />
 
           <ExamPaceLines paces={data?.paces ?? []} />

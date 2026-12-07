@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 
@@ -91,6 +92,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface, MotionItem } from '@/motion'
 import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
+import { trackEvent } from '@/lib/analytics'
 import './decks-lane-catalogs'
 
 interface DeckInfo {
@@ -313,6 +315,9 @@ export default function DecksPage() {
     onError: (err) => reportWriteFailure(err, 'failure.what.deck'),
     mutationFn: () => apiSend('/api/decks', 'POST', { name: newDeckName }),
     onSuccess: () => {
+      // A deck is created here, which is why the event lives here and not in the ingest studios:
+      // those add cards to a deck that already exists.
+      void trackEvent('deck.created', '/decks', { source: 'manual' })
       setNewDeckName('')
       void qc.invalidateQueries({ queryKey: queryKeys.decks })
     },
@@ -328,7 +333,7 @@ export default function DecksPage() {
   const pauseUntilPickerRef = useRef<HTMLInputElement>(null)
   const [pauseNote, setPauseNote] = useState<string | null>(null)
   const optionsLabel = useAppTranslator(locale).t('l6.deckOptions.button')
-  const optionsDeck = decks.data?.decks.find((d) => d.id === optionsDeckId) ?? null
+  const optionsDeck = decks.data?.decks?.find((d) => d.id === optionsDeckId) ?? null
   const patchDeck = useMutation({
     onError: (err) => reportWriteFailure(err, 'failure.what.deck'),
     mutationFn: (payload: {
@@ -370,7 +375,7 @@ export default function DecksPage() {
   })
   const [deckFsrsNote, setDeckFsrsNote] = useState<string | null>(null)
   const selectedDeckObj = useMemo(
-    () => decks.data?.decks.find((d) => d.id === activeDeck) ?? null,
+    () => decks.data?.decks?.find((d) => d.id === activeDeck) ?? null,
     [decks.data, activeDeck],
   )
   const deleteDeck = useMutation({
@@ -408,7 +413,7 @@ export default function DecksPage() {
     onError: () => setPauseNote(t('l11b.pause.endFailed')),
   })
 
-  const deckName = (id: number) => decks.data?.decks.find((d) => d.id === id)?.name ?? `deck ${id}`
+  const deckName = (id: number) => decks.data?.decks?.find((d) => d.id === id)?.name ?? `deck ${id}`
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ['cards'] })
     void qc.invalidateQueries({ queryKey: queryKeys.decks })
@@ -610,7 +615,7 @@ export default function DecksPage() {
                 </span>
                 {d.desiredRetention !== null && (
                   <span className="ms-1.5 rounded bg-indigo-500/15 px-1.5 py-0.5 text-xs text-ac-text dark:text-indigo-400">
-                    {Math.round(d.desiredRetention * 100)}%
+                    {formatAppPercent(d.desiredRetention)}
                   </span>
                 )}
                 {d.dailyGoal ? (
@@ -825,7 +830,7 @@ export default function DecksPage() {
               : t('l7.decks.count.all', { count: cards.data?.cards?.length ?? 0 })}
           </span>
         </div>
-        {(cards.data?.cards.length ?? 0) > 0 && (
+        {(cards.data?.cards?.length ?? 0) > 0 && (
           <LeitnerProgression
             boxes={leitnerBoxes}
             selectedLevel={selectedBox}
@@ -886,7 +891,7 @@ export default function DecksPage() {
               </span>
             </div>
           ))}
-          {cards.data && cards.data.cards.length === 0 && (
+          {(cards.data?.cards?.length ?? 0) === 0 && (
             <EmptyState
               title={
                 hasCardFilters ? t('l7.decks.empty.filtered.title') : t('l7.decks.empty.deck.title')
@@ -998,8 +1003,7 @@ export default function DecksPage() {
                 className="panel-inset flex h-11 w-11 shrink-0 items-center justify-center"
                 onClick={() => {
                   const picker = pauseUntilPickerRef.current as
-                    | (HTMLInputElement & { showPicker?: () => void })
-                    | null
+                    (HTMLInputElement & { showPicker?: () => void }) | null
                   if (!picker) return
                   if (picker.showPicker) picker.showPicker()
                   else picker.click()
@@ -1446,7 +1450,7 @@ function FormatEditor({
         />
         {v.options.map((opt, i) => (
           <div key={i} className="flex items-center gap-2">
-            <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+            <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="radio"
                 name="mcq-correct"

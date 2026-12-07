@@ -8,19 +8,21 @@
  */
 import {
   countAll,
-  listTaskItems,
   searchAll,
   searchAllParsed,
   SEARCH_KINDS,
   SUPPORTED_SEARCH_FILTERS,
   APPLIED_EXTRA_FILTERS,
   type SearchKind,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/search'
+import { listTaskItems } from '@learning-hub/db/repos/tasks'
 import { searchTasks, taskToSearchDoc } from '@learning-hub/core/tasks/search'
 import {
   SCOPE_KINDS,
   SCOPE_PAGE_SIZE,
+  SEARCH_GROUPS,
   SEARCH_SCOPES,
+  UNGROUPED_KINDS,
   countLabel,
   kindsForScope,
   type SearchScope,
@@ -52,7 +54,7 @@ function tagChips(parsed: ReturnType<typeof parseOperatorQuery>) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const q = (url.searchParams.get('q') ?? '').slice(0, 200)
   const kind = url.searchParams.get('kind') ?? 'all'
@@ -184,13 +186,20 @@ export const GET = withRoute(async (req: Request) => {
   // paying on every palette keystroke.
   const perKind =
     kind === 'all' && scopedKinds === null && scope === 'all' && q.trim() ? countAll(db, q) : null
+  // The four named scopes, plus the kinds no scope covers (#5074): the All overview renders those
+  // in a trailing section, and its heading carries a count like every other section's.
   const counts = perKind
-    ? Object.fromEntries(
-        (['captures', 'notes', 'reading', 'cards'] as const).map((group) => [
-          group,
-          countLabel(SCOPE_KINDS[group].reduce((sum, entry) => sum + (perKind[entry] ?? 0), 0)),
-        ]),
-      )
+    ? {
+        ...Object.fromEntries(
+          SEARCH_GROUPS.map((group) => [
+            group,
+            countLabel(SCOPE_KINDS[group].reduce((sum, entry) => sum + (perKind[entry] ?? 0), 0)),
+          ]),
+        ),
+        ungrouped: countLabel(
+          UNGROUPED_KINDS.reduce((sum, entry) => sum + (perKind[entry] ?? 0), 0),
+        ),
+      }
     : null
   // Existing callers without scope/bounds retain their original envelope.
   const detailed = ['kind', 'limit', 'offset', 'scope', 'kinds'].some((key) =>

@@ -9,13 +9,14 @@
  */
 import { z } from 'zod'
 import { jsonError, readJson, withRoute } from '@/lib/api'
-import { requireOwnerHandle, requirePrincipal } from '@/lib/auth'
-import { acceptPlanInvite } from '@learning-hub/db'
+import { requireKeyHolds, requireOwnerHandle, requirePrincipal } from '@/lib/auth'
+import { acceptPlanInvite } from '@learning-hub/db/repos/plan-shares'
 
 const bodySchema = z.object({ inviteId: z.string().min(1).max(120) })
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'sharing.invite')
   const { inviteId } = await readJson(req, bodySchema)
   const result = acceptPlanInvite({ inviteId, signedInHandle: requireOwnerHandle(principal) })
   if (!result.ok) {

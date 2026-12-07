@@ -175,7 +175,14 @@ export default function WeaknessRadarPage() {
     )
   }
 
-  const { confusionPairs, topicForecasts, leechDecompositions } = data
+  // Each tab reads one of these lists and the counts above read all three. A body that carries the
+  // key without a list passes the "loaded" check and throws on the first count, so each list is
+  // taken behind an array check.
+  const confusionPairs = Array.isArray(data.confusionPairs) ? data.confusionPairs : []
+  const topicForecasts = Array.isArray(data.topicForecasts) ? data.topicForecasts : []
+  const leechDecompositions = Array.isArray(data.leechDecompositions)
+    ? data.leechDecompositions
+    : []
 
   return (
     // Entrance choreography: header and section controls rise + fade in on the
@@ -450,7 +457,7 @@ export default function WeaknessRadarPage() {
                                 cardId: leech.cardId,
                               })
                             }
-                            className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-ac-text dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition"
+                            className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-ac-text dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition h-6 [@media(pointer:coarse)]:min-h-11"
                             title={tr('a11.weakness.leeches.ladderTitle')}
                           >
                             <Sparkles className="h-3 w-3 inline me-1" />
@@ -465,7 +472,7 @@ export default function WeaknessRadarPage() {
                                 cardId: leech.cardId,
                               })
                             }
-                            className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-ac-text dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition"
+                            className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-ac-text dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition h-6 [@media(pointer:coarse)]:min-h-11"
                             title={tr('a11.weakness.leeches.dualCodeTitle')}
                           >
                             <Layers className="h-3 w-3 inline me-1" />

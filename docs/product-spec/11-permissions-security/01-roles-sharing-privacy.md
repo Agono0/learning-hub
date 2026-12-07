@@ -238,7 +238,7 @@ Status legend: `[x]` exists in the repo today, `[~]` partly exists, `[ ]` not bu
 - **Data:** `api_tokens(id, workspace_id, principal_id, label, token_hash, capabilities text[], created_by, created_at, expires_at, revoked_at)`, migration `044`.
 - **API and events:** `POST /api/workspace/tokens`, `DELETE /api/workspace/tokens/:id`, `GET /api/workspace/tokens` (metadata only). Events `token.created`, `token.revoked`.
 - **UI:** Settings, Developer: table of tokens with label, capabilities, last used time and a revoke button. The creation dialog shows the secret once with a copy button and a warning that it cannot be shown again.
-- **Repo placement:** core `packages/core/src/permissions/tokens.ts` (new), db repo `packages/db/src/repos/api-tokens.ts` (new), handler `apps/web/src/server/handlers/workspace/tokens/route.ts` (new), CLI `apps/cli/src/commands/token.ts` (new).
+- **Repo placement:** core `packages/core/src/permissions/tokens.ts`, db repo `packages/db/src/repos/api-tokens.ts`, handler `apps/web/src/server/handlers/workspace/tokens/route.ts` and CLI `apps/cli/src/commands/token.ts` were all built and then deleted in S56 (#2148); migration 642 drops `api_tokens`, and `apps/web/tests/tokens-removed.test.ts` keeps them out. The credential system that exists is `api_keys`.
 - **Dependencies:** PRM-003, PRM-040.
 - **Acceptance:**
   - [ ] The secret is returned once and stored hashed.

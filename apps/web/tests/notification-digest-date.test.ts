@@ -6,7 +6,7 @@
  * function the panel renders with, so a regression in the formatting path fails here.
  */
 import { describe, expect, it } from 'vitest'
-import { digestWhenLabel } from '@/components/NotificationDigest'
+import { digestWhenLabel, isWorkspaceId } from '@/components/NotificationDigest'
 
 /** A fixed instant: 2026-12-03T03:00:00Z. */
 const INSTANT = Date.UTC(2026, 11, 3, 3, 0, 0)
@@ -29,5 +29,20 @@ describe('the digest date label', () => {
     const label = digestWhenLabel(INSTANT, 'ar', 'gregorian', 'arab')
     expect(label).toMatch(ARABIC_INDIC)
     expect(label).not.toContain('2026')
+  })
+})
+
+describe('digest workspace id (#3386)', () => {
+  it('accepts a ULID and refuses ids the prefs route would answer 400', () => {
+    expect(isWorkspaceId('01HZX3K9Q2M8N5P7R4T6V0WABC')).toBe(true)
+    for (const bad of [
+      'pw-access-fixture',
+      '',
+      null,
+      undefined,
+      '01hzx3k9q2m8n5p7r4t6v0wabc',
+      '01HZX3K9Q2M8N5P7R4T6V0WAB',
+    ])
+      expect(isWorkspaceId(bad)).toBe(false)
   })
 })

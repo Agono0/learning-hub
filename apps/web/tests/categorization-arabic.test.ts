@@ -48,8 +48,11 @@ describe('categorization studio in Arabic', () => {
         React.createElement(PrototypeExemplarStudio),
       ),
     )
-    expect(html).toContain(ar[`${PREFIX}phase.insight`])
-    expect(html).toContain(ar[`${PREFIX}phase.study`])
+    // The phase number is a placeholder in the catalog value, so the
+    // assertion checks the rendered label text after the number.
+    const phaseLabel = (key: string) => ar[`${PREFIX}${key}`].replace('{phase}', '').trim()
+    expect(html).toContain(phaseLabel('phase.insight'))
+    expect(html).toContain(phaseLabel('phase.study'))
     expect(html).not.toContain(PREFIX)
     expect(html).not.toContain('Categorization studio phases')
     expect(html).not.toContain('Nothing submitted yet')

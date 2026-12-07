@@ -16,7 +16,7 @@ registerLaneCatalogs({
     "terms.add.term": "Term",
     "terms.added": "Term added.",
     "terms.clear-filters": "Clear filters",
-    "terms.count": "{count} terms",
+    "terms.count": "{count, plural, zero {no terms} one {# term} two {# terms} few {# terms} many {# terms} other {# terms}}",
     "terms.count.one": "1 term",
     "terms.definition.none": "No definition yet.",
     "terms.delete": "Delete term",

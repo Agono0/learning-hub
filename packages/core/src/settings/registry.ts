@@ -231,6 +231,125 @@ export function settingsInSection(
  */
 export const SETTINGS_REGISTRY = defineRegistry(
   annotate([
+    // Reading typography (spec 13, settings > study). The reader's own controls: each one is a
+    // custom property on <html> that `globals.css` paints the reading text with, resolved in
+    // `settings/typography.ts` and applied by `AppearanceApplier`.
+    {
+      id: 'study.reading-leading',
+      section: 'study',
+      labelKey: 'settings.study.readingLeading.label',
+      descriptionKey: 'settings.study.readingLeading.description',
+      type: 'enum',
+      options: ['default', 'tight', 'normal', 'loose'],
+      default: 'default',
+      scope: 'device',
+      apply: 'live',
+    },
+    {
+      id: 'study.reading-measure',
+      section: 'study',
+      labelKey: 'settings.study.readingMeasure.label',
+      descriptionKey: 'settings.study.readingMeasure.description',
+      type: 'enum',
+      // One direction: 58ch, 68ch, 80ch, then the unbounded choice last. `full` was first, which read
+      // as a scale that starts at its largest step, drops, and climbs again.
+      options: ['narrow', 'normal', 'wide', 'full'],
+      default: 'full',
+      scope: 'device',
+      apply: 'live',
+    },
+    {
+      id: 'study.reading-align',
+      section: 'study',
+      labelKey: 'settings.study.readingAlign.label',
+      descriptionKey: 'settings.study.readingAlign.description',
+      type: 'enum',
+      options: ['start', 'justify'],
+      default: 'start',
+      scope: 'device',
+      apply: 'live',
+    },
+    {
+      id: 'study.letter-spacing-setting',
+      section: 'study',
+      labelKey: 'settings.study.letterSpacing.label',
+      descriptionKey: 'settings.study.letterSpacing.description',
+      type: 'enum',
+      options: ['normal', 'wide', 'wider'],
+      default: 'normal',
+      scope: 'device',
+      apply: 'live',
+    },
+    {
+      id: 'study.paragraph-spacing-setting',
+      section: 'study',
+      labelKey: 'settings.study.paragraphSpacing.label',
+      descriptionKey: 'settings.study.paragraphSpacing.description',
+      type: 'enum',
+      options: ['default', 'tight', 'normal', 'loose'],
+      default: 'default',
+      scope: 'device',
+      apply: 'live',
+    },
+    {
+      id: 'study.hyphenation-preference',
+      section: 'study',
+      labelKey: 'settings.study.hyphenation.label',
+      descriptionKey: 'settings.study.hyphenation.description',
+      type: 'enum',
+      options: ['manual', 'auto'],
+      default: 'manual',
+      scope: 'device',
+      apply: 'live',
+    },
+    // Wave 2 (settings > appearance). Each one is read by a surface that already exists:
+    // the keypad type by the number rows, the wake lock by the reading surface, the image dimming
+    // by the reading text's images.
+    {
+      id: 'appearance.numeric-keypad-type',
+      section: 'appearance',
+      labelKey: 'settings.appearance.numericKeypad.label',
+      descriptionKey: 'settings.appearance.numericKeypad.description',
+      type: 'enum',
+      options: ['numeric', 'decimal'],
+      default: 'numeric',
+      scope: 'device',
+      apply: 'live',
+    },
+    {
+      id: 'appearance.keep-screen-on-while-reading',
+      section: 'appearance',
+      labelKey: 'settings.appearance.keepScreenOn.label',
+      descriptionKey: 'settings.appearance.keepScreenOn.description',
+      type: 'boolean',
+      default: false,
+      scope: 'device',
+      apply: 'live',
+    },
+    {
+      id: 'appearance.dark-image-dimming',
+      section: 'appearance',
+      labelKey: 'settings.appearance.imageDimming.label',
+      descriptionKey: 'settings.appearance.imageDimming.description',
+      type: 'enum',
+      options: ['off', 'soft', 'strong'],
+      default: 'off',
+      scope: 'device',
+      apply: 'live',
+    },
+    {
+      id: 'appearance.minimum-text-size-floor',
+      section: 'appearance',
+      labelKey: 'settings.appearance.minTextFloor.label',
+      descriptionKey: 'settings.appearance.minTextFloor.description',
+      descriptionParams: { max: 24 },
+      type: 'number',
+      default: 0,
+      min: 0,
+      max: 24,
+      scope: 'device',
+      apply: 'live',
+    },
     {
       id: 'ambient.online-scenes',
       section: 'privacy',
@@ -604,6 +723,20 @@ export const SETTINGS_REGISTRY = defineRegistry(
       apply: 'live',
     },
     {
+      // What this device may send while the app is working (spec 27.17, ENC-164 rule 4). A per-device
+      // choice like the crash mode: one person's laptop is not another's. `off` means no request
+      // leaves the device at all, not a request without identifiers.
+      id: 'privacy.analytics.mode',
+      section: 'privacy',
+      labelKey: 'settings.privacy.analyticsMode.label',
+      descriptionKey: 'settings.privacy.analyticsMode.description',
+      type: 'enum',
+      options: ['on', 'off'],
+      default: 'on',
+      scope: 'device',
+      apply: 'live',
+    },
+    {
       // The quieter default is the safe one (privacy/notify-shared rule 1): a notification says the
       // app has something rather than what it is, until the person asks for titles.
       id: 'privacy.notify.show-titles',
@@ -691,7 +824,10 @@ export const SETTINGS_REGISTRY = defineRegistry(
       descriptionKey: 'settings.audio.playbackSpeed.description',
       type: 'number',
       default: 1,
-      min: 1,
+      // 0.5, not 1: the commute studio has offered 0.85 since it shipped, and a slow speed is the
+      // one this row exists for. The floor only rejected the studio's own choice, so the buttons
+      // could not be wired to the setting while it said 1.
+      min: 0.5,
       max: 2,
       scope: 'account',
       apply: 'live',

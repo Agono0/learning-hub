@@ -17,11 +17,11 @@ import { z } from 'zod'
 import { placeWeeklyPlan } from '@learning-hub/core/planner/place'
 import { type WeeklyPlan } from '@learning-hub/core/study-plan'
 import {
-  getSavedStudyPlan,
   listPlannedBlocks,
   replacePlannedBlocks,
   unassignedSecondsByDay,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/planned-blocks'
+import { getSavedStudyPlan } from '@learning-hub/db/repos/study-plan'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 
@@ -54,7 +54,7 @@ const placeSchema = z.object({
 
 /** GET /api/planner/blocks?from=&to= */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { from, to } = readQuery(req, rangeSchema)
   if (to < from) throw new ApiError(400, 'to must not be before from')
   const blocks = listPlannedBlocks({ from, to })
@@ -72,7 +72,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/planner/blocks — place the saved template, then store it unless `dryRun`. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, placeSchema)
 
   const saved = getSavedStudyPlan()

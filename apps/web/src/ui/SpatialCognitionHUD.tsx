@@ -1,4 +1,5 @@
 'use client'
+import { formatAppPercent } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 /**
  * Learning HUB — Spatial Cognition & Mental Rotation HUD
@@ -70,7 +71,7 @@ export function SpatialCognitionHUD({
 
   return (
     <Panel
-      className={`p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4 ${className}`}
+      className={`p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) space-y-4 ${className}`}
     >
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
@@ -119,7 +120,7 @@ export function SpatialCognitionHUD({
               {t('studios.spatial.svi_index')}
             </span>
             <span dir="auto" className="font-mono font-medium text-strong">
-              {Math.round(metrics.overallSpatialVisualizationIndex * 100)}%
+              {formatAppPercent(metrics.overallSpatialVisualizationIndex)}
             </span>
           </div>
           <ProgressBar value={metrics.overallSpatialVisualizationIndex} className="h-1.5" />
@@ -159,7 +160,7 @@ export function SpatialCognitionHUD({
               {t('studios.spatial.kinematics')}
             </span>
             <span dir="auto" className="font-mono font-bold text-strong">
-              {Math.round(metrics.kinematicStepCoherence * 100)}%
+              {formatAppPercent(metrics.kinematicStepCoherence)}
             </span>
           </div>
           <ProgressBar value={metrics.kinematicStepCoherence} className="h-1.5" />
@@ -176,7 +177,7 @@ export function SpatialCognitionHUD({
               {t('studios.spatial.chirality_acc')}
             </span>
             <span dir="auto" className="font-mono font-bold text-strong">
-              {Math.round(metrics.chiralityDiscriminationAccuracy * 100)}%
+              {formatAppPercent(metrics.chiralityDiscriminationAccuracy)}
             </span>
           </div>
           <ProgressBar value={metrics.chiralityDiscriminationAccuracy} className="h-1.5" />

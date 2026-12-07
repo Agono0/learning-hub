@@ -2,7 +2,11 @@
  * /api/ambient/presets/:id — rename or delete one saved mixer preset.
  */
 import { z } from 'zod'
-import { MIXER_PRESET_NAME_MAX, deleteMixerPreset, renameMixerPreset } from '@learning-hub/db'
+import {
+  MIXER_PRESET_NAME_MAX,
+  deleteMixerPreset,
+  renameMixerPreset,
+} from '@learning-hub/db/repos/mixer-presets'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -12,7 +16,7 @@ const renameSchema = z.object({
 
 /** PATCH /api/ambient/presets/:id — rename. */
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const body = await readJson(req, renameSchema)
   const result = renameMixerPreset(id, body.name)
@@ -25,7 +29,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 
 /** DELETE /api/ambient/presets/:id — remove the preset. Scenes keep their own mixer. */
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await ctx.params
   const deleted = deleteMixerPreset(id)
   if (!deleted) return Response.json({ ok: false, error: 'missing' }, { status: 404 })

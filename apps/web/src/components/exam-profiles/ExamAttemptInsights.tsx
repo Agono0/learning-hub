@@ -14,6 +14,7 @@
  * instead of showing a zero, and the one claim the data cannot support - that a
  * change made an answer better - is never made.
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useMemo, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
@@ -66,7 +67,7 @@ export function formatClock(ms: number): string {
   return `${minutes}:${String(seconds).padStart(2, '0')}`
 }
 
-const percent = (fraction: number) => `${Math.round(fraction * 100)}%`
+const percent = (fraction: number) => `${formatAppPercent(fraction)}`
 
 /**
  * A change between two sittings, in percentage points. Never `%`: beside a
@@ -443,7 +444,7 @@ export function DrillPanel({
           <ul className="space-y-1">
             {deckChoices.map((deck) => (
               <li key={deck.id}>
-                <label className="flex items-center gap-2 text-sm">
+                <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
                   <input
                     type="checkbox"
                     checked={deckIds.includes(deck.id)}

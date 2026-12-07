@@ -3,13 +3,9 @@ export const ar: Record<string, string> = {
   'l11d.publish.intro':
     'لا يُنشر شيء حتى تضغط الزر أدناه. يمكنك سحب الإصدار لاحقًا، وتبقى النسخ المثبّتة كما هي.',
   'l11d.publish.open': 'مراجعة ونشر',
-  'l11d.publish.running': 'جارٍ إجراء الفحوصات',
   'l11d.publish.ready': 'جاهز للنشر',
   'l11d.publish.blocked':
     '{count, plural, zero {لا أخطاء.} one {أصلح خطأً واحدًا قبل النشر.} two {أصلح خطأين قبل النشر.} few {أصلح # أخطاء قبل النشر.} many {أصلح # خطأً قبل النشر.} other {أصلح # خطأ قبل النشر.}}',
-  'l11d.publish.warnings':
-    '{count, plural, zero {لا تحذيرات.} one {تحذير واحد. يمكنك النشر مع ذلك.} two {تحذيران. يمكنك النشر مع ذلك.} few {# تحذيرات. يمكنك النشر مع ذلك.} many {# تحذيرًا. يمكنك النشر مع ذلك.} other {# تحذير. يمكنك النشر مع ذلك.}}',
-  'l11d.publish.summary': 'ما الذي سيُنشر',
   'l11d.publish.version': 'الإصدار',
   'l11d.publish.size': 'الحجم',
   'l11d.publish.sizeValue':
@@ -58,8 +54,6 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا أنواع من العناصر} one {نوع واحد من العناصر} two {نوعان من العناصر} few {# أنواع من العناصر} many {# نوعًا من العناصر} other {# نوع من العناصر}}',
   'l11d.needs.sources':
     '{count, plural, zero {لا يقرأ أي قيمة من بيانات دراستك} one {يقرأ قيمة واحدة من بيانات دراستك} two {يقرأ قيمتين من بيانات دراستك} few {يقرأ # قيم من بيانات دراستك} many {يقرأ # قيمة من بيانات دراستك} other {يقرأ # قيمة من بيانات دراستك}}',
-  'l11d.needs.content': 'المجموعات والخطط التي يتوقعها',
-  'l11d.needs.capabilities': 'ما يُسمح له بفعله',
   'l11d.cap.readLearnerData': 'قراءة أعداد ومتوسطات من بيانات دراستك على هذا الجهاز.',
   'l11d.cap.storeLearnerInput': 'حفظ ما تكتبه أو تحدده فيه.',
   'l11d.cap.openExternalLink': 'فتح صفحة ويب، بعد تأكيدك فقط.',

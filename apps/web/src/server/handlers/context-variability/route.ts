@@ -21,7 +21,7 @@ import {
   logContextSession,
   runContextAuditDb,
   startContextSession,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/context-variability'
 
 const noise = z.enum(['quiet', 'moderate', 'loud'])
 
@@ -33,7 +33,7 @@ const querySchema = z.object({
 
 /** GET /api/context-variability?windowDays&tz */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const run = runContextAuditDb({ windowDays: q.windowDays, tzOffsetMinutes: q.tz })
   return Response.json({
@@ -85,7 +85,7 @@ function guard<T>(fn: () => T): T {
 
 /** POST /api/context-variability { action: start | end | log | goal-add | goal-archive }. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   switch (body.action) {
     case 'start': {

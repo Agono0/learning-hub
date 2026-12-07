@@ -10,6 +10,7 @@
  * - Andrea diSessa (1993) Dominant Phenomenological Primitive (p-prim) interference
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import type {
   OntologicalDiagnosisResult,
@@ -81,7 +82,7 @@ export function OntologicalShiftHUD({
 
   return (
     <Panel
-      className={`p-4 sm:p-5 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4 ${className}`}
+      className={`p-4 sm:p-5 border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) space-y-4 ${className}`}
     >
       {/* Header telemetry summary */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
@@ -119,7 +120,7 @@ export function OntologicalShiftHUD({
               {t('s57.ontologicalshifthud.11')}
             </span>
             <span className="text-xs font-bold text-strong">
-              {(diagnosis.conceptualShiftReadiness * 100).toFixed(0)}%
+              {formatAppPercent(diagnosis.conceptualShiftReadiness)}
             </span>
           </div>
           <ProgressBar value={diagnosis.conceptualShiftReadiness} />
@@ -134,7 +135,7 @@ export function OntologicalShiftHUD({
               {t('s57.ontologicalshifthud.13')}
             </span>
             <span className="text-xs font-bold text-strong">
-              {(diagnosis.posnerAccommodationIndex * 100).toFixed(0)}%
+              {formatAppPercent(diagnosis.posnerAccommodationIndex)}
             </span>
           </div>
           <ProgressBar value={diagnosis.posnerAccommodationIndex} />
@@ -149,7 +150,7 @@ export function OntologicalShiftHUD({
               {t('s57.ontologicalshifthud.15')}
             </span>
             <span className="text-xs font-bold text-strong">
-              {(diagnosis.discrepancyGap * 100).toFixed(0)}%
+              {formatAppPercent(diagnosis.discrepancyGap)}
             </span>
           </div>
           <ProgressBar value={diagnosis.discrepancyGap} />
@@ -164,7 +165,7 @@ export function OntologicalShiftHUD({
               {t('s57.ontologicalshifthud.17')}
             </span>
             <span className="text-xs font-bold text-strong">
-              {(diagnosis.syntheticCompromiseRisk * 100).toFixed(0)}%
+              {formatAppPercent(diagnosis.syntheticCompromiseRisk)}
             </span>
           </div>
           <ProgressBar value={diagnosis.syntheticCompromiseRisk} />
@@ -200,25 +201,25 @@ export function OntologicalShiftHUD({
             <div className="panel-inset p-1.5">
               <span className="block text-10 text-tertiary">{t('s57.ontologicalshifthud.22')}</span>
               <span className="text-xs font-bold text-strong">
-                {(posnerConditions.dissatisfaction * 100).toFixed(0)}%
+                {formatAppPercent(posnerConditions.dissatisfaction)}
               </span>
             </div>
             <div className="panel-inset p-1.5">
               <span className="block text-10 text-tertiary">{t('s57.ontologicalshifthud.23')}</span>
               <span className="text-xs font-bold text-strong">
-                {(posnerConditions.intelligibility * 100).toFixed(0)}%
+                {formatAppPercent(posnerConditions.intelligibility)}
               </span>
             </div>
             <div className="panel-inset p-1.5">
               <span className="block text-10 text-tertiary">{t('s57.ontologicalshifthud.24')}</span>
               <span className="text-xs font-bold text-strong">
-                {(posnerConditions.plausibility * 100).toFixed(0)}%
+                {formatAppPercent(posnerConditions.plausibility)}
               </span>
             </div>
             <div className="panel-inset p-1.5">
               <span className="block text-10 text-tertiary">{t('s57.ontologicalshifthud.25')}</span>
               <span className="text-xs font-bold text-strong">
-                {(posnerConditions.fruitfulness * 100).toFixed(0)}%
+                {formatAppPercent(posnerConditions.fruitfulness)}
               </span>
             </div>
           </div>

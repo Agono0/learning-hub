@@ -10,10 +10,12 @@
  * second one.
  */
 import { z } from 'zod'
-import { literatureNoteRepo, getSourceDetail } from '@learning-hub/db'
+import { getSourceDetail } from '@learning-hub/db/repos/reading'
+import * as literatureNoteRepo from '@learning-hub/db/repos/literature-note'
 import { sourceLinkState } from '@learning-hub/core/reading/literature-note'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourceFor } from '../../guard'
 
 const createSchema = z.object({
   insertHighlights: z.boolean().optional().default(true),
@@ -28,13 +30,14 @@ function parseId(raw: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'reading.read' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const sourceId = parseId(id)
-  const note = literatureNoteRepo.literatureNoteForSource(sourceId)
+  const source = sourceFor(principal, sourceId, 'content.read')
+  const note = literatureNoteRepo.literatureNoteForSource(sourceId, { workspaceId: source.workspaceId })
   if (!note) return Response.json({ note: null })
-  const exists = Boolean(getSourceDetail(sourceId))
-  const change = literatureNoteRepo.literatureCitationChange(note.id)
+  const exists = Boolean(getSourceDetail(sourceId, { workspaceId: source.workspaceId }))
+  const change = literatureNoteRepo.literatureCitationChange(note.id, { workspaceId: source.workspaceId })
   return Response.json({
     note,
     linkState: sourceLinkState({ sourceId: String(sourceId) }, exists),
@@ -43,13 +46,15 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
 })
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const sourceId = parseId(id)
+  const source = sourceFor(principal, sourceId, 'content.edit')
   const body = await readJson(req, createSchema)
   const result = literatureNoteRepo.createLiteratureNoteForSource(sourceId, {
     format: body.format,
     insertHighlights: body.insertHighlights,
+    workspaceId: source.workspaceId,
   })
   if (!result) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json({ ok: true, ...result }, { status: 201 })

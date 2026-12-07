@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 
 import { useQuery } from '@tanstack/react-query'
@@ -90,7 +91,7 @@ interface AnalyticsResponse {
 }
 
 function pct(x: number | null): string {
-  return x == null ? '—' : `${Math.round(x * 100)}%`
+  return x == null ? '—' : `${formatAppPercent(x)}`
 }
 
 type T = ReturnType<typeof useAppTranslator>['t']
@@ -221,10 +222,13 @@ export default function AnalyticsPage() {
         <div className="panel space-y-1 text-center">
           <p className="label">{t('s4.el.analytics.retention.label')}</p>
           <p className="text-5xl font-bold tabular-nums text-status-success-text">
-            {d?.trueRetention.retentionPct != null ? `${d.trueRetention.retentionPct}%` : '—'}
+            {d?.trueRetention?.retentionPct != null ? `${d?.trueRetention?.retentionPct}%` : '—'}
           </p>
           <p className="text-xs text-tertiary">
-            {t('s4.el.analytics.retention.footnote', { target: 90, count: d?.trueRetention.totalReviews ?? 0 })}
+            {t('s4.el.analytics.retention.footnote', {
+              target: 90,
+              count: d?.trueRetention.totalReviews ?? 0,
+            })}
           </p>
         </div>
         <div className="panel flex items-center gap-5">
@@ -245,8 +249,14 @@ export default function AnalyticsPage() {
                 k: t('s4.el.analytics.score.retention', { n: 40 }),
                 v: d?.learningScore.components.retention ?? 0,
               },
-              { k: t('s4.el.analytics.score.focus', { n: 30 }), v: d?.learningScore.components.focus ?? 0 },
-              { k: t('s4.el.analytics.score.volume', { n: 30 }), v: d?.learningScore.components.volume ?? 0 },
+              {
+                k: t('s4.el.analytics.score.focus', { n: 30 }),
+                v: d?.learningScore.components.focus ?? 0,
+              },
+              {
+                k: t('s4.el.analytics.score.volume', { n: 30 }),
+                v: d?.learningScore.components.volume ?? 0,
+              },
             ].map((c) => (
               <div key={c.k} className="flex items-center gap-2">
                 <span className="w-24 shrink-0 text-tertiary">{c.k}</span>
@@ -309,23 +319,23 @@ export default function AnalyticsPage() {
               <span className="rounded-lg bg-neutral-100 px-2.5 py-1 dark:bg-(--hub-panel-2) text-xs font-semibold text-body">
                 {t('s4.el.analytics.calibration.brier')}{' '}
                 <strong className="text-ac-text dark:text-indigo-300">
-                  {d.calibrationMetrics.brierScore}
+                  {d?.calibrationMetrics?.brierScore}
                 </strong>
               </span>
               <span
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                  d.calibrationMetrics.status === 'well-calibrated'
+                  d?.calibrationMetrics?.status === 'well-calibrated'
                     ? 'bg-emerald-500/15 text-status-success-text border border-emerald-500/40'
-                    : d.calibrationMetrics.status === 'overconfident'
+                    : d?.calibrationMetrics?.status === 'overconfident'
                       ? 'bg-rose-500/15 text-danger-text border border-rose-500/40'
                       : 'bg-indigo-500/15 text-ac-text dark:text-indigo-300 border border-indigo-500/40'
                 }`}
               >
-                {d.calibrationMetrics.bias != null
+                {d?.calibrationMetrics?.bias != null
                   ? t('s4.el.analytics.calibration.bias', {
-                      bias: `${d.calibrationMetrics.bias > 0 ? '+' : ''}${Math.round(d.calibrationMetrics.bias * 100)}`,
+                      bias: `${(d?.calibrationMetrics?.bias ?? 0) > 0 ? '+' : ''}${Math.round((d?.calibrationMetrics?.bias ?? 0) * 100)}`,
                     })
-                  : d.calibrationMetrics.status}
+                  : d?.calibrationMetrics?.status}
               </span>
             </div>
           )}
@@ -333,12 +343,12 @@ export default function AnalyticsPage() {
 
         {d?.calibrationMetrics?.interpretation && (
           <p className="text-xs text-faint border-s-2 border-indigo-500/60 ps-2.5">
-            {d.calibrationMetrics.interpretation}
+            {d?.calibrationMetrics?.interpretation}
           </p>
         )}
 
         {/* Visual Reliability Diagram (SVG: Expected vs Empirical Accuracy) */}
-        {d && d.calibration.some((c) => c.actual != null) && (
+        {d && (d.calibration ?? []).some((c) => c.actual != null) && (
           <div className="rounded-xl border border-(--glass-border) bg-white p-4 space-y-2 dark:bg-(--hub-panel)">
             <div className="flex items-center justify-between text-xs text-faint">
               <span>{t('s4.el.analytics.calibration.curve')}</span>
@@ -371,7 +381,7 @@ export default function AnalyticsPage() {
                 />
 
                 {/* Plot points from calibration buckets */}
-                {d.calibration.map((c) => {
+                {(d.calibration ?? []).map((c) => {
                   if (c.actual == null || c.predicted == null) return null
                   // Map predicted [0.5..1.0] -> x [30..220]
                   const x = 30 + ((c.predicted - 0.5) / 0.5) * 190
@@ -395,7 +405,7 @@ export default function AnalyticsPage() {
                         fontSize="8"
                         className="font-mono"
                       >
-                        {Math.round(c.actual * 100)}%
+                        {formatAppPercent(c.actual)}
                       </text>
                     </g>
                   )
@@ -419,7 +429,7 @@ export default function AnalyticsPage() {
         )}
 
         {d?.calibrationNote && (
-          <p className="text-xs text-status-warning-text">{d.calibrationNote}</p>
+          <p className="text-xs text-status-warning-text">{d?.calibrationNote}</p>
         )}
         <table className="w-full text-start text-xs">
           <thead className="text-tertiary">
@@ -452,7 +462,7 @@ export default function AnalyticsPage() {
       {/* calibration trainer — the confident-wrong drill list */}
       <MotionSurface id="analytics.page" when="view" className="panel space-y-2">
         <p className="label">{t('s4.el.analytics.trainer.label')}</p>
-        {d && d.calibrationTrainer.cards.length > 0 ? (
+        {d && (d.calibrationTrainer?.cards?.length ?? 0) > 0 ? (
           <>
             <p className="text-xs text-tertiary">
               {t('s4.el.analytics.trainer.summary', {

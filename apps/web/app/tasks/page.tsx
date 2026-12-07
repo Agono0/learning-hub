@@ -26,22 +26,29 @@ import { Button, ButtonLink, TextField } from '@/ui'
 import { AddTaskBar, type ProjectRow, type TagRow } from '@/components/tasks/AddTaskBar'
 import { MultiSelectBar } from '@/components/tasks/MultiSelectBar'
 import { TaskRow, type TaskRowTask } from '@/components/tasks/TaskRow'
+import { useStoredSetting } from '@/lib/settings-store'
 import { WindowedTaskList } from '@/components/tasks/WindowedTaskList'
 import { TaskDetail } from '@/components/tasks/TaskDetail'
 import { GroupedTaskList } from '@/components/tasks/GroupedTaskList'
 import { TaskViewCustomizer } from '@/components/tasks/TaskViewCustomizer'
 import { SaveViewBar } from '@/components/tasks/SaveViewBar'
+import {
+  SavedViewsList,
+  TASK_VIEWS_KEY,
+  type SavedTaskView,
+} from '@/components/tasks/SavedViewsList'
 import { ArchiveView } from '@/components/tasks/ArchiveView'
 import { TrashView } from '@/components/tasks/TrashView'
 import { groupTasks } from '@/lib/task-groups'
 import {
   defaultTaskViewSettings,
   loadTaskViewSettings,
+  narrowTaskViewSettings,
   saveTaskViewSettings,
   type TaskViewSettings,
 } from '@/lib/task-view-settings'
 import type { TrashEntry } from '@learning-hub/core/tasks'
-import { dayKeyInZone } from '@learning-hub/core'
+import { dayKeyInZone } from '@learning-hub/core/time-prefs/zone'
 import { putTrashEntry, removeTrashEntry } from '@/lib/task-trash'
 import { peekTaskUndo, popTaskUndo, pushTaskUndo, type TaskUndoEntry } from '@/lib/task-undo'
 import { taskKeyAction } from '@/lib/task-keys'
@@ -92,6 +99,10 @@ export default function TasksPage() {
     setToday(dayKeyInZone(new Date(), zone))
   }, [zone])
 
+  // The reader's language and digits, resolved once here: a due or deadline day is a
+  // calendar day, not the stored ISO string (audit #3198).
+  const locale = useStoredSetting<string>('language.locale')
+  const numerals = useStoredSetting<string>('language.numerals')
   // The list reads through the offline-aware cache (ODN-008): a failed call shows the last good
   // answer with its age above the list, instead of an empty screen or a silent old list.
   const [tasksRead, setTasksRead] = useState<CachedReadState<TasksResponse> | null>(null)
@@ -131,6 +142,7 @@ export default function TasksPage() {
   const [archiveOpen, setArchiveOpen] = useState(false)
   const [viewOpen, setViewOpen] = useState(false)
   const [viewSettings, setViewSettings] = useState<TaskViewSettings>(defaultTaskViewSettings())
+  const [activeViewId, setActiveViewId] = useState<number | null>(null)
 
   // The grouping the settings module has always offered and the list never read (S3-61).
   useEffect(() => {
@@ -140,6 +152,19 @@ export default function TasksPage() {
   function changeViewSettings(next: TaskViewSettings): void {
     setViewSettings(next)
     saveTaskViewSettings('today', next)
+  }
+
+  /**
+   * Apply a saved view (S3-17). Its sort and group replace the current ones;
+   * the column toggles stay as the person left them, so applying a view never
+   * hides columns behind their back.
+   */
+  function applySavedView(view: SavedTaskView): void {
+    changeViewSettings(
+      narrowTaskViewSettings({ ...viewSettings, sortBy: view.sortBy, groupBy: view.groupBy }),
+    )
+    setActiveViewId(view.id)
+    setViewOpen(false)
   }
 
   /** Pushes a reversible op and shows it; the toast and the stack read the same entry. */
@@ -509,6 +534,8 @@ export default function TasksPage() {
           }
           tagNames={tagNames}
           today={today}
+          locale={locale}
+          numerals={numerals}
           selected={selected}
           onToggleSelect={toggleSelect}
           onComplete={(id) => completeM.mutate(id)}
@@ -535,6 +562,8 @@ export default function TasksPage() {
                     task={task}
                     tagNames={tagNames}
                     today={today}
+                    locale={locale}
+                    numerals={numerals}
                     selected={selected.has(task.id)}
                     onToggleSelect={toggleSelect}
                     onComplete={(id) => completeM.mutate(id)}
@@ -563,6 +592,8 @@ export default function TasksPage() {
                   task={task}
                   tagNames={tagNames}
                   today={today}
+                  locale={locale}
+                  numerals={numerals}
                   selected={selected.has(task.id)}
                   onToggleSelect={toggleSelect}
                   onComplete={(id) => completeM.mutate(id)}
@@ -621,6 +652,8 @@ export default function TasksPage() {
                         task={task}
                         tagNames={tagNames}
                         today={today}
+                        locale={locale}
+                        numerals={numerals}
                         selected={selected.has(task.id)}
                         onToggleSelect={toggleSelect}
                         onComplete={(id) => completeM.mutate(id)}
@@ -730,10 +763,17 @@ export default function TasksPage() {
             viewName="Today"
             settings={viewSettings}
             onSettingsChange={changeViewSettings}
-            filter={{}}
-            onSaveView={() => setViewOpen(false)}
           />
-          <SaveViewBar filter={{}} sortBy={viewSettings.sortBy} groupBy={viewSettings.groupBy} />
+          <SaveViewBar
+            filter={{}}
+            sortBy={viewSettings.sortBy}
+            groupBy={viewSettings.groupBy}
+            onSaved={(view) => {
+              setActiveViewId(view.id)
+              void qc.invalidateQueries({ queryKey: TASK_VIEWS_KEY })
+            }}
+          />
+          <SavedViewsList activeId={activeViewId} onApply={applySavedView} />
         </div>
       </Sheet>
 

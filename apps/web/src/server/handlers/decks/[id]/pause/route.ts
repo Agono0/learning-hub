@@ -10,7 +10,7 @@
  */
 import { z } from 'zod'
 import { isPausedOn, parsePauseDate, planPause, planUnpause } from '@learning-hub/core/decks/pause'
-import { pauseDeck, unpauseDeck } from '@learning-hub/db'
+import { pauseDeck, unpauseDeck } from '@learning-hub/db/repos/deck-pause'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

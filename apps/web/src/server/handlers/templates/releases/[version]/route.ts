@@ -9,7 +9,13 @@
  *                        deletes the row (rule 1).
  */
 import { z } from 'zod'
-import { getReleaseNotes, setReleaseNotes, setReleaseStatus, yankRelease, withdrawRelease } from '@learning-hub/db'
+import {
+  getReleaseNotes,
+  setReleaseNotes,
+  setReleaseStatus,
+  yankRelease,
+  withdrawRelease,
+} from '@learning-hub/db/repos/template-updates'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -33,18 +39,20 @@ const patchSchema = z
   })
   .strict()
 
-export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ version: string }> }) => {
-  requirePrincipal(req)
-  const { version } = await ctx.params
-  const { templateId } = readQuery(req, querySchema)
-  const notes = getReleaseNotes(templateId, version)
-  if (!notes) return Response.json({ error: 'Release not found' }, { status: 404 })
-  return Response.json({ notes })
-})
+export const GET = withRoute(
+  async (req: Request, ctx: { params: Promise<{ version: string }> }) => {
+    requirePrincipal(req, { capability: 'content.read' })
+    const { version } = await ctx.params
+    const { templateId } = readQuery(req, querySchema)
+    const notes = getReleaseNotes(templateId, version)
+    if (!notes) return Response.json({ error: 'Release not found' }, { status: 404 })
+    return Response.json({ notes })
+  },
+)
 
 export const PATCH = withRoute(
   async (req: Request, ctx: { params: Promise<{ version: string }> }) => {
-    requirePrincipal(req)
+    requirePrincipal(req, { capability: 'content.edit' })
     const { version } = await ctx.params
     const body = await readJson(req, patchSchema)
     if (!getReleaseNotes(body.templateId, version)) {

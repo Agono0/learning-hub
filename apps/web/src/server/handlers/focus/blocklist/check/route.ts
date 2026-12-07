@@ -11,11 +11,11 @@
 import { z } from 'zod'
 import { BLOCKLIST_LIMITS, decideNavigation, normalizeDomain } from '@learning-hub/core/focus-lock'
 import {
-  getActiveFocusLock,
   listBlockRules,
   recordBlockHit,
   recordNavigationDecision,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/focus-blocklist'
+import { getActiveFocusLock } from '@learning-hub/db/repos/focus-lock'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -28,7 +28,7 @@ const checkSchema = z.object({
 
 /** POST /api/focus/blocklist/check — allow or block one navigation. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, checkSchema)
   const lock = getActiveFocusLock()
   // Store the host in the same normalized form the block list uses: a hit

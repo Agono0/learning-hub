@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { eventBus } from '@learning-hub/core/events'
 import { MAX_IF_THEN_CHARS, validateWoopGoal } from '@learning-hub/core/motivation'
-import { deleteGoal, getGoal, updateGoal } from '@learning-hub/db'
+import { deleteGoal, getGoal, updateGoal } from '@learning-hub/db/repos/goals'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -22,7 +22,7 @@ const patchGoalSchema = z.object({
 
 /** PATCH /api/goals/[id] — edit WOOP fields, status, or progress. */
 export const PATCH = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await params
   const goalId = Number.parseInt(id, 10)
   if (!Number.isInteger(goalId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
@@ -79,7 +79,7 @@ export const PATCH = withRoute(async (req: Request, { params }: Params) => {
 
 /** DELETE /api/goals/[id] */
 export const DELETE = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await params
   const goalId = Number.parseInt(id, 10)
   if (!Number.isInteger(goalId)) return Response.json({ error: 'Invalid id' }, { status: 400 })

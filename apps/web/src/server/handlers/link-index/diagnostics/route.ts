@@ -12,15 +12,17 @@ import { z } from 'zod'
 import {
   countLinkIndexRows,
   getLinkIndexState,
-  listQuarantine,
-  pruneQuarantine,
-  quarantineIndexRows,
-  listStoredPages,
   listWorkspaceLinkRows,
   pruneLinkIndexRows,
   rebuildLinkIndex,
   setLinkIndexState,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/link-index'
+import {
+  listQuarantine,
+  pruneQuarantine,
+  quarantineIndexRows,
+} from '@learning-hub/db/repos/link-index-quarantine'
+import { listStoredPages } from '@learning-hub/db/repos/pages'
 import { diagnosticsActions, diagnosticsValues } from '@learning-hub/core/link-index/diagnostics'
 import { resolutionCounts } from '@learning-hub/core/link-index/resolve'
 import {
@@ -153,7 +155,7 @@ export const POST = withRoute(async (req: Request) => {
   // `embeddings.manage` on the other index route. A session of the owner holds every capability; a
   // key holds only its scopes, so a read-scoped key can read the numbers and not change them.
   // requirePrincipal THROWS (it is synchronous and returns the principal); do not add an await.
-  requirePrincipal(req, { capability: 'link-index.manage' })
+  requirePrincipal(req, { capability: 'content.edit' })
   const workspaceId = pageScope(req, 'content.read')
   const input = await readJson(req, bodySchema)
   if (input.action === 'repair-corruption') {

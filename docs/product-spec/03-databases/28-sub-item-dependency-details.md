@@ -25,7 +25,7 @@ These entries expand DBS-074 (sub-items and dependencies, short entry) and DBS-2
   - [ ] Soft-warning posture test (blocked row can complete with warning).
 - **Test plan:** unit; UI.
 - **Sources:** dependency concepts per `notion-inventory-01-databases.md` (verified); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no blocked-by relation: `packages/core/src/databases/relation.ts` is one generic relation and nothing names a dependency.
 - **Arabic and RTL:** labels localize ("محظور بواسطة" family, final wording at localization).
 
 ### DBS-365 Blocked and unblocked status derivation
@@ -49,7 +49,7 @@ These entries expand DBS-074 (sub-items and dependencies, short entry) and DBS-2
   - [ ] Mirror indicator test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no blocked or unblocked derivation: there is no dependency model.
 - **Arabic and RTL:** badges mirror; tooltips localize.
 
 ### DBS-366 Dependency warnings and cycle detection
@@ -73,7 +73,7 @@ These entries expand DBS-074 (sub-items and dependencies, short entry) and DBS-2
   - [ ] Non-blocking posture test on API writes.
 - **Test plan:** unit graph tests; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no dependency warnings or cycle detection over relations: `packages/core/src/databases/formula/deps.ts` guards formula references only.
 - **Arabic and RTL:** warning text localizes and mirrors.
 
 ### DBS-367 Sub-item nesting display in table view
@@ -97,7 +97,7 @@ These entries expand DBS-074 (sub-items and dependencies, short entry) and DBS-2
   - [ ] Depth cap and "+N deeper" test.
 - **Test plan:** UI tests.
 - **Sources:** nested display per `notion-inventory-01-databases.md` (verified as concept); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no sub-item nesting in the table: `apps/web/src/components/databases/DatabaseTable.tsx` renders a flat list of rows.
 - **Arabic and RTL:** indentation mirrors to the right in RTL.
 
 ### DBS-368 Sub-item display in board and calendar views
@@ -121,7 +121,7 @@ These entries expand DBS-074 (sub-items and dependencies, short entry) and DBS-2
   - [ ] Single-row drag test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no sub-item display in board or calendar: there is no sub-item model.
 - **Arabic and RTL:** chips and lists mirror.
 
 ### DBS-369 Parent progress rollup
@@ -145,7 +145,7 @@ These entries expand DBS-074 (sub-items and dependencies, short entry) and DBS-2
   - [ ] Mode switching test (percent-done versus average).
 - **Test plan:** unit; UI.
 - **Sources:** progress rollup per `notion-inventory-01-databases.md` (verified as concept); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no parent progress rollup: rollups aggregate over a relation, not over children of a parent.
 - **Arabic and RTL:** bars mirror direction in RTL.
 
 ### DBS-370 Sub-item creation paths
@@ -169,7 +169,7 @@ These entries expand DBS-074 (sub-items and dependencies, short entry) and DBS-2
   - [ ] Permission refusal test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no sub-item creation path: there is no parent property to create against.
 - **Arabic and RTL:** affordances mirror.
 
 ### DBS-371 Moving sub-items between parents
@@ -193,7 +193,7 @@ These entries expand DBS-074 (sub-items and dependencies, short entry) and DBS-2
   - [ ] Undo test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no moving sub-items between parents: there is no sub-item model.
 - **Arabic and RTL:** indicators mirror.
 
 ### DBS-372 Deleting parents with sub-items
@@ -217,7 +217,7 @@ These entries expand DBS-074 (sub-items and dependencies, short entry) and DBS-2
   - [ ] Bulk count accuracy test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no parent deletion rules for sub-items: there is no sub-item model.
 - **Arabic and RTL:** dialog text localizes and mirrors.
 
 ### DBS-373 Sub-item and dependency performance
@@ -241,5 +241,5 @@ These entries expand DBS-074 (sub-items and dependencies, short entry) and DBS-2
   - [ ] Pagination test at 1,001 children.
 - **Test plan:** performance tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no sub-item performance budget: there is no sub-item model.
 - **Arabic and RTL:** none.

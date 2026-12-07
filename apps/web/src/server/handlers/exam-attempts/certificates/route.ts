@@ -9,7 +9,8 @@
  *
  * The random code comes from the runtime's own CSPRNG (`randomCodeBytes`), never from an id or a date.
  */
-import { examCertificatesRepo, examDisputesRepo } from '@learning-hub/db'
+import * as examCertificatesRepo from '@learning-hub/db/repos/exam-certificates'
+import * as examDisputesRepo from '@learning-hub/db/repos/exam-disputes'
 import { randomCodeBytes, type CertificateRule } from '@learning-hub/core/exam-profiles'
 import { z } from 'zod'
 import { ApiError, readJson, withRoute } from '@/lib/api'
@@ -33,7 +34,7 @@ export const GET = withRoute(async (req: Request) => {
   if (!Number.isInteger(attemptId) || attemptId <= 0) throw new ApiError(400, 'Invalid attemptId')
   attemptOr404(attemptId, workspaceId)
   return Response.json({
-    certificates: examCertificatesRepo.listCertificatesForAttempt(attemptId),
+    certificates: examCertificatesRepo.listCertificatesForAttempt(attemptId, { workspaceId }),
   })
 })
 

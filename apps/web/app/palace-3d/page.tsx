@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import dynamic from 'next/dynamic'
 
@@ -19,7 +20,11 @@ import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { PalaceWalkHandle } from '@/lib/three/palace-walk-scene'
 import { calculateSpatialAudioAttenuation, moveAlongYaw } from '@learning-hub/core/spatial'
-import { type EnvironmentArchetype, type SpatialLocus, type SpatialVector3 } from '@learning-hub/core/spatial/types'
+import {
+  type EnvironmentArchetype,
+  type SpatialLocus,
+  type SpatialVector3,
+} from '@learning-hub/core/spatial/types'
 import {
   ArrowDown,
   ArrowLeft,
@@ -404,14 +409,14 @@ export default function Palace3dPage() {
                   <div className="absolute end-2 top-2 flex max-w-[60%] items-center gap-2 rounded-lg bg-black/60 px-2.5 py-1.5 font-mono text-xs text-status-success-text">
                     <Volume2 className="h-3.5 w-3.5 shrink-0" />
                     <span>
-                      {attenuation.distance} m · gain {Math.round(attenuation.gain * 100)}% · pan{' '}
+                      {attenuation.distance} m · gain {formatAppPercent(attenuation.gain)} · pan{' '}
                       {attenuation.stereoPan}
                     </span>
                   </div>
                 ) : null}
                 <div
                   className="absolute bottom-2 end-2 grid grid-cols-3 gap-1 rounded-xl bg-black/50 p-1.5"
-                  aria-label="Movement controls"
+                  lang="en" aria-label="Movement controls"
                 >
                   <IconButton label="Turn left (Q)" onClick={() => turn(1)} className={padBtn}>
                     <RotateCcw className="h-4 w-4" />

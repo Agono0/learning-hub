@@ -182,8 +182,8 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
       {counts ? (
         <p className="mt-1 text-xs text-tertiary" data-testid="inbox-counts">
           {t('l18.inbox.counts', {
-            unread: String(counts.unread),
-            total: String(counts.total),
+            unread: counts.unread,
+            total: counts.total,
           })}
         </p>
       ) : null}
@@ -229,7 +229,10 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
             })}
           </nav>
 
-          <ul className="mt-3 divide-y divide-neutral-200 dark:divide-(--hub-border)" data-testid="inbox-list">
+          <ul
+            className="mt-3 divide-y divide-neutral-200 dark:divide-(--hub-border)"
+            data-testid="inbox-list"
+          >
             {visible.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center gap-2 py-2">
                 <div className="min-w-0 flex-1">
@@ -285,7 +288,7 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
                       href={item.url}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="inline-flex min-h-9 items-center px-1.5 text-tertiary hover:text-secondary"
+                      className="inline-flex min-h-9 items-center px-1.5 text-tertiary hover:text-secondary h-6 [@media(pointer:coarse)]:min-h-11"
                       title={t('l18.inbox.open')}
                     >
                       <ExternalLink aria-hidden className="size-3.5" />

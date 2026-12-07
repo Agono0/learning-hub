@@ -13,6 +13,8 @@ import {
   type PrepDeck,
 } from './types'
 import { writeFailureText } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './exam-prep-lane-catalogs'
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const STEPS = ['Exam', 'Materials', 'Pace', 'Preview']
@@ -23,6 +25,7 @@ export function ExamPrepWizard({
 }: {
   renderPreview: (result: ExamPrepResponse) => ReactNode
 }) {
+  const { t } = useAppTranslator()
   const [step, setStep] = useState(0)
   const [input, setInput] = useState<GuidedPrepInput>({
     examId: '',
@@ -50,6 +53,11 @@ export function ExamPrepWizard({
     queryKey: ['exam-prep', 'courses'],
     queryFn: () => apiGet<{ courses: PrepCourse[] }>('/api/curriculum/courses'),
   })
+  // A 200 is not a payload: the selectors below render lists out of these two reads, so a body
+  // without its list (a proxy, a partial deploy, a handler answering `{}`) is a failed read and
+  // takes the same retry card a rejected request gets.
+  const coursesShapeFailed = courses.data !== undefined && !Array.isArray(courses.data?.courses)
+  const decksShapeFailed = decks.data !== undefined && !Array.isArray(decks.data?.decks)
   const update = (patch: Partial<GuidedPrepInput>) => {
     setInput((old) => ({ ...old, ...patch }))
     setResult(null)
@@ -83,7 +91,7 @@ export function ExamPrepWizard({
     try {
       const query = guidedPrepQuery(input)
       // Validate the current choices again, not a stale preview request.
-      if (input.deckIds.some((id) => !decks.data?.decks.some((deck) => deck.id === id)))
+      if (input.deckIds.some((id) => !decks.data?.decks?.some((deck) => deck.id === id)))
         throw new Error('A selected deck is no longer available. Choose your materials again.')
       setBusy(true)
       const response = await apiGet<ExamPrepResponse>('/api/exam-prep', query)
@@ -104,7 +112,7 @@ export function ExamPrepWizard({
           Choose a deadline, choose the cards, then test a realistic pace. Previewing does not save
           anything. Switching planning modes resets this form.
         </p>
-        <ol className="mb-4 flex flex-wrap gap-2 text-sm" aria-label="Plan progress">
+        <ol className="mb-4 flex flex-wrap gap-2 text-sm" aria-label={t('exam.profiles.planProgress')}>
           {STEPS.map((label, i) => (
             <li
               key={label}
@@ -155,7 +163,7 @@ export function ExamPrepWizard({
                   value={input.date}
                   onChange={(e) => update({ date: e.target.value })}
                 />
-                {courses.isError ? (
+                {courses.isError || coursesShapeFailed ? (
                   <Callout tone="warning">
                     Courses could not load. You can still preview without linking a course.{' '}
                     <Button variant="ghost" onClick={() => void courses.refetch()}>
@@ -169,7 +177,7 @@ export function ExamPrepWizard({
                     onChange={(e) => setCourseId(e.target.value)}
                   >
                     <option value="">No course link</option>
-                    {courses.data?.courses.map((course) => (
+                    {courses.data?.courses?.map((course) => (
                       <option key={course.id} value={course.id}>
                         {course.title}
                       </option>
@@ -200,7 +208,7 @@ export function ExamPrepWizard({
               Unselected decks stay out of this scenario.
             </p>
             {decks.isPending && <p role="status">Loading decks...</p>}
-            {decks.isError && (
+            {(decks.isError || decksShapeFailed) && (
               <Callout tone="danger">
                 Could not load decks.{' '}
                 <Button variant="ghost" onClick={() => void decks.refetch()}>
@@ -208,7 +216,7 @@ export function ExamPrepWizard({
                 </Button>
               </Callout>
             )}
-            {decks.data?.decks.length === 0 && (
+            {Array.isArray(decks.data?.decks) && decks.data.decks.length === 0 && (
               <EmptyState title="No decks yet">
                 Add or import cards on the Decks page, then return to plan.{' '}
                 <a href="/decks" className="underline">
@@ -220,7 +228,7 @@ export function ExamPrepWizard({
               <legend className="mb-2 text-sm font-medium">
                 Study materials ({input.deckIds.length} selected, maximum 200)
               </legend>
-              {decks.data?.decks.map((deck) => (
+              {decks.data?.decks?.map((deck) => (
                 <label
                   key={deck.id}
                   className="flex min-h-11 items-center gap-2 rounded-lg border p-3 text-sm"
@@ -272,7 +280,7 @@ export function ExamPrepWizard({
                 {DAYS.map((day, i) => (
                   <label
                     key={day}
-                    className="flex min-h-11 items-center gap-2 rounded-lg border px-3"
+                    className="flex min-h-11 items-center gap-2 rounded-lg border px-3 py-0.5 [@media(pointer:coarse)]:min-h-11"
                   >
                     <input
                       type="checkbox"
@@ -303,7 +311,7 @@ export function ExamPrepWizard({
             </p>
             <p>
               {input.deckIds
-                .map((id) => decks.data?.decks.find((deck) => deck.id === id)?.name ?? `Deck ${id}`)
+                .map((id) => decks.data?.decks?.find((deck) => deck.id === id)?.name ?? `Deck ${id}`)
                 .join(', ')}
             </p>
             <p>

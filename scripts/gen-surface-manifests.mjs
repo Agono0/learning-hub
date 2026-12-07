@@ -109,17 +109,18 @@ let stale = 0
 let written = 0
 for (const file of manifests.sort()) {
   const dir = dirname(file)
+  const text = readFileSync(file, 'utf8')
+  const declaration = /export\s+const\s+(\w+)\s*(?::[^=]+)?=\s*\[[^\]]*\]\s*(as const)?/.exec(text)
+  if (!declaration) throw new Error(`${file}: no exported lane array`)
+  const current = [...declaration[0].matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1])
   const derived = deriveSurfaceLanes(
     mentionedBySurface.get(dir),
     calledBySurface.get(dir),
     lanesOfKey,
     EAGER_LANE_TAGS,
     literalOnlyLanes[relative(WEB, dir) || '.'] ?? [],
+    current,
   )
-  const text = readFileSync(file, 'utf8')
-  const declaration = /export\s+const\s+(\w+)\s*(?::[^=]+)?=\s*\[[^\]]*\]\s*(as const)?/.exec(text)
-  if (!declaration) throw new Error(`${file}: no exported lane array`)
-  const current = [...declaration[0].matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1])
   if (JSON.stringify(current) === JSON.stringify(derived)) continue
   stale++
   if (check) {

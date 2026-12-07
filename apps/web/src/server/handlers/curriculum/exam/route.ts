@@ -8,16 +8,18 @@
  */
 import { and, desc, eq, inArray, lte } from 'drizzle-orm'
 import { z } from 'zod'
+import { db } from '@learning-hub/db/client'
+import { applySkillResponse } from '@learning-hub/db/mastery-service'
+import { cards } from '@learning-hub/db/schema/01-content'
+import { examDates, mastery, skills } from '@learning-hub/db/schema/04-curriculum'
+import { withTransaction } from '@learning-hub/db/transaction'
 import {
-  db,
-  cards,
-  examDates,
-  mastery,
-  skills,
-  withTransaction,
-  applySkillResponse,
-} from '@learning-hub/db'
-import { buildMockExam, examCountdownPlan, gradeMockAnswer, publicMockExam, type MockCard } from '@learning-hub/core/curriculum/pedagogy'
+  buildMockExam,
+  examCountdownPlan,
+  gradeMockAnswer,
+  publicMockExam,
+  type MockCard,
+} from '@learning-hub/core/curriculum/pedagogy'
 import { outcomeFrom } from '@learning-hub/core/elo'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -46,7 +48,7 @@ const examPostSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'exam.read' })
   const [exam] = await db.select().from(examDates).orderBy(desc(examDates.date)).limit(1)
   const plan = exam ? await buildPlan(exam) : null
   return Response.json({ exam: exam ?? null, plan })
@@ -77,7 +79,7 @@ async function buildPlan(exam: { date: string; title: string }) {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'exam.sit' })
   const body = await readJson(req, examPostSchema)
   const action = body.action
 

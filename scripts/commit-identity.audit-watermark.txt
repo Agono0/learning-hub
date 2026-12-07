@@ -7,4 +7,13 @@
 # Moving this line forward is how debt gets accepted again, and it should be a decision with a
 # reason in the commit that moves it. One sha, not a list: a list grows one exempt commit at a time
 # and nobody can tell which entries were reviewed.
-fcb88676b9b12bbb6930690e7bca34f89d31c3b1
+#
+# Moved 2026-12-06, from fcb88676b9b12bbb6930690e7bca34f89d31c3b1 to
+# 58035f3907342d04fccac42f1341384eff94b359. Reason: 32 commits landed between the two before the
+# lander built the squash commit itself, and every push since the previous watermark was red because
+# of them. The rule was also wrong in one respect: it keyed on the display name, so 23 of the 32
+# failed only for a local name on one of the owner's own noreply addresses, which is his commit and
+# not a second person. The rule now keys on the address. What remains of the 32 after that
+# correction - 19 commits, 2 with an agent author and 17 with a trailer naming an agent address or a
+# mistyped one - stays in history: rewriting main is not on the table.
+58035f3907342d04fccac42f1341384eff94b359

@@ -11,7 +11,7 @@
  *                               has arrived is released, what has not stays held, and a gap is
  *                               reported. It does not run the history sweep.
  */
-import { syncEventsRepo } from '@learning-hub/db'
+import * as syncEventsRepo from '@learning-hub/db/repos/sync-events'
 import { ApiError, withRoute } from '@/lib/api'
 import { pollHeldEvents } from '@/server/nearby/held-event-listener'
 import { heldEventQueue } from '@/server/nearby/held-event-singleton'
@@ -19,7 +19,7 @@ import { runHistoryMaintenance } from '@/server/nearby/history-maintenance'
 import { requirePrincipal } from '../access'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const cursor = url.searchParams.get('cursor')
   const rawLimit = url.searchParams.get('limit')
@@ -82,7 +82,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const poll = pollHeldEvents({ queue: heldEventQueue })
   return Response.json({
     ok: true,

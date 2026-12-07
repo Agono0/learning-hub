@@ -13,7 +13,10 @@
  * device (AMB-3304: a pack is data served locally).
  */
 import { z } from 'zod'
-import { listAudioPackListings, publishAudioPack } from '@learning-hub/db'
+import {
+  listAudioPackListings,
+  publishAudioPack,
+} from '@learning-hub/db/repos/audio-pack-marketplace'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -71,13 +74,13 @@ const submissionSchema = z.object({
 
 /** GET /api/marketplace/sound-packs */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ ok: true, listings: listAudioPackListings() })
 })
 
 /** POST /api/marketplace/sound-packs */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, submissionSchema)
   const result = publishAudioPack(body)
   if (!result.ok) {

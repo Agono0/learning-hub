@@ -12,7 +12,9 @@ import {
   publisherSeries,
   type DailyCounts,
 } from '@learning-hub/core/online/publisher-insights'
-import { getOnlineIdentity, installsByDayForAuthor, listedItems } from '@learning-hub/db'
+import { installsByDayForAuthor } from '@learning-hub/db/repos/community-copies'
+import { listedItems } from '@learning-hub/db/repos/community-items'
+import { getOnlineIdentity } from '@learning-hub/db/repos/online'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -21,7 +23,7 @@ function dayKey(time: number): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const publisherKey = getOnlineIdentity().alias
   const now = Date.now()
 

@@ -8,7 +8,7 @@
  * While search is off, journal text is left out of global search, the embedding index and MCP search.
  */
 import { z } from 'zod'
-import { journalPrivacyRepo } from '@learning-hub/db'
+import * as journalPrivacyRepo from '@learning-hub/db/repos/journal-privacy'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

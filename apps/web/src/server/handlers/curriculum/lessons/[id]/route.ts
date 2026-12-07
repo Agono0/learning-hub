@@ -12,15 +12,15 @@
  */
 import { z } from 'zod'
 import { XP_REWARDS } from '@learning-hub/core/xp'
+import { examShuffleKey } from '@learning-hub/db/repos/exam-shuffle'
 import {
-  awardXp,
   completeLesson,
-  examShuffleKey,
   getLessonView,
   reopenLesson,
   saveLessonReflections,
   startLesson,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/learning'
+import { awardXp } from '@learning-hub/db/repos/xp'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../_shared'
@@ -28,7 +28,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { keyedRandom, publicExercise } from '@/server/exam-public'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'content.read' })
   const id = await routeId(ctx)
   const view = id ? getLessonView(id, actorId) : null
   if (!view) return notFound('lesson')
@@ -56,7 +56,7 @@ const actionSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'study.state' })
   const id = await routeId(ctx)
   const view = id ? getLessonView(id, actorId) : null
   if (!id || !view) return notFound('lesson')

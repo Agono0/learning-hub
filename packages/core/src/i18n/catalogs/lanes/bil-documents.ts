@@ -26,7 +26,6 @@ export const en: Record<string, string> = {
   'billing.usage.title': 'Usage and limits',
   'billing.usage.subtitle':
     'What this plan allows and how much has been used. The figures come from the same meters the limits are enforced on.',
-  'billing.usage.loading': 'Loading usage.',
   'billing.usage.error': 'Usage could not be loaded.',
   'billing.usage.retry': 'Try again',
   'billing.usage.empty': 'No meters apply to this plan.',
@@ -43,9 +42,11 @@ export const en: Record<string, string> = {
   'billing.usage.automation.unreadable':
     '{used} runs were recorded. The plan run limit could not be read, so runs are held back and nothing is switched off.',
   'billing.usage.automation.dropped':
-    '{count} runs were held back this month because the run limit was reached.',
-  'billing.usage.automation.enabled': '{count} of {cap} automation rules are on.',
-  'billing.usage.automation.enabled.uncapped': '{count} automation rules are on.',
+    'This month {count, plural, zero {no runs were held back} one {# run was held back} two {# runs were held back} few {# runs were held back} many {# runs were held back} other {# runs were held back}} because the run limit was reached.',
+  'billing.usage.automation.enabled':
+    '{count} of {cap, plural, zero {no automation rules} one {# automation rule} two {# automation rules} few {# automation rules} many {# automation rules} other {# automation rules}} are on.',
+  'billing.usage.automation.enabled.uncapped':
+    '{count, plural, zero {no automation rules are on} one {# automation rule is on} two {# automation rules are on} few {# automation rules are on} many {# automation rules are on} other {# automation rules are on}}',
   'billing.usage.automation.unavailable':
     'The run count from the automations engine could not be read just now.',
   'billing.usage.used': '{used} of {limit}',

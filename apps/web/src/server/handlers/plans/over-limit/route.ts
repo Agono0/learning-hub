@@ -16,13 +16,14 @@ import {
   computeOverLimitAreas,
   waysOut,
 } from '@learning-hub/core/entitlements'
-import { latestOverLimitEvent, resolveWorkspaceEntitlements } from '@learning-hub/db'
+import { latestOverLimitEvent } from '@learning-hub/db/repos/plan-lifecycle'
+import { resolveWorkspaceEntitlements } from '@learning-hub/db/repos/plans-usage'
 import { currentUsageByLimit } from '@/server/usage-readings'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const now = new Date().toISOString()
   const resolved = resolveWorkspaceEntitlements(now)
   const usage = currentUsageByLimit('UTC', now)

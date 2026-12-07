@@ -16,7 +16,7 @@ import {
   ItemNotPurchasableError,
   MarketItemNotFoundError,
   purchaseMarketItem,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/world'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -25,7 +25,7 @@ const purchaseSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const catalog = getMarketCatalog()
   const balance = getCoinBalance('default')
   return Response.json({
@@ -36,7 +36,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, purchaseSchema)
   let result: ReturnType<typeof purchaseMarketItem>
   try {

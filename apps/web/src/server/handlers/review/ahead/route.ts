@@ -14,7 +14,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { readAhead } from '@/server/review-ahead-store'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const raw = new URL(req.url).searchParams.get('days')
   const days = raw === null || raw === '' ? AHEAD_DEFAULT_WINDOW_DAYS : Number(raw)
   const view = readAhead(new Date(), days)

@@ -118,6 +118,7 @@ Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifes
   2. Spacing choices recompute list density app-wide; compact never violates ACC-023 targets.
   3. The setting is per device, not synced.
   4. A reset action returns both values to defaults.
+  5. The settings registry declares `appearance.minimum-text-size-floor`: a per-device number, unset by default, that the user raises to put a floor under every size on screen.
 - **Data:** Per-device values.
 - **API and events:** Local settings store.
 - **UI:** Scale slider with live preview; spacing picker.
@@ -127,7 +128,7 @@ Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifes
   - [ ] 150 percent scale keeps every verified target size intact (UI audit).
 - **Test plan:** UI; manual.
 - **Sources:** Repo code (design tokens module exists).
-- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Arabic preview uses real Arabic sample text, never transliteration.
 
 ### ACC-028 Flashcard accessibility defaults

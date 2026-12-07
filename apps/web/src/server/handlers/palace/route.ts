@@ -3,7 +3,7 @@
  * Layout shape: { rooms: { name, emoji }[] } (per schema).
  */
 import { z } from 'zod'
-import { createPalace, listPalaces } from '@learning-hub/db'
+import { createPalace, listPalaces } from '@learning-hub/db/repos/memory'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -14,13 +14,13 @@ const createPalaceSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const palaces = listPalaces()
   return Response.json({ palaces })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createPalaceSchema)
   const result = createPalace({
     name: body.name,

@@ -13,12 +13,15 @@
  */
 import React from 'react'
 import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, waitFor } from '@testing-library/react'
 import { CATALOGS, registerCatalog } from '@learning-hub/core/i18n'
 import { LANE_FILES } from '@learning-hub/core/i18n/catalogs/lanes/files'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: () => {}, replace: () => {}, back: () => {} }),
@@ -34,14 +37,17 @@ vi.mock('next/link', () => ({
 }))
 // The sweep's own transport stub: it has the whole surface and a fixture per reading route, so the
 // pages mount with a shelf instead of crashing on an empty body.
-vi.mock(
-  '@/lib/transport',
-  async () => await import('../../render-preview/sweep/stub-transport-full'),
-)
+//
+// Resolved once, before any test imports a page, and handed to the factory synchronously (#4750).
+// With the async factory this used to be, the stub's load was still in flight when the environment
+// tore down in a multi-file run, and Vitest reported the leftover load as an unhandled
+// `EnvironmentTeardownError` that turned a green run into exit 1.
+const stubTransport = await import('../../render-preview/sweep/stub-transport-full')
+vi.mock('@/lib/transport', () => stubTransport)
 
 /** Fixture words (book titles, passages) are the reader's data, not interface copy. */
 const FIXTURE_TEXT = readFileSync(
-  resolve(process.cwd(), 'render-preview/sweep/stub-transport-full.ts'),
+  resolve(WEB, 'render-preview/sweep/stub-transport-full.ts'),
   'utf8',
 )
 
@@ -190,4 +196,14 @@ describe('reading routes follow the page language', () => {
       delete hook.__sweepFixtures
     }
   })
+})
+
+// The reading page's appearance hook loads ThemeSync on demand with a fire-and-forget
+// `void import('@/components/ThemeSync')` (`src/components/reading/use-reading-appearance.ts:77-79`,
+// deferred on purpose because ThemeSync carries the query client and the core barrel). Resolving it
+// once here keeps that load from still being in flight when this file's environment tears down,
+// which Vitest reports as an unhandled `EnvironmentTeardownError` and an exit code of 1 on an
+// otherwise green run (#4750). The fix belongs in the harness: the production graph is correct.
+beforeAll(async () => {
+  await import('@/components/ThemeSync')
 })

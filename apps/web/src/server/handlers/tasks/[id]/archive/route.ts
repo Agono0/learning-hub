@@ -6,7 +6,7 @@
  * its state/timestamps — restore brings it back unchanged.
  */
 import { z } from 'zod'
-import { archiveTaskItem } from '@learning-hub/db'
+import { archiveTaskItem } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, type IdContext } from '../../_shared'
@@ -18,7 +18,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   try {

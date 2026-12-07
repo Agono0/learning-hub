@@ -2,7 +2,8 @@
  * /api/canvas/[id] — read / save items+edges / delete.
  */
 import { z } from 'zod'
-import { deleteCanvas, getCanvas, logDeletion, updateCanvas } from '@learning-hub/db'
+import { logDeletion } from '@learning-hub/db/deletion-log'
+import { deleteCanvas, getCanvas, updateCanvas } from '@learning-hub/db/repos/canvas'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -37,7 +38,7 @@ function parseId(id: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const canvas = getCanvas(Number(id))
   if (!canvas) return Response.json({ error: 'not found' }, { status: 404 })
@@ -69,7 +70,7 @@ function assertEdgesJoinItems(
 }
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const canvasId = parseId(id)
   const body = await readJson(req, patchCanvasSchema)
@@ -85,7 +86,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await ctx.params
   const canvasId = parseId(id)
   // HIS-073: canvas deletes are hard deletes with no trash entry, so the row is permanent.

@@ -6,9 +6,9 @@
  * `workspace.identity.changed` audit entry is written.
  */
 import { z } from 'zod'
-import { workspaceIdentityRepo } from '@learning-hub/db'
+import * as workspaceIdentityRepo from '@learning-hub/db/repos/workspace-identity'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 const patchSchema = z.object({
@@ -17,7 +17,7 @@ const patchSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const q = readQuery(req, querySchema)
   requirePrincipal(req, { workspaceId: q.workspaceId })
   const identity = workspaceIdentityRepo.readIdentity({ workspaceId: q.workspaceId })
@@ -28,6 +28,7 @@ export const PATCH = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, patchSchema)
   requirePrincipal(req, { workspaceId: body.workspaceId })
+  requireKeyHolds(principal, 'settings.workspace')
   const result = workspaceIdentityRepo.renameWorkspace({
     workspaceId: body.workspaceId,
     actorId: principal.actorId,

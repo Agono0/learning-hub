@@ -6,13 +6,13 @@
  */
 import { ANNOTATION_EXPORT_TYPES, exportAnnotations } from '@learning-hub/core/annotations/export'
 import { filterAnnotations } from '@learning-hub/core/annotations/filter'
-import { listAnnotations } from '@learning-hub/db'
+import { listAnnotations } from '@learning-hub/db/repos/annotations'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { filterFromUrl } from '../query'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const format = url.searchParams.get('format') ?? 'markdown'
   if (format !== 'markdown' && format !== 'csv' && format !== 'citations') {

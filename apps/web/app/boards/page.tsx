@@ -63,9 +63,9 @@ function localToday(): string {
 type BuiltinKey = 'kanban' | 'eisenhower'
 
 /** Preset rule chips for building custom views (label + the full chip). */
-const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
+const PRESET_CHIPS: Array<{ labelKey: string; chip: BoardRuleChip }> = [
   {
-    preset: 'High priority',
+    labelKey: 'boards.preset.high',
     chip: {
       id: 'preset:high',
       label: 'High',
@@ -74,7 +74,7 @@ const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
     },
   },
   {
-    preset: 'Medium priority',
+    labelKey: 'boards.preset.medium',
     chip: {
       id: 'preset:medium',
       label: 'Medium',
@@ -83,7 +83,7 @@ const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
     },
   },
   {
-    preset: 'Overdue',
+    labelKey: 'boards.preset.overdue',
     chip: {
       id: 'preset:overdue',
       label: 'Overdue',
@@ -92,7 +92,7 @@ const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
     },
   },
   {
-    preset: 'Due this week',
+    labelKey: 'boards.preset.week',
     chip: {
       id: 'preset:week',
       label: 'Due soon',
@@ -101,7 +101,7 @@ const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
     },
   },
   {
-    preset: 'Someday (no due)',
+    labelKey: 'boards.preset.someday',
     chip: {
       id: 'preset:someday',
       label: 'Someday',
@@ -110,7 +110,7 @@ const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
     },
   },
   {
-    preset: 'Done',
+    labelKey: 'boards.preset.done',
     chip: {
       id: 'preset:done',
       label: 'Done',
@@ -361,7 +361,14 @@ export default function BoardsPage() {
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button data-testid="boards-add-task" icon={<Plus className="h-4 w-4" aria-hidden />} onClick={() => setAddOpen(true)}>
+        {/* A 44px target: the sheet this opens is the page's only way to create a task, and at 390
+            it measured 38px tall - under the target the Move selects on this same page meet. */}
+        <Button
+          data-testid="boards-add-task"
+          className="min-h-[44px]"
+          icon={<Plus className="h-4 w-4" aria-hidden />}
+          onClick={() => setAddOpen(true)}
+        >
           {t('boards.add')}
         </Button>
         <Button
@@ -416,6 +423,10 @@ export default function BoardsPage() {
         </div>
       ) : null}
 
+      {/* The board is the page, empty or not (see the header): with no tasks the columns still
+          render with their names and rule chips, and the empty state is a line above them rather
+          than a box in their place. It used to replace the board, which is the one thing a reader
+          needs when the board is empty. */}
       {tasks.length === 0 && !tasksQuery.isLoading ? (
         <EmptyState
           icon={<Columns3 className="h-8 w-8" aria-hidden />}
@@ -423,7 +434,9 @@ export default function BoardsPage() {
         >
           {t('boards.empty.body')}
         </EmptyState>
-      ) : board && view ? (
+      ) : null}
+
+      {board && view ? (
         <div
           className={
             boardOnly
@@ -561,20 +574,20 @@ export default function BoardsPage() {
       ) : null}
 
       {tab === 'custom' ? (
-        <section className="panel space-y-3" aria-label="Build a custom board view">
+        <section className="panel space-y-3" lang="en" aria-label="Build a custom board view">
           <h2 className="text-sm font-semibold text-strong">Build a custom view</h2>
           <p className="text-xs text-tertiary">
             Tap chips to add them as columns (in order) — dropping a task onto a column applies its
             rule.
           </p>
           <div className="scroll-x flex gap-2 pb-1">
-            {PRESET_CHIPS.map(({ preset, chip }) => (
+            {PRESET_CHIPS.map(({ labelKey, chip }) => (
               <Button
                 key={chip.id}
                 variant="secondary"
                 onClick={() => setDraftChips((chips) => [...chips, chip])}
               >
-                <Plus className="h-4 w-4" aria-hidden /> {preset}
+                <Plus className="h-4 w-4" aria-hidden /> {t(labelKey)}
               </Button>
             ))}
           </div>

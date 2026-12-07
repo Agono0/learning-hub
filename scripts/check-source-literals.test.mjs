@@ -14,7 +14,7 @@
  */
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
 import { test } from 'node:test'
@@ -23,6 +23,7 @@ import {
   changedSourceLines,
   findingsFor,
   isHardcodedCopy,
+  isSourcePath,
   literalsOnLine,
 } from './check-source-literals.mjs'
 
@@ -38,8 +39,8 @@ function scratch(files) {
   return root
 }
 
-function run(root, extraEnv = {}) {
-  const result = spawnSync(process.execPath, [SCRIPT], {
+function run(root, extraEnv = {}, args = []) {
+  const result = spawnSync(process.execPath, [SCRIPT, ...args], {
     env: { ...process.env, LH_GATE_ROOT: root, ...extraEnv },
     encoding: 'utf8',
     cwd: HERE,
@@ -94,6 +95,17 @@ test('a sentence is copy and a class list is not', () => {
   assert.equal(isHardcodedCopy('Save your changes before you leave.'), true)
   assert.equal(isHardcodedCopy('Card 1 of 9'), true)
   assert.equal(isHardcodedCopy('text-sm font-medium text-secondary'), false)
+  // A Tailwind variant can carry an at-rule, and the class list is still not copy (#5246).
+  assert.equal(
+    isHardcodedCopy(
+      'flex items-center gap-1.5 rounded-lg px-2.5 py-1 h-6 font-medium [@media(pointer:coarse)]:min-h-11',
+    ),
+    false,
+  )
+  assert.equal(
+    isHardcodedCopy('transition-[color,background-color,outline-color,text-decoration-color]'),
+    false,
+  )
   assert.equal(isHardcodedCopy('Save'), false)
   assert.equal(isHardcodedCopy('{n} due'), false)
   assert.equal(isHardcodedCopy("t('ok.title')"), false)
@@ -136,4 +148,289 @@ test('a diff that git cannot answer is null, not an empty diff', () => {
     process.env.PATH = saved
     rmSync(root, { recursive: true })
   }
+})
+
+test('a member of a multi-line import list is a construct, not copy', () => {
+  const src = [
+    'import {',
+    '  guardianForRun,',
+    '  type ArenaChallenge,',
+    "} from '@learning-hub/core/arena'",
+    '',
+    '      <p>Save your work before you leave.</p>',
+  ].join('\n')
+  const found = findingsFor('apps/web/src/X.tsx', src, null)
+  assert.deepEqual(found.map((f) => f.line), [6], 'the import member must not be reported, and the prose line after it must be')
+})
+
+test('a property of a multi-line options object is a key, not a sentence', () => {
+  const src = [
+    'const node = (',
+    "  t('s4.el.analytics.retention.footnote', {",
+    '    target: 90,',
+    '    count: d?.trueRetention.totalReviews ?? 0,',
+    '  }),',
+    ')',
+    '',
+    '      <p>Save your work before you leave.</p>',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line), [8])
+})
+
+test('the import construct ends with its specifier, so prose after it is still read', () => {
+  const src = ["import { a } from 'b'", '', '  Save your changes before you leave.'].join('\n')
+  assert.equal(findingsFor('apps/web/src/X.tsx', src, null).length, 1)
+})
+
+test('a statement line is not prose, however much it reads like a sentence', () => {
+  const src = ['  return formatAppSize(bytes)', '  const total = items.length'].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null), [])
+})
+
+test('an import that never closes does not swallow the prose after it', () => {
+  const src = [
+    'import {',
+    '  guardianForRun,',
+    '  type ArenaChallenge,',
+    '',
+    '      <p>Save your work before you leave.</p>',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line), [5])
+})
+
+test('an import left open at the end of the file still reports prose above it', () => {
+  const src = ['  <p>Save your work before you leave.</p>', 'import {', '  guardianForRun,'].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line), [1])
+})
+
+test('a key-value line is a property only inside an object literal', () => {
+  const src = [
+    'export function Card() {',
+    '  const opts = {',
+    '    count: d?.reviews ?? 0,',
+    '  }',
+    '  return (',
+    '    <p>',
+    '      Tip: Click the cross icon to strike through distractors.',
+    '    </p>',
+    '  )',
+    '}',
+  ].join('\n')
+  assert.deepEqual(
+    findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line),
+    [7],
+    'the key is a property and the labelled JSX line is copy',
+  )
+})
+
+test('an object opened at the start of its own line is still an object', () => {
+  const src = [
+    'const rows = [',
+    '  {',
+    "    id: 'r1',",
+    '    position: 0,',
+    '  },',
+    ']',
+    '',
+    '  Save your changes before you leave.',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line), [8])
+})
+
+test('a parameter list and a destructuring pattern are constructs, not copy', () => {
+  const src = [
+    'function isEnvelope(',
+    '  parsed: unknown,',
+    '): parsed is { version: number } {',
+    '  const {',
+    '    data,',
+    '    isPending: pending,',
+    '  } = query',
+    '  return (',
+    '    <p>',
+    '      Save your changes before you leave.',
+    '    </p>',
+    '  )',
+    '}',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line), [10])
+})
+
+test('a labelled JSX line is copy even inside an object-valued prop', () => {
+  const src = [
+    'const cfg = {',
+    '  render: () => (',
+    '    <p>',
+    '      Note: nothing here is sent to a server',
+    '    </p>',
+    '  ),',
+    '}',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line), [4])
+})
+
+test('a file whose braces do not balance is not trusted to have constructs', () => {
+  const src = [
+    'const opts = {',
+    '  count: d?.reviews ?? 0,',
+    '}',
+    '',
+    'export function A() {',
+    '  return (',
+    '    <p>',
+    '      Use {n cards',
+    '    </p>',
+    '  )',
+    '}',
+  ].join('\n')
+  assert.deepEqual(
+    findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line),
+    [2],
+    'a scan that lost track of the file reports more, never less',
+  )
+})
+
+test('a file that ends inside an import list fails the gate', () => {
+  const root = scratch({ ...CLEAN, 'apps/web/src/Truncated.tsx': 'import {\n  guardianForRun,\n' })
+  const { status, out } = run(root)
+  rmSync(root, { recursive: true })
+  assert.notEqual(status, 0, `an import left open passed the gate:\n${out}`)
+  assert.match(out, /Truncated\.tsx: ends inside an import list/)
+})
+
+/**
+ * The copy lines #4769 turned silent: each one was read before that change and not after it, which
+ * is how the import construct and the property rule were found to swallow prose. Every row is a
+ * sentence a reader can see on a screen, so the gate has to keep reading it. When one of them is
+ * keyed and rendered through `t()`, delete its row.
+ */
+const SILENT_COPY = [
+  ["apps/web/app/arena-3d/page.tsx", "Summoning the arena…"],
+  ["apps/web/app/consistency/page.tsx", "Back to Metrics"],
+  ["apps/web/app/courses/certificate/page.tsx", "All courses"],
+  ["apps/web/app/courses/certificate/page.tsx", "← Back to course"],
+  ["apps/web/app/courses/certificate/page.tsx", "Claim certificate"],
+  ["apps/web/app/habits/page.tsx", "Create the first tiny one below — two minutes counts as showing up."],
+  ["apps/web/app/habits/page.tsx", "Create habit"],
+  ["apps/web/app/habits/page.tsx", "Delete habit"],
+  ["apps/web/app/leagues/page.tsx", "Advanced: raw deck id or prompt lines"],
+  ["apps/web/app/leagues/page.tsx", "Advanced: paste raw answer lines"],
+  ["apps/web/src/components/AdaptiveExamStudio.tsx", "Tip: Click the cross icon to strike through distractors you have ruled out."],
+  ["apps/web/src/components/AdaptiveExamStudio.tsx", "Criterion: 2 Consecutive Correct Recalls"],
+  ["apps/web/src/components/ElementInteractivityStudio.tsx", "Overload: NO"],
+  ["apps/web/src/components/OntologicalShiftStudio.tsx", "Micro: Stochastic independent components · Macro: Statistical steady-state pattern"],
+  ["apps/web/src/components/pages/LinksPanel.tsx", "Links could not be loaded."],
+  ["apps/web/src/components/pages/LinksPanel.tsx", "Create page"],
+  ["apps/web/src/components/tasks/TaskPlannerBoard.tsx", "The planner could not be loaded — try again."],
+  ["apps/web/src/ui/CognitiveLoadFlowHUD.tsx", "Sweller-Paas-Csikszentmihalyi Engine"],
+  ["apps/web/src/ui/CollaborativeScriptsHUD.tsx", "Berkowitz & Gibbs (1983) Transactive Ratio"],
+  ["apps/web/src/ui/InformationGapHUD.tsx", "Kang et al. (2009 Neuron) striatal dopamine recall boost."],
+]
+
+test('the copy lines the construct rule went quiet on are read', () => {
+  const missing = []
+  for (const [file, text] of SILENT_COPY) {
+    const src = readFileSync(join(HERE, '..', file), 'utf8')
+    if (!findingsFor(file, src, null).some((finding) => finding.text === text)) missing.push(`${file}: ${text}`)
+  }
+  assert.deepEqual(missing, [])
+})
+
+test('an optional type member is a member, not a sentence', () => {
+  const src = [
+    'export interface MagnetProps {',
+    '  children: React.ReactNode',
+    '  /** How far outside the child box the pointer still pulls, in px. */',
+    '  padding?: number',
+    '  strength?: number',
+    '  className?: string',
+    '}',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/components/Magnet.tsx', src, null), [])
+})
+
+test('a type member whose right-hand side is words is still copy', () => {
+  const src = ['interface Copy {', '  note?: Click the cross icon to dismiss', '}'].join('\n')
+  assert.equal(findingsFor('apps/web/src/components/Copy.tsx', src, null).length, 1)
+})
+
+test('a quoted class list is a class list, not a sentence', () => {
+  const grid =
+    "        'grid w-full grid-cols-2 items-stretch gap-1 rounded-lg border border-(--glass-border) p-1 sm:flex',"
+  assert.deepEqual(literalsOnLine(grid), [])
+  const focus =
+    "        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--ac-strong)',"
+  assert.deepEqual(literalsOnLine(focus), [])
+})
+
+test('a quoted sentence with spaces is still copy', () => {
+  // The unwrapping must not turn "quoted" into "class list": a quoted Tailwind list is not copy, and
+  // a quoted sentence is. This one asserts the count, so it passes on both gates and proves the
+  // narrowing did not open a hole rather than describing the finding text.
+  assert.equal(literalsOnLine("        'Save your changes before you leave.',").length, 1)
+  assert.equal(literalsOnLine("  'Please confirm you want to delete this page',").length, 1)
+})
+
+test('a JSX text node is still copy after the narrowing', () => {
+  assert.deepEqual(
+    literalsOnLine('<p className="text-sm">Card 1 of 9</p>').map((f) => f.text),
+    ['Card 1 of 9'],
+  )
+})
+
+test('a .ts handler is read, because a handler has no JSX for the other shapes to see', () => {
+  const src = [
+    "import { NextResponse } from 'next/server'",
+    'export async function POST() {',
+    "  return NextResponse.json({ error: 'Please try again later' }, { status: 503 })",
+    '}',
+  ].join('\n')
+  const found = findingsFor('apps/web/src/server/handlers/x/route.ts', src, null)
+  assert.deepEqual(
+    found.map((hit) => hit.text),
+    ['Please try again later'],
+    `a handler sentence was not read: ${JSON.stringify(found)}`,
+  )
+})
+
+test('a quoted registration key in a .ts file is a name, not copy', () => {
+  const src = [
+    'registerLaneCatalogs({',
+    "  'l23-original-ideas': en_l23_original_ideas,",
+    '})',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/app/ideas/ideas-lane-catalogs.ts', src, null), [])
+})
+
+test('the generated surface subsets are out of scope, because they hold catalog values', () => {
+  assert.equal(isSourcePath('apps/web/src/ui/lane-catalogs/subsets/src-components--x.ts'), false)
+  assert.equal(isSourcePath('apps/web/src/components/x.ts'), true)
+  assert.equal(isSourcePath('apps/web/src/components/x.tsx'), true)
+  assert.equal(isSourcePath('apps/web/src/components/x.d.ts'), false)
+  assert.equal(isSourcePath('apps/web/src/components/x.test.ts'), false)
+  assert.equal(isSourcePath('apps/web/src/components/x.js'), false)
+})
+
+test('the run names the base and what it read, split by extension', () => {
+  const root = mkdtempSync(join(tmpdir(), 'lh-source-literals-git-'))
+  const git = (...args) =>
+    spawnSync('git', ['-c', 'user.email=t@example.com', '-c', 'user.name=t', ...args], {
+      cwd: root,
+      encoding: 'utf8',
+    })
+  git('init', '-q')
+  writeFileSync(join(root, 'README.md'), 'x\n')
+  git('add', '-A')
+  git('commit', '-qm', 'base')
+  mkdirSync(join(root, 'apps/web/src'), { recursive: true })
+  writeFileSync(
+    join(root, 'apps/web/src/thing.ts'),
+    "export const message = 'Please try again later'\n",
+  )
+  git('add', '-A')
+  git('commit', '-qm', 'a handler line')
+  const { status, out } = run(root, {}, ['--base', 'HEAD~1'])
+  rmSync(root, { recursive: true })
+  assert.match(out, /1 changed source file\(s\) against HEAD~1 \(0 \.tsx, 1 \.ts\)/)
+  assert.notEqual(status, 0, `a .ts sentence was read and the gate exited 0:\n${out}`)
 })

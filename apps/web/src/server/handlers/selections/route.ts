@@ -8,7 +8,7 @@
  */
 import { z } from 'zod'
 import { describeSelection } from '@learning-hub/core/study-session/saved-selection'
-import { createSavedSelection, listSavedSelections } from '@learning-hub/db'
+import { createSavedSelection, listSavedSelections } from '@learning-hub/db/repos/saved-selections'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -17,7 +17,7 @@ const createSchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const selections = listSavedSelections().map((row) => ({
     ...row,
     description: describeSelection(row.query),
@@ -26,7 +26,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createSchema)
   const created = createSavedSelection({ name: body.name, query: body.query })
   if (!created.ok) {

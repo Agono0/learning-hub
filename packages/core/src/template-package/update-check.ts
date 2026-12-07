@@ -43,7 +43,9 @@ export type CheckDecision =
 /** Rule 1: at most one automatic check per six hours per template. */
 export const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000
 /** Rule 6: thirty days without an answer marks the subscription stale. */
-export const STALE_AFTER_MS = 30 * 24 * 60 * 60 * 1000
+/** Rule 6: thirty days without a successful answer is stale. */
+export const STALE_AFTER_DAYS = 30
+export const STALE_AFTER_MS = STALE_AFTER_DAYS * 24 * 60 * 60 * 1000
 /** Rule 5: the first retry after a failure waits this long. */
 export const BACKOFF_BASE_MS = 5 * 60 * 1000
 /** Rule 5: retries never stretch past this, so a fixed host is noticed within a few hours. */

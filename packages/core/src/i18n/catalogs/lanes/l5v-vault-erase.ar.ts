@@ -16,7 +16,6 @@ export const ar: Record<string, string> = {
   'vault.erase.log.unnamed': 'خزنة بلا اسم',
   'vault.erase.log.done': 'محي',
   'vault.erase.log.failed': 'فشل',
-  'vault.erase.log.step': 'توقف عند {step}',
   'vault.erase.error.title': 'تعذّرت قراءة سجل المحو',
   'vault.erase.error.body': 'أعد المحاولة بعد قليل. لم يتغير شيء في الأثناء.',
 }

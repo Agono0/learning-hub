@@ -29,7 +29,10 @@
  * request when any id is unknown, suspended or buried, so one card deleted
  * since the sitting would otherwise turn the learner's practice set into a 400.
  */
-import { cards, db, examDatesRepo, examProfilesRepo } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { cards } from '@learning-hub/db/schema/01-content'
+import * as examDatesRepo from '@learning-hub/db/repos/exam-dates'
+import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { inArray } from 'drizzle-orm'
 import {
   buildAnswerChangeSummary,
@@ -78,7 +81,7 @@ function history(req: Request, workspaceId: string): Response {
       fraction: a.score?.fraction ?? null,
       passed: a.passed,
     }))
-  const examDays = examDatesRepo.listExamDates({ includeArchived: true }).map((d) => d.date)
+  const examDays = examDatesRepo.listExamDates({ includeArchived: true, workspaceId }).map((d) => d.date)
   return Response.json({
     timeline: buildExamTimeline(rows, { offsetMinutes }),
     heatmap: buildExamHeatmap(rows, { offsetMinutes, nowMs: Date.now(), examDays }),

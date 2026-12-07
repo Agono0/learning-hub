@@ -19,7 +19,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { formatCalendarDay } from '@/lib/app-locale'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--a11-weakness-history'
 
 /** One stored snapshot as the route returns it: the trend fields plus the counts it was taken with. */
 export interface WeaknessSnapshotRow extends WeaknessSnapshotPoint {

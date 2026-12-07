@@ -9,11 +9,11 @@
  */
 import { z } from 'zod'
 import { computeKeystrokeJitter, evaluateCognitiveLoad } from '@learning-hub/core/cognitive-load'
+import { cardExists } from '@learning-hub/db/repos/circadian'
 import {
-  cardExists,
   getRecentCognitiveTelemetry,
   recordCognitiveTelemetryEvent,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/cognitive-telemetry'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -41,13 +41,13 @@ const INTERVENTION_SUGGESTION: Record<string, string> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { cardId, limit } = readQuery(req, telemetryQuerySchema)
   return Response.json({ ok: true, events: getRecentCognitiveTelemetry(limit, cardId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, telemetryInputSchema)
   // Telemetry rows FK onto cards — an unknown id is the caller's error, not a 500.
   if (body.cardId !== undefined && !cardExists(body.cardId)) {

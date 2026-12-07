@@ -28,7 +28,6 @@ export const en: Record<string, string> = {
   'planShare.panel.copy': 'Copy link',
   'planShare.panel.copied': 'Copied',
   'planShare.panel.included': 'Goes out',
-  'planShare.panel.excluded': 'Stays with you',
   'planShare.panel.withdraw': 'Withdraw',
   'planShare.panel.withdrawn': 'Withdrawn',
   'planShare.panel.active': 'Active',
@@ -49,10 +48,8 @@ export const en: Record<string, string> = {
   'planShare.action.failed':
     'That did not go through. Nothing changed - check the share list before trying again.',
   'planShare.panel.loadFailed': 'Your shares could not be read.',
-  'planShare.panel.open': 'Open the shared page',
 
   // ── Plan shares: the reader's page ────────────────────────────────────────────────────────────
-  'planShare.view.title': 'A shared study plan',
   'planShare.view.publishedAt': 'Shared {date}',
   'planShare.view.mode.plan': 'The plan',
   'planShare.view.mode.countdown': 'Countdown only',
@@ -103,7 +100,6 @@ export const en: Record<string, string> = {
   'planShare.accept.done': 'Accepted. You can open the shared page now.',
   'planShare.accept.wrongAccount':
     'This invite is for another account. Sign in as the person it names.',
-  'planShare.accept.expired': 'This invite has expired. Ask the owner for a new one.',
   'planShare.accept.notFound': 'This invite is not available.',
   'planShare.accept.notPending':
     'This invite is no longer open. It may have expired, been withdrawn, or already been accepted.',
@@ -133,7 +129,6 @@ export const en: Record<string, string> = {
   'workspaceWelcome.nothingCreated':
     'Nothing was created for you: no sample page, no starter deck.',
   'workspaceWelcome.members': 'Members and roles',
-  'workspaceWelcome.pages': 'Pages you can read',
   'workspaceWelcome.skipToContent': 'Skip to the content',
   'workspaceWelcome.loadFailed': 'This workspace could not be read.',
   'workspaceWelcome.tokenMissing': 'This invite link is incomplete. Ask for a new one.',
@@ -170,18 +165,11 @@ export const en: Record<string, string> = {
   'sharedDetail.backToShared': 'Back to Shared Materials',
 
   // ── Onboarding tips (ONB-1) ──────────────────────────────────────────────────────────────────
-  'onboardingTips.title': 'Tips',
   'onboardingTips.replay': 'Show the tip again',
   'onboardingTips.reset': 'Reset every tip',
   'onboardingTips.resetBody': 'Every tip you hid comes back. Nothing else changes.',
-  'onboardingTips.resetDone': 'Every tip is back.',
   'onboardingTips.silence': 'Hide this tip for good',
   'onboardingTips.silenced': 'Hidden for good',
-  'onboardingTips.replayed': 'Shown again',
-  'onboardingTips.skip': 'Skip',
-  'onboardingTips.later': 'Later',
-  'onboardingTips.skipNote': 'Skipping loses nothing; every step stays reachable from settings.',
-  'onboardingTips.step': 'Step {n} of {total}',
   'onboardingTips.loadFailed': 'Your tips could not be read.',
 
   // ── Placement (ONB-1) ────────────────────────────────────────────────────────────────────────
@@ -191,10 +179,7 @@ export const en: Record<string, string> = {
   'placement.start': 'Take the short check',
   'placement.skip': 'Start at the first lesson',
   'placement.item': 'Question {n} of {total}',
-  'placement.answer': 'Check',
   'placement.result.title': 'You start at {unit}',
-  'placement.result.body':
-    '{correct} of {total} right. A short check is a rough placement: the plan adjusts as you work, and no lesson is locked.',
   'placement.result.open': 'Open the course',
   'placement.noBank':
     'This course has no questions to place you with yet, so you start at the first lesson.',

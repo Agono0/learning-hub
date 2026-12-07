@@ -23,9 +23,9 @@ import {
   calculateSRLMaturityIndex,
   evaluateSRLMaturityTier,
 } from '@learning-hub/core/srl'
-import { srlSessionsRepo } from '@learning-hub/db'
+import * as srlSessionsRepo from '@learning-hub/db/repos/srl-sessions'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 const noStore = { 'cache-control': 'no-store' }
 
@@ -94,6 +94,7 @@ function view(row: ReturnType<typeof srlSessionsRepo.startSession>) {
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const query = readQuery(req, getQuerySchema)
   if (query.id) {
     const found = srlSessionsRepo.getSession(principal.actorId, query.id)
@@ -106,6 +107,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const body = await readJson(req, postSchema)
   const owner = principal.actorId
 

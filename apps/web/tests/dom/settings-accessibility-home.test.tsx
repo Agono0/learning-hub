@@ -60,12 +60,15 @@ describe('the accessibility home', () => {
     fireEvent.click(resetMotion)
     const first = document.querySelector('[data-a11y-home-status]')!
     expect(first.textContent).toBe('1 setting in Motion reset')
+    const firstSentence = first.querySelector('span')
     set('appearance.reduced-motion', 'reduce')
     fireEvent.click(resetMotion)
     const second = document.querySelector('[data-a11y-home-status]')!
-    // The same sentence in a new node: on main the region was rewritten with identical text, so
-    // the DOM did not change and a reader who reset the same group twice heard the second not at all.
-    expect(second).not.toBe(first)
+    // The same sentence in a new node inside a region that is already mounted: on main the region
+    // was rewritten with identical text, so the DOM did not change and a reader who reset the same
+    // group twice heard the second not at all.
+    expect(second).toBe(first)
+    expect(second.querySelector('span')).not.toBe(firstSentence)
     expect(second.textContent).toBe('1 setting in Motion reset')
   })
 })

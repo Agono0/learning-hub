@@ -3,6 +3,8 @@
  * indicator badges, view options, saved-view bar, archive and trash lists.
  */
 export const en: Record<string, string> = {
+  'taskspanels.evaluation.energy': 'Energy today',
+  'taskspanels.evaluation.impact': 'Impact today',
   'taskspanels.addbar-label': 'Add a task',
   'taskspanels.addbar-placeholder': 'Draft spec #work 1h @tom p1',
   'taskspanels.addbar-hint':
@@ -75,6 +77,8 @@ export const en: Record<string, string> = {
   'taskspanels.sv-saved': 'Saved “{name}”',
   'taskspanels.sv-another': 'Save another',
   'taskspanels.sv-name-aria': 'View name for the current filters',
+  'taskspanels.sv-list-title': 'Saved views',
+  'taskspanels.sv-delete': 'Delete “{name}”',
   'taskspanels.archive-young': 'Recently archived',
   'taskspanels.archive-old': 'Deep storage',
   'taskspanels.archive-loading': 'Loading the archive…',
@@ -89,7 +93,7 @@ export const en: Record<string, string> = {
   'taskspanels.trash-loading': 'Loading trash…',
   'taskspanels.trash-empty-title': 'Trash is empty',
   'taskspanels.trash-empty-body':
-    'Deleted tasks rest here for 30 days. Restore them any time before that.',
+    'Deleted tasks rest here for {days} days. Restore them any time before that.',
   'taskspanels.trash-row': 'deleted {date} · via {via}',
   'taskspanels.trash-via-task-row': 'task row',
   'taskspanels.trash-via-bulk': 'bulk action',

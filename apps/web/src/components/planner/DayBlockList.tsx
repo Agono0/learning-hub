@@ -14,9 +14,9 @@
  * which is the rule for AMB-505 rule 5).
  */
 import React, { useMemo } from 'react'
-import { CalendarClock, TriangleAlert } from 'lucide-react'
+import { CalendarClock, Trash2, TriangleAlert } from 'lucide-react'
 import { busyForDay, resolveConflicts } from '@learning-hub/core/planner/conflicts'
-import { type CalendarEvent, type PlannerBlock } from '@learning-hub/core'
+import type { CalendarEvent, PlannerBlock } from '@learning-hub/core/planner/conflicts'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   blockMinutes,
@@ -41,6 +41,8 @@ export function DayBlockList({
   loading = false,
   dayStartMinute = 0,
   dayEndMinute = 24 * 60,
+  onDelete,
+  deletingId = null,
 }: {
   blocks: DayBlock[]
   events: CalendarEvent[]
@@ -50,6 +52,13 @@ export function DayBlockList({
   loading?: boolean
   dayStartMinute?: number
   dayEndMinute?: number
+  /**
+   * Remove this one block. Optional, because the list is also rendered where nothing may be written
+   * (the planner directions preview): without a handler the row has no button rather than a dead one.
+   */
+  onDelete?: (block: DayBlock) => void
+  /** The block whose delete is in flight, so its own button is the one that reads as busy. */
+  deletingId?: string | null
 }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
@@ -137,8 +146,27 @@ export function DayBlockList({
                     </span>
                   ) : null}
                 </div>
-                <div className="mt-0.5 text-sm">
-                  {block.label?.trim() ? block.label : t('planner.day.blocksUntitled')}
+                <div className="mt-0.5 flex items-start justify-between gap-2">
+                  <div className="min-w-0 text-sm">
+                    {block.label?.trim() ? block.label : t('planner.day.blocksUntitled')}
+                  </div>
+                  {/* One block out of the day, not the day: the label names the block it removes, so
+                      a screen reader user hears which one before the press lands. */}
+                  {onDelete ? (
+                    <button
+                      type="button"
+                      className="-my-1 shrink-0 rounded p-1 text-tertiary hover:text-status-danger-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
+                      aria-label={t('planner.day.blocksDeleteLabel', {
+                        label: block.label?.trim()
+                          ? block.label
+                          : t('planner.day.blocksUntitled'),
+                      })}
+                      disabled={deletingId === block.id}
+                      onClick={() => onDelete(block)}
+                    >
+                      <Trash2 aria-hidden className="h-3.5 w-3.5" />
+                    </button>
+                  ) : null}
                 </div>
               </li>
             )

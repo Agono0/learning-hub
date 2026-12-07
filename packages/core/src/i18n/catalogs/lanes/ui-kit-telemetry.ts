@@ -21,7 +21,7 @@ export const en: Record<string, string> = {
   'ui.kit.cognitive-load.zone-underload-note':
     'Material lacks sufficient friction; consider escalating drill difficulty.',
   'ui.kit.cognitive-load.zone-overload-note':
-    'Working memory capacity saturated; consider a 5-minute restorative interval.',
+    'Working memory capacity saturated; consider a {minutes}-minute restorative interval.',
   'ui.kit.cognitive-load.germane': 'Germane Load',
   'ui.kit.cognitive-load.intrinsic': 'Intrinsic Load',
   'ui.kit.cognitive-load.extraneous': 'Extraneous Load',

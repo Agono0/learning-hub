@@ -269,6 +269,7 @@ import * as captureOrganizeDigestRoute from '../server/handlers/capture/organize
 import * as captureSourcesRoute from '../server/handlers/capture/sources/route'
 import * as captureSourceIdRoute from '../server/handlers/capture/sources/[id]/route'
 import * as captureSourceAttachRoute from '../server/handlers/capture/sources/[id]/attach/route'
+import * as captureSourceRestoreRoute from '../server/handlers/capture/sources/[id]/restore/route'
 import * as captureSourcesBibliographyRoute from '../server/handlers/capture/sources/bibliography/route'
 import * as captureAutoTagsRoute from '../server/handlers/capture/auto-tags/route'
 import * as captureRemoveTagRoute from '../server/handlers/capture/remove-tag/route'
@@ -1020,6 +1021,7 @@ add('capture/organize/digest', captureOrganizeDigestRoute)
 add('capture/sources', captureSourcesRoute)
 add('capture/sources/[id]', captureSourceIdRoute)
 add('capture/sources/[id]/attach', captureSourceAttachRoute)
+add('capture/sources/[id]/restore', captureSourceRestoreRoute)
 add('capture/sources/bibliography', captureSourcesBibliographyRoute)
 add('capture/auto-tags', captureAutoTagsRoute)
 add('capture/remove-tag', captureRemoveTagRoute)
@@ -2322,10 +2324,13 @@ import * as s6CourseAuthoringRoute from '../server/handlers/course-authoring/rou
 import * as s6DatabaseLockRoute from '../server/handlers/databases/[id]/lock/route'
 import * as s6DatabaseConvertRoute from '../server/handlers/databases/[id]/properties/convert/route'
 import * as s6PlannerRemindersRoute from '../server/handlers/planner/reminders/route'
+import * as plannerExportIcsRoute from '../server/handlers/planner/export.ics/route'
+import * as plannerImportIcsRoute from '../server/handlers/planner/import.ics/route'
 import * as soundPacksRoute from '../server/handlers/marketplace/sound-packs/route'
 import * as soundPacksWithdrawRoute from '../server/handlers/marketplace/sound-packs/withdraw/route'
 import * as soundPacksUpdatesRoute from '../server/handlers/marketplace/sound-packs/updates/route'
 import * as s6amSettingsSync from '../server/handlers/settings/sync/route'
+import * as preferencesRoute from '../server/handlers/preferences/route'
 import * as s6SharePlanCopyRoute from '../server/handlers/share/plan/copy/route'
 import * as s6AccessWorkspaceGrantsRoute from '../server/handlers/access/workspace-grants/route'
 add('admin/workspace-rules', s6AdminWorkspaceRulesRoute)
@@ -2336,6 +2341,7 @@ add('marketplace/sound-packs', soundPacksRoute)
 add('marketplace/sound-packs/withdraw', soundPacksWithdrawRoute)
 add('marketplace/sound-packs/updates', soundPacksUpdatesRoute)
 add('settings/sync', s6amSettingsSync)
+add('preferences', preferencesRoute)
 add('share/plan/copy', s6SharePlanCopyRoute)
 add('access/workspace-grants', s6AccessWorkspaceGrantsRoute)
 add('share/plan/invite', s6SharePlanInviteRoute)
@@ -2362,6 +2368,8 @@ add('course-authoring', s6CourseAuthoringRoute)
 add('databases/[id]/lock', s6DatabaseLockRoute)
 add('databases/[id]/properties/convert', s6DatabaseConvertRoute)
 add('planner/reminders', s6PlannerRemindersRoute)
+add('planner/export.ics', plannerExportIcsRoute)
+add('planner/import.ics', plannerImportIcsRoute)
 // S5-RV5A: search inside a document's stored text layers, and the write path for recognized text
 // (spec 18/15 TLR-002 to TLR-004; migration 701).
 import * as readerDocSearchRoute from '../server/handlers/reader/documents/[id]/search/route'

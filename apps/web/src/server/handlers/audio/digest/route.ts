@@ -3,12 +3,12 @@
  */
 import { queryId, queryInt, queryLimit } from '@/lib/query-params'
 import { generateAudioDigestScript } from '@learning-hub/core/audio'
-import { getDueCardsForAudio } from '@learning-hub/db'
+import { getDueCardsForAudio } from '@learning-hub/db/repos/audio'
 import { requirePrincipal } from '@/lib/auth'
 import { withRoute } from '@/lib/api'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const deckId = queryId(url.searchParams, 'deckId') ?? undefined
   const limit = queryLimit(url.searchParams, 20, 100)

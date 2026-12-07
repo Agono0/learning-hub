@@ -5,14 +5,14 @@
  * moved between and the conflicts the merge kept for the learner.
  */
 import { z } from 'zod'
-import { listInstallUpdates } from '@learning-hub/db'
+import { listInstallUpdates } from '@learning-hub/db/repos/template-builder'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({ installId: z.string().min(1).max(120) })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { installId } = readQuery(req, querySchema)
   return Response.json({ updates: listInstallUpdates(installId) })
 })

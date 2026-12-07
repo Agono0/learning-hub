@@ -16,16 +16,12 @@ import { gradeExercise } from '@learning-hub/core/practice'
 import { examEligible } from '@learning-hub/core/courses'
 import type { Exercise } from '@learning-hub/core/practice'
 import type { LhcfCourse } from '@learning-hub/core/curriculum'
-import {
-  courses,
-  effectivePassMark,
-  examDates,
-  examItemsForCourse,
-  getCourseOverview,
-  examShuffleKey,
-  getExamAttempts,
-  recordExamAttempt,
-} from '@learning-hub/db'
+import { getExamAttempts } from '@learning-hub/db/repos/exam-attempts'
+import { examShuffleKey } from '@learning-hub/db/repos/exam-shuffle'
+import { getCourseOverview, recordExamAttempt } from '@learning-hub/db/repos/learning'
+import { effectivePassMark } from '@learning-hub/db/repos/pass-marks'
+import { examItemsForCourse } from '@learning-hub/db/repos/question-banks'
+import { courses, examDates } from '@learning-hub/db/schema/04-curriculum'
 import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
@@ -72,7 +68,7 @@ function examOf(courseId: number) {
 export { publicExercise }
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'exam.read' })
   const id = await routeId(ctx)
   const exam = id ? examOf(id) : null
   if (!id || !exam) return notFound('exam')
@@ -99,7 +95,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 const submitSchema = z.object({ answers: z.array(z.unknown()).max(200) })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'exam.sit' })
   const id = await routeId(ctx)
   const exam = id ? examOf(id) : null
   if (!id || !exam) return notFound('exam')

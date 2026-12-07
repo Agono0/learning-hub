@@ -8,7 +8,6 @@ export const ar: Record<string, string> = {
   'capture.dictation.consentTitle': 'أستخدم الميكروفون للإملاء؟',
   'capture.dictation.settingAllow': 'السماح بالميكروفون',
   'capture.dictation.settingDeny': 'إيقاف الميكروفون',
-  'capture.dictation.settingHeading': 'ميكروفون الإملاء',
   'capture.dictation.settingStateGranted': 'مفعّل. يمكن للإملاء أن يفتح الميكروفون.',
   'capture.dictation.settingStateDeclined': 'مغلق. لن يفتح الإملاء الميكروفون.',
   'capture.dictation.settingStateUnasked': 'لم يُجب بعد. يسأل الإملاء قبل أن يبدأ.',

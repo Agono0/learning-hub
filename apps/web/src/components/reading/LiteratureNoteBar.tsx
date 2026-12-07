@@ -13,7 +13,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { BookOpen, FileText, Plus, RefreshCw, Repeat } from 'lucide-react'
-import { apiGet, apiSend } from '@/lib/transport'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { Button } from '@/ui'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 
@@ -35,28 +35,36 @@ export function LiteratureNoteBar({ sourceId }: { sourceId: number }) {
   const [deckId, setDeckId] = useState<number | null>(null)
   const [noteLine, setNoteLine] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // A read that threw used to land as "no note yet", which offered to create a second note, or as
+  // an empty deck list, which left the review button dead with nothing said. It stays a failure.
+  const [loadFailed, setLoadFailed] = useState<unknown>(null)
 
   const load = useCallback(async () => {
     try {
       const res = await apiGet<NoteResponse>(`/api/reading/${sourceId}/literature-note`)
       setNote(res)
-    } catch {
+      setLoadFailed(null)
+    } catch (err) {
       setNote(null)
+      setLoadFailed(err)
     }
   }, [sourceId])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  const loadDecks = useCallback(async () => {
+    try {
+      const res = await apiGet<{ decks: DeckSummary[] }>('/api/decks')
+      setDecks(res.decks)
+      setDeckId((current) => current ?? res.decks[0]?.id ?? null)
+    } catch (err) {
+      setDecks([])
+      setLoadFailed(err)
+    }
+  }, [])
 
   useEffect(() => {
-    void apiGet<{ decks: DeckSummary[] }>('/api/decks')
-      .then((res) => {
-        setDecks(res.decks)
-        setDeckId((current) => current ?? res.decks[0]?.id ?? null)
-      })
-      .catch(() => setDecks([]))
-  }, [])
+    void load()
+    void loadDecks()
+  }, [load, loadDecks])
 
   const create = async () => {
     setBusy(true)
@@ -67,9 +75,7 @@ export function LiteratureNoteBar({ sourceId }: { sourceId: number }) {
         'POST',
         { insertHighlights: true, format: 'plain' },
       )
-      setNoteLine(
-        res.inserted > 0 ? t('l18.inbox.note.inserted', { count: String(res.inserted) }) : null,
-      )
+      setNoteLine(res.inserted > 0 ? t('l18.inbox.note.inserted', { count: res.inserted }) : null)
       await load()
     } catch {
       setNoteLine(t('l18.inbox.error'))
@@ -90,7 +96,7 @@ export function LiteratureNoteBar({ sourceId }: { sourceId: number }) {
       )
       setNoteLine(
         res.inserted > 0
-          ? t('l18.inbox.note.inserted', { count: String(res.inserted) })
+          ? t('l18.inbox.note.inserted', { count: res.inserted })
           : t('l18.inbox.note.none'),
       )
     } catch {
@@ -108,11 +114,13 @@ export function LiteratureNoteBar({ sourceId }: { sourceId: number }) {
       await apiSend('/api/cards/from-note', 'POST', { noteId: note.note.id, deckId })
       setNoteLine(t('l18.inbox.review.created'))
     } catch (error) {
-      const message = error instanceof Error ? error.message : ''
+      // The refusal is the route's machine code, so read that. The error's own message can be a
+      // fragment of a server page, and it never reaches the line the person reads.
+      const code = error instanceof HubApiError ? error.code : null
       setNoteLine(
-        /no-quote/.test(message)
+        code === 'no-quote'
           ? t('l18.inbox.review.noQuote')
-          : /no-title/.test(message)
+          : code === 'no-title'
             ? t('l18.inbox.review.noTitle')
             : t('l18.inbox.error'),
       )
@@ -127,7 +135,22 @@ export function LiteratureNoteBar({ sourceId }: { sourceId: number }) {
       data-testid="literature-note-bar"
     >
       <FileText aria-hidden className="size-4 text-tertiary" />
-      {note?.note ? (
+      {loadFailed ? (
+        <span className="flex flex-wrap items-center gap-2" role="alert">
+          <span className="text-sm">{t('l18.inbox.error')}</span>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              setLoadFailed(null)
+              void load()
+              void loadDecks()
+            }}
+          >
+            {t('s4.failure.retry')}
+          </Button>
+        </span>
+      ) : note?.note ? (
         <>
           <Link href={`/notes?note=${note.note.id}`} className="text-sm hover:underline">
             {t('l18.inbox.note.open')}

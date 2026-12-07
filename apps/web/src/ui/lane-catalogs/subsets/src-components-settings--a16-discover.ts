@@ -10,7 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "a16-discover": {
-    "a11y.summary.many": "{count, plural, one {# setting changed} other {# settings changed}}. Undo for a few seconds.",
+    "a11y.summary.many": "{count, plural, zero {no settings changed} one {# setting changed} two {# settings changed} few {# settings changed} many {# settings changed} other {# settings changed}}. Undo for a few seconds.",
     "a11y.summary.one": "One setting changed. Undo for a few seconds.",
     "a11y.summary.undo": "Undo",
   },

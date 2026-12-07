@@ -38,7 +38,7 @@ const postSystemDynamicsBodySchema = z.discriminatedUnion('action', [
 ])
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     ok: true,
     scenarios: CANONICAL_SYSTEM_DYNAMICS_SCENARIOS,
@@ -46,7 +46,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSystemDynamicsBodySchema)
 
   if (body.action === 'evaluate') {

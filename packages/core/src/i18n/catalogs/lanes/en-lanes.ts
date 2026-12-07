@@ -13,7 +13,6 @@ import { en as en_a15_announce } from './a15-announce'
 import { en as en_a15_route_focus } from './a15-route-focus'
 import { en as en_a15_route_titles } from './a15-route-titles'
 import { en as en_a15_settings_a11y } from './a15-settings-a11y'
-import { en as en_a16_arabic_input } from './a16-arabic-input'
 import { en as en_a16_capture_accessibility } from './a16-capture-accessibility'
 import { en as en_a16_capture_clipper } from './a16-capture-clipper'
 import { en as en_a16_capture_ocr } from './a16-capture-ocr'
@@ -65,7 +64,6 @@ import { en as en_a4_knowledge_links } from './a4-knowledge-links'
 import { en as en_a4_link_display } from './a4-link-display'
 import { en as en_a4_link_relations } from './a4-link-relations'
 import { en as en_a4_links_mentions } from './a4-links-mentions'
-import { en as en_a4_local_graph_filters } from './a4-local-graph-filters'
 import { en as en_a4_passage_links } from './a4-passage-links'
 import { en as en_a6_ambient_blocklist } from './a6-ambient-blocklist'
 import { en as en_a6_scene_tasks } from './a6-scene-tasks'
@@ -105,7 +103,6 @@ import { en as en_courses_learner } from './courses-learner'
 import { en as en_curriculum_mock } from './curriculum-mock'
 import { en as en_editor_mixed_S6_V } from './editor-mixed-S6-V'
 import { en as en_editor_prefs_S6_C } from './editor-prefs-S6-C'
-import { en as en_ext_render } from './ext-render'
 import { en as en_failure_what } from './failure-what'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
@@ -235,12 +232,11 @@ import { en as en_l7c_chunks_notices } from './l7c-chunks-notices'
 import { en as en_l7c_site_nav } from './l7c-site-nav'
 import { en as en_l7d_resurface } from './l7d-resurface'
 import { en as en_l7f_observed } from './l7f-observed'
-import { en as en_l7g_exposure } from './l7g-exposure'
-import { en as en_l7h_idle } from './l7h-idle'
 import { en as en_l8_platform_a11y } from './l8-platform-a11y'
 import { en as en_l8d_platform } from './l8d-platform'
 import { en as en_l8e_perf } from './l8e-perf'
 import { en as en_l9_courses_social } from './l9-courses-social'
+import { en as en_l9_duels_local } from './l9-duels-local'
 import { en as en_l9b_tutor_attendance } from './l9b-tutor-attendance'
 import { en as en_l9c_tutor_counter } from './l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
@@ -252,6 +248,8 @@ import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
 import { en as en_p4_page_trash } from './p4-page-trash'
+import { en as en_pln_export } from './pln-export'
+import { en as en_pln_import } from './pln-import'
 import { en as en_pln_page } from './pln-page'
 import { en as en_pln_task_templates } from './pln-task-templates'
 import { en as en_pln_workload } from './pln-workload'
@@ -303,6 +301,7 @@ import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
 import { en as en_s6m_inbox } from './s6m-inbox'
 import { en as en_share_recipient_pages_S52 } from './share-recipient-pages-S52'
 import { en as en_sync_queue } from './sync-queue'
+import { en as en_t1_schedule_sitting } from './t1-schedule-sitting'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t2_plan_sharing } from './t2-plan-sharing'
 import { en as en_t4_reachability } from './t4-reachability'
@@ -333,7 +332,6 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a15_route_focus,
   en_a15_route_titles,
   en_a15_settings_a11y,
-  en_a16_arabic_input,
   en_a16_capture_accessibility,
   en_a16_capture_clipper,
   en_a16_capture_ocr,
@@ -385,7 +383,6 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a4_link_display,
   en_a4_link_relations,
   en_a4_links_mentions,
-  en_a4_local_graph_filters,
   en_a4_passage_links,
   en_a6_ambient_blocklist,
   en_a6_scene_tasks,
@@ -425,7 +422,6 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_curriculum_mock,
   en_editor_mixed_S6_V,
   en_editor_prefs_S6_C,
-  en_ext_render,
   en_failure_what,
   en_foc_block_start,
   en_foc_end,
@@ -555,12 +551,11 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l7c_site_nav,
   en_l7d_resurface,
   en_l7f_observed,
-  en_l7g_exposure,
-  en_l7h_idle,
   en_l8_platform_a11y,
   en_l8d_platform,
   en_l8e_perf,
   en_l9_courses_social,
+  en_l9_duels_local,
   en_l9b_tutor_attendance,
   en_l9c_tutor_counter,
   en_l9d_tutor_lifecycle,
@@ -572,6 +567,8 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_p1_designer_panels,
   en_p2_page_building,
   en_p4_page_trash,
+  en_pln_export,
+  en_pln_import,
   en_pln_page,
   en_pln_task_templates,
   en_pln_workload,
@@ -623,6 +620,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_s6m_inbox,
   en_share_recipient_pages_S52,
   en_sync_queue,
+  en_t1_schedule_sitting,
   en_t1_study_sync,
   en_t2_plan_sharing,
   en_t4_reachability,

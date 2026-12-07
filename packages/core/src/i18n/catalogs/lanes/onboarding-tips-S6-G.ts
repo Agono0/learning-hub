@@ -45,29 +45,11 @@ export const en: Record<string, string> = {
   'tips.duel.short': 'The arena deals your due cards.',
   'tips.duel.detailed':
     'The arena deals the same due cards your normal review session would. Every grade you give here is a real review: scheduling, streaks and mastery update exactly as usual.',
-  'tips.guardian.title': 'The guardian is your queue',
-  'tips.guardian.short': 'Its health bar is the cards left.',
-  'tips.guardian.detailed':
-    'Its health bar is the cards left in this run. Clear every card and you win. The guardian never ends your session early, and you always review the whole queue.',
-  'tips.crit.title': 'Strikes and criticals',
-  'tips.crit.short': 'A correct answer strikes.',
-  'tips.crit.detailed':
-    'A correct answer strikes. Fast, confident and correct lands a critical for bonus score. Score is only feedback: coins and XP always come from honest retrieval.',
-  'tips.shield.title': 'Shields and counters',
-  'tips.shield.short': 'Hard and Again let the guardian counter.',
-  'tips.shield.detailed':
-    'Again and Hard answers let the guardian counter. Your shield soaks the first hits, and correct-answer combos repair it. If your HP runs out the run ends in defeat, and the reviews still count.',
-  'tips.boss.title': 'Bosses and the daily twist',
-  'tips.boss.short': 'Long runs face a boss.',
   'tips.boss.detailed':
     'Runs of 15+ challenges face a boss that escalates through three phases as its HP falls. A daily modifier reshapes the rules every day, and the gate banner always shows the active twist.',
   'cognitive.gate.hidden': 'Simple mode is hiding the advanced settings. Search still finds them.',
   'cognitive.gate.show': 'Turn simple mode off',
-  'cognitive.gate.hiddenHit': 'Hidden by simple mode',
   'cognitive.flow.back': 'Back',
   'cognitive.flow.next': 'Next',
-  'cognitive.flow.save': 'Save',
-  'cognitive.flow.cancel': 'Cancel',
   'cognitive.flow.progress': 'Progress',
-  'cognitive.simple.row.hint': 'Learn more',
 }

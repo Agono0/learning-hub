@@ -47,8 +47,10 @@ describe('owner-session access (principal first)', () => {
     )
     for (const name of ['GET', 'POST']) {
       const body = src.slice(src.indexOf(`export const ${name} =`))
+      // The call may name the capability it needs (`requirePrincipal(req, { capability })`), which
+      // is still identity first: what this pins is that no handler reads a parameter before it.
       expect(body.slice(body.indexOf('{') + 1).trimStart()).toMatch(
-        /^const principal = requirePrincipal\(req\)/,
+        /^const principal = requirePrincipal\(req(?:, \{ capability: '[a-z.]+' \})?\)/,
       )
     }
   })

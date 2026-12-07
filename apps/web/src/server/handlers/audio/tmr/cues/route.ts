@@ -18,8 +18,8 @@ import {
   mintTmrCuesForRecentReviews,
   recordSleepTmrPlayback,
   upsertTmrCue,
-} from '@learning-hub/db'
-import { recordCircadianAudioSession } from '@learning-hub/db'
+} from '@learning-hub/db/repos/circadian'
+import { recordCircadianAudioSession } from '@learning-hub/db/repos/circadian'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -48,13 +48,13 @@ const tmrQuerySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { limit } = readQuery(req, tmrQuerySchema)
   return Response.json({ ok: true, cues: getTmrCuesForSleepReplay(limit) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, tmrPostSchema)
 
   switch (body.action) {

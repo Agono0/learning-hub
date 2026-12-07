@@ -20,7 +20,19 @@
  */
 import { z } from 'zod'
 import { XP_REWARDS } from '@learning-hub/core/xp'
-import { DEBATE_CASE_LIBRARY, FALLACY_DEFINITIONS, assessDebateVerdict, debateCaseTranscript, evaluateFallacyFlag, generateProtegeInquiry, getDebateCase, plantedFallaciesForTurn, respondAsProtege, type DebateCase, type DebateTurn } from '@learning-hub/core/dialectic'
+import {
+  DEBATE_CASE_LIBRARY,
+  FALLACY_DEFINITIONS,
+  assessDebateVerdict,
+  debateCaseTranscript,
+  evaluateFallacyFlag,
+  generateProtegeInquiry,
+  getDebateCase,
+  plantedFallaciesForTurn,
+  respondAsProtege,
+  type DebateCase,
+  type DebateTurn,
+} from '@learning-hub/core/dialectic'
 
 import {
   appendDialecticTurnSafely,
@@ -28,12 +40,13 @@ import {
   listDialecticDebates,
   recordDialecticDebate,
   submitDialecticVerdict,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/dialectic'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { debateTurnSchema, logicalFallacySchema } from '@learning-hub/core/dialectic/dialectic.schema'
-
-
+import {
+  debateTurnSchema,
+  logicalFallacySchema,
+} from '@learning-hub/core/dialectic/dialectic.schema'
 
 /** Minimum verdict score (0–100) that earns XP — rewards a real synthesis, not "ok". */
 const VERDICT_XP_THRESHOLD = 40
@@ -100,7 +113,7 @@ function publicDebate(debate: NonNullable<ReturnType<typeof getDialecticDebate>>
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = readQuery(req, debateQuerySchema)
 
   if (id !== undefined) {
@@ -129,7 +142,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, debateActionSchema)
 
   switch (body.action) {

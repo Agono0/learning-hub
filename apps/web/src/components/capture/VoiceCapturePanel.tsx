@@ -65,6 +65,8 @@ import { Button } from '@/ui/Button'
 import { Badge, Callout } from '@/ui/Feedback'
 import { TextArea, TextField } from '@/ui/Field'
 import { Panel } from '@/ui/Panel'
+import { recorderOptions } from '@learning-hub/core/audio/recording-quality'
+import { readStoredSetting } from '@/lib/settings-store'
 
 const CAPTURE_PATH = '/api/hud/capture'
 
@@ -143,7 +145,12 @@ export function VoiceCapturePanel() {
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      const media = new MediaRecorder(stream)
+      // The recording quality row decides the encoder's rate; without options the browser picks
+      // one and the setting changes nothing.
+      const media = new MediaRecorder(
+        stream,
+        recorderOptions(readStoredSetting<string>('audio.recording-quality')),
+      )
       chunks.current = []
       media.ondataavailable = (event) => {
         if (event.data.size > 0) chunks.current.push(event.data)
@@ -284,7 +291,7 @@ export function VoiceCapturePanel() {
             role="dialog"
             aria-label={t('capture.consent.title')}
             data-testid="microphone-consent"
-            className="space-y-2 rounded-[16px] border border-white/10 p-3"
+            className="space-y-2 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3"
           >
             <p className="text-sm font-medium">{t('capture.consent.title')}</p>
             <p className="text-sm text-tertiary">{t(mic.line ?? 'capture.consent.microphone')}</p>
@@ -309,7 +316,7 @@ export function VoiceCapturePanel() {
         {clock.atLimit && <Callout tone="warning">{k('atLimit')}</Callout>}
 
         {audioUrl !== null && note !== null && (
-          <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+          <div className="space-y-2 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3">
             <audio
               ref={audio}
               src={audioUrl}
@@ -384,7 +391,7 @@ export function VoiceCapturePanel() {
           </div>
         )}
 
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3">
           <p className="text-sm font-medium">{k('transcriptionTitle')}</p>
           <p className="text-xs text-tertiary">
             {plan.offersTranscription
@@ -393,7 +400,7 @@ export function VoiceCapturePanel() {
                 ? k('runsDevice')
                 : k('goesCloud', { provider: plan.providerName ?? k('theProvider') })}
           </p>
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={cloudEnabled}

@@ -30,7 +30,7 @@ import {
   type ShortSyntaxSuggestion,
   type ShortSyntaxTokenKind,
 } from '@learning-hub/core/tasks/short-syntax'
-import { formatTrackedDuration } from '@learning-hub/core'
+import { formatTrackedDuration } from '@learning-hub/core/i18n/format-dates'
 import { apiSend } from '@/lib/transport'
 import { Badge, Button, TextField } from '@/ui'
 import { TaskTemplatePicker } from './TaskTemplatePicker'
@@ -324,6 +324,9 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
           onKeyUp={(e) => setCaret(e.currentTarget.selectionStart ?? input.length)}
           placeholder={t('taskspanels.addbar-placeholder')}
           hint={t('taskspanels.addbar-hint')}
+          // The parse/paste failure belongs to this field: Field puts the message in
+          // aria-describedby and marks the input invalid, so tabbing back re-announces it.
+          error={error ?? undefined}
           disabled={busy}
         />
         <Button
@@ -435,7 +438,7 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
         </div>
       )}
 
-      <label className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300">
+      <label className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300 py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input type="checkbox" checked={keepDone} onChange={(e) => setKeepDone(e.target.checked)} />
         {t('taskspanels.addbar-keep-done')}
       </label>
@@ -443,12 +446,6 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
       {notice && (
         <p role="status" className="text-sm">
           {notice}
-        </p>
-      )}
-
-      {error && (
-        <p dir="auto" role="alert" className="text-sm text-danger-text">
-          {error}
         </p>
       )}
     </div>

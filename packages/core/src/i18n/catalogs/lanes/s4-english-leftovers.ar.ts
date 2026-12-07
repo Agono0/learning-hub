@@ -10,7 +10,6 @@ export const ar: Record<string, string> = {
   // ---- /analytics ----
   's4.el.analytics.title': 'التحليلات',
   's4.el.analytics.subtitle': 'كل شيء محسوب من سجل مراجعاتك وبيانات تركيزك وجسدك الفعلية.',
-  's4.el.analytics.loadError.title': 'تعذّر تحميل التحليلات',
   's4.el.analytics.loading': 'جارٍ تحميل التحليلات',
   's4.el.analytics.today.reviews': 'مراجعات اليوم',
   's4.el.analytics.today.correctPct': '٪ الصواب اليوم',
@@ -41,7 +40,6 @@ export const ar: Record<string, string> = {
   's4.el.analytics.heatmap.label': 'خريطة المراجعات الحرارية — آخر 30 يومًا',
   's4.el.analytics.heatmap.cell':
     '⁨{date}⁩: {count, plural, zero {# مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}',
-  's4.el.analytics.heatmap.empty': 'لا مراجعات مسجلة بعد.',
 
   // ---- /analytics review heatmap, year / month / week (RH-001) ----
   's4.el.rh.title': 'نشاط المراجعة',

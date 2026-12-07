@@ -9,7 +9,7 @@
  * FSRS-6 optimizer automatically exclude.
  */
 import { z } from 'zod'
-import { undoCardReview, UndoConflictError } from '@learning-hub/db'
+import { undoCardReview, UndoConflictError } from '@learning-hub/db/repos/fsrs'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

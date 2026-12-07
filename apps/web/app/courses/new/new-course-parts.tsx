@@ -59,6 +59,13 @@ const FIELD_LABEL: Record<string, string> = {
   style: 'l51.courseNew.field.style',
 }
 
+/** The bounds the hours field accepts. The input and the message read the same numbers. */
+export const HOURS_PER_WEEK_MIN = 0.5
+export const HOURS_PER_WEEK_MAX = 80
+/** The bounds the weeks field accepts, same rule. */
+export const WEEKS_MIN = 1
+export const WEEKS_MAX = 104
+
 /** One problem found before the request, in the reader's language. */
 export function problemText(t: Translate, p: PromptProblem): string {
   switch (p.field) {
@@ -69,9 +76,9 @@ export function problemText(t: Translate, p: PromptProblem): string {
           ? t('l51.courseNew.problem.tooLong', { field: t(FIELD_LABEL.topic), limit: p.limit ?? 0 })
           : t('l51.courseNew.problem.topicRequired')
     case 'hoursPerWeek':
-      return t('l51.courseNew.problem.hours')
+      return t('l51.courseNew.problem.hours', { min: HOURS_PER_WEEK_MIN, max: HOURS_PER_WEEK_MAX })
     case 'weeks':
-      return t('l51.courseNew.problem.weeks')
+      return t('l51.courseNew.problem.weeks', { min: WEEKS_MIN, max: WEEKS_MAX })
     default:
       return t('l51.courseNew.problem.tooLong', {
         field: t(FIELD_LABEL[p.field] ?? FIELD_LABEL.topic),
@@ -191,8 +198,8 @@ export function PromptBuilder() {
           <TextField
             label={t('l51.courseNew.field.hours')}
             type="number"
-            min={0.5}
-            max={80}
+            min={HOURS_PER_WEEK_MIN}
+            max={HOURS_PER_WEEK_MAX}
             step={0.5}
             value={form.hoursPerWeek ?? ''}
             onChange={(e) =>
@@ -202,8 +209,8 @@ export function PromptBuilder() {
           <TextField
             label={t('l51.courseNew.field.weeks')}
             type="number"
-            min={1}
-            max={104}
+            min={WEEKS_MIN}
+            max={WEEKS_MAX}
             value={form.weeks ?? ''}
             onChange={(e) => set('weeks', e.target.value ? Number(e.target.value) : undefined)}
           />
@@ -230,7 +237,7 @@ export function PromptBuilder() {
           value={form.style ?? ''}
           onChange={(e) => set('style', e.target.value)}
         />
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             className="h-4 w-4"

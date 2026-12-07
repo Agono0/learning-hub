@@ -1,4 +1,6 @@
 export const ar: Record<string, string> = {
+  'c4.scene.selectedLandmark': 'المعلم المحدد',
+  'c4.scene.landmarks': 'معالم الدراسة',
   'c4.scene.title': 'مشهد التركيز',
   'c4.scene.subtitle': 'الساعة والتعتيم ووقت اليوم كما تظهر أثناء الجلسة.',
   'c4.scene.clock.label': 'الساعة على المشهد',
@@ -37,7 +39,8 @@ export const ar: Record<string, string> = {
   'c4.scene.extend.minutes': 'أضف {minutes} دقيقة',
   'c4.scene.extend.planned': 'المخطط الآن: {minutes} دقيقة',
   'c4.scene.extend.list': 'التمديدات حتى الآن: {list}',
-  'c4.scene.extend.max': 'تقبل الجلسة {count} تمديدات على الأكثر، و{minutes} دقيقة في المجموع.',
+  'c4.scene.extend.max':
+    'تقبل الجلسة {count, plural, zero {لا تمديدات} one {تمديد واحد} two {تمديدين} few {# تمديدات} many {# تمديدًا} other {# تمديد}} على الأكثر، و{minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} في المجموع.',
   'c4.scene.extend.refused': 'لم يُضف: {reason}',
   'c4.scene.extend.idle': 'ابدأ جلسة ليُطبَّق التمديد عليها أثناء عملها.',
   'c4.scene.daySplit.title': 'هذه الجلسة تعبر منتصف الليل',

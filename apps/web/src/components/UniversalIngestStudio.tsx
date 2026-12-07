@@ -33,7 +33,10 @@ import {
 } from '@/ui'
 import { MathText } from '@/ui/MathText'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import { trackEvent } from '@/lib/analytics'
+import { bucketCount } from '@learning-hub/core/telemetry'
+import '@/ui/lane-catalogs/subsets/src-components--c1-capture-intake'
+import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
 
 export type IngestMediaType = 'youtube' | 'pdf' | 'code' | 'notes'
 
@@ -128,10 +131,13 @@ Desirable Difficulties :: Learning tasks that require effortful processing and e
 export function UniversalIngestStudio() {
   const { t } = useAppTranslator()
   const [media, setMedia] = useState<IngestMediaType>('youtube')
-  const [title, setTitle] = useState(SAMPLE_DATA.youtube.title)
-  const [sourceUrl, setSourceUrl] = useState(SAMPLE_DATA.youtube.urlOrFile ?? '')
+  // Empty on purpose: the sample material is one button away ("Load Sample Material"), and a form
+  // that opens holding a lecture nobody pasted invites the reader to submit a source that does not
+  // exist.
+  const [title, setTitle] = useState('')
+  const [sourceUrl, setSourceUrl] = useState('')
   const [filename, setFilename] = useState('main.ts')
-  const [rawText, setRawText] = useState(SAMPLE_DATA.youtube.content)
+  const [rawText, setRawText] = useState('')
   const [deckId, setDeckId] = useState<number | ''>('')
   const [customTags, setCustomTags] = useState('ingest')
 
@@ -217,15 +223,23 @@ export function UniversalIngestStudio() {
         },
       )
     },
+    onSuccess: (data) => {
+      // The ingest kind is the one the request already carried, not a second vocabulary invented
+      // for the event; the card count is a band because the exact number is one person's session.
+      void trackEvent('ingest.completed', '/capture/ingest', {
+        kind: KIND_MAP[media],
+        cards: bucketCount(data.created),
+      })
+    },
   })
 
   const handleMediaChange = (newMedia: IngestMediaType) => {
     setMedia(newMedia)
-    const sample = SAMPLE_DATA[newMedia]
-    setTitle(sample.title)
-    setRawText(sample.content)
-    if (newMedia === 'youtube') setSourceUrl(sample.urlOrFile ?? '')
-    if (newMedia === 'code') setFilename(sample.urlOrFile ?? 'code.ts')
+    // Switching medium clears rather than refills: filling it with the sample would put invented
+    // material back in the form the reader just emptied.
+    setTitle('')
+    setSourceUrl('')
+    setRawText('')
     setCards([])
     ingestMutation.reset()
     saveMutation.reset()
@@ -293,7 +307,7 @@ export function UniversalIngestStudio() {
               label={t('studios.ingest.titleLabel')}
               value={title}
               maxLength={200}
-              placeholder="e.g. CS229 Lecture 1"
+              placeholder={t('studios.ingest.titlePlaceholder')}
               onChange={(e) => setTitle(e.target.value)}
             />
             {isYoutube ? (
@@ -302,7 +316,7 @@ export function UniversalIngestStudio() {
                 hint={t('studios.ingest.youtubeHint')}
                 type="url"
                 value={sourceUrl}
-                placeholder="https://youtube.com/watch?v=..."
+                placeholder={t('studios.ingest.youtubePlaceholder')}
                 onChange={(e) => setSourceUrl(e.target.value)}
               />
             ) : isCode ? (
@@ -311,7 +325,7 @@ export function UniversalIngestStudio() {
                 hint={t('studios.ingest.fileNameHint')}
                 value={filename}
                 maxLength={200}
-                placeholder="e.g. algorithms.ts"
+                placeholder={t('studios.ingest.fileNamePlaceholder')}
                 onChange={(e) => setFilename(e.target.value)}
               />
             ) : (
@@ -376,7 +390,7 @@ export function UniversalIngestStudio() {
           title={
             <div className="flex items-center justify-between w-full">
               <div className="flex items-center gap-2">
-                <span>Generated Card Preview</span>
+                <span>{t('studios.ingest.previewHeading')}</span>
                 <Badge tone="cyan">{cards.length} extracted</Badge>
                 <Badge tone={selectedCount > 0 ? 'success' : 'neutral'}>
                   {selectedCount} selected
@@ -421,7 +435,7 @@ export function UniversalIngestStudio() {
               </SelectField>
 
               <TextField
-                label="Tags"
+                label={t('studios.ingest.tagsFieldLabel')}
                 className="flex-1"
                 value={customTags}
                 placeholder={t('studios.ingest.deckPlaceholder')}
@@ -470,7 +484,7 @@ export function UniversalIngestStudio() {
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                        <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
                           <input
                             type="checkbox"
                             checked={card.selected}

@@ -18,6 +18,11 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { en as panelsEn } from '@learning-hub/core/i18n/catalogs/lanes/p1-designer-panels'
+import { en as studiosEn } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-studios'
+import { en as builderEn } from '@learning-hub/core/i18n/catalogs/lanes/l11-template-builder'
+import { en as settingsEn } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en as formsEn } from '@learning-hub/core/i18n/catalogs/lanes/l7-forms-export'
 import { PUBLIC_ROUTES } from '@learning-hub/core'
 import { ownerActorId, ownerHeaders } from './helpers/principal'
 
@@ -79,13 +84,27 @@ beforeAll(async () => {
   const linkAccess = await import('@/server/handlers/pages/[id]/link-access/route')
   const publish = await import('@/server/handlers/pages/[id]/publish/route')
   const workspace = store.createPageWorkspace('Public effects')
+  // The free plan allows 5 published pages and the site fixture publishes 10, so the publish answers
+  // 403 plan.limit.exceeded before any public route is probed. This fixture takes the paid plan
+  // (unlimited published pages) before anything is published into the workspace.
+  store.saveEntitlementInputs({
+    workspaceId: workspace.id,
+    planId: 'paid',
+    grants: [],
+    restrictions: [],
+    resolvedAt: new Date().toISOString(),
+    source: 'billing',
+  })
   const scope = `workspaceId=${workspace.id}`
   const doc = (
     await (
       await pages.POST(
         owner(`/api/pages?${scope}`, {
           method: 'POST',
-          ...json({ title: 'Live', markdown: '# Live\n' }),
+          ...json({
+            title: panelsEn['designerPanels.option.live'],
+            markdown: `# ${panelsEn['designerPanels.option.live']}\n`,
+          }),
         }),
       )
     ).json()
@@ -148,7 +167,14 @@ async function seedRest(workspaceId: string): Promise<void> {
           ownerId: ownerActorId(),
           title: 'Signup',
           properties: [
-            { id: 'p1', name: 'Name', type: 'text', config: {}, position: 'a', deletedAt: null },
+            {
+              id: 'p1',
+              name: studiosEn['s4r.tags.01'],
+              type: 'text',
+              config: {},
+              position: 'a',
+              deletedAt: null,
+            },
           ],
         }),
       }),
@@ -250,13 +276,21 @@ async function seedRest(workspaceId: string): Promise<void> {
 
   // Link-held things: calendar feed, page share, course share, invite, plan share.
   fx.feedToken = newFeedToken()
-  store.createFeedToken({ label: 'Phone', token: fx.feedToken })
-  const pageRow = store.createStoredPage({ workspaceId, title: 'Shared', markdown: 'x' })
+  store.createFeedToken({ label: builderEn['template.canvas.phone'], token: fx.feedToken })
+  const pageRow = store.createStoredPage({
+    workspaceId,
+    title: settingsEn['shell.navShort.shared'],
+    markdown: 'x',
+  })
   fx.shareToken = (
     await store.createShareLink({ pageId: pageRow.id, role: 'viewer', createdBy: 'u1' })
   ).token
   const d = getDb()
-  const track = d.insert(store.tracks).values({ title: 'Numbers' }).returning().all()[0]!
+  const track = d
+    .insert(store.tracks)
+    .values({ title: formsEn['l7.forms.rating.shape.numbers'] })
+    .returning()
+    .all()[0]!
   const courseId = d
     .insert(store.courses)
     .values({ trackId: track.id, title: 'Fractions', createdAt: new Date().toISOString() })
@@ -355,8 +389,8 @@ async function seedRest(workspaceId: string): Promise<void> {
       attemptId: 1,
       workspaceId,
       code: fx.examCode,
-      examNameEn: 'Exam',
-      examNameAr: 'Exam',
+      examNameEn: settingsEn['shell.navShort.exam-sim'],
+      examNameAr: settingsEn['shell.navShort.exam-sim'],
       issuerName: 'Issuer',
       points: 9,
       maxPoints: 10,
@@ -411,11 +445,9 @@ const PROBES: Record<string, () => Promise<Response>> = {
       `/api/f/${fx.formPublicId}/q/${fx.fieldId}`,
       rt(fx.formPublicId),
     )(`${H}f/[publicId]/q/[fieldId]/route`),
-  'api/forms/draft/[token]': () =>
-    get(
-      `/api/forms/draft/${fx.draftToken}`,
-      tokenCtx(fx.draftToken),
-    )(`${H}forms/draft/[token]/route`),
+  // `api/forms/draft/[token]` is gone: the resume route is `POST api/forms/draft` with the token in
+  // the body (the handler says why - a token in a path reaches access logs and the referrer). A POST
+  // has no GET for this suite to probe, so the retired key is deleted rather than repointed.
   'api/forms/submission/[token]': () =>
     get(
       `/api/forms/submission/${fx.submissionToken}`,

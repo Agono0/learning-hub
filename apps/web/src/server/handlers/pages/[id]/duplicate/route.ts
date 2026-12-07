@@ -6,7 +6,7 @@
  * 400 too-deep. A failure leaves nothing behind and the source is never changed.
  */
 import { z } from 'zod'
-import { duplicateStoredPage } from '@learning-hub/db'
+import { duplicateStoredPage } from '@learning-hub/db/repos/page-duplicate'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'

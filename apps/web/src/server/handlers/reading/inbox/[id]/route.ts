@@ -7,10 +7,11 @@
  * two intentions are separate calls and the screen can ask which one it means.
  */
 import { z } from 'zod'
-import { readingInboxRepo } from '@learning-hub/db'
+import * as readingInboxRepo from '@learning-hub/db/repos/reading-inbox'
 import type { QueueReason } from '@learning-hub/core/reading/inbox'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../../_workspace'
 
 const patchSchema = z.object({
   reason: z.enum(['this_week', 'reference', 'course', 'fun']).nullable().optional(),
@@ -27,23 +28,29 @@ function parseId(raw: string): number {
 }
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  const workspaceId = sourcesWorkspace(principal)
   const { id } = await ctx.params
   const body = await readJson(req, patchSchema)
-  const item = readingInboxRepo.updateReadingQueueItem(parseId(id), {
-    reason: body.reason as QueueReason | undefined,
-    title: body.title,
-    folder: body.folder,
-    read: body.read,
-  })
+  const item = readingInboxRepo.updateReadingQueueItem(
+    parseId(id),
+    {
+      reason: body.reason as QueueReason | undefined,
+      title: body.title,
+      folder: body.folder,
+      read: body.read,
+    },
+    { workspaceId },
+  )
   if (!item) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json({ ok: true, item })
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
+  const workspaceId = sourcesWorkspace(principal)
   const { id } = await ctx.params
-  const removed = readingInboxRepo.deleteReadingQueueItem(parseId(id))
+  const removed = readingInboxRepo.deleteReadingQueueItem(parseId(id), { workspaceId })
   if (!removed) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json({ ok: true })
 })

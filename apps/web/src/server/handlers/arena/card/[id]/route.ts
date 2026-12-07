@@ -8,7 +8,9 @@
  * Practice insight over self-reported grades; read-only.
  */
 import { eq } from 'drizzle-orm'
-import { cards, db, listSettledGradeLogs } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { listSettledGradeLogs } from '@learning-hub/db/repos/arena'
+import { cards } from '@learning-hub/db/schema/01-content'
 import { ARENA_GRADE_LOG_WINDOW, buildCardTimeline } from '@learning-hub/core/arena/card-timeline'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -28,7 +30,7 @@ function frontOf(content: unknown): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const id = Number(new URL(req.url).pathname.split('/').pop())
   if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'invalid card id')
 

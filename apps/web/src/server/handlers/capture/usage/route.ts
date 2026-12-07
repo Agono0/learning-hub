@@ -5,7 +5,7 @@
  * with the 80 percent warning level. Read only.
  */
 import { z } from 'zod'
-import { captureUsageRepo } from '@learning-hub/db'
+import * as captureUsageRepo from '@learning-hub/db/repos/capture-usage'
 import { DEFAULT_CAPTURE_LIMITS, quotaStatus } from '@learning-hub/core/capture/quotas'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -13,7 +13,7 @@ import { requirePrincipal } from '@/lib/auth'
 const querySchema = z.object({ dayStart: z.string().datetime() })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'capture.read' })
   const q = readQuery(req, querySchema)
   const usage = captureUsageRepo.captureUsage(q.dayStart)
   return Response.json({

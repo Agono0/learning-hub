@@ -7,7 +7,7 @@
  * button and S3-28's inline corrections both consume the same log source).
  */
 import { calendarDay } from '@/lib/query-params'
-import { getTaskItem, listTimeLogs } from '@learning-hub/db'
+import { getTaskItem, listTimeLogs } from '@learning-hub/db/repos/tasks'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { z } from 'zod'
@@ -23,7 +23,7 @@ function csvField(value: string): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const logs = listTimeLogs({ from: q.from, to: q.to })
 

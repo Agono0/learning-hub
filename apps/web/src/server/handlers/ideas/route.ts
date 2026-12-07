@@ -11,7 +11,12 @@
  */
 import { z } from 'zod'
 import { IDEA_LIMITS } from '@learning-hub/core/ideas'
-import { createIdea, listIdeas, type IdeaLinkType, type IdeaStage } from '@learning-hub/db'
+import {
+  createIdea,
+  listIdeas,
+  type IdeaLinkType,
+  type IdeaStage,
+} from '@learning-hub/db/repos/ideas'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -43,7 +48,7 @@ const createIdeaSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, listIdeasQuerySchema)
   const stage = (q.stage ?? null) as IdeaStage | null
   const limit = q.limit ?? 200
@@ -61,7 +66,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createIdeaSchema)
   const idea = createIdea({
     title: body.title,

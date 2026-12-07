@@ -17,13 +17,16 @@
  * workspaces are the fallback when they hold no member row. The shape is the same either way, so
  * the screen never branches on who is asking.
  */
-import { listAuditableWorkspaces, memberWorkspaces, workspaceLabel } from '@learning-hub/db'
+import { workspaceLabel } from '@learning-hub/db/repos/auth-sessions'
+import { memberWorkspaces } from '@learning-hub/db/repos/workspace-admin'
+import { listAuditableWorkspaces } from '@learning-hub/db/repos/workspace-audit-read'
 import { ApiError, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
   // A member holds a session and these are their own settings, so the seat is the check here.
   const principal = requirePrincipal(req, { allowMember: true })
+  requireKeyHolds(principal, 'content.read')
   const seats = memberWorkspaces(principal.actorId)
   const memberships = seats.length
     ? seats.map((seat) => ({

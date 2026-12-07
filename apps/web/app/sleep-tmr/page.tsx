@@ -46,7 +46,7 @@ const FLUSH_EVERY = 5
 
 interface TmrPlanResponse {
   ok: boolean
-  plan: { targetAcousticDba?: number }
+  plan: { targetAcousticDba?: number; sleepDurationHours?: number }
 }
 
 export default function SleepTmrPage() {
@@ -57,6 +57,8 @@ export default function SleepTmrPage() {
   const [nightMode, setNightMode] = useState(false)
   const [playedCount, setPlayedCount] = useState(0)
   const [currentFreq, setCurrentFreq] = useState<number | null>(null)
+  // Card ids whose sleep-cue record did not reach the server (see `recordPlayback`).
+  const [unsavedIds, setUnsavedIds] = useState<number[]>([])
   const audioCtxRef = useRef<AudioContext | null>(null)
   const pendingIdsRef = useRef<number[]>([])
   const nightStartedAtRef = useRef<number | null>(null)
@@ -79,6 +81,16 @@ export default function SleepTmrPage() {
     refetchOnWindowFocus: false,
   })
   const earconGain = earconGainForAcousticLevel(planData?.plan?.targetAcousticDba)
+  // The panel opens on the plan's own ceiling; a change the reader makes in the panel wins from then.
+  const ceilingTouchedRef = useRef(false)
+  const plannedCeiling = planData?.plan?.targetAcousticDba
+  useEffect(() => {
+    if (ceilingTouchedRef.current || typeof plannedCeiling !== 'number') return
+    setAcousticCeilingDba(plannedCeiling)
+  }, [plannedCeiling])
+  // The night the schedule is laid over: the plan's own duration when it has one, else eight hours.
+  const plannedHours = planData?.plan?.sleepDurationHours
+  const sleepHours = typeof plannedHours === 'number' && plannedHours > 0 ? plannedHours : 8
 
   const mintRecent = useMutation({
     onError: (err) => reportWriteFailure(err, 'failure.what.tmrCues'),
@@ -89,15 +101,26 @@ export default function SleepTmrPage() {
     onSuccess: () => void refetch(),
   })
 
+  /**
+   * The one write this page makes, and the record the feature runs on. A rejected batch is kept
+   * rather than discarded: the ids stay on the screen with a retry, so a night is never silently
+   * short in `timesCuedSleep` and the next night's queue is not built on a history that is missing.
+   */
+  const recordPlayback = (ids: number[]) => {
+    if (ids.length === 0) return
+    void apiSend('/api/audio/tmr/cues', 'POST', {
+      action: 'record_sleep_playback',
+      playedCardIds: ids,
+    })
+      .then(() => setUnsavedIds((prev) => prev.filter((id) => !ids.includes(id))))
+      .catch(() => setUnsavedIds((prev) => Array.from(new Set([...prev, ...ids]))))
+  }
+
   const flushPlayed = () => {
     const ids = pendingIdsRef.current
     if (ids.length === 0) return
     pendingIdsRef.current = []
-    // Fire-and-forget: a lost batch only under-counts sleep cues.
-    void apiSend('/api/audio/tmr/cues', 'POST', {
-      action: 'record_sleep_playback',
-      playedCardIds: ids,
-    }).catch(() => undefined)
+    recordPlayback(ids)
   }
 
   const playEarcon = async (earcon: TmrEarcon) => {
@@ -213,7 +236,7 @@ export default function SleepTmrPage() {
       <div className="fixed inset-0 z-50 flex select-none flex-col items-center justify-between bg-black p-8 text-tertiary">
         <div className="space-y-2 pt-8 text-center">
           <Moon className="mx-auto h-12 w-12 animate-pulse text-indigo-400/80" />
-          <h1 className="text-xl font-medium text-neutral-200">Sleep replay running</h1>
+          <h1 className="text-xl font-medium text-strong dark:text-neutral-200">Sleep replay running</h1>
           <p className="text-xs text-tertiary">
             Soft cues every 20–40 seconds. Keep this screen open.
           </p>
@@ -226,6 +249,12 @@ export default function SleepTmrPage() {
               <Sparkles className="h-3 w-3" /> cue ({Math.round(currentFreq)} Hz)
             </div>
           ) : null}
+        </div>
+        <div className="w-full max-w-sm">
+          <UnsavedCuesNotice
+            count={unsavedIds.length}
+            onRetry={() => recordPlayback(unsavedIds)}
+          />
         </div>
         <button
           type="button"
@@ -254,7 +283,13 @@ export default function SleepTmrPage() {
       </MotionSurface>
 
       <MotionSurface id="sleep-tmr.page" delayS={staggerDelay(1)}>
-        <TonightConsolidationPanel className="mt-2" onCeilingChange={setAcousticCeilingDba} />
+        <TonightConsolidationPanel
+          className="mt-2"
+          onCeilingChange={(dba) => {
+            ceilingTouchedRef.current = true
+            setAcousticCeilingDba(dba)
+          }}
+        />
       </MotionSurface>
 
       <MotionSurface id="sleep-tmr.page" delayS={staggerDelay(2)}>
@@ -266,16 +301,20 @@ export default function SleepTmrPage() {
             difficulty: 0.5,
             replaysToday: c.timesCuedSleep,
           }))}
-          sleepHours={8}
+          sleepHours={sleepHours}
           maxAcousticDba={acousticCeilingDba}
-          onRecordSleepPlayback={(ids) => {
-            void apiSend('/api/audio/tmr/cues', 'POST', {
-              action: 'record_sleep_playback',
-              playedCardIds: ids,
-            }).catch(() => undefined)
-          }}
+          onRecordSleepPlayback={recordPlayback}
         />
       </MotionSurface>
+
+      {/* What the schedule is built on, said where the schedule is: every input below the earcons is
+          a default, and the panel should not read as a measurement of tonight. */}
+      <p className="text-xs text-tertiary" data-testid="sleep-tmr-plan-basis">
+        This plan is built on defaults, not on measurements of tonight: difficulty 0.5 for every
+        card, a {sleepHours}-hour night from the plan&apos;s default 23:00–07:00 profile, and a{' '}
+        {acousticCeilingDba} dBA ceiling from the sleep profile until you move it in the panel.
+      </p>
+      <UnsavedCuesNotice count={unsavedIds.length} onRetry={() => recordPlayback(unsavedIds)} />
 
       <MotionSurface id="sleep-tmr.page" delayS={staggerDelay(3)}>
         <SleepConsolidationHUD
@@ -376,6 +415,29 @@ export default function SleepTmrPage() {
           )}
         </Panel>
       </MotionSurface>
+    </div>
+  )
+}
+
+/**
+ * The night's record is the input the whole feature runs on. When a batch did not reach the server,
+ * the page says so and offers the same ids again, instead of letting the night read as complete.
+ */
+function UnsavedCuesNotice({ count, onRetry }: { count: number; onRetry: () => void }) {
+  if (count === 0) return null
+  return (
+    <div data-testid="sleep-tmr-unsaved">
+      <Callout
+        tone="warning"
+        title={`${count} played ${count === 1 ? 'cue was' : 'cues were'} not saved`}
+      >
+        <span className="inline-flex flex-wrap items-center gap-2">
+          Tonight&apos;s cue history is short until these are recorded.
+          <Button variant="ghost" onClick={onRetry} data-testid="sleep-tmr-unsaved-retry">
+            Save them again
+          </Button>
+        </span>
+      </Callout>
     </div>
   )
 }

@@ -60,6 +60,17 @@ export function publishBadgeKey(state: PublishState | null): string | null {
   return null
 }
 
+/**
+ * True when the toolbar control should send the person to Share instead of opening the dialog:
+ * the page is not shared publicly yet and is not live, so the dialog could only refuse. A live page
+ * keeps the control even if its share row changed, because taking it down must stay reachable.
+ */
+export function publishNeedsShare(payload: PublishPayload | null): boolean {
+  if (!payload) return false
+  if (payload.publish.status === 'live') return false
+  return payload.linkState !== 'anyone'
+}
+
 /** The full address a person can paste, from the path the server returns. */
 export function absoluteAddress(address: string | null): string | null {
   if (!address) return null
@@ -76,23 +87,28 @@ export function PublishControl({
   workspaceId,
   pageId,
   t,
+  onRequestShare,
 }: {
   workspaceId: string
   pageId: string
   t: T
+  /** Open the share surface beside this control; the page has to be link-shared to publish. */
+  onRequestShare: () => void
 }) {
-  const [state, setState] = useState<PublishState | null>(null)
+  const [payload, setPayload] = useState<PublishPayload | null>(null)
   const [open, setOpen] = useState(false)
 
   const load = useCallback(async () => {
     try {
-      const payload = await pagesRequest<PublishPayload>(
+      const next = await pagesRequest<PublishPayload>(
         `pages/${encodeURIComponent(pageId)}/publish`,
         workspaceId,
       )
-      setState(payload.publish)
+      setPayload(next)
     } catch {
-      setState(null)
+      // A failed read leaves the control on its plain "Publish" label; the dialog reports its own
+      // load failure rather than this button guessing at a refusal.
+      setPayload(null)
     }
   }, [pageId, workspaceId])
 
@@ -100,15 +116,16 @@ export function PublishControl({
     void load()
   }, [load])
 
-  const badge = publishBadgeKey(state)
+  const badge = publishBadgeKey(payload?.publish ?? null)
+  const needsShare = publishNeedsShare(payload)
   return (
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => (needsShare ? onRequestShare() : setOpen(true))}
         className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-300/80 px-4 text-sm text-neutral-800 transition-colors hover:bg-neutral-900/5 dark:border-neutral-600/80 dark:text-neutral-200 dark:hover:bg-white/10"
       >
-        {t('publish.open')}
+        {needsShare ? t('publish.shareFirst') : t('publish.open')}
         {badge ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-700 dark:text-emerald-300">
             <span aria-hidden>●</span>
@@ -116,16 +133,18 @@ export function PublishControl({
           </span>
         ) : null}
       </button>
-      <PublishDialog
-        workspaceId={workspaceId}
-        pageId={pageId}
-        open={open}
-        onClose={() => {
-          setOpen(false)
-          void load()
-        }}
-        t={t}
-      />
+      {needsShare ? null : (
+        <PublishDialog
+          workspaceId={workspaceId}
+          pageId={pageId}
+          open={open}
+          onClose={() => {
+            setOpen(false)
+            void load()
+          }}
+          t={t}
+        />
+      )}
     </>
   )
 }
@@ -337,7 +356,7 @@ export function PublishDialog({
             {live ? (
               <>
                 {page?.hasChildren ? (
-                  <label className="flex items-start gap-2 text-sm">
+                  <label className="flex items-start gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
                     <input
                       type="checkbox"
                       checked={state.includeChildren}
@@ -353,7 +372,7 @@ export function PublishDialog({
                   </label>
                 ) : null}
 
-                <label className="flex items-start gap-2 text-sm">
+                <label className="flex items-start gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
                   <input
                     type="checkbox"
                     checked={state.searchIndex}
@@ -373,7 +392,7 @@ export function PublishDialog({
                     <ul className="mt-1 space-y-1">
                       {page.properties.map((key) => (
                         <li key={key}>
-                          <label className="flex items-center gap-2">
+                          <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
                             <input
                               type="checkbox"
                               checked={state.visibleProperties.includes(key)}
@@ -418,10 +437,12 @@ export function PublishDialog({
                 </label>
 
                 <p className="text-sm opacity-80">
-                  {t('publish.privateCount', { count: page?.privateBlockCount ?? 0 })}
+                  {(page?.privateBlockCount ?? 0) === 0
+                    ? t('publish.privateCountNone')
+                    : t('publish.privateCount', { count: page?.privateBlockCount ?? 0 })}
                 </p>
                 <ul className="list-disc space-y-1 ps-5 text-sm opacity-80">
-                  {[...(payload?.rules.visible ?? []), ...(payload?.rules.never ?? [])].map(
+                  {[...(payload?.rules?.visible ?? []), ...(payload?.rules?.never ?? [])].map(
                     (key) => (
                       <li key={key}>{t(key)}</li>
                     ),

@@ -2,7 +2,7 @@
  * /api/reminders/click — Append-only record of user interactions with reminders.
  */
 import { z } from 'zod'
-import { recordReminderClick } from '@learning-hub/db'
+import { recordReminderClick } from '@learning-hub/db/repos/reminders'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -13,7 +13,7 @@ const clickReminderSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, clickReminderSchema)
   const row = recordReminderClick({
     reminderLogId: body.reminderLogId,

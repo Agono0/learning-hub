@@ -8,7 +8,6 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {مفيش استدعاء} one {استدعاء واحد} two {استدعاءين} few {# استدعاءات} many {# استدعاء} other {# استدعاء}}',
   'l7.review.meta.stability': 'ثبات {days} يوم',
   'l7.review.hypercorrection.cite': 'Butterfield و Metcalfe، {year}',
-  'l7.review.summary.insights': 'تحليل الجلسة',
   'l7.review.setup.criterion': 'معيار الاسترجاع',
   'l7.review.setup.criterion.hint': '(استدعاءات صحيحة بعد الغلطة)',
   'l7.review.setup.criterion.one': 'استدعاء تحقّق واحد',
@@ -177,8 +176,6 @@ export const ar: Record<string, string> = {
   'l7.review.grade.good': 'كويس',
   'l7.review.grade.easy': 'سهل',
   'l7.decks.title': 'المجموعات والكروت',
-  'l7.decks.loadError': 'المجموعات ما حمّلتش',
-  'l7.decks.retry': 'حاول تاني',
   'l7.decks.loading': 'بنحمّل المجموعات',
   'l7.decks.newCard': 'كارت جديد',
   'l7.decks.aiGenerate': 'توليد بالذكاء الاصطناعي',
@@ -328,8 +325,10 @@ export const ar: Record<string, string> = {
   'l7.study.preview': 'اعرض الكروت',
   'l7.study.previewHint': 'الكروت الموقوفة والمدفونة مش بتتاخد أبدًا. المعاينة مش بتغيّر حاجة.',
   'l7.study.empty.title': 'اختار تذاكر إيه',
-  'l7.study.empty.body': 'اختار الفلاتر واعرض الكروت. مفيش حاجة بتبدأ غير لما تدوس ابدأ.',
+  'l7.study.empty.body': 'اختار الفلاتر واعرض الكروت. الجلسة بتبدأ من المعاينة.',
   'l7.study.buildError': 'ما قدرناش نجهّز الجلسة. لو مجموعتك كبيرة جدًا، اختار مجموعة واحدة.',
+  'l7.study.startError':
+    'ما قدرناش نراجع اللستة تاني. يمكن الكروت اتغيرت بعد المعاينة: اعرضها تاني عشان تشوف اللستة الحالية.',
   'l7.study.yourSession': 'جلستك',
   'l7.study.matching': '{selected} من {matched} مطابق',
   'l7.study.changed':

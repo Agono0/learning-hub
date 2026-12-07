@@ -61,7 +61,7 @@ import {
   restoreDesign,
   setActiveDesign,
   updateDesign,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/designs'
 
 /**
  * The version an exported file declares. Designs carry no separate item version, so the metadata
@@ -90,7 +90,7 @@ const builtinSummaries = BUILTIN_DESIGNS.map((d) => ({
  * and says so in `note`, so the screen never shows a checked set it does not have.
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const active = getActiveDesign()
   const resolved = resolvePrintSet(active ?? undefined)
   return Response.json({

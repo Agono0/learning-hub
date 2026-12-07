@@ -26,12 +26,12 @@ import { creationProvenance } from '@learning-hub/core/capture/provenance'
 import { queryId, queryLimit } from '@/lib/query-params'
 import { z } from 'zod'
 import {
-  captureIntakeRepo,
-  captureRulesRepo,
   deleteQuickCapture,
   listQuickCaptures,
   markQuickCaptureProcessed,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/power-tools'
+import * as captureIntakeRepo from '@learning-hub/db/repos/capture-intake'
+import * as captureRulesRepo from '@learning-hub/db/repos/capture-rules'
 import { failureFor, type CaptureFailureCode } from '@learning-hub/core/capture/failure-taxonomy'
 import { failureForStage } from '@learning-hub/core/capture/transaction'
 import { isInputId, repeatOutcome, recordExpiry } from '@learning-hub/core/capture/idempotency'
@@ -135,7 +135,7 @@ function refusal(
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 50, 100)
   const includeProcessed = url.searchParams.get('includeProcessed') === 'true'
@@ -148,7 +148,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, captureSchema)
   const now = Date.now()
   const surface = body.surface ?? 'quick'
@@ -400,7 +400,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, updateCaptureSchema)
   const success = markQuickCaptureProcessed(body.id, body.processed)
 
@@ -410,7 +410,7 @@ export const PATCH = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const url = new URL(req.url)
   const id = queryId(url.searchParams, 'id')
   if (id === null) {

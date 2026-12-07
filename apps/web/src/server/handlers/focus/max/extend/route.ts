@@ -8,12 +8,12 @@
  * MCP and CLI share one extension rule.
  */
 import { maxSessionExtendSchema } from '@learning-hub/core/focus-lock'
-import { extendMaxFocusSession } from '@learning-hub/db'
+import { extendMaxFocusSession } from '@learning-hub/db/repos/focus-lock'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, maxSessionExtendSchema)
   try {
     const result = extendMaxFocusSession(body.extraMinutes)

@@ -3,6 +3,9 @@
  * LMS-097). A learner reads released feedback only; a regrade keeps the earlier total and needs a
  * reason and a teacher role checked here; the export is CSV with the fixed columns and carries no
  * submission text, files or notes.
+ *
+ * Every method asks the principal for a capability, so a key minted for another surface cannot act
+ * as its owner here (#2816).
  */
 import { z } from 'zod'
 import {
@@ -24,7 +27,7 @@ import {
   releaseFeedback,
   requestRegrade,
   saveFeedback,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/grading'
 import { withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 
@@ -77,7 +80,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  await courseActor(req)
+  await courseActor(req, 'courses.staff')
   const url = new URL(req.url)
   const raw = url.searchParams.get('submissionId')
   if (raw === null) return Response.json({ ok: false, error: 'pass submissionId' }, { status: 400 })
@@ -100,7 +103,12 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema)
+  // The gate this route means: every action here is teacher work - drafting feedback, releasing it,
+  // a regrade with a reason, the gradebook export - and `request`/`read` are the learner's two
+  // actions, which no screen calls today. `courses.staff` is asked of the principal, so a key
+  // minted for another surface is refused on its own scopes rather than acting with its owner's
+  // (#2816). A learner surface that needs `request` or `read` needs its own capability first.
+  const body = await readCourseJson(req, bodySchema, 'courses.staff')
   const now = Date.now()
   const fail = (error: { code: string }) =>
     Response.json(

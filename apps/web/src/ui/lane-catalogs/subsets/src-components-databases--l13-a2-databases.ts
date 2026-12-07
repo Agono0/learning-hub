@@ -40,7 +40,7 @@ registerLaneCatalogs({
     "database.views.missingRequiredPreset": "Show rows missing required values",
     "database.views.rangeFrom": "From",
     "database.views.rangeTo": "To",
-    "database.views.relationDangling": "{count} missing",
+    "database.views.relationDangling": "{count, plural, zero {none missing} one {# missing} two {# missing} few {# missing} many {# missing} other {# missing}}",
     "database.views.relationMissing": "Missing row",
     "database.workspace.clearSearch": "Clear search",
     "database.workspace.required": "Required",

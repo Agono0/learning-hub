@@ -165,7 +165,7 @@ function PracticeSection({
   const t = useCoursesT()
   return (
     <section ref={revealRef} className="space-y-3" aria-label={t.t('cls.lesson.practice')}>
-      <div className="flex items-baseline justify-between">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 className="text-lg font-semibold">{t.t('cls.lesson.practice')}</h2>
         <span className="text-xs text-tertiary">
           {t.t('cls.lesson.answered', { done: answered, total: exercises.length })}
@@ -258,16 +258,18 @@ function Lesson() {
         >
           {course.emoji} {course.title}
         </Link>
-        <span aria-hidden>/</span>
-        <span dir="auto" className="min-w-0 truncate">
-          {module.title}
+        <span className="inline-flex min-w-0 max-w-full items-center gap-1">
+          <span aria-hidden>/</span>
+          <span dir="auto" className="min-w-0 truncate">
+            {module.title}
+          </span>
         </span>
       </nav>
 
       {/* Where the learner is, in the course: a segmented track of the course's own lessons (one
           segment per lesson, done ones filled, this one ringed). It stays on screen while the
           lesson scrolls, and each segment links to its lesson. */}
-      <div className="sticky top-0 z-10 space-y-2 bg-surface/95 py-2 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
+      <div className="sticky top-0 z-10 space-y-2 bg-white/95 dark:bg-(--hub-panel)/95 py-2 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-tertiary">
           {data.position.total > 0 && (
             <span>
@@ -608,11 +610,7 @@ function Lesson() {
 
       {/* Notes to the author of this unit (spec 20.22 LMS-216): the unit is fixed by the page, so
           the learner writes where the confusion happened instead of naming a unit id elsewhere. */}
-      <UnitFeedbackAction
-        courseId={String(course.id)}
-        unitId={String(lesson.id)}
-        locale={locale}
-      />
+      <UnitFeedbackAction courseId={String(course.id)} unitId={String(lesson.id)} locale={locale} />
     </div>
   )
 }

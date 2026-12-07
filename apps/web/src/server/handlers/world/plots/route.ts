@@ -3,7 +3,12 @@
  */
 import { queryLimit } from '@/lib/query-params'
 import { z } from 'zod'
-import { addForestPlot, countForestPlots, getForestPlots, getUserAvatar } from '@learning-hub/db'
+import {
+  addForestPlot,
+  countForestPlots,
+  getForestPlots,
+  getUserAvatar,
+} from '@learning-hub/db/repos/world'
 import { plotSpiralPosition } from '@learning-hub/core/world'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -19,7 +24,7 @@ const addPlotSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 100, 200)
   const plots = getForestPlots('default', limit)
@@ -31,7 +36,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, addPlotSchema)
   const avatar = getUserAvatar('default')
 

@@ -15,7 +15,8 @@ import {
   type Answers,
   type GovernanceFacts,
 } from '@learning-hub/core/online/governance'
-import { auditRetentionDays, getActiveDesign } from '@learning-hub/db'
+import { getActiveDesign } from '@learning-hub/db/repos/designs'
+import { auditRetentionDays } from '@learning-hub/db/repos/workspace-audit-trail'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 
@@ -51,7 +52,7 @@ function factsFor(workspaceId: string): GovernanceFacts {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const named = new URL(req.url).searchParams.get('workspace')
   const workspaceId = named ?? 'default'
   // `default` is this route's sentinel for "no workspace named", not a workspace a caller can be
@@ -63,7 +64,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   if (body.workspaceId !== 'default') requireSeat(principal, body.workspaceId)
   const facts = factsFor(body.workspaceId)

@@ -9,7 +9,7 @@
  * `{ skipped: true }` (a tick that quantizes to nothing is a no-op).
  */
 import { z } from 'zod'
-import { getTaskItem, insertTimeLog } from '@learning-hub/db'
+import { getTaskItem, insertTimeLog } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../../tasks/_shared'
@@ -23,7 +23,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   try {
     const body = await readJson(req, bodySchema)
     const task = getTaskItem(body.taskId)

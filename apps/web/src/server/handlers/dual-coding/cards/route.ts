@@ -7,7 +7,9 @@
  */
 import { eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, cards, decks, withTransaction } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { eventBus } from '@learning-hub/core/events'
 import { validateCardContent } from '@learning-hub/core/cards'
 import { ApiError, readJson, withRoute } from '@/lib/api'
@@ -30,7 +32,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const keys = body.cards.map((c) => `dualcoding:${c.id}`)
   const existing = new Set(

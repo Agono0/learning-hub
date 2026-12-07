@@ -114,8 +114,8 @@
   "packages/core/src/databases/formula/functions.ts": [
     {
       "rule": "hardcoded-format-locale",
-      "max": 1,
-      "reason": "reads one field out of a named zone with formatToParts; the value read is a number, not text on a screen"
+      "max": 3,
+      "reason": "reads fields out of a named zone with formatToParts in two functions; the values read are numbers the formula engine computes with, not text on a screen"
     }
   ],
   "packages/core/src/databases/group-date.ts": [
@@ -312,6 +312,48 @@
       "rule": "hardcoded-format-locale",
       "max": 1,
       "reason": "reads one field out of a named zone with formatToParts; the value read is a number, not text on a screen"
+    }
+  ],
+  "packages/core/src/databases/interpolation.ts": [
+    {
+      "rule": "hardcoded-format-locale",
+      "max": 1,
+      "reason": "builds the YYYY-MM-DD day key a {today} placeholder is compared against; a key, not text on a screen"
+    }
+  ],
+  "packages/core/src/original-ideas/wall-clock-schedule.ts": [
+    {
+      "rule": "hardcoded-format-locale",
+      "max": 1,
+      "reason": "builds the wall-clock date and time key for a moved occurrence; a key, not text on a screen"
+    }
+  ],
+  "packages/core/src/reading/review-due.ts": [
+    {
+      "rule": "hardcoded-format-locale",
+      "max": 2,
+      "reason": "builds the YYYY-MM-DD calendar-day key a due date is compared by; a key, not text on a screen"
+    }
+  ],
+  "apps/web/src/components/BillingScreen.tsx": [
+    {
+      "rule": "hardcoded-format-locale",
+      "max": 1,
+      "reason": "reads the current year in the billing timezone to pick the plan year; the locale is how the year is read out of a zone, not how it is shown"
+    }
+  ],
+  "apps/web/src/lib/form-strings.ts": [
+    {
+      "rule": "formatnumber-arity",
+      "max": 1,
+      "reason": "the en/ar form-string pair is fixed per language: enNum prints Latin digits for English and arNum already passes 'arab' for Arabic, so following the live numerals preference would let an English form string render Arabic-Indic digits"
+    }
+  ],
+  "apps/web/src/components/accessibility/ControlAccessibilityFixture.tsx": [
+    {
+      "rule": "formatnumber-arity",
+      "max": 1,
+      "reason": "renders the English and Arabic variants of one sentence side by side; its locale is the language being demonstrated, not the reader's numerals preference"
     }
   ]
 }

@@ -308,19 +308,37 @@ export function saveOrder(): {
   return { steps: ['version', 'pointer'], crashLeaves: 'old-current', leavesDanglingPointer: false }
 }
 
-/** ENC-381 rule 1 and ENC-1079 rule 1: the cap is a count, clamped to the range the rules allow. */
+/**
+ * Why a count was not the one that was asked for. `null` means the count was taken as it came, so a
+ * surface has nothing to explain; `'out-of-range'` means the number was outside the range and the
+ * count in force is the nearest edge of it, which the surface states with the copy the key names.
+ */
+export type VersionLimitRefusal = 'out-of-range'
+
+/**
+ * ENC-381 rule 1 and ENC-1079 rule 1: the cap is a count, clamped to the range the rules allow.
+ *
+ * A refusal is named as well as clamped, because a person who typed 500 and silently got 200 was
+ * never told why. `refusal` is what a surface switches on; `key` and `params` are the sentence it
+ * shows, and they are only a refusal's sentence when `refusal` is not null.
+ */
 export function normalizeVersionLimit(value: unknown): {
   limit: number
   defaulted: boolean
   clamped: boolean
+  refusal: VersionLimitRefusal | null
   key: 'vaultitems.history.limit' | 'vaultitems.history.limitRange'
+  /** The range the copy names, from the same constants the clamp uses. */
+  params: { min: number; max: number }
 } {
   if (typeof value !== 'number' || !Number.isInteger(value)) {
     return {
       limit: MAX_VERSIONS_PER_ITEM,
       defaulted: true,
       clamped: false,
+      refusal: null,
       key: 'vaultitems.history.limit',
+      params: { min: MIN_VERSIONS_PER_ITEM, max: MAX_VERSIONS_PER_ITEM },
     }
   }
   if (value < MIN_VERSIONS_PER_ITEM || value > MAX_VERSIONS_PER_ITEM) {
@@ -328,10 +346,19 @@ export function normalizeVersionLimit(value: unknown): {
       limit: Math.min(MAX_VERSIONS_PER_ITEM, Math.max(MIN_VERSIONS_PER_ITEM, value)),
       defaulted: false,
       clamped: true,
+      refusal: 'out-of-range',
       key: 'vaultitems.history.limitRange',
+      params: { min: MIN_VERSIONS_PER_ITEM, max: MAX_VERSIONS_PER_ITEM },
     }
   }
-  return { limit: value, defaulted: false, clamped: false, key: 'vaultitems.history.limit' }
+  return {
+    limit: value,
+    defaulted: false,
+    clamped: false,
+    refusal: null,
+    key: 'vaultitems.history.limit',
+    params: { min: MIN_VERSIONS_PER_ITEM, max: MAX_VERSIONS_PER_ITEM },
+  }
 }
 
 export interface AppendInput {
@@ -407,17 +434,47 @@ export function applyLoweredLimit(input: { versions: readonly VersionRecord[]; l
   return { dropped: [], kept: input.versions.length, appliesTo: 'new-versions' }
 }
 
+/**
+ * Why a pin did not happen. `null` on a pin that happened; `'pin-limit'` when the item already holds
+ * the most pins one person may hold, which is the case the copy names a number for; `'missing'` when
+ * the version is not in the list the caller showed, which is not a limit and must not be explained as
+ * one.
+ */
+export type PinRefusal = 'pin-limit' | 'missing'
+
 /** ENC-381 rule 5: pinning is refused past the limit, and a pinned version is never dropped. */
 export function pinVersion(input: { versions: readonly VersionRecord[]; version: number }): {
   pinned: boolean
-  key: 'vaultitems.history.pinned' | 'vaultitems.history.pinLimit'
+  refusal: PinRefusal | null
+  key:
+    | 'vaultitems.history.pinned'
+    | 'vaultitems.history.pinLimit'
+    | 'vaultitems.history.unopenable'
+  /** The pin limit the copy names, from the constant the refusal uses. */
+  params: { max: number }
 } {
   const pinnedCount = input.versions.filter((v) => v.pinned).length
   const target = input.versions.find((v) => v.version === input.version)
-  if (!target) return { pinned: false, key: 'vaultitems.history.pinned' }
+  if (!target)
+    return {
+      pinned: false,
+      refusal: 'missing',
+      key: 'vaultitems.history.unopenable',
+      params: { max: PINNED_VERSIONS_LIMIT },
+    }
   if (pinnedCount >= PINNED_VERSIONS_LIMIT)
-    return { pinned: false, key: 'vaultitems.history.pinLimit' }
-  return { pinned: true, key: 'vaultitems.history.pinned' }
+    return {
+      pinned: false,
+      refusal: 'pin-limit',
+      key: 'vaultitems.history.pinLimit',
+      params: { max: PINNED_VERSIONS_LIMIT },
+    }
+  return {
+    pinned: true,
+    refusal: null,
+    key: 'vaultitems.history.pinned',
+    params: { max: PINNED_VERSIONS_LIMIT },
+  }
 }
 
 /**
@@ -562,10 +619,25 @@ export interface VersionListEntry {
   sizeBand: 'tiny' | 'small' | 'medium' | 'large'
 }
 
+/**
+ * The size bands, in kilobytes, because that is what the badge tells the reader and the reader is
+ * told where the edge is. The bytes follow from this one source, and the comparison stays in bytes
+ * and stays inclusive, so lifting the numbers cannot move a band edge by a byte.
+ */
+export const SIZE_BAND_KB = { tiny: 4, small: 64, medium: 256 } as const
+
+const KIB = 1024
+
+export const SIZE_BAND_BYTES = {
+  tiny: SIZE_BAND_KB.tiny * KIB,
+  small: SIZE_BAND_KB.small * KIB,
+  medium: SIZE_BAND_KB.medium * KIB,
+} as const
+
 export function sizeBand(bytes: number): VersionListEntry['sizeBand'] {
-  if (bytes <= 4 * 1024) return 'tiny'
-  if (bytes <= 64 * 1024) return 'small'
-  if (bytes <= 256 * 1024) return 'medium'
+  if (bytes <= SIZE_BAND_BYTES.tiny) return 'tiny'
+  if (bytes <= SIZE_BAND_BYTES.small) return 'small'
+  if (bytes <= SIZE_BAND_BYTES.medium) return 'medium'
   return 'large'
 }
 

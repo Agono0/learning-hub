@@ -10,16 +10,31 @@
  * ratios back through `setSource` and is absent on read-only pages.
  */
 import React, { useRef } from 'react'
-import { COLUMN_MIN_RATIO, resizeColumns, setColumnRatios } from '@learning-hub/core/blocks/columns'
-import { useStoredSetting } from '@/lib/settings-store'
+import {
+  COLUMN_MIN_RATIO,
+  resizeColumns,
+  setColumnBody,
+  setColumnRatios,
+} from '@learning-hub/core/blocks/columns'
+import { replaceSegmentText, splitSegments } from '@learning-hub/core/blocks/live-preview'
 import { Markdown } from '@/ui/Markdown'
+import { SegmentView } from '../SegmentView'
+import { useStoredSetting } from '@/lib/settings-store'
 import type { BlockRenderProps } from '../contract'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../pages-lane-catalogs'
 
 const STEP = 0.05
 
-export function ColumnsBlock({ dir, meta, source, readOnly, setSource }: BlockRenderProps) {
+export function ColumnsBlock({
+  dir,
+  meta,
+  source,
+  readOnly,
+  setSource,
+  activate,
+  renderers,
+}: BlockRenderProps) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   const box = useRef<HTMLDivElement>(null)
@@ -61,7 +76,36 @@ export function ColumnsBlock({ dir, meta, source, readOnly, setSource }: BlockRe
             {c.body.trim() === '' ? (
               <p className="text-secondary">{t('editor.render.columns.empty')}</p>
             ) : (
-              <Markdown>{c.body}</Markdown>
+              <div className="space-y-1">
+                {/* No renderer map (a print or export caller that never had one) draws the body
+                    as Markdown, which is what every caller did before this. A nested block that
+                    vanished because the map was missing would be worse than a plain preview. */}
+                {renderers === null ? (
+                  <Markdown>{c.body}</Markdown>
+                ) : (
+                  splitSegments(c.body).map((segment) => (
+                  <SegmentView
+                    key={segment.index}
+                    segment={segment}
+                    dir={dir}
+                    renderers={renderers}
+                    readOnly
+                    placeholder=""
+                    taskLabel={t('editor.core.task.toggle')}
+                    activate={activate}
+                    // The column body is drawn inactive, so nothing in it edits in place, but a task
+                    // checkbox writes: it rewrites that one segment of the column body and that
+                    // column's lines in the block source, and leaves every other byte alone.
+                    taskCheckboxEditable={!readOnly && setSource !== undefined}
+                    setText={(next) =>
+                      setSource?.(
+                        setColumnBody(source, i, replaceSegmentText(c.body, segment.index, next)),
+                      )
+                    }
+                  />
+                  ))
+                )}
+              </div>
             )}
           </div>
           {!readOnly && i < meta.columns.length - 1 && (

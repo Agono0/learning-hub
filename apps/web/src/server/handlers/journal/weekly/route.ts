@@ -1,6 +1,7 @@
 import { and, gte, lte, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
-import { focusSessions, habitLogs, journalEntries } from '@learning-hub/db'
+import { habitLogs, journalEntries } from '@learning-hub/db/schema/05-human-systems'
+import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
 import { dayKey } from '@learning-hub/core/streaks'
 import { aggregateWeek, type DailyReviewsRow, type XpDailyRow } from '@learning-hub/core/journal'
 import { mondayOf, resolveWeekStart } from '@learning-hub/core/journal/week-start'
@@ -9,7 +10,7 @@ import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/journal/weekly?weekStart=YYYY-MM-DD&tzOffset=N — the honest weekly review from real data. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const resolved = resolveWeekStart(url.searchParams.get('weekStart'), new Date(), tz)

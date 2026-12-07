@@ -21,7 +21,7 @@ import {
   reviewExamAttempt,
   setRetakeRules,
   undoDeleteExamAttempts,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/exam-attempts'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 
@@ -46,7 +46,7 @@ const deleteSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
   if (actor.role !== 'publisher') {
     throw new ApiError(
       403,
@@ -92,7 +92,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'exam.sit')
   const body = await readJson(req, bodySchema)
   if (body.action === 'undoDelete') {
     const undone = undoDeleteExamAttempts(body.courseId, body.ids, actor.actorId, Date.now())
@@ -116,7 +116,7 @@ export const POST = withRoute(async (req: Request) => {
 
 /** Delete one attempt, or every attempt of the course when no `attemptId` is sent (LMS-228). */
 export const DELETE = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'exam.sit')
   const body = await readJson(req, deleteSchema)
   const res = deleteExamAttempts(body.courseId, body.attemptId ?? null, actor.actorId, Date.now())
   if (!res.ok) return Response.json({ ok: false, error: res.error }, { status: 404 })

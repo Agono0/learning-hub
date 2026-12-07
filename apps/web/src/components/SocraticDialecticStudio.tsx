@@ -713,7 +713,7 @@ export function SocraticDialecticStudio({
                 type="button"
                 disabled={!flaggedFallacyKey}
                 onClick={handleEvaluateFallacyFlag}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-600/30 py-2.5 text-xs font-bold text-white hover:bg-indigo-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-600/30 py-2.5 text-xs font-bold text-white hover:bg-indigo-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm h-6 [@media(pointer:coarse)]:min-h-11"
               >
                 <Gavel className="h-4 w-4 text-indigo-300" />
                 <span>{tr('debate.studio.radar.flag', { xp: 35 })}</span>
@@ -843,14 +843,14 @@ export function SocraticDialecticStudio({
               {/* Challenge Box */}
               <div className="space-y-4 rounded-2xl border border-white/10 bg-slate-900/60 p-5">
                 <span className="text-10 font-bold uppercase tracking-wider text-faint block">
-                  {tr('debate.studio.lakatos.step1')}
+                  {tr('debate.studio.lakatos.step1', { step: 1 })}
                 </span>
                 <div className="rounded-xl border border-white/5 bg-slate-950 p-4 text-xs font-semibold text-slate-200">
                   "{activeCase.lakatosChallenge.primitiveConjecture}"
                 </div>
 
                 <span className="text-10 font-bold uppercase tracking-wider text-danger-text block">
-                  {tr('debate.studio.lakatos.step2')}
+                  {tr('debate.studio.lakatos.step2', { step: 2 })}
                 </span>
                 <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-4 text-xs text-danger-text leading-relaxed">
                   <div className="flex items-start gap-2">
@@ -874,7 +874,7 @@ export function SocraticDialecticStudio({
               {/* Tactic & Refinement Box */}
               <div className="space-y-4 rounded-2xl border border-white/10 bg-slate-900/60 p-5">
                 <span className="text-10 font-bold uppercase tracking-wider text-faint block">
-                  {tr('debate.studio.lakatos.step3')}
+                  {tr('debate.studio.lakatos.step3', { step: 3 })}
                 </span>
 
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -913,7 +913,7 @@ export function SocraticDialecticStudio({
 
                 <div className="space-y-1.5">
                   <span className="text-10 font-bold uppercase tracking-wider text-faint block">
-                    {tr('debate.studio.lakatos.step4')}
+                    {tr('debate.studio.lakatos.step4', { step: 4 })}
                   </span>
                   <textarea
                     aria-label={t('studio.dialectic.refinedConjecture')}
@@ -929,7 +929,7 @@ export function SocraticDialecticStudio({
                   type="button"
                   disabled={!lakatosRefinement.trim()}
                   onClick={handleEvaluateLakatos}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-500/30 bg-amber-600/30 py-2.5 text-xs font-bold text-status-warning-text hover:bg-amber-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-500/30 bg-amber-600/30 py-2.5 text-xs font-bold text-status-warning-text hover:bg-amber-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm h-6 [@media(pointer:coarse)]:min-h-11"
                 >
                   <Award className="h-4 w-4" />
                   <span>{tr('debate.studio.lakatos.submit')}</span>

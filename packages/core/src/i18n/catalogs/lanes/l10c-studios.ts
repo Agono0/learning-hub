@@ -249,8 +249,10 @@ export const en: Record<string, string> = {
   'studios.dual.empty': 'No schemata available. Add a schema to begin.',
   'studios.dual.exportPending': 'Exporting cards...',
   'studios.dual.exportSuccess': 'Exported {count} dual-coded cards to review engine!',
-  'studios.dual.cardsCount': 'FSRS Cards ({count})',
-  'studios.dual.logogenCount': 'Verbal Logogens ({count})',
+  'studios.dual.cardsCount':
+    'FSRS Cards ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
+  'studios.dual.logogenCount':
+    'Verbal Logogens ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
   'studios.dual.tourStep': 'Segmented Process Tour (Step {step} of {total})',
   'studios.dual.selectStep': 'Go to step {step}',
   'studios.repr.saveFailed': 'Could not add the cards. Your practice is unchanged. Try again.',
@@ -274,6 +276,9 @@ export const en: Record<string, string> = {
   'studios.clt.tabPaas': 'Paas 2D Efficiency & Arousal',
   'studios.clt.tabScaffold': 'Sweller Scaffolding Crucible',
   'studios.clt.tabFsrs': 'FSRS Cognitive Modulation',
+  'studios.clt.fadingStrategyLabel': 'Strategy:',
+  'studios.clt.fadingStrategyBackward': 'Fade the last step',
+  'studios.clt.fadingStrategyForward': 'Fade the first step',
   'studios.clt.benchmarkDomain': 'Curricular Benchmark Domain',
   'studios.clt.telemetryTitle': 'Live Retrieval Telemetry & Cognitive Friction Sliders',
   'studios.clt.profiles': 'Profiles:',
@@ -362,6 +367,8 @@ export const en: Record<string, string> = {
   'studios.clt.intervalNote':
     'Adjusted for Cowan working memory headroom and keyboard hesitation variance.',
   'studios.clt.simTitle': 'Simulated FSRS Flashcard Review with Cognitive Modulation',
+  'studios.clt.scheduleProjection':
+    'The intervals this scenario would schedule, not a grading control.',
   // ---- Prototype & exemplar categorization studio ----
   'studios.proto.empty':
     'Nothing submitted yet — rate at least three items in Phase 2 and classify a few in Phase 3, then run the evaluation.',
@@ -396,7 +403,6 @@ export const en: Record<string, string> = {
   'studios.proto.classifyTitle': 'Classification Trials (old + transfer)',
   'studios.proto.mapTitle': 'Category map',
   'studios.proto.planTitle': 'Diagnostic Trial Planner',
-  'studios.proto.scheduleTitle': 'Study Schedule (next 7 days)',
   'studios.proto.deckTitle': 'FSRS Review Deck',
   'studios.proto.diagnosticsTitle': 'Model diagnostics',
   'studios.proto.historyEmptyTitle': 'No sessions recorded yet',
@@ -498,13 +504,18 @@ export const en: Record<string, string> = {
   // ---- Universal ingest and share wizard ----
   'studios.ingest.formatLabel': 'Source format',
   'studios.ingest.titleLabel': 'Source Title',
+  'studios.ingest.titlePlaceholder': 'e.g. CS229 Lecture 1',
   'studios.ingest.youtubeLabel': 'YouTube Video URL (optional)',
+  'studios.ingest.youtubePlaceholder': 'https://youtube.com/watch?v=...',
   'studios.ingest.youtubeHint': 'Deep-links flashcards directly to video timestamp.',
   'studios.ingest.fileNameLabel': 'File Name',
+  'studios.ingest.fileNamePlaceholder': 'e.g. algorithms.ts',
   'studios.ingest.fileNameHint': 'Sets language syntax highlighting and cloze tags.',
   'studios.ingest.tagsLabel': 'Custom Subject Tags',
   'studios.ingest.tagsHint': 'Comma-separated tags for generated cards.',
   'studios.ingest.tagsPlaceholder': 'biology, cells, exam2',
+  'studios.ingest.tagsFieldLabel': 'Tags',
+  'studios.ingest.previewHeading': 'Generated Card Preview',
   'studios.ingest.ingestFailed': 'Ingestion Failed',
   'studios.ingest.deckLabel': 'Target Deck',
   'studios.ingest.deckPlaceholder': 'ingest, lecture1',

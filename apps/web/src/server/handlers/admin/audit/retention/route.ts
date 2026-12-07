@@ -11,12 +11,12 @@ import {
   AUDIT_RETENTION_MAX_DAYS,
   AUDIT_RETENTION_MIN_DAYS,
 } from '@learning-hub/core/access/index'
+import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
 import {
   auditRetentionDays,
   loadMemberCapabilities,
-  memberIdForActor,
   runAuditRetention,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/workspace-audit-trail'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import type { Principal } from '@learning-hub/core/auth/index'
 import { requirePrincipal } from '@/lib/auth'

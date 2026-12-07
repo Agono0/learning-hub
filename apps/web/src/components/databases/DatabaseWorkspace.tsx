@@ -100,7 +100,15 @@ export function DatabaseWorkspace() {
   }
   const [selection, setSelection] = useState<RowSelection>({ ids: [], anchor: null })
   const [openRowId, setOpenRowId] = useState<string | null>(null)
-  useEffect(() => setOpenRowId(null), [scope, id])
+  // An open row belongs to the collection it was opened in. The key is read here, not only listed,
+  // so the panel closes on a change of collection rather than on every render of the same one.
+  const openRowKey = useRef(`${scope}\u0000${id}`)
+  useEffect(() => {
+    const key = `${scope}\u0000${id}`
+    if (openRowKey.current === key) return
+    openRowKey.current = key
+    setOpenRowId(null)
+  }, [scope, id])
   const [rowTemplates, setRowTemplates] = useState<RowTemplate[]>([])
   const [pendingRow, setPendingRow] = useState<{
     title: string
@@ -114,6 +122,10 @@ export function DatabaseWorkspace() {
     return () => window.removeEventListener('resize', update)
   }, [])
   useEffect(() => {
+    // A write elsewhere in this panel bumps the local revision counter and this read is one of the
+    // things it refreshes, so the counter is read here rather than listed as a dependency the
+    // effect never uses. Same shape as the database read below.
+    void revision
     setPendingRow(null)
     setRowTemplates([])
     if (!id || !scope) return
@@ -408,7 +420,7 @@ export function DatabaseWorkspace() {
       writeDeviceStorage('pages-active-workspace', scope)
   }
 
-  const openRow = database?.rows.find((row) => row.id === openRowId)
+  const openRow = database?.rows?.find((row) => row.id === openRowId)
   return (
     <div
       className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100"

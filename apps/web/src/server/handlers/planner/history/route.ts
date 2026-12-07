@@ -8,7 +8,7 @@
 import { z } from 'zod'
 import { historyFromRows } from '@learning-hub/core/planner/rebalance-blocks'
 import { planHistoryPage } from '@learning-hub/core/planner/history'
-import { listPlanHistory } from '@learning-hub/db'
+import { listPlanHistory } from '@learning-hub/db/repos/plan-history'
 import { requirePrincipal } from '@/lib/auth'
 import { readQuery, withRoute } from '@/lib/api'
 
@@ -19,7 +19,7 @@ const querySchema = z.object({
 
 /** GET /api/planner/history */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const page = planHistoryPage(historyFromRows(listPlanHistory()), q.pageSize, q.beforeSeq ?? null)
   return Response.json({ ok: true, ...page })

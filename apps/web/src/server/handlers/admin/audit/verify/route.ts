@@ -5,8 +5,8 @@
  * evidence, not tamper prevention (rule 6).
  */
 import { z } from 'zod'
-import { loadMemberCapabilities, verifyWorkspaceAuditChain } from '@learning-hub/db'
-import { ApiError, readJson, withRoute } from '@/lib/api'
+import { verifyWorkspaceAuditChain } from '@learning-hub/db/repos/workspace-audit-trail'
+import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 const bodySchema = z.object({
@@ -18,9 +18,11 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   requireSeat(principal, body.workspaceId)
-  const who = loadMemberCapabilities(body.workspaceId, body.viewerMemberId)
-  if (!who.capabilities.includes('audit.read')) {
-    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
-  }
+  // Running the tamper check is an audit act, and the answer - how many rows, where the chain first
+  // breaks - is audit data. The seat above proves the caller belongs here; it does not prove the
+  // caller may do this, because a key minted by the owner carries the owner's seat whatever scopes
+  // it was issued with, and this route ran the verification for a `page:read` key (#4976). Asked on
+  // the principal, like the log itself: `audit.read`, which no scope in the catalog stands for.
+  requirePrincipal(req, { capability: 'audit.read', workspaceId: body.workspaceId })
   return Response.json(verifyWorkspaceAuditChain(body.workspaceId))
 })

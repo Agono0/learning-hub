@@ -1,10 +1,17 @@
 /**
  * Gradebook categories, weights and periods (LMS-008). GET reads the course gradebook with its
  * total and history; POST replaces the categories, the periods, one item placement or the missing
- * grade rule. A weight change is recorded with who made it.
+ * grade rule. A weight change is recorded with who made it. Every method asks the principal for
+ * `courses.staff`, so a key minted for another surface cannot read or rewrite a gradebook (#2816).
  */
 import { z } from 'zod'
-import { gradebookOf, setCategories, setItem, setMissingRule, setPeriods } from '@learning-hub/db'
+import {
+  gradebookOf,
+  setCategories,
+  setItem,
+  setMissingRule,
+  setPeriods,
+} from '@learning-hub/db/repos/gradebook'
 import { withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 
@@ -56,7 +63,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  await courseActor(req)
+  await courseActor(req, 'courses.staff')
   const url = new URL(req.url)
   const raw = url.searchParams.get('courseId')
   if (raw === null) return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
@@ -68,7 +75,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema)
+  const body = await readCourseJson(req, bodySchema, 'courses.staff')
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },

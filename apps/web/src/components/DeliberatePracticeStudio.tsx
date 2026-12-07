@@ -366,8 +366,13 @@ export function DeliberatePracticeStudio() {
     triggerToast('Deliberate practice session reset.')
   }
 
-  const handleCopyDeck = () => {
-    navigator.clipboard?.writeText(JSON.stringify(exportedCards, null, 2))
+  const handleCopyDeck = async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(exportedCards, null, 2))
+    } catch {
+      // No copy was made, so none is claimed; the cards stay on screen to select by hand.
+      return
+    }
     triggerToast('Copied FSRS micro-repair cards to clipboard!')
   }
 
@@ -398,7 +403,7 @@ export function DeliberatePracticeStudio() {
                 setSelectedSuiteId(e.target.value)
                 handleReset()
               }}
-              className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-indigo-600"
+              className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-indigo-600"
             >
               {Object.values(suites).map((s) => (
                 <option key={s.id} value={s.id}>
@@ -619,7 +624,7 @@ export function DeliberatePracticeStudio() {
                           ? 'border-emerald-500/40 bg-emerald-500/5'
                           : activeImpasseId === checkpoint.id
                             ? 'border-rose-500/50 bg-rose-500/5 shadow-md'
-                            : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
+                            : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg)'
                       }`}
                     >
                       <div className="flex items-center justify-between">

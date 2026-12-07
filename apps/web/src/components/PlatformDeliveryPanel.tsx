@@ -15,7 +15,8 @@ import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, Panel, Scroller } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--c6-platform-server'
+import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 
 interface DeliveryRecord {
   id: string
@@ -68,14 +69,23 @@ export function PlatformDeliveryPanel({ locale }: { locale?: string } = {}) {
   })
 
   const data = deliveries.data
+  // A 200 is not a payload, and naming three fields is not enough: the panel also renders
+  // `push.notifications` and each record's own fields, so the shape check has to cover what is
+  // printed, not just what was named when the guard was written.
+  const shapeOk =
+    data === undefined ||
+    (typeof data?.push?.devices === 'number' &&
+      Array.isArray(data?.push?.endpoints) &&
+      Array.isArray(data?.push?.notifications) &&
+      Array.isArray(data?.records))
 
   return (
     <Panel title={t('c6.delivery.title')} description={t('c6.delivery.subtitle')}>
-      {deliveries.isError ? (
+      {deliveries.isError || !shapeOk ? (
         <Callout tone="danger">{t('diagnostics.hub.unmeasured')}</Callout>
       ) : null}
 
-      {data ? (
+      {shapeOk && data ? (
         <div className="mt-3 space-y-3 text-xs">
           <p className="opacity-70">{t('c6.delivery.devices', { count: data.push.devices })}</p>
           {data.push.endpoints.length > 0 ? (

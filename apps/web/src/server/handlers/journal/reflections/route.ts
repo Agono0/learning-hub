@@ -1,8 +1,15 @@
 import { isCalendarDay } from '@/lib/query-params'
 import { z } from 'zod'
-import { listJournalReflections, saveJournalReflection } from '@learning-hub/db'
+import {
+  listJournalReflections,
+  saveJournalReflection,
+} from '@learning-hub/db/repos/journal-reflections'
 import { dayKey } from '@learning-hub/core/streaks'
-import { REFLECTION_PROMPTS_PER_WEEK, validateReflectionAnswer, weeklyPrompts } from '@learning-hub/core/journal'
+import {
+  REFLECTION_PROMPTS_PER_WEEK,
+  validateReflectionAnswer,
+  weeklyPrompts,
+} from '@learning-hub/core/journal'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -24,7 +31,7 @@ function mondayOf(date: Date, tzOffsetMinutes = 0): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const raw = url.searchParams.get('weekStart')
@@ -48,7 +55,7 @@ const putSchema = z.object({
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, putSchema)
   const answer = body.answer ?? ''
   const promptText = body.promptText ?? weeklyPrompts(body.weekStart)[body.promptIndex] ?? ''

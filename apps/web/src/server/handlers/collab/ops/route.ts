@@ -6,14 +6,15 @@
  * POST ?workspaceId=  { pageId, replica, ops[] }   append a batch (at most 500). Ops already stored are
  *      ignored, so a retry is safe. Answers with how many were new and the last sequence number.
  *
- * Every method calls requirePrincipal first. Reading needs `collab.read` and appending needs
+ * Every method calls requirePrincipal first. Reading needs `content.read` and appending needs
  * `collab.edit`; the owner's session holds both. Every op is validated with the core schema, and an
  * insert must carry the sender's own replica id, so one replica cannot mint ids as another. The server
  * orders opaque JSON by arrival and never merges: merging is the client's job, which keeps the log
  * usable when the payloads are encrypted later. A page outside the principal's workspace answers 404.
  */
 import { z } from 'zod'
-import { appendPageAudit, collabOpsRepo } from '@learning-hub/db'
+import { appendPageAudit } from '@learning-hub/db/repos/page-audit'
+import * as collabOpsRepo from '@learning-hub/db/repos/collab-ops'
 import { opCreatedBy, opStorageKey, opsBatchSchema, type Op } from '@learning-hub/core/collab-merge'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

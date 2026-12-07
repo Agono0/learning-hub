@@ -19,6 +19,8 @@ import React, { useMemo, useState } from 'react'
 import {
   evaluatePlanQuality,
   generateIIFSRSCards,
+  LALLY_MEDIAN_DAYS,
+  LALLY_PLATEAU_PCT,
   getCanonicalPlanTemplates,
   IfThenPlanSchema,
   instantiateTemplate,
@@ -41,7 +43,7 @@ import {
 import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l48-practice-studios'
 
 type StudioTab = 'builder' | 'projection' | 'deck'
 
@@ -262,7 +264,10 @@ function ProjectionPanel() {
     <div className="space-y-4">
       <Panel>
         <p className="mb-3 text-sm text-neutral-600 dark:text-neutral-300">
-          {t('iiStudio.projection.intro')}
+          {t('iiStudio.projection.intro', {
+            plateauPct: LALLY_PLATEAU_PCT,
+            medianDays: LALLY_MEDIAN_DAYS,
+          })}
         </p>
         <div className="grid gap-3 sm:grid-cols-3">
           <TextField

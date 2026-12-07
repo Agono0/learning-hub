@@ -15,7 +15,8 @@ import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--c6-platform-server'
+import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 
 const GLASS =
   'rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 backdrop-blur-md'
@@ -56,6 +57,27 @@ export function PlatformServerPanel({ locale }: { locale?: string } = {}) {
     queryFn: () => apiGet<ServerSurfaceResponse>('/api/platform/server-surface'),
   })
   const data = surface.data
+  // A 200 is not a payload: this panel prints `config`, `composition`, `areas`, `parity` and `policy`
+  // off the read, so a body without them (a proxy, a partial deploy, a handler answering `{}`) shows
+  // the unmeasured line below instead of throwing on `data.config.url`.
+  //
+  // Presence is not shape: `{config:{},composition:{},areas:{},policy:{}}` is four truthy objects and
+  // still throws on `areas.sizes.length`, and `parity` was missing from the check entirely while the
+  // panel maps `parity.lines`. So the guard is the fields this panel indexes and prints.
+  const shapeOk =
+    data === undefined ||
+    (typeof data?.config?.url === 'string' &&
+      typeof data?.config?.hostSource === 'string' &&
+      typeof data?.config?.portSource === 'string' &&
+      typeof data?.composition?.line === 'string' &&
+      Array.isArray(data?.areas?.sizes) &&
+      Array.isArray(data?.areas?.shadows) &&
+      typeof data?.parity?.gaps === 'number' &&
+      typeof data?.parity?.unique === 'number' &&
+      Array.isArray(data?.parity?.lines) &&
+      Array.isArray(data?.policy?.keys) &&
+      typeof data?.policy?.channel === 'string' &&
+      typeof data?.policy?.installAllowed === 'boolean')
 
   return (
     <section className={`${GLASS} p-4`} aria-labelledby="platform-server-title">
@@ -71,9 +93,11 @@ export function PlatformServerPanel({ locale }: { locale?: string } = {}) {
         </Link>
       </div>
 
-      {surface.isError ? <Callout tone="danger">{t('diagnostics.hub.unmeasured')}</Callout> : null}
+      {surface.isError || !shapeOk ? (
+        <Callout tone="danger">{t('diagnostics.hub.unmeasured')}</Callout>
+      ) : null}
 
-      {data ? (
+      {shapeOk && data ? (
         <div className="mt-3 space-y-2 text-xs">
           <p className="opacity-80">
             {t('c6.server.config', {

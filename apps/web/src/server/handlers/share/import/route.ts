@@ -16,14 +16,11 @@ import {
 import { isCardFormat, validateCardContent } from '@learning-hub/core/cards'
 import { parseCurriculum } from '@learning-hub/core/curriculum'
 import type { CardContent, CardFormat } from '@learning-hub/core/types'
-import {
-  cards,
-  db,
-  decks,
-  importCurriculum,
-  recordDeckChange,
-  withTransaction,
-} from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { importCurriculum } from '@learning-hub/db/repos/curriculum'
+import { recordDeckChange } from '@learning-hub/db/repos/deck-change-log'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -36,7 +33,7 @@ const importPayloadSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, importPayloadSchema, { maxBytes: MAX_SHARE_IMPORT_BODY_BYTES })
 
   let envelope: ShareEnvelope

@@ -1,5 +1,4 @@
 export const ar: Record<string, string> = {
-  'l11b.unsub.action': 'إلغاء المتابعة',
   'l11b.unsub.title': 'أتوقف عن متابعة هذه المجموعة المشتركة؟',
   'l11b.unsub.intro':
     'تحتوي «{deck}» على {cards, plural, zero {لا بطاقات مستوردة} one {بطاقة مستوردة واحدة} two {بطاقتان مستوردتان} few {# بطاقات مستوردة} many {# بطاقة مستوردة} other {# بطاقة مستوردة}} و{reviews, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}.',
@@ -16,8 +15,6 @@ export const ar: Record<string, string> = {
   'l11b.unsub.endedKeep': 'لا متابعة. احتُفظ بالبطاقات كنسخة محلية.',
   'l11b.unsub.endedRemove': 'لا متابعة. حُذفت البطاقات المستوردة.',
   'l11b.unsub.provenance': 'مستوردة من {source}، وتُوبعت حتى {date}',
-  'l11b.unsub.err': 'لم يتم إلغاء المتابعة. ما زلت تتابع هذه المجموعة.',
-  'l11b.unsub.again': 'تابع هذه المجموعة مرة أخرى',
   'l11b.unsub.undo': 'تراجع',
   'l11b.unsub.undone': 'عادت البطاقات، مع جدولتها.',
   'l11b.unsub.undoClosed': 'انتهت مهلة التراجع ({seconds} ثانية). ذهبت البطاقات.',

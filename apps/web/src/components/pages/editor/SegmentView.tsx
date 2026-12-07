@@ -45,7 +45,13 @@ const MAX_EMBED_DEPTH = 2
  * the page. A click on the box opens the target like the link does. While it loads, or when there
  * is nothing to show, nothing extra is drawn and the link above stays the way in.
  */
-function EmbedView({ span }: { span: RefSpan }) {
+function EmbedView({
+  span,
+  renderers,
+}: {
+  span: RefSpan
+  renderers: BlockRenderers | null
+}) {
   const refs = useContext(RefHandlersContext)
   const depth = useContext(EmbedDepthContext)
   const [excerpt, setExcerpt] = useState<{ markdown: string; truncated: boolean } | null>(null)
@@ -78,6 +84,7 @@ function EmbedView({ span }: { span: RefSpan }) {
             segment={seg}
             dir={resolveDirection('auto', excerpt.markdown)}
             readOnly
+            renderers={renderers}
             placeholder=""
             taskLabel=""
             activate={() => {}}
@@ -90,7 +97,7 @@ function EmbedView({ span }: { span: RefSpan }) {
   )
 }
 
-function InlineRuns({ text }: { text: string }) {
+function InlineRuns({ text, renderers }: { text: string; renderers: BlockRenderers | null }) {
   const refs = useContext(RefHandlersContext)
   const spans = refs ? findRefSpans(text) : []
   if (!refs || spans.length === 0) return <PlainRuns text={text} />
@@ -128,7 +135,7 @@ function InlineRuns({ text }: { text: string }) {
         {span.label}
       </a>,
     )
-    if (span.embed && status === 'resolved') out.push(<EmbedView key={`e${i}`} span={span} />)
+    if (span.embed && status === 'resolved') out.push(<EmbedView key={`e${i}`} span={span} renderers={renderers} />)
     at = span.end
   })
   if (at < text.length) out.push(<PlainRuns key="tail" text={text.slice(at)} />)
@@ -197,13 +204,24 @@ function PlainRuns({ text }: { text: string }) {
 export interface SegmentViewProps {
   segment: Segment
   dir: 'ltr' | 'rtl'
-  renderers?: BlockRenderers
+  /**
+   * The renderer map, or null where there is none. Required so a caller states which it is: an
+   * optional map would let a caller forget and silently draw a nested block as a preview.
+   */
+  renderers: BlockRenderers | null
   readOnly: boolean
   placeholder: string
   taskLabel: string
   activate: () => void
   /** Replace this segment's raw text (used by the task checkbox). */
   setText: (next: string) => void
+  /**
+   * Let the task checkbox toggle even though this segment is drawn rather than edited. A block
+   * nested in a column or a tab is drawn inactive, but its checkbox still writes through the
+   * parent's body; every other control in it stays off. Callers pass this only when the page is
+   * editable and `setText` really writes somewhere.
+   */
+  taskCheckboxEditable?: boolean
   /** How many toggles with the same title come earlier on the page (per-user view key). */
   toggleOrdinal?: number
 }
@@ -236,6 +254,7 @@ export function SegmentView(p: SegmentViewProps) {
         activate={p.activate}
         readOnly={p.readOnly}
         setSource={p.setText}
+        renderers={p.renderers}
       />
     ) : null
   }
@@ -253,7 +272,7 @@ export function SegmentView(p: SegmentViewProps) {
       ]
       return (
         <div role="heading" aria-level={level} className={`${base} ${size} font-semibold`}>
-          <InlineRuns text={s.text.replace(/^#+\s+/, '')} />
+          <InlineRuns renderers={p.renderers} text={s.text.replace(/^#+\s+/, '')} />
         </div>
       )
     }
@@ -271,12 +290,12 @@ export function SegmentView(p: SegmentViewProps) {
           style={{ paddingInlineStart: `${indent * 0.5}rem` }}
         >
           {s.kind === 'task' ? (
-            <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+            <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 className="mt-1"
                 checked={checked}
-                disabled={p.readOnly}
+                disabled={p.readOnly && !p.taskCheckboxEditable}
                 aria-label={p.taskLabel}
                 onClick={(e) => e.stopPropagation()}
                 onChange={() => p.setText(s.text.replace(/\[[ xX]\]/, checked ? '[ ]' : '[x]'))}
@@ -286,7 +305,7 @@ export function SegmentView(p: SegmentViewProps) {
             <span aria-hidden="true">{/^\d/.test(m[2]!) ? m[2] : '\u2022'}</span>
           )}
           <span className={checked ? 'line-through opacity-60' : undefined}>
-            <InlineRuns text={m[4]!} />
+            <InlineRuns renderers={p.renderers} text={m[4]!} />
           </span>
         </div>
       )
@@ -297,7 +316,7 @@ export function SegmentView(p: SegmentViewProps) {
           dir={dir}
           className={`${base} border-s-4 border-neutral-300 ps-3 text-neutral-600 dark:border-neutral-600 dark:text-neutral-300`}
         >
-          <InlineRuns text={s.text.replace(/^>\s?/gm, '')} />
+          <InlineRuns renderers={p.renderers} text={s.text.replace(/^>\s?/gm, '')} />
         </blockquote>
       )
     case 'callout': {
@@ -311,7 +330,7 @@ export function SegmentView(p: SegmentViewProps) {
           >
             <div className="text-sm font-semibold uppercase">{c.title || c.calloutKind}</div>
             <div>
-              <InlineRuns text={c.body} />
+              <InlineRuns renderers={p.renderers} text={c.body} />
             </div>
           </div>
         )
@@ -333,7 +352,7 @@ export function SegmentView(p: SegmentViewProps) {
       return (
         plugged('footnote', { kind: 'footnote', ...f }) ?? (
           <div className={`${base} text-sm`}>
-            <sup>{f.label}</sup> <InlineRuns text={f.body} />
+            <sup>{f.label}</sup> <InlineRuns renderers={p.renderers} text={f.body} />
           </div>
         )
       )
@@ -422,7 +441,7 @@ export function SegmentView(p: SegmentViewProps) {
             {tb.tabs.map((t, i) => (
               <section key={i}>
                 <h4>{t.label}</h4>
-                <InlineRuns text={t.body} />
+                <InlineRuns renderers={p.renderers} text={t.body} />
               </section>
             ))}
           </div>
@@ -437,7 +456,7 @@ export function SegmentView(p: SegmentViewProps) {
           <div dir={dir} className={`${base} flex gap-3`}>
             {cols.columns.map((c, i) => (
               <div key={i} className="min-w-0" style={{ flex: `${c.ratio * 1000} 1 0%` }}>
-                <InlineRuns text={c.body} />
+                <InlineRuns renderers={p.renderers} text={c.body} />
               </div>
             ))}
           </div>
@@ -456,7 +475,7 @@ export function SegmentView(p: SegmentViewProps) {
         plugged('toggle', meta) ?? (
           <details open={tg.open} dir={dir} className={base}>
             <summary>{tg.title}</summary>
-            <InlineRuns text={tg.body} />
+            <InlineRuns renderers={p.renderers} text={tg.body} />
           </details>
         )
       )
@@ -501,7 +520,7 @@ export function SegmentView(p: SegmentViewProps) {
                     scope="col"
                     className={`${cellClass} bg-neutral-100 font-semibold dark:bg-neutral-800 ${alignClass(table.align[i] ?? null)}`}
                   >
-                    <InlineRuns text={h} />
+                    <InlineRuns renderers={p.renderers} text={h} />
                   </th>
                 ))}
               </tr>
@@ -511,7 +530,7 @@ export function SegmentView(p: SegmentViewProps) {
                 <tr key={ri}>
                   {row.map((cell, ci) => (
                     <td key={ci} className={`${cellClass} ${alignClass(table.align[ci] ?? null)}`}>
-                      <InlineRuns text={cell} />
+                      <InlineRuns renderers={p.renderers} text={cell} />
                     </td>
                   ))}
                 </tr>
@@ -535,7 +554,7 @@ export function SegmentView(p: SegmentViewProps) {
     default:
       return (
         <div className={base}>
-          <InlineRuns text={s.text} />
+          <InlineRuns renderers={p.renderers} text={s.text} />
         </div>
       )
   }

@@ -9,7 +9,6 @@ export const ar: Record<string, string> = {
   'devices.error.title': 'تعذر تحميل الأجهزة المقترنة',
   'devices.error.body': 'تحقق من هذا الجهاز وحاول مرة أخرى. لم يتغير شيء.',
   'devices.error.retry': 'حاول مرة أخرى',
-  'devices.row.platform': 'المنصة',
   'devices.row.version': 'إصدار التطبيق',
   'devices.row.pairedAt': 'تاريخ الاقتران',
   'devices.row.lastSeen': 'آخر ظهور',
@@ -151,7 +150,4 @@ export const ar: Record<string, string> = {
   'sync.outcome.stage.transfer': 'توقف النقل في منتصف الطريق.',
   'sync.outcome.stage.merge': 'تعذّر دمج التغييرات. لم يُطبّق شيء.',
   'sync.outcome.retry.manual': 'حاول مرة أخرى عندما يكون الجهازان مفتوحين.',
-  'diagnostics.export.title': 'ملف التشخيص',
-  'diagnostics.export.preview': 'معاينة الملف. لا يُرسل إلى أي مكان. أنت تختار إن كنت ستشاركه.',
-  'diagnostics.export.excluded': 'تم استبعاد بعض الإعدادات لأنها تبدو كأسرار.',
 }

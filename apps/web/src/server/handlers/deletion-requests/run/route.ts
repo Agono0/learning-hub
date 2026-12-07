@@ -8,12 +8,15 @@
  *
  * The answer is the run summary and the run record's id. Nothing identifying an account comes back.
  */
-import { getOwnerActorId, ownerHandle, runDueDeletions } from '@learning-hub/db'
+import { runDueDeletions } from '@learning-hub/db/repos/account-deletion'
+import { getOwnerActorId } from '@learning-hub/db/repos/owner-auth'
+import { ownerHandle } from '@learning-hub/db/repos/plan-shares'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const owner = getOwnerActorId()
   if (!owner || principal.actorId !== owner) {
     return Response.json(

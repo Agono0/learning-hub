@@ -2,7 +2,10 @@ import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@/lib/db'
 import { ensurePluginsLoaded } from '@/lib/plugins'
-import { awardXp, focusSessions, withTransaction, updateStreakInTx } from '@learning-hub/db'
+import { awardXp } from '@learning-hub/db/repos/xp'
+import { updateStreakInTx } from '@learning-hub/db/review-service'
+import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { XP_REWARDS } from '@learning-hub/core/xp'
 import { eventBus } from '@learning-hub/core/events'
 import { readJson, withRoute } from '@/lib/api'
@@ -32,7 +35,7 @@ const endSessionSchema = z.object({
  * or a new task label must not stamp `endedAt`, or the block would end the moment it was extended.
  */
 export const PATCH = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   await ensurePluginsLoaded() // plugins must be registered before events can fire
   const { id } = await params
   const sessionId = Number.parseInt(id, 10)

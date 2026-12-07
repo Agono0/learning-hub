@@ -19,6 +19,7 @@ import {
 } from '@learning-hub/core/courses'
 import type { LhcfCourse } from '@learning-hub/core/curriculum'
 import { getDb, type LearningHubDB } from '../client'
+import { getOwnerActorId } from './owner-auth'
 import { effectivePassMark } from './pass-marks'
 import { examItemsAtVersion, examItemsForCourse } from './question-banks'
 import { certificates, courseExamAttempts, courseExamSettings, courses } from '../schema'
@@ -74,20 +75,44 @@ export function setRetakeRules(
 }
 
 /**
- * The attempts of one course, kept to one learner when a learner is named. A row with no learner was
- * written before the column existed, under the one-learner-per-database assumption, so it stays
- * visible to every caller: it cannot be attributed, and hiding it would erase the history of the
- * learner it was recorded for. That means such a row can still move another learner's best, which is
- * the limit of the fix and ends when no rows without a learner are left. Every row written since
- * carries its learner and is never shown to another one.
+ * Whether a row written before the learner column existed belongs in this learner's view (#3837).
+ *
+ * Those rows were written under the one-learner-per-database assumption, and that one learner was the
+ * database's own account. So they stay in the owner's view, where they are that person's history, and
+ * they leave every other learner's view: they cannot be attributed, and a scoped read that returned
+ * them put one learner's old attempt in another learner's list, let it move their best, and through
+ * the review read handed them someone else's answers. The staff read names no learner, so it still
+ * returns them, marked `preLearner`, because there they are the course's record, not a learner's.
+ *
+ * A database with no owner row cannot say who wrote them, so the assumption stands and they stay
+ * visible; an install always has one.
+ */
+function unattributedInViewOf(learner: string | null | undefined, db: LearningHubDB): boolean {
+  if (!learner) return true
+  const owner = getOwnerActorId({ db })
+  return owner === null || owner === learner
+}
+
+/**
+ * The attempts of one course, kept to one learner when a learner is named. Every row written since the
+ * learner column carries its learner and is never shown to another one. A row with no learner was
+ * written before the column existed and is shown only where it cannot be someone else's: the owner's
+ * own view and the staff read (see `unattributedInViewOf`).
  */
 function storedAttempts(courseId: number, db: LearningHubDB, learner?: string | null) {
   const where = [eq(courseExamAttempts.courseId, courseId), isNull(courseExamAttempts.deletedAt)]
   if (learner) {
-    // `or` is typed `SQL | undefined`; with two conditions it is always defined, and the guard keeps
-    // the array `SQL[]` for the compiler as well.
-    const mine = or(eq(courseExamAttempts.learnerId, learner), isNull(courseExamAttempts.learnerId))
-    if (mine) where.push(mine)
+    if (unattributedInViewOf(learner, db)) {
+      // `or` is typed `SQL | undefined`; with two conditions it is always defined, and the guard keeps
+      // the array `SQL[]` for the compiler as well.
+      const mine = or(
+        eq(courseExamAttempts.learnerId, learner),
+        isNull(courseExamAttempts.learnerId),
+      )
+      if (mine) where.push(mine)
+    } else {
+      where.push(eq(courseExamAttempts.learnerId, learner))
+    }
   }
   return db
     .select()
@@ -126,6 +151,8 @@ export interface AttemptSummary {
   takenAt: string
   label: 'best' | 'latest' | 'best_and_latest' | null
   reviewAvailable: boolean
+  /** Written before attempts carried a learner: the owner's history, and never another learner's. */
+  preLearner: boolean
 }
 
 export interface ExamAttemptsView {
@@ -193,6 +220,7 @@ export function getExamAttempts(
           label:
             isBest && isLatest ? 'best_and_latest' : isBest ? 'best' : isLatest ? 'latest' : null,
           reviewAvailable: now - Date.parse(r.takenAt) <= REVIEW_DAYS * DAY,
+          preLearner: r.learnerId === null,
         } satisfies AttemptSummary
       })
       .reverse(),
@@ -400,7 +428,9 @@ export function undoDeleteExamAttempts(
     .where(and(eq(courseExamAttempts.courseId, courseId), inArray(courseExamAttempts.id, ids)))
     .all()
   const visible = learner
-    ? rows.filter((r) => r.learnerId === learner || r.learnerId === null)
+    ? unattributedInViewOf(learner, db)
+      ? rows.filter((r) => r.learnerId === learner || r.learnerId === null)
+      : rows.filter((r) => r.learnerId === learner)
     : rows
   const inWindow = visible.filter((r) => r.deletedAt !== null && r.deletedAt >= since)
   if (inWindow.length === 0) return { ok: false, error: 'window_passed' }

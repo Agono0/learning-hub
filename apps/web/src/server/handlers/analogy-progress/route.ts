@@ -12,7 +12,7 @@
  * Nothing here ever takes an owner from the request.
  */
 import { z } from 'zod'
-import { analogyProgressRepo } from '@learning-hub/db'
+import * as analogyProgressRepo from '@learning-hub/db/repos/analogy-progress'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -35,13 +35,13 @@ const bodySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { suiteId: id } = readQuery(req, querySchema)
   return Response.json({ ok: true, progress: analogyProgressRepo.loadAnalogyProgress(id) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const progress = analogyProgressRepo.saveAnalogyProgress(body)
   return Response.json({ ok: true, progress })

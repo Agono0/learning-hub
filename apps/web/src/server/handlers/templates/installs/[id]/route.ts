@@ -8,7 +8,11 @@
  *        (VTB-530 rule 4).
  */
 import { z } from 'zod'
-import { getInstallCheckState, listAppliedUpdates, setInstallPreferences } from '@learning-hub/db'
+import {
+  getInstallCheckState,
+  listAppliedUpdates,
+  setInstallPreferences,
+} from '@learning-hub/db/repos/template-updates'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -20,7 +24,7 @@ const patchSchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const state = getInstallCheckState(id)
   if (!state) return Response.json({ error: 'Install not found' }, { status: 404 })
@@ -28,10 +32,11 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const body = await readJson(req, patchSchema)
-  if (!getInstallCheckState(id)) return Response.json({ error: 'Install not found' }, { status: 404 })
+  if (!getInstallCheckState(id))
+    return Response.json({ error: 'Install not found' }, { status: 404 })
   setInstallPreferences(id, body)
   return Response.json({ ok: true, state: getInstallCheckState(id) })
 })

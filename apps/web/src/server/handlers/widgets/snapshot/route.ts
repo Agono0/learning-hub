@@ -13,7 +13,7 @@
  * queue the review screen opens. The signed-in caller is the only reader.
  */
 import { z } from 'zod'
-import { dueQueue } from '@learning-hub/db'
+import { dueQueue } from '@learning-hub/db/repos/fsrs'
 import {
   REFRESH_INTERVAL_MS,
   STALE_AFTER_MS,
@@ -38,7 +38,7 @@ const query = z.object({
 const COUNT_LIMIT = 500
 
 export const GET = withRoute(async (req: Request) => {
-  await requirePrincipal(req)
+  await requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, query)
   const now = new Date()
   const nowMs = now.getTime()

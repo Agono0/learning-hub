@@ -9,12 +9,12 @@ import {
   setOnlineServer,
   updateOnlineIdentity,
   updateOnlinePrefs,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/online'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
 import { identityChallenge, identitySigningPayload } from '@learning-hub/core/identity-crypto'
-import { generateIdentityKeyPair, signIdentityPayload } from '@learning-hub/core'
+import { generateIdentityKeyPair, signIdentityPayload } from '@learning-hub/core/identity-crypto'
 
 const updateIdentitySchema = z.object({
   mode: z.enum(['device_key', 'magic_link', 'offline']).optional(),
@@ -26,7 +26,7 @@ const updateIdentitySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'online.manage' })
+  requirePrincipal(req, { capability: 'content.read' })
   const identity = getOnlineIdentity()
   const prefs = getOnlinePrefs()
   const server = getDefaultOnlineServer()
@@ -47,7 +47,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'online.manage' })
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, updateIdentitySchema)
 
   const updates: Parameters<typeof updateOnlineIdentity>[0] = {}

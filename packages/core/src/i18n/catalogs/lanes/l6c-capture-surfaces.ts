@@ -4,16 +4,9 @@
  * nowhere else. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'l6c.title': 'Share and scan',
   'l6c.subtitle':
     'Save a shared link or text to your inbox, check a scanned code before you open it, and see what waits to send.',
-  'l6c.share.title': 'Shared item',
-  'l6c.share.none': 'Nothing was shared to the app. Use your device share sheet on a link or text.',
-  'l6c.share.text': 'Text to save',
-  'l6c.share.source': 'Link',
-  'l6c.share.truncated': 'This text was longer than 20,000 characters and was cut.',
   'l6c.share.save': 'Save to inbox',
-  'l6c.share.blocked': 'This link type is not allowed, so nothing was saved.',
   'l6c.share.saved': 'Saved. It is in your inbox.',
   'l6c.share.queued': 'Saved on this device. It will be sent when you are online.',
   'l6c.share.held':

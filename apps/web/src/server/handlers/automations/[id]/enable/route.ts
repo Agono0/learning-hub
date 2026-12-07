@@ -15,9 +15,10 @@ import {
   decideEnableForPlan,
   enableCapFromLimit,
 } from '@learning-hub/core/plans/automation-limit'
-import { automationsRepo, resolveWorkspaceEntitlements } from '@learning-hub/db'
+import { resolveWorkspaceEntitlements } from '@learning-hub/db/repos/plans-usage'
+import * as automationsRepo from '@learning-hub/db/repos/automations'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { requireRuleWorkspace } from '../../rule-guard'
 
 const schema = z.object({
@@ -27,6 +28,7 @@ const schema = z.object({
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'automation.write')
   const { id } = await ctx.params
   const body = await readJson(req, schema)
   const cur = automationsRepo.getRule(id)

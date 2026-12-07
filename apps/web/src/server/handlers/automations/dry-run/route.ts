@@ -6,7 +6,7 @@
  */
 import { z } from 'zod'
 import { dryRun, type AutomationRule } from '@learning-hub/core/automations'
-import { automationsRepo } from '@learning-hub/db'
+import * as automationsRepo from '@learning-hub/db/repos/automations'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
@@ -20,7 +20,7 @@ const schema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'automation.write' })
   const body = await readJson(req, schema)
   const draft = l7Guard(() => automationsRepo.checkDraft(body.rule))
   const now = Date.now()

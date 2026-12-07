@@ -8,6 +8,7 @@
 
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import { formatMetric } from '@/lib/studio-a11y'
 import React from 'react'
 import {
@@ -102,7 +103,7 @@ export function ElementInteractivityHUD({
                 onClick={() => onPhaseSelect?.(phase)}
                 className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
                   currentPhase === phase
-                    ? 'bg-white dark:bg-(--hub-panel) text-strong shadow-sm'
+                    ? 'bg-(--glass-bg) text-strong shadow-sm'
                     : 'text-tertiary hover:text-strong'
                 }`}
               >
@@ -179,7 +180,7 @@ export function ElementInteractivityHUD({
           <div className="pt-2 border-t border-neutral-200/40 dark:border-(--hub-border)/40 space-y-1">
             <div className="flex justify-between text-xs text-tertiary">
               <span>Schema Chunking Index</span>
-              <span className="font-medium text-strong">{Math.round(chunkingScore * 100)}%</span>
+              <span className="font-medium text-strong">{formatAppPercent(chunkingScore)}</span>
             </div>
             <div className="h-1.5 w-full bg-neutral-100 dark:bg-(--hub-panel-2) rounded-full overflow-hidden">
               <div

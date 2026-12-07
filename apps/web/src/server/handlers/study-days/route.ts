@@ -16,13 +16,11 @@
  */
 import { and, eq, gte, sql } from 'drizzle-orm'
 import { z } from 'zod'
-import {
-  db,
-  focusSessions,
-  getSavedStudyPlan,
-  studyDaysRepo,
-  type StudyDayRow,
-} from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { getSavedStudyPlan } from '@learning-hub/db/repos/study-plan'
+import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
+import type { StudyDayRow } from '@learning-hub/db/schema/49-template-builder-spec-49-migration-136'
+import * as studyDaysRepo from '@learning-hub/db/repos/study-days'
 import { addDayKeys, isValidZone } from '@learning-hub/core/planning-zones/index'
 import { totalsByStudyDay, studyDayInZone } from '@learning-hub/core/planner/study-days'
 import { buildLedger } from '@learning-hub/core/planner/day-ledger'
@@ -98,7 +96,7 @@ async function ledgerFor(zone: string, dayStartHour: number) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const parsed = querySchema.safeParse(Object.fromEntries(new URL(req.url).searchParams))
   if (!parsed.success) {
     return Response.json(
@@ -112,7 +110,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSchema)
   if (!isValidZone(body.zone)) return Response.json({ error: 'unknown time zone' }, { status: 400 })
   const ledger = await ledgerFor(body.zone, body.dayStartHour)

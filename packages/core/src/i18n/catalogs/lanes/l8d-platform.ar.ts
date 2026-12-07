@@ -46,7 +46,7 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا مرات} one {مرة واحدة} two {مرتان} few {# مرات} many {# مرةً} other {# مرة}}',
   'platform.intake.resume.title': 'توقف استيراد في منتصفه',
   'platform.intake.resume.body':
-    'ما زال {pending} من {total} ملفًا ينتظر. لن يُستورد المنتهي منها مرة أخرى.',
+    'ما زال {pending} من {total, plural, zero {لا ملفات} one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}} ينتظر. لن يُستورد المنتهي منها مرة أخرى.',
   'platform.intake.resume.discard': 'تجاهل الباقي',
   'platform.intake.resume.discard.failed': 'تعذّر تجاهل الاستيراد.',
   'platform.intake.resume.discard.confirm': 'أتجاهل بقية هذا الاستيراد؟',
@@ -65,10 +65,6 @@ export const ar: Record<string, string> = {
   'platform.shortcuts.global.label': 'الالتقاط السريع من أي مكان',
   'platform.shortcuts.global.description':
     'يفتح مربع الالتقاط فوق التطبيقات الأخرى. متوقف حتى تشغّله، ويتوقف مؤقتًا أثناء وجود تطبيق بملء الشاشة.',
-  'platform.shortcuts.state.off': 'متوقف',
-  'platform.shortcuts.state.active': 'مفعّل',
-  'platform.shortcuts.state.blocked-fullscreen': 'متوقف مؤقتًا: تطبيق بملء الشاشة في المقدمة',
-  'platform.shortcuts.state.os-conflict': 'تعذّر التسجيل: النظام يستخدم هذا الاختصار',
   'platform.shortcuts.conflicts.title': 'التعارضات',
   'platform.shortcuts.conflicts.none': 'لا يوجد اختصاران يستخدمان المفاتيح نفسها.',
   'platform.shortcuts.conflicts.row': '{combo} يستخدمه {first} و{second}.',
@@ -78,7 +74,6 @@ export const ar: Record<string, string> = {
     'مساحة التخزين محجوبة، لذا تعرض هذه الشاشة القيم الافتراضية بدلًا من القيم التي حفظتها.',
   'storage.failure.write':
     'المساحة ممتلئة أو محجوبة، لذا يسري التغيير الذي أجريته الآن في هذه الزيارة فقط ولن يبقى بعد إعادة التحميل.',
-  'route.title.settings.shortcuts': 'الاختصارات',
   'platform.storage.title': 'التخزين على هذا الجهاز',
   'platform.storage.usage': 'استُخدم {used} من نحو {quota}',
   'platform.storage.level.ok': 'المساحة كافية',
@@ -97,12 +92,6 @@ export const ar: Record<string, string> = {
   'platform.private.feature.sync_state': 'حالة المزامنة',
   'platform.private.feature.backups': 'النسخ الاحتياطية',
   'platform.private.feature.push': 'التذكيرات الفورية',
-  'platform.lockdown.title': 'وضع القفل',
-  'platform.lockdown.subtitle':
-    'تظل المذكرات والمراجعة وشاشة اليوم تعمل. والميزات التي يقيّدها الوضع تشرح نفسها بدل أن تختفي.',
-  'platform.lockdown.degraded.body':
-    'يعمل هذا على نحو محدود في وضع القفل. لم يُفقد أي شيء ويمكنك المتابعة.',
-  'platform.lockdown.unavailable.body': 'هذا لا يعمل في وضع القفل. بياناتك سليمة ولم يتغيّر شيء.',
   'platform.lockdown.feature.core-notes': 'المذكرات تعمل كما هي.',
   'platform.lockdown.feature.core-review': 'المراجعة تعمل كما هي.',
   'platform.lockdown.feature.core-today': 'شاشة اليوم تعمل كما هي.',
@@ -112,7 +101,6 @@ export const ar: Record<string, string> = {
     'قد لا تجد المزامنة القريبة أجهزة أخرى؛ ومع ذلك يطلب المجلد الإذن أولًا.',
   'platform.lockdown.feature.background-sync': 'قد تنتظر المزامنة في الخلفية حتى تفتح التطبيق.',
   'platform.lockdown.feature.push-reminders': 'قد تصل التذكيرات أثناء فتح التطبيق فقط.',
-  'route.title.settings.device': 'هذا الجهاز',
   'platform.device.section.motion.title': 'الحركة',
   'platform.device.section.motion.subtitle':
     'ما يتحرك على هذا الجهاز، ومدى التعاقب المسموح، وما يحدث حين تُطفأ الحركة.',
@@ -149,7 +137,8 @@ export const ar: Record<string, string> = {
   'platform.device.summary': '{rows} قاعدة على {sections} أجزاء من الجهاز.',
   'platform.device.find.label': 'ابحث عن قاعدة',
   'platform.device.find.placeholder': 'ابحث في هذه الصفحة',
-  'platform.device.find.count': '{count} نتيجة',
+  'platform.device.find.count':
+    '{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}',
   'platform.device.find.none': 'لا نتيجة',
   'platform.device.find.next': 'النتيجة التالية',
   'platform.device.privacy.label': 'إخفاء صفوف الدخول والخزنة',
@@ -157,9 +146,9 @@ export const ar: Record<string, string> = {
   'platform.device.link.label': 'جرّب رابطًا',
   'platform.device.link.placeholder': 'https://example.com/مقال',
   'platform.device.link.verdict': 'يفتح في',
-  'platform.device.refresh': 'أعد قراءة هذا الجهاز',
   'platform.device.loading': 'جارٍ قراءة هذا الجهاز…',
-  'platform.device.section.rows': '{count} قاعدة',
+  'platform.device.section.rows':
+    '{count, plural, zero {لا قواعد} one {قاعدة واحدة} two {قاعدتان} few {# قواعد} many {# قاعدة} other {# قاعدة}}',
   'platform.device.section.layout.title': 'الشاشة والتخطيط',
   'platform.device.section.layout.subtitle':
     'كيف يرتّب الصفحة نفسه عند هذا العرض، وكيف ينعكس في العربية.',

@@ -6,9 +6,9 @@
  * notification center.
  */
 import { z } from 'zod'
-import { listNewResponsesSince } from '@learning-hub/db'
+import { listNewResponsesSince } from '@learning-hub/db/repos/forms'
 import { readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal, requireSeat } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal, requireSeat } from '@/lib/auth'
 
 const querySchema = z.object({
   since: z.string().datetime(),
@@ -17,6 +17,7 @@ const querySchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const { since, workspaceId } = readQuery(req, querySchema)
   // The feed spans every workspace when no workspace is named; a name the caller supplies is checked.
   if (workspaceId !== undefined) requireSeat(principal, workspaceId)

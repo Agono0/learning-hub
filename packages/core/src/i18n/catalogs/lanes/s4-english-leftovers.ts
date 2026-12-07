@@ -13,7 +13,6 @@ export const en: Record<string, string> = {
   // ---- /analytics ----
   's4.el.analytics.title': 'Analytics',
   's4.el.analytics.subtitle': 'Everything computed from your real revlog, focus and physio data.',
-  's4.el.analytics.loadError.title': "Couldn't load analytics",
   's4.el.analytics.loading': 'Loading analytics',
   's4.el.analytics.today.reviews': 'reviews today',
   's4.el.analytics.today.correctPct': '% correct today',
@@ -41,7 +40,6 @@ export const en: Record<string, string> = {
   's4.el.analytics.forecast.axisLater': 'later →',
   's4.el.analytics.heatmap.label': 'Review heatmap — last 30 days',
   's4.el.analytics.heatmap.cell': '⁨{date}⁩: {count} reviews',
-  's4.el.analytics.heatmap.empty': 'No reviews logged yet.',
 
   // ---- /analytics review heatmap, year / month / week (RH-001) ----
   's4.el.rh.title': 'Review activity',

@@ -11,7 +11,7 @@
  * that can name an unknown field or a version this build does not read.
  */
 import { z } from 'zod'
-import { createTaskTemplate } from '@learning-hub/db'
+import { createTaskTemplate } from '@learning-hub/db/repos/task-templates'
 import { parseTaskTemplateFile } from '@learning-hub/core/planner/templates'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -23,7 +23,7 @@ const importBodySchema = z.strictObject({ file: z.unknown() })
 
 /** POST /api/task-templates/import — 201 with the stored template, or 400 naming the field. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, z.unknown())
   const file =
     typeof body === 'object' && body !== null && 'file' in body

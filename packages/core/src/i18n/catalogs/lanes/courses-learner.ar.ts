@@ -84,48 +84,8 @@ export const ar: Record<string, string> = {
     'يمكنك أداء الاختبار النهائي في أي وقت. مراجعة الدروس أولًا تمنحك أفضل فرصة للنجاح.',
   'cls.lesson.examBest': 'أفضل نتيجة لك حتى الآن: {best}%',
   'cls.lesson.examOpen': 'افتح الاختبار النهائي',
-  'cls.courses.title': 'الدورات',
-  'cls.courses.subtitle': 'دورات منظّمة فيها نظرية وتدريب يثبّت المعلومة ومشاريع وشهادات.',
-  'cls.courses.starterLibrary': 'المكتبة التمهيدية',
-  'cls.courses.createAi': 'أنشئ بالذكاء الاصطناعي',
-  'cls.courses.import': 'استيراد',
-  'cls.courses.importLhcf': 'استيراد LHCF',
-  'cls.courses.loadError': 'تعذّر تحميل الدورات',
-  'cls.courses.lessonsCount':
-    '{done}/{total, plural, zero {لا دروس} one {درس واحد} two {درسان} few {# دروس} many {# درسًا} other {# درس}}',
-  'cls.courses.hours':
-    '~{n, plural, zero {أقل من ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'cls.courses.certified': 'حاصل على شهادة',
   'cls.courses.ringLabel': '{title}: اكتمل {pct}%',
-  'cls.courses.continue': 'تابع التعلّم · {title}',
-  'cls.courses.lessonsDone':
-    'أُنجز {done} من {total, plural, zero {لا دروس} one {درس واحد} two {درسين} few {# دروس} many {# درسًا} other {# درس}}',
-  'cls.courses.resume': 'استئناف',
-  'cls.courses.starterCounts':
-    '{lessons, plural, zero {لا دروس} one {درس واحد} two {درسان} few {# دروس} many {# درسًا} other {# درس}} · {exercises, plural, zero {لا تمارين} one {تمرين واحد} two {تمرينان} few {# تمارين} many {# تمرينًا} other {# تمرين}}',
-  'cls.courses.openCourse': 'افتح الدورة',
-  'cls.courses.install': 'تثبيت',
-  'cls.courses.installing': 'جارٍ التثبيت…',
-  'cls.courses.installAll':
-    'ثبّت كل الدورات التمهيدية ({n, plural, zero {لا دورات} one {دورة واحدة} two {دورتين} few {# دورات} many {# دورة} other {# دورة}})',
-  'cls.courses.installAllShort':
-    'ثبّت الكل ({n, plural, zero {لا شيء} one {دورة واحدة} two {دورتين} few {# دورات} many {# دورة} other {# دورة}})',
-  'cls.courses.starterTitle': 'ابدأ بنقرة واحدة من المكتبة التمهيدية المدمجة',
-  'cls.courses.starterBody':
-    'دورات تعمل دون اتصال ومبنية على الأبحاث، فيها تمارين تفاعلية وأمثلة محلولة وشهادات. لا حاجة إلى مفتاح ذكاء اصطناعي.',
-  'cls.courses.customTitle': 'أو أنشئ دورة مخصصة في أي موضوع',
-  'cls.courses.customBody':
-    'أخبر أي ذكاء اصطناعي بما تريد تعلّمه، وسيحوّل Learning HUB إجابته إلى دورة كاملة فيها دروس وتمارين ومشاريع وشهادة.',
-  'cls.courses.statDone': 'دروس منجزة',
-  'cls.courses.statDoneDetail': 'في كل الدورات',
-  'cls.courses.statProgress': 'قيد التقدّم',
-  'cls.courses.statProgressDetail':
-    'من {total, plural, zero {لا دورات} one {دورة واحدة} two {دورتين} few {# دورات} many {# دورة} other {# دورة}} · {certified} بشهادة',
-  'cls.courses.skillsHint': 'شجرة المهارات والعدّ التنازلي للاختبار:',
-  'cls.courses.skillsLink': 'المهارات والاختبارات',
-  'cls.courses.sheetTitle': 'مكتبة الدورات التمهيدية المدمجة',
-  'cls.courses.sheetBody':
-    'تتضمن كل دورة تمهيدية نظرية وأمثلة محلولة وبطاقات تدريب مجدولة بخوارزمية FSRS ومرحلة مشروع واختبارًا نهائيًا، إضافةً إلى اقتباسات منتقاة في علم التعلّم وجداول Major/PAO للتذكّر.',
   'cls.course.loading': 'جارٍ تحميل الدورة',
   'cls.course.notFound': 'الدورة غير موجودة',
   'cls.course.minutes':

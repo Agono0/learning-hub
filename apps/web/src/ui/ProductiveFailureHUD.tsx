@@ -11,6 +11,7 @@
  * - Adaptive Transfer Score (ATS) across Near, Medium, and Far Probes
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import type { PFMetrics } from '@learning-hub/core/productive-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -81,7 +82,7 @@ export function ProductiveFailureHUD({
 
   return (
     <Panel
-      className={`p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4 ${className}`}
+      className={`p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) space-y-4 ${className}`}
     >
       {/* Header telemetry bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
@@ -143,7 +144,7 @@ export function ProductiveFailureHUD({
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-xl font-bold font-mono text-ac-text dark:text-indigo-400">
-              {`${(metrics.generationDiversityIndex * 100).toFixed(0)}%`}
+              {`${formatAppPercent(metrics.generationDiversityIndex)}`}
             </span>
             <span className="text-11 text-secondary">{t('s57.productivefailurehud.16')}</span>
           </div>

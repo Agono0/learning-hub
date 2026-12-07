@@ -16,12 +16,30 @@
  * law). The guardian's HP bar is the session queue rendered as progress —
  * the arena never invents a separate economy.
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import dynamic from 'next/dynamic'
 import { Coins, Flame, Heart, RotateCcw, Shield, Swords, Trophy } from 'lucide-react'
-import type { IntervalParts } from '@learning-hub/core'
-import { ARENA_FORMAT_INFO, ARENA_MODIFIER_INFO, BOSS_CHALLENGE_THRESHOLD, BOSS_PHASE_INFO, GUARDIANS, applyGrade, arenaAchievementLabelKey, arenaModifierForDate, buildArenaSummary, createArenaSession, guardianForRun, type ArenaChallenge, type ArenaConfig, type ArenaModifier, type ArenaState, type GuardianArchetype } from '@learning-hub/core/arena'
+import type { IntervalParts } from '@learning-hub/core/fsrs'
+import {
+  ARENA_FORMAT_INFO,
+  ARENA_MODIFIER_INFO,
+  BOSS_CHALLENGE_THRESHOLD,
+  BOSS_PHASE_INFO,
+  GUARDIANS,
+  applyGrade,
+  arenaAchievementLabelKey,
+  arenaModifierForDate,
+  buildArenaSummary,
+  createArenaSession,
+  guardianForRun,
+  type ArenaChallenge,
+  type ArenaConfig,
+  type ArenaModifier,
+  type ArenaState,
+  type GuardianArchetype,
+} from '@learning-hub/core/arena'
 import type { CardContent, CardFormat, Grade } from '@learning-hub/core/types'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { formatIntervalParts } from '@/lib/interval-label'
@@ -939,13 +957,13 @@ export default function Arena3DPage() {
             <div>
               <p className="text-xs text-faint">{tr('arena.record.winRate')}</p>
               <p className="mt-0.5 text-base font-semibold" data-testid="record-winrate">
-                {Math.round(record.stats.winRate * 100)}%
+                {formatAppPercent(record.stats.winRate)}
               </p>
             </div>
             <div>
               <p className="text-xs text-faint">{tr('arena.record.accuracy')}</p>
               <p className="mt-0.5 text-base font-semibold" data-testid="record-accuracy">
-                {Math.round(record.stats.accuracy * 100)}%
+                {formatAppPercent(record.stats.accuracy)}
               </p>
             </div>
             <div>

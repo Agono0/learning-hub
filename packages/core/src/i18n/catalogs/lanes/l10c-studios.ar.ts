@@ -232,8 +232,10 @@ export const ar: Record<string, string> = {
   'studios.dual.exportPending': 'جارٍ تصدير البطاقات...',
   'studios.dual.exportSuccess':
     '{count, plural, zero {لم تُصدَّر أي بطاقة مزدوجة الترميز إلى محرك المراجعة.} one {تم تصدير بطاقة واحدة مزدوجة الترميز إلى محرك المراجعة.} two {تم تصدير بطاقتين مزدوجتي الترميز إلى محرك المراجعة.} few {تم تصدير # بطاقات مزدوجة الترميز إلى محرك المراجعة.} many {تم تصدير # بطاقة مزدوجة الترميز إلى محرك المراجعة.} other {تم تصدير # بطاقة مزدوجة الترميز إلى محرك المراجعة.}}',
-  'studios.dual.cardsCount': 'بطاقات التكرار المتباعد ({count})',
-  'studios.dual.logogenCount': 'الوحدات اللفظية ({count})',
+    'studios.dual.cardsCount':
+    'بطاقات التكرار المتباعد ({count, plural, zero {لا شيء} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
+    'studios.dual.logogenCount':
+    'الوحدات اللفظية ({count, plural, zero {لا شيء} one {وحدة لفظية واحدة} two {وحدتان لفظيتان} few {# وحدات لفظية} many {# وحدة لفظية} other {# وحدة لفظية}})',
   'studios.dual.tourStep': 'جولة مجزأة (الخطوة {step} من {total})',
   'studios.dual.selectStep': 'انتقل إلى الخطوة {step}',
   'studios.repr.saveFailed': 'تعذرت إضافة البطاقات. لم يتغير تدريبك. حاول مرة أخرى.',
@@ -259,6 +261,9 @@ export const ar: Record<string, string> = {
   'studios.clt.tabPaas': 'كفاءة Paas ثنائية الأبعاد والاستثارة',
   'studios.clt.tabScaffold': 'بوتقة السقالات عند سويلر',
   'studios.clt.tabFsrs': 'تعديل FSRS المعرفي',
+  'studios.clt.fadingStrategyLabel': 'الاستراتيجية:',
+  'studios.clt.fadingStrategyBackward': 'إخفاء الخطوة الأخيرة',
+  'studios.clt.fadingStrategyForward': 'إخفاء الخطوة الأولى',
   'studios.clt.benchmarkDomain': 'مجال المعيار المنهجي',
   'studios.clt.telemetryTitle': 'القياس الحي للاستدعاء ومنزلقات الاحتكاك المعرفي',
   'studios.clt.profiles': 'الملفات:',
@@ -344,6 +349,8 @@ export const ar: Record<string, string> = {
   'studios.clt.nextIntervalBaseline': '(مقابل خط أساس ٤٫٠ أيام)',
   'studios.clt.intervalNote': 'معدّل بحسب هامش الذاكرة العاملة عند كوان وتباين تردد ضغطات المفاتيح.',
   'studios.clt.simTitle': 'مراجعة بطاقات FSRS محاكاة مع التعديل المعرفي',
+  'studios.clt.scheduleProjection':
+    'هذه الـ intervals التي سيُجدولها هذا السيناريو وفق FSRS، وليست أداة grading.',
   // ---- استوديو التصنيف بالنموذج الأولي والمثال ----
   'studios.proto.empty':
     'لم تُرسل شيئًا بعد — قيّم ثلاثة عناصر على الأقل في المرحلة ٢ وصنّف بعضها في المرحلة ٣، ثم شغّل التقييم.',
@@ -376,7 +383,6 @@ export const ar: Record<string, string> = {
   'studios.proto.classifyTitle': 'محاولات التصنيف (قديمة + نقل)',
   'studios.proto.mapTitle': 'خريطة الفئة',
   'studios.proto.planTitle': 'مخطِّط المحاولات التشخيصية',
-  'studios.proto.scheduleTitle': 'جدول الدراسة (الأيام السبعة القادمة)',
   'studios.proto.deckTitle': 'حزمة مراجعة ⁨FSRS⁩',
   'studios.proto.diagnosticsTitle': 'تشخيص النموذج',
   'studios.proto.historyEmptyTitle': 'لا جلسات مسجّلة بعد',
@@ -471,13 +477,18 @@ export const ar: Record<string, string> = {
   // ---- Universal ingest and share wizard ----
   'studios.ingest.formatLabel': 'صيغة المصدر',
   'studios.ingest.titleLabel': 'عنوان المصدر',
+  'studios.ingest.titlePlaceholder': 'مثال: محاضرة ١ من CS229',
   'studios.ingest.youtubeLabel': 'رابط فيديو ⁨YouTube⁩ (اختياري)',
+  'studios.ingest.youtubePlaceholder': 'https://youtube.com/watch?v=...',
   'studios.ingest.youtubeHint': 'يربط البطاقات مباشرة بالطابع الزمني في الفيديو.',
   'studios.ingest.fileNameLabel': 'اسم الملف',
+  'studios.ingest.fileNamePlaceholder': 'مثال: algorithms.ts',
   'studios.ingest.fileNameHint': 'يحدّد لغة تظليل الصياغة ووسوم الإخفاء.',
   'studios.ingest.tagsLabel': 'وسوم موضوع مخصّصة',
   'studios.ingest.tagsHint': 'وسوم مفصولة بفواصل للبطاقات المولّدة.',
   'studios.ingest.tagsPlaceholder': 'أحياء، خلايا، اختبار٢',
+  'studios.ingest.tagsFieldLabel': 'الوسوم',
+  'studios.ingest.previewHeading': 'معاينة البطاقات المولّدة',
   'studios.ingest.ingestFailed': 'فشل الاستيراد',
   'studios.ingest.deckLabel': 'الحزمة الهدف',
   'studios.ingest.deckPlaceholder': 'استيراد، محاضرة١',

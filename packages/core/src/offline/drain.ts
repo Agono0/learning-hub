@@ -18,7 +18,7 @@
  * announced politely and can be dismissed.
  */
 
-import { formatNumber } from '../i18n'
+import type { Translator } from '../i18n'
 import type { ConnectivityState } from '../platform-network/network'
 import { pendingWrites, type QueuedWrite } from './queue'
 
@@ -147,11 +147,9 @@ export function recordDrainOutcomes(
 }
 
 /** The count the banner or the queue section shows while draining, never a spinner (rule 2). */
-export function drainProgressText(state: DrainState, locale = 'en'): string {
+export function drainProgressText(state: DrainState, t: Translator): string {
   if (!state.running) return ''
-  const done = formatNumber(state.saved + state.failed, locale)
-  const total = formatNumber(state.total, locale)
-  return `${done} of ${total}`
+  return t.t('a16.offline.drain.progress', { done: state.saved + state.failed, total: state.total })
 }
 
 export interface DrainSummary {
@@ -167,12 +165,13 @@ export interface DrainSummary {
  * and 7). A drain where nothing failed says only what was saved; failures are named with their count
  * so the reader knows to look at the queue.
  */
-export function drainSummary(state: DrainState, locale = 'en'): DrainSummary | null {
+export function drainSummary(state: DrainState, t: Translator): DrainSummary | null {
   if (state.running) return null
   if (state.total === 0) return null
   const parts: string[] = []
-  if (state.saved > 0) parts.push(`${formatNumber(state.saved, locale)} saved`)
-  if (state.failed > 0) parts.push(`${formatNumber(state.failed, locale)} failed`)
+  if (state.saved > 0) parts.push(t.t('a16.offline.drain.saved', { count: state.saved }))
+  if (state.failed > 0) parts.push(t.t('a16.offline.drain.failed', { count: state.failed }))
   if (parts.length === 0) return null
-  return { text: parts.join(', '), politeness: 'polite', dismissible: true }
+  // The separator is punctuation the reader's language owns: Arabic uses its own comma.
+  return { text: parts.join(t.dir === 'rtl' ? '، ' : ', '), politeness: 'polite', dismissible: true }
 }

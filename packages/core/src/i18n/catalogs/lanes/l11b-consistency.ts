@@ -5,7 +5,6 @@
  * whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'consistency.title': 'Consistency',
   'consistency.subtitle': 'Every day your streak counted, and every day something covered it.',
   'consistency.current': '{n, plural, one {day streak} other {days streak}}',
   'consistency.best': 'best',
@@ -55,8 +54,6 @@ export const en: Record<string, string> = {
   'consistency.empty.title': 'Nothing recorded in this window',
   'consistency.empty.body':
     'A day starts counting with one review, one focus session or one habit. The calendar fills in from there.',
-  'consistency.error': "Couldn't load your consistency",
-  'consistency.retry': 'Try again',
   'consistency.loading': 'Loading consistency',
   'consistency.weekday.1': 'Mon',
   'consistency.weekday.2': 'Tue',
@@ -65,5 +62,4 @@ export const en: Record<string, string> = {
   'consistency.weekday.5': 'Fri',
   'consistency.weekday.6': 'Sat',
   'consistency.weekday.7': 'Sun',
-  'consistency.month': '{month}',
 }

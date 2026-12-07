@@ -33,6 +33,7 @@ import {
 } from '@learning-hub/core/study-calendar/index'
 import { Badge, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { NextSessionCard } from '@/components/schedule/NextSessionCard'
 import { cx } from '@/ui/cx'
 import { reportWriteFailure } from '@/lib/write-failure'
@@ -145,6 +146,7 @@ export function dayLabel(day: string): string {
 }
 
 export default function SchedulePage() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   // The learner's own day: the zone and the day-start hour decide which day a
   // row is, so the page asks the resolver instead of reading a UTC prefix.
@@ -344,7 +346,7 @@ export default function SchedulePage() {
                 onDragStart={() => setDraggingTaskId(t.id)}
                 className="flex max-w-full cursor-grab items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm text-danger-text dark:bg-(--hub-panel-2)"
               >
-                <span dir="auto" className="min-w-0 truncate">
+                <span dir="auto" className="min-w-0 truncate max-sm:line-clamp-2 max-sm:whitespace-normal">
                   {t.title}
                 </span>
                 <span className="shrink-0 text-xs text-tertiary">{t.daysLate}d late</span>
@@ -409,7 +411,7 @@ export default function SchedulePage() {
                     e.preventDefault()
                     dropOn(d.day)
                   }}
-                  aria-label={`${dayLabel(d.day)} — drop or press Enter on a selected task to schedule it here`}
+                  aria-label={t('schedule.day.dropHint', { day: dayLabel(d.day) })}
                   className={cx(
                     'panel rounded-xl px-3 py-2',
                     draggingTaskId !== null && 'ring-1 ring-(--ac-strong)',

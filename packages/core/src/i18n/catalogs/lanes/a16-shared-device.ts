@@ -54,7 +54,6 @@ export const en: Record<string, string> = {
   'capacity.featureFlags.storeUnreachable':
     'The flag store could not be read, so this is not a list of flags that are off - it is a list nobody could read. Nothing has been decided from it.',
 
-  'outbound.title': 'Outbound requests',
   'outbound.intro':
     'What every request leaving the app is checked against before it leaves: which addresses are refused, which URLs are never followed, and why.',
   'outbound.rules': 'Rules',
@@ -90,9 +89,7 @@ export const en: Record<string, string> = {
   'outbound.rule.keepalive': 'No keep-alive pooling: every request resolves and validates afresh.',
 
   'nav.diagnostics': 'Diagnostics',
-  'nav.diagnostics.short': 'Diag',
   'nav.ideas': 'Ideas',
-  'nav.group.learn': 'Learn',
 
   'shell.nav.study-session-timer': 'Study timer',
   'shell.navShort.study-session-timer': 'Timer',
@@ -109,9 +106,7 @@ export const en: Record<string, string> = {
   'shell.navShort.sites': 'Sites',
   'shell.nav.workspace-admin': 'Workspace admin',
   'shell.nav.settings-platform-runtime': 'Platform runtime',
-  'shell.nav.settings-platform-failures': 'Platform failures',
 
-  'subprocessors.title': 'Sub-processors',
   'subprocessors.intro':
     'Who else touches your data, what they touch and where. Any member of the workspace can read this list, not only owners.',
   'subprocessors.notPublished':

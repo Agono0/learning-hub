@@ -28,15 +28,11 @@
  * link rows. So the two parameters mean different things and both are needed for a page answer.
  */
 import { z } from 'zod'
-import {
-  getOwnerActorId,
-  getPageGrant,
-  getPagePermissionSettings,
-  listCustomRoles,
-  memberRowForActor,
-  pageExists,
-  readWorkspaceAccessRevision,
-} from '@learning-hub/db'
+import { getOwnerActorId } from '@learning-hub/db/repos/owner-auth'
+import { getPageGrant, getPagePermissionSettings } from '@learning-hub/db/repos/page-permissions'
+import { pageExists } from '@learning-hub/db/repos/pages'
+import { readWorkspaceAccessRevision } from '@learning-hub/db/repos/workspace-access'
+import { listCustomRoles, memberRowForActor } from '@learning-hub/db/repos/workspace-admin'
 import {
   readAccessCache,
   writeAccessCache,
@@ -52,7 +48,7 @@ import {
   type PrincipalState,
 } from '@learning-hub/core/workspace'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 /**
  * One cache for the process, keyed by workspace, principal and page. Nothing here is a secret: an
@@ -122,6 +118,7 @@ function stateAccess(
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const query = readQuery(req, querySchema)
 
   const { workspaceId, pageId } = query

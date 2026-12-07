@@ -13,11 +13,11 @@ import {
 } from '@learning-hub/core/focus-lock'
 import {
   addBlockEntry,
-  getActiveFocusLock,
   listBlockEntries,
   listBlockHits,
   replaceBlockEntries,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/focus-blocklist'
+import { getActiveFocusLock } from '@learning-hub/db/repos/focus-lock'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -45,7 +45,7 @@ function conflicts(entries: BlockRow[]) {
 
 /** GET /api/focus/blocklist — the list, the busiest blocked hosts and any allowlist conflicts. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const entries = listBlockEntries()
   return Response.json({
     ok: true,
@@ -57,7 +57,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/focus/blocklist — add one entry. 409 when it is already on the list. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, entrySchema)
   const result = addBlockEntry(body)
   if (!result.ok) {
@@ -73,7 +73,7 @@ export const POST = withRoute(async (req: Request) => {
 
 /** PUT /api/focus/blocklist — replace the whole list in one transaction. */
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, replaceSchema)
   const result = replaceBlockEntries(body.entries)
   if (!result.ok) return Response.json({ ok: false, errors: result.errors }, { status: 422 })

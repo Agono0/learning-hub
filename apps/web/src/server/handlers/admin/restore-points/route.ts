@@ -13,16 +13,11 @@
  * is why the blast radius counts creations and says so.
  */
 import { z } from 'zod'
-import {
-  createStoredPage,
-  getDb,
-  type LearningHubDB,
-  getStoredPage,
-  listStoredPages,
-  markBackupRestored,
-  storedLinkGraph,
-  writeAudit,
-} from '@learning-hub/db'
+import { getDb, type LearningHubDB } from '@learning-hub/db/client'
+import { markBackupRestored } from '@learning-hub/db/repos/backup-schedule'
+import { storedLinkGraph } from '@learning-hub/db/repos/page-graph'
+import { createStoredPage, getStoredPage, listStoredPages } from '@learning-hub/db/repos/pages'
+import { writeAudit } from '@learning-hub/db/repos/workspace-admin'
 import {
   buildWorkspaceArchive,
   pagePath,

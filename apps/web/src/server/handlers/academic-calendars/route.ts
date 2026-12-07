@@ -6,7 +6,7 @@
  *      The app ships no national calendar data: everything stored here was
  *      entered by a person (ARE-081 rule 2).
  */
-import { examDatesRepo } from '@learning-hub/db'
+import * as examDatesRepo from '@learning-hub/db/repos/exam-dates'
 import { validateAcademicCalendar } from '@learning-hub/core/exam-dates'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -14,13 +14,13 @@ import { upsertAcademicCalendarSchema } from '../exam-dates/schema'
 
 /** GET /api/academic-calendars. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ calendars: examDatesRepo.listAcademicCalendars() })
 })
 
 /** POST /api/academic-calendars { draft }. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { draft } = await readJson(req, upsertAcademicCalendarSchema)
   const violations = validateAcademicCalendar(draft)
   if (violations.length > 0) {

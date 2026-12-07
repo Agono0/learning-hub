@@ -123,7 +123,6 @@ export const ar: Record<string, string> = {
   // تغيير العنوان الرئيسي، مرة واحدة في اليوم مع مهلة (WFD-007 القاعدة 7).
   'capture.mail.changeAddress': 'تغيير العنوان',
   'capture.mail.rotateConfirm': 'غيّره',
-  'capture.mail.tooSoon': 'يتغيّر العنوان مرة واحدة في اليوم. حاول غدًا.',
   'capture.mail.cancel': 'إلغاء',
   'capture.mail.createAddress': 'أنشئ عنوانًا',
   'capture.mail.retry': 'حاول مرة أخرى',

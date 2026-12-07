@@ -15,7 +15,7 @@ import { useRouter } from 'next/navigation'
 import { useIdParam } from '@/lib/use-id-param'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, ArchiveRestore, Copy, Trash2 } from 'lucide-react'
-import { dayKeyInZone } from '@learning-hub/core'
+import { dayKeyInZone } from '@learning-hub/core/time-prefs/zone'
 import { workContextTotals } from '@learning-hub/core/tasks'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -159,6 +159,7 @@ function ProjectDetailPageInner() {
   }
 
   const saveM = useMutation({
+    onMutate: () => setPageError(null),
     mutationFn: (body: Record<string, unknown>) =>
       apiSend(`/api/tasks-projects/${projectId}`, 'PATCH', body),
     onSuccess: () => {
@@ -170,6 +171,7 @@ function ProjectDetailPageInner() {
   })
 
   const duplicateM = useMutation({
+    onMutate: () => setPageError(null),
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}/duplicate`, 'POST'),
     onSuccess: () => {
       invalidate()
@@ -180,6 +182,7 @@ function ProjectDetailPageInner() {
   })
 
   const archiveM = useMutation({
+    onMutate: () => setPageError(null),
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}/archive`, 'POST'),
     onSuccess: () => {
       invalidate()
@@ -190,6 +193,7 @@ function ProjectDetailPageInner() {
   })
 
   const restoreM = useMutation({
+    onMutate: () => setPageError(null),
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}/restore`, 'POST'),
     onSuccess: () => {
       invalidate()
@@ -200,6 +204,7 @@ function ProjectDetailPageInner() {
   })
 
   const deleteM = useMutation({
+    onMutate: () => setPageError(null),
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}`, 'DELETE'),
     onSuccess: () => {
       invalidate()
@@ -440,6 +445,8 @@ function ProjectDetailPageInner() {
               variant="secondary"
               className="min-h-[44px]"
               onClick={() => duplicateM.mutate()}
+              loading={duplicateM.isPending}
+              disabled={duplicateM.isPending}
             >
               <Copy className="size-4" aria-hidden />
               {t('s4r.projects.19')}
@@ -449,6 +456,8 @@ function ProjectDetailPageInner() {
                 variant="secondary"
                 className="min-h-[44px]"
                 onClick={() => archiveM.mutate()}
+                loading={archiveM.isPending}
+                disabled={archiveM.isPending}
               >
                 <Archive className="size-4" aria-hidden />
                 {t('s4r.projects.20')}
@@ -458,6 +467,8 @@ function ProjectDetailPageInner() {
                 variant="secondary"
                 className="min-h-[44px]"
                 onClick={() => restoreM.mutate()}
+                loading={restoreM.isPending}
+                disabled={restoreM.isPending}
               >
                 <ArchiveRestore className="size-4" aria-hidden />
                 {t('s4r.projects.21')}
@@ -478,6 +489,7 @@ function ProjectDetailPageInner() {
                   if (ok) deleteM.mutate()
                 })
               }}
+              loading={deleteM.isPending}
               aria-label={t('s4r.projects.08')}
             >
               <Trash2 className="size-4" aria-hidden />

@@ -8,6 +8,7 @@
 
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useMemo, useState } from 'react'
 import {
   analyzeElementInteractivity,
@@ -239,8 +240,13 @@ export function ElementInteractivityStudio() {
   }, [suite, isolatedAnswers, pairwiseAnswers, systemicAnswers])
 
   // Copy FSRS cards to clipboard
-  const handleCopyDeck = () => {
-    navigator.clipboard?.writeText(JSON.stringify(exportedCards, null, 2))
+  const handleCopyDeck = async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(exportedCards, null, 2))
+    } catch {
+      // No copy was made, so none is claimed; the cards stay on screen to select by hand.
+      return
+    }
     triggerToast('Copied decomposed FSRS deck JSON to clipboard!')
   }
 
@@ -286,7 +292,7 @@ export function ElementInteractivityStudio() {
               setSelectedSuiteId(e.target.value)
               handleReset()
             }}
-            className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-(--ac-strong)"
+            className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-(--ac-strong)"
           >
             {Object.values(CALIBRATED_INTERACTIVITY_SUITES).map((s) => (
               <option key={s.id} value={s.id}>
@@ -378,7 +384,7 @@ export function ElementInteractivityStudio() {
                   edge to inspect.
                 </p>
               </div>
-              <Badge tone="cyan">Density: {Math.round(analysis.couplingDensity * 100)}%</Badge>
+              <Badge tone="cyan">Density: {formatAppPercent(analysis.couplingDensity)}</Badge>
             </div>
 
             {/* SVG Graph View */}

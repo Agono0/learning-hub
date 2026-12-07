@@ -14,7 +14,7 @@ import { Panel } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface AuthoringLogRowView {
   id: number
@@ -62,7 +62,7 @@ export function AuthoringLogPanel({
                   <li
                     key={row.id}
                     data-testid="authoring-log-row"
-                    className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm"
+                    className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm"
                   >
                     <span>{t.t(row.line.key, row.line.params)}</span>
                     <span dir="ltr" className="text-xs text-faint">

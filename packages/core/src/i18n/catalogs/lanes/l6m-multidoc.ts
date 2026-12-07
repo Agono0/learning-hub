@@ -4,8 +4,6 @@
  */
 
 export const en: Record<string, string> = {
-  'l6m.split.back': 'Back to reading',
-  'l6m.split.pageTitle': 'Side by side',
   'l6m.split.pageSubtitle':
     'Two documents at once, each scrolling on its own, with a link when you want one.',
   'l6m.split.title': 'Two panes',
@@ -52,7 +50,8 @@ export const en: Record<string, string> = {
   'l6m.compare.previous': 'Previous change',
   'l6m.compare.next': 'Next change',
   'l6m.compare.same': 'The two texts are the same.',
-  'l6m.compare.count': '{count} changes, at {at}',
+  'l6m.compare.count':
+    '{count, plural, zero {no changes} one {# change} two {# changes} few {# changes} many {# changes} other {# changes}}, at {at}',
   'l6m.compare.export': 'Copy the change list',
   'l6m.compare.copied': 'The change list is on your clipboard.',
   'l6m.copy.title': 'Copy a quote across',
@@ -65,6 +64,7 @@ export const en: Record<string, string> = {
   'l6m.copy.insert': 'Insert into the draft',
   'l6m.copy.target': 'Your draft',
   'l6m.copy.undo': 'Undo the last quote',
-  'l6m.copy.copied': '{count} quotes in the draft',
+  'l6m.copy.copied':
+    '{count, plural, zero {no quotes} one {# quote} two {# quotes} few {# quotes} many {# quotes} other {# quotes}} in the draft',
   'l6m.split.loading': 'Loading the document…',
 }

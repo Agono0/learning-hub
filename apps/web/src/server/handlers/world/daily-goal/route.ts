@@ -5,7 +5,7 @@
  * from the caller, and the day pays once.
  */
 import { z } from 'zod'
-import { claimDailyStudyGoal, getCoinBalance } from '@learning-hub/db'
+import { claimDailyStudyGoal, getCoinBalance } from '@learning-hub/db/repos/world'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -14,7 +14,7 @@ const claimSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, claimSchema)
   const result = claimDailyStudyGoal(body.dateKey, 'default')
   return Response.json({

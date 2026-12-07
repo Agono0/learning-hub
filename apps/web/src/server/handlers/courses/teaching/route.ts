@@ -26,11 +26,12 @@ import {
 } from '@learning-hub/core/teaching-systems/index'
 import {
   clearTeachingAdaptation,
+  courseForDeck,
   courseTeaching,
   setCourseTeaching,
   setTeachingAdaptation,
   teachingAdaptation,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/teaching-systems'
 import { readJson, withRoute } from '@/lib/api'
 import { authorityRefusal } from '@/server/authority'
 import { courseActor } from '@/server/curriculum-identity'
@@ -38,7 +39,7 @@ import { courseActor } from '@/server/curriculum-identity'
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = {
   visibility: 'workspace' as const,
-  capability: 'courses.teaching.manage',
+  capability: 'courses.staff',
 }
 
 const patchSchema = z.record(z.string(), z.unknown())
@@ -87,14 +88,24 @@ function view(courseId: number, actorId: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
-  const courseId = Number(new URL(req.url).searchParams.get('courseId'))
-  if (!Number.isInteger(courseId) || courseId <= 0) {
-    return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
+  const actor = await courseActor(req, 'content.read')
+  const params = new URL(req.url).searchParams
+  const asked = Number(params.get('courseId'))
+  const deckId = Number(params.get('deckId'))
+  const hasDeck = Number.isInteger(deckId) && deckId > 0
+  let courseId: number | null = Number.isInteger(asked) && asked > 0 ? asked : null
+  // A studio that works on one deck asks with `deckId`: a course's exercise cards live in one deck
+  // (`courses.deckId`), so the deck names the course. A deck that belongs to no course is an answer,
+  // not a bad request: the studio leaves that deck alone.
+  if (courseId === null && hasDeck) courseId = courseForDeck(deckId)
+  if (courseId === null) {
+    if (hasDeck) return Response.json({ ok: true, courseId: null, resolved: null })
+    return Response.json({ ok: false, error: 'pass courseId or deckId' }, { status: 400 })
   }
   const state = view(courseId, actor.actorId)
   return Response.json({
     ok: true,
+    courseId,
     ...state,
     // Changing the course's system is the course staff capability, derived from the principal.
     canManage: actor.role === 'publisher',
@@ -106,7 +117,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
   const body = await readJson(req, bodySchema)
   const staff = actor.role === 'publisher'
 

@@ -10,6 +10,7 @@
  */
 import React from 'react'
 import Link from 'next/link'
+import { formatAppNumber } from '@/lib/format'
 import {
   ArrowRight,
   Check,
@@ -87,6 +88,11 @@ export function actionFacts(id: ActionId, d: DashboardData, cp: DashCopy): Actio
   }
   const loop = d.openLoops?.[0]
   if (!loop) return null
+  // How far in the learner is, from the only place the app records it: the lesson's
+  // `lesson_progress.time_spent_sec`, which the dashboard now selects (#3912). Under half a minute
+  // there is no honest number to print, so the card keeps the line it has always had.
+  const recordedSec = loop.kind === 'lesson' ? (loop.timeSpentSec ?? 0) : 0
+  const minutesIn = recordedSec >= 30 ? Math.max(1, Math.round(recordedSec / 60)) : 0
   return {
     id,
     // The heading names what is being continued and nothing else: the card's own label above it
@@ -95,7 +101,10 @@ export function actionFacts(id: ActionId, d: DashboardData, cp: DashCopy): Actio
     // reads as a second kaf.
     title: bidi(loop.title),
     detail: bidi(loop.context),
-    meta: c('dash.action.continue.meta', 'Picked up where you stopped'),
+    meta:
+      minutesIn > 0
+        ? c('dash.action.continue.metaMinutes', '{count} min in', { count: minutesIn })
+        : c('dash.action.continue.meta', 'Picked up where you stopped'),
     href: loop.href,
     cta: c('dash.action.continue.cta', 'Continue'),
     icon: <Play className="h-4 w-4" aria-hidden />,
@@ -252,14 +261,14 @@ export function WeekStrip({ data }: { data: DashboardData }) {
     {
       href: '/analytics',
       label: c('dash.week.streak', 'streak'),
-      value: `${data.streak.current}`,
+      value: formatAppNumber(data.streak.current),
       sub: c('dash.week.best', 'best {n}', { n: data.streak.best }),
       icon: <Flame className="h-3 w-3 text-status-warning-text" aria-hidden />,
     },
     {
       href: '/analytics',
       label: c('dash.week.xp', 'XP today'),
-      value: `${data.xpToday}`,
+      value: formatAppNumber(data.xpToday),
       // Level comes from total XP (the same number the header shows), never a placeholder.
       sub: c('dash.week.level', 'level {n}', { n: levelFromXp(data.xpTotal) }),
       icon: <Zap className="h-3 w-3 text-ac-text" aria-hidden />,
@@ -267,7 +276,7 @@ export function WeekStrip({ data }: { data: DashboardData }) {
     {
       href: '/review',
       label: c('dash.week.reviews', 'reviews'),
-      value: `${data.reviewsToday}/${data.reviewTarget}`,
+      value: `${formatAppNumber(data.reviewsToday)}/${formatAppNumber(data.reviewTarget)}`,
       sub:
         left === 0
           ? c('dash.week.met', 'target met')
@@ -419,7 +428,7 @@ export function BlockEditRow({
         <button
           type="button"
           onClick={onHide}
-          className="flex items-center gap-1 rounded-md px-1.5 py-1 text-11 text-secondary hover:bg-neutral-100 dark:hover:bg-(--hub-panel)"
+          className="flex items-center gap-1 rounded-md px-1.5 py-1 text-11 text-secondary hover:bg-neutral-100 dark:hover:bg-(--hub-panel) h-6 [@media(pointer:coarse)]:min-h-11"
         >
           {hidden ? (
             <Eye className="h-3 w-3" aria-hidden />

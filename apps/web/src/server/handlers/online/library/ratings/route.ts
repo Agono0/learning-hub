@@ -16,7 +16,7 @@ import {
   type Rating,
   type RatingRefusal,
 } from '@learning-hub/core/online/ratings'
-import { getOnlineIdentity } from '@learning-hub/db'
+import { getOnlineIdentity } from '@learning-hub/db/repos/online'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -76,7 +76,7 @@ function score(itemId: string, now: number) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const itemId = new URL(req.url).searchParams.get('itemId')
   if (!itemId) {
     return Response.json({ ok: false, error: 'An itemId is required.' }, { status: 400 })
@@ -85,7 +85,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, rateSchema)
   const now = Date.now()
   const { keyId, keyCreatedAt } = rater()

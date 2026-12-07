@@ -1,5 +1,4 @@
 export const ar: Record<string, string> = {
-  'designer.layout.customize': 'تخصيص',
   'designer.layout.toolbar': 'أدوات التخطيط',
   'designer.layout.undo': 'تراجع',
   'designer.layout.redo': 'إعادة',

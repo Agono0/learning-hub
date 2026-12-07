@@ -5,7 +5,7 @@
 export const en: Record<string, string> = {
   'tomorrowplan.heading': 'Plan for tomorrow',
   'tomorrowplan.field': 'Task for tomorrow',
-  'tomorrowplan.placeholder': 'Review PRs #work 30m p2',
+  'tomorrowplan.placeholder': 'Review PRs #work p2',
   'tomorrowplan.hint': 'Lands due tomorrow — the short-syntax fields still apply.',
   'tomorrowplan.submit': 'Plan',
   'tomorrowplan.empty': 'Nothing planned for tomorrow yet — tomorrow stays calm by default.',

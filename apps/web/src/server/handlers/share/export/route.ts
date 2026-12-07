@@ -5,7 +5,9 @@ import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { createShareEnvelope, encodeShareString } from '@learning-hub/core/share'
 import { DECK_EXPORT_REFUSED, mayExportDeck } from '@learning-hub/core/decks/export-policy'
-import { cards, db, decks, exportCurriculum } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { exportCurriculum } from '@learning-hub/db/repos/curriculum'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -16,7 +18,7 @@ const exportSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const body = await readJson(req, exportSchema)
 
   if (body.type === 'deck') {

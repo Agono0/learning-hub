@@ -14,7 +14,7 @@ import {
   resendAnnouncement,
   setCourseNotificationLevel,
   withdrawAnnouncement,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/announcements'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 import { requirePrincipal } from '@/lib/auth'
@@ -55,8 +55,8 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const actor = await courseActor(req)
+  requirePrincipal(req, { capability: 'content.read' })
+  const actor = await courseActor(req, 'content.read')
   const raw = new URL(req.url).searchParams.get('courseId')
   const courseId = Number(raw)
   if (raw === null || !Number.isInteger(courseId) || courseId <= 0) {
@@ -79,9 +79,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, bodySchema)
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
   const fail = (error: { code: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: error },

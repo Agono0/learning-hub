@@ -5,13 +5,13 @@
  * first hit (same lazy pattern as plugins).
  */
 import { queryInt } from '@/lib/query-params'
-import { getActivityTimeline } from '@learning-hub/db'
+import { getActivityTimeline } from '@learning-hub/db/repos/timeline'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { ensureEnginesLoaded } from '@/server/engine'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   ensureEnginesLoaded()
   const url = new URL(req.url)
   const days = queryInt(url.searchParams, 'days', { fallback: 14, min: 1, max: 31 })

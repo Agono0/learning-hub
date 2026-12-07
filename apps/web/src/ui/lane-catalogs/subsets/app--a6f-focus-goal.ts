@@ -11,6 +11,5 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "a6f-focus-goal": {
     "focusGoal.subtitle": "A number of focused minutes you choose for yourself. It is yours: missing it breaks nothing.",
-    "focusGoal.title": "Daily focus goal",
   },
 })

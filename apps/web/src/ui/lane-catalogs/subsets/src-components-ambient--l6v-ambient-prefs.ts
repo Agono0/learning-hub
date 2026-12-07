@@ -19,7 +19,7 @@ registerLaneCatalogs({
     "ambient.prefs.close": "Done",
     "ambient.prefs.controls": "Controls are named, not described: {pause} and {task}.",
     "ambient.prefs.credits": "Credits",
-    "ambient.prefs.creditsErrors": "{count} asset rows need attention before this build can ship them.",
+    "ambient.prefs.creditsErrors": "{count, plural, zero {no asset rows need} one {# asset row needs} two {# asset rows need} few {# asset rows need} many {# asset rows need} other {# asset rows need}} attention before this build can ship them.",
     "ambient.prefs.creditsOk": "Every bundled asset has a row: path, hash, license, author, source and date. They are listed under {where}.",
     "ambient.prefs.flashHint": "Never more than {max} flashes a second. This is a hard limit, not a preference.",
     "ambient.prefs.flashSafe": "Limit flashing",

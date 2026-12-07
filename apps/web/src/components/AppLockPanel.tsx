@@ -24,7 +24,7 @@ import { Callout, SelectField } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useState } from 'react'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--a16-privacy-lock'
 
 const MINUTES: Partial<Record<LockDelay, number>> = { '5m': 5, '15m': 15 }
 

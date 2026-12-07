@@ -40,7 +40,8 @@ export const ar = {
   's5rv5y.hl.discard': 'اترك',
   's5rv5y.hl.toDrafts': 'إلى مسودات البطاقات',
   's5rv5y.hl.copy': 'انسخ',
-  's5rv5y.hl.selected': 'المحدد {count}',
+  's5rv5y.hl.selected':
+    '{count, plural, zero {لم يحدد شيء} one {عنصر واحد محدد} two {عنصران محددان} few {# عناصر محددة} many {# عنصرًا محددًا} other {# عنصر محدد}}',
   's5rv5y.hl.dates': 'التواريخ',
   's5rv5y.hl.calendarGregorian': 'ميلادي',
   's5rv5y.hl.calendarHijri': 'هجري',
@@ -54,7 +55,8 @@ export const ar = {
   's5rv5y.hl.rowCard': 'بطاقة {id}',
   's5rv5y.hl.empty': 'لا ملاحظات مطابقة.',
   's5rv5y.hl.selectRow': 'حدد الملاحظة {id}',
-  's5rv5y.hl.cardDrafts': 'مسودات البطاقات ({count})',
+  's5rv5y.hl.cardDrafts':
+    'مسودات البطاقات ({count, plural, zero {لا شيء} one {مسودة واحدة} two {مسودتان} few {# مسودات} many {# مسودة} other {# مسودة}})',
   's5rv5y.hl.frontFor': 'وجه البطاقة للملاحظة {id}',
   's5rv5y.hl.deck': 'المجموعة',
   's5rv5y.hl.chooseDeck': 'اختر مجموعة',
@@ -71,17 +73,6 @@ export const ar = {
   's5rv5y.export.csv': 'CSV',
   's5rv5y.export.json': 'JSON',
 
-  's5rv5y.tools.subtitle':
-    'ما يفعله نواة القراءة فعلاً: مناطق الحبر بترتيب القراءة، والحواشي والاقتباسات المأخوذة من المقطع، ومكتبة الشذرات.',
-  's5rv5y.tools.region': 'المنطقة {index}',
   's5rv5y.tools.regionPage': 'ص. 4',
-  's5rv5y.tools.footnotes': 'الحواشي في المقطع',
-  's5rv5y.tools.quote': 'اقتباس من المقطع',
-  's5rv5y.tools.endnotes': '{count} حاشية ستنتقل إلى آخر المستند.',
-  's5rv5y.tools.library': 'مكتبة الشذرات',
-  's5rv5y.tools.libraryCounts': '{count} شذرة: {breakdown}',
-  's5rv5y.tools.nothingSaved': 'لم يُحفظ شيء بعد.',
-  's5rv5y.tools.libraryEmptyHint': 'احفظ ملاحظة أو رسماً أو تحديد حبر، وسيصل إلى هنا بوسومه.',
-  's5rv5y.tools.noQuoteHint': 'حدد نصاً في القارئ واختر «اقتباس» لتحفظه مع مصدره.',
   's5rv5y.tools.fragmentKinds': '{count} {kind}',
 } as const

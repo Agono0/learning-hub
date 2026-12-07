@@ -12,7 +12,8 @@
  */
 import { z } from 'zod'
 import { previewTaskImport } from '@learning-hub/core/import/tasks'
-import { listImportBatches, listTaskItems } from '@learning-hub/db'
+import { listImportBatches } from '@learning-hub/db/repos/import-batches'
+import { listTaskItems } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { errorJson } from '@/server/handlers/errors'
@@ -30,7 +31,7 @@ const previewSchema = z.object({ csv: z.string().min(1).max(MAX_CSV_CHARS) }).st
 
 /** GET /api/tasks/import — the recent imports. */
 export const GET = withRoute(async (req: Request) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     batches: listImportBatches({ userId: actorId, limit: 20 }).map((b) => ({
       id: b.id,
@@ -45,7 +46,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/tasks/import — the preview, or the reason the file cannot be imported at all. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, previewSchema, { maxBytes: MAX_CSV_BODY_BYTES })
   const existing = existingFromTasks(
     listTaskItems({ parentId: 'any', includeDone: true, limit: EXISTING_LIMIT }),

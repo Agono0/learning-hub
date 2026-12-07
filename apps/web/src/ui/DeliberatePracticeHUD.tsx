@@ -8,6 +8,7 @@
 
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import { formatMetric } from '@/lib/studio-a11y'
 import React from 'react'
 import {
@@ -96,7 +97,7 @@ export function DeliberatePracticeHUD({
                 onClick={() => onTierSelect?.(tier)}
                 className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
                   zpdFrontier.currentTier === tier
-                    ? 'bg-white dark:bg-(--hub-panel) text-strong shadow-sm'
+                    ? 'bg-(--glass-bg) text-strong shadow-sm'
                     : 'text-secondary hover:text-strong'
                 }`}
               >
@@ -114,7 +115,7 @@ export function DeliberatePracticeHUD({
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">{t('s4h.deliberatepracticehud.04')}</span>
             <span className="font-bold text-strong">
-              <bdi dir="ltr">{Math.round(zpdFrontier.rollingAccuracy * 100)}%</bdi> Accuracy
+              <bdi dir="ltr">{formatAppPercent(zpdFrontier.rollingAccuracy)}</bdi> Accuracy
             </span>
           </div>
 
@@ -248,7 +249,7 @@ export function DeliberatePracticeHUD({
             <div className="flex justify-between">
               <span>{t('s4h.deliberatepracticehud.12')}</span>
               <span className="font-semibold text-strong">
-                {Math.round(deliberateEffort.deficitTargetingRate * 100)}%
+                {formatAppPercent(deliberateEffort.deficitTargetingRate)}
               </span>
             </div>
             <div className="flex justify-between">

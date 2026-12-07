@@ -1,6 +1,9 @@
 import path from 'node:path'
 import fs from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
+import { fileURLToPath } from 'node:url'
+
+const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 /**
  * Delivery set captured at the final head: key routes in light and dark, plus the command palette
@@ -8,7 +11,7 @@ import { expect, test, type Page } from '@playwright/test'
  * MOCK-BACKED: /api/settings is patched in the browser so the first-run state shows (no external
  * network). The theme is forced and ASSERTED immediately before every screenshot.
  */
-const OUT = path.resolve(process.cwd(), process.env.VISUAL_OUT ?? 'visual-out')
+const OUT = path.resolve(WEB, process.env.VISUAL_OUT ?? 'visual-out')
 type Theme = 'dark' | 'light'
 
 async function forceTheme(page: Page, theme: Theme) {

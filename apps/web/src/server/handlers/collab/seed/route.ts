@@ -8,11 +8,14 @@
  *      answers `seeded: false` and nothing is written. The blocks are read inside the write transaction,
  *      so an edit made while seeding is either in the seed or an ordinary edit after it.
  *
- * Every method calls requirePrincipal first (`collab.read` to look, `collab.edit` to seed). A page
+ * Every method calls requirePrincipal first (`content.read` to look, `collab.edit` to seed). A page
  * outside the principal's workspace answers 404.
  */
 import { z } from 'zod'
-import { collabOpsRepo, collabSeedRepo, collabFlagRepo, readPageBlocks } from '@learning-hub/db'
+import { readPageBlocks } from '@learning-hub/db/repos/blocks'
+import * as collabFlagRepo from '@learning-hub/db/repos/collab-flag'
+import * as collabOpsRepo from '@learning-hub/db/repos/collab-ops'
+import * as collabSeedRepo from '@learning-hub/db/repos/collab-seed'
 import { seedBlocksFromTree } from '@learning-hub/core/collab-merge'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -37,7 +40,7 @@ function scoped(req: Request, principal: Caller, pageId: string): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'collab.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const query = readQuery(req, getQuery)
   return pageAction(() => {
     const workspaceId = scoped(req, principal, query.pageId)

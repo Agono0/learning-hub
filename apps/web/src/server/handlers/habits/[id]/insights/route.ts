@@ -1,10 +1,13 @@
 import { dateRange, shiftHabitDate } from '@learning-hub/core/habits/schedule'
 import { dayKey } from '@learning-hub/core/streaks'
 import { habitStats } from '@learning-hub/core/habits/stats'
-import { canSkip, isPaused, planRepair } from '@learning-hub/core'
-import { getHabit, getHabitPlan, habitContextFor, listHabitEntries } from '@learning-hub/db'
+import { isPaused } from '@learning-hub/core/habits/schedule'
+import { canSkip, planRepair } from '@learning-hub/core/habits/streak'
+import { getHabitPlan, habitContextFor, listHabitEntries } from '@learning-hub/db/repos/habit-plans'
+import { getHabit } from '@learning-hub/db/repos/habits'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -16,7 +19,7 @@ type Params = { params: Promise<{ id: string }> }
  * used right now. All rules come from the core habit module.
  */
 export const GET = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsRead })
   const habitId = Number.parseInt((await params).id, 10)
   if (!Number.isInteger(habitId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const habit = getHabit(habitId)

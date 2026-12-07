@@ -26,7 +26,8 @@ import { LimitWarningsPanel } from './admin/LimitWarningsPanel'
 import { InviteMailPanel } from './admin/InviteMailPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { importFailureKey } from '@/lib/failure-reason-keys'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l15b-admin-console'
+import '@/ui/lane-catalogs/subsets/src-components--l15c-c8-workspace-admin'
 import { writeFailureText } from '@/lib/write-failure'
 
 function Pending({ dir }: { dir: 'ltr' | 'rtl' }) {
@@ -80,8 +81,17 @@ export function AdminHealthPanel({ locale }: { locale?: string }) {
       ),
   })
 
+  // A 200 is not a payload: `rows`, `computedAt` and `details` are what this panel prints, so a body
+  // without them (a proxy, a partial deploy, a handler answering `{}`) is the unreadable state
+  // below, not a throw on the first destructured field.
+  const shapeOk =
+    health.data === undefined ||
+    (Array.isArray(health.data?.rows) &&
+      typeof health.data?.computedAt === 'string' &&
+      Boolean(health.data?.details))
+
   if (workspace.isPending || health.isPending) return <Pending dir={dir} />
-  if (workspace.isError || health.isError || !health.data)
+  if (workspace.isError || health.isError || !health.data || !shapeOk)
     return (
       <div dir={dir} className="space-y-2">
         {/* A failed read is not a refusal: a 500 or a timeout is not the summary saying this person

@@ -7,9 +7,10 @@
  * for 90 days, with a removed question shown as removed. Course staff set the retake rules.
  *
  * The list is the reader's own attempts, with one exception worth knowing before changing it: a row
- * recorded before attempts carried a learner (migration 741) belongs to nobody and is shown to
- * everyone, so one can still appear here as the reader's best. That is the stated limit of the
- * no-backfill migration, not a mistake in this panel, and it ends when no unattributed rows are left.
+ * recorded before attempts carried a learner (migration 741) belongs to nobody, and the server returns
+ * it only to the database's own account, marked `preLearner` (#3837). Another learner never sees it.
+ * The label for those rows is not built yet: it needs a catalog sentence, so they render like any
+ * other attempt until that copy exists.
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { formatNumber, type Translator } from '@learning-hub/core/i18n/index'
@@ -17,7 +18,8 @@ import { retakeNoticeKey } from '@learning-hub/core/courses/exam-attempts'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
+import { currentNumerals } from '@/lib/format'
 
 export interface AttemptRow {
   id: number
@@ -72,7 +74,7 @@ function retakeText(r: ExamAttemptsData['retake'], t: Translator): string {
 }
 
 const percent = (n: number, locale: string) =>
-  formatNumber(n, locale, { style: 'percent', maximumFractionDigits: 0 })
+  formatNumber(n, locale, { style: 'percent', maximumFractionDigits: 0 }, currentNumerals())
 
 export function AttemptList({
   attempts,
@@ -94,7 +96,7 @@ export function AttemptList({
   return (
     <ul className="space-y-2">
       {attempts.map((a) => (
-        <li key={a.id} className="space-y-1 rounded-2xl border border-white/10 p-3 text-sm">
+        <li key={a.id} className="space-y-1 rounded-2xl border border-neutral-200 dark:border-white/10 p-3 text-sm">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="font-semibold">{percent(a.score, t.locale)}</span>
             <time className="text-xs text-faint" dateTime={a.takenAt}>
@@ -294,7 +296,7 @@ export function ExamAttemptsPanel({
 
   if (load === 'ok' && data && !data.hasExam) return null
   const field =
-    '[@media(pointer:coarse)]:min-h-11 w-28 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current'
+    '[@media(pointer:coarse)]:min-h-11 w-28 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current'
 
   return (
     <Panel className="space-y-4 rounded-3xl" dir={t.dir} data-testid="exam-attempts">
@@ -314,7 +316,7 @@ export function ExamAttemptsPanel({
       {undo ? (
         <div className="flex flex-wrap items-center gap-2 text-xs" data-testid="exam-delete-undo">
           <span className="text-faint">{t.t('l9.exam.deleteUndoHint')}</span>
-          <span className="font-semibold">{formatNumber(undo.left, locale)}</span>
+          <span className="font-semibold">{formatNumber(undo.left, locale, undefined, currentNumerals())}</span>
           <button
             type="button"
             className="[@media(pointer:coarse)]:min-h-11 underline"
@@ -342,7 +344,7 @@ export function ExamAttemptsPanel({
           ) : null}
           {confirming ? (
             <div
-              className="space-y-2 rounded-2xl border border-white/10 p-3 text-sm"
+              className="space-y-2 rounded-2xl border border-neutral-200 dark:border-white/10 p-3 text-sm"
               data-testid="exam-delete-confirm"
             >
               <p className="font-semibold">

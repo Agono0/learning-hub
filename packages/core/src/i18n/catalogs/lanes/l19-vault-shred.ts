@@ -14,8 +14,6 @@ export const en: Record<string, string> = {
   'vault.shred.cancel': 'Keep the vault',
   'vault.shred.confirmWrong': 'That is not the confirmation word, so nothing was erased.',
   'vault.shred.error': 'The erase did not finish. Nothing was erased if the key step failed.',
-  'vault.shred.record':
-    'This device: the key was destroyed at {at}. Nothing here proves no earlier copy exists.',
   'vault.shred.serverCopy': 'Also delete the copy held on the server',
   'vault.shred.serverCopyHint':
     'Off by default, because the server copy is what another device would open with. This deletes the secrets the service still holds for you.',

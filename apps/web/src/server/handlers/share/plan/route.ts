@@ -11,8 +11,9 @@
  */
 import { z } from 'zod'
 import { jsonError, readJson, withRoute } from '@/lib/api'
-import { requireOwnerHandle, requirePrincipal } from '@/lib/auth'
-import { createPlanShare, getSavedStudyPlan, ownerShareFacts } from '@learning-hub/db'
+import { requireKeyHolds, requireOwnerHandle, requirePrincipal } from '@/lib/auth'
+import { createPlanShare, ownerShareFacts } from '@learning-hub/db/repos/plan-shares'
+import { getSavedStudyPlan } from '@learning-hub/db/repos/study-plan'
 
 const createSchema = z.object({
   planId: z.number().int().positive(),
@@ -41,6 +42,7 @@ export type PlanShareListResponse = {
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const saved = getSavedStudyPlan()
   const body: PlanShareListResponse = {
     shares: ownerShareFacts({ ownerId: principal.actorId }),
@@ -52,6 +54,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'sharing.publish')
   const body = await readJson(req, createSchema)
   const result = createPlanShare({
     planId: body.planId,

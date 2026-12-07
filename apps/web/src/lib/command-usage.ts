@@ -4,7 +4,7 @@
  */
 import { parseUsage, recordUse, type UsageMap } from '@learning-hub/core/commands/frecency'
 import { type CommandInvocation } from '@learning-hub/core/commands/registry'
-import { type RunResult } from '@learning-hub/core'
+import type { RunResult } from '@learning-hub/core/commands/registry'
 import { commandBus } from './command-bus'
 
 export const USAGE_KEY = 'lh:command-usage'

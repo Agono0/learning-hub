@@ -7,17 +7,11 @@
 import { safeMessage } from '../errors'
 import { desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
-import {
-  awardXp,
-  completeLesson,
-  courses,
-  db,
-  getSource,
-  lessons,
-  reopenLesson,
-  tracks,
-  units,
-} from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { completeLesson, reopenLesson } from '@learning-hub/db/repos/learning'
+import { getSource } from '@learning-hub/db/repos/reading'
+import { awardXp } from '@learning-hub/db/repos/xp'
+import { courses, lessons, tracks, units } from '@learning-hub/db/schema/04-curriculum'
 import {
   generateCoursePrompt,
   generatedCourseSchema,
@@ -43,28 +37,48 @@ const patchLessonSchema = z.object({
   complete: z.boolean().optional(),
 })
 
+/** Rows bucketed by one key, built once per read. */
+function groupBy<T, K>(rows: readonly T[], key: (row: T) => K | null | undefined): Map<K, T[]> {
+  const out = new Map<K, T[]>()
+  for (const row of rows) {
+    const k = key(row)
+    if (k === null || k === undefined) continue
+    const bucket = out.get(k)
+    if (bucket) bucket.push(row)
+    else out.set(k, [row])
+  }
+  return out
+}
+
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const trackRows = await db.select().from(tracks).orderBy(desc(tracks.createdAt))
-  const courseRows = await db.select().from(courses)
-  const unitRows = await db.select().from(units).orderBy(units.order)
-  const lessonRows = await db.select().from(lessons).orderBy(lessons.order)
+  requirePrincipal(req, { capability: 'content.read' })
+  // Four independent reads, started together, then bucketed by parent once each. The tree used to
+  // re-filter the whole lesson list inside the unit loop and the whole unit list inside the course
+  // loop, so one page cost T x C x U x L comparisons over every row in the database.
+  const [trackRows, courseRows, unitRows, lessonRows] = await Promise.all([
+    db.select().from(tracks).orderBy(desc(tracks.createdAt)),
+    db.select().from(courses),
+    db.select().from(units).orderBy(units.order),
+    db.select().from(lessons).orderBy(lessons.order),
+  ])
+  const coursesByTrack = groupBy(courseRows, (c) => c.trackId)
+  const unitsByCourse = groupBy(unitRows, (u) => u.courseId)
+  const lessonsByUnit = groupBy(lessonRows, (l) => l.unitId)
   const tree = trackRows.map((t) => ({
     ...t,
-    courses: courseRows
-      .filter((c) => c.trackId === t.id)
-      .map((c) => ({
-        ...c,
-        units: unitRows
-          .filter((u) => u.courseId === c.id)
-          .map((u) => ({ ...u, lessons: lessonRows.filter((l) => l.unitId === u.id) })),
+    courses: (coursesByTrack.get(t.id) ?? []).map((c) => ({
+      ...c,
+      units: (unitsByCourse.get(c.id) ?? []).map((u) => ({
+        ...u,
+        lessons: lessonsByUnit.get(u.id) ?? [],
       })),
+    })),
   }))
   return Response.json({ tracks: tree })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, generateSchema)
 
   // Manual path: { manual: GeneratedCourse } — no AI involved, same validation
@@ -95,7 +109,10 @@ export const POST = withRoute(async (req: Request) => {
   }
   let pdfText: string | undefined
   if (body.pdfId) {
-    const src = getSource(body.pdfId, { workspaceId })
+    // The workspace is the caller's own, resolved the way the rest of the reading family resolves
+    // it. `workspaceId` used to be referenced here without ever being declared, so this path threw
+    // a ReferenceError and answered 500 instead of the source or a 404 (#5220, #5056).
+    const src = getSource(body.pdfId, { workspaceId: sourcesWorkspace(principal) })
     if (!src) return Response.json({ error: 'source not found' }, { status: 404 })
     pdfText = src.content
   }
@@ -120,7 +137,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, patchLessonSchema)
   const [lesson] = await db.select().from(lessons).where(eq(lessons.id, body.lessonId)).limit(1)
   if (!lesson) return Response.json({ error: 'lesson not found' }, { status: 404 })

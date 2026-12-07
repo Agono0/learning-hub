@@ -20,16 +20,17 @@ import {
   type PlannedDay,
 } from '@learning-hub/core/study-plan-rules/pace'
 import { appendHistory } from '@learning-hub/core/planner/history'
-import { blocksToItems, entryToRow, historyFromRows, placeMoves } from '@learning-hub/core/planner/rebalance-blocks'
+import {
+  blocksToItems,
+  entryToRow,
+  historyFromRows,
+  placeMoves,
+} from '@learning-hub/core/planner/rebalance-blocks'
 import { planDayAdd } from '@learning-hub/core/planner/plan-days'
 import { planFingerprint, previewRebalance } from '@learning-hub/core/planner/rebalance'
 import { type PlanStoredBlock } from '@learning-hub/core/planner/block-rows'
-import {
-  appendPlanHistoryRow,
-  listPlanHistory,
-  listPlannedBlocks,
-  replacePlannedBlocks,
-} from '@learning-hub/db'
+import { appendPlanHistoryRow, listPlanHistory } from '@learning-hub/db/repos/plan-history'
+import { listPlannedBlocks, replacePlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
@@ -49,7 +50,7 @@ const bodySchema = z.object({
 
 /** POST /api/planner/rebalance */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   if (body.lastDay < body.today) throw new ApiError(400, 'The last day cannot be before today')
   // PLN-184: the ceiling is the learner's own and is never raised above the model cap.

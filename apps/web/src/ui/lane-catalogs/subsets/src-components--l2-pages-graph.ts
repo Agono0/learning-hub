@@ -46,7 +46,7 @@ registerLaneCatalogs({
     "tags.chip.dead": "The tag \"{tag}\" no longer exists. The rest of the search still ran.",
     "tags.confirm": "Confirm",
     "tags.contrast.refused": "That color is too faint on the {theme} theme (ratio {ratio}, needs {minimum}).",
-    "tags.count": "{count} uses",
+    "tags.count": "{count, plural, zero {no uses} one {# use} two {# uses} few {# uses} many {# uses} other {# uses}}",
     "tags.create.color": "Color (optional)",
     "tags.create.name": "Tag name",
     "tags.create.opened-existing": "That tag already exists; opened it.",
@@ -63,7 +63,7 @@ registerLaneCatalogs({
     "tags.rename.prompt": "Rename {name} to",
     "tags.title": "Tags",
     "tags.view.more": "Load more",
-    "tags.view.total": "{total} usages",
+    "tags.view.total": "{total, plural, zero {no usages} one {# usage} two {# usages} few {# usages} many {# usages} other {# usages}}",
     "tags.view.usages": "Usages",
   },
 })

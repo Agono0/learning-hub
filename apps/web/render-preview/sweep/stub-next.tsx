@@ -16,7 +16,12 @@ export const useRouter = () => ({
   prefetch: noop,
 })
 
-export const useSearchParams = () => new URLSearchParams()
+// One instance, not a new one per call: a component that puts this value in a dependency list
+// re-runs on every render when its identity changes, so a page with a real loop and a page that is
+// merely re-running look the same in the results. The sweep never has search params, so the value
+// itself does not change - only its identity was wrong.
+const EMPTY_SEARCH_PARAMS = new URLSearchParams()
+export const useSearchParams = () => EMPTY_SEARCH_PARAMS
 export const usePathname = () => '/'
 // A route with a dynamic segment gets its params from the sweep (`window.__SWEEP_PARAMS__`).
 export const useParams = () =>

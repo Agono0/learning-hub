@@ -9,7 +9,6 @@ export const en: Record<string, string> = {
     '{count, plural, one {1 change from another device was merged} other {# changes from another device were merged}}',
   'collab.status.merge.warning':
     '{count, plural, one {1 change was merged} other {# changes were merged}}, and {conflicts, plural, one {1 conflict needs a look} other {# conflicts need a look}}',
-  'collab.status.merge.queued': 'Your changes will be merged when focus mode ends.',
   'collab.status.divergence':
     '{count, plural, one {Reconnected after a divergence; this page now shows the server version} other {Reconnected after # divergences; this page now shows the server version}}',
   'collab.status.dismiss': 'Dismiss',

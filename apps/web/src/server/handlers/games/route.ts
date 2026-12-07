@@ -11,13 +11,15 @@
 import { queryId, queryInt } from '@/lib/query-params'
 import { and, eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, cards, executeBatchReview } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { executeBatchReview } from '@learning-hub/db/review-service'
+import { cards } from '@learning-hub/db/schema/01-content'
 import { generateMatchingPairs, gradeForAccuracy } from '@learning-hub/core/games'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const deckId = queryId(url.searchParams, 'deckId')
   const maxPairs = queryInt(url.searchParams, 'maxPairs', { fallback: 8, min: 2, max: 12 })
@@ -56,7 +58,7 @@ const gameBodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, gameBodySchema)
 
   const accuracy = body.correct / body.total

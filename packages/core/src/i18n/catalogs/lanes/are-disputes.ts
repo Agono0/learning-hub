@@ -4,7 +4,6 @@
  * must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'exam.dispute.title': 'Disputes',
   'exam.dispute.summary': '{open} waiting, {decided} decided',
   'exam.dispute.windowOpen': 'You can dispute a question until {date}.',
   'exam.dispute.windowClosed': 'The dispute window has closed. These results are final.',
@@ -94,7 +93,6 @@ export const en: Record<string, string> = {
   'exam.certificate.code.no_score': 'This sitting has no stored score.',
   'exam.certificate.code.already_issued': 'This sitting already has a certificate.',
   'exam.certificate.code.no_issuer': 'The issuer has no public name to print.',
-  'exam.verify.certificate-title': 'Check an exam certificate',
   'exam.verify.title': 'Check a certificate',
   'exam.verify.subtitle': 'Enter the code printed on the certificate. No account needed.',
   'exam.verify.codeLabel': 'Certificate code',

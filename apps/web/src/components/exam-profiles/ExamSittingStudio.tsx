@@ -17,6 +17,7 @@
  * stored number, so a throttled or sleeping tab cannot make the sitting run
  * long (ARE-024), and the countdown is compared against the server's `endsAt`.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
@@ -61,6 +62,10 @@ import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
 import './exam-profiles-lane-catalogs'
+import { recorderOptions } from '@learning-hub/core/audio/recording-quality'
+import { readStoredSetting } from '@/lib/settings-store'
+import { trackEvent } from '@/lib/analytics'
+import { bucketPercent } from '@learning-hub/core/telemetry'
 
 interface PublicQuestion {
   cardId: number
@@ -431,7 +436,12 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      const recorder = new MediaRecorder(stream)
+      // An oral take is listened back to and may be re-encoded, so it records at the quality the
+      // person chose rather than at whatever the browser defaults to.
+      const recorder = new MediaRecorder(
+        stream,
+        recorderOptions(readStoredSetting<string>('audio.recording-quality')),
+      )
       const chunks: Blob[] = []
       recorder.ondataavailable = (event) => {
         if (event.data.size > 0) chunks.push(event.data)
@@ -587,6 +597,12 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
           sitting?.profile?.language === 'ar' ? 'ignore-diacritics-and-hamza' : 'ignore-diacritics',
       }),
     onSuccess: (res) => {
+      // One sitting, one event: the question count and the score as a band, because a raw percentage
+      // here would be a row about one person's paper rather than a pass rate.
+      void trackEvent('exam.submitted', '/exam/sitting', {
+        questions: res.lines.length,
+        scoreBucket: bucketPercent(res.attempt.score.fraction * 100),
+      })
       setResult(res)
       setConfirmOpen(false)
       setSaveState('saved')
@@ -863,6 +879,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
                   className="flex items-center justify-between gap-3 text-sm"
                 >
                   <Link
+                    prefetch={false}
                     href={`/exam-sim/sitting?attempt=${sitting.attemptId}`}
                     className="font-medium text-ac-text underline"
                   >
@@ -870,7 +887,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
                   </Link>
                   <span className="tabular-nums text-tertiary">
                     {sitting.day}
-                    {sitting.fraction === null ? '' : ` · ${Math.round(sitting.fraction * 100)}%`}
+                    {sitting.fraction === null ? '' : ` · ${formatAppPercent(sitting.fraction)}`}
                   </span>
                 </li>
               ))}
@@ -918,20 +935,20 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
     : ''
 
   // ── Closed sitting: the result the server recorded ───────────────────────
-  const finalScore: PaperScore | null = result?.attempt.score ?? sitting.attempt.score
+  const finalScore: PaperScore | null = result?.attempt?.score ?? sitting.attempt.score
   const closed = !running
 
   if (closed) {
     const bandName = result
       ? arabicUi
-        ? (result.attempt.bandNameAr ?? result.attempt.bandNameEn)
-        : (result.attempt.bandNameEn ?? result.attempt.bandNameAr)
+        ? (result.attempt?.bandNameAr ?? result.attempt?.bandNameEn)
+        : (result.attempt?.bandNameEn ?? result.attempt?.bandNameAr)
       : arabicUi
         ? (sitting.attempt.bandNameAr ?? sitting.attempt.bandNameEn)
         : (sitting.attempt.bandNameEn ?? sitting.attempt.bandNameAr)
-    const passed = result ? result.attempt.passed : sitting.attempt.passed
+    const passed = result ? result.attempt?.passed : sitting.attempt.passed
     const percent = finalScore ? Math.round(finalScore.fraction * 100) : 0
-    const late = result?.excludedCardIds.length ?? 0
+    const late = result?.excludedCardIds?.length ?? 0
     const perSection = finalScore?.perSection ?? []
 
     return (
@@ -992,7 +1009,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
                       points: Math.round(line.score * 100) / 100,
                       max: Math.round(line.max * 100) / 100,
                     })}{' '}
-                    · {Math.round(line.fraction * 100)}%
+                    · {formatAppPercent(line.fraction)}
                   </span>
                 </li>
               ))}

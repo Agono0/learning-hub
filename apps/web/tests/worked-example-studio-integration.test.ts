@@ -35,7 +35,10 @@ describe('Cognitive Load & Worked-Example Scaffolding Web Surfaces', () => {
       expect(html).toContain('Working Memory Budget')
       expect(html).toContain('Stage 1: Expert Model')
       expect(html).toContain('Stage 2: Backward Faded')
-      expect(html).toContain('Backward (Atkinson)')
+      // The switcher names what each button does: it is offered only in stage 2, where the strategy
+      // is what decides which step fades.
+      expect(html).toContain('Fade the last step')
+      expect(html).toContain('Fade the first step')
     })
 
     it('renders cognitive overload warning when total load exceeds working memory capacity', () => {

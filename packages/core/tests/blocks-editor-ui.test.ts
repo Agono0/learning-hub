@@ -1,4 +1,11 @@
 import { describe, expect, it } from 'vitest'
+
+/** True when every field the spec coerces accepts the value this table gives it. */
+function acceptsProps(spec: { coerce: Record<string, (v: unknown) => { ok: boolean }> }, props: Record<string, unknown>): boolean {
+  const merged = { ...spec.defaultProps, ...props } as Record<string, unknown>
+  return Object.entries(spec.coerce).every(([key, coerce]) => coerce(merged[key]).ok)
+}
+
 import {
   BLOCK_MENU_ITEMS,
   TABLE_LIMITS,
@@ -214,9 +221,7 @@ describe('turn into', () => {
     for (const t of TURN_INTO_TARGETS) {
       const spec = defaultRegistry.get(t.type)!
       expect(spec, t.id).toBeDefined()
-      expect(spec.propsSchema.safeParse({ ...spec.defaultProps, ...t.props }).success, t.id).toBe(
-        true,
-      )
+      expect(acceptsProps(spec, t.props), t.id).toBe(true)
     }
   })
 })
@@ -278,7 +283,7 @@ describe('block menu', () => {
     for (const item of BLOCK_MENU_ITEMS) {
       const spec = defaultRegistry.get(item.type)!
       expect(spec, item.id).toBeDefined()
-      expect(spec.propsSchema.safeParse({ ...spec.defaultProps, ...item.props }).success).toBe(true)
+      expect(acceptsProps(spec, item.props)).toBe(true)
     }
   })
 })

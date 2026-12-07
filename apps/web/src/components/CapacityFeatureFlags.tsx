@@ -14,7 +14,7 @@ import { Badge, Callout, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--a16-shared-device'
 
 interface FlagRow {
   name: string

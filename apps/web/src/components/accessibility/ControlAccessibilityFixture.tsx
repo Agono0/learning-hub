@@ -5,7 +5,24 @@ import { TextField, TextArea, SelectField } from '@/ui/Field'
 import { Tabs } from '@/ui/Tabs'
 import { KeyboardNavGroup } from '@/ui/KeyboardNavGroup'
 import { ErrorSummary } from '@/ui/ErrorSummary'
-import { counted } from '@/components/diagnostics/counted'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { formatMessage } from '@learning-hub/core/i18n/plural'
+
+/**
+ * A sentence with a count, written through the one plural formatter.
+ *
+ * `counted` in `@/components/diagnostics/counted` does the same thing, but it formats the number with
+ * `formatAppNumber`, which reads the settings store: importing it put the settings registry and its
+ * dependency graph in this dev route's first load (scripts/check-route-bytes.mjs). A fixture's count
+ * is a demonstration, not a stored preference, so the digits are the Latin ones UI chrome uses by
+ * default (spec 13.11) and nothing here reads a setting.
+ */
+function counted(template: string, lang: 'en' | 'ar', n: number): string {
+  const locale = lang === 'ar' ? 'ar-EG' : 'en'
+  return formatMessage(template, { n }, locale, null, undefined, (value) =>
+    typeof value === 'number' ? formatNumber(value, locale) : value,
+  )
+}
 
 /** Bilingual summary title with a real plural per language, never `${n} errors`. */
 export function fixtureErrorTitle(n: number): string {
@@ -61,14 +78,14 @@ export function ControlAccessibilityFixture() {
           Toggle large text
         </button>
       </div>
-      <section className="panel min-w-0 space-y-3" aria-label="Tabs contract">
+      <section className="panel min-w-0 space-y-3" lang="en" aria-label="Tabs contract">
         <p>Left/Right follow visual direction. Home/End use logical first/last. Tab leaves once.</p>
         <button className="btn-ghost">Before tabs</button>
         <Tabs items={tabs} value={value} onChange={setValue} label="Arabic and English tabs" />
         <button className="btn-ghost">After tabs</button>
         <p role="status">Selected: {value}</p>
       </section>
-      <section className="panel min-w-0 space-y-3" aria-label="Toolbar contract">
+      <section className="panel min-w-0 space-y-3" lang="en" aria-label="Toolbar contract">
         <KeyboardNavGroup
           items={tools}
           ariaLabel="Arabic and English toolbar"

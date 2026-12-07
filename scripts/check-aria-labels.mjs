@@ -31,6 +31,18 @@
  * English in `alt`, `title` and `placeholder`, which are read aloud too and are a separate sweep.
  * Both are stated here rather than silently missed.
  *
+ * Two rules about names that are not all-English copy are settled here, once:
+ *
+ *   product name inside a phrase   The phrase is translated; a product name inside it is not, and it
+ *              stays Latin. In visible prose the name is wrapped in a nested `<span lang="en">`, so a
+ *              screen reader switches language for the name and back for the rest of the sentence.
+ *              An accessible name held in an attribute (`aria-label`, a forwarded prop) cannot carry
+ *              a span: its catalog value keeps the name in Latin script and no language tag, and
+ *              that is the finished form, not a workaround for one.
+ *   exemption  An exemption is a string value in BRAND_ALLOWLIST with the reason it must stay
+ *              English, never a file. A file-wide exemption hides the next English sentence in that
+ *              file, and the one after it.
+ *
  * Known sites are held in a baseline (`scripts/aria-label-baseline.json`), keyed by file, rule and
  * text, so this gate lands green on a repo that has debt and fails on anything new. A baseline entry
  * that no longer matches anything is reported, never a failure: the fix that removes a site should
@@ -38,6 +50,12 @@
  *
  *   node scripts/check-aria-labels.mjs [dir...]      default apps/web/app apps/web/src
  *   ARIA_LABEL_WRITE_BASELINE=<path> node scripts/check-aria-labels.mjs   rewrite the baseline
+ *
+ * Two dev-only fixture files are out of scope by exact path (`EXCLUDED_PATHS`), each with its own
+ * reason: they are mounted only from a `process.env.NODE_ENV === 'development'` branch that calls
+ * `notFound()` otherwise, so no production build reaches them. The list is literal paths, never
+ * patterns, and the number of names it drops is printed on every run so the exclusion cannot grow
+ * without being visible.
  *
  * Exits 1 on a new hit, or when the scan finds no files at all.
  */
@@ -75,6 +93,24 @@ export const BRAND_ALLOWLIST = [
   // A product name is not copy. Nothing here yet: every literal this gate finds today is prose, and
   // the three that carry a product name inside a sentence ("Max Focus session ended") are translated
   // with the name left in Latin, which is a key, not an exemption.
+]
+
+/**
+ * Files this gate does not scan, by exact repo-relative path, each with the reason it is out of scope.
+ * A path here is a claim that no production build renders the file; a stale path is an error rather
+ * than a quiet no-op, because an exclusion that stops matching is a hole nobody is looking at.
+ */
+export const EXCLUDED_PATHS = [
+  {
+    path: 'apps/web/src/components/accessibility/ControlAccessibilityFixture.tsx',
+    reason:
+      'dev-only: mounted from apps/web/app/dev/accessibility-controls/page.tsx inside an if (process.env.NODE_ENV === \'development\') branch that calls notFound() otherwise, so no production build renders it',
+  },
+  {
+    path: 'apps/web/src/components/accessibility/OverlayAccessibilityFixture.tsx',
+    reason:
+      'dev-only: mounted from apps/web/app/dev/accessibility-overlays/page.tsx inside an if (process.env.NODE_ENV === \'development\') branch that calls notFound() otherwise, so no production build renders it',
+  },
 ]
 
 function walk(dir, out = []) {
@@ -197,13 +233,42 @@ const hits = []
 const seen = new Set()
 const counts = { literal: 0, template: 0, prop: 0, lang: 0 }
 
+let excludedNames = 0
+
 function report(rule, file, line, text, message) {
   const rel = relative(root, file)
+  if (excluded.has(rel)) {
+    excludedNames += 1
+    return
+  }
   const key = `${rel}|${rule}|${text}`
   counts[rule] += 1
   if (seen.has(key)) return
   seen.add(key)
   hits.push({ rule, file: rel, line, text, message })
+}
+
+const excluded = new Set()
+for (const entry of EXCLUDED_PATHS) {
+  if (!entry.reason) {
+    console.error(
+      `check-aria-labels: excluded path "${entry.path}" has no reason; an exclusion without one is a silent hole`,
+    )
+    process.exit(1)
+  }
+  if (/[*?[\]{}]/.test(entry.path)) {
+    console.error(
+      `check-aria-labels: excluded path "${entry.path}" is a pattern; exclusions are exact paths so each one is a file someone looked at`,
+    )
+    process.exit(1)
+  }
+  if (!existsSync(resolve(root, entry.path))) {
+    console.error(
+      `check-aria-labels: excluded path "${entry.path}" does not exist; a stale exclusion is a hole nobody is looking at`,
+    )
+    process.exit(1)
+  }
+  excluded.add(entry.path)
 }
 
 for (const file of files) {
@@ -321,7 +386,7 @@ if (process.env.ARIA_LABEL_WRITE_BASELINE) {
   process.exit(0)
 }
 
-const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : []
+const baseline = requireBaseline(BASELINE, 'baseline')
 const baselined = new Set(baseline.map((entry) => `${entry.file}|${entry.rule}|${entry.text}`))
 const fresh = hits.filter(
   (hit) => !allowlisted.has(hit.text) && !baselined.has(`${hit.file}|${hit.rule}|${hit.text}`),
@@ -340,7 +405,7 @@ if (fresh.length) {
     )
       .filter(([, n]) => n)
       .map(([rule, n]) => `${rule} ${n}`)
-      .join(', ')}):`,
+      .join(', ')}; ${excludedNames} name${excludedNames === 1 ? '' : 's'} dropped by ${excluded.size} excluded path${excluded.size === 1 ? '' : 's'}):`,
   )
   for (const hit of fresh) {
     console.error(`  ${hit.file}:${hit.line}  ${hit.rule}  ${hit.message}`)
@@ -352,9 +417,23 @@ if (fresh.length) {
 }
 
 console.log(
-  `check-aria-labels: ${files.length} .tsx files, ${hits.length} accessible names in English, none new (${baseline.length} baselined, ${stale.length} baseline entries no longer found)`,
+  `check-aria-labels: ${files.length} .tsx files, ${hits.length} accessible names in English, none new (${baseline.length} baselined, ${stale.length} baseline entries no longer found, ${excludedNames} names dropped by ${excluded.size} excluded path${excluded.size === 1 ? '' : 's'})`,
 )
 if (stale.length) {
   for (const key of stale.slice(0, 5)) console.log(`  no longer found: ${key}`)
   if (stale.length > 5) console.log(`  and ${stale.length - 5} more`)
+}
+
+/**
+ * A gate's baseline is its memory of what was already wrong. Absent, the gate would compare the
+ * tree against nothing and report no findings - "nothing is wrong" and "I have no baseline" would
+ * read the same, in the one situation where the baseline matters most. So an absent file is an
+ * error naming the file, not an empty baseline. A present file that is empty still means "no debt".
+ */
+function requireBaseline(file, what) {
+  if (!existsSync(file)) {
+    console.error(`check-aria-labels: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    process.exit(1)
+  }
+  return JSON.parse(readFileSync(file, 'utf8'))
 }

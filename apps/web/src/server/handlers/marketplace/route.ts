@@ -37,10 +37,12 @@ import {
   DesignConflictError,
   DesignLimitError,
   DesignValidationError,
+  getDesign,
+} from '@learning-hub/db/repos/designs'
+import {
   MarketplaceGateError,
   MarketplaceStateError,
   designHistory,
-  getDesign,
   getInstall,
   getListing,
   installListing,
@@ -54,7 +56,7 @@ import {
   rollbackInstall,
   updateInstall,
   withdrawListing,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/marketplace'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { safeMessage } from '../errors'
@@ -234,7 +236,7 @@ function failure(error: unknown): Response {
 }
 
 export const POST = withRoute(async (request: Request) => {
-  requirePrincipal(request)
+  requirePrincipal(request, { capability: 'content.edit' })
   const body = await readJson(request, postSchema)
   try {
     switch (body.action) {

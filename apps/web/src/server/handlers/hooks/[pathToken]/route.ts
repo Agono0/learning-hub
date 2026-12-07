@@ -12,14 +12,11 @@
  * Refusals carry a machine `code` and never a stack trace (rule 5, API-005); an unknown,
  * rotated-away or disabled path is the same plain 404 a wrong guess gets.
  */
-import {
-  dispatchEvent,
-  createStoredExecutor,
-  inboundWebhooksRepo,
-  publishEvent,
-  type Sender,
-  workspaceRunQuota,
-} from '@learning-hub/db'
+import { dispatchEvent } from '@learning-hub/db/automation-engine'
+import { createStoredExecutor } from '@learning-hub/db/automation-executors'
+import { workspaceRunQuota } from '@learning-hub/db/repos/automation-quota'
+import { publishEvent, type Sender } from '@learning-hub/db/webhook-delivery'
+import * as inboundWebhooksRepo from '@learning-hub/db/repos/inbound-webhooks'
 import {
   IDEMPOTENCY_HEADER,
   INBOUND_MAX_BODY_BYTES,
@@ -33,14 +30,17 @@ import {
 } from '@learning-hub/core/webhooks/inbound'
 import { ApiError, readBoundedBodyText, withRoute } from '@/lib/api'
 import { clientAddress } from '@/server/public-limits'
+import { getPinnedSender } from '@/server/pinned-sender'
 
-/** The pinned sender, same contract as the site events: the runtime's fetch, own hosts refused. */
-const send: Sender = async (req) => {
+/** The delivery sender uses the registered address-pinned transport and fails closed when absent. */
+export const inboundWebhookSender: Sender = async (req) => {
   const started = Date.now()
+  const send = getPinnedSender()
+  if (!send) return { error: 'blocked', durationMs: Date.now() - started }
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), req.timeoutMs)
   try {
-    const res = await fetch(req.url, {
+    const res = await send(req.url, {
       method: 'POST',
       headers: req.headers,
       body: req.body,
@@ -49,8 +49,9 @@ const send: Sender = async (req) => {
     })
     return { status: res.status, durationMs: Date.now() - started }
   } catch (error) {
+    const name = error instanceof Error ? error.name : 'network'
     return {
-      error: error instanceof Error ? error.name : 'network',
+      error: name === 'AddressRefusedError' ? 'blocked' : name,
       durationMs: Date.now() - started,
     }
   } finally {
@@ -144,7 +145,7 @@ export const POST = withRoute(async (req: Request) => {
   try {
     await publishEvent(
       { workspaceId: endpoint.workspaceId, type: 'webhook.received', data, id: eventId },
-      { send, ownHosts: [url.hostname] },
+      { send: inboundWebhookSender, ownHosts: [url.hostname] },
     )
   } catch {
     // The event stream is best effort for the sender; the claim already made the call durable.

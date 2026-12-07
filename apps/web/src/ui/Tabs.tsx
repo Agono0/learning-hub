@@ -3,6 +3,8 @@
 import React, { useEffect, useId, useRef } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { cx } from './cx'
+import { motionOK } from '@/lib/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { duration, ease, motion } from '@/motion'
 import { tabDomId, tabPanelDomId } from '@/lib/control-a11y'
 import { compositeKeyIndex, reconcileCompositeIndex } from '@/lib/composite-navigation'
@@ -97,12 +99,18 @@ export function Tabs<K extends string>({ items, value, onChange, label, idPrefix
   // space rather than on top of the next tab's first letter. The buttons are overlaid, never laid
   // out: a laid-out one would shrink the scroller, flip the measurement that shows it, and flicker
   // against its own ResizeObserver.
+  const { t } = useAppTranslator()
   const edges = useScrollState(container, STRIP_EDGE)
   const fade = edges.mask
   const nudge = (direction: -1 | 1) => {
     const el = container.current
     if (!el) return
-    el.scrollBy({ left: direction * Math.round(el.clientWidth * 0.8), behavior: 'smooth' })
+    // A script-driven scroll ignores the CSS reduced-motion rule, so the guard is at the call:
+    // a learner who asked for stillness gets the jump without the animation.
+    el.scrollBy({
+      left: direction * Math.round(el.clientWidth * 0.8),
+      behavior: motionOK() ? 'smooth' : 'auto',
+    })
   }
 
   // w-fit: the strip is the width of its tabs. Full width, the inset panel reads as an empty field
@@ -110,7 +118,7 @@ export function Tabs<K extends string>({ items, value, onChange, label, idPrefix
   const edgeButton = (side: 'start' | 'end') => (
     <button
       type="button"
-      aria-label={side === 'start' ? 'Scroll tabs to the start' : 'Scroll tabs to the end'}
+      aria-label={side === 'start' ? t('ui.tabs.scrollStart') : t('ui.tabs.scrollEnd')}
       onClick={() => nudge(side === 'start' ? -1 : 1)}
       className={cx(
         'absolute inset-y-1 z-20 grid w-7 place-items-center rounded-md text-neutral-500',

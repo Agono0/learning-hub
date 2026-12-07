@@ -11,9 +11,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Network, Plus, Sparkles, FileText, Trash2, Save, Move3d, Layers } from 'lucide-react'
 import { parseMarkdownOutline, type MindmapData, type MindmapNode } from '@learning-hub/core/visual'
 import { apiGet, apiSend } from '@/lib/transport'
-import { loadFailureText } from '@/lib/load-failure'
+import { outlineFromNodes } from '@/lib/mindmap-outline'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { InteractiveMindmapStudio } from '@/components/InteractiveMindmapStudio'
-import { Button, Callout, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
+import { Button, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
@@ -114,18 +115,7 @@ export default function MindmapPage() {
       } catch {
         /* corrupt map: open it empty rather than crash the page */
       }
-      // Reconstruct simple markdown from nodes
-      if (nodes.length > 0) {
-        let md = `# ${first.title}\n`
-        for (const n of nodes) {
-          if (n.parentId === 'root') {
-            md += `- ${n.text}\n`
-          } else if (n.parentId) {
-            md += `  - ${n.text}\n`
-          }
-        }
-        setMarkdown(md)
-      }
+      setMarkdown(outlineFromNodes(first.title, nodes))
     }
   }, [mindmapsData, selectedId])
 
@@ -204,17 +194,7 @@ export default function MindmapPage() {
     } catch {
       /* corrupt map: open it empty rather than crash the page */
     }
-    if (nodes.length > 0) {
-      let md = `# ${row.title}\n`
-      for (const n of nodes) {
-        if (n.parentId === 'root') {
-          md += `- ${n.text}\n`
-        } else if (n.parentId) {
-          md += `  - ${n.text}\n`
-        }
-      }
-      setMarkdown(md)
-    }
+    setMarkdown(outlineFromNodes(row.title, nodes))
   }
 
   const handleNew = () => {
@@ -234,14 +214,11 @@ export default function MindmapPage() {
           title="Mind Maps"
           subtitle="Visualize concept structures, explore knowledge hierarchies, and generate flashcards directly into your review queue."
         />
-        <Callout tone="danger" title="Couldn't load mind maps">
-          <div className="mt-1 flex items-center gap-3">
-            <span>{loadFailureText(mindmaps.error, 'failure.what.mindMaps')}</span>
-            <Button variant="secondary" onClick={() => void mindmaps.refetch()}>
-              Try again
-            </Button>
-          </div>
-        </Callout>
+        <LoadFailure
+          error={mindmaps.error}
+          what="failure.what.mindMaps"
+          onRetry={() => void mindmaps.refetch()}
+        />
       </MotionSurface>
     )
   }
@@ -468,7 +445,7 @@ export default function MindmapPage() {
                       viewMode === 'visual'
                         ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong) font-medium'
                         : 'text-faint hover:text-body'
-                    }`}
+                    } h-6 [@media(pointer:coarse)]:min-h-11`}
                   >
                     <Network className="h-3.5 w-3.5" />
                     Visual Graph
@@ -480,7 +457,7 @@ export default function MindmapPage() {
                       viewMode === 'outline'
                         ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong) font-medium'
                         : 'text-faint hover:text-body'
-                    }`}
+                    } h-6 [@media(pointer:coarse)]:min-h-11`}
                   >
                     <FileText className="h-3.5 w-3.5" />
                     Outline Markdown

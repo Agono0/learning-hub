@@ -49,17 +49,17 @@ Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template
 ### IAB-103 Number, duration, date and time formatting with the numeral preference
 
 - **Parent / sub-features:** IAB. Depends on: IAB-101.
-- **What it does:** Locale-aware formatting helpers: `formatNumber`, `formatMinutes`, `formatDate`, `formatTime` in `index.ts`, `formatCompact` in `compact.ts` (FMT-002), and the numeral preference resolution in `format-options.ts` (LAN-006).
+- **What it does:** Locale-aware formatting helpers: `formatNumber`, `formatMinutes`, `formatDate`, `formatTime` in `index.ts`, and the numeral preference resolution in `format-options.ts` (LAN-006). `formatCompact` in `compact.ts` (FMT-002) had no call site and was removed in #3729.
 - **Rules and edge cases:**
   1. UI chrome digits stay Latin in every locale (the file header cites spec 13.11: timers and stats keep Latin digits; Arabic content text keeps its own digits). Every helper appends the Unicode numbering-system extension `-u-nu-<system>` to the locale so the choice is deterministic across platforms.
   2. The preference options are `auto`, `latn` and `arab` (`NUMERAL_PREFERENCES`). `auto` and `latn` both resolve to Western digits, which is the behavior the app shipped with; `arab` renders Arabic-Indic digits. An unknown or missing preference resolves to `latn`.
   3. Formatters that receive no preference keep their previous output byte for byte (the format-options header says so, and the numerals test "keeps the output recorded from the previous formatters when no preference is given" was read).
   4. `formatMinutes` clamps negative input to 0, rounds to whole minutes, and renders `h:mm` with the minute part zero padded to two digits in the resolved digit set.
   5. `formatDate` defaults to a Gregorian full date (year, long month, day) with locale month names; `formatTime` defaults to two-digit hour and minute. Both accept `Intl.DateTimeFormatOptions` overrides.
-  6. `formatCompact` uses compact short notation with at most one fraction digit (1.2K style, Arabic short forms through the same Intl path).
+  6. `formatCompact` used compact short notation with at most one fraction digit (1.2K style, Arabic short forms through the same Intl path). It had no call site and was removed in #3729.
   7. `isNumeralPreference` validates stored settings values; anything else is treated as no preference.
 - **Data:** the numeral preference is a settings value (`auto` | `latn` | `arab`); nothing else stored.
-- **API and events:** `formatNumber`, `formatMinutes`, `formatDate`, `formatTime`, `formatCompact`, `isNumeralPreference`, `resolveNumberingSystem`, `withNumberingSystem`; types `NumeralPreference`, `NumberingSystem`. No events.
+- **API and events:** `formatNumber`, `formatMinutes`, `formatDate`, `formatTime`, `isNumeralPreference`, `resolveNumberingSystem`, `withNumberingSystem`; types `NumeralPreference`, `NumberingSystem`. No events.
 - **UI:** timers, stats, headers; no rendering here.
 - **Repo placement:** `packages/core/src/i18n/index.ts`, `compact.ts` (14 lines), `format-options.ts` (34 lines) (all verified); tests `packages/core/tests/i18n-format-numerals.test.ts` (read).
 - **Dependencies:** `Intl.NumberFormat`, `Intl.DateTimeFormat`.

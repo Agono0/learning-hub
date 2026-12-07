@@ -7,12 +7,12 @@
  * has a plain answer (rule 9).
  */
 import { closeOpenVersion, serializeVersion } from '@learning-hub/core/plans'
-import { listLimitVersions, listVersionedLimitKeys } from '@learning-hub/db'
+import { listLimitVersions, listVersionedLimitKeys } from '@learning-hub/db/repos/plan-lifecycle'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const key = new URL(req.url).searchParams.get('key')
   const keys = key ? [key] : listVersionedLimitKeys()
   const history = keys.map((limitKey) => ({

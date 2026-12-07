@@ -27,7 +27,6 @@ export const en: Record<string, string> = {
   'l7.sites.rotate': 'New link',
   'l7.sites.rotate.warn': 'The old link stops working. Links already shared will break.',
   'l7.sites.link.copy': 'Copy link',
-  'l7.sites.link.copied': 'Link copied',
   'l7.sites.mode.label': 'Who can interact',
   'l7.sites.mode.view': 'View only',
   'l7.sites.mode.play': 'Play: interaction is not saved',
@@ -66,7 +65,6 @@ export const en: Record<string, string> = {
   'l7.sites.stale': 'Out of date',
   'l7.sites.delete.title': 'Delete this site?',
   'l7.sites.delete.body': 'The address stops working and the page tree stays in the workspace.',
-  'l7.sites.public.title': 'Published page',
   'l7.sites.not.found': 'This page is not available.',
   'l7.sites.print': 'Print',
   'l7.sites.save': 'Save for offline reading',
@@ -81,7 +79,6 @@ export const en: Record<string, string> = {
   'l7.sites.databases.hint':
     'A database on a published page shows one view, with only the columns you tick. An unticked column is never sent to the reader. The view is live: edits to its rows appear on the site immediately.',
   'l7.sites.databases.view': 'View',
-  'l7.sites.databases.columns': 'Columns',
   'l7.sites.databases.publish': 'Publish this table',
   'l7.sites.databases.update': 'Update the published table',
   'l7.sites.databases.unpublish': 'Stop publishing',
@@ -195,7 +192,6 @@ export const en: Record<string, string> = {
   'l7.rules.reason.quota': 'the monthly run limit was reached',
   'l7.rules.runs': 'Recent runs',
   'l7.rules.runs.none': 'No runs yet',
-  'l7.rules.run.status': '{status}',
   'l7.rules.delete.title': 'Delete this rule?',
   'l7.rules.delete.body': 'Its run history goes with it.',
   'l7.run.success': 'Succeeded',
@@ -277,7 +273,6 @@ export const en: Record<string, string> = {
   'l7.export.pw.label': 'Password',
   'l7.export.pw.hint': 'At least 10 characters. Leave it empty to use a generated one.',
   'l7.export.pw.use': 'Use this password',
-  'l7.export.pw.generated': 'Generated password',
   'l7.export.pw.step.title': 'Choose a password',
   'l7.export.err.not_owner': 'Only the workspace owner can export the audit log.',
   'l7.export.err.range_too_long': 'That range is longer than a year. Choose a shorter one.',
@@ -332,7 +327,6 @@ export const en: Record<string, string> = {
   'l7.export.bundle.pin': 'Keep',
   'l7.export.bundle.unpin': 'Stop keeping',
   'l7.export.bundle.download': 'Download',
-  'l7.export.bundle.size': '{kb} KB',
   'l7.export.bundle.owner': 'Only the workspace owner can make full exports.',
   'l7.export.bundle.pinned': 'Kept',
   'l7.export.err.pin_limit': 'You can keep up to 3 exports. Stop keeping one first.',
@@ -699,7 +693,6 @@ export const en: Record<string, string> = {
   'l7.forms.opening.toGo.minutes': 'Opens in {n} minutes',
   'l7.forms.opening.toGo.hours': 'Opens in {n} hours',
   'l7.forms.opening.toGo.days': 'Opens in {n} days',
-  'l7.admin.page.title': 'Workspace admin',
   'l7.admin.page.subtitle':
     'Members, ownership, domain join, plan limits and the danger zone for one workspace.',
   'l7.admin.page.tabs': 'Admin sections',
@@ -849,6 +842,8 @@ export const en: Record<string, string> = {
   // C8 (workspace and admin): the tenant workspace's name, which is not its address.
   'l7.admin.identity.name.label': 'Workspace name',
   'l7.admin.identity.rename': 'Rename workspace',
+  'l7.admin.identity.rename.save': 'Save the name',
+  'l7.admin.identity.rename.cancel': 'Cancel',
   'l7.admin.identity.renamed': 'Renamed to {name}.',
   'l7.admin.identity.refused':
     'Changing the workspace name needs the settings.workspace permission.',
@@ -1011,7 +1006,8 @@ export const en: Record<string, string> = {
   'l7.forms.abuse.bursts.none': 'No bursts of identical responses.',
   'l7.forms.abuse.bursts.count':
     '{count, plural, one {# identical response} other {# identical responses}}',
-  'l7.forms.abuse.bursts.preview': 'Preview the last 24 hours',
+  'l7.forms.abuse.bursts.preview':
+    '{hours, plural, one {Preview the last # hour} other {Preview the last # hours}}',
   'l7.forms.abuse.bursts.would':
     '{count, plural, one {# response would be archived} other {# responses would be archived}}. They stay in the archive and can be restored.',
   'l7.forms.abuse.bursts.archive': 'Archive {count}',

@@ -6,7 +6,7 @@
  * a study system be shared without sharing an account (rule 6). Importing it back is
  * `POST /api/task-templates/import`, which refuses a field it does not know rather than dropping it.
  */
-import { getTaskTemplate } from '@learning-hub/db'
+import { getTaskTemplate } from '@learning-hub/db/repos/task-templates'
 import { templateFile } from '@learning-hub/core/planner/templates'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -14,7 +14,7 @@ import { templateId, templateNotFound, type TemplateIdContext } from '../../_sha
 
 /** GET /api/task-templates/[id]/export — `{ file }`, the object the import route reads back. */
 export const GET = withRoute(async (req: Request, ctx: TemplateIdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const id = await templateId(ctx)
   if (id === null) return templateNotFound()
   const template = getTaskTemplate(id)

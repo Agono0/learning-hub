@@ -13,15 +13,15 @@
  * same contract as /api/weekly.
  */
 import { untestedMaterialResponseSchema } from '@learning-hub/core/retrieval'
-import { listUntestedMaterial } from '@learning-hub/db'
+import { listUntestedMaterial } from '@learning-hub/db/repos/retrieval'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../../reading/_workspace'
 
 /** GET /api/insights/untested — the zod-validated untested-material list. */
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
-  const items = listUntestedMaterial({ workspaceId })
-  const response = untestedMaterialResponseSchema.parse({ items })
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
+  const { items, notesExcluded } = listUntestedMaterial({ workspaceId })
+  const response = untestedMaterialResponseSchema.parse({ items, notesExcluded })
   return Response.json(response)
 })

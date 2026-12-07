@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useState, useEffect } from 'react'
 import {
   Network,
@@ -15,7 +16,10 @@ import {
 import { Button, Panel, Badge } from '@/ui'
 import { EpistemicNetworkHUD } from '@/ui/EpistemicNetworkHUD'
 import { apiGet, apiSend } from '@/lib/transport'
-import { type EpistemicDiscourseModel, type DiscourseUtterance } from '@learning-hub/core/epistemic/ena-engine'
+import {
+  type EpistemicDiscourseModel,
+  type DiscourseUtterance,
+} from '@learning-hub/core/epistemic/ena-engine'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
@@ -742,11 +746,11 @@ export function EpistemicNetworkStudio() {
                   return (
                     <div
                       key={idx}
-                      className="absolute flex flex-col items-center cursor-pointer group"
+                      className="absolute flex flex-col items-center"
                       style={{ left: `${posX}%`, top: `${posY}%` }}
                     >
                       <div
-                        className={`h-4 w-4 rounded-full border-2 transition-transform group-hover:scale-125 ${
+                        className={`h-4 w-4 rounded-full border-2 ${
                           isExpert
                             ? 'bg-amber-500 border-amber-300'
                             : isCurrent
@@ -791,7 +795,7 @@ export function EpistemicNetworkStudio() {
                         {pt.y})
                       </span>
                       <span className="text-11 italic">
-                        Density: {Math.round(pt.networkDensity * 100)}%
+                        Density: {formatAppPercent(pt.networkDensity)}
                       </span>
                     </div>
                   </div>
@@ -827,7 +831,7 @@ export function EpistemicNetworkStudio() {
                             Missing Connection: {gap.codeA} ↔ {gap.codeB}
                           </span>
                         </div>
-                        <Badge tone="warning">Gap: +{Math.round(gap.gapMagnitude * 100)}%</Badge>
+                        <Badge tone="warning">Gap: +{formatAppPercent(gap.gapMagnitude)}</Badge>
                       </div>
 
                       <div className="panel-inset grid grid-cols-2 gap-4 text-11 p-2.5">

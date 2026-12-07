@@ -6,7 +6,7 @@
  * from it even if it wanted to. An event that has not ended answers 404 with `not_ended`, which the
  * page shows as "still running" rather than as a failure.
  */
-import { getEventResult, getPartyRaidWorkspace } from '@learning-hub/db'
+import { getEventResult, getPartyRaidWorkspace } from '@learning-hub/db/repos/party-raids'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 

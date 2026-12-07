@@ -432,6 +432,33 @@ const SWEPT = [
   'database.importNew.warnings',
   'habits.insights.repair',
   'habits.practice.removed',
+  // batch 7 of the count transform: the rest of the settings, rooms and dashboard lane
+  // (l3-designer-settings), where the counted noun follows a limit, a repair count or a snapshot count.
+  'dash.loop.ofTarget',
+  'designer.checklist.full',
+  'designer.code.limit',
+  'designer.footer.limit',
+  'designer.links.full',
+  'designer.long.full',
+  'designer.long.help',
+  'diagnostics.integrity.confirm.all',
+  'pagesWs.snapCreated',
+  'settings.calendar.feeds.refreshed',
+  'settings.calendar.pauses.problem.too-many',
+  // batch 9 of the count transform: the keys that reached main with no baseline entry, across the
+  // reading inbox, the course announcement, the practice studios, the task panels and the template
+  // change log.
+  'l18.inbox.counts',
+  'l18.inbox.note.inserted',
+  'l9.ann.recipientsAtPost',
+  'iiStudio.projection.referenceMedian',
+  'iiStudio.projection.streak',
+  's4l.tasks-detail.projectDeleteBody',
+  's4l.tasks-detail.tagDeleteBody',
+  's4n.workload.bar.over',
+  's4n.workload.bar.under',
+  'vaultitems.history.limit',
+  'template.changelog.generated',
   // batch 8 of the count transform: the context variability page, whose five count messages reached
   // main with no baseline entry at all, so the ratchet had been failing on them since they landed.
   'contextVariability.audit.summary',
@@ -866,5 +893,114 @@ describe('swept Arabic count messages', () => {
         }),
       ).toBe('البطاقة #a1: 50% من مراجعتين في س. سبب')
     })
+  })
+  describe('batch 7: the rest of the settings, rooms and dashboard lane', () => {
+    it('agrees the noun in a limit, a repair count and a snapshot count', () => {
+      expect(say('designer.checklist.full', 1, { max: 1 })).toBe(
+        'تحتوي قائمة التحقق على عنصر واحد كحد أقصى.',
+      )
+      expect(say('designer.checklist.full', 2, { max: 2 })).toBe(
+        'تحتوي قائمة التحقق على عنصرين كحد أقصى.',
+      )
+      expect(say('designer.checklist.full', 11, { max: 11 })).toBe(
+        'تحتوي قائمة التحقق على 11 عنصرًا كحد أقصى.',
+      )
+      expect(say('designer.checklist.full', 100, { max: 100 })).toBe(
+        'تحتوي قائمة التحقق على 100 عنصر كحد أقصى.',
+      )
+      expect(say('designer.code.limit', 3, { max: 3 })).toBe('توقف عند 3 أحرف.')
+      expect(say('designer.code.limit', 11, { max: 11 })).toBe('توقف عند 11 حرفًا.')
+      expect(say('designer.footer.limit', 2, { max: 2 })).toBe('توقف عند حرفين.')
+      expect(say('designer.links.full', 2, { max: 2 })).toBe(
+        'يحتوي المكوّن على رابطين كحد أقصى. يبقى هذا الرابط كلمات.',
+      )
+      expect(say('designer.links.full', 3, { max: 3 })).toBe(
+        'يحتوي المكوّن على 3 روابط كحد أقصى. يبقى هذا الرابط كلمات.',
+      )
+      expect(say('designer.long.full', 2, { max: 2 })).toBe('تحتوي الصفحة على بطاقتين كحد أقصى.')
+      expect(say('designer.long.help', 2, { max: 2 })).toBe(
+        'تُمرَّر الصفحة ككتلة واحدة وتتسع إلى بطاقتين كحد أقصى.',
+      )
+      expect(say('designer.long.help', 100, { max: 100 })).toBe(
+        'تُمرَّر الصفحة ككتلة واحدة وتتسع إلى 100 بطاقة كحد أقصى.',
+      )
+      expect(say('diagnostics.integrity.confirm.all', 11, { checks: 11 })).toBe(
+        'يشغّل هذا 11 عملية إصلاح دفعة واحدة ويغيّر صفوفا مخزنة. لا يمكن التراجع.',
+      )
+      expect(say('pagesWs.snapCreated', 2)).toBe(
+        'تم إنشاء لقطتين للملاحظات. تبقى الملاحظات هي المرجع.',
+      )
+      expect(say('pagesWs.snapCreated', 100)).toBe(
+        'تم إنشاء 100 لقطة للملاحظات. تبقى الملاحظات هي المرجع.',
+      )
+    })
+
+    it('agrees both numbers when one sentence carries two counts', () => {
+      expect(say('dash.loop.ofTarget', 2)).toBe('مراجعتان من أصل 7 مراجعات اليوم')
+      expect(say('dash.loop.ofTarget', 11)).toBe('11 مراجعةً من أصل 7 مراجعات اليوم')
+      expect(say('dash.loop.ofTarget', 100)).toBe('100 مراجعة من أصل 7 مراجعات اليوم')
+      expect(say('dash.loop.ofTarget', 3, { target: 100 })).toBe(
+        '3 مراجعات من أصل 100 مراجعة اليوم',
+      )
+      expect(say('settings.calendar.feeds.refreshed', 2, { events: 2, todos: 3 })).toBe(
+        'تمت قراءة حدثين و3 مهام.',
+      )
+      expect(say('settings.calendar.feeds.refreshed', 11, { events: 11, todos: 2 })).toBe(
+        'تمت قراءة 11 حدثًا ومهمتين.',
+      )
+      expect(say('settings.calendar.pauses.problem.too-many', 2, { max: 2 })).toBe(
+        'وصلت إلى حد فترتي إيقاف.',
+      )
+      expect(say('settings.calendar.pauses.problem.too-many', 3, { max: 3 })).toBe(
+        'وصلت إلى حد 3 فترات إيقاف.',
+      )
+    })
+  })
+  describe('batch 9: the keys that reached main unbaselined', () => {
+    it('agrees the noun in a count of quotes, learners, days and cards', () => {
+      expect(say('l18.inbox.note.inserted', 2)).toBe('أُدرج اقتباسان.')
+      expect(say('l18.inbox.note.inserted', 11)).toBe('أُدرج 11 اقتباسًا.')
+      expect(say('l9.ann.recipientsAtPost', 2)).toBe(
+        'وصل إلى متعلمين عند النشر. العدد مأخوذ قبل أي سحب.',
+      )
+      expect(say('iiStudio.projection.streak', 2, { days: 2 })).toBe('السلسلة الحالية: يومان')
+      expect(say('iiStudio.projection.referenceMedian', 100, { days: 100 })).toBe(
+        'الوسيط المرجعي: 100 يوم (لالي 2009)',
+      )
+      expect(say('s4n.workload.bar.over', 2, { day: 'D1', weekday: 'D2' })).toBe(
+        'D1 (D2): بطاقتان، فوق الهدف اليومي',
+      )
+      expect(say('s4n.workload.bar.under', 11, { day: 'D1', weekday: 'D2' })).toBe(
+        'D1 (D2): 11 بطاقةً، دون الهدف اليومي',
+      )
+      expect(say('vaultitems.history.limit', 2)).toBe('الاحتفاظ بآخر نسختين')
+    })
+
+    it('agrees a fraction of a total and a three-part change log', () => {
+      expect(say('l18.inbox.counts', 11, { unread: 4, total: 11 })).toBe(
+        '4 في الانتظار من 11 محفوظةً',
+      )
+      expect(say('l18.inbox.counts', 2, { unread: 4, total: 2 })).toBe('4 في الانتظار من محفوظتين')
+      expect(say('template.changelog.generated', 3, { pages: 2, widgets: 3, strings: 11 })).toBe(
+        '3 تغييرات: صفحتان، 3 عناصر، 11 نصًا',
+      )
+      expect(say('s4l.tasks-detail.tagDeleteBody', 2)).toBe(
+        'سيُزال الوسم من مهامه البالغ عددها مهمتان. لن تُحذف المهام نفسها. لا يمكن التراجع عن ذلك.',
+      )
+    })
+  })
+  it('agrees the count in the capture tag confirms, which carry a literal # in the tag', () => {
+    expect(say('caporg.tagConfirmRemove', 2, { tag: 'x' })).toBe(
+      'إزالة #x من لقطتين؟ لن تُحذف أي لقطة.',
+    )
+    expect(say('caporg.tagConfirmRemove', 11, { tag: 'x' })).toBe(
+      'إزالة #x من 11 لقطة؟ لن تُحذف أي لقطة.',
+    )
+    expect(say('caporg.tagConfirmRename', 2, { from: 'a', to: 'b' })).toBe(
+      'إعادة تسمية #a إلى #b في لقطتين؟',
+    )
+    expect(say('caporg.tagConfirmRename', 100, { from: 'a', to: 'b' })).toBe(
+      'إعادة تسمية #a إلى #b في 100 لقطة؟',
+    )
   })
 })

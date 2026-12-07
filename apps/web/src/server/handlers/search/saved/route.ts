@@ -14,7 +14,9 @@
  * conflicts with the L6 sync design and is for the owner of that table to rule on.
  */
 import { z } from 'zod'
-import { listPageWorkspaces, savedSearchesRepo, savedSearchScopeRepo } from '@learning-hub/db'
+import { listPageWorkspaces } from '@learning-hub/db/repos/workspaces'
+import * as savedSearchScopeRepo from '@learning-hub/db/repos/saved-search-scope'
+import * as savedSearchesRepo from '@learning-hub/db/repos/saved-searches'
 import { isSearchScope, reopenSavedSearch } from '@learning-hub/core/search/saved-scope'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -47,7 +49,7 @@ function view(row: { name: string; query: string; scope: string }) {
 
 export const GET = withRoute(async (req: Request) => {
   // Refuse an anonymous caller for its identity before its parameters are judged.
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const workspaceId = (new URL(req.url).searchParams.get('workspaceId') ?? '').trim()
   if (!workspaceId) throw new ApiError(400, 'A workspace is required')
   scopedWorkspace(req, workspaceId)
@@ -58,7 +60,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSchema)
   scopedWorkspace(req, body.workspaceId)
   const scope = body.scope ?? 'all'
@@ -72,7 +74,7 @@ export const POST = withRoute(async (req: Request) => {
 
 export const DELETE = withRoute(async (req: Request) => {
   // Refuse an anonymous caller for its identity before its parameters are judged.
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const url = new URL(req.url)
   const workspaceId = (url.searchParams.get('workspaceId') ?? '').trim()
   const name = (url.searchParams.get('name') ?? '').trim()

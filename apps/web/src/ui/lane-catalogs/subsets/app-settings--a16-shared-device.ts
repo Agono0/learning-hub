@@ -18,7 +18,6 @@ registerLaneCatalogs({
     "subprocessors.notPublished": "This list has not been published yet. Nothing is listed here because nothing has been published, not because there is nobody to list.",
     "subprocessors.noticeDays": "A change is announced {days} days before it takes effect.",
     "subprocessors.purpose": "What they do",
-    "subprocessors.title": "Sub-processors",
     "subprocessors.unavailable": "Not read: this list could not be loaded just now.",
     "subprocessors.versionLine": "Version {version}, last changed {date}.",
   },

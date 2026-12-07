@@ -23,7 +23,7 @@ registerLaneCatalogs({
     "l6x.ahead.startNote": "The session itself is the ordinary review screen; this page chooses the cards and states the price first.",
     "l6x.ahead.subtitle": "Pull cards due in the next few days into today’s session. Each one is a real review: graded now, logged now, and its next date counts from today.",
     "l6x.ahead.title": "Review ahead",
-    "l6x.ahead.tooMany": "This window holds {count} cards, more than one session takes. Narrow the window to start.",
+    "l6x.ahead.tooMany": "This window holds {count, plural, zero {no cards} one {# card} two {# cards} few {# cards} many {# cards} other {# cards}}, more than one session takes. Narrow the window to start.",
     "l6x.ahead.total": "{count, plural, one {# card} other {# cards}} in the next {windowDays, plural, one {# day} other {# days}}",
     "l6x.ahead.window": "Days ahead",
     "l6x.ahead.windowHint": "Between 1 and 7 days.",

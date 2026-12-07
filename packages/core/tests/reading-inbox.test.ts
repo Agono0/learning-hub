@@ -1,3 +1,4 @@
+import { en as copyCatalog1 } from '../src/i18n/catalogs/lanes/bil-documents'
 import { describe, expect, it } from 'vitest'
 import {
   MAX_QUEUE_ITEMS,
@@ -151,7 +152,11 @@ describe('saving the same thing twice', () => {
 
   it('refuses to grow past the cap instead of dropping the oldest', () => {
     const full = addToQueue([], { title: 'A', url: 'https://a.example/1' }, { cap: 1 })
-    const next = addToQueue(full.queue, { title: 'B', url: 'https://b.example/2' }, { cap: 1 })
+    const next = addToQueue(
+      full.queue,
+      { title: copyCatalog1['billing.usage.unit.B'], url: 'https://b.example/2' },
+      { cap: 1 },
+    )
     expect(next.full).toBe(true)
     expect(next.item).toBeNull()
     expect(next.queue).toHaveLength(1)

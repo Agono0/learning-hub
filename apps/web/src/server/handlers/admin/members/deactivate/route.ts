@@ -5,7 +5,7 @@
  * Sign-in stops and the member's sessions in this workspace end; content and history stay.
  */
 import { z } from 'zod'
-import { deactivateMember } from '@learning-hub/db'
+import { deactivateMember } from '@learning-hub/db/repos/member-deactivation'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -18,7 +18,11 @@ const bodySchema = z.object({
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
-  requirePrincipal(req, { workspaceId: body.workspaceId })
+  // Ending a person's access is a member-writing act: `members.invite` is the capability the
+  // console's other member-writing surfaces require, and no scope in the catalog grants it, so member
+  // administration stays owner-session-only (#4829). Asked for after the body is parsed, the way the
+  // sibling admin routes ask, so an anonymous caller is judged by its identity first.
+  requirePrincipal(req, { capability: 'members.invite', workspaceId: body.workspaceId })
   const result = deactivateMember({
     workspaceId: body.workspaceId,
     actorId: principal.actorId,

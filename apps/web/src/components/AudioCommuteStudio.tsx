@@ -5,11 +5,13 @@ import { Car, Headphones, Mic, MicOff, Play, SkipForward, Square } from 'lucide-
 import { IconButton } from '@/ui'
 import { hapticLight, hapticWarning } from '../platform/haptics'
 import { cx } from '../ui/cx'
+import { dictationLang } from '@learning-hub/core/capture/dictation'
 import { parseSpeechCommand } from '@/lib/speech-command'
+import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { audioLevelFor } from '@/lib/audio-engine'
 import { detectSpeechLang, spokenMatchPercent } from '@/lib/speech-text'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { useStoredSetting } from '@/lib/settings-store'
 import { shouldSpeak } from '@/lib/card-audio-policy'
 
 interface SpeechRecognitionResultItem {
@@ -73,10 +75,13 @@ export function AudioCommuteStudio({
   // The reader's own setting decides what the studio speaks by itself (#3871). It was stored and
   // never read, so the control changed nothing.
   const cardAudio = useStoredSetting('audio.autoplay-cards')
+  const locale = useStoredSetting<string>('language.locale')
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isRevealed, setIsRevealed] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
-  const [speechRate, setSpeechRate] = useState<number>(1.0)
+  // The speed buttons and settings > audio and playback are one choice, not two: the local state
+  // this used to hold reset to 1.0 on every mount and the setting it duplicated was read by nobody.
+  const speechRate = useStoredSetting<number>('audio.playback-speed')
   const [isListening, setIsListening] = useState(false)
   const [transcript, setTranscript] = useState('')
   const [spokenMatchPct, setSpokenMatchPct] = useState<number | null>(null)
@@ -114,12 +119,77 @@ export function AudioCommuteStudio({
       utterance.rate = speechRate
       utterance.pitch = 1.0
       utterance.lang = detectSpeechLang(cleanText)
+      // A card's audio level, not the general speech level: this surface is the card player, so
+      // the row that names card audio is the one that moves it, and the safety ceiling still caps it.
+      utterance.volume = audioLevelFor('vlm.card-audio-volume')
 
       if (onEnd) utterance.onend = onEnd
       synthRef.current.speak(utterance)
     },
     [speechRate],
   )
+
+  // A card that becomes the one on screen while no session is running reads itself aloud, which is
+  // what `audio.autoplay-cards` has always promised (#3871). Opening the studio, or advancing with
+  // the session stopped, used to be silent whatever the setting said. While a session runs the play
+  // and next-card paths speak, and this stays out of their way (requirement 3); the id of the last
+  // card whose front was spoken is remembered so neither path speaks the same card twice.
+  const spokenFrontRef = useRef<number | null>(null)
+  // True while a play session is running. Speech completion restarts the mic only when this is
+  // set, so a pause or a finished session does not bring listening back on its own (#3871).
+  const playingRef = useRef(false)
+  // True between speakText and the end of the utterance that will restart the mic. The early return
+  // below has to tell "a card is being read right now" from "nothing is being read", because only
+  // the first one may leave the mic closed.
+  const speechPendingRef = useRef(false)
+  // The mic controls are defined below this component's speech helper, so the helper calls them
+  // through this ref instead of closing over bindings that are not initialised yet.
+  const listeningApi = useRef<{ start: () => void; stop: () => void }>({
+    start: () => {},
+    stop: () => {},
+  })
+  const speakFrontOnce = useCallback(
+    (card: CommuteCard) => {
+      // Already spoken in this session: if that utterance is still running it restarts listening on
+      // its own end, so starting here as well would double-start the recogniser. If nothing is being
+      // spoken - it already ended, or this card's front is never read - the mic starts here.
+      if (spokenFrontRef.current === card.id) {
+        if (playingRef.current && !speechPendingRef.current) listeningApi.current.start()
+        return
+      }
+      spokenFrontRef.current = card.id
+      // The mic must not be live while the card is read out: the recogniser hears the card and grades
+      // it as the learner's answer (#3871). Listening restarts when the last utterance of this card
+      // ends - the back's when `both` is on - and only while the session is still playing.
+      const restart = () => {
+        speechPendingRef.current = false
+        if (playingRef.current) listeningApi.current.start()
+      }
+      if (!shouldSpeak('front', cardAudio)) {
+        restart()
+        return
+      }
+      listeningApi.current.stop()
+      speechPendingRef.current = true
+      // With `both`, the back follows the front and the card is revealed at the moment it is heard
+      // (requirement 2), so what is on screen matches what is being read out.
+      speakText(
+        card.front,
+        shouldSpeak('back', cardAudio)
+          ? () => {
+              setIsRevealed(true)
+              speakText(card.back, restart)
+            }
+          : restart,
+      )
+    },
+    [cardAudio, speakText],
+  )
+
+  useEffect(() => {
+    if (!currentCard || isPlaying) return
+    speakFrontOnce(currentCard)
+  }, [currentCard, isPlaying, speakFrontOnce])
 
   // Web Speech API Voice Recognition for Hands-Free Answering & Commands
   const startListening = useCallback(() => {
@@ -136,7 +206,9 @@ export function AudioCommuteStudio({
       const recognition = new SpeechRecognition()
       recognition.continuous = true
       recognition.interimResults = true
-      recognition.lang = 'en-US'
+      // Hands-free answering is spoken in the interface language, so the recogniser follows it
+      // (dictationLang), not a pinned 'en-US' that heard Arabic as English.
+      recognition.lang = dictationLang(locale, typeof navigator === 'undefined' ? 'en' : navigator.language)
 
       recognition.onresult = (event: SpeechRecognitionEventLike) => {
         let currentText = ''
@@ -192,7 +264,7 @@ export function AudioCommuteStudio({
     } catch {
       setIsListening(false)
     }
-  }, [isListening])
+  }, [isListening, locale])
 
   const stopListening = useCallback(() => {
     if (recognitionRef.current) {
@@ -205,6 +277,7 @@ export function AudioCommuteStudio({
     }
     setIsListening(false)
   }, [])
+  listeningApi.current = { start: startListening, stop: stopListening }
 
   const handleReveal = () => {
     setIsRevealed(true)
@@ -250,10 +323,11 @@ export function AudioCommuteStudio({
       const nextCard = cards[currentIndex + 1]
       if (nextCard && isPlaying && shouldSpeak('front', cardAudio)) {
         if (nextCueTimer.current) clearTimeout(nextCueTimer.current)
-        nextCueTimer.current = setTimeout(() => speakText(nextCard.front), 300)
+        nextCueTimer.current = setTimeout(() => speakFrontOnce(nextCard), 300)
       }
     } else {
       setIsPlaying(false)
+      playingRef.current = false
       stopListening()
       onSessionFinish?.()
     }
@@ -262,15 +336,16 @@ export function AudioCommuteStudio({
   const togglePlaySession = () => {
     if (isPlaying) {
       setIsPlaying(false)
+      playingRef.current = false
+      speechPendingRef.current = false
       if (nextCueTimer.current) clearTimeout(nextCueTimer.current)
       if (synthRef.current) synthRef.current.cancel()
       stopListening()
     } else {
       setIsPlaying(true)
-      startListening()
-      if (currentCard && shouldSpeak('front', cardAudio)) {
-        speakText(currentCard.front)
-      }
+      playingRef.current = true
+      if (currentCard) speakFrontOnce(currentCard)
+      else startListening()
     }
   }
 
@@ -278,6 +353,7 @@ export function AudioCommuteStudio({
   useEffect(() => {
     // Shared audio context handles ambient loops smoothly
     return () => {
+      playingRef.current = false
       if (nextCueTimer.current) clearTimeout(nextCueTimer.current)
       if (synthRef.current) synthRef.current.cancel()
       stopListening()
@@ -334,7 +410,7 @@ export function AudioCommuteStudio({
               <button
                 key={rate}
                 type="button"
-                onClick={() => setSpeechRate(rate)}
+                onClick={() => writeStoredSetting('audio.playback-speed', rate)}
                 className={cx(
                   'rounded-lg px-2.5 py-1 text-11 font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                   speechRate === rate
@@ -500,4 +576,5 @@ export function AudioCommuteStudio({
       </div>
     </MotionSurface>
   )
+
 }

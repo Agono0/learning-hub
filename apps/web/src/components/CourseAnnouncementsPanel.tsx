@@ -24,7 +24,8 @@ import {
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import { formatAppNumber } from '@/lib/format'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface AnnouncementRow {
   id: number
@@ -37,26 +38,15 @@ export interface AnnouncementRow {
   withdrawnAt?: number | null
 }
 
-const fmt = (locale: string, n: number) => new Intl.NumberFormat(locale).format(n)
-
 /** The teacher's delivery line. The word is delivery, and it says it does not count readers. */
-export function DeliveryLine({
-  counts,
-  t,
-  locale,
-}: {
-  counts: DeliveryCounts
-  t: Translator
-  locale?: string
-}) {
-  const l = locale ?? t.locale
+export function DeliveryLine({ counts, t }: { counts: DeliveryCounts; t: Translator }) {
   return (
     <p className="text-xs text-faint" data-testid="announcement-delivery">
       {t.t('l9.ann.delivery.counts', {
-        sent: fmt(l, counts.sent),
-        held: fmt(l, counts.held),
-        inApp: fmt(l, counts.inAppOnly),
-        suppressed: fmt(l, counts.suppressed),
+        sent: formatAppNumber(counts.sent),
+        held: formatAppNumber(counts.held),
+        inApp: formatAppNumber(counts.inAppOnly),
+        suppressed: formatAppNumber(counts.suppressed),
       })}
     </p>
   )
@@ -77,7 +67,7 @@ export function LevelControl({
       <legend className="text-xs text-faint">{t.t('l9.ann.level.label')}</legend>
       <div className="flex flex-wrap gap-3 text-sm">
         {ANNOUNCEMENT_LEVELS.map((l) => (
-          <label key={l} className="flex items-center gap-1 [@media(pointer:coarse)]:min-h-11">
+          <label key={l} className="flex items-center gap-1 [@media(pointer:coarse)]:min-h-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="radio"
               name="announcement-level"
@@ -143,7 +133,7 @@ export function AnnouncementList({
         const withdrawn = a.withdrawnAt !== null && a.withdrawnAt !== undefined
         const counts = delivery?.[String(a.id)]
         return (
-          <li key={a.id} className="space-y-1 rounded-2xl border border-white/10 p-3">
+          <li key={a.id} className="space-y-1 rounded-2xl border border-neutral-200 dark:border-white/10 p-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-sm font-semibold" dir="auto">
                 {a.title}
@@ -171,10 +161,10 @@ export function AnnouncementList({
             )}
             {onWithdraw ? (
               <p className="text-xs text-faint">
-                {t.t('l9.ann.recipientsAtPost', { count: fmt(locale ?? t.locale, a.recipients) })}
+                {t.t('l9.ann.recipientsAtPost', { count: a.recipients })}
               </p>
             ) : null}
-            {counts ? <DeliveryLine counts={counts} t={t} locale={locale} /> : null}
+            {counts ? <DeliveryLine counts={counts} t={t} /> : null}
             <div className="flex flex-wrap items-center gap-3 text-xs text-faint">
               <a href={discussionHref} className="underline">
                 {t.t('l9.ann.askInDiscussion')}
@@ -304,7 +294,7 @@ export function CourseAnnouncementsPanel({
               value={title}
               maxLength={ANNOUNCEMENT_TITLE_MAX}
               onChange={(e) => setTitle(e.target.value)}
-              className="[@media(pointer:coarse)]:min-h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+              className="[@media(pointer:coarse)]:min-h-11 w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
             />
           </label>
           <label className="block space-y-1 text-xs text-faint">
@@ -314,10 +304,10 @@ export function CourseAnnouncementsPanel({
               maxLength={ANNOUNCEMENT_BODY_MAX}
               rows={3}
               onChange={(e) => setBody(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+              className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
             />
           </label>
-          <label className="flex items-center gap-2 text-xs text-faint [@media(pointer:coarse)]:min-h-11">
+          <label className="flex items-center gap-2 text-xs text-faint [@media(pointer:coarse)]:min-h-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={important}

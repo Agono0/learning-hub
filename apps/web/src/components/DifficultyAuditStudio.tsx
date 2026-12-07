@@ -10,6 +10,7 @@
  * important input. Tabs: technique log, mix breakdown, scheduling audits,
  * substitution plan.
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useMemo, useState } from 'react'
 import {
   BookOpen,
@@ -26,7 +27,12 @@ import {
   ArrowRightLeft,
   Timer,
 } from 'lucide-react'
-import { SELF_REPORT_PROMPTS, TECHNIQUE_PROFILES, type DifficultyAuditReport, type TechniqueUtility } from '@learning-hub/core/difficulty-audit'
+import {
+  SELF_REPORT_PROMPTS,
+  TECHNIQUE_PROFILES,
+  type DifficultyAuditReport,
+  type TechniqueUtility,
+} from '@learning-hub/core/difficulty-audit'
 import { TechniqueAuditHUD } from '../ui/TechniqueAuditHUD'
 import { cx } from '../ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -148,7 +154,13 @@ export function DifficultyAuditStudio({
   ]
 
   return (
-    <div className="space-y-4" data-testid="difficulty-audit-studio">
+    // Intentional dark surface (ux-audit D1), the same call the scaffolding, socratic,
+    // adaptive-exam and memory-palace studios make: the surface is designed dark in both
+    // themes, so `dark` scopes the dark token ramp to this subtree and an opaque backdrop
+    // gives the translucent panels the ground they assume. Without it, light mode resolves
+    // text-faint/tertiary to dark inks on dark panels. In dark mode the wrapper paints
+    // --hub-bg on --hub-bg, so the dark render is identical.
+    <div className="dark space-y-4 rounded-2xl bg-neutral-900 dark:bg-(--hub-bg)" data-testid="difficulty-audit-studio">
       {report && <TechniqueAuditHUD report={report} />}
 
       {/* Tabs */}
@@ -280,7 +292,7 @@ export function DifficultyAuditStudio({
                         {s.utility} · {s.utilityScore}
                       </span>
                       <span className="font-mono font-bold text-white">
-                        {s.minutes} min · {Math.round(s.share * 100)}%
+                        {s.minutes} min · {formatAppPercent(s.share)}
                       </span>
                     </span>
                   </div>

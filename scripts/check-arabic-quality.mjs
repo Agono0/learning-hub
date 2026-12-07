@@ -376,8 +376,14 @@ export async function loadLanes(dir = LANES) {
   // returns nothing for every key in it. That is what made this gate report the baseline's own length
   // and nothing else: it read 582 files, found 0 findings and could not fail.
   const byLane = new Map()
+  // The aggregates (`ar-lanes.ts`, `en-lanes.ts`, ...) import every lane in the folder, and their
+  // specifiers are extensionless (`./a11-calibration-panel.ar` for a file named
+  // `a11-calibration-panel.ar.ts`): tsx resolves that, node and vitest do not, which is why this
+  // gate's own test died on it. They carry no lane of their own - every row below comes from a
+  // lane's own two files - so they are skipped rather than resolved.
+  const AGGREGATES = new Set(['ar-lanes.ts', 'en-lanes.ts', 'files.ts', 'ar.ts', 'lane-loaders.ts'])
   for (const f of readdirSync(dir)) {
-    if (!f.endsWith('.ts') || f === 'index.ts') continue
+    if (!f.endsWith('.ts') || f === 'index.ts' || AGGREGATES.has(f)) continue
     const mod = await import(pathToFileURL(join(dir, f)).href)
     const base = f.replace(/\.ar\.ts$/, '.ts')
     const row = byLane.get(base) ?? {
@@ -508,7 +514,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       `arabic baseline written: ${ids.length} findings (${byRule.untranslated} untranslated, ${byRule['literal-digit']} literal-digit) from ${comparedCount(lanes)} compared values`,
     )
   } else {
-    const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
+    const baseline = requireBaseline(BASELINE, 'baseline')
     const lanes = await loadLanes()
     const values = lanes.reduce((n, l) => n + Object.keys(l.ar).length, 0)
     if (values === 0) {
@@ -526,4 +532,18 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       `arabic: ok (${comparedCount(lanes)} values compared, ${Object.keys(baseline).length} baselined findings, none new or changed, ${stale} baseline entries no longer found)`,
     )
   }
+}
+
+/**
+ * A gate's baseline is its memory of what was already wrong. Absent, the gate would compare the
+ * tree against nothing and report no findings - "nothing is wrong" and "I have no baseline" would
+ * read the same, in the one situation where the baseline matters most. So an absent file is an
+ * error naming the file, not an empty baseline. A present file that is empty still means "no debt".
+ */
+function requireBaseline(file, what) {
+  if (!existsSync(file)) {
+    console.error(`check-arabic-quality: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    process.exit(1)
+  }
+  return JSON.parse(readFileSync(file, 'utf8'))
 }

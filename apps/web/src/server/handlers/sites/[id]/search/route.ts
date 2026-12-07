@@ -10,15 +10,17 @@
  * enough to need one. `kind` narrows the results to pages or to files; the counts say how many of
  * each matched before any limit, and `truncated` says when the list is shorter than that.
  */
-import { siteNavRepo, sitesRepo } from '@learning-hub/db'
+import * as siteNavRepo from '@learning-hub/db/repos/site-nav'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { pageDocCount, searchEnabled, searchSite } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { siteDocKinds } from '@/lib/site-search-params'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const id = siteIdParam(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()

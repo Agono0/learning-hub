@@ -12,7 +12,11 @@
  * even if the body names this course id.
  */
 import { z } from 'zod'
-import { discussionDecideAppeal, discussionRemoveItem, resolveReport } from '@learning-hub/db'
+import {
+  discussionDecideAppeal,
+  discussionRemoveItem,
+  resolveReport,
+} from '@learning-hub/db/repos/discussion-moderation'
 import { REASONS } from '@learning-hub/core/discussion'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -51,7 +55,7 @@ const fail = (code: string) =>
   Response.json({ ok: false, error: code }, { status: STATUS[code] ?? 400 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'courses.staff' })
   const body = await readJson(req, bodySchema)
   const viewer = await discussionViewer(req, body.courseId)
   if (!viewer.teacher) return fail('not-a-teacher-of-this-course')

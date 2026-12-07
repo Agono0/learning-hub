@@ -14,7 +14,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Callout, Panel, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l15b-admin-console'
 
 interface AppliedMigration {
   id: number
@@ -50,12 +50,23 @@ export function AdminRuntimePanel({ locale }: { locale: string }) {
     queryFn: () => apiGet<RuntimePayload>('/api/admin/runtime'),
   })
 
+  const data = query.data
+  // A 200 is not a payload: `schema` and `seed` are what this panel prints, so a body without them
+  // (a proxy, a partial deploy, a handler answering `{}`) is the unavailable state below, not a
+  // throw on `schema.version`.
+  const shapeOk =
+    data === undefined ||
+    (typeof data?.schema?.version === 'number' &&
+      Array.isArray(data?.schema?.applied) &&
+      Array.isArray(data?.schema?.pending) &&
+      typeof data?.seed?.allowed === 'boolean')
+
   return (
     <Panel dir={dir} title={t('admin.runtime.title')}>
       <p className="text-sm text-tertiary">{t('admin.runtime.intro')}</p>
       {query.isPending ? (
         <Skeleton className="mt-3 h-24 w-full" />
-      ) : query.isError ? (
+      ) : query.isError || !shapeOk || !data ? (
         <Callout tone="warning">{t('admin.runtime.unavailable')}</Callout>
       ) : (
         <div className="mt-3 space-y-4">
@@ -63,19 +74,19 @@ export function AdminRuntimePanel({ locale }: { locale: string }) {
             <dt className="text-tertiary">{t('admin.runtime.version')}</dt>
             <dd>
               <bdi dir="ltr">
-                {query.data.schema.version} / {query.data.schema.registryVersion}
+                {data.schema.version} / {data.schema.registryVersion}
               </bdi>
             </dd>
           </dl>
-          <Callout tone={query.data.seed.allowed ? 'success' : 'warning'}>
-            {query.data.seed.allowed
+          <Callout tone={data.seed.allowed ? 'success' : 'warning'}>
+            {data.seed.allowed
               ? t('admin.runtime.seed.allowed')
-              : t(seedRefusalKey(query.data.seed.refusal))}
-            {!query.data.seed.allowed && query.data.seed.override ? (
+              : t(seedRefusalKey(data.seed.refusal))}
+            {!data.seed.allowed && data.seed.override ? (
               <span className="mt-2 block">
                 <span className="block">{t('admin.runtime.seed.override')}</span>
                 <bdi dir="ltr" className="mt-1 block font-mono text-xs">
-                  {query.data.seed.override.name}={query.data.seed.override.value}
+                  {data.seed.override.name}={data.seed.override.value}
                 </bdi>
               </span>
             ) : null}
@@ -83,7 +94,7 @@ export function AdminRuntimePanel({ locale }: { locale: string }) {
           <section className="space-y-2">
             <h3 className="text-sm font-medium">{t('admin.runtime.applied')}</h3>
             <ul className="max-h-64 space-y-1 overflow-auto text-sm">
-              {query.data.schema.applied.map((migration) => (
+              {data.schema.applied.map((migration) => (
                 <li key={migration.id} className="flex justify-between gap-4">
                   <span dir="ltr">
                     {migration.id} {migration.name}
@@ -97,11 +108,11 @@ export function AdminRuntimePanel({ locale }: { locale: string }) {
           </section>
           <section className="space-y-2">
             <h3 className="text-sm font-medium">{t('admin.runtime.pending')}</h3>
-            {query.data.schema.pending.length === 0 ? (
+            {data.schema.pending.length === 0 ? (
               <p className="text-sm text-tertiary">{t('admin.runtime.none')}</p>
             ) : (
               <ul className="space-y-1 text-sm">
-                {query.data.schema.pending.map((migration) => (
+                {data.schema.pending.map((migration) => (
                   <li key={migration.id} dir="ltr">
                     {migration.id} {migration.name}
                   </li>

@@ -128,7 +128,7 @@ export default function DataIntegrityPage() {
   })
 
   const summary = report.data?.summary
-  const checks = report.data?.report.checks ?? []
+  const checks = report.data?.report?.checks ?? []
   const repairable = checks.filter((check) => check.mode === 'repair' && check.count > 0)
 
   // The route takes `confirm: true` so a client cannot rewrite stored rows by accident. Sending it
@@ -298,7 +298,12 @@ export default function DataIntegrityPage() {
               <ul className="flex flex-col gap-1 rounded-2xl border border-neutral-200 p-2 text-xs dark:border-(--hub-border)">
                 {done.outcomes.map((outcome) => (
                   <li key={outcome.check} className="flex flex-wrap items-baseline gap-2">
-                    <span className="font-mono text-11 text-strong">{outcome.check}</span>
+                    <span className="text-strong">
+                      {t(`diagnostics.integrity.check.${CHECK_KEY[outcome.check]}.title`)}
+                    </span>
+                    {/* The id stays, as secondary text: a receipt is quoted in support, and the
+                        catalog label alone would not say which check ran. */}
+                    <span className="font-mono text-10 text-tertiary">{outcome.check}</span>
                     <span className="text-secondary">
                       {outcome.refused === 'report-only'
                         ? t('diagnostics.integrity.outcome.reportOnly')

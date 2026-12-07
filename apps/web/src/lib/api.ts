@@ -25,15 +25,13 @@ import {
   tzOffsetQueryValueSchema,
   tzOffsetValueSchema,
 } from '@learning-hub/core/platform-api-envelope'
+import { NoSeatError, RateLimitedError } from '@learning-hub/db/repos/invites'
 import {
-  CardNotFoundError,
   EmailTakenError,
   HandleTakenError,
   MergeRefusedError,
-  NoSeatError,
-  RateLimitedError,
-  ValidationError,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/principals'
+import { CardNotFoundError, ValidationError } from '@learning-hub/db/review-service'
 import { recordRouteTiming } from '@/server/route-timing'
 import { principalOf } from './request-principal'
 import {
@@ -346,21 +344,51 @@ export function routeHandlerMark(value: unknown): RouteHandlerMark | null {
   return (value as unknown as Record<symbol, RouteHandlerMark>)[ROUTE_HANDLER] ?? null
 }
 
+/**
+ * Crash capture, loaded on demand.
+ *
+ * This module is also in the hub worker's browser graph, and a crash reporter has no business in a
+ * browser bundle: the import only happens on the server, and only when a route has already failed
+ * (or a trace is on). A failed import leaves capture null and the request unaffected.
+ */
+type CrashCapture = typeof import('@/server/crash-capture')
+let captureModule: Promise<CrashCapture | null> | null = null
+function crashCapture(): Promise<CrashCapture | null> {
+  if (typeof window !== 'undefined') return Promise.resolve(null)
+  captureModule ??= import('@/server/crash-capture').catch(() => null)
+  return captureModule
+}
+
+/** Traces are off unless the operator sets a rate; 1% is the plan's default when they do. */
+const tracesOn =
+  typeof process !== 'undefined' && Number(process.env.GLITCHTIP_TRACES_SAMPLE_RATE ?? 0) > 0
+
 export function withRoute<C = unknown>(
   handler: (req: Request, context: C) => Promise<Response>,
 ): WrappedRoute<C> {
   const wrapped = async (req: Request, context: C): Promise<Response> => {
     const startedAt = Date.now()
+    const path = new URL(req.url).pathname
     // Every route is timed here, once, so a slow screen can be traced to a handler
     // without adding instrumentation to each one.
     const finish = (response: Response): Response => {
+      const ms = Date.now() - startedAt
       recordRouteTiming({
-        path: new URL(req.url).pathname,
+        path,
         method: req.method,
-        ms: Date.now() - startedAt,
+        ms,
         status: response.status,
         at: new Date(startedAt).toISOString(),
       })
+      if (tracesOn)
+        void crashCapture().then((capture) =>
+          capture?.recordServerTransaction({
+            route: path,
+            method: req.method,
+            ms,
+            status: response.status,
+          }),
+        )
       return response
     }
     try {
@@ -404,6 +432,17 @@ export function withRoute<C = unknown>(
             resultCode: errorCode(err),
           }),
         ),
+      )
+      // The envelope is what the caller sees. The stack is what nobody sees unless someone is
+      // watching the dyno at that second, so it also goes to the crash collector, behind the same
+      // configuration the client's reports go through and with no request body attached.
+      void crashCapture().then((capture) =>
+        capture?.reportServerError({
+          error: err,
+          route: path,
+          method: req.method,
+          component: 'withRoute',
+        }),
       )
       return finish(jsonError(500, 'Internal error'))
     }

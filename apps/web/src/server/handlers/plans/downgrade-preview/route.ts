@@ -15,13 +15,13 @@
  */
 import { buildDowngradePreview } from '@learning-hub/core/entitlements'
 import { PLAN_IDS, RESOLVE_CACHE_WINDOW_SECONDS, type PlanId } from '@learning-hub/core/plans'
-import { resolveWorkspaceEntitlements } from '@learning-hub/db'
+import { resolveWorkspaceEntitlements } from '@learning-hub/db/repos/plans-usage'
 import { currentUsageByLimit } from '@/server/usage-readings'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const to = new URL(req.url).searchParams.get('to')
   if (!to || !(PLAN_IDS as readonly string[]).includes(to)) {
     throw new ApiError(400, `pass ?to=${PLAN_IDS.join('|')}`)

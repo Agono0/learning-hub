@@ -6,14 +6,16 @@
  * PUT { nodes, pageCount? } -> { ok, outline }: store the extracted tree. Ingest calls this; re-ingesting
  *      replaces the tree instead of stacking a second one.
  *
- * Owner-only (requirePrincipal first). The outline is read with `reading.read` and written with
- * `reading.write`.
+ * A member session is admitted and the row decides: `sourceFor` checks the caller's seat and role
+ * in the source's workspace. The outline is read with `content.read` and written with
+ * `content.edit`.
  */
 import { z } from 'zod'
-import { readingStateRepo } from '@learning-hub/db'
+import * as readingStateRepo from '@learning-hub/db/repos/reading-state'
 import type { OutlineNode } from '@learning-hub/core/pdf/outline'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourceFor } from '../../../../reading/guard'
 
 const noStore = { 'cache-control': 'no-store' }
 
@@ -49,20 +51,21 @@ function documentIdOf(raw: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'reading.read' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id: documentId } = await ctx.params
-  return Response.json(
-    { outline: readingStateRepo.getOutline(documentIdOf(documentId)) },
-    { headers: noStore },
-  )
+  const id = documentIdOf(documentId)
+  sourceFor(principal, id, 'content.read')
+  return Response.json({ outline: readingStateRepo.getOutline(id) }, { headers: noStore })
 })
 
 export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'reading.write' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id: documentId } = await ctx.params
+  const id = documentIdOf(documentId)
+  sourceFor(principal, id, 'content.edit')
   const body = await readJson(req, putSchema)
   const outline = readingStateRepo.saveOutline({
-    documentId: documentIdOf(documentId),
+    documentId: id,
     nodes: body.nodes,
     pageCount: body.pageCount ?? null,
   })

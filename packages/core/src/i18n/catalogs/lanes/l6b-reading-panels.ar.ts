@@ -107,7 +107,6 @@ export const ar: Record<string, string> = {
   'l6b.nav.of': '{label} من {count}',
   'l6b.nav.pageNumber': 'رقم الصفحة',
   'l6b.nav.position': 'موضع القراءة',
-  'l6b.nav.goTo': 'انتقل إلى',
   'l6b.nav.go': 'انتقال',
 
   // نافذة المشاركة.

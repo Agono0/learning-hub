@@ -5,12 +5,15 @@
  * read from the two catalogs so a missing Arabic line fails here rather than on a screen.
  */
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { en } from '../../../packages/core/src/i18n/catalogs/lanes/foc-phone'
 import { ar } from '../../../packages/core/src/i18n/catalogs/lanes/foc-phone.ar'
 
-const page = readFileSync(join(process.cwd(), 'app', 'focus', 'page.tsx'), 'utf8')
+// Resolved from this file, not from process.cwd(), so it reads the same page from the repo root.
+const WEB = join(dirname(fileURLToPath(import.meta.url)), '..')
+const page = readFileSync(join(WEB, 'app', 'focus', 'page.tsx'), 'utf8')
 
 const HINT_KEYS = ['focPhone.page.hintStandard', 'focPhone.page.hintMax'] as const
 

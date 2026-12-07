@@ -133,8 +133,10 @@ export function PublishDialog({
       })
       setResult(outcome)
       setPhase(outcome.ok ? 'published' : 'failed')
-    } catch (err) {
-      setResult({ ok: false, reason: err instanceof Error ? err.message : 'unknown' })
+    } catch {
+      // A throw here is a call that never answered, not a typed refusal, so the person reads the
+      // catalog's own sentence for it. The error's message can be a fragment of a server page.
+      setResult({ ok: false, reason: t('l11d.publish.retry') })
       setPhase('failed')
     }
   }
@@ -178,6 +180,7 @@ export function PublishDialog({
           {phase === 'review' && (
             <p
               className={`text-sm ${evaluation.errors.length > 0 ? 'text-danger-text' : 'text-secondary'}`}
+              role="status"
               data-testid="publish-verdict"
             >
               {evaluation.errors.length > 0
@@ -229,7 +232,7 @@ export function PublishDialog({
         <fieldset className="space-y-2" disabled={busy}>
           <legend className="text-sm font-semibold">{t('l11d.publish.visibility')}</legend>
           {(['invite', 'link'] as const).map((v) => (
-            <label key={v} className="flex min-h-11 items-center gap-2 text-sm">
+            <label key={v} className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="radio"
                 name="publish-visibility"

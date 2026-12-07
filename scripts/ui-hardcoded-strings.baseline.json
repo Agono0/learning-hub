@@ -17,8 +17,8 @@
   "DynamicAssessmentHUD.tsx": 4,
   "ElementInteractivityHUD.tsx": 25,
   "EpubReader.tsx": 1,
-  "ErrorBoundary.tsx": 3,
-  "FadedScaffoldingHUD.tsx": 17,
+  "ErrorBoundary.tsx": 1,
+  "FadedScaffoldingHUD.tsx": 15,
   "Feedback.tsx": 1,
   "FeedbackStudioHUD.tsx": 6,
   "FeynmanExplanationCard.tsx": 11,
@@ -52,9 +52,9 @@
   "TableBlock.tsx": 3,
   "Toast.tsx": 1,
   "ToulminArgumentHUD.tsx": 12,
-  "VectorInkPad.tsx": 21,
+  "VectorInkPad.tsx": 18,
   "WorldCanvas.tsx": 4,
   "WorldModal.tsx": 3,
   "exercises/ExercisePractice.tsx": 3,
-  "exercises/inputs.tsx": 26
+  "exercises/inputs.tsx": 14
 }

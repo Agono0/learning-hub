@@ -14,7 +14,7 @@ import {
   bulkTriageAnnotations,
   listAnnotations,
   undoBulkTriage,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/annotations'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -38,7 +38,7 @@ const schema = z.discriminatedUnion('action', [
 ])
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, schema)
   if (body.action === 'undo') {
     return Response.json({ ok: true, restored: undoBulkTriage(body.changed, body.undoOf) })

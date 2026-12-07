@@ -14,7 +14,8 @@ import {
   CUSTOM_SESSION_STATES,
   buildCustomSelection,
 } from '@learning-hub/core/study-session/custom-selection'
-import { cards, db } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { cards } from '@learning-hub/db/schema/01-content'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -28,7 +29,7 @@ const requestSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'session.manage' })
   const body = await readJson(req, requestSchema)
 
   const filters: SQL[] = []

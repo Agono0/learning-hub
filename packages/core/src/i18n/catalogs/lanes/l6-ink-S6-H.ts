@@ -88,8 +88,4 @@ export const en: Record<string, string> = {
   'notifications.link.kind.settings': 'settings section',
   'graph.edges.title': 'Edges by kind',
   'graph.edges.count': '{count, plural, one {# edge} other {# edges}}',
-  'graph.edges.all': 'All edges',
-  'graph.edges.kind.link': 'Links',
-  'graph.edges.kind.relation': 'Relations',
-  'graph.edges.kind.embed': 'Embeds',
 }

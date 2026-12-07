@@ -17,7 +17,7 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "21a05b59473b99335cd7f968a648cd4688328ba12fdb789e2bc4836295387aa6",
+      "sha256": "e340448b1a50b84486d62afc3da5cb09397629f5218055f6696ce723557cd68b",
       "directScripts": [
         "--filter",
         "check:anonymous-refusal",
@@ -54,6 +54,8 @@
         "check:dupe-keys",
         "check:duplicate-exports",
         "check:export-ambiguity",
+        "check:extensionless-imports",
+        "check:extensionless-imports:test",
         "check:gate-map",
         "check:gate-map:test",
         "check:handler-reachability",
@@ -71,6 +73,7 @@
         "check:merge-reverts",
         "check:merge-reverts:test",
         "check:migration-collisions",
+        "check:migration-ids",
         "check:migration-order",
         "check:motion",
         "check:motion-map",
@@ -79,6 +82,7 @@
         "check:numbers",
         "check:parses",
         "check:perf",
+        "check:plan-shape",
         "check:platform-mobile",
         "check:plural",
         "check:plural-args",
@@ -91,6 +95,7 @@
         "check:route-bytes",
         "check:route-handlers",
         "check:route-wiring",
+        "check:schema-ddl",
         "check:scope-order",
         "check:scripts",
         "check:shim-exports",
@@ -100,11 +105,15 @@
         "check:spec-map",
         "check:stray-python",
         "check:supply-chain",
+        "check:surface-catalogs",
+        "check:surface-lane-manifests",
         "check:surface-lanes",
+        "check:surface-manifests",
         "check:sweep-baseline",
         "check:tests",
         "check:tooling",
         "check:touch-targets",
+        "check:touch-targets:test",
         "check:translators",
         "check:translators:test",
         "check:ui-strings",
@@ -112,8 +121,11 @@
         "check:unused",
         "check:upsert-scope",
         "check:upsert-scope:test",
+        "check:vendored",
+        "check:vendored:test",
         "check:wiring",
         "check:workflow-routing",
+        "check:workflow-shape",
         "ci:changes:test",
         "db:push",
         "format:check",
@@ -121,6 +133,7 @@
         "next",
         "test:conflict-markers",
         "test:dom",
+        "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
         "typecheck",
@@ -130,7 +143,7 @@
     },
     {
       "path": ".github/workflows/commit-identity.yml",
-      "sha256": "29bcf469fd18e2ca6edd22bd120ff6e89ad61b2426bab404b434fd29af85f2df",
+      "sha256": "98cdc80bd261e25fb76faa1648f5d69b8c61903619b42d4685877a21581df328",
       "directScripts": [],
       "scriptClosure": []
     },
@@ -142,7 +155,7 @@
     },
     {
       "path": ".github/workflows/native.yml",
-      "sha256": "96a4d1df8cea9855cf273be10bc40044ddc85721e37f4c88f8bd8f8143ea4206",
+      "sha256": "8cb786faf2ac0544f263d9802e6acb47d1c18308f283895a888f953c2701587b",
       "directScripts": [
         "android:build",
         "app:build",
@@ -172,7 +185,7 @@
     },
     {
       "path": ".github/workflows/pr-checks.yml",
-      "sha256": "cddd432c5ccfe088c39967ea2071d1c1caca66a7bc975e27541687ed964adf74",
+      "sha256": "5872b275388a4dc6b866db2fd2027e900f7a6d3563f04ae7a231375d5eab9fe4",
       "directScripts": [],
       "scriptClosure": []
     },
@@ -238,6 +251,8 @@
         "check:duplicate-exports",
         "check:export",
         "check:export-ambiguity",
+        "check:extensionless-imports",
+        "check:extensionless-imports:test",
         "check:gate-map",
         "check:gate-map:test",
         "check:handler-reachability",
@@ -255,6 +270,7 @@
         "check:merge-reverts",
         "check:merge-reverts:test",
         "check:migration-collisions",
+        "check:migration-ids",
         "check:migration-order",
         "check:motion",
         "check:motion-map",
@@ -263,6 +279,7 @@
         "check:numbers",
         "check:parses",
         "check:perf",
+        "check:plan-shape",
         "check:platform-mobile",
         "check:plural",
         "check:plural-args",
@@ -275,6 +292,7 @@
         "check:route-bytes",
         "check:route-handlers",
         "check:route-wiring",
+        "check:schema-ddl",
         "check:scope-order",
         "check:scripts",
         "check:shim-exports",
@@ -284,11 +302,15 @@
         "check:spec-map",
         "check:stray-python",
         "check:supply-chain",
+        "check:surface-catalogs",
+        "check:surface-lane-manifests",
         "check:surface-lanes",
+        "check:surface-manifests",
         "check:sweep-baseline",
         "check:tests",
         "check:tooling",
         "check:touch-targets",
+        "check:touch-targets:test",
         "check:translators",
         "check:translators:test",
         "check:ui-strings",
@@ -296,8 +318,11 @@
         "check:unused",
         "check:upsert-scope",
         "check:upsert-scope:test",
+        "check:vendored",
+        "check:vendored:test",
         "check:wiring",
         "check:workflow-routing",
+        "check:workflow-shape",
         "ci:changes:test",
         "db:push",
         "db:seed",
@@ -305,6 +330,7 @@
         "test",
         "test:conflict-markers",
         "test:dom",
+        "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
         "typecheck",
@@ -332,7 +358,7 @@
     },
     {
       "path": ".github/workflows/route-smoke.yml",
-      "sha256": "f675943d4e3cb4f53b8152ebc3b53958b6271597bb4615f5a5bcc8272533168e",
+      "sha256": "715852fbe3b8cba858f32c72d947857342c03df73869f16e0a629a34d1d21e8c",
       "directScripts": [
         "build"
       ],
@@ -356,7 +382,7 @@
     },
     {
       "path": ".github/workflows/ui-shots.yml",
-      "sha256": "607369d6281cf961adb8a7ccaa6a930a63e74cb953be47a476fa86e4748642e7",
+      "sha256": "55d74cbe9d53b1125fe973be553762cf81aab1a2b407a892246f7f4b5e3dd323",
       "directScripts": [
         "db:push",
         "db:seed",
@@ -382,14 +408,14 @@
     },
     {
       "path": "scripts/check-arabic-quality.mjs",
-      "sha256": "ed904cb19543b5a421cb2c9c841a5b10bdbde8a63944097c698f88a5c1cece39",
+      "sha256": "3123398a890413e5bf449cb3643b1f64d269d7f862ad98f5f32d94238ae4f393",
       "directScriptReferences": [
         "check:arabic"
       ]
     },
     {
       "path": "scripts/check-aria-labels.mjs",
-      "sha256": "04926bb6574fee48ae1909de2a8b21fd51d0a817d55214848a5da06848e25fe3",
+      "sha256": "e5c43416541e5686471ce656d111194bf930af42d1a538c124798b9d025def1c",
       "directScriptReferences": [
         "check:a11y-labels"
       ]
@@ -410,7 +436,7 @@
     },
     {
       "path": "scripts/check-barrel-imports.mjs",
-      "sha256": "1d9b41e97d4234f2bfbedcd9fadf8befc9698dcaad55ffa01f0a212f17a24cbe",
+      "sha256": "17c73a46e332d8d11789ce3faab4cfc13f66a277791d5753495e4b4da6644d85",
       "directScriptReferences": [
         "check:barrel-imports"
       ]
@@ -429,14 +455,14 @@
     },
     {
       "path": "scripts/check-commit-identity.mjs",
-      "sha256": "26c36fea6b8b256745a97bb4b3fde3752b4fb60161baa3010ceb29ba793ef07a",
+      "sha256": "e974ba85eb226670a8e8cb6e52ace52542e93635bb161fdc270bd9426ac6d4ea",
       "directScriptReferences": [
         "check:identity"
       ]
     },
     {
       "path": "scripts/check-component-mocks.mjs",
-      "sha256": "5751467486690065179cd9565c588e0f39c72be68e1f6a806da4bf16817101f4",
+      "sha256": "64bfd8b31c2b345334d2567d520191b149dc775e1ec3a45b45a0bcd3a901b919",
       "directScriptReferences": [
         "check:component-mocks"
       ]
@@ -450,7 +476,7 @@
     },
     {
       "path": "scripts/check-copy-literals.mjs",
-      "sha256": "771a42980c33da37f489425d57fce0575de6abdf2c48d37d0e40cc73cc03d6bb",
+      "sha256": "6daf63a1161325f92e0faa98837cb39efdf5578161e88e58e2f824d2573fba97",
       "directScriptReferences": [
         "check:copy-literals"
       ]
@@ -478,7 +504,7 @@
     },
     {
       "path": "scripts/check-esbuild-parses.mjs",
-      "sha256": "8dde8d81121d1f34cee13854cba17dd02ad5a512256006748cd394b7006eb14c",
+      "sha256": "756d38260604f194cea1d249197f6a0d96fc1bcf8df13349a802911c0cb2113f",
       "directScriptReferences": [
         "check:parses"
       ]
@@ -491,22 +517,29 @@
       ]
     },
     {
+      "path": "scripts/check-extensionless-imports.mjs",
+      "sha256": "8a34b2b3996cb0130e703b46484a8a3911f1a7652d007e58e392757ed5671bbd",
+      "directScriptReferences": [
+        "check:extensionless-imports"
+      ]
+    },
+    {
       "path": "scripts/check-handler-reachability.mjs",
-      "sha256": "e77789c9eb6312d81a9c421716a311df0f4c9c8551ebd32fec724f88641437a4",
+      "sha256": "0faf625c6b29801fcb4427db2c6901546735a9702eddb00f49e489dc8154a527",
       "directScriptReferences": [
         "check:handler-reachability"
       ]
     },
     {
       "path": "scripts/check-hooks.mjs",
-      "sha256": "3cd41017932f7acfe551783c6623a92eeb327b8d49b7920de4731e1e1b72c3b0",
+      "sha256": "431e8526269b58fe39be13dfe13239d0edf796f65e181198dcc30f0885e019f6",
       "directScriptReferences": [
         "check:hooks"
       ]
     },
     {
       "path": "scripts/check-hub-registry.mjs",
-      "sha256": "7b038dd71ed501b75ab95a84297d883487a31484fc862a795e870d582f90f3e5",
+      "sha256": "8b0c3109c593f3743af3484f49ee91b23dfc5df181158bbd6dbf3b0950f60c8d",
       "directScriptReferences": [
         "check:hub-registry"
       ]
@@ -525,7 +558,7 @@
     },
     {
       "path": "scripts/check-i18n-parity.mjs",
-      "sha256": "ea3894fc70bbc20b7cacf4b279e113e6a2b7d3ab9456dbb69624d1b11d8ee29b",
+      "sha256": "fee255bda12254dd4851d96d216d11e80aa1f49f445c5c545e0c61feda52d866",
       "directScriptReferences": [
         "check:i18n-parity"
       ]
@@ -544,14 +577,14 @@
     },
     {
       "path": "scripts/check-lane-registrations.mjs",
-      "sha256": "15965af72ec60c4f731148c86c90d5233ffa7b283c01217678afa6e0a018ba4c",
+      "sha256": "22c864aca15262a53f9e5d984ea439aed02ce5147bcfb7cc3ca5512ee2dd4957",
       "directScriptReferences": [
         "check:lane-registrations"
       ]
     },
     {
       "path": "scripts/check-logical-direction.mjs",
-      "sha256": "1f776d2b79e2aabc55be8caf5a11c4ee2fe7e2e5e6d417ba2e3e5b9f9735c2b5",
+      "sha256": "6d5f7d6bb7cf6c5eabc0c49527f7edf8f9581508874914b274f8308947cf3760",
       "directScriptReferences": [
         "check:direction"
       ]
@@ -586,28 +619,28 @@
     },
     {
       "path": "scripts/check-motion-adoption.mjs",
-      "sha256": "f0987af9779b3b1aa42546583c7a81c7099ccdbb9d7b7e9cecb4f7d10d672e79",
+      "sha256": "f9da467fffe82ac6f95e38ab89fd9cf42d55e5462c4b248c1b64523f76626842",
       "directScriptReferences": [
         "check:motion"
       ]
     },
     {
       "path": "scripts/check-motion-numbers.mjs",
-      "sha256": "fce2ac797b5fa485a1790258463cd2f258efae9355c277d72590d4507c62a8a5",
+      "sha256": "f8ce17efddecf6700e02b4986e0fc53a913aefea545ae187023a3e38b7eb321c",
       "directScriptReferences": [
         "check:motion-numbers"
       ]
     },
     {
       "path": "scripts/check-mount-count.mjs",
-      "sha256": "5155b49587e9e6f4f70f645d99d8d9e89e3a463c07542c0443df2b1849458069",
+      "sha256": "3374bd50c158d61c7ec19a310ed832957f669f36e9f642b75b1ff5009c998754",
       "directScriptReferences": [
         "check:mounts"
       ]
     },
     {
       "path": "scripts/check-number-formatting.mjs",
-      "sha256": "0b7969731e6719a2aed28055e73484c3f0649941dbecaa4c6482ff42e0b7e442",
+      "sha256": "7311d7f24392bf109bbb855a445b7eda3d7544cf2cb8df334ccdc057236c9203",
       "directScriptReferences": [
         "check:numbers"
       ]
@@ -621,7 +654,7 @@
     },
     {
       "path": "scripts/check-perf-budget.mjs",
-      "sha256": "bf0499192a0b18171a326f58c8d662fc8ad6035472ac7fe0255b8f42ad887c3d",
+      "sha256": "af009284471b47995a43256711d9a1c74823c1bd800f6e5aa5fea5f720386069",
       "directScriptReferences": [
         "check:perf"
       ]
@@ -635,7 +668,7 @@
     },
     {
       "path": "scripts/check-plural-args.mjs",
-      "sha256": "fe0a85e257029d57c73ac4fc72e07d1a134fc29d7ad8eb4f74634da61e7e8a95",
+      "sha256": "eb6f174a23c5d831374fb646544cc7abe50e4a70f4a948489c6c420075943628",
       "directScriptReferences": [
         "check:plural-args"
       ]
@@ -649,7 +682,7 @@
     },
     {
       "path": "scripts/check-plural-forms.mjs",
-      "sha256": "d8a078c5017e248ae837bfbd233c450cafb488cc17be5e57138d967bfee0b573",
+      "sha256": "6f22e190345a8a35815f9e1b50ef916a16aff6e970ffd7811d4171d3045b700f",
       "directScriptReferences": [
         "check:plural"
       ]
@@ -671,14 +704,14 @@
     },
     {
       "path": "scripts/check-render-manifest.mjs",
-      "sha256": "542ff87ae4b6a7e00158a67a301ec5020436b86cd597af8056f9ad8792f12db5",
+      "sha256": "9770d3917ef76a0514290eea53d7e9c238301e72128e934cb110f2ed113def79",
       "directScriptReferences": [
         "check:render-manifest"
       ]
     },
     {
       "path": "scripts/check-route-bytes.mjs",
-      "sha256": "54ca2a8a15db66feb3bb0f3920e6d71f41628ce5896a6e98128e4f39e552320d",
+      "sha256": "36d8701412da733c2827c8a7ced9945704188a07bb706bc4ab794e85319f6e5e",
       "directScriptReferences": [
         "check:route-bytes"
       ]
@@ -718,7 +751,7 @@
     },
     {
       "path": "scripts/check-source-literals.mjs",
-      "sha256": "cc53b30f2d63fed72c18b592ea5a5322a8d6ba690c5c352b789d220a250c648d",
+      "sha256": "c459bf557555db8a3bfaa581698740ae46860404d11e601e189ab3efc55a1cc0",
       "directScriptReferences": [
         "check:source-literals"
       ]
@@ -746,9 +779,16 @@
     },
     {
       "path": "scripts/check-surface-lanes.mjs",
-      "sha256": "311ea9904f40995664f2120fa03505fc8d691921e2852d7137424092303347ff",
+      "sha256": "624129b91e5d40b2d1b512a8e61ef9fb4ddb5239e4c41933bfb2d12183db3933",
       "directScriptReferences": [
         "check:surface-lanes"
+      ]
+    },
+    {
+      "path": "scripts/check-test-collection.mjs",
+      "sha256": "7a6779ea9eb5e4e32d7d5d8914f37a54d752314b9704f83df014c60c0bdaf60a",
+      "directScriptReferences": [
+        "test:e2e"
       ]
     },
     {
@@ -765,14 +805,14 @@
     },
     {
       "path": "scripts/check-touch-targets.mjs",
-      "sha256": "a706e866b765ba3a07233ddb4a8afe9049815fc6f4f3050158ab161b444b2dd7",
+      "sha256": "3c46ba8935ded45b1c7e4e0a39aa0623975dc180b23a300d203c5e023571a102",
       "directScriptReferences": [
         "check:touch-targets"
       ]
     },
     {
       "path": "scripts/check-translator-construction.mjs",
-      "sha256": "0c6bd6c3de200906d73bbb219baab81149b81d8f83db6b5deb892325cfa40640",
+      "sha256": "27e8655eedc62fefacf87a1ca34a8b5b799c17997422b59ff681f13c7ec3e61a",
       "directScriptReferences": [
         "check:translators"
       ]
@@ -789,6 +829,13 @@
       "sha256": "12b1c5be99f08acf4f6e2bff3bb3fd2a435f0137502e0281e7f5e1c26090963c",
       "directScriptReferences": [
         "check:unrun-tests"
+      ]
+    },
+    {
+      "path": "scripts/check-unused-ratchet.mjs",
+      "sha256": "53f574b65fc778c928c916773303b1307fc075b0daeae2b5d91554bb40d6f60d",
+      "directScriptReferences": [
+        "check:unused"
       ]
     },
     {
@@ -1114,6 +1161,30 @@
       ]
     },
     {
+      "name": "check:extensionless-imports",
+      "command": "node scripts/check-extensionless-imports.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:extensionless-imports:test",
+      "command": "node --test scripts/check-extensionless-imports.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "check:gate-map",
       "command": "node scripts/gate-map.mjs",
       "groups": [
@@ -1332,9 +1403,14 @@
     {
       "name": "check:migration-ids",
       "command": "tsx scripts/check-migration-registry-ids.ts",
-      "groups": [],
+      "groups": [
+        "members"
+      ],
       "exclusionReason": null,
-      "workflowReferences": []
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
     },
     {
       "name": "check:migration-order",
@@ -1434,10 +1510,15 @@
     },
     {
       "name": "check:plan-shape",
-      "command": "node --test scripts/check-plan-shape.test.mjs",
-      "groups": [],
+      "command": "node --test scripts/check-plan-shape.test.mjs scripts/check-esbuild-parses.test.mjs",
+      "groups": [
+        "members"
+      ],
       "exclusionReason": null,
-      "workflowReferences": []
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
     },
     {
       "name": "check:platform-mobile",
@@ -1584,6 +1665,18 @@
       ]
     },
     {
+      "name": "check:schema-ddl",
+      "command": "tsx scripts/gen-schema-ddl-snapshot.ts --check",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "check:scope-order",
       "command": "node scripts/check-scope-order.mjs",
       "groups": [
@@ -1692,8 +1785,44 @@
       ]
     },
     {
+      "name": "check:surface-catalogs",
+      "command": "tsx scripts/gen-surface-catalogs.mjs --check",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:surface-lane-manifests",
+      "command": "node scripts/web-vitest.mjs tests/surface-lane-manifests.test.ts",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "check:surface-lanes",
       "command": "tsx scripts/check-surface-lanes.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:surface-manifests",
+      "command": "tsx scripts/gen-surface-manifests.mjs --check",
       "groups": [
         "members"
       ],
@@ -1729,7 +1858,7 @@
     },
     {
       "name": "check:tooling",
-      "command": "node --test scripts/ui-shard-plan.test.mjs scripts/check-bundle-budget.test.mjs scripts/hub-worker-lazy-registry.test.mjs scripts/check-prerender-raw-keys.test.mjs scripts/check-jsx-entities.test.mjs scripts/check-handler-reachability.test.mjs scripts/check-stray-python.test.mjs scripts/check-spec-honesty.test.mjs scripts/check-test-hygiene.test.mjs scripts/check-supply-chain.test.mjs scripts/check-backfill-verification.test.mjs scripts/check-logical-direction.test.mjs scripts/run-checks.test.mjs scripts/check-duplicate-exports.test.mjs scripts/check-duplicate-keys.test.mjs scripts/check-duplicate-bindings.test.mjs scripts/check-export-ambiguity.test.mjs scripts/check-barrel-imports.test.mjs scripts/module-callers.test.mjs scripts/i18n-placeholders.test.mjs scripts/check-i18n-namespaces.test.mjs scripts/new-locale.test.mjs scripts/perf/compare.test.mjs scripts/lib/quarantine-rules.test.mjs scripts/lib/flake-report.test.mjs scripts/lib/migration-collisions.test.mjs scripts/route-bytes-domains.test.mjs scripts/check-motion-numbers.test.mjs scripts/format-check-changed.test.mjs scripts/check-plural-args.test.mjs scripts/check-plural-calls.test.mjs scripts/gates-fail-on-findings.test.mjs scripts/gates-need-their-tools.test.mjs scripts/check-scope-order.test.mjs scripts/check-commit-identity.test.mjs scripts/check-copy-literals.test.mjs scripts/check-source-literals.test.mjs scripts/check-jsx-scope.test.mjs scripts/check-number-formatting.test.mjs scripts/check-package-scripts.test.mjs scripts/check-unrun-tests.test.mjs scripts/check-workflow-routing.test.mjs scripts/cross-branch-collisions.test.mjs scripts/motion-notes-bundle.test.mjs scripts/run-node-tests.test.mjs scripts/static-check-verdict.test.mjs scripts/check-aria-labels.test.mjs scripts/ux-shots.test.mjs scripts/typecheck-closure.test.mjs scripts/project-partition-tsc.test.mjs scripts/check.test.mjs scripts/tsc-native.test.mjs scripts/check-surface-lanes.test.mjs scripts/check-workflow-shape.test.mjs scripts/check-plan-shape.test.mjs",
+      "command": "node --test scripts/ui-shard-plan.test.mjs scripts/check-bundle-budget.test.mjs scripts/hub-worker-lazy-registry.test.mjs scripts/check-prerender-raw-keys.test.mjs scripts/check-jsx-entities.test.mjs scripts/check-handler-reachability.test.mjs scripts/check-stray-python.test.mjs scripts/check-spec-honesty.test.mjs scripts/check-test-hygiene.test.mjs scripts/check-test-collection.test.mjs scripts/check-supply-chain.test.mjs scripts/check-backfill-verification.test.mjs scripts/check-logical-direction.test.mjs scripts/run-checks.test.mjs scripts/check-duplicate-exports.test.mjs scripts/check-duplicate-keys.test.mjs scripts/check-duplicate-bindings.test.mjs scripts/check-export-ambiguity.test.mjs scripts/check-barrel-imports.test.mjs scripts/module-callers.test.mjs scripts/i18n-placeholders.test.mjs scripts/check-i18n-namespaces.test.mjs scripts/new-locale.test.mjs scripts/perf/compare.test.mjs scripts/lib/quarantine-rules.test.mjs scripts/lib/flake-report.test.mjs scripts/lib/migration-collisions.test.mjs scripts/route-bytes-domains.test.mjs scripts/check-motion-numbers.test.mjs scripts/format-check-changed.test.mjs scripts/check-plural-args.test.mjs scripts/check-plural-calls.test.mjs scripts/gates-fail-on-findings.test.mjs scripts/gates-need-their-tools.test.mjs scripts/check-scope-order.test.mjs scripts/check-commit-identity.test.mjs scripts/check-copy-literals.test.mjs scripts/check-source-literals.test.mjs scripts/check-jsx-scope.test.mjs scripts/check-number-formatting.test.mjs scripts/check-package-scripts.test.mjs scripts/check-unrun-tests.test.mjs scripts/check-workflow-routing.test.mjs scripts/cross-branch-collisions.test.mjs scripts/motion-notes-bundle.test.mjs scripts/run-node-tests.test.mjs scripts/static-check-verdict.test.mjs scripts/check-aria-labels.test.mjs scripts/ux-shots.test.mjs scripts/typecheck-closure.test.mjs scripts/project-partition-tsc.test.mjs scripts/check.test.mjs scripts/tsc-native.test.mjs scripts/check-surface-lanes.test.mjs scripts/check-workflow-shape.test.mjs scripts/check-plan-shape.test.mjs scripts/lib/baseline-slack.test.mjs scripts/check-arabic-quality.test.mjs scripts/surface-lane-keys.test.mjs scripts/route-smoke/run.test.mjs scripts/lib/migration-file-ids.test.mjs scripts/opaque-document-init.test.mjs scripts/check-unused-ratchet.test.mjs scripts/land.test.mjs scripts/spec-13-manifest-coverage.test.mjs",
       "groups": [
         "members"
       ],
@@ -1742,6 +1871,18 @@
     {
       "name": "check:touch-targets",
       "command": "tsx scripts/check-touch-targets.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:touch-targets:test",
+      "command": "tsx --test scripts/check-touch-targets.test.mjs",
       "groups": [
         "members"
       ],
@@ -1801,7 +1942,7 @@
     },
     {
       "name": "check:unused",
-      "command": "knip --production",
+      "command": "node scripts/check-unused-ratchet.mjs",
       "groups": [
         "members"
       ],
@@ -1826,6 +1967,30 @@
     {
       "name": "check:upsert-scope:test",
       "command": "node --test scripts/check-upsert-scope.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:vendored",
+      "command": "node scripts/gen-vendored-index.mjs --check",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:vendored:test",
+      "command": "node --test scripts/gen-vendored-index.test.mjs",
       "groups": [
         "members"
       ],
@@ -1862,9 +2027,14 @@
     {
       "name": "check:workflow-shape",
       "command": "node scripts/check-workflow-shape.mjs",
-      "groups": [],
+      "groups": [
+        "members"
+      ],
       "exclusionReason": null,
-      "workflowReferences": []
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
     },
     {
       "name": "ci:changes:test",
@@ -1881,6 +2051,18 @@
     {
       "name": "test:conflict-markers",
       "command": "node --test scripts/check-conflict-markers.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "test:perf-budget",
+      "command": "node --test scripts/check-perf-budget.test.mjs",
       "groups": [
         "members"
       ],

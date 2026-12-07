@@ -9,12 +9,16 @@
  * The copy is English here. The screen that offers the download is in both languages; this file is
  * the record itself, and a later sender would have to add a locale before it posts one.
  */
-import { deletionAuditFor, deletionPlanFor, currentDeletionRequest } from '@learning-hub/db'
+import {
+  deletionAuditFor,
+  deletionPlanFor,
+  currentDeletionRequest,
+} from '@learning-hub/db/repos/account-deletion'
 import { deletionConfirmation, scheduledRecordLine } from '@learning-hub/core/deletion/confirm'
 import { deletionPlan } from '@learning-hub/core/deletion/registry'
-import { DELETION_INVENTORY } from '@learning-hub/db'
+import { DELETION_INVENTORY } from '@learning-hub/db/deletion-inventory'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 function download(body: string, filename: string): Response {
   return new Response(body, {
@@ -29,6 +33,7 @@ function download(body: string, filename: string): Response {
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
 
   const audit = deletionAuditFor(principal.actorId)
   if (audit) {

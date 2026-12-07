@@ -10,7 +10,7 @@ import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface CategoryScore {
   categoryId: string | null
@@ -68,7 +68,7 @@ export function WeightsLine({ view, locale }: { view: GradebookView; locale?: st
 }
 
 const input =
-  'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur'
+  'w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur'
 
 export function CourseGradebookPanel({
   courseId,
@@ -239,7 +239,7 @@ export function CourseGradebookPanel({
               {view.total.categories.map((score) => (
                 <li
                   key={score.categoryId ?? 'none'}
-                  className="rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs"
+                  className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-2 text-xs"
                 >
                   {score.label} ·{' '}
                   <bdi dir="ltr">

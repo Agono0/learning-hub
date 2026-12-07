@@ -15,13 +15,13 @@
  * (the /s and /f renderers do not reference them; the in-app review and deck
  * pages are the only callers).
  */
-import { getImage } from '@learning-hub/db'
+import { getImage } from '@learning-hub/db/repos/images'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { getImageStore } from '@/server/storage'
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const row = getImage(Number(id))
   if (!row) return new Response('not found', { status: 404 })

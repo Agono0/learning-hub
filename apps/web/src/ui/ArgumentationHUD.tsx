@@ -93,7 +93,7 @@ export function ArgumentationHUD({
         {/* Primary Metrics Grid */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {/* 1. Epistemic Rigor Score (ERS) */}
-          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
+          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-2">
             <div className="flex items-center justify-between text-xs text-secondary">
               <span className="font-medium flex items-center gap-1">
                 <Sparkles className="h-3.5 w-3.5 text-(--hub-primary,#2563eb)" />
@@ -108,7 +108,7 @@ export function ArgumentationHUD({
           </div>
 
           {/* 2. CER Completeness Score (CCS) */}
-          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
+          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-2">
             <div className="flex items-center justify-between text-xs text-secondary">
               <span className="font-medium flex items-center gap-1">
                 <FileCheck className="h-3.5 w-3.5 text-(--hub-accent,#8b5cf6)" />
@@ -123,7 +123,7 @@ export function ArgumentationHUD({
           </div>
 
           {/* 3. Evidence Quality Index (EQI) */}
-          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
+          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-2">
             <div className="flex items-center justify-between text-xs text-secondary">
               <span className="font-medium flex items-center gap-1">
                 <Target className="h-3.5 w-3.5 text-(--hub-success,#10b981)" />
@@ -141,7 +141,7 @@ export function ArgumentationHUD({
           </div>
 
           {/* 4. Reasoning Depth Index (RDI) */}
-          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
+          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-2">
             <div className="flex items-center justify-between text-xs text-secondary">
               <span className="font-medium flex items-center gap-1">
                 <Flame className="h-3.5 w-3.5 text-(--hub-warning,#f59e0b)" />
@@ -156,7 +156,7 @@ export function ArgumentationHUD({
           </div>
 
           {/* 5. Evidence Side Fit (DIA-903) */}
-          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
+          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-2">
             <div className="flex items-center justify-between text-xs text-secondary">
               <span className="font-medium flex items-center gap-1">
                 <Scale className="h-3.5 w-3.5 text-(--hub-primary,#2563eb)" />
@@ -175,7 +175,7 @@ export function ArgumentationHUD({
         </div>
 
         {/* Toulmin Argument Pattern (TAP) Level Stepper */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3">
+        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3">
           <div className="text-11 font-medium text-secondary mb-2 flex items-center justify-between">
             <span>{t('s54.argumentation.tap-hierarchy')}</span>
             <span className="text-strong font-semibold">

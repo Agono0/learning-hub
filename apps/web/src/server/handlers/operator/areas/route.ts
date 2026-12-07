@@ -15,14 +15,14 @@
 import { z } from 'zod'
 import { operatorAreas } from '@learning-hub/core/operator/areas'
 import type { BackupRun } from '@learning-hub/core/admin/backups'
-import { getWorkspaceSettings } from '@learning-hub/db'
+import { getWorkspaceSettings } from '@learning-hub/db/repos/workspace-admin'
 import {
   recordBackupRunCompletion,
   recordRestoreDrillCompletion,
   writeWorkspaceRetentionSettings,
 } from '@/server/operator-area-state'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal, requireSeat } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal, requireSeat } from '@/lib/auth'
 
 const noStore = { 'cache-control': 'no-store' }
 
@@ -48,6 +48,7 @@ function backupRuns(workspaceId: string): BackupRun[] {
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const { workspaceId } = readQuery(req, querySchema)
   requireSeat(principal, workspaceId)
   const lastDrillAt = setting(workspaceId, 'admin.lastDrillAt')
@@ -102,6 +103,7 @@ const eventSchema = z.discriminatedUnion('kind', [
  */
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const body = await readJson(req, eventSchema)
   requirePrincipal(req, { workspaceId: body.workspaceId })
   if (body.kind === 'backup-run-completed') {

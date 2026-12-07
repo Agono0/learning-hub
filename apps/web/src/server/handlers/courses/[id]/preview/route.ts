@@ -12,7 +12,8 @@
  * A course whose spec fails validation is not previewed: the owner sees the validation error instead.
  */
 import { eq } from 'drizzle-orm'
-import { getDb, courses } from '@learning-hub/db'
+import { getDb } from '@learning-hub/db/client'
+import { courses } from '@learning-hub/db/schema/04-curriculum'
 import { buildCoursePreview, type PreviewInput } from '@learning-hub/core/course-path'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -39,7 +40,7 @@ function completionRuleOf(spec: {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  await requirePrincipal(req)
+  await requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const db = getDb()
   const row = db.select().from(courses).where(eq(courses.slug, id)).get()

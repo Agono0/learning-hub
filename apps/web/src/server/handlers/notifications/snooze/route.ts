@@ -7,15 +7,16 @@
 import { z } from 'zod'
 import { DND_PRESETS } from '@learning-hub/core/notification-center'
 import { getNotificationPrefsQuietEnd } from '@learning-hub/core/notification-center/gate'
-import { isValidZone, snoozeUntil } from '@learning-hub/core'
+import { snoozeUntil } from '@learning-hub/core/notification-center/gate'
+import { isValidZone } from '@learning-hub/core/time-prefs/zone'
+import { getNotificationPrefs } from '@learning-hub/db/repos/notification-center'
 import {
   addSnooze,
   cancelSnooze,
-  getNotificationPrefs,
   listDueSnoozes,
   listPendingSnoozes,
   markSnoozeRedelivered,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/notification-snoozes'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -30,7 +31,7 @@ const addSchema = z.object({
 const idSchema = z.object({ id: z.number().int().positive() })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const now = new Date()
   return Response.json({
     ok: true,
@@ -40,7 +41,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, addSchema)
   if (!isValidZone(body.zone)) throw new ApiError(400, 'Unknown time zone')
   const prefs = getNotificationPrefs()
@@ -51,13 +52,13 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await readJson(req, idSchema)
   return Response.json({ ok: markSnoozeRedelivered(id, new Date()) })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const id = Number(new URL(req.url).searchParams.get('id'))
   if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'id is required')
   return Response.json({ ok: cancelSnooze(id, new Date()), snoozes: listPendingSnoozes() })

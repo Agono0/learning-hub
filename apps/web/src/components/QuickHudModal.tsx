@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useEffect, useState, useRef } from 'react'
 import {
   Brain,
@@ -23,7 +24,8 @@ import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/s
 import { IconButton } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--a16-capture-quick'
+import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
 
 export type HudStyle = 'spotlight' | 'tray' | 'palette'
 
@@ -330,7 +332,7 @@ export function QuickHudModal() {
                 )
               }
               title={`Switch presentation style (Current: ${hudStyle})`}
-              className="flex items-center gap-1 rounded px-2 py-0.5 hover:bg-neutral-100 hover:text-strong dark:hover:bg-(--hub-panel-2)"
+              className="flex items-center gap-1 rounded px-2 py-0.5 hover:bg-neutral-100 hover:text-strong dark:hover:bg-(--hub-panel-2) h-6 [@media(pointer:coarse)]:min-h-11"
             >
               <Layout className="h-3 w-3" />
               <span className="capitalize text-11">{hudStyle}</span>
@@ -496,7 +498,7 @@ export function QuickHudModal() {
                       dictating
                         ? 'border-neutral-300 bg-neutral-100 text-strong dark:border-(--hub-border) dark:bg-(--hub-panel-2)'
                         : 'border-neutral-300 text-secondary hover:text-strong dark:border-(--hub-border)'
-                    }`}
+                    } h-6 [@media(pointer:coarse)]:min-h-11`}
                   >
                     {dictating ? (
                       <span
@@ -593,7 +595,7 @@ export function QuickHudModal() {
                       <div className="flex justify-between items-center text-faint">
                         <span className="font-medium text-strong">{m.front}</span>
                         <span className="rounded bg-indigo-600/10 px-1.5 py-0.5 text-10 text-ac-text font-mono">
-                          {Math.round(m.score * 100)}% match
+                          {formatAppPercent(m.score)} match
                         </span>
                       </div>
                       <div className="text-faint">{m.back}</div>

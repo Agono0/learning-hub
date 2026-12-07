@@ -6,6 +6,7 @@
  * in both interface languages, so their copy lives here and nowhere else.
  */
 export const en: Record<string, string> = {
+  'c6.platform.runtime': 'Platform runtime',
   'c6.digest.title': 'Weekly digest',
   'c6.digest.subtitle':
     'What this week’s summary says, who it goes to, and what happened to last week’s.',
@@ -69,12 +70,6 @@ export const en: Record<string, string> = {
   'c6.server.more': 'Open the full server surface',
   'c6.server.areas':
     '{areas, plural, one {# route area} other {# route areas}}, {shadows, plural, =0 {no shadows} one {# shadow} other {# shadows}}',
-  'c6.server.guard': 'Guard ladder',
-  'c6.server.guard.allow': 'allow',
-  'c6.server.routes': 'System routes',
-  'c6.server.routes.tier': 'auth',
-  'c6.server.manifest':
-    '{count, plural, one {# route} other {# routes}} in the manifest, {matcher, plural, =0 {no matcher routes} one {# matcher route} other {# matcher routes}}',
   'c6.server.duplicates': 'Duplicate keys: {count}',
   'c6.server.composition': 'Composition root: {line}',
   'c6.server.parity':
@@ -82,5 +77,4 @@ export const en: Record<string, string> = {
   'c6.server.policy':
     'Managed policy: {keys, plural, one {# key} other {# keys}}, update channel {channel}, install allowed {install}',
   'c6.server.db': 'Database: {path}',
-  'c6.server.health': 'Liveness payload is exactly {ok}',
 }

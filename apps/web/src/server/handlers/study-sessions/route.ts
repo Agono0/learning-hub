@@ -13,7 +13,7 @@
  * The planner block comes from the caller: this lane does not own the block table.
  */
 import { z } from 'zod'
-import { studySessionsRepo } from '@learning-hub/db'
+import * as studySessionsRepo from '@learning-hub/db/repos/study-sessions'
 import { correctedMinutes } from '@learning-hub/core/study-session/corrections'
 import { decideStart } from '@learning-hub/core/study-session/start'
 import { readJson, readQuery, withRoute } from '@/lib/api'
@@ -45,7 +45,7 @@ const listSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, startSchema)
   const open = body.block ? studySessionsRepo.findOpenForBlock(body.block.id) : undefined
   const decision = decideStart({ ...body, openSessionForBlock: open ? { id: open.id } : null })
@@ -67,7 +67,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, listSchema)
   const sessions = studySessionsRepo.listSessions({ fromIso: q.from, toIso: q.to })
   return Response.json({

@@ -1,5 +1,7 @@
 export const ar: Record<string, string> = {
+  'publish.privateCountNone': 'لا توجد كتل محدَّدة كخاصة',
   'publish.open': 'نشر',
+  'publish.shareFirst': 'شارك أولًا',
   'publish.title': 'النشر على الويب',
   'publish.close': 'إغلاق',
   'publish.loading': 'جارٍ تحميل إعدادات النشر',
@@ -42,9 +44,6 @@ export const ar: Record<string, string> = {
   'publish.refusal.link_not_public':
     'شغّل "أي شخص يملك الرابط" في المشاركة أولًا. فالنشر يحتاج حق مشاركة الصفحة.',
   'publish.refusal.page_locked': 'هذه الصفحة مقفلة. افتحها لتتمكن من نشرها.',
-  'publish.refusal.children_choice_required': 'اختر هل تُنشر الصفحات الداخلية معها أم لا.',
-  'publish.refusal.not_published': 'هذه الصفحة غير منشورة.',
-  'publish.refusal.invalid_expiry': 'هذا التاريخ في الماضي. اختر تاريخًا لاحقًا.',
   'publish.reader.empty': 'لا شيء في هذه الصفحة عام بعد.',
   'publish.reader.children': 'الصفحات الداخلية',
   'publish.reader.gone': 'هذه الصفحة غير متاحة',

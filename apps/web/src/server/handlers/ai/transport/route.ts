@@ -13,7 +13,12 @@
  */
 import { z } from 'zod'
 import { eq, gte } from 'drizzle-orm'
-import { db, getChatSession, getIdea, getSource, journalEntries, notes } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { getChatSession } from '@learning-hub/db/repos/canvas'
+import { getIdea } from '@learning-hub/db/repos/ideas'
+import { getSource } from '@learning-hub/db/repos/reading'
+import { notes } from '@learning-hub/db/schema/01-content'
+import { journalEntries } from '@learning-hub/db/schema/05-human-systems'
 import {
   AI_FEATURES,
   brainwritePrompt,
@@ -162,7 +167,7 @@ async function buildPrompt(
  * With `feature`: the envelope + manual mode for that feature.
  */
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
   const url = new URL(req.url)
   const featureName = url.searchParams.get('feature')
   const settings = await getAISettingsFromDb()
@@ -223,7 +228,7 @@ const postSchema = z.object({
 
 /** POST — with `result`: validate a pasted reply; with `params` only: build the envelope (large payloads). */
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
   const body = await readJson(req, postSchema)
   const feature = getAIFeature(body.feature)
   if (!feature) {

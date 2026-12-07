@@ -1,4 +1,5 @@
 export const ar: Record<string, string> = {
+  'c6.platform.runtime': 'بيئة تشغيل المنصة',
   'c6.digest.title': 'الملخّص الأسبوعي',
   'c6.digest.subtitle': 'ما يقوله ملخّص هذا الأسبوع، ولمن يُرسل، وماذا حدث لملخّص الأسبوع الماضي.',
   'c6.digest.plan': 'خطة التشغيل',
@@ -58,16 +59,10 @@ export const ar: Record<string, string> = {
   'c6.server.loopback': 'هذا الربط لا يقبل الاتصال إلا من هذا الجهاز.',
   'c6.server.more': 'افتح سطح الخادم الكامل',
   'c6.server.areas': '{areas} منطقة مسارات، و{shadows} تعارض',
-  'c6.server.guard': 'سلّم الحماية',
-  'c6.server.guard.allow': 'مسموح',
-  'c6.server.routes': 'مسارات النظام',
-  'c6.server.routes.tier': 'المصادقة',
-  'c6.server.manifest': '{count} مسار في البيان، و{matcher} مسار مطابقة',
   'c6.server.duplicates': 'مفاتيح مكرّرة: {count}',
   'c6.server.composition': 'ملف التركيب: {line}',
   'c6.server.parity': 'تكافؤ المضيفين: {gaps} فجوة، و{unique} عنصر يعلنه مضيف واحد',
   'c6.server.policy':
     'السياسة المُدارة: {keys} مفتاح، قناة التحديث {channel}، التثبيت مسموح {install}',
   'c6.server.db': 'قاعدة البيانات: {path}',
-  'c6.server.health': 'حمولة الفحص الحيّ هي {ok} بالضبط',
 }

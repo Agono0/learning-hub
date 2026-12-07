@@ -7,7 +7,7 @@
  * response carries the end date so it is visible from day one (rule 2).
  */
 import { z } from 'zod'
-import { startTrial } from '@learning-hub/db'
+import { startTrial } from '@learning-hub/db/repos/plans-usage'
 import { trialLengthSeconds } from '@learning-hub/core/plans'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -23,7 +23,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const now = new Date().toISOString()
   const result = startTrial({

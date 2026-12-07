@@ -13,9 +13,14 @@ import {
   REPORT_KINDS,
   fileReport,
 } from '@learning-hub/core/share/card-reports'
-import { cardReports, db, publisherQueueForChannel, REPORT_QUEUE_PAGE_SIZE } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import {
+  publisherQueueForChannel,
+  REPORT_QUEUE_PAGE_SIZE,
+} from '@learning-hub/db/repos/card-reports'
+import { cardReports } from '@learning-hub/db/schema/20-shared-material-channels-lh-share-v2'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 const fileSchema = z.object({
   sourceKey: z.string().min(1).max(200),
@@ -28,6 +33,7 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
   // Who is reporting comes from the verified principal, never from a header or the payload: a
   // self-declared reporter would let one person file as another and silence their own scoping.
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const body = await readJson(req, fileSchema)
   const now = new Date().toISOString()
   const filed = fileReport({
@@ -59,7 +65,7 @@ function bounded(raw: string | null, fallback: number, min: number, max: number)
  */
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   // The queue is the publisher's view, so it reads a principal too.
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const url = new URL(req.url)
   const page = publisherQueueForChannel(id, {

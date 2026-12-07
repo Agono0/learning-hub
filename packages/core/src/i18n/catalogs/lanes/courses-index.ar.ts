@@ -9,7 +9,6 @@ export const ar: Record<string, string> = {
   'courses.index.createWithAi': 'أنشئ بالذكاء الاصطناعي',
   'courses.index.import': 'استيراد',
   'courses.index.starterLibrary': 'مكتبة البداية',
-  'courses.index.errorTitle': 'تعذّر تحميل الدورات',
   'courses.index.continueKicker': 'واصل التعلم',
   'courses.index.resume': 'استئناف',
   'courses.index.heroProgress':

@@ -7,7 +7,7 @@
  * has no logged run left, so the UI can say there was nothing to undo without an error state.
  */
 import { z } from 'zod'
-import { captureRulesRepo } from '@learning-hub/db'
+import * as captureRulesRepo from '@learning-hub/db/repos/capture-rules'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -16,7 +16,7 @@ const undoSchema = z.object({ ruleKey: z.string().min(1).max(64) })
 export const POST = withRoute(async (req: Request) => {
   // Undo rewrites the fields a rule's newest run touched, so it needs the same capability as
   // changing the rule itself. Without it a principal that may not edit rules could still undo them.
-  requirePrincipal(req, { capability: 'capture.rules', keySafe: true })
+  requirePrincipal(req, { capability: 'capture.rules' })
   const body = await readJson(req, undoSchema)
   const reverted = captureRulesRepo.undoRuleRun(body.ruleKey)
   return Response.json({ ok: true, reverted })

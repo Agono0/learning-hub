@@ -6,7 +6,7 @@
  * that does not exist (or sits in the trash) answers with the missing state, so a preview never
  * becomes a way to read around page permissions.
  */
-import { getStoredPage } from '@learning-hub/db'
+import { getStoredPage } from '@learning-hub/db/repos/pages'
 import { PageError } from '@learning-hub/core/pages/types'
 import {
   pagePreview,

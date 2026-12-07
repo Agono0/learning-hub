@@ -10,11 +10,21 @@ import { safeMessage } from '../errors'
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { learnerProfileSchema } from '@learning-hub/core/learner-profile/schemas'
-import { cards, courses, db, getActiveFocusLock, userSettings } from '@learning-hub/db'
-import { getAIClient, type AIProvider } from '@learning-hub/core'
+import { db } from '@learning-hub/db/client'
+import { getActiveFocusLock } from '@learning-hub/db/repos/focus-lock'
+import { cards } from '@learning-hub/db/schema/01-content'
+import { courses } from '@learning-hub/db/schema/04-curriculum'
+import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
+import { getAIClient } from '@learning-hub/core/ai/registry'
+import type { AIProvider } from '@learning-hub/core/types'
 import '@/lib/ai'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import {
+  actorPreferenceValues,
+  writeActorPreferences,
+  type ActorPreferenceKey,
+} from '@learning-hub/db/repos/actor-preferences'
 
 /** Providers accepted by the settings boundary — the full registry set. */
 const aiProviderSchema = z.enum([
@@ -117,11 +127,16 @@ async function isWorkspaceEmpty(): Promise<boolean> {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'settings.read' })
+  const principal = requirePrincipal(req, { capability: 'settings.read' })
   const [row, empty] = await Promise.all([getRow(), isWorkspaceEmpty()])
+  // These three are per-actor now (migration 749): they are read through from where
+  // /api/preferences keeps them, so this page and the shell cannot disagree about the theme. The
+  // rest of the row - the AI key above all - stays this install's own.
+  const preferences = actorPreferenceValues(principal.actorId)
   return Response.json({
     settings: {
       ...row,
+      ...preferences,
       aiApiKey: maskKey(row.aiApiKey),
       hasApiKey: Boolean(row.aiApiKey),
       aiHeaders: row.aiHeaders ? '••••' : null, // values masked; the UI keeps them unless edited
@@ -133,7 +148,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'settings.write' })
+  const principal = requirePrincipal(req, { capability: 'settings.write' })
   const body = await readJson(req, putSettingsSchema)
   // M2-21: a running Max Focus lock owns the device — settings writes are
   // refused until the session ends. GET stays readable (the client renders
@@ -177,11 +192,21 @@ export const PUT = withRoute(async (req: Request) => {
   if (body.remindersKinds !== undefined) patch.remindersKinds = body.remindersKinds
   if (body.learnerProfile !== undefined) patch.learnerProfile = body.learnerProfile
   await db.update(userSettings).set(patch).where(eq(userSettings.id, row.id))
+  // The three per-actor settings are written through to where GET reads them, so a change made on
+  // this page lands in the row the shell reads. The columns above stay written until they are
+  // dropped, which is a later PR, after the read-through has been verified in production.
+  const perActor: Partial<Record<ActorPreferenceKey, string>> = {}
+  if (body.theme !== undefined) perActor.theme = body.theme
+  if (body.hapticsEnabled !== undefined) perActor.hapticsEnabled = String(body.hapticsEnabled)
+  if (body.sidebarCollapsedGroups !== undefined)
+    perActor.sidebarCollapsedGroups = JSON.stringify(body.sidebarCollapsedGroups ?? [])
+  if (Object.keys(perActor).length > 0) writeActorPreferences(principal.actorId, perActor)
   const [updated, empty] = await Promise.all([getRow(), isWorkspaceEmpty()])
   return Response.json({
     ok: true,
     settings: {
       ...updated,
+      ...actorPreferenceValues(principal.actorId),
       aiApiKey: maskKey(updated.aiApiKey),
       hasApiKey: Boolean(updated.aiApiKey),
       aiHeaders: updated.aiHeaders ? '••••' : null,

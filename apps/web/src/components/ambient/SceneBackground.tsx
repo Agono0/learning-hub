@@ -4,9 +4,9 @@
  * Scene background layer (AMB-001, AMB-010, AMB-011).
  *
  * Renders the scene's background union and crossfades between scenes. The duration and whether
- * there is a fade at all come from the core transition rule (`transitionPlan`): 600 ms, instant
- * under reduced motion, no fade on a low battery. Pure
- * rendering: the parent owns scene selection; this component owns the fade.
+ * there is a fade at all come from the motion law (`motionDecision`, core/ambient/motion): a fade
+ * at the law's floor, shorter under reduced motion, and none at all on a hidden tab or a low
+ * battery. Pure rendering: the parent owns scene selection; this component owns the fade.
  *
  * Two kinds are gated behind the "Online scenes" opt-in (AMB-011.2, privacy
  * default off): video and youtube embeds stream from a host that receives
@@ -16,11 +16,12 @@
  * (AMB-010); until then unresolved hashes render a neutral fallback.
  */
 
+import { formatAppPercent } from '@/lib/format'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createRandom } from '@learning-hub/core/audio/prng'
 import { type SceneBackground } from '@learning-hub/core/ambient/scene'
 import { resolvePresetParams } from '@learning-hub/core/ambient/generated-presets'
-import { transitionPlan } from '@learning-hub/core/motion/transitions'
+import { MOTION_LIMITS, motionDecision } from '@learning-hub/core/ambient/motion'
 import { useStillness } from '@/motion/capability'
 import { useEmbedAllowed } from '@/lib/embed-policy'
 import { useScenePower } from './useScenePower'
@@ -28,9 +29,12 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './ambient-lane-catalogs'
 
+/** One scene crossfade. The law refuses a fade shorter than its floor, so the scene uses that. */
+const SCENE_FADE_MS = MOTION_LIMITS.fadeMinMs
+
 /** CSS gradient string for the gradient kind. */
 function gradientCss(background: Extract<SceneBackground, { kind: 'gradient' }>): string {
-  const stops = background.stops.map((s) => `${s.color} ${Math.round(s.at * 100)}%`).join(', ')
+  const stops = background.stops.map((s) => `${s.color} ${formatAppPercent(s.at)}`).join(', ')
   return `linear-gradient(${background.angleDeg}deg, ${stops})`
 }
 
@@ -46,7 +50,7 @@ function meshCss(background: Extract<SceneBackground, { kind: 'mesh' }>): {
   for (const blob of background.blobs) {
     images.push(`radial-gradient(circle, ${blob.color} 0%, transparent 70%)`)
     sizes.push(`${Math.round(blob.radius * 200)}% ${Math.round(blob.radius * 200)}%`)
-    positions.push(`${Math.round(blob.x * 100)}% ${Math.round(blob.y * 100)}%`)
+    positions.push(`${formatAppPercent(blob.x)} ${formatAppPercent(blob.y)}`)
   }
   return {
     backgroundImage: images.join(', '),
@@ -328,12 +332,18 @@ export function SceneBackgroundView({
 }) {
   const reducedMotion = useStillness()
   const power = useScenePower()
-  // One rule for a scene change. A low battery defers the fade (no fade is drawn now).
-  const plan = transitionPlan({
+  // One rule for a scene change (AMB-1101): the motion law decides whether the fade runs and for
+  // how long. Reduced motion shortens it to the law's cap; a hidden tab, or a low battery that is
+  // not charging, drops it and the new layer is drawn immediately.
+  const decision = motionDecision({
+    kind: 'fade',
+    durationMs: SCENE_FADE_MS,
     reducedMotion,
+    hidden: power.reason === 'tab-hidden',
     lowBattery: power.reason === 'low-battery',
+    animatedElements: 0,
   })
-  const fadeMs = plan.kind === 'crossfade' ? plan.durationMs : 0
+  const fadeMs = decision.animate ? decision.durationMs : 0
   const [layers, setLayers] = useState<Array<{ key: number; background: SceneBackground }>>([
     { key: 0, background },
   ])

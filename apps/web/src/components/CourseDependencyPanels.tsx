@@ -15,8 +15,7 @@ import { Panel } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { useStoredSetting } from '@/lib/settings-store'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface DeckReachCourseView {
   courseId: string

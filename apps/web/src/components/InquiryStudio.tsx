@@ -77,9 +77,6 @@ export function InquiryStudio() {
   const [selectedReaction, setSelectedReaction] = useState<AnomalousDataReaction>('theory_revision')
   const [reactionExplanation, setReactionExplanation] = useState<string>(t('s4m.inquiry.33'))
 
-  // FSRS Export Status
-  const [isExported, setIsExported] = useState<boolean>(false)
-
   // Handle Lab Switch
   const handleSelectLab = (labId: string) => {
     setSelectedLabId(labId)
@@ -91,7 +88,6 @@ export function InquiryStudio() {
     setVariableSettings(initial)
     setTrials([])
     setAnomalousSubmissions([])
-    setIsExported(false)
     setActiveTab('hypothesis_design')
   }
 
@@ -165,7 +161,7 @@ export function InquiryStudio() {
           <select
             value={selectedLabId}
             onChange={(e) => handleSelectLab(e.target.value)}
-            className="text-xs px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-strong focus:outline-none focus:ring-1 focus:ring-teal-500 font-medium"
+            className="text-xs px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-strong focus:outline-none focus:ring-1 focus:ring-teal-500 font-medium"
           >
             {labs.map((l) => (
               <option key={l.id} value={l.id}>
@@ -297,7 +293,7 @@ export function InquiryStudio() {
                 value={hypothesisText}
                 onChange={(e) => setHypothesisText(e.target.value)}
                 rows={2}
-                className="w-full text-xs p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-strong focus:outline-none focus:ring-1 focus:ring-teal-500 leading-relaxed font-sans"
+                className="w-full text-xs p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-strong focus:outline-none focus:ring-1 focus:ring-teal-500 leading-relaxed font-sans"
                 placeholder={t('s4m.inquiry.30')}
               />
               <div className="flex items-center gap-2 pt-1">
@@ -306,7 +302,7 @@ export function InquiryStudio() {
                   id="falsifyCheck"
                   checked={isFalsificationProbe}
                   onChange={(e) => setIsFalsificationProbe(e.target.checked)}
-                  className="rounded accent-(--ac-strong) cursor-pointer"
+                  className="h-6 w-6 shrink-0 cursor-pointer rounded accent-(--ac-strong) [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                 />
                 <label
                   htmlFor="falsifyCheck"
@@ -370,7 +366,7 @@ export function InquiryStudio() {
                     key={idx}
                     className={`p-4 rounded-xl border text-xs space-y-2.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       trial.votatCompliantWithPrevious
-                        ? 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
+                        ? 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg)'
                         : 'border-amber-300 dark:border-amber-900/50 bg-amber-50/20 dark:bg-amber-950/10'
                     }`}
                   >
@@ -547,7 +543,7 @@ export function InquiryStudio() {
                     className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       selectedReaction === item.key
                         ? 'border-teal-500 bg-teal-50/30 dark:bg-teal-950/20 ring-1 ring-teal-500'
-                        : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
+                        : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:border-neutral-300'
                     }`}
                   >
                     <div className="font-bold text-strong">{item.label}</div>
@@ -564,7 +560,7 @@ export function InquiryStudio() {
                 value={reactionExplanation}
                 onChange={(e) => setReactionExplanation(e.target.value)}
                 rows={3}
-                className="w-full text-xs p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-strong focus:outline-none focus:ring-1 focus:ring-teal-500 leading-relaxed font-sans"
+                className="w-full text-xs p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-strong focus:outline-none focus:ring-1 focus:ring-teal-500 leading-relaxed font-sans"
                 placeholder={t('s4m.inquiry.31')}
               />
             </div>
@@ -628,15 +624,25 @@ export function InquiryStudio() {
                     {metrics.scientificDiscoveryIndex} SDI)
                   </p>
                 </div>
-                <Button
-                  variant="primary"
-                  onClick={() => setIsExported(true)}
-                  disabled={isExported}
-                  className="text-xs px-3 py-1.5 flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white"
-                >
-                  <Download className="w-3 h-3" />
-                  {isExported ? t('s4m.deck.builtNotSaved') : 'Export to Spaced Repetition'}
-                </Button>
+                <div className="flex max-w-56 flex-col items-end gap-1">
+                  {/* Nothing is sent anywhere (#2480): this studio has no request of its own and
+                      there is no inquiry export endpoint, so the button used to flip its own label
+                      to "Deck Synchronized" and claim a sync that never happened. It stays off and
+                      says why until there is something behind it. */}
+                  <Button
+                    variant="primary"
+                    disabled
+                    aria-describedby="inquiry-export-note"
+                    className="text-xs px-3 py-1.5 flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white"
+                  >
+                    <Download className="w-3 h-3" />
+                    Export to Spaced Repetition
+                  </Button>
+                  <p id="inquiry-export-note" className="text-10 text-secondary text-end">
+                    Not available yet: nothing here reaches the review decks, so this stays off
+                    rather than claiming a sync.
+                  </p>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">

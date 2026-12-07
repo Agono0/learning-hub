@@ -32,7 +32,7 @@ import {
   getMaxFocusPinAttempts,
   recordMaxFocusPinFailure,
   requestMaxFocusEarlyExit,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/focus-lock'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -62,7 +62,7 @@ function pinLockInfo(sessionId: number): { lockedOut: boolean; retryAfterSec: nu
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, focusExitActionSchema)
 
   try {

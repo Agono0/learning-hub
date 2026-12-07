@@ -6,7 +6,7 @@
  * result the first one wrote, because an ended event's numbers are final.
  */
 import { z } from 'zod'
-import { endPartyRaid, getEventResult } from '@learning-hub/db'
+import { endPartyRaid, getEventResult } from '@learning-hub/db/repos/party-raids'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -19,7 +19,7 @@ const bodySchema = z.object({
 const EMPTY_BODY: z.infer<typeof bodySchema> = {}
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const body = await readJson(req, bodySchema).catch(() => EMPTY_BODY)
   const ended = endPartyRaid(id, {

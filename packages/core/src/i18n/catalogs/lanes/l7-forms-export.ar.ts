@@ -21,7 +21,6 @@ export const ar: Record<string, string> = {
   'l7.sites.rotate': 'رابط جديد',
   'l7.sites.rotate.warn': 'الرابط القديم يتوقف عن العمل، والروابط التي شاركتها ستتعطل.',
   'l7.sites.link.copy': 'انسخ الرابط',
-  'l7.sites.link.copied': 'تم نسخ الرابط',
   'l7.sites.mode.label': 'من يمكنه التفاعل',
   'l7.sites.mode.view': 'قراءة فقط',
   'l7.sites.mode.play': 'تجربة: التفاعل لا يُحفظ',
@@ -57,7 +56,6 @@ export const ar: Record<string, string> = {
   'l7.sites.stale': 'قديم',
   'l7.sites.delete.title': 'حذف هذا الموقع؟',
   'l7.sites.delete.body': 'العنوان يتوقف عن العمل وشجرة الصفحات تبقى في مساحة العمل.',
-  'l7.sites.public.title': 'صفحة منشورة',
   'l7.sites.not.found': 'هذه الصفحة غير متاحة.',
   'l7.sites.print': 'طباعة',
   'l7.sites.save': 'حفظ للقراءة دون اتصال',
@@ -72,7 +70,6 @@ export const ar: Record<string, string> = {
   'l7.sites.databases.hint':
     'قاعدة بيانات في صفحة منشورة تعرض طريقة عرض واحدة، وبالأعمدة التي تحددها فقط. العمود غير المحدد لا يُرسل إلى القارئ أبدًا. العرض مباشر: تظهر تعديلات صفوفه على الموقع فورًا.',
   'l7.sites.databases.view': 'طريقة العرض',
-  'l7.sites.databases.columns': 'الأعمدة',
   'l7.sites.databases.publish': 'انشر هذا الجدول',
   'l7.sites.databases.update': 'حدّث الجدول المنشور',
   'l7.sites.databases.unpublish': 'أوقف النشر',
@@ -189,7 +186,6 @@ export const ar: Record<string, string> = {
   'l7.rules.reason.quota': 'بلغت حد التشغيل الشهري',
   'l7.rules.runs': 'آخر التشغيلات',
   'l7.rules.runs.none': 'لا توجد تشغيلات بعد',
-  'l7.rules.run.status': '{status}',
   'l7.rules.delete.title': 'حذف هذه القاعدة؟',
   'l7.rules.delete.body': 'سيُحذف سجل تشغيلها معها.',
   'l7.run.success': 'نجحت',
@@ -271,7 +267,6 @@ export const ar: Record<string, string> = {
   'l7.export.pw.label': 'كلمة المرور',
   'l7.export.pw.hint': 'عشرة أحرف على الأقل. اتركها فارغة لاستخدام كلمة مولّدة.',
   'l7.export.pw.use': 'استخدم كلمة المرور هذه',
-  'l7.export.pw.generated': 'كلمة المرور المولّدة',
   'l7.export.pw.step.title': 'اختر كلمة مرور',
   'l7.export.err.not_owner': 'مالك مساحة العمل وحده يستطيع تصدير سجل التدقيق.',
   'l7.export.err.range_too_long': 'هذه الفترة أطول من سنة. اختر فترة أقصر.',
@@ -327,7 +322,6 @@ export const ar: Record<string, string> = {
   'l7.export.bundle.pin': 'احتفظ به',
   'l7.export.bundle.unpin': 'إلغاء الاحتفاظ',
   'l7.export.bundle.download': 'تنزيل',
-  'l7.export.bundle.size': '{kb} ك.ب',
   'l7.export.bundle.owner': 'مالك مساحة العمل وحده يستطيع إجراء تصدير كامل.',
   'l7.export.bundle.pinned': 'محفوظ',
   'l7.export.err.pin_limit': 'يمكنك الاحتفاظ بثلاثة تصديرات فقط. ألغِ الاحتفاظ بأحدها أولًا.',
@@ -692,7 +686,6 @@ export const ar: Record<string, string> = {
     '{n, plural, zero {يفتح بعد أقل من ساعة} one {يفتح بعد ساعة واحدة} two {يفتح بعد ساعتين} few {يفتح بعد # ساعات} many {يفتح بعد # ساعة} other {يفتح بعد # ساعة}}',
   'l7.forms.opening.toGo.days':
     '{n, plural, zero {يفتح بعد أقل من يوم} one {يفتح بعد يوم واحد} two {يفتح بعد يومين} few {يفتح بعد # أيام} many {يفتح بعد # يومًا} other {يفتح بعد # يوم}}',
-  'l7.admin.page.title': 'إدارة مساحة العمل',
   'l7.admin.page.subtitle':
     'الأعضاء والملكية والانضمام بالدومين وحدود الخطة ومنطقة الخطر لمساحة عمل واحدة.',
   'l7.admin.page.tabs': 'أقسام الإدارة',
@@ -836,6 +829,8 @@ export const ar: Record<string, string> = {
   'l7.admin.danger.pages.empty': 'لا توجد مساحة صفحات بعد',
   'l7.admin.identity.name.label': 'اسم مساحة العمل',
   'l7.admin.identity.rename': 'إعادة تسمية مساحة العمل',
+  'l7.admin.identity.rename.save': 'احفظ الاسم',
+  'l7.admin.identity.rename.cancel': 'إلغاء',
   'l7.admin.identity.renamed': 'أُعيدت التسمية إلى {name}.',
   'l7.admin.identity.refused': 'تغيير اسم مساحة العمل يحتاج صلاحية settings.workspace.',
   'l7.admin.danger.pages.rename': 'إعادة تسمية',
@@ -995,7 +990,8 @@ export const ar: Record<string, string> = {
   'l7.forms.abuse.bursts.none': 'لا دفعات من الردود المتطابقة.',
   'l7.forms.abuse.bursts.count':
     '{count, plural, zero {لا ردود متطابقة} one {رد واحد متطابق} two {ردان متطابقان} few {# ردود متطابقة} many {# ردًّا متطابقًا} other {# رد متطابق}}',
-  'l7.forms.abuse.bursts.preview': 'عاين آخر 24 ساعة',
+  'l7.forms.abuse.bursts.preview':
+    '{hours, plural, zero {عاين آخر صفر ساعات} one {عاين آخر ساعة واحدة} two {عاين آخر ساعتين} few {عاين آخر # ساعات} many {عاين آخر # ساعة} other {عاين آخر # ساعة}}',
   'l7.forms.abuse.bursts.would':
     '{count, plural, zero {لا ردود ستُؤرشف} one {سيُؤرشف رد واحد} two {سيُؤرشف ردان} few {ستُؤرشف # ردود} many {ستُؤرشف # ردًّا} other {سيُؤرشف # رد}}. تبقى في الأرشيف ويمكن استعادتها.',
   'l7.forms.abuse.bursts.archive': 'أرشف {count}',

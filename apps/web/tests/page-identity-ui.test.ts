@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { IdentityView } from '@/components/pages/PageIdentityPanel'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { copy } from './support/copy'
 const en = createTranslator('en').t
 
 const render = (page: { id: string; icon: string | null; cover: Record<string, unknown> | null }) =>
@@ -20,7 +21,7 @@ describe('page identity view', () => {
     const html = render({ id: 'p1', icon: null, cover: null })
     expect(html).toContain('📄')
     expect(html).toContain('No icon')
-    expect(html).toContain('One emoji, up to 16 characters.')
+    expect(html).toContain(copy('identity.icon.hint', { max: 16 }))
   })
 
   it('marks the current icon as pressed', () => {

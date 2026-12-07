@@ -16,7 +16,6 @@ export const en: Record<string, string> = {
   'l7.review.meta.reps': '{count, plural, one {# recall} other {# recalls}}',
   'l7.review.meta.stability': 'stability {days} d',
   'l7.review.hypercorrection.cite': 'Butterfield & Metcalfe, {year}',
-  'l7.review.summary.insights': 'Session insights',
   'l7.review.setup.criterion': 'Retrieval criterion',
   'l7.review.setup.criterion.hint': '(correct recalls after a mistake)',
   'l7.review.setup.criterion.one': 'one verification recall',
@@ -187,8 +186,6 @@ export const en: Record<string, string> = {
   'l7.review.grade.good': 'Good',
   'l7.review.grade.easy': 'Easy',
   'l7.decks.title': 'Decks & Cards',
-  'l7.decks.loadError': "Couldn't load decks",
-  'l7.decks.retry': 'Try again',
   'l7.decks.loading': 'Loading decks',
   'l7.decks.newCard': 'New card',
   'l7.decks.aiGenerate': 'AI generate',
@@ -332,9 +329,11 @@ export const en: Record<string, string> = {
     'Suspended and buried cards are never picked. Previewing changes nothing.',
   'l7.study.empty.title': 'Choose what to study',
   'l7.study.empty.body':
-    'Pick filters and preview the cards. Nothing starts until you press Start.',
+    'Pick filters and preview the cards; the session starts from the preview.',
   'l7.study.buildError':
     'Could not build the session. If you have a very large collection, choose one deck.',
+  'l7.study.startError':
+    'Could not check the list again. The cards may have changed since the preview: preview again to see the current list.',
   'l7.study.yourSession': 'Your session',
   'l7.study.matching': '{selected} of {matched} matching',
   'l7.study.changed':

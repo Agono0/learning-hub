@@ -8,9 +8,9 @@
  * Access: requirePrincipal is the first call.
  */
 import { z } from 'zod'
-import { createOneTimeSecret } from '@learning-hub/db'
+import { createOneTimeSecret } from '@learning-hub/db/repos/one-time-secrets'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 const createSchema = z
   .object({
@@ -24,6 +24,7 @@ const createSchema = z
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const body = await readJson(req, createSchema)
   try {
     const { row, header } = createOneTimeSecret({

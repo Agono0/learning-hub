@@ -8,7 +8,11 @@
  * DELETE /api/task-templates/[id] — delete the template. The tasks it made stay exactly as they are.
  */
 import { z } from 'zod'
-import { deleteTaskTemplate, getTaskTemplate, updateTaskTemplate } from '@learning-hub/db'
+import {
+  deleteTaskTemplate,
+  getTaskTemplate,
+  updateTaskTemplate,
+} from '@learning-hub/db/repos/task-templates'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {
@@ -20,7 +24,7 @@ import {
 
 /** GET /api/task-templates/[id]. */
 export const GET = withRoute(async (req: Request, ctx: TemplateIdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const id = await templateId(ctx)
   if (id === null) return templateNotFound()
   const template = getTaskTemplate(id)
@@ -30,7 +34,7 @@ export const GET = withRoute(async (req: Request, ctx: TemplateIdContext) => {
 
 /** PATCH /api/task-templates/[id]. */
 export const PATCH = withRoute(async (req: Request, ctx: TemplateIdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await templateId(ctx)
   if (id === null) return templateNotFound()
   try {
@@ -45,7 +49,7 @@ export const PATCH = withRoute(async (req: Request, ctx: TemplateIdContext) => {
 
 /** DELETE /api/task-templates/[id]. */
 export const DELETE = withRoute(async (req: Request, ctx: TemplateIdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const id = await templateId(ctx)
   if (id === null) return templateNotFound()
   if (!deleteTaskTemplate(id)) return templateNotFound()

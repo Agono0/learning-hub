@@ -9,7 +9,7 @@
  * A note with no heading or no quote is refused with a reason instead of making an empty card.
  */
 import { z } from 'zod'
-import { literatureNoteRepo } from '@learning-hub/db'
+import * as literatureNoteRepo from '@learning-hub/db/repos/literature-note'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

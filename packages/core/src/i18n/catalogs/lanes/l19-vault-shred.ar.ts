@@ -9,7 +9,6 @@ export const ar: Record<string, string> = {
   'vault.shred.cancel': 'أبقِ الخزنة',
   'vault.shred.confirmWrong': 'هذه ليست كلمة التأكيد، فلم يُمسح شيء.',
   'vault.shred.error': 'لم يكتمل المسح. لم يُمسح شيء إذا فشلت خطوة المفتاح.',
-  'vault.shred.record': 'هذا الجهاز: أُتلف المفتاح في {at}. لا شيء هنا يثبت عدم وجود نسخة أقدم.',
   'vault.shred.serverCopy': 'احذف أيضًا النسخة المحفوظة على الخادم',
   'vault.shred.serverCopyHint':
     'متوقف افتراضيًا، لأن نسخة الخادم هي ما يفتحه جهاز آخر. هذا يحذف الأسرار التي ما زالت الخدمة تحفظها لك.',

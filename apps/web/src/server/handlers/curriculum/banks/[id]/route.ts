@@ -22,14 +22,14 @@ import {
   addBankItem,
   previewBankItemEdit,
   type BankError,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/question-banks'
 import { exerciseSchema } from '@learning-hub/core/practice'
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { routeId, type IdContext } from '../../_shared'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { visibility: 'workspace' as const, capability: 'courses.bank.manage' }
+export const access = { visibility: 'workspace' as const, capability: 'courses.staff' }
 
 const exercise = exerciseSchema as unknown as z.ZodType<Record<string, unknown>>
 
@@ -65,7 +65,7 @@ function messageFor(error: BankError): string {
 
 async function ownBank(req: Request, ctx: IdContext) {
   const id = await routeId(ctx)
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'courses.staff')
   const bank = id ? getBank(id) : null
   if (!id || !bank || bank.ownerId !== actor.actorId) throw new ApiError(404, 'Not found')
   return { id, actor, bank }
@@ -78,7 +78,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const { id, actor, bank } = await ownBank(req, ctx)
-  const body = await readCourseJson(req, bodySchema)
+  const body = await readCourseJson(req, bodySchema, 'courses.staff')
   if (body.action === 'preview') {
     const res = previewBankItemEdit(id, body.key, body.exercise)
     if (!res.ok) throw refusal(res.error)

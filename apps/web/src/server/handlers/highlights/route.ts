@@ -4,13 +4,13 @@
  * Read-only. Bulk edits live in /api/highlights/bulk.
  */
 import { countAnnotations, filterAnnotations } from '@learning-hub/core/annotations/filter'
-import { listAnnotations } from '@learning-hub/db'
+import { listAnnotations } from '@learning-hub/db/repos/annotations'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { filterFromUrl } from './query'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const filter = filterFromUrl(new URL(req.url))
   const all = listAnnotations()
   return Response.json({

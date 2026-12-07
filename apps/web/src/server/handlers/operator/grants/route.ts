@@ -22,9 +22,9 @@ import {
   openGrant,
   type Grant,
 } from '@learning-hub/core/operator/grants'
-import { listOperatorActions, recordOperatorAction } from '@learning-hub/db'
+import { listOperatorActions, recordOperatorAction } from '@learning-hub/db/repos/operator-actions'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal, requireSeat } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal, requireSeat } from '@/lib/auth'
 
 const noStore = { 'cache-control': 'no-store' }
 
@@ -73,6 +73,7 @@ function readsByGrant(workspaceId: string): Map<string, { kind: string; count: n
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const { workspaceId } = readQuery(req, querySchema)
   requireSeat(principal, workspaceId)
   const grants = grantsFromRecords(workspaceId)
@@ -93,6 +94,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const body = await readJson(req, openSchema)
   requireSeat(principal, body.workspaceId)
   const nowMs = Date.now()

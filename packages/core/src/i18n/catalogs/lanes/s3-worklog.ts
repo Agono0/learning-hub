@@ -4,6 +4,11 @@
  * catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'worklog.history.worry': 'Saved worry text',
+  'worklog.history.gratitude': 'Saved gratitude',
+  'worklog.history.wins': 'Saved small wins',
+  'worklog.history.days': 'Recorded days',
+  'worklog.history.title': 'Journal history',
   'worklog.title': 'Worklog',
   'worklog.subtitle': 'Where your tracked time actually went, day by day and task by task',
   'worklog.range.label': 'Worklog range',
@@ -21,7 +26,6 @@ export const en: Record<string, string> = {
   'worklog.perDay': 'Per day',
   'worklog.perTask': 'Per task',
   'worklog.taskFallback': 'Task {id}',
-  'worklog.sessions.label': 'Tracked sessions',
   'worklog.sessions.help':
     "Logged something twice? Delete the wrong session and the task's per-day time is recalculated.",
   'worklog.session.started': 'started {time}',

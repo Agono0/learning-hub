@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 
 /**
@@ -127,7 +128,7 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
             className="input h-9 max-w-xs text-xs"
             value={concept}
             onChange={(e) => setConcept(e.target.value)}
-            aria-label="Concept to check"
+            lang="en" aria-label="Concept to check"
           >
             <option value="">Pick a concept…</option>
             {targets.map((t) => (
@@ -185,7 +186,7 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
             .map((p) =>
               p.masteryPct == null
                 ? `${p.name} (no data)`
-                : `${p.name} ${Math.round(p.masteryPct * 100)}%`,
+                : `${p.name} ${formatAppPercent(p.masteryPct)}`,
             )
             .join(' · ')}
         </p>
@@ -271,9 +272,9 @@ export default function GraphPage() {
   })
 
   const graph = useMemo(() => {
-    const nodes = (data?.nodes ?? []).filter((n) => filters[n.kind])
+    const nodes = (Array.isArray(data?.nodes) ? data.nodes : []).filter((n) => filters[n.kind])
     const ids = new Set(nodes.map((n) => n.id))
-    const edges = (data?.edges ?? [])
+    const edges = (Array.isArray(data?.edges) ? data.edges : [])
       .filter((e) => ids.has(String(e.source)) && ids.has(String(e.target)))
       .map((e) => ({ ...e, source: String(e.source), target: String(e.target) }))
     return { nodes, links: edges }
@@ -345,7 +346,7 @@ export default function GraphPage() {
                     filters[k]
                       ? 'border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) text-strong'
                       : 'border-transparent opacity-40 text-faint'
-                  }`}
+                  } h-6 [@media(pointer:coarse)]:min-h-11`}
                   onClick={() => setFilters((f) => ({ ...f, [k]: !f[k] }))}
                 >
                   <span className="h-2 w-2 rounded-full" style={{ background: KIND_COLOR[k] }} />
@@ -528,6 +529,9 @@ export default function GraphPage() {
             <AlertDialogCancel>Keep chain</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
+              // A slow delete could be fired twice from this dialog; the mutation owns the state,
+              // so the control that starts it has to show it (issue #2347).
+              disabled={deleteEdgeMutation.isPending}
               onClick={() => {
                 if (edgeToRemove) deleteEdgeMutation.mutate(edgeToRemove.id)
               }}

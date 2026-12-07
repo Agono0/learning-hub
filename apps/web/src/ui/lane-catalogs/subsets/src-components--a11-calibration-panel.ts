@@ -14,7 +14,7 @@ registerLaneCatalogs({
     "mtc.real.drill.card": "Card {id}",
     "mtc.real.drill.none": "No confident misses in your recent reviews.",
     "mtc.real.drill.title": "Confident misses to retest",
-    "mtc.real.empty.body": "Review cards and mark how sure you were. With {min} or more rated reviews this panel shows your calibration. You have {count}.",
+    "mtc.real.empty.body": "Review cards and mark how sure you were. With {min, plural, zero {no rated reviews} one {# rated review} two {# rated reviews} few {# rated reviews} many {# rated reviews} other {# rated reviews}} or more this panel shows your calibration. You have {count, plural, zero {no reviews} one {# review} two {# reviews} few {# reviews} many {# reviews} other {# reviews}}.",
     "mtc.real.empty.title": "Not enough data yet",
     "mtc.real.error": "Could not load your calibration. Try again.",
     "mtc.real.loading": "Reading your review history",
