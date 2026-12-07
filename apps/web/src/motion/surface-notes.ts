@@ -210,6 +210,21 @@ export const SURFACE_NOTES = {
     purpose: 'static',
     note: 'The reading-text sample. It is text under the reader\'s own typesetting; any entrance would move the thing the settings are being judged on.',
   },
+  'access.header': {
+    purpose: 'explain hierarchy',
+    cue: 'content-in-place',
+    note: 'AccessOverviewView.tsx: the page heading and its subtitle rise once on arrival, so the screen reads as opening rather than appearing; the text is in the DOM at its final position from the first frame.',
+  },
+  'access.overview': {
+    purpose: 'explain hierarchy',
+    cue: 'content-in-place',
+    note: 'AccessOverviewView.tsx: the workspace rows land in sequence, once, so the eye takes them in order; each row is complete and in place when it lands, and under off the whole list is simply present.',
+  },
+  'access.powers': {
+    purpose: 'guide attention',
+    cue: 'content-in-place',
+    note: 'AccessOverviewView.tsx: the two panels below the rows arrive when they are scrolled into view, once, so nothing animates unseen above the fold.',
+  },
   'settings.readingSegmentStar': {
     purpose: 'confirm interaction',
     cue: 'pressed-state',
