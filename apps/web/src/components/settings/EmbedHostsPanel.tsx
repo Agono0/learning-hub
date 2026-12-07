@@ -11,6 +11,10 @@
  * a page, which of the two it will be. The decisions come from the core embed rules, so this screen
  * and the renderer cannot disagree.
  *
+ * A site added to this device's list is a bookmark card too: the frame origins are fixed at build
+ * time from the built-in list (`frame-src` in apps/web/next.config.ts), so nothing on this list can
+ * ever be framed (#4791). The copy says that rather than promising an embed the app cannot show.
+ *
  * The list is kept on this device. Copy is in both interface languages here because the shared
  * settings catalogs belong to another lane.
  */
@@ -47,13 +51,13 @@ const COPY = {
   en: {
     title: 'Embeds',
     intro:
-      'The sites a link can be shown from inside a frame. A link to any other site is a bookmark card.',
+      'The sites a link can be shown from inside a frame. A link to any other site is a bookmark card that opens in a new tab.',
     builtIn: 'Built-in sites',
     terms: 'Terms',
     yours: 'Sites you added on this device',
     none: 'You have not added any site.',
     noneBody:
-      'A site you add here can be shown in a frame too. Everything else stays a bookmark card.',
+      'A site you add here becomes a bookmark card that opens in a new tab, never a frame: only the built-in sites can be framed.',
     addTitle: 'Add a site',
     addUrl: 'Site address',
     addUrlHint: 'Starts with https://, for example https://example.org',
@@ -61,12 +65,14 @@ const COPY = {
     confirmHint: 'Type the host exactly, for example example.org',
     add: 'Add site',
     remove: 'Remove',
-    removeNote: 'A removed site is a bookmark card from then on.',
+    removeNote: "A removed site's links show as bookmark cards from then on.",
     testTitle: 'Check a link',
     testUrl: 'Link to check',
     testFrame: (name: string) => `This will open as a ${name} frame.`,
     testUnlisted: 'This will show as a bookmark card: the site is not on either list.',
     testNoId: 'This will show as a bookmark card: the link has nothing to embed.',
+    testListed:
+      'This will show as a bookmark card that opens in a new tab: the site is on your list, and only the built-in sites can be framed.',
     refusals: {
       'https-only': 'Only https addresses can be added.',
       'bad-host': 'That is not a site address.',
@@ -77,12 +83,13 @@ const COPY = {
   },
   ar: {
     title: 'التضمين',
-    intro: 'المواقع التي يمكن عرض رابط منها داخل إطار. أي رابط إلى موقع آخر يبقى بطاقة رابط.',
+    intro: 'المواقع التي يمكن عرض رابط منها داخل إطار. أي رابط إلى موقع آخر يبقى بطاقة رابط تُفتح في تبويب جديد.',
     builtIn: 'المواقع المدمجة',
     terms: 'الشروط',
     yours: 'المواقع التي أضفتها على هذا الجهاز',
     none: 'لم تضف أي موقع.',
-    noneBody: 'الموقع الذي تضيفه هنا يمكن عرضه داخل إطار أيضًا. وكل ما عداه يبقى بطاقة رابط.',
+    noneBody:
+      'الموقع الذي تضيفه هنا يصبح بطاقة رابط تُفتح في تبويب جديد، ولا يُعرض داخل إطار: المواقع المدمجة وحدها هي التي تُعرض داخل إطار.',
     addTitle: 'إضافة موقع',
     addUrl: 'عنوان الموقع',
     addUrlHint: 'يبدأ بـ https مثل https://example.org',
@@ -90,12 +97,14 @@ const COPY = {
     confirmHint: 'اكتب المضيف كما هو، مثل example.org',
     add: 'إضافة الموقع',
     remove: 'إزالة',
-    removeNote: 'الموقع المُزال يصبح بطاقة رابط من هذه اللحظة.',
+    removeNote: 'روابط الموقع المُزال تظهر كبطاقات رابط من هذه اللحظة.',
     testTitle: 'فحص رابط',
     testUrl: 'الرابط المراد فحصه',
     testFrame: (name: string) => `سيُفتح هذا الرابط داخل إطار ${name}.`,
     testUnlisted: 'سيظهر هذا الرابط كبطاقة رابط: الموقع ليس في أي من القائمتين.',
     testNoId: 'سيظهر هذا الرابط كبطاقة رابط: لا يوجد فيه ما يمكن تضمينه.',
+    testListed:
+      'سيظهر هذا الرابط كبطاقة رابط تُفتح في تبويب جديد: الموقع في قائمتك، والمواقع المدمجة وحدها يمكن عرضها داخل إطار.',
     refusals: {
       'https-only': 'يمكن إضافة عناوين https فقط.',
       'bad-host': 'هذا ليس عنوان موقع.',
@@ -234,7 +243,9 @@ export function EmbedHostsPanel() {
               ? words.testFrame(frameName)
               : decision.reason === 'no-id'
                 ? words.testNoId
-                : words.testUnlisted}
+                : decision.reason === 'listed-host'
+                  ? words.testListed
+                  : words.testUnlisted}
           </p>
         )}
       </section>
