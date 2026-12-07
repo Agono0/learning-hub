@@ -56,6 +56,28 @@ describe('queue', () => {
     expect(body.state).toBe('pending')
     expect((body.transitions as unknown[]).length).toBe(1)
   })
+
+  it('records the principal as the actor when the body carries no claim', async () => {
+    // The screen posts exactly this: `FileQuarantineStudio.tsx:100` sends `{ fileId, workspaceId }`
+    // and no actor id, so passing the body through left the queued transition's actor null.
+    const res = await H.queue.POST(
+      Req(url('/api/security/quarantine/queue'), post({ fileId: 'file-panel', workspaceId: 'ws-1' })),
+    )
+    expect(res.status).toBe(201)
+    const body = await readJson(res)
+    const queued = (body.transitions as { actor?: string | null }[])[0]
+    expect(queued?.actor).toBe(ownerActorId())
+  })
+
+  it('refuses a body that names another actor', async () => {
+    const res = await H.queue.POST(
+      Req(
+        url('/api/security/quarantine/queue'),
+        post({ fileId: 'file-forged', workspaceId: 'ws-1', actorId: 'someone-else' }),
+      ),
+    )
+    expect(res.status).toBe(403)
+  })
 })
 
 describe('list', () => {
