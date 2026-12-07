@@ -722,7 +722,7 @@
     },
     {
       "path": "scripts/check-route-bytes.mjs",
-      "sha256": "36d8701412da733c2827c8a7ced9945704188a07bb706bc4ab794e85319f6e5e",
+      "sha256": "770cfc5b3b8ca29cf4f4d415a20aa8fb114b192cd872f20cbcda50b0242a1367",
       "directScriptReferences": [
         "check:route-bytes"
       ]
@@ -762,7 +762,7 @@
     },
     {
       "path": "scripts/check-source-literals.mjs",
-      "sha256": "ffb5bc0f3f4dad2a691f2e80a7b06cb1b89b0ec7a954dafd98dfc038c1e6f111",
+      "sha256": "b70c26351d5dd8ed9836bc576990451bcc7260f11453b456984a205d54a83eaf",
       "directScriptReferences": [
         "check:source-literals"
       ]
@@ -806,6 +806,13 @@
       "path": "scripts/check-text-scale.mjs",
       "sha256": "c3847672eb1778308f4c0e42fd66401291bb548256a0366350e14c725af8b8ec",
       "directScriptReferences": []
+    },
+    {
+      "path": "scripts/check-tooling-shards.mjs",
+      "sha256": "1355465408f818008b32da94f9685ac61af6e06e787e39c0967bc7ce6779fa37",
+      "directScriptReferences": [
+        "check:tooling:sharded"
+      ]
     },
     {
       "path": "scripts/check-touch-targets.mjs",
@@ -1895,6 +1902,13 @@
         ".github/workflows/ci.yml",
         ".github/workflows/release-ci.yml"
       ]
+    },
+    {
+      "name": "check:tooling:sharded",
+      "command": "node scripts/check-tooling-shards.mjs",
+      "groups": [],
+      "exclusionReason": null,
+      "workflowReferences": []
     },
     {
       "name": "check:touch-targets",
