@@ -39,8 +39,11 @@ const overview = {
 let courseOverview: unknown = overview
 let refusal: Error | null = null
 
-vi.mock('@learning-hub/db', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@learning-hub/db')>()
+// The route reads `getCourseOverview` from the repo module, not the barrel, so the mock has to be on
+// the module it actually imports: mocking `@learning-hub/db` left the real lookup in place and every
+// case answered 404 for a course the fixture had defined.
+vi.mock('@learning-hub/db/repos/learning', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@learning-hub/db/repos/learning')>()
   return { ...actual, getCourseOverview: () => courseOverview }
 })
 
