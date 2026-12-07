@@ -13,7 +13,7 @@
  * passed is marked past, not deleted (rule 6).
  */
 import { z } from 'zod'
-import { savedPlanMarks } from '@learning-hub/core/exam-prep'
+import { PREP_DEFAULTS, savedPlanMarks } from '@learning-hub/core/exam-prep'
 import { getPlanAcceptance } from '@learning-hub/db/repos/exam-plan-accepts'
 import { runExamPrep } from '@learning-hub/db/repos/exam-prep'
 import { getReadinessExam } from '@learning-hub/db/repos/readiness'
@@ -29,7 +29,8 @@ import { readJson, withRoute } from '@/lib/api'
 
 const bodySchema = z.object({
   examId: z.number().int().positive(),
-  target: z.number().min(0.5).max(0.99).default(0.85),
+  // The target default belongs to the planner that uses it, so changing it there moves this.
+  target: z.number().min(0.5).max(0.99).default(PREP_DEFAULTS.targetRecall),
   perDay: z.number().int().min(0).max(100).default(30),
   minGain: z.number().min(0).max(0.5).default(0.01),
   maxReviewsPerCard: z.number().int().min(1).max(10).default(3),

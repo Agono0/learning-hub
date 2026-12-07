@@ -34,6 +34,7 @@ import {
   calculateEbbinghausSavings,
   predictRetentionAtDays,
   calibrateFSRSStability,
+  RELEARNING_DECAY_LAMBDA,
   calibrateFSRSDifficulty,
 } from '@learning-hub/core/practice'
 import {
@@ -350,12 +351,13 @@ async function postSkillsRun(req: IncomingMessage, res: ServerResponse): Promise
 }
 
 /** POST /cognitive/relearning/savings — calculates Rawson & Dunlosky Ebbinghaus savings */
-/** POST /cognitive/relearning/savings — calculates Rawson & Dunlosky Ebbinghaus savings */
 async function postRelearningSavings(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, relearningSavingsBodySchema)
   const savings = calculateEbbinghausSavings(body.initialLearningSeconds, body.relearningSeconds)
-  const retention = predictRetentionAtDays(0.1, body.daysElapsed)
-  const stability = calibrateFSRSStability(0.08)
+  // One curve for the retention and the stability beside it: both read core's decay rate, so a
+  // change to the model moves this answer instead of leaving a literal behind.
+  const retention = predictRetentionAtDays(RELEARNING_DECAY_LAMBDA, body.daysElapsed)
+  const stability = calibrateFSRSStability(RELEARNING_DECAY_LAMBDA)
   const difficulty = calibrateFSRSDifficulty(body.initialTrialsCount, 1)
   sendJson(res, 200, {
     ok: true,

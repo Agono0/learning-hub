@@ -60,7 +60,11 @@ import {
   type ReviewResult,
 } from '@learning-hub/db/review-service'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
-import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
+import {
+  deckFsrsConfigs,
+  globalFsrsConfig,
+  resolveFsrsConfig,
+} from '@learning-hub/db/repos/fsrs-config'
 import { cardEmbeddings } from '@learning-hub/db/schema/15-desktop-mobile-power-tools-m12'
 import { studyCoinLedger } from '@learning-hub/db/schema/18-3d-low-poly-world-verified-study-coin-econom'
 import type { IntervalParts } from '@learning-hub/core/fsrs'
@@ -118,17 +122,6 @@ function normalizeGradeLog(exchanges: ArenaGradeEvent[]): ArenaGradeEvent[] {
     confidence: e.confidence,
     timeMs: e.timeMs,
   }))
-}
-
-async function globalFsrsConfig(): Promise<{
-  desiredRetention: number
-  fsrsWeights: number[] | null
-}> {
-  const [settings] = await db.select().from(userSettings).limit(1)
-  return {
-    desiredRetention: settings?.desiredRetention ?? 0.9,
-    fsrsWeights: settings?.fsrsWeights ?? null,
-  }
 }
 
 function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade, string> {
@@ -286,31 +279,19 @@ export const GET = withRoute(async function GET(req: Request) {
     }
   }
 
-  const globalCfg = await globalFsrsConfig()
+  // The same resolution the review engine grades with, from the one place that owns it: a preview
+  // and the settlement that follows it cannot disagree about which retention or weights apply.
+  const globalCfg = globalFsrsConfig({ db })
   const deckIds = [...new Set(interleaved.map((c) => c.deckId))]
-  const deckRows = deckIds.length
-    ? await db
-        .select({
-          id: decks.id,
-          desiredRetention: decks.desiredRetention,
-          fsrsWeights: decks.fsrsWeights,
-        })
-        .from(decks)
-        .where(inArray(decks.id, deckIds))
-    : []
-  const deckById = new Map(deckRows.map((d) => [d.id, d]))
+  const deckById = deckFsrsConfigs(deckIds, { db })
 
   const cardsWithPreviews = await Promise.all(
     interleaved.map(async (c) => {
-      const deckCfg = deckById.get(c.deckId)
-      const gradePreviews = await previewGrades(
-        c,
-        deckCfg?.desiredRetention ?? globalCfg.desiredRetention,
-        {
-          now,
-          weights: deckCfg?.fsrsWeights ?? globalCfg.fsrsWeights,
-        },
-      )
+      const cfg = resolveFsrsConfig(c.deckId, deckById, globalCfg)
+      const gradePreviews = await previewGrades(c, cfg.desiredRetention, {
+        now,
+        weights: cfg.fsrsWeights,
+      })
       const previews = toPreviewRecord(gradePreviews)
       const intervals = toIntervalRecord(gradePreviews)
       return { ...c, previews, intervals }

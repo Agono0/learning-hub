@@ -63,7 +63,7 @@ export async function planExamPrep(
   const rest = [
     ...new Set((options.restWeekdays ?? []).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6)),
   ].sort()
-  const target = finiteIn(targetRecall, 0.5, 0.99, 0.85)
+  const target = finiteIn(targetRecall, 0.5, 0.99, PREP_DEFAULTS.targetRecall)
 
   const live = cards.filter((c) => !c.suspended)
   const seen = live.filter(isSeen)
