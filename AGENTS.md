@@ -115,6 +115,12 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     `git branch -D <branch>`) to save space and keep the repository clean.
     Never delete branches on GitHub â€” only clean up the local clone, leaving
     `main` as the sole persistent local branch.
+20. **A folded close lands once, not twice.** Re-applying a close onto a
+    `main` that has since gained the same change produces a duplicate rather
+    than a conflict, and a duplicate of a returning block is silent: the first
+    return wins and the second never runs, so it compiles and passes every
+    gate while its contents are dead. Check that there is exactly one of the
+    thing, not that your change is present.
 
 ### Rule enforcement table
 
@@ -139,6 +145,7 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
 | 17   | Local gate while CI is paused       | Pre-push gate = typecheck + lint + format:check + the tests for what changed; builds never run locally; CI takes the tests back when re-enabled |
 | 18   | Pull before push                    | `git fetch` + rebase onto `origin/main` + re-verify before every push; no force-pushes                                                          |
 | 19   | Delete merged branches locally      | Post-merge local cleanup (`git branch -d`) after PR is merged on GitHub; never delete remote branch on GitHub                                   |
+| 20   | A folded close lands once           | Read the file, not the diff: exactly one of each returning block. A parse check proves it compiles, not that it runs                            |
 
 ## 4. Workflow
 
