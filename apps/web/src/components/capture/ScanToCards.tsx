@@ -26,6 +26,8 @@ import { Panel } from '@/ui/Panel'
 import { useToast } from '@/ui/Toast'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { writeFailureText } from '@/lib/write-failure'
+import { trackEvent } from '@/lib/analytics'
+import { bucketCount } from '@learning-hub/core/telemetry'
 import './capture-lane-catalogs'
 
 interface Card {
@@ -117,6 +119,10 @@ export function ScanToCards() {
         title: t('capture.scan.cards.saved', { n: cards.length }),
         tone: 'success',
       })
+      void trackEvent('ingest.completed', '/capture/scan', {
+        kind: 'scan',
+        cards: bucketCount(cards.length),
+      })
       setCards([])
       setStatus(t('capture.scan.cards.savedStatus'))
     } catch (e) {
@@ -180,7 +186,7 @@ export function ScanToCards() {
             {visible.map((candidate) => (
               <li
                 key={candidate.id}
-                className="space-y-2 rounded-[12px] border border-white/10 p-2 text-sm"
+                className="space-y-2 rounded-[12px] border border-neutral-200 dark:border-white/10 p-2 text-sm"
               >
                 <p dir="auto">{candidate.sentence}</p>
                 <div className="flex flex-wrap gap-2">

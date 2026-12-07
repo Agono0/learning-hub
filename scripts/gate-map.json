@@ -626,7 +626,7 @@
     },
     {
       "path": "scripts/check-motion-numbers.mjs",
-      "sha256": "ffa7c50503fcf8cf4097db0724f9096a4398e7da3fc8c9fbab3e1d42e86d297b",
+      "sha256": "f8ce17efddecf6700e02b4986e0fc53a913aefea545ae187023a3e38b7eb321c",
       "directScriptReferences": [
         "check:motion-numbers"
       ]

@@ -7070,7 +7070,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `reading_doc_positions_doc_actor_uq` ON `readi
 CREATE INDEX IF NOT EXISTS `reading_doc_positions_actor_updated_idx` ON `reading_doc_positions` (`actor_id`, `updated_at`);
 CREATE INDEX IF NOT EXISTS `reading_positions_source_updated_idx` ON `reading_positions` (`updated_at`);
 CREATE INDEX IF NOT EXISTS `reading_queue_reason_idx` ON `reading_queue` (`reason`);
-CREATE UNIQUE INDEX IF NOT EXISTS `reading_queue_url_key_idx` ON `reading_queue` (`url_key`);
+CREATE UNIQUE INDEX IF NOT EXISTS `reading_queue_workspace_url_key_idx` ON `reading_queue` (`workspace_id`, `url_key`);
 CREATE INDEX IF NOT EXISTS `recertification_runs_state_idx` ON `recertification_runs` (`state`, `started_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `regrade_requests_submission_idx` ON `regrade_requests` (`submission_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `reminder_catchup_acks_key_idx` ON `reminder_catchup_acks` (`reminder_key`, `due_at`);

@@ -25,7 +25,7 @@ export interface BankRow {
 }
 
 const input =
-  'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur [@media(pointer:coarse)]:min-h-11'
+  'w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur [@media(pointer:coarse)]:min-h-11'
 
 export function QuestionBankListPanel({ locale }: { locale?: string }) {
   const t = useAppTranslator(locale)
@@ -80,7 +80,7 @@ export function QuestionBankListPanel({ locale }: { locale?: string }) {
           <p className="text-sm text-tertiary">{t.t('l9.bank.empty')}</p>
         )}
         {banks.length > 0 && (
-          <ul className="divide-y divide-white/5">
+          <ul className="divide-y divide-neutral-200 dark:divide-white/5">
             {banks.map((b) => (
               <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <div>

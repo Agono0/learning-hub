@@ -723,6 +723,20 @@ export const SETTINGS_REGISTRY = defineRegistry(
       apply: 'live',
     },
     {
+      // What this device may send while the app is working (spec 27.17, ENC-164 rule 4). A per-device
+      // choice like the crash mode: one person's laptop is not another's. `off` means no request
+      // leaves the device at all, not a request without identifiers.
+      id: 'privacy.analytics.mode',
+      section: 'privacy',
+      labelKey: 'settings.privacy.analyticsMode.label',
+      descriptionKey: 'settings.privacy.analyticsMode.description',
+      type: 'enum',
+      options: ['on', 'off'],
+      default: 'on',
+      scope: 'device',
+      apply: 'live',
+    },
+    {
       // The quieter default is the safe one (privacy/notify-shared rule 1): a notification says the
       // app has something rather than what it is, until the person asks for titles.
       id: 'privacy.notify.show-titles',

@@ -144,7 +144,8 @@ describe('POST /api/support/crash-report', () => {
     const data = (await res.json()) as {
       text: string
       report: { carriesASnapshot: boolean; carriesTheWorkspaceId: boolean }
-      consent: { sentOnlyAfterReview: boolean; optInPerDevice: boolean }
+      mode: 'review' | 'automatic' | 'off'
+      decidedBy: string
     }
     expect(data.text).not.toContain(itemId)
     expect(data.text).not.toContain(base64)
@@ -152,8 +153,10 @@ describe('POST /api/support/crash-report', () => {
     expect(data.text).toContain('[redacted:base64]')
     expect(data.report.carriesASnapshot).toBe(false)
     expect(data.report.carriesTheWorkspaceId).toBe(false)
-    expect(data.consent.sentOnlyAfterReview).toBe(true)
-    expect(data.consent.optInPerDevice).toBe(true)
+    // The route echoes the mode it was given. It makes no permission claim: the device setting is
+    // what decides, and a value in the request body is not one.
+    expect(data.mode).toBe('review')
+    expect(data.decidedBy).toContain('device setting')
   })
 
   it('caps the report and drops from the middle so the last events survive', async () => {

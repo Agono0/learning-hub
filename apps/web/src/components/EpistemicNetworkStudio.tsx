@@ -746,11 +746,11 @@ export function EpistemicNetworkStudio() {
                   return (
                     <div
                       key={idx}
-                      className="absolute flex flex-col items-center cursor-pointer group"
+                      className="absolute flex flex-col items-center"
                       style={{ left: `${posX}%`, top: `${posY}%` }}
                     >
                       <div
-                        className={`h-4 w-4 rounded-full border-2 transition-transform group-hover:scale-125 ${
+                        className={`h-4 w-4 rounded-full border-2 ${
                           isExpert
                             ? 'bg-amber-500 border-amber-300'
                             : isCurrent

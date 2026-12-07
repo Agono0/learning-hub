@@ -77,6 +77,8 @@ export const en: Record<string, string> = {
   'taskspanels.sv-saved': 'Saved “{name}”',
   'taskspanels.sv-another': 'Save another',
   'taskspanels.sv-name-aria': 'View name for the current filters',
+  'taskspanels.sv-list-title': 'Saved views',
+  'taskspanels.sv-delete': 'Delete “{name}”',
   'taskspanels.archive-young': 'Recently archived',
   'taskspanels.archive-old': 'Deep storage',
   'taskspanels.archive-loading': 'Loading the archive…',

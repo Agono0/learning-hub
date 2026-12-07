@@ -172,7 +172,7 @@ export function ContrastingCasesStudio() {
               className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition-colors ${
                 selectedSetId === set.id
                   ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 font-semibold'
-                  : 'bg-surface hover:bg-surface-elevated text-secondary border border-neutral-200 dark:border-(--hub-border)'
+                  : 'bg-(--glass-bg) hover:bg-surface-elevated text-secondary border border-neutral-200 dark:border-(--hub-border)'
               }`}
             >
               {set.title.split('&')[0]?.trim()}
@@ -256,7 +256,7 @@ export function ContrastingCasesStudio() {
             {activeSet.variants.map((variant) => (
               <div
                 key={variant.id}
-                className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2"
+                className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-2"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-xs text-strong">{variant.label}</span>
@@ -312,7 +312,7 @@ export function ContrastingCasesStudio() {
                     className={`cursor-pointer rounded-lg border p-2.5 text-xs space-y-1 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isSelected
                         ? 'border-indigo-500 bg-indigo-500/10'
-                        : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
+                        : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:bg-surface-elevated'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -382,7 +382,7 @@ export function ContrastingCasesStudio() {
                 value={formulaDescription}
                 onChange={(e) => setFormulaDescription(e.target.value)}
                 rows={3}
-                className="w-full rounded-md border border-neutral-300 dark:border-(--hub-border) bg-surface px-3 py-2 text-xs text-strong"
+                className="w-full rounded-md border border-neutral-300 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-2 text-xs text-strong"
                 placeholder={t('s4m.contrastingcases.03')}
               />
             </div>
@@ -395,7 +395,7 @@ export function ContrastingCasesStudio() {
                 value={reflectionNotes}
                 onChange={(e) => setReflectionNotes(e.target.value)}
                 rows={2}
-                className="w-full rounded-md border border-neutral-300 dark:border-(--hub-border) bg-surface px-3 py-2 text-xs text-strong"
+                className="w-full rounded-md border border-neutral-300 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-2 text-xs text-strong"
                 placeholder={t('s4m.contrastingcases.04')}
               />
             </div>
@@ -416,7 +416,7 @@ export function ContrastingCasesStudio() {
                 return (
                   <div
                     key={variant.id}
-                    className="flex items-center justify-between rounded border border-neutral-200 dark:border-(--hub-border) p-2 bg-surface text-xs"
+                    className="flex items-center justify-between rounded border border-neutral-200 dark:border-(--hub-border) p-2 bg-(--glass-bg) text-xs"
                   >
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-secondary w-5">#{idx + 1}</span>
@@ -542,7 +542,7 @@ export function ContrastingCasesStudio() {
               {activeSet.transferChallenge.description}
             </p>
 
-            <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-3">
+            <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-3">
               <p className="text-xs font-medium text-strong">
                 {activeSet.transferChallenge.question}
               </p>
@@ -563,7 +563,7 @@ export function ContrastingCasesStudio() {
                     className={`cursor-pointer rounded border p-2.5 text-xs transition-colors ${
                       selectedTransferOption === idx
                         ? 'border-indigo-500 bg-indigo-500/10 text-strong font-medium'
-                        : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated text-secondary'
+                        : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:bg-surface-elevated text-secondary'
                     } ${
                       transferSubmitted && idx === activeSet.transferChallenge.correctOptionIndex
                         ? 'border-emerald-500 bg-emerald-500/15 text-emerald-800 dark:text-status-success-text'
@@ -629,7 +629,7 @@ export function ContrastingCasesStudio() {
                   {fsrsDeck.cards.map((card) => (
                     <div
                       key={card.id}
-                      className="rounded border border-neutral-200 dark:border-(--hub-border) p-2.5 bg-surface text-xs space-y-1"
+                      className="rounded border border-neutral-200 dark:border-(--hub-border) p-2.5 bg-(--glass-bg) text-xs space-y-1"
                     >
                       <div className="flex items-center justify-between">
                         <Badge tone="accent">{card.cardType}</Badge>

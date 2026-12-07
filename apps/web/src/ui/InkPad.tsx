@@ -15,6 +15,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { Eraser, RotateCcw, PenTool, Shapes } from 'lucide-react'
 import { SHAPE_HOLD_MS, recogniseShape } from '@learning-hub/core/ink/shapes'
+import { inkColours } from './ink-palette'
 
 export interface InkPadProps {
   initialDataUrl?: string
@@ -25,14 +26,12 @@ export interface InkPadProps {
   placeholder?: string
 }
 
-const COLORS = [
-  { label: 'Default', value: '#e2e8f0' },
-  { label: 'Indigo', value: '#818cf8' },
-  { label: 'Emerald', value: '#34d399' },
-  { label: 'Amber', value: '#fbbf24' },
-  { label: 'Rose', value: '#f87171' },
-  { label: 'Cyan', value: '#38bdf8' },
-]
+/**
+ * This pad's surface is a fixed dark ink panel (`bg-neutral-900`, in both modes): it is a place to
+ * write, and the dark panel is what makes near-white ink read. So it takes the dark half of the
+ * shared palette, always. The light half belongs to `VectorInkPad`, whose surface follows the page.
+ */
+const COLORS = inkColours('dark')
 
 const WIDTHS = [
   { label: 'Fine', value: 2 },

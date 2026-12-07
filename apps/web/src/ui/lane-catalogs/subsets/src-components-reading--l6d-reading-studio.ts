@@ -114,7 +114,6 @@ registerLaneCatalogs({
     "l6d.layout.spread": "Two-page spread",
     "l6d.layout.threads": "Threads",
     "l6d.layout.title": "Page, panes and marks",
-    "l6d.layout.zoom": "Zoom",
     "l6d.progress.badTarget": "Enter a number of pages or minutes above zero.",
     "l6d.progress.counted": "Counted {minutes} min {seconds} s.",
     "l6d.progress.document": "Document",
