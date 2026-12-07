@@ -57,11 +57,16 @@ const STATS = {
 vi.mock('@/lib/use-app-translator', () => ({
   useAppTranslator: () => createTranslator('ar', { ar: laneAr, en: laneEn }),
 }))
-vi.mock('@/lib/settings-store', () => ({
-  useStoredSetting: () => 'ar',
-  // format.ts asks the store for the active locale directly; a mock that omits it throws on import.
-  readStoredSetting: (id: string) => (id === 'language.locale' ? 'ar' : undefined),
-}))
+vi.mock('@/lib/settings-store', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/settings-store')>()
+  return {
+    ...actual,
+    useStoredSetting: () => 'ar',
+    // format.ts reads the locale through the non-hook read, so it answers Arabic too; every other
+    // setting keeps the real read, which is the registry default on an empty device.
+    readStoredSetting: (id: string) => (id === 'language.locale' ? 'ar' : actual.readStoredSetting(id)),
+  }
+})
 vi.mock('@/lib/transport', () => ({
   apiGet: (url: string) =>
     url.startsWith('/api/review/stats') ? Promise.resolve(STATS) : Promise.resolve(ANALYTICS),

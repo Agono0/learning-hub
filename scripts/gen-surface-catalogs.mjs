@@ -104,14 +104,40 @@ const TEMPLATE_CALLS = [/\bt\.t\(\s*`([^`]*)`/g, /\bt\(\s*`([^`]*)`/g]
 
 const slug = (dir) => relative(WEB, dir).split(sep).join('-').replace(/[^a-zA-Z0-9-]/g, '-') || 'root'
 
-const wanted = new Map()
-for (const file of files) {
-  const dir = owner(file)
-  if (!dir) continue
-  const text = readFileSync(file, 'utf8')
-  if (!text.includes('t(') && !text.includes('key:')) continue
-  const lanes = surfaces.get(dir)
-  const set = wanted.get(dir) ?? new Map()
+/**
+ * The keys a source file names, added to `set` for the lanes a surface declares.
+ *
+ * A file can be a surface's own component or a core module that component imports, which is why
+ * this is a function. `VaultHistoryPanel` paints `vaultitems.history.unknownAuthor` and the
+ * `vaultitems.history.limit.*` family, but `authorLabel` and `historyLimits` in
+ * `packages/core/src/private-vault/versions.ts` are what name those keys. Reading only the web
+ * roots left them out of the subset, so a client-side navigation into the panel painted the keys
+ * themselves until `ensureAllLanes` resolved.
+ */
+
+/**
+ * The keys a map from a value to the key it paints holds, such as the vault panel's
+ *
+ *   const BAND_KEY = { tiny: 'vaultitems.history.band.tiny', ... } as const
+ *
+ * The property is not called `key`, so no call pattern saw it and the four band keys reached no
+ * subset at all - the badge painted `vaultitems.history.band.tiny` on a client-side navigation.
+ * The binding's name has to say KEY, because a map of dotted strings is otherwise as likely to be
+ * message ids, feature flags or routes as catalog keys.
+ */
+function keyMapKeys(text) {
+  const keys = []
+  const declared = /\bconst\s+([A-Za-z_$][\w$]*KEY[A-Za-z_$]*)\s*(?::[^=]*)?=\s*\{([\s\S]*?)\}\s*(?:as const)?/g
+  let m
+  while ((m = declared.exec(text)) !== null) {
+    const entry = /\b[A-Za-z_$][\w$]*:\s*'([^'\\]+)'/g
+    let e
+    while ((e = entry.exec(m[2])) !== null) keys.push(e[1])
+  }
+  return keys
+}
+
+function collectKeys(text, lanes, set) {
   const addKey = (key) => {
     for (const lane of lanes) {
       const map = LANE_FILES[lane]?.en
@@ -131,6 +157,7 @@ for (const file of files) {
       set.set(lane, s)
     }
   }
+  for (const key of keyMapKeys(text)) addKey(key)
   for (const re of CALLS) {
     re.lastIndex = 0
     let m
@@ -144,6 +171,61 @@ for (const file of files) {
       if (!spec) continue
       if (spec.kind === 'key') addKey(spec.value)
       else addPrefix(spec.value)
+    }
+  }
+}
+
+/**
+ * A core module a surface imports, resolved to its file on disk, or null.
+ *
+ * Only deep paths are followed (`@learning-hub/core/private-vault/versions`). A barrel import
+ * (`@learning-hub/core/private-vault`) names no single module, and guessing which one it re-exports
+ * from is how a subset grows to carry a whole catalog it never paints.
+ */
+const coreModule = (spec) => {
+  const m = /^@learning-hub\/core\/(.+)$/.exec(spec)
+  if (!m) return null
+  for (const candidate of [`${m[1]}.ts`, `${m[1]}.tsx`, `${m[1]}/index.ts`]) {
+    const file = join(root, 'packages/core/src', candidate)
+    if (existsSync(file)) return file
+  }
+  return null
+}
+
+
+const IMPORT_FROM = /from\s+['"](@learning-hub\/core\/[^'"]+)['"]/g
+
+const wanted = new Map()
+for (const file of files) {
+  const dir = owner(file)
+  if (!dir) continue
+  const text = readFileSync(file, 'utf8')
+  if (!text.includes('t(') && !text.includes('key:') && !text.includes('@learning-hub/core/')) continue
+  const lanes = surfaces.get(dir)
+  const set = wanted.get(dir) ?? new Map()
+  collectKeys(text, lanes, set)
+  wanted.set(dir, set)
+}
+
+/**
+ * The second half: keys a surface reaches through a core helper rather than naming itself.
+ *
+ * `check:surface-lanes` reported 0 violations before and after a fix that changed what a person
+ * sees, because a gate that only sees a key when the surface's own files name it cannot see a key a
+ * helper names. Attributing the imported module's keys closes that class for every surface.
+ */
+for (const [dir, lanes] of surfaces) {
+  const set = wanted.get(dir) ?? new Map()
+  for (const file of files) {
+    if (owner(file) !== dir) continue
+    const text = readFileSync(file, 'utf8')
+    if (!text.includes('@learning-hub/core/')) continue
+    IMPORT_FROM.lastIndex = 0
+    let m
+    while ((m = IMPORT_FROM.exec(text)) !== null) {
+      const module = coreModule(m[1])
+      if (!module) continue
+      collectKeys(readFileSync(module, 'utf8'), lanes, set)
     }
   }
   wanted.set(dir, set)

@@ -36,7 +36,7 @@
  * `packages/core/src/capture/addresses.ts`; generator 2d6e3ac6b, table 035ed1396, writer
  * 232daf7c0). So holding the secret does not let a caller guess an address. It does not stop a
  * correspondent, who already holds the address, from naming it: the format resists enumeration, not
- * disclosure. Migration 755 fails loudly on any stored address that is not in that format, so a row
+ * disclosure. Migration 756 fails loudly on any stored address that is not in that format, so a row
  * written some other way (a hand insert, an import) is found; it covers what exists when it runs,
  * not rows added later by a path other than `newAddress`.
  *

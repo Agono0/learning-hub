@@ -441,6 +441,11 @@ export function computeRecordNaturalKey(
       return `name:${str(row['name'])}`
     case 'physio_log':
       return `date:${str(row['date'])}`
+    case 'priming_sessions':
+      // One priming session per start instant and protocol. The studio runs on one device at a time,
+      // but the same session can be recorded twice (two tabs, or a row read back after a restore), and
+      // a person who primed twice on one evening primed twice: the key counts sessions, not days.
+      return `started:${str(row['started_at'])}:proto:${str(row['protocol'])}`
     case 'mnemonic_tables':
       return `sys:${str(row['system'])}:code:${str(row['code'])}`
     case 'sources':
@@ -1552,7 +1557,8 @@ export async function mergeBackup(
             if (existing) {
               const incTs = rowTimestamp(remapped)
               const locTs = rowTimestamp(existing)
-              if (incTs) noteConflict(table, columns, remapped, existing, isNewerStamp(incTs, locTs))
+              if (incTs)
+                noteConflict(table, columns, remapped, existing, isNewerStamp(incTs, locTs))
               const setCols = columns.filter((c) => !keyCols.includes(c))
               if (incTs && isNewerStamp(incTs, locTs) && setCols.length > 0) {
                 database
@@ -1560,7 +1566,10 @@ export async function mergeBackup(
                     `UPDATE "${table}" SET ${setCols.map((c) => `"${c}" = ?`).join(', ')}
                      WHERE ${keyCols.map((c) => `"${c}" = ?`).join(' AND ')}`,
                   )
-                  .run(...setCols.map((c) => normalizeBackupValue(remapped[c] as never)), ...keyValues)
+                  .run(
+                    ...setCols.map((c) => normalizeBackupValue(remapped[c] as never)),
+                    ...keyValues,
+                  )
                 bump('updated')
               }
               continue

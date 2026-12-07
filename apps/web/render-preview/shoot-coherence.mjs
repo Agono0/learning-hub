@@ -24,6 +24,22 @@ function arg(name, fallback) {
 
 const out = arg('out', '/tmp/coh-shots')
 const states = arg('states', 'idle,run').split(',')
+
+/**
+ * What each state asks the entry for. `done-*` runs a two-second session to its end so the
+ * completion banner exists, then tells the studio what the host did with the session; `history-*`
+ * renders the priming panel under it with fixture rows or its empty state.
+ */
+const STATE_QUERY = {
+  idle: '',
+  run: '&run=1',
+  'done-saved': '&run=1&record=saved&panel=rows',
+  'done-failed': '&run=1&record=failed&panel=rows',
+  'done-saving': '&run=1&record=saving&panel=rows',
+  'history-rows': '&panel=rows',
+  'history-empty': '&panel=empty',
+  'history-failed': '&panel=failed',
+}
 const widths = arg('widths', '390,1280').split(',').map(Number)
 const langs = arg('langs', 'en,ar').split(',')
 const themes = arg('themes', 'dark,light').split(',')
@@ -172,13 +188,17 @@ for (const state of states) {
           },
           [theme],
         )
-        await page.goto(`${base}/coherence.html?lang=${lang}${state === 'run' ? '&run=1' : ''}`, {
+        await page.goto(`${base}/coherence.html?lang=${lang}${STATE_QUERY[state] ?? ''}`, {
           waitUntil: 'load',
         })
         await page.waitForSelector('#root button', { timeout: 15000 }).catch(() => {})
-        await page.waitForTimeout(state === 'run' ? 4200 : 1200)
+        await page.waitForTimeout(state.startsWith('done') || state === 'run' ? 4200 : 1200)
 
         const numbers = await page.evaluate(PROBE)
+        const arabic = await page.evaluate(() => /[\u0600-\u06FF]/.test(document.body.innerText))
+        if (lang === 'ar' && !arabic) {
+          errors.push('Arabic frame with no Arabic text on the page')
+        }
         const file = path.join(out, `coherence-${state}-${lang}-${theme}-${width}.png`)
         await page.screenshot({ path: file, fullPage: true })
         const row = {
@@ -188,6 +208,7 @@ for (const state of states) {
           width,
           height,
           file,
+          arabicText: arabic,
           errors: errors.slice(0, 3),
           ...numbers,
         }

@@ -2,7 +2,7 @@ import { isIssuedLocalPart } from '@learning-hub/core/capture/addresses'
 import type { Migration } from './runner'
 
 /**
- * 755, a check and not a change: every stored capture address has the format the app issues.
+ * 756, a check and not a change: every stored capture address has the format the app issues.
  *
  * The address's local part is the lookup key for inbound mail. `newAddress` issues 24 random
  * characters from a fixed alphabet; the only app code that writes the column uses it. This step
@@ -18,7 +18,7 @@ import type { Migration } from './runner'
  * Writes nothing. Idempotent. A database with no `capture_mail_addresses` table passes.
  */
 export const captureAddressFormatMigration: Migration = {
-  id: 755,
+  id: 756,
   name: 'capture-address-format',
   up(ctx) {
     if (!ctx.hasTable('capture_mail_addresses')) return

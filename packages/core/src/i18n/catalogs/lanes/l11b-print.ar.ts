@@ -30,4 +30,6 @@ export const ar: Record<string, string> = {
     'المستند يحمل {pages, plural, zero {لا أوراق} one {ورقة واحدة} two {ورقتين} few {# أوراق} many {# ورقة} other {# ورقة}}؛ هذا النطاق ليس عليه.',
   'l11b.print.range.passes':
     '{sheets, plural, zero {لا أوراق} one {ورقة واحدة} two {ورقتان} few {# أوراق} many {# ورقة} other {# ورقة}} في {passes} دفعات، في كل دفعة {perPass} ورقة كحد أقصى.',
+  'l11b.print.refused':
+    'هذه المجموعة وصلت من قناة لا تسمح بالتصدير، فلا تُطبع كورقة تُمرَّر لغيرك. أما بطاقاتك أنت فتُطبع بحرية.',
 }

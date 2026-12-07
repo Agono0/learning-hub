@@ -170,10 +170,10 @@ export const MOTION_SURFACES = {
     reduced: 'fade',
   },
   'settings.readingSegmentStar': {
-    archetype: 'static',
+    archetype: 'press',
   },
   'settings.resetMagnet': {
-    archetype: 'static',
+    archetype: 'press',
   },
   'settings.shortcuts': {
     archetype: 'static',

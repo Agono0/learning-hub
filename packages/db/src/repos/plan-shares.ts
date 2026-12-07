@@ -440,7 +440,10 @@ export function planShareInviteContext(
   inviteId: string,
   opts: { db?: LearningHubDB } = {},
 ): {
-  shareId: number
+  // `plan_shares.id` is text (`planShareInvites.share_id` references it as text), so the share id
+  // travels as a string. It was declared `number`, which no row could ever satisfy: every caller
+  // would have read a text id through a number type.
+  shareId: string
   ownerId: string
   recipientHandle: string
   state: 'pending' | 'accepted' | 'revoked' | 'expired'
