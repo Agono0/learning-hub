@@ -62,7 +62,16 @@ function windowEnd(now: Date, windowDays: number): string {
 /** Nothing is read for the window, so the view carries no cards and no window total. */
 const NO_WINDOW = { deckIds: {} as Record<number, number>, windowTotal: 0, shown: 0 }
 
-export function readAhead(now: Date, windowDays: number, scope?: ContentScope): AheadView {
+/**
+ * The scope is required, and `{ workspaceId: null }` is the install-wide read (#7745).
+ *
+ * It used to be optional, and a missing scope dropped the workspace predicate entirely rather than
+ * meaning "the install": an optional parameter that is a security boundary fails open. A caller that
+ * wants every workspace on the install now says so with `INSTALL_WIDE_SCOPE`.
+ */
+export const INSTALL_WIDE_SCOPE: ContentScope = { workspaceId: null }
+
+export function readAhead(now: Date, windowDays: number, scope: ContentScope): AheadView {
   const nowIso = now.toISOString()
 
   // Due today by the queue's own rule: active, not buried, due at or before now. One row, one number.
@@ -75,7 +84,7 @@ export function readAhead(now: Date, windowDays: number, scope?: ContentScope): 
           eq(cards.suspended, false),
           lte(cards.due, nowIso),
           or(isNull(cards.buryUntil), lte(cards.buryUntil, nowIso)),
-          scope ? inCurriculumWorkspace(cards.workspaceId, scope.workspaceId) : undefined,
+          inCurriculumWorkspace(cards.workspaceId, scope.workspaceId),
         ),
       )
       .get()?.n ?? 0
@@ -96,7 +105,7 @@ export function readAhead(now: Date, windowDays: number, scope?: ContentScope): 
     lt(cards.due, windowEnd(now, windowDays)),
     eq(cards.suspended, false),
     or(isNull(cards.buryUntil), lte(cards.buryUntil, nowIso)),
-    scope ? inCurriculumWorkspace(cards.workspaceId, scope.workspaceId) : undefined,
+    inCurriculumWorkspace(cards.workspaceId, scope.workspaceId),
     eq(cards.learningStep, 0),
   )
 
