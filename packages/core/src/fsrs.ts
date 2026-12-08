@@ -307,7 +307,6 @@ export async function previewGrades(
     grade: Grade
     dueAt: string
     scheduledDays: number
-    label: string
     interval: IntervalParts
   }[] = []
   for (const preview of sched.preview({ card: input as never, now })) {

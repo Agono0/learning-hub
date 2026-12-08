@@ -34,7 +34,7 @@ an exam screen (`C1`). Two of the three
 
 #### A1. The monthly run quota is built and never lands, and its one hole makes the cap fail open
 
-**Why it exists.** AUE-009 rules 5 to 8 (`docs/product-spec/14-forms-sites-automations/05-automation-engine.md`,
+**Why it exists.** AUE-009 rules 5 to 8 (`spec:05-automation-engine.md@97ddee95b^`,
 lines 261 to 292) say a workspace's plan meters automation runs, runs are dropped at the limit with a
 stated reason, and the rule stays enabled. None of that is on `main`. A workspace on the free plan can
 run unlimited automations today, which is both a cost leak and the reason the plan screen cannot tell

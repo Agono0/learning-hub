@@ -346,6 +346,11 @@ export const NAV_DESTINATION_CAPABILITIES: Readonly<Record<string, CapabilityId>
   '/workspace-roles': 'settings.roles',
   '/workspace-audit': 'audit.read',
   '/workspace-admin': 'audit.read',
+  // The access review (#7628): its screen reads `GET /api/access/review`, which asks
+  // `members.read`, and its workspace picker reads `GET /api/workspaces`, which asks the same
+  // capability, so one exact row covers the entry and the screen behind it. `/access` itself stays
+  // public and is not a prefix row.
+  '/access/review': 'members.read',
   // The admin-shaped settings screens (#6794), each on the one capability that says "change this
   // workspace's settings". A `/settings` prefix row would be wrong: `/settings` also holds the
   // personal screens a member uses, and `/settings/account` answers an editor seat 200 in the sweep

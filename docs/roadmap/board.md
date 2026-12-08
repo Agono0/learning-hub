@@ -91,6 +91,8 @@ The gate is a DOM test, not a script. `check:design-laws` is not a script in `pa
 
 156 tasks in six areas. Ids are unique across the whole board: section 1 uses `BUNDLE-`, `READ-`, `AMB-`; section 2 keeps its own bare `A1`-`E1`, which are its automations, billing, exam, security and screens groups in that order; section 3 uses `F`; section 4 uses `CAP-`; section 5 uses `DT-`, `MO-`, `RV-`; the product areas use `DEF-`, `SET-`, `SRCH-`, `PAGE-`, `WS-`, `OPS-`, `SUB-`, `PLAT-`, `LEARN-`, `INK-`, `SNAP-`, `LIB-`, `PRINT-`, `ONB-`, `AUDIO-`, `CONV-`, `MOTION-`. Labels `[broken]`, `[missing]`, `[unseen]` are section 5's own reading of the three kinds.
 
+**A spec citation is one token: `spec:<file>@97ddee95b^`.** `docs/product-spec` was deleted at `97ddee95b` and stays deleted, so a row names the page rather than a path no checkout has: `docs/spec-inventory.md` resolves the token to the page, and `git show 97ddee95b^:docs/product-spec/<folder>/<file>` recovers the text. A folder is cited as `spec:<folder>/@97ddee95b^`. **A "built" claim cites a code path, never an id scan.** Searching the tree for a rule id finds that id only in these rows, because the pages that would have carried it are not in the tree, so the scan proves nothing either way: AMB-6400/1400/5501/4900/6600 read as entirely unbuilt while AMB-6401 and AMB-6403 are built in `packages/core/src/ambient/scene-states.ts`.
+
 ### Reading, ambient and the three bundle costs (17 tasks)
 
 | id | task | size | depends on |

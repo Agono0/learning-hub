@@ -22,7 +22,20 @@ import { forwardRef, useState, type ChangeEvent, type InputHTMLAttributes } from
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
-type TemporalType = 'date' | 'time' | 'datetime-local' | 'month' | 'week'
+const TEMPORAL_TYPES = ['date', 'time', 'datetime-local', 'month', 'week'] as const
+type TemporalType = (typeof TEMPORAL_TYPES)[number]
+
+/**
+ * Whether a native input's `type` is one this component accepts.
+ *
+ * A chain of `===` comparisons is not a guard: `HTMLInputTypeAttribute` ends in `(string & {})`, so
+ * narrowing through five literals leaves the escape hatch in the type and `TemporalInputProps.type`,
+ * which is exactly the five, rejects it. This is the guard, and the type is derived from the list so
+ * the two cannot drift.
+ */
+export function isTemporalType(value: string | undefined): value is TemporalType {
+  return typeof value === 'string' && (TEMPORAL_TYPES as readonly string[]).includes(value)
+}
 
 const HINT_KEY: Record<TemporalType, string> = {
   date: 'ui.temporal.date',

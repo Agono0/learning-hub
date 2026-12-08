@@ -267,6 +267,16 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     is wrong:** a rebuild that relies on cascade behaviour to clean up rows does nothing with the pragma
     off, so such a step must not declare `foreignKeysOff` and has to clean up explicitly.
 
+29. **A baseline may shrink at land time, never grow.** `scripts/lib/regenerate-generated.mjs` regenerates
+    the class A artefacts before a landing commits, and a baseline is not an artefact. An artefact is a
+    function of the tree, so rewriting it loses nothing. A baseline is a record of accepted debt, so
+    rewriting it at land time erases a decision nobody made and calls it maintenance: the route baseline
+    would have been rewritten with 1029 undeclared routes that way, and the landing would have reported
+    it as upkeep (#8438). Shrinking is progress and the generator's own `--check` proves it; growth
+    refuses the landing with the field, the counts and the entries that would be added, and leaves the
+    decision to whoever reads it. **A baseline added to `scripts/generated-paths.json` must be registered
+    in `BASELINES` in that module**, or the pass will treat it as an artefact and rewrite it.
+
 ### A grep hit is a mention, not a fact
 
 **Open the file and find the line that acts.** A string appearing where the answer was is not the
@@ -375,6 +385,13 @@ is absent.
     in one afternoon before anyone saw it. A landing that bypasses `scripts/land.mjs` skips every guard the
     door has, not only the trailers - so the rule is not "do not self-merge", it is "every landing goes through
     the door".
+    When the door's artefact line names a **package** rather than a loader - `prettier`, `drizzle-orm` - the
+    generators that import it did not run, and the landing is **unverified** for what they write: the surface
+    manifests, the lane catalogs, the enforcement wiring and the schema snapshot. Unverified is not the same as
+    skipped by absence, and it is not a pass. A pull request touching one of those artefacts either lands from a
+    box that has the package, or its author runs the check and quotes the rc in the body. Measured on
+    2026-12-08 at 15:18, after the door learned the loader rungs: four of the ten generators name a package on a
+    bare box, with two loaders tried and named first.
     Build the merge payload as a file and check it before the call: the billing lane's payload is assembled in
     Python and refuses a message carrying any of those three trailers, which is why its eleven landings are
     clean. A check that fails at send time beats discipline at compose time - the same fix as the zero-byte
@@ -506,10 +523,12 @@ trailing comma, or a `strip("'")` that removes the quotes from a subset value, b
 (`node --experimental-strip-types -e "import('./packages/core/src/i18n/catalogs/lanes/<lane>.ts')"`),
 and for a subset extract its object body and JSON-parse it with the trailing commas removed. `sort -c`
 proves order, not syntax, and a green sort over a file that does not parse is the failure this rule
-exists to stop.
+exists to stop. The check is run where the toolchain exists; where it does not, the pull request body
+says which checks could not be run, so that no one claims a check they did not do.
 
-Prove it: `node scripts/gen-lane-catalogs.mjs --check` and
-`node scripts/gen-surface-catalogs.mjs --check` both exit 0. Detail:
+Prove it where the toolchain exists and local runs are allowed: `node scripts/gen-lane-catalogs.mjs
+--check` and `node scripts/gen-surface-catalogs.mjs --check` both exit 0; where either condition does
+not hold, the pull request body says they were not run. Detail:
 [docs/lane-catalogs.md](docs/lane-catalogs.md).
 
 ### Add an interface language

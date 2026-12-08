@@ -77,7 +77,7 @@ for C9.
 
 #### C2. Exam statistics and analytics: 8 of 15 rules have no code
 
-**Why it exists.** `docs/product-spec/24-arabic-regional-exams/11-exam-statistics.md` (block
+**Why it exists.** `spec:11-exam-statistics.md@97ddee95b^` (block
 ARE-142+) specifies the numbers a learner sees about their own exam performance, and its header names
 the anchors it assumes: `packages/core/src/weakness.ts` (`weaknessRadar`, `detectConfusionPairs`,
 `calculateTopicRetentionForecast`, `decomposeLeechCard`) and `packages/core/src/streaks.ts`. Those
