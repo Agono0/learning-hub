@@ -16,7 +16,7 @@
  */
 import { and, desc, eq, inArray, lte, sql } from 'drizzle-orm'
 import { sourceTrash, type SourceTrashRow } from '../schema'
-import { workspacesWithRetentionPaused } from './workspace-rules'
+import { installRetentionPaused, workspacesWithRetentionPaused } from './workspace-rules'
 import { computeRecordNaturalKey } from '../sync'
 import { recordDeletionTombstone } from './sync-meta'
 import { withTransaction } from '../transaction'
@@ -333,12 +333,16 @@ export function purgeSourceTrash(opts: { now?: Date; db?: LearningHubDB } = {}):
   const nowDate = opts.now ?? new Date()
   const now = nowDate.toISOString()
   const paused = workspacesWithRetentionPaused(nowDate.getTime(), { db })
+  // A hold that names the install covers every workspace (#6371), so it pauses the whole sweep.
+  const installPaused = installRetentionPaused(nowDate.getTime(), { db })
   const due = db
     .select({ id: sourceTrash.id, workspaceId: sourceTrash.workspaceId })
     .from(sourceTrash)
     .where(lte(sourceTrash.expiresAt, now))
     .all()
-  const purgeable = due.filter((row) => !paused.has(row.workspaceId)).map((row) => row.id)
+  const purgeable = installPaused
+    ? []
+    : due.filter((row) => !paused.has(row.workspaceId)).map((row) => row.id)
   if (purgeable.length === 0) return 0
   return db.delete(sourceTrash).where(inArray(sourceTrash.id, purgeable)).run().changes ?? 0
 }

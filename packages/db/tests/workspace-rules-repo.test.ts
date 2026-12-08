@@ -211,6 +211,7 @@ describe('the legal hold', () => {
     const { workspaceId } = await fixture('hold-2')
     db.insert(workspaceLegalHolds)
       .values({
+        id: 'hold-rules',
         workspaceId,
         authorityRef: 'case-2026-11',
         endsAtMs: null,

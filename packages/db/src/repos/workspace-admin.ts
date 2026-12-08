@@ -1267,11 +1267,16 @@ function readSuspensionState(
     .from(workspaceSuspensions)
     .where(eq(workspaceSuspensions.workspaceId, workspaceId))
     .get()
-  const holdRow = tx
+  // A hold names one workspace or the install (#6371): the workspace's own row is the specific
+  // answer, and the install's row covers a workspace that has none of its own.
+  const ownHold = tx
     .select()
     .from(workspaceLegalHolds)
     .where(eq(workspaceLegalHolds.workspaceId, workspaceId))
     .get()
+  const holdRow =
+    ownHold ??
+    tx.select().from(workspaceLegalHolds).where(isNull(workspaceLegalHolds.workspaceId)).get()
   const suspension: Suspension | null = suspensionRow
     ? {
         reason: suspensionRow.reason as SuspensionReason,

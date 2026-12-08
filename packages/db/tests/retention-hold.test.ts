@@ -62,6 +62,7 @@ function trashedSource(workspaceId: string): number {
 function hold(workspaceId: string, over: { endsAtMs?: number | null; openEnded?: boolean } = {}) {
   db.insert(workspaceLegalHolds)
     .values({
+      id: 'hold-retention',
       workspaceId,
       authorityRef: 'case-2026-11',
       endsAtMs: over.endsAtMs ?? null,

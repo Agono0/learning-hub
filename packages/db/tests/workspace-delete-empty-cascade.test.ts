@@ -246,6 +246,7 @@ describe('the states that keep a workspace from being deleted', () => {
     const id = created.workspaceId
     db.insert(workspaceLegalHolds)
       .values({
+        id: 'hold-empty-cascade',
         workspaceId: id,
         authorityRef: 'CASE-42',
         endsAtMs: null,

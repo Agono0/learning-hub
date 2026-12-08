@@ -121,8 +121,8 @@ describe('the sweep and a legal hold (#6371)', () => {
     raw
       .prepare(
         `INSERT OR REPLACE INTO workspace_legal_holds
-           (workspace_id, authority_ref, ends_at_ms, open_ended, since_ms, set_by)
-         VALUES (?, ?, ?, ?, ?, ?)`,
+           (id, workspace_id, authority_ref, ends_at_ms, open_ended, since_ms, set_by)
+         VALUES ('hold-nearby', ?, ?, ?, ?, ?, ?)`,
       )
       .run(HELD, 'court-order-1', null, 1, NOW, 'operator')
     db.syncEventsRepo.appendSyncEvents([

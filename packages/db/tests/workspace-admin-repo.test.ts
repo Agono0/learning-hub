@@ -204,6 +204,7 @@ describe('slugs (WCR-002)', () => {
     // path that would create a hold; the guard's hold branch is covered here.
     db.insert(workspaceLegalHolds)
       .values({
+        id: 'hold-admin-cascade',
         workspaceId: id,
         authorityRef: 'CASE-42',
         endsAtMs: null,
@@ -532,6 +533,7 @@ describe('deletion may start (SUS-001 rule 7, SUS-002)', () => {
   function placeHold(workspaceId: string) {
     db.insert(workspaceLegalHolds)
       .values({
+        id: 'hold-admin-rename',
         workspaceId,
         authorityRef: 'CASE-2026-14',
         endsAtMs: null,
