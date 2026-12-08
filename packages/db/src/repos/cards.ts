@@ -11,7 +11,7 @@
 import { rowLimit } from '../limits'
 import { requireContentScope, type ContentScope } from './content-scope'
 import { inCurriculumWorkspace } from './curriculum-scope'
-import { and, asc, desc, eq, sql, type Column, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, sql, type Column, type SQL } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, revlog } from '../schema'
 import { withTransaction } from '../transaction'
@@ -269,6 +269,37 @@ export function recentReviewEvents(
     })
     .from(revlog)
     .where(notUndoneReview(revlog.id))
+    .orderBy(desc(revlog.id))
+    .limit(rowLimit(limit))
+    .all()
+}
+
+/**
+ * Newest-first review events for one set of cards, in the shape core's
+ * `detectConfusionPairs` consumes.
+ *
+ * The card ids are the scope: a caller passes ids it read under its own scope, and
+ * a card id belongs to one workspace, so this adds no second scope rule beside the
+ * one that produced the ids. Undone reviews are excluded the same way every other
+ * shared revlog read excludes them.
+ */
+export function reviewEventsForCards(opts: {
+  cardIds: readonly number[]
+  limit?: number
+  db?: LearningHubDB
+}): ReviewEvent[] {
+  const ids = [...new Set(opts.cardIds)]
+  if (ids.length === 0) return []
+  const db = opts.db ?? getDb()
+  const limit = opts.limit ?? 5000
+  return db
+    .select({
+      cardId: revlog.cardId,
+      grade: revlog.rating,
+      createdAt: revlog.reviewedAt,
+    })
+    .from(revlog)
+    .where(and(notUndoneReview(revlog.id), inArray(revlog.cardId, ids)))
     .orderBy(desc(revlog.id))
     .limit(rowLimit(limit))
     .all()

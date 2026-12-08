@@ -10,6 +10,10 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "are-analytics": {
+    "exam.statistics.confusion.capped": "Showing the {shown} strongest pairs; {more} more are past the cap.",
+    "exam.statistics.confusion.hint": "A pair means both cards were missed within five minutes of each other, so they may be one idea in two shapes.",
+    "exam.statistics.confusion.missed": "{count, plural, one {Missed together once} other {Missed together # times}}",
+    "exam.statistics.confusion.title": "Cards you mix up in this exam",
     "exam.statistics.empty.action": "Choose an exam",
     "exam.statistics.empty.body": "Finish a sitting and this page fills in: accuracy per topic, your trend across sittings, and the questions you keep missing.",
     "exam.statistics.empty.title": "No closed sittings yet",
