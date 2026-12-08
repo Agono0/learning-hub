@@ -25,7 +25,12 @@ import {
   type CoverageReport,
   type PageNode,
 } from '@learning-hub/core/quality-suites'
-import { QUALITY_COPY, type QualityCopyKey } from './quality-checks-copy'
+import {
+  COVERAGE_LIST_LIMIT,
+  QUALITY_COPY,
+  coverageMissingLabel,
+  type QualityCopyKey,
+} from './quality-checks-copy'
 
 const FIELD = 'rounded border px-2 py-1'
 
@@ -186,14 +191,16 @@ export function QualityChecksPanel() {
             </p>
             {coverage.missing.length > 0 ? (
               <p className="text-xs text-tertiary">
-                {t('coverageMissing')}:{' '}
-                <bdi dir="ltr">{coverage.missing.slice(0, 15).join(', ')}</bdi>
+                {coverageMissingLabel(lang)}:{' '}
+                <bdi dir="ltr">
+                  {coverage.missing.slice(0, COVERAGE_LIST_LIMIT).join(', ')}
+                </bdi>
               </p>
             ) : null}
             {coverage.placeholderMismatches.length > 0 ? (
               <p className="text-xs text-tertiary">
                 {t('coverageMismatch')}:{' '}
-                <bdi dir="ltr">{coverage.placeholderMismatches.slice(0, 15).join(', ')}</bdi>
+                <bdi dir="ltr">{coverage.placeholderMismatches.slice(0, COVERAGE_LIST_LIMIT).join(', ')}</bdi>
               </p>
             ) : null}
             {coverage.orphans.length > 0 ? (
