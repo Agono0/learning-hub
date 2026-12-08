@@ -270,7 +270,8 @@ export function requireWorkspaceMember(principal: Principal, workspaceId: string
   // answers for the key's owner, who may hold a seat in many workspaces (and, for the install
   // owner, every page workspace), so without this a key could act outside the one it was made
   // for. A key principal always carries a pin; one with none is refused rather than let through.
-  // Sessions carry no pin and are not touched by this.
+  // This compares the pin only for an API key: a session's reach is its seat, which is the lookup
+  // below, and a session's pin is read by `requirePrincipal`, not here.
   if (principal.via === 'api_key' && principal.workspaceId !== workspaceId)
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   if (!principalLookup().actorOwnsOrBelongs(principal.actorId, workspaceId))
@@ -283,9 +284,10 @@ export function requireWorkspaceMember(principal: Principal, workspaceId: string
  * workspace id from the query, the body or the path.
  *
  * The id proves which workspace the caller is naming, not that the caller belongs to it. A key
- * carries a pin, and `requirePrincipal` only uses that pin when the route hands the id over; a
- * session carries no pin at all. The seat lookup is the one check that answers for both, so a
- * route that reads or writes in a workspace it named calls this first.
+ * carries a pin that `requirePrincipal` uses when the route hands the id over. A member session may
+ * carry one too - `issueMemberSession` pins it to a workspace - and the same rule holds it. The
+ * seat lookup is the one check that answers for both, so a route that reads or writes in a workspace
+ * it named calls this first.
  *
  * The refusal is 403 `wrong_workspace`, not 404: a workspace id is not a secret, and a listing
  * route that answered "not found" for a workspace the caller can see in their own switcher would
