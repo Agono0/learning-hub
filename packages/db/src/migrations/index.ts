@@ -499,6 +499,7 @@ import { readingPrefsPerWorkspaceMigration } from './785-reading-prefs-per-works
 import { commitmentsOwnerMigration } from './793-commitments-owner'
 import { taskItemsWontDoColumnMigration } from './794-task-items-wont-do-column'
 import { cardLearnerStateMigration } from './795-card-learner-state'
+import { cardAttemptImageActorMigration } from './796-card-attempt-image-actor'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { captureMailAddressOwnerMigration } from './789-capture-mail-address-owner'
@@ -1360,6 +1361,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // stay the install's own schedule, and the writer seeds a single-seat install's first row from
   // the card while a multi-seat install's starts new. Recorded in docs/migrations/reserved.md.
   cardLearnerStateMigration,
+  cardAttemptImageActorMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

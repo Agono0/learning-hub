@@ -60,6 +60,8 @@ beforeAll(async () => {
     tutor: (await import('@/server/handlers/tutor/voice-session/route')) as unknown as RouteModule,
     review: (await import('@/server/handlers/review/route')) as unknown as RouteModule,
     reviewUndo: (await import('@/server/handlers/review/undo/route')) as unknown as RouteModule,
+    attemptImage: (await import('@/server/handlers/review/attempt-image/route')) as unknown as RouteModule,
+    searchSession: (await import('@/server/handlers/review/search-session/route')) as unknown as RouteModule,
   }
 })
 
@@ -174,6 +176,32 @@ const CASES: SurfaceCase[] = [
     },
     viewerReaches: false,
   },
+  {
+    surface: 'review attempt image',
+    mod: 'attemptImage',
+    method: 'GET',
+    path: 'review/attempt-image?cardId=1',
+    asks: 'content.read',
+    viewerReaches: true,
+  },
+  {
+    surface: 'review attempt image',
+    mod: 'attemptImage',
+    method: 'POST',
+    path: 'review/attempt-image',
+    asks: 'study.state',
+    body: { cardId: 1, imageData: 'data:image/png;base64,AAAA' },
+    viewerReaches: false,
+  },
+  {
+    surface: 'review search session',
+    mod: 'searchSession',
+    method: 'POST',
+    path: 'review/search-session',
+    asks: 'study.state',
+    body: { mode: 'count', query: 'member seat' },
+    viewerReaches: false,
+  },
 ]
 
 describe('an editor member reaches their own rows on every study surface (#6794)', () => {
@@ -251,7 +279,12 @@ describe('the study-surface grants are the role changes in this slice (#6794)', 
   })
 
   it('keeps the option on every review gate, so the grants have doors', () => {
-    for (const file of ['../src/server/handlers/review/route.ts', '../src/server/handlers/review/undo/route.ts']) {
+    for (const file of [
+      '../src/server/handlers/review/route.ts',
+      '../src/server/handlers/review/undo/route.ts',
+      '../src/server/handlers/review/attempt-image/route.ts',
+      '../src/server/handlers/review/search-session/route.ts',
+    ]) {
       const src = readFileSync(join(__dirname, file), 'utf8')
       const calls = src.match(/requirePrincipal\(req[^)]*\)/g) ?? []
       expect(calls.length, file).toBeGreaterThanOrEqual(1)

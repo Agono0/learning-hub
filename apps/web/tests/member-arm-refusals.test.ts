@@ -79,7 +79,9 @@ const CASES: MemberCase[] = [
   { route: '/api/exam-prep/accept', mod: 'examPrepAccept', method: 'POST', path: 'exam-prep/accept', guard: 'requirePrincipal without allowMember, exam-prep/accept/route.ts:51' },
   { route: '/api/games', mod: 'games', method: 'GET', path: 'games', guard: 'requirePrincipal without allowMember, games/route.ts:29 and :70' },
   { route: '/api/import/undo', mod: 'importUndo', method: 'GET', path: 'import/undo', guard: 'requirePrincipal without allowMember, import/undo/route.ts:37 and :46' },
-  { route: '/api/review/attempt-image', mod: 'attemptImage', method: 'GET', path: 'review/attempt-image', guard: 'requirePrincipal without allowMember, review/attempt-image/route.ts:33 and :43' },
+  // `/api/review/attempt-image` was on this list and is not any more: it admits a member seat, and
+  // `card_attempt_images` carries `actor_id` so one seat's handwriting never answers another's read
+  // (#6794). A route leaves this list only when its guard changes, which is what happened.
 ]
 
 describe('a member session on a route that admits no member (#5172)', () => {

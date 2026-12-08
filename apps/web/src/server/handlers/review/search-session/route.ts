@@ -28,6 +28,8 @@ import { planSearchSession } from '@learning-hub/core/review/search-session'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { db } from '@/lib/db'
+import { installHoldsOneSeat, overlaySeatSchedule } from '@learning-hub/db/repos/card-learner-state'
+import { seatScope } from '@/server/seat-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
 
@@ -45,7 +47,10 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  // A member seat runs a search session over their own schedule (#6794): `study.state` is held by
+  // `editor` for the review surface's sake, and the queue below is overlaid with the seat's row.
+  const principal = requirePrincipal(req, { capability: 'study.state', allowMember: true })
+  const seat = seatScope(principal)
   const body = await readJson(req, bodySchema)
 
   // The stored row is the source of truth for the query; a caller-supplied query is the
@@ -53,7 +58,16 @@ export const POST = withRoute(async (req: Request) => {
   let query = body.query?.trim() ?? ''
   let name = body.name?.trim() ?? ''
   if (body.name) {
-    const stored = savedSearchesRepo.listSavedSearches().find((s) => s.name === body.name)
+    // A saved search's name is typed by whoever saved it, and names carry private terms - "the deck
+    // I'm embarrassed about" is a search someone wrote for themselves. The query it runs is bounded
+    // by what the reader can read; the name is bounded by nothing, so the install's list is not a
+    // member's to read (#6794). Until `saved_searches` carries an actor a member cannot resolve one
+    // by name, and the refusal reuses this route's own `unknown-search` shape rather than inventing
+    // a new error.
+    const stored =
+      seat.kind === 'actor'
+        ? undefined
+        : savedSearchesRepo.listSavedSearches().find((s) => s.name === body.name)
     if (!stored) return Response.json({ ok: false, code: 'unknown-search' }, { status: 404 })
     query = stored.query
     name = stored.name
@@ -64,7 +78,7 @@ export const POST = withRoute(async (req: Request) => {
   // search engine's relevance order, which the session then replaces with its own stated order.
   const found = searchAll(db, query, HIT_LIMIT, { kind: 'card' })
   const hitIds = found.hits.map((hit) => hit.id)
-  const rows = hitIds.length
+  const hitRows = hitIds.length
     ? await db
         .select({
           id: cards.id,
@@ -78,6 +92,17 @@ export const POST = withRoute(async (req: Request) => {
         .from(cards)
         .where(inArray(cards.id, hitIds))
     : []
+  // The session's count and its order read the schedule, so a member plans over their own row
+  // rather than the install's (#6794): a card the owner put months out is still new to them.
+  const rows =
+    seat.kind === 'actor'
+      ? overlaySeatSchedule(hitRows, {
+          seat: seat.actorId,
+          singleSeat: installHoldsOneSeat(db),
+          now: new Date(),
+          handle: db,
+        })
+      : hitRows
 
   const planned = planSearchSession({
     name,
