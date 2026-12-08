@@ -132,6 +132,32 @@ export const en: Record<string, string> = {
   'c6.direction.numberParse.none': 'Not a number: it parses to nothing rather than to a guess.',
   'c6.platform.capabilities.text.aria': 'Text to check',
   'c6.platform.links.link.aria': 'Link to check',
+  // Why the intake layer refused a link or a share: the parser's and the classifier's own rule
+  // codes (`packages/core/src/platform-intake`). A code with no line here shows as itself.
+  'c6.platform.link.reason.not_a_string': 'That is not a link.',
+  'c6.platform.link.reason.too_long': 'The link is longer than the app accepts.',
+  'c6.platform.link.reason.empty': 'The link is empty.',
+  'c6.platform.link.reason.control_characters': 'The link carries control characters.',
+  'c6.platform.link.reason.unparseable': 'The app cannot read that as a link.',
+  'c6.platform.link.reason.wrong_scheme': 'The link does not start with the app scheme.',
+  'c6.platform.link.reason.credentials_in_url':
+    'The link carries a username or a password.',
+  'c6.platform.link.reason.fragment_not_allowed':
+    'The link carries a fragment, which a link of this kind never has.',
+  'c6.platform.link.reason.unknown_action':
+    'The link names something the app does not open.',
+  'c6.platform.link.reason.duplicate_parameter': 'A parameter appears more than once.',
+  'c6.platform.link.reason.invalid_parameter':
+    'A parameter holds a value the app does not accept.',
+  'c6.platform.link.reason.secret_parameter':
+    'The link carries a parameter that looks like a secret.',
+  'c6.platform.share.reason.empty': 'Nothing to check: the share is empty.',
+  'c6.platform.share.reason.unsupported_type':
+    'The app does not accept this kind of file.',
+  'c6.platform.share.reason.too_large': 'The file is larger than the app accepts.',
+  'c6.platform.share.accepted': 'Accepted as {kind}.',
+  'c6.platform.share.refused': 'Refused: {reason}.',
+  'c6.platform.share.refusedLimit': 'Refused: {reason}. The limit is {limit} bytes.',
   'c6.platform.capabilities.typedTime.aria': 'Typed time',
   'c6.platform.capabilities.markup.aria': 'Markup to paste',
 }
