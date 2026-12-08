@@ -59,7 +59,7 @@ export const en: Record<string, string> = {
   'settingsUpdates.facts.session.now':
     'Applies now.',
   'settingsUpdates.facts.session.waits':
-    'Waits: it applies when the session ends, without downloading again ({second, select, needed {a second download would be needed} none {no second download}}), and the download itself may continue ({continues, select, yes {it may} no {it may not}}).',
+    'Waits: it applies when the session ends, without downloading again ({second, select, needed {a second download would be needed} none {no second download} other {a second download would be needed}}), and the download itself may continue ({continues, select, yes {it may} no {it may not} other {it may not}}).',
   'settingsUpdates.facts.metered.labelMetered':
     'Metered connection',
   'settingsUpdates.facts.metered.labelUnmetered':
@@ -91,9 +91,9 @@ export const en: Record<string, string> = {
   'settingsUpdates.facts.forced.now':
     'Applies at a {point}, explained plainly.',
   'settingsUpdates.facts.forced.offered':
-    'Never forced; it is offered. Deferral {deferral, select, allowed {allowed} refused {refused}}.',
+    'Never forced; it is offered. Deferral {deferral, select, allowed {allowed} refused {refused} other {refused}}.',
   'settingsUpdates.facts.forced.offeredSecurity':
-    'Never forced; it is offered. Deferral {deferral, select, allowed {allowed} refused {refused}} (security updates escalate after {days, number} days).',
+    'Never forced; it is offered. Deferral {deferral, select, allowed {allowed} refused {refused} other {refused}} (security updates escalate after {days, number} days).',
   'settingsUpdates.facts.checkInterval.label':
     'When it looks for an update',
   'settingsUpdates.facts.checkInterval.value':
@@ -104,4 +104,43 @@ export const en: Record<string, string> = {
     'Sent once for this version, not again.',
   'settingsUpdates.facts.notification.alreadySent':
     'Already sent for this version.',
+  // The `install` group's own lines (#7556), same shape as `apply`.
+  'settingsUpdates.facts.dataSafety.label':
+    'A failed update and your data',
+  'settingsUpdates.facts.dataSafety.lost':
+    'Data is lost.',
+  'settingsUpdates.facts.dataSafety.safe':
+    'Nothing is lost: the database and settings live outside the update slots.',
+  'settingsUpdates.facts.channels.label':
+    'The {channel} channel',
+  'settingsUpdates.facts.channels.value':
+    'Data root {root}; {share, select, yes {channels share data} no {channels do not share data} other {channels do not share data}}; its updater offers {offers, select, own {only its own builds} every {every build} other {every build}}.',
+  'settingsUpdates.facts.uninstall.label':
+    'An uninstall',
+  'settingsUpdates.facts.uninstall.value':
+    'App data, caches, registrations and scheduled tasks go; exported files {exports, select, yes {go too} no {are never touched} other {are never touched}}; {survey, select, yes {a survey opens} no {no survey opens on its own} other {no survey opens on its own}}.',
+  'settingsUpdates.facts.firstRun.label':
+    'A first launch',
+  'settingsUpdates.facts.firstRun.value':
+    '{ask, select, yes {Permissions are asked} no {No permission is asked} other {No permission is asked}}, signing in {signIn, select, yes {can be skipped} no {is required} other {is required}}, {carousel, select, yes {a carousel runs} no {no carousel} other {no carousel}}; the target is the first interaction within {seconds, number} seconds.',
+  'settingsUpdates.facts.size.label':
+    'Install size',
+  'settingsUpdates.facts.size.value':
+    'Budgets: {bundle, number} MB mobile bundle, {desktop, number} MB desktop installer, {web, number} KB compressed web shell. A release more than {percent, number}% larger than the one before {result, select, fails {fails the pipeline} passes {passes} other {fails the pipeline}}.',
+  'settingsUpdates.facts.partialInstall.label':
+    'An interrupted install',
+  'settingsUpdates.facts.partialInstall.value':
+    '{onInterrupt} on interruption; a partial state found on the next launch offers {onLaunch}.',
+  'settingsUpdates.facts.integrity.label':
+    'A tampered install',
+  'settingsUpdates.facts.integrity.value':
+    '{verdict}: it refuses to run with a typed reason rather than a generic one.',
+  'settingsUpdates.facts.goingBack.label':
+    'Going back to an older version',
+  'settingsUpdates.facts.goingBack.value':
+    'Warned before it completes where the data allows it ({allowed}), blocked where it does not ({blocked}); never silently corrupting data.',
+  'settingsUpdates.facts.reinstall.label':
+    'Reinstalling after a full cleanup',
+  'settingsUpdates.facts.reinstall.value':
+    '{action}: {firstRun, select, skip {a managed install may skip the consumer first run per policy} always {first run always shows} other {first run always shows}}.',
 }
