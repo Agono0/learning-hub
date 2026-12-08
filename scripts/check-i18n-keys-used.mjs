@@ -26,7 +26,7 @@
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { basename, dirname, join, relative, sep } from 'node:path'
+import { dirname, join, relative, sep } from 'node:path'
 import { loadTs } from './lib/ts-module.mjs'
 
 const { en: wholeEnglish } = await loadTs(
@@ -41,7 +41,7 @@ import {
 } from './lib/i18n-inline-catalog.mjs'
 import {
   CATALOG_PROPERTY as PROPERTY,
-  SURFACE_CATALOG,
+  isSurfaceCatalog,
 } from './lib/i18n-surface-catalog.mjs'
 
 const ROOTS = ['apps', 'packages']
@@ -139,10 +139,10 @@ for (const root of ROOTS) {
   for (const file of walk(root)) {
     const text = readFileSync(file, 'utf8')
     const dir = dirname(file)
-    const isSurfaceCatalog =
-      SURFACE_CATALOG.test(basename(file)) ||
-      (!/\.test\.tsx?$/.test(file) && text.includes('layerCatalogs('))
-    if (isSurfaceCatalog) {
+    // The predicate lives in the lib: the copy that lived here was the same three lines and
+    // drifted the moment either reader changed, so this file now asks the definition rather than
+    // carrying one. The decision is unchanged, which is the point of the move.
+    if (isSurfaceCatalog(file, text)) {
       const keys = surfaceKeys.get(dir) ?? new Set()
       for (const m of text.matchAll(PROPERTY)) {
         const key = m[1] ?? m[2] ?? m[3]
