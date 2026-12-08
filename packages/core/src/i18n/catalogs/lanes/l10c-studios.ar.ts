@@ -578,7 +578,7 @@ export const ar: Record<string, string> = {
 
   'studios.quickhud.hintNoModel':
     'النموذج الدلالي غير متاح على هذا الجهاز — ابنِ الفهرس من الإعدادات.',
-  'studios.quickhud.hintFailed': 'فشل التضمين — حاول مجددًا.,',
+  'studios.quickhud.hintFailed': 'فشل التضمين — حاول مجددًا.',
 
   // ---- Hosting panel ----
   'studios.hosting.loading': 'جارٍ تحميل القنوات المستضافة…',
