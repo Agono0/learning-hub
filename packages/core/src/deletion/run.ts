@@ -75,6 +75,10 @@ export interface DeletionStore {
      * `read-only-deleting`, and taken by the purge (#6163). Optional: older stores omit it.
      */
     readonly workspacesLeftOwnerless?: number
+    /** Access grants that named the account as their principal and were removed (#7608). */
+    readonly grantsRevoked?: number
+    /** Access grants the account created for others, kept with the creator replaced (#7608). */
+    readonly grantsAnonymised?: number
     readonly buddyPairingsEnded?: number
     readonly presenceRowsRemoved?: number
   }
@@ -93,6 +97,8 @@ export const REVOKED_MEMBERSHIPS_KEY = 'workspace_memberships_removed'
 export const REVOKED_WORKSPACE_CREATORS_KEY = 'workspace_creators_anonymised'
 export const REVOKED_WORKSPACE_TRANSFERS_KEY = 'workspace_ownership_transferred'
 export const REVOKED_WORKSPACE_OWNERLESS_KEY = 'workspaces_left_ownerless'
+export const REVOKED_GRANTS_KEY = 'access_grants_revoked'
+export const REVOKED_GRANTS_CREATOR_KEY = 'access_grants_anonymised'
 export const REVOKED_BUDDIES_KEY = 'buddy_pairings_ended'
 export const REVOKED_PRESENCE_KEY = 'presence_rows_removed'
 
@@ -182,6 +188,12 @@ export function runAccount(input: AccountRunInput, store: DeletionStore): Accoun
         }
         if (revoked.workspacesLeftOwnerless !== undefined) {
           auditCounts[REVOKED_WORKSPACE_OWNERLESS_KEY] = revoked.workspacesLeftOwnerless
+        }
+        if (revoked.grantsRevoked !== undefined) {
+          auditCounts[REVOKED_GRANTS_KEY] = revoked.grantsRevoked
+        }
+        if (revoked.grantsAnonymised !== undefined) {
+          auditCounts[REVOKED_GRANTS_CREATOR_KEY] = revoked.grantsAnonymised
         }
         if (revoked.buddyPairingsEnded !== undefined) {
           auditCounts[REVOKED_BUDDIES_KEY] = revoked.buddyPairingsEnded
@@ -312,6 +324,14 @@ export function runDue(
           counts[REVOKED_WORKSPACE_OWNERLESS_KEY] =
             (counts[REVOKED_WORKSPACE_OWNERLESS_KEY] ?? 0) +
             outcome.counts.revoked.workspacesLeftOwnerless
+        }
+        if (outcome.counts.revoked.grantsRevoked !== undefined) {
+          counts[REVOKED_GRANTS_KEY] =
+            (counts[REVOKED_GRANTS_KEY] ?? 0) + outcome.counts.revoked.grantsRevoked
+        }
+        if (outcome.counts.revoked.grantsAnonymised !== undefined) {
+          counts[REVOKED_GRANTS_CREATOR_KEY] =
+            (counts[REVOKED_GRANTS_CREATOR_KEY] ?? 0) + outcome.counts.revoked.grantsAnonymised
         }
         if (outcome.counts.revoked.buddyPairingsEnded !== undefined) {
           counts[REVOKED_BUDDIES_KEY] =
