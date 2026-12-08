@@ -2448,7 +2448,7 @@ export const ar: Record<string, string> = {
   's4m.metacognitivejournal.gibbs.intro': 'حوّل الخبرة السلبية إلى بصيرة فاعلة عبر ست مراحل موجَّهة.',
   's4m.metacognitivejournal.friction.title': 'تدقيق الاحتكاك المعرفي وتفكيك حلقة العادة',
   's4m.metacognitivejournal.friction.intro':
-    'حدّد اللحظة الدقيقة التي وقع فيها احتكاك معرفي أو تشتت، وأرسِ تدخلًا صغيرًا.',
+    'حدّد اللحظة بالظبط اللي حصل فيها احتكاك معرفي أو تشتت، وابعت تدخّل صغير.',
   's4m.metacognitivejournal.friction.trigger': 'نقطة إثارة الاحتكاك',
   's4m.metacognitivejournal.friction.bottleneck': 'العنق المعرفي',
   's4m.metacognitivejournal.friction.arousal': 'حالة الاستثارة الانفعالية',
@@ -2456,13 +2456,13 @@ export const ar: Record<string, string> = {
   's4m.metacognitivejournal.friction.anchor': 'مرتكز المساءلة',
   's4m.metacognitivejournal.jol.title': 'رادار معايرة الحكم على التعلّم (JOL)',
   's4m.metacognitivejournal.jol.intro':
-    'عاير ثقتك الذاتية مقابل الأداء الموضوعي (دونلوسكي وميتكالف ٢٠٠٩).',
+    'قارن ثقتك في نفسك بالأداء الفعلي (دونلوسكي وميتكالف ٢٠٠٩).',
   's4m.metacognitivejournal.jol.predicted': 'الدرجة المتوقعة / الثقة الذاتية',
   's4m.metacognitivejournal.jol.actual': 'الدرجة الموضوعية الفعلية',
   's4m.metacognitivejournal.jol.verdict': 'حكم المعايرة',
   's4m.metacognitivejournal.card.title': 'حوّل التأمل إلى بطاقة إجراء متباعد',
   's4m.metacognitivejournal.card.intro':
-    'خلّد اختراقك ما وراء المعرفي بتحويله إلى بطاقة استدعاء نشط في مجموعتك.',
+    'حوّل اختراقك ما وراء المعرفي لبطاقة استدعاء نشط في مجموعتك.',
   's4m.metacognitivejournal.card.trap': 'الفخ المعرفي المحدد',
   's4m.metacognitivejournal.card.rule': 'قاعدة الإجراء الملتزم بها',
   's4m.metacognitivejournal.card.create': 'أنشئ بطاقة',
@@ -2472,7 +2472,7 @@ export const ar: Record<string, string> = {
   's4m.coursepath.parse.more':
     '{count, plural, zero {لا مشكلات أخرى غير معروضة.} one {مشكلة واحدة أخرى غير معروضة.} two {مشكلتان أخريان غير معروضتين.} few {# مشكلات أخرى غير معروضة.} many {# مشكلة أخرى غير معروضة.} other {# مشكلة أخرى غير معروضة.}}',
   's4m.coursepath.levelsNote':
-    'المستويات تقديرك أنت، لا إتقانًا مقيسًا. المستوى "راسخ" وحده يعني معرفة المهارة: يبقى الدرس "أفضل لاحقًا" حتى تصبح المهارات التي يبني عليها راسخة، ولا يفتحه مستوى جديد أو قيد التعلم.',
+    'المستويات دي تقديرك انت، مش إتقان مقيس. المستوى "راسخ" بس هو اللي معناه إنك عارف المهارة: الدرس يفضل "أفضل لاحقًا" لحد ما المهارات اللي بيبني عليها تبقى راسخة، ومش بيفتحه مستوى جديد ولا قيد التعلم.',
   's4m.coursepath.unlocker.train':
     '{name}: {count, plural, zero {لا يعتمد عليه درس لاحق} one {يعتمد عليه درس لاحق واحد} two {يعتمد عليه درسان لاحقان} few {يعتمد عليه # دروس لاحقة} many {يعتمد عليه # درسًا لاحقًا} other {يعتمد عليه # درس لاحق}}، ويحتاج تدريبًا نحو {minutes} دقيقة.',
   's4m.coursepath.unlocker.noLesson':
@@ -2496,7 +2496,7 @@ export const ar: Record<string, string> = {
     '{minutes, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} من الدروس على مدى {days, plural, zero {لا أيام دراسة} one {يوم دراسة واحد} two {يومَي دراسة} few {# أيام دراسة} many {# يوم دراسة} other {# يوم دراسة}}، مع {reviews, plural, zero {لا مراجعات مجدولة} one {مراجعة واحدة مجدولة} two {مراجعتين مجدولتين} few {# مراجعات مجدولة} many {# مراجعة مجدولة} other {# مراجعة مجدولة}}.',
   's4m.coursepath.plan.noReviews.title': 'الدروس تناسب، لكن دون مراجعات فقط',
   's4m.coursepath.plan.noReviews.body':
-    'لا مواعيد مراجعة مجدولة. هذه الخطة تُنهي الدروس، لكنها لا تعني أنك ستتذكرها. أضف وقت دراسة أو يومًا لاحقًا لإفساح مجال للمراجعات.',
+    'مفيش مواعيد مراجعة متحددة. الخطة دي بتخلّص الدروس، بس مش معناها إنك هتفتكرها. ضيف وقت دراسة أو يوم كمان عشان تفتح مجال للمراجعات.',
   's4m.coursepath.plan.noFit.title': 'هذا لا يناسب قبل الموعد النهائي',
   's4m.coursepath.plan.noFit.body':
     '{minutes, plural, zero {لم تتبقَّ أي دقيقة} one {تبقّت دقيقة واحدة} two {تبقّت دقيقتان} few {تبقّت # دقائق} many {تبقّت # دقيقة} other {تبقّت # دقيقة}}. أضف وقت دراسة، أو حرّك الموعد النهائي، أو استبعد دروسًا.',
@@ -2525,13 +2525,13 @@ export const ar: Record<string, string> = {
   's4m.coursepath.course.loadExample': 'حمّل دورة المثال',
   's4m.coursepath.course.clear': 'امسح',
   's4m.coursepath.course.storageNote':
-    'كل شيء يبقى في هذا المتصفح. مستويات المهارات والدروس المنجزة هي ما تدخله هنا.',
+    'كل حاجة بتفضل في المتصفح ده. مستويات المهارات والدروس اللي خلّصتها هي اللي بتدخلها هنا.',
   's4m.coursepath.confirm.clear.title': 'أتمسح الدورة والمستويات والدروس المنجزة؟',
   's4m.coursepath.confirm.example.title': 'أتحمّل المثال فوق المستويات التي ضبطتها؟',
   's4m.coursepath.confirm.clear.body':
-    'هذا يحذف كل ما كتبته في هذه الصفحة من هذا المتصفح، ولا يمكن التراجع عنه.',
+    'ده بيمسح كل حاجة كتبتها في الصفحة دي من المتصفح ده، ومش ممكن ترجع فيه.',
   's4m.coursepath.confirm.example.body':
-    'دورة المثال تحل محل المصدر وتعيد ضبط كل مستوى مهارة ودرس منجز.',
+    'دورة المثال بتحل محل المصدر وبترجّع كل مستوى مهارة ودرس منجز زي ما كانوا.',
   's4m.coursepath.confirm.keep': 'أبقِ ما لديّ',
   's4m.coursepath.confirm.clear.do': 'امسحها',
   's4m.coursepath.confirm.example.do': 'حمّل المثال',
@@ -2557,7 +2557,7 @@ export const ar: Record<string, string> = {
   's4m.coursepath.weekday.5': 'الجمعة',
   's4m.coursepath.weekday.6': 'السبت',
   's4m.feynman.title': 'استوديو شرح فينمان والاستقصاء السقراطي',
-  's4m.feynman.subtitle': 'تشخيص وهم المعرفة لروزنبلت وكيل (٢٠٠٢) · تحليل مقروئية فليش-كينكيد',
+  's4m.feynman.subtitle': 'تشخيص وهم المعرفة لروزنبلت وكيل (٢٠٠٢) · تحليل سهولة القراءة فليش-كينكيد',
   's4m.feynman.aligned': 'مناسب للجمهور',
   's4m.feynman.needsSimplification': 'يحتاج تبسيطًا',
   's4m.feynman.audience.tenYearOld': 'طفل في العاشرة',
@@ -2572,7 +2572,7 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا نجوم} one {نجمة واحدة} two {نجمتان} few {# نجوم} many {# نجمة} other {# نجمة}}',
   's4m.feynman.explain.label': 'شرحك بأسلوب التعليم للغير (اشرح لـ{audience}):',
   's4m.feynman.explain.placeholder':
-    'تخيّل أنك تتحدث إلى طالب. كيف يعمل؟ ولماذا؟ استخدم تشبيهات ولغة بسيطة...',
+    'تخيّل إنك بتتكلم مع طالب. إزاي بيشتغل؟ وليه؟ استخدم تشبيهات ولغة بسيطة...',
   's4m.feynman.counts':
     '{words, plural, zero {لا كلمات} one {كلمة واحدة} two {كلمتان} few {# كلمات} many {# كلمة} other {# كلمة}} · {sentences, plural, zero {لا جمل} one {جملة واحدة} two {جملتان} few {# جمل} many {# جملة} other {# جملة}}',
   's4m.feynman.readingEase.label': 'سهولة القراءة',
@@ -2594,7 +2594,7 @@ export const ar: Record<string, string> = {
     'مفردات أو مصطلحات معقدة مرصودة ({count, plural, zero {لا مصطلحات} one {مصطلح واحد} two {مصطلحان} few {# مصطلحات} many {# مصطلحًا} other {# مصطلح}}):',
   's4m.feynman.jargon.density': 'كثافة {percent}%',
   's4m.feynman.jargon.tip':
-    'نصيحة: استبدل هذه الكلمات الطويلة بتشبيهات مادية محسوسة لتنجح في اختبار الطفل.',
+    'نصيحة: بدّل الكلمات الطويلة دي بتشبيهات مادية محسوسة عشان تعدّي اختبار الطفل.',
   's4m.feynman.socratic.title': 'أسئلة الاستقصاء السقراطي ({count})',
   's4m.feynman.socratic.hint': 'استجوابات من نظير مبتدئ لكشف الافتراضات الخفية',
   's4m.feynman.socratic.addressed': 'معالَج',
@@ -2628,7 +2628,7 @@ export const ar: Record<string, string> = {
   's4m.collaborative.transfer.title': 'الانتقال البعيد الفردي والاستدماج',
   's4m.collaborative.transfer.promptTitle': 'مطالبة الانتقال: تعميم على مجال جديد',
   's4m.collaborative.transfer.question':
-    'كيف يحكم المبدأ المواءَم من «{title}» نظامًا تكيفيًا معقدًا مماثلًا تحت اضطراب شديد أو مقياس حدّي؟',
+    'إزاي المبدأ المواءَم من «{title}» بيحكم على نظام تكيفي معقد مماثل تحت اضطراب شديد أو مقياس حدّي؟',
   's4m.collaborative.transfer.submit': 'سلّم الانتقال وأقفل',
   's4m.collaborative.deck.title': 'مجموعة الجدل التشاركي المعايَرة FSRS-6',
   's4m.collaborative.deck.generate': 'أنشئ بطاقات FSRS',
@@ -2640,7 +2640,7 @@ export const ar: Record<string, string> = {
   's4m.readiness.exam.choose': 'اختر موعد امتحان…',
   's4m.readiness.exam.anyDate': 'أو أي تاريخ',
   's4m.readiness.exam.note':
-    'يُحسب التاريخ حتى نهاية ذلك اليوم. السيناريوهات افتراضية: تُظهر ما يمكن أن تفعله الخطة، لا ما سيحدث.',
+    'التاريخ بيتحسب لحد آخر اليوم ده. السيناريوهات افتراضية: بتوريك الخطة تقدر تعمل إيه، مش اللي هيحصل.',
   's4m.readiness.scenario.label': 'سيناريو المراجعة',
   's4m.readiness.scenario.perDay': 'بطاقات لكل يوم',
   's4m.readiness.scenario.target': 'الاستدعاء المستهدف (%)',
@@ -2650,7 +2650,7 @@ export const ar: Record<string, string> = {
   's4m.readiness.plan.none': 'توقف عن المراجعة اليوم',
   's4m.readiness.empty.title': 'اختر موعد امتحان',
   's4m.readiness.empty.body':
-    'اختر امتحانًا محفوظًا أو أي تاريخ لترى كم ستتذكر على الأرجح في ذلك اليوم.',
+    'اختار امتحان محفوظ أو أي تاريخ عشان تشوف هتفتكر قد إيه على الأرجح في اليوم ده.',
   's4m.readiness.loading': 'جارٍ الحساب…',
   's4m.readiness.badge.expired': 'انقضى الموعد',
   's4m.readiness.badge.daysLeft':
@@ -2662,15 +2662,15 @@ export const ar: Record<string, string> = {
   's4m.readiness.gains.summary':
     'يقدّر النموذج أنك لو راجعت أفضل {budget, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} اليوم وتذكرت كلًا منها، لانتقل متوسط الاستدعاء في {date} من {before} إلى {after}.',
   's4m.readiness.gains.unreachable':
-    'بالافتراض نفسه، {target} في {date} غير قابل للوصول بمراجعة واحدة لكل بطاقة اليوم.',
+    'بنفس الافتراض، {target} في {date} مش ممكن توصله بمراجعة واحدة لكل بطاقة النهارده.',
   's4m.readiness.gains.alreadyThere': 'يقدّر النموذج بالفعل {target} أو أكثر في {date} إن توقفت.',
   's4m.readiness.gains.needed':
     'بالافتراض نفسه، يقدّر النموذج أن نحو {count, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}} اليوم لازمة للوصول إلى {target} في {date}.',
   's4m.readiness.gains.note':
-    'تقدير لا وعد. يفترض أن كل بطاقة تُراجع مرة واحدة اليوم وتُجاب إجابتها صحيحة.',
+    'ده تقدير مش وعد. بيفترض إن كل بطاقة هتتراجع مرة واحدة النهارده وإجابتها تطلع صح.',
   's4m.readiness.gains.card': 'البطاقة #{id}',
   's4m.readiness.gains.advice':
-    'هذه القائمة إرشادية فقط. الزر يفتح قائمة المراجعة المعتادة، وهي لا تتبع هذه القائمة ولا ترتيبها.',
+    'القائمة دي للاسترشاد بس. الزرار بيفتح قائمة المراجعة المعتادة، وهي مش بتتبع القائمة دي ولا ترتيبها.',
   's4m.readiness.gains.open': 'افتح قائمة المراجعة',
   's4m.complexproblemsolving.collapse.title': 'انهيار كارثي في المنظومة عند دورة القرار #{cycle}',
   's4m.complexproblemsolving.collapse.reason': 'متغير سلامة حرج تجاوز حدوده التشغيلية.',
@@ -2700,10 +2700,10 @@ export const ar: Record<string, string> = {
     'مشوّشة ({count, plural, zero {لا متغيرات عُدّلت} one {متغير واحد عُدّل} two {متغيران عُدّلا} few {# متغيرات عُدّلت} many {# متغيرًا عُدّل} other {# متغير عُدّل}})',
   's4m.inquiry.cards.title': 'بطاقات مراجعة FSRS-6 المعايَرة ({count})',
   's4m.inquiry.cards.note':
-    'الاستقرار والصعوبة الأوليان مقيّسان بمؤشر الاكتشاف العلمي ({index} SDI)',
+    'الاستقرار والصعوبة الأولانيين مقيسين بمؤشر الاكتشاف العلمي ({index} SDI)',
   's4m.inquiry.cards.export': 'صدّر إلى المراجعة المتباعدة',
   's4m.inquiry.cards.exportNote':
-    'غير متاح بعد: لا شيء هنا يصل إلى مجموعات المراجعة، لذا يبقى الزر معطّلًا بدلًا من ادعاء مزامنة.',
+    'مش متاح لسه: مفيش حاجة هنا بتوصل لمجموعات المراجعة، عشان كده الزرار بيفضل معطّل بدل ما يدّعي إن فيه مزامنة.',
   's4m.inquiry.card.front': 'الوجه:',
   's4m.inquiry.card.back': 'الظهر:',
   's4m.inquiry.card.stability': 'الاستقرار: {days} ي',
@@ -2718,7 +2718,7 @@ export const ar: Record<string, string> = {
     'بطاقات الترجمة للمراجعة المتباعدة ({count, plural, zero {لا بطاقات مولّدة} one {بطاقة واحدة مولّدة} two {بطاقتان مولّدتان} few {# بطاقات مولّدة} many {# بطاقة مولّدة} other {# بطاقة مولّدة}})',
   's4m.reprfluency.card.number': 'البطاقة #{number}',
   's4m.constellation.subtitle':
-    'رسم معرفي تفاعلي لأجسام متعددة بمدار سماوي ثلاثي الأبعاد واجتياز للمسار الأمثل',
+    'رسم معرفي تفاعلي لأجسام متعددة بمدار سماوي ثلاثي الأبعاد واختبار للمسار الأمثل',
   's4m.constellation.physics.live': 'الفيزياء نشطة',
   's4m.constellation.physics.paused': 'الفيزياء متوقفة',
   's4m.constellation.physics.tuneTitle': 'اضبط معاملات الفيزياء',
