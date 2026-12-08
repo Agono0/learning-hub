@@ -73,7 +73,17 @@
  * resolve). 2 is the repo's could-not-run, and a landing must not read it as a pass.
  */
 import { spawnSync } from 'node:child_process'
-import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs'
+import {
+  closeSync,
+  existsSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  readSync,
+  rmSync,
+  symlinkSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { outputNamesFinding } from './lib/finding-location.mjs'
@@ -91,19 +101,21 @@ const base = flag('--base') ?? 'origin/main'
 /**
  * Reads-only is the default, and it is the door.
  *
- * Three sections of this file are not reads: the generator pass writes files, `checkBuild` bundles
- * with esbuild, and `checkLint` runs eslint. `scripts/land.mjs` runs this gate on the tree it is about
- * to push, so bundling and regenerating there made the door itself a run - which is why every merge
- * went through the API instead and nine gates' worth of checking went to zero. A gate that is too
- * strict to use is a gate that is off.
+ * Two sections of this file are not reads: `checkBuild` bundles with esbuild and `checkLint` runs
+ * eslint. `scripts/land.mjs` runs this gate on the tree it is about to push, so bundling there made
+ * the door itself a run - which is why every merge went through the API instead and nine gates'
+ * worth of checking went to zero. A gate that is too strict to use is a gate that is off.
  *
- * The three stay behind `--with-toolchain`, for whoever has both the toolchain and the word to run
- * them, and the skip line names them so nobody reads their silence as a verdict.
+ * The generators are not in that group any more. They run in their `--check` mode, which compares and
+ * exits non-zero on drift and writes nothing, so running them on the landing tree is a check rather
+ * than a run. Leaving them behind the flag is what let `gate map` reach main three sha256 lines stale:
+ * the flag is one `land.mjs` never passes, so the landing path never ran them.
+ *
+ * The build and lint stay behind `--with-toolchain`, for whoever has both the toolchain and the word
+ * to run them, and the skip line names them so nobody reads their silence as a verdict.
  */
 const withToolchain = args.includes('--with-toolchain')
-const notRun = withToolchain
-  ? []
-  : ['generators (they write files)', 'build (an esbuild bundle)', 'lint (eslint)']
+const notRun = withToolchain ? [] : ['build (an esbuild bundle)', 'lint (eslint)']
 
 const failures = []
 const couldNotRun = []
@@ -738,6 +750,72 @@ function touchedFiles() {
     .filter(Boolean)
 }
 
+/**
+ * Run one section-4 gate on a throwaway worktree of the base.
+ *
+ * Used only when a gate went red without naming a file this landing touches. It answers the one
+ * question the landing tree cannot answer about itself: was this red already there. 'red' means the
+ * base is red too and the landing merely arrived on top of it, 'green' means the landing introduced
+ * it, and 'unknown' means no base worktree could be made - a could-not-run, not a verdict.
+ */
+function gateOnBase(gate) {
+  const resolved = run('git', ['rev-parse', '--verify', `${base}^{commit}`])
+  if (resolved.status !== 0) return 'unknown'
+  const tree = mkdtempSync(join(tmpdir(), 'land-ready-base-'))
+  let added = false
+  try {
+    const add = run('git', ['worktree', 'add', '--detach', '--quiet', tree, resolved.stdout.trim()])
+    if (add.status !== 0) return 'unknown'
+    added = true
+    try {
+      symlinkSync(join(root, 'node_modules'), join(tree, 'node_modules'), 'dir')
+    } catch {
+      // no dependency tree to borrow: the rungs below report that by name
+    }
+    const script = join(tree, gate.script)
+    // A gate that is new on this landing cannot have been red on the base.
+    if (!existsSync(script)) return 'green'
+    const HOOK = join(tree, 'scripts', 'lib', 'ts-extensionless.mjs')
+    const PACKAGES = join(tree, 'scripts', 'lib', 'workspace-packages.mjs')
+    const packages = existsSync(PACKAGES) ? ['--import', PACKAGES] : []
+    const tsx = join(tree, 'node_modules', '.bin', 'tsx')
+    const rungs = [
+      {
+        command: process.execPath,
+        args: ['--experimental-strip-types', '--import', HOOK, ...packages],
+      },
+      {
+        command: process.execPath,
+        args: ['--experimental-transform-types', '--import', HOOK, ...packages],
+      },
+    ]
+    if (existsSync(tsx)) rungs.push({ command: tsx, args: [] })
+    let unloadable = false
+    for (const rung of rungs) {
+      // No gate arguments here: `--changed-since` describes this landing's diff and means nothing
+      // on the base, so the base run reads the whole tree.
+      const result = run(rung.command, [...rung.args, script], { cwd: tree })
+      if (result.status === 0) return 'green'
+      const said = `${result.stdout ?? ''}${result.stderr ?? ''}`
+      const loadFailure =
+        result.status === 2 ||
+        Boolean(result.signal) ||
+        /^(?:ERR_[A-Z_]+|Cannot find (?:module|package)|SyntaxError|TypeError|ReferenceError)\b|^node:internal|^\s+at\s/m.test(
+          said,
+        )
+      if (loadFailure) {
+        unloadable = true
+        continue
+      }
+      return 'red'
+    }
+    return unloadable ? 'unknown' : 'red'
+  } finally {
+    if (added) run('git', ['worktree', 'remove', '--force', tree])
+    else rmSync(tree, { recursive: true, force: true })
+  }
+}
+
 /** 4. The gates the pull-request template asks the author to confirm, run here instead. */
 function checkTemplateGates() {
   const before = failures.length
@@ -756,6 +834,24 @@ function checkTemplateGates() {
     { label: 'check:direction', script: 'scripts/check-logical-direction.mjs', when: true },
     { label: 'check:scope-order', script: 'scripts/check-scope-order.mjs', when: touchedWeb },
     { label: 'check:arg-order', script: 'scripts/check-arg-order.mjs', when: true },
+    // Runner members, and therefore invisible to this door until now. Each can be red on main and
+    // green on a branch, and the merged tree is the only place the two disagree - which is the rule
+    // for what belongs here. `check:unrun-tests` is the gate that finds a test nothing runs; the
+    // plural pair is the class that went red on main from a landing that was green on its branch.
+    { label: 'check:unrun-tests', script: 'scripts/check-unrun-tests.mjs', when: true },
+    {
+      label: 'check:plural-args',
+      script: 'scripts/check-plural-args.mjs',
+      runner: 'tsx',
+      when: true,
+    },
+    {
+      label: 'check:plural-coverage',
+      script: 'scripts/check-plural-coverage.mjs',
+      runner: 'tsx',
+      args: ['--strict'],
+      when: true,
+    },
     // The whole tree is 121s of the door, and both rules this gate enforces are per-file, so it
     // reads the landing's own files and falls back to the whole tree for every case where that
     // could miss something (the baseline, the rules, biome.json, a deletion, the gate's own
@@ -902,8 +998,26 @@ function checkTemplateGates() {
     // A red the gate names in a file this landing does not touch belongs to the base. A landing is
     // answerable for its own files, not for main: the same rule section 3 already keeps for a
     // duplicate that was there before.
+    // A red that names none of this landing's files is either the base's or a gate breaking in a way
+    // it cannot describe. Running the same gate on the base tells them apart: red there too and the
+    // landing merely arrived on top of it, which is the line this door must keep; green there and
+    // this landing introduced it, so it refuses. Inheriting an unnamed failure unconditionally made
+    // "the gate broke in a way it cannot explain" the one failure a landing could never be stopped by.
     if (!touched.some((file) => outputNamesFinding(output, file))) {
-      inherited.push(`${gate.label}: ${first || `exited ${result.status}`}`)
+      const onBase = gateOnBase(gate)
+      if (onBase === 'red') {
+        inherited.push(`${gate.label}: ${first || `exited ${result.status}`}`)
+        continue
+      }
+      if (onBase === 'green') {
+        failures.push(
+          `${gate.label}: ${first || `exited ${result.status}`} (${gate.script}) - green on the base and red here, and its output names none of this landing's files`,
+        )
+        continue
+      }
+      couldNotRun.push(
+        `${gate.label}: could not tell a red on the base from one this landing introduced - no worktree at ${base} could be made (${gate.script})`,
+      )
       continue
     }
     failures.push(`${gate.label}: ${first || `exited ${result.status}`} (${gate.script})`)
@@ -1417,10 +1531,10 @@ mark('prewarm', sectionStart)
 if (timingOn && warmed !== null) {
   console.log(`land-ready: timing: warmed ${warmed} tracked file(s) before the gates read them`)
 }
+sectionStart = Date.now()
+checkGenerators()
+mark('generators', sectionStart)
 if (withToolchain) {
-  sectionStart = Date.now()
-  checkGenerators()
-  mark('generators', sectionStart)
   sectionStart = Date.now()
   checkBuild()
   mark('build', sectionStart)

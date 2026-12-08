@@ -30,6 +30,14 @@ import { withTransaction } from '../transaction'
 
 type Opts = { db?: LearningHubDB; now?: Date }
 
+/**
+ * Starting a session is the one write here that carries a scope (#8327). It comes from the caller's
+ * principal, never from the start plan, which describes the block and knows nothing about who owns
+ * it. `null` is the install's own row: a single-device install, and every row written before the
+ * column was filled.
+ */
+type StartOpts = Opts & { workspaceId?: string | null }
+
 export type CorrectResult =
   | { ok: true; session: StudySessionRow; edit: StudySessionEditRow }
   | { ok: false; reason: 'not_found' }
@@ -46,11 +54,12 @@ const timed = (r: StudySessionRow): TimedSession => ({
 })
 
 /** Open a session from a start plan the core approved. */
-export function startSession(plan: StartPlan, opts: Opts = {}): StudySessionRow {
+export function startSession(plan: StartPlan, opts: StartOpts = {}): StudySessionRow {
   const db = opts.db ?? getDb()
   const now = (opts.now ?? new Date()).toISOString()
   const row = {
     id: newId(),
+    workspaceId: opts.workspaceId ?? null,
     blockId: plan.blockId,
     courseId: plan.courseId,
     deckId: plan.deckId,
