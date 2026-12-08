@@ -1,6 +1,6 @@
 // Run: node --test scripts/check-touch-targets.test.mjs (node strips the types in the rules it imports)
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
@@ -209,4 +209,57 @@ test('a text input or a select with no box of its own is not guessed at (#3931)'
     'export const B = () => <select><option>a</option></select>\n',
   )
   assert.deepEqual(scan(dir), {})
+})
+
+const SCRIPT = fileURLToPath(new URL('./check-touch-targets.mjs', import.meta.url))
+
+/** A scratch root: two small controls in one file, and a baseline that allows the count given. */
+function scratch(baseline) {
+  const dir = mkdtempSync(join(tmpdir(), 'touch-targets-update-'))
+  mkdirSync(join(dir, 'apps', 'web'), { recursive: true })
+  mkdirSync(join(dir, 'scripts'), { recursive: true })
+  writeFileSync(
+    join(dir, 'apps', 'web', 'x.tsx'),
+    'export const A = () => (\n  <>\n    <button className="h-6 w-6">a</button>\n    <button className="h-6 w-6">b</button>\n  </>\n)\n',
+  )
+  writeFileSync(
+    join(dir, 'scripts', 'touch-targets-baseline.json'),
+    JSON.stringify(baseline) + '\n',
+  )
+  return dir
+}
+
+const runScript = (dir, args) =>
+  spawnSync(process.execPath, [SCRIPT, ...args], {
+    env: { ...process.env, LH_GATE_ROOT: dir },
+    encoding: 'utf8',
+  })
+
+const readBaseline = (dir) =>
+  JSON.parse(readFileSync(join(dir, 'scripts', 'touch-targets-baseline.json'), 'utf8'))
+
+// The ratchet's own floor: a baseline that rerunning the gate can raise is a check that cannot fail,
+// and the failure message tells people to run exactly that command.
+test('--update refuses to raise an entry, and leaves the baseline as it was', () => {
+  const dir = scratch({ 'apps/web/x.tsx': 1 })
+  const result = runScript(dir, ['--update'])
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /refusing to raise the touch-target baseline/)
+  assert.match(result.stderr, /apps\/web\/x\.tsx: baseline 1, now 2/)
+  assert.deepEqual(readBaseline(dir), { 'apps/web/x.tsx': 1 })
+})
+
+test('--update raises an entry only with --allow-increase, and names what it raised', () => {
+  const dir = scratch({ 'apps/web/x.tsx': 1 })
+  const result = runScript(dir, ['--update', '--allow-increase'])
+  assert.equal(result.status, 0)
+  assert.match(result.stderr, /raised apps\/web\/x\.tsx: 1 -> 2/)
+  assert.deepEqual(readBaseline(dir), { 'apps/web/x.tsx': 2 })
+})
+
+test('--update lowers an entry without --allow-increase', () => {
+  const dir = scratch({ 'apps/web/x.tsx': 5 })
+  const result = runScript(dir, ['--update'])
+  assert.equal(result.status, 0)
+  assert.deepEqual(readBaseline(dir), { 'apps/web/x.tsx': 2 })
 })
