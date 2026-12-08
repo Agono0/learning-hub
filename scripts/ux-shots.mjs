@@ -821,14 +821,16 @@ export function buildManifest(
     const priorWidths = Array.isArray(prior?.widths) ? prior.widths : []
     const priorThemes = Array.isArray(prior?.themes) ? prior.themes : []
     // A row keeps the widths and themes it was actually rendered at: a route seen only at 360 must
-    // not read as seen at 1280 because the generator's default list is wider.
+    // not read as seen at 1280 because the generator's default list is wider. The generator's list is
+    // not a filter over the record either: intersecting a row's declared widths with it dropped a 390
+    // the row had been shot at, silently, while the row went on claiming that inspection in its states
+    // text (#6650). A shot row keeps what it declared and adds what this run used; a row nobody shot
+    // keeps what it declared, whole.
     const rowWidths =
       shot && results[name] !== 'failed'
-        ? widths
+        ? [...new Set([...priorWidths, ...widths])].sort((a, b) => a - b)
         : priorWidths.length > 0
-          ? priorWidths.filter((width) => widths.includes(width)).length > 0
-            ? priorWidths.filter((width) => widths.includes(width))
-            : priorWidths
+          ? priorWidths
           : widths
     const rowThemes = shot ? themes : priorThemes.length > 0 ? priorThemes : themes
     // A row's sha names the page its verdict describes. A row nobody shot keeps the old one even when
