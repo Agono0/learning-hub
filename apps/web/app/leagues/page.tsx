@@ -126,7 +126,7 @@ type LeagueDigest = {
     }[]
   }
   eloMovers: { handle: string; delta: number; duels: number }[]
-  newAchievements: { handle: string; achievementId: string; earnedAt: string }[]
+  newAchievements: { handle: string; achievementId: string; title: string; earnedAt: string }[]
 }
 
 type DuelPlayerStats = {
@@ -449,7 +449,7 @@ function DigestPanel({ slug }: { slug: string }) {
         {digest.newAchievements.length > 0 && (
           <p className="mt-2 text-sm" data-testid="digest-badges">
             New badges:{' '}
-            {digest.newAchievements.map((a) => `${a.handle} — ${a.achievementId}`).join(', ')}
+            {digest.newAchievements.map((a) => `${a.handle} — ${a.title}`).join(', ')}
           </p>
         )}
         {digest.duels.recentCompleted.length > 0 && (
