@@ -44,6 +44,12 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope, requirePageAccess } from '../pages/_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.create', 'content.delete', 'content.read'],
+} as const
+
 /** A template from a page with more descendants than this is refused with the count. */
 export const MAX_TEMPLATE_DESCENDANTS = 200
 

@@ -17,6 +17,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['members.invite', 'members.read'],
+} as const
+
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
   csv: z.string().min(1).max(200_000),

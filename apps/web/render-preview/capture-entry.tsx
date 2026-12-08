@@ -14,6 +14,7 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import CaptureSharePage from '../app/capture/share/page'
+import UniversalIngestPage from '../app/ingest/page'
 import { CaptureSettingsPanel } from '../src/components/capture/CaptureSettingsPanel'
 import { ScanToCards } from '../src/components/capture/ScanToCards'
 import { ToastProvider } from '../src/ui/Toast'
@@ -25,6 +26,33 @@ const params = new URLSearchParams(window.location.search)
 const screen = params.get('screen') ?? 'share'
 const lang = params.get('lang') === 'ar' ? 'ar' : 'en'
 const state = params.get('state') ?? 'loaded'
+
+/**
+ * The two share states a person reaches by acting, and the device they need under them (CAP-36).
+ * Both stub the environment, not the screen: the sheet's own code still decides what happens.
+ * - `held`: the device has almost no room, so `guardCapture` refuses the write and the sheet keeps
+ *   the text on screen with both numbers, which is CAP-1's own scenario.
+ * - `offline`: the capture request fails the way a dead network fails and `navigator.onLine` says
+ *   so, so the item is queued instead of sent.
+ */
+if (state === 'held') {
+  try {
+    Object.defineProperty(navigator.storage, 'estimate', {
+      configurable: true,
+      value: async () => ({ quota: 40_000, usage: 36_000 }),
+    })
+  } catch {
+    // A browser that refuses the patch shoots the saved screen, and the preset's check says so.
+  }
+}
+const offline = state === 'offline'
+if (offline) {
+  try {
+    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
+  } catch {
+    // Same: the check fails the shot rather than pretending the state was reached.
+  }
+}
 
 document.documentElement.lang = lang
 document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
@@ -125,6 +153,7 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       status: 200,
       headers: { 'content-type': 'application/json' },
     })
+  if (offline && url.includes('/api/hud/capture')) throw new TypeError('Failed to fetch')
   if (url.includes('/api/capture/mail/settings')) return json(mailSettings())
   if (url.includes('/api/capture/queue')) return json({ queue: serverRows })
   if (url.includes('/api/decks')) return json({ decks: [{ id: 1, name: 'Biology 101' }] })
@@ -186,7 +215,9 @@ const root = createRoot(document.getElementById('root')!)
 void Promise.all([seedOutbox(), ensureCatalog(lang)]).then(() => {
   root.render(
     <Shell>
-      {screen === 'scan' ? (
+      {screen === 'ingest' ? (
+        <UniversalIngestPage />
+      ) : screen === 'scan' ? (
         <ToastProvider>
           <ScanToCards />
         </ToastProvider>

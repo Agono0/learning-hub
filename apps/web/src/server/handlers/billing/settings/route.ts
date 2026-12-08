@@ -19,6 +19,12 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../workspace'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['billing.manage', 'billing.view'],
+} as const
+
 const querySchema = z.object({ workspaceId: z.string().min(1).max(64).optional() }).strict()
 
 const bodySchema = z
@@ -35,7 +41,7 @@ function settingValue(rows: { key: string; value: unknown }[], key: string): unk
 
 /** The workspace this request may read. The write names its own capability at its call site. */
 function workspaceOf(req: Request) {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'billing.view', allowMember: true })
   const query = readQuery(req, querySchema)
   const resolved = resolveBillingWorkspace(principal, query.workspaceId ?? null)
   return { workspaceId: resolved.workspaceId, actorId: resolved.memberId }
@@ -60,7 +66,7 @@ export const POST = withRoute(async (req: Request) => {
   // The capability is named here rather than passed through `workspaceOf`, so the generated
   // key-route table can name it: the write is `billing.manage`, and the read above stays
   // `billing.view`.
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'billing.manage', allowMember: true })
   const query = readQuery(req, querySchema)
   const { workspaceId, memberId: actorId } = resolveBillingWorkspace(
     principal,

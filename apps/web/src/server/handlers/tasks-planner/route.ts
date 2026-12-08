@@ -13,6 +13,8 @@ import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { z } from 'zod'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const querySchema = z.object({
   days: z.coerce.number().int().min(1).max(60).default(7),
   from: calendarDay.optional(),

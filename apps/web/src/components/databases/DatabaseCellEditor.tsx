@@ -94,7 +94,7 @@ export function DatabaseCellEditor({
           onChange={(e) => void save(e.target.checked)}
         />
         {error && (
-          <p dir="auto" role="alert" className="text-xs text-rose-700 dark:text-rose-300">
+          <p dir="auto" role="alert" className="text-xs text-danger-text">
             {error}
           </p>
         )}
@@ -266,7 +266,7 @@ export function DatabaseCellEditor({
         }}
       />
       {error && (
-        <p dir="auto" role="alert" className="text-xs text-rose-700 dark:text-rose-300">
+        <p dir="auto" role="alert" className="text-xs text-danger-text">
           {error}
         </p>
       )}
@@ -352,7 +352,7 @@ function FilesCellEditor({
         }}
       />
       {error || uploadError ? (
-        <p dir="auto" role="alert" className="text-xs text-rose-700 dark:text-rose-300">
+        <p dir="auto" role="alert" className="text-xs text-danger-text">
           {uploadError || error}
         </p>
       ) : null}

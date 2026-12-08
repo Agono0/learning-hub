@@ -21,6 +21,8 @@ import { withRoute } from '@/lib/api'
 import { readCourseJson } from '@/server/curriculum-identity'
 import { callerRefusal } from '@/server/authority'
 
+export const access = { public: false, scope: 'actor' } as const
+
 const id = z.number().int().positive()
 
 const bodySchema = z.discriminatedUnion('action', [

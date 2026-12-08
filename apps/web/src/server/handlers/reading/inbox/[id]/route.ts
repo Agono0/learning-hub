@@ -13,6 +13,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../../_workspace'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit'],
+} as const
+
 const patchSchema = z.object({
   reason: z.enum(['this_week', 'reference', 'course', 'fun']).nullable().optional(),
   title: z.string().trim().min(1).max(500).optional(),

@@ -14,6 +14,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
+
 const fromNoteSchema = z.object({
   noteId: z.number().int().positive(),
   deckId: z.number().int().positive(),

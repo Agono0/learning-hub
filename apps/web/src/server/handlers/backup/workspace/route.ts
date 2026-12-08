@@ -16,6 +16,7 @@ import {
   verifyWorkspaceArchive,
 } from '@learning-hub/core/pages/index'
 import { markBackupRestored } from '@learning-hub/db/repos/backup-schedule'
+import { purgedTitleMatches } from '@learning-hub/db/restore-purges'
 import { storedLinkGraph } from '@learning-hub/db/repos/page-graph'
 import { createStoredPage, getStoredPage, listStoredPages } from '@learning-hub/db/repos/pages'
 import { readJson, withRoute } from '@/lib/api'
@@ -23,6 +24,12 @@ import { pageScope } from '../../pages/_collab'
 import { requirePrincipal } from '@/lib/auth'
 import { readablePageIds } from '@learning-hub/db/repos/page-access'
 import { requireWorkspaceOwner } from '../../pages/route'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.read', 'settings.workspace'],
+} as const
 
 /** The schema number a backup records: bump when a restore would need a migration. */
 export const BACKUP_SCHEMA_VERSION = 1
@@ -99,9 +106,18 @@ export const POST = withRoute(async (req: Request) => {
     )
     // A restore restarts the 14 day reminder timer, so it counts as the newest healthy point.
     markBackupRestored(workspaceId, Date.now())
+    // A purge is final, but this restore writes every page under a new id, so it cannot know that a
+    // page it just created is one this workspace purged (#6092). It names the titles that match
+    // instead: reported, never enforced, because a title is not identity and refusing on one would
+    // block a restore over a page the person never purged.
+    const purgedTitles = purgedTitleMatches(
+      workspaceId,
+      plan.pages.map((page) => page.title),
+    )
     return Response.json({
       created: created.length,
       titles: plan.pages.map((page) => page.title),
+      purgedTitles,
       mode: input.mode ?? 'merge',
     })
   }

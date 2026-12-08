@@ -20,6 +20,8 @@ import { db } from '@/lib/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const MAX_GAIN_ROWS = 50
 
 const csvInts = z

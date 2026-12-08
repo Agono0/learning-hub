@@ -12,6 +12,8 @@ import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 import { readStudyState, writeStudyState } from '@/server/study-state'
 
+export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
+
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
   requireKeyHolds(principal, ROUTE_CAPABILITIES.studyState)

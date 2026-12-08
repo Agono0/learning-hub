@@ -4,6 +4,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../route'
 import { historyAction, parseVersion } from '../route'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
+
 export const GET = withRoute(
   async (req: Request, ctx: { params: Promise<{ id: string; version: string }> }) => {
     requirePrincipal(req, {

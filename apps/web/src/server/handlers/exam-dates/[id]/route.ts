@@ -16,6 +16,12 @@ import { examDatesWorkspace } from '../_workspace'
 import { reconcileRemindersForDate, routeId, type IdContext } from '../_shared'
 import { upsertExamDateSchema } from '../schema'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 /** GET /api/exam-dates/[id]. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req, { capability: 'content.read' })

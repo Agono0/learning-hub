@@ -12,6 +12,8 @@ import { jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { fetchFeedText } from '@/server/feed-fetch'
 
+export const access = { public: false, scope: 'actor', capability: 'calendar.feeds' } as const
+
 const schema = z.object({ id: z.string().min(1).max(64) })
 
 export const POST = withRoute(async (req: Request) => {

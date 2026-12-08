@@ -15,6 +15,8 @@ import { db } from '@/lib/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const NUMERIC = ['minLapses', 'maxLapses', 'recallBelow', 'dueByDays', 'limit'] as const
 const LISTS = ['deckIds', 'tags', 'states'] as const
 

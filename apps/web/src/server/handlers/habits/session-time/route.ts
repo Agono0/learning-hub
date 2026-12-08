@@ -7,6 +7,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
+export const access = { public: false, scope: 'actor', capability: 'habits.read' } as const
+
 /**
  * GET /api/habits/session-time?tzOffset=N[&format=csv] (AMB-405)
  *

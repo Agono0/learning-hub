@@ -12,6 +12,12 @@ import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
+
 type Context = { params: Promise<{ id: string }> }
 
 export const GET = withRoute(async (req: Request, ctx: Context) => {

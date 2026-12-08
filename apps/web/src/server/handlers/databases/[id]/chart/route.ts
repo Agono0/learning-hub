@@ -10,6 +10,13 @@ import {
   viewConfigInput,
   type DatabaseContext,
 } from '../../route'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['row.read', 'row.write'],
+} as const
+
 const schema = z
   .object({
     viewId: entityId,
@@ -27,7 +34,9 @@ export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
     Response.json(
       queryStoredChart(
         id,
-        databaseScope(req),
+        // A query that arrives as a POST is still a read, so the capability is named here rather
+        // than taken from the method: a key that may read rows can run it.
+        databaseScope(req, 'row.read'),
         input.viewId,
         input.config as ViewConfig | undefined,
         input,

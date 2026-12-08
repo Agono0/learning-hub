@@ -15,6 +15,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../pages/route'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.delete', 'content.edit'],
+} as const
+
 /**
  * /api/note-properties/:pageId (workspace scoped): the typed properties panel of one note.
  * GET                               rows with name, type, value, declared, system, mismatch

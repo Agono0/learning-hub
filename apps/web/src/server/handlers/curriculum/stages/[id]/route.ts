@@ -8,6 +8,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../_shared'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
+
 const checksSchema = z.object({ checked: z.array(z.boolean()).max(30) })
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {

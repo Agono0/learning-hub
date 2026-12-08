@@ -30,6 +30,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
 import { requireCardInWorkspace, requireDeckInWorkspace } from '@/server/deck-scope'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const commuteQuerySchema = z.object({
   deckId: z.coerce.number().int().positive().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(15),

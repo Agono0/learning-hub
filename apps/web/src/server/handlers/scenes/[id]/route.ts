@@ -13,6 +13,8 @@ import { sceneWorkspaceId, setSceneHidden } from '@learning-hub/db/repos/scenes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 type Params = { params: Promise<{ id: string }> }
 
 const patchSchema = z.object({ hidden: z.boolean() })

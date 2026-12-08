@@ -45,6 +45,12 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import type { Principal } from '@learning-hub/core/auth/principal'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['vault.read', 'vault.write'],
+} as const
+
 const querySchema = z
   .object({
     workspaceId: z.string().min(1).max(64).optional(),

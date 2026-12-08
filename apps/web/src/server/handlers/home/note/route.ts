@@ -19,6 +19,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope, requireWorkspaceOwner } from '../../pages/route'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
+
 const putSchema = z
   .object({
     text: z.string().max(1000),

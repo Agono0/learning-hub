@@ -1,0 +1,11 @@
+{
+  "why": "RV-2: a refused read is the state a page shows when the request does not come back.",
+  "fail": [
+    "/api/*"
+  ],
+  "probe": "error",
+  "routes": [
+    "reading/",
+    "scene/"
+  ]
+}

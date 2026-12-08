@@ -17,6 +17,8 @@ import { withAccessibleInstall } from '@learning-hub/core/platform/manifest'
 import { withRoute } from '@/lib/api'
 import { SHIPPED_MANIFEST } from './shipped'
 
+export const access = { public: true, scope: 'public' } as const
+
 /** Built once: the members are static, so the answer is too. */
 const MANIFEST = withAccessibleInstall(SHIPPED_MANIFEST)
 

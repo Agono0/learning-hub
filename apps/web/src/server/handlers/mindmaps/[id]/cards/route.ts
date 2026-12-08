@@ -9,6 +9,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
+
 const importMindmapCardsSchema = z.object({
   deckId: z.number().int().positive(),
 })

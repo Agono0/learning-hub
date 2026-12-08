@@ -12,6 +12,8 @@ import { extendMaxFocusSession } from '@learning-hub/db/repos/focus-lock'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
+
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, maxSessionExtendSchema)

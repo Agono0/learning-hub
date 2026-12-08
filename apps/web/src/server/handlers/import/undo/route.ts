@@ -21,6 +21,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 import { writeScope } from '@/server/write-scope'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const deckIdSchema = z.coerce.number().int().positive()
 const postSchema = z.object({
   deckId: z.number().int().positive(),

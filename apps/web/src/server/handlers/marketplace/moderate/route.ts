@@ -18,6 +18,8 @@ import { safeMessage } from '@/server/handlers/errors'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { moderationRefusal } from '../moderator'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const ACTIONS = ['hide', 'restore', 'remove', 'takedown'] as const
 
 const postSchema = z.object({

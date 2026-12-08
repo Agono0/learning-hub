@@ -17,6 +17,8 @@ import { syncBulletCard, validateCardContent } from '@learning-hub/core/cards'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.create' } as const
+
 const bulletCardSchema = z.object({
   noteId: z.number().int().positive('noteId required'),
   bulletId: z.number().int().positive('bulletId required'),

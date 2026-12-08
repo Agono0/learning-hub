@@ -13,6 +13,12 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../tasks/_shared'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const querySchema = z.object({
   from: calendarDay.optional(),
   to: calendarDay.optional(),

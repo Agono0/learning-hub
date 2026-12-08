@@ -23,6 +23,8 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { examWorkspace } from '../exam-profiles/_shared'
 
+export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
+
 const downloadPackSchema = z.object({
   profileId: z.number().int().positive(),
   deckIds: z.array(z.number().int().positive()).min(1).max(20),

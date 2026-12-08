@@ -12,7 +12,10 @@ import { z } from 'zod'
 import { planForget } from '@learning-hub/core/cards/schedule-actions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardReachable } from '@/server/deck-scope'
 import { readScheduleCard, writeScheduleIf } from '@/server/card-schedule-store'
+
+export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
 
 const bodySchema = z.object({ confirm: z.boolean().optional() }).strict()
 
@@ -23,8 +26,10 @@ function parseId(id: string): number {
 }
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   const cardId = parseId((await ctx.params).id)
+  // A card id in the address is not a workspace: the row has to be one the caller can reach (#7089).
+  requireCardReachable(principal, cardId)
   const body = await readJson(req, bodySchema)
   const card = readScheduleCard(cardId)
   if (!card) throw new ApiError(404, 'card not found', undefined, 'card_not_found')

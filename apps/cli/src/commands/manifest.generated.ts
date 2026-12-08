@@ -88,6 +88,13 @@ export const COMMAND_MANIFEST: readonly ManifestEntry[] = [
     group: 'systemCommands',
   },
   {
+    name: 'recovery',
+    usage: 'restore-account --ref <anon-ref> --backup <file> [--dry-run]',
+    description: 'bring a deleted account back from a backup that still holds it',
+    module: 'system',
+    group: 'systemCommands',
+  },
+  {
     name: 'curriculum',
     usage: 'import|list|prompt',
     description: 'import/list courses, print AI prompt',

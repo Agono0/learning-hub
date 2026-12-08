@@ -17,6 +17,12 @@ import {
   type IdContext,
 } from '../../../_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'sharing.invite',
+} as const
+
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req, 'sharing.invite')

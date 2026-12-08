@@ -25,6 +25,8 @@ import {
   refuseOversizedPagePlan,
 } from '@/server/reading-book'
 
+export const access = { public: false, scope: 'actor', capability: 'content.create' } as const
+
 /** Article HTML cap: real pages are well under 5 MB; larger bodies are refused, not truncated. */
 const MAX_ARTICLE_BYTES = 5 * 1024 * 1024
 /** EPUB base64 payload cap, matching the 50 MB apkg import contract. */

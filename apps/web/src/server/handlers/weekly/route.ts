@@ -24,6 +24,8 @@ import { getActiveAIClientFromDb } from '@/lib/ai'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 /** Provider errors leak base URLs/model ids — the client only gets a generic message. */
 function sanitizeAIError(err: unknown): string {
   const message = err instanceof Error ? err.message : String(err)

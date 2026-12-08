@@ -9,6 +9,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 import { writeScope } from '@/server/write-scope'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.create', 'content.read'],
+} as const
+
 const createNoteSchema = z.object({
   title: z.string().trim().min(1, 'title required'),
   content: z.string().optional(),

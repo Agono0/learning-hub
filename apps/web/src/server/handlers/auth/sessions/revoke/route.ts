@@ -12,6 +12,8 @@ import { revokeSession } from '@learning-hub/db/repos/auth-sessions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { assertClaim, requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor' } as const
+
 const bodySchema = z.object({
   actorId: z.string().trim().min(1).max(200),
   sessionId: z.string().trim().min(1).max(200),

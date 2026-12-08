@@ -13,6 +13,12 @@ import { listOperatorActions, recordOperatorAction } from '@learning-hub/db/repo
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal, requireSeat } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
+
 const noStore = { 'cache-control': 'no-store' }
 
 const readSchema = z.object({

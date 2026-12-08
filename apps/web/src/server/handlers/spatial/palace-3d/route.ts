@@ -21,6 +21,12 @@ import {
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const archetypeSchema = z.enum([
   'roman_villa',
   'modern_gallery',

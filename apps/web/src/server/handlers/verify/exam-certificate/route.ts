@@ -18,6 +18,8 @@ import * as examCertificatesRepo from '@learning-hub/db/repos/exam-certificates'
 import { withRoute } from '@/lib/api'
 import { clientHashOf } from '../../forms/guard'
 
+export const access = { public: true, scope: 'public' } as const
+
 const limiter = createVerifyLimiter()
 
 export const GET = withRoute(async (req: Request) => {

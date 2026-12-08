@@ -12,6 +12,12 @@ import { readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/ap
 import { requirePrincipal } from '@/lib/auth'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['habits.read', 'habits.write'],
+} as const
+
 type Params = { params: Promise<{ id: string }> }
 
 const dateText = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD')

@@ -17,6 +17,12 @@ import { responsesToCsv, type ExportRow } from '@learning-hub/core/forms'
 import { readQuery, withRoute } from '@/lib/api'
 import { formInScope, notFound } from '../../guard'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
+
 /** Hard cap so a huge form cannot exhaust memory in one request. */
 const MAX_EXPORT_ROWS = 10000
 

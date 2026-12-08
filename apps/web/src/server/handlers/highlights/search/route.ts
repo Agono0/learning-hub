@@ -10,6 +10,8 @@ import { listAnnotations } from '@learning-hub/db/repos/annotations'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const params = z.object({
   q: z.string().max(200),
   limit: z.coerce.number().int().min(1).max(100).default(50),

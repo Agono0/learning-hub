@@ -19,6 +19,7 @@ import {
   isPushConfigured as pushConfigured,
   vapidSubject,
 } from '@learning-hub/core/platform-server/push'
+import type { DeletionNotice } from '@learning-hub/core/deletion/notify'
 
 let configured = false
 
@@ -69,4 +70,39 @@ export async function sendPushToAll(
       deletePushSubscription(endpoint)
     },
   })
+}
+
+/**
+ * A notifier the deletion sweep can hand a notice to (#3808): it throws when nothing was delivered.
+ *
+ * Returning normally means at least one device received the notice, which is the sweep's signal to
+ * spend the reminder claim. A host with no VAPID pair, and a host whose every subscription is gone,
+ * both throw, so the claim goes back and the next sweep tries again instead of the one reminder the
+ * person was promised disappearing into a send that never happened.
+ */
+export function createDeletionPushNotifier(
+  opts: {
+    env?: Record<string, string | undefined>
+    send?: (payload: PushPayload) => Promise<{ sent: number; pruned: number }>
+  } = {},
+): (notice: DeletionNotice) => Promise<{ sent: number }> {
+  const env = opts.env ?? process.env
+  return async (notice) => {
+    if (!pushConfigured(env)) throw new Error('push is not configured on this host: no VAPID pair')
+    const send = opts.send ?? sendPushToAll
+    const result = await send({
+      title: notice.title,
+      body: notice.body,
+      ...(notice.url === undefined ? {} : { url: notice.url }),
+      ...(notice.tag === undefined ? {} : { tag: notice.tag }),
+    })
+    if (result.sent === 0) {
+      throw new Error(
+        result.pruned > 0
+          ? 'every stored push subscription is gone'
+          : 'no push subscription accepted the notice',
+      )
+    }
+    return { sent: result.sent }
+  }
 }

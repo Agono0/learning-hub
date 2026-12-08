@@ -50,6 +50,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { errorJson } from '@/server/handlers/errors'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const SUBJECT_LIMIT = 200
 
 const idSchema = z.string().min(1).max(80)

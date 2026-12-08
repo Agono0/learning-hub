@@ -33,6 +33,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { OntologicalBranchSchema, OntologicalDiagnosisResultSchema, PosnerConditionsSchema, ProcessAttributeCategorySchema, ProcessAttributeSchema, calculateOntologicalDiscrepancyGap, detectSyntheticCompromiseRisk, generateFSRSConceptualShiftCards } from '@learning-hub/core/conceptual-change/ontological-shift-engine.schema'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const postConceptualChangeBodySchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('diagnose'),

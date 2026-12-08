@@ -15,6 +15,8 @@ import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.create' } as const
+
 const fromTextSchema = z.object({
   text: z.string().min(1).max(50_000),
   mode: z.enum(['ai', 'manual']).optional().default('ai'),

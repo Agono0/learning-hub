@@ -63,6 +63,12 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const postPrototypeExemplarBodySchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('evaluate'),

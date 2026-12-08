@@ -27,6 +27,12 @@ import { listStoredPages } from '@learning-hub/db/repos/pages'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.read', 'settings.workspace'],
+} as const
+
 /**
  * The local user owns this workspace: the app is local-first and single user, so the admin check
  * the banner rule names is the local user, always true here. A role model would replace this.

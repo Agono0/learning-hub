@@ -23,6 +23,12 @@ import { requirePrincipal } from '@/lib/auth'
  * empty answer, so a skipped prompt never looks answered.
  */
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 function mondayOf(date: Date, tzOffsetMinutes = 0): string {
   const key = dayKey(date, tzOffsetMinutes)
   const d = new Date(key + 'T00:00:00Z')

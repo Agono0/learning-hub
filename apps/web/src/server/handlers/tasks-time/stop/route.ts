@@ -13,6 +13,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../../tasks/_shared'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const bodySchema = z.object({
   taskId: z.number().int().positive(),
   /** Final buffer to flush (optional — a stop without time just summarizes). */

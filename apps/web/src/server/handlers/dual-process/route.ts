@@ -38,6 +38,12 @@ import { generateFSRSDebiasingDeck } from '@learning-hub/core/dualprocess/cognit
 // state and the engine scoring functions' parameters)
 // -----------------------------------------------------------------------------
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const countSchema = z.number().int().min(0)
 const unitScoreSchema = z.number().min(0).max(1)
 

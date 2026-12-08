@@ -24,6 +24,8 @@ import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { requireSessionOnly } from '../../../api-keys/_session'
 import { pageAction, routeId, type IdContext } from '../../../pages/_collab'
 
+export const access = { public: false, scope: 'workspace-member' } as const
+
 const bodySchema = z
   .object({
     displayName: z

@@ -15,6 +15,8 @@ import { cards } from '@learning-hub/db/schema/01-content'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const idSchema = z.coerce.number().int().positive()
 
 export const GET = withRoute(async (req: Request) => {

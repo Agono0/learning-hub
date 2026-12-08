@@ -9,6 +9,12 @@ import {
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 /** GET /api/commitments?tzOffset=N — contracts + this week's honest report. */
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })

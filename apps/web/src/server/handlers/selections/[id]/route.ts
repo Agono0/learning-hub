@@ -12,6 +12,12 @@ import { deleteSavedSelection, updateSavedSelection } from '@learning-hub/db/rep
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit'],
+} as const
+
 const patchSchema = z
   .object({
     name: z.string().min(1).max(60).optional(),

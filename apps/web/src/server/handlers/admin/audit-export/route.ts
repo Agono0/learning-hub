@@ -19,6 +19,12 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'audit.read',
+} as const
+
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 
 const postSchema = z.object({

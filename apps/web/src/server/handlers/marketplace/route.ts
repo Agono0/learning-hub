@@ -61,6 +61,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { safeMessage } from '../errors'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const bool = (v: string | null) => v === '1' || v === 'true'
 const LICENSES = ['cc0', 'cc-by', 'all-rights'] as const
 const SOURCES = ['builtin', 'own', 'imported'] as const
@@ -92,7 +98,7 @@ function parseQuery(url: URL): ListingQuery {
 }
 
 export const GET = withRoute(async (request: Request) => {
-  const principal = requirePrincipal(request, { allowMember: true })
+  const principal = requirePrincipal(request, { allowMember: true, capability: 'content.read' })
   // A member reads with a seat in the workspace they joined; the owner already has one everywhere.
   if (!principal.isOwner) requireWorkspaceMember(principal, principal.workspaceId ?? '')
   const url = new URL(request.url)

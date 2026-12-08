@@ -8,6 +8,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireCardInWorkspace } from '@/server/deck-scope'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 /**
  * NEW limit, added with the request-size hardening: before it, imageData had no maximum at all
  * (only the then-default body cap). 8M characters of base64 PNG data URL is far above a real

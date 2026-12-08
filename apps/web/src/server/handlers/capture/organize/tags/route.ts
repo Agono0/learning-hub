@@ -15,6 +15,12 @@ import { tagCounts } from '@learning-hub/core/capture/folders-tags'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['capture.organize', 'capture.read'],
+} as const
+
 const postSchema = z.object({
   action: z.discriminatedUnion('kind', [
     z.object({

@@ -40,6 +40,12 @@ import { requirePrincipal } from '@/lib/auth'
 // Boundary schemas (zod at every boundary)
 // -----------------------------------------------------------------------------
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const postCuriosityBodySchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('metrics'),

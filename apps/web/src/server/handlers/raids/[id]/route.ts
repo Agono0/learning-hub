@@ -11,6 +11,8 @@ import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireRaidSeat } from '@/server/raid-seat'
 
+export const access = { public: false, scope: 'workspace-member' } as const
+
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params

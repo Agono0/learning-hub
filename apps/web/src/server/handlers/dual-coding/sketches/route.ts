@@ -12,6 +12,12 @@ import {
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const querySchema = z.object({ cardId: z.coerce.number().int().positive() })
 
 const bodySchema = z.object({

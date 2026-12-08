@@ -13,6 +13,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../_shared'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const bodySchema = z.object({
   ids: z.array(z.number().int().positive()).min(1).max(200),
   op: bulkOpSchema,

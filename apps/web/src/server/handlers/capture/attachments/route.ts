@@ -18,6 +18,12 @@ import { rejectionMessage, typeAccepted } from '@learning-hub/core/capture/polic
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['capture.organize', 'capture.read'],
+} as const
+
 /** The JSON body cap: 8 MB of image as base64 (about 10.7 MB) plus the envelope. */
 export const MAX_ATTACHMENT_BODY_BYTES = 11 * 1024 * 1024
 

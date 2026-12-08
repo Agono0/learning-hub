@@ -24,6 +24,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.create', 'content.read'],
+} as const
+
 const saveSchema = z.object({ pattern: z.array(z.unknown()).max(14) }).strict()
 
 type Context = { params: Promise<{ id: string }> }

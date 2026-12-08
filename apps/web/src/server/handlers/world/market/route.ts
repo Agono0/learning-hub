@@ -21,6 +21,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { worldUserId } from '@/server/handlers/world/owner'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const purchaseSchema = z.object({
   itemId: z.string().min(1),
 })

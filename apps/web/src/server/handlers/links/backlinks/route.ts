@@ -7,6 +7,12 @@ import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { guard, pageIdParam, pageScope } from '../_shared'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
+
 export const GET = withRoute(async (req: Request) => {
   // A member may read a backlink panel; the seat and the page's role decide what is in it, and the
   // reader is passed down so the store can drop pages that reader cannot open.

@@ -14,6 +14,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, type DatabaseContext } from '../../../route'
 
+export const access = { public: false, scope: 'workspace-member', capability: 'row.write' } as const
+
 /** Total text is capped in core; the body only needs room for JSON escaping on top. */
 const MAX_MARKDOWN_BODY_BYTES = 6 * 1024 * 1024
 

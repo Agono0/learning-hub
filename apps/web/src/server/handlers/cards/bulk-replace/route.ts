@@ -19,6 +19,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
+
 const replaceSchema = z
   .object({
     /** The browser's own selection: one deck, or everything visible when omitted (FNR-002). */

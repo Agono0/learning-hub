@@ -27,6 +27,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { APP_VERSION } from '@/lib/updates'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const schema = z
   .object({
     included: z.array(z.enum(BUNDLE_SECTIONS)).max(BUNDLE_SECTIONS.length),

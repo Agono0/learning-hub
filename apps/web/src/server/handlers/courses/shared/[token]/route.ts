@@ -16,6 +16,8 @@ import { courses } from '@learning-hub/db/schema/04-curriculum'
 import { buildCoursePreview } from '@learning-hub/core/course-path'
 import { withRoute } from '@/lib/api'
 
+export const access = { public: true, scope: 'possession' } as const
+
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ token: string }> }) => {
   const { token } = await ctx.params
   const url = new URL(req.url)

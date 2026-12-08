@@ -26,6 +26,12 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const putSchema = z.object({
   slot: z.enum(SCENE_SLOTS),
   /** `null` clears the slot. */
@@ -45,9 +51,11 @@ const patchSchema = z.object({
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.read' })
   const workspaceId = sceneWorkspaceId(principal.workspaceId)
-  const slots = listSceneSlots()
+  // Slots and boundaries are one workspace's since 771 (#7052): the key is `(workspace_id, slot)`,
+  // so reading without the workspace would mix every workspace's bindings together.
+  const slots = listSceneSlots(workspaceId)
   const installed = listScenes(workspaceId).map((row) => row.id)
-  const boundaries = listSceneSlotBoundaries()
+  const boundaries = listSceneSlotBoundaries(workspaceId)
   const now = new Date()
   const minute = now.getHours() * 60 + now.getMinutes()
   const resolved = resolveSceneForSlotAtMinute(
@@ -76,7 +84,7 @@ export const PUT = withRoute(async (req: Request) => {
     return Response.json({ ok: false, error: 'unknown-scene' }, { status: 404 })
   }
   setSceneSlot(body.slot, body.sceneId, workspaceId)
-  return Response.json({ ok: true, slots: listSceneSlots() })
+  return Response.json({ ok: true, slots: listSceneSlots(workspaceId) })
 })
 
 /**
@@ -97,5 +105,5 @@ export const PATCH = withRoute(async (req: Request) => {
     return Response.json({ ok: false, error: 'invalid-boundaries' }, { status: 400 })
   }
   for (const slot of SCENE_SLOTS) setSceneSlotBoundary(slot, boundaries[slot], workspaceId)
-  return Response.json({ ok: true, boundaries: listSceneSlotBoundaries() })
+  return Response.json({ ok: true, boundaries: listSceneSlotBoundaries(workspaceId) })
 })

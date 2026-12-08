@@ -32,6 +32,12 @@ import { requireKeyHolds, requirePrincipal, requireWorkspaceMember } from '@/lib
 import { markCapabilityChecked } from '@/lib/key-scope-mark'
 import type { Principal } from '@learning-hub/core/auth/index'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['audit.read', 'content.edit', 'content.read'],
+} as const
+
 /**
  * LH-AUTH: what a caller must be allowed to DO on the page, not merely that they hold a role on it.
  *

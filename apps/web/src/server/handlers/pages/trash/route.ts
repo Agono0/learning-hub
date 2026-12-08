@@ -30,6 +30,12 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope, requirePageAccess } from '../route'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.delete', 'content.read'],
+} as const
+
 const query = z
   .object({
     workspaceId: z.string().optional(),

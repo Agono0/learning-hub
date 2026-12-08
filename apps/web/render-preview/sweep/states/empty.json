@@ -1,0 +1,13 @@
+{
+  "why": "RV-2: an empty list is where copy and layout break first, and the fixtures that fill a page hide it.",
+  "fixtures": false,
+  "probe": "empty",
+  "routes": [
+    "reading/",
+    "tasks/",
+    "search/",
+    "notes/",
+    "inbox/",
+    "courses/"
+  ]
+}

@@ -29,6 +29,12 @@ import { notFound, routeId, type IdContext } from '../../../_shared'
 import { requirePrincipal } from '@/lib/auth'
 import { keyedRandom, publicExercise, restoreAnswer } from '@/server/exam-public'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['exam.read', 'exam.sit'],
+} as const
+
 /** Exam-date row ids tied to a course, ascending. Empty when none were scheduled. */
 function examIdsOf(courseId: number): number[] {
   return db

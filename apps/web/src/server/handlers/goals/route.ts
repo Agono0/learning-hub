@@ -4,6 +4,12 @@ import { MAX_IF_THEN_CHARS, validateWoopGoal } from '@learning-hub/core/motivati
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** GET /api/goals — WOOP goals, newest first. */
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })

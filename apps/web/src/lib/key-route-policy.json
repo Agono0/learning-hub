@@ -3,11 +3,11 @@
   "counts": {
     "routes": 1098,
     "methods": 1750,
-    "refuse": 54,
+    "refuse": 52,
     "public": 45,
-    "scopes": 350,
-    "seat": 68,
-    "capability": 1267,
+    "scopes": 346,
+    "seat": 54,
+    "capability": 1303,
     "unrecognised": 1
   },
   "bounds": {
@@ -2004,8 +2004,8 @@
       "DELETE": "capability:audit.read"
     },
     "/api/admin/audit/retention": {
-      "GET": "scopes:requireSessionOnly",
-      "POST": "scopes:requireSessionOnly"
+      "GET": "capability:audit.read",
+      "POST": "capability:settings.workspace"
     },
     "/api/admin/audit": {
       "GET": "capability:audit.read"
@@ -2090,8 +2090,14 @@
       "POST": "capability:members.role"
     },
     "/api/admin/restore-points": {
-      "GET": "capability:audit.read",
-      "POST": "capability:audit.read"
+      "GET": [
+        "capability:backup.read",
+        "capability:audit.read"
+      ],
+      "POST": [
+        "capability:backup.restore",
+        "capability:audit.read"
+      ]
     },
     "/api/admin/roles": {
       "GET": "capability:settings.roles",
@@ -2105,7 +2111,10 @@
       "PATCH": "capability:settings.workspace"
     },
     "/api/admin/storage": {
-      "GET": "capability:audit.read"
+      "GET": [
+        "capability:members.read",
+        "capability:audit.read"
+      ]
     },
     "/api/admin/workspace-rules": {
       "GET": "capability:members.read",
@@ -2278,7 +2287,7 @@
       "POST": "refuse:key-refused"
     },
     "/api/auth/sessions/revoke-others": {
-      "POST": "refuse:key-refused"
+      "POST": "capability:session.manage"
     },
     "/api/auth/sessions/revoke": {
       "POST": "refuse:key-refused"
@@ -2299,7 +2308,7 @@
       "POST": "refuse:key-refused"
     },
     "/api/automation-index": {
-      "GET": "seat:requireSeat"
+      "GET": "capability:automation.read"
     },
     "/api/automation-messages": {
       "GET": "capability:content.read",
@@ -2384,7 +2393,10 @@
       "GET": "capability:billing.view"
     },
     "/api/billing/invoices/archive": {
-      "GET": "capability:billing.view"
+      "GET": [
+        "capability:billing.view",
+        "capability:content.export"
+      ]
     },
     "/api/billing/invoices": {
       "GET": "capability:billing.view"
@@ -2394,7 +2406,7 @@
       "POST": "capability:billing.manage"
     },
     "/api/billing/settings": {
-      "GET": "refuse",
+      "GET": "capability:billing.view",
       "POST": "capability:billing.manage"
     },
     "/api/billing/settlements": {
@@ -2772,7 +2784,7 @@
       "POST": "scopes:scoped"
     },
     "/api/collaborative": {
-      "GET": "seat:requireWorkspaceMember",
+      "GET": "capability:content.read",
       "POST": "capability:content.edit"
     },
     "/api/collections/[id]/cleanup": {
@@ -2819,11 +2831,11 @@
       "GET": "scopes:pageScope"
     },
     "/api/comments/orphans/candidates": {
-      "GET": "seat:requireWorkspaceMember"
+      "GET": "capability:content.read"
     },
     "/api/comments/orphans": {
       "GET": "seat:workspaceScope",
-      "POST": "seat:requireWorkspaceMember"
+      "POST": "capability:content.comment"
     },
     "/api/commitments/adjudicate": {
       "POST": "capability:content.edit"
@@ -3202,7 +3214,7 @@
       "GET": "seat:databaseScope"
     },
     "/api/databases/[id]/export": {
-      "GET": "seat:databaseScope"
+      "GET": "capability:content.export"
     },
     "/api/databases/[id]/import/mappings": {
       "GET": "seat:databaseScope",
@@ -3967,7 +3979,7 @@
       "POST": "capability:leagues.remote"
     },
     "/api/leagues": {
-      "GET": "seat:requireWorkspaceMember",
+      "GET": "capability:content.read",
       "POST": "capability:content.edit"
     },
     "/api/legal/sub-processors": {
@@ -4020,7 +4032,7 @@
       "POST": "capability:content.edit"
     },
     "/api/marketplace": {
-      "GET": "seat:requireWorkspaceMember",
+      "GET": "capability:content.read",
       "POST": "capability:content.edit"
     },
     "/api/marketplace/sound-packs": {
@@ -4807,30 +4819,55 @@
       "DELETE": "scopes:requireSessionOnly"
     },
     "/api/reader/documents/[id]/export": {
-      "GET": "capability:content.read"
+      "GET": [
+        "capability:reading.read",
+        "capability:content.export",
+        "capability:content.read"
+      ]
     },
     "/api/reader/documents/[id]/outline": {
-      "GET": "capability:content.read",
-      "PUT": "capability:content.edit"
+      "GET": [
+        "capability:reading.read",
+        "capability:content.read"
+      ],
+      "PUT": [
+        "capability:reading.write",
+        "capability:content.edit"
+      ]
     },
     "/api/reader/documents/[id]/pages/[page]/order": {
       "GET": "capability:content.read",
       "PUT": "capability:content.edit"
     },
     "/api/reader/documents/[id]/pages": {
-      "GET": "capability:content.read",
-      "PUT": "capability:content.edit"
+      "GET": [
+        "capability:reading.read",
+        "capability:content.read"
+      ],
+      "PUT": [
+        "capability:reading.write",
+        "capability:content.edit"
+      ]
     },
     "/api/reader/documents/[id]/position": {
       "GET": "capability:content.read",
       "PUT": "capability:content.edit"
     },
     "/api/reader/documents/[id]/search": {
-      "GET": "capability:content.read"
+      "GET": [
+        "capability:reading.read",
+        "capability:content.read"
+      ]
     },
     "/api/reader/documents/[id]/text-layers": {
-      "POST": "capability:content.edit",
-      "PUT": "capability:content.edit"
+      "POST": [
+        "capability:reading.write",
+        "capability:content.edit"
+      ],
+      "PUT": [
+        "capability:reading.write",
+        "capability:content.edit"
+      ]
     },
     "/api/reader/highlights": {
       "GET": "capability:content.read",
@@ -4846,7 +4883,10 @@
       "PATCH": "capability:content.edit"
     },
     "/api/reading/[id]/literature-note": {
-      "GET": "capability:content.read",
+      "GET": [
+        "capability:reading.read",
+        "capability:content.read"
+      ],
       "POST": "capability:content.edit"
     },
     "/api/reading/[id]/page/[ordinal]": {
@@ -4891,7 +4931,10 @@
       "POST": "capability:content.create"
     },
     "/api/reading/notes/[noteId]/quotes": {
-      "POST": "capability:content.edit"
+      "POST": [
+        "capability:reading.write",
+        "capability:content.edit"
+      ]
     },
     "/api/reading/prefs": {
       "GET": "capability:content.read",
@@ -5093,8 +5136,8 @@
       "POST": "capability:security.staff"
     },
     "/api/security/quarantine": {
-      "GET": "seat:requireSeat",
-      "POST": "seat:requireSeat"
+      "GET": "capability:security.staff",
+      "POST": "capability:security.staff"
     },
     "/api/selections/[id]": {
       "PATCH": "capability:content.edit",
@@ -5265,7 +5308,10 @@
     },
     "/api/snapshots": {
       "GET": "seat:workspaceOf",
-      "POST": "seat:workspaceOf"
+      "POST": [
+        "capability:capture.organize",
+        "capability:capture.read"
+      ]
     },
     "/api/social/buddies": {
       "GET": "refuse",
@@ -5691,8 +5737,8 @@
       "DELETE": "scopes:pageScope"
     },
     "/api/terms": {
-      "GET": "seat:workspaceOf",
-      "POST": "seat:workspaceOf"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/themes/collections/[id]/install": {
       "POST": "capability:content.edit"
@@ -5705,10 +5751,10 @@
       "POST": "capability:content.edit"
     },
     "/api/threads/[id]/reopen": {
-      "POST": "scopes:requirePageAccess"
+      "POST": "capability:content.comment"
     },
     "/api/threads/[id]/resolve": {
-      "POST": "scopes:requirePageAccess"
+      "POST": "capability:content.comment"
     },
     "/api/timeline": {
       "GET": "capability:content.read"
@@ -5893,7 +5939,7 @@
       "POST": "capability:settings.workspace"
     },
     "/api/workspace/region": {
-      "GET": "seat:requireWorkspaceMember"
+      "GET": "capability:settings.workspace"
     },
     "/api/workspaces/[id]/me": {
       "GET": "seat:requireWorkspaceMember",
@@ -5955,7 +6001,7 @@
       "POST": "capability:session.manage"
     },
     "/api/workspaces/session-summary": {
-      "GET": "seat:requireWorkspaceMember"
+      "GET": "capability:members.read"
     },
     "/api/workspaces/slug-available": {
       "GET": "capability:settings.workspace"

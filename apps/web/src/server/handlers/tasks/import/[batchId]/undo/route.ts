@@ -18,6 +18,8 @@ import { requireOwnedRow, requirePrincipal } from '@/lib/auth'
 import { errorJson } from '@/server/handlers/errors'
 import { existingFromTasks } from '@/server/handlers/tasks/import/_shared'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 type BatchContext = { params: Promise<{ batchId: string }> }
 
 const EXISTING_LIMIT = 5000

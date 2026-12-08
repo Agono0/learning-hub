@@ -5,6 +5,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../route'
 
+export const access = { public: false, scope: 'workspace-member', capability: 'row.write' } as const
+
 /**
  * DBS-228 batched cell write. POST without `fingerprint` is a dry run that
  * returns the plan (writes, issues, the cell count and the fingerprint);

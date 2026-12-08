@@ -23,11 +23,13 @@ import {
   waitFor,
 } from '@testing-library/react'
 import { ReadOutcome } from '@/components/ReadOutcome'
-import { failedResult, loadingResult, readyResult, useReadResult } from '@/lib/read-state'
+import type { ReadResult } from '@/lib/read-state'
+import { useReadResult } from '@/lib/read-state'
 
 afterEach(cleanup)
 
 const emptySentence = 'No versions yet'
+const noMatchSentence = 'Nothing matched this filter.'
 
 describe('ReadOutcome', () => {
   it('says the read failed, offers the retry, and does not draw the empty sentence', () => {
@@ -95,6 +97,44 @@ describe('ReadOutcome', () => {
     expect(screen.getByText('Loading versions')).toBeTruthy()
     expect(screen.queryByText(emptySentence)).toBeNull()
     expect(screen.queryByTestId('localized-load-failure')).toBeNull()
+  })
+
+  it('tells "nothing here" apart from "nothing matched"', () => {
+    // The pair the older `ReadGate` carried and this one did not (#6564): a successful read whose
+    // rows all fall outside the view's filter is not the same sentence as a library with nothing in
+    // it, and the two branches have to be reachable in that order - empty first, then no-match.
+    render(
+      <ReadOutcome
+        state={{ status: 'ready', data: ['x'] }}
+        what="your rows"
+        isEmpty={(rows) => rows.length === 0}
+        empty={<p>{emptySentence}</p>}
+        isNoMatch={(rows) => !rows.includes('match')}
+        noMatch={<p>{noMatchSentence}</p>}
+      >
+        {(rows) => <p>{rows[0]}</p>}
+      </ReadOutcome>,
+    )
+    expect(screen.getByText(noMatchSentence)).toBeTruthy()
+    expect(screen.queryByText(emptySentence)).toBeNull()
+    expect(screen.queryByTestId('localized-load-failure')).toBeNull()
+  })
+
+  it('draws the empty sentence rather than the no-match one when there are no rows at all', () => {
+    render(
+      <ReadOutcome
+        state={{ status: 'ready', data: [] as string[] }}
+        what="your rows"
+        isEmpty={(rows) => rows.length === 0}
+        empty={<p>{emptySentence}</p>}
+        isNoMatch={(rows) => rows.every((row) => !row.includes('match'))}
+        noMatch={<p>{noMatchSentence}</p>}
+      >
+        {(rows) => <p>{rows.length}</p>}
+      </ReadOutcome>,
+    )
+    expect(screen.getByText(emptySentence)).toBeTruthy()
+    expect(screen.queryByText(noMatchSentence)).toBeNull()
   })
 
   it('cannot be given an empty sentence without saying what empty means', () => {

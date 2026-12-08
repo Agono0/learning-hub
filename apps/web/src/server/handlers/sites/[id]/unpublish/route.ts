@@ -10,6 +10,12 @@ import { recordPublishedPageLevel } from '@/server/plan-guard'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 import { emitSiteEvent } from '../../events'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
+
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   requireKeyHolds(principal, 'content.edit')

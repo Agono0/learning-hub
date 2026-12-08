@@ -137,8 +137,11 @@ export function FocusBlockCard({
             />
           )}
 
+          {/* The page's one start control (F1): it runs the lifecycle's own begin through the page,
+              so the record, the wrap-up and the block mark all happen on this press. */}
           <button
             type="button"
+            data-testid="focus-start"
             onClick={onStart}
             disabled={starting}
             className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-hub-accent px-4 text-base font-medium text-white hover:opacity-90 disabled:opacity-60"

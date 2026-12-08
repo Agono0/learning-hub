@@ -14,7 +14,13 @@ import { validateCardContent } from '@learning-hub/core/cards'
 import { contentChanged } from '@learning-hub/core/cards/versions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireDeckInWorkspace } from '@/server/deck-scope'
+import { requireCardReachable, requireDeckInWorkspace } from '@/server/deck-scope'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
 
 const CARD_FORMATS = [
   'basic',
@@ -46,8 +52,11 @@ function parseId(id: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
+  // The id comes from the address, so the capability says nothing about this row (#7089): the card's
+  // own workspace is the scope, and a card in someone else's answers the same 404 as a missing one.
+  requireCardReachable(principal, parseId(id))
   const [card] = await db
     .select()
     .from(cards)
@@ -61,6 +70,8 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   const principal = requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const cardId = parseId(id)
+  // A write to an id from the address needs the row's workspace, not only the capability (#7089).
+  requireCardReachable(principal, cardId)
   const body = await readJson(req, patchCardSchema)
   if (body.deckId !== undefined) requireDeckInWorkspace(body.deckId, principal.workspaceId)
   const [existing] = await db.select().from(cards).where(eq(cards.id, cardId)).limit(1)

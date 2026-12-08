@@ -10,6 +10,8 @@ import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
+
 const postSchema = z.object({
   writes: z
     .array(

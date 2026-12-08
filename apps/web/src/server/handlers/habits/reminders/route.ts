@@ -8,6 +8,8 @@ import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
+export const access = { public: false, scope: 'actor', capability: 'habits.read' } as const
+
 /** "HH:MM" to minutes from midnight. */
 function minutesOf(hhmm: string): number {
   const [h, m] = hhmm.split(':').map(Number)

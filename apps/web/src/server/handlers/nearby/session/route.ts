@@ -70,6 +70,12 @@ import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { requireOwnerPrincipal } from '../access'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** The protocol versions this build speaks (DISC-054). A range, so a newer peer can still agree. */
 const LOCAL_PROTOCOL_RANGE = { min: 1, max: 1 } as const
 

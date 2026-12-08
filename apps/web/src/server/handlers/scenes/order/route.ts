@@ -16,6 +16,12 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const moveSchema = z.object({
   id: z.string().min(1).max(64),
   /** Target index in the current list; clamped to the ends by `moveScene`. */
@@ -47,9 +53,11 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/scenes/order — move one scene to a new position. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, moveSchema)
-  const order = moveSceneTo(body.id, body.toIndex)
+  // A built-in id exists once per workspace since 771 (#7052), so a move names the workspace whose
+  // order it is rewriting.
+  const order = moveSceneTo(body.id, body.toIndex, sceneWorkspaceId(principal.workspaceId))
   return Response.json({ ok: true, order })
 })
 
@@ -67,6 +75,6 @@ export const PUT = withRoute(async (req: Request) => {
   if (body.ids.some((id) => !known.has(id))) {
     return Response.json({ ok: false, error: 'unknown-scene' }, { status: 409 })
   }
-  setSceneOrder(body.ids)
+  setSceneOrder(body.ids, sceneWorkspaceId(principal.workspaceId))
   return Response.json({ ok: true, order: body.ids })
 })

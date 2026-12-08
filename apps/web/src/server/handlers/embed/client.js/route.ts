@@ -11,6 +11,8 @@
 import { embedClientJs } from '@learning-hub/core/forms'
 import { withRoute } from '@/lib/api'
 
+export const access = { public: true, scope: 'public' } as const
+
 export const GET = withRoute(async () => {
   return new Response(embedClientJs(), {
     headers: {

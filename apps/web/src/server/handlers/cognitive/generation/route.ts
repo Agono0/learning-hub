@@ -11,6 +11,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { INVALID_BODY_MESSAGE } from '@learning-hub/core/platform-server/http'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 const createLadderInputSchema = z.object({
   concept: z.string().min(1),
   explanation: z.string().min(1),

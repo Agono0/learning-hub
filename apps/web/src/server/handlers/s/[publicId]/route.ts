@@ -16,6 +16,8 @@ import { withRoute } from '@/lib/api'
 import { allowRead, clientAddress, clientKey } from '@/server/public-limits'
 import { notFound, publicSiteIdParam } from '../../sites/guard'
 
+export const access = { public: true, scope: 'possession' } as const
+
 /** The same neutral shape the other public readers answer with, for a caller that reads too fast. */
 function throttled(): Response {
   return Response.json(

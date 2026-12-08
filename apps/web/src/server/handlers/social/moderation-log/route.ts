@@ -16,6 +16,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { callerRefusal } from '@/server/authority'
 
+export const access = { public: false, scope: 'actor', capability: 'channel.moderate' } as const
+
 const alias = z.string().trim().min(1).max(60)
 const guildId = z.number().int().positive()
 
@@ -49,7 +51,7 @@ export const GET = withRoute(async (req: Request) => {
   if (refusal) return refusal
   const url = new URL(req.url)
   const gid = Number(url.searchParams.get('guildId'))
-  const who = await callerAlias(req)
+  const who = await callerAlias(req, 'channel.moderate')
   if (!Number.isInteger(gid) || gid <= 0 || !who) {
     return Response.json({ ok: false, error: 'pass guildId and alias' }, { status: 400 })
   }
@@ -63,7 +65,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readJson(await withSessionAlias(req), bodySchema)
+  const body = await readJson(await withSessionAlias(req, 'channel.moderate'), bodySchema)
   const snapshotRefusal = callerRefusal(req, 'Reading a reported snapshot')
   if (snapshotRefusal) return snapshotRefusal
   await bindCaller(req, body)

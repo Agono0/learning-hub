@@ -12,6 +12,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../../route'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['row.read', 'row.write'],
+} as const
+
 const schema = z.object({ runId: entityId, skipEdited: z.boolean().optional() }).strict()
 
 export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {

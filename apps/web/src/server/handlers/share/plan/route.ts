@@ -15,6 +15,12 @@ import { requireKeyHolds, requireOwnerHandle, requirePrincipal } from '@/lib/aut
 import { createPlanShare, ownerShareFacts } from '@learning-hub/db/repos/plan-shares'
 import { getSavedStudyPlan } from '@learning-hub/db/repos/study-plan'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'sharing.publish'],
+} as const
+
 const createSchema = z.object({
   planId: z.number().int().positive(),
   visibility: z.enum(['link', 'invite']).default('link'),

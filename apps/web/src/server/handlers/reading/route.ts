@@ -24,6 +24,12 @@ import { outlineFromPdf, type PdfOutlineSource } from '@/server/pdf-outline'
 import { persistImportedBook } from '@/server/reading-book'
 import { configuredRecognizer, runRecognition, seedNativeLayers } from '@/server/page-text-layers'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.create', 'content.delete', 'content.read'],
+} as const
+
 /** Upload cap per file, matching the 50 MB apkg import contract. */
 const MAX_UPLOAD_MB = 50
 const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024

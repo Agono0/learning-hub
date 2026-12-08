@@ -11,6 +11,12 @@ import { getFsrsStatus, optimizeAndPersistFsrs } from '@learning-hub/db/repos/fs
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const optimizeBodySchema = z.object({
   deckId: z.number().int().positive().optional(),
   mode: z.enum(['optimize', 'set', 'reset']).default('optimize'),

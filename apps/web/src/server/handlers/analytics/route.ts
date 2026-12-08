@@ -20,6 +20,8 @@ import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { notUndoneReview } from '@learning-hub/db/repos/cards'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 /**
  * GET /api/analytics?tzOffset=N — every chart dataset in one call, computed from real rows.
  *

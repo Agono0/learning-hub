@@ -17,6 +17,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { examWorkspace } from '../../exam-profiles/_shared'
 import { routeId, type IdContext } from '../../exam-dates/_shared'
 
+export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
+
 /** GET /api/exam-packs/[id]. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const workspaceId = examWorkspace(requirePrincipal(req, { capability: 'study.state' }))

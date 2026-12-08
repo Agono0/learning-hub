@@ -11,6 +11,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 /** GET /api/scenes — installed scenes (not deleted), oldest first. */
 export const GET = withRoute(async (req: Request) => {
   // A scene is a workspace's row now (`scenes.workspace_id`, #6955), so the list is the caller's
@@ -22,7 +24,7 @@ export const GET = withRoute(async (req: Request) => {
   const rows = listScenes(workspaceId)
   // Which of them the list leaves out (AMB-14102 rule 1): the client needs the
   // ids to filter and to count, and one field keeps both from drifting.
-  return Response.json({ scenes: rows, hidden: listHiddenSceneIds() })
+  return Response.json({ scenes: rows, hidden: listHiddenSceneIds(workspaceId) })
 })
 
 /**

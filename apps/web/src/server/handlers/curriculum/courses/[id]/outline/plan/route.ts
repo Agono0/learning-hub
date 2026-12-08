@@ -22,6 +22,8 @@ import { notFound, routeId, type IdContext } from '../../../../_shared'
 import { courseActor } from '@/server/curriculum-identity'
 import { courseRoleOf } from '@/server/classroom'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const querySchema = z.object({
   minutesPerWeek: z.coerce.number().int().min(0).max(10_000),
   start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'start must be YYYY-MM-DD'),

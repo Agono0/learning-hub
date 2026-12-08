@@ -24,6 +24,12 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireCardInWorkspace } from '@/server/deck-scope'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['ai:invoke', 'tutor.practice'],
+} as const
+
 const voiceTurnSchema = z.object({
   action: z.enum(['start', 'turn']).default('turn'),
   /** The session opened by a previous call. A stale or foreign id starts a new session, never an error. */

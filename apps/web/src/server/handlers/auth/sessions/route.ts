@@ -17,6 +17,8 @@ import { listUserSessions, startSession } from '@learning-hub/db/repos/auth-sess
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { assertClaim, requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor' } as const
+
 const querySchema = z.object({
   actorId: z.string().trim().min(1).max(200),
   currentSessionId: z.string().trim().max(200).optional(),

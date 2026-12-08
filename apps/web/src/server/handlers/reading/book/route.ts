@@ -28,6 +28,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourceFor } from '../guard'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const patchSchema = z.object({
   direction: z.enum(['auto', 'rtl', 'ltr']),
 })

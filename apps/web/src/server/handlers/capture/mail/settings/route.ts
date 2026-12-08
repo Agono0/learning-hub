@@ -44,6 +44,12 @@ import { heldCount, usageLine } from '@learning-hub/core/capture/mail-limits'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['capture.read', 'capture.rules'],
+} as const
+
 const DAY_MS = 24 * 60 * 60 * 1000
 
 const actionSchema = z.discriminatedUnion('action', [

@@ -4,6 +4,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
+export const access = { public: false, scope: 'actor', capability: 'habits.write' } as const
+
 type Params = { params: Promise<{ id: string }> }
 
 const patchHabitSchema = z.object({

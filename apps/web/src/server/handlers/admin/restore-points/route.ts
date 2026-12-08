@@ -18,6 +18,7 @@ import { withTransaction } from '@learning-hub/db/transaction'
 import { markBackupRestored } from '@learning-hub/db/repos/backup-schedule'
 import { storedLinkGraph } from '@learning-hub/db/repos/page-graph'
 import { createStoredPage, getStoredPage, listStoredPages } from '@learning-hub/db/repos/pages'
+import { purgedTitleMatches } from '@learning-hub/db/restore-purges'
 import { writeAudit } from '@learning-hub/db/repos/workspace-admin'
 import {
   buildWorkspaceArchive,
@@ -42,6 +43,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { workspaceNameOf } from '@/server/admin-console'
 import { appDataDir, nodeFs, nodePath } from '../../../backup-shared'
 import { pageAction, requireWorkspaceOwner } from '../../pages/route'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['backup.read', 'backup.restore'],
+} as const
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -165,7 +172,7 @@ async function blastRadiusFor(
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'backup.read' })
   const { workspaceId } = readQuery(req, querySchema)
   requireWorkspaceOwner(req, workspaceId)
   const points = await listPoints(workspaceId)
@@ -191,7 +198,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'backup.restore' })
   const body = await readJson(req, bodySchema)
   requireWorkspaceOwner(req, body.workspaceId)
   const { writeFile, mkdir } = await nodeFs()
@@ -269,10 +276,17 @@ export const POST = withRoute(async (req: Request) => {
   })
   // A restore restarts the backup reminder timer: this is the newest healthy point now.
   markBackupRestored(body.workspaceId, Date.now())
+  // New ids, so a purged page can only be reported, never recognised (#6092). See the workspace
+  // archive restore: reported, never enforced.
+  const purgedTitles = purgedTitleMatches(
+    body.workspaceId,
+    plan.pages.map((page) => page.title),
+  )
   return Response.json({
     restoredTo: decision.restoredTo,
     created: created.length,
     titles: plan.pages.map((page) => page.title),
+    purgedTitles,
     audit: decision.audit,
     memberBanner: decision.memberBanner,
     keptAfterRestore: snapshotsAfterRestore(

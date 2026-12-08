@@ -9,6 +9,23 @@ export const en: Record<string, string> = {
   's4.page.pf.title': 'Productive Failure',
   's4.page.pf.subtitle':
     'Try the problem before you are taught the method, then consolidate with the canonical solution (Kapur, 2008).',
+  // The stand-in note (#3851): the scoring route says which parts of a score it filled in itself,
+  // and these are the words that tell the learner so. No Arabic plural is written by hand: the
+  // count goes through the catalog's own plural forms.
+  's4.pf.standins.title': 'Some of these numbers describe the scenario, not you',
+  's4.pf.standins.body':
+    '{count, plural, =0 {Nothing in this score was filled in for you.} one {# part of this score came from the scenario instead of from you.} other {# parts of this score came from the scenario instead of from you.}}',
+  's4.pf.standins.fallback':
+    'The scenario that was asked for is not one of the canonical ones, so the first scenario was used.',
+  's4.pf.standins.field.representations': 'your own representations',
+  's4.pf.standins.field.impasse': 'the impasse details',
+  's4.pf.standins.field.consolidationRatings': 'the three consolidation ratings',
+  's4.pf.standins.field.transferResults': 'the transfer probe answers',
+  's4.pf.standins.field.representationInput': 'the representation text',
+  's4.pf.standins.field.unknown': 'one part of the request',
+  's4.pf.unreachable.title': 'The scoring service did not answer',
+  's4.pf.unreachable.body':
+    'The numbers below come from the same rules run in this page, and the service has not confirmed them.',
   's4.failure.retry': 'Try again',
   's4.failure.what.levelStreak': 'your level and streak',
   's4.failure.what.quests': 'your daily quests',

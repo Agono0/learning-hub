@@ -14,6 +14,8 @@ import { recentDigestNotifications } from '@/server/platform/digest-run'
 import { endpointLogPrefix } from '@learning-hub/core/platform-server/push'
 import { listPushSubscriptions } from '@learning-hub/db/repos/reminders'
 
+export const access = { public: false, scope: 'actor', capability: 'settings.workspace' } as const
+
 export const GET = withRoute(async (req: Request) => {
   // Owner-only, not member: this describes the whole process rather than one workspace,
   // so a member session has no business reading it.

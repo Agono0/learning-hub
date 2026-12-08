@@ -23,6 +23,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.create', 'content.read'],
+} as const
+
 const goalSchema = z.object({ goal: z.number().int().min(0).max(2000).nullable() }).strict()
 
 const GOAL_HISTORY_DAYS = 28

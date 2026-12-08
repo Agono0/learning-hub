@@ -10,6 +10,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { l7Guard } from '../../../l7-errors'
 
+export const access = { public: false, scope: 'actor', capability: 'webhooks.write' } as const
+
 const patchSchema = z.object({
   workspaceId: z.string().trim().min(1).max(200).optional(),
   enabled: z.boolean(),

@@ -18,6 +18,12 @@ import { heldEventQueue } from '@/server/nearby/held-event-singleton'
 import { runHistoryMaintenance } from '@/server/nearby/history-maintenance'
 import { requireOwnerPrincipal } from '../access'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 export const GET = withRoute(async (req: Request) => {
   const principal = requireOwnerPrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)

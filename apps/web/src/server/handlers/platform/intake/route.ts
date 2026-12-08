@@ -23,6 +23,8 @@ import { parseManifest } from '@learning-hub/core/platform-intake'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'platform.intake' } as const
+
 const CAPABILITY = 'platform.intake'
 const noStore = { 'cache-control': 'no-store' }
 

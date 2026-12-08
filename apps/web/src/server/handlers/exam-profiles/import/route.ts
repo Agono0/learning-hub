@@ -35,6 +35,8 @@ import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { examWorkspace } from '../_shared'
 import { writeImportedProfile, writeImportedQuestions } from './_write'
 
+export const access = { public: false, scope: 'actor', capability: 'exam.sit' } as const
+
 /** A profile document with questions is larger than a bare paper; 1 MiB is a few thousand questions. */
 const MAX_IMPORT_BYTES = 1024 * 1024
 /** Deck text is read as one string; this is the same ceiling the deck import route allows. */

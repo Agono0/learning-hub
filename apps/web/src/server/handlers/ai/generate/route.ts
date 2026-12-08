@@ -25,6 +25,12 @@ import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../../reading/_workspace'
 import { insertGeneratedCourse } from '@/lib/curriculum-server'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['ai:invoke', 'content.edit'],
+} as const
+
 const generateSchema = z.object({
   kind: z.enum(['cloze', 'course', 'podcast', 'summary'], { message: 'kind required' }),
   payload: z.record(z.string(), z.unknown()).optional(),

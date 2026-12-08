@@ -16,6 +16,8 @@ import { listAuthoringLog } from '@learning-hub/db/repos/authoring-log'
 import { ApiError, withRoute } from '@/lib/api'
 import { classroomStaff } from '@/server/classroom'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 type Context = { params: Promise<{ id: string }> }
 
 export const GET = withRoute(async (req: Request, ctx: Context) => {

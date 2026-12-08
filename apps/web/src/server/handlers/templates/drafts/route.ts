@@ -20,6 +20,12 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { mapTemplateStoreError } from '../store-error'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const querySchema = z.object({ id: z.string().min(1).max(120).optional() })
 const deleteSchema = z.object({ id: z.string().min(1).max(120) })
 const bodySchema = z.object({ doc: z.unknown() })

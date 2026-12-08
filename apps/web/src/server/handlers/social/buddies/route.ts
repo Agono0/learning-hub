@@ -18,6 +18,8 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 
+export const access = { public: false, scope: 'actor' } as const
+
 const alias = z.string().trim().min(1).max(60)
 const id = z.string().min(1).max(64)
 

@@ -44,6 +44,8 @@ import { resolvePrincipal } from '@/lib/auth'
 import { allowRead, clientAddress, clientKey } from '@/server/public-limits'
 import { withRoute } from '@/lib/api'
 
+export const access = { public: true, scope: 'possession' } as const
+
 type TokenContext = { params: Promise<{ token: string }> }
 
 /** The same neutral shape, for a caller that is reading too fast. */

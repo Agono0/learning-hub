@@ -17,6 +17,12 @@ import {
 } from '@learning-hub/db/repos/onboarding-tips'
 import { isKnownTip, tipSummary } from '@learning-hub/core/onboarding-tips/tips'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const bodySchema = z.object({
   action: z.enum(['seen', 'silence', 'replay', 'reset']),
   tipId: z.string().trim().min(1).max(80).optional(),

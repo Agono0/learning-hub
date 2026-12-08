@@ -12,6 +12,12 @@ import { computeCategoryContrastMatrix, computeDiscriminationTelemetry, computeS
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 const planQuerySchema = z.object({
   mode: z.enum(['interleaved', 'blocked']).default('interleaved'),
   contrastWeight: z.coerce.number().min(0).max(1).optional(),

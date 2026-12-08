@@ -32,6 +32,12 @@ import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 import { pageScope } from '../../pages/route'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read', 'study.state'],
+} as const
+
 const SURFACE = 'resurface-notes'
 
 const putBody = z

@@ -10,6 +10,8 @@ import { adjudicateCommitments } from '@learning-hub/db/repos/commitments'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.edit' })
   const tzOffset = tzOffsetFromQuery(req)

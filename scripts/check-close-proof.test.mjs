@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 /**
  * The six closes that motivated #5454, audited offline.
@@ -113,4 +114,51 @@ test('a close that names no commit is refused', () => {
   }
   assert.equal(code, 1)
   assert.match(out, /#9999\s+no-commit-named/)
+})
+
+test('an allowlisted close passes, and only for the commit the row names', (t) => {
+  // #6650's landing commit did not name the issue, which is why scripts/close-proof-allow.json has a
+  // row for it. The row is an exception with a reason, so it has to be worth exactly the close it
+  // explains: a claim citing another commit on main is refused even though the issue is allowlisted.
+  for (const sha of ['abaa0fb80', '6f136aa3e']) {
+    if (!resolvable(sha)) {
+      t.skip(`commit ${sha} is not in this clone`)
+      return
+    }
+  }
+  const dir = mkdtempSync(join(tmpdir(), 'close-proof-'))
+  const claim = join(dir, 'claim.json')
+  writeFileSync(
+    claim,
+    JSON.stringify([
+      { number: 6650, body: 'Landed in `abaa0fb80`: a row keeps every width it was shot at.' },
+    ]),
+  )
+  const run = (allow) => {
+    try {
+      return {
+        code: 0,
+        out: execFileSync('node', ['scripts/check-close-proof.mjs', '--from', claim], {
+          encoding: 'utf8',
+          env: { ...process.env, CLOSE_PROOF_ALLOW: allow },
+        }),
+      }
+    } catch (error) {
+      return { code: error.status ?? 1, out: String(error.stdout ?? '') }
+    }
+  }
+
+  const shipped = fileURLToPath(new URL('./close-proof-allow.json', import.meta.url))
+  const accepted = run(shipped)
+  assert.equal(accepted.code, 0, 'the shipped row excuses the close it names')
+  assert.match(accepted.out, /#6650\s+ok-allowlisted/)
+
+  const other = join(dir, 'allow.json')
+  writeFileSync(
+    other,
+    JSON.stringify({ allow: [{ issue: 6650, commit: '6f136aa3e', reason: 'a different commit' }] }),
+  )
+  const refused = run(other)
+  assert.equal(refused.code, 1, 'a row naming another commit excuses nothing')
+  assert.match(refused.out, /#6650\s+commit-does-not-name-issue/)
 })

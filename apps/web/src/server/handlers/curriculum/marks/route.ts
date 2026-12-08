@@ -30,6 +30,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { classroomStaff } from '@/server/classroom'
 import { courseActor } from '@/server/curriculum-identity'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const id = z.number().int().positive()
 const band = z.object({ from: z.number(), to: z.number(), label: z.string().trim().min(1).max(80) })
 const level = z.object({

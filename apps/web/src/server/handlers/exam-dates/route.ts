@@ -16,6 +16,12 @@ import { examDatesWorkspace } from './_workspace'
 import { reconcileRemindersForDate } from './_shared'
 import { upsertExamDateSchema } from './schema'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** The zone a date counts down in: its own when pinned, else the caller's. */
 function countdownZone(dateZone: string | null, callerZone: string | null): string {
   return dateZone ?? callerZone ?? 'UTC'

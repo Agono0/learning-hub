@@ -16,6 +16,12 @@ import { remoteFetch } from '@/server/net'
 import { identityChallenge, identitySigningPayload } from '@learning-hub/core/identity-crypto'
 import { generateIdentityKeyPair, signIdentityPayload } from '@learning-hub/core/identity-crypto'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const updateIdentitySchema = z.object({
   mode: z.enum(['device_key', 'magic_link', 'offline']).optional(),
   alias: z.string().min(1).max(40).optional(),

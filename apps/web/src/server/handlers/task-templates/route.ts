@@ -13,6 +13,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { templateErrorResponse } from './_shared'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** GET /api/task-templates. */
 export const GET = withRoute(async (req: Request) => {
   // Templates are one person's own skeletons; the caller is established before a row is read.

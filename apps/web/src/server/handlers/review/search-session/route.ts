@@ -29,6 +29,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { db } from '@/lib/db'
 
+export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
+
 /** Most hits one query may contribute; the core cap (50) is what actually bounds the session. */
 const HIT_LIMIT = 100
 

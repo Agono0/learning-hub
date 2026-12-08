@@ -26,6 +26,12 @@ import {
   type ActorPreferenceKey,
 } from '@learning-hub/db/repos/actor-preferences'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['settings.read', 'settings.write'],
+} as const
+
 /** Providers accepted by the settings boundary — the full registry set. */
 const aiProviderSchema = z.enum([
   'anthropic',

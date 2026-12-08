@@ -22,6 +22,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { appDataDir, nodeFs, nodePath } from '../../../backup-shared'
 import { pageAction, requireWorkspaceOwner } from '../../pages/route'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'members.read',
+} as const
+
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -45,7 +51,7 @@ async function restorePointBytes(workspaceId: string): Promise<number> {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'members.read', allowMember: true })
   const { workspaceId } = readQuery(req, querySchema)
   requireWorkspaceOwner(req, workspaceId)
 

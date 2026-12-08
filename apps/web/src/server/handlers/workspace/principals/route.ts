@@ -14,6 +14,12 @@ import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
 import { readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'settings.workspace',
+} as const
+
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
   includeRemoved: z.enum(['0', '1']).optional(),

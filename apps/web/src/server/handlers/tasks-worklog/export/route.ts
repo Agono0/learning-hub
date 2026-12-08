@@ -12,6 +12,8 @@ import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { z } from 'zod'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const querySchema = z.object({
   from: calendarDay.optional(),
   to: calendarDay.optional(),

@@ -26,6 +26,12 @@ import { getWorkspaceSettings, listMembers } from '@learning-hub/db/repos/worksp
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal, requireSeat } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const noStore = { 'cache-control': 'no-store' }
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })

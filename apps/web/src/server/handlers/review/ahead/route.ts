@@ -13,6 +13,8 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { readAhead } from '@/server/review-ahead-store'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })
   const raw = new URL(req.url).searchParams.get('days')

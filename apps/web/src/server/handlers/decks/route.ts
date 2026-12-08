@@ -16,6 +16,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
 import { sameDeckWorkspace } from '@/server/deck-scope'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.create', 'content.read'],
+} as const
+
 const createDeckSchema = z.object({
   name: z.string().trim().min(1, 'name required'),
   description: z.string().optional(),

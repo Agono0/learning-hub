@@ -24,6 +24,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope, refuse, routeId, scopedPage, type IdContext } from '../../_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'sharing.invite',
+} as const
+
 /** A fresh address, so a revoked link stops working the moment the state is turned back on. */
 const newAddress = () => globalThis.crypto.randomUUID()
 

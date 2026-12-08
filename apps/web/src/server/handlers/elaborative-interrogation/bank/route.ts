@@ -26,6 +26,12 @@ import {
   promptStyleSchema,
 } from '@learning-hub/core/elaborative-interrogation'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const todaySchema = z.coerce.number().int().min(0)
 const querySchema = z.object({
   today: todaySchema.default(() => Math.floor(Date.now() / 86_400_000)),

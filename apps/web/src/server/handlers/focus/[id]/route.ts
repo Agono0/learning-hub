@@ -11,6 +11,8 @@ import { eventBus } from '@learning-hub/core/events'
 import { readJson, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
+
 type Params = { params: Promise<{ id: string }> }
 
 const endSessionSchema = z.object({

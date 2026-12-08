@@ -13,6 +13,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { courseActor } from '@/server/curriculum-identity'
 import { courseRoleOf } from '@/server/classroom'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'courses.staff'],
+} as const
+
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   // `courseActor` is the member door (#5163). The capability is not course-scoped, so the course
   // named in the path decides whether the caller is on it before anything is read.

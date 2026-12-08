@@ -11,6 +11,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { newId, pageAction, pageScope, requirePageAccess, scopedPage } from '../../pages/_collab'
 import { reviewApprovalStatus } from '@learning-hub/db/repos/review-approvals'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const querySchema = z
   .object({ workspaceId: z.string().optional(), pageId: z.string().min(1) })
   .strict()

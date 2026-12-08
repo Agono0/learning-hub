@@ -14,6 +14,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageUnavailable, requirePageAccess } from '../../pages/_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
+
 const ID = /^[0-9A-HJKMNP-TV-Z]{26}$/
 const scope = (req: Request): string => {
   const id = new URL(req.url).searchParams.get('workspaceId')

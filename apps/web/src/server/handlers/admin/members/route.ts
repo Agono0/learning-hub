@@ -20,6 +20,12 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['members.read', 'members.role'],
+} as const
+
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
   cursor: z.string().max(100).optional(),

@@ -47,6 +47,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { classroomStaff } from '@/server/classroom'
 import { courseActor } from '@/server/curriculum-identity'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'courses.staff'],
+} as const
+
 /** This app is single-user: the learner is the local account and the teacher is the operator. */
 const id = z.number().int().positive()
 const pick = z.object({

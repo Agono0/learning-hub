@@ -7,6 +7,8 @@ import { deferCapture } from '@learning-hub/db/repos/capture-inbox'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
+
 type Ctx = { params: Promise<{ id: string }> }
 
 const bodySchema = z.object({

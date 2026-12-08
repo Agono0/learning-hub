@@ -51,6 +51,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireCardInNamedWorkspace } from '@/server/deck-scope'
 import { sourcesWorkspace } from '../_workspace'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const resurfaceParamsSchema = z.object({
   mode: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(50).optional(),

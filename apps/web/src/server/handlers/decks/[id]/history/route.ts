@@ -36,6 +36,12 @@ import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
+
 function parseId(id: string): number {
   const deckId = Number(id)
   if (!Number.isInteger(deckId) || deckId <= 0) throw new ApiError(400, 'invalid id')

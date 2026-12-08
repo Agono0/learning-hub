@@ -27,6 +27,12 @@ import {
   updateState,
 } from '@learning-hub/core/elaborative-interrogation'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** GET /api/elaborative-interrogation — describes the actions and limits. */
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })

@@ -9,6 +9,8 @@ import { withdrawShareLink } from '@learning-hub/db/repos/course-share-links'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ token: string }> }) => {
   const principal = await requirePrincipal(req, { capability: 'content.edit' })
   const { token } = await ctx.params

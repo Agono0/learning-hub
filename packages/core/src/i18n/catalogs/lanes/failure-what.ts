@@ -16,6 +16,7 @@ export const en: Record<string, string> = {
   'failure.what.calibrationHistory': 'your calibration history',
   'failure.what.examPacks': 'your exam packs',
   'failure.what.focusTime': 'your focus time',
+  'failure.what.maxFocusLock': 'the Max Focus lock',
   'failure.what.memoryPalaces': 'your memory palaces',
   'failure.what.studyPlan': 'your study plan',
   'failure.what.workloadForecast': 'your workload forecast',

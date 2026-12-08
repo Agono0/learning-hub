@@ -19,6 +19,12 @@ import {
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const startSchema = z
   .object({
     /** The day every covered deck comes back, `YYYY-MM-DD` in the caller's own calendar. */

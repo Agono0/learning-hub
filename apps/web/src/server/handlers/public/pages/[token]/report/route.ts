@@ -31,6 +31,8 @@ import { recordExpiredPageLevels } from '@/server/plan-guard'
 import { allowReport, clientAddress, clientKey } from '@/server/public-limits'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
+export const access = { public: true, scope: 'possession' } as const
+
 type TokenContext = { params: Promise<{ token: string }> }
 
 /** A report is a sentence, not a payload: anything larger is refused before it is read. */

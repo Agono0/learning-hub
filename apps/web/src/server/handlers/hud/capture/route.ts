@@ -58,6 +58,12 @@ import { syncPrivateItem } from '@learning-hub/core/capture/access/private-conte
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const captureSchema = z.object({
   text: z.string().min(1),
   sourceUrl: z.string().url().optional().or(z.literal('')),

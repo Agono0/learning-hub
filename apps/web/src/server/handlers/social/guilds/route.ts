@@ -18,6 +18,8 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { guardWrite, suspensionRefusal } from '@/server/social/write-guard'
 
+export const access = { public: false, scope: 'actor' } as const
+
 const guildActionSchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('create'),

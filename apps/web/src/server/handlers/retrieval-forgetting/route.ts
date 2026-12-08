@@ -19,6 +19,12 @@ import {
   saveRifAudit,
 } from '@learning-hub/db/repos/retrieval-forgetting'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const querySchema = z.object({
   deckId: z.coerce.number().int().positive().optional(),
   windowDays: z.coerce.number().int().min(3).max(120).default(21),

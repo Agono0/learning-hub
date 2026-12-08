@@ -46,6 +46,8 @@ import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 /** One unfinished thing the dashboard invites the learner back to. */
 export interface OpenLoop {
   kind: 'lesson' | 'exam'

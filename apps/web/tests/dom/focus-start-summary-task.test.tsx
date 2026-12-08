@@ -1,10 +1,9 @@
 /**
  * #2256: the task field sat in a panel *below* the Start button that consumed it, and the start
- * summary itself had no task field at all. The field now sits with Start, inside the summary.
+ * summary itself had no task field at all. The field now sits inside the summary.
  *
- * It stays after the button in DOM order, because the summary's rule 5 makes Start the first
- * focusable control and moves it to the visual end with `order`; the field takes the slot just
- * above it the same way.
+ * Since F1 the summary starts nothing: the page's one start control is the block card's button
+ * above it, which runs the lifecycle. The field keeps the slot the summary's own button held.
  */
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -41,8 +40,6 @@ describe('#2256 the task field sits with the Start it feeds', () => {
         draft={DRAFT}
         onChange={onChange}
         onTask={onTask}
-        onStart={() => {}}
-        starting={false}
         locale="en"
       />,
     )
@@ -55,19 +52,12 @@ describe('#2256 the task field sits with the Start it feeds', () => {
     expect(onTask).toHaveBeenCalledWith('Chapter 4 problem set')
   })
 
-  it('keeps Start the first focusable control in DOM order (rule 5)', () => {
-    render(
-      <SessionStartSummary
-        draft={DRAFT}
-        onChange={() => {}}
-        onStart={() => {}}
-        starting={false}
-        locale="en"
-      />,
-    )
+  it('holds no start control of its own: the block card starts the session (F1)', () => {
+    render(<SessionStartSummary draft={DRAFT} onChange={() => {}} locale="en" />)
 
-    const field = screen.getByLabelText('One task only: what will you finish?')
-    const start = screen.getByRole('button')
-    expect(start.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // The one start control is the block card's button above the panel, and it runs the lifecycle.
+    // Nothing here starts a session, so a second press cannot exist inside the summary.
+    expect(screen.queryByRole('button', { name: /Start/ })).toBeNull()
+    expect(screen.getByLabelText('One task only: what will you finish?')).toBeTruthy()
   })
 })

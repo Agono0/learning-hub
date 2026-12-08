@@ -25,6 +25,8 @@ import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../workspace'
 
+export const access = { public: false, scope: 'actor', capability: 'billing.view' } as const
+
 const querySchema = z
   .object({
     workspaceId: z.string().min(1).max(64).optional(),
@@ -39,7 +41,7 @@ function settingValue(rows: { key: string; value: unknown }[], key: string): unk
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'billing.view', allowMember: true })
   const query = readQuery(req, querySchema)
   const { workspaceId, role } = resolveBillingWorkspace(principal, query.workspaceId ?? null)
   const decision = mayReadInvoiceList(role)

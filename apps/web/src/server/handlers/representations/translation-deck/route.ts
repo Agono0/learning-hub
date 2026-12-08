@@ -24,6 +24,8 @@ import {
   generateFSRSTranslationDeck,
 } from '@learning-hub/core/representation/representational-fluency-engine.schema'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const DECK_NAME = 'Representational Fluency'
 
 const bodySchema = z.object({ problemId: z.string().min(1).max(120) })

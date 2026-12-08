@@ -16,6 +16,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireDeckRowInCallerWorkspace } from '@/server/deck-scope'
 import { latestUndo } from '../route'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.create',
+} as const
+
 const parseId = (raw: string) => {
   const id = Number.parseInt(raw, 10)
   return Number.isFinite(id) && id > 0 ? id : null

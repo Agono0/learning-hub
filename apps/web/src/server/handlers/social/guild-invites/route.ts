@@ -18,6 +18,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { limitRefusal, suspensionRefusal } from '@/server/social/write-guard'
 
+export const access = { public: false, scope: 'actor' } as const
+
 const alias = z.string().trim().min(1).max(60)
 
 const bodySchema = z.discriminatedUnion('action', [

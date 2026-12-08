@@ -9,6 +9,7 @@ export const ar: Record<string, string> = {
   'focPhone.draft.pacer': 'منظّم التنفس',
   'focPhone.draft.taskPlaceholder': 'مهمة واحدة فقط (وضع مشغّل المهمة): ما الذي ستُنجزه؟',
   'focPhone.summary.seconds': '{seconds} ث',
+  'focPhone.moved.line': 'انتقلت هذه الجلسة إلى جهاز آخر.',
 
   'focPhone.protocol.title': 'بروتوكول الهاتف قبل الجلسة',
   'focPhone.protocol.phone_away': 'الهاتف في غرفة أخرى (لا مجرد وجهه إلى الأسفل)',

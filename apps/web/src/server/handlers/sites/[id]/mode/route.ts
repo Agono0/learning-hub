@@ -13,6 +13,12 @@ import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 import { changeSiteMode } from '../../mode-change'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
+
 const bodySchema = z
   .object({
     mode: z.enum(['view', 'play', 'edit']),

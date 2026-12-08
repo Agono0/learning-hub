@@ -18,6 +18,8 @@ import { acknowledgeWarning, getCourseRecord } from '@learning-hub/db/repos/lear
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
+export const access = { public: false, scope: 'actor' } as const
+
 /** What a key is told here, in one sentence, so it does not go looking for a scope. */
 const KEY_REFUSAL =
   "A learner record is the learner's own. Use a signed-in session; no key scope reaches one."

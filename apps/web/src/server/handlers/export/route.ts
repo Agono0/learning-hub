@@ -13,6 +13,8 @@ import { exportDeckToJSON, formatAnkiTxt } from '@learning-hub/core/anki-export'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const querySchema = z.object({
   deckId: z.coerce.number().int().positive('deckId must be a positive integer'),
   format: z.enum(['txt', 'json']).default('txt'),

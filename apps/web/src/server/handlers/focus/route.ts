@@ -6,6 +6,12 @@ import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 /** GET /api/focus — recent sessions (newest first) + the currently running one. */
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })

@@ -13,6 +13,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 const bodySchema = z.object({ inviteAccepted: z.boolean().optional() })
 
 /** The body an absent or unreadable one stands in for: every field of the schema is optional. */

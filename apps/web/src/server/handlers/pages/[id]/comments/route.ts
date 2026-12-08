@@ -36,6 +36,12 @@ import {
   type IdContext,
 } from '../../_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.comment', 'content.read'],
+} as const
+
 /**
  * The names behind the comment authors. A comment stores the actor id, so a panel that prints the id
  * shows a reader "u2" where a person's name belongs. Active members only, never a removed row; an

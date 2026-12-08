@@ -32,6 +32,8 @@ import {
 } from '@learning-hub/db/repos/workspace-admin'
 import { HandleTakenError } from '@learning-hub/db/repos/principal-errors'
 
+export const access = { public: false, scope: 'actor', capability: 'sharing.invite' } as const
+
 const bodySchema = z.object({ inviteId: z.string().min(1).max(120) })
 
 type Prepared = { handle: string } | { refusal: 'not-found' | 'not-pending' | 'no-workspace' }

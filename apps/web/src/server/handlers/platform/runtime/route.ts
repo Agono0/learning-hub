@@ -25,6 +25,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { createAppTranslator, numeralsPreference } from '@/lib/app-translator'
 
+export const access = { public: false, scope: 'actor', capability: 'settings.workspace' } as const
+
 const noStore = { 'cache-control': 'no-store' }
 
 /** A JSON body no larger than this, so a queue dump cannot be used to stream work at the route. */

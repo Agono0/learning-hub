@@ -18,6 +18,8 @@ import type { DatabaseProperty } from '@learning-hub/core/databases/types'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, tokenParam } from '../../guard'
 
+export const access = { public: true, scope: 'possession' } as const
+
 const patchSchema = z.object({ answers: z.record(z.string(), z.unknown()) })
 
 const noCache = { 'x-robots-tag': 'noindex', 'cache-control': 'no-store' }

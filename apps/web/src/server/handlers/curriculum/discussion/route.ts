@@ -46,6 +46,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { discussionViewer, inCourse } from '@/server/curriculum-discussion'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.comment', 'content.read'],
+} as const
+
 const reason = z.enum(REASONS)
 
 const bodySchema = z.discriminatedUnion('action', [

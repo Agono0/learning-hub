@@ -9,6 +9,12 @@ import { evaluateFlowState, sessionTelemetrySchema } from '@learning-hub/core/fl
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 const flowQuerySchema = z.object({
   elapsedMinutes: z.coerce.number().min(0).default(0),
   // Required, with no default: a default accuracy is a number nobody measured, and a caller that

@@ -17,6 +17,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../route'
 import { refusal } from '../_workflow'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.read', 'settings.workspace'],
+} as const
+
 const schema = z.object({
   statuses: z
     .array(

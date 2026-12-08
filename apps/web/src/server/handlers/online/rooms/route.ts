@@ -13,6 +13,12 @@ import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
 import { makeJoinAssertion } from '@/server/online-signing'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const createRoomSchema = z.object({
   title: z.string().min(1).max(80),
   topic: z.string().max(80).optional(),

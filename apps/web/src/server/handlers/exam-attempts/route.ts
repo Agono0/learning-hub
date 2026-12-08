@@ -58,6 +58,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { examWorkspace } from '../exam-profiles/_shared'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['exam.read', 'exam.sit'],
+} as const
+
 function attemptId(req: Request): number | null {
   const id = Number(new URL(req.url).searchParams.get('id') ?? '')
   return Number.isInteger(id) && id > 0 ? id : null

@@ -70,6 +70,12 @@ import { ensureEnginesLoaded } from '@/server/engine'
 import { parseCardIds } from './card-ids'
 import { isCorrectGrade } from '@learning-hub/core/grades'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 const DAY_MS = 86_400_000
 
 const reviewBodySchema = z.object({

@@ -20,6 +20,12 @@ import {
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal, requireSeat } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['vault.read', 'vault.write'],
+} as const
+
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 const bodySchema = z.object({

@@ -15,6 +15,12 @@ import { usageByItem } from '@learning-hub/db/repos/community-copies'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** The last report this process built. Rule 3: at most one rebuild a day. */
 let cached: UsageReport | null = null
 

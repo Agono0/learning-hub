@@ -17,6 +17,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const alias = z.string().trim().min(1).max(60)
 const requestId = z.string().min(1).max(64)
 

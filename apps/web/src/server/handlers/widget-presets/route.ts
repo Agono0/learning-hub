@@ -21,6 +21,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { safeMessage } from '@/server/handlers/errors'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const postSchema = z.object({
   presetId: z.string().min(1).max(80),
   name: z.string().min(1).max(200),

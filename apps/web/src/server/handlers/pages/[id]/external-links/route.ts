@@ -37,6 +37,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope, routeId, scopedPage, type IdContext } from '../../_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
+
 /** The network the route talks to, swappable in tests so no test ever leaves the process. */
 type FetchImpl = (
   url: string,

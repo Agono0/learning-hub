@@ -6,6 +6,8 @@ import { searchCardEmbeddingsCosine, upsertCardEmbedding } from '@learning-hub/d
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const searchSchema = z.object({
   queryVector: z.array(z.number()),
   topK: z.number().int().min(1).max(50).default(5),

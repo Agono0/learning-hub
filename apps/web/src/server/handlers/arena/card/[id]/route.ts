@@ -15,6 +15,8 @@ import { ARENA_GRADE_LOG_WINDOW, buildCardTimeline } from '@learning-hub/core/ar
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 function frontOf(content: unknown): string {
   let text = ''
   if (typeof content === 'string') text = content

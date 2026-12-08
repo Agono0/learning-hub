@@ -38,6 +38,8 @@ export interface SharedCoursePanelProps {
   access: SharedCourseAccess
   busy: boolean
   enrolled: boolean
+  /** The course enrols by approval and this person's request is in, so there is nothing to press. */
+  requested: boolean
   onEnrol: () => void
   /** The app translator. `locale` is what turns a stored language code into its name. */
   t: { t: (key: string, vars?: Record<string, string | number>) => string; locale: string }
@@ -48,6 +50,7 @@ export function SharedCoursePanel({
   access,
   busy,
   enrolled,
+  requested,
   onEnrol,
   t,
 }: SharedCoursePanelProps) {
@@ -107,7 +110,7 @@ export function SharedCoursePanel({
             {t.t('l9.shared.browse')}
           </Link>
         </div>
-      ) : access.canEnrol ? (
+      ) : access.canEnrol && !requested ? (
         <Button className="mt-6" variant="primary" loading={busy} onClick={onEnrol} disabled={busy}>
           {t.t('l9.shared.enrol')}
         </Button>

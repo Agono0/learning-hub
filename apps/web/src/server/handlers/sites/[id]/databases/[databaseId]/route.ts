@@ -10,6 +10,12 @@ import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound } from '../../../guard'
 import { emitSiteEvent } from '../../../events'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.delete', 'content.edit'],
+} as const
+
 const patchSchema = z.object({
   viewId: z.string().trim().min(1).max(200),
   columns: z.array(z.string().trim().min(1).max(200)).max(SITE_DATABASE_LIMITS.columns),

@@ -20,6 +20,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../../_shared'
 import { classroomStaff } from '@/server/classroom'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const bodySchema = z.object({
   markdown: z.string().min(1).max(200_000),
 })

@@ -10,6 +10,9 @@ import {
   viewConfigInput,
   type DatabaseContext,
 } from '../../route'
+
+export const access = { public: false, scope: 'workspace-member', capability: 'row.write' } as const
+
 const schema = z
   .object({
     viewId: entityId,

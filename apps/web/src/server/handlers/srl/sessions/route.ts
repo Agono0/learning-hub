@@ -27,6 +27,12 @@ import * as srlSessionsRepo from '@learning-hub/db/repos/srl-sessions'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const noStore = { 'cache-control': 'no-store' }
 
 const sessionIdSchema = z.string().min(1).max(80)

@@ -33,6 +33,12 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const ActionSchema = z.object({
   action: z
     .enum(['evaluate_plan', 'project', 'instantiate', 'generate_deck'])

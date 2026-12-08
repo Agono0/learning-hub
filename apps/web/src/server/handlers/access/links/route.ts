@@ -24,6 +24,12 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { pageUnavailable, requirePageAccess } from '../../pages/_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read', 'sharing.invite'],
+} as const
+
 const id = z.string().trim().min(1).max(200)
 const querySchema = z.object({
   workspaceId: id,

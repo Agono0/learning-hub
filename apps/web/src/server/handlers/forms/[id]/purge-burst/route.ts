@@ -11,6 +11,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { assertClaim, requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { formInScope, formScopeFor, notFound } from '../../guard'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.delete', 'content.read'],
+} as const
+
 const bodySchema = z.object({
   actorId: z.string().trim().min(1).max(200),
   sampleId: z.string().trim().min(1).max(200),

@@ -25,6 +25,12 @@ import { listPageWorkspaces } from '@learning-hub/db/repos/workspaces'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const postSchema = z.object({
   workspaceId: z.string().min(1).max(200),
   offset: z.number().int().min(0).max(100_000).optional(),

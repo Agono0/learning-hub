@@ -11,6 +11,12 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertClaim, requireKeyHolds, requirePrincipal, requireSeat } from '@/lib/auth'
 import { l7Guard } from '../l7-errors'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['automation.read', 'automation.write'],
+} as const
+
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 const postSchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),

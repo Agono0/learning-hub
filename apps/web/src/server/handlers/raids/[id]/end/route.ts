@@ -15,6 +15,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireRaidSeat } from '@/server/raid-seat'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
+
 const bodySchema = z.object({
   guildXpBefore: z.number().int().min(0).optional(),
   guildXpGained: z.number().int().min(0).optional(),

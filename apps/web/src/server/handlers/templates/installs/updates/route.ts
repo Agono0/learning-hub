@@ -9,6 +9,8 @@ import { listInstallUpdates } from '@learning-hub/db/repos/template-builder'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const querySchema = z.object({ installId: z.string().min(1).max(120) })
 
 export const GET = withRoute(async (req: Request) => {

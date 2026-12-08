@@ -56,6 +56,12 @@ import {
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** Renkl-Atkinson stages 1-4 — literal union so the parsed output IS a
  * `ScaffoldingStage` (no casts at the engine boundary). */
 const scaffoldingStageSchema = z.union([

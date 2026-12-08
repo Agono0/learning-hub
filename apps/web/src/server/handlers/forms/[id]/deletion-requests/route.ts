@@ -7,6 +7,12 @@ import { listDeletionRequests } from '@learning-hub/db/repos/forms'
 import { readQuery, withRoute } from '@/lib/api'
 import { formInScope, notFound } from '../../guard'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
+
 const querySchema = z.object({ status: z.enum(['open', 'deleted', 'declined']).optional() })
 
 export const GET = withRoute(async (req: Request) => {

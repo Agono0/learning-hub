@@ -57,6 +57,12 @@ import {
   type IdContext,
 } from '../../../pages/_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
+
 const querySchema = z
   .object({ workspaceId: z.string().optional(), asTeacher: z.string().optional() })
   .strict()

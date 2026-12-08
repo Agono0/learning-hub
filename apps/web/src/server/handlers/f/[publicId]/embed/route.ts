@@ -30,6 +30,8 @@ import { withRoute } from '@/lib/api'
 import { publicIdParam } from '../../../forms/guard'
 import { formHasFileUpload, plainQuestionsOf, publicPhaseOf } from '../plain/questions'
 
+export const access = { public: true, scope: 'possession' } as const
+
 /**
  * The embed document's headers, apart from the frame policy the owner sets.
  * Shared with the single-question embed (EMB-004 rule 5), so the two surfaces

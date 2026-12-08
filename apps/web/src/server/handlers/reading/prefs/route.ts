@@ -10,6 +10,12 @@ import { withSetting, type ReaderSettings } from '@learning-hub/core/reading/rea
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const prefsSchema = z.object({
   fontId: z.string().trim().max(60).optional(),
   sizeLevel: z.number().int().min(0).max(5).optional(),

@@ -21,6 +21,8 @@ import {
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 export const GET = withRoute(async (req: Request) => {
   // `allowMember` is the member door (#5163): without it a member session is refused as an
   // owner-only route before `content.read` is read. A catalogue names no course - it lists every

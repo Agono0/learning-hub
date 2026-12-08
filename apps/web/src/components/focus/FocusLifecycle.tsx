@@ -129,7 +129,21 @@ const START_PROBLEM_KEYS: Record<StartProblem, string> = {
   'scene-failed': 'focStart.start.sceneFailed',
 }
 
+/**
+ * F1: the page has one start control, the block card above this panel, so the card presses this
+ * handle instead of a second start button existing in the summary. `starting` rides along because
+ * the card's button is the only place the pending state is shown.
+ */
+export interface FocusLifecycleStartHandle {
+  begin(): void
+  starting: boolean
+}
+
 interface Props {
+  /** The page's start control reaches this lifecycle through here (F1). */
+  startHandle?: { current: FocusLifecycleStartHandle | null }
+  /** The pending flag the page's start button shows, so one control can say it is starting. */
+  onStartingChange?(starting: boolean): void
   /** The page's own task state follows the summary's task field (#2256). */
   onTask?(task: string): void
   /** Current legacy timer length/task inputs; mirrored into the draft. */
@@ -261,6 +275,8 @@ async function endNotesFor(facts: {
 }
 
 export function FocusLifecycle({
+  startHandle,
+  onStartingChange,
   minutes,
   task,
   onTask,
@@ -1005,6 +1021,21 @@ export function FocusLifecycle({
     })()
   }, [onRequestLegacyStart, buildController, planLoading, ask, t])
 
+  // F1: the card's Start presses this lifecycle's own begin, so the machine, the block mark and the
+  // record all happen on the one path. The handle carries the pending flag with it: the card is the
+  // only surface that shows it.
+  useEffect(() => {
+    if (!startHandle) return
+    startHandle.current = { begin, starting }
+    return () => {
+      startHandle.current = null
+    }
+  }, [startHandle, begin, starting])
+
+  // The card's button says it is starting until the lifecycle answers, including the case where a
+  // refused start leaves the phase in draft.
+  useEffect(() => onStartingChange?.(starting), [onStartingChange, starting])
+
   /** AMB-2704 rule 5: the retry asks the device again, and the line goes when it answers clean. */
   const retryStart = useCallback(() => {
     void probeStartEnvironment({
@@ -1461,8 +1492,6 @@ export function FocusLifecycle({
         draft={draft}
         onChange={setDraft}
         onTask={onTask}
-        onStart={begin}
-        starting={starting}
         locale={locale}
       />
       {!sharedDeviceOn && (

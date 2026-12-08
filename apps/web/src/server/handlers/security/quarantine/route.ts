@@ -15,6 +15,12 @@ import {
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'security.staff',
+} as const
+
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 const bodySchema = z.object({
@@ -24,7 +30,7 @@ const bodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'security.staff', allowMember: true })
   const { workspaceId } = readQuery(req, querySchema)
   requireSeat(principal, workspaceId)
   return Response.json({
@@ -34,7 +40,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'security.staff', allowMember: true })
   const body = await readJson(req, bodySchema)
   // The row is addressed by file id, so the workspace comes from the row: a scan result is a write
   // on one workspace's state, and a key minted in another workspace must not be able to move it -

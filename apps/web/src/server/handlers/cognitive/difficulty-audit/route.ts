@@ -27,6 +27,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 const auditInputSchema = selfReportedBehaviorSchema.extend({
   /** Optional timezone offset (minutes) for day bucketing, as elsewhere */
   tzOffset: tzOffsetValueSchema.optional(),

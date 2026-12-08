@@ -24,6 +24,12 @@ import { type WeeklyPlan } from '@learning-hub/core/study-plan'
 import { readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const WEEKS_TO_EXPORT = 8
 
 const buildSchema = z.object({

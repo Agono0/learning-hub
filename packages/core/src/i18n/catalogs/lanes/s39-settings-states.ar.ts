@@ -101,6 +101,7 @@ export const ar: Record<string, string> = {
   's39.offq.sending': 'جارٍ الإرسال…',
   's39.offq.discardAll': 'تجاهل الكل',
   's39.offq.sendNow': 'أرسل الآن',
+  's39.offq.sendNow.aria': 'أرسل ما ينتظر في الطابور الآن',
   's39.offq.discard': 'تجاهل',
   's39.offq.tries':
     '{count, plural, zero {# محاولة} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}',

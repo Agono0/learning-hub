@@ -16,6 +16,8 @@ import { getSavedExamPlan } from '@learning-hub/db/repos/saved-exam-plans'
 import { requirePrincipal } from '@/lib/auth'
 import { withRoute } from '@/lib/api'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 function fail(status: number, body: Record<string, unknown>) {
   return Response.json({ ok: false, ...body }, { status })
 }

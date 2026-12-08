@@ -16,6 +16,12 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const channelSchema = z.object({
   sound: z.string().refine((id) => soundIds().includes(id), { message: 'unknown sound id' }),
   volume: z.number().min(0).max(1),

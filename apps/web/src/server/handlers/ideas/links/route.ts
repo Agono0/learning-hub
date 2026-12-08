@@ -21,6 +21,12 @@ import {
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const LINK_TYPES = ['related', 'supports', 'contradicts', 'refines', 'parent-of'] as const
 
 const listQuery = z.object({ ideaId: z.coerce.number().int().positive().optional() })

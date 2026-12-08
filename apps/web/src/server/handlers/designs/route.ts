@@ -63,6 +63,8 @@ import {
   updateDesign,
 } from '@learning-hub/db/repos/designs'
 
+export const access = { public: false, scope: 'actor' } as const
+
 /**
  * The version an exported file declares. Designs carry no separate item version, so the metadata
  * block reports the document version the file itself states (MKT-306 rule 3).

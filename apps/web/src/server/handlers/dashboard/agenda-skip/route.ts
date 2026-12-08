@@ -13,6 +13,12 @@ import { isSkippableAgendaKind } from '@learning-hub/core/agenda'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit'],
+} as const
+
 const body = z.object({ kind: z.string().min(1).max(32) }).strict()
 
 function skippableKind(kind: string): string {

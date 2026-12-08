@@ -1,0 +1,14 @@
+{
+  "why": "RV-5: /print is a print layout, not a screen.",
+  "print": true,
+  "probe": "print",
+  "viewports": [
+    [
+      1280,
+      900
+    ]
+  ],
+  "routes": [
+    "print/page.tsx"
+  ]
+}

@@ -10,6 +10,8 @@ import { inboxCounts, listInbox } from '@learning-hub/db/repos/capture-inbox'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'capture.read' } as const
+
 const query = z.object({
   state: z.enum(['new', 'accepted', 'deferred', 'discarded']).optional(),
   today: z

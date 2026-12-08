@@ -20,6 +20,8 @@ import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.create' } as const
+
 /** At most 4 UTF-8 bytes per source character, plus the other fields. */
 const MAX_IMPORT_BODY_BYTES = LHCF_MAX_SOURCE_CHARS * 4 + 4096
 

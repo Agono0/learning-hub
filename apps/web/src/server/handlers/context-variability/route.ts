@@ -23,6 +23,12 @@ import {
   startContextSession,
 } from '@learning-hub/db/repos/context-variability'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const noise = z.enum(['quiet', 'moderate', 'loud'])
 
 const querySchema = z.object({

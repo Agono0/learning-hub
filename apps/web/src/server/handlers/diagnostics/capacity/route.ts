@@ -15,6 +15,8 @@ import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { artifactPath, readJsonArtifact } from '@/server/artifact-file'
 import { spaceView } from './space-view'
 
+export const access = { public: false, scope: 'actor', capability: 'settings.read' } as const
+
 export const ARTIFACT_PATH = artifactPath(
   '..',
   '..',
@@ -77,7 +79,10 @@ export function observabilityContract() {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requireSessionOnly(req, { message: "The diagnostics screens report this install's own state. Use a signed-in session." })
+  requireSessionOnly(req, {
+    capability: 'settings.read',
+    message: "The diagnostics screens report this install's own state. Use a signed-in session.",
+  })
   const artifact = await readFirstCapacityArtifact()
   // A build without a measurement says so, rather than inventing an empty one that reads as calm.
   if (!artifact) {

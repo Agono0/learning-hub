@@ -32,6 +32,12 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** The window this build states. A deployment that changes it changes this one line. */
 export const BACKUP_WINDOW_DAYS = DEFAULT_BACKUP_WINDOW_DAYS
 

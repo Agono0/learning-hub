@@ -31,6 +31,8 @@ import { publicIdParam, segmentAfter } from '../../../../forms/guard'
 import { formHasFileUpload, plainQuestionsOf, publicPhaseOf } from '../../plain/questions'
 import { embedHeaders, withEmbedClient } from '../../embed/route'
 
+export const access = { public: true, scope: 'possession' } as const
+
 export const GET = withRoute(async (req: Request) => {
   const publicId = publicIdParam(req)
   const fieldId = segmentAfter(req, 'q')

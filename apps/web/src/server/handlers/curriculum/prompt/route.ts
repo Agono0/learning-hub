@@ -14,6 +14,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { classroomStaff } from '@/server/classroom'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const requestSchema = z.object({
   topic: z.string().trim().min(2, 'Tell us what you want to learn.').max(300),
   currentLevel: z.string().trim().max(300).optional(),

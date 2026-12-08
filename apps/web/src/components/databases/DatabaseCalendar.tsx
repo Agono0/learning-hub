@@ -14,6 +14,7 @@ import {
 import { queryDatabaseCalendar } from '@/lib/databases-api'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
+import { titleDirection } from '@/lib/title-direction'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './databases-lane-catalogs'
@@ -161,7 +162,10 @@ export function DatabaseCalendar({
       className="flex min-h-11 max-h-14 items-center overflow-hidden rounded border border-neutral-300 px-1 py-1 text-xs underline dark:border-neutral-600"
       href={`/p?pageId=${encodeURIComponent(event.row.pageId)}`}
     >
-      <bdi className="line-clamp-2 break-words">
+      {/* The chip clips, so it has to state its direction: `dir="auto"` would follow the first
+          strong letter of an Arabic title that opens with a Latin parenthetical and clip the wrong
+          end (#5753). */}
+      <bdi dir={titleDirection(event.row.title)} className="line-clamp-2 break-words">
         {event.row.title || t('database.calendar.untitled')}
       </bdi>
     </a>

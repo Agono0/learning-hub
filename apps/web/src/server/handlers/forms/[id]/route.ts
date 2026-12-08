@@ -29,6 +29,12 @@ import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
 import { withTransaction } from '@learning-hub/db/transaction'
 import type { LearningHubDB } from '@learning-hub/db/client'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const patchSchema = z.object({
   title: z.string().trim().min(1).max(300).optional(),
   description: z.string().max(5000).optional(),

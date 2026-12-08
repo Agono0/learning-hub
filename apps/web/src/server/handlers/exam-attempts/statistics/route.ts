@@ -21,6 +21,8 @@ import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { examWorkspace } from '../../exam-profiles/_shared'
 
+export const access = { public: false, scope: 'actor', capability: 'exam.read' } as const
+
 const statisticsQuery = z.object({
   /** The exam whose sittings are counted. Statistics are per exam (ARE-142). */
   profileId: z.coerce.number().int().positive(),

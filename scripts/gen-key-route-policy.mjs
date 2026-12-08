@@ -805,6 +805,16 @@ function boundOf(body, name, helperBody, where = {}) {
   }
   const inner = keyBoundReason(helperBody, { root: where.root, from: where.defineIn })
   if (!inner) {
+    // A helper that names the capability in its OWN body, as `requirePrincipal(req, { capability })`
+    // does: `keyBoundReason` reads the checks a body calls by name and does not know that shape, so
+    // the capability collector is asked here at the same one hop from the handler the import path
+    // gets (`depth` 1, which reads this body and follows nothing further). Before this a route that
+    // split its gate into a helper in its own file - `readScope`/`writeScope` in `terms/route.ts` -
+    // measured `refuse` while it named the capability one line away (#7408).
+    const own = capabilityBoundsInOrder(helperBody, where.root, where.defineIn, 1)
+    const namedOwn = own.find((verdict) => verdict.startsWith('capability:'))
+    if (namedOwn) return { kind: 'capability', capability: namedOwn.slice('capability:'.length) }
+    if (own.includes('capability')) return { kind: 'capability', capability: null }
     // A helper that hands the capability to a door of its own: `staffActor` calls
     // `courseActor(req, 'courses.staff')` and `ownBank` calls it too, so the capability is named one
     // level below the wrapper the route calls. Reading only the wrapper's own body made those routes

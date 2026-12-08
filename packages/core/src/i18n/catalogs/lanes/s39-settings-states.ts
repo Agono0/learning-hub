@@ -103,6 +103,7 @@ export const en: Record<string, string> = {
   's39.offq.sending': 'Sending…',
   's39.offq.discardAll': 'Discard all',
   's39.offq.sendNow': 'Send now',
+  's39.offq.sendNow.aria': 'Send the queued writes now',
   's39.offq.discard': 'Discard',
   's39.offq.tries': '{count, plural, one {# try} other {# tries}}',
   's39.offq.label.focusSession': 'focus session',

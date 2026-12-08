@@ -15,6 +15,8 @@ import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { filterFromParams } from '@/server/handlers/study-session/preview/route'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.edit' })
   const id = Number(new URL(req.url).pathname.split('/').filter(Boolean).slice(-2)[0])

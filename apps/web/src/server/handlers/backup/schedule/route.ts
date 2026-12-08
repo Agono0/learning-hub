@@ -20,6 +20,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'settings.workspace',
+} as const
+
 const body = z
   .object({
     enabled: z.boolean().optional(),

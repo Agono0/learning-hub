@@ -8,6 +8,8 @@ import { dismissWarning } from '@learning-hub/db/repos/plan-lifecycle'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const bodySchema = z.object({
   limitKey: z.string().min(1),
   share: z.number().gt(0).lte(1),

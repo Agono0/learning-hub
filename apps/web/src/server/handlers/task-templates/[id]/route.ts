@@ -22,6 +22,12 @@ import {
   type TemplateIdContext,
 } from '../_shared'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 /** GET /api/task-templates/[id]. */
 export const GET = withRoute(async (req: Request, ctx: TemplateIdContext) => {
   requirePrincipal(req, { capability: 'content.read' })

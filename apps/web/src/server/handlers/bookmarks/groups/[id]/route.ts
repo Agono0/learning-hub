@@ -10,6 +10,12 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../pages/route'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
+
 type IdContext = { params: Promise<{ id: string }> }
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {

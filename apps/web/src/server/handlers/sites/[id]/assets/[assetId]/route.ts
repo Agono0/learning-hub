@@ -7,6 +7,12 @@ import { withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../../guard'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.delete',
+} as const
+
 export const DELETE = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   requireKeyHolds(principal, 'content.delete')

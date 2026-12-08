@@ -14,6 +14,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { notFound, pageScope, refuse } from '../../../pages/_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.comment',
+} as const
+
 type Context = { params: Promise<{ id: string }> }
 
 async function scopedCommentId(req: Request, ctx: Context): Promise<string> {

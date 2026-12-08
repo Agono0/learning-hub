@@ -20,6 +20,8 @@ import { ApiError, withRoute } from '@/lib/api'
 import { classroomStaff, cohortSnapshot, readCourseId } from '@/server/classroom'
 import { courseActor } from '@/server/curriculum-identity'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const DAY_MS = 24 * 60 * 60 * 1000
 
 export const GET = withRoute(async (req: Request) => {

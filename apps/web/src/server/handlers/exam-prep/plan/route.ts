@@ -27,6 +27,12 @@ import {
 import { requirePrincipal } from '@/lib/auth'
 import { readJson, withRoute } from '@/lib/api'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const bodySchema = z.object({
   examId: z.number().int().positive(),
   // The target default belongs to the planner that uses it, so changing it there moves this.

@@ -36,6 +36,24 @@ export function mintLinkSecretSet(secret: string | undefined | null): boolean {
   return (secret ?? '') !== ''
 }
 
+/**
+ * One sentence for the boot log when the key is absent, or `null` when it is set.
+ *
+ * A warning and not a crash. An install with no key still serves every other surface: the mint
+ * answers 503 and the refusal is recorded, so a deployment that refuses every mint and says why is
+ * recoverable, while one that will not start is a different incident. The sentence names the
+ * variable and nothing else - not the value, not its length, not a prefix - because a log line is
+ * the last place a signing key should be legible.
+ */
+export function mintLinkSecretWarning(secret: string | undefined | null): string | null {
+  if (mintLinkSecretSet(secret)) return null
+  return (
+    `${MINT_LINK_SECRET_ENV} is unset, so every coin mint is refused and the refusal is recorded. ` +
+    'Set it to a long random value and keep it: the links already written were keyed with the ' +
+    'value in force at the time, so changing it invalidates them.'
+  )
+}
+
 /** The fields a mint's link binds. Every one of them comes from the server, never the request. */
 export interface MintLinkFields {
   /** The workspace the minted record belongs to. */
