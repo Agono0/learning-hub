@@ -1355,6 +1355,7 @@ registerLaneCatalogs({
     "s4m.ontologicalshift.77": "DC Electric Current",
     "s4m.ontologicalshift.78": "Diffusion & Osmosis",
     "s4m.ontologicalshift.79": "Market Price Discovery",
+    "s4m.ontologicalshift.anomaly": "Anomaly",
     "s4m.peerinstruction.confidence.1": "1 - Wild Guess",
     "s4m.peerinstruction.confidence.2": "2 - Unsure",
     "s4m.peerinstruction.confidence.3": "3 - Moderate Confidence",

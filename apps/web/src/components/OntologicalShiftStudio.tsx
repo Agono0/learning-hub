@@ -953,7 +953,7 @@ export function OntologicalShiftStudio() {
                     }`}
                   >
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-bold text-strong">Anomaly {idx + 1}</span>
+                      <span className="text-xs font-bold text-strong">{t('s4m.ontologicalshift.anomaly')} {idx + 1}</span>
                       {isInspected ? (
                         <CheckCircle2 className="w-4 h-4 text-status-success-text" />
                       ) : (

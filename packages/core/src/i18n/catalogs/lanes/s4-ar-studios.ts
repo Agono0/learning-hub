@@ -1394,6 +1394,7 @@ export const en: Record<string, string> = {
   's4m.ontologicalshift.77': 'DC Electric Current',
   's4m.ontologicalshift.78': 'Diffusion & Osmosis',
   's4m.ontologicalshift.79': 'Market Price Discovery',
+  's4m.ontologicalshift.anomaly': 'Anomaly',
   's4m.adaptiveexam.01': 'Item Response Theory',
   's4m.adaptiveexam.02': 'Neurobiology of Memory (CA1/LTP/STC)',
   's4m.adaptiveexam.03': 'Distributed Systems (Raft/CAP/CRDT)',

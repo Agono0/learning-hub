@@ -1395,6 +1395,7 @@ export const ar: Record<string, string> = {
   's4m.ontologicalshift.77': 'التيار الكهربائي المستمر',
   's4m.ontologicalshift.78': 'الانتشار والتناضح',
   's4m.ontologicalshift.79': 'اكتشاف سعر السوق',
+  's4m.ontologicalshift.anomaly': 'الشذوذ',
   's4m.adaptiveexam.01': 'نظرية استجابة الفقرة',
   's4m.adaptiveexam.02': 'أعصاب الذاكرة (CA1/LTP/STC)',
   's4m.adaptiveexam.03': 'الأنظمة الموزعة (Raft/CAP/CRDT)',
