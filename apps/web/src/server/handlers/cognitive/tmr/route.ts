@@ -12,7 +12,7 @@
  *        learner's own vulnerable cards (omit `cards` to auto-select).
  */
 import { z } from 'zod'
-import { asc, eq } from 'drizzle-orm'
+import { and, asc, eq } from 'drizzle-orm'
 import {
   buildTonightPlan,
   clockTimeSchema,
@@ -29,6 +29,8 @@ import { db } from '@/lib/db'
 import { cards } from '@learning-hub/db/schema/01-content'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { inCallerWorkspace } from '@/server/deck-scope'
+import { writeScope } from '@/server/write-scope'
 
 export const access = {
   public: false,
@@ -72,7 +74,10 @@ export const DEFAULT_SLEEP_PROFILE = {
  * ranked by consolidation fragility. Returns planner candidates with derived
  * tonal signatures. Pure DB read — no writes (AGENTS.md rule 7).
  */
-export function selectVulnerableCandidates(limit = 12): ConsolidationCandidate[] {
+export function selectVulnerableCandidates(
+  workspaceId: string | null,
+  limit = 12,
+): ConsolidationCandidate[] {
   const rows = db
     .select({
       id: cards.id,
@@ -83,7 +88,7 @@ export function selectVulnerableCandidates(limit = 12): ConsolidationCandidate[]
       suspended: cards.suspended,
     })
     .from(cards)
-    .where(eq(cards.suspended, false))
+    .where(and(eq(cards.suspended, false), inCallerWorkspace(cards.workspaceId, workspaceId)))
     .orderBy(asc(cards.stability))
     .limit(300)
     .all()
@@ -97,8 +102,8 @@ export function selectVulnerableCandidates(limit = 12): ConsolidationCandidate[]
 
 /** GET /api/cognitive/tmr — vulnerable FSRS candidates + tonight's default plan. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const candidates = selectVulnerableCandidates(12)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const candidates = selectVulnerableCandidates(writeScope(principal).workspaceId, 12)
   const plan: TonightPlan = buildTonightPlan({ ...DEFAULT_SLEEP_PROFILE }, candidates)
   // Legacy contract (plan.swsWindows / forecastedRetentionGain) stays present
   // for existing consumers, now derived from the real hypnogram.
@@ -131,7 +136,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/cognitive/tmr — plan an explicit or auto-selected night. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, tonightPlanInputSchema)
   const { cards: explicit, maxCuesPerBlock, ...profile } = body
 
@@ -145,7 +150,7 @@ export const POST = withRoute(async (req: Request) => {
         harmonicType: c.harmonicType ?? deriveHarmonicType(c.cardId),
         title: c.title,
       }))
-    : selectVulnerableCandidates(12)
+    : selectVulnerableCandidates(writeScope(principal).workspaceId, 12)
 
   const plan = buildTonightPlan(profile, candidates, {
     maxCuesPerBlock,

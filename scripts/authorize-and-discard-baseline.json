@@ -6,14 +6,6 @@
       "why": "gates a caller and then reads userSettings without it; found by the first measured run of this gate, not adjudicated here. Fixing it means deciding what the read should be scoped to, which is a handler change of its own."
     },
     {
-      "file": "apps/web/src/server/handlers/cognitive/pretesting/route.ts",
-      "why": "gates a caller and then reads cards without it; found by the first measured run of this gate, not adjudicated here. Fixing it means deciding what the read should be scoped to, which is a handler change of its own."
-    },
-    {
-      "file": "apps/web/src/server/handlers/cognitive/tmr/route.ts",
-      "why": "gates a caller and then reads cards without it; found by the first measured run of this gate, not adjudicated here. Fixing it means deciding what the read should be scoped to, which is a handler change of its own."
-    },
-    {
       "file": "apps/web/src/server/handlers/friction/route.ts",
       "why": "gates a caller and then reads frictionEvents without it; found by the first measured run of this gate, not adjudicated here. Fixing it means deciding what the read should be scoped to, which is a handler change of its own."
     },
