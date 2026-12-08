@@ -668,7 +668,6 @@ export const ar: Record<string, string> = {
   'l7.forms.publish.done': 'تم النشر. صار الرابط يقبل الردود.',
   'l7.forms.publish.closed': 'أُغلق النموذج. يعرض الرابط صفحة الإغلاق.',
   'l7.forms.publish.reopened': 'فُتح النموذج مرة أخرى على الرابط نفسه.',
-  'l7.forms.publish.error': 'تعذّر تنفيذ هذا الإجراء.',
   'l7.forms.publish.fix': 'في هذا النموذج حقول معطوبة. أصلحها قبل النشر.',
   'l7.forms.publish.ask.title': 'أنشر بلا موعد فتح؟',
   'l7.forms.publish.ask.body':
@@ -688,7 +687,6 @@ export const ar: Record<string, string> = {
   'l7.forms.opening.clear': 'الفتح عند النشر بدلًا من ذلك',
   'l7.forms.opening.cleared': 'أُلغي موعد الفتح. يفتح النموذج عند نشره.',
   'l7.forms.opening.saved': 'تم الحفظ. يفتح النموذج في ذلك الموعد.',
-  'l7.forms.opening.error': 'تعذّر حفظ موعد الفتح.',
   'l7.forms.opening.none': 'لا يوجد موعد فتح: يقبل النموذج الردود فور نشره.',
   'l7.forms.opening.independent':
     'الفتح والإغلاق منفصلان. يظل تاريخ الإغلاق أو حد الردود ساريًا وحده.',
@@ -713,7 +711,6 @@ export const ar: Record<string, string> = {
   'l7.admin.policy.failed': 'لم يتم حفظ هذا التغيير.',
   'l7.admin.policy.session': 'تستمر الجلسة المسجّلة',
   'l7.admin.policy.sessionOff': 'حتى إغلاق المتصفح',
-  'l7.admin.policy.ownerOnly': 'المالك وحده يغيّر هذه الإعدادات.',
   'l7.admin.common.workspace': 'مساحة العمل',
   'l7.admin.common.loading': 'جارٍ التحميل...',
   'l7.admin.common.error': 'لم يتم التحميل. جرّب مرة أخرى.',
@@ -893,7 +890,6 @@ export const ar: Record<string, string> = {
   'l7.forms.welcome.button.hint': 'اتركه فارغًا لاستخدام كلمة البدء المعتادة.',
   'l7.forms.welcome.save': 'حفظ شاشة الترحيب',
   'l7.forms.welcome.saved': 'تم حفظ شاشة الترحيب.',
-  'l7.forms.welcome.failed': 'تعذّر حفظ شاشة الترحيب',
   'l7.forms.estimate.label': 'كم يستغرق',
   'l7.forms.estimate.hint': 'عبارة معلنة، وليست تخمينًا من عدد الأسئلة. تظهر في شاشة الترحيب فقط.',
   'l7.forms.estimate.none': 'لا تذكر مدة',

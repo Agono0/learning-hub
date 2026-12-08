@@ -222,7 +222,6 @@ export const ar: Record<string, string> = {
   's4.el.probe.field.method': 'الطريقة',
   's4.el.probe.field.status': 'خطاف يجيب بالرمز',
   's4.el.probe.field.origin': 'المصدر للمقارنة',
-  's4.el.probe.error': 'تعذّرت إجابة المسبار.',
   's4.el.probe.exposure.q': 'هل يمكن الوصول إلى هذا الخادم من خارج هذا الجهاز؟',
   's4.el.probe.exposure.bound': 'مرتبط بـ ⁨{host}:{port}⁩',
   's4.el.probe.exposure.exposed': 'ما وراء المحلي، فيمكن لجهاز آخر بلوغ هذا المنفذ',

@@ -791,7 +791,6 @@ export const en: Record<string, string> = {
   'dashboard.header.title': 'Today',
   'dashboard.header.subtitle': '{date} · Level {level} · {xp} XP earned today',
   'maxfocus.history.title': 'Locked session history',
-  'maxfocus.history.loadError': 'Could not load locked session history',
   'maxfocus.history.emptyTitle': 'Locked sessions land here',
   'maxfocus.history.emptyBody': 'Each one shows how long it held and how it ended.',
   'maxfocus.history.sessionFallback': 'Locked session',
