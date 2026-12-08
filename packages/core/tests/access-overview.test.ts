@@ -257,13 +257,26 @@ describe('PRM-1071 the item list', () => {
 })
 
 describe('PRM-1072 powers in plain words', () => {
-  it('lists exactly the capabilities the check answers for that role', () => {
+  it('lists exactly the labelled capabilities the check answers for that role', () => {
     for (const role of ['owner', 'admin', 'editor', 'commenter', 'viewer'] as const) {
       const view = powersFor({ role })
-      const expected = CAPABILITIES.filter((c) => roleCan({ baseRole: role }, c.id)).map(
-        (c) => c.id,
-      )
+      const expected = CAPABILITIES.filter(
+        (c) => 'label' in c && roleCan({ baseRole: role }, c.id),
+      ).map((c) => c.id)
       expect(view.held).toEqual(expected)
+    }
+  })
+
+  it('never lists a capability a person cannot be asked to grant', () => {
+    // A listed power is rendered in words, so an unlabelled one would render as its own id. It is
+    // held through `ALL` and asked for by a route that decides for itself; neither list is for it.
+    const unlabelled = CAPABILITIES.filter((c) => !('label' in c)).map((c) => c.id)
+    for (const role of ['owner', 'admin', 'editor', 'viewer'] as const) {
+      const view = powersFor({ role })
+      for (const id of unlabelled) {
+        expect(view.held).not.toContain(id)
+        expect(view.missing).not.toContain(id)
+      }
     }
   })
 
