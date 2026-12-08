@@ -31,6 +31,7 @@
 import { useCallback, useRef, useState } from 'react'
 
 import {
+  afterRemoval,
   classify,
   failureLine,
   healthyWatch,
@@ -38,7 +39,10 @@ import {
   onScanFailure,
   pauseWatch,
   scanSummary,
+  watchRemovalCounts,
+  watchRemovalPlan,
   type FailureKind,
+  type RemovalCounts,
   type ScanFile,
   type WatchConfig,
   type WatchHealth,
@@ -166,6 +170,10 @@ export function WatchedFolderPanel() {
   const [failure, setFailure] = useState<FailureKind | null>(null)
   const [status, setStatus] = useState<'idle' | 'reading' | 'importing' | 'done' | 'failed'>('idle')
   const [imported, setImported] = useState(0)
+  /** What this watch has imported, so removal can count it and forget it (WFD-006). */
+  const [records, setRecords] = useState<{ watchId: string; path: string }[]>([])
+  /** Non-null while the removal question is open, carrying the counts it must show first. */
+  const [removal, setRemoval] = useState<RemovalCounts | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
 
   /** What a scan would take from this folder, of the formats this surface can actually send. */
@@ -257,11 +265,36 @@ export function WatchedFolderPanel() {
         count += 1
       }
       setImported(count)
+      const watchId = watch?.id ?? 'picked'
+      setRecords((current) => [
+        ...current,
+        ...plan.sendable.map((file) => ({ watchId, path: file.path })),
+      ])
       setStatus('done')
     } catch {
       setImported(count)
       setStatus('failed')
     }
+  }
+
+  /**
+   * WFD-006: one question, two choices, the counts before anything happens. What removal takes away
+   * is the watch and its file records - never a library item. `watchRemovalPlan` says which records
+   * go (`deleteItems`) and which sources it must not touch (`untouched`), and `afterRemoval` says how
+   * many records remain; a re-added folder therefore imports its files again as new.
+   */
+  const removeWatch = () => {
+    if (watch === null) return
+    const mine = records.filter((record) => record.watchId === watch.id)
+    const plan = watchRemovalPlan(
+      'remove',
+      mine.map((record) => ({ id: record.path, edited: false, source: 'watch' as const })),
+    )
+    const after = afterRemoval(records, watch.id)
+    setRecords((current) => current.filter((record) => !plan.deleteItems.includes(record.path)))
+    setImported(after.remaining === 0 ? 0 : imported)
+    setRemoval(null)
+    pause()
   }
 
   /** Pausing stops the watch where it is: the folder is let go, and nothing on disk is touched. */
@@ -343,6 +376,41 @@ export function WatchedFolderPanel() {
             )}
           </div>
         </div>
+      )}
+
+      {watch !== null && removal === null && (
+        <div className="mt-3">
+          <Button
+            variant="ghost"
+            onClick={() =>
+              setRemoval(
+                watchRemovalCounts(
+                  records
+                    .filter((record) => record.watchId === watch.id)
+                    .map(() => ({ edited: false })),
+                ),
+              )
+            }
+          >
+            {t('a16.watch.remove.remove')}
+          </Button>
+        </div>
+      )}
+
+      {watch !== null && removal !== null && (
+        <Callout tone="danger">
+          <p className="font-medium">{t('a16.watch.remove.question')}</p>
+          <p className="mt-1 text-sm">{t('a16.watch.remove.kept', { count: removal.items })}</p>
+          <p className="mt-1 text-sm">{t('a16.watch.remove.records', { count: removal.items })}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => setRemoval(null)}>
+              {t('a16.watch.remove.keep')}
+            </Button>
+            <Button variant="danger" onClick={removeWatch}>
+              {t('a16.watch.remove.remove')}
+            </Button>
+          </div>
+        </Callout>
       )}
 
       <input

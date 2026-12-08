@@ -20,4 +20,14 @@ export const en: Record<string, string> = {
   'a16.watch.panel.title': 'Watched folders',
   'a16.watch.panel.hint':
     'Point at a folder and see which files it would pick up. Nothing is imported until you say so, and a folder that cannot be read says why.',
+  // WFD-006 (`core/watch/removal.ts`): one question, two choices, the counts stated before anything
+  // happens. The counts are the imported files this watch made, not library items - this panel has no
+  // server list of the items a watch created, so it never claims to delete one.
+  'a16.watch.remove.question': 'Remove this watch?',
+  'a16.watch.remove.kept':
+    '{count, plural, zero {No imported files} one {# imported file} other {# imported files}} from this folder stay in your library.',
+  'a16.watch.remove.records':
+    'The folder is let go and {count, plural, zero {no file records} one {# file record} other {# file records}} are forgotten, so adding the folder again imports those files as new.',
+  'a16.watch.remove.keep': 'Keep the watch',
+  'a16.watch.remove.remove': 'Remove the watch',
 }

@@ -8,4 +8,11 @@ export const ar: Record<string, string> = {
   'a16.watch.panel.title': 'المجلدات المراقبة',
   'a16.watch.panel.hint':
     'اختر مجلدًا لترى الملفات التي سيلتقطها. لا يُستورد شيء قبل موافقتك، والمجلد الذي تعذّرت قراءته يوضّح السبب.',
+  'a16.watch.remove.question': 'إزالة هذه المراقبة؟',
+  'a16.watch.remove.kept':
+    '{count, plural, zero {لا ملفات مستوردة} one {ملف مستورد واحد} two {ملفان مستوردان} few {# ملفات مستوردة} many {# ملفًا مستوردًا} other {# ملف مستورد}} من هذا المجلد تبقى في مكتبتك.',
+  'a16.watch.remove.records':
+    'يُترك المجلد، وتُنسى {count, plural, zero {لا سجلات ملفات} one {سجل ملف واحد} two {سجلان} few {# سجلات ملفات} many {# سجلًا} other {# سجل ملف}}، فإضافة المجلد مرة أخرى تستورد تلك الملفات كجديدة.',
+  'a16.watch.remove.keep': 'أبقِ المراقبة',
+  'a16.watch.remove.remove': 'أزل المراقبة',
 }
