@@ -18,6 +18,8 @@
 'use client'
 
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useStoredSetting } from '@/lib/settings-store'
+import { formatPercent } from '@learning-hub/core/i18n/index'
 import React, { useEffect, useMemo, useState } from 'react'
 import {
   CALIBRATED_MISCONCEPTION_SCENARIOS,
@@ -87,7 +89,14 @@ const FALLBACK_CATALOG: CatalogResponse = {
 }
 
 export function OntologicalShiftStudio() {
-  const { t } = useAppTranslator()
+  const { t, locale } = useAppTranslator()
+  // A percentage is the formatter's job, not the template's (#6951): the sign follows the reader's
+  // numerals setting, and formatPercent keeps the digits and the sign in one isolated run itself, so
+  // a template that typed the sign was deciding it for the reader instead.
+  const numerals = useStoredSetting<string>('language.numerals')
+  const percent = (fraction: number) =>
+    formatPercent(fraction, locale, { fractionDigits: 0 }, numerals)
+
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>(
     'evolution_natural_selection',
   )
@@ -793,7 +802,7 @@ export function OntologicalShiftStudio() {
                   {t('s4m.ontologicalshift.29')}
                 </span>
                 <Badge tone="warning">
-                  {t('s4m.ontologicalshift.67', { n: (syntheticCompromiseRisk * 100).toFixed(0) })}
+                  {t('s4m.ontologicalshift.67', { n: percent(syntheticCompromiseRisk) })}
                 </Badge>
               </div>
               <p className="text-xs text-secondary leading-relaxed">
@@ -973,7 +982,7 @@ export function OntologicalShiftStudio() {
                 {t('s4m.ontologicalshift.38')}
               </span>
               <Badge tone="success">
-                {t('s4m.ontologicalshift.71', { n: (conceptualShiftReadiness * 100).toFixed(0) })}
+                {t('s4m.ontologicalshift.71', { n: percent(conceptualShiftReadiness) })}
               </Badge>
             </div>
             <p className="text-xs text-secondary leading-relaxed">

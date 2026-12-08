@@ -40,6 +40,8 @@ import { DualProcessHUD } from '@/ui/DualProcessHUD'
 import { Badge, Button, Panel } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useStoredSetting } from '@/lib/settings-store'
+import { formatPercent } from '@learning-hub/core/i18n/index'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
   ArrowRight,
@@ -82,7 +84,14 @@ export function DualProcessStudio() {
     'emergency_medicine_chest_pain',
   )
   const [stage, setStage] = useState<StudioStage>('stage_1_system1')
-  const { t } = useAppTranslator()
+  const { t, locale } = useAppTranslator()
+  // A percentage is the formatter's job, not the template's (#6951): the sign follows the reader's
+  // numerals setting, and formatPercent keeps the digits and the sign in one isolated run itself, so
+  // a template that typed the sign was deciding it for the reader instead.
+  const numerals = useStoredSetting<string>('language.numerals')
+  const percent = (fraction: number) =>
+    formatPercent(fraction, locale, { fractionDigits: 0 }, numerals)
+
 
   // Scenario corpus + bias catalog — served by the runtime-neutral handler
   // (GET /api/dual-process). The shipped content is both the initial data and
@@ -659,7 +668,7 @@ export function DualProcessStudio() {
             <div className="p-4 rounded-xl bg-amber-50/40 dark:bg-amber-950/10 border border-amber-200 dark:border-amber-900/30 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-strong">
-                  {t('s4m.dualprocess.60', { n: (system1Confidence * 100).toFixed(0) })}
+                  {t('s4m.dualprocess.60', { n: percent(system1Confidence) })}
                 </span>
                 <span className="text-xs text-secondary">
                   {system1Confidence > 0.8
