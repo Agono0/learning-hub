@@ -10,6 +10,7 @@
  * write are the ones a browser action owns: `deck_id`, `tags`, `suspended`, `bury_until`.
  */
 import { and, eq, inArray, sql, type SQL } from 'drizzle-orm'
+import { sameWorkspace, type ContentScope } from './content-scope'
 import {
   planBulk,
   planUndo,
@@ -70,8 +71,10 @@ export function readBrowserCandidates(
     dir: 'asc' | 'desc'
   },
   db: LearningHubDB = getDb(),
+  scope?: ContentScope,
 ): { rows: BrowserCardRow[]; truncated: boolean } {
   const clauses = filterSql(filter)
+  if (scope) clauses.push(sameWorkspace(cards.workspaceId, scope.workspaceId))
   const limit = rowLimit(MAX_ROW_LIMIT, MAX_ROW_LIMIT)
   const direction = filter.dir === 'asc' ? sql`asc` : sql`desc`
 

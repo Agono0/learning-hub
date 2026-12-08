@@ -34,7 +34,7 @@ const QUEUE_LIMIT = 200
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.read' })
-  const reviews = recentFatigueReviews({ limit: REVIEW_LIMIT })
+  const reviews = recentFatigueReviews({ limit: REVIEW_LIMIT, scope: writeScope(principal) })
   const audit = runFatigueAudit(reviews)
   const queue = dueQueue({ limit: QUEUE_LIMIT, scope: writeScope(principal) })
   const next = planNextSession(

@@ -14,6 +14,7 @@
  * own the math.
  */
 import { rowLimit } from '../limits'
+import { sameWorkspace, type ContentScope } from './content-scope'
 import { and, desc, eq, sql, type SQL } from 'drizzle-orm'
 import { notUndoneReview } from './cards'
 import {
@@ -42,6 +43,8 @@ export interface RevlogTrialQueryOptions {
   deckId?: number
   /** Override the database handle (tests). */
   database?: LearningHubDB
+  /** Whose reviews to read (#7089). Omitted means every workspace. */
+  scope?: ContentScope
 }
 
 /**
@@ -55,6 +58,7 @@ export function getRevlogTrialRows(
   const db = options.database ?? getDb()
 
   const conditions: SQL[] = [notUndoneReview(revlog.id)]
+  if (options.scope) conditions.push(sameWorkspace(revlog.workspaceId, options.scope.workspaceId))
   if (options.deckId !== undefined) conditions.push(eq(cards.deckId, options.deckId))
 
   return db

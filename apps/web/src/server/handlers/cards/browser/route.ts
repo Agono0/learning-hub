@@ -21,9 +21,10 @@ import { readBrowserCandidates } from '@learning-hub/db/repos/card-browser'
 import { decks } from '@learning-hub/db/schema/01-content'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const parsed = parseBrowserFilter(url.searchParams)
   if (!parsed.ok)
@@ -35,7 +36,7 @@ export const GET = withRoute(async (req: Request) => {
       { parameter: parsed.detail },
     )
 
-  const { rows, truncated } = readBrowserCandidates(parsed.filter)
+  const { rows, truncated } = readBrowserCandidates(parsed.filter, undefined, writeScope(principal))
   const candidates = rows.map((row) => ({
     id: row.id,
     text: cardPreviewText(row.type, row.content) ?? '',

@@ -45,6 +45,7 @@ import { decks } from '@learning-hub/db/schema/01-content'
 import { eq } from 'drizzle-orm'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 
 const idList = z.array(z.number().int().positive()).min(1).max(MAX_BULK_CARDS)
@@ -179,7 +180,7 @@ function resolveIds(
       { parameter: parsed.detail },
     )
 
-  const { rows, truncated } = readBrowserCandidates(parsed.filter)
+  const { rows, truncated } = readBrowserCandidates(parsed.filter, undefined, writeScope(principal))
   const candidates = rows.map((row) => ({
     id: row.id,
     text: cardPreviewText(row.type, row.content) ?? '',
