@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 630 CREATE TABLE, 699 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
+-- schema-ddl snapshot: 631 CREATE TABLE, 700 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -4568,6 +4568,19 @@ CREATE TABLE IF NOT EXISTS `presence_sessions` (
   `last_seen_at` integer NOT NULL,
   `joined_at` integer NOT NULL
 );
+CREATE TABLE IF NOT EXISTS `price_change_announcements` (
+  `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text NOT NULL,
+  `plan` text NOT NULL,
+  `old_minor` integer NOT NULL,
+  `new_minor` integer NOT NULL,
+  `currency` text NOT NULL,
+  `announced_at` text NOT NULL,
+  `notice_days` integer NOT NULL,
+  `cancel_url` text,
+  `announced_by` text NOT NULL,
+  `created_at` text NOT NULL
+);
 CREATE TABLE IF NOT EXISTS `priming_sessions` (
   `id` text PRIMARY KEY NOT NULL,
   `protocol` text NOT NULL,
@@ -7334,6 +7347,7 @@ CREATE INDEX IF NOT EXISTS `prep_plan_versions_exam_idx` ON `prep_plan_versions`
 CREATE INDEX IF NOT EXISTS `presence_beats_guild_idx` ON `presence_beats` (`guild_id`, `last_seen_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `presence_sessions_tab_uq` ON `presence_sessions` (`page_id`, `user_id`, `device_id`, `tab_id`);
 CREATE INDEX IF NOT EXISTS `presence_sessions_page_seen_idx` ON `presence_sessions` (`page_id`, `last_seen_at`);
+CREATE INDEX IF NOT EXISTS `price_change_announcements_plan_idx` ON `price_change_announcements` (`workspace_id`, `plan`, `announced_at`);
 CREATE INDEX IF NOT EXISTS `priming_sessions_local_date_idx` ON `priming_sessions` (`local_date`);
 CREATE INDEX IF NOT EXISTS `projects_idea_idx` ON `projects` (`idea_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `promo_codes_workspace_code_idx` ON `promo_codes` (`workspace_id`, `code`);
