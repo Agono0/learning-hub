@@ -34,9 +34,12 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const parsed = deckIdSchema.safeParse(new URL(req.url).searchParams.get('deckId'))
   if (!parsed.success) throw new ApiError(400, 'deckId must be a positive integer')
+  // The preview names the deck and counts its cards, so it is the caller's deck or nothing - the same
+  // call the POST below makes before it writes (#7795).
+  requireDeckInCallerScope(parsed.data, principal)
   const preview = importUndoRepo.previewImportUndo(parsed.data)
   if (!preview) return Response.json({ error: 'deck not found' }, { status: 404 })
   return Response.json(preview)
