@@ -116,7 +116,7 @@ describe('GET /api/sessions date bounds', () => {
       new URL('../src/server/handlers/sessions/route.ts', import.meta.url),
       'utf8',
     )
-    expect(src).toContain('listSessionRecordsBetween(fromDay, toDay)')
+    expect(src).toContain('listSessionRecordsBetween(fromDay, toDay, writeScope(principal).workspaceId)')
     expect(src).not.toMatch(/listSessionRecords\(\s*\)/)
   })
 })

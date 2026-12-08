@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 624 CREATE TABLE, 685 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
+-- schema-ddl snapshot: 624 CREATE TABLE, 686 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -2300,6 +2300,7 @@ CREATE TABLE IF NOT EXISTS `focus_session_notes` (
 );
 CREATE TABLE IF NOT EXISTS `focus_session_records` (
   `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text,
   `started_at` text NOT NULL,
   `ended_at` text NOT NULL,
   `local_date` text NOT NULL,
@@ -6924,6 +6925,7 @@ CREATE INDEX IF NOT EXISTS `focus_mint_refusals_session_idx` ON `focus_mint_refu
 CREATE INDEX IF NOT EXISTS `focus_navigation_decisions_time_idx` ON `focus_navigation_decisions` (`decided_at`);
 CREATE INDEX IF NOT EXISTS `focus_session_notes_session_idx` ON `focus_session_notes` (`session_id`);
 CREATE INDEX IF NOT EXISTS `focus_session_notes_created_idx` ON `focus_session_notes` (`created_at`);
+CREATE INDEX IF NOT EXISTS `focus_session_records_workspace_idx` ON `focus_session_records` (`workspace_id`, `local_date`);
 CREATE INDEX IF NOT EXISTS `focus_session_records_block_idx` ON `focus_session_records` (`block_id`);
 CREATE INDEX IF NOT EXISTS `focus_session_records_local_date_idx` ON `focus_session_records` (`local_date`);
 CREATE INDEX IF NOT EXISTS `focus_session_records_scene_idx` ON `focus_session_records` (`scene_name`);
