@@ -438,14 +438,16 @@ export function PeerInstructionStudio() {
                       <div>
                         <h4 className="text-xs font-bold text-strong">{activePeer.peerName}</h4>
                         <span className="text-10 text-tertiary">
-                          {t('s4m.peerinstruction.peer.advocating', {
-                            label: peerChoice?.label,
-                            confidence: activePeer.initialConfidence,
-                          })}
+                          {peerChoice &&
+                            t('s4m.peerinstruction.peer.advocating', {
+                              label: peerChoice.label,
+                              confidence: activePeer.initialConfidence,
+                            })}
                         </span>
                       </div>
                       <Badge tone="accent" className="text-10">
-                        {t('s4m.peerinstruction.option', { label: peerChoice?.label })}
+                        {peerChoice &&
+                          t('s4m.peerinstruction.option', { label: peerChoice.label })}
                       </Badge>
                     </div>
 
