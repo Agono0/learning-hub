@@ -49,10 +49,16 @@ import { OnlineSocket, joinRefusalKey, type ConnectionStatus } from '@/lib/onlin
 import { ConnectionChip } from '@/components/online/ConnectionChip'
 import { createOpenJoiner } from '@/lib/room-join'
 import { roomErrorKey } from '@/lib/room-error'
+import { readRoomMembership, writeRoomMembership } from '@/lib/room-membership'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
 import type { HostAction, HostActionFrame } from '@learning-hub/core/groups/room-host'
 import { RoomHostPanel } from '@/components/rooms/RoomHostPanel'
 import { hostRefusalKey, mayUseHostTools } from '@/lib/rooms-host-view'
+import {
+  NO_ROOM_MEMBERSHIP,
+  ROOM_MEMBERSHIP_HEARTBEAT_MS,
+  seatedMembership,
+} from '@learning-hub/core/focus/resume/room-presence'
 import {
   BundleImportPanel,
   GovernanceChecklistPanel,
@@ -315,6 +321,29 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
       socketRef.current?.disconnect()
     }
   }, [])
+
+  /**
+   * A room this socket holds a seat in is the room this device is in (F21). The focus screen reads
+   * this record to name the room, and the session's own record carries its id through
+   * `roomIdForSession`. Written only while the seat is live, refreshed on the heartbeat
+   * `liveMembership` expects, and cleared when the seat or the screen goes, so no screen claims a
+   * room the person is not in - the same rule the room screen keeps for itself.
+   */
+  const seated =
+    activeRoom !== null && ownId !== null && activeRoom.participants.some((p) => p.id === ownId)
+  const ownIsHost = activeRoom !== null && ownId !== null && activeRoom.hostId === ownId
+  const seatedCode = activeRoom?.code ?? null
+  useEffect(() => {
+    if (!seated || seatedCode === null || connStatus !== 'connected') return
+    const write = () => writeRoomMembership(seatedMembership(seatedCode, ownIsHost, Date.now()))
+    write()
+    const id = setInterval(write, ROOM_MEMBERSHIP_HEARTBEAT_MS)
+    return () => {
+      clearInterval(id)
+      // Only this room's record is cleared: a second tab in another room keeps its own.
+      if (readRoomMembership().roomCode === seatedCode) writeRoomMembership(NO_ROOM_MEMBERSHIP)
+    }
+  }, [seated, seatedCode, ownIsHost, connStatus])
 
   const handleLeave = () => {
     socketRef.current?.disconnect()
