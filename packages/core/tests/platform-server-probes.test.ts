@@ -83,31 +83,31 @@ describe('why an origin is or is not same-origin', () => {
   it('accepts an http origin that names the host and port', () => {
     const answer = probeOrigin('http://localhost:3000', 'localhost:3000')
     expect(answer.sameOrigin).toBe(true)
-    expect(answer.reason).toContain('names this host and port')
+    expect(answer.why).toEqual({ code: 'same' })
   })
 
   it('refuses an https origin, because the guard compares http origins only', () => {
     const answer = probeOrigin('https://hub.test', 'hub.test:443')
     expect(answer.sameOrigin).toBe(false)
-    expect(answer.reason).toContain('http: origins only')
+    expect(answer.why).toEqual({ code: 'scheme', protocol: 'https:' })
   })
 
   it('refuses an origin carrying a path and says which part was wrong', () => {
     const answer = probeOrigin('http://hub.test/evil', 'hub.test:80')
     expect(answer.sameOrigin).toBe(false)
-    expect(answer.reason).toContain('may not carry a path')
+    expect(answer.why).toEqual({ code: 'path' })
   })
 
   it('refuses a different port and names both ports', () => {
     const answer = probeOrigin('http://hub.test:8080', 'hub.test:3000')
     expect(answer.sameOrigin).toBe(false)
-    expect(answer.reason).toContain('3000')
+    expect(answer.why).toEqual({ code: 'port', originPort: '8080', hostPort: '3000' })
   })
 
   it('refuses a string that is not a URL at all', () => {
     const answer = probeOrigin('not a url', 'hub.test:80')
     expect(answer.sameOrigin).toBe(false)
-    expect(answer.reason).toContain('not a URL')
+    expect(answer.why).toEqual({ code: 'notUrl' })
   })
 })
 
