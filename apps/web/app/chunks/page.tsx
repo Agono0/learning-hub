@@ -75,6 +75,7 @@ import { useSurfaceSync } from '@/lib/use-surface-sync'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './chunks-lane-catalogs'
 import { readerTodayKey } from '@/lib/reader-day'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 /** The key this screen kept its whole state under before it was saved to the server. */
 const LEGACY_STORE = 'lh.chunks.reader.v1'
@@ -535,7 +536,7 @@ export default function ChunksPage() {
                 </h2>
                 <label className="mt-2 block text-xs text-secondary">
                   {t('chunks.plan.startDay')}
-                  <input
+                  <TemporalInput
                     type="date"
                     className={field}
                     value={dayStart}

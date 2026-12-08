@@ -10,6 +10,7 @@ import { HubApiError } from '@/lib/transport'
 import { PageReviewRequests } from './PageReviewRequests'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 /**
  * The page workflow bar (spec 04.35 PGS-460 to PGS-465): the status chip with its menu, a review
@@ -305,7 +306,7 @@ export function PageWorkflow({
           </label>
           <label className="grid gap-1 text-xs">
             {t('workflow.review.due')}
-            <input
+            <TemporalInput
               type="date"
               value={due}
               onChange={(e) => setDue(e.target.value)}

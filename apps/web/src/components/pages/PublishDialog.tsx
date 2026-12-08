@@ -14,6 +14,7 @@ import { pagesRequest } from '@/lib/pages-api'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { FocusTrap } from '@/ui/FocusTrap'
 import './pages-lane-catalogs'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 export type PublishStatus = 'off' | 'live' | 'gone'
 
@@ -452,7 +453,7 @@ export function PublishDialog({
 
                 <label className="block text-sm font-medium">
                   {t('publish.expiry')}
-                  <input
+                  <TemporalInput
                     type="date"
                     dir="ltr"
                     value={expiry}

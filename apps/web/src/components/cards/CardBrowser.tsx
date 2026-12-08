@@ -31,6 +31,7 @@ import { Button, Callout, PageHeader, SelectField, Sheet, Skeleton, TextField } 
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import './cards-lane-catalogs'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 /**
  * One cell inside a stacked row on a phone: its own line under the card's front, with its column
@@ -1149,7 +1150,7 @@ function BuryControl({ label, onPick }: { label: string; onPick: (until: string)
   return (
     <label className="flex items-center gap-1 text-sm">
       <span>{label}</span>
-      <input
+      <TemporalInput
         type="date"
         className="rounded-lg border border-neutral-300 bg-transparent px-2 py-1 dark:border-neutral-600"
         value={value}

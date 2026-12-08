@@ -49,6 +49,7 @@ import {
 } from '@/lib/review-store'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import './reading-lane-catalogs'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 interface HighlightRow {
   id: number
@@ -425,7 +426,7 @@ export function ReviewPanel({ className }: { className?: string }) {
       <div className="rounded-2xl border border-neutral-200 bg-white/70 p-3 dark:border-(--hub-border) dark:bg-(--hub-panel)/60">
         <h2 className="text-sm font-medium">{t('review.due.title')}</h2>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <input
+          <TemporalInput
             type="date"
             value={dueDate}
             onChange={(event) => setDueDate(event.target.value)}

@@ -38,6 +38,7 @@ import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 import { MockClock } from '@/components/MockClock'
 import { WeaknessRadarPanel } from './weakness-radar-panel'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 interface Lesson {
   id: number
@@ -853,7 +854,7 @@ export default function CurriculumPage() {
                 />
                 <label className="flex flex-col gap-1">
                   <span className="text-xs text-tertiary">{t.t('cls.mock.examDate')}</span>
-                  <input
+                  <TemporalInput
                     className="input w-40"
                     type="date"
                     aria-label={t.t('cls.mock.examDate')}

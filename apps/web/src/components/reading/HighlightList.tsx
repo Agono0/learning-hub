@@ -11,6 +11,7 @@ import { useReadingTranslator } from '@/components/reading/reading-locale'
 import { readingErrorMessage } from '@/components/reading/reading-errors'
 import { ReadingEmptyState } from '@/components/reading/ReadingEmptyState'
 import { GlassPanel } from '@/components/ui/glass-panel'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 /** Rows above this count are windowed: only the visible slice is in the DOM (ANN-005 rule 5). */
 export const VIRTUALIZE_ABOVE = 200
@@ -332,7 +333,7 @@ export function HighlightList() {
           <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
             <label>
               {t('s5rv5y.hl.from')}{' '}
-              <input
+              <TemporalInput
                 type="date"
                 className={field}
                 value={from}
@@ -341,7 +342,7 @@ export function HighlightList() {
             </label>
             <label>
               {t('s5rv5y.hl.to')}{' '}
-              <input
+              <TemporalInput
                 type="date"
                 className={field}
                 value={to}

@@ -15,6 +15,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import type { RequestView, RequestsView } from '@/components/TutorRequestsPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--l9c-tutor-counter'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 export interface CounterShown {
   id: string
@@ -121,7 +122,7 @@ export function CounterRow({
       <div className="flex flex-wrap items-end gap-2">
         <label className="space-y-1 text-xs text-faint">
           {t.t('l9.counter.start')}
-          <input
+          <TemporalInput
             type="datetime-local"
             value={start}
             onChange={(e) => onStart(e.target.value)}

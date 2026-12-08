@@ -29,6 +29,7 @@ import { Button } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './settings-lane-catalogs'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 /** A wall-clock `HH:MM` as a date on an arbitrary day, only so Intl can format it. */
 function minutesToDate(hhmm: string): Date {
@@ -87,7 +88,7 @@ export function DarkScheduleRows() {
       <div className="flex flex-wrap items-end gap-4">
         <label className="flex flex-col gap-1 text-sm">
           <span className="text-secondary">{t('settings.appearance.schedule.start')}</span>
-          <input
+          <TemporalInput
             type="time"
             value={schedule.start}
             onChange={(e) => apply({ ...schedule, start: e.target.value })}
@@ -96,7 +97,7 @@ export function DarkScheduleRows() {
         </label>
         <label className="flex flex-col gap-1 text-sm">
           <span className="text-secondary">{t('settings.appearance.schedule.end')}</span>
-          <input
+          <TemporalInput
             type="time"
             value={schedule.end}
             onChange={(e) => apply({ ...schedule, end: e.target.value })}

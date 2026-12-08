@@ -96,6 +96,7 @@ import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 import { trackEvent } from '@/lib/analytics'
 import './decks-lane-catalogs'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 /**
  * The body of a pause request.
@@ -1066,7 +1067,7 @@ export default function DecksPage() {
               >
                 <CalendarDays className="h-4 w-4" aria-hidden />
               </button>
-              <input
+              <TemporalInput
                 ref={pauseUntilPickerRef}
                 type="date"
                 aria-hidden

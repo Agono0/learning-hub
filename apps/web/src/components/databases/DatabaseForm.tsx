@@ -11,6 +11,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './databases-lane-catalogs'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 /** Properties a form can ask for; computed and system types are never writable (DBS-048). */
 function writable(property: DatabaseProperty): boolean {
@@ -171,7 +172,7 @@ export function DatabaseForm({
               ))}
             </select>
           ) : p.type === 'date' ? (
-            <input
+            <TemporalInput
               type="date"
               className={control}
               value={
