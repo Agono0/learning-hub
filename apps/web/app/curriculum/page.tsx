@@ -137,7 +137,7 @@ export default function CurriculumPage() {
     queryKey: ['curriculum'],
     queryFn: () => apiGet<{ tracks: Track[] }>('/api/curriculum'),
   })
-  const { data: skillData } = useQuery<{
+  const skillQuery = useQuery<{
     skills: Skill[]
     radar: WeaknessRadar
     recommendations: Rec[]
@@ -148,6 +148,7 @@ export default function CurriculumPage() {
         '/api/curriculum/skills',
       ),
   })
+  const skillData = skillQuery.data
   const examQuery = useQuery<{
     exam: { id: number; title: string; date: string } | null
     plan: Plan | null
@@ -724,9 +725,18 @@ export default function CurriculumPage() {
           {/* Skill tree */}
           <div className="panel">
             <h2 className="mb-3 text-sm font-semibold">{t.t('cls.mock.skillTree')}</h2>
-            {skills.length === 0 && (
+            {skillQuery.isError ? (
+              // A failed read used to leave `skills` empty, and the empty state below then told the
+              // person their skills would appear once courses generate them - a claim about their own
+              // progress drawn from a read that never answered.
+              <LocalizedLoadFailure
+                error={skillQuery.error}
+                what={tFail('failure.what.progress')}
+                onRetry={() => void skillQuery.refetch()}
+              />
+            ) : skills.length === 0 ? (
               <p className="text-sm text-tertiary">{t.t('cls.mock.skillsAppear')}</p>
-            )}
+            ) : null}
             {/* A grid, not absolute positions: a fixed 176px card placed at `24% + 25% per column`
                 overlaps its neighbour below ~700px and clips its own Elo line, and a tree that runs
                 off the edge is worse than one that stacks. */}
