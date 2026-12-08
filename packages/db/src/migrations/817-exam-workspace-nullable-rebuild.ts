@@ -47,6 +47,10 @@ let lastRun: readonly Rebuilt[] = []
 export const examWorkspaceNullableRebuildMigration: Migration = {
   id: 817,
   name: MIGRATION,
+  // Six tables reference `sources` and the exam tables are referenced too: the rebuild drops the
+  // parent, which cascades into children while foreign keys are on. The runner turns them off around
+  // this step and restores them after it.
+  foreignKeysOff: true,
   up(ctx: MigrationContext) {
     const rebuilt: Rebuilt[] = []
     for (const table of TABLES) {
@@ -57,6 +61,12 @@ export const examWorkspaceNullableRebuildMigration: Migration = {
   },
   verify(ctx: MigrationContext): BackfillRun {
     const { compared, mismatched, sampleIds, batches } = assertRebuilt(ctx, TABLES, MIGRATION)
+    const broken = ctx.raw.pragma('foreign_key_check') as { table?: string }[]
+    if (broken.length > 0) {
+      throw new Error(
+        `${MIGRATION} left ${broken.length} broken foreign key reference(s), first in "${broken[0]?.table ?? 'unknown'}"`,
+      )
+    }
     const ranAt = new Date().toISOString()
     return {
       result: verifyBackfill({ migration: MIGRATION, compared, mismatched, sampleIds, batches, onCopy: false, ranAt }),
