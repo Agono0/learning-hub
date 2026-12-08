@@ -912,9 +912,9 @@ export function SchemaDistillationStudio({
                   </div>
 
                   <div className="mt-4 flex items-center justify-between pt-3 border-t border-white/5 text-10 text-tertiary">
-                    <div className="flex gap-1.5">
+                    <div className="flex min-w-0 flex-wrap gap-1.5">
                       {card.tags.map((t, tIdx) => (
-                        <span key={tIdx}>
+                        <span key={tIdx} className="max-w-full [overflow-wrap:anywhere]">
                           <bdi dir="auto">#{t}</bdi>
                         </span>
                       ))}

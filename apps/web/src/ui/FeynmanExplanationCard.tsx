@@ -161,15 +161,20 @@ export function FeynmanExplanationCard({
       {/* Jargon Words Section */}
       {report.jargonTerms.length > 0 && (
         <div className="mt-4 rounded-xl border border-rose-200/50 bg-rose-50/40 p-3.5 dark:border-rose-900/30 dark:bg-rose-950/20">
-          <div className="flex items-center gap-2 text-xs font-semibold text-rose-800 dark:text-danger-text">
-            <AlertTriangle className="h-3.5 w-3.5" />
-            <span>Domain Jargon Detected (A 12-year-old would hesitate):</span>
+          {/* The terms are pulled out of whatever the learner wrote, so any one of them can be longer
+              than the card. The label shrinks and the pills break inside themselves instead of
+              running past the panel edge. */}
+          <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-rose-800 dark:text-danger-text">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              Domain Jargon Detected (A 12-year-old would hesitate):
+            </span>
           </div>
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          <div className="mt-2 flex min-w-0 flex-wrap gap-1.5">
             {report.jargonTerms.map((term) => (
               <span
                 key={term}
-                className="inline-flex items-center gap-1 rounded-md border border-rose-300/50 bg-white/80 px-2 py-0.5 text-xs font-medium text-danger-text shadow-2xs dark:border-rose-800/60 dark:bg-rose-900/30 dark:text-rose-200"
+                className="inline-flex max-w-full items-center gap-1 rounded-md border border-rose-300/50 bg-white/80 px-2 py-0.5 text-xs font-medium text-danger-text shadow-2xs [overflow-wrap:anywhere] dark:border-rose-800/60 dark:bg-rose-900/30 dark:text-rose-200"
               >
                 {term}
               </span>

@@ -86,7 +86,11 @@ export function Badge({
     <span
       data-testid={rest['data-testid']}
       className={cx(
-        'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium',
+        // A badge holds values this component did not write - a tag, a slug, a term pulled out of a
+        // learner's own sentence - so it can be longer than the row it sits in. `anywhere` is the one
+        // overflow value that also shrinks the item's min-content width, which is what lets a badge
+        // break inside a flex row instead of pushing past the panel edge and over its neighbours.
+        'inline-flex max-w-full items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium [overflow-wrap:anywhere]',
         BADGE_TONE[tone],
         className,
       )}

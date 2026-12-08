@@ -385,20 +385,24 @@ export function FeynmanSocraticStudio({
       {/* Jargon Highlighter Strip */}
       {report.jargonTerms.length > 0 && (
         <div className="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-amber-900 dark:text-amber-200">
-            <span className="flex items-center gap-1.5">
-              <AlertCircle className="h-4 w-4 text-status-warning-text" />
+          {/* Every item here is machine-generated text of unknown length: a term the analyser pulled
+              out of the learner's own sentence, or a concept slug from a gap card. A single term can
+              be longer than the strip, so the row wraps and each pill breaks inside itself rather
+              than running past the panel edge (and, at 360, over the lines beside it). */}
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs font-semibold text-amber-900 dark:text-amber-200">
+            <span className="flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]">
+              <AlertCircle className="h-4 w-4 shrink-0 text-status-warning-text" />
               Detected Complex Vocabulary / Jargon ({report.jargonTerms.length} terms):
             </span>
-            <span className="text-11 font-mono text-status-warning-text dark:text-status-warning-text">
+            <span className="shrink-0 text-11 font-mono text-status-warning-text dark:text-status-warning-text">
               {report.jargonDensity}% density
             </span>
           </div>
-          <div className="flex flex-wrap gap-1.5 pt-1">
+          <div className="flex min-w-0 flex-wrap gap-1.5 pt-1">
             {report.jargonTerms.map((term) => (
               <span
                 key={term}
-                className="panel-inset px-2 py-0.5 text-xs font-mono font-medium text-amber-800 dark:text-status-warning-text border-amber-300 dark:border-amber-800 shadow-2xs"
+                className="panel-inset max-w-full px-2 py-0.5 text-xs font-mono font-medium text-amber-800 dark:text-status-warning-text border-amber-300 dark:border-amber-800 shadow-2xs [overflow-wrap:anywhere]"
               >
                 {term}
               </span>
@@ -532,12 +536,12 @@ export function FeynmanSocraticStudio({
                     <div className="text-xs text-neutral-700 dark:text-secondary">{card.back}</div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-neutral-200/60 dark:border-neutral-700/40">
-                    <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-200/60 dark:border-neutral-700/40">
+                    <div className="flex min-w-0 flex-wrap gap-1">
                       {card.tags.map((t) => (
                         <span
                           key={t}
-                          className="px-1.5 py-0.5 text-10 rounded bg-neutral-200/60 dark:bg-neutral-700/60 text-neutral-600 dark:text-faint font-mono"
+                          className="max-w-full rounded bg-neutral-200/60 px-1.5 py-0.5 text-10 font-mono text-neutral-600 [overflow-wrap:anywhere] dark:bg-neutral-700/60 dark:text-faint"
                         >
                           <bdi dir="auto">#{t}</bdi>
                         </span>

@@ -778,7 +778,7 @@ export function SelfExplanationStudio({
                         {card.tags.map((t) => (
                           <span
                             key={t}
-                            className="rounded bg-neutral-100 dark:bg-(--hub-panel-2) px-1.5 py-0.5 font-mono"
+                            className="max-w-full rounded bg-neutral-100 px-1.5 py-0.5 font-mono [overflow-wrap:anywhere] dark:bg-(--hub-panel-2)"
                           >
                             <bdi dir="auto">#{t}</bdi>
                           </span>
