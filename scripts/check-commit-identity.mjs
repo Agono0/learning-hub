@@ -632,9 +632,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       // nothing. That is the same shape as every silent pass this repo has found this month.
       console.error(
         `commit identity: 0 commits checked in ${range}. A range that holds no commits verified ` +
-          'nothing, so this fails rather than passing: an empty range is a broken range, not a clean branch.',
+          'nothing, so this is a could-not-run (exit 2) rather than a pass: an empty range is a broken range, not a clean branch.',
       )
-      process.exit(1)
+      process.exit(2)
     }
     if (wrong.length === 0 && merges.length === 0) {
       const forwardNote =

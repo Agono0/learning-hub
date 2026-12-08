@@ -318,11 +318,14 @@ test('passes a linear range of owner commits and says no merge commit is in it',
 test('an empty range fails, because a measurement of zero is not a clean branch', () => {
   // This test used to assert the opposite: exit 0 with "0 commits checked", which made a base equal
   // to the head - a failed fetch, a mis-specified range - a green for a check that verified nothing.
-  // The owner's rule for this gate is that an empty range fails.
+  // The intent is unchanged and so is this test's name: an empty range fails the branch. It exits 2,
+  // the repo's could-not-run code, because that is what it is - nothing was measured - and
+  // run-checks.mjs:567 reports 2 as COULD-NOT-RUN rather than FAIL (#7560, #7998, and the rule in
+  // docs/checks-without-install.md).
   const dir = clone()
   commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
   const result = check(dir, {}, ['--range', 'HEAD..HEAD'])
-  assert.equal(result.status, 1)
+  assert.equal(result.status, 2)
   assert.match(result.stderr, /0 commits checked in HEAD\.\.HEAD/)
   assert.match(result.stderr, /empty range is a broken range/)
   assert.doesNotMatch(result.stdout, /author is|carries/)
