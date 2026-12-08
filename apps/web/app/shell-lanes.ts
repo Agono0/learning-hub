@@ -20,6 +20,7 @@ export const APP_SHELL_LANES = [
   'a6f-focus-goal',
   'bulk-share-S6-U',
   'c1-capture-intake',
+  'c4-focus-scene',
   'context-variability-page',
   'failure-what',
   'feynman-page',

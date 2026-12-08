@@ -457,6 +457,8 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
       'the interval badge is built by formatIntervalParts (src/lib/interval-label), which picks unit.duration.* at runtime from the unit on the interval, so this surface holds no literal key the derivation can see (#3222)',
   },
   app: {
+    'l9b-tutor-attendance':
+      'app/rooms/rooms-lane-catalogs.ts registers the lanes the room route paints: /rooms/[code] mounts RoomScreen from src/components/rooms, whose seat, host and chat copy lives in this lane, and no file under app/ names one of its keys',
     'wiring-S6-AE':
       'its keys are l9.ratings.*, qry.scrollToMatch.*, srl.save.*, stale.age.* and vaultkeys.atrest.* - every segment is lowercase, so the earlier camelCase reading was wrong. The lane is painted by components under src/components that the shell renders (TutorSessionsPanel carries it), and no file in app/ paints one, which is why the derivation cannot name it here.',
   },

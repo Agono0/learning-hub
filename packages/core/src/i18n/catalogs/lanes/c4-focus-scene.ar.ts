@@ -69,6 +69,7 @@ export const ar: Record<string, string> = {
   'c4.lock.joinRoom': 'أنا داخل غرفة دراسة',
   'c4.lock.endRoom': 'أنهِ الغرفة',
   'c4.lock.leaveRoom': 'اترك الغرفة',
+  'c4.lock.roomsLobby': 'غرف الدراسة',
   'c4.lock.keepBoth': 'جهاز آخر لديه جلسة قائمة. تستمر الجلستان، ولا يُجمع وقتهما أبدًا.',
   'ambient.lock.exit-question': 'أنهِ هذه الجلسة؟',
   'ambient.lock.exit-end': 'أنهِ دون حفظ الوقت',
