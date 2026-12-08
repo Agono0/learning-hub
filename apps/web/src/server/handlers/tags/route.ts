@@ -11,14 +11,18 @@
  *        refusal carries the measured ratio and the theme it failed (rule 7).
  *
  * Validation and every rule live in the repository; the route only translates
- * results into HTTP. No caller-supplied identity is read or trusted: the app
- * is local-first and the workspace requirePrincipal contract slots into
- * withRoute once when the security lane lands it.
+ * results into HTTP. The registry is install-wide - `tags` carries no workspace column - so a key,
+ * which is pinned to one workspace, has no seat to answer for here: every method asks
+ * `requireSessionOnly` and a key answers 403 `session_required` whatever it was minted for.
  */
 import { z } from 'zod'
 import * as tagsRepo from '@learning-hub/db/repos/tags'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+
+/** Why a key is refused here, in the caller's words. The code is always `session_required`. */
+const INSTALL_WIDE =
+  'The tag registry belongs to this install, not to a workspace. Use a signed-in session.'
 
 const postSchema = z.object({
   name: z.string().min(1).max(200),
@@ -28,7 +32,7 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  requireSessionOnly(req, { capability: 'content.read', message: INSTALL_WIDE })
   const url = new URL(req.url)
   if (url.searchParams.get('tree') === '1') return Response.json({ tree: tagsRepo.tagTree() })
   return Response.json({
@@ -37,7 +41,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  requireSessionOnly(req, { capability: 'content.edit', message: INSTALL_WIDE })
   const body = await readJson(req, postSchema)
   const result = tagsRepo.createTag(body)
   if (!result.ok) return Response.json({ ok: false, error: result.error }, { status: 400 })
