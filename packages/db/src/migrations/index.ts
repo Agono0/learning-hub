@@ -486,6 +486,7 @@ import { plannedBlockMovedMarkerMigration } from './763-planned-block-moved-mark
 import { savedSearchRunsMigration } from './765-saved-search-runs'
 import { focusSessionWorkspaceScopeMigration } from './768-focus-session-workspace-scope'
 import { focusSessionNoteWorkspaceScopeMigration } from './773-focus-session-note-workspace-scope'
+import { revlogActorAttributionMigration } from './774-revlog-actor-attribution'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { offlineExamPacksWorkspaceMigration } from './769-offline-exam-packs-workspace'
 import { curriculumTenancyExpandMigration } from './770-curriculum-tenancy-expand'
@@ -1224,6 +1225,11 @@ export const MIGRATIONS: readonly Migration[] = [
   // branch and 771 and 772 are the scene built-ins' and the purge ledger's. Recorded in
   // docs/migrations/reserved.md.
   focusSessionNoteWorkspaceScopeMigration,
+  // Who graded a card, so a member seat's review is its own (#6794). One nullable `actor_id` on
+  // `revlog` and on `revlog_undos`, never backfilled: a row written before the column is not
+  // attributable and stays NULL. Number 774, the next free number above main's 773. Recorded in
+  // docs/migrations/reserved.md.
+  revlogActorAttributionMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

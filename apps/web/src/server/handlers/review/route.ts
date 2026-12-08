@@ -64,12 +64,14 @@ import {
 import { CARD_NEW, newCardsAllowed, planReviewCap } from '@learning-hub/core/deck-options/index'
 import { readJson, withRoute } from '@/lib/api'
 import { intervalRecord } from '@/lib/interval-label'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { requireCardInWorkspace, requireDeckInReadingWorkspace } from '@/server/deck-scope'
 import { ensureEnginesLoaded } from '@/server/engine'
 import { sourcesWorkspace } from '@/server/handlers/reading/_workspace'
 import { parseCardIds } from './card-ids'
 import { isCorrectGrade } from '@learning-hub/core/grades'
+import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
+import { seatActor } from '@/server/seat-scope'
 
 export const access = {
   public: false,
@@ -440,16 +442,20 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  // A grade writes the schedule and the review log, so it asks for the capability that names a
-  // learner's study state (#3901, #3130). A key cannot hold it: `SCOPE_CAPABILITIES` maps no scope
-  // to `study.state`, so every key is refused here until a `review:write` scope exists, which is the
-  // deliberate answer rather than un-gating this route.
+  // A grade writes the schedule and the review log, so it is a person's act on their own study
+  // state (#3901, #3130). Two boundaries, and they are not the same one:
   //
-  // Not the learner gate: that admits member sessions (`allowMember: true`), and this route
-  // is owner-only today, like its own GET above. Widening who may grade is a different change with
-  // its own question (which learner a member's grade belongs to), so this gate keeps the caller set
-  // exactly as it is and only narrows what a key can reach.
-  const principal = requirePrincipal(req, { capability: 'study.state' })
+  //   - a key is refused. `SCOPE_CAPABILITIES` maps no scope to `study.state`, so a key holding any
+  //     scope fails `requireKeyHolds` here and keeps failing until a `review:write` scope exists.
+  //     That is the answer #3901 recorded, and this gate keeps it.
+  //   - a member session may grade (#6794). The revlog row now records which seat graded it, so a
+  //     member's review is attributable to them and the owner's history still reads beside it.
+  //
+  // What a member's grade does not do yet: `cards` holds `due`/`state`/`reps`, so the grade moves
+  // the queue for every seat in the workspace. That is the per-learner card state row (its own
+  // migration and its own change); until it lands, this route admits a member to a shared queue.
+  const principal = requirePrincipal(req, { allowMember: true })
+  requireKeyHolds(principal, ROUTE_CAPABILITIES.studyState)
   ensureEnginesLoaded()
   const body = await readJson(req, reviewBodySchema)
   // A grade is written against a card the caller can reach, or it is not written (#2421).
@@ -462,6 +468,8 @@ export const POST = withRoute(async (req: Request) => {
     // The offset is not only for the response `day` any more: the engine records it on the revlog
     // row and buckets the streak by it, so the streak runs on the learner's calendar (#5654).
     zoneOffsetMinutes: body.tzOffset,
+    // The seat that graded, so the review row is attributable (#6794).
+    actorId: seatActor(principal),
   }
   const now = new Date()
 

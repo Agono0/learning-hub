@@ -11,8 +11,10 @@
 import { z } from 'zod'
 import { undoCardReview, UndoConflictError } from '@learning-hub/db/repos/fsrs'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
+import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 import { requireCardInWorkspace } from '@/server/deck-scope'
+import { undoSeat } from '@/server/seat-scope'
 
 export const access = {
   public: false,
@@ -46,13 +48,17 @@ const undoBodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  // An undo moves the schedule back, so it is a grade write in reverse and asks for the same
-  // capability `POST /api/review` asks for. `SCOPE_CAPABILITIES` maps no scope to `study.state`,
-  // so no key can hold it: grading and un-grading are a person's actions, not a standing
-  // credential's (#3901). The caller set is unchanged - this is still `requirePrincipal` with no
-  // `allowMember`, not the learner gate the study routes use - so nothing that could not undo
-  // before can undo now.
-  const principal = requirePrincipal(req, { capability: 'study.state' })
+  // An undo moves the schedule back, so it is a grade write in reverse. The same two boundaries
+  // hold, and they are not the same one:
+  //
+  //   - a key is refused. `SCOPE_CAPABILITIES` maps no scope to `study.state`, so no key passes
+  //     `requireKeyHolds`: grading and un-grading are a person's actions, not a standing
+  //     credential's (#3901).
+  //   - a member session may undo (#6794), and only a review it wrote itself. The check lives in
+  //     `undoCardReview` (`repos/fsrs.ts`) because it has to read the row's actor, and it holds the
+  //     card's one schedule intact: a member may put back their own newest review and nothing else.
+  const principal = requirePrincipal(req, { allowMember: true })
+  requireKeyHolds(principal, ROUTE_CAPABILITIES.studyState)
   const body = await readJson(req, undoBodySchema)
   if (body.preReview.id !== body.cardId) {
     throw new ApiError(400, 'preReview.id must match cardId')
@@ -66,6 +72,7 @@ export const POST = withRoute(async (req: Request) => {
       cardId: body.cardId,
       revlogId: body.revlogId,
       preReview: body.preReview,
+      seat: undoSeat(principal),
     })
   } catch (err) {
     // Stale / replayed / cross-card undo: the card row was not touched.
