@@ -192,11 +192,10 @@ export function SuccessiveRelearningStudio() {
         <div>
           <h2 className="text-xl font-bold tracking-tight text-strong flex items-center gap-2">
             <Repeat className="h-6 w-6 text-ac-text dark:text-indigo-400" />
-            Successive Relearning &amp; Ebbinghaus Savings Studio
+            {t('s4m.successiverelearning.39')}
           </h2>
           <p className="text-xs text-secondary mt-0.5">
-            Rawson &amp; Dunlosky (2011, 2012) • Hermann Ebbinghaus (1885) Savings Method • Nelson
-            &amp; Leonesio (1988)
+            {t('s4m.successiverelearning.40')}
           </p>
         </div>
 
@@ -362,7 +361,7 @@ export function SuccessiveRelearningStudio() {
                     className="flex items-center justify-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-danger-text dark:text-danger-text hover:bg-rose-500/20 transition-colors"
                   >
                     <XCircle className="h-5 w-5" />
-                    Mistake / Partial (Reset Streak &amp; Rotate)
+                    {t('s4m.successiverelearning.41')}
                   </button>
                   <button
                     type="button"
@@ -370,7 +369,7 @@ export function SuccessiveRelearningStudio() {
                     className="flex items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-800 transition-colors shadow-sm"
                   >
                     <CheckCircle2 className="h-5 w-5" />
-                    Recalled Correctly (+1 Streak towards Criterion)
+                    {t('s4m.successiverelearning.42')}
                   </button>
                 </div>
               )}
@@ -402,7 +401,7 @@ export function SuccessiveRelearningStudio() {
             <div>
               <h3 className="text-base font-semibold text-strong flex items-center gap-2">
                 <LineChart className="h-4 w-4 text-ac-text dark:text-indigo-400" />
-                Empirical Ebbinghaus Savings Projection (Ebbinghaus 1885; Rawson 2012)
+                {t('s4m.successiverelearning.43')}
               </h3>
               <p className="text-xs text-secondary mt-0.5">
                 {t('s4m.successiverelearning.27')}
@@ -416,8 +415,8 @@ export function SuccessiveRelearningStudio() {
                     <th className="py-2.5 px-3">{t('s4m.successiverelearning.08')}</th>
                     <th className="py-2.5 px-3">{t('s4m.successiverelearning.09')}</th>
                     <th className="py-2.5 px-3">{t('s4m.successiverelearning.10')}</th>
-                    <th className="py-2.5 px-3">Savings (%)</th>
-                    <th className="py-2.5 px-3">Decay Constant (λ)</th>
+                    <th className="py-2.5 px-3">{t('s4m.successiverelearning.44')}</th>
+                    <th className="py-2.5 px-3">{t('s4m.successiverelearning.45')}</th>
                     <th className="py-2.5 px-3">{t('s4m.successiverelearning.11')}</th>
                   </tr>
                 </thead>
@@ -478,7 +477,7 @@ export function SuccessiveRelearningStudio() {
             <div>
               <h3 className="text-base font-semibold text-strong flex items-center gap-2">
                 <AlertCircle className="h-4 w-4 text-status-warning-text" />
-                High-Attrition Outlier Radar (Nelson &amp; Leonesio 1988)
+                {t('s4m.successiverelearning.46')}
               </h3>
               <p className="text-xs text-secondary mt-0.5">
                 {t('s4m.successiverelearning.31')}

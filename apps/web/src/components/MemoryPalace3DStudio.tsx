@@ -645,7 +645,7 @@ export function MemoryPalace3DStudio({
           <div>
             <h2 className="text-sm font-bold text-white tracking-tight">{palaceTitle}</h2>
             <p className="text-11 text-faint">
-              3D Spatial Memory Palace & WebXR Immersive Loci Walkthrough (Simonides 477 BC)
+              {t('s4m.memorypalace.25')}
             </p>
           </div>
         </div>

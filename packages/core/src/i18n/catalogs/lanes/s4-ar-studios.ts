@@ -1861,6 +1861,16 @@ export const en: Record<string, string> = {
   's4m.successiverelearning.36': 'Criterion met! “{name}” dropped out of active session.',
   's4m.successiverelearning.37': 'Wave {done} completed! Advanced to Relearning Wave {next}.',
   's4m.successiverelearning.38': 'FSRS-calibrated cards copied to clipboard.',
+  's4m.successiverelearning.39': 'Successive Relearning & Ebbinghaus Savings Studio',
+  's4m.successiverelearning.40':
+    'Rawson & Dunlosky (2011, 2012) • Hermann Ebbinghaus (1885) Savings Method • Nelson & Leonesio (1988)',
+  's4m.successiverelearning.41': 'Mistake / Partial (Reset Streak & Rotate)',
+  's4m.successiverelearning.42': 'Recalled Correctly (+1 Streak towards Criterion)',
+  's4m.successiverelearning.43':
+    'Empirical Ebbinghaus Savings Projection (Ebbinghaus 1885; Rawson 2012)',
+  's4m.successiverelearning.44': 'Savings (%)',
+  's4m.successiverelearning.45': 'Decay Constant (λ)',
+  's4m.successiverelearning.46': 'High-Attrition Outlier Radar (Nelson & Leonesio 1988)',
   's4m.memorypalace.01': 'Roman Villa',
   's4m.memorypalace.02': 'Modern Gallery',
   's4m.memorypalace.03': 'Cyber Sanctum',
@@ -1885,6 +1895,8 @@ export const en: Record<string, string> = {
   's4m.memorypalace.22': 'Method of Loci Multiplier:',
   's4m.memorypalace.23': 'Lapse Reduction:',
   's4m.memorypalace.24': 'Loci Progress:',
+  's4m.memorypalace.25':
+    '3D Spatial Memory Palace & WebXR Immersive Loci Walkthrough (Simonides 477 BC)',
   's4m.sleepconsolidation.01': 'Targeted Memory Reactivation (TMR) Night Lab',
   's4m.sleepconsolidation.02': 'SWS Slow-Wave Replay',
   's4m.sleepconsolidation.03': 'Melatonin Shield',
@@ -1914,6 +1926,9 @@ export const en: Record<string, string> = {
   's4m.sleepconsolidation.26': 'Night Session Active • Replayed {n} cues safely',
   's4m.sleepconsolidation.27': 
     'No recent cards queued. Review items in the regular review session to mint nocturnal earcons.',
+  's4m.sleepconsolidation.28': 'Whisper Volume Ceiling',
+  's4m.sleepconsolidation.29':
+    'Target cap under 42 dBA so playback stays in whisper range. Nothing on this device measures the room; the number is a target, not a reading.',
   's4m.mindmap.01': 'Interactive radial concept editor with automated flashcard mining',
   's4m.mindmap.02': 'Save Map',
   's4m.mindmap.03': 'Reset',

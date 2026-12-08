@@ -414,8 +414,8 @@ export function SleepConsolidationStudio({
         <div className="space-y-1 sm:col-span-2">
           <div className="flex justify-between text-11 font-semibold opacity-75">
             <span className="flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-status-success-text" /> Whisper Volume
-              Ceiling
+              <ShieldCheck className="h-3.5 w-3.5 text-status-success-text" />{' '}
+              {t('s4m.sleepconsolidation.28')}
             </span>
             <span className="text-status-success-text">{t('s4m.sleepconsolidation.25', { n: volumeDba })}</span>
           </div>
@@ -429,8 +429,7 @@ export function SleepConsolidationStudio({
             className="w-full accent-indigo-500"
           />
           <p className="text-10 text-faint">
-            Target cap under 42 dBA so playback stays in whisper range. Nothing on this device
-            measures the room; the number is a target, not a reading.
+            {t('s4m.sleepconsolidation.29')}
           </p>
         </div>
       </div>
