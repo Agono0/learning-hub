@@ -3,10 +3,11 @@
  * The countdown on a timed mock paper. It owns its own one-second tick: the page keeps `startedAt`
  * as a plain number, so nothing else re-renders it while a learner sits still, and a clock that
  * reads `Date.now()` during render only moves when something else happens to render. The digits come
- * from `formatExamClock`, the same formatter the exam sitting uses (no `m:60`, no `0:60`).
+ * from `formatAppElapsed` with `padMinutes: false`, the same shape the exam sitting shows (no
+ * `m:60`, no `0:60`) and the reader's numerals rather than Latin ones.
  */
 import { useEffect, useState } from 'react'
-import { formatExamClock } from '@learning-hub/core/exam-sim/timing'
+import { formatAppElapsed } from '@/lib/format'
 
 /**
  * Milliseconds left on a paper of `limitMinutes` that started at `startedAt`, never below zero.
@@ -42,7 +43,7 @@ export function MockClock({
       className={`font-mono text-lg ${left <= MOCK_LOW_MS ? 'text-danger-text' : ''} ${className}`.trim()}
       data-testid="mock-clock"
     >
-      {formatExamClock(left)}
+      {formatAppElapsed(Math.ceil(left / 1000), { padMinutes: false })}
     </div>
   )
 }
