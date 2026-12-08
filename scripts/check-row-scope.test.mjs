@@ -17,8 +17,10 @@ import {
   baselineGrowth,
   compare,
   derivedNames,
+  explainedGaps,
   pathNames,
   scanRowScope,
+  schemaGaps,
   signatureCanScope,
 } from './check-row-scope.mjs'
 
@@ -156,4 +158,60 @@ test('a baseline may only shrink', () => {
   const base = { count: 1, unscoped: ['GET /api/a'] }
   assert.deepEqual(baselineGrowth(baseline, base).grew, ['GET /api/b'])
   assert.deepEqual(baselineGrowth({ count: 1, unscoped: ['GET /api/a'] }, base).grew, [])
+})
+
+/** A baseline with one counted pair and one explained one. */
+const split = (explainedPairs = ['GET /api/mindmaps/[id]'], reason = 'mindmaps has no owner column') => ({
+  measuredAt: 'abc1234',
+  count: 1,
+  unscoped: ['GET /api/images/[id]'],
+  reasons: { 'GET /api/images/[id]': '#7089' },
+  unscopableUntilSchema: {
+    count: explainedPairs.length,
+    tables: { mindmaps: { reason, pairs: explainedPairs } },
+  },
+})
+
+const finding = (method, route) => ({ method, route, detail: ['x selects by the id alone'] })
+
+test('a pair the baseline explains as unscopable is printed, never counted', () => {
+  // The table has no owner column, so the count must not include it: a number on the board that no
+  // route change can move is the thing this section exists to keep out of the count.
+  const result = compare(
+    [finding('GET', '/api/images/[id]'), finding('GET', '/api/mindmaps/[id]')],
+    split(),
+  )
+  assert.equal(result.count, 1)
+  assert.equal(result.explained, 1)
+  assert.deepEqual(result.added, [])
+  assert.equal(result.verdict, 'level')
+})
+
+test('an explained pair that is no longer a finding is stale, and named', () => {
+  // The other direction of the same dishonesty: the file claims a schema gap the tree no longer has.
+  const result = compare([finding('GET', '/api/images/[id]')], split())
+  assert.deepEqual(result.staleExplained, ['GET /api/mindmaps/[id]'])
+})
+
+test('an explained pair that is not in the file is still an arrival', () => {
+  const result = compare(
+    [finding('GET', '/api/images/[id]'), finding('PUT', '/api/nowhere/[id]')],
+    split(),
+  )
+  assert.deepEqual(result.added, ['PUT /api/nowhere/[id]'])
+  assert.equal(result.verdict, 'added')
+})
+
+test('the explanation is read from the table that carries it', () => {
+  const gaps = schemaGaps(split())
+  assert.deepEqual([...gaps.keys()], ['GET /api/mindmaps/[id]'])
+  assert.equal(gaps.get('GET /api/mindmaps/[id]').table, 'mindmaps')
+  assert.match(gaps.get('GET /api/mindmaps/[id]').reason, /no owner column/)
+})
+
+test('an explanation with no reason, or a count that does not match, is a finding', () => {
+  assert.deepEqual(explainedGaps(split(undefined, '')), ['mindmaps'])
+  const miscounted = split()
+  miscounted.unscopableUntilSchema.count = 2
+  assert.deepEqual(explainedGaps(miscounted), ['count=2 lists=1'])
 })
