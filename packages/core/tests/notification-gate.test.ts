@@ -150,6 +150,8 @@ describe('snooze, feed, links', () => {
     )
     expect(feed).toHaveLength(1)
     expect(feed[0]!.dayKey).toBe('2026-03-09')
+    // The row carries the decision code and no sentence: the surface that shows the feed words it.
+    expect(feed[0]!.rows[0]!.decision).toBe('suppress_cap')
     expect(sweepableEntries([e('2026-01-01T00:00:00Z', 'deliver')], now)).toHaveLength(1)
   })
   it('dead target falls back', () => {

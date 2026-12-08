@@ -1093,6 +1093,13 @@ export const ar: Record<string, string> = {
   'notifications.extras.history.retention':
     'تُحفظ الإشعارات المحجوبة لمدة {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'notifications.extras.history.empty': 'لم يُحجب شيء.',
+  'notifications.extras.why.deliver': 'تم التسليم',
+  'notifications.extras.why.suppress_master': 'الإشعارات موقوفة',
+  'notifications.extras.why.suppress_dnd': 'كان وضع عدم الإزعاج مفعّلًا',
+  'notifications.extras.why.suppress_quiet_hours': 'ساعات الهدوء (حماية النوم)',
+  'notifications.extras.why.suppress_channel': 'كنت قد أوقفت هذه القناة',
+  'notifications.extras.why.suppress_channel_hours': 'خارج ساعات هذه القناة المسموح بها',
+  'notifications.extras.why.suppress_cap': 'تم الوصول إلى الحد اليومي للإشعارات',
   'designer.appearance.title': 'المظهر',
   'designer.appearance.padding': 'المساحة داخل المكوّن',
   'designer.appearance.surface': 'سطح المكوّن',
