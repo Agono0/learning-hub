@@ -38,15 +38,16 @@
  * - **A type-only reference is not a call**, so a wrong type name is invisible here.
  *
  * The exact pass runs by default and it alone decides the exit code, because a gate that fails on a
- * reading list is a gate someone turns off. `--unbound` adds the candidate list to the output, and
- * then candidates count as findings too; `--only=unbound` runs just that pass; `--roots=a,b` picks
- * the trees (default `apps,packages`); `--json` prints the same thing as data.
+ * reading list is a gate someone turns off. **A list that teaches people to ignore the scan is
+ * worse than no list**, which is why the candidate pass is off by default and why it is not a gate.
+ * `--unbound` adds the candidate list to the output, and then candidates count as findings too;
+ * `--only=unbound` runs just that pass; `--roots=a,b` picks the trees (default `apps,packages`);
+ * `--json` prints the same thing as data.
  *
  * Exit codes: 0 clean, 1 a duplicate binding (or a candidate, when the candidate pass was asked
  * for), 2 the scan could not run. `LH_GATE_ROOT` points the scan at another tree, which is how the
  * test plants a duplicate in a scratch copy.
  */
-import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { extname, join, relative } from 'node:path'
 import { blankNonCode } from './check-arg-order.mjs'
