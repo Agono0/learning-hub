@@ -28,6 +28,7 @@ const DECK_WS = 'ws-decomp-own'
 type Route = Record<string, (req: Request) => Promise<Response>>
 
 let owner: TestOwner
+let store: typeof import('@learning-hub/db')
 let deckInOwn: number
 let deckInInstall: number
 let cardInOwn: number
@@ -46,6 +47,7 @@ const route = async () =>
 
 beforeAll(async () => {
   const db = await import('@learning-hub/db')
+  store = db
   db.initDb({ path: process.env.LEARNING_HUB_DB })
   owner = await makeTestOwner({ origin: ORIGIN })
   db.getDb()
@@ -108,5 +110,29 @@ describe("the install's own deck", () => {
     const r = await route()
     const res = await r.POST!(post({ originalCardId: cardInInstall }))
     expect(res.status).toBeLessThan(300)
+  })
+})
+
+describe('a card in another workspace, when the body names a deck of the caller\'s', () => {
+  it('is not suspended, and the answer says what happened', async () => {
+    // A deck id in the body skips the deck check that stands in for the card check, so this is the
+    // path where the suspend used to reach another workspace's card by its id alone (#2421).
+    const r = await route()
+    const res = await r.POST!(
+      post({
+        deckId: deckInInstall,
+        originalCardId: cardInOwn,
+        candidates: [{ front: 'cross-tenant idea', back: 'one note' }],
+      }),
+    )
+    expect(res.status).toBeLessThan(300)
+    expect(((await res.json()) as { originalSuspended: boolean }).originalSuspended).toBe(false)
+    const row = store
+      .getDb()
+      .select()
+      .from(store.cards)
+      .where((await import('drizzle-orm')).eq(store.cards.id, cardInOwn))
+      .get() as { suspended: boolean } | undefined
+    expect(row?.suspended).toBe(false)
   })
 })
