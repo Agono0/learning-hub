@@ -8,6 +8,7 @@
  * package stays Next-free.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { validateTzOffsetQueryText } from '@learning-hub/core/platform-api-envelope'
 import {
   INVALID_BODY_CODE,
   INVALID_BODY_MESSAGE,
@@ -102,6 +103,25 @@ export async function readJson<T>(
     )
   }
   return parsed.data
+}
+
+/**
+ * Read a timezone offset from the query string with the window the tree shares, without making the
+ * offset a schema-library field inside a query object (#6934): the raw value is narrowed by the core
+ * validator, so the decimal-digits rule stays in one place and this reader keeps its own envelope.
+ * A missing parameter reads as no offset, the same as an empty one.
+ */
+export function readTzOffsetQuery(url: URL, param = 'tzOffset'): number {
+  const result = validateTzOffsetQueryText(url.searchParams.get(param) ?? '')
+  if ('issues' in result) {
+    throw new ApiError(
+      400,
+      INVALID_QUERY_MESSAGE,
+      result.issues.map((issue) => ({ path: issue.path.map(String).join('.'), message: issue.message })),
+      INVALID_QUERY_CODE,
+    )
+  }
+  return result.data
 }
 
 /**

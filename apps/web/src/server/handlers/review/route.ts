@@ -20,8 +20,9 @@ import { queryLimit } from '@/lib/query-params'
 import { and, eq, inArray, notInArray } from 'drizzle-orm'
 import {
   TZ_OFFSET_DEFAULT,
+  TZ_OFFSET_MAX,
+  TZ_OFFSET_MIN,
   tzOffsetQueryValueSchema,
-  tzOffsetValueSchema,
 } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
@@ -93,7 +94,13 @@ const reviewBodySchema = z.object({
   // The server decides when the review happened; the client only says where it is (#5653, #5654).
   // `today` used to be accepted here: a far-future value froze the streak until 2099, minted a
   // ~4e12 revlog id and stamped XP into a future day. No route offers it any more.
-  tzOffset: tzOffsetValueSchema.optional().default(0),
+  tzOffset: z
+    .number()
+    .int()
+    .min(TZ_OFFSET_MIN)
+    .max(TZ_OFFSET_MAX)
+    .optional()
+    .default(0),
 })
 
 function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade, string> {

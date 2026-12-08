@@ -9,8 +9,8 @@
  * CLI commands and web handlers run.
  */
 import {
-  tzOffsetQueryValueSchema,
-  tzOffsetValueSchema,
+  TZ_OFFSET_MAX,
+  TZ_OFFSET_MIN,
 } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import {
@@ -418,7 +418,7 @@ export const cognitiveTools: RegisteredTool[] = [
         .describe(
           'Self-reported minutes per technique id (practice_testing, rereading, …); telemetry cannot see these',
         ),
-      tzOffset: tzOffsetValueSchema.default(0),
+      tzOffset: z.number().int().min(TZ_OFFSET_MIN).max(TZ_OFFSET_MAX).default(0),
     },
     async ({ windowDays, minutesByTechnique, tzOffset }) => {
       const measured = deriveMeasuredBehavior(tzOffset, windowDays)

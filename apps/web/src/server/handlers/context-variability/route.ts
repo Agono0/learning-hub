@@ -5,9 +5,8 @@
  * POST starts, ends or logs a session, and adds or archives a goal.
  * Cards, schedules and reviews are never changed here.
  */
-import { utcOffsetQueryValueSchema } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
-import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+import { ApiError, readJson, readQuery, utcOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {
   ContextLimitError,
@@ -33,15 +32,15 @@ const noise = z.enum(['quiet', 'moderate', 'loud'])
 
 const querySchema = z.object({
   windowDays: z.coerce.number().int().min(7).max(365).default(60),
-  /** Minutes east of UTC. Default: the server's offset. */
-  tz: utcOffsetQueryValueSchema.optional(),
 })
 
 /** GET /api/context-variability?windowDays&tz */
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
-  const run = runContextAuditDb({ windowDays: q.windowDays, tzOffsetMinutes: q.tz })
+  // Minutes east of UTC, read raw and narrowed by the core validator: absent means the server's
+  // own offset, which is the caller's decision, not the query reader's (#6934).
+  const run = runContextAuditDb({ windowDays: q.windowDays, tzOffsetMinutes: utcOffsetFromQuery(req) })
   return Response.json({
     ...run,
     open: getOpenContextSession(),
