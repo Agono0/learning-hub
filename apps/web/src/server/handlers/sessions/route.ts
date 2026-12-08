@@ -32,6 +32,7 @@ import {
   insertSessionRecord,
   listSessionRecordsBetween,
   listSessionRecordsInRange,
+  SessionRangeError,
 } from '@learning-hub/db/repos/sessions'
 import { dayKey } from '@learning-hub/core/streaks'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
@@ -187,6 +188,9 @@ export const DELETE = withRoute(async (req: Request) => {
     const deleted = deleteSessionRecordsInRange(from, to, Number(countParam), workspaceId)
     return Response.json({ deleted })
   } catch (err) {
-    return Response.json({ error: (err as Error).message }, { status: 400 })
+    // The stated count not matching the range is the caller's error; anything else is a fault.
+    if (err instanceof SessionRangeError)
+      return Response.json({ error: err.message }, { status: 400 })
+    throw err
   }
 })

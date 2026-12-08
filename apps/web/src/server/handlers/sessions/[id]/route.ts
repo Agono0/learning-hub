@@ -40,14 +40,12 @@ export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
   const principal = requirePrincipal(req, { capability: 'session.manage' })
   const { id } = await (ctx as Params).params
   const body = await readJson(req, patchSessionSchema)
-  try {
-    const updated = editSessionRecord(id, body, writeScope(principal).workspaceId)
-    if (!updated) return Response.json({ error: 'Session not found.' }, { status: 404 })
-    return Response.json({ session: updated.record, correction: updated.correction })
-  } catch (err) {
-    // Core validation rejects out-of-range values with a plain message.
-    return Response.json({ error: (err as Error).message }, { status: 400 })
-  }
+  // Out-of-range values are refused by `patchSessionSchema` above, so this repo call has no
+  // validation failure to map: a throw here is a fault and must reach the 500 path. Mapping it to a
+  // 400 with its message told the client what the store said.
+  const updated = editSessionRecord(id, body, writeScope(principal).workspaceId)
+  if (!updated) return Response.json({ error: 'Session not found.' }, { status: 404 })
+  return Response.json({ session: updated.record, correction: updated.correction })
 })
 
 export const DELETE = withRoute(async (req: Request, ctx?: unknown) => {
