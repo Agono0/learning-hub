@@ -103,6 +103,9 @@ export const ar: Record<string, string> = {
   's39.offq.block.empty':
     'لا شيء في الانتظار. يظهر هنا أي تغيير يُجرى أثناء انقطاع الاتصال، مع سبب رفض الخادم له إن رفضه.',
   's39.offq.block.refusedReason': 'مرفوض: {reason}',
+  's39.offq.block.reason.too_large': 'الملف أكبر من الحد المسموح',
+  's39.offq.block.reason.rejected': 'لم يقبله الخادم',
+  's39.offq.block.reason.offline_or_server_error': 'لا اتصال، أو لم يستجب الخادم',
   's39.offq.block.staleBadge': 'أقدم من شهر',
   's39.offq.state.pending': 'في الانتظار',
   's39.offq.state.failed': 'مرفوض',
