@@ -314,11 +314,15 @@ measure this section are reported as read-not-run, not as green.
   key reads back as itself).
 - [ ] CAP-29 - the harness landed and the shots exist: `apps/extension/render/shoot-extension.mjs`,
   and 16 images in `docs/assets/screenshots/extension/` (popup and blocked page, 390 and 1280, light
-  and dark, English and Arabic). The task's own closing condition was "any defect found filed as its
-  own task", and two defects are recorded in `docs/render-verdicts/capture.md` as found and not
-  fixed, with no issue of their own: the popup's "save page" card has an empty heading above its two
-  buttons, and at 390 the popup keeps its fixed width against one edge. The key family behind the
-  blank heading is #6910, which is open.
+  and dark, English and Arabic). Both defects those images show were fixed after they were taken, so
+  the images are stale rather than showing the current popup: the "save page" card's blank heading
+  (`apps/extension/src/popup.html:316` carries the key, both catalogs hold it, `popup.ts:39` localizes
+  on load, and `apps/extension/tests/i18n-catalog.test.ts:88` fails when a key a page asks for stops
+  resolving) and the fixed 320 width at 390 (`popup.html:66-72` grows the column above a 360 px
+  viewport). The key family behind that heading is #6910. `docs/render-verdicts/capture.md` records
+  the row as "rendered, images stale". The box
+  stays empty until a re-shoot matches the tree, and that re-shoot rides the next release build
+  (`node apps/extension/build.mjs`, then `node apps/extension/render/shoot-extension.mjs`).
 - [x] CAP-30 - every row on `/settings/capture` has a catalog label and a consequence line, no key is
   rendered as text, and the page reads in Arabic. Tests:
   `apps/web/tests/dom/capture-settings-sections.test.tsx` ("renders no raw catalog key anywhere on the
@@ -347,11 +351,14 @@ measure this section are reported as read-not-run, not as green.
 - [ ] CAP-36 - three of the four screens were rendered and 24 images are kept in
   `docs/assets/screenshots/capture/` (share with a waiting and two failed items, settings loaded, no
   address, held mail and rotated, and the queue console; 390 and 1280, light and dark, English and
-  Arabic), and the preset in `apps/web/render-preview/presets.mjs` builds all 64 states. What is not
-  rendered, and the reason this box stays empty: `/ingest` (camera panel, scan-to-cards) was outside
-  the slice and has no shot; and on `/capture/share` a held item, a scan result and the offline state
-  need a click path or a service-worker state the harness does not drive, which is what
-  `docs/render-verdicts/capture.md` records under "Not rendered".
+  Arabic). The five states that were missing are in the preset now, reached by acting rather than
+  only declared: `share-held`, `share-scan`, `share-offline`, `ingest-camera` and `ingest-pages` per
+  language in `apps/web/render-preview/presets.mjs`, each pressed into place (Save on a device with
+  no room, Save with the capture request failing, the Scan tab with a code typed into it, a file
+  picked in the camera panel) and each with a probe that fails the shot when the state was not
+  reached. What keeps this box empty is that none of the five has been run: `/ingest` and those three
+  share states have no image, so no verdict is claimed for them. One run of the capture preset
+  produces them, and that run is what closes this box.
 
 ### Design, motion and render verification (23 tasks)
 
