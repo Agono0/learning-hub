@@ -36,6 +36,7 @@ import {
   courseCertificateValidity,
   courseExamAttempts,
   courseProjectStages,
+  courseProjectStageProgress,
   courses,
   lessonProgress,
   lessons,
@@ -152,7 +153,21 @@ function currentLockedSkills(db: LearningHubDB, workspaceId: string | null): Set
   return lockedSkills(prereqs, pKnown)
 }
 
-function stageStats(db: LearningHubDB, courseId: number, workspaceId: string | null) {
+/**
+ * The course's project stages with this learner's ticks on them (#7072).
+ *
+ * The stage rows are the course's: they come back workspace-scoped and in order, with the checklist
+ * the course file put there. The ticks are the learner's own row in `course_project_stage_progress`,
+ * so a stage with no row for this learner reads unticked rather than carrying whoever ticked last.
+ * `completedAt` on the stage row is the legacy column and is not read here; it has no writer since
+ * this change and its old value belongs to nobody in particular.
+ */
+function stageStats(
+  db: LearningHubDB,
+  courseId: number,
+  workspaceId: string | null,
+  learner: string,
+) {
   const stages = db
     .select()
     .from(courseProjectStages)
@@ -164,7 +179,33 @@ function stageStats(db: LearningHubDB, courseId: number, workspaceId: string | n
     )
     .orderBy(courseProjectStages.order)
     .all()
-  return { stages, total: stages.length, completed: stages.filter((s) => s.completedAt).length }
+  const mine = new Map(
+    (stages.length
+      ? db
+          .select()
+          .from(courseProjectStageProgress)
+          .where(
+            and(
+              inArray(
+                courseProjectStageProgress.stageId,
+                stages.map((s) => s.id),
+              ),
+              eq(courseProjectStageProgress.learnerId, learner),
+            ),
+          )
+          .all()
+      : []
+    ).map((row) => [row.stageId, row]),
+  )
+  const withTicks = stages.map((stage) => {
+    const own = mine.get(stage.id)
+    return { ...stage, checked: own?.checked ?? [], completedAt: own?.completedAt ?? null }
+  })
+  return {
+    stages: withTicks,
+    total: withTicks.length,
+    completed: withTicks.filter((s) => s.completedAt).length,
+  }
 }
 
 /**
@@ -361,7 +402,7 @@ export function getCourseOverview(
     stages,
     total: stagesTotal,
     completed: stagesCompleted,
-  } = stageStats(db, courseId, workspaceId)
+  } = stageStats(db, courseId, workspaceId, learner)
   const projects = [...new Set(stages.map((s) => s.projectSlug))].map((slug) => ({
     slug,
     title: stages.find((s) => s.projectSlug === slug)!.projectTitle,
@@ -905,13 +946,22 @@ export function recordLessonAttempt(
 
 // ─── projects, exam, certificate ────────────────────────────────────────────
 
-/** Update a stage's ticked checklist; the stage completes when every item is ticked. */
+/**
+ * Update one learner's ticked checklist on a stage; the stage completes for them when every item is
+ * ticked (#7072).
+ *
+ * The write lands in `course_project_stage_progress`, keyed on the stage and the learner, and the
+ * stage row is not touched: its `checked` and `completedAt` columns are legacy, they belong to
+ * whoever wrote last, and nothing decides anything from them any more. The learner is the caller's,
+ * passed in by the route from the principal, never from the request body.
+ */
 export function setStageChecks(
   scope: ContentScope,
   stageId: number,
+  learner: string,
   checked: boolean[],
   database?: LearningHubDB,
-): typeof courseProjectStages.$inferSelect | null {
+): (typeof courseProjectStages.$inferSelect & { checked: boolean[]; completedAt: string | null }) | null {
   const workspaceId = requireContentScope(scope, 'setStageChecks')
   return withTransaction((tx) => {
     const stage = tx
@@ -927,18 +977,38 @@ export function setStageChecks(
     if (!stage) return null
     const normalized = stage.checklist.map((_, i) => Boolean(checked[i]))
     const done = stage.checklist.length === 0 ? Boolean(checked[0]) : normalized.every(Boolean)
-    const [row] = tx
-      .update(courseProjectStages)
-      .set({ checked: normalized, completedAt: done ? (stage.completedAt ?? now()) : null })
+    const at = now()
+    const existing = tx
+      .select()
+      .from(courseProjectStageProgress)
       .where(
         and(
-          eq(courseProjectStages.id, stageId),
-          inCurriculumWorkspace(courseProjectStages.workspaceId, workspaceId),
+          eq(courseProjectStageProgress.stageId, stageId),
+          eq(courseProjectStageProgress.learnerId, learner),
         ),
       )
-      .returning()
-      .all()
-    return row ?? null
+      .get()
+    // A stage that was finished stays finished while its items stay ticked: the completion instant is
+    // the one it was first given, which is what the certificate's audit is dated against.
+    const completedAt = done ? (existing?.completedAt ?? at) : null
+    if (existing) {
+      tx.update(courseProjectStageProgress)
+        .set({ checked: normalized, completedAt, updatedAt: at })
+        .where(eq(courseProjectStageProgress.id, existing.id))
+        .run()
+    } else {
+      tx.insert(courseProjectStageProgress)
+        .values({
+          workspaceId,
+          stageId,
+          learnerId: learner,
+          checked: normalized,
+          completedAt,
+          updatedAt: at,
+        })
+        .run()
+    }
+    return { ...stage, checked: normalized, completedAt }
   }, database)
 }
 

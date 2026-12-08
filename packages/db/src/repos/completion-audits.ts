@@ -19,6 +19,7 @@ import {
   courseCompletionRules,
   courseExamAttempts,
   courseProjectStages,
+  courseProjectStageProgress,
   courses,
   enrollments,
   lessonProgress,
@@ -263,6 +264,27 @@ export function runAudit(
       ),
     )
     .all()
+  // The ticks are the runner's own row (#7072). The stage row's `completed_at` is the legacy column,
+  // one value for every learner in the workspace, so counting it would let one learner's ticks
+  // satisfy this learner's audit - the same reason the lessons above are read through lesson_progress.
+  const stageTicks = new Map(
+    (stages.length
+      ? db
+          .select()
+          .from(courseProjectStageProgress)
+          .where(
+            and(
+              inArray(
+                courseProjectStageProgress.stageId,
+                stages.map((s) => s.id),
+              ),
+              eq(courseProjectStageProgress.learnerId, actor.id),
+            ),
+          )
+          .all()
+      : []
+    ).map((row) => [row.stageId, row]),
+  )
   // Scoped to the runner, like the completed lessons above: the audit is a statement about one
   // learner, and course-wide attempts beside actor-scoped progress would let one learner's pass
   // satisfy the exam item on another learner's audit. A row with no learner was written before the
@@ -292,7 +314,10 @@ export function runAudit(
     rule,
     {
       lessons: lessonRows.map((l) => ({ id: `lesson:${l.id}`, completed: doneIds.has(l.id) })),
-      stages: stages.map((s) => ({ id: `stage:${s.id}`, completed: s.completedAt !== null })),
+      stages: stages.map((s) => ({
+        id: `stage:${s.id}`,
+        completed: (stageTicks.get(s.id)?.completedAt ?? null) !== null,
+      })),
       examAttempts: attempts.map((a) => ({ id: `attempt:${a.id}`, score: a.score })),
       hasFinalExam: Boolean((course.spec as { finalExam?: unknown } | null)?.finalExam),
     },

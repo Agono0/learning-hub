@@ -55,6 +55,7 @@ function finishCourseWork(db: LearningHubDB, courseId: number, learner: string):
       setStageChecks(
         { workspaceId: null },
         s.id,
+        learner,
         s.checklist.map(() => true),
         db,
       )

@@ -507,6 +507,44 @@ export const courseProjectStages = table(
   ],
 )
 
+/**
+ * One learner's tick state on a project stage (#7072, per-learner stage progress).
+ *
+ * The stage row is course content: `curriculum.ts` rewrites it from the course file on every import,
+ * reconciling by `projectSlug/stageSlug` and deleting the ids that are no longer live. The ticks are
+ * not content, they are one person's work, so they live here keyed on the stage and the learner, the
+ * way `lesson_progress` keeps a lesson's completion off the `lessons` row.
+ *
+ * `learner_id` is NOT NULL because this table is new: there is no row written before the column to
+ * attribute, and a nullable learner here would be a blended row waiting to be written.
+ *
+ * `course_project_stages.checked` and `.completed_at` stop being written and stay for the readers
+ * that predate this table; the reads that decide anything for a learner use this row.
+ */
+export const courseProjectStageProgress = table(
+  'course_project_stage_progress',
+  {
+    /** The workspace that owns this row: the stage's own, taken from the write scope. */
+    workspaceId: text('workspace_id'),
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    stageId: integer('stage_id')
+      .notNull()
+      .references(() => courseProjectStages.id, { onDelete: 'cascade' }),
+    /** The learner whose ticks these are. */
+    learnerId: text('learner_id').notNull(),
+    /** Ticked checklist items, parallel to the stage's `checklist`. */
+    checked: text('checked', { mode: 'json' }).$type<boolean[]>().notNull().default([]),
+    /** When the learner completed the stage, or null while it is unfinished. */
+    completedAt: text('completed_at'),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  // One row per learner per stage: a stage's ticks are one person's, and a second row for the same
+  // pair would be a second answer to the same question.
+  (t) => [uniqueIndex('course_project_stage_progress_learner_uq').on(t.stageId, t.learnerId)],
+)
+
 /** Final-exam attempts of an LHCF course (append-only). */
 export const courseExamAttempts = table(
   'course_exam_attempts',

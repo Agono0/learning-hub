@@ -513,6 +513,7 @@ import { examPlanAcceptLearnerMigration } from './806-exam-plan-accept-learner'
 import { plannedBlockLearnerMigration } from './807-planned-block-learner'
 import { personalActivityOwnerMigration } from './808-personal-activity-owner'
 import { focusPairingsMigration } from './809-focus-pairings'
+import { courseProjectStageProgressMigration } from './811-course-project-stage-progress'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { captureMailAddressOwnerMigration } from './789-capture-mail-address-owner'
@@ -1439,6 +1440,12 @@ export const MIGRATIONS: readonly Migration[] = [
   // expiry and no history, because the frame is fixed at three fields, the window stays one constant
   // and an end leaves nothing behind. Recorded in docs/migrations/reserved.md.
   focusPairingsMigration,
+
+  // 811: a project stage's tick state belongs to one learner (#7072). One table keyed on the stage
+  // and the learner, because the stage row is course content rewritten from the course file on every
+  // import, and a learner column there would have the reconcile Map keep one learner's row and the
+  // delete-by-id take the others. Recorded in docs/migrations/reserved.md.
+  courseProjectStageProgressMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
