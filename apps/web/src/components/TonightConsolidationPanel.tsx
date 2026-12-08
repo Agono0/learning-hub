@@ -9,7 +9,7 @@
  * cue playlist, per-card consolidation audits, an acoustic-safety audit, and
  * the modelling assumptions — all honest, all labelled as advisory.
  */
-import { formatAppPercent } from '@/lib/format'
+import { formatAppNumber, formatAppPercent } from '@/lib/format'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import {
@@ -186,7 +186,9 @@ export function TonightConsolidationPanel({
               className="mt-2 w-full accent-indigo-500"
               aria-label={t('l12.sleep.field.chronotype.aria')}
             />
-            <span className="font-mono text-11 text-tertiary">{chronotype.toFixed(1)}</span>
+            <span className="font-mono text-11 text-tertiary">
+              {formatAppNumber(chronotype, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+            </span>
           </label>
           <label className="text-xs text-tertiary dark:text-faint">
             <span className="mb-1">{t('l12.sleep.field.debt')}</span>
@@ -200,12 +202,15 @@ export function TonightConsolidationPanel({
               className="mt-2 w-full accent-amber-500"
               aria-label={t('l12.sleep.field.debt.aria')}
             />
-            <span className="font-mono text-11 text-tertiary">{sleepDebtHours}h</span>
+            <span className="font-mono text-11 text-tertiary">
+              {formatAppNumber(sleepDebtHours)}h
+            </span>
           </label>
           <label className="col-span-2 text-xs text-tertiary dark:text-faint sm:col-span-4">
             <span className="mb-1 flex items-center gap-1">
               <ShieldCheck className="h-3.5 w-3.5" /> {t('l12.sleep.field.acoustic')} (
-              {maxAcousticDba} dBA · {t('l12.sleep.field.acoustic.limit')} 42)
+              {formatAppNumber(maxAcousticDba)} dBA · {t('l12.sleep.field.acoustic.limit')}{' '}
+              {formatAppNumber(42)})
             </span>
             <input
               type="range"
@@ -243,9 +248,10 @@ export function TonightConsolidationPanel({
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-tertiary dark:text-faint">
                 <span>
-                  {plan.hypnogram.cycleCount} {t('l12.sleep.stats.cycles')} ·{' '}
-                  {Math.floor(plan.hypnogram.totalOpportunityMinutes / 60)}h{' '}
-                  {plan.hypnogram.totalOpportunityMinutes % 60}m {t('l12.sleep.stats.window')} · SWS{' '}
+                  {formatAppNumber(plan.hypnogram.cycleCount)} {t('l12.sleep.stats.cycles')} ·{' '}
+                  {formatAppNumber(Math.floor(plan.hypnogram.totalOpportunityMinutes / 60))}h{' '}
+                  {formatAppNumber(plan.hypnogram.totalOpportunityMinutes % 60)}m{' '}
+                  {t('l12.sleep.stats.window')} · SWS{' '}
                   {formatAppPercent(plan.hypnogram.swsShare)} · REM{' '}
                   {formatAppPercent(plan.hypnogram.remShare)}
                 </span>
@@ -264,7 +270,7 @@ export function TonightConsolidationPanel({
               <div
                 className="flex h-12 w-full overflow-hidden rounded-lg border border-neutral-200 dark:border-(--hub-border)"
                 role="img"
-                aria-label={`${t('l12.sleep.hypnogram.aria')} ${plan.hypnogram.segments.length} ${t('l12.sleep.hypnogram.segments')}`}
+                aria-label={`${t('l12.sleep.hypnogram.aria')} ${formatAppNumber(plan.hypnogram.segments.length)} ${t('l12.sleep.hypnogram.segments')}`}
               >
                 {plan.hypnogram.segments.map((seg, i) => {
                   const width =
@@ -274,7 +280,7 @@ export function TonightConsolidationPanel({
                   return (
                     <div
                       key={i}
-                      title={`${t('l12.sleep.hypnogram.cycle')} ${seg.cycleIndex}: ${STAGE_LABELS[seg.stage]} ${seg.startMinute}–${seg.endMinute} min`}
+                      title={`${t('l12.sleep.hypnogram.cycle')} ${formatAppNumber(seg.cycleIndex)}: ${STAGE_LABELS[seg.stage]} ${formatAppNumber(seg.startMinute)}–${formatAppNumber(seg.endMinute)} min`}
                       style={{
                         width: `${width}%`,
                         background: STAGE_COLORS[seg.stage],
@@ -311,7 +317,7 @@ export function TonightConsolidationPanel({
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs text-tertiary dark:text-faint">
                   <span>
-                    {plan.cues.length} {t('l12.sleep.stats.cues')} ·{' '}
+                    {formatAppNumber(plan.cues.length)} {t('l12.sleep.stats.cues')} ·{' '}
                     {t('l12.sleep.stats.meanBoost')} ≈{' '}
                     <strong className="text-neutral-800 dark:text-neutral-100">
                       {plan.meanPredictedBoostPct}%
@@ -319,7 +325,8 @@ export function TonightConsolidationPanel({
                   </span>
                   {plan.unscheduledCardIds.length > 0 && (
                     <span className="text-status-warning-text dark:text-status-warning-text">
-                      {plan.unscheduledCardIds.length} {t('l12.sleep.stats.didntFit')}
+                      {formatAppNumber(plan.unscheduledCardIds.length)}{' '}
+                      {t('l12.sleep.stats.didntFit')}
                     </span>
                   )}
                 </div>
@@ -332,15 +339,16 @@ export function TonightConsolidationPanel({
                       <div className="min-w-0">
                         <span className="font-mono font-semibold text-neutral-800 dark:text-neutral-100">
                           <span dir="ltr" className="inline-block">
-                            {String(Math.floor(cue.offsetMinutes / 60)).padStart(2, '0')}:
-                            {String(Math.round(cue.offsetMinutes % 60)).padStart(2, '0')} ·{' '}
-                            {t('l12.sleep.cue.card')} #{cue.cardId}
+                            {formatAppNumber(Math.floor(cue.offsetMinutes / 60), { minimumIntegerDigits: 2, useGrouping: false })}:
+                            {formatAppNumber(Math.round(cue.offsetMinutes % 60), { minimumIntegerDigits: 2, useGrouping: false })}{' '}
+                            · {t('l12.sleep.cue.card')} #{cue.cardId}
                           </span>
                         </span>
                         <span className="block text-tertiary dark:text-faint">
-                          {t('l12.sleep.cue.cycle')} {cue.cycleIndex} ·{' '}
-                          {t('l12.sleep.cue.weight')} {cue.blockDeltaWeight} · {cue.baseFrequency}{' '}
-                          {t('l12.sleep.cue.hz')} {cue.harmonicType.replace('_', ' ')}
+                          {t('l12.sleep.cue.cycle')} {formatAppNumber(cue.cycleIndex)} ·{' '}
+                          {t('l12.sleep.cue.weight')} {formatAppNumber(cue.blockDeltaWeight)} ·{' '}
+                          {formatAppNumber(cue.baseFrequency)} {t('l12.sleep.cue.hz')}{' '}
+                          {cue.harmonicType.replace('_', ' ')}
                         </span>
                       </div>
                       <span
@@ -358,7 +366,7 @@ export function TonightConsolidationPanel({
             <details className="rounded-lg border border-neutral-200 p-3 text-xs dark:border-(--hub-border)">
               <summary className="cursor-pointer font-semibold text-neutral-600 dark:text-secondary">
                 <Info className="me-1 inline h-3.5 w-3.5" /> {t('l12.sleep.assumptions')} (
-                {plan.assumptions.length})
+                {formatAppNumber(plan.assumptions.length)})
               </summary>
               <ul className="mt-2 list-disc space-y-1 ps-4 text-tertiary dark:text-faint">
                 {plan.assumptions.map((a, i) => (

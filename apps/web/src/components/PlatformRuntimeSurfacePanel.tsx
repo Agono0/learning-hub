@@ -21,6 +21,7 @@ import { Badge, Skeleton } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
 import dynamic from 'next/dynamic'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { formatAppNumber } from '@/lib/format'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--c6-platform-server'
@@ -219,7 +220,10 @@ export function PlatformRuntimeSurfacePanel() {
             {report.connection}
           </Badge>
           {t('c6.platform.runtime.battery')}{' '}
-          {report.input.batteryLevel ?? t('c6.platform.runtime.unknown')}% ·{' '}
+          {report.input.batteryLevel === null
+            ? t('c6.platform.runtime.unknown')
+            : formatAppNumber(report.input.batteryLevel)}
+          % ·{' '}
           {t('c6.platform.runtime.thermal')} {report.input.thermal} ·{' '}
           {t('c6.platform.runtime.locale')} {report.input.locale}
         </p>

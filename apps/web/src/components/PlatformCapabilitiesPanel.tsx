@@ -18,6 +18,7 @@ import { Badge, Button, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatAppNumber } from '@/lib/format'
 
 interface CapabilityItem {
   id: string
@@ -203,7 +204,7 @@ export function PlatformCapabilitiesPanel() {
             {t('platform.caps.preamble')} {data.input.formFactor}{' '}
             {t('platform.caps.runningOn')} {data.input.os},{' '}
             {t('platform.caps.notifications')} {data.input.permission},{' '}
-            {data.input.dueCount} {t('platform.caps.cardsDue')}.
+            {formatAppNumber(data.input.dueCount)} {t('platform.caps.cardsDue')}.
           </p>
         </div>
         <Button size="sm" variant="secondary" onClick={() => void load()}>
