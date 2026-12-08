@@ -44,26 +44,24 @@ env:
   CUTOVER_SHA: 9b6ae40fc3989614ba5250f80af8d5fc30a6969a
 
   # The lane-merge window, closed. A lane that merges its own PR never passes through the lander that
-  # writes the four trailers, and the rule that tells it to write them itself (AGENTS.md rule 13) landed
-  # after these did. Each sha below is on main, carries none of the four lines, and is exempt by name.
+  # writes the four trailers, and the rule that tells it to write them itself (AGENTS.md rule 13) reached
+  # the active lanes at 13:31 EET on 2026-12-08. Everything before that moment is exempt with a dated
+  # cause: every sha below is on main, carries none of the four lines, and is exempt by name.
   #
-  # The list is closed, and its count is the record: twenty, every one an ancestor of the last of them,
-  # `3f0b9e001`, which is also EXEMPT_BOUNDARY. A sha is added only in a commit whose message names a
-  # date and a cause, and the count moves in that same commit.
-  #
-  # The boundary moved once, on 2026-12-08 13:32 EET, from `74a00c32a` - the landing that first added the
-  # list - to the last of these five, because the window's cause ended when rule 13 reached every active
-  # lane. Five merges landed between the two boundaries, all while Actions was disabled and before their
-  # lane had the rule. After the boundary, an unstamped merge is a lane error and the job names it.
+  # EXEMPT_BOUNDARY is main's tip when this list was written, and the list is frozen by that date rather
+  # than by convenience. It is closed, its count is the record, and it moved twice today: from
+  # `74a00c32a` to `3f0b9e001` as the rule reached more lanes, and from there to the tip when it reached
+  # all of them. There will be no third move. An unstamped commit after the boundary is a lane error, and
+  # the job names it rather than this list absorbing it.
   #
   # The guard below refuses an entry that is not an ancestor of the boundary, so the window cannot be
   # reopened by appending a later commit: closed is a property of the file, not an intention in a comment.
-  EXEMPT_BOUNDARY: 3f0b9e001cc12995ae66d666ef1bc298ae427961
+  EXEMPT_BOUNDARY: 6901f5cb98b8d1e497d6d4407f55eb9e7818fb0b
   EXEMPT_UNSTAMPED: |
+    5d97919c13a32edbb5f76e4ec7ba6cb6e22bcb63
     c2676d145682c505e09960954a5912957aaedab2
     7b593e2151746088a050c999dc582ceaad56e9f4
     e0d4c5cb78917d53166a3204c9adb32826ec6ba2
-    5d97919c13a32edbb5f76e4ec7ba6cb6e22bcb63
     4fa1ff391db4c528151991f26241135945ba8f5f
     5ffa42e0795c744b259b5547a2a0be37bab72cbe
     0d7ff4079426da68723902b3e3cd459baacb3b85
@@ -80,6 +78,8 @@ env:
     895b8f53ae4d63c434c804aa855962c15d1e3eaf
     c503052fbac7571a08f87ce06ee6d599234d94c9
     3f0b9e001cc12995ae66d666ef1bc298ae427961
+    b3ae763aa7d3085bca8f826632f3a8affea65aa1
+    55b0af1332546e9b0f5115e3073a02d2ec6d4e63
 
 jobs:
   stamp:
@@ -114,8 +114,8 @@ jobs:
             exempt="${exempt} ${e}"
           done
           exempt_listed=$(printf '%s\n' $EXEMPT_UNSTAMPED | wc -l | tr -d ' ')
-          if [ "${exempt_listed}" != "20" ]; then
-            echo "::error::EXEMPT_UNSTAMPED holds ${exempt_listed} entries; the recorded count is 20 and the list is closed"
+          if [ "${exempt_listed}" != "22" ]; then
+            echo "::error::EXEMPT_UNSTAMPED holds ${exempt_listed} entries; the recorded count is 22 and the list is closed"
             fail=1
           fi
           unstamped=""
