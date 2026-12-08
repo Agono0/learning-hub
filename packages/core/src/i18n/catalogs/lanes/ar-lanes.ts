@@ -118,6 +118,7 @@ import { ar as ar_foc_week } from './foc-week.ar'
 import { ar as ar_foc_writeback } from './foc-writeback.ar'
 import { ar as ar_fpf_forms_prefill } from './fpf-forms-prefill.ar'
 import { ar as ar_games } from './games.ar'
+import { ar as ar_habits_delete } from './habits-delete.ar'
 import { ar as ar_history_cap_S6_X } from './history-cap-S6-X.ar'
 import { ar as ar_history_company_S6_X } from './history-company-S6-X.ar'
 import { ar as ar_insights_method } from './insights-method.ar'
@@ -452,6 +453,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_foc_writeback,
   ar_fpf_forms_prefill,
   ar_games,
+  ar_habits_delete,
   ar_history_cap_S6_X,
   ar_history_company_S6_X,
   ar_insights_method,

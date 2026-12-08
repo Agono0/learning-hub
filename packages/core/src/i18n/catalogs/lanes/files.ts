@@ -120,6 +120,7 @@ import { en as en_foc_week } from './foc-week'
 import { en as en_foc_writeback } from './foc-writeback'
 import { en as en_fpf_forms_prefill } from './fpf-forms-prefill'
 import { en as en_games } from './games'
+import { en as en_habits_delete } from './habits-delete'
 import { en as en_history_cap_S6_X } from './history-cap-S6-X'
 import { en as en_history_company_S6_X } from './history-company-S6-X'
 import { en as en_insights_method } from './insights-method'
@@ -452,6 +453,7 @@ import { ar as ar_foc_week } from './foc-week.ar'
 import { ar as ar_foc_writeback } from './foc-writeback.ar'
 import { ar as ar_fpf_forms_prefill } from './fpf-forms-prefill.ar'
 import { ar as ar_games } from './games.ar'
+import { ar as ar_habits_delete } from './habits-delete.ar'
 import { ar as ar_history_cap_S6_X } from './history-cap-S6-X.ar'
 import { ar as ar_history_company_S6_X } from './history-company-S6-X.ar'
 import { ar as ar_insights_method } from './insights-method.ar'
@@ -795,6 +797,7 @@ export const LANE_FILES: Record<
   'foc-writeback': { en: en_foc_writeback, ar: ar_foc_writeback },
   'fpf-forms-prefill': { en: en_fpf_forms_prefill, ar: ar_fpf_forms_prefill },
   games: { en: en_games, ar: ar_games },
+  'habits-delete': { en: en_habits_delete, ar: ar_habits_delete },
   'history-cap-S6-X': { en: en_history_cap_S6_X, ar: ar_history_cap_S6_X },
   'history-company-S6-X': { en: en_history_company_S6_X, ar: ar_history_company_S6_X },
   'insights-method': { en: en_insights_method, ar: ar_insights_method },

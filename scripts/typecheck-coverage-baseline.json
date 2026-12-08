@@ -1517,7 +1517,6 @@
     "apps/web/src/lib/free-recall-draft.ts",
     "apps/web/src/lib/free-recall-passage.ts",
     "apps/web/src/lib/free-recall-round.ts",
-    "apps/web/src/lib/habit-delete-copy.ts",
     "apps/web/src/lib/highlight-palette.ts",
     "apps/web/src/lib/ink-pen-prefs.ts",
     "apps/web/src/lib/ink-region-png.ts",

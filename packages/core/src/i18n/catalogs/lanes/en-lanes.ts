@@ -119,6 +119,7 @@ import { en as en_foc_week } from './foc-week'
 import { en as en_foc_writeback } from './foc-writeback'
 import { en as en_fpf_forms_prefill } from './fpf-forms-prefill'
 import { en as en_games } from './games'
+import { en as en_habits_delete } from './habits-delete'
 import { en as en_history_cap_S6_X } from './history-cap-S6-X'
 import { en as en_history_company_S6_X } from './history-company-S6-X'
 import { en as en_insights_method } from './insights-method'
@@ -453,6 +454,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_foc_writeback,
   en_fpf_forms_prefill,
   en_games,
+  en_habits_delete,
   en_history_cap_S6_X,
   en_history_company_S6_X,
   en_insights_method,
