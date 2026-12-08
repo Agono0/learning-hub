@@ -102,9 +102,12 @@ export function formatAppClock(minute: number): string {
   return formatClockMinute(minute, currentLocale(), currentNumerals())
 }
 
-/** An elapsed time as a timer reads it (mm:ss, or h:mm:ss past an hour), in the reader's digits. */
-export function formatAppElapsed(seconds: number): string {
-  return formatElapsed(seconds, currentLocale(), currentNumerals())
+/**
+ * An elapsed time as a timer reads it (mm:ss, or h:mm:ss past an hour), in the reader's digits.
+ * `{ padMinutes: false }` keeps an `m:ss` shape for a countdown that has always read that way.
+ */
+export function formatAppElapsed(seconds: number, options?: { padMinutes?: boolean }): string {
+  return formatElapsed(seconds, currentLocale(), currentNumerals(), options)
 }
 
 export function formatAppDate(date: Date, options?: Intl.DateTimeFormatOptions): string {
