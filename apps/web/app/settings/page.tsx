@@ -114,6 +114,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { FsrsComparison } from '@/components/settings/FsrsComparison'
 import { PaletteContrastMarks } from '@/components/settings/PaletteContrastMarks'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import {
@@ -128,7 +129,6 @@ import {
 } from '@/components/ui/alert-dialog'
 import { IconTile } from '@/components/ui/icon-tile'
 import { MotionSurface } from '@/motion'
-import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { AmbientSection } from './sections/AmbientSection'
@@ -167,7 +167,6 @@ import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { GlassPanel } from '@/components/ui/glass-panel'
-import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import './settings-lane-catalogs'
 
 const PROVIDERS: {
@@ -1177,38 +1176,7 @@ export default function SettingsPage() {
             {t('settings.fsrs.intro', { weights: 21, minReviews: 50 })}
           </p>
 
-          {fsrsQuery.data?.active && fsrsQuery.data.baseline && (
-            <KeyMetricRow
-              columns={4}
-              metrics={[
-                {
-                  label: t('settings.fsrs.metric.spacedTransitions'),
-                  value: String(fsrsQuery.data.active.sampleCount),
-                },
-                {
-                  label: t('settings.fsrs.metric.defaultLogLoss'),
-                  value:
-                    fsrsQuery.data.baseline.logLoss !== null
-                      ? fsrsQuery.data.baseline.logLoss.toFixed(4)
-                      : '—',
-                },
-                {
-                  label: t('settings.fsrs.metric.activeLogLoss'),
-                  value:
-                    fsrsQuery.data.active.logLoss !== null
-                      ? fsrsQuery.data.active.logLoss.toFixed(4)
-                      : '—',
-                },
-                {
-                  label: t('settings.fsrs.metric.calibrationRmse'),
-                  value:
-                    fsrsQuery.data.active.rmse !== null
-                      ? `${formatAppPercent(fsrsQuery.data.active.rmse, { fractionDigits: 2 })}`
-                      : '—',
-                },
-              ]}
-            />
-          )}
+          <FsrsComparison query={fsrsQuery} />
 
           <TextArea
             className="[&_textarea]:min-h-16 [&_textarea]:font-mono [&_textarea]:text-xs"

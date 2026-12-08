@@ -527,8 +527,6 @@ export const ar: Record<string, string> = {
   'platform.browser.fact.tooling.value': 'رفع المتجر بييجي من {source}، والـ CLI {cli}.',
   'platform.browser.summary.heading': 'التثبيت والإضافة بيعملوا إيه',
   'platform.browser.summary.line': '{label}: {value} ({rule})',
-  'platform.browser.phrase.size':
-    '{count, plural, zero {#} one {#} two {#} few {#} many {#} other {#}}',
   'platform.links.title': 'الروابط والمشاركات',
   'platform.links.subtitle':
     'كل رابط عميق يستجيب له التطبيق، وما تقرره طبقة الاستقبال في الرابط أو المشاركة قبل حفظها. الرابط الذي يفشل هنا رابط يرفضه التطبيق.',

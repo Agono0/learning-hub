@@ -533,8 +533,6 @@ export const en: Record<string, string> = {
   'platform.browser.fact.tooling.value': 'Store uploads come from {source}, and the CLI {cli}.',
   'platform.browser.summary.heading': 'What the browser install and the extension do',
   'platform.browser.summary.line': '{label}: {value} ({rule})',
-  'platform.browser.phrase.size':
-    '{count, plural, one {#} other {#}}',
   'platform.links.title': 'Links and shares',
   'platform.links.subtitle':
     'Every deep link the app answers to, and what the intake layer decides about a link or a share before it is captured. A link that fails here is a link the app refuses.',

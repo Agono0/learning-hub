@@ -21,6 +21,7 @@ const KEYS = [
   'reachabilityBanner.offline.waiting',
   'reachabilityBanner.unreachable.waiting',
   'reachabilityBanner.sending',
+  'reachabilityBanner.expired',
 ]
 
 const en = createTranslator('en')
@@ -106,11 +107,41 @@ describe('the counted lines are plurals, not a singular/plural ternary', () => {
       'reachabilityBanner.offline.waiting',
       'reachabilityBanner.unreachable.waiting',
       'reachabilityBanner.sending',
+      'reachabilityBanner.expired',
     ]) {
       const template = ar.t(key)
       for (const category of ['zero', 'one', 'two', 'few', 'many', 'other']) {
         expect(template, `${key} is missing ${category}`).toContain(`${category} {`)
       }
     }
+  })
+})
+
+describe('the line for writes that expired says what happened and what to do', () => {
+  /** The instruction the settings note already gives, read from the catalog instead of retyped. */
+  const instructionFor = (count: number) => {
+    const note = stripIsolates(en.t('pagesWs.savedQueuedDropped', { count })).toLowerCase()
+    return note.slice(note.lastIndexOf('open'))
+  }
+
+  it('carries the instruction the settings note gives, in both counts and both locales', () => {
+    // A week-old edit cannot be replayed, so the one useful thing the line can do is tell the person
+    // it is gone and what to do about it. The instruction is not typed here: it is the one the
+    // settings note already gives for a dropped write, so the two surfaces cannot drift apart (#5036).
+    for (const count of [1, 3]) {
+      expect(instructionFor(count).length).toBeGreaterThan(0)
+      const line = stripIsolates(en.t('reachabilityBanner.expired', { count })).toLowerCase()
+      expect(line).toContain(instructionFor(count))
+    }
+    const arLine = stripIsolates(ar.t('reachabilityBanner.expired', { count: 3 }))
+    expect(/[\u0600-\u06FF]/.test(arLine)).toBe(true)
+    expect(arLine).not.toBe(stripIsolates(en.t('reachabilityBanner.expired', { count: 3 })))
+  })
+
+  it('counts in the plural, not with an "s" bolted on', () => {
+    const enOne = stripIsolates(en.t('reachabilityBanner.expired', { count: 1 }))
+    const enThree = stripIsolates(en.t('reachabilityBanner.expired', { count: 3 }))
+    expect(enThree).toContain('3')
+    expect(enOne).not.toBe(enThree)
   })
 })
