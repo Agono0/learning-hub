@@ -1062,5 +1062,8 @@ export const ar: Record<string, string> = {
   'l6.graph.remedial.openCourses': 'افتح المقررات',
   'l6.graph.remedial.prereqs': 'المتطلبات السابقة:',
   'l6.graph.remedial.noData': '{name} (مفيش بيانات)',
+  'l6.graph.remedial.belowBar': 'إتقان المتطلب "{title}" ({mastery}%) أقل من المطلوب {required}%.',
+  'l6.graph.remedial.lapses':
+    'المتطلب "{title}" عنده {count, plural, zero {مفيش انقطاعات قريبة} one {انقطاع واحد قريب} two {انقطاعين قريبين} few {# انقطاعات قريبة} many {# انقطاعًا قريبًا} other {# انقطاع قريب}}. راجع الأساس ده قبل ما تكمّل.',
   'l6.palace.movement.aria': 'أدوات الحركة',
 }

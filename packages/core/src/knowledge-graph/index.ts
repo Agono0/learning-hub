@@ -11,11 +11,25 @@ import type { ConceptNode, PrerequisiteEdge } from './types'
 
 export * from './types'
 
+/**
+ * Why a concept is blocked, as the facts rather than as a sentence (#7903). The client composes the
+ * line from these in the reader's language, so no English is built here.
+ */
+export type RemedialBlock =
+  | {
+      code: 'masteryBelowBar'
+      prerequisiteTitle: string
+      masteryPercent: number
+      requiredPercent: number
+    }
+  | { code: 'lapseSpike'; prerequisiteTitle: string; lapses: number }
+
 export interface RemedialCheckResult {
   blocked: boolean
   conceptId: string
   remedialConceptId?: string
-  reason?: string
+  /** Set when blocked, and the only thing the panel needs to say why. */
+  blockedBy?: RemedialBlock
 }
 
 /**
@@ -128,7 +142,12 @@ export function evaluateRemedialPause(
         blocked: true,
         conceptId: targetConceptId,
         remedialConceptId: prereqId,
-        reason: `Prerequisite "${prereq.title}" mastery (${Math.round(prereq.mastery * 100)}%) is below required ${Math.round(minMasteryThreshold * 100)}%.`,
+        blockedBy: {
+          code: 'masteryBelowBar',
+          prerequisiteTitle: prereq.title,
+          masteryPercent: Math.round(prereq.mastery * 100),
+          requiredPercent: Math.round(minMasteryThreshold * 100),
+        },
       }
     }
 
@@ -138,7 +157,7 @@ export function evaluateRemedialPause(
         blocked: true,
         conceptId: targetConceptId,
         remedialConceptId: prereqId,
-        reason: `Prerequisite "${prereq.title}" has ${prereq.lapses} recent lapses. Refresh this foundation before continuing.`,
+        blockedBy: { code: 'lapseSpike', prerequisiteTitle: prereq.title, lapses: prereq.lapses },
       }
     }
   }

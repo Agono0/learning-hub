@@ -84,7 +84,14 @@ interface RemedialResponse {
     blocked: boolean
     conceptId: string
     remedialConceptId: string | null
-    reason: string
+    blockedBy?:
+      | {
+          code: 'masteryBelowBar'
+          prerequisiteTitle: string
+          masteryPercent: number
+          requiredPercent: number
+        }
+      | { code: 'lapseSpike'; prerequisiteTitle: string; lapses: number }
   } | null
   prereqs: { name: string; masteryPct: number | null; attempts: number }[]
   message?: string
@@ -113,6 +120,22 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
     enabled: false,
   })
   const r = check.data
+  // The verdict arrives as a code and its numbers, never as a sentence (#7903): the line below the
+  // verdict is composed here, in the reader's language.
+  const block = r?.result?.blockedBy
+  const blockSentence =
+    block === undefined
+      ? null
+      : block.code === 'masteryBelowBar'
+        ? t('l6.graph.remedial.belowBar', {
+            title: block.prerequisiteTitle,
+            mastery: block.masteryPercent,
+            required: block.requiredPercent,
+          })
+        : t('l6.graph.remedial.lapses', {
+            title: block.prerequisiteTitle,
+            count: block.lapses,
+          })
 
   return (
     <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4 space-y-3">
@@ -166,7 +189,7 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
           <AlertTriangle
             className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${r.result.blocked ? 'text-status-warning-text' : 'text-status-success-text'}`}
           />
-          <span className="min-w-0 flex-1">{r.result.reason}</span>
+          <span className="min-w-0 flex-1">{blockSentence}</span>
           <button
             type="button"
             onClick={() => router.push(r.result!.blocked ? '/review' : '/courses')}
