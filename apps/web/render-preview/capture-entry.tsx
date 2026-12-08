@@ -25,6 +25,7 @@ import { CaptureSettingsPanel } from '../src/components/capture/CaptureSettingsP
 import { ScanToCards } from '../src/components/capture/ScanToCards'
 import { ToastProvider } from '../src/ui/Toast'
 import { CaptureQueuePanel } from '../src/components/capture/CaptureQueuePanel'
+import { WatchedFolderPanel } from '../src/components/capture/intake/WatchedFolderPanel'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
 import { QUERY_DEFAULTS } from '@/lib/query-policy'
 import { localOutboxStore } from '../src/lib/capture-outbox-store'
@@ -173,6 +174,44 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   return realFetch(input, init)
 }) as typeof window.fetch
 
+/**
+ * The watched-folder screen's folder, stubbed where the browser is. A headless shot cannot answer a
+ * real directory picker, so the entry answers `showDirectoryPicker` with a real `File` list and the
+ * panel's own code still decides what it lists, what it skips and what a failed read says.
+ *
+ * The list is built to exercise every verdict the scan has an opinion about: three text files it
+ * imports, a PDF and an audio file this surface cannot send, a hidden file the scan skips, and one
+ * file written two seconds ago that the stability rule holds back.
+ */
+const DAY_MS = 864e5
+function fakeFolder(state: string): unknown {
+  const now = Date.now()
+  const entries = [
+    { name: 'lecture-01.md', text: '# Lecture one\nMitochondria make ATP.', age: 3 * DAY_MS },
+    { name: 'lecture-02.txt', text: 'The citric acid cycle, in plain words.', age: 2 * DAY_MS },
+    { name: 'notes.html', text: '<p>Oxidative phosphorylation</p>', age: 4 * DAY_MS },
+    { name: 'handout.pdf', text: '%PDF-1.4 handout', age: 5 * DAY_MS },
+    { name: '.draft.md', text: '# not yet', age: 6 * DAY_MS },
+    { name: 'recording.m4a', text: 'audio', age: 7 * DAY_MS },
+    { name: 'just-saved.md', text: '# written a moment ago', age: 2_000 },
+  ]
+  return {
+    name: 'Course notes',
+    async *values() {
+      if (state === 'failing') throw new DOMException('the folder is gone', 'NotFoundError')
+      for (const entry of entries) {
+        const file = new File([entry.text], entry.name, { lastModified: now - entry.age })
+        yield { kind: 'file', name: entry.name, getFile: async () => file }
+      }
+    },
+  }
+}
+if (screen === 'watch') {
+  ;(
+    window as unknown as { showDirectoryPicker?: () => Promise<unknown> }
+  ).showDirectoryPicker = async () => fakeFolder(state)
+}
+
 async function seedOutbox() {
   if (state !== 'outbox' && state !== 'failed') return
   const rows = [
@@ -232,6 +271,8 @@ void Promise.all([seedOutbox(), ensureCatalog(lang)]).then(() => {
       <Shell>
         {screen === 'ingest' ? (
           <UniversalIngestPage />
+        ) : screen === 'watch' ? (
+          <WatchedFolderPanel />
         ) : screen === 'scan' ? (
           <ToastProvider>
             <ScanToCards />
