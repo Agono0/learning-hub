@@ -23,6 +23,7 @@ import {
 } from '@learning-hub/db/repos/question-banks'
 import { ApiError, withRoute } from '@/lib/api'
 import { enrolmentOf } from '@learning-hub/db/repos/enrollments'
+import { isCourseStaff } from '@/server/classroom'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 import { writeScope } from '@/server/write-scope'
@@ -67,7 +68,8 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   // Staff see the whole view, and so does a learner enrolled in this course. Anyone else - a member
   // of the workspace who is not on this course - gets the bank and its title, which is what "a
   // learner may see which bank their exam comes from" means, and not `ownerId` or `reach`.
-  const enrolled = actor.role === 'publisher' || enrolmentOf(id, actor.actorId)?.state === 'active'
+  const enrolled =
+    isCourseStaff(actor, id) || enrolmentOf(id, actor.actorId)?.state === 'active'
   return Response.json({
     ok: true,
     pin: enrolled ? pin : { bankId: pin.bankId, title: pin.title },
