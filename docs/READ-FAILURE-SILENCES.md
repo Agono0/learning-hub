@@ -23,8 +23,13 @@ Each has a DOM test that fails on the pre-fix file and passes on the fixed one.
 | `apps/web/app/settings/page.tsx` fsrs section                  | settings        | `tests/dom/settings-fsrs-comparison-failure.test.tsx`  | the heading and intro come from the settings read; a failed fsrs read left a section that looked complete and dropped the comparison it exists to show                  |
 | `apps/web/app/inbox/organize/page.tsx` stale section           | ambient/capture | `tests/dom/inbox-organize-stale-read-failure.test.tsx` | the heading and days control draw unconditionally, so a failed read drew a section that looked empty and the reader concluded nothing was stale                         |
 | `apps/web/app/boards/page.tsx` tasks                           | tasks           | `tests/dom/boards-tasks-read-failure.test.tsx`         | the empty state above the columns is a statement that the person has no tasks; a failed read leaves the list empty too, so it was drawn from a read that never answered |
+| `apps/web/app/feynman/page.tsx` suggested gap card           | teach-back      | `tests/dom/feynman-card-save-is-honest.test.tsx`       | the save fell back to deck id 1 when the deck list had not answered, so the card was written into a deck the person never chose and the row still said "Added!" - a wrong destination, not just a missing sentence |
+| `apps/web/app/mindmap/page.tsx` export dialog                 | mindmap         | `tests/dom/mindmap-export-deck-read-failure.test.tsx`  | the deck select was drawn from the read, so a failed read left only "-- Choose deck --" and a Generate Cards button disabled with no reason on screen                                                                  |
+| `apps/web/app/curriculum/page.tsx` track list                 | curriculum      | `tests/dom/curriculum-tree-read-failure.test.tsx`      | the page drew two placeholder rows until the read answered, and a failed read never answers, so it sat behind them for good and read as still loading rather than as a read that did not land                       |
 
 The tests are the evidence column rather than commit shas: the branch is rebuilt on main as the sweep goes on, so a sha names an object that may no longer exist while a test path stays where it is.
+
+The last three rows were converted after this document landed, in their own pull requests: #7301 for the teach-back card, #7302 for the mindmap export dialog and #7322 for the curriculum track list. Each carries the DOM test named beside it, and each test fails on the file as it was before that pull request.
 
 ## Excluded, with the reason
 
