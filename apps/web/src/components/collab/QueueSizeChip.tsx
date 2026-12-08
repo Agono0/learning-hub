@@ -22,7 +22,7 @@ const t0: Translate = (key) => key
 const TONE: Record<'ok' | 'waiting' | 'blocked', string> = {
   ok: 'border-neutral-200/70 bg-neutral-900/[0.03] text-neutral-600 dark:border-neutral-700/60 dark:bg-white/5 dark:text-neutral-300',
   waiting:
-    'border-amber-300/70 bg-amber-50 text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200',
+    'border-amber-300/70 bg-amber-50 text-status-warning-text dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200',
   blocked:
     'border-rose-300/70 bg-rose-50 text-danger-text dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200',
 }

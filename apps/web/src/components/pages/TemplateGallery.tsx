@@ -287,7 +287,7 @@ export function TemplateGalleryView({
                       {t('template.gallery.use')}
                     </button>
                     {card.disabledReason !== null ? (
-                      <p className="mt-1 text-xs text-amber-700">
+                      <p className="mt-1 text-xs text-status-warning-text">
                         {t('template.gallery.disabled', { reason: card.disabledReason })}
                       </p>
                     ) : null}
@@ -449,7 +449,7 @@ export function TemplateGalleryView({
               </ul>
             )}
             {pack.warnings.map((warning) => (
-              <p key={warning.code} className="mt-1 text-xs text-amber-700">
+              <p key={warning.code} className="mt-1 text-xs text-status-warning-text">
                 {warning.detail}
               </p>
             ))}

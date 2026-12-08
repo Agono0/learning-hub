@@ -92,7 +92,7 @@ export function IdentityView({
         </p>
       ) : null}
       {identity.coverUnreadable ? (
-        <p className="text-xs text-amber-700">{t('identity.cover.unreadable')}</p>
+        <p className="text-xs text-status-warning-text">{t('identity.cover.unreadable')}</p>
       ) : null}
       <div>
         <p className="text-xs opacity-70">{t('identity.icon')}</p>

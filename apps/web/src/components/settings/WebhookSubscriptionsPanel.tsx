@@ -304,7 +304,7 @@ export function WebhookSubscriptionsPanel() {
                     : t('l7.wmg.never')}
                 </p>
                 {ep.rotating && ep.secretPrevExpiresAt ? (
-                  <p className="text-xs text-amber-600 dark:text-amber-400">
+                  <p className="text-xs text-status-warning-text">
                     {t('l7.wmg.rotating')}{' '}
                     {formatMoment(
                       new Date(ep.secretPrevExpiresAt),

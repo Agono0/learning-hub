@@ -424,7 +424,7 @@ export function FeynmanSocraticStudio({
       {/* Jargon Highlighter Strip */}
       {report.jargonTerms.length > 0 && (
         <div className="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-amber-900 dark:text-amber-200">
+          <div className="flex items-center justify-between text-xs font-semibold text-status-warning-text">
             <span className="flex items-center gap-1.5">
               <AlertCircle className="h-4 w-4 text-status-warning-text" />
               {t('s4m.feynman.jargon.title', { count: report.jargonTerms.length })}
@@ -437,7 +437,7 @@ export function FeynmanSocraticStudio({
             {report.jargonTerms.map((term) => (
               <span
                 key={term}
-                className="panel-inset px-2 py-0.5 text-xs font-mono font-medium text-amber-800 dark:text-status-warning-text border-amber-300 dark:border-amber-800 shadow-2xs"
+                className="panel-inset px-2 py-0.5 text-xs font-mono font-medium text-status-warning-text border-amber-300 dark:border-amber-800 shadow-2xs"
               >
                 {term}
               </span>

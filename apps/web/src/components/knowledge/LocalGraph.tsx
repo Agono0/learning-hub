@@ -384,7 +384,7 @@ export function LocalGraph({
       </div>
 
       {data.truncated && (
-        <p className="mt-2 text-xs text-amber-600" role="status">
+        <p className="mt-2 text-xs text-status-warning-text" role="status">
           {t('graph.local.too-large')}
         </p>
       )}

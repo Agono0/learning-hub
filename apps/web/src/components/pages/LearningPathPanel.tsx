@@ -141,7 +141,7 @@ export function LearningPathPanelView({
                       : t('path.effort', { minutes: step.effortMinutes ?? 0 })}
                   </span>
                   {step.prerequisitesSatisfied ? null : (
-                    <span className="ms-2 text-xs text-amber-700 dark:text-amber-400">
+                    <span className="ms-2 text-xs text-status-warning-text">
                       {t('path.prereq-unsatisfied')}
                     </span>
                   )}

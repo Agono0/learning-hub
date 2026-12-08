@@ -427,7 +427,7 @@ export function ModelInquiryStudio() {
                         <span className="text-tertiary">{t('s4m.modelinquiry.12')} </span>
                         {ec.baselineValue}
                       </div>
-                      <div className="font-semibold text-amber-600 dark:text-amber-400">
+                      <div className="font-semibold text-status-warning-text">
                         <span className="text-tertiary">{t('s4m.modelinquiry.13')} </span>
                         {ec.extremeLimit}
                       </div>

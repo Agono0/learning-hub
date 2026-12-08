@@ -443,7 +443,7 @@ export function SelfExplanationStudio({
                       {currentTelemetry.identifiedDeficiencies.map((d, i) => (
                         <div
                           key={i}
-                          className="rounded bg-amber-500/10 p-2 text-11 text-amber-800 dark:text-status-warning-text"
+                          className="rounded bg-amber-500/10 p-2 text-11 text-status-warning-text"
                         >
                           {d}
                         </div>

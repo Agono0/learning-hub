@@ -76,7 +76,7 @@ export function ExternalLinksView({
                     data-testid={`external-badge-${link.state.replace(/ /g, '-')}`}
                     className={
                       link.badge
-                        ? 'ms-2 rounded bg-amber-100 px-1.5 py-0.5 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100'
+                        ? 'ms-2 rounded bg-amber-100 px-1.5 py-0.5 text-status-warning-text dark:bg-amber-900/40 dark:text-amber-100'
                         : 'ms-2 opacity-60'
                     }
                   >

@@ -43,7 +43,7 @@ const STATE_TONES: Record<ExamPackState, string> = {
     'bg-emerald-100 text-status-success-text dark:bg-emerald-950/60',
   started: 'bg-indigo-50 text-ac-text dark:bg-indigo-950/60 dark:text-indigo-300',
   synced: 'bg-neutral-100 text-faint dark:bg-neutral-800',
-  expired: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-status-warning-text',
+  expired: 'bg-amber-100 text-status-warning-text dark:bg-amber-950/60',
 }
 
 function kb(sizeBytes: number): number {

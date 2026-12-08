@@ -212,7 +212,7 @@ function NoteCounter({ length, t }: { length: number; t: Tr }) {
     state === 'ok'
       ? 'text-tertiary'
       : state === 'near'
-        ? 'text-amber-600 dark:text-amber-400'
+        ? 'text-status-warning-text'
         : 'text-danger-text'
   return (
     <span className="flex flex-col">
@@ -962,7 +962,7 @@ export function SessionNotesList({
                       </p>
                     )}
                     {warning && (
-                      <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
+                      <p className="mt-1 text-xs text-status-warning-text">
                         {t(warning)}
                       </p>
                     )}

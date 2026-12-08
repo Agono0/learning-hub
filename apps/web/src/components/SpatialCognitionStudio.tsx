@@ -226,7 +226,7 @@ export function SpatialCognitionStudio() {
         <p
           dir="auto"
           role="status"
-          className="rounded-xl border border-amber-300/60 bg-amber-50/60 px-3 py-2 text-xs text-amber-900 dark:border-amber-400/30 dark:bg-amber-950/20 dark:text-amber-200"
+          className="rounded-xl border border-amber-300/60 bg-amber-50/60 px-3 py-2 text-xs text-status-warning-text dark:border-amber-400/30 dark:bg-amber-950/20 dark:text-amber-200"
         >
           {t(logNote)}
         </p>

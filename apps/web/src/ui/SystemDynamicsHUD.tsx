@@ -187,7 +187,7 @@ export function SystemDynamicsHUD({
               {evaluation.archetypeDiscrepancies.map((disc, idx) => (
                 <div
                   key={idx}
-                  className="rounded border border-amber-500/20 bg-amber-500/10 p-2.5 flex items-start gap-2 text-xs text-amber-800 dark:text-amber-200"
+                  className="rounded border border-amber-500/20 bg-amber-500/10 p-2.5 flex items-start gap-2 text-xs text-status-warning-text"
                 >
                   <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
                   <span>{disc}</span>

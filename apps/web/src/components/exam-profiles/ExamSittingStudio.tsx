@@ -1198,7 +1198,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
                       : locked
                         ? 'cursor-not-allowed bg-neutral-100 text-neutral-400 opacity-50 dark:bg-neutral-900'
                         : isFlagged
-                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-status-warning-text'
+                          ? 'bg-amber-100 text-status-warning-text dark:bg-amber-950/60'
                           : answered
                             ? 'bg-emerald-100 text-status-success-text dark:bg-emerald-950/60'
                             : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-faint'

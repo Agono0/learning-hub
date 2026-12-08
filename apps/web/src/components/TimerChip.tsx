@@ -29,7 +29,7 @@ export function TimerChip() {
       className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold tabular-nums text-strong transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-(--ac-strong) dark:hover:bg-(--hub-panel-2)"
     >
       {state.phase === 'paused' ? (
-        <Pause className="h-3.5 w-3.5 text-amber-600 dark:text-status-warning-text" aria-hidden />
+        <Pause className="h-3.5 w-3.5 text-status-warning-text" aria-hidden />
       ) : (
         <Timer
           className={`h-3.5 w-3.5 ${state.phase === 'breaking' ? 'text-status-success-text' : 'text-ac-text dark:text-indigo-300'}`}

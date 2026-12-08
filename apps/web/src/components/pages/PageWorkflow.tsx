@@ -52,7 +52,7 @@ const CHIP: Record<StatusColor, string> = {
     'border-neutral-300 bg-neutral-100 text-neutral-700 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-200',
  sky: 'border-sky-500/30 bg-sky-500/10 text-status-info-text',
   amber:
-    'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200',
+    'border-amber-300 bg-amber-50 text-status-warning-text dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200',
   emerald:
     'border-emerald-300 bg-emerald-50 text-status-success-text dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-200',
   rose: 'border-rose-300 bg-rose-50 text-danger-text dark:border-rose-700 dark:bg-rose-950 dark:text-rose-200',
@@ -224,16 +224,16 @@ export function PageWorkflow({
             {t('workflow.verified.until', { date: when(data.verified.until) })}
           </span>
         ) : data.verified.state === 'invalidated' ? (
-          <span className="text-xs text-amber-700 dark:text-amber-300">
+          <span className="text-xs text-status-warning-text">
             {t('workflow.verified.invalidated')}
           </span>
         ) : data.verified.state === 'expired' ? (
-          <span className="text-xs text-amber-700 dark:text-amber-300">
+          <span className="text-xs text-status-warning-text">
             {t('workflow.verified.expired')}
           </span>
         ) : null}
         {data.freshness.outdated ? (
-          <span data-testid="outdated-note" className="text-xs text-amber-700 dark:text-amber-300">
+          <span data-testid="outdated-note" className="text-xs text-status-warning-text">
             {t('workflow.freshness.outdated', { count: data.freshness.overdueDays })}
           </span>
         ) : null}
@@ -353,7 +353,7 @@ export function PageWorkflow({
             </p>
           ) : null}
           {review.changedSinceRequest ? (
-            <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">
+            <p className="mt-1 text-xs text-status-warning-text">
               {t('workflow.review.changed')}
             </p>
           ) : null}

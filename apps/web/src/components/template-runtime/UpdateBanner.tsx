@@ -76,7 +76,7 @@ export function UpdateBanner({
           <span className="mt-1 text-neutral-600 dark:text-neutral-300">{note ?? state.note}</span>
         )}
         {state.touchesLearnerData && (
-          <span className="mt-1 text-amber-700 dark:text-amber-400">
+          <span className="mt-1 text-status-warning-text">
             {t('template.update.touchesData')}
           </span>
         )}

@@ -964,7 +964,7 @@ export function CognitiveLoadStudio() {
                     </span>
                   </div>
                   <div className="rounded border border-amber-200 bg-amber-50 p-2 text-center dark:border-amber-900 dark:bg-amber-950/30">
-                    <span className="block text-10 text-amber-600 dark:text-amber-400 font-semibold">
+                    <span className="block text-10 text-status-warning-text font-semibold">
                       {t('s4m.cognitiveload.grade.hard')}
                     </span>
                     <span className="text-xs font-bold font-mono text-strong">

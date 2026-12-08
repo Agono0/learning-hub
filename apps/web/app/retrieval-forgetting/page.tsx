@@ -65,7 +65,7 @@ function auditResponseSchema(): Promise<ZodType<Record<string, unknown>>> {
 
 const BAND_STYLE: Record<string, string> = {
   high: 'bg-rose-100 text-danger-text',
-  watch: 'bg-amber-100 text-amber-800',
+  watch: 'bg-amber-100 text-status-warning-text',
   low: 'bg-neutral-100 text-neutral-700',
 }
 

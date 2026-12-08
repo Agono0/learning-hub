@@ -361,7 +361,7 @@ export function ShareDialogView({
                 <p
                   role="alert"
                   data-testid="share-restore-confirm"
-                  className="mt-2 text-sm text-amber-700 dark:text-amber-400"
+                  className="mt-2 text-sm text-status-warning-text"
                 >
                   Restoring removes the people added to this page. Choose Restore again to confirm.
                 </p>

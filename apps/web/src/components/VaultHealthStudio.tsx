@@ -321,7 +321,7 @@ export function VaultHealthStudio() {
                   className="flex flex-wrap items-center gap-2 text-xs"
                 >
                   <ShieldAlert
-                    className="size-3.5 text-amber-600 dark:text-amber-400"
+                    className="size-3.5 text-status-warning-text"
                     aria-hidden
                   />
                   <span className="text-secondary">{flag.name}</span>

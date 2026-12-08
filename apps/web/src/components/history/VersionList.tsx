@@ -235,7 +235,7 @@ export function VersionList({
                   Version {v.version}
                   {v.pinned ? (v.name ? `, pinned: ${v.name}` : ', pinned') : ''}
                   {!v.restorable && (
-                    <span className="ms-2 text-xs text-amber-700 dark:text-amber-400">
+                    <span className="ms-2 text-xs text-status-warning-text">
                       {t?.('history.damaged') ?? 'Damaged, cannot be restored'}
                     </span>
                   )}

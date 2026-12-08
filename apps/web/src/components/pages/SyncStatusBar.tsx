@@ -119,7 +119,7 @@ export function SyncStatusView({
           </p>
           <p className="mt-1">{t('sync.pending', { count: snapshot.pending })}</p>
           {snapshot.warning !== 'none' && (
-            <p className="mt-2 text-amber-700 dark:text-amber-400">
+            <p className="mt-2 text-status-warning-text">
               {t(snapshot.warning === 'over-limit' ? 'sync.warning-over' : 'sync.warning-near')}
             </p>
           )}
