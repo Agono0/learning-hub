@@ -137,7 +137,10 @@ export const GET = withRoute(async (req: Request) => {
   }
   const slug = params.get('slug')
   if (slug !== null) {
-    return Response.json({ ok: true, importTarget: importTargetFor(slug) })
+    // #8266: a slug is unique inside its workspace, so the import target is resolved there. Asked
+    // install-wide, this answered with a course in another workspace - the wrong answer, not a leak
+    // on top of a right one.
+    return Response.json({ ok: true, importTarget: importTargetFor(slug, writeScope(actor.principal)) })
   }
   const trackId = Number(params.get('trackId'))
   if (Number.isInteger(trackId) && trackId > 0) {
