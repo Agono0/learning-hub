@@ -69,6 +69,17 @@ describe('DeckHistoryList', () => {
     expect(out).not.toContain('l11b.history.rename')
   })
 
+  it('hands the row count to the recorded line, so a repaired row can say how many (#3332)', () => {
+    const out = render({
+      lines: [line({ kind: 'import', summary: 'l11b.history.import', count: 31 })],
+      labels: {
+        ...labels,
+        recorded: (_kind: string, _summary: string, count: number) => `count:${count}`,
+      },
+    })
+    expect(out).toContain('count:31')
+  })
+
   it('shows no actor column at all for a solo learner', () => {
     const out = render({
       lines: [line(), line({ id: 2, summary: '31 cards moved to Chemistry' })],
