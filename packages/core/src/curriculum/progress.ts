@@ -116,7 +116,15 @@ export function certificateEligibility(input: CertificateInput): {
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' // no 0/O, 1/I
 
-/** Short human-friendly certificate code, e.g. "LH-7K3M-QX9D". */
+/**
+ * Short human-friendly certificate code, e.g. "LH-7K3M-QX9D".
+ *
+ * Eight characters of a 32-character alphabet is 40 bits, and that is deliberate: the code is printed
+ * and read back by a person, and the certificates already issued carry this shape. What holds those 40
+ * bits up is the per-address limiter on the verify route (10 a minute, `createVerifyLimiter`), not the
+ * entropy, so lengthening this is not the fix - a guessable code is a code that only works because the
+ * endpoint refuses to be asked a million times.
+ */
 export function certificateCode(
   random: (n: number) => Uint8Array = (n) => crypto.getRandomValues(new Uint8Array(n)),
 ): string {

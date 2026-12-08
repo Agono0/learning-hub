@@ -45,7 +45,7 @@ import {
   tracks,
   units,
 } from '../schema'
-import { withTransaction } from '../transaction'
+import { withTransaction, type Transaction } from '../transaction'
 import { listTeachingRoster, unstaffedCourseIds } from './course-teachers'
 import { requireContentScope, type ContentScope } from './content-scope'
 import { inCurriculumWorkspace } from './curriculum-scope'
@@ -1112,6 +1112,32 @@ export function recordExamAttempt(
 }
 
 /**
+ * A certificate code no row holds yet.
+ *
+ * `certificates_code_idx` is unique, so a collision is a refused insert inside the issue transaction
+ * rather than a slow one: the whole issue is lost for a code somebody already holds. `certificateCode`
+ * gives 40 bits, so the first collision arrives around a million certificates and this loop costs one
+ * extra read per issue until then. The migration that split a course's shared certificate row into one
+ * per learner has the same loop (`542-certificate-learner-key.ts`, `nextCode`), and 64 attempts is
+ * that loop's number.
+ *
+ * Lengthening the code is not the fix: it is read off paper and the certificates already issued carry
+ * this shape. What holds 40 bits up is the per-address limiter on the verify route, not the entropy.
+ */
+function unusedCertificateCode(handle: LearningHubDB | Transaction): string {
+  for (let attempt = 0; attempt < 64; attempt += 1) {
+    const candidate = certificateCode()
+    const taken = handle
+      .select({ id: certificates.id })
+      .from(certificates)
+      .where(eq(certificates.code, candidate))
+      .get()
+    if (!taken) return candidate
+  }
+  throw new Error('issueCertificate: no free certificate code')
+}
+
+/**
  * Issue (or return the existing) certificate when the course rules are met.
  * Returns `{ issued: null, missing }` when not yet eligible.
  */
@@ -1145,7 +1171,7 @@ export function issueCertificate(
         workspaceId,
         courseId,
         userId: learner,
-        code: certificateCode(),
+        code: unusedCertificateCode(tx),
         issuedAt: issuedAtNow,
         expiresAt: expiryFrom(issuedAtNow, validity?.months ?? null),
         snapshot: {
