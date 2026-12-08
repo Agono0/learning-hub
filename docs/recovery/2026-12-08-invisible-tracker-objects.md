@@ -17,6 +17,24 @@ So "I filed it" and "it exists" are both true and neither is checkable. A lane t
 
 Both traps are the same shape as the one this file exists for: **a number appearing in a report is not evidence that the object is reachable.**
 
+## A third shape, from the landing door: a red inherited at gate granularity
+
+This one is not about the tracker, and it belongs here anyway, because it is the same family as the two traps above: a verdict that observes nothing.
+
+**It is not a declaration-side diff.** `check:access-declarations` re-derives every declaration from the code on every run. `checkTree` (`scripts/check-access-declarations.mjs:838`) walks every `route.ts` under the handlers root and calls `checkFile`, which re-reads the file, derives what the gate asks for and compares it with the declaration beside it. There is no base, no `git diff` and no baseline of declarations anywhere in that script; the only data file it reads is `scripts/access-exemptions.json`, a list of public-with-a-reason exemptions. A push that changes the code and leaves the declaration alone is exactly what it is built to catch.
+
+**The hole is the door's inheritance, and its granularity is the gate.** `scripts/check-land-ready.mjs` section 4 runs each gate on the landing tree; when a red names none of the landing's touched files (`:1006`, `outputNamesFinding` from `scripts/lib/finding-location.mjs:16`, which matches a line starting with the file path or containing `file:`), it asks `gateOnBase(gate)` (`:761`) to run the same script in a throwaway worktree of the base. That function answers with ONE value for the whole script - `'green'` when the base run exits 0, `'red'` when it exits non-zero, `'unknown'` when no worktree can be made - and the caller at `:1007` files a red as inherited and lets the landing through.
+
+One exit code, never a row. A gate that is red on the base for any single row makes the base run non-zero, and every row that gate prints on the landing tree is then filed as `template gates: red on the base, not this landing - <gate>`, including a row this landing introduced. The row behind the base's red is never read, which is how a red can sit on main since the morning while landings keep passing through it.
+
+**Three dated rows as evidence the hole was live.** All read on the tree; none of them was run.
+
+- `apps/web/src/server/handlers/curriculum/courses/[id]/slug/route.ts:26` declares `capability: 'courses.staff'`, and the only capability call, `:60 courseActor(req, 'content.read')`, names `content.read`. Introduced by `b3e361fb9` at 12:09.
+- `apps/web/src/server/handlers/curriculum/moderation/route.ts:28` declares `{ public: false, scope: 'actor' }` with no capability at all, while `:93` and `:126` call `courseActor(req, 'content.read')`. Introduced by `9f9981229` at 14:10.
+- `apps/web/src/server/handlers/vault/epoch/route.ts:48` declares `capabilities: ['vault.read', 'vault.write']`, and the only capability call, `:117`, is `requireCapability(getDb(), workspaceId, principal.actorId, 'members.remove')`. The checker's `GATE` pattern (`:86`) captures a call's arguments with `([^)]*)`, which stops at the first `)`: the captured arguments are `getDb(`, no quoted id reaches `capabilitiesOf` (`:177`), and the call contributes nothing. So the declaration names two ids the code never names and the code names one the declaration omits, and neither side of that pair is visible to the gate.
+
+**The fix is per-row granularity.** Run the base gate, keep its findings, and inherit only the rows that appear in both trees; a row red here and absent on the base is this landing's, whatever the gate's exit code says. Rewriting the comparison, or making the checker diff-based, is not the fix.
+
 ## What is here, and the correction to the first count
 
 **Nine objects**, not eight: five pull requests and four issues. The first version of this file said eight, because it was counted from a lane report rather than from the creating account's own record, and `#8221` was missing from it - the same mistake in miniature that this file documents. It is included now, with its title and body recovered from the record of the call that created it.
