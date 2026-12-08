@@ -53,9 +53,20 @@ export function LayoutTree({ children }: { children: React.ReactNode }) {
  * without this an entry's shell highlights the row for `billing-screen.html` and never the row the
  * page really is.
  */
+let settled = false
+
 export function setHarnessPathname(pathname: string): void {
   const url = new URL(window.location.href)
-  if (url.searchParams.has('pathname')) return
+  // A `?pathname=` already on the URL is the runner's choice - it may want to photograph a route the
+  // entry does not stand in for - so the entry respects it once and then stops asking. Otherwise the
+  // entry sets it, and an entry whose route changes (a hash router) calls this again on each change so
+  // the shell's highlight follows the page.
+  if (!settled && url.searchParams.has('pathname')) {
+    settled = true
+    return
+  }
+  settled = true
+  if (url.searchParams.get('pathname') === pathname) return
   url.searchParams.set('pathname', pathname)
   window.history.replaceState(null, '', url)
 }
