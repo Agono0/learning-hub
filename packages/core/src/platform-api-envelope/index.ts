@@ -93,17 +93,25 @@ export const tzOffsetValueSchema = z.number().int().min(TZ_OFFSET_MIN).max(TZ_OF
 
 /**
  * The text a query string carries, which is the only form an offset can arrive in there: an optional
- * minus sign and digits, nothing else. `Number()` reads three values a caller never wrote -
- * `Number('0x10')` is 16, `Number('')` is 0 and `Number(' 12 ')` is 12 - and a coercing parser turns
- * each of those into a real offset. This one refuses them (#6934).
+ * minus sign and digits, or nothing at all. `Number()` reads three values a caller never wrote -
+ * `Number('0x10')` is 16, `Number('')` is 0 and `Number(' 12 ')` is 12 - and the first and the last
+ * of those became real offsets. This refuses those two (#6934).
  */
 const DECIMAL_INTEGER_TEXT = /^-?\d+$/
 
-/** The same window for an offset that arrives as text (a query string), read as decimal digits. */
+/**
+ * The same window for an offset that arrives as text (a query string), read as decimal digits. An
+ * empty value is the same absence as a missing one - both mean no offset was given - so it answers
+ * with the value a missing one gets rather than being refused. That rule is true of an offset and
+ * false of a measured quantity beside it, which is why it is stated here, on the field, and not in
+ * the query reader every parameter on a server goes through (#6934).
+ */
 export const tzOffsetQueryValueSchema = z
   .string()
-  .regex(DECIMAL_INTEGER_TEXT, { message: 'Expected a decimal integer' })
-  .transform((text) => Number(text))
+  .refine((text) => text === '' || DECIMAL_INTEGER_TEXT.test(text), {
+    message: 'Expected a decimal integer',
+  })
+  .transform((text) => (text === '' ? TZ_OFFSET_DEFAULT : Number(text)))
   .pipe(tzOffsetValueSchema)
 
 /**
@@ -116,11 +124,16 @@ export const UTC_OFFSET_MIN = -720
 export const UTC_OFFSET_MAX = 840
 export const utcOffsetValueSchema = z.number().int().min(UTC_OFFSET_MIN).max(UTC_OFFSET_MAX)
 
-/** The east-positive window for an offset that arrives as text, read as decimal digits. */
+/**
+ * The east-positive window for an offset that arrives as text, read as decimal digits, with an empty
+ * value answered the way a missing one is: both conventions call no offset zero.
+ */
 export const utcOffsetQueryValueSchema = z
   .string()
-  .regex(DECIMAL_INTEGER_TEXT, { message: 'Expected a decimal integer' })
-  .transform((text) => Number(text))
+  .refine((text) => text === '' || DECIMAL_INTEGER_TEXT.test(text), {
+    message: 'Expected a decimal integer',
+  })
+  .transform((text) => (text === '' ? TZ_OFFSET_DEFAULT : Number(text)))
   .pipe(utcOffsetValueSchema)
 
 /** The shared JSON body cap the envelope documents. */

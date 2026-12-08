@@ -3,9 +3,10 @@
  *
  * The schemas this replaces were `z.coerce.number().int().min(...).max(...)`, which is `Number(text)`
  * with a window on the result. `Number` reads three things no caller wrote: `'0x10'` is 16, `''` is
- * 0 and `' 12 '` is 12. Each of them landed on a real offset, and none of them is an offset anyone
- * asked for. This file pins both sides - the text that is still read, and the text that is now
- * refused - and keeps the old schema here so the difference is stated rather than remembered.
+ * 0 and `' 12 '` is 12. Two of those landed on an offset nobody asked for and are now refused; the
+ * third is kept, by rule rather than by accident, because an empty offset and a missing one are the
+ * same absence. This file pins both sides and keeps the old schema here so the difference is stated
+ * rather than remembered.
  */
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
@@ -43,7 +44,7 @@ describe('the offset query schemas read decimal digits (#6934)', () => {
   })
 
   it('refuses text that is not a plain decimal integer', () => {
-    for (const text of ['', ' ', ' 12 ', '0x10', '1e3', '12.5', '+120', '-', 'abc', '12abc']) {
+    for (const text of [' ', ' 12 ', '0x10', '1e3', '12.5', '+120', '-', 'abc', '12abc']) {
       expect({ text, ok: tzOffsetQueryValueSchema.safeParse(text).success }).toEqual({
         text,
         ok: false,
@@ -55,10 +56,9 @@ describe('the offset query schemas read decimal digits (#6934)', () => {
     }
   })
 
-  it('the three values the coercing parser invented are the three this refuses', () => {
+  it('the two invented values are refused, and the empty one keeps its answer', () => {
     // Stated as a pair, because the point is the difference and not the refusal on its own.
     for (const [text, invented] of [
-      ['', 0],
       ['0x10', 16],
       [' 12 ', 12],
     ] as const) {
@@ -71,6 +71,13 @@ describe('the offset query schemas read decimal digits (#6934)', () => {
         after: false,
       })
     }
+    // The empty value answers the same number it always did, now because the field says so.
+    expect({
+      text: '',
+      before: coercingTzOffsetQuery.parse(''),
+      after: tzOffsetQueryValueSchema.parse(''),
+    }).toEqual({ text: '', before: TZ_OFFSET_DEFAULT, after: TZ_OFFSET_DEFAULT })
+    expect(utcOffsetQueryValueSchema.parse('')).toBe(TZ_OFFSET_DEFAULT)
   })
 
   it('still applies the module window after the text is read', () => {
