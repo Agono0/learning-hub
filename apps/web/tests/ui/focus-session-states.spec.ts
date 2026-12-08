@@ -93,7 +93,7 @@ const ENGLISH_UI = [
 /** Phone frames: the draft's Start sits inside the first screen, and an Arabic frame has no English UI. */
 async function phoneChecks(page: Page, label: string, state: string, look: Look) {
   if (look.width === 390 && state === 'draft') {
-    const start = await page.locator('button.order-last').first().boundingBox()
+    const start = await page.getByTestId('focus-start').boundingBox()
     const height = page.viewportSize()?.height ?? 844
     expect
       .soft(
@@ -137,9 +137,9 @@ async function open(page: Page, look: Look, api: FocusApi, savedState?: unknown)
   await applyLook(page, look)
 }
 
-/** The start summary: the one panel that holds the one Start (F1) and the length input (F2). */
-const summaryOf = (page: Page): Locator =>
-  page.locator('section.panel', { has: page.locator('button.order-last') }).first()
+/** The start summary: the panel that holds the length input and the draft's lines (F2). It starts
+ * nothing itself: the page's one start control is the block card's button above it (F1). */
+const summaryOf = (page: Page): Locator => page.getByTestId('focus-start-summary')
 
 /** The running bar: break, discard and notes, in that order. It is found by its test id, not by a
  * colour: the discard button's `border-rose-300` became `border-danger-strong` in the token
@@ -147,7 +147,7 @@ const summaryOf = (page: Page): Locator =>
 const runningBar = (page: Page): Locator => page.getByTestId('focus-running-bar')
 
 async function startSession(page: Page) {
-  await summaryOf(page).locator('button.order-last').click()
+  await page.getByTestId('focus-start').click()
 }
 
 for (const look of LOOKS) {

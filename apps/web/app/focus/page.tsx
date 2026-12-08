@@ -75,7 +75,11 @@ import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MixerPanel } from '@/components/ambient/MixerPanel'
 import { BreathingBreak } from '@/components/focus/BreathingBreak'
 import { FocusClock } from '@/components/focus/FocusClock'
-import { FocusLifecycle, type LifecyclePhase } from '@/components/focus/FocusLifecycle'
+import {
+  FocusLifecycle,
+  type FocusLifecycleStartHandle,
+  type LifecyclePhase,
+} from '@/components/focus/FocusLifecycle'
 import { FocusBlockCard } from '@/components/focus/FocusBlockCard'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useGlobalTimer } from '@/lib/use-global-timer'
@@ -657,6 +661,13 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
     isPending: startPending,
   }
 
+  // F1: the page has one start control, the block card, and it presses the lifecycle's own begin so
+  // every session has its controller behind it (the record, the wrap-up and the block mark all live
+  // there). The card shows the pending state the lifecycle reports back, so a refused start does not
+  // leave a button saying "Starting" for ever.
+  const beginRef = useRef<FocusLifecycleStartHandle | null>(null)
+  const [beginPending, setBeginPending] = useState(false)
+
   // ── Max Focus Mutations ──
   const startMaxSessionMutation = useMutation({
     mutationFn: async () => {
@@ -948,13 +959,8 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
           endsAt={waitingBlockEndsAt}
           task={task}
           onTask={setTask}
-          onStart={() =>
-            startSession.mutate({
-              plannedMinutes: waitingBlockMinutes ?? minutes,
-              task: task.trim() || undefined,
-            })
-          }
-          starting={startSession.isPending}
+          onStart={() => beginRef.current?.begin()}
+          starting={beginPending}
           locale={locale}
           running={
             session === null
@@ -1094,6 +1100,8 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
               legacy /api/focus start too, and the legacy timer ending
               finishes the lifecycle (record + wrap-up). */}
               <FocusLifecycle
+                startHandle={beginRef}
+                onStartingChange={setBeginPending}
                 minutes={minutes}
                 task={task}
                 habitId={habitId}
@@ -1114,7 +1122,12 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                   if (!result.ok) toast({ title: 'That break could not be added', tone: 'danger' })
                 }}
                 onPhaseChange={setLifecyclePhase}
-                onDraftChange={(draft) => setDraftMinutes(draft.plannedMinutes)}
+                onDraftChange={(draft) => {
+                  setDraftMinutes(draft.plannedMinutes)
+                  // One length (F2): the draft is what the start reads, so a length typed in the
+                  // summary is the length the card's chips show above it.
+                  setMinutes((m) => (m === draft.plannedMinutes ? m : draft.plannedMinutes))
+                }}
                 planChanged={planChanged}
                 planLoading={planQuery.isPending || (blockId !== null && blockQuery.isPending)}
                 block={startBlock}

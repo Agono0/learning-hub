@@ -3,10 +3,10 @@
 /**
  * Pre-start summary (AMB-2700): one screen states what will happen -
  * length, scene, sound, break rhythm and what is recorded - with every
- * line editable in place. The Start action is the primary control and
- * the first focusable element (rule 5): it sits first in DOM order and
- * is moved to the visual end with `order` classes. The screen never
- * starts on its own (rule 6).
+ * line editable in place. It starts nothing: the page's one start control
+ * is the block card above it, which runs the lifecycle (F1, AMB-2700 rule
+ * 5), so this panel is the readout and the edits a person makes before
+ * pressing that button. The screen never starts on its own (rule 6).
  *
  * The five lines and their order come from the rule module
  * (packages/core/src/focus/start/start-summary.ts SUMMARY_LINE_ORDER): this file supplies the
@@ -16,9 +16,8 @@
  * catalog so the screen stays bilingual.
  */
 
-import { Fragment, useEffect, useRef, type ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import Link from 'next/link'
-import { Play } from 'lucide-react'
 import { Toggle } from '@/ui/Toggle'
 import {
   BREAK_INTERVALS_MIN,
@@ -45,8 +44,6 @@ interface Props {
   onChange(next: SessionDraft): void
   /** Keeps the page's own task state in step with the field, so the legacy start carries it. */
   onTask?(task: string): void
-  onStart(): void
-  starting: boolean
   locale: string
 }
 
@@ -56,17 +53,9 @@ export function SessionStartSummary({
   soundSummary,
   onChange,
   onTask,
-  onStart,
-  starting,
   locale,
 }: Props) {
   const { t } = useAppTranslator(locale)
-  // Focus the start control after mount (no autoFocus attribute; the
-  // server HTML must match).
-  const startRef = useRef<HTMLButtonElement | null>(null)
-  useEffect(() => {
-    startRef.current?.focus()
-  }, [])
 
   // The rule states the shape of the break line; the catalog states its words.
   const breakShape = breakRhythmText(draft.breakIntervalMin, draft.breakLengthMin)
@@ -174,22 +163,17 @@ export function SessionStartSummary({
   }
 
   return (
-    <GlassPanel as="section" radius={18} className="space-y-3 p-4" aria-label={t('focus.summary.title')}>
+    <GlassPanel
+      as="section"
+      radius={18}
+      className="space-y-3 p-4"
+      aria-label={t('focus.summary.title')}
+      data-testid="focus-start-summary"
+    >
       <div className="flex flex-col">
-        <button
-          ref={startRef}
-          type="button"
-          onClick={onStart}
-          disabled={starting}
-          className="order-last inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-hub-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
-        >
-          <Play className="h-4 w-4" aria-hidden="true" />
-          {starting ? t('focus.summary.starting') : t('focus.summary.start')}
-        </button>
-
-        {/* The one thing the block is for sits with the Start it feeds, not in a panel below it
-            (#2256). It stays after the button in DOM order so Start is still the first focusable
-            control (rule 5), and takes the visual slot just above it with `order`. */}
+        {/* The one thing the block is for (#2256). Start is the block card's button now, so the
+            field takes the slot the button used to hold: last in DOM order and last on screen,
+            with the lines it belongs to above it. */}
         <input
           className="input order-[9998] w-full"
           placeholder={t('focPhone.draft.taskPlaceholder')}

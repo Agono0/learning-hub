@@ -48,8 +48,6 @@ const render = (overrides: Record<string, unknown> = {}): string =>
       sceneName: 'Rain',
       soundSummary: 'Rain at 40%',
       onChange: () => {},
-      onStart: () => {},
-      starting: false,
       locale: 'en',
       ...overrides,
     }),
@@ -85,14 +83,17 @@ describe('the start summary', () => {
     expect(render({ draft: { ...(draft as object), breakIntervalMin: 0 } })).toContain('no breaks')
   })
 
-  it('is the only control that starts a session on the focus page (F1)', () => {
-    // One element in the summary carries the start action.
-    const html = render()
-    expect(html.split('Start session')).toHaveLength(2)
-    // And the page's own panel no longer renders a second start control beside it.
+  it('starts nothing: the page has one start control and it runs the lifecycle (F1)', () => {
+    // The summary states and edits; it holds no start action of its own.
+    expect(render()).not.toContain('Start session')
     const page = readFileSync(join(WEB, 'app', 'focus', 'page.tsx'), 'utf8')
-    expect(page).not.toContain('> Start session')
-    expect(page).not.toContain('onClick={() => startSession.mutate()')
+    // The block card's button presses the lifecycle's own begin through the handle it publishes,
+    // so the controller, the block mark and the record all happen on the one press.
+    expect(page).toContain('onStart={() => beginRef.current?.begin()}')
+    // And the legacy start is asked for exactly once, from inside the lifecycle, after it has built
+    // that controller: no second path reaches the timer.
+    expect(page.match(/startSession\.mutate\(/g)).toHaveLength(1)
+    expect(page).toContain('onRequestLegacyStart={(draft) =>')
   })
 
   it('starts the session with the draft the summary shows, not the page copy of it (F2)', () => {
