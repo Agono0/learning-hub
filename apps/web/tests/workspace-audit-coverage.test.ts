@@ -113,6 +113,20 @@ const UNAUDITED_BY_FAMILY: Record<string, number> = {
   capture: 1,
 }
 
+/**
+ * Which way a recorded number moved, said in the failure rather than left to the assertion.
+ *
+ * The two directions mean opposite things and a reader who sees the same sentence for both will
+ * resolve the easy one by editing the number: a fall is usually a conversion and the record should
+ * follow it, a rise is a handler that lost its audit call and the handler is what to fix.
+ */
+function ratchetMessage(what: string, now: number, recorded: number): string {
+  if (now < recorded) {
+    return `${what} now has ${now} unaudited handlers, down from ${recorded} - lower the recorded count to ${now} in this PR; if the drop is a handler that stopped mutating rather than one that gained its audit call, fix the detector instead`
+  }
+  return `${what} now has ${now} unaudited handlers, up from ${recorded} - a handler lost its audit call, fix the handler; do not raise this number`
+}
+
 interface Registered {
   readonly name: string
   readonly file: string
@@ -239,14 +253,23 @@ describe('PRM-040 the audit log covers the mutations the registry serves', () =>
     const uncovered = UNCOVERED.filter((name) => !exempt.includes(name))
     // The ratchet. The number may fall and must never rise; the per-family counts below also catch a
     // handler that gains a write in one family while another is converted, which a bare total would
-    // hide. Neither number moves until a handler is actually converted, which is the point.
-    expect(uncovered).toHaveLength(UNAUDITED_TODAY)
+    // hide. Neither number moves until a handler is actually converted, which is the point. Both
+    // failures name their direction, because a fall and a rise are a record to follow and a handler
+    // to fix, and a shared assertion for both invites raising the number to get green.
     const families: Record<string, number> = {}
     for (const name of uncovered) {
       const family = name.includes('/') ? name.split('/')[0]! : name
       families[family] = (families[family] ?? 0) + 1
     }
-    expect(families).toEqual(UNAUDITED_BY_FAMILY)
+    const total = uncovered.length
+    expect(total, ratchetMessage('the registry', total, UNAUDITED_TODAY)).toBe(UNAUDITED_TODAY)
+    const moved: string[] = []
+    for (const family of new Set([...Object.keys(families), ...Object.keys(UNAUDITED_BY_FAMILY)])) {
+      const now = families[family] ?? 0
+      const recorded = UNAUDITED_BY_FAMILY[family] ?? 0
+      if (now !== recorded) moved.push(ratchetMessage(family, now, recorded))
+    }
+    expect(moved, moved.join('\n')).toEqual([])
   })
 
   it('keeps the exemption list honest: every entry still names a handler with no audit call site', () => {
