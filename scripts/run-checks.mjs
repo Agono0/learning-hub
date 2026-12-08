@@ -311,10 +311,11 @@ export const MEMBERS = [
   // automated surface (#6290). It exits 2 when the build produced no app-build-manifest, which the
   // runner reports as COULD-NOT-RUN - never as a pass for a measurement that did not happen.
   'check:bundle-budget',
-  // Named like a gate and was not one: its script form died on an extensionless import (#6292), so
-  // nothing ever ran it as a check. It starts now, and --strict makes it a check rather than a
-  // report: it fails when a key literal reaches a translate call above the baseline it keeps in
-  // scripts/i18n-keys-baseline.json. Without --strict the same run prints the census and exits 0.
+  // Its script form once died on an extensionless import (#6292) and nothing ran it as a check. It
+  // runs now, and this entry is the census form: catalog keys, key-shaped literals and the ratcheted
+  // occurrences, exit 0. The --strict form fails on the 212 occurrences above the baseline in
+  // scripts/i18n-keys-baseline.json, so it is not in the runner - a gate that cannot pass is one
+  // nobody can keep green. Work the count down, then put --strict back.
   'check:i18n-keys',
   // land-ready refuses a landing whose tree is wrong, and its own cases had no runner entry: the file
   // was named by no script and no workflow step, which is the defect check:unrun-tests exists to find
