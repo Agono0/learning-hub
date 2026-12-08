@@ -498,6 +498,7 @@ import { courseStaffGrantsMigration } from './777-course-staff-grants'
 import { readingPrefsPerWorkspaceMigration } from './785-reading-prefs-per-workspace'
 import { commitmentsOwnerMigration } from './793-commitments-owner'
 import { taskItemsWontDoColumnMigration } from './794-task-items-wont-do-column'
+import { cardLearnerStateMigration } from './795-card-learner-state'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { captureMailAddressOwnerMigration } from './789-capture-mail-address-owner'
@@ -1352,6 +1353,13 @@ export const MIGRATIONS: readonly Migration[] = [
   // are kept, no row is copied, and the legacy JSON read in `taskItemSchema` stays for trash
   // snapshots written under the old spelling. Recorded in docs/migrations/reserved.md.
   taskItemsWontDoColumnMigration,
+
+  // 795: one schedule per seat (#6794). `cards` holds the ten FSRS columns for the whole install,
+  // so two seats in a workspace share one memory schedule; 778 made a review row say who graded,
+  // and this is the row that makes the queue per seat. Additive, no backfill: the card's columns
+  // stay the install's own schedule, and the writer seeds a single-seat install's first row from
+  // the card while a multi-seat install's starts new. Recorded in docs/migrations/reserved.md.
+  cardLearnerStateMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
