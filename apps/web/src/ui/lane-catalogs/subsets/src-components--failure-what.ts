@@ -28,6 +28,7 @@ registerLaneCatalogs({
     "failure.what.snoozes": "your snoozed alerts",
     "failure.what.syncHealth": "the sync health for this device",
     "failure.what.syncHistory": "the sync history for this device",
+    "failure.what.forecast": "your forecast",
     "failure.what.workspaces": "your workspaces",
   },
 })

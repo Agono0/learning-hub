@@ -123,6 +123,8 @@ export const en: Record<string, string> = {
   'failure.what.studySessions': 'your focus sessions',
   'failure.what.allowlistPresets': 'your allowlist presets',
   'failure.what.relatedContent': 'related content',
+  'failure.what.forecast': 'your forecast',
+  'failure.what.examSchedule': 'your exam schedule',
   'failure.what.courseStaff': 'the course staff',
   'failure.what.buddyPairing': 'the pairing details',
   'failure.what.ambientScenes': 'the ambient scenes',

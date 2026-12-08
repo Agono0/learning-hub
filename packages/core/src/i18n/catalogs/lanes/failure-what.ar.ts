@@ -123,6 +123,8 @@ export const ar: Record<string, string> = {
   'failure.what.studySessions': 'جلسات التركيز',
   'failure.what.allowlistPresets': 'قوائم السماح',
   'failure.what.relatedContent': 'المحتوى المرتبط',
+  'failure.what.forecast': 'توقعاتك',
+  'failure.what.examSchedule': 'جدولك للاختبار',
   'failure.what.courseStaff': 'طاقم المقرر الدراسي',
   'failure.what.buddyPairing': 'تفاصيل الزمالة',
   'failure.what.ambientScenes': 'المشاهد المحيطة',
