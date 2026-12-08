@@ -42,7 +42,19 @@ const root = value('--root') || process.cwd()
 const remote = value('--remote') || 'origin'
 const branch = value('--branch') || 'main'
 const expected = value('--expected') || process.env.LANDED_COMMIT
-const TRAILERS = ['Landed-By', 'Landed-Side', 'Landed-PR', 'Landed-Head']
+/**
+ * The four trailers `landing-stamp.yml` reads, with the shape that file requires rather than the
+ * name alone. The stamp takes `Landed-Head` only when it is a 40-character sha
+ * (`[0-9a-f]\{40\}`) and `Landed-PR` only when a number follows it, so a name-only check here
+ * would pass a trailer the stamp then rejects - and the two disagreeing about what a landing looks
+ * like is the one thing this check exists to prevent.
+ */
+const TRAILERS = [
+  ['Landed-By', /^Landed-By: *\S/m],
+  ['Landed-Side', /^Landed-Side: *\S/m],
+  ['Landed-PR', /^Landed-PR: *#?[0-9]+/m],
+  ['Landed-Head', /^Landed-Head: *[0-9a-f]{40}\b/m],
+]
 
 if (!expected) {
   console.error('post-land-verify: could not run: no --expected <sha> (or LANDED_COMMIT) to check against')
@@ -64,7 +76,7 @@ const full = git(['rev-parse', '--verify', `${expected}^{commit}`]).trim()
 const subject = git(['log', '-1', '--format=%s', tip])
 const parents = git(['rev-list', '--parents', '-n1', tip]).split(/\s+/).slice(1)
 const body = git(['log', '-1', '--format=%B', tip])
-const missing = TRAILERS.filter((name) => !new RegExp(`^${name}:`, 'm').test(body))
+const missing = TRAILERS.filter(([, shape]) => !shape.test(body)).map(([name]) => name)
 
 const problems = []
 if (tip !== full) {
