@@ -51,7 +51,6 @@ const BASELINE: Record<string, Reason> = {
   'reading/highlights/route.ts': 'open',
   'reading/exposure/route.ts': 'checked inline',
   'retention-planner/route.ts': 'open',
-  'share/import/route.ts': 'open',
   'social/community-items/route.ts': 'documented install-level',
   'social/shared-decks/route.ts': 'documented install-level',
   'tutor/voice-session/route.ts': 'open',
@@ -110,7 +109,6 @@ describe('a body deck or card id is checked, or it is on the list', () => {
       'interference/route.ts',
       'reading/highlights/route.ts',
       'retention-planner/route.ts',
-      'share/import/route.ts',
       'tutor/voice-session/route.ts',
       'workload/route.ts',
     ])
