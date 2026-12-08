@@ -7,8 +7,8 @@
     "public": 2,
     "scopes": 321,
     "seat": 71,
-    "capability": 1248,
-    "unrecognised": 50
+    "capability": 1249,
+    "unrecognised": 49
   },
   "bounds": {
     "POST /api/ai/ask": {
@@ -2395,7 +2395,7 @@
     },
     "/api/billing/settings": {
       "GET": "unrecognised",
-      "POST": "unrecognised"
+      "POST": "capability:billing.manage"
     },
     "/api/billing/settlements": {
       "GET": "capability:billing.view",
@@ -2410,7 +2410,7 @@
     },
     "/api/billing/tax-exemption": {
       "GET": "capability:billing.view",
-      "POST": "capability:billing.view"
+      "POST": "capability:billing.manage"
     },
     "/api/blocks/[id]": {
       "PATCH": "scopes:pageScope"
