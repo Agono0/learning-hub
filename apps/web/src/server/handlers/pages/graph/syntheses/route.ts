@@ -21,6 +21,7 @@ import {
 } from '@learning-hub/db/repos/synthesis-dismissals'
 import { MAX_LINK_CONTEXT, detectClusters, synthesisPairs } from '@learning-hub/core/pages/index'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope, requirePageAccess } from '../../_collab'
 import { linkTypeMap, typeOfStep } from '../../_link-types'
@@ -30,11 +31,7 @@ import { linkTypeMap, typeOfStep } from '../../_link-types'
  * `pageScope` resolves and every read below is scoped to. No anonymous path, no public list entry.
  * Both verbs need the member to write a page, so they are declared the same way.
  */
-export const access = {
-  public: false,
-  scope: 'workspace-member',
-  capabilities: ['content.edit', 'content.read'],
-} as const
+export const access = { public: false, scope: 'workspace-member' } as const
 
 const querySchema = z.object({ workspaceId: z.string().optional() }).strict()
 
@@ -121,14 +118,14 @@ function synthesisView(workspaceId: string, principal: Caller) {
   }
 }
 
-export const GET = withRoute(async (req: Request) => {
+export const GET = withRoute(withAccess(access, async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const workspaceId = pageScope(req, 'content.edit')
   readQuery(req, querySchema)
   return Response.json(synthesisView(workspaceId, principal))
-})
+}))
 
-export const POST = withRoute(async (req: Request) => {
+export const POST = withRoute(withAccess(access, async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const workspaceId = pageScope(req, 'content.edit')
   const body = await readJson(req, bodySchema)
@@ -178,4 +175,4 @@ export const POST = withRoute(async (req: Request) => {
     link: link ?? null,
     annotation,
   })
-})
+}))

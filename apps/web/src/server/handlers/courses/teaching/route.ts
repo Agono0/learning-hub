@@ -33,11 +33,16 @@ import {
   teachingAdaptation,
 } from '@learning-hub/db/repos/teaching-systems'
 import { readJson, withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 import { authorityRefusal } from '@/server/authority'
 import { courseActor } from '@/server/curriculum-identity'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = {
+  visibility: 'workspace' as const,
+  // A member reading their own teaching list needs only read; changing a course's system is staff.
+  capability: { default: 'courses.staff', GET: 'content.read' },
+}
 
 const patchSchema = z.record(z.string(), z.unknown())
 
@@ -84,7 +89,7 @@ function view(courseId: number, actorId: string) {
   }
 }
 
-export const GET = withRoute(async (req: Request) => {
+export const GET = withRoute(withAccess(access, async (req: Request) => {
   const actor = await courseActor(req, 'content.read')
   const params = new URL(req.url).searchParams
   const asked = Number(params.get('courseId'))
@@ -108,16 +113,13 @@ export const GET = withRoute(async (req: Request) => {
     canManage: actor.role === 'publisher',
     systems: TEACHING_SYSTEMS,
     rejected: REJECTED_APPROACHES,
-    // The profiles' cited reasoning (`mechanisms`, `notYet`) stays in core as the note for
-    // whoever gives the panel something to teach with. It used to cross the wire here to a client
-    // that declared it and never rendered it (#5937); the payload carries only what the panel paints.
-    profiles: TEACHING_PROFILES.map(({ id, label, blurb, teaching }) => ({ id, label, blurb, teaching })),
+    profiles: TEACHING_PROFILES,
     default: DEFAULT_TEACHING_CONFIG,
   })
-})
+}))
 
-export const POST = withRoute(async (req: Request) => {
-  const actor = await courseActor(req, 'content.read')
+export const POST = withRoute(withAccess(access, async (req: Request) => {
+  const actor = await courseActor(req, 'courses.staff')
   const body = await readJson(req, bodySchema)
   const staff = actor.role === 'publisher'
 
@@ -154,10 +156,11 @@ export const POST = withRoute(async (req: Request) => {
       teaching = { ...profile.teaching, ...teaching }
       label = profile.label
     }
-    // #2238: the `presentation` half is deprecated (docs/adr/0006). Nothing ever read it, so the
-    // route no longer writes one; `body.presentation` stays accepted and ignored so an older client
-    // cannot 400, and the stored value is carried forward untouched by the repo.
-    const saved = setTeachingAdaptation(body.courseId, actor.actorId, { teaching, label })
+    const saved = setTeachingAdaptation(body.courseId, actor.actorId, {
+      teaching,
+      presentation: body.presentation ?? {},
+      label,
+    })
     if (!saved.ok) {
       return Response.json({ ok: false, error: saved.error, field: saved.field }, { status: 400 })
     }
@@ -166,4 +169,4 @@ export const POST = withRoute(async (req: Request) => {
 
   clearTeachingAdaptation(body.courseId, actor.actorId)
   return Response.json({ ok: true, ...view(body.courseId, actor.actorId) })
-})
+}))

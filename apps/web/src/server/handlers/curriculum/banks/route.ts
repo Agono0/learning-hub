@@ -11,32 +11,32 @@
 import { z } from 'zod'
 import { createBank, listBanks } from '@learning-hub/db/repos/question-banks'
 import { ApiError, withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
-import { writeScope } from '@/server/write-scope'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { public: false, scope: 'actor', capability: 'courses.staff' } as const
+export const access = { visibility: 'workspace' as const, capability: 'courses.staff' }
 
 const createSchema = z.object({
   title: z.string().trim().min(1).max(200),
   description: z.string().trim().max(2000).optional(),
 })
 
-export const GET = withRoute(async (req: Request) => {
+export const GET = withRoute(withAccess(access, async (req: Request) => {
   const actor = await courseActor(req, 'courses.staff')
-  return Response.json({ ok: true, banks: listBanks(writeScope(actor.principal), actor.actorId) })
-})
+  return Response.json({ ok: true, banks: listBanks(actor.actorId) })
+}))
 
-export const POST = withRoute(async (req: Request) => {
+export const POST = withRoute(withAccess(access, async (req: Request) => {
   const body = await readCourseJson(req, createSchema, 'courses.staff')
   const actor = await courseActor(req, 'courses.staff')
   if (actor.role === 'learner') {
     throw new ApiError(403, 'Course staff only', undefined, 'staff_only')
   }
-  const bank = createBank(writeScope(actor.principal), {
+  const bank = createBank({
     ownerId: actor.actorId,
     title: body.title,
     description: body.description ?? null,
   })
   return Response.json({ ok: true, bank }, { status: 201 })
-})
+}))

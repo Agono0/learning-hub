@@ -8,10 +8,6 @@
  *
  * Reading is open to any signed-in caller (a learner may see which bank their exam comes from); a
  * change needs course staff. The actor is the verified caller, never a body field.
- *
- * Open reading covers the bank the course reads, not who owns it: `ownerId` is another account and
- * `reach` is the other courses reading the same bank, so a caller who is neither course staff nor
- * enrolled in this course gets the bank id and its title and nothing else.
  */
 import { z } from 'zod'
 import {
@@ -22,17 +18,16 @@ import {
   unpinCourseBank,
 } from '@learning-hub/db/repos/question-banks'
 import { ApiError, withRoute } from '@/lib/api'
-import { enrolmentOf } from '@learning-hub/db/repos/enrollments'
+import { withAccess } from '@/server/route-access'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { notFound, routeId, type IdContext } from '../../../_shared'
-import { writeScope } from '@/server/write-scope'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = {
-  public: false,
-  scope: 'actor',
-  capabilities: ['content.read', 'courses.staff'],
-} as const
+  visibility: 'workspace' as const,
+  // Reading a bank you are enrolled in is read; pinning a version to a course is staff.
+  capability: { default: 'courses.staff', GET: 'content.read' },
+}
 
 const pinSchema = z.object({
   bankId: z.number().int().positive(),
@@ -40,10 +35,10 @@ const pinSchema = z.object({
 })
 
 function view(courseId: number) {
-  const pin = courseBankPin(writeScope(actor.principal), courseId)
+  const pin = courseBankPin(courseId)
   if (!pin) return null
-  const bank = getBank(writeScope(actor.principal), pin.bankId)
-  const frozen = examItemsForCourse(writeScope(actor.principal), courseId)
+  const bank = getBank(pin.bankId)
+  const frozen = examItemsForCourse(courseId)
   if (!bank) return null
   return {
     bankId: pin.bankId,
@@ -58,24 +53,14 @@ function view(courseId: number) {
   }
 }
 
-export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+export const GET = withRoute(withAccess(access, async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
-  const actor = await courseActor(req, 'content.read')
+  await courseActor(req, 'content.read')
   if (!id) return notFound('course')
-  const pin = view(id)
-  if (!pin) return Response.json({ ok: true, pin })
-  // Staff see the whole view, and so does a learner enrolled in this course. Anyone else - a member
-  // of the workspace who is not on this course - gets the bank and its title, which is what "a
-  // learner may see which bank their exam comes from" means, and not `ownerId` or `reach`.
-  const enrolled =
-    actor.role === 'publisher' || enrolmentOf(id, actor.actorId)?.state === 'active'
-  return Response.json({
-    ok: true,
-    pin: enrolled ? pin : { bankId: pin.bankId, title: pin.title },
-  })
-})
+  return Response.json({ ok: true, pin: view(id) })
+}))
 
-export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+export const POST = withRoute(withAccess(access, async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
   const body = await readCourseJson(req, pinSchema, 'courses.staff')
   const actor = await courseActor(req, 'courses.staff')
@@ -83,7 +68,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   if (actor.role === 'learner') {
     throw new ApiError(403, 'Course staff only', undefined, 'staff_only')
   }
-  const res = pinCourseBank(writeScope(actor.principal), {
+  const res = pinCourseBank({
     courseId: id,
     bankId: body.bankId,
     version: body.version,
@@ -91,15 +76,15 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   })
   if (!res.ok) throw new ApiError(404, 'Not found', undefined, res.error.code)
   return Response.json({ ok: true, pin: view(id) })
-})
+}))
 
-export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
+export const DELETE = withRoute(withAccess(access, async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
   const actor = await courseActor(req, 'courses.staff')
   if (!id) return notFound('course')
   if (actor.role === 'learner') {
     throw new ApiError(403, 'Course staff only', undefined, 'staff_only')
   }
-  unpinCourseBank(writeScope(actor.principal), id)
+  unpinCourseBank(id)
   return Response.json({ ok: true, pin: view(id) })
-})
+}))

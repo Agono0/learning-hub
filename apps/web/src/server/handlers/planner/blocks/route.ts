@@ -23,8 +23,8 @@ import {
 } from '@learning-hub/db/repos/planned-blocks'
 import { getSavedStudyPlan } from '@learning-hub/db/repos/study-plan'
 import { requirePrincipal } from '@/lib/auth'
-import { writeScope } from '@/server/write-scope'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
 
@@ -54,8 +54,10 @@ const placeSchema = z.object({
 })
 
 /** GET /api/planner/blocks?from=&to= */
-export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
+export const access = { public: false, scope: 'workspace-member' } as const
+
+export const GET = withRoute(withAccess(access, async (req: Request) => {
+  requirePrincipal(req, { capability: 'content.read' })
   const { from, to } = readQuery(req, rangeSchema)
   if (to < from) throw new ApiError(400, 'to must not be before from')
   const blocks = listPlannedBlocks({ from, to })
@@ -67,16 +69,12 @@ export const GET = withRoute(async (req: Request) => {
     days.set(block.date, day)
   }
   // Focused seconds whose block is gone, per day (F15): shown as "not on a block", never recreated.
-  // The caller's records only (#5493).
-  const unassigned = unassignedSecondsByDay(
-    { from, to },
-    { workspaceId: writeScope(principal).workspaceId },
-  )
+  const unassigned = unassignedSecondsByDay({ from, to })
   return Response.json({ ok: true, from, to, blocks, days: [...days.values()], unassigned })
-})
+}))
 
 /** POST /api/planner/blocks — place the saved template, then store it unless `dryRun`. */
-export const POST = withRoute(async (req: Request) => {
+export const POST = withRoute(withAccess(access, async (req: Request) => {
   requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, placeSchema)
 
@@ -96,12 +94,7 @@ export const POST = withRoute(async (req: Request) => {
 
   const stored = replacePlannedBlocks(placement.blocks, { from, to })
   return Response.json({ ok: true, dryRun: false, from, to, ...placement, stored })
-})
+}))
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = {
-  public: false,
-  scope: 'actor',
-  capabilities: ['content.edit', 'content.read'],
-} as const
 
