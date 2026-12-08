@@ -1123,32 +1123,28 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
           {running && (
             <MotionSurface id="focus.page" when="view">
               <div className="panel space-y-4 text-center">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                {/* What this block is and where it is playing, stated rather than offered as
+                buttons: the two controls that used to sit here read as actions on the block, and
+                the view they switched now lives with the rest of the scene in More tools. */}
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <p className="label">{sessionTitle(session?.task)}</p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      variant="ghost"
-                      className="border border-neutral-200 text-xs py-1 px-2.5"
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span
+                      className="inline-flex items-center gap-1.5 text-xs text-tertiary"
+                      data-testid="focus-scene-now"
+                    >
+                      <TreePine className="h-3.5 w-3.5" aria-hidden />
+                      {show3DMode
+                        ? tShared('focPhone.running.forest3d')
+                        : tShared('focPhone.running.calm2d')}
+                    </span>
+                    <button
+                      type="button"
+                      className="text-xs font-medium text-secondary underline decoration-neutral-300 underline-offset-4 transition-colors hover:text-strong focus-visible:outline-2 focus-visible:outline-offset-2 [@media(pointer:coarse)]:min-h-11"
                       onClick={() => setQuick(quickExit())}
                     >
                       {tShared('focus.shared.quickExit')}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      className="border border-emerald-500/30 text-status-success-text text-xs py-1 px-2.5 flex items-center"
-                      onClick={() => setShow3DMode(!show3DMode)}
-                    >
-                      <TreePine className="h-3.5 w-3.5 me-1" />
-                      {show3DMode
-                        ? tShared('focPhone.running.calm2d')
-                        : tShared('focPhone.running.forest3d')}
-                    </Button>
-                    <Link
-                      href="/world"
-                      className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-medium text-tertiary transition-colors hover:bg-neutral-100 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2) [@media(pointer:coarse)]:min-h-11"
-                    >
-                      {tShared('focPhone.running.sanctuary')}
-                    </Link>
+                    </button>
                   </div>
                 </div>
 
@@ -1349,6 +1345,35 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
           <section className="space-y-2" data-testid="focus-group-scene">
             <h3 className="text-sm font-semibold text-strong">{tShared('focPhone.setup.scene')}</h3>
             <p className="text-xs text-secondary">{tShared('focPhone.setup.sceneHint')}</p>
+            {/* How the scene plays. It was a chip in the running block's header, where pressing it
+            looked like doing something to the block; it is a view of the scene, so it sits here. */}
+            <div
+              className="inline-flex rounded-lg border border-neutral-200 p-0.5 dark:border-(--hub-border)"
+              role="group"
+              aria-label={tShared('focPhone.setup.scene')}
+              data-testid="focus-scene-view"
+            >
+              {(
+                [
+                  [true, 'focPhone.running.forest3d'],
+                  [false, 'focPhone.running.calm2d'],
+                ] as const
+              ).map(([three, key]) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={show3DMode === three}
+                  onClick={() => setShow3DMode(three)}
+                  className={`rounded-md px-2.5 py-1 text-xs transition-colors ${
+                    show3DMode === three
+                      ? 'bg-neutral-100 font-medium text-strong dark:bg-(--hub-panel-2)'
+                      : 'text-tertiary hover:text-strong'
+                  }`}
+                >
+                  {tShared(key)}
+                </button>
+              ))}
+            </div>
             <ImmersiveFocusScene
               running={false}
               inRoom={room.inRoom}

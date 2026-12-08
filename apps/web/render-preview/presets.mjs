@@ -3286,6 +3286,7 @@ export const PRESETS = {
   'focus-session-states': {
     writes: [
       { state: 'running', method: 'POST', path: '/api/focus' },
+      { state: 'running-ar', method: 'POST', path: '/api/focus' },
       { state: 'break-due', method: 'POST', path: '/api/focus' },
       { state: 'wrap-up', method: 'POST', path: '/api/focus' },
       { state: 'wrap-up', method: 'PATCH', path: '/api/focus/1' },
@@ -3301,6 +3302,12 @@ export const PRESETS = {
       {
         label: 'running',
         query: 'd=baseline&lang=en&phase=running&fixture=session',
+        vars: { phase: 'running' },
+      },
+      // The same start, in Arabic: the label and the row are the two things a Latin word shows up in.
+      {
+        label: 'running-ar',
+        query: 'd=baseline&lang=ar&phase=running&fixture=session',
         vars: { phase: 'running' },
       },
       // The break the 20-minute rhythm brings due inside a 25-minute block.
