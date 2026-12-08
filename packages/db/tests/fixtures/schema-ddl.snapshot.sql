@@ -5357,6 +5357,7 @@ CREATE TABLE IF NOT EXISTS `sources` (
   `title` text NOT NULL,
   `url` text,
   `content` text NOT NULL,
+  `word_count` integer NOT NULL DEFAULT 0,
   `priority` real NOT NULL DEFAULT 50,
   `position` integer NOT NULL DEFAULT 0,
   `position_word` integer,
