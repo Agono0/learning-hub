@@ -17,6 +17,7 @@ import { courses } from '@learning-hub/db/schema/04-curriculum'
 import { buildCoursePreview, type PreviewInput } from '@learning-hub/core/course-path'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -42,11 +43,16 @@ function completionRuleOf(spec: {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  await requirePrincipal(req, { capability: 'content.read' })
+  const principal = await requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const db = getDb()
   const row = db.select().from(courses).where(eq(courses.slug, id)).get()
   if (!row) return Response.json({ error: 'not_found' }, { status: 404 })
+  // The slug comes from the address, so the capability says nothing about this row (#6433): a
+  // course in another workspace answers the same 404 as a missing one. `null` is the install's own
+  // content, which is what a caller with no workspace of their own may preview.
+  if (row.workspaceId !== writeScope(principal).workspaceId)
+    return Response.json({ error: 'not_found' }, { status: 404 })
 
   const spec = row.spec as {
     modules?: { title: string; lessons?: { title: string }[] }[]

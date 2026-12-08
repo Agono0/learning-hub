@@ -40,12 +40,14 @@ import {
   browserRowsByIds,
   readBrowserCandidates,
   undoCardBulk,
+  type BrowserScope,
 } from '@learning-hub/db/repos/card-browser'
 import { decks } from '@learning-hub/db/schema/01-content'
 import { eq } from 'drizzle-orm'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
+import { writeScope } from '@/server/write-scope'
 
 export const access = {
   public: false,
@@ -171,6 +173,7 @@ interface Resolved {
 function resolveIds(
   query: z.infer<typeof querySchema> | undefined,
   ids: number[] | undefined,
+  scope: BrowserScope,
 ): Resolved {
   if (!query && !ids) throw new ApiError(400, 'name a query or a selection')
   if (!query) return { ids: [...new Set(ids ?? [])], query: 'selection', totalIsFloor: false }
@@ -185,7 +188,7 @@ function resolveIds(
       { parameter: parsed.detail },
     )
 
-  const { rows, truncated } = readBrowserCandidates(parsed.filter)
+  const { rows, truncated } = readBrowserCandidates(parsed.filter, scope)
   const candidates = rows.map((row) => ({
     id: row.id,
     text: cardPreviewText(row.type, row.content) ?? '',
@@ -213,11 +216,14 @@ function resolveIds(
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.edit' })
+  // The ids an action runs on come from the request - a selection, or a query that names no
+  // workspace - so the caller's own workspace is the scope of the read AND of the write (#6433).
+  const scope = writeScope(principal)
   const body = await readJson(req, bodySchema)
 
   if (body.mode === 'undo') {
     const result = undoCardBulk(body.undo as BulkUndoRecord, {
-      workspaceId: principal.workspaceId,
+      workspaceId: scope.workspaceId,
       actor: principal.actorId,
     })
     if (result.refused)
@@ -236,11 +242,11 @@ export const POST = withRoute(async (req: Request) => {
   const problem = requestProblem(body.action as CardBulkRequest)
   if (problem) throw new ApiError(400, problem)
 
-  const resolved = resolveIds(body.query, body.ids)
+  const resolved = resolveIds(body.query, body.ids, scope)
   if (resolved.ids.length === 0) throw new ApiError(400, 'nothing matched')
 
   if (body.mode === 'preview') {
-    const rows = browserRowsByIds(resolved.ids)
+    const rows = browserRowsByIds(resolved.ids, scope)
     const plan = withMissing(
       planBulk(body.action as CardBulkRequest, rows as BulkCardRow[]),
       resolved.ids,
@@ -263,7 +269,7 @@ export const POST = withRoute(async (req: Request) => {
   // A stale preview is refused, not applied: the confirmation named a count, and if the rows have
   // moved since, writing now would change a number the learner never saw.
   if (body.expect) {
-    const rows = browserRowsByIds(resolved.ids)
+    const rows = browserRowsByIds(resolved.ids, scope)
     const plan = withMissing(
       planBulk(body.action as CardBulkRequest, rows as BulkCardRow[]),
       resolved.ids,
@@ -300,7 +306,7 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   const written = applyCardBulk(resolved.ids, body.action as CardBulkRequest, {
-    workspaceId: principal.workspaceId,
+    workspaceId: scope.workspaceId,
     actor: principal.actorId,
     query: resolved.query,
   })
