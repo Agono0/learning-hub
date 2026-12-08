@@ -149,14 +149,46 @@ function branchMode() {
         .join(', ')}${stale.length > 5 ? ', ...' : ''}`,
     )
   }
-  // Lines the branch drops that the base added since the branch point.
-  const deleted = lines(git('diff', '--diff-filter=D', '--name-only', mb, 'HEAD'))
+  // Lines the branch drops that the base still has, in the shape of a stale snapshot rather than an
+  // edit. The test here used to compare the branch's removals against lines the base ADDED after the
+  // merge base, and that condition cannot be met: a line the base added after the merge base is not
+  // in the merge base, so the branch never had it and its own diff cannot show it as removed. The
+  // line-level half was dead, and a whole-file deletion was the only thing that ever fired (#6504).
+  //
+  // What a squash actually loses is a line the base still has and the branch takes away. That alone
+  // fires on ordinary edits - a rename, a dropped binding, a block rewritten - so it is asked for
+  // the stale-snapshot signature queue mode measured: the file has to lose more lines than it gains,
+  // and at least MIN_LINES of what it removes has to be text the base still carries that the branch
+  // does not put back. On 2026-12-07 the signature flagged 0 of 83 ready branches where the coarse
+  // form flagged 22, every one of them a false hit.
+  const deletedFiles = lines(git('diff', '--diff-filter=D', '--name-only', mb, 'HEAD'))
+  const baseTouched = new Set(lines(git('diff', '--name-only', mb, BASE)))
+  const numstat = new Map(
+    git('diff', '--numstat', mb, 'HEAD')
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => {
+        const [adds, dels, file] = line.split('\t')
+        return [file, { adds: Number(adds), dels: Number(dels) }]
+      }),
+  )
   for (const file of lines(git('diff', '--name-only', mb, 'HEAD'))) {
-    if (deleted.includes(file)) continue
-    const removed = removedLines(mb, 'HEAD', file)
-    if (!removed.size) continue
-    const baseAdded = addedLines(mb, BASE, file)
-    const lost = [...removed].filter((l) => l.length > MIN_LINE && baseAdded.has(l))
+    if (deletedFiles.includes(file)) continue
+    // The base has to have moved on this file since the branch point, or there is nothing for a
+    // stale copy to undo.
+    if (!baseTouched.has(file)) continue
+    const counts = numstat.get(file)
+    if (!counts || !(counts.dels > counts.adds)) continue
+    const baseLines = new Set(
+      git('show', `${BASE}:${file}`)
+        .split('\n')
+        .map((line) => line.trim()),
+    )
+    if (!baseLines.size) continue
+    const branchAdded = addedLines(mb, 'HEAD', file)
+    const lost = [...removedLines(mb, 'HEAD', file)].filter(
+      (line) => line.length > MIN_LINE && baseLines.has(line) && !branchAdded.has(line),
+    )
     if (lost.length < MIN_LINES) continue
     const add = git('log', '-1', '--format=%H', `${mb}..${BASE}`, '--', file).trim().split('\n')[0]
     report({ kind: 'lines', squash: 'this branch, at merge', file, add, lostLines: lost.length })

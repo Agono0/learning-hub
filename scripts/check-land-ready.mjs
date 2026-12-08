@@ -524,6 +524,12 @@ function checkGenerators() {
     // `docs/curriculum/lhcf.schema.json` and `PROMPT.md` said whatever they last said. The generator
     // writes by default, so it is given `--check` by the default below (#6509).
     { label: 'curriculum docs', script: 'scripts/gen-curriculum-docs.ts', via: 'tsx' },
+    // `apps/web/tests/fixtures/undeclared-routes.json` is rendered from the route tree and nothing
+    // ran its generator: not package.json, not a workflow, not this list, so a route added or
+    // renamed without regenerating it left the fixture describing a tree that no longer exists and
+    // the tests reading it passed against the old one. It has a `--check` mode and needs no build or
+    // database: it walks the route tree and compares the fixture it would write (#6509).
+    { label: 'undeclared routes', script: 'scripts/generate-undeclared-routes.ts', via: 'tsx' },
     // Not a generator, but the same shape of drift: the map records what runs where, and a gate
     // added, dropped or re-pointed reaches main with nothing in the merge path to notice. Its default
     // mode compares and exits non-zero on a structural change; a moved gate-script hash is tolerated

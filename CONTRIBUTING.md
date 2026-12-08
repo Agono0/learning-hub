@@ -39,6 +39,21 @@ While you iterate, run the workspace and file you touched instead of the whole s
 npm run test --workspace @learning-hub/web -- tests/<file>.test.ts
 ```
 
+### On a small box (2 GB, one CPU)
+
+A box that small can run the checks and the per-file suites, not the whole build. Two things bite:
+
+- **Read `node -v` first.** The root manifest requires Node `>= 24`. A box on v22 gives results that do not mean what a CI run means, whatever the command exits with.
+- **Install in two steps.** A single `npm ci --include-workspace-root` on a 1993 MB box is non-deterministic and can die out of memory partway, leaving no `node_modules/.bin` at all. `npx` then fetches the latest release of whatever you asked for, so the toolchain you tested with is not the one in the lockfile. This pair completes:
+
+```bash
+npm ci --workspace=@learning-hub/core --include-workspace-root --ignore-scripts
+npm install --workspace=@learning-hub/web --include-workspace-root --ignore-scripts
+node_modules/.bin/vitest --version   # the lockfile's version, not a fetched one
+```
+
+A whole-project `tsc` does not fit in 2 GB: a native TypeScript 7 program over the web closure peaked at roughly 700-870 MB RSS with the rest of the box in use. Typecheck the workspace or the files you changed.
+
 `npm test` is the root script. It runs the `test` script of every workspace in one go and is the slow way
 to check one change, so use it when you need the whole set, not while you work on a file.
 
