@@ -15,6 +15,8 @@ import { apiGet } from '@/lib/transport'
 import { useConsoleWorkspace } from '@/lib/console-workspace'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import type { FlagGateReason } from '@learning-hub/core/flags/evaluate'
+import type { Translator } from '@learning-hub/core/i18n'
 import '@/ui/lane-catalogs/subsets/src-components--a16-shared-device'
 
 interface FlagRow {
@@ -22,7 +24,7 @@ interface FlagRow {
   surfaces: string[]
   rolloutPercent: number
   enabled: boolean
-  reason: string
+  reason: FlagGateReason
   source: 'snapshot' | 'last_good' | 'missing'
 }
 
@@ -30,6 +32,32 @@ interface FlagsPayload {
   reachable: boolean
   workspaceId: string
   flags: FlagRow[]
+}
+
+/**
+ * The gate's answer as one line. The route names the code and, for a rollout, the two numbers the
+ * answer is about; this panel is the only place that words it, so the line follows the reader.
+ *
+ * Every branch is a literal `t()` call rather than a key built from the code at render: a key
+ * assembled that way is invisible to the surface-catalog generator, and the panel would paint the
+ * dotted key name instead of a sentence.
+ */
+function reasonText(reason: FlagGateReason, t: Translator['t']): string {
+  switch (reason.code) {
+    case 'noSnapshot':
+      return t('capacity.featureFlags.reason.noSnapshot')
+    case 'notInSnapshot':
+      return t('capacity.featureFlags.reason.notInSnapshot')
+    case 'offForEveryone':
+      return t('capacity.featureFlags.reason.offForEveryone')
+    case 'onForEveryone':
+      return t('capacity.featureFlags.reason.onForEveryone')
+    case 'rollout':
+      return t('capacity.featureFlags.reason.rollout', {
+        bucket: reason.bucket,
+        percent: reason.percent,
+      })
+  }
 }
 
 export function CapacityFeatureFlags() {
@@ -71,7 +99,7 @@ export function CapacityFeatureFlags() {
                 <Badge tone={flag.enabled ? 'success' : 'neutral'}>
                   {flag.enabled ? t('capacity.featureFlags.on') : t('capacity.featureFlags.off')}
                 </Badge>
-                <span className="text-secondary">{flag.reason}</span>
+                <span className="text-secondary">{reasonText(flag.reason, t)}</span>
               </span>
             </li>
           ))}

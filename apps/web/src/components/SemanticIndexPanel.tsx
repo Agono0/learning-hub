@@ -147,7 +147,7 @@ export function SemanticIndexPanel() {
                 key={k.kind}
                 className={`rounded-full px-2 py-0.5 text-11 ${
                   k.indexed >= k.total
-                    ? 'bg-emerald-600/10 text-status-success-text dark:text-status-success-text'
+                    ? 'bg-emerald-600/10 text-status-success-text'
                     : 'bg-neutral-200/70 text-neutral-600 dark:bg-(--hub-border) dark:text-faint'
                 }`}
                 title={t('semantic.indexed', { indexed: k.indexed, total: k.total })}

@@ -61,13 +61,11 @@ import { apiSend } from '@/lib/transport'
 import { writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { SavedMixes } from './SavedMixes'
+import { soundFamilyOrder } from './sound-family-order'
 import { accepted } from '@learning-hub/core/audio/layering/layer-switch'
 import './ambient-lane-catalogs'
 
 const STORAGE_KEY = 'ambient.mixer.v1'
-
-/** Families render as picker groups in this order. */
-const FAMILY_ORDER: SoundFamily[] = ['noise', 'weather', 'place', 'tonal']
 
 /** Restores the saved mixer, tolerating corrupt or stale payloads. */
 function loadMixer(): MixerState {
@@ -221,9 +219,11 @@ export function MixerPanel({ className = '' }: { className?: string }) {
   const volumePercent = (v: number) =>
     `${formatNumber(Math.round(v * 100), locale, undefined, currentNumerals())}%`
 
+  const familyOrder = useMemo(() => soundFamilyOrder(SOUND_GENERATORS), [])
+
   const generatorsByFamily = useMemo(() => {
     const grouped = new Map<SoundFamily, typeof SOUND_GENERATORS>()
-    for (const family of FAMILY_ORDER) {
+    for (const family of familyOrder) {
       grouped.set(
         family,
         SOUND_GENERATORS.filter((g) => g.family === family),
@@ -249,7 +249,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
             {t('audio.mixer.title')}
           </span>
           {activeCount > 0 && (
-            <span className="inline-flex items-center rounded bg-emerald-100 px-1.5 py-0.5 text-10 font-medium text-emerald-800 dark:bg-emerald-950/60 dark:text-status-success-text">
+            <span className="inline-flex items-center rounded bg-emerald-100 px-1.5 py-0.5 text-10 font-medium text-status-success-text dark:bg-emerald-950/60">
               <bdi dir="ltr">
                 {formatNumber(activeCount, locale, undefined, currentNumerals())}/
                 {formatNumber(MIXER_LIMITS.maxChannels, locale, undefined, currentNumerals())}
@@ -337,7 +337,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
       <p className="text-11 text-tertiary">{t('audio.volume.limitNote')}</p>
 
       {tonalLowered && (
-        <p className="mb-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-11 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+        <p className="mb-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-11 text-status-warning-text dark:bg-amber-950/40 dark:text-amber-300">
           {t('audio.mixer.loweredForTonal')}
         </p>
       )}
@@ -444,7 +444,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
 
       {/* 9th-channel choice: which playing sound should be replaced. */}
       {pendingAdd && (
-        <div className="mb-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-11 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
+        <div className="mb-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-11 text-status-warning-text dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
           <p className="mb-1.5">
             {t('audio.mixer.replacePrompt', {
               max: MIXER_LIMITS.maxChannels,
@@ -469,7 +469,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                   )
                   setPendingAdd(null)
                 }}
-                className="rounded bg-white px-2 py-0.5 h-6 [@media(pointer:coarse)]:min-h-11 text-amber-900 shadow-sm hover:bg-amber-100 dark:bg-neutral-800 dark:text-amber-200"
+                className="rounded bg-white px-2 py-0.5 h-6 [@media(pointer:coarse)]:min-h-11 text-status-warning-text shadow-sm hover:bg-amber-100 dark:bg-neutral-800 dark:text-amber-200"
               >
                 {t(SOUND_GENERATORS.find((g) => g.id === c.sound)?.nameKey ?? c.sound)}
               </button>
@@ -493,7 +493,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
           {t('audio.mixer.addSound')}
         </summary>
         <div className="mt-2 space-y-2">
-          {FAMILY_ORDER.map((family) => (
+          {familyOrder.map((family) => (
             <div key={family}>
               <p className="mb-1 text-10 font-semibold uppercase tracking-wider text-faint">
                 {t(`audio.family.${family}`)}
@@ -510,7 +510,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                       title={t(generator.descriptionKey)}
                       className={`rounded-lg px-2.5 py-1.5 text-start text-xs transition-colors ${
                         used
-                          ? 'cursor-default bg-emerald-500/10 font-medium text-emerald-700 dark:text-emerald-300'
+                          ? 'cursor-default bg-emerald-500/10 font-medium text-status-success-text'
                           : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-secondary dark:hover:bg-neutral-700'
                       }`}
                     >

@@ -63,7 +63,7 @@ export function DatabaseDanglingRepair({
     return (
       <button
         type="button"
-        className="ms-1 rounded border border-amber-300 px-1.5 text-xs text-amber-900"
+        className="ms-1 rounded border border-amber-300 px-1.5 text-xs text-status-warning-text"
         onClick={() => setOpen(true)}
       >
         {t('database.relation.repair')}
@@ -91,7 +91,7 @@ export function DatabaseDanglingRepair({
         </div>
       ))}
       {error && (
-        <p role="alert" className="text-rose-700 dark:text-rose-300">
+        <p role="alert" className="text-danger-text">
           {error}
         </p>
       )}

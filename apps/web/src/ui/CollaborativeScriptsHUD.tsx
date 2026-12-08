@@ -27,7 +27,7 @@ const MATURITY_CONFIG: Record<
 > = {
   dialectical_synthesizer: {
     label: 's54.collab.band-synthesizer',
-    tone: 'bg-emerald-500/15 text-emerald-800 dark:text-status-success-text border-emerald-500/30',
+    tone: 'bg-emerald-500/15 text-status-success-text border-emerald-500/30',
     description: 's54.collab.band-synthesizer-desc',
   },
   transactive_critic: {
@@ -37,7 +37,7 @@ const MATURITY_CONFIG: Record<
   },
   cumulative_agreer: {
     label: 's54.collab.band-agreer',
-    tone: 'bg-amber-500/15 text-amber-800 dark:text-status-warning-text border-amber-500/30',
+    tone: 'bg-amber-500/15 text-status-warning-text border-amber-500/30',
     description: 's54.collab.band-agreer-desc',
   },
   parallel_individualist: {
@@ -177,14 +177,14 @@ export function CollaborativeScriptsHUD({
                   className="rounded border border-emerald-500/20 bg-emerald-500/10 p-2.5 flex items-start gap-2"
                 >
                   <CheckCircle2 className="h-4 w-4 text-status-success-text shrink-0 mt-0.5" />
-                  <span className="text-xs font-medium text-emerald-800 dark:text-status-success-text">
+                  <span className="text-xs font-medium text-status-success-text">
                     {inv}
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="rounded border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2">
+            <div className="rounded border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-status-warning-text flex items-start gap-2">
               <AlertTriangle className="h-4 w-4 text-status-warning-text shrink-0 mt-0.5" />
               <span>{t('s54.collab.no-invariant')}</span>
             </div>

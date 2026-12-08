@@ -15,6 +15,7 @@
 import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
+import { requireScanned } from './lib/require-scanned.mjs'
 
 const OPEN = /^<{7}(?: .*)?$/
 const SEP = /^={7}$/
@@ -54,8 +55,10 @@ export function trackedFiles(cwd = process.cwd()) {
     let text
     try {
       text = readFileSync(`${cwd}/${path}`, 'utf8')
-    } catch {
-      continue
+    } catch (err) {
+      // A file that cannot be read is not a binary file: the NUL-byte skip below is the binary
+      // exclusion, and this catch used to do its job for it. Skipping here hides a marker.
+      throw new Error(`check-conflict-markers: could not read ${path}: ${err.message}`)
     }
     if (text.includes('\0')) continue
     files.push({ path, text })
@@ -64,7 +67,10 @@ export function trackedFiles(cwd = process.cwd()) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const problems = findMarkers(trackedFiles())
+  const tracked = trackedFiles()
+  // An empty `git ls-files` used to print "0 in tracked files" and pass.
+  requireScanned({ label: 'check:conflict-markers', roots: ['git ls-files'], found: tracked.length })
+  const problems = findMarkers(tracked)
   if (problems.length === 0) {
     console.log('conflict markers: 0 in tracked files')
   } else {

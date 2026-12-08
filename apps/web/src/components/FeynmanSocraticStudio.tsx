@@ -38,7 +38,21 @@ import { MathText } from '@/ui/MathText'
 // The lane this studio paints, not the shared registry: `@/components/shared-lane-catalogs` registers
 // ninety lanes at module scope, and every key in this file is `s4m.feynman.*` in `s4-ar-studios`.
 // `@/ui/lane-catalogs/s4-ar-studios` is the one-lane module, the shape InterleavingStudio uses.
+import type { Translator } from '@learning-hub/core/i18n'
 import '@/ui/lane-catalogs/s4-ar-studios'
+
+/**
+ * The gap card's reason, in the reader's words. `FeynmanExplanationCard` is the field's other reader
+ * and carries the same two branches: both surfaces word it, and neither one can be fixed alone.
+ */
+function gapReasonText(reason: GapCardCandidate['reason'], t: Translator['t']): string {
+  switch (reason) {
+    case 'jargonBust':
+      return t('s4m.feynman.reason.jargonBust')
+    case 'causalDepth':
+      return t('s4m.feynman.reason.causalDepth')
+  }
+}
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface FeynmanSocraticStudioProps {
@@ -210,7 +224,7 @@ export function FeynmanSocraticStudio({
       {/* Studio Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-100 dark:border-neutral-800">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-status-warning-text dark:text-status-warning-text border border-amber-500/20">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-status-warning-text border border-amber-500/20">
             <GraduationCap className="h-5 w-5" />
           </div>
           <div>
@@ -362,7 +376,7 @@ export function FeynmanSocraticStudio({
             className={cx(
               'mt-1 text-xl font-mono font-bold',
               report.fleschKincaidGradeLevel <= audienceCfg.maxGrade
-                ? 'text-status-success-text dark:text-status-success-text'
+                ? 'text-status-success-text'
                 : 'text-status-warning-text',
             )}
           >
@@ -410,12 +424,12 @@ export function FeynmanSocraticStudio({
       {/* Jargon Highlighter Strip */}
       {report.jargonTerms.length > 0 && (
         <div className="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-amber-900 dark:text-amber-200">
+          <div className="flex items-center justify-between text-xs font-semibold text-status-warning-text">
             <span className="flex items-center gap-1.5">
               <AlertCircle className="h-4 w-4 text-status-warning-text" />
               {t('s4m.feynman.jargon.title', { count: report.jargonTerms.length })}
             </span>
-            <span className="text-11 font-mono text-status-warning-text dark:text-status-warning-text">
+            <span className="text-11 font-mono text-status-warning-text">
               {t('s4m.feynman.jargon.density', { percent: report.jargonDensity })}
             </span>
           </div>
@@ -423,7 +437,7 @@ export function FeynmanSocraticStudio({
             {report.jargonTerms.map((term) => (
               <span
                 key={term}
-                className="panel-inset px-2 py-0.5 text-xs font-mono font-medium text-amber-800 dark:text-status-warning-text border-amber-300 dark:border-amber-800 shadow-2xs"
+                className="panel-inset px-2 py-0.5 text-xs font-mono font-medium text-status-warning-text border-amber-300 dark:border-amber-800 shadow-2xs"
               >
                 {term}
               </span>
@@ -495,7 +509,7 @@ export function FeynmanSocraticStudio({
               {decksError ? (
                 <span
                   role="alert"
-                  className="flex flex-wrap items-center gap-2 text-11 text-rose-600 dark:text-rose-400"
+                  className="flex flex-wrap items-center gap-2 text-11 text-danger-text"
                 >
                   {t('s4m.feynman.gaps.deckError')}
                   <button
@@ -544,7 +558,7 @@ export function FeynmanSocraticStudio({
                     <div className="text-11 font-semibold text-faint flex items-center justify-between">
                       <span>{t('s4m.feynman.card.front')}</span>
                       <span className="text-10 text-status-warning-text italic font-normal">
-                        {card.reason}
+                        {gapReasonText(card.reason, t)}
                       </span>
                     </div>
                     <div className="text-xs font-medium text-neutral-900 dark:text-neutral-100">
@@ -574,7 +588,7 @@ export function FeynmanSocraticStudio({
                       disabled={isSaved || isSaving}
                       className={`px-2.5 py-1 text-xs font-medium rounded-lg flex items-center gap-1 transition ${
                         isSaved
-                          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-status-success-text dark:text-status-success-text border border-emerald-300 dark:border-emerald-800'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-status-success-text border border-emerald-300 dark:border-emerald-800'
                           : 'bg-white dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-600 hover:border-amber-500'
                       } h-6 [@media(pointer:coarse)]:min-h-11`}
                     >

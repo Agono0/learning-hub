@@ -213,6 +213,9 @@ for (const studio of studios) {
 
     const numbers = await page.evaluate(PROBE)
     const file = path.join(out, `sweep-${studio}-${theme}-${width}.png`)
+    // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+    // the font load is the right family at the wrong weight, which looks entirely right.
+    await page.evaluate(() => document.fonts.ready)
     await page.screenshot({ path: file, fullPage: true })
 
     const before = numbers.pairs.filter((p) => p.side === 'before')

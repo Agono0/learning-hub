@@ -207,7 +207,7 @@ export function NoteGraphView() {
             type="button"
             onClick={() => setMode('workspace')}
             aria-pressed={mode === 'workspace'}
-            className={`rounded-full px-3 py-1 text-sm ${mode === 'workspace' ? 'bg-blue-600 text-white' : 'border border-gray-300 dark:border-gray-700'}`}
+            className={`rounded-full px-3 py-1 text-sm ${mode === 'workspace' ? 'bg-blue-600 text-white' : 'border border-neutral-300 dark:border-neutral-700'}`}
           >
             {t('note-graph.mode.workspace')}
           </button>
@@ -215,7 +215,7 @@ export function NoteGraphView() {
             type="button"
             onClick={() => setMode('local')}
             aria-pressed={mode === 'local'}
-            className={`rounded-full px-3 py-1 text-sm ${mode === 'local' ? 'bg-blue-600 text-white' : 'border border-gray-300 dark:border-gray-700'}`}
+            className={`rounded-full px-3 py-1 text-sm ${mode === 'local' ? 'bg-blue-600 text-white' : 'border border-neutral-300 dark:border-neutral-700'}`}
           >
             {t('note-graph.mode.local')}
           </button>
@@ -223,7 +223,7 @@ export function NoteGraphView() {
         {/* The history of this graph: reachable from the graph itself, not only by its address. */}
         <Link
           href="/notes/graph/history"
-          className="rounded-full border border-gray-300 px-3 py-1 text-sm dark:border-gray-700"
+          className="rounded-full border border-neutral-300 px-3 py-1 text-sm dark:border-neutral-700"
         >
           {t('note-graph.history')}
         </Link>
@@ -252,7 +252,7 @@ export function NoteGraphView() {
         )}
       </div>
       {failed && (
-        <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-rose-600">
+        <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-danger-text">
           {t('graph.failed')}
           <button
             type="button"
@@ -270,7 +270,7 @@ export function NoteGraphView() {
 
       {/* The controls cluster: filter, groups and display (KNW-360/361/365). */}
       {mode === 'workspace' && graph && graph.nodes.length > 0 && (
-        <details className="mt-3 rounded border border-gray-300 p-3 text-sm dark:border-gray-700">
+        <details className="mt-3 rounded border border-neutral-300 p-3 text-sm dark:border-neutral-700">
           <summary className="cursor-pointer font-medium">{t('graph.filter.title')}</summary>
           <div className="mt-3 flex flex-col gap-4">
             <FilterPanel
@@ -302,7 +302,7 @@ export function NoteGraphView() {
               <select
                 value={localFocus}
                 onChange={(e) => setFocusPageId(e.target.value)}
-                className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-700"
+                className="rounded border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-700"
               >
                 {graph.nodes.map((n) => (
                   <option key={n.id} value={n.id}>

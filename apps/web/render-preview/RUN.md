@@ -140,7 +140,30 @@ works. `node render-preview/shoot.mjs --preset <name>` is the equivalent invocat
 | `measure-contrast.cjs`     | `contrast`       | the contrast of two labels on the admin page         |
 | — (missing until RV-10)    | `schedule`       | `/schedule` and its overdue "Move to today" pill     |
 
-`shoot-focus-plan.cjs` is not ported: section 2 owns the focus-plan entry and shell.
+`shoot-focus-plan.cjs` is not ported: section 2 owns the focus-plan entry and shell. It is one of the seven runners below.
+
+### Runners that are not presets
+
+Seven `shoot-*.cjs` runners have no preset: they were written after RV-10, or they cover a surface
+the port table does not reach. Each one sets its own viewport, so a frame from any of them can be
+compared against a width the app ships to, and each stays a `.cjs` because `RUN.md` and
+`docs/renders` name its path. `node render-preview/shoot.mjs --list` is the list of what is ported;
+this is the list of what is not.
+
+| runner                      | widths             | what it photographs                                                  | why it is not a preset                                      |
+| --------------------------- | ------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `shoot-focus-plan.cjs`      | 1280, 360          | the focus-plan entry, ar and en                                      | section 2 owns that entry and shell                         |
+| `shoot-operator.cjs`        | 1280, 360          | the operator areas harness, light and dark, en and ar                | its own entry, fixtures and bundle (see above)              |
+| `shoot-reading-parts.cjs`   | 360, 1280          | the empty states and the highlight legend, both languages and modes  | it fails the run on the words it reads back, not the pixels |
+| `shoot-s5-rv5a.cjs`         | 360, 1280          | the reader find-in-document panel: a query, the list, the second hit | needs `s5-rv5a-search-bundle.js` built first                |
+| `shoot-settings-drawer.cjs` | 390, 667x375, 1280 | the settings drawer inside the real shell                            | the drawer is a phone surface, see below                    |
+| `shoot-shortcut-sheet.cjs`  | 360, 1280          | the shortcut sheet in the tab, desktop and phone shells              | three shells in one run, with an overflow check at 360      |
+| `shoot-wlc.cjs`             | 360, 1280          | the first-reading surface with the stored choice applied             | needs `wlc-bundle.js`, and checks the choice wrote through  |
+
+`shoot-settings-drawer.cjs` does not shoot 360 on purpose: the drawer is a phone-only surface
+(`md:hidden`), so it is photographed at 390 and at 667x375 in landscape, and the 1280 frame is a
+negative control that asserts no dialog mounts at that width. That frame is evidence for the rule,
+not a layout shot.
 
 ### A stub is a claim about the app
 
@@ -334,12 +357,21 @@ Arabic page.
 
 ## Arabic face
 
-`build-css.mjs` fetches IBM Plex Sans Arabic (400 to 700) into the git-ignored `fonts/` and declares it in
-`panel.css` together with `--font-arabic` and `--font-body`, so every shell shoots Arabic in the app's real
-face. No font file is committed; the app gets the face from `next/font` at its own build. Offline it warns
-and Arabic falls back to a system face, which under-reports overflow. Check a shot with
-`document.fonts` (the four `IBM Plex Sans Arabic` weights should read `loaded`). Same mechanism as
-section 6 (`87e025b6`).
+`build-css.mjs` declares the five faces `app/layout.tsx` asks `next/font` for, reading the woff2 files out of
+`fonts/` and defining `--font-heading`, `--font-body`, `--font-serif`, `--font-arabic` and
+`--font-arabic-naskh` on `:root`, so every shell shoots in the app's real type instead of a fallback stack.
+
+**All sixteen weights and their five licences are committed under `render-preview/fonts/` (SIL OFL 1.1 each,
+checked per face).** They used to be fetched from a CDN at build time; that fetch is gone, so a build needs
+no network. A missing face now **fails the build** and names the files it wants. That is deliberate: a build
+that silently substituted a system stack produced frames that looked entirely correct and were the wrong
+type, and nothing in the frame said so. When you know you are taking a fallback frame, ask for it:
+`node build-css.mjs --allow-missing-fonts` (or `node build.mjs --allow-missing-fonts`), and the frame's
+`documentElement.dataset.fonts` will read `fallback:<faces>` rather than `real`.
+
+Shoot scripts wait on `document.fonts.ready` immediately before every screenshot, so a frame is never taken
+while a face is still loading - the right family at the wrong weight is the same silent-fallback shape one
+layer down. Check a shot with `document.fonts` if in doubt. Same mechanism as section 6 (`87e025b6`).
 
 ### The reader's find-in-document panel (S5-RV5A)
 

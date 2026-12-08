@@ -39,11 +39,11 @@ export default function CognitiveLoadPage() {
               <Cpu className="h-3.5 w-3.5" />
               <span>{t('s4.el.cognitiveLoad.badge.sweller')}</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-status-success-text">
               <Flame className="h-3.5 w-3.5" />
               <span>{t('s4.el.cognitiveLoad.badge.flow')}</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-600 dark:text-amber-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-bold text-status-warning-text">
               <Activity className="h-3.5 w-3.5" />
               <span>{t('s4.el.cognitiveLoad.badge.paas')}</span>
             </span>

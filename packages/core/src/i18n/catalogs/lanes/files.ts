@@ -312,6 +312,7 @@ import { en as en_s6j_product_areas } from './s6j-product-areas'
 import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
 import { en as en_s6m_inbox } from './s6m-inbox'
 import { en as en_settings_pause_precheck } from './settings-pause-precheck'
+import { en as en_settings_updates } from './settings-updates'
 import { en as en_share_recipient_pages_S52 } from './share-recipient-pages-S52'
 import { en as en_skill_graph } from './skill-graph'
 import { en as en_sync_queue } from './sync-queue'
@@ -643,6 +644,7 @@ import { ar as ar_s6j_product_areas } from './s6j-product-areas.ar'
 import { ar as ar_s6l_billing_snapshot } from './s6l-billing-snapshot.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
 import { ar as ar_settings_pause_precheck } from './settings-pause-precheck.ar'
+import { ar as ar_settings_updates } from './settings-updates.ar'
 import { ar as ar_share_recipient_pages_S52 } from './share-recipient-pages-S52.ar'
 import { ar as ar_skill_graph } from './skill-graph.ar'
 import { ar as ar_sync_queue } from './sync-queue.ar'
@@ -989,6 +991,7 @@ export const LANE_FILES: Record<
     en: en_share_recipient_pages_S52,
     ar: ar_share_recipient_pages_S52,
   },
+  'settings-updates': { en: en_settings_updates, ar: ar_settings_updates },
   'skill-graph': { en: en_skill_graph, ar: ar_skill_graph },
   'sync-queue': { en: en_sync_queue, ar: ar_sync_queue },
   't1-schedule-page': { en: en_t1_schedule_page, ar: ar_t1_schedule_page },

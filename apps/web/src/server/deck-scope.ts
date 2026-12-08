@@ -7,12 +7,13 @@
  * where the principal is known, and it refuses by code rather than by pretending the deck does not
  * exist - a caller in the wrong workspace and a caller naming a deleted deck are different mistakes.
  */
-import { eq, isNull } from 'drizzle-orm'
+import { eq, isNull, or } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { ApiError } from '@/lib/api'
 import { requireSeat, requireWorkspaceMember, type Principal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
+import { LOCAL_WORKSPACE_ID, isInstallScope } from '@learning-hub/db/repos/plans-usage'
 
 /**
  * The decks that belong to the caller's workspace, for a lookup by name or for "the first deck".
@@ -20,7 +21,9 @@ import { writeScope } from '@/server/write-scope'
  * `eq(column, null)` would compile and never match, which is the quiet way to lose a row.
  */
 export function sameDeckWorkspace(workspaceId: string | null) {
-  return workspaceId === null ? isNull(decks.workspaceId) : eq(decks.workspaceId, workspaceId)
+  return isInstallScope(workspaceId)
+    ? or(isNull(decks.workspaceId), eq(decks.workspaceId, LOCAL_WORKSPACE_ID))
+    : eq(decks.workspaceId, workspaceId)
 }
 
 /**
@@ -35,23 +38,12 @@ export function inCallerWorkspace(
   column: Parameters<typeof isNull>[0],
   workspaceId: string | null,
 ) {
-  return workspaceId === null ? isNull(column) : eq(column, workspaceId)
-}
-
-export function requireDeckInWorkspace(deckId: number, workspaceId: string | null): void {
-  const deck = db
-    .select({ workspaceId: decks.workspaceId })
-    .from(decks)
-    .where(eq(decks.id, deckId))
-    .get()
-  if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
-  if (deck.workspaceId !== workspaceId)
-    throw new ApiError(
-      403,
-      'That deck is not in this workspace',
-      undefined,
-      'deck_not_in_workspace',
-    )
+  // The install's own scope answers to two spellings while the backfill is pending: `null`, and the
+  // `'local'` sentinel the reading and exam families still write. Matching only one of them loses
+  // every row written in the other, so the install arm matches both (#8304).
+  return isInstallScope(workspaceId)
+    ? or(isNull(column), eq(column, LOCAL_WORKSPACE_ID))
+    : eq(column, workspaceId)
 }
 
 /**
@@ -99,10 +91,12 @@ export function requireDeckRowInCallerWorkspace(
 /**
  * A deck named by its own id, checked against the caller's SCOPE rather than their workspace label.
  *
- * `requireDeckInWorkspace(deckId, principal.workspaceId)` compares the deck's workspace to the label
- * the session was minted with. That refuses an API key pinned elsewhere, which is most of the
- * traffic, and it does not ask for a seat: a session whose workspace label outlived the member row
- * that made it a seat still matched its own label and reached the deck (#7625). This reads the
+ * The helper this replaced compared the deck's workspace to the label the session was minted with,
+ * and it is deleted rather than left beside this one: it encoded the comparison #8299 removed, and a
+ * function with the right name and the wrong comparison is how that 404 comes back. That comparison
+ * refused an API key pinned elsewhere, which is most of the traffic, and it did not ask for a seat:
+ * a session whose workspace label outlived the member row that made it a seat still matched its own
+ * label and reached the deck (#7625). This reads the
  * deck's workspace and hands it to {@link requireDeckRowInCallerWorkspace}, which compares against
  * `writeScope(principal).workspaceId` and then calls `requireSeat` - so the answer is the seat's.
  *
@@ -158,7 +152,12 @@ export function requireCardInWorkspace(cardId: number, workspaceId: string | nul
     .innerJoin(decks, eq(cards.deckId, decks.id))
     .where(eq(cards.id, cardId))
     .get()
-  if (!row || row.workspaceId !== workspaceId)
+  // A card in another workspace and a card that is not there answer alike, as above. An install deck
+  // carries a null workspace and belongs to every workspace on the install (#7089), so it is admitted
+  // rather than compared: strict equality refused a pinned member the install's own content, which is
+  // the normal case broken, and this is the rule `requireCardInNamedWorkspace` and
+  // `requireDeckInReadingWorkspace` already spell (#8299).
+  if (!row || (row.workspaceId !== null && row.workspaceId !== workspaceId))
     throw new ApiError(404, 'That card does not exist', undefined, 'card_not_found')
 }
 

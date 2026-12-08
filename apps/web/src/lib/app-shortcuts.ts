@@ -229,6 +229,15 @@ export const KEYBOARD_MAP: readonly AppShortcut[] = [
     dispatch: 'listener',
   },
   {
+    id: 'database.rowPanel.keys',
+    chord: null,
+    scope: 'surface',
+    title:
+      'The row panel: Escape closes it, and alt+arrow moves to the neighbouring row it was opened from.',
+    handledIn: ['src/components/databases/RowPanel.tsx'],
+    dispatch: 'listener',
+  },
+  {
     id: 'designer.settingsPanel.tab',
     chord: null,
     scope: 'surface',

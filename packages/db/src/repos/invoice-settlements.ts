@@ -12,6 +12,10 @@
  */
 import { and, eq, sql } from 'drizzle-orm'
 import {
+  deriveInvoicePayState,
+  type InvoicePayState,
+} from '@learning-hub/core/billing/pay-state'
+import {
   decideMarkSettled,
   decideUnmark,
   reconciliationNote,
@@ -25,7 +29,10 @@ import { withTransaction } from '../transaction'
 
 type Opts = { db?: LearningHubDB; now?: string }
 
-export type InvoicePayState = 'unpaid' | 'paid' | 'hand-settled' | 'void'
+// The state is core's, not a fourth spelling of it (#8083). This file used to declare its own
+// four-member copy, which is how a credit note came to read `void` here and `unpaid` on the records
+// list for the same row.
+export type { InvoicePayState } from '@learning-hub/core/billing/pay-state'
 
 export interface InvoiceSettlementRecord {
   id: string
@@ -121,14 +128,14 @@ export function invoiceSettlementState(
   const invoice = invoiceOf(workspaceId, invoiceId, db)
   const handSettled = handSettledDays(workspaceId, { db }).has(invoiceId)
   const providerPaid = Boolean(invoice.paidAt)
-  const payState: InvoicePayState =
-    invoice.kind !== 'invoice'
-      ? 'void'
-      : providerPaid
-        ? 'paid'
-        : handSettled
-          ? 'hand-settled'
-          : 'unpaid'
+  const payState: InvoicePayState = deriveInvoicePayState({
+    kind: invoice.kind,
+    status: invoice.status,
+    paidAt: invoice.paidAt,
+    handSettled,
+    totalMinor: invoice.totalMinor,
+    creditAppliedMinor: invoice.creditAppliedMinor,
+  })
   return {
     payState,
     handSettled,

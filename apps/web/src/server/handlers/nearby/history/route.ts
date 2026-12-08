@@ -14,6 +14,7 @@ import * as syncRetentionRepo from '@learning-hub/db/repos/sync-retention'
 import * as syncSessionsRepo from '@learning-hub/db/repos/sync-sessions'
 import { readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { pruneHistoryNow } from '@/server/nearby/history-maintenance'
 import { requireOwnerPrincipal } from '../access'
 
 export const access = {
@@ -53,13 +54,13 @@ export const POST = withRoute(async (req: Request) => {
     message: 'Changing sync history requires a signed-in session',
   })
   const body = await readJson(req, bodySchema)
+  // The prune is a retention sweep, so it asks the same question the automatic one asks (#6371): a
+  // workspace under a legal hold refuses it rather than deleting. `clear` is the person asking to
+  // forget this device's history, which is their own action rather than a clock, so it is not gated.
   const result =
     body.action === 'clear'
       ? syncRetentionRepo.clearSyncHistory()
-      : (() => {
-          const pruned = syncRetentionRepo.pruneSyncHistory()
-          return { deletedEvents: pruned.events.deleted, deletedSessions: pruned.sessionsDeleted }
-        })()
+      : pruneHistoryNow({ workspaceId: principal.workspaceId })
   return Response.json({
     ok: true,
     action: body.action,

@@ -43,6 +43,9 @@ for (const route of routes)
         }
       })
       const file = `${route.replace(/\W+/g, '_').replace(/^_/, '')}-${width}-${theme}.png`
+      // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+      // the font load is the right family at the wrong weight, which looks entirely right.
+      await page.evaluate(() => document.fonts.ready)
       await page.screenshot({ path: path.join(out, file), fullPage: true })
       fs.appendFileSync(
         path.join(out, 'report.jsonl'),

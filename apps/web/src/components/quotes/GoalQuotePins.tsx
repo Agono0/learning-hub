@@ -73,7 +73,7 @@ export function GoalQuotePins({ goalId }: { goalId: number }) {
           </p>
           <button
             type="button"
-            aria-label={`Unpin quote by ${q.author}`}
+            aria-label={t('l6x.excerpts.unpinQuoteAria', { author: q.author })}
             className="shrink-0 text-faint hover:text-body [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             disabled={unpin.isPending}
             onClick={() => unpin.mutate(q.id)}

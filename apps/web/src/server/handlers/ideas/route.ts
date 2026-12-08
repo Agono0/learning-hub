@@ -19,6 +19,7 @@ import {
 } from '@learning-hub/db/repos/ideas'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = {
   public: false,
@@ -72,9 +73,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createIdeaSchema)
-  const idea = createIdea({
+  const idea = createIdea(writeScope(principal), {
     title: body.title,
     content: body.content,
     tags: body.tags,

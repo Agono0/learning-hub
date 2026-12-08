@@ -14,9 +14,8 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { LocaleBootstrap } from '../src/components/LocaleBootstrap'
-import { Providers } from '@/components/Providers'
-import { AppShell } from '@/components/AppShell'
 import { AmbientAura } from '@/components/ui/card-aura'
 import CoursesPage from '../app/courses/page'
 import '../app/courses/courses-lane-catalogs'
@@ -114,14 +113,16 @@ window.fetch = (async (input: RequestInfo | URL) => {
 document.body.className =
   'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
 
+// The route this entry stands in for, so the shell highlights it (#8002).
+setHarnessPathname('/courses')
 createRoot(document.getElementById('root') as HTMLElement).render(
-  <Providers>
+  <LayoutTree>
     <LocaleBootstrap />
     <AmbientAura />
-    <AppShell>
+    <>
       <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
         <CoursesPage />
       </div>
-    </AppShell>
-  </Providers>,
+    </>
+  </LayoutTree>,
 )

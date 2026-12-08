@@ -373,7 +373,12 @@ export function publishCourse(
 ): PublishResult {
   const db = database ?? getDb()
   const existing = db
-    .select({ language: courses.language, slug: courses.slug, spec: courses.spec })
+    .select({
+      language: courses.language,
+      slug: courses.slug,
+      spec: courses.spec,
+      workspaceId: courses.workspaceId,
+    })
     .from(courses)
     .where(eq(courses.id, courseId))
     .get()
@@ -385,9 +390,13 @@ export function publishCourse(
   // document, so a course rebuilt from rows (which states none) publishes as before.
   const declared = existing.spec?.requiresCourses ?? []
   if (declared.length > 0) {
+    // #8266: a slug is unique inside its workspace, so a declared prerequisite resolves against the
+    // slugs of the course's own scope. Against every slug in the install, a course in one workspace
+    // resolved against another workspace's course with the same name.
     const knownSlugs = db
       .select({ slug: courses.slug })
       .from(courses)
+      .where(inCurriculumWorkspace(courses.workspaceId, existing.workspaceId ?? null))
       .all()
       .map((r) => r.slug)
       .filter((slug): slug is string => Boolean(slug))

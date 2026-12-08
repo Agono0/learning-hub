@@ -233,4 +233,10 @@ export const ar: Record<string, string> = {
   'taskspanels.summary.noProject': 'من غير مشروع',
   'taskspanels.summary.taskFallback': 'مهمة رقم {id}',
   'taskspanels.summary.projectFallback': 'مشروع رقم {id}',
+  'taskspanels.bulk-skipped':
+    '{count, plural, zero {مفيش مهام اتعدلت} one {مهمة واحدة مقدرتش تتعدل} two {مهمتين مقدرتش يتعدلوا} few {# مهام مقدرتش تتعدل} many {# مهمة مقدرتش تتعدل} other {# مهمة مقدرتش تتعدل}} ({reason})',
+  'taskspanels.bulk-why-not-found': 'مش موجودة',
+  'taskspanels.bulk-why-done-wontdo': 'مهمة خلصت مش ينفع تتحط "مش هعملها"',
+  'taskspanels.bulk-why-refused': 'التغيير اترفض ({code})',
+  'taskspanels.bulk-why-failed': 'التغيير فشل',
 }

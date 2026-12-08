@@ -43,6 +43,39 @@ import { Button, Callout, ErrorSummary, TextArea, TextField, SelectField } from 
 import { MotionSurface } from '@/motion/MotionSurface'
 import { useAnnounce } from '@/ui/LiveAnnouncer'
 
+/**
+ * FFM-004 rule 5: the token a save answered with is the only handle to the answers, and it belongs
+ * on the device that saved them. Keyed by the published link, so two forms answered in one browser
+ * never hand each other a draft. Storage can throw - private mode, a blocked origin, a full quota -
+ * and every helper swallows it: a lost token costs the respondent the saved answers and never the
+ * form itself, so none of this may break the page.
+ */
+const draftKey = (linkId: string) => `lh.form-draft.${linkId}`
+
+function readStoredToken(linkId: string): string | null {
+  try {
+    return window.localStorage.getItem(draftKey(linkId))
+  } catch {
+    return null
+  }
+}
+
+function storeToken(linkId: string, token: string) {
+  try {
+    window.localStorage.setItem(draftKey(linkId), token)
+  } catch {
+    // Nothing to do: the draft still exists on the server, this device just cannot find it again.
+  }
+}
+
+function forgetStoredToken(linkId: string) {
+  try {
+    window.localStorage.removeItem(draftKey(linkId))
+  } catch {
+    // Nothing to do.
+  }
+}
+
 interface PublicForm {
   state: 'published' | 'closed' | 'scheduled'
   title: string
@@ -106,6 +139,12 @@ export function PublishedForm({
   const [remaining, setRemaining] = useState<number | null>(null)
   const [sentByClock, setSentByClock] = useState(false)
   const [spent, setSpent] = useState(false)
+  /** FFM-004: the token this device holds for this form, and the answers it read back. */
+  const [draftToken, setDraftToken] = useState<string | null>(null)
+  const [savedDraft, setSavedDraft] = useState<Answers | null>(null)
+  const [savingDraft, setSavingDraft] = useState(false)
+  const [draftNotice, setDraftNotice] = useState('')
+  const resumeAsked = useRef(false)
   const startAsked = useRef(false)
   const expiryFired = useRef(false)
   const deliverRef = useRef<(o?: { skipRequiredCheck?: boolean; byClock?: boolean }) => void>(
@@ -141,6 +180,40 @@ export function PublishedForm({
   const timed = form?.timeLimitMinutes ?? null
   const fields = useMemo(() => form?.fields ?? [], [form])
   const visible = useMemo(() => visibleFieldIds(fields, answers), [fields, answers])
+
+  /**
+   * FFM-004 rule 5: a saved draft is reachable only with the token the save answered with, and a
+   * returning respondent is offered their answers rather than having them written over what the
+   * link prefilled. A timed form never asks: the save route refuses one outright (TMF-001 rule 6),
+   * so there is nothing this device could be holding.
+   */
+  useEffect(() => {
+    if (!form || phase !== 'ready' || timed || resumeAsked.current) return
+    const token = readStoredToken(linkId)
+    if (!token) return
+    resumeAsked.current = true
+    let alive = true
+    apiSend<{ formId: string; answers: Answers; expiresAt: string }>('/api/forms/draft', 'POST', {
+      token,
+    })
+      .then((draft) => {
+        if (!alive) return
+        if (!draft.answers || Object.keys(draft.answers).length === 0) {
+          forgetStoredToken(linkId)
+          return
+        }
+        setDraftToken(token)
+        setSavedDraft(draft.answers)
+      })
+      .catch((error) => {
+        // Expired, spent or never existed: the read answers not-found, so the token goes rather
+        // than being asked for again on every visit.
+        if (error instanceof HubApiError && error.status === 404) forgetStoredToken(linkId)
+      })
+    return () => {
+      alive = false
+    }
+  }, [form, phase, timed, linkId])
 
   /** Upload every queued file, one at a time (the server rate-limits). */
   useEffect(() => {
@@ -251,6 +324,10 @@ export function PublishedForm({
       // FPF-002 rule 3: the originals, only for the comparison. Absent when the
       // link filled nothing.
       prefillOriginals: Object.keys(prefilled).length > 0 ? prefilled : undefined,
+      // FFM-004 rule 6: the submit deletes the draft this token identifies, so the row cannot
+      // outlive the response it was saved for. Without it the draft stays resumable for the whole
+      // retention window after the form has been answered.
+      draftToken: draftToken ?? undefined,
     }
     return apiSend<{
       ok: boolean
@@ -295,6 +372,11 @@ export function PublishedForm({
       // repeats it, because a response sent by the clock deserves a word.
       setSentByClock(res.submittedBy === 'timeout' || options.byClock === true)
       setPhase('sent')
+      // The submit deleted the draft (rule 6), so this device stops offering answers that are gone.
+      forgetStoredToken(linkId)
+      setDraftToken(null)
+      setSavedDraft(null)
+      setDraftNotice('')
     } catch (e) {
       if (e instanceof HubApiError && e.status === 400 && e.detail) {
         const d = e.detail as {
@@ -336,6 +418,55 @@ export function PublishedForm({
     event.preventDefault()
     void deliver()
   }
+
+  /**
+   * FFM-004 rule 5: save what is on screen without sending it. No required-field check - a draft
+   * is the half-filled form, which is the whole reason someone saves one - and the answers go
+   * through the same helper the submit uses, so a field the form hides is not saved.
+   */
+  async function saveDraft() {
+    setDraftNotice('')
+    setSavingDraft(true)
+    try {
+      const saved = await apiSend<{ saved: boolean; token: string; retentionDays: number }>(
+        `${linkBase}/draft`,
+        'POST',
+        { token: draftToken ?? undefined, answers: submitAnswers(fields, answers, visible) },
+      )
+      storeToken(linkId, saved.token)
+      setDraftToken(saved.token)
+      setDraftNotice(t.draftSaved)
+    } catch (error) {
+      if (error instanceof HubApiError && error.status === 429) setNotice(t.tooManyTries)
+      else if (error instanceof HubApiError && error.status === 409) setNotice(t.draftClosed)
+      else setNotice(t.draftSaveFailed)
+    } finally {
+      setSavingDraft(false)
+    }
+  }
+
+  /** Take the saved answers back onto the page, keeping anything the link already filled. */
+  function useSavedDraft() {
+    if (!savedDraft) return
+    const known = new Set(fields.map((f) => f.id))
+    setAnswers((prev) => {
+      const next: Answers = { ...prev }
+      for (const [id, value] of Object.entries(savedDraft))
+        if (known.has(id)) next[id] = value
+      return next
+    })
+    setSavedDraft(null)
+    setDraftNotice('')
+  }
+
+  /** Start again: the device stops holding the token, and the row expires on its own. */
+  function dropSavedDraft() {
+    forgetStoredToken(linkId)
+    setDraftToken(null)
+    setSavedDraft(null)
+    setDraftNotice('')
+  }
+
   // LNS-002 rule 9: a polite region that appears together with its own text is not reliably
   // announced, so the confirmation goes through the app-level announcer as well.
   const sentMessage = phase === 'sent' && form ? t.sentBody(form.title) : ''
@@ -473,6 +604,19 @@ export function PublishedForm({
         </MotionSurface>
       ) : null}
       <ErrorSummary errors={errors} attempt={attempt} title={t.errorsToFix(errors.length)} />
+      {savedDraft ? (
+        <Callout tone="neutral" title={t.draftFoundTitle}>
+          <p>{t.draftFoundBody}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button type="button" variant="secondary" onClick={useSavedDraft}>
+              {t.draftUse}
+            </Button>
+            <Button type="button" variant="ghost" onClick={dropSavedDraft}>
+              {t.draftDiscard}
+            </Button>
+          </div>
+        </Callout>
+      ) : null}
       <form
         onSubmit={onSubmit}
         noValidate
@@ -782,6 +926,27 @@ export function PublishedForm({
           </p>
         ) : null}
         {notice ? <Callout tone="danger">{notice}</Callout> : null}
+        {/* FFM-004: a draft is offered on a published form only. A closed form takes no save, and a
+            timed one refuses one (TMF-001 rule 6), so the control would be a promise the server
+            does not keep. */}
+        {form.state === 'published' && !timed ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              loading={savingDraft}
+              disabled={busy || spent || savingDraft}
+              onClick={() => void saveDraft()}
+            >
+              {t.draftSave}
+            </Button>
+            {draftNotice ? (
+              <p role="status" className="text-xs text-tertiary">
+                {draftNotice}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         <Button
           type="submit"
           loading={busy}

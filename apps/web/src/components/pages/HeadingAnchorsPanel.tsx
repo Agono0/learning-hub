@@ -74,7 +74,7 @@ export function HeadingAnchorsView({
           ))}
         </ul>
       )}
-      {refused > 0 && <p className="mt-2 text-xs text-amber-700">{t('anchor.refused')}</p>}
+      {refused > 0 && <p className="mt-2 text-xs text-status-warning-text">{t('anchor.refused')}</p>}
     </section>
   )
 }

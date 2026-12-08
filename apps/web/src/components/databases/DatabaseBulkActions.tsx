@@ -8,7 +8,7 @@ import { bulkDatabase, type BulkResponse } from '@/lib/databases-api'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './databases-lane-catalogs'
-import { writeFailureText } from '@/lib/write-failure'
+import { bulkRefusalText, databaseRefusalText } from '@/lib/database-refusal'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 export function DatabaseBulkActions({
@@ -56,7 +56,7 @@ export function DatabaseBulkActions({
       const result = await bulkDatabase(database.id, database.workspaceId, input)
       if (current === generation.current) setPending({ input, result })
     } catch (e) {
-      setError(writeFailureText(e, 'failure.what.change'))
+      setError(databaseRefusalText(e, 'failure.what.change', locale))
     } finally {
       setBusy(false)
     }
@@ -77,7 +77,7 @@ export function DatabaseBulkActions({
       if (result.undoToken) setUndos((ids) => [...ids, result.undoToken!].slice(-50))
       changed()
     } catch (e) {
-      setError(writeFailureText(e, 'failure.what.change'))
+      setError(databaseRefusalText(e, 'failure.what.change', locale))
       setPending(null)
     } finally {
       setBusy(false)
@@ -94,7 +94,7 @@ export function DatabaseBulkActions({
       setUndos((ids) => ids.slice(0, -1))
       changed()
     } catch (e) {
-      setError(writeFailureText(e, 'failure.what.change'))
+      setError(databaseRefusalText(e, 'failure.what.change', locale))
     } finally {
       setBusy(false)
     }
@@ -244,7 +244,7 @@ export function DatabaseBulkActions({
                         : 'database.bulk.invalid',
                   )}
                   <span className="block text-xs" dir="auto">
-                    {r.message}
+                    {bulkRefusalText(r, locale)}
                   </span>
                 </li>
               ))}
@@ -263,7 +263,7 @@ export function DatabaseBulkActions({
         </div>
       )}
       {error && (
-        <p dir="auto" role="alert" className="break-words text-sm text-rose-700 dark:text-rose-300">
+        <p dir="auto" role="alert" className="break-words text-sm text-danger-text">
           {error}
         </p>
       )}

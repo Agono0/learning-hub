@@ -52,7 +52,9 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
     if (error instanceof LinkAnnotationError)
       return Response.json(
         { error: error.code, allowed: LINK_TYPES, maxContext: MAX_LINK_CONTEXT },
-        { status: 400 },
+        // A target page that is not in this workspace answers 404, the same refusal an absent page
+        // gives, so the answer cannot be used to learn which page ids exist elsewhere.
+        { status: error.code === 'target-not-found' ? 404 : 400 },
       )
     throw error
   }

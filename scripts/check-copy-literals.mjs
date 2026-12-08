@@ -67,6 +67,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { loadTypeScript } from './lib/typescript-tool.mjs'
 import {
   buildRenderedIndex,
   fragmentHit,
@@ -141,6 +142,39 @@ export function catalogEntries(root = REPO) {
   }
   walk(dir)
   return values
+}
+
+/**
+ * Every catalog value keyed by the pair it came from, `file:key` -> text.
+ *
+ * `catalogEntries` above is keyed by the value, so two entries that share an English sentence keep
+ * only the last descriptor and the older pair disappears - and a baseline line naming the older pair
+ * then read as a key the catalog no longer has, which is a stale report for a live entry. The
+ * documented remedy for a stale line is to delete it, so a false stale is the one finding this gate
+ * must never produce. Keying on the pair cannot collide: two entries with the same sentence are two
+ * keys here, and both stay findable.
+ */
+export function catalogPairs(root = REPO) {
+  const pairs = new Map()
+  const dir = join(root, 'packages/core/src/i18n/catalogs')
+  if (!existsSync(dir)) return pairs
+  const walk = (d) => {
+    for (const name of readdirSync(d)) {
+      const p = join(d, name)
+      if (statSync(p).isDirectory()) {
+        walk(p)
+        continue
+      }
+      if (!/\.ts$/.test(name) || TEST_FILE.test(name)) continue
+      const rel = relative(root, p)
+      for (const m of readFileSync(p, 'utf8').matchAll(
+        /['"]([\w.-]+)['"]\s*:\s*(['"])((?:\\.|(?!\2)[^\\])*)\2/g,
+      ))
+        pairs.set(`${rel}:${m[1]}`, unescape(m[3]))
+    }
+  }
+  walk(dir)
+  return pairs
 }
 
 /**
@@ -305,7 +339,24 @@ export function isCopyShaped(text) {
 }
 
 /** String literals in a test file, with the line they start on. */
-export function literalsIn(src) {
+e/**
+ * Syntax errors in a source file, as `{ line, message }`.
+ *
+ * The scanner below is per line, so it cannot tell a closed string from one a bare apostrophe ended
+ * early: `describe('the page's own footnotes')` reads as the literal `the page`, which can match a
+ * catalog value and be reported as a copy decision. A file that does not parse has no literals to
+ * read, so the gate asks the compiler instead of guessing.
+ */
+export async function syntaxErrors(src, file = 'input.ts') {
+  const ts = await loadTypeScript()
+  const source = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  return (source.parseDiagnostics ?? []).map((d) => {
+    const { line } = source.getLineAndCharacterOfPosition(d.start)
+    return { line: line + 1, message: ts.flattenDiagnosticMessageText(d.messageText, ' ') }
+  })
+}
+
+xport function literalsIn(src) {
   const out = []
   const stripped = stripComments(src)
   stripped.split('\n').forEach((line, i) => {
@@ -533,7 +584,7 @@ export function newFindings(file, src, catalogs, baseline, lines, rendered) {
  * failed on that would be red on every branch that touched the file. The new-finding scan is diff-scoped
  * on purpose, but slack has no diff to hide in, so this walks every file the baseline names.
  */
-export function staleEntries(baseline, catalogs, root = REPO, rendered) {
+export function staleEntries(baseline, catalogs, root = REPO, rendered, pairs = catalogPairs(root)) {
   const byFile = new Map()
   const byCatalogKey = new Map()
   for (const [text, v] of catalogs)
@@ -559,7 +610,10 @@ export function staleEntries(baseline, catalogs, root = REPO, rendered) {
       const left = entry.slice(0, lastBar)
       const testFile = entry.slice(lastBar + 1)
       const colon = left.indexOf(':')
-      const text = colon === -1 ? undefined : byCatalogKey.get(left)
+      // The pair map first: it is the only lookup that survives two catalog entries sharing one
+      // English sentence. `byCatalogKey` stays as the fallback so a caller that hands in its own
+      // value-keyed map (the tests do) keeps the behaviour it was written against.
+      const text = colon === -1 ? undefined : (pairs.get(left) ?? byCatalogKey.get(left))
       const matchers = rendered?.byPair.get(left) ?? []
       if (text === undefined && matchers.length === 0) {
         out.push(entry)
@@ -677,6 +731,23 @@ async function main(argv) {
         'copy-literals: 0 changed test files, so this run says nothing about the tree; the baseline check below still covers it',
       )
     }
+  }
+
+  // A file that does not parse is not a copy finding. Before anything is read for literals, ask the
+  // compiler whether each changed file parses; if one does not, nothing here has been measured, and
+  // the run says so with exit 2 rather than reporting a fragment of a broken string as copy.
+  const broken = []
+  for (const f of files) {
+    const errors = await syntaxErrors(readFileSync(join(REPO, f), 'utf8'), f)
+    if (errors.length > 0) broken.push({ file: f, errors })
+  }
+  if (broken.length > 0) {
+    for (const { file, errors } of broken)
+      for (const e of errors) console.error(`${file}:${e.line}: does not parse - ${e.message}`)
+    console.error(
+      `copy-literals: ${broken.length} changed file(s) do not parse, so no literal was compared. Fix the syntax and run again.`,
+    )
+    return 2
   }
 
   const findings = files.flatMap((f) =>

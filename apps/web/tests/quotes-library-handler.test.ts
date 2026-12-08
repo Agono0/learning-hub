@@ -122,7 +122,7 @@ describe('PUT and DELETE /api/quotes/[id]', () => {
   it('deletes a user quote together with its goal pins and featured id', async () => {
     const created = await quotes.POST(req('POST', { text: 'Delete me', author: 'Goner' }))
     const { quote } = (await created.json()) as { quote: { id: number } }
-    const goal = db.createGoal({ wish: 'A goal', quoteId: quote.id })
+    const goal = db.createGoal(db.INSTALL_CONTENT_SCOPE, { wish: 'A goal', quoteId: quote.id })
     db.linkGoalQuote(goal.id, quote.id)
     expect((await item.DELETE(req('DELETE'), params(quote.id))).status).toBe(200)
     expect(db.getQuote(quote.id)).toBeNull()
@@ -136,7 +136,7 @@ describe('goal quote pins', () => {
   it('pins, lists, ignores a repeat pin, and unpins', async () => {
     const a = db.createQuote({ text: 'Pin quote one', author: 'Pinner' })
     const b = db.createQuote({ text: 'Pin quote two', author: 'Pinner' })
-    const goal = db.createGoal({ wish: 'Pinned goal' })
+    const goal = db.createGoal(db.INSTALL_CONTENT_SCOPE, { wish: 'Pinned goal' })
     const url = `http://localhost/api/goals/${goal.id}/quotes`
     expect((await pins.POST(req('POST', { quoteId: a.id }, url), params(goal.id))).status).toBe(201)
     await pins.POST(req('POST', { quoteId: a.id }, url), params(goal.id))
@@ -152,7 +152,7 @@ describe('goal quote pins', () => {
   })
 
   it('answers 404 for an unknown goal or quote', async () => {
-    const goal = db.createGoal({ wish: 'Another goal' })
+    const goal = db.createGoal(db.INSTALL_CONTENT_SCOPE, { wish: 'Another goal' })
     expect((await pins.GET(req('GET'), params(987654))).status).toBe(404)
     expect((await pins.POST(req('POST', { quoteId: 987654 }), params(goal.id))).status).toBe(404)
   })

@@ -36,6 +36,9 @@ for (const lang of ['en', 'ar']) {
     }
   })
   console.log(`[${lang}]`, JSON.stringify(m))
+  // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+  // the font load is the right family at the wrong weight, which looks entirely right.
+  await page.evaluate(() => document.fonts.ready)
   await page.screenshot({ path: `${out}/tasks-360-${lang}.png`, fullPage: true })
   await ctx.close()
 }

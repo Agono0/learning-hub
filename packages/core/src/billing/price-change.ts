@@ -4,9 +4,23 @@
  * A price rise applies only after a stated notice period and never reprices the current period: the first
  * affected renewal is the first one at or after announcement plus the period. A drop applies at the next
  * renewal. New subscriptions see the new price from the announcement. Pure; it holds no prices (PLN-005).
+ *
+ * Where this is read from. An announcement is a row (`price_change_announcements`, migration 802) that
+ * states its own before and after; that row is not a price book, and nothing here looks a price up.
+ * {@link priceForCharge} has no renewal writer to serve: nothing in this tree charges a renewal. Its
+ * readers are the billing screen's cost-on-a-date line, which asks what a renewal on the next renewal
+ * date would pay, and that future writer. An uncalled function with a stated reason and a named future
+ * reader is a queue entry; the same function without one is dead code.
  */
 
-/** Days of notice before a rise applies. Proposal: the spec marks the exact length [unverified]. */
+/**
+ * Days of notice before a rise applies.
+ *
+ * 30 is the number the product states, and it is the only place it is stated: the length is a legal
+ * question about the notice a price change must give, not something this module can establish, and it
+ * must be confirmed against the actual requirement before the first price change ships. Keeping it
+ * named here means the confirmation changes one line rather than every call site.
+ */
 export const PRICE_NOTICE_DAYS = 30
 
 export interface PriceChange {

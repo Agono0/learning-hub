@@ -1,7 +1,7 @@
 /** S39 (all /settings/* routes since the shared layout work) with populated stub answers, in English or Arabic (?lang=ar). */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { ToastProvider } from '@/ui/Toast'
 import About from '../app/settings/about/page'
 import Account from '../app/settings/account/page'
@@ -76,10 +76,10 @@ document.documentElement.lang = ar ? 'ar' : 'en'
 document.documentElement.dir = ar ? 'rtl' : 'ltr'
 // The app loads the Arabic chunk on demand (LocaleBootstrap); do the same before the first paint.
 void (ar ? ensureCatalog('ar') : Promise.resolve(true)).then(() =>
+  // The route this entry stands in for, so the shell highlights it (#8002).
+  setHarnessPathname('/settings/about') &&
   createRoot(document.getElementById('root') as HTMLElement).render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
+    <LayoutTree>
       <ToastProvider>
         <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
           <SettingsColumn>
@@ -87,6 +87,6 @@ void (ar ? ensureCatalog('ar') : Promise.resolve(true)).then(() =>
           </SettingsColumn>
         </div>
       </ToastProvider>
-    </QueryClientProvider>,
+    </LayoutTree>,
   ),
 )

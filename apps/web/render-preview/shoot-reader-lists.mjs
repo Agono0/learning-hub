@@ -18,6 +18,9 @@ const probe = await p.evaluate(() => {
   }))
   return { lists, text: document.body.innerText.replace(/\s+/g, ' ').slice(0, 300) }
 })
+// Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+// the font load is the right family at the wrong weight, which looks entirely right.
+await p.evaluate(() => document.fonts.ready)
 await p.screenshot({ path: `${OUT}/reader-lists-390.png`, fullPage: true })
 console.log('errors:', errs)
 console.log('lists:', JSON.stringify(probe.lists, null, 1))

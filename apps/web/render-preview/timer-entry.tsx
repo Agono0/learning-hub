@@ -15,6 +15,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import StudyTimerPage from '../app/study-session/timer/page'
 import { LocaleBootstrap } from '../src/components/LocaleBootstrap'
@@ -29,12 +30,10 @@ document.body.className =
 const stub = installTimerStub(state)
 ;(window as unknown as { __timer: unknown }).__timer = stub
 
-const client = new QueryClient({
-  defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
-})
-
+// The route this entry stands in for, so the shell highlights it (#8002).
+setHarnessPathname('/study-session/timer')
 createRoot(document.getElementById('root') as HTMLElement).render(
-  <QueryClientProvider client={client}>
+  <LayoutTree>
     <main
       id="main-content"
       className="min-w-0 flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))]"
@@ -44,5 +43,5 @@ createRoot(document.getElementById('root') as HTMLElement).render(
         <StudyTimerPage />
       </div>
     </main>
-  </QueryClientProvider>,
+  </LayoutTree>,
 )

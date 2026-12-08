@@ -112,15 +112,15 @@ describe('graph presets repo (KNW-363)', () => {
       { workspaceId: ws.id, ownerId: 'owner', name: 'Shared view', filter: FILTER },
       db as never,
     )
-    expect(() => updateGraphPreset(p.id, 'other', { name: 'hijack' }, db as never)).toThrowError(
-      /owner/,
-    )
-    expect(() => deleteGraphPreset(p.id, 'other', db as never)).toThrowError(/owner/)
+    expect(() =>
+      updateGraphPreset(p.id, 'other', ws.id, { name: 'hijack' }, db as never),
+    ).toThrowError(/owner/)
+    expect(() => deleteGraphPreset(p.id, 'other', ws.id, db as never)).toThrowError(/owner/)
     // Not shared yet: another person cannot copy it, nor even see it.
     expect(() => copyGraphPreset(p.id, 'other', ws.id, db as never)).toThrowError(/not shared/)
     expect(listGraphPresets(ws.id, 'other', db as never)).toHaveLength(0)
     // Share to the workspace: visible read-only; copy to own presets.
-    setGraphPresetScope(p.id, 'owner', 'workspace', db as never)
+    setGraphPresetScope(p.id, 'owner', ws.id, 'workspace', db as never)
     expect(listGraphPresets(ws.id, 'other', db as never).map((x) => x.name)).toEqual([
       'Shared view',
     ])
@@ -128,12 +128,12 @@ describe('graph presets repo (KNW-363)', () => {
     expect(copy.ownerId).toBe('other')
     expect(copy.scope).toBe('personal')
     // Unsharing keeps the copy (rule 6).
-    setGraphPresetScope(p.id, 'owner', 'personal', db as never)
+    setGraphPresetScope(p.id, 'owner', ws.id, 'personal', db as never)
     const remaining = listGraphPresets(ws.id, 'other', db as never)
     expect(remaining.map((x) => x.id)).toEqual([copy.id])
     // Owner edits publish on save (rule 1).
-    updateGraphPreset(p.id, 'owner', { name: 'Shared view v2' }, db as never)
-    setGraphPresetScope(p.id, 'owner', 'workspace', db as never)
+    updateGraphPreset(p.id, 'owner', ws.id, { name: 'Shared view v2' }, db as never)
+    setGraphPresetScope(p.id, 'owner', ws.id, 'workspace', db as never)
     expect(
       listGraphPresets(ws.id, 'other', db as never)
         .map((x) => x.name)
@@ -181,5 +181,30 @@ describe('graph filters repo (KNW-360 data)', () => {
     expect(() => deleteGraphFilter(f.id, 'other', db as never)).toThrowError(/owner/)
     deleteGraphFilter(f.id, 'local', db as never)
     expect(listGraphFilters('local', db as never)).toHaveLength(0)
+  })
+})
+
+describe('graph presets: a foreign id is not found, never forbidden (#8203)', () => {
+  it('answers not-found for the owner naming a workspace the preset is not in', async () => {
+    const db = await setup()
+    const ws = await setupWorkspace(db)
+    const other = await setupWorkspace(db)
+    const { createGraphPreset, deleteGraphPreset, setGraphPresetScope, updateGraphPreset } =
+      await import('../src/repos/graph-presets')
+    const p = createGraphPreset(
+      { workspaceId: ws.id, ownerId: 'owner', name: 'Mine', filter: FILTER },
+      db as never,
+    )
+    // The owner, naming a workspace the preset is not in. Before this the refusal was `forbidden`,
+    // which told the caller the id existed somewhere; it is the same not-found a missing id gets.
+    expect(() =>
+      updateGraphPreset(p.id, 'owner', other.id, { name: 'x' }, db as never),
+    ).toThrowError(/not found/i)
+    expect(() =>
+      deleteGraphPreset(p.id, 'owner', other.id, db as never),
+    ).toThrowError(/not found/i)
+    expect(() =>
+      setGraphPresetScope(p.id, 'owner', other.id, 'workspace', db as never),
+    ).toThrowError(/not found/i)
   })
 })

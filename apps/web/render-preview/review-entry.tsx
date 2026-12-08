@@ -19,6 +19,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import ReviewPage from '../app/review/page'
 import { LocaleBootstrap } from '../src/components/LocaleBootstrap'
@@ -49,7 +50,13 @@ const decks = [
   { id: 3, name: ar ? 'تصميم الأنظمة' : 'Systems design', emoji: '🧠', due: 3, total: 40 },
 ]
 
-const previews = { again: '10m', hard: '1d', good: '3d', easy: '7d' }
+// The grade badges read the interval parts, so the fixture carries the same values as data.
+const intervals = {
+  1: { count: 10, unit: 'minute', lessThanOne: false },
+  2: { count: 1, unit: 'day', lessThanOne: false },
+  3: { count: 3, unit: 'day', lessThanOne: false },
+  4: { count: 7, unit: 'day', lessThanOne: false },
+}
 
 function basic(id: number, front: string, back: string) {
   return {
@@ -62,7 +69,7 @@ function basic(id: number, front: string, back: string) {
     reps: id * 2,
     stability: 4.2 * id,
     due: '2026-12-05T09:00:00.000Z',
-    previews,
+    intervals,
   }
 }
 
@@ -187,7 +194,7 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
         card: graded,
         preReview,
         revlogId: 900 + graded.id,
-        nextPreviews: previews,
+        nextIntervals: intervals,
         intervalDays: body.grade >= 3 ? 3 : 0,
         xp: body.grade >= 3 ? 12 : 4,
         streak: { current: 6, best: 19 },
@@ -227,17 +234,21 @@ const client = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
 })
 
+// The route this entry stands in for, so the shell highlights it (#8002).
+setHarnessPathname('/review')
 createRoot(document.getElementById('root') as HTMLElement).render(
-  <QueryClientProvider client={client}>
-    {/* AppShell's phone content box: max-w-6xl, 1rem inline padding, 4.5rem bottom for the tab bar. */}
-    <main
-      id="main-content"
-      className="min-w-0 flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))]"
-    >
-      <div className="mx-auto max-w-6xl py-4 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))]">
-        <LocaleBootstrap />
-        <ReviewPage />
-      </div>
-    </main>
-  </QueryClientProvider>,
+  <LayoutTree>
+    <QueryClientProvider client={client}>
+      {/* AppShell's phone content box: max-w-6xl, 1rem inline padding, 4.5rem bottom for the tab bar. */}
+      <main
+        id="main-content"
+        className="min-w-0 flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))]"
+      >
+        <div className="mx-auto max-w-6xl py-4 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))]">
+          <LocaleBootstrap />
+          <ReviewPage />
+        </div>
+      </main>
+    </QueryClientProvider>
+  </LayoutTree>,
 )

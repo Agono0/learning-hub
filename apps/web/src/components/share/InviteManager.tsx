@@ -22,8 +22,10 @@ import {
 import { shareAction } from './api'
 import type { InviteRowView } from './types'
 import { writeFailureText } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function InviteManager({ channelId }: { channelId: string }) {
+  const { t, dir } = useAppTranslator()
   const [invites, setInvites] = useState<InviteRowView[] | null>(null)
   const [label, setLabel] = useState('')
   const [busy, setBusy] = useState(false)
@@ -67,7 +69,7 @@ export function InviteManager({ channelId }: { channelId: string }) {
         ...(label.trim() === '' ? {} : { label: label.trim() }),
       })
       if (!registered.ok) {
-        setError(registered.error ?? 'The hub did not accept that invite.')
+        setError(registered.error ?? t('l9.invites.manage.rejected'))
         return
       }
       const link = shareLinkFor({ channelId, inviteToken: token })
@@ -96,27 +98,26 @@ export function InviteManager({ channelId }: { channelId: string }) {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" dir={dir}>
       <div className="flex flex-wrap items-end gap-2">
         <TextField
-          label="Label for the next invite"
+          label={t('l9.invites.manage.label')}
           value={label}
           onChange={(e) => setLabel(e.target.value)}
-          placeholder="e.g. study group"
+          placeholder={t('l9.invites.manage.labelPlaceholder')}
         />
         <Button onClick={() => void createInvite()} disabled={busy}>
-          {busy ? 'Creating…' : 'New invite link'}
+          {busy ? t('l9.invites.manage.creating') : t('l9.invites.manage.create')}
         </Button>
         {invites !== null && invites.some((i) => i.revokedAt === null) && (
           <Button variant="danger" onClick={() => void revokeAll()}>
-            Revoke all
+            {t('l9.invites.manage.revokeAll')}
           </Button>
         )}
       </div>
       {createdLink && (
         <Callout tone="success">
-          Invite link copied. It opens the join page with the token; anyone with it can join until
-          you revoke it.
+          {t('l9.invites.manage.copied')}
         </Callout>
       )}
       {error && <Callout tone="warning">{error}</Callout>}
@@ -125,10 +126,10 @@ export function InviteManager({ channelId }: { channelId: string }) {
       )}
       {invites === null ? (
         loadError === null ? (
-          <p className="text-sm text-tertiary">Loading invites…</p>
+          <p className="text-sm text-tertiary">{t('l9.invites.manage.loading')}</p>
         ) : null
       ) : invites.length === 0 ? (
-        <EmptyState title="No invites yet" />
+        <EmptyState title={t('l9.invites.manage.emptyShort')} />
       ) : (
         <ul className="space-y-2">
           {invites.map((invite) => (
@@ -138,7 +139,7 @@ export function InviteManager({ channelId }: { channelId: string }) {
             >
               <span className="min-w-0">
                 <span className="block truncate font-medium">
-                  {invite.label || 'Untitled invite'}
+                  {invite.label || t('l9.invites.manage.untitled')}
                 </span>
                 <span className="block text-xs text-tertiary">
                   {invite.createdAt.slice(0, 16).replace('T', ' ')} ·{' '}
@@ -146,10 +147,10 @@ export function InviteManager({ channelId }: { channelId: string }) {
                 </span>
               </span>
               {invite.revokedAt ? (
-                <Badge tone="neutral">Revoked</Badge>
+                <Badge tone="neutral">{t('l9.invites.state.revoked')}</Badge>
               ) : (
                 <Button variant="secondary" onClick={() => void revoke(invite.tokenHash)}>
-                  Revoke
+                  {t('l9.invites.manage.revoke')}
                 </Button>
               )}
             </li>

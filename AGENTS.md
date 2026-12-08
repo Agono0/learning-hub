@@ -86,7 +86,7 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
 12. **Never commit secrets or build output** — keystores, `.env`, `target/`, `.next*/` (see `.gitignore`).
 13. **Don't weaken tests to make them pass.** Fix the code, or explain in the PR why the test was wrong.
 14. **Autonomous push & zero breakage.** Always push changes autonomously without waiting for routine confirmation. Strictly verify before pushing with the LOCAL gate (rule 17): `npm run typecheck`, `npm run lint`, `npm run format:check` (advisory today - see rule 17), plus the tests for what you changed while CI is paused. When CI is re-enabled the tests go back to CI and the local gate is typecheck, lint and format again.
-15. **A green gate before merge.** While CI is paused (since 2026-12-03), merge only on a green local gate. A PR body states what was run and what was not, plainly: "verified by reading, nothing run, counts come from the door at landing" is a correct and complete body. Pass counts in a landing record come from the door at landing — the door's output is the record, and the author's claim is not. A check that could not complete is reported as killed with the reason it died — killed is neither a pass nor a failure, so say which. When CI is re-enabled this rule returns to CI green before merge: wait for every GitHub Actions check on the head commit to finish and verify that it succeeded, and never merge while CI is running, failing or cancelled.
+15. **A green gate before merge.** While CI is paused (since 2026-12-03), merge only on a green local gate. A PR body states what was run and what was not, plainly: "verified by reading, nothing run, counts come from the door at landing" is a correct and complete body. Pass counts in a landing record come from the door at landing — the door's output is the record, and the author's claim is not. A check that could not complete is reported as killed with the reason it died — killed is neither a pass nor a failure, so say which. When CI is re-enabled this rule returns to CI green before merge: wait for every GitHub Actions check on the head commit to finish and verify that it succeeded, and never merge while CI is running, failing or cancelled. While CI is paused a PR's head commit has zero check-runs - `GET /repos/<owner>/<repo>/commits/<sha>/check-runs` returns `total_count: 0` - which is the paused state and not a pass, so a lane that says it is waiting on checks is waiting on nothing.
 16. **Continuous pipelined productivity.** While a check runs — CI while it is enabled, or a long local suite while it is paused — do not wait idly. Immediately advance to the next priority task, feature, or verification on the project in parallel.
 17. **The local gate while CI is paused (applies to every agent).**
     CI has been paused on this repo since 2026-12-03, so the local gate is the gate. It is a
@@ -121,7 +121,18 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
     merged on GitHub, delete the branch locally (`git branch -d <branch>` or
     `git branch -D <branch>`) to save space and keep the repository clean.
     Never delete branches on GitHub — only clean up the local clone, leaving
-    `main` as the sole persistent local branch.
+    `main` as the sole persistent local branch. The reason is that a remote
+    branch is the only pointer to its commits if a merge is later reverted, a
+    squash is redone, or someone needs the original shape of a change; a stale
+    branch costs nothing, and deleting one through the API is irreversible. A
+    cleanup instruction that does not say local means local.
+
+    **Observed, not a rule somebody set:** the remote refused a push to a branch named
+    `test/capture-organize-archive-store` with `remote rejected ... (failed)` and no further
+    detail, and the same commit pushed to `fix/capture-organize-archive-store` on the first try.
+    Which layer refuses it is not known from that message, so treat this as an observation to test
+    rather than a naming rule to rely on; a lane that believes it is a rule will not try the next
+    prefix.
 20. **A filter that can match everything proves nothing.** When a check filters on a field that can be
     null or empty, the empty value matches every row and the check clears work it never looked at.
     Confirm the filter can tell the two apart before you trust what it cleared. Example: `git log
@@ -154,6 +165,98 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
     and closing the PR rather than merging never fires the line at all: close
     that issue by hand, naming the landed sha.
 
+24. **A merge payload is a file, not a shell expression.** Build every merge
+    payload into a file and validate it with `jq -e` before sending. An empty
+    body is not an error to the API, it is a silent default to
+    `merge_method: merge` - which is how #7837 landed as a merge commit instead
+    of a squash: a `jq -n` whose program was built with shell interpolation
+    failed to parse, the redirect left an empty file behind, and `curl -d @file`
+    sent nothing at all. The merge succeeded, so nothing failed loudly; the only
+    trace was the shape of the commit on `main`.
+
+    It happened twice in one day. `5b644f572` in the morning, from a `jq -n` whose program failed to
+    parse; `3883c5621` (#8183) in the afternoon, from a payload file that was never written at all -
+    the call that would have built it exited early on a stale head, and the retry sent `-d @path` at a
+    path that did not exist. So check the file, not the program that builds it, in the same line as
+    the call:
+
+    ```
+    test -s /tmp/merge.json && jq -e '.merge_method=="squash"' /tmp/merge.json >/dev/null && \
+      curl --fail-with-body -X PUT ... -d @/tmp/merge.json
+    ```
+
+25. **Set the repo-local identity before the first commit.** `/etc/gitconfig` on this box
+    carries `Instinct Agent <agent@instinct.com>`, which `check-commit-identity` refuses. Amend
+    to the owner address, and set it in the clone before the first commit rather than after the
+    refusal:
+
+    ```
+    git config user.name "Abdelrhman Mohamed"
+    git config user.email "100796146+Agono0@users.noreply.github.com"
+    ```
+
+    It is the same class as rule 24: a default that is silently wrong, caught only by a gate, or
+    worse, not caught at all. Two lanes hit it in one afternoon and one nearly landed a refused
+    commit.
+
+    Name it on the command as well, because a fresh clone has no local config and the default it
+    inherits is the one the check refuses:
+
+    ```
+    git -c user.name="Abdelrhman Mohamed" \
+        -c user.email="100796146+Agono0@users.noreply.github.com" commit -F /tmp/msg.txt
+    ```
+
+    Do not count on the hook to catch it. In this environment `GIT_CONFIG_PARAMETERS` sets
+    `core.hookspath=/dev/null` at command-line scope, and a repo-level `core.hooksPath` cannot
+    override that scope, so `.husky/*` runs nowhere until the variable is cleared for the command.
+    Nothing sits between the lane and a wrong commit.
+
+26. **Every landing carries the four `Landed-*` trailers and nothing else trailer-shaped.** The owner
+    banned co-authors on 2026-12-01; in his words, never credit a placeholder co-author again, whatever
+    name follows it. Nothing in this repository stops a breach: every workflow here is disabled, so the
+    refusal in `landing-stamp.yml` rejects a bad push the day Actions is turned on and rejects nothing
+    today. The procedure is the enforcement, and it is three steps, done every time:
+    1. **Send an explicit `commit_message` on every merge.** Never let GitHub compose it. When no message
+       is given it writes the title, the `(#<n>)` and a `Co-authored-by` naming the branch's commit
+       author, which is how 26 of the 80 landings in the first window came to be missing the trailer
+       set and carrying an extra trailer at the same time.
+    2. **Author branch commits as `100796146+Agono0@users.noreply.github.com`**, the account-linked address
+       `scripts/land.mjs:112` uses. An unlinked bot identity is the second author GitHub credits:
+       `d855e4569` (#4641) carries `Co-authored-by: Instinct Agent <agent@instinct.local>` for exactly
+       that reason.
+    3. **Write the message as** the title, one short paragraph saying why, then `Landed-By: Agono0`,
+       `Landed-Side: instinct`, `Landed-PR: #<n>` and `Landed-Head: <the full 40-character head sha>` as
+       the last paragraph, and nothing else trailer-shaped anywhere - no `Co-authored-by`, `Signed-off-by`,
+       `Reviewed-by`, `Change-Id`, and no `Closes #<the pull request itself>`.
+    4. **Split the message the way the API takes it.** `commit_title` is the title and nothing else;
+       `commit_message` is the paragraph and the four `Landed-*` lines and does **not** begin with the
+       title. Passing the title in both places is the natural misreading of "write the whole message",
+       and GitHub then keeps both: the landed commit opens with the title twice before the paragraph.
+       `763a907d4` and the share lane's landing both did it that way. A message already on main with the
+       title twice stays - history is not rewritten for it - and the next landing is right.
+    Do not audit these by author: every lane commits under that same address, so `git log --author=`
+    selects the whole repository. Count by merge path, meaning the absence of the trailers. 26 of the
+    80 landings in the first window were like that, naming 5 different commit identities between
+    them, so this is not one person's habit.
+
+### A grep hit is a mention, not a fact
+
+**Open the file and find the line that acts.** A string appearing where the answer was is not the
+answer. Two cases produced this rule in one day: a repo file that mentions `workspace_page_bodies`
+and only ever reads it, taken for a writer and nearly chosen as the place to test a trigger; and a
+test whose name says it covers a gate that no code invokes. Both are the same error at different
+layers.
+
+**The other half: a grep miss is not an absence when the name arrives through `export *`.** A
+barrel that re-exports a module brings every name in it into scope without naming any of them, so
+searching the barrel's own file for a table or a function finds nothing while callers import it
+successfully. `quickCaptures` is exported from `@learning-hub/db` and `db.quickCaptures` works, and
+`grep quickCaptures packages/db/src/index.ts` returns nothing, because the index does
+`export * from './schema'` and `schema.ts` does `export * from './schema/15-...'`. A lane that
+trusts the miss concludes the table is unused. Follow the `export *` chain before deciding a name
+is absent.
+
 ### Rule enforcement table
 
 | Rule | Statement                           | Enforcement mechanism                                                                                                                           |
@@ -179,6 +282,9 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
 | 19   | Delete merged branches locally      | Post-merge local cleanup (`git branch -d`) after PR is merged on GitHub; never delete remote branch on GitHub                                   |
 | 20   | A filter can distinguish            | Code review: count what the filter matched before reading it as cleared                                                                         |
 | 21   | A folded close lands once           | Read the file, not the diff: exactly one of each returning block. A parse check proves it compiles, not that it runs                            |
+| 24   | Merge payload is a file, validated  | `test -s` and `jq -e` on the payload file before every `PUT /pulls/<n>/merge`; a squash merge's commit subject ends `(#<n>)`, a merge commit's starts `Merge pull request`. Two merge commits in one day (`5b644f572`, `3883c5621`) from a payload that was empty or missing |
+| 25   | Commit identity is the owner's      | `git -c user.email=100796146+Agono0@users.noreply.github.com` on every commit; `check-commit-identity` refuses the `Instinct Agent <agent@instinct.com>` default that `/etc/gitconfig` supplies, and the hooks that would run it are disabled by `GIT_CONFIG_PARAMETERS` |
+| 26   | Every landing carries the four trailers | `landing-stamp.yml` refuses a missing `Landed-*` set and any foreign trailer on every push to main; `scripts/land.mjs` refuses both at the door |
 
 ## 4. Workflow
 
@@ -197,6 +303,71 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
 9. **Green gate before merge:** While CI is paused, verify the local gate on the head commit and put its counts in the PR body, with any killed check named as killed. Once CI is re-enabled, verify remote GitHub Actions completion (`gh pr checks`) instead, and never merge while CI is running or failing.
 10. **Pipelined productivity:** While the pending PR's check runs — remote CI, or a long local suite while CI is paused — immediately begin the next task or feature in parallel.
 11. **Post-merge local cleanup:** After any branch is successfully merged on GitHub, switch to `main`, pull latest, and delete the branch locally (`git branch -d <branch>`) to conserve disk space (rule 19). Do not delete the branch on GitHub.
+12. **A draft PR is marked ready with GraphQL, not REST.** `POST /repos/{owner}/{repo}/pulls/{n}/ready_for_review` does not exist and answers 404; the `markPullRequestReadyForReview` mutation is the only path, so a 404 there is a missing endpoint rather than a permission problem.
+
+13. **Whoever merges writes the four trailers, and nothing else that looks like one.** (The rule is §3 rule 26; this step is how a lane applies it - §3 rule 13 is
+    "Don't weaken tests to make them pass", and lanes have looked there and found the wrong rule.) A squash message
+    on `main` ends with `Landed-By: Agono0`, `Landed-Side: instinct` (or `bro`), `Landed-PR: #<n>`,
+    `Landed-Head: <the full 40-character head sha>`, in that order, as its own final paragraph. This
+    binds the lane that merges its own PR, not only the shared lander: `.github/workflows/landing-stamp.yml`
+    walks every first-parent commit after `CUTOVER_SHA` on each push, so one unstamped merge is a red
+    job on every push from then on, and `main` is not rewritten to fix it. Nothing else that looks like a
+    trailer may appear anywhere in the message - no `Co-authored-by`, `Signed-off-by`, `Reviewed-by` or
+    `Change-Id`; `scripts/land.mjs` refuses the landing on that shape rather than let one through.
+    The merge itself is the other half of the same rule. If the merge `PUT` answers 405 or "Base branch
+    was modified", re-fetch the pull request, then `PUT /repos/<owner>/<repo>/pulls/<n>/update-branch`,
+    then merge again. Never push a squash onto `main` yourself and close the pull request instead: the
+    commit lands, the pull request reads unmerged, and the record of why the change exists is gone.
+    Two traps in reading a pull request's state, both worth knowing before you report one. The GitHub
+    integration's `merged` field is always false - zero of a hundred closed pull requests carried `true`
+    - so read state from `gh pr view` or `GET /repos/<owner>/<repo>/pulls/<n>`, and name the instrument a
+    claim came from. And the ancestor test proves a squash commit landed, never that a head landed: a
+    squash writes a new commit, so `git merge-base --is-ancestor <head> origin/main` is false for every
+    squash-merged PR by construction. The proof for a head is the `Landed-Head` trailer in the squash
+    message, plus the file content on `main`.
+
+14. **A closing keyword is an action, not a reference.** `fixes`, `closes`, `resolves` and their variants
+    fire when the squash lands, wherever they appear in the body - `Fixes #8156's second half at the write
+    end` closed #8156, and an issue closed by a merge body reads to everyone afterwards as a decision
+    somebody made. Write `refs #N` unless closing is the intent, and when it is the intent, close the
+    issue yourself with a comment that says why, so the closure carries a reason instead of a merge. The
+    same trap runs the other way inside the squash message: it must not close the pull request it came
+    from, because the door has already done that.
+    A quoted closing keyword still closes: writing the phrase inside a sentence about the incident closes
+    the issue, so quote the mechanism and not the words. The only reason the near-miss above stayed open
+    is that the squash message was the title plus the trailers rather than the branch message pasted in.
+    A short prose paragraph is allowed, and it is the only place the reason survives once the pull request is
+    closed. What the rule bans is anything trailer-shaped - `Co-authored-by`, `Signed-off-by`, `Reviewed-by`,
+    `Change-Id`, or `Closes #<the pull request itself>`. The shape is: the title, one short paragraph saying
+    why, then the four `Landed-*` lines as the last paragraph.
+    Every landing goes through the door, or composes that message by hand. A squash message the API generates
+    is not one: `PUT /pulls/<n>/merge` sent without a `commit_message` makes GitHub write the title, the
+    `(#<n>)` and a `Co-authored-by` naming the branch author identity, and that line reached main twelve times
+    in one afternoon before anyone saw it. A landing that bypasses `scripts/land.mjs` skips every guard the
+    door has, not only the trailers - so the rule is not "do not self-merge", it is "every landing goes through
+    the door".
+    Build the merge payload as a file and check it before the call: the billing lane's payload is assembled in
+    Python and refuses a message carrying any of those three trailers, which is why its eleven landings are
+    clean. A check that fails at send time beats discipline at compose time - the same fix as the zero-byte
+    payload.
+
+14. **Stage explicit paths, never `git add -A`.** A file you wrote but did not mean to commit is
+    untracked until `git add` picks it up, and `-A` picks up every one of them: a script written for
+    the next task lands inside a docs commit whose message does not mention it, and the change is
+    silent in the way that costs a reader the most - they trust the message. Name the files
+    (`git add path/to/file`), and read `git status` before the commit rather than after it. The same
+    rule covers the merge: a default that fills a gap you did not look at is the failure, whether it
+    is `-A` picking files or a merge message that carries no trailers because nobody passed one.
+
+15. **Removing a member from an exported type is a tree-wide edit, not a directory edit.** A search
+    scoped to the directories you happened to have open is a claim about those directories, not about
+    the tree, and it misses the reader you did not think of. When you delete a field, a method or an
+    export, grep the whole tree for the member's name with no scope before you write the change
+    (`rg -n '\breason\b' --glob '*.ts' --glob '*.tsx' apps packages`), and read the hits. Why: on
+    2026-12-08 three type errors reached `main` in one day - one from a `t()` with no binding, two
+    from duplicate bindings, and one from a removed member that a directory-scoped search could not
+    see - and every one of them was invisible, because the only thing that typechecks `apps/web` is
+    disabled. A member removal searched in two directories is how the third one survives.
 
 ## 5. Recipes
 
@@ -297,6 +468,16 @@ inventory in `INLINE_COPY_SOURCES` (`apps/web/src/components/diagnostics/inline-
 file that drifts and on one whose count reaches zero. Re-run the inventory's own scanner
 (`inlineCopyInSource` in that module, whose disagreements the test prints as a diff), update the rows
 it reports, and say in the PR body that both records moved.
+
+**A line you generated is not proved by its key text.** When a key is added by a script rather than
+by hand, the key can be right while the file does not parse: a format string that forgets the
+trailing comma, or a `strip("'")` that removes the quotes from a subset value, both produce a green
+`sort -c` over a file no parser accepts, and on 2026-12-08 that reached `main` (#8351, fixed in
+#8403). Parse what you wrote before you push: import the lane module
+(`node --experimental-strip-types -e "import('./packages/core/src/i18n/catalogs/lanes/<lane>.ts')"`),
+and for a subset extract its object body and JSON-parse it with the trailing commas removed. `sort -c`
+proves order, not syntax, and a green sort over a file that does not parse is the failure this rule
+exists to stop.
 
 Prove it: `node scripts/gen-lane-catalogs.mjs --check` and
 `node scripts/gen-surface-catalogs.mjs --check` both exit 0. Detail:

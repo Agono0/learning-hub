@@ -18,7 +18,7 @@
 import { useMemo, useState } from 'react'
 import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
-import { useAppTranslator } from '@/lib/use-app-translator'
+import type { Translator } from '@learning-hub/core/i18n'
 import './lane-catalogs/release-readiness'
 import {
   CHANNEL_MATRIX,
@@ -57,8 +57,8 @@ function storeWords(
 
 const FIELD = 'rounded border px-2 py-1'
 
-export function ReleaseReadinessPanel() {
-  const translator = useAppTranslator()
+/** The translator comes from the route, which loads this surface's two lanes once for both. */
+export function ReleaseReadinessPanel({ translator }: { translator: Translator }) {
   const t = (key: ReleaseReadinessKey, params?: Record<string, string | number>) =>
     translator.t(key, params)
   const dir = translator.dir

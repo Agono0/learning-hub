@@ -15,7 +15,7 @@ import { getReadinessExam } from '@learning-hub/db/repos/readiness'
 import { getSavedExamPlan } from '@learning-hub/db/repos/saved-exam-plans'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
-import { examInWorkspace, examScope } from '../_shared'
+import { examInWorkspace, examScope, planSeat } from '../../_shared'
 import { withRoute } from '@/lib/api'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
@@ -31,7 +31,8 @@ export const GET = withRoute(async (req: Request) => {
   // The drift of a plan is only the caller's business when the exam is theirs (#7089).
   if (!examInWorkspace(examId, principal)) return fail(404, { error: 'exam not found' })
 
-  const saved = getSavedExamPlan(examId, { scope: examScope(principal) })
+  // The caller's own saved plan (#8213), never another member's for the same shared exam date.
+  const saved = getSavedExamPlan(examId, { scope: examScope(principal), seat: planSeat(principal) })
   if (!saved) return fail(404, { error: 'no saved plan for this exam' })
   const stored = JSON.parse(saved.assumptionsJson) as {
     inputs?: { seenCards: number; meanExamRecall: number; daysLeft: number; perDay: number }

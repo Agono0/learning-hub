@@ -24,7 +24,7 @@ import {
 import { getSavedStudyPlan } from '@learning-hub/db/repos/study-plan'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
-import { writeScope } from '@/server/write-scope'
+import { blockSeat } from '@/server/seat-scope'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
@@ -59,7 +59,11 @@ export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.read' })
   const { from, to } = readQuery(req, rangeSchema)
   if (to < from) throw new ApiError(400, 'to must not be before from')
-  const blocks = listPlannedBlocks({ from, to }, { scope: writeScope(principal) })
+  // The caller's own week (#8209): the seat comes from the principal, never from the request.
+  const blocks = listPlannedBlocks(
+    { from, to },
+    { scope: writeScope(principal), seat: blockSeat(principal) },
+  )
   const days = new Map<string, { date: string; minutes: number; blocks: typeof blocks }>()
   for (const block of blocks) {
     const day = days.get(block.date) ?? { date: block.date, minutes: 0, blocks: [] }
@@ -78,7 +82,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/planner/blocks — place the saved template, then store it unless `dryRun`. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, placeSchema)
 
   const saved = getSavedStudyPlan()
@@ -95,7 +99,7 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ ok: true, dryRun: true, from, to, ...placement })
   }
 
-  const stored = replacePlannedBlocks(placement.blocks, { from, to })
+  const stored = replacePlannedBlocks(placement.blocks, { from, to }, { seat: blockSeat(principal) })
   return Response.json({ ok: true, dryRun: false, from, to, ...placement, stored })
 })
 

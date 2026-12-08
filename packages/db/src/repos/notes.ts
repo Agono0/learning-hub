@@ -422,12 +422,25 @@ export function updateNoteInScope(
  * transaction. A card that kept them would open a note that is gone and draw an edge to nothing on
  * the graph.
  */
-export function deleteNote(id: number, opts: { db?: LearningHubDB } = {}): boolean {
+export function deleteNote(
+  scope: NoteScope,
+  id: number,
+  opts: { db?: LearningHubDB } = {},
+): boolean {
   const db = opts.db ?? getDb()
+  // The row has to be in the caller's workspace before anything is read or deleted. `null` is the
+  // install's own content, which is what the CLI, the headless server and MCP pass, so the local
+  // surfaces keep working and a note in another workspace is not found rather than removed (#7929).
+  //
+  // This is the same predicate `deleteNoteInScope` uses, moved into the delete itself. Until it was
+  // here, the only thing between this function and a cross-workspace delete was the headless
+  // server's boot refusal (`apps/server/src/index.ts:84-93`), which is a limit on that host and not
+  // a property of the function: a host that served two workspaces would have deleted across them.
+  const workspaceId = requireScope(scope, 'deleteNote')
   const [existing] = db
     .select({ title: notes.title })
     .from(notes)
-    .where(eq(notes.id, id))
+    .where(and(eq(notes.id, id), sameNoteWorkspace(workspaceId)))
     .limit(1)
     .all()
 
@@ -470,7 +483,7 @@ export function deleteNoteInScope(
     .limit(1)
     .all()
   if (!row) return false
-  return deleteNote(id, opts)
+  return deleteNote(scope, id, opts)
 }
 
 /**

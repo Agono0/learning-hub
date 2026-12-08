@@ -28,6 +28,14 @@ import { applySkillResponse } from './mastery-service'
 import { cards, decks, revlog, streaks } from './schema'
 import { awardXp } from './repos/xp'
 import { effectiveDeckOptions } from './repos/deck-presets'
+import {
+  freshSchedule,
+  isInstallOwnerSeat,
+  isSingleSeatInstall,
+  learnerSchedule,
+  scheduleOf,
+  writeLearnerSchedule,
+} from './repos/card-learner-state'
 import { deckFsrsConfigs, globalFsrsConfig, resolveFsrsConfig } from './repos/fsrs-config'
 import { CardNotFoundError, ValidationError } from './review-errors'
 
@@ -250,26 +258,38 @@ function executeReviewInTx(
   if (!card) {
     throw new CardNotFoundError(payload.cardId)
   }
-  const preReview = { ...card }
+  // a2. The seat's own schedule (#6794). The card's ten columns are the install's own schedule: a
+  // seat that has graded this card has a row of its own, and the scheduler runs on that row rather
+  // than on the blended one. A seat with no row yet starts from the card's state on an install that
+  // holds one seat, where that state is their own history, and from a new card otherwise.
+  const seat = payload.actorId ?? null
+  const seatRow = seat === null ? null : learnerSchedule(tx, card.id, seat)
+  const base =
+    seatRow !== null
+      ? { ...card, ...scheduleOf(seatRow) }
+      : seat !== null && !isSingleSeatInstall(tx)
+        ? { ...card, ...freshSchedule(now) }
+        : card
+  const preReview = { ...base }
 
   // b. Compute next FSRS state
-  const input = cardRowToFsrs(card)
+  const input = cardRowToFsrs(base)
   const { card: nextFsrs } = sched.review({
     card: input,
     grade: payload.grade as FsrsGrade,
     now,
   })
 
-  const elapsedDays = card.lastReview
-    ? Math.max(0, Math.round((now.getTime() - Date.parse(card.lastReview)) / DAY_MS))
+  const elapsedDays = base.lastReview
+    ? Math.max(0, Math.round((now.getTime() - Date.parse(base.lastReview)) / DAY_MS))
     : 0
 
   // c. Compute predicted retrievability (Feature 10 / Addon 10)
   const retrievability =
-    card.state !== 0 && card.stability > 0
+    base.state !== 0 && base.stability > 0
       ? Math.round(
           sched.model.forgettingCurve(
-            { stability: card.stability, difficulty: card.difficulty },
+            { stability: base.stability, difficulty: base.difficulty },
             Math.max(0, elapsedDays),
           ) * 10000,
         ) / 10000
@@ -297,13 +317,34 @@ function executeReviewInTx(
     patch.due = adjusted.due
   }
 
-  // d. Update cards row
-  const [updatedCard] = tx
-    .update(cards)
-    .set({ ...patch, elapsedDays })
-    .where(eq(cards.id, card.id))
-    .returning()
-    .all()
+  // d. The seat's own row, and the card's columns only when this seat is the install's own (#6794).
+  // The card's columns are the install's schedule, so a member's grade must not move them - that is
+  // the shared queue this row removes - while the owner's grade still must, because every reader
+  // that has not been converted to the seat's row yet reads them.
+  let updatedCard = { ...card, ...patch, elapsedDays }
+  if (isInstallOwnerSeat(tx, seat)) {
+    const [row] = tx
+      .update(cards)
+      .set({ ...patch, elapsedDays })
+      .where(eq(cards.id, card.id))
+      .returning()
+      .all()
+    updatedCard = row!
+  }
+  if (seat !== null) {
+    writeLearnerSchedule(tx, card.id, seat, {
+      due: patch.due,
+      stability: patch.stability,
+      difficulty: patch.difficulty,
+      scheduledDays: patch.scheduledDays,
+      reps: patch.reps,
+      lapses: patch.lapses,
+      state: patch.state,
+      lastReview: patch.lastReview,
+      learningStep: patch.learningStep,
+      elapsedDays,
+    })
+  }
 
   // e. Insert revlog entry with collision-safe epoch ms
   let revlogId = now.getTime()
@@ -369,11 +410,15 @@ function executeReviewInTx(
       skillId: card.skillId,
       outcome,
       correct: isCorrect,
-      learnerAttempts: card.reps,
+      learnerAttempts: base.reps,
       atMs: now.getTime(),
       // The row this grades belongs to the deck's workspace, the same one the revlog row above
       // carries: a mastery row written with no workspace is invisible to every scoped read (#7072).
       workspaceId: cardDeck?.workspaceId ?? null,
+      // And it belongs to the seat that graded, which is the actor the revlog row above records
+      // (#7072). A caller with no seat - the CLI, a script - keeps the blended row, which is the row
+      // a one-seat install reads as its own.
+      learnerId: seat,
     })
 
     eloResult = {

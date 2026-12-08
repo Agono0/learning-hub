@@ -56,7 +56,7 @@ describe('boot lines (PLAT-1770)', () => {
     expect(exposedBindWarning({ allowUnauthenticated: false, hasToken: true })).toBeNull()
     expect(exposedBindWarning({ allowUnauthenticated: true, hasToken: true })).toBeNull()
     expect(exposedBindWarning({ allowUnauthenticated: false, hasToken: false })).toContain(
-      'every request is refused with 401',
+      'refuses to start',
     )
     expect(exposedBindWarning({ allowUnauthenticated: true, hasToken: false })).toContain(
       'anyone who can reach this port can read and write your data',

@@ -30,6 +30,7 @@ import { createCommitment, updateCommitment } from '../src/repos/commitments'
 import { createIdea, updateIdea } from '../src/repos/ideas'
 import { createPalace, updatePalace } from '../src/repos/memory'
 import { computeRecordNaturalKey } from '../src/sync'
+import { INSTALL_CONTENT_SCOPE } from '../src/repos/content-scope'
 
 /** The install's own workspace: every row these tests write is 'local' (716's default). */
 const WS = 'local'
@@ -116,7 +117,7 @@ const EDITABLE_KEY_TABLES: {
   {
     table: 'goals',
     edit: (db) => {
-      const row = createGoal({ wish: 'Original wish' }, { db })
+      const row = createGoal(INSTALL_CONTENT_SCOPE, { wish: 'Original wish' }, { db })
       const oldKey = storedKey(db, 'goals', row.id)
       updateGoal(row.id, { wish: 'Rewritten wish' }, { db })
       return { oldKey }
@@ -146,7 +147,7 @@ const EDITABLE_KEY_TABLES: {
   {
     table: 'ideas',
     edit: (db) => {
-      const row = createIdea({ title: 'Original idea' } as never, { db })
+      const row = createIdea(INSTALL_CONTENT_SCOPE, { title: 'Original idea' } as never, { db })
       const oldKey = storedKey(db, 'ideas', row.id)
       updateIdea(row.id, { title: 'Renamed idea' }, { db })
       return { oldKey }
@@ -165,7 +166,7 @@ const EDITABLE_KEY_TABLES: {
   {
     table: 'palaces',
     edit: (db) => {
-      const palace = createPalace({ name: 'Original palace' } as never, { db })
+      const palace = createPalace(INSTALL_CONTENT_SCOPE, { name: 'Original palace' } as never, { db })
       const oldKey = storedKey(db, 'palaces', palace.palace.id)
       updatePalace(palace.palace.id, { name: 'Renamed palace' }, { db })
       return { oldKey }

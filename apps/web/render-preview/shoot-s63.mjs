@@ -41,6 +41,9 @@ for (const [name, url, act] of jobs)
       }, theme)
       if (act) await act(p)
       await p.waitForTimeout(300)
+      // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+      // the font load is the right family at the wrong weight, which looks entirely right.
+      await p.evaluate(() => document.fonts.ready)
       await p.screenshot({ path: `${out}/s63-${name}-ar-${w}-${theme}.png`, fullPage: true })
       console.log(name, w, theme, errs.join(';'))
       await p.close()

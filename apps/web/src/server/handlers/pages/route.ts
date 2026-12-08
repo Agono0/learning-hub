@@ -16,6 +16,7 @@ import {
   searchStoredPages,
 } from '@learning-hub/db/repos/pages'
 import { listLivePublishedPages } from '@learning-hub/db/repos/published-pages'
+import { repoErrorStatus } from '@learning-hub/db/repo-error'
 import { PageError as CorePageError } from '@learning-hub/core/pages/index'
 import {
   DEFAULT_NEW_PAGE_SETTINGS,
@@ -54,16 +55,15 @@ export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
   try {
     return await fn()
   } catch (error) {
-    if (error instanceof CorePageError)
-      throw new ApiError(
-        error.code === 'not_found' || error.code === 'workspace_unavailable'
-          ? 404
-          : error.code === 'locked'
-            ? 409
-            : 400,
-        error.message,
-        { code: error.code },
-      )
+    if (error instanceof CorePageError) {
+      // One table decides what a code answers with (#7941). This used to be a hand map here -
+      // 404 for absent, 409 for locked, 400 for everything else - which meant a page refusal had one
+      // status inside a page route and another one call away from it, and the 400 default described a
+      // fault as the caller's mistake. The table answers the codes this surface has always answered
+      // the same way, and a code it does not name is rethrown to the 500 path below.
+      const status = repoErrorStatus(error.code)
+      if (status !== null) throw new ApiError(status, error.message, { code: error.code })
+    }
     throw error
   }
 }

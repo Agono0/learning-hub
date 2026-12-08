@@ -95,6 +95,14 @@ function main() {
       }
     }
   }
+  // A scan of nothing is not a pass: with no files under the three roots the loop above adds no
+  // findings, and the run used to print "ok: 0 source file(s)" and exit 0.
+  if (scanned === 0) {
+    console.error(
+      'check-extensionless-imports could not run: no source files under apps, packages or scripts, so nothing was compared',
+    )
+    return 2
+  }
   for (const file of KNOWN.keys()) {
     if (!knownSeen.has(file))
       console.log(`stale: ${file} is in KNOWN but no longer imports a non-default extension`)

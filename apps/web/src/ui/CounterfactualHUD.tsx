@@ -40,7 +40,7 @@ export function CounterfactualHUD({
       <MotionSurface id="hud.counterfactual" className="panel p-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 dark:border-(--hub-border) pb-3 mb-4">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-status-success-text dark:text-status-success-text">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-status-success-text">
               <GitFork className="h-4 w-4" />
             </div>
             <div>
@@ -94,7 +94,7 @@ export function CounterfactualHUD({
           <div className="panel-inset p-3">
             <div className="flex items-center justify-between mb-1.5">
               <span className="flex items-center gap-1.5 text-xs font-medium text-secondary">
-                <Layers className="h-3.5 w-3.5 text-blue-500" />
+                <Layers className="h-3.5 w-3.5 text-status-info-text" />
                 Graph Surgery do(X)
               </span>
               <span className="text-xs font-semibold text-strong">
@@ -120,7 +120,7 @@ export function CounterfactualHUD({
                 Backdoor Admissibility
               </span>
               <span
-                className={`text-xs font-semibold ${isBackdoorAdmissible ? 'text-status-success-text dark:text-status-success-text' : 'text-danger-text dark:text-danger-text'}`}
+                className={`text-xs font-semibold ${isBackdoorAdmissible ? 'text-status-success-text' : 'text-danger-text'}`}
               >
                 {isBackdoorAdmissible ? 'Admissible' : 'Confounded'}
               </span>

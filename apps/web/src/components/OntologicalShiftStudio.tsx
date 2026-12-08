@@ -437,7 +437,7 @@ export function OntologicalShiftStudio() {
               onClick={() => setSelectedScenarioId(sc.id)}
               className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${
                 sc.id === selectedScenarioId
-                  ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/40 text-ac-text dark:text-ac-text shadow-xs'
+                  ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/40 text-ac-text shadow-xs'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-secondary hover:text-strong'
               }`}
             >
@@ -547,7 +547,7 @@ export function OntologicalShiftStudio() {
           {/* Naive Belief Anchor Card */}
           <div className="p-4 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/30 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-amber-900 dark:text-status-warning-text flex items-center gap-1.5">
+              <span className="text-xs font-bold text-status-warning-text flex items-center gap-1.5">
                 <AlertCircle className="w-4 h-4 text-status-warning-text" />
                 {t('s4m.ontologicalshift.08')}
               </span>
@@ -634,10 +634,10 @@ export function OntologicalShiftStudio() {
                         }`}
                       >
                         <div className="flex items-center justify-between mb-1">
-                          <span className="text-xs font-bold text-emerald-900 dark:text-status-success-text">
+                          <span className="text-xs font-bold text-status-success-text">
                             {emergentMeta.label}
                           </span>
-                          <span className="text-10 text-status-success-text dark:text-status-success-text font-semibold">
+                          <span className="text-10 text-status-success-text font-semibold">
                             {t('s4m.ontologicalshift.14')}
                           </span>
                         </div>
@@ -710,7 +710,7 @@ export function OntologicalShiftStudio() {
                 <span className="text-10 text-tertiary block mb-1">
                   {t('s4m.ontologicalshift.21')}
                 </span>
-                <span className="text-11 font-semibold text-danger-text dark:text-danger-text">
+                <span className="text-11 font-semibold text-danger-text">
                   {t('s4m.ontologicalshift.22')}
                 </span>
               </div>
@@ -734,7 +734,7 @@ export function OntologicalShiftStudio() {
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-amber-950 dark:text-amber-200">
+                <span className="text-xs font-bold text-status-warning-text">
                   {t('s4m.ontologicalshift.23')}
                 </span>
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
@@ -746,7 +746,7 @@ export function OntologicalShiftStudio() {
                 <span className="text-10 text-tertiary block mb-1">
                   {t('s4m.ontologicalshift.24')}
                 </span>
-                <span className="text-11 font-semibold text-status-warning-text dark:text-status-warning-text">
+                <span className="text-11 font-semibold text-status-warning-text">
                   {t('s4m.ontologicalshift.25')}
                 </span>
               </div>
@@ -770,7 +770,7 @@ export function OntologicalShiftStudio() {
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-emerald-950 dark:text-emerald-200">
+                <span className="text-xs font-bold text-status-success-text">
                   {t('s4m.ontologicalshift.26')}
                 </span>
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
@@ -782,7 +782,7 @@ export function OntologicalShiftStudio() {
                 <span className="text-10 text-tertiary block mb-1">
                   {t('s4m.ontologicalshift.27')}
                 </span>
-                <span className="text-11 font-semibold text-status-success-text dark:text-status-success-text">
+                <span className="text-11 font-semibold text-status-success-text">
                   {t('s4m.ontologicalshift.28')}
                 </span>
               </div>
@@ -793,7 +793,7 @@ export function OntologicalShiftStudio() {
           {syntheticCompromiseRisk > 0.45 && selectedBranch !== 'emergent_process' && (
             <div className="p-4 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-900/50 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
+                <span className="text-xs font-bold text-status-warning-text flex items-center gap-1.5">
                   <AlertTriangle className="w-4 h-4 text-status-warning-text" />
                   {t('s4m.ontologicalshift.29')}
                 </span>
@@ -954,7 +954,7 @@ export function OntologicalShiftStudio() {
                     </div>
                     <p className="text-xs text-secondary leading-relaxed">{anomaly}</p>
                     <div className="mt-3 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
-                      <span className="text-10 text-ac-text dark:text-ac-text font-semibold">
+                      <span className="text-10 text-ac-text font-semibold">
                         {isInspected ? t('s4m.ontologicalshift.64') : t('s4m.ontologicalshift.65')}
                       </span>
                     </div>
@@ -967,7 +967,7 @@ export function OntologicalShiftStudio() {
           {/* Scientific Emergent Target Schema Card */}
           <div className="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-900/50 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-emerald-950 dark:text-emerald-200 flex items-center gap-1.5">
+              <span className="text-xs font-bold text-status-success-text flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-status-success-text" />
                 {t('s4m.ontologicalshift.38')}
               </span>
@@ -1044,7 +1044,7 @@ export function OntologicalShiftStudio() {
               <div key={card.id} className="panel-inset p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-md bg-violet-500/10 dark:bg-violet-500/20 text-ac-text dark:text-ac-text font-bold text-10 flex items-center justify-center">
+                    <span className="w-5 h-5 rounded-md bg-violet-500/10 dark:bg-violet-500/20 text-ac-text font-bold text-10 flex items-center justify-center">
                       {idx + 1}
                     </span>
                     <span className="text-xs font-bold text-strong uppercase">
@@ -1062,14 +1062,14 @@ export function OntologicalShiftStudio() {
                 </div>
 
                 <div className="p-2.5 rounded-lg bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/30">
-                  <span className="text-10 font-bold text-danger-text dark:text-danger-text block mb-0.5">
+                  <span className="text-10 font-bold text-danger-text block mb-0.5">
                     {t('s4m.ontologicalshift.46')}
                   </span>
                   <p className="text-11 text-secondary leading-snug">{card.naiveTrap}</p>
                 </div>
 
                 <div className="p-2.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/30">
-                  <span className="text-10 font-bold text-status-success-text dark:text-status-success-text block mb-0.5">
+                  <span className="text-10 font-bold text-status-success-text block mb-0.5">
                     {t('s4m.ontologicalshift.47')}
                   </span>
                   <p className="text-11 text-secondary leading-relaxed whitespace-pre-line">

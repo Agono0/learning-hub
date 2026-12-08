@@ -82,17 +82,17 @@ export function IdentityView({
     <section className="mt-6 space-y-3" data-testid="page-identity-panel">
       <h2 className="font-medium">{t('identity.title')}</h2>
       {error ? (
-        <p dir="auto" role="alert" className="text-sm text-rose-600">
+        <p dir="auto" role="alert" className="text-sm text-danger-text">
           {error}
         </p>
       ) : null}
       {saved ? (
-        <p role="status" className="text-sm text-emerald-700">
+        <p role="status" className="text-sm text-status-success-text">
           {saved}
         </p>
       ) : null}
       {identity.coverUnreadable ? (
-        <p className="text-xs text-amber-700">{t('identity.cover.unreadable')}</p>
+        <p className="text-xs text-status-warning-text">{t('identity.cover.unreadable')}</p>
       ) : null}
       <div>
         <p className="text-xs opacity-70">{t('identity.icon')}</p>
@@ -145,7 +145,7 @@ export function IdentityView({
             }}
           />
         </label>
-        {invalidIcon ? <p className="text-xs text-rose-600">{t('identity.invalid-icon')}</p> : null}
+        {invalidIcon ? <p className="text-xs text-danger-text">{t('identity.invalid-icon')}</p> : null}
       </div>
       <div>
         <p className="text-xs opacity-70">{t('identity.cover')}</p>

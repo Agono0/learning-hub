@@ -1,5 +1,5 @@
 /**
- * What a member session receives from the four study surfaces of #6794.
+ * What a member session receives from the study surfaces of #6794.
  *
  * Until this change the answer on every route below was 403 `not_owner`: each handler called
  * `requirePrincipal(req)` with no `allowMember`, so the member arm refused a member session before
@@ -19,6 +19,12 @@
  * The tutor route asks `tutor.practice`, which `editor` now holds (#6794): the grant and the option
  * ship together because either alone would have been a no-op - without the grant a member passes the
  * member arm and is refused one line later, which reads as done and is not.
+ *
+ * The review surface is the same shape one step further on: `/api/review` and its undo ask
+ * `study.state`, which `editor` now holds for the same reason, and both write only the seat's own
+ * row - `executeReview` and `undoCardReview` take the seat and move `cards` only for the install's
+ * own seat. A viewer holds `content.read` and not `study.state`, so it reads a queue and is refused
+ * the grade and the undo.
  *
  * Nothing here was run. The command that would: from `apps/web`,
  * `npx vitest run tests/study-surfaces-member-seat.test.ts`.
@@ -52,6 +58,10 @@ beforeAll(async () => {
     practice: (await import('@/server/handlers/practice-studio/sessions/route')) as unknown as RouteModule,
     skillGraph: (await import('@/server/handlers/skill-graph/route')) as unknown as RouteModule,
     tutor: (await import('@/server/handlers/tutor/voice-session/route')) as unknown as RouteModule,
+    review: (await import('@/server/handlers/review/route')) as unknown as RouteModule,
+    reviewUndo: (await import('@/server/handlers/review/undo/route')) as unknown as RouteModule,
+    attemptImage: (await import('@/server/handlers/review/attempt-image/route')) as unknown as RouteModule,
+    searchSession: (await import('@/server/handlers/review/search-session/route')) as unknown as RouteModule,
   }
 })
 
@@ -132,6 +142,66 @@ const CASES: SurfaceCase[] = [
     body: { action: 'start', topic: 'member seat' },
     viewerReaches: false,
   },
+  { surface: 'review', mod: 'review', method: 'GET', path: 'review', asks: 'content.read', viewerReaches: true },
+  {
+    surface: 'review',
+    mod: 'review',
+    method: 'POST',
+    path: 'review',
+    asks: 'study.state',
+    body: { cardId: 1, grade: 3, confidence: 1 },
+    viewerReaches: false,
+  },
+  {
+    surface: 'review undo',
+    mod: 'reviewUndo',
+    method: 'POST',
+    path: 'review/undo',
+    asks: 'study.state',
+    body: {
+      cardId: 1,
+      preReview: {
+        id: 1,
+        due: '2026-11-04T12:00:00.000Z',
+        stability: 0,
+        difficulty: 0,
+        elapsedDays: 0,
+        scheduledDays: 0,
+        reps: 0,
+        lapses: 0,
+        state: 0,
+        lastReview: null,
+        learningStep: 0,
+      },
+    },
+    viewerReaches: false,
+  },
+  {
+    surface: 'review attempt image',
+    mod: 'attemptImage',
+    method: 'GET',
+    path: 'review/attempt-image?cardId=1',
+    asks: 'content.read',
+    viewerReaches: true,
+  },
+  {
+    surface: 'review attempt image',
+    mod: 'attemptImage',
+    method: 'POST',
+    path: 'review/attempt-image',
+    asks: 'study.state',
+    body: { cardId: 1, imageData: 'data:image/png;base64,AAAA' },
+    viewerReaches: false,
+  },
+  {
+    surface: 'review search session',
+    mod: 'searchSession',
+    method: 'POST',
+    path: 'review/search-session',
+    asks: 'study.state',
+    body: { mode: 'count', query: 'member seat' },
+    viewerReaches: false,
+  },
 ]
 
 describe('an editor member reaches their own rows on every study surface (#6794)', () => {
@@ -190,13 +260,36 @@ describe('a viewer seat reads and is refused the write (#6794)', () => {
   }
 })
 
-describe('the tutor grant is the one role change in this slice (#6794)', () => {
+describe('the study-surface grants are the role changes in this slice (#6794)', () => {
   it('gives tutor.practice to editor, and to no reading seat', () => {
     expect(BUILTIN_ROLE_CAPABILITIES.editor).toContain('tutor.practice')
     expect(BUILTIN_ROLE_CAPABILITIES.commenter).not.toContain('tutor.practice')
     expect(BUILTIN_ROLE_CAPABILITIES.viewer).not.toContain('tutor.practice')
     // The owner and admin rows are computed from the catalog, so the grant adds to them by definition.
     expect(BUILTIN_ROLE_CAPABILITIES.owner).toContain('tutor.practice')
+  })
+
+  it('gives study.state to editor, and to no reading seat', () => {
+    // The grant that makes the review surface real. A member who passes the member arm and is then
+    // refused `capability_missing` reads as done and is not, which is why the two are asserted apart.
+    expect(BUILTIN_ROLE_CAPABILITIES.editor).toContain('study.state')
+    expect(BUILTIN_ROLE_CAPABILITIES.commenter).not.toContain('study.state')
+    expect(BUILTIN_ROLE_CAPABILITIES.viewer).not.toContain('study.state')
+    expect(BUILTIN_ROLE_CAPABILITIES.owner).toContain('study.state')
+  })
+
+  it('keeps the option on every review gate, so the grants have doors', () => {
+    for (const file of [
+      '../src/server/handlers/review/route.ts',
+      '../src/server/handlers/review/undo/route.ts',
+      '../src/server/handlers/review/attempt-image/route.ts',
+      '../src/server/handlers/review/search-session/route.ts',
+    ]) {
+      const src = readFileSync(join(__dirname, file), 'utf8')
+      const calls = src.match(/requirePrincipal\(req[^)]*\)/g) ?? []
+      expect(calls.length, file).toBeGreaterThanOrEqual(1)
+      for (const call of calls) expect(call, file).toContain('allowMember: true')
+    }
   })
 
   it('keeps the option on the route, so the grant has a door', () => {

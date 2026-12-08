@@ -17,11 +17,12 @@
  *   keep an undo buffer (see /api/review/undo).
  */
 import { queryLimit } from '@/lib/query-params'
-import { and, eq, inArray, lte, notInArray } from 'drizzle-orm'
+import { and, eq, inArray, notInArray } from 'drizzle-orm'
 import {
   TZ_OFFSET_DEFAULT,
+  TZ_OFFSET_MAX,
+  TZ_OFFSET_MIN,
   tzOffsetQueryValueSchema,
-  tzOffsetValueSchema,
 } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
@@ -29,6 +30,7 @@ import {
   listDelayedFeedbackCorrections,
   type DelayedFeedbackCorrection,
 } from '@learning-hub/db/repos/delayed-feedback'
+import { inReadScope } from '@learning-hub/db/repos/content-scope'
 import {
   latestActiveRevlogByCard,
   recentRatingsForDecks,
@@ -41,6 +43,11 @@ import {
 } from '@learning-hub/db/repos/fsrs-config'
 import { courseTeaching, teachingAdaptation } from '@learning-hub/db/repos/teaching-systems'
 import { executeReview, type ReviewPayload } from '@learning-hub/db/review-service'
+import {
+  installHoldsOneSeat,
+  overlaySeatSchedule,
+  seatDueAtMost,
+} from '@learning-hub/db/repos/card-learner-state'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { courses } from '@learning-hub/db/schema/04-curriculum'
 import { cardEmbeddings } from '@learning-hub/db/schema/15-desktop-mobile-power-tools-m12'
@@ -88,19 +95,20 @@ const reviewBodySchema = z.object({
   // The server decides when the review happened; the client only says where it is (#5653, #5654).
   // `today` used to be accepted here: a far-future value froze the streak until 2099, minted a
   // ~4e12 revlog id and stamped XP into a future day. No route offers it any more.
-  tzOffset: tzOffsetValueSchema.optional().default(0),
+  tzOffset: z
+    .number()
+    .int()
+    .min(TZ_OFFSET_MIN)
+    .max(TZ_OFFSET_MAX)
+    .optional()
+    .default(0),
 })
 
-function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade, string> {
-  const out = { 1: '', 2: '', 3: '', 4: '' } as Record<Grade, string>
-  for (const item of items) {
-    out[item.grade] = item.label
-  }
-  return out
-}
-
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // A member seat reads its own queue (#6794). The seat arm is what admits the session; whose rows
+  // the session shows is decided below by `seatActor`, so a member gets their own due dates and
+  // memory state rather than the workspace's.
+  const principal = requirePrincipal(req, { capability: 'content.read', allowMember: true })
   const url = new URL(req.url)
   const deckId = url.searchParams.get('deckId')
   const deckIdsParam = url.searchParams.get('deckIds')
@@ -108,8 +116,12 @@ export const GET = withRoute(async (req: Request) => {
   let limit = queryLimit(url.searchParams, 20, 100)
   const mode = (url.searchParams.get('mode') ?? 'normal') as SessionMode
   const now = new Date()
-
-  const filters = [eq(cards.suspended, false)]
+  // Whose queue (#6794). The due dates and memory state a session shows belong to the seat reading
+  // it: `cards` holds the install's own schedule, and every value below that comes from a card row
+  // is overlaid with this seat's row before anything decides what is due.
+  const seat = seatActor(principal)
+  const singleSeat = installHoldsOneSeat(db)
+  const upperIso = new Date(now.getTime() + 7 * DAY_MS).toISOString()
 
   // A deck id in the query is an id from the request, so `content.read` says nothing about it
   // (#6433): the queue is built only over decks this caller can read. Reads resolve their
@@ -119,6 +131,14 @@ export const GET = withRoute(async (req: Request) => {
   // check (requireCardInWorkspace): a write may be stricter than a read, a read may not be
   // narrower than the rest of the app.
   const workspaceId = sourcesWorkspace(principal)
+  // The same admission rule, over the cards themselves rather than only over a deck the query
+  // names (#7089). `requireDeckInReadingWorkspace` answers for a deck id in the request and for
+  // nothing else, so a session that named no deck and no course read every workspace's cards, front
+  // and back included. `inReadScope` is the tree's read rule and not a stricter one: a null
+  // workspace is the install's own content and matches, so shared curriculum stays in a member's
+  // queue. This is the one place the predicate is written; the candidate query and the explicit
+  // card list both filter through `filters`, so neither can drift from the other.
+  const filters = [eq(cards.suspended, false), inReadScope(cards.workspaceId, workspaceId)]
 
   // Multi-deck request support (interleaved queue across selected decks)
   const requestedDeckIds = deckIdsParam
@@ -177,10 +197,10 @@ export const GET = withRoute(async (req: Request) => {
   const explicitIds = explicitParsed.ids
   let explicitRows: (typeof cards.$inferSelect)[] | null = null
   if (explicitIds) {
-    const rows = await db
-      .select()
-      .from(cards)
-      .where(and(...filters, inArray(cards.id, explicitIds)))
+    const rows = overlaySeatSchedule(
+      await db.select().from(cards).where(and(...filters, inArray(cards.id, explicitIds))),
+      { seat, singleSeat, now, handle: db },
+    )
     const byId = new Map(rows.map((r) => [r.id, r]))
     const bad = explicitIds.filter((id) => {
       const r = byId.get(id)
@@ -201,7 +221,7 @@ export const GET = withRoute(async (req: Request) => {
   // Only the fields buildSession reads. Selecting whole rows here pulled the content of up
   // to a thousand cards into memory on every session request; the full rows are fetched
   // afterwards, and only for the cards the session actually keeps.
-  const candidateRows = explicitRows
+  const candidateRowsRaw = explicitRows
     ? []
     : await db
         .select({
@@ -215,12 +235,24 @@ export const GET = withRoute(async (req: Request) => {
           buryUntil: cards.buryUntil,
         })
         .from(cards)
-        .where(and(...filters, lte(cards.due, new Date(now.getTime() + 7 * DAY_MS).toISOString())))
+        // The filter is the overlay's own expression: a card this seat has never graded is due now,
+        // and filtering on `cards.due` first would drop exactly those cards before the overlay could
+        // call them new (#6794).
+        .where(and(...filters, seatDueAtMost({ seat, upperIso, singleSeat })))
         .limit(1000)
   // Most recent active revlog entry per card — hypercorrection signal (excludes undone reviews).
   // Scoped to the candidates: an explicit card list has none, and an unscoped scan would walk
   // the whole review history on every session open.
-  const recentByCard = latestActiveRevlogByCard(candidateRows.map((row) => row.id))
+  const candidateRows = overlaySeatSchedule(candidateRowsRaw, {
+    seat,
+    singleSeat,
+    now,
+    handle: db,
+  })
+  const recentByCard = latestActiveRevlogByCard(
+    candidateRows.map((row) => row.id),
+    { actorId: seat },
+  )
 
   const session = buildSession({
     rows: candidateRows.map((row) => ({
@@ -248,7 +280,10 @@ export const GET = withRoute(async (req: Request) => {
   // The full rows, for the cards the session kept and nobody else.
   const sessionIds = session.map((r) => r.id)
   const fullRows = sessionIds.length
-    ? await db.select().from(cards).where(inArray(cards.id, sessionIds))
+    ? overlaySeatSchedule(
+        await db.select().from(cards).where(inArray(cards.id, sessionIds)),
+        { seat, singleSeat, now, handle: db },
+      )
     : []
   const fullById = new Map(fullRows.map((row) => [row.id, row]))
   // preserve buildSession ordering
@@ -387,13 +422,13 @@ export const GET = withRoute(async (req: Request) => {
         globalCfg,
       )
       const gradePreviews = await previewGrades(c, retention, { now, weights })
-      const previews = toPreviewRecord(gradePreviews)
-      // The same intervals as data, so a surface can format them in the reader's locale (#3222).
-      // The finished strings stay: they are the fallback until the surfaces all read the parts.
+      // The intervals as data, so a surface formats them in the reader's locale (#3222). The finished
+      // strings that used to travel beside them are gone: every surface reads the parts now, and a
+      // second copy of the same words is a fallback that outlives its reason.
       const intervals = intervalRecord(gradePreviews)
       // Delayed feedback (Butler & Roediger 2008): the answer stays hidden and
       // the grade is committed blind, so per-card `blind` travels with the card.
-      return { ...c, previews, intervals, blind: deckById.get(c.deckId)?.delayedFeedback ?? false }
+      return { ...c, intervals, blind: deckById.get(c.deckId)?.delayedFeedback ?? false }
     }),
   )
 
@@ -446,13 +481,12 @@ export const POST = withRoute(async (req: Request) => {
   // to `study.state`, so every key is refused here until a `review:write` scope exists, which is the
   // deliberate answer rather than un-gating this route.
   //
-  // Not the learner gate: that admits member sessions (`allowMember: true`), and this route
-  // is owner-only today, like its own GET above. Widening who may grade is a different change with
-  // its own question (which learner a member's grade belongs to), so this gate keeps the caller set
-  // exactly as it is and only narrows what a key can reach. The revlog row this write creates does
-  // record which seat graded (#6794); that is attribution, and it changes nothing about who may
-  // grade.
-  const principal = requirePrincipal(req, { capability: 'study.state' })
+  // A member seat grades its own schedule (#6794). The question this gate used to wait on - which
+  // learner a member's grade belongs to - is answered: the seat's own row. `executeReview` writes
+  // `card_learner_state` for the seat that graded and moves `cards` only for the install's own seat,
+  // so a member's grade no longer moves the owner's queue. The option and the `study.state` grant to
+  // `editor` ship together, because either one alone is refused on the next line.
+  const principal = requirePrincipal(req, { capability: 'study.state', allowMember: true })
   ensureEnginesLoaded()
   const body = await readJson(req, reviewBodySchema)
   // A grade is written against a card the caller can reach, or it is not written (#2421).
@@ -483,7 +517,6 @@ export const POST = withRoute(async (req: Request) => {
     now,
     weights: nextConfig.fsrsWeights,
   })
-  const nextPreviews = toPreviewRecord(nextGradePreviews)
   const nextIntervals = intervalRecord(nextGradePreviews)
 
   const cardContent =
@@ -508,7 +541,6 @@ export const POST = withRoute(async (req: Request) => {
     card: result.card,
     preReview: result.preReview, // full pre-review snapshot for the client undo buffer
     revlogId: result.revlog.id,
-    nextPreviews,
     nextIntervals,
     due: result.card.due,
     intervalDays: result.card.scheduledDays,

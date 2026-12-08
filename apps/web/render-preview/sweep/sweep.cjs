@@ -680,29 +680,56 @@ function writeEntry(page, slug, state, child = clientChildOf(page)) {
   const importLine = child
     ? `import { ${child.name} as Page } from '${rel}'`
     : `import Page from '${rel}'`
+  // #6877: every entry used to render the page component under a hand-built provider stack, so
+  // nothing app/layout.tsx mounts was ever in a shot - the ambient GlassField, the glass the shell
+  // draws, and the providers' timing. The entry now renders the layout's own client composition.
+  //
+  // Two of the layout's children are left out on purpose, because they change WHICH surface renders
+  // rather than how it looks: FirstRunGate (it sends a fresh device to onboarding) and
+  // ScrollToFirstMatch (it moves the page under the capture). `--with-gates` mounts them too, for a
+  // run that is photographing those two.
+  //
+  // Providers owns the QueryClient, so the harness no longer injects its own. That is a real change
+  // in behaviour: QUERY_DEFAULTS apply instead of retry:false / staleTime:Infinity. The stub
+  // transport answers every read, so nothing retries, but a state that fails a read on purpose
+  // (`--fail`) now goes through the app's retry policy.
+  const gates = args['with-gates']
+  const gatesImport = gates
+    ? "import { FirstRunGate } from '../../../src/components/FirstRunGate'\nimport { ScrollToFirstMatch } from '../../../src/components/ScrollToFirstMatch'\n"
+    : ''
+  const gatesMarkup = gates ? '        <FirstRunGate />\n        <ScrollToFirstMatch />\n' : ''
   const src = `import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { Providers } from '../../../src/components/Providers'
+import { GlobalErrorBoundary } from '../../../src/components/GlobalErrorBoundary'
+import { AppShell } from '../../../src/components/AppShell'
 import { LocaleBootstrap } from '../../../src/components/LocaleBootstrap'
-import { GlobalTimerProvider } from '../../../src/lib/use-global-timer'
-${importLine}
+import { LastPathTracker } from '../../../src/components/LastPathTracker'
+import { TelemetryBeacon } from '../../../src/components/TelemetryBeacon'
+import { RouteTitle } from '../../../src/components/RouteTitle'
+import { GlassField } from '../../../src/components/ambient/glass-field'
+${gatesImport}${importLine}
 ${propsLine}
 ${state && state.lang === 'ar' ? "import { ar as __ar } from '@learning-hub/core/i18n/catalogs/ar'\nimport { registerCatalog as __reg } from '@learning-hub/core/i18n/catalogs/registry'\n__reg('ar', __ar)\n" : ''}
-const client = new QueryClient({
-  defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
-})
-
 const el = document.getElementById('root') as HTMLElement
 try {
   createRoot(el).render(
-    <QueryClientProvider client={client}>
-      {/* The app mounts the one focus timer above every route (components/Providers.tsx); a page
-          that reads it is mounted the same way here, or it would report the missing provider. */}
-      <GlobalTimerProvider>
-        <LocaleBootstrap />
-        <Page${propsSpread} />
-      </GlobalTimerProvider>
-    </QueryClientProvider>,
+    <>
+      {/* The layout's own order: the device-level bits first, the floor the panes refract, then the
+          error boundary, the providers and the shell the route is drawn inside. */}
+      <LocaleBootstrap />
+      <LastPathTracker />
+      <TelemetryBeacon />
+      <RouteTitle />
+      <GlassField />
+      <GlobalErrorBoundary>
+        <Providers>
+${gatesMarkup}          <AppShell>
+            <Page${propsSpread} />
+          </AppShell>
+        </Providers>
+      </GlobalErrorBoundary>
+    </>,
   )
 } catch (e) {
   el.textContent = 'MOUNT_THREW: ' + String(e)

@@ -427,7 +427,7 @@ export function ModelInquiryStudio() {
                         <span className="text-tertiary">{t('s4m.modelinquiry.12')} </span>
                         {ec.baselineValue}
                       </div>
-                      <div className="font-semibold text-amber-600 dark:text-amber-400">
+                      <div className="font-semibold text-status-warning-text">
                         <span className="text-tertiary">{t('s4m.modelinquiry.13')} </span>
                         {ec.extremeLimit}
                       </div>
@@ -561,7 +561,7 @@ export function ModelInquiryStudio() {
                       Step {step.stepOrder}
                     </span>
                     {step.revealedContradiction && (
-                      <span className="px-2 py-0.5 rounded text-10 font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/30 flex items-center gap-1">
+                      <span className="px-2 py-0.5 rounded text-10 font-semibold bg-rose-500/10 text-danger-text border border-rose-500/30 flex items-center gap-1">
                         <AlertTriangle className="h-3 w-3 text-rose-500" />
                         {t('s4m.modelinquiry.22')}
                       </span>
@@ -595,7 +595,7 @@ export function ModelInquiryStudio() {
                   </div>
 
                   {step.revealedContradiction && (
-                    <div className="p-2.5 rounded bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-400 font-medium">
+                    <div className="p-2.5 rounded bg-rose-500/10 border border-rose-500/30 text-xs text-danger-text font-medium">
                       <span className="font-bold">{t('s4m.modelinquiry.25')} </span>
                       {step.revealedContradiction}
                     </div>
@@ -606,7 +606,7 @@ export function ModelInquiryStudio() {
 
             {simResults && (
               <div className="p-4 rounded-xl border border-sky-500/30 bg-sky-500/10 space-y-2 mt-4">
-                <div className="flex items-center justify-between text-xs font-bold text-sky-700 dark:text-sky-300">
+ <div className="flex items-center justify-between text-xs font-bold text-status-info-text">
                   <span>{t('s4m.modelinquiry.26')}</span>
                   <span>{t('s4m.modelinquiry.55', { n: percent(simResults.fidelity / 100) })}</span>
                 </div>

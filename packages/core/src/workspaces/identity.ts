@@ -50,13 +50,24 @@ export type IdentityChange =
 
 /** WIC-001 rules 1, 2 and 5, WIC-003 rule 4: the name change, with the slug left alone. */
 export function renameWorkspace(input: {
-  actorIsOwner: boolean
+  /**
+   * Whether the caller may change this workspace's settings, which the route's own gate has already
+   * decided: `settings.workspace`, held by the owner and by an admin seat (the catalog's authority -
+   * `packages/core/src/workspace/capabilities.ts`, where `admin` holds every capability except the
+   * two danger ones).
+   *
+   * This replaced an `actorIsOwner` flag that every caller passed as `true`, so the owner-only
+   * refusal below could never fire: a boolean that cannot be false is dead code that reads as a
+   * policy, and it said the opposite of the catalog (#8315).
+   */
+  canRename: boolean
   actorId: string
   at: string
   current: WorkspaceIdentity
   name: string
 }): IdentityChange {
-  if (!input.actorIsOwner) return { ok: false, reason: 'only the owner renames the workspace' }
+  if (!input.canRename)
+    return { ok: false, reason: 'changing a workspace name needs settings.workspace' }
   const name = input.name.trim()
   if (name === '') return { ok: false, reason: 'a workspace needs a name' }
   if (name.length > WORKSPACE_NAME_MAX) {

@@ -135,7 +135,7 @@ interface StoredItem {
  * revisions would hold ciphertext it can never open and a wrapped key it could never rewrap. The
  * history is as local as the item is.
  */
-export interface StoredRevision {
+interface StoredRevision {
   sealed: SealedItem
   savedAt: number
   pinned: boolean

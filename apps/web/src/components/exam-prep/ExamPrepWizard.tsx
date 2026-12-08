@@ -261,7 +261,7 @@ export function ExamPrepWizard({
           <div className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
               <TextField
-                label="Reviews per study day"
+                label={t('exam.prep.perDay')}
                 type="number"
                 min={1}
                 max={100}
@@ -269,7 +269,7 @@ export function ExamPrepWizard({
                 onChange={(e) => update({ perDay: e.target.value })}
               />
               <TextField
-                label="Target recall (%)"
+                label={t('exam.prep.targetRecall')}
                 type="number"
                 min={50}
                 max={99}

@@ -12,6 +12,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { MIGRATIONS, assertMigrationOrder } from '../src/migrations'
 import { onlineThemesMigration } from '../src/migrations/610-online-themes'
 import { createMigrationContext } from '../src/migrations/runner'
+import { INSTALL_CONTENT_SCOPE } from '../src/repos/content-scope'
 
 let repo: typeof import('../src/repos/online-themes')
 
@@ -50,7 +51,7 @@ describe('installed themes', () => {
   }
 
   it('installs once and keeps no previous version on a first install', () => {
-    const row = repo.installTheme(base)
+    const row = repo.installTheme(INSTALL_CONTENT_SCOPE, base)
     expect(row.version).toBe('1.0.0')
     expect(row.previousVersion).toBeNull()
     expect(row.previousManifest).toBeNull()
@@ -58,7 +59,7 @@ describe('installed themes', () => {
   })
 
   it('keeps the version an update replaced, and rolls back to it exactly once', () => {
-    const updated = repo.installTheme({
+    const updated = repo.installTheme(INSTALL_CONTENT_SCOPE, {
       ...base,
       version: '1.1.0',
       manifest: { id: 'midnight-ledger', version: '1.1.0' },

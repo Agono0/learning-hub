@@ -314,16 +314,19 @@ export interface DeviceSnapshot {
   hardened: { iosLockdownMode?: boolean; androidAdvancedProtection?: boolean }
   /** Permission answers the browser exposes. */
   permissions: Partial<Record<string, string>>
-  /** Days since the last successful biometric unlock. */
-  daysSinceBiometricUnlock: number
-  /** Age of this build in days (internal builds expire). */
-  buildAgeDays: number
-  /** Launch crashes recorded in the last minute. */
-  launchCrashesInWindow: number
-  /** Crashes recorded in the crash-loop window. */
-  crashesInCrashLoopWindow: number
-  /** Whether the app is paired with another device right now. */
-  paired: boolean
+  /**
+   * Days since the last successful biometric unlock, or null when the shell does not report it.
+   * Null is not zero: zero says the reader unlocked with a fingerprint a moment ago.
+   */
+  daysSinceBiometricUnlock: number | null
+  /** Age of this build in days (internal builds expire), or null when it is not reported. */
+  buildAgeDays: number | null
+  /** Launch crashes in the last minute, or null when the shell does not count them. */
+  launchCrashesInWindow: number | null
+  /** Crashes in the crash-loop window, or null when the shell does not count them. */
+  crashesInCrashLoopWindow: number | null
+  /** Whether the app is paired with another device right now, or null when it is not reported. */
+  paired: boolean | null
   /** Epoch ms used for pairing-session arithmetic. */
   nowMs: number
   /** True when the reader asked the system to reduce motion. */
@@ -354,17 +357,24 @@ export function defaultDeviceSnapshot(): DeviceSnapshot {
     sessionActive: false,
     hardened: {},
     permissions: {},
-    daysSinceBiometricUnlock: 0,
-    buildAgeDays: 0,
-    launchCrashesInWindow: 0,
-    crashesInCrashLoopWindow: 0,
-    paired: false,
+    daysSinceBiometricUnlock: null,
+    buildAgeDays: null,
+    launchCrashesInWindow: null,
+    crashesInCrashLoopWindow: null,
+    paired: null,
     nowMs: 0,
     reducedMotion: false,
     savedGeometry: null,
     displays: [{ x: 0, y: 0, width: 1440, height: 900 }],
   }
 }
+
+/**
+ * What a row says when the shell did not report the fact behind it. A report that answers "no
+ * crash loop" or "build fresh" from a default is claiming something it was never told, so a
+ * measurement a builder cannot supply stays null and the row says so.
+ */
+const NOT_REPORTED = 'not-reported'
 
 const row = (
   id: string,
@@ -774,7 +784,12 @@ function storageSection(s: DeviceSnapshot): DeviceSection {
       row(
         'storage.safe-mode',
         'platform.device.row.safeMode',
-        safeModeTriggered(s.launchCrashesInWindow) ? 'on' : 'off',
+        s.launchCrashesInWindow === null
+          ? NOT_REPORTED
+          : safeModeTriggered(s.launchCrashesInWindow)
+            ? 'on'
+            : 'off',
+        s.launchCrashesInWindow === null ? 'note' : 'ok',
       ),
       row(
         'storage.safe-mode-trigger',
@@ -789,7 +804,12 @@ function storageSection(s: DeviceSnapshot): DeviceSection {
       row(
         'storage.crash-loop',
         'platform.device.row.crashLoop',
-        crashLoopDetected(s.crashesInCrashLoopWindow) ? 'loop' : 'no-loop',
+        s.crashesInCrashLoopWindow === null
+          ? NOT_REPORTED
+          : crashLoopDetected(s.crashesInCrashLoopWindow)
+            ? 'loop'
+            : 'no-loop',
+        s.crashesInCrashLoopWindow === null ? 'note' : 'ok',
       ),
       row(
         'storage.crash-loop-window',
@@ -925,7 +945,12 @@ function securitySection(s: DeviceSnapshot): DeviceSection {
       row(
         'security.biometric',
         'platform.device.row.biometric',
-        biometricUnlockAllowed(s.daysSinceBiometricUnlock) ? 'unlocks' : 're-asks',
+        s.daysSinceBiometricUnlock === null
+          ? NOT_REPORTED
+          : biometricUnlockAllowed(s.daysSinceBiometricUnlock)
+            ? 'unlocks'
+            : 're-asks',
+        s.daysSinceBiometricUnlock === null ? 'note' : 'ok',
       ),
       row('security.expiry', 'platform.device.row.expiry', expiryFirstResponse()),
       row(
@@ -989,7 +1014,12 @@ function securitySection(s: DeviceSnapshot): DeviceSection {
           ? `${Math.round(pairingRemainingMs(session, s.nowMs) / 1000)}s`
           : 'closed',
       ),
-      row('security.paired', 'platform.device.row.paired', s.paired ? 'paired' : 'unpaired'),
+      row(
+        'security.paired',
+        'platform.device.row.paired',
+        s.paired === null ? NOT_REPORTED : s.paired ? 'paired' : 'unpaired',
+        s.paired === null ? 'note' : 'ok',
+      ),
     ],
   }
 }
@@ -1016,7 +1046,12 @@ function automationSection(s: DeviceSnapshot): DeviceSection {
       row(
         'automation.internal-build',
         'platform.device.row.internalBuild',
-        internalBuildRuns(s.buildAgeDays) ? 'runs' : 'expired',
+        s.buildAgeDays === null
+          ? NOT_REPORTED
+          : internalBuildRuns(s.buildAgeDays)
+            ? 'runs'
+            : 'expired',
+        s.buildAgeDays === null ? 'note' : 'ok',
       ),
       row('automation.simulation', 'platform.device.row.simulation', simulationIndicator()),
       row('automation.webview2', 'platform.device.row.webview2', webview2State(true, false)),
@@ -1274,7 +1309,12 @@ function floorSection(s: DeviceSnapshot): DeviceSection {
         'platform.device.row.pairingSync',
         pairingTokenSyncs() ? 'syncs' : 'device-only',
       ),
-      row('floor.build-age', 'platform.device.row.buildAge', `${s.buildAgeDays}d`),
+      row(
+        'floor.build-age',
+        'platform.device.row.buildAge',
+        s.buildAgeDays === null ? NOT_REPORTED : `${s.buildAgeDays}d`,
+        s.buildAgeDays === null ? 'note' : 'ok',
+      ),
     ],
   }
 }

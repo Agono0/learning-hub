@@ -61,13 +61,40 @@ async function main(): Promise<void> {
   setupPagePurges()
 
   const guard = { ...readGuardConfig(process.env), exposed: !isLoopbackBind(config.host) }
-  if (guard.exposed && !guard.token) {
-    console.warn(
-      guard.allowUnauthenticated
-        ? '[server] WARNING: listening beyond loopback with no token: anyone who can reach this port has full database authority, with no principal.'
-        : '[server] listening beyond loopback with no LEARNING_HUB_API_TOKEN: every request is refused ' +
-            'with 401. Set a token (see docs/api-server.md).',
+
+  // A multi-seat install is refused at boot (#7810). Nothing in this host names a workspace, so on an
+  // install that holds more than one "the" workspace is not a thing this surface can say, and picking
+  // one would read and write another seat's rows. This holds whatever the bind and whatever the token.
+  const { listWorkspacesForAdmin } = await import('@learning-hub/db/repos/workspace-admin')
+  const workspaces = listWorkspacesForAdmin()
+  if (workspaces.length > 1) {
+    console.error(
+      `[server] refusing to start: this install holds ${workspaces.length} workspaces and this server ` +
+        'resolves no principal, so it cannot say which one a request means. Use the web host, where a ' +
+        'seat signs in (see docs/api-server.md).',
     )
+    process.exit(1)
+  }
+
+  // A widened bind needs a token, and the refusal moved from the request to the boot (#7810). It used
+  // to listen and refuse every request with a 401, which reads like a client bug rather than a
+  // missing setting; a loopback bind in a single-workspace install still starts with no token, which
+  // is the documented default. The opt-out stays an opt-out: with it set the operator gets the old
+  // warning and the server serves, because that is what they asked for.
+  if (guard.exposed && !guard.token) {
+    if (guard.allowUnauthenticated) {
+      console.warn(
+        '[server] WARNING: listening beyond loopback with no token and LEARNING_HUB_ALLOW_UNAUTHENTICATED set: anyone who can reach this port has full database authority, with no principal.',
+      )
+    } else {
+      console.error(
+        '[server] refusing to start: this bind is reachable beyond loopback and LEARNING_HUB_API_TOKEN ' +
+          'is not set, so every request would be refused with 401. Set a token, bind loopback, or set ' +
+          'LEARNING_HUB_ALLOW_UNAUTHENTICATED=1 if you mean to serve this port with no principal ' +
+          '(see docs/api-server.md).',
+      )
+      process.exit(1)
+    }
   }
 
   const server = createServer(

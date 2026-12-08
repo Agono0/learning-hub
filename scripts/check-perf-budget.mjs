@@ -39,6 +39,7 @@
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { missingBaselinePaths } from './lib/baseline-paths.mjs'
 import { dirname, join, relative, resolve } from 'node:path'
 
 // LH_GATE_ROOT lets a harness point this gate at a scratch tree, the way the other gates do.
@@ -468,6 +469,20 @@ const routeSets = existsSync(ROUTE_SETS)
   ? (JSON.parse(readFileSync(ROUTE_SETS, 'utf8')).routes ?? {})
   : {}
 const acceptedEntries = baseline.accepted ?? []
+{
+  const goneAccepted = missingBaselinePaths(
+    ROOT,
+    acceptedEntries.map((entry) => entry.importedBy).filter(Boolean),
+  )
+  if (goneAccepted.length > 0) {
+    for (const file of goneAccepted)
+      console.error(`  missing ${file}: an accepted row's importedBy, not in the tree`)
+    console.error(
+      `perf budget: ${goneAccepted.length} accepted row(s) name a file that is not in the tree. An accepted finding for a missing file absorbs the same import the day it returns; run --write-baseline to drop it.`,
+    )
+    process.exit(1)
+  }
+}
 const acceptedByKey = new Map(acceptedEntries.map((entry) => [`${entry.pkg}|${entry.kind}`, entry]))
 const accepted = new Set(acceptedByKey.keys())
 const fresh = list.filter((finding) => !accepted.has(`${finding.pkg}|${finding.kind}`))

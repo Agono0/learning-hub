@@ -251,6 +251,14 @@ export const ar: Record<string, string> = {
   's4.el.probe.origin.same': 'المصدر نفسه لهذا المضيف',
   's4.el.probe.origin.different': 'ليس المصدر نفسه',
   's4.el.probe.origin.why': 'لماذا',
+  's4.el.probe.origin.why.same': 'المصدر يسمّي هذا المضيف والمنفذ',
+  's4.el.probe.origin.why.notUrl': 'ليس رابطًا، فلا طلب يمكن أن يحمله',
+  's4.el.probe.origin.why.scheme': 'الحارس يقارن مصادر http: فقط، وهذا {protocol}',
+  's4.el.probe.origin.why.userinfo': 'لا يجوز للمصدر أن يحمل بيانات مستخدم',
+  's4.el.probe.origin.why.path': 'لا يجوز للمصدر أن يحمل مسارًا',
+  's4.el.probe.origin.why.query': 'لا يجوز للمصدر أن يحمل استعلامًا أو جزءًا',
+  's4.el.probe.origin.why.host': 'المصدر يسمّي {originHost}، وليس {host}',
+  's4.el.probe.origin.why.port': 'المنفذ {originPort} وهذا المضيف يستمع على {hostPort}',
   's4.el.probe.retry.q': 'هل يُعاد هذا الفشل، ومتى المحاولة التالية؟',
   's4.el.probe.retry.endpoint': 'نقطة نهاية تجيب بـ {status}',
   's4.el.probe.retry.yes': 'نعم، تُعاد',
@@ -266,10 +274,10 @@ export const ar: Record<string, string> = {
   's4.el.probe.push.answers': 'خدمة الدفع تجيب بـ {status}',
   's4.el.probe.push.payload': 'الحمولة التي يحملها الدفع',
   's4.el.probe.push.mixed': 'جولة من ثلاثة: واحد مُرسَل وواحد محذوف وواحد فشل',
-  's4.el.probe.push.mixed.value': '{sent} مُرسَل، {pruned} محذوف، {kept} مُبقى بعد فشل',
+  's4.el.probe.push.mixed.value': 'أُرسل {sent}، حُذف {pruned}، وأُبقي بعد فشل {kept}',
   's4.el.probe.push.logLine': 'السطر الذي تكتبه تلك الجولة في السجل',
   's4.el.probe.push.unconfigured': 'جولة بلا زوج VAPID',
-  's4.el.probe.push.unconfigured.value': '{sent} مُرسَل، {pruned} محذوف — لا محاولة',
+  's4.el.probe.push.unconfigured.value': 'أُرسل {sent}، حُذف {pruned} — لا محاولة',
   's4.el.probe.digest.q': 'لماذا قد يُستبعد مشترك من ملخص؟',
   's4.el.probe.digest.typeMismatch.label': 'نوع الحدث ليس ما يريده',
   's4.el.probe.digest.typeMismatch.value': 'متخطًّى لعدم تطابق النوع',
@@ -755,7 +763,7 @@ export const ar: Record<string, string> = {
   's4.el.cognitiveLoad.foundations.title': 'أسس نظرية الحمل المعرفي والقياس النفسي',
   's4.el.cognitiveLoad.foundations.sweller.title': '1. الحمل الثلاثي عند سويلر (1988، 2011)',
   's4.el.cognitiveLoad.foundations.sweller.body':
-    'الذاكرة العاملة محدودة بحدّ نيلسون كوان البالغ أربع حزم (W ≤ 4 ± 1). وتُوزّع الذاكرة العاملة على الحمل الداخلي (تفاعل العناصر)، والحمل الخارجي (فوضى العرض)، والحمل الجرماني (تجريد المخططات). وعندما تتجاوز الحزم السعة، يحدث الاهتزاز المعرفي.',
+    'الذاكرة العاملة محدودة بحدّ نيلسون كوان البالغ أربع قطع (W ≤ 4 ± 1). وتُوزّع الذاكرة العاملة على الحمل الداخلي (تفاعل العناصر)، والحمل الخارجي (فوضى العرض)، والحمل الجرماني (تجريد المخططات). وعندما تتجاوز الحزم السعة، يحدث الاهتزاز المعرفي.',
   's4.el.cognitiveLoad.foundations.paas.title':
     '2. الكفاءة ثنائية الأبعاد عند Paas وVan Merriënboer (1993)',
   's4.el.cognitiveLoad.foundations.paas.body':
@@ -787,7 +795,7 @@ export const ar: Record<string, string> = {
   's4.el.interactivity.badge.paas': 'كفاءة Paas (1992)',
   's4.el.interactivity.card.interactivity.title': 'تفاعل العناصر',
   's4.el.interactivity.card.interactivity.body':
-    'المادة عالية تفاعل العناصر تتطلب إبقاء عدة عناصر متفاعلة في الذاكرة العاملة في الوقت نفسه. وبدون تحزيم المخططات، يتجاوز الحمل المعرفي الكلي حد سعة كوان (أربع حزم)، فيحدث الشلل المعرفي.',
+    'المادة عالية تفاعل العناصر تتطلب إبقاء عدة عناصر متفاعلة في الذاكرة العاملة في الوقت نفسه. وبدون تقطيع المخططات إلى قطع، يتجاوز الحمل المعرفي الكلي حد سعة كوان (أربع حزم)، فيحدث الشلل المعرفي.',
   's4.el.interactivity.card.isolated.title': 'تأثير العناصر المعزولة',
   's4.el.interactivity.card.isolated.body':
     'أثبت Pollock وآخرون (2002) أن عرض العناصر المكوّنة معزولة أولًا، ثم اقترانها الثنائي ودمجها النظامي، يمكّن المبتدئين من اكتساب مخططات معقدة كان يستحيل معالجتها في الوقت نفسه.',

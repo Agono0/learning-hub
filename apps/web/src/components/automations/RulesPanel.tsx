@@ -1028,7 +1028,7 @@ function RunSteps({ t, steps }: { t: Translator['t']; steps: RunStepView[] }) {
           <li key={step.index} className="flex flex-wrap items-center gap-2">
             <span>{t(ACTION_LABEL[step.type] ?? 'l7.rules.action')}</span>
             {step.outcome === 'failed' ? (
-              <span role="alert" className="text-rose-600 dark:text-rose-400">
+              <span role="alert" className="text-danger-text">
                 {step.message ?? t('l7.run.failed')}
               </span>
             ) : step.outcome === 'not-run' ? (

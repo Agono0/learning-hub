@@ -67,6 +67,7 @@ import {
   pluralisedCounts,
   regressions,
   scannedCount,
+  staleAllowlist,
   unclassifiedFindings,
   placeholderBeforeWord,
 } from './plural-rules.mjs'
@@ -160,15 +161,24 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       )
       .map(([key]) => key)
       .sort()
+    // An absent baseline used to be read as "everything is baselined" - `recorded` became the count
+    // it was compared against, so a missing file could never rise and the ratchet could not fire.
+    // Absent is a could-not-run: there is nothing to compare against, and the run must say so
+    // instead of passing (docs/checks-without-install.md).
     const recorded = existsSync(UNCLASSIFIED_BASELINE)
       ? JSON.parse(readFileSync(UNCLASSIFIED_BASELINE, 'utf8')).count
-      : unclassified.length
+      : null
     if (process.argv.includes('--update-unclassified')) {
       writeFileSync(
         UNCLASSIFIED_BASELINE,
         JSON.stringify({ count: unclassified.length }, null, 2) + '\n',
       )
       console.log(`plural: unclassified baseline written: ${unclassified.length}`)
+    } else if (recorded === null) {
+      console.error(
+        `plural: no ${UNCLASSIFIED_BASELINE} to compare against, so nothing was measured - exit 2 is could-not-run, not a pass. Write one with --update-unclassified in the PR that adds it.`,
+      )
+      process.exit(2)
     } else if (unclassified.length > recorded) {
       // The list may only fall. A rise means a new value arrived that the rule cannot see, and that is
       // the failure - not the absolute number, which is a tranche to shrink family by family.
@@ -181,7 +191,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const listed = process.argv.includes('--list-unclassified')
       if (listed) for (const key of unclassified) console.log(`plural: unclassified ${key}`)
       console.log(
-        `plural: unclassified ${unclassified.length} value(s) carry a placeholder and no plural block, against a baseline of ${recorded} - a list to classify, and it may only fall. Each is a counted noun to fix with its plural categories or a non-count to allowlist with a reason someone can disagree with${listed ? '' : ' (--list-unclassified to print them)'}`,
+        `plural: unclassified ${unclassified.length} value(s) carry a placeholder and no plural block, against a baseline of ${recorded ?? unclassified.length} - a list to classify, and it may only fall. Each is a counted noun to fix with its plural categories or a non-count to allowlist with a reason someone can disagree with${listed ? '' : ' (--list-unclassified to print them)'}`,
       )
     }
     // A count whose noun sits further from it than one word is neither a finding nor a clean value:
@@ -210,10 +220,35 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
           `plural: unclassified counts fell from ${windowRecorded.ceiling} to ${windowUnclassified.length}: lower scripts/plural-unclassified.json`,
         )
     } else {
+      // The ceiling is the only thing that enforces the window rule, so an absent one left the rule
+      // unenforced and the run green. Reported-and-not-enforced is the shape this repo keeps finding:
+      // a measurement that did not happen read as a pass. It is a could-not-run (#7560, #7998).
+      console.error(
+        `plural: ${windowUnclassified.length} value(s) sit beside a counted noun this rule cannot classify, and no ceiling is recorded in scripts/plural-unclassified.json, so the window rule was not enforced - exit 2 is could-not-run, not a pass`,
+      )
+      process.exit(2)
+    }
+    // An allowlist entry whose key this run does not flag suppresses nothing: its reason describes a
+    // string that was never reported. Printed on every run so it is a standing number rather than a
+    // one-time observation. The names are a slice to look at, not a list to delete: a spent entry is
+    // either a string that was fixed and whose entry can go, or a string this rule cannot see -
+    // `path.bottleneck-threshold` was the second kind - and deleting that one would hide a defect the
+    // gate never saw. The estimate that prompted this, and its error bar, are on `staleAllowlist`.
+    const stale = staleAllowlist(allowlist, current)
+    if (stale.length) {
       console.log(
-        `plural: ${windowUnclassified.length} value(s) sit beside a counted noun this rule cannot classify; no ceiling recorded in scripts/plural-unclassified.json, so this is reported and not enforced`,
+        `plural: ${stale.length} of ${Object.keys(allowlist).length} allowlist entries suppress nothing in this tree - each is a reason written about a string this run did not flag`,
+      )
+      console.log(
+        `plural: first few, in key order - a slice to look at, not a list to delete: ${stale.slice(0, 5).join(', ')}`,
       )
     }
+    // Ratchet, armed when a run exists. A count of spent exemptions is only actionable against a
+    // ceiling a real run measured; arming it on the replication above would record the replication's
+    // errors as allowance. When such a run exists: write `{ "count": N }` to
+    // scripts/plural-allowlist-stale.json and replace this comment with the comparison the
+    // unclassified count already uses - a rise fails with exit 1, a fall asks for the file to be
+    // lowered, and an absent file is exit 2 (could-not-run), never a pass.
     const { keys: pluralKeys, blocks: pluralBlocks } = pluralisedCounts(ALL_AR)
     console.log(
       `plural: ok (${scanned} values scanned, ${pluralKeys} keys, ${pluralBlocks} blocks pluralised, ${ids.length} baselined, ${Object.keys(allowlist).length} allowlisted, ${fixed.length} baseline entries no longer found, none new or changed)`,

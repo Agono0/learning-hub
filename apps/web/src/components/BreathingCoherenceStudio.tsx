@@ -1,6 +1,6 @@
 'use client'
 
-import { formatAppNumber, formatAppPercent } from '@/lib/format'
+import { formatAppElapsed, formatAppNumber, formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Activity,
@@ -528,8 +528,7 @@ export function BreathingCoherenceStudio({
               {t('s61.coherence.stat.time')}
             </span>
             <p className="text-lg font-bold text-white">
-              {Math.floor(elapsedMs / 60000)}:
-              {String(Math.floor((elapsedMs % 60000) / 1000)).padStart(2, '0')}
+              {formatAppElapsed(Math.floor(elapsedMs / 1000), { padMinutes: false })}
             </p>
             <p className="text-10 text-slate-300">
               {t('s61.coherence.stat.time.hint', { n: Math.round(targetDurationSeconds / 60) })}
@@ -630,7 +629,10 @@ export function BreathingCoherenceStudio({
                 <bdi dir="ltr">
                   {t('s61.coherence.remaining', {
                     m: Math.floor(remainingSeconds / 60),
-                    s: String(remainingSeconds % 60).padStart(2, '0'),
+                    s: formatAppNumber(remainingSeconds % 60, {
+                      minimumIntegerDigits: 2,
+                      useGrouping: false,
+                    }),
                   })}
                 </bdi>
               </span>

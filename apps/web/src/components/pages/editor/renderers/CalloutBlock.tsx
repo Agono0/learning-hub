@@ -44,17 +44,17 @@ const TONE_BOX: Record<CalloutKindMeta['tone'], string> = {
   warning: 'border-amber-300 bg-amber-50/60 dark:border-amber-500/40 dark:bg-amber-500/10',
   danger: 'border-rose-300 bg-rose-50/60 dark:border-rose-500/40 dark:bg-rose-500/10',
   violet: 'border-violet-300 bg-violet-50/60 dark:border-violet-500/40 dark:bg-violet-500/10',
-  cyan: 'border-sky-300 bg-sky-50/60 dark:border-sky-500/40 dark:bg-sky-500/10',
+  cyan: 'border-sky-500/30 bg-sky-500/10',
 }
 
 const TONE_TEXT: Record<CalloutKindMeta['tone'], string> = {
   neutral: 'text-neutral-600 dark:text-secondary',
   accent: 'text-indigo-700 dark:text-indigo-300',
-  success: 'text-emerald-700 dark:text-status-success-text',
-  warning: 'text-amber-700 dark:text-status-warning-text',
-  danger: 'text-rose-700 dark:text-danger-text',
+  success: 'text-status-success-text',
+  warning: 'text-status-warning-text',
+  danger: 'text-danger-text',
   violet: 'text-violet-700 dark:text-violet-300',
-  cyan: 'text-sky-700 dark:text-status-info-text',
+ cyan: 'text-status-info-text',
 }
 
 export function CalloutBlock({ dir, meta, activate }: BlockRenderProps) {

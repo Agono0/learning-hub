@@ -366,6 +366,77 @@ export function assertTreeChanges(tree, mainTree, number) {
   }
 }
 
+/**
+ * The landing changes the files the pull request changes, and nothing else.
+ *
+ * The commit is built from a merge of this branch onto this main, so a file the pull request never
+ * touched can only be in its diff because the merge got something wrong: a strategy that preferred
+ * the branch's older copy, or a rebase that resolved a file the branch never meant to carry. Two
+ * rebases on 2026-12-07 would have reverted 26 handlers' access declarations and 71 lines of
+ * `auth.ts` that way, and every gate was green on the tree it was handed - the tree was the problem,
+ * and nothing was comparing it with what the pull request claimed.
+ *
+ * A deletion counts: a file the branch deletes is in its own diff, so a file this landing deletes
+ * that the branch did not is the same finding.
+ */
+export function assertOnlyClaimedFiles({ repo, mainSha, headSha, commit, generated = [] }) {
+  const mergeBase = git(['merge-base', mainSha, headSha], { cwd: repo })
+  const claimed = new Set(
+    git(['diff', '--name-only', mergeBase, headSha], { cwd: repo }).split('\n').filter(Boolean),
+  )
+  const landed = git(['diff', '--name-only', mainSha, commit], { cwd: repo })
+    .split('\n')
+    .filter(Boolean)
+  // The door regenerates artefacts into this same tree a few steps before the commit is written, so a
+  // file it wrote itself is in the landing's diff without being in the pull request's. Accepting those
+  // is not a loosening: `generated` is the set the landing's own regeneration reported writing, so a
+  // branch cannot put a path in it, and every other unclaimed path is still refused by name. The
+  // refusal below used to fire on the door's own output, which cost one landing attempt every time a
+  // generated file moved (#8373, #8364, #8380 all paid it).
+  const regenerated = new Set(generated)
+  const excused = landed.filter((file) => !claimed.has(file) && regenerated.has(file))
+  const unclaimed = landed.filter((file) => !claimed.has(file) && !regenerated.has(file))
+  if (unclaimed.length > 0) {
+    throw new Error(
+      `the landing changes ${unclaimed.length} file(s) the pull request does not: ${unclaimed.slice(0, 10).join(', ')}${
+        unclaimed.length > 10 ? ` (+${unclaimed.length - 10} more)` : ''
+      }. A file the branch never touched is in the merge result because the merge resolved it, and pushing it overwrites what main has. Re-cut the branch from main, or merge main into it and resolve those files by hand, then land.`,
+    )
+  }
+  return { claimed: claimed.size, landed: landed.length, unclaimed, excused }
+}
+
+/**
+ * Read the landing back off main by the object graph, not by the ref the push just advertised.
+ *
+ * The push and the `ls-remote` after it ask the same server the same question twice: a proxy, a
+ * cache, or a push that raced another writer can agree with itself and still leave the commit off
+ * main. This fetches main and asks git whether the commit is an ancestor of it, which is the fact a
+ * reader will check by hand anyway.
+ *
+ * It also refuses a landed commit with more than one parent. A landing here is a squash, and a
+ * two-parent commit on main is a landing that took the merge road and skipped every gate in this
+ * file - the shape that let #7611 land as a draft with no check behind it.
+ */
+export function assertLandedOnMain({ repo, remote = 'origin', creds = [], commit }) {
+  git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
+  const onMain = spawnSync('git', ['merge-base', '--is-ancestor', commit, 'refs/remotes/origin/main'], {
+    cwd: repo,
+  })
+  if (onMain.status !== 0) {
+    throw new Error(
+      `the push reported success but ${commit.slice(0, 10)} is not an ancestor of ${remote}/main after a fetch; the commit is not on main, whatever the ref advertisement said`,
+    )
+  }
+  const parents = git(['rev-list', '--parents', '-n', '1', commit], { cwd: repo }).split(' ').length - 1
+  if (parents !== 1) {
+    throw new Error(
+      `the landed commit ${commit.slice(0, 10)} has ${parents} parents. A landing is a squash with one; a two-parent commit on main is a landing that skipped this door`,
+    )
+  }
+  return { commit, parents }
+}
+
 /** A push is only a fast-forward if main is still where we built from. */
 export function assertMainUnmoved(builtFrom, current, remote = 'origin') {
   if (builtFrom !== current) {
@@ -639,8 +710,10 @@ function assertLandReady(commit, base, log, repo) {
   const worktree = mkdtempSync(join(tmpdir(), 'land-ready-'))
   git(['worktree', 'add', '--detach', '--quiet', worktree, commit], { cwd: repo })
   try {
-    // The gate runs the repo's own generators and eslint; the worktree is a checkout of the same
-    // repository, so it borrows the one dependency tree rather than installing a second.
+    // The gate is reads-only: the generators, the esbuild bundle and eslint live behind
+    // `--with-toolchain` because running them here made the door itself a run, and a lane is not
+    // allowed to run a build. The worktree is a checkout of the same repository, so the dependency
+    // tree is borrowed rather than installed twice.
     symlinkSync(join(repo, 'node_modules'), join(worktree, 'node_modules'), 'dir')
     const gate = join(worktree, 'scripts', 'check-land-ready.mjs')
     const result = spawnSync(process.execPath, [gate, '--root', worktree, '--base', base], {
@@ -657,7 +730,11 @@ function assertLandReady(commit, base, log, repo) {
     if (result.status === 0) {
       const ok = output.split('\n').filter((line) => line.includes('land-ready: ok'))[0]
       log(`land-ready: ${(ok || 'ok').replace(/^land-ready: /, '')}`)
-      return
+      // The gates that could not run, so the caller can put them on the pull request instead of
+      // leaving them in one lane's scrollback. A named skip is a decision; a silent one is not.
+      const skipped = output.split('\n').find((line) => line.includes('land-ready: skipped'))
+      if (skipped) log(skipped.trim())
+      return skipped ? skipped.trim() : null
     }
     const lines = output
       .split('\n')
@@ -850,6 +927,34 @@ export function regeneratedNote(lines) {
   return [
     'Generated files did not match their inputs at land time, so this landing commit regenerated them:',
     ...lines.map((line) => `- ${line}`),
+    '',
+  ]
+}
+
+/**
+ * What the landing comment says about the gate. When the landing reuses a verdict taken on an
+ * earlier attempt, the skips belong to that verdict and are still the record for this landing: the
+ * sentence "every template gate ran" was printed on a landing whose gate had skipped five, because
+ * the state was reset at the top of the second attempt and the gate was not run again.
+ */
+export function gateSkipNote(gateSkips) {
+  return gateSkips
+    ? `The landing door could not run ${gateSkips.replace(/^land-ready: skipped - /, '')}. Each one is named rather than assumed, and each returns to the refusing set the moment the toolchain that runs it is installed - this line is the record that they did not answer for this landing.`
+    : 'Every template gate in the landing door ran on this tree.'
+}
+
+/**
+ * What the landing comment says about the generators that could not run. A skip that only reached the
+ * lane's console would be a skip nobody reading the pull request can see, and the difference between
+ * "the artefacts were current" and "the artefacts were never checked" is the whole point of the line.
+ */
+export function regenerationSkipNote(lines) {
+  if (!lines.length) return []
+  return [
+    `The landing door regenerates ten class A artefacts before it commits, and ${lines.length} of them could not run on the checkout that landed this:`,
+    ...lines.map((line) => `- ${line}`),
+    '',
+    'A generator that could not run is named rather than assumed. A generator that ran and still disagreed with its own output, or whose output would have deleted a line this branch wrote, refuses the landing instead - that distinction is the whole of this paragraph.',
     '',
   ]
 }
@@ -1073,6 +1178,14 @@ export async function land({
   let commit = ''
   let pushed = ''
   let regenerated = []
+  let regeneratedDetail = []
+  let regenerationSkipped = []
+  // The verdict the gate returns, and the skip line it prints. Declared here rather than inside the
+  // attempt loop: the landing comment reads it after the loop, and a `let` scoped to the loop body
+  // made every successful landing throw `gateSkips is not defined` at the comment - after the push,
+  // so the commit was on main and the pull request never got its record (#8230's shape, one level
+  // down). `scripts/land.test.mjs` caught it as one red on main.
+  let gateSkips = null
   const attemptLog = []
   let landedOnAttempt = 0
   let lockHeld = false
@@ -1126,7 +1239,7 @@ export async function land({
       // commit or below `assertLandReady` because it looks tidier there.
       regenerated = []
       if (!cheapNext) {
-        ;({ tree } = regenerate({
+        ;({ tree, regenerated: regeneratedDetail = [], skipped: regenerationSkipped = [] } = regenerate({
           repo,
           tree,
           mainSha,
@@ -1140,6 +1253,9 @@ export async function land({
         log(
           'traffic:rebase-only - the commits main gained touch nothing a generator reads, so the artefacts are still current',
         )
+      }
+      if (regenerationSkipped.length) {
+        log(`artefacts: ${regenerationSkipped.length} generator(s) could not run: ${regenerationSkipped.join('; ')}`)
       }
       phase('artefacts regenerated')
 
@@ -1167,6 +1283,23 @@ export async function land({
         'the commit about to be pushed',
       )
 
+      // The tree is the merge of this branch onto this main, so a file the pull request never touched
+      // can only be in it because the merge got something wrong. Last cheap look before the lock.
+      const claim = assertOnlyClaimedFiles({
+        repo,
+        mainSha,
+        headSha,
+        commit,
+        generated: regeneratedDetail.map((entry) => entry.file),
+      })
+      log(
+        `claim: ${claim.landed} file(s) change, all of them the pull request's own${
+          claim.excused.length
+            ? ` or the door's own regeneration (${claim.excused.join(', ')})`
+            : ''
+        }`,
+      )
+
       // And the last content gate before main moves: the tree that is about to be pushed, checked out
       // and checked, so a red stops the landing rather than reporting on one that already happened.
       // A gate-only run has to tell a refusal apart from a run that never finished: a refusal writes a
@@ -1189,7 +1322,7 @@ export async function land({
       if (!cheapNext) {
         phase('gate starting')
         try {
-          gate(commit, mainSha, log, repo)
+          gateSkips = gate(commit, mainSha, log, repo)
           phase('gate passed')
         } catch (err) {
           if (!gateOnly) throw err
@@ -1253,6 +1386,9 @@ export async function land({
       git([...creds, 'push', '--quiet', remote, `${commit}:refs/heads/main`], { cwd: repo })
       pushed = git(['ls-remote', remote, 'refs/heads/main'], { cwd: repo }).split('\t')[0]
       if (pushed !== commit) throw new Error(`main is at ${pushed}, expected ${commit}`)
+      // The ref advertisement is not the answer: fetch main and ask the graph.
+      assertLandedOnMain({ repo, remote, creds, commit })
+      log(`read back: ${commit.slice(0, 10)} is on ${remote}/main, one parent`)
       await releaseLandingLock({ api, token, log })
       lockHeld = false
       // The push is verified: this is the attempt that landed, and the loop is done. Without this the
@@ -1351,6 +1487,8 @@ export async function land({
       : []),
     '',
     ...regeneratedNote(regenerated),
+    ...regenerationSkipNote(regenerationSkipped),
+    gateSkipNote(gateSkips),
     message.stripped
       ? `${message.stripped} commit${message.stripped === 1 ? '' : 's'} in this pull request carried a \`Co-authored-by\` line; it was removed from the landed message.`
       : 'No commit in this pull request carried a `Co-authored-by` line.',

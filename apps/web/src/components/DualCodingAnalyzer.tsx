@@ -116,8 +116,8 @@ export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
               className={cx(
                 'font-mono font-bold',
                 analysis.isDualCoded
-                  ? 'text-status-success-text dark:text-status-success-text'
-                  : 'text-status-warning-text dark:text-status-warning-text',
+                  ? 'text-status-success-text'
+                  : 'text-status-warning-text',
               )}
             >
               {analysis.isDualCoded ? 'yes' : 'verbal only'}
@@ -138,7 +138,7 @@ export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
           </div>
           <div className="flex items-center justify-between">
             <span className="text-tertiary dark:text-faint">Forgetting reduction</span>
-            <span className="font-mono font-bold text-status-success-text dark:text-status-success-text">
+            <span className="font-mono font-bold text-status-success-text">
               ×{analysis.forgettingReductionFactor.toFixed(2)}
             </span>
           </div>

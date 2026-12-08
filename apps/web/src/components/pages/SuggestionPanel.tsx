@@ -69,7 +69,7 @@ export function SuggestionPanelView({
       </h2>
 
       {error ? (
-        <p dir="auto" role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
+        <p dir="auto" role="alert" className="mt-3 text-sm text-danger-text">
           {error}
         </p>
       ) : null}
@@ -114,7 +114,7 @@ export function SuggestionPanelView({
                 </span>
               </div>
               {stale ? (
-                <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">
+                <p className="mt-2 text-xs text-status-warning-text">
                   {t('suggestions.panel.stale')}
                 </p>
               ) : null}

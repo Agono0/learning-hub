@@ -30,7 +30,7 @@ export function TagChip({
         title={deadLabel}
         className={cx(
           base,
-          'border-amber-500/60 bg-amber-500/10 text-amber-800 dark:text-amber-200',
+          'border-amber-500/60 bg-amber-500/10 text-status-warning-text',
           className,
         )}
       >

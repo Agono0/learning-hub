@@ -104,9 +104,9 @@ function main() {
   const packages = vitestPackages(ROOT)
   if (packages.length === 0) {
     console.error(
-      'check-uncollected-tests: found no package that runs vitest — that is not a clean tree, it is a discovery that looked in the wrong place',
+      'check-uncollected-tests: found no package that runs vitest — that is not a clean tree, it is a discovery that looked in the wrong place, so nothing was measured',
     )
-    return 1
+    return 2
   }
   const collected = new Map()
   const unaskable = []
@@ -154,7 +154,11 @@ function main() {
       ),
     )
   }
-  return result.uncollected.length === 0 && unaskable.length === 0 ? 0 : 1
+  // A test file no config collects is a measured finding and outranks a package that could not be
+  // asked; only a run where nothing could be asked measured nothing and exits 2 (#7560, #7998).
+  if (result.uncollected.length > 0) return 1
+  if (unaskable.length > 0) return 2
+  return 0
 }
 
 process.exit(main())

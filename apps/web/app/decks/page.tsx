@@ -184,10 +184,10 @@ const FORMATS: CardFormat[] = [
 
 const BOX_TONE = [
   'bg-neutral-300 text-neutral-700 dark:bg-(--hub-border) dark:text-faint',
-  'bg-amber-500/20 text-status-warning-text dark:text-status-warning-text',
-  'bg-amber-500/30 text-status-warning-text dark:text-status-warning-text',
-  'bg-emerald-500/20 text-status-success-text dark:text-status-success-text',
-  'bg-emerald-500/40 text-emerald-800 dark:text-emerald-200',
+  'bg-amber-500/20 text-status-warning-text',
+  'bg-amber-500/30 text-status-warning-text',
+  'bg-emerald-500/20 text-status-success-text',
+  'bg-emerald-500/40 text-status-success-text',
 ] as const
 
 /** Leitner box chip: the box number, tinted by maturity. */
@@ -808,7 +808,7 @@ export default function DecksPage() {
                   })
                 }
               >
-                Reset weights
+                {t('l7.decks.resetWeights')}
               </Button>
             )}
             <Button

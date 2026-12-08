@@ -40,6 +40,7 @@ import {
   undoCardReview,
   updateIdea,
   workloadCards,
+  INSTALL_CONTENT_SCOPE,
 } from '../src/index'
 
 function createInMemoryDb() {
@@ -100,9 +101,9 @@ describe('repos/ideas ideaSearch', () => {
   })
 
   it('matches LIKE on title and content, newest-updated first, honoring limit', () => {
-    const a = createIdea({ title: 'Spaced repetition in VR' }, { db })
-    createIdea({ title: 'Guild economics', content: 'about market trade' }, { db })
-    const c = createIdea({ title: 'Circadian naps' }, { db })
+    const a = createIdea(INSTALL_CONTENT_SCOPE, { title: 'Spaced repetition in VR' }, { db })
+    createIdea(INSTALL_CONTENT_SCOPE, { title: 'Guild economics', content: 'about market trade' }, { db })
+    const c = createIdea(INSTALL_CONTENT_SCOPE, { title: 'Circadian naps' }, { db })
     updateIdea(c.id, { content: 'updated body mentions spaced too' }, { db })
 
     const hits = ideaSearch('spaced', { db })
@@ -115,7 +116,7 @@ describe('repos/ideas ideaSearch', () => {
   })
 
   it('is exposed through getIdea for the resource detail path', () => {
-    const idea = createIdea({ title: 'Detail me' }, { db })
+    const idea = createIdea(INSTALL_CONTENT_SCOPE, { title: 'Detail me' }, { db })
     expect(getIdea(idea.id, { db })?.title).toBe('Detail me')
   })
 })
@@ -583,8 +584,8 @@ describe('repos/knowledge-graph graphOverview', () => {
         },
       ])
       .run()
-    const ideaHub = createIdea({ title: 'Hub' }, { db })
-    const ideaLeaf = createIdea({ title: 'Leaf' }, { db })
+    const ideaHub = createIdea(INSTALL_CONTENT_SCOPE, { title: 'Hub' }, { db })
+    const ideaLeaf = createIdea(INSTALL_CONTENT_SCOPE, { title: 'Leaf' }, { db })
     db.insert(schema.noteLinks)
       .values([
         { fromNoteId: noteA.id, toNoteId: noteB.id },

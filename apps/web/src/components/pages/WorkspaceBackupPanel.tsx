@@ -101,7 +101,7 @@ export function WorkspaceBackupView({
     <section className="mt-6 space-y-3" data-testid="workspace-backup-panel">
       <h2 className="font-medium">{t('backup.workspace.title')}</h2>
       {error ? (
-        <p dir="auto" role="alert" className="text-sm text-rose-600">
+        <p dir="auto" role="alert" className="text-sm text-danger-text">
           {error}
         </p>
       ) : null}
@@ -143,12 +143,12 @@ export function WorkspaceBackupView({
         <span className="block text-xs opacity-60">{t('backup.workspace.restore-hint')}</span>
       </label>
       {restored !== null ? (
-        <p role="status" className="text-sm text-emerald-700">
+        <p role="status" className="text-sm text-status-success-text">
           {t('backup.workspace.restored', { count: restored })}
         </p>
       ) : null}
       {refused ? (
-        <p role="alert" className="text-sm text-rose-600">
+        <p role="alert" className="text-sm text-danger-text">
           {t('backup.workspace.restore-refused', {
             reason: t(`backup.workspace.reason-${refused}`),
           })}
@@ -158,12 +158,12 @@ export function WorkspaceBackupView({
         <div className="space-y-2 border-t pt-3" data-testid="backup-schedule">
           <h3 className="text-sm font-medium">{t('backup.workspace.schedule')}</h3>
           {scheduleSaved ? (
-            <p role="status" className="text-xs text-emerald-700">
+            <p role="status" className="text-xs text-status-success-text">
               {scheduleSaved}
             </p>
           ) : null}
           {scheduleError ? (
-            <p dir="auto" role="alert" className="text-xs text-rose-600">
+            <p dir="auto" role="alert" className="text-xs text-danger-text">
               {scheduleError}
             </p>
           ) : null}
@@ -244,15 +244,15 @@ export function WorkspaceBackupView({
       ) : null}
       {report ? (
         report.verdict === 'no-manifest' ? (
-          <p role="alert" className="text-sm text-rose-600">
+          <p role="alert" className="text-sm text-danger-text">
             {t('backup.workspace.no-manifest')}
           </p>
         ) : report.verdict === 'verified' ? (
-          <p role="status" className="text-sm text-emerald-700">
+          <p role="status" className="text-sm text-status-success-text">
             {t('backup.workspace.verified', { ok: report.ok })}
           </p>
         ) : (
-          <p role="alert" className="text-sm text-rose-600">
+          <p role="alert" className="text-sm text-danger-text">
             {t('backup.workspace.failed', { missing: report.missing, corrupt: report.corrupt })}
           </p>
         )

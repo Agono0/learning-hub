@@ -73,6 +73,12 @@ export interface OutlineFinding {
   severity: OutlineSeverity
   moduleId: number | null
   lessonId: number | null
+  /**
+   * The values the message names, so a reader's catalog can word the code (#7903). `message` stays
+   * beside them: the API body and the log line are English, and a client with no catalog for the
+   * code keeps the sentence rather than showing a dotted key.
+   */
+  params?: { title?: string; position?: number; first?: number }
   message: string
 }
 
@@ -149,6 +155,7 @@ export function auditCourseOutline(outline: CourseOutline): OutlineFinding[] {
         severity: 'warning',
         moduleId: module.id,
         lessonId: null,
+        params: { position: module.position },
         message: `Module ${module.position} has no title.`,
       })
     }
@@ -158,6 +165,7 @@ export function auditCourseOutline(outline: CourseOutline): OutlineFinding[] {
         severity: 'warning',
         moduleId: module.id,
         lessonId: null,
+        params: { title: module.title.trim() || `Module ${module.position}` },
         message: `${module.title.trim() || `Module ${module.position}`} has no lessons.`,
       })
     }
@@ -168,6 +176,7 @@ export function auditCourseOutline(outline: CourseOutline): OutlineFinding[] {
           severity: 'warning',
           moduleId: module.id,
           lessonId: lesson.id,
+          params: { title: lesson.title },
           message: `${lesson.title} has no cards, so there is nothing to do in it.`,
         })
       }
@@ -177,6 +186,7 @@ export function auditCourseOutline(outline: CourseOutline): OutlineFinding[] {
           severity: 'note',
           moduleId: module.id,
           lessonId: lesson.id,
+          params: { title: lesson.title },
           message: `${lesson.title} states no objective.`,
         })
       }
@@ -191,6 +201,7 @@ export function auditCourseOutline(outline: CourseOutline): OutlineFinding[] {
           severity: 'note',
           moduleId: module.id,
           lessonId: lesson.id,
+          params: { title: lesson.title, first },
           message: `${lesson.title} appears more than once (first at lesson ${first}).`,
         })
       }

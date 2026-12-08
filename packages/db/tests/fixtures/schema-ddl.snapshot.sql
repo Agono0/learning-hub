@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 625 CREATE TABLE, 691 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
+-- schema-ddl snapshot: 632 CREATE TABLE, 701 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -803,6 +803,26 @@ CREATE TABLE IF NOT EXISTS `channel_proposals` (
   `accepted_version` integer,
   `created_at` text NOT NULL,
   `decided_at` text
+);
+CREATE TABLE IF NOT EXISTS `charge_disputes` (
+  `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text NOT NULL,
+  `invoice_id` text NOT NULL,
+  `provider_event_id` text NOT NULL,
+  `charge_reference` text NOT NULL,
+  `amount_minor` integer NOT NULL,
+  `currency` text NOT NULL,
+  `reason_category` text NOT NULL,
+  `state` text NOT NULL,
+  `opened_on` text NOT NULL,
+  `evidence_deadline_on` text NOT NULL,
+  `refund_or_credit_in_flight` integer NOT NULL DEFAULT false,
+  `repeat_flag` integer NOT NULL DEFAULT false,
+  `outcome` text,
+  `money` text,
+  `closed_by` text,
+  `closed_at` text,
+  `created_at` text NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `chat_sessions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -3186,6 +3206,7 @@ CREATE TABLE IF NOT EXISTS `invoices` (
   `net_minor` integer NOT NULL DEFAULT 0,
   `tax_minor` integer NOT NULL DEFAULT 0,
   `total_minor` integer NOT NULL DEFAULT 0,
+  `credit_applied_minor` integer NOT NULL DEFAULT 0,
   `status` text NOT NULL DEFAULT 'open',
   `issued_at` text NOT NULL,
   `due_at` text,
@@ -4547,6 +4568,19 @@ CREATE TABLE IF NOT EXISTS `presence_sessions` (
   `last_seen_at` integer NOT NULL,
   `joined_at` integer NOT NULL
 );
+CREATE TABLE IF NOT EXISTS `price_change_announcements` (
+  `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text NOT NULL,
+  `plan` text NOT NULL,
+  `old_minor` integer NOT NULL,
+  `new_minor` integer NOT NULL,
+  `currency` text NOT NULL,
+  `announced_at` text NOT NULL,
+  `notice_days` integer NOT NULL,
+  `cancel_url` text,
+  `announced_by` text NOT NULL,
+  `created_at` text NOT NULL
+);
 CREATE TABLE IF NOT EXISTS `priming_sessions` (
   `id` text PRIMARY KEY NOT NULL,
   `protocol` text NOT NULL,
@@ -4571,6 +4605,37 @@ CREATE TABLE IF NOT EXISTS `projects` (
   `due_date` text,
   `milestones` text NOT NULL DEFAULT '[]',
   `created_at` text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS `promo_codes` (
+  `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text NOT NULL,
+  `code` text NOT NULL,
+  `offer_kind` text NOT NULL,
+  `offer_percent` integer,
+  `offer_amount_minor` integer,
+  `offer_periods` integer,
+  `eligible_plans` text NOT NULL,
+  `per_customer_limit` integer NOT NULL,
+  `total_limit` integer,
+  `expires_at` text NOT NULL,
+  `issued_by` text NOT NULL,
+  `revoked_at` text,
+  `revoked_reason` text,
+  `created_at` text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS `promo_redemptions` (
+  `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text NOT NULL,
+  `code_id` text NOT NULL,
+  `code` text NOT NULL,
+  `customer_id` text NOT NULL,
+  `plan_id` text NOT NULL,
+  `period_index` integer NOT NULL DEFAULT 0,
+  `gross_minor` integer NOT NULL,
+  `discount_minor` integer NOT NULL,
+  `net_minor` integer NOT NULL,
+  `free_until` text,
+  `redeemed_at` text NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `prototype_exemplar_sessions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -4811,6 +4876,21 @@ CREATE TABLE IF NOT EXISTS `recertification_runs` (
   `state` text NOT NULL DEFAULT 'running',
   `cursor_certificate_id` integer NOT NULL DEFAULT 0,
   FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
+);
+CREATE TABLE IF NOT EXISTS `refund_requests` (
+  `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text NOT NULL,
+  `invoice_id` text NOT NULL,
+  `state` text NOT NULL,
+  `reason` text NOT NULL,
+  `requested_minor` integer,
+  `approved_minor` integer,
+  `refusal_reason` text,
+  `idempotency_key` text,
+  `filed_by` text NOT NULL,
+  `decided_by` text,
+  `decided_at` text,
+  `created_at` text NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `regrade_requests` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -5475,6 +5555,17 @@ CREATE TABLE IF NOT EXISTS `spatial_attempts` (
   `angular_disparity_deg` integer NOT NULL,
   `created_at` text NOT NULL
 );
+CREATE TABLE IF NOT EXISTS `spending_caps` (
+  `workspace_id` text PRIMARY KEY NOT NULL,
+  `cap_minor` integer,
+  `currency` text NOT NULL,
+  `period_start` text NOT NULL,
+  `period_end` text NOT NULL,
+  `told_thresholds` text NOT NULL,
+  `ceiling_told` integer NOT NULL DEFAULT false,
+  `updated_at` text NOT NULL,
+  `updated_by` text NOT NULL
+);
 CREATE TABLE IF NOT EXISTS `sq3r_sessions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `source_id` integer NOT NULL,
@@ -5501,6 +5592,21 @@ CREATE TABLE IF NOT EXISTS `srl_sessions` (
   `started_at` text NOT NULL,
   `completed_at` text,
   `metrics_json` text
+);
+CREATE TABLE IF NOT EXISTS `standing_discounts` (
+  `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text NOT NULL,
+  `kind` text NOT NULL,
+  `value` integer NOT NULL,
+  `currency` text NOT NULL,
+  `reason` text NOT NULL,
+  `ends_at` text,
+  `attached_by` text NOT NULL,
+  `attached_at` text NOT NULL,
+  `ended_at` text,
+  `ended_by` text,
+  `ended_reason` text,
+  `created_at` text NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `step_up_failures` (
   `id` text PRIMARY KEY NOT NULL,
@@ -5811,7 +5917,7 @@ CREATE TABLE IF NOT EXISTS `task_items` (
   `deadline` text,
   `is_done` integer NOT NULL DEFAULT false,
   `done_at` text,
-  `wonthado` integer NOT NULL DEFAULT false,
+  `wont_do` integer NOT NULL DEFAULT false,
   `repeat_cfg_id` integer,
   `section_id` integer,
   `order` integer NOT NULL DEFAULT 0,
@@ -6859,6 +6965,8 @@ CREATE INDEX IF NOT EXISTS `certificate_history_code_idx` ON `certificate_histor
 CREATE UNIQUE INDEX IF NOT EXISTS `certificates_course_user_idx` ON `certificates` (`course_id`, `user_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `certificates_code_idx` ON `certificates` (`code`);
 CREATE INDEX IF NOT EXISTS `channel_proposals_channel_idx` ON `channel_proposals` (`channel_id`, `status`);
+CREATE UNIQUE INDEX IF NOT EXISTS `charge_disputes_event_idx` ON `charge_disputes` (`provider_event_id`);
+CREATE INDEX IF NOT EXISTS `charge_disputes_invoice_idx` ON `charge_disputes` (`workspace_id`, `invoice_id`);
 CREATE INDEX IF NOT EXISTS `circadian_audio_sessions_mode_idx` ON `circadian_audio_sessions` (`session_mode`);
 CREATE UNIQUE INDEX IF NOT EXISTS `circadian_audio_sessions_request_uq` ON `circadian_audio_sessions` (`request_id`);
 CREATE INDEX IF NOT EXISTS `circadian_audio_sessions_created_idx` ON `circadian_audio_sessions` (`created_at`);
@@ -7254,8 +7362,12 @@ CREATE INDEX IF NOT EXISTS `prep_plan_versions_exam_idx` ON `prep_plan_versions`
 CREATE INDEX IF NOT EXISTS `presence_beats_guild_idx` ON `presence_beats` (`guild_id`, `last_seen_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `presence_sessions_tab_uq` ON `presence_sessions` (`page_id`, `user_id`, `device_id`, `tab_id`);
 CREATE INDEX IF NOT EXISTS `presence_sessions_page_seen_idx` ON `presence_sessions` (`page_id`, `last_seen_at`);
+CREATE INDEX IF NOT EXISTS `price_change_announcements_plan_idx` ON `price_change_announcements` (`workspace_id`, `plan`, `announced_at`);
 CREATE INDEX IF NOT EXISTS `priming_sessions_local_date_idx` ON `priming_sessions` (`local_date`);
 CREATE INDEX IF NOT EXISTS `projects_idea_idx` ON `projects` (`idea_id`);
+CREATE UNIQUE INDEX IF NOT EXISTS `promo_codes_workspace_code_idx` ON `promo_codes` (`workspace_id`, `code`);
+CREATE INDEX IF NOT EXISTS `promo_redemptions_code_customer_idx` ON `promo_redemptions` (`code_id`, `customer_id`);
+CREATE INDEX IF NOT EXISTS `promo_redemptions_workspace_idx` ON `promo_redemptions` (`workspace_id`, `redeemed_at`);
 CREATE INDEX IF NOT EXISTS `prototype_exemplar_sessions_created_idx` ON `prototype_exemplar_sessions` (`created_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `published_pages_token_hash_uq` ON `published_pages` (`token_hash`);
 CREATE INDEX IF NOT EXISTS `published_pages_workspace_idx` ON `published_pages` (`workspace_id`, `revoked_at`);
@@ -7281,6 +7393,8 @@ CREATE INDEX IF NOT EXISTS `reading_positions_actor_updated_idx` ON `reading_pos
 CREATE INDEX IF NOT EXISTS `reading_queue_reason_idx` ON `reading_queue` (`reason`);
 CREATE UNIQUE INDEX IF NOT EXISTS `reading_queue_workspace_url_key_idx` ON `reading_queue` (`workspace_id`, `url_key`);
 CREATE INDEX IF NOT EXISTS `recertification_runs_state_idx` ON `recertification_runs` (`state`, `started_at`);
+CREATE INDEX IF NOT EXISTS `refund_requests_invoice_idx` ON `refund_requests` (`workspace_id`, `invoice_id`);
+CREATE UNIQUE INDEX IF NOT EXISTS `refund_requests_key_idx` ON `refund_requests` (`idempotency_key`);
 CREATE UNIQUE INDEX IF NOT EXISTS `regrade_requests_submission_idx` ON `regrade_requests` (`submission_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `reminder_catchup_acks_key_idx` ON `reminder_catchup_acks` (`reminder_key`, `due_at`);
 CREATE INDEX IF NOT EXISTS `reminder_catchup_acks_ack_idx` ON `reminder_catchup_acks` (`acknowledged_at`);
@@ -7347,8 +7461,10 @@ CREATE INDEX IF NOT EXISTS `source_trash_source_idx` ON `source_trash` (`source_
 CREATE INDEX IF NOT EXISTS `source_trash_workspace_idx` ON `source_trash` (`workspace_id`);
 CREATE INDEX IF NOT EXISTS `sources_priority_idx` ON `sources` (`priority`);
 CREATE INDEX IF NOT EXISTS `spatial_attempts_created_idx` ON `spatial_attempts` (`created_at`);
+CREATE INDEX IF NOT EXISTS `spending_caps_period_idx` ON `spending_caps` (`period_start`);
 CREATE UNIQUE INDEX IF NOT EXISTS `sq3r_sessions_source_idx` ON `sq3r_sessions` (`source_id`);
 CREATE INDEX IF NOT EXISTS `srl_sessions_owner_started_idx` ON `srl_sessions` (`owner_id`, `started_at`);
+CREATE INDEX IF NOT EXISTS `standing_discounts_workspace_idx` ON `standing_discounts` (`workspace_id`, `attached_at`);
 CREATE INDEX IF NOT EXISTS `step_up_failures_session_idx` ON `step_up_failures` (`session_id`, `action`, `at`);
 CREATE INDEX IF NOT EXISTS `step_up_proofs_session_idx` ON `step_up_proofs` (`session_id`, `at`);
 CREATE INDEX IF NOT EXISTS `streak_pauses_range_idx` ON `streak_pauses` (`deleted_at`, `start_date`, `end_date`);

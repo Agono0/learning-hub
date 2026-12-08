@@ -296,6 +296,28 @@ export function sourceWorkspaceOf(id: number, opts: { db?: LearningHubDB } = {})
   return row?.workspaceId ?? null
 }
 
+/**
+ * The workspace a highlight belongs to, read through its source (#8164).
+ *
+ * `highlights` carries no workspace column: the row's scope is the source it hangs off. This is the
+ * sibling of {@link sourceWorkspaceOf} for a highlight id, so a by-id operation can be tied to the
+ * caller's workspace instead of trusting the id.
+ */
+export function highlightSourceWorkspace(
+  highlightId: number,
+  opts: { db?: LearningHubDB } = {},
+): string | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({ sourceId: highlights.sourceId })
+    .from(highlights)
+    .where(eq(highlights.id, highlightId))
+    .limit(1)
+    .get()
+  if (!row) return null
+  return sourceWorkspaceOf(row.sourceId, { db })
+}
+
 export function getSource(id: number, opts: SourceWorkspaceOptions): SourceRow | null {
   const db = opts.db ?? getDb()
   const [row] = db
@@ -452,10 +474,23 @@ export function deleteSource(id: number, opts: SourceWorkspaceOptions & { now?: 
 export function listHighlights(
   opts: {
     sourceId?: number
+    /** The caller's workspace (#8164): the rows are filtered through their source, in SQL. */
+    workspaceId?: string
     db?: LearningHubDB
   } = {},
 ): HighlightRow[] {
   const db = opts.db ?? getDb()
+  if (opts.workspaceId) {
+    const filters: SQL[] = [eq(sources.workspaceId, opts.workspaceId)]
+    if (opts.sourceId) filters.push(eq(highlights.sourceId, opts.sourceId))
+    return db
+      .select({ row: highlights })
+      .from(highlights)
+      .innerJoin(sources, eq(sources.id, highlights.sourceId))
+      .where(and(...filters))
+      .all()
+      .map((joined) => joined.row)
+  }
   if (opts.sourceId) {
     return db.select().from(highlights).where(eq(highlights.sourceId, opts.sourceId)).all()
   }
@@ -778,9 +813,14 @@ const toLine = (r: AnnotationLogRow) => ({
 /** The change log of one highlight, oldest first. */
 export function listAnnotationLog(
   highlightId: number,
-  opts: { db?: LearningHubDB } = {},
+  opts: { workspaceId?: string; db?: LearningHubDB } = {},
 ): AnnotationLogRow[] {
   const db = opts.db ?? getDb()
+  // A change log is about one highlight, so its scope is that highlight's source (#8164): a
+  // highlight in another workspace answers nothing rather than its history.
+  if (opts.workspaceId && highlightSourceWorkspace(highlightId, { db }) !== opts.workspaceId) {
+    return []
+  }
   return db
     .select()
     .from(annotationLog)
@@ -823,14 +863,27 @@ export function deleteHighlight(
 
 /** The trash, newest first. Expired rows are not listed. */
 export function listHighlightTrash(
-  opts: { now?: Date; db?: LearningHubDB } = {},
+  opts: { now?: Date; workspaceId?: string; db?: LearningHubDB } = {},
 ): HighlightTrashRow[] {
   const db = opts.db ?? getDb()
   const now = (opts.now ?? new Date()).toISOString()
+  const window = sql`${highlightTrash.expiresAt} > ${now}`
+  // The trash keeps the whole row, notes included, so an unscoped listing is a read across
+  // workspaces (#8164). The row's source is its scope, the same as a live highlight's.
+  if (opts.workspaceId) {
+    return db
+      .select({ row: highlightTrash })
+      .from(highlightTrash)
+      .innerJoin(sources, eq(sources.id, highlightTrash.sourceId))
+      .where(and(window, eq(sources.workspaceId, opts.workspaceId)))
+      .orderBy(desc(highlightTrash.id))
+      .all()
+      .map((joined) => joined.row)
+  }
   return db
     .select()
     .from(highlightTrash)
-    .where(sql`${highlightTrash.expiresAt} > ${now}`)
+    .where(window)
     .orderBy(desc(highlightTrash.id))
     .all()
 }

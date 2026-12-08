@@ -11,6 +11,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "remedial-panel": {
     "curriculum.remedial.announce": "Continuing anyway. The pause is hidden for this concept for {hours, plural, one {# hour} other {# hours}}.",
+    "curriculum.remedial.belowBar": "Prerequisite \"{title}\" mastery ({mastery}%) is below required {required}%.",
     "curriculum.remedial.choose": "Choose a concept…",
     "curriculum.remedial.chose": "You chose to continue anyway.",
     "curriculum.remedial.conceptLabel": "Concept to check",
@@ -18,6 +19,9 @@ registerLaneCatalogs({
     "curriculum.remedial.empty": "Import a curriculum to enable prerequisite checks — the graph builds from course units.",
     "curriculum.remedial.failed": "Check failed.",
     "curriculum.remedial.intro": "The knowledge graph can pause a concept whose prerequisites are still weak — better 3 days on a foundation than 3 weeks re-learning a collapsed floor.",
+    "curriculum.remedial.lapses": "Prerequisite \"{title}\" has {count, plural, one {# recent lapse} other {# recent lapses}}. Refresh this foundation before continuing.",
+    "curriculum.remedial.noMastery": "No mastery data yet for these prerequisites. Verdicts need practice data.",
+    "curriculum.remedial.noPrereqs": "No prerequisites registered for this concept. Add edges in the DAG builder first.",
     "curriculum.remedial.retry": "Retry",
     "curriculum.remedial.title": "Prerequisite check",
     "curriculum.remedial.undo": "Undo",

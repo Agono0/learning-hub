@@ -21,6 +21,8 @@
  */
 import { DASHBOARD_ORDER_KEY, mergeWidgetOrder, parseSavedOrder } from './widget-order'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { ReadOutcome } from '@/components/ReadOutcome'
+import { readResultOf } from '@/lib/read-state'
 import { formatAppNumber } from '@/lib/format'
 import React from 'react'
 import Link from 'next/link'
@@ -66,6 +68,7 @@ import { cn } from '@/lib/utils'
 import { DailyLoopWidget } from './DailyLoopWidget'
 import { AnalyticsGlimpseWidget } from './AnalyticsGlimpseWidget'
 import { RecentPinnedWidget } from './RecentPinnedWidget'
+import { isAppRelativePath } from '@learning-hub/core/designer/plugin-data'
 
 export interface WidgetProps {
   data: DashboardData
@@ -187,7 +190,7 @@ function StatsWidget({ data: d }: WidgetProps) {
         label={c('dash.stats.dailyQuest', 'Daily quest')}
         value={
           questDone ? (
-            <span className="text-status-success-text dark:text-status-success-text">
+            <span className="text-status-success-text">
               {c('dash.stats.done', 'Done')}
             </span>
           ) : d.quest ? (
@@ -933,34 +936,45 @@ export const DEFAULT_ORDER = BUILT_IN_WIDGETS.map((w) => w.id)
 /** Generic renderer for declarative plugin widgets (text-only, zod-checked). */
 function PluginWidget({ def }: { def: PluginWidgetDef }) {
   const { c } = useDashCopy()
-  const { data } = useQuery<{ items?: Array<{ title: string; detail?: string }> }>({
+  const read = useQuery<{ items?: Array<{ title: string; detail?: string }> }>({
     queryKey: ['plugin-widget', def.id],
     queryFn: () => apiGet(def.dataHref!),
-    enabled: Boolean(def.dataHref),
+    enabled: Boolean(def.dataHref) && isAppRelativePath(def.dataHref!),
     staleTime: 60_000,
   })
-  const items = (data?.items ?? []).slice(0, 6)
+  // A failed read used to draw the empty sentence, which is a claim about what the plugin returned
+  // made by a request that never came back (#7977). The guard picks the branch, so the empty
+  // sentence can only be reached by an answer that arrived and had nothing in it.
+  const state = readResultOf(read)
   const body = def.dataHref ? (
-    items.length > 0 ? (
-      <ul className="mt-3 space-y-1.5 text-sm">
-        {items.map((it, i) => (
-          <li key={i} className="flex items-baseline gap-2">
-            <span className="min-w-0 flex-1 truncate">
-              <bdi>{it.title}</bdi>
-            </span>
-            {it.detail && (
-              <span className="shrink-0 text-xs text-tertiary">
-                <bdi>{it.detail}</bdi>
+    <ReadOutcome
+      state={state}
+      what={def.title}
+      onRetry={() => void read.refetch()}
+      isEmpty={(d) => (d.items ?? []).length === 0}
+      empty={
+        <p className="mt-3 text-sm text-tertiary">
+          {c('dash.plugin.empty', 'Nothing from the plugin yet.')}
+        </p>
+      }
+    >
+      {(d) => (
+        <ul className="mt-3 space-y-1.5 text-sm">
+          {(d.items ?? []).slice(0, 6).map((it, i) => (
+            <li key={i} className="flex items-baseline gap-2">
+              <span className="min-w-0 flex-1 truncate">
+                <bdi>{it.title}</bdi>
               </span>
-            )}
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <p className="mt-3 text-sm text-tertiary">
-        {c('dash.plugin.empty', 'Nothing from the plugin yet.')}
-      </p>
-    )
+              {it.detail && (
+                <span className="shrink-0 text-xs text-tertiary">
+                  <bdi>{it.detail}</bdi>
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </ReadOutcome>
   ) : (
     def.description && <p className="mt-3 text-sm text-tertiary">{def.description}</p>
   )

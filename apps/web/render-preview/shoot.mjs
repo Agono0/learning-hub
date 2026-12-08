@@ -393,6 +393,9 @@ async function shootOne(browser, job, preset, state, size, theme) {
   // A whole-page shot has to scroll once first, or every `when="view"` surface below the fold is
   // photographed before it entered the viewport and comes out blank.
   if (fullPage) await revealDeferredSurfaces(page, job.settle)
+  // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+  // the font load is the right family at the wrong weight, which looks entirely right.
+  await page.evaluate(() => document.fonts.ready)
   const png = await page.screenshot({ path: file, fullPage })
   // The bytes, so two states that drew the same screen can be caught instead of published.
   const hash = createHash('md5').update(png).digest('hex')

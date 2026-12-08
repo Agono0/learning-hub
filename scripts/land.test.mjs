@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import {
   assertBaseIsCurrent,
   assertCommitIsOwner,
+  assertOnlyClaimedFiles,
   assertMainUnmoved,
   assertNoTrailer,
   assertNotDraft,
@@ -23,6 +24,8 @@ import {
   OWNER_EMAIL,
   OWNER_NAME,
   regeneratedNote,
+  regenerationSkipNote,
+  gateSkipNote,
   staleBaseCollisions,
   stripCoAuthors,
   generatedPathMatches,
@@ -451,6 +454,28 @@ test('a landing that regenerated nothing says nothing about regenerating', () =>
   assert.deepEqual(regeneratedNote([]), [])
 })
 
+test('the landing comment names every generator that could not run, and counts them', () => {
+  const note = regenerationSkipNote([
+    'surface catalogs: could not run - node_modules/.bin/tsx is missing (--write failed)',
+    'lane catalogs: Cannot find package (--write failed)',
+  ]).join('\n')
+  assert.match(note, /2 of them could not run/)
+  assert.match(note, /surface catalogs: could not run - node_modules\/\.bin\/tsx is missing/)
+  assert.match(note, /lane catalogs: Cannot find package/)
+  assert.match(note, /A generator that could not run is named rather than assumed/)
+})
+
+test('a landing where every generator ran says nothing about generators that did not', () => {
+  assert.deepEqual(regenerationSkipNote([]), [])
+})
+
+test('a reused verdict still carries the skips the gate printed on the earlier attempt', () => {
+  const note = gateSkipNote('land-ready: skipped - 5 gate(s) could not run: check:arabic: could not run')
+  assert.match(note, /could not run 5 gate\(s\) could not run: check:arabic/)
+  assert.doesNotMatch(note, /Every template gate/)
+  assert.match(gateSkipNote(null), /Every template gate in the landing door ran on this tree/)
+})
+
 test("a file main moved is not a collision when the branch already carries main's copy", () => {
   const dir = mkdtempSync(join(tmpdir(), 'land-guard-'))
   const env = {
@@ -842,4 +867,101 @@ test('a release that never connects names the DELETE, the URL and the cause', as
     line,
     /DELETE \/repos\/\S+\/git\/refs\/heads\/landing-lock failed: fetch failed \(ECONNRESET\) after 3 attempts/,
   )
+})
+
+test('a merge result that touches a file the branch never did is refused, by name', () => {
+  const { dir, run, commit } = tempRepo()
+  try {
+    writeFileSync(join(dir, 'panel.ts'), 'one\n')
+    writeFileSync(join(dir, 'auth.ts'), 'export const a = 1\n')
+    commit('base')
+    run(['checkout', '-q', '-b', 'feature'])
+    writeFileSync(join(dir, 'panel.ts'), 'one\ntwo\n')
+    commit('the branch changes the panel')
+    // A tree that carries the branch's change and also an older copy of a file the branch never
+    // touched: the shape a rebase or a merge strategy produces when it resolves something wrong.
+    run(['checkout', '-q', '-b', 'bad-merge', 'main'])
+    writeFileSync(join(dir, 'panel.ts'), 'one\ntwo\n')
+    writeFileSync(join(dir, 'auth.ts'), 'export const a = 0\n')
+    commit('a merge that also reverted auth.ts')
+
+    assert.throws(
+      () =>
+        assertOnlyClaimedFiles({
+          repo: dir,
+          mainSha: 'main',
+          headSha: 'feature',
+          commit: 'bad-merge',
+        }),
+      /the landing changes 1 file\(s\) the pull request does not: auth\.ts/,
+    )
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('a file the landing regenerated itself is accepted, and still refused without it', () => {
+  const { dir, run, commit } = tempRepo()
+  try {
+    writeFileSync(join(dir, 'panel.ts'), 'one\n')
+    writeFileSync(join(dir, 'gate-map.json'), '{}\n')
+    commit('base')
+    run(['checkout', '-q', '-b', 'feature'])
+    writeFileSync(join(dir, 'panel.ts'), 'one\ntwo\n')
+    commit('the branch changes the panel')
+    // The landing's own regeneration writes a file the branch never touched: the shape that cost a
+    // landing attempt on #8373, #8364 and #8380 before the door accepted its own output.
+    run(['checkout', '-q', '-b', 'landing', 'main'])
+    writeFileSync(join(dir, 'panel.ts'), 'one\ntwo\n')
+    writeFileSync(join(dir, 'gate-map.json'), '{"rows":1}\n')
+    commit('a landing that regenerated the gate map')
+
+    const claim = assertOnlyClaimedFiles({
+      repo: dir,
+      mainSha: 'main',
+      headSha: 'feature',
+      commit: 'landing',
+      generated: ['gate-map.json'],
+    })
+    assert.deepEqual(claim.excused, ['gate-map.json'])
+    assert.equal(claim.unclaimed.length, 0)
+
+    // Without the regeneration's own report the same tree is still refused by name: the excuse is
+    // the list the door wrote, not a property of the file.
+    assert.throws(
+      () =>
+        assertOnlyClaimedFiles({
+          repo: dir,
+          mainSha: 'main',
+          headSha: 'feature',
+          commit: 'landing',
+        }),
+      /the landing changes 1 file\(s\) the pull request does not: gate-map\.json/,
+    )
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('a merge result that only touches the branch own files passes', () => {
+  const { dir, run, commit } = tempRepo()
+  try {
+    writeFileSync(join(dir, 'panel.ts'), 'one\n')
+    commit('base')
+    run(['checkout', '-q', '-b', 'feature'])
+    writeFileSync(join(dir, 'panel.ts'), 'one\ntwo\n')
+    commit('the branch changes the panel')
+
+    const claim = assertOnlyClaimedFiles({
+      repo: dir,
+      mainSha: 'main',
+      headSha: 'feature',
+      commit: 'feature',
+    })
+    assert.equal(claim.claimed, 1)
+    assert.equal(claim.landed, 1)
+    assert.deepEqual(claim.unclaimed, [])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

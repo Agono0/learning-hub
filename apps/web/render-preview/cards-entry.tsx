@@ -14,6 +14,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import CardsPage from '../app/cards/page'
 
@@ -205,14 +206,12 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   return answer(method, path, sent, 404, { error: 'harness: no fixture' })
 }
 
-const client = new QueryClient({
-  defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
-})
-
+// The route this entry stands in for, so the shell highlights it (#8002).
+setHarnessPathname('/cards')
 createRoot(document.getElementById('root') as HTMLElement).render(
-  <QueryClientProvider client={client}>
+  <LayoutTree>
     <main className="mx-auto w-full max-w-3xl px-4 py-6" data-state={state}>
       <CardsPage />
     </main>
-  </QueryClientProvider>,
+  </LayoutTree>,
 )

@@ -198,12 +198,12 @@ export function ComplexProblemSolvingStudio() {
       {state.systemCollapsed && (
         <Panel className="border-2 border-rose-500 bg-rose-500/10 space-y-3">
           <div className="flex items-start gap-3">
-            <AlertOctagon className="h-6 w-6 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+            <AlertOctagon className="h-6 w-6 text-danger-text shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <h3 className="text-base font-bold text-rose-700 dark:text-rose-400">
+              <h3 className="text-base font-bold text-danger-text">
                 {t('s4m.complexproblemsolving.collapse.title', { cycle: state.currentCycle })}
               </h3>
-              <p className="text-xs text-rose-600 dark:text-rose-300 leading-relaxed font-medium">
+              <p className="text-xs text-danger-text leading-relaxed font-medium">
                 {state.collapseReason || t('s4m.complexproblemsolving.collapse.reason')}
               </p>
               <div className="text-xs text-secondary pt-2">
@@ -212,7 +212,7 @@ export function ComplexProblemSolvingStudio() {
                 </span>
                 {activeScenario.canonicalFailureMode.trapDescription}
               </div>
-              <div className="text-xs text-emerald-700 dark:text-emerald-400 pt-1">
+              <div className="text-xs text-status-success-text pt-1">
                 <span className="font-semibold">{t('studios.cps.remediation')}</span>
                 {activeScenario.canonicalFailureMode.remedyPrinciple}
               </div>
@@ -264,7 +264,7 @@ export function ComplexProblemSolvingStudio() {
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="text-xs font-bold text-strong">{variable.name}</span>
                           {variable.isCritical && (
-                            <span className="px-1.5 py-0.5 text-10 font-semibold rounded bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
+                            <span className="px-1.5 py-0.5 text-10 font-semibold rounded bg-rose-500/10 text-danger-text border border-rose-500/20">
                               {t('s4m.complexproblemsolving.vars.critical')}
                             </span>
                           )}
@@ -284,7 +284,7 @@ export function ComplexProblemSolvingStudio() {
                           className={`text-base font-extrabold ${
                             isSafe
                               ? 'text-strong'
-                              : 'text-rose-600 dark:text-rose-400 flex items-center justify-end gap-1'
+                              : 'text-danger-text flex items-center justify-end gap-1'
                           }`}
                         >
                           {!isSafe && <AlertTriangle className="h-3.5 w-3.5 shrink-0" />}
@@ -312,7 +312,7 @@ export function ComplexProblemSolvingStudio() {
                         <button
                           type="button"
                           onClick={() => handleInspectVariable(variable.id)}
-                          className="text-cyan-600 dark:text-cyan-400 font-semibold hover:underline"
+                          className="text-status-info-text font-semibold hover:underline"
                         >
                           {t('s4m.chrome.inspectVariable')}
                         </button>
@@ -376,14 +376,14 @@ export function ComplexProblemSolvingStudio() {
                             type="checkbox"
                             checked={isSelected}
                             onChange={() => {}} // handled by parent onClick
-                            className="rounded border-neutral-200 dark:border-[var(--hub-border)] text-cyan-600 focus:ring-cyan-500 h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+                            className="rounded border-neutral-200 dark:border-[var(--hub-border)] text-status-info-text focus:ring-cyan-500 h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                           />
                           <span className="text-xs font-bold text-strong">{policy.name}</span>
                           <span className="text-10 px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] text-secondary border border-[var(--border-subtle)] uppercase">
                             {policy.category}
                           </span>
                           {policy.isSustainable && (
-                            <span className="text-10 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">
+                            <span className="text-10 px-1.5 py-0.5 rounded bg-emerald-500/10 text-status-success-text border border-emerald-500/20 font-semibold">
                               {t('s4m.complexproblemsolving.policy.sustainable')}
                             </span>
                           )}
@@ -392,7 +392,7 @@ export function ComplexProblemSolvingStudio() {
                       </div>
 
                       <div className="text-end shrink-0">
-                        <div className="text-xs font-bold text-cyan-600 dark:text-cyan-400">
+                        <div className="text-xs font-bold text-status-info-text">
                           {t('s4m.complexproblemsolving.policy.direct', {
                             delta:
                               policy.directDelta > 0
@@ -411,7 +411,7 @@ export function ComplexProblemSolvingStudio() {
                     {/* Delayed Side Effects Preview */}
                     {policy.delayedSideEffects.length > 0 && (
                       <div className="mt-2.5 pt-2 border-t border-[var(--border-subtle)] space-y-1 text-11">
-                        <div className="font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                        <div className="font-semibold text-status-warning-text flex items-center gap-1">
                           <Clock className="h-3 w-3" />
                           {t('s4m.complexproblemsolving.policy.cascades', {
                             count: policy.delayedSideEffects.length,
@@ -488,7 +488,7 @@ export function ComplexProblemSolvingStudio() {
                 {lastFeedback.map((fb, idx) => (
                   <li key={idx} className="flex items-start gap-1.5">
                     <span className="text-cyan-500 font-bold">•</span>
-                    <span className={fb.includes('CRITICAL') ? 'text-rose-600 font-semibold' : ''}>
+                    <span className={fb.includes('CRITICAL') ? 'text-danger-text font-semibold' : ''}>
                       {fb}
                     </span>
                   </li>
@@ -519,7 +519,7 @@ export function ComplexProblemSolvingStudio() {
 
             {deck && (
               <div className="space-y-2 pt-2 border-t border-neutral-200 dark:border-[var(--hub-border)]">
-                <div className="text-xs font-semibold text-strong flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                <div className="text-xs font-semibold text-strong flex items-center gap-1 text-status-success-text">
                   <ShieldCheck className="h-3.5 w-3.5" />
                   {deck.length} Calibrated Cards Generated
                 </div>

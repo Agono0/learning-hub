@@ -72,17 +72,20 @@ const focusInsightsQuerySchema = z.object({
 // ── Error mapping ───────────────────────────────────────────────────────────
 
 /** The two causes a focus repo states (#6599); anything else is rethrown and answers 500. */
-const FOCUS_CAUSES: readonly KnownCause[] = [
-  { match: 'not found', status: 404, code: 'session_not_found' },
-  { match: 'already in progress', status: 409, code: 'session_in_progress' },
-]
+/**
+ * The focus repos name their causes with a `RepoError` code now (#6601), so this route maps no
+ * substrings. The two entries that used to live here - `'not found'` and `'already in progress'` -
+ * matched any repo in the file whose message happened to contain them.
+ */
+const FOCUS_CAUSES: readonly KnownCause[] = []
+
 
 /**
  * Answer the causes a focus repo states - a missing session → 404, "already in progress" → 409 -
  * and rethrow everything else, which sendError answers as a sanitized 500 and logs (#6599).
  *
- * The repos throw bare Errors because they are host-agnostic, so a route can only map a cause the
- * repo's own refusal establishes. It used to answer 400 for everything else, which told the caller
+ * A repo that knows its cause throws a `RepoError` with a code (#6601); one that does not throws a
+ * bare Error, which is rethrown here and answered 500 by `sendError` with the cause logged. It used to answer 400 for everything else, which told the caller
  * their request was wrong when the fault was the server's.
  */
 function repoErrorToApi(err: unknown): never {

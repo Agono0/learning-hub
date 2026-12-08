@@ -58,3 +58,47 @@ export function undoSeat(principal: Principal): {
 } {
   return { kind: seatScope(principal).kind, actorId: principal.actorId }
 }
+
+/**
+ * The seat a planner or exam-prep row belongs to (#8209, #8212, #8213).
+ *
+ * `null` is the install's own seat: the owner's session, and an API key acting for it, own the rows
+ * that were written before these tables carried a learner at all. A member session names its own
+ * actor id. Same test as `seatScope`, kept here so a route cannot invent a third answer.
+ */
+export function seatLearner(principal: Principal): { learnerId: string | null } {
+  return { learnerId: seatScope(principal).kind === 'actor' ? seatActor(principal) : null }
+}
+
+/**
+ * The seat a planned block belongs to, in the shape the planner repo takes (#8209).
+ *
+ * The install's own session, and an API key acting for it, name no learner: those are the rows written
+ * before `planned_blocks` carried a seat, and the rows a one-seat install keeps writing. A member
+ * session names its own actor id and the workspace the principal holds - both from the principal,
+ * never from the request, so a caller cannot read or move another seat's block by naming it.
+ */
+export function blockSeat(principal: Principal): {
+  learnerId: string | null
+  workspaceId: string | null
+} {
+  return {
+    learnerId: seatScope(principal).kind === 'actor' ? seatActor(principal) : null,
+    workspaceId: principal.workspaceId,
+  }
+}
+
+/**
+ * The person a personal-activity row belongs to (#8244).
+ *
+ * `actorId` is always known, owner or member. `includeUnowned` says whether the read also answers for
+ * rows written before those tables carried an actor: the install's own session does, because on a
+ * one-seat install those rows are its own history; a member's session does not, because a row that
+ * cannot say whose it is must not be shown as theirs.
+ */
+export function ownerSeat(principal: Principal): { actorId: string; includeUnowned: boolean } {
+  return {
+    actorId: principal.actorId,
+    includeUnowned: seatScope(principal).kind === 'workspace',
+  }
+}

@@ -533,7 +533,7 @@ export function AnchoredInstructionStudio() {
                       {imp.warningMessage && (
                         <p
                           role="alert"
-                          className="text-11 font-medium text-danger-text dark:text-danger-text"
+                          className="text-11 font-medium text-danger-text"
                         >
                           {imp.warningMessage}
                         </p>

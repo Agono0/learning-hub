@@ -70,7 +70,7 @@ export function NewPageSettingsView({
         <p
           dir="auto"
           role="alert"
-          className="text-sm text-rose-600"
+          className="text-sm text-danger-text"
           data-testid="new-page-settings-error"
         >
           {error}
@@ -231,7 +231,7 @@ export function NewPageSettingsPanel({
 
   if (!settings) {
     return error ? (
-      <p dir="auto" role="alert" className="mt-6 text-sm text-rose-600">
+      <p dir="auto" role="alert" className="mt-6 text-sm text-danger-text">
         {error}
       </p>
     ) : null

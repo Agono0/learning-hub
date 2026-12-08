@@ -30,7 +30,7 @@ import { cn } from '@/lib/utils'
 import { LiquidGlass } from './liquid-glass'
 import { GlassRimSurface } from './glass-rim-surface'
 
-export interface GlassPanelOwnProps {
+interface GlassPanelOwnProps {
   /** The element to render. Defaults to `div`; the glass itself is always a layer behind it. */
   as?: ElementType
   /** Corner radius in px. 24 matches `rounded-3xl`, 16 matches `rounded-2xl`. */

@@ -22,15 +22,20 @@ import {
 import { NOTE_CARD_LINK_LIMIT, summarizeNoteCardLinks } from '@learning-hub/core/integrity'
 import { readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'settings.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
-  requireSessionOnly(req, {
+  const principal = requireSessionOnly(req, {
     capability: 'settings.read',
     message: "The diagnostics screens report this install's own state. Use a signed-in session.",
   })
-  const findings = findDanglingNoteCardLinks(db)
+  // The findings name card ids, so the read is the caller's own rows (#7089): their workspace plus
+  // the install's own content, and never another workspace's. The repair below takes the same
+  // scope, so the screen and the button on it ask one question; with only this side scoped they
+  // would have disagreed about what is broken, and the screen is what the person acts on.
+  const findings = findDanglingNoteCardLinks(db, undefined, writeScope(principal))
   return Response.json({
     ok: true,
     checkedAt: new Date().toISOString(),
@@ -44,12 +49,12 @@ export const GET = withRoute(async (req: Request) => {
 const repairSchema = z.object({ confirm: z.literal(true) })
 
 export const POST = withRoute(async (req: Request) => {
-  requireSessionOnly(req, {
+  const principal = requireSessionOnly(req, {
     capability: 'settings.read',
     message: "The diagnostics screens report this install's own state. Use a signed-in session.",
   })
   await readJson(req, repairSchema)
-  const result = repairDanglingNoteCardLinks(db)
+  const result = repairDanglingNoteCardLinks(db, undefined, writeScope(principal))
   return Response.json({
     ok: true,
     checkedAt: new Date().toISOString(),

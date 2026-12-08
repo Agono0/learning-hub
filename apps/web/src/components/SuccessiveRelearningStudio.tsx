@@ -318,7 +318,7 @@ export function SuccessiveRelearningStudio() {
                 </div>
                 <div className="flex items-center gap-2 text-xs text-secondary">
                   <span>{t('s4m.successiverelearning.03')}</span>
-                  <span className="font-bold text-status-success-text dark:text-status-success-text">
+                  <span className="font-bold text-status-success-text">
                     <bdi dir="ltr">
                       {currentItem.sessionConsecutiveStreak} / {currentItem.acquisitionCriterion}
                     </bdi>
@@ -351,7 +351,7 @@ export function SuccessiveRelearningStudio() {
               <div className="space-y-3 pt-2">
                 {isAnswerRevealed ? (
                   <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 space-y-2">
-                    <span className="text-xs font-semibold text-status-success-text dark:text-status-success-text block">
+                    <span className="text-xs font-semibold text-status-success-text block">
                       {t('s4m.successiverelearning.05')}
                     </span>
                     <p className="text-sm font-medium text-strong leading-relaxed">
@@ -376,7 +376,7 @@ export function SuccessiveRelearningStudio() {
                   <button
                     type="button"
                     onClick={() => handleTrial(false)}
-                    className="flex items-center justify-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-danger-text dark:text-danger-text hover:bg-rose-500/20 transition-colors"
+                    className="flex items-center justify-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-danger-text hover:bg-rose-500/20 transition-colors"
                   >
                     <XCircle className="h-5 w-5" />
                     {t('s4m.successiverelearning.41')}
@@ -394,7 +394,7 @@ export function SuccessiveRelearningStudio() {
             </div>
           ) : (
             <div className="panel-inset p-8 text-center space-y-4">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-status-success-text dark:text-status-success-text">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-status-success-text">
                 <CheckCircle2 className="h-6 w-6" />
               </div>
               <h3 className="text-lg font-bold text-strong">{t('s4m.successiverelearning.07')}</h3>
@@ -461,7 +461,7 @@ export function SuccessiveRelearningStudio() {
                           <span
                             className={
                               entry.savingsPercent > 50
-                                ? 'text-status-success-text dark:text-status-success-text font-bold'
+                                ? 'text-status-success-text font-bold'
                                 : 'text-strong font-medium'
                             }
                           >
@@ -576,7 +576,7 @@ export function SuccessiveRelearningStudio() {
                 </div>
 
                 <div className="pt-2 border-t border-neutral-200 dark:border-(--hub-border) space-y-1 text-secondary">
-                  <span className="text-11 font-semibold text-status-success-text dark:text-status-success-text block">
+                  <span className="text-11 font-semibold text-status-success-text block">
                     {t('s4m.successiverelearning.16')}
                   </span>
                   <p className="text-11 leading-relaxed">{card.targetAnswer}</p>

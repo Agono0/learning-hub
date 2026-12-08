@@ -28,6 +28,8 @@ import { apiGet } from '@/lib/transport'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { hapticLight, hapticMedium } from '@/platform/haptics'
 import { Badge } from '@/ui/Feedback'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface InterleavingSchedulerModalProps {
   isOpen: boolean
@@ -50,23 +52,23 @@ const DOMAIN_COLORS = [
   },
   {
     bg: 'bg-emerald-500',
-    text: 'text-status-success-text dark:text-status-success-text',
+    text: 'text-status-success-text',
     pill: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800',
   },
   {
     bg: 'bg-amber-500',
-    text: 'text-status-warning-text dark:text-status-warning-text',
+    text: 'text-status-warning-text',
     pill: 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800',
   },
   {
     bg: 'bg-rose-500',
-    text: 'text-danger-text dark:text-danger-text',
+    text: 'text-danger-text',
     pill: 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800',
   },
   {
     bg: 'bg-sky-500',
-    text: 'text-status-info-text dark:text-status-info-text',
-    pill: 'bg-sky-50 dark:bg-sky-950/40 border-sky-200 dark:border-sky-800',
+    text: 'text-status-info-text',
+    pill: 'bg-sky-500/10 border-sky-500/30',
   },
   {
     bg: 'bg-indigo-500',
@@ -80,6 +82,7 @@ export function InterleavingSchedulerModal({
   onClose,
   onStartSession,
 }: InterleavingSchedulerModalProps) {
+  const { t } = useAppTranslator()
   const router = useRouter()
   const [selectedDeckIds, setSelectedDeckIds] = useState<number[]>([])
   const [maxConsecutive, setMaxConsecutive] = useState<number>(1)
@@ -224,7 +227,7 @@ export function InterleavingSchedulerModal({
           </div>
 
           <IconButton
-            label="Close dialog"
+            label={t('l7.decks.closeDialog')}
             onClick={onClose}
             className="rounded-lg hover:bg-neutral-200/50 hover:text-neutral-700 dark:text-faint dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
           >
@@ -236,7 +239,7 @@ export function InterleavingSchedulerModal({
         <div className="flex-1 overflow-y-auto p-5 space-y-6">
           {/* Blocked Practice Warning Alert if active */}
           {strategy === 'blocked' && (
-            <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40 text-rose-900 dark:text-rose-100 flex items-start gap-3 text-xs">
+            <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40 text-danger-text flex items-start gap-3 text-xs">
               <AlertTriangle className="h-4 w-4 text-danger-text shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold">Warning: Blocked Practice Illusion.</span>

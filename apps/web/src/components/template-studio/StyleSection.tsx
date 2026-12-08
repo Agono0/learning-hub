@@ -349,7 +349,7 @@ function FieldRow({
         )}
       </div>
       {clamped && (
-        <p className="text-xs text-amber-700 dark:text-amber-400" role="status">
+        <p className="text-xs text-status-warning-text" role="status">
           {t('template.style.clamped', { value: clamped })}
         </p>
       )}

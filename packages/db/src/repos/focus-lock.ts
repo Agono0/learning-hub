@@ -27,6 +27,7 @@ import { XP_REWARDS } from '@learning-hub/core/xp'
 import { type FrictionTrigger } from '@learning-hub/core/types'
 import { updateStreakInTx } from '../review-service'
 import { getDb, type LearningHubDB } from '../client'
+import { repoError } from '../repo-error'
 import { focusAllowlists, focusBridge, focusSessions, frictionEvents } from '../schema'
 import { withTransaction, type Transaction } from '../transaction'
 import { awardXp } from './xp'
@@ -49,6 +50,11 @@ function generateSecureToken(): string {
  * The session currently in progress: not completed AND not ended. A session
  * that was abandoned or exited early has `endedAt` set and is never "open",
  * even though `completed` stays false.
+ *
+ * This is the lock machine's question and it is install-level on purpose: the commitment lock holds
+ * the machine, not one account, and every caller inside this repo and in `reminders` asks it about
+ * the machine. It is never a read path - a handler that shows a session to a person asks
+ * `getOpenFocusSessionFor` with their actor id (#8236).
  */
 export function getOpenFocusSession(
   database?: DbOrTx,
@@ -58,6 +64,32 @@ export function getOpenFocusSession(
     .select()
     .from(focusSessions)
     .where(and(eq(focusSessions.completed, false), isNull(focusSessions.endedAt)))
+    .orderBy(desc(focusSessions.id))
+    .limit(1)
+    .get()
+}
+
+/**
+ * The open session of one actor: the same "not completed, not ended" rule, narrowed to the seat the
+ * block belongs to. This is the read-path question (#8236): a handler that answers "is there a
+ * session running" for a person must name that person, or it answers with whichever block is newest
+ * anywhere in the install.
+ */
+export function getOpenFocusSessionFor(
+  actorId: string,
+  database?: DbOrTx,
+): typeof focusSessions.$inferSelect | undefined {
+  const conn = database ?? getDb()
+  return conn
+    .select()
+    .from(focusSessions)
+    .where(
+      and(
+        eq(focusSessions.completed, false),
+        isNull(focusSessions.endedAt),
+        eq(focusSessions.actorId, actorId),
+      ),
+    )
     .orderBy(desc(focusSessions.id))
     .limit(1)
     .get()
@@ -116,7 +148,7 @@ export function getMaxFocusSessionRow(id: number, database?: DbOrTx): FocusSessi
 /** Internal: require a row, with a clear error for the setters below. */
 function requireSessionRow(id: number, database?: DbOrTx): FocusSessionRow {
   const row = getMaxFocusSessionRow(id, database)
-  if (!row) throw new Error(`Focus session #${id} not found`)
+  if (!row) repoError('session_not_found', `Focus session #${id} not found`)
   return row
 }
 
@@ -190,7 +222,7 @@ export function endMaxFocusSessionByReason(
 
   return withTransaction((tx) => {
     const existing = tx.select().from(focusSessions).where(eq(focusSessions.id, sessionId)).get()
-    if (!existing) throw new Error(`Focus session #${sessionId} not found`)
+    if (!existing) repoError('session_not_found', `Focus session #${sessionId} not found`)
     if (existing.endedAt) return existing
 
     const endedAt = args.endedAt ?? new Date().toISOString()
@@ -230,10 +262,10 @@ export function extendMaxFocusSession(
   return withTransaction((tx) => {
     const session = getOpenFocusSession(tx)
     if (!session || session.mode !== 'max') {
-      throw new Error('No active Max Focus session to extend.')
+      repoError('session_not_active', 'No active Max Focus session to extend.')
     }
     if (session.exitRequestedAt) {
-      throw new Error('Cannot extend while an early exit is pending — cancel or finish it first.')
+      repoError('session_exit_pending', 'Cannot extend while an early exit is pending — cancel or finish it first.')
     }
 
     const startedMs = Date.parse(session.startedAt)
@@ -556,7 +588,7 @@ export function startMaxFocusSession(
 
     // A lock that expired while the app was closed must not block a new one.
     if (existing && !closeExpiredMaxSession(existing, tx)) {
-      throw new Error(
+      repoError('session_in_progress',
         `Focus session #${existing.id} is already in progress. Complete or exit it before starting Max Focus.`,
       )
     }
@@ -678,7 +710,7 @@ export function requestMaxFocusEarlyExit(database?: LearningHubDB): { lock: Focu
     const session = getOpenFocusSession(tx)
 
     if (!session || session.endedAt || session.mode !== 'max') {
-      throw new Error('No active Max Focus session to exit.')
+      repoError('session_not_active', 'No active Max Focus session to exit.')
     }
 
     const nowIso = new Date().toISOString()
@@ -707,7 +739,7 @@ export function confirmMaxFocusEarlyExit(
     const session = getOpenFocusSession(tx)
 
     if (!session || session.endedAt || session.mode !== 'max') {
-      throw new Error('No active Max Focus session to exit.')
+      repoError('session_not_active', 'No active Max Focus session to exit.')
     }
 
     const now = new Date()
@@ -722,13 +754,14 @@ export function confirmMaxFocusEarlyExit(
     )
 
     if (gate.state === 'cooldown') {
-      throw new Error(
+      repoError(
+        'session_exit_cooldown',
         `Early exit cooldown active (${gate.remainingCooldownSec}s remaining). Take a moment to reflect before confirming.`,
       )
     }
 
     if (gate.state !== 'can_confirm') {
-      throw new Error('Invalid early exit state.')
+      repoError('session_invalid_state', 'Invalid early exit state.')
     }
 
     const startedMs = new Date(session.startedAt).getTime()
@@ -972,7 +1005,7 @@ export function finishFocusSession(
 
   return withTransaction((tx) => {
     const existing = tx.select().from(focusSessions).where(eq(focusSessions.id, sessionId)).get()
-    if (!existing) throw new Error(`Focus session #${sessionId} not found`)
+    if (!existing) repoError('session_not_found', `Focus session #${sessionId} not found`)
     if (existing.endedAt) return { session: existing, xpAwarded: 0 }
 
     const now = opts.now ?? new Date()
@@ -1011,7 +1044,7 @@ export function abandonFocusSession(
 
   return withTransaction((tx) => {
     const existing = tx.select().from(focusSessions).where(eq(focusSessions.id, sessionId)).get()
-    if (!existing) throw new Error(`Focus session #${sessionId} not found`)
+    if (!existing) repoError('session_not_found', `Focus session #${sessionId} not found`)
     if (existing.endedAt) return existing
 
     const now = opts.now ?? new Date()

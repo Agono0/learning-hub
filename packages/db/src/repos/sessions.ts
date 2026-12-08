@@ -357,6 +357,9 @@ export function listSessionRecordsInRange(
  * written here (rule 5). Throws the core check message when the count
  * is over the cap or differs from what the user was shown.
  */
+/** A range delete whose stated count does not match what the range holds: the caller's fault. */
+export class SessionRangeError extends Error {}
+
 export function deleteSessionRecordsInRange(
   from: string,
   to: string,
@@ -367,7 +370,7 @@ export function deleteSessionRecordsInRange(
   const conn = database ?? getDb()
   const rows = listSessionRecordsInRange(from, to, workspaceId, conn)
   const problem = checkRangeDelete(rows.length, statedCount)
-  if (problem) throw new Error(problem)
+  if (problem) throw new SessionRangeError(problem)
   const stamp = new Date().toISOString()
   for (const row of rows) {
     conn

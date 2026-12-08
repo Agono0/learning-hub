@@ -18,6 +18,7 @@ import {
   getActiveFocusLock,
   getMaxFocusSessionRow,
   getOpenFocusSession,
+  getOpenFocusSessionFor,
   getOrCreateFocusBridge,
   initDb,
   listFocusAllowlists,
@@ -188,6 +189,23 @@ describe('open-session semantics (regressions)', () => {
       .values({ startedAt: minutesAgo(5), plannedMinutes: 25, endedAt: minutesAgo(1) })
       .run()
     expect(getOpenFocusSession()?.id).toBe(older!.id)
+  })
+
+  it('an open session is found by its own actor, not by whoever is newest (#8236)', () => {
+    const [mine] = db
+      .insert(focusSessions)
+      .values({ startedAt: minutesAgo(30), plannedMinutes: 25, actorId: 'actor-a' })
+      .returning()
+      .all()
+    db.insert(focusSessions)
+      .values({ startedAt: minutesAgo(5), plannedMinutes: 50, actorId: 'actor-b' })
+      .run()
+    expect(getOpenFocusSessionFor('actor-a')?.id).toBe(mine!.id)
+    expect(getOpenFocusSessionFor('actor-b')?.id).not.toBe(mine!.id)
+    expect(getOpenFocusSessionFor('actor-c')).toBeUndefined()
+    // The lock machine still asks about the machine rather than about a person: the newest open row
+    // anywhere is actor-b's, and that is the right answer for a lock that holds the device.
+    expect(getOpenFocusSession()?.actorId).toBe('actor-b')
   })
 
   it('a max lock that expired while the app was closed does not block a new one', () => {

@@ -295,7 +295,7 @@ export function CounterfactualStudio() {
                   <div>
                     <label className="text-xs font-medium text-strong flex justify-between">
                       <span>{t('s4m.counterfactual.11')}</span>
-                      <span className="font-bold text-blue-600 dark:text-blue-400">
+                      <span className="font-bold text-status-info-text">
                         {`${counterfactualInterventions.StudyHours ?? 18}h`}
                       </span>
                     </label>
@@ -344,7 +344,7 @@ export function CounterfactualStudio() {
                       <span className="text-xs font-medium text-secondary">
                         {t('s4m.counterfactual.13')}
                       </span>
-                      <span className="text-2xl font-black text-status-success-text dark:text-status-success-text">
+                      <span className="text-2xl font-black text-status-success-text">
                         {`${counterfactualResult.counterfactualValue} pts`}
                       </span>
                     </div>
@@ -354,8 +354,8 @@ export function CounterfactualStudio() {
                       <span
                         className={`font-bold ${
                           counterfactualResult.causalLift >= 0
-                            ? 'text-status-success-text dark:text-status-success-text'
-                            : 'text-danger-text dark:text-danger-text'
+                            ? 'text-status-success-text'
+                            : 'text-danger-text'
                         }`}
                       >
                         {`${counterfactualResult.causalLift > 0 ? '+' : ''}${counterfactualResult.causalLift} pts`}
@@ -380,7 +380,7 @@ export function CounterfactualStudio() {
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-neutral-100 dark:border-(--hub-border)">
               <div>
                 <h3 className="text-base font-semibold text-strong flex items-center gap-2">
-                  <Layers className="h-4 w-4 text-blue-500" />
+                  <Layers className="h-4 w-4 text-status-info-text" />
                   {t('s4m.counterfactual.30')}
                 </h3>
                 <p className="text-xs text-secondary mt-0.5">{t('s4m.counterfactual.31')}</p>
@@ -477,7 +477,7 @@ export function CounterfactualStudio() {
                       <div className="text-xs font-medium text-secondary">
                         {t('s4m.counterfactual.43')}
                       </div>
-                      <div className="text-lg font-bold text-status-success-text dark:text-status-success-text">
+                      <div className="text-lg font-bold text-status-success-text">
                         {`${interventionalValues.ExamScore} pts`}
                       </div>
                     </div>
@@ -555,8 +555,8 @@ export function CounterfactualStudio() {
                 <div
                   className={`p-2.5 rounded-lg border text-xs font-semibold flex items-center gap-2 ${
                     backdoorAnalysis.isAdmissible
-                      ? 'bg-emerald-50 dark:bg-emerald-950/40 text-status-success-text dark:text-status-success-text border-emerald-200'
-                      : 'bg-rose-50 dark:bg-rose-950/40 text-danger-text dark:text-danger-text border-rose-200'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/40 text-status-success-text border-emerald-200'
+                      : 'bg-rose-50 dark:bg-rose-950/40 text-danger-text border-rose-200'
                   }`}
                 >
                   {backdoorAnalysis.isAdmissible ? (

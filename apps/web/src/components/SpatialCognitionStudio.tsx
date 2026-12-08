@@ -226,7 +226,7 @@ export function SpatialCognitionStudio() {
         <p
           dir="auto"
           role="status"
-          className="rounded-xl border border-amber-300/60 bg-amber-50/60 px-3 py-2 text-xs text-amber-900 dark:border-amber-400/30 dark:bg-amber-950/20 dark:text-amber-200"
+          className="rounded-xl border border-amber-300/60 bg-amber-50/60 px-3 py-2 text-xs text-status-warning-text dark:border-amber-400/30 dark:bg-amber-950/20 dark:text-amber-200"
         >
           {t(logNote)}
         </p>
@@ -260,7 +260,7 @@ export function SpatialCognitionStudio() {
               key: 'kinematics',
               label: (
                 <span dir="auto" className="flex items-center gap-2">
-                  <Cog className="w-4 h-4 text-status-info-text dark:text-status-info-text" />
+                  <Cog className="w-4 h-4 text-status-info-text" />
                   {t('studios.spatial.hegarty_kinematics')}
                 </span>
               ),
@@ -269,7 +269,7 @@ export function SpatialCognitionStudio() {
               key: 'scenarios',
               label: (
                 <span dir="auto" className="flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-status-success-text dark:text-status-success-text" />
+                  <Layers className="w-4 h-4 text-status-success-text" />
                   {t('studios.spatial.stem_spatial_lab')}
                 </span>
               ),
@@ -278,7 +278,7 @@ export function SpatialCognitionStudio() {
               key: 'flashcards',
               label: (
                 <span dir="auto" className="flex items-center gap-2">
-                  <Zap className="w-4 h-4 text-status-warning-text dark:text-status-warning-text" />
+                  <Zap className="w-4 h-4 text-status-warning-text" />
                   {t('studios.spatial.fsrs_spatial_deck')}
                 </span>
               ),
@@ -406,7 +406,7 @@ export function SpatialCognitionStudio() {
                   dir="auto"
                   className="text-xs font-semibold text-strong flex items-center gap-1.5"
                 >
-                  <RotateCw className="w-3.5 h-3.5 text-status-info-text dark:text-status-info-text" />
+                  <RotateCw className="w-3.5 h-3.5 text-status-info-text" />
                   {t('studios.spatial.comparison_figure_b')}
                 </span>
                 <span dir="auto" className="text-11 font-mono text-secondary">
@@ -470,7 +470,7 @@ export function SpatialCognitionStudio() {
                   className="flex items-center gap-2 px-4 py-2"
                   onClick={() => handleAnswerTrial(true)}
                 >
-                  <Check className="w-4 h-4 text-status-success-text dark:text-status-success-text" />
+                  <Check className="w-4 h-4 text-status-success-text" />
                   {t('studios.spatial.congruent_so3_rotated')}
                 </Button>
                 <Button
@@ -489,8 +489,8 @@ export function SpatialCognitionStudio() {
               <div
                 className={`p-3 rounded-lg border flex items-center justify-between text-xs ${
                   lastAttempt.isCorrect
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-status-success-text dark:text-status-success-text'
-                    : 'bg-rose-500/10 border-rose-500/30 text-danger-text dark:text-danger-text'
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-status-success-text'
+                    : 'bg-rose-500/10 border-rose-500/30 text-danger-text'
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -531,7 +531,7 @@ export function SpatialCognitionStudio() {
                   dir="auto"
                   className="text-base font-semibold text-strong flex items-center gap-2"
                 >
-                  <Cog className="w-4 h-4 text-status-info-text dark:text-status-info-text" />
+                  <Cog className="w-4 h-4 text-status-info-text" />
                   {t('studios.spatial.mary_hegarty_kinematic_simulation')}
                 </h3>
                 <p dir="auto" className="text-xs text-secondary mt-0.5">
@@ -604,7 +604,7 @@ export function SpatialCognitionStudio() {
                     }
                   }}
                 >
-                  <RotateCw className="w-3.5 h-3.5 text-status-info-text dark:text-status-info-text -scale-x-100" />{' '}
+                  <RotateCw className="w-3.5 h-3.5 text-status-info-text -scale-x-100" />{' '}
                   Predict Counter-Clockwise
                 </Button>
 
@@ -676,8 +676,8 @@ export function SpatialCognitionStudio() {
                                 dir="auto"
                                 className={`flex items-center gap-1 ${
                                   isCorrect
-                                    ? 'text-status-success-text dark:text-status-success-text'
-                                    : 'text-danger-text dark:text-danger-text'
+                                    ? 'text-status-success-text'
+                                    : 'text-danger-text'
                                 }`}
                               >
                                 {isCorrect ? (
@@ -714,7 +714,7 @@ export function SpatialCognitionStudio() {
                   dir="auto"
                   className="text-base font-semibold text-strong flex items-center gap-2"
                 >
-                  <Layers className="w-4 h-4 text-status-success-text dark:text-status-success-text" />
+                  <Layers className="w-4 h-4 text-status-success-text" />
                   {t('studios.spatial.multidisciplinary_stem_spatial_reasoning')}
                 </h3>
                 <p dir="auto" className="text-xs text-secondary mt-0.5">
@@ -850,9 +850,9 @@ export function SpatialCognitionStudio() {
                             </span>
                             {isSelected &&
                               (isCorrect ? (
-                                <Check className="w-4 h-4 text-status-success-text dark:text-status-success-text shrink-0" />
+                                <Check className="w-4 h-4 text-status-success-text shrink-0" />
                               ) : (
-                                <X className="w-4 h-4 text-danger-text dark:text-danger-text shrink-0" />
+                                <X className="w-4 h-4 text-danger-text shrink-0" />
                               ))}
                           </button>
                         )
@@ -863,8 +863,8 @@ export function SpatialCognitionStudio() {
                       <div
                         className={`p-2.5 rounded-md text-11 leading-relaxed border ${
                           isCorrect
-                            ? 'bg-emerald-500/5 border-emerald-500/20 text-status-success-text dark:text-status-success-text'
-                            : 'bg-rose-500/5 border-rose-500/20 text-danger-text dark:text-danger-text'
+                            ? 'bg-emerald-500/5 border-emerald-500/20 text-status-success-text'
+                            : 'bg-rose-500/5 border-rose-500/20 text-danger-text'
                         }`}
                       >
                         <strong dir="auto">{t('studios.spatial.rationale')}</strong> {q.rationale}
@@ -888,7 +888,7 @@ export function SpatialCognitionStudio() {
                   dir="auto"
                   className="text-base font-semibold text-strong flex items-center gap-2"
                 >
-                  <Zap className="w-4 h-4 text-status-warning-text dark:text-status-warning-text" />
+                  <Zap className="w-4 h-4 text-status-warning-text" />
                   {t('studios.spatial.spatial_spaced_repetition_fsrs')}
                 </h3>
                 <p dir="auto" className="text-xs text-secondary mt-0.5">
@@ -960,9 +960,9 @@ export function SpatialCognitionStudio() {
                         <span dir="auto">{opt}</span>
                         {cardRevealed &&
                           (isCorrectAnswer ? (
-                            <Check className="w-4 h-4 text-status-success-text dark:text-status-success-text" />
+                            <Check className="w-4 h-4 text-status-success-text" />
                           ) : isSelected ? (
-                            <X className="w-4 h-4 text-danger-text dark:text-danger-text" />
+                            <X className="w-4 h-4 text-danger-text" />
                           ) : null)}
                       </button>
                     )

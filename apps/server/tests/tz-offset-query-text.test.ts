@@ -5,16 +5,13 @@
  * coerced with `Number` before applying the window. This file pins the answer where a caller sees
  * it: a plain decimal is read, anything else is the invalid-query answer, and an empty value is the
  * absent offset rather than a refusal - the same absence as leaving the parameter out.
+ *
+ * The offset is no longer a field in the route's `z.object` (#6934): `readTzOffsetQuery` narrows the
+ * raw parameter with the core validator, so these assertions go through that reader.
  */
 import { describe, expect, it } from 'vitest'
-import { z } from 'zod'
-import {
-  TZ_OFFSET_DEFAULT,
-  tzOffsetQueryValueSchema,
-} from '@learning-hub/core/platform-api-envelope'
-import { readQuery } from '../src/http'
-
-const query = z.object({ tzOffset: tzOffsetQueryValueSchema.optional() })
+import { TZ_OFFSET_DEFAULT } from '@learning-hub/core/platform-api-envelope'
+import { readTzOffsetQuery } from '../src/http'
 
 function statusOf(run: () => unknown): number {
   try {
@@ -27,27 +24,23 @@ function statusOf(run: () => unknown): number {
 
 describe('offset text on the headless server', () => {
   it('reads a plain decimal offset', () => {
-    expect(readQuery(new URL('http://localhost/habits?tzOffset=-120'), query).tzOffset).toBe(-120)
-    expect(readQuery(new URL('http://localhost/habits?tzOffset=720'), query).tzOffset).toBe(720)
+    expect(readTzOffsetQuery(new URL('http://localhost/habits?tzOffset=-120'))).toBe(-120)
+    expect(readTzOffsetQuery(new URL('http://localhost/habits?tzOffset=720'))).toBe(720)
   })
 
   it('answers an empty value the way it answers a missing one', () => {
-    expect(readQuery(new URL('http://localhost/habits?tzOffset='), query).tzOffset).toBe(
-      TZ_OFFSET_DEFAULT,
-    )
-    expect(readQuery(new URL('http://localhost/habits'), query).tzOffset ?? TZ_OFFSET_DEFAULT).toBe(
-      TZ_OFFSET_DEFAULT,
-    )
+    expect(readTzOffsetQuery(new URL('http://localhost/habits?tzOffset='))).toBe(TZ_OFFSET_DEFAULT)
+    expect(readTzOffsetQuery(new URL('http://localhost/habits'))).toBe(TZ_OFFSET_DEFAULT)
   })
 
   it('answers odd text with the invalid-query status rather than a number nobody asked for', () => {
-    expect(statusOf(() => readQuery(new URL('http://localhost/habits?tzOffset=0x10'), query))).toBe(
+    expect(statusOf(() => readTzOffsetQuery(new URL('http://localhost/habits?tzOffset=0x10')))).toBe(
       400,
     )
     expect(
-      statusOf(() => readQuery(new URL('http://localhost/habits?tzOffset=%2012%20'), query)),
+      statusOf(() => readTzOffsetQuery(new URL('http://localhost/habits?tzOffset=%2012%20'))),
     ).toBe(400)
-    expect(statusOf(() => readQuery(new URL('http://localhost/habits?tzOffset=840'), query))).toBe(
+    expect(statusOf(() => readTzOffsetQuery(new URL('http://localhost/habits?tzOffset=840')))).toBe(
       400,
     )
   })

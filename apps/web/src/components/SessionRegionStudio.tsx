@@ -187,7 +187,7 @@ export function SessionRegionStudio() {
             >
               <div className="flex items-start gap-2">
                 <ShieldAlert
-                  className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
+                  className="mt-0.5 size-4 shrink-0 text-status-warning-text"
                   aria-hidden
                 />
                 <div className="min-w-0 flex-1">
@@ -216,7 +216,7 @@ export function SessionRegionStudio() {
                     )}
                   </div>
                   {error ? (
-                    <p role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+                    <p role="alert" className="mt-2 text-xs text-danger-text">
                       {t(error)}
                     </p>
                   ) : null}

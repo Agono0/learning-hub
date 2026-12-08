@@ -235,7 +235,7 @@ export function CircadianAlertnessStudio({
               {currentStatusPoint?.zone === 'wind_down' && (
                 <Moon className="h-5 w-5 text-indigo-400" />
               )}
-              {currentStatusPoint?.zone === 'sleep' && <Moon className="h-5 w-5 text-blue-400" />}
+              {currentStatusPoint?.zone === 'sleep' && <Moon className="h-5 w-5 text-status-info-text" />}
               {t('s4m.circadian.currentState', {
                 zone: currentStatusPoint?.zone.toUpperCase(),
                 alertness: currentStatusPoint?.alertness,

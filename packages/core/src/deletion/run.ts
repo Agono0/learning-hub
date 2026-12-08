@@ -61,11 +61,32 @@ export interface DeletionStore {
     /** Workspace memberships the account held, scrubbed and detached. Optional: older stores omit it. */
     readonly membershipsRemoved?: number
     /**
-     * Workspaces the account created that still hold another member: the creator is replaced and the
-     * workspace stays (#6163). A workspace it was the last member of is not counted here, because
-     * nothing happens to it yet. Optional: older stores omit it.
+     * Workspaces the account created that still hold another member: ownership moved to the earliest
+     * surviving member (#6163). Optional: older stores omit it.
+     */
+    readonly workspacesOwnershipTransferred?: number
+    /**
+     * Workspaces the account created whose surviving members all have `actor_id = NULL`: the creator
+     * was replaced with the ref an anonymised row carries (#6163). Optional: older stores omit it.
      */
     readonly workspacesAnonymised?: number
+    /**
+     * Workspaces the account was the last member of: kept for the window, marked
+     * `read-only-deleting`, and taken by the purge (#6163). Optional: older stores omit it.
+     */
+    readonly workspacesLeftOwnerless?: number
+    /** Access grants that named the account as their principal and were removed (#7608). */
+    readonly grantsRevoked?: number
+    /** Access grants the account created for others, kept with the creator replaced (#7608). */
+    readonly grantsAnonymised?: number
+    /** Page shares that named the account as principal and were removed (#8172). */
+    readonly shareGrantsRevoked?: number
+    /** Collection shares that named the account as principal and were removed (#8172). */
+    readonly collectionSharesRevoked?: number
+    /** Grant-change rows whose subject or actor was the account, both columns replaced (#8172). */
+    readonly grantChangesAnonymised?: number
+    /** Saved audit filters stored under the account's workspace member rows (#8172). */
+    readonly savedFiltersRemoved?: number
     readonly buddyPairingsEnded?: number
     readonly presenceRowsRemoved?: number
   }
@@ -82,6 +103,14 @@ export const REVOKED_INVITES_KEY = 'plan_invites_voided'
 export const REVOKED_PLAN_INVITES_KEY = 'plan_share_invites_revoked'
 export const REVOKED_MEMBERSHIPS_KEY = 'workspace_memberships_removed'
 export const REVOKED_WORKSPACE_CREATORS_KEY = 'workspace_creators_anonymised'
+export const REVOKED_WORKSPACE_TRANSFERS_KEY = 'workspace_ownership_transferred'
+export const REVOKED_WORKSPACE_OWNERLESS_KEY = 'workspaces_left_ownerless'
+export const REVOKED_GRANTS_KEY = 'access_grants_revoked'
+export const REVOKED_GRANTS_CREATOR_KEY = 'access_grants_anonymised'
+export const REVOKED_SHARE_GRANTS_KEY = 'page_shares_revoked'
+export const REVOKED_COLLECTION_SHARES_KEY = 'collection_shares_revoked'
+export const REVOKED_GRANT_CHANGES_KEY = 'grant_changes_anonymised'
+export const REVOKED_SAVED_FILTERS_KEY = 'audit_saved_filters_removed'
 export const REVOKED_BUDDIES_KEY = 'buddy_pairings_ended'
 export const REVOKED_PRESENCE_KEY = 'presence_rows_removed'
 
@@ -163,8 +192,32 @@ export function runAccount(input: AccountRunInput, store: DeletionStore): Accoun
         if (revoked.membershipsRemoved !== undefined) {
           auditCounts[REVOKED_MEMBERSHIPS_KEY] = revoked.membershipsRemoved
         }
+        if (revoked.workspacesOwnershipTransferred !== undefined) {
+          auditCounts[REVOKED_WORKSPACE_TRANSFERS_KEY] = revoked.workspacesOwnershipTransferred
+        }
         if (revoked.workspacesAnonymised !== undefined) {
           auditCounts[REVOKED_WORKSPACE_CREATORS_KEY] = revoked.workspacesAnonymised
+        }
+        if (revoked.workspacesLeftOwnerless !== undefined) {
+          auditCounts[REVOKED_WORKSPACE_OWNERLESS_KEY] = revoked.workspacesLeftOwnerless
+        }
+        if (revoked.grantsRevoked !== undefined) {
+          auditCounts[REVOKED_GRANTS_KEY] = revoked.grantsRevoked
+        }
+        if (revoked.grantsAnonymised !== undefined) {
+          auditCounts[REVOKED_GRANTS_CREATOR_KEY] = revoked.grantsAnonymised
+        }
+        if (revoked.shareGrantsRevoked !== undefined) {
+          auditCounts[REVOKED_SHARE_GRANTS_KEY] = revoked.shareGrantsRevoked
+        }
+        if (revoked.collectionSharesRevoked !== undefined) {
+          auditCounts[REVOKED_COLLECTION_SHARES_KEY] = revoked.collectionSharesRevoked
+        }
+        if (revoked.grantChangesAnonymised !== undefined) {
+          auditCounts[REVOKED_GRANT_CHANGES_KEY] = revoked.grantChangesAnonymised
+        }
+        if (revoked.savedFiltersRemoved !== undefined) {
+          auditCounts[REVOKED_SAVED_FILTERS_KEY] = revoked.savedFiltersRemoved
         }
         if (revoked.buddyPairingsEnded !== undefined) {
           auditCounts[REVOKED_BUDDIES_KEY] = revoked.buddyPairingsEnded
@@ -282,9 +335,44 @@ export function runDue(
           counts[REVOKED_MEMBERSHIPS_KEY] =
             (counts[REVOKED_MEMBERSHIPS_KEY] ?? 0) + outcome.counts.revoked.membershipsRemoved
         }
+        if (outcome.counts.revoked.workspacesOwnershipTransferred !== undefined) {
+          counts[REVOKED_WORKSPACE_TRANSFERS_KEY] =
+            (counts[REVOKED_WORKSPACE_TRANSFERS_KEY] ?? 0) +
+            outcome.counts.revoked.workspacesOwnershipTransferred
+        }
         if (outcome.counts.revoked.workspacesAnonymised !== undefined) {
           counts[REVOKED_WORKSPACE_CREATORS_KEY] =
             (counts[REVOKED_WORKSPACE_CREATORS_KEY] ?? 0) + outcome.counts.revoked.workspacesAnonymised
+        }
+        if (outcome.counts.revoked.workspacesLeftOwnerless !== undefined) {
+          counts[REVOKED_WORKSPACE_OWNERLESS_KEY] =
+            (counts[REVOKED_WORKSPACE_OWNERLESS_KEY] ?? 0) +
+            outcome.counts.revoked.workspacesLeftOwnerless
+        }
+        if (outcome.counts.revoked.grantsRevoked !== undefined) {
+          counts[REVOKED_GRANTS_KEY] =
+            (counts[REVOKED_GRANTS_KEY] ?? 0) + outcome.counts.revoked.grantsRevoked
+        }
+        if (outcome.counts.revoked.grantsAnonymised !== undefined) {
+          counts[REVOKED_GRANTS_CREATOR_KEY] =
+            (counts[REVOKED_GRANTS_CREATOR_KEY] ?? 0) + outcome.counts.revoked.grantsAnonymised
+        }
+        if (outcome.counts.revoked.shareGrantsRevoked !== undefined) {
+          counts[REVOKED_SHARE_GRANTS_KEY] =
+            (counts[REVOKED_SHARE_GRANTS_KEY] ?? 0) + outcome.counts.revoked.shareGrantsRevoked
+        }
+        if (outcome.counts.revoked.collectionSharesRevoked !== undefined) {
+          counts[REVOKED_COLLECTION_SHARES_KEY] =
+            (counts[REVOKED_COLLECTION_SHARES_KEY] ?? 0) +
+            outcome.counts.revoked.collectionSharesRevoked
+        }
+        if (outcome.counts.revoked.grantChangesAnonymised !== undefined) {
+          counts[REVOKED_GRANT_CHANGES_KEY] =
+            (counts[REVOKED_GRANT_CHANGES_KEY] ?? 0) + outcome.counts.revoked.grantChangesAnonymised
+        }
+        if (outcome.counts.revoked.savedFiltersRemoved !== undefined) {
+          counts[REVOKED_SAVED_FILTERS_KEY] =
+            (counts[REVOKED_SAVED_FILTERS_KEY] ?? 0) + outcome.counts.revoked.savedFiltersRemoved
         }
         if (outcome.counts.revoked.buddyPairingsEnded !== undefined) {
           counts[REVOKED_BUDDIES_KEY] =

@@ -154,7 +154,7 @@ export function ReflectiveEquilibriumHUD({
 
       {/* Equilibrium Status Banner */}
       {evaluation.isEquilibriumAchieved ? (
-        <div className="flex items-start gap-3 rounded-lg border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 p-3 text-xs leading-relaxed text-emerald-800 dark:text-emerald-200">
+        <div className="flex items-start gap-3 rounded-lg border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 p-3 text-xs leading-relaxed text-status-success-text">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-status-success-text" />
           <div>
             <span className="font-bold uppercase tracking-wider text-status-success-text">
@@ -164,7 +164,7 @@ export function ReflectiveEquilibriumHUD({
           </div>
         </div>
       ) : (
-        <div className="flex items-start gap-3 rounded-lg border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs leading-relaxed text-amber-800 dark:text-amber-200">
+        <div className="flex items-start gap-3 rounded-lg border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs leading-relaxed text-status-warning-text">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-text" />
           <div>
             <span className="font-bold uppercase tracking-wider text-status-warning-text">
@@ -198,7 +198,7 @@ export function ReflectiveEquilibriumHUD({
                 onClick={() => onSelectTier?.(tier)}
                 className={`flex flex-col gap-1 rounded-lg border p-3 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   isSelected
-                    ? 'border-sky-500/50 bg-sky-50 dark:bg-sky-950/30 ring-2 ring-sky-400/40 shadow-md'
+                    ? 'border-sky-500/50 bg-sky-500/10 ring-2 ring-sky-400/40 shadow-md'
                     : 'border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 hover:border-neutral-300 dark:hover:border-slate-700'
                 }`}
               >

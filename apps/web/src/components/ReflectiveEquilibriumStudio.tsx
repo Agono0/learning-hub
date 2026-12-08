@@ -198,7 +198,7 @@ export function ReflectiveEquilibriumStudio({
                 }}
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                   isSelected
-                    ? 'border border-sky-600/50 bg-sky-500/10 text-sky-800'
+ ? 'border border-sky-600/50 bg-sky-500/10 text-status-info-text'
                     : 'border border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 text-tertiary hover:text-neutral-900 dark:hover:text-slate-200'
                 }`}
               >
@@ -332,7 +332,7 @@ export function ReflectiveEquilibriumStudio({
                   {/* 3 Poles Visual Representation */}
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     {/* Pole 1: Principle (P) */}
-                    <div className="flex flex-col gap-1.5 rounded-lg border border-sky-500/20 bg-sky-50 dark:bg-sky-950/20 p-3">
+                    <div className="flex flex-col gap-1.5 rounded-lg border border-sky-500/20 bg-sky-500/10 p-3">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-status-info-text uppercase tracking-wider">
                         <GitBranch className="h-3.5 w-3.5" />
                         <span>{t('s4m.reflectiveequilibrium.07')}</span>
@@ -376,7 +376,7 @@ export function ReflectiveEquilibriumStudio({
                   </div>
 
                   {/* Conflict Diagnostic */}
-                  <div className="rounded-lg border border-rose-500/20 bg-rose-50 dark:bg-rose-950/20 p-3 text-xs text-rose-800 dark:text-rose-200 leading-relaxed">
+                  <div className="rounded-lg border border-rose-500/20 bg-rose-50 dark:bg-rose-950/20 p-3 text-xs text-danger-text leading-relaxed">
                     <strong>{t('s4m.reflectiveequilibrium.10')}</strong> {triad.conflictDescription}
                   </div>
 

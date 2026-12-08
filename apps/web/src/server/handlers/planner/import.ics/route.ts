@@ -34,11 +34,13 @@ const bodySchema = z.object({
 const MAX_BODY_BYTES = 8 * 1024 * 1024
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema, { maxBytes: MAX_BODY_BYTES })
   if (!isValidZone(body.zone)) throw new ApiError(400, 'zone is not a time zone this app knows')
 
-  const existing = listPlanImportExisting()
+  // This seat's blocks only (#8209): the UID decides update-versus-add, so another seat's import of
+  // the same file must not make this one think it already has the event.
+  const existing = listPlanImportExisting({ seat: blockSeat(principal) })
   const result = planImportFromIcs(body.ics, { zone: body.zone, existing })
   if (!result.ok) {
     if (result.reason === 'too_large')
@@ -69,7 +71,7 @@ export const POST = withRoute(async (req: Request) => {
       title: e.title,
       action: e.action,
     })),
-    { zone: body.zone },
+    { zone: body.zone, seat: blockSeat(principal) },
   )
   return Response.json({ ok: true, applied }, { headers: { 'cache-control': 'no-store' } })
 })

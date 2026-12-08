@@ -211,7 +211,6 @@ describe('recommendNextSkills', () => {
     )
     expect(recs.map((r) => r.skillId)).toEqual([2, 4])
     expect(recs[0]).toMatchObject({ unlocks: 1 })
-    expect(recs[0].reason).toContain('unlock')
   })
 
   it('skips mastered skills and empty DAGs gracefully', () => {

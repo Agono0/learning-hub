@@ -93,7 +93,7 @@ export function SuccessiveRelearningHUD({
           <ProgressBar value={sessionCriterionPercent / 100} />
           <div className="flex justify-between text-11 text-secondary">
             <span>{t('s57.successiverelearninghud.09', { count: activeQueueCount })}</span>
-            <span className="text-status-success-text dark:text-status-success-text font-medium">
+            <span className="text-status-success-text font-medium">
               {t('s57.successiverelearninghud.10', { count: completedCount })}
             </span>
           </div>
@@ -122,14 +122,14 @@ export function SuccessiveRelearningHUD({
         <div className="panel-inset p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">{t('s57.successiverelearninghud.16')}</span>
-            <span className="font-bold text-status-warning-text dark:text-status-warning-text">
+            <span className="font-bold text-status-warning-text">
               {retentionDecayLambda.toFixed(4)}
             </span>
           </div>
           <ProgressBar value={Math.max(0.1, 1 - retentionDecayLambda / 0.12)} />
           <div className="flex justify-between text-11 text-secondary">
             <span>{t('s57.successiverelearninghud.17')}</span>
-            <span className="text-status-success-text dark:text-status-success-text font-medium">
+            <span className="text-status-success-text font-medium">
               {t('s57.successiverelearninghud.18')}
             </span>
           </div>
@@ -139,7 +139,7 @@ export function SuccessiveRelearningHUD({
         <div className="panel-inset p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">{t('s57.successiverelearninghud.19')}</span>
-            <span className="font-bold text-status-success-text dark:text-status-success-text text-sm">
+            <span className="font-bold text-status-success-text text-sm">
               {formatAppPercent(estimatedRetention)}
             </span>
           </div>

@@ -55,7 +55,6 @@ registerLaneCatalogs({
     "database.workspace.addView": "Add view",
     "database.workspace.board": "Board",
     "database.workspace.chooseCollection": "Choose a collection",
-    "database.workspace.chooseCollectionOption": "Choose collection",
     "database.workspace.chooseWorkspace": "Choose workspace",
     "database.workspace.collection": "Collection",
     "database.workspace.collectionName": "Collection name",

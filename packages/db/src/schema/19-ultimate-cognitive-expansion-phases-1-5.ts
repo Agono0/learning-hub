@@ -323,7 +323,7 @@ export const taskItems = table(
     deadline: text('deadline'),
     isDone: integer('is_done', { mode: 'boolean' }).notNull().default(false),
     doneAt: text('done_at'),
-    wontDo: integer('wonthado', { mode: 'boolean' }).notNull().default(false), // SP "won't do"
+    wontDo: integer('wont_do', { mode: 'boolean' }).notNull().default(false), // SP "won't do"
     repeatCfgId: integer('repeat_cfg_id'),
     /** S3-20: owning section header row within the list (null = unsectioned). */
     sectionId: integer('section_id'),

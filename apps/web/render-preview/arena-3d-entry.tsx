@@ -15,6 +15,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import Arena3DPage from '../app/arena-3d/page'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
 import { guardianConfig } from '@learning-hub/core/arena'
@@ -470,10 +471,14 @@ async function answer(good: boolean) {
 }
 
 void ensureCatalog(lang).then(() => {
+  // The route this entry stands in for, so the shell highlights it (#8002).
+  setHarnessPathname('/arena-3d')
   createRoot(document.getElementById('root')!).render(
-    <div id="screen" className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6" data-state={state}>
-      <Arena3DPage />
-    </div>,
+    <LayoutTree>
+      <div id="screen" className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6" data-state={state}>
+        <Arena3DPage />
+      </div>
+    </LayoutTree>,
   )
   void drive()
 })

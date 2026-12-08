@@ -19,10 +19,16 @@
  *   node scripts/check-i18n-coverage.mjs            # check against the baseline, exit 1 on growth
  *   node scripts/check-i18n-coverage.mjs --write    # rewrite the baseline from the tree
  *   node scripts/check-i18n-coverage.mjs --table    # print the table, change nothing
+ *
+ * The runner step is `check:i18n-studio-strings`. It cannot be called `check:i18n-coverage`: that
+ * name runs `scripts/i18n-coverage.mjs`, which counts a different thing (per-locale catalog
+ * coverage), and the collision is why this ratchet ran in no runner step until #8054.
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { codeWithoutComments } from './lib/surface-lane-keys.mjs'
+import { missingBaselinePaths } from './lib/baseline-paths.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const COMPONENTS = join(ROOT, 'apps/web/src/components')
@@ -40,11 +46,26 @@ const BASELINE = join(ROOT, 'scripts/i18n-coverage-baseline.json')
  * - Prose that continues after an inline `<strong>` starts lowercase, and the capital-start rule
  *   skipped it - the tail of the sentence stayed English while the head was keyed.
  */
-const TEXT_NODE = /(?<![=)])>\s*([A-Z][^<>{}]{3,}?)\s*</g
+/**
+ * What may sit immediately before the `>` that opens a match.
+ *
+ * A tag close is written straight after the tag name, the last attribute or a brace: `<p>`,
+ * `<Card title="x">`, `<Foo bar={y}>`. A `>` that is not a tag close is preceded by something else:
+ * an `=` in `=>`, whitespace in `length > 0`, a space inside a quoted string
+ * (`'Learner-Paced Segments > Continuous Fast Flow'`). Requiring the character before it to be none
+ * of `=`, whitespace or `)` keeps `<p>Save changes</p>` counting while dropping the fragments that
+ * made five files look untranslated (#7480). The older rule excluded only `=` and `)`, which caught
+ * `=>` and let `> ` through.
+ *
+ * The `\w` exclusion this issue first proposed is deliberately not used: it also stops `<i>Title</i>`
+ * from counting, because the character before that `>` is the tag's own name, and a citation in a
+ * bare tag would vanish from the number instead of being measured.
+ */
+const TEXT_NODE = /(?<![=\s)])>\s*([A-Z][^<>{}]{3,}?)\s*</g
 /** The tail of a sentence after an inline element closes: `... </strong> continues past the tag<`. */
-const FRAGMENT = /<\/[a-z]+>\s*([a-z][^<>{}]{3,}?)\s*</g
+const FRAGMENT = /(?<![=\s)])<\/[a-z]+>\s*([a-z][^<>{}]{3,}?)\s*</g
 /** A sentence with a value in the middle: `>Deck ({n} Cards)<`. */
-const INTERPOLATED = />\s*([A-Z][^<>{}]{5,}?)\{\s*[A-Za-z]/g
+const INTERPOLATED = /(?<![=\s)])>\s*([A-Z][^<>{}]{5,}?)\{\s*[A-Za-z]/g
 /** Copy attributes written as plain strings rather than through a key. */
 const COPY_ATTRIBUTE = /\b(?:aria-label|placeholder|title|alt|label|hint)=\{?"([A-Z][^"]{3,})"/g
 
@@ -75,8 +96,10 @@ function studioFiles(dir, out = []) {
 function measure(file) {
   const raw = readFileSync(file, 'utf8')
   // Comments never render: a docblock arrow (`->`) followed later by a brace reads as an
-  // interpolation, and a commented-out element reads as copy. Measure the code only.
-  const src = raw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+  // interpolation, and a commented-out element reads as copy. Measure the code only, and strip it
+  // the way the compiler reads it: the regex this replaces cut a line at any `//`, including one
+  // inside a quoted string, which hid whatever followed it on that line (#7480).
+  const src = codeWithoutComments(raw)
   const calls = (src.match(/\bt\(/g) ?? []).length
   const strings =
     count(TEXT_NODE, src) +
@@ -104,6 +127,15 @@ function main(argv) {
   }
 
   const baseline = JSON.parse(readFileSync(BASELINE, 'utf8'))
+  // A row for a file that is not in the tree absorbs any future finding created at that path again.
+  const goneFiles = missingBaselinePaths(ROOT, Object.keys(baseline))
+  if (goneFiles.length > 0) {
+    for (const file of goneFiles) console.error(`  missing ${file}: in the baseline, not in the tree`)
+    console.error(
+      `i18n coverage: ${goneFiles.length} baseline row(s) name a file that is not in the tree. A row for a missing file absorbs any future finding created at that path again; run --write to drop it.`,
+    )
+    return 1
+  }
   const grown = rows.filter((row) => row.strings > (baseline[row.file] ?? 0))
   const improved = rows.filter((row) => row.strings < (baseline[row.file] ?? 0))
   const gone = Object.keys(baseline).filter((file) => !rows.some((row) => row.file === file))

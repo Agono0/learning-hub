@@ -21,6 +21,7 @@ import {
 } from '@learning-hub/core/study-plan-rules/session-breaks'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
+import { blockSeat } from '@/server/seat-scope'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
@@ -38,7 +39,8 @@ export const GET = withRoute(async (req: Request) => {
   const workspaceId = writeScope(principal).workspaceId
   const q = readQuery(req, querySchema)
   const planScope = writeScope(principal)
-  const blocks = listPlannedBlocks({ from: q.day, to: q.day }, { scope: planScope })
+  const seat = blockSeat(principal)
+  const blocks = listPlannedBlocks({ from: q.day, to: q.day }, { scope: planScope, seat })
   const logs = listTimeLogs({ day: q.day, workspaceId })
   const trackedMinutes = Math.round(logs.reduce((n, l) => n + l.sessionMs, 0) / 60_000)
   const plannedMinutes = blocks.reduce((n, b) => n + b.minutes, 0)
@@ -67,7 +69,7 @@ export const GET = withRoute(async (req: Request) => {
   // enough data rather than guessing.
   const windowStart = planDayAdd(q.day, -6)
   const plannedByDay = new Map<string, number>()
-  for (const b of listPlannedBlocks({ from: windowStart, to: q.day }, { scope: planScope })) {
+  for (const b of listPlannedBlocks({ from: windowStart, to: q.day }, { scope: planScope, seat })) {
     plannedByDay.set(b.date, (plannedByDay.get(b.date) ?? 0) + b.minutes)
   }
   const trackedByDay = new Map<string, number>()
@@ -93,7 +95,7 @@ export const GET = withRoute(async (req: Request) => {
     const ahead = new Map<string, number>()
     for (const b of listPlannedBlocks(
       { from: firstAhead, to: planDayAdd(q.day, LOOKAHEAD_DAYS) },
-      { scope: planScope },
+      { scope: planScope, seat },
     )) {
       ahead.set(b.date, (ahead.get(b.date) ?? 0) + b.minutes)
     }

@@ -230,6 +230,22 @@ jobs:
           set -e
           node "$GITHUB_WORKSPACE/scripts/pr-checks/plural-summary.cjs"
 
+      # The parser's own question, asked before the merge (#8086). `check:i18n-parity` applies the
+      # same rules to every key, but it is a member of check:members, which this workflow does not
+      # run; the plural ratchet above reads the values that select on a count, so a block it does not
+      # select on is invisible to it. Absolute rather than against the merge base: a key that does not
+      # parse is unreadable in both locales wherever it came from, and the line it prints names it.
+      - name: Every catalog key parses
+        if: needs.changes.outputs.workflows_only != 'true'
+        run: |
+          set -euo pipefail
+          set +e
+          ./node_modules/.bin/tsx scripts/check-catalog-parse.mjs > /tmp/catalog.out 2>&1
+          echo $? > /tmp/catalog.exit
+          set -e
+          cat /tmp/catalog.out
+          { echo "### Catalog parse"; echo ""; sed 's/^/    /' /tmp/catalog.out; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Render manifest for the pages this PR changed
         if: needs.changes.outputs.workflows_only != 'true'
         run: |
@@ -240,6 +256,23 @@ jobs:
           set -e
           cat /tmp/render.out
           { echo "### Render manifest"; echo ""; sed 's/^/    /' /tmp/render.out; } >> "$GITHUB_STEP_SUMMARY"
+
+      # A branch that deletes lines which landed on main in the last 12 hours is a rebuild from a
+      # stale copy of the file (#6157: 395 lines removed from a test file that had just gained four
+      # cases, every runner green). `--base origin/main` and not the merge base: the question is what
+      # this branch removes that main carries today, so the merge base is the wrong comparison.
+      # It reads git history and not the tree, so it runs on a workflow-only PR too.
+      - name: Stale deletions
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          set +e
+          node scripts/check-stale-deletions.mjs --base origin/main --head "$PR_HEAD" --hours 12 > /tmp/stale-deletions.out 2>&1
+          echo $? > /tmp/stale-deletions.exit
+          set -e
+          cat /tmp/stale-deletions.out
+          { echo "### Stale deletions"; echo ""; sed 's/^/    /' /tmp/stale-deletions.out; } >> "$GITHUB_STEP_SUMMARY"
 
       # The identity that reaches main is the squash author GitHub writes, so until this step nothing
       # read what the branch itself carried (#3082). The hooks are advisory: they do not fire in CI,
@@ -272,15 +305,22 @@ jobs:
       # The names are listed from the condition rather than checked for existence: a suite that was
       # meant to run and wrote no exit file is a failure, and a `[ -f ]` test here would read it as
       # "did not apply" and pass.
+      # The list below is a summary string, not a second predicate. Whether a suite runs is decided
+      # once, by `needs.changes.outputs.workflows_only` on each step's `if:`; this step only prints
+      # what did or did not run. A merge conflict in this block is a conflict about words - the name
+      # list and the sentence - and never about the condition, so resolve it by keeping both names.
       - name: Verdict
         env:
           SUITES_SKIPPED: ${{ needs.changes.outputs.workflows_only }}
         run: |
           set -euo pipefail
-          names="route-bytes plural render identity"
+          # Stale deletions reads git, not the tree, so it runs on a workflow-only PR as well and is
+          # always in the list. The four suite checks are skipped there.
+          names="stale-deletions"
           if [ "$SUITES_SKIPPED" = "true" ]; then
-            echo "This PR changes only workflow files: no route bytes, plural form, render manifest or package type can move, so those checks did not run. The workflow files themselves are checked by the workflow-shape job."
-            exit 0
+            echo "This PR changes only workflow files: no route bytes, plural form, catalog parse, render manifest or package type can move, so those five checks did not run. The workflow files themselves are checked by the workflow-shape job. The stale-deletion check did run."
+          else
+            names="route-bytes plural catalog render identity $names"
           fi
           fail=0
           for name in $names; do

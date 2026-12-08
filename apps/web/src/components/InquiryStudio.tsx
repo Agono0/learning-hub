@@ -153,7 +153,7 @@ export function InquiryStudio() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-teal-500/10 text-status-success-text dark:text-status-success-text">
+            <span className="p-1.5 rounded-lg bg-teal-500/10 text-status-success-text">
               <FlaskConical className="w-5 h-5" />
             </span>
             <h1 className="text-xl font-bold text-strong">{t('s4m.inquiry.01')}</h1>
@@ -221,7 +221,7 @@ export function InquiryStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text">
                   {t('s4m.inquiry.04')}
                 </span>
                 <h2 className="text-base font-bold text-strong">{currentLab.title}</h2>
@@ -234,7 +234,7 @@ export function InquiryStudio() {
 
             {/* Research Question Banner */}
             <div className="p-3.5 rounded-lg bg-teal-50/40 dark:bg-teal-950/20 border border-teal-200 dark:border-teal-900/40 text-xs space-y-1">
-              <span className="font-semibold text-teal-800 dark:text-status-success-text flex items-center gap-1.5">
+              <span className="font-semibold text-status-success-text flex items-center gap-1.5">
                 <HelpCircle className="w-3.5 h-3.5" />
                 {t('s4m.inquiry.05')}
               </span>
@@ -271,7 +271,7 @@ export function InquiryStudio() {
                         <span className="font-semibold text-strong">
                           {v.name} ({v.symbol})
                         </span>
-                        <span className="font-mono font-bold text-status-success-text dark:text-status-success-text">
+                        <span className="font-mono font-bold text-status-success-text">
                           {val} {v.unit}
                         </span>
                       </div>
@@ -342,7 +342,7 @@ export function InquiryStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text">
                   {t('s4m.inquiry.11')}
                 </span>
                 <h2 className="text-base font-bold text-strong">{t('s4m.inquiry.12')}</h2>
@@ -388,7 +388,7 @@ export function InquiryStudio() {
                             className={`flex items-center gap-1 font-semibold ${
                               trial.votatCompliantWithPrevious
                                 ? 'text-status-success-text'
-                                : 'text-status-warning-text dark:text-status-warning-text'
+                                : 'text-status-warning-text'
                             }`}
                           >
                             {trial.votatCompliantWithPrevious ? (
@@ -412,7 +412,7 @@ export function InquiryStudio() {
                         {Object.entries(trial.observedOutputs).map(([k, val]) => (
                           <div key={k} className="flex items-center gap-1">
                             <span className="text-secondary font-medium">{k}:</span>
-                            <span className="font-mono font-bold text-status-success-text dark:text-status-success-text">
+                            <span className="font-mono font-bold text-status-success-text">
                               {val}
                             </span>
                           </div>
@@ -429,7 +429,7 @@ export function InquiryStudio() {
                             key={vId}
                             className={`px-2 py-0.5 rounded text-11 font-mono ${
                               isVaried
-                                ? 'bg-teal-500/20 text-status-success-text dark:text-status-success-text font-bold border border-teal-500/30'
+                                ? 'bg-teal-500/20 text-status-success-text font-bold border border-teal-500/30'
                                 : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                             }`}
                           >
@@ -470,7 +470,7 @@ export function InquiryStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text">
                   {t('s4m.inquiry.18')}
                 </span>
                 <h2 className="text-base font-bold text-strong">
@@ -484,7 +484,7 @@ export function InquiryStudio() {
 
             {/* Anomaly Discovery Box */}
             <div className="p-4 rounded-xl bg-amber-50/40 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 space-y-2">
-              <span className="text-xs font-bold text-amber-800 dark:text-status-warning-text flex items-center gap-1.5">
+              <span className="text-xs font-bold text-status-warning-text flex items-center gap-1.5">
                 <AlertTriangle className="w-4 h-4 text-status-warning-text" />
                 {t('s4m.inquiry.20')}
               </span>
@@ -595,7 +595,7 @@ export function InquiryStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text">
                   {t('s4m.inquiry.25')}
                 </span>
                 <h2 className="text-base font-bold text-strong">{t('s4m.inquiry.26')}</h2>
@@ -608,8 +608,8 @@ export function InquiryStudio() {
             {/* Canonical Invariant Box */}
             <div className="p-4 rounded-xl bg-teal-50/30 dark:bg-teal-950/20 border border-teal-200 dark:border-teal-900/40 space-y-2">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-status-success-text dark:text-status-success-text" />
-                <span className="text-xs font-bold text-teal-900 dark:text-teal-200">
+                <CheckCircle2 className="w-4 h-4 text-status-success-text" />
+                <span className="text-xs font-bold text-status-success-text">
                   {t('s4m.inquiry.28')}
                 </span>
               </div>

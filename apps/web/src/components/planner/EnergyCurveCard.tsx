@@ -23,6 +23,8 @@ import {
   type FocusRating,
 } from '@learning-hub/core/planner/energy'
 import { apiGet } from '@/lib/transport'
+import { readResultOf } from '@/lib/read-state'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout } from '@/ui'
 import {
@@ -35,7 +37,7 @@ import {
   writeStoredFit,
   type SessionRowForEnergy,
 } from '@/lib/planner-day'
-import { formatMinuteOfDay } from '@/lib/planner-day-blocks'
+import { formatAppClock } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './planner-lane-catalogs'
 import { GlassPanel } from '@/components/ui/glass-panel'
@@ -57,14 +59,21 @@ export function EnergyCurveCard() {
   const [enabled, setEnabled] = useState<boolean>(() => readEnergyEnabled())
   const [cleared, setCleared] = useState<boolean>(false)
 
-  const { data } = useQuery<{ sessions: SessionRowForEnergy[] }>({
+  const sessionsRead = useQuery<{ sessions: SessionRowForEnergy[] }>({
     queryKey: ['sessions', 'energy'],
     queryFn: () => apiGet<{ sessions: SessionRowForEnergy[] }>('/api/sessions', { limit: 60 }),
   })
+  // A read that failed is not "no sessions". The subtitle and the needs-line below are claims
+  // about the person's own history, so they are drawn only from an answer (#7977); the chart keeps
+  // its labelled default, which is a curve, not a statement about their data.
+  const sessionsState = readResultOf(sessionsRead)
 
   const ratings: FocusRating[] = useMemo(
-    () => ratingsFromSessions(data?.sessions ?? []),
-    [data?.sessions],
+    () =>
+      ratingsFromSessions(
+        sessionsState.status === 'ready' ? (sessionsState.data.sessions ?? []) : [],
+      ),
+    [sessionsState],
   )
   const fit = useMemo(() => fitEnergyCurve(ratings), [ratings])
 
@@ -120,11 +129,13 @@ export function EnergyCurveCard() {
             <Sparkles aria-hidden className="h-4 w-4" />
             {t('planner.day.energyTitle')}
           </h2>
-          <p className="text-xs text-secondary">
-            {curve.isDefault
-              ? t('planner.day.energyDefault')
-              : t('planner.day.energyFitted', { sessions: String(curve.sessions) })}
-          </p>
+          {sessionsState.status === 'failed' ? null : (
+            <p className="text-xs text-secondary">
+              {curve.isDefault
+                ? t('planner.day.energyDefault')
+                : t('planner.day.energyFitted', { sessions: String(curve.sessions) })}
+            </p>
+          )}
         </div>
         <Button variant="ghost" onClick={toggle} aria-pressed={enabled}>
           {enabled ? t('planner.day.energyOff') : t('planner.day.energyOn')}
@@ -143,17 +154,23 @@ export function EnergyCurveCard() {
             key={point.hour}
             className="flex-1 rounded-sm bg-hub-accent/60"
             style={{ height: `${Math.max(4, Math.round(point.value * 100))}%` }}
-            title={`${formatMinuteOfDay(point.hour * 60)}`}
+            title={`${formatAppClock(point.hour * 60)}`}
           />
         ))}
       </div>
 
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-secondary">
-        <span>{t('planner.day.energyPeak', { time: formatMinuteOfDay(peak * 60) })}</span>
-        <span>{t('planner.day.energyDip', { time: formatMinuteOfDay(dip * 60) })}</span>
+        <span>{t('planner.day.energyPeak', { time: formatAppClock(peak * 60) })}</span>
+        <span>{t('planner.day.energyDip', { time: formatAppClock(dip * 60) })}</span>
       </div>
 
-      {ratings.length < MIN_RATED_SESSIONS_FOR_FIT ? (
+      {sessionsState.status === 'failed' ? (
+        <LocalizedLoadFailure
+          error={sessionsState.error}
+          what={t('planner.day.energyTitle')}
+          onRetry={() => void sessionsRead.refetch()}
+        />
+      ) : ratings.length < MIN_RATED_SESSIONS_FOR_FIT ? (
         <p className="text-xs text-secondary">
           {t('planner.day.energyNeeds', {
             count: MIN_RATED_SESSIONS_FOR_FIT - ratings.length,

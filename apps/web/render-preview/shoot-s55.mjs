@@ -183,6 +183,9 @@ for (const s of SURFACES)
           await page.goto(base + s.query(state, lang))
           await page.waitForTimeout(900)
           const m = await page.evaluate(probe, { arabic: lang === 'ar' })
+          // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+          // the font load is the right family at the wrong weight, which looks entirely right.
+          await page.evaluate(() => document.fonts.ready)
           await page.screenshot({ path: path.join(out, file), fullPage: true })
           report.push({ surface: s.name, state, width, theme, lang, file, ...m, errors: errors.slice(0, 3) })
           console.log(

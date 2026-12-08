@@ -258,3 +258,44 @@ describe('updates.support row', () => {
     expect(rows.find((row) => row.id === 'updates.support')?.tone).toBe('note')
   })
 })
+
+describe('rows the shell did not report', () => {
+  const rowOf = (sections: readonly DeviceSection[], id: string) =>
+    sections.flatMap((section) => section.rows).find((row) => row.id === id)
+
+  it('says not-reported for every measurement the snapshot leaves null', () => {
+    // Each of these rows used to answer from a default: no crash loop, safe mode off, the reader
+    // unlocked a moment ago, the build is fresh, the device is unpaired. None of that was measured.
+    const sections = buildDeviceReport(defaultDeviceSnapshot())
+    for (const id of [
+      'storage.safe-mode',
+      'storage.crash-loop',
+      'security.biometric',
+      'automation.internal-build',
+      'security.paired',
+      'floor.build-age',
+    ]) {
+      expect(valueOf(sections, id)).toBe('not-reported')
+      expect(rowOf(sections, id)?.tone).toBe('note')
+    }
+  })
+
+  it('answers from the value when the shell does report one', () => {
+    const sections = buildDeviceReport(
+      snapshot({
+        launchCrashesInWindow: 0,
+        crashesInCrashLoopWindow: 0,
+        daysSinceBiometricUnlock: 2,
+        buildAgeDays: 5,
+        paired: true,
+      }),
+    )
+    expect(valueOf(sections, 'storage.safe-mode')).toBe('off')
+    expect(valueOf(sections, 'storage.crash-loop')).toBe('no-loop')
+    expect(valueOf(sections, 'security.biometric')).toBe('unlocks')
+    expect(valueOf(sections, 'automation.internal-build')).toBe('runs')
+    expect(valueOf(sections, 'security.paired')).toBe('paired')
+    expect(valueOf(sections, 'floor.build-age')).toBe('5d')
+    expect(rowOf(sections, 'storage.safe-mode')?.tone).toBe('ok')
+  })
+})

@@ -29,6 +29,7 @@
  * piece when something can.
  */
 import { z } from 'zod'
+import { disputedInvoiceIds } from '@learning-hub/db/repos/charge-disputes'
 import { renderMessage } from '@learning-hub/core/i18n/message'
 import { createAppTranslator } from '@/lib/app-translator'
 import {
@@ -146,6 +147,9 @@ function settingValue(rows: { key: string; value: unknown }[], key: string): unk
 
 /** The rows as the screen's rules read them. `kind` is the stored kind, never a guess. */
 function storedRecords(workspaceId: string): StoredRecord[] {
+  // The disputed mark is read from the dispute rows, not from `invoices.dispute_open`: that column
+  // was read here and written by nothing, so every invoice read "not disputed" (CBK-001).
+  const disputed = disputedInvoiceIds(workspaceId)
   return listInvoicesForWorkspace(workspaceId).map((row) => {
     const summary = asSummaryInvoice(row)
     return {
@@ -161,12 +165,13 @@ function storedRecords(workspaceId: string): StoredRecord[] {
       netMinor: row.netMinor,
       taxMinor: row.taxMinor,
       totalMinor: row.totalMinor,
+      creditAppliedMinor: row.creditAppliedMinor,
       status: row.status,
       issuedAt: row.issuedAt,
       dueAt: row.dueAt ?? null,
       paidAt: row.paidAt ?? null,
       buyerReference: row.buyerReference ?? null,
-      disputeOpen: row.disputeOpen,
+      disputeOpen: disputed.has(row.id),
     }
   })
 }
@@ -299,6 +304,9 @@ export const POST = withRoute(async (req: Request) => {
       netMinor: plan.netMinor,
       taxMinor: plan.taxMinor,
       totalMinor: plan.totalMinor,
+      // The figure the plan computed and the response shows. It used to stop at the response, so a
+      // covered invoice was stored with no record that anything had been credited (#8083).
+      creditAppliedMinor: plan.creditAppliedMinor,
       status: 'open',
       issuedAt: input.now,
       dueAt: plan.dueAt,

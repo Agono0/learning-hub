@@ -61,12 +61,19 @@ export async function applyViewport(page: Page, look: Look) {
   await page.setViewportSize(lookViewport(look))
 }
 
-/** Call after the page has loaded: applies the theme class the way the other specs do. */
+/**
+ * Call after the page has loaded: applies the theme class the way the other specs do.
+ *
+ * It does not set `dir`. The direction is the app's answer to the stored locale - `prepare()`
+ * stores it and `locale-init` boots the document with it - so a spec that asserts `dir` is
+ * asserting something the app decided. Writing it here made every such assertion true by
+ * construction, which is why the Arabic frames in #3157 could pass this check while showing
+ * English copy (#7914).
+ */
 export async function applyLook(page: Page, look: Look) {
   await page.evaluate((l) => {
     document.documentElement.classList.toggle('dark', l.theme === 'dark')
     document.documentElement.style.colorScheme = l.theme
-    if (l.rtl) document.documentElement.dir = 'rtl'
   }, look)
   await page.waitForTimeout(300)
 }

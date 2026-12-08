@@ -49,6 +49,27 @@ const STATE_KEY: Record<OutboxRow['state'], string> = {
   failed: 's39.offq.state.failed',
 }
 
+/**
+ * The words a refused row's reason paints (#7902). `reason` is a client code from
+ * `lib/capture-outbox-store.ts` - `too_large` and `rejected` from a 413 or another refusal, and
+ * `offline_or_server_error` when the send never reached the server - so the sentence around it was
+ * localized and the word inside it was the code. Named with KEY for the same reason as STATE_KEY:
+ * `gen-surface-catalogs` collects the literals of a map whose binding says KEY, and that is what puts
+ * these three in this chunk's subset. An unknown code still shows as itself, so a code added later
+ * reads as a code rather than vanishing.
+ */
+const REASON_KEY: Record<string, string> = {
+  too_large: 's39.offq.block.reason.too_large',
+  rejected: 's39.offq.block.reason.rejected',
+  offline_or_server_error: 's39.offq.block.reason.offline_or_server_error',
+}
+
+/** The localized word for a reason code, or the code itself when it has none. */
+function reasonWord(t: (key: string) => string, raw: string): string {
+  const key = REASON_KEY[raw]
+  return key ? t(key) : raw
+}
+
 function useOnline(): boolean {
   const [online, setOnline] = useState(true)
   useEffect(() => {
@@ -166,7 +187,7 @@ export function PlatformOutboxSection() {
                 <p className="text-xs text-tertiary">
                   {row.age}
                   {row.reason
-                    ? ` · ${t('s39.offq.block.refusedReason', { reason: row.reason })}`
+                    ? ` · ${t('s39.offq.block.refusedReason', { reason: reasonWord(t, row.reason) })}`
                     : ''}
                 </p>
               </div>

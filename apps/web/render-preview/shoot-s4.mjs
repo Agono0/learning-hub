@@ -51,6 +51,9 @@ for (const r of routes)
         ).slice(0, 6),
       }))
       const f = `${r}${lang !== 'en' ? '-' + lang : ''}-${w}-${t}.png`
+      // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+      // the font load is the right family at the wrong weight, which looks entirely right.
+      await p.evaluate(() => document.fonts.ready)
       await p.screenshot({ path: path.join(out, f), fullPage: true })
       console.log(f, JSON.stringify(m), errs.slice(0, 2).join(' | '))
       await ctx.close()

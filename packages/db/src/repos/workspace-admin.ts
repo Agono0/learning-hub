@@ -76,6 +76,8 @@ import {
 } from './invites'
 import { ValidationError, refusalCodeFor } from '../review-service'
 import { HandleTakenError } from './principal-errors'
+import { getOwnerActorId } from './owner-auth'
+import { liveMemberRow } from './seat-liveness'
 import { appendAuditEvent, loadMemberCapabilities } from './workspace-audit-trail'
 import {
   inviteMailEvents,
@@ -410,8 +412,9 @@ export function changeWorkspaceSlug(
 // ─── Members (ADX-001/003/004) ──────────────────────────────────────────────
 
 /**
- * The account actor a member row may be assumed by: `undefined` when there is no such row in the
- * workspace, `null` when the row has no actor id (no session can act as it).
+ * The account actor a member row may be assumed by: `undefined` when there is no live row in the
+ * workspace (no row at all, or a row that was removed or suspended), `null` when the row has no
+ * actor id (no session can act as it).
  */
 export function memberActorId(
   workspaceId: string,
@@ -422,7 +425,14 @@ export function memberActorId(
   const row = db
     .select({ actorId: workspaceMembers.actorId })
     .from(workspaceMembers)
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.id, memberId)))
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.id, memberId),
+        // A removed or suspended row is not a seat a member claim may be made as (#8305).
+        liveMemberRow(),
+      ),
+    )
     .get()
   return row === undefined ? undefined : row.actorId
 }
@@ -469,10 +479,15 @@ export function memberWorkspaces(
   opts: { db?: LearningHubDB } = {},
 ): { workspaceId: string; role: string }[] {
   const db = opts.db ?? getDb()
+  // The install owner acts in every workspace the gate admits, and `principalActive` grants them one
+  // whatever their own seat row says (#7089), so their scope must not disappear because a seat row
+  // lapsed. Everyone else gets the one liveness rule (#8305).
+  const seat =
+    actorId === getOwnerActorId({ db }) ? isNull(workspaceMembers.removedAt) : liveMemberRow()
   return db
     .select({ workspaceId: workspaceMembers.workspaceId, role: workspaceMembers.role })
     .from(workspaceMembers)
-    .where(and(eq(workspaceMembers.actorId, actorId), isNull(workspaceMembers.removedAt)))
+    .where(and(eq(workspaceMembers.actorId, actorId), seat))
     .orderBy(asc(workspaceMembers.joinedAt))
     .all()
 }
@@ -534,6 +549,41 @@ export function listWorkspacesForAdmin(
         .map((i) => ({ id: i.id, email: i.email, role: i.role, invitedAt: i.createdAt }))[0] ??
       null,
   }))
+}
+
+/**
+ * The people a pairing can name: one row per person, keyed by the actor id a pairing stores.
+ *
+ * `listMembers` drops `actorId` on purpose - it is a server-side link, not list content - so the
+ * admin list cannot answer this. And a pairing is between **people**, not seats: an account holding
+ * two seats in one workspace is one person here, which is why this dedupes by actor rather than
+ * returning a row per seat. A seat with no actor id is a seat nobody can act as, so it is not a
+ * person a pairing can reach.
+ */
+export function pairingRoster(
+  workspaceId: string,
+  opts: { db?: LearningHubDB } = {},
+): { actorId: string; displayName: string }[] {
+  const db = opts.db ?? getDb()
+  const rows = db
+    .select({ actorId: workspaceMembers.actorId, displayName: workspaceMembers.displayName })
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.state, 'active'),
+        liveMemberRow(),
+      ),
+    )
+    .all()
+  const byActor = new Map<string, string>()
+  for (const row of rows) {
+    if (row.actorId === null) continue
+    if (!byActor.has(row.actorId)) byActor.set(row.actorId, row.displayName)
+  }
+  return [...byActor.entries()]
+    .map(([actorId, displayName]) => ({ actorId, displayName }))
+    .sort((a, b) => a.displayName.localeCompare(b.displayName))
 }
 
 /**
@@ -897,11 +947,15 @@ export function removeMember(
       .run()
     // PRM-102 rule 4: the removal is immediate for authentication, so the revision moves too.
     // A removed member's sessions stop being accepted at all, not one seat check at a time.
-    if (target.actorId)
-      revokeMemberSessions(
-        { workspaceId: input.workspaceId, actorId: target.actorId },
-        { db: tx as unknown as LearningHubDB, now: Date.parse(now) },
-      )
+    // The count is kept: the removal route reported `sessionsRevoked: 0` for every removal because
+    // it counted a second pass keyed by the member ROW id, while sessions are keyed by the account
+    // actor this call uses (#8312).
+    const sessionsRevoked = target.actorId
+      ? revokeMemberSessions(
+          { workspaceId: input.workspaceId, actorId: target.actorId },
+          { db: tx as unknown as LearningHubDB, now: Date.parse(now) },
+        )
+      : 0
     // ENC-294: a removal revokes vault access, in this transaction. The epoch moves, the removed
     // person's key wraps are deleted, and everyone who stays is moved onto the new epoch, so nothing
     // written from here on opens with a wrap the removed person still holds. The workspace key itself
@@ -951,6 +1005,10 @@ export function removeMember(
       branch: input.branch,
       reassigned,
       invitesRevoked: revokedInvites.length,
+      // The removed person's account id, so the caller can end the sessions that name no
+      // workspace - the half `revokeMemberSessions` above does not reach (#8312).
+      removedActorId: target.actorId ?? null,
+      sessionsRevoked,
       vaultEpoch: vault.epoch,
       keyWrapsDeleted,
       keyWrapsRewrapped,
@@ -1845,7 +1903,12 @@ export function revokeInvite(
 export function acceptInvite(
   input: {
     token: string
-    signedInEmail: string | null
+    /**
+     * Ignored. Older clients still send the address they are signed in as, and the shipped screen
+     * sent null. A session carries an account and no address, so there is nothing to compare the
+     * invite's address to, and the acceptance is judged on the account (#7820, #7844).
+     */
+    signedInEmail?: string | null
     /**
      * Ignored. Older clients still send a free string here (the shipped screen sent 'self'); who
      * accepted is now what the server knows: the verified account and the member row (#3934).
@@ -1907,9 +1970,8 @@ export function acceptInvite(
         workspaceName: ws?.name ?? 'this workspace',
         workspaceDeleted: !ws || !!ws.deletedAt,
       },
-      signedInEmail: input.signedInEmail,
-      // The account, so a repeat acceptance is judged on who is asking rather than on an address
-      // the request supplied (#7844).
+      // The account is the whole of what the server knows about the caller: it is what a repeat
+      // acceptance is judged on (#7844) and what the seat is bound to.
       callerActorId: input.actorId ?? null,
       now,
       alreadyMemberUnderAnotherAddress: !!already,
@@ -2009,7 +2071,9 @@ export function acceptInvite(
         acceptedBy: invite.email,
         acceptedByActorId: acceptedActorId,
         acceptedMemberId: memberId,
-        acceptedBySource: 'verified',
+        // The address recorded above is the invite's, and what the acceptance proved is control of
+        // the link: a session carries no address to verify it against (#7820).
+        acceptedBySource: 'token',
       })
       .where(eq(workspaceInvites.id, invite.id))
       .run()
@@ -2553,7 +2617,8 @@ export function memberIdForActor(
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
         eq(workspaceMembers.actorId, actorId),
-        isNull(workspaceMembers.removedAt),
+        // A suspended or lapsed seat is not a seat the admin panel may act as (#8305).
+        liveMemberRow(),
       ),
     )
     .get()

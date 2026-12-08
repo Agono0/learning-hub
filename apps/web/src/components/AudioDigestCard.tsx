@@ -42,7 +42,7 @@ const PHASE_TONE: Record<DigestCue['phase'], string> = {
   intro: 'text-tertiary dark:text-faint',
   prompt: 'text-neutral-800 dark:text-neutral-100 font-semibold',
   pause: 'text-faint italic',
-  answer: 'text-status-success-text dark:text-status-success-text',
+  answer: 'text-status-success-text',
   outro: 'text-tertiary dark:text-faint',
 }
 
@@ -127,7 +127,7 @@ export function AudioDigestCard({ className }: AudioDigestCardProps) {
       ) : script === null ? (
         /* An answered read with no script is a different fault from a read that failed:
            a retry cannot mend it, so it keeps its own sentence and offers no button. */
-        <p role="alert" className="text-xs text-danger-text dark:text-danger-text">
+        <p role="alert" className="text-xs text-danger-text">
           {t('s4n.commute.digestErr')}
         </p>
       ) : cues.length === 0 ? (

@@ -116,11 +116,11 @@ export function LearningPathPanelView({
       </select>
 
       {result === null ? null : result.status === 'forbidden' ? (
-        <p role="alert" className="mt-3 text-xs text-rose-600 dark:text-rose-400">
+        <p role="alert" className="mt-3 text-xs text-danger-text">
           {t('path.forbidden')}
         </p>
       ) : result.status === 'cycle' ? (
-        <p role="alert" className="mt-3 text-xs text-rose-600 dark:text-rose-400">
+        <p role="alert" className="mt-3 text-xs text-danger-text">
           {t('path.cycle', { titles: result.cycle.join(' > ') })}
         </p>
       ) : (
@@ -141,7 +141,7 @@ export function LearningPathPanelView({
                       : t('path.effort', { minutes: step.effortMinutes ?? 0 })}
                   </span>
                   {step.prerequisitesSatisfied ? null : (
-                    <span className="ms-2 text-xs text-amber-700 dark:text-amber-400">
+                    <span className="ms-2 text-xs text-status-warning-text">
                       {t('path.prereq-unsatisfied')}
                     </span>
                   )}
@@ -189,11 +189,11 @@ export function LearningPathPanelView({
             ) : null}
           </div>
           {accepted === null ? null : accepted.status === 'created' ? (
-            <p role="status" className="mt-2 text-xs text-emerald-700 dark:text-emerald-400">
+            <p role="status" className="mt-2 text-xs text-status-success-text">
               {t('path.accepted', { added: accepted.added })}
             </p>
           ) : accepted.status === 'locked' ? (
-            <p role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+            <p role="alert" className="mt-2 text-xs text-danger-text">
               {t('path.accept-locked', { reason: accepted.params.reason })}
             </p>
           ) : (
@@ -345,7 +345,7 @@ export function LearningPathPanel({
   return (
     <>
       {failed ? (
-        <p role="alert" className="mt-4 text-xs text-rose-600 dark:text-rose-400">
+        <p role="alert" className="mt-4 text-xs text-danger-text">
           {translate('path.failed')}
         </p>
       ) : null}

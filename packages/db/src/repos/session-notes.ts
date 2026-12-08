@@ -136,6 +136,13 @@ function noteInScope(
 }
 
 /** Edit text: the note shows "edited" with this time (AMB-2602 rule 3). */
+/**
+ * A note the caller asked for that the note rules refuse: empty text, too long, a bad subject. These
+ * are the caller's fault and the route maps them to a 400. Anything else thrown from this module is a
+ * fault and must not be reported as one - which is why this class exists rather than a bare Error.
+ */
+export class SessionNoteInputError extends Error {}
+
 export function editSessionNote(
   id: string,
   body: string,
@@ -144,9 +151,9 @@ export function editSessionNote(
 ): SessionNoteRow | undefined {
   const conn = database ?? getDb()
   const text = body.trim()
-  if (text === '') throw new Error('A note cannot be empty. Delete it instead.')
+  if (text === '') throw new SessionNoteInputError('A note cannot be empty. Delete it instead.')
   if (text.length > NOTE_MAX_CHARS) {
-    throw new Error(`A note can be up to ${NOTE_MAX_CHARS} characters.`)
+    throw new SessionNoteInputError(`A note can be up to ${NOTE_MAX_CHARS} characters.`)
   }
   const res = conn
     .update(focusSessionNotes)
@@ -173,7 +180,7 @@ export function setSessionNoteSubject(
   const conn = database ?? getDb()
   if (subject) {
     const errors = validateSubject(subject)
-    if (errors.length > 0) throw new Error(errors.join(', '))
+    if (errors.length > 0) throw new SessionNoteInputError(errors.join(', '))
   }
   const res = conn
     .update(focusSessionNotes)

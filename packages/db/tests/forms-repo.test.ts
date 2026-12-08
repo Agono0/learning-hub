@@ -283,13 +283,18 @@ describe('the inbox (FRS-002)', () => {
 describe('drafts (FFM-004)', () => {
   it('saves, resumes, expires and deletes a draft', () => {
     const form = makeForm()
-    saveFormDraft(form.id, 'draft-token', { p1: 'half' }, 30, db)
+    const first = saveFormDraft(form.id, null, { p1: 'half' }, 30, db)
+    expect(first.ok).toBe(true)
+    const token = first.ok ? first.token : ''
     const now = new Date().toISOString()
-    expect(getFormDraft('draft-token', now, db)?.answers).toEqual({ p1: 'half' })
+    expect(getFormDraft(token, now, db)?.answers).toEqual({ p1: 'half' })
+    // The same issued token is the resume: the answers are replaced, not duplicated.
+    expect(saveFormDraft(form.id, token, { p1: 'whole' }, 30, db)).toEqual({ ok: true, token })
+    expect(getFormDraft(token, now, db)?.answers).toEqual({ p1: 'whole' })
     const future = new Date(Date.now() + 31 * 24 * 3600 * 1000).toISOString()
-    expect(getFormDraft('draft-token', future, db)).toBeNull()
-    deleteFormDraft('draft-token', form.id, db)
-    expect(getFormDraft('draft-token', now, db)).toBeNull()
+    expect(getFormDraft(token, future, db)).toBeNull()
+    deleteFormDraft(token, form.id, db)
+    expect(getFormDraft(token, now, db)).toBeNull()
   })
 })
 
@@ -297,25 +302,46 @@ describe('draft token binding (#3518)', () => {
   it('refuses a token that already belongs to another form and leaves its answers alone', () => {
     const a = makeForm()
     const b = makeForm()
-    expect(saveFormDraft(a.id, 'shared-draft-token', { p1: 'a' }, 30, db).ok).toBe(true)
-    expect(saveFormDraft(b.id, 'shared-draft-token', { p1: 'b' }, 30, db).ok).toBe(false)
-    const row = getFormDraft('shared-draft-token', new Date().toISOString(), db)
+    const first = saveFormDraft(a.id, null, { p1: 'a' }, 30, db)
+    expect(first.ok).toBe(true)
+    const token = first.ok ? first.token : ''
+    expect(saveFormDraft(b.id, token, { p1: 'b' }, 30, db)).toEqual({
+      ok: false,
+      reason: 'draft_token_taken',
+    })
+    const row = getFormDraft(token, new Date().toISOString(), db)
     expect(row?.formId).toBe(a.id)
     expect(row?.answers).toEqual({ p1: 'a' })
-    expect(saveFormDraft(a.id, 'shared-draft-token', { p1: 'a2' }, 30, db).ok).toBe(true)
+    expect(saveFormDraft(a.id, token, { p1: 'a2' }, 30, db).ok).toBe(true)
+  })
+  it('issues the token instead of storing one the caller chose (#3518 item 2)', () => {
+    const form = makeForm()
+    // A string the server never issued names no row, so there is nothing to resume.
+    // Storing it would let the caller pick the only credential that reads the answers.
+    expect(saveFormDraft(form.id, 'caller-chosen-token', { p1: 'a' }, 30, db)).toEqual({
+      ok: false,
+      reason: 'draft_token_unknown',
+    })
+    expect(getFormDraft('caller-chosen-token', new Date().toISOString(), db)).toBeNull()
+    // The issued token is the one that reads it back, and it is not the caller's string.
+    const saved = saveFormDraft(form.id, null, { p1: 'a' }, 30, db)
+    expect(saved.ok).toBe(true)
+    expect(saved.ok && saved.token).toMatch(/^fdt\./)
   })
   it('deletes only the draft of the form the token was minted for', () => {
     const a = makeForm()
     const b = makeForm()
-    expect(saveFormDraft(a.id, 'form-a-draft-token', { p1: 'a' }, 30, db).ok).toBe(true)
+    const first = saveFormDraft(a.id, null, { p1: 'a' }, 30, db)
+    expect(first.ok).toBe(true)
+    const token = first.ok ? first.token : ''
     const now = new Date().toISOString()
     // A submit on form B that carries a token minted for form A leaves A's draft alone. Nothing
     // happens to it: there is no refusal to report, and A's draft is still resumable afterwards.
-    deleteFormDraft('form-a-draft-token', b.id, db)
-    expect(getFormDraft('form-a-draft-token', now, db)?.answers).toEqual({ p1: 'a' })
+    deleteFormDraft(token, b.id, db)
+    expect(getFormDraft(token, now, db)?.answers).toEqual({ p1: 'a' })
     // The form the token was minted for still deletes it.
-    deleteFormDraft('form-a-draft-token', a.id, db)
-    expect(getFormDraft('form-a-draft-token', now, db)).toBeNull()
+    deleteFormDraft(token, a.id, db)
+    expect(getFormDraft(token, now, db)).toBeNull()
   })
 })
 

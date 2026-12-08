@@ -85,7 +85,6 @@ interface Rec {
   name: string
   pKnown: number
   unlocks: number
-  reason: string
 }
 interface Plan {
   daysLeft: number
@@ -732,7 +731,13 @@ export default function CurriculumPage() {
                     <span dir="auto" className="min-w-0 font-medium sm:flex-1 sm:truncate">
                       {r.name}
                     </span>
-                    <span className="text-xs text-tertiary">{r.reason}</span>
+                    {/* The producer drops every row at or above the mastery threshold, so each row
+                        here is unmastered and only the unlock count is left to say (#7903). */}
+                    <span className="text-xs text-tertiary">
+                      {r.unlocks > 0
+                        ? t.t('cls.mock.recUnlocks', { count: r.unlocks })
+                        : t.t('cls.mock.recUnlocked')}
+                    </span>
                   </li>
                 ))}
               </ul>

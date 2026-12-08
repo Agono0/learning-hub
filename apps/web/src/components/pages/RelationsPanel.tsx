@@ -96,12 +96,12 @@ export function RelationsView({
                 </span>
               ) : null}
               {row.warning === 'contradiction' ? (
-                <span role="status" className="text-amber-700 dark:text-amber-400">
+                <span role="status" className="text-status-warning-text">
                   {t('link.relation.contradiction')}
                 </span>
               ) : null}
               {row.cycle ? (
-                <span role="status" className="text-amber-700 dark:text-amber-400">
+                <span role="status" className="text-status-warning-text">
                   {t('link.relation.cycle')}
                 </span>
               ) : null}
@@ -130,7 +130,7 @@ export function RelationsView({
                     : ''}
                 </span>
                 {edge.dimmed ? (
-                  <span className="text-amber-700 dark:text-amber-400">
+                  <span className="text-status-warning-text">
                     {t('relations.pinned.trashed')}
                   </span>
                 ) : null}

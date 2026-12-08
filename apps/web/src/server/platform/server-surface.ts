@@ -142,7 +142,7 @@ export async function serverSurface(
     bindWarning:
       isLoopback(config.host) || env['LEARNING_HUB_API_TOKEN']
         ? null
-        : 'This bind is reachable beyond this machine and no LEARNING_HUB_API_TOKEN is set: every request is refused with 401.',
+        : 'This bind is reachable beyond this machine and no LEARNING_HUB_API_TOKEN is set: the server refuses to start. Set a token, bind loopback, or set LEARNING_HUB_ALLOW_UNAUTHENTICATED=1.',
     areas: {
       sizes: areaSizes(AREA_TABLES),
       shadows: crossAreaShadows(AREA_TABLES),

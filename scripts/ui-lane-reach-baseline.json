@@ -1,6 +1,6 @@
 {
   "note": "Lanes a surface only gets because an @/ui component its subtree renders registers them itself. One-way ratchet: entries may only be removed. `node scripts/check-ui-lane-reach.mjs --write-baseline` records the current set; a run fails only on an entry that is not here. Removing an entry means the surface names the lane in its manifest and the component no longer imports the catalog.",
-  "occurrences": 30,
+  "occurrences": 29,
   "entries": [
     "apps/web/app/consistency|s4-english-leftovers",
     "apps/web/app/courses|s4-english-leftovers",
@@ -22,7 +22,6 @@
     "apps/web/src/components/collections|s4-english-leftovers",
     "apps/web/src/components/designer|s4-english-leftovers",
     "apps/web/src/components/exam-profiles|s4-english-leftovers",
-    "apps/web/src/components/focus|s4-english-leftovers",
     "apps/web/src/components/history|s4-english-leftovers",
     "apps/web/src/components/knowledge|s4-english-leftovers",
     "apps/web/src/components/marketplace|s4-english-leftovers",

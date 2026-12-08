@@ -17,6 +17,7 @@ import { buildSummary, correctionLines } from '@learning-hub/core/billing/annual
 import { mayReadInvoiceList } from '@learning-hub/core/billing/invoice-list'
 import { paymentState } from '@learning-hub/core/billing/invoice-state'
 import { workspaceSettingDef } from '@learning-hub/core/workspace/settings'
+import { disputedInvoiceIds } from '@learning-hub/db/repos/charge-disputes'
 import { handSettledDays } from '@learning-hub/db/repos/invoice-settlements'
 import { asSummaryInvoice, listInvoicesForWorkspace } from '@learning-hub/db/repos/invoices'
 import { resolveWorkspaceEntitlements } from '@learning-hub/db/repos/plans-usage'
@@ -55,6 +56,10 @@ export const GET = withRoute(async (req: Request) => {
   const seatLimit = resolved.set.limits['workspace_seats']
 
   const rows = decision.allowed ? listInvoicesForWorkspace(workspaceId) : []
+  // CBK-001 and YBS-001 rules 3 and 9: a disputed invoice is a visible line. The mark comes from the
+  // dispute rows, because `invoices.dispute_open` was read here and written by nothing.
+  const disputed = decision.allowed ? disputedInvoiceIds(workspaceId) : new Set<string>()
+  const summaryInvoices = rows.map((row) => ({ ...asSummaryInvoice(row), disputeOpen: disputed.has(row.id) }))
   const year = query.year ?? new Date().getUTCFullYear()
   // The screen's year list stopped four years back, so a workspace that has been paying longer
   // could not reach its first invoices and nothing said the list was cut off (#2564). The oldest
@@ -68,7 +73,7 @@ export const GET = withRoute(async (req: Request) => {
     ? buildSummary({
         year,
         billingTimezone: timeZone,
-        invoices: rows.map(asSummaryInvoice),
+        invoices: summaryInvoices,
         actorRole: role === 'owner' ? 'owner' : 'billing',
       })
     : null
@@ -113,6 +118,6 @@ export const GET = withRoute(async (req: Request) => {
     nextDueOn,
     recordOnly: true,
     summary,
-    corrections: decision.allowed ? correctionLines({ invoices: rows.map(asSummaryInvoice) }) : [],
+    corrections: decision.allowed ? correctionLines({ invoices: summaryInvoices }) : [],
   })
 })

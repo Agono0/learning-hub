@@ -396,6 +396,20 @@ export function capabilityForDestination(path: string): CapabilityId | null {
  *
  * `held` is null when the viewer's powers are not known yet (or there is no workspace in scope):
  * an unknown answer is not a yes, so a gated destination stays out until the powers arrive.
+ *
+ * A destination with no row and no prefix asks for nothing and is offered to every seat. That is
+ * the one place absence answers yes, and it is deliberate: the nav offers 196 destinations and 9 of
+ * them resolve to a capability, so the other 187 are the personal study and settings screens whose
+ * routes refuse a member session at the gate. Failing closed here would need a second table naming
+ * all 187, and a new screen missing from that table would disappear from its own seats - a worse
+ * failure than the one it prevents. A gated destination that nobody registers therefore still
+ * appears, with its route as the backstop; the console panels above are the closed set, and they
+ * fail closed.
+ *
+ * The one tightening that would fail closed without a second table is `held === null` itself:
+ * unknown powers hide every destination, registered or not. It is deliberately unspent. It blanks
+ * the nav on every cold load for every seat, which is a real cost paid against a hypothetical
+ * gated destination that nobody registered - and the route guard already answers that case.
  */
 export function destinationVisible(held: readonly string[] | null, href: string): boolean {
   const needed = capabilityForDestination(href)
@@ -435,7 +449,12 @@ export const CONSOLE_PANEL_CAPABILITIES: Readonly<Record<string, readonly Capabi
  */
 export function consolePanelVisible(held: readonly string[] | null, panel: string): boolean {
   const needed = CONSOLE_PANEL_CAPABILITIES[panel]
-  if (!needed) return true
+  // A panel with no row is not a yes. The console's tabs are a CLOSED set (`ADMIN_TABS`), and every
+  // key it draws has a row here, so a key with no row is a tab someone added without saying who may
+  // open it - and answering yes showed that panel to every seat, with its own route as the only
+  // refusal. The destinations table below cannot answer this way: it is open-ended by design, and
+  // the note on `destinationVisible` says why.
+  if (needed === undefined) return false
   return held !== null && needed.every((id) => held.includes(id))
 }
 
@@ -587,6 +606,21 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     // done and is not. That is the databases lesson (#7567), and it is why the option and the grant
     // ship together.
     'tutor.practice',
+    // `study.state` is here because the study spine serves a member seat (#6794): a workspace where a
+    // member opens Review and is refused by the API is not a workspace. Until this grant, `POST
+    // /api/review` and its undo were owner-only for two reasons at once - `requirePrincipal` refuses
+    // a member session without `allowMember`, and the capability that gate names is held by admin and
+    // the owner only. Adding the option alone would have been a no-op: the member passes the member
+    // arm and is refused `capability_missing` on the very next line, which reads as done and is not.
+    // The option and this grant ship together, the way `tutor.practice` did.
+    //
+    // What the grant admits on its own is nothing, which is why it is not wider than the change that
+    // carries it. The member arm is the door, and the routes that name `study.state` and already set
+    // `allowMember` - `/api/chunks`, `/api/resurface`, its notes list - ask for it through
+    // `requireKeyHolds`, which bounds a key rather than a seat, so a member is admitted there by the
+    // arm and not by this id. Every other route in the family refuses a member at `requirePrincipal`
+    // before the capability is read. The reach is the routes that ship with this grant.
+    'study.state',
   ),
   commenter: caps('content.read', 'content.comment', 'reading.read', 'vault.read', 'row.read'),
   // `reading.read` is granted to the same three roles that hold `content.read`, and only to those:

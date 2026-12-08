@@ -20,6 +20,7 @@ import {
   editSessionNote,
   restoreSessionNote,
   setSessionNoteSubject,
+  SessionNoteInputError,
 } from '@learning-hub/db/repos/session-notes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -58,7 +59,11 @@ export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
     if (!note) return Response.json({ error: 'Note not found.' }, { status: 404 })
     return Response.json({ note })
   } catch (err) {
-    return Response.json({ error: (err as Error).message }, { status: 400 })
+    // Only a refused input is the caller's to see. A database fault must reach the 500 path, and its
+    // message must not be the body of a 400: that tells a client what the store said.
+    if (err instanceof SessionNoteInputError)
+      return Response.json({ error: err.message }, { status: 400 })
+    throw err
   }
 })
 

@@ -95,3 +95,18 @@ it('refuses a level it does not know', async () => {
   const { setLock } = await setup()
   expect((await setLock('half')).status).toBe(400)
 })
+
+it('refuses a lock read for a database that is not in the workspace named', async () => {
+  // #8181: `databaseScope` answers for the workspace in the query string and never reads the
+  // database row, so the handler has to bind the database to that workspace itself. Before this the
+  // read took the id alone and answered 200 with another workspace's real level.
+  const { d } = await setup()
+  const other = await (
+    await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Other' }))
+  ).json()
+  const read = await H.lock.GET(
+    req(`databases/${d.id}/lock?workspaceId=${other.workspace.id}`),
+    ctx(d.id),
+  )
+  expect(read.status).toBe(404)
+})

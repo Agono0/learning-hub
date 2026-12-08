@@ -38,7 +38,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   // refused the course they teach. `post` is the authoring power: a co-teacher holds it and an
   // assistant does not.
   const { actor } = await classroomStaff(req, id, 'post')
-  const overview = getCourseOverview(writeScope(actor), id, actor.actorId)
+  const overview = getCourseOverview(writeScope(actor.principal), id, actor.actorId)
   if (!overview) return notFound('course')
   const { markdown } = await readJson(req, bodySchema)
 

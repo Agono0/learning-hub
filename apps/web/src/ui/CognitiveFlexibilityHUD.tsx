@@ -99,7 +99,7 @@ const HAT_CONFIG: Record<
   },
   yellow_hat: {
     icon: Sparkles,
-    color: 'text-yellow-700 dark:text-yellow-400',
+    color: 'text-status-warning-text dark:text-yellow-400',
     bg: 'bg-yellow-50 dark:bg-yellow-950/40',
     border: 'border-yellow-500/40',
   },
@@ -112,7 +112,7 @@ const HAT_CONFIG: Record<
   blue_hat: {
     icon: Compass,
     color: 'text-status-info-text',
-    bg: 'bg-sky-50 dark:bg-sky-950/40',
+    bg: 'bg-sky-500/10',
     border: 'border-sky-500/40',
   },
 }
@@ -218,7 +218,7 @@ export function CognitiveFlexibilityHUD({
 
       {/* Cognitive Rigidity Alert Banner */}
       {evaluation.cognitiveRigidityWarning && (
-        <div className="flex items-start gap-3 rounded-lg border border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs leading-relaxed text-rose-800 dark:text-rose-200">
+        <div className="flex items-start gap-3 rounded-lg border border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs leading-relaxed text-danger-text">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger-text" />
           <div>
             <span className="font-bold uppercase tracking-wider text-danger-text">
@@ -291,7 +291,7 @@ export function CognitiveFlexibilityHUD({
                 onClick={() => onSelectLens?.(lens)}
                 className={`flex flex-col gap-1 rounded-lg border p-2.5 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   isSelected
-                    ? 'border-sky-500/50 bg-sky-50 dark:bg-sky-950/30 ring-1 ring-sky-400/40 shadow'
+                    ? 'border-sky-500/50 bg-sky-500/10 ring-1 ring-sky-400/40 shadow'
                     : 'border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/30 hover:border-neutral-300 dark:hover:border-slate-700'
                 }`}
               >

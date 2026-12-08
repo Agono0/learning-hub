@@ -7,7 +7,15 @@
  * through the provider elsewhere. Amounts are integer minor units.
  */
 
-export type InvoicePayState = 'paid' | 'hand-settled' | 'unpaid' | 'void'
+import type { InvoicePayState } from './payment-links'
+
+/**
+ * The invoice's payment state is `payment-links`' five-member one, imported rather than restated: two
+ * declarations of the same name in one directory is how `credited-zero` went missing from this file's
+ * copy, and an invoice credited to zero is not a state a refund may be filed against.
+ */
+export type { InvoicePayState }
+
 export type RefundState = 'open' | 'approved' | 'refused'
 
 export interface RefundRequestRecord {
@@ -96,9 +104,11 @@ export function decideApproveRefund(i: {
     return { ok: false, reason: 'the refund must be a positive whole amount' }
   if (amount > remaining)
     return { ok: false, reason: 'a refund cannot be larger than what is left of the charge' }
-  const full =
-    amount === i.invoice.chargedMinor - i.invoice.alreadyRefundedMinor &&
-    i.invoice.alreadyRefundedMinor === 0
+  // The invoice is fully refunded when nothing of the charge is left after this one, which is the
+  // remainder - not only when it is the first refund. The old form also required
+  // `alreadyRefundedMinor === 0`, so a second refund that cleared the rest reported itself partial and
+  // left the invoice saying `partially-refunded` with nothing left to refund.
+  const full = amount === remaining
   return {
     ok: true,
     refundMinor: amount,

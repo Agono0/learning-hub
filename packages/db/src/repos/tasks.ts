@@ -77,6 +77,7 @@ import { type CreateProjectInput } from '@learning-hub/core/tasks/projects'
 import { type TrashEntry } from '@learning-hub/core/tasks/trash'
 import { pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../client'
+import { repoError } from '../repo-error'
 import {
   metricDays,
   simpleCounterLogs,
@@ -265,7 +266,7 @@ function requireRow(
   id: number,
   found: unknown,
 ): void {
-  if (!found) throw new Error(`${kind} #${id} not found`)
+  if (!found) repoError('task_row_not_found', `${kind} #${id} not found`)
 }
 
 // ── Task item reads ─────────────────────────────────────────────────────────
@@ -440,7 +441,7 @@ function ensureTagsExist(conn: DbOrTx, tagIds: number[]): void {
   const knownIds = new Set(known.map((r) => r.id))
   const missing = tagIds.filter((id) => !knownIds.has(id))
   if (missing.length > 0) {
-    throw new Error(`Unknown tag ids: ${missing.join(', ')}`)
+    repoError('task_tag_unknown', `Unknown tag ids: ${missing.join(', ')}`)
   }
 }
 
@@ -799,7 +800,7 @@ export function bulkApplyTaskItems(ids: number[], op: BulkOp, database?: DbOrTx)
     const missing = ids.filter((id) => !byId.get(id))
     return {
       applied: result.applied,
-      skipped: [...skipped, ...missing.map((id) => ({ id, reason: 'not found' }))],
+      skipped: [...skipped, ...missing.map((id) => ({ id, reason: { code: 'notFound' as const } }))],
     }
   }, database)
 }
@@ -843,9 +844,9 @@ export function listTaskTags(database?: DbOrTx): TaskTagRow[] {
 export function createTaskTag(input: CreateTagInput, database?: DbOrTx): TaskTagRow {
   return txRun((conn) => {
     const name = normalizeTagName(input.name)
-    if (name.length === 0) throw new Error('A tag needs a name.')
+    if (name.length === 0) repoError('task_tag_invalid', 'A tag needs a name.')
     const existing = conn.select().from(taskTags).where(eq(taskTags.name, name)).get()
-    if (existing) throw new Error(`Tag "${name}" already exists`)
+    if (existing) repoError('task_tag_exists', `Tag "${name}" already exists`)
     return conn
       .insert(taskTags)
       .values({ name, color: input.color ?? null, createdAt: new Date().toISOString() })
@@ -866,9 +867,9 @@ export function updateTaskTag(
     const v = narrowUpdateTagInput(patch)
     if (v.name !== undefined) {
       const name = normalizeTagName(v.name)
-      if (name.length === 0) throw new Error('A tag needs a name.')
+      if (name.length === 0) repoError('task_tag_invalid', 'A tag needs a name.')
       const clash = conn.select().from(taskTags).where(eq(taskTags.name, name)).get()
-      if (clash && clash.id !== id) throw new Error(`Tag "${name}" already exists`)
+      if (clash && clash.id !== id) repoError('task_tag_exists', `Tag "${name}" already exists`)
       existing.name = name
     }
     if (v.color !== undefined) existing.color = v.color
@@ -898,7 +899,7 @@ export function deleteTaskTag(id: number, database?: DbOrTx): boolean {
 export function setTaskItemTags(itemId: number, tagIds: number[], database?: DbOrTx): void {
   txRun((conn) => {
     if (!conn.select({ id: taskItems.id }).from(taskItems).where(eq(taskItems.id, itemId)).get()) {
-      throw new Error(`task #${itemId} not found`)
+      repoError('task_not_found', `task #${itemId} not found`)
     }
     // A repeated id would hit the (item, tag) primary key and roll the whole replace back.
     const unique = [...new Set(tagIds)]
@@ -936,7 +937,7 @@ export function createTaskProjectRow(input: CreateProjectInput, database?: DbOrT
   return txRun((conn) => {
     const now = new Date().toISOString()
     const title = input.title.trim()
-    if (title.length === 0) throw new Error('A project needs a title.')
+    if (title.length === 0) repoError('task_project_invalid', 'A project needs a title.')
     return conn
       .insert(taskProjects)
       .values({
@@ -1240,7 +1241,7 @@ export function createTaskReminderRow(
 ): TaskReminder {
   return txRun((conn) => {
     const task = conn.select().from(taskItems).where(eq(taskItems.id, input.taskId)).get()
-    if (!task) throw new Error(`task #${input.taskId} not found`)
+    if (!task) repoError('task_not_found', `task #${input.taskId} not found`)
     const draft = createTaskReminderInputSchema.parse(input)
     return reminderFromRow(
       conn
@@ -1532,7 +1533,7 @@ export function listSections(database?: DbOrTx): TaskSectionRow[] {
 export function createSection(name: string, sortOrder?: number, database?: DbOrTx): TaskSectionRow {
   return txRun((conn) => {
     const trimmed = name.trim()
-    if (trimmed.length === 0) throw new Error('A section needs a name.')
+    if (trimmed.length === 0) repoError('task_section_invalid', 'A section needs a name.')
     const order =
       sortOrder ??
       Number(
@@ -1598,7 +1599,7 @@ export function setTaskItemSection(
 ): void {
   txRun((conn) => {
     const task = conn.select().from(taskItems).where(eq(taskItems.id, taskId)).get()
-    if (!task) throw new Error(`task #${taskId} not found`)
+    if (!task) repoError('task_not_found', `task #${taskId} not found`)
     if (sectionId !== null) {
       const section = conn.select().from(taskSections).where(eq(taskSections.id, sectionId)).get()
       requireRow('section', sectionId, section)
@@ -1654,12 +1655,12 @@ export function createTaskAttachment(
 ): TaskAttachmentRow {
   return txRun((conn) => {
     const task = conn.select().from(taskItems).where(eq(taskItems.id, input.taskId)).get()
-    if (!task) throw new Error(`task #${input.taskId} not found`)
+    if (!task) repoError('task_not_found', `task #${input.taskId} not found`)
     if (!attachmentTypeSchema.includes(input.type)) {
-      throw new Error(`Attachment type must be one of ${attachmentTypeSchema.join(' | ')}`)
+      repoError('task_attachment_invalid', `Attachment type must be one of ${attachmentTypeSchema.join(' | ')}`)
     }
     const value = input.value.trim()
-    if (value.length === 0) throw new Error('An attachment needs a value.')
+    if (value.length === 0) repoError('task_attachment_invalid', 'An attachment needs a value.')
     return conn
       .insert(taskAttachments)
       .values({
@@ -1748,7 +1749,7 @@ export function archiveTaskItem(
 ): ArchiveTierRow {
   return txRun((conn) => {
     const task = conn.select().from(taskItems).where(eq(taskItems.id, taskId)).get()
-    if (!task) throw new Error(`task #${taskId} not found`)
+    if (!task) repoError('task_not_found', `task #${taskId} not found`)
     conn
       .insert(taskArchiveTiers)
       .values({ taskId, tier, archivedAt: now, createdAt: now })
@@ -1856,10 +1857,10 @@ export function createTaskViewRow(
 ): TaskViewRow {
   return txRun((conn) => {
     const name = input.name.trim()
-    if (name.length === 0) throw new Error('A view needs a name.')
+    if (name.length === 0) repoError('task_view_invalid', 'A view needs a name.')
     const kind = input.kind ?? 'custom'
     if (!taskViewKindSchema.includes(kind)) {
-      throw new Error(`View kind must be one of ${taskViewKindSchema.join(' | ')}`)
+      repoError('task_view_invalid', `View kind must be one of ${taskViewKindSchema.join(' | ')}`)
     }
     const now = new Date().toISOString()
     return conn
@@ -1940,7 +1941,7 @@ export function createCounterRow(
 ): SimpleCounterRow {
   return txRun((conn) => {
     const label = input.label.trim()
-    if (label.length === 0) throw new Error('A counter needs a label.')
+    if (label.length === 0) repoError('task_counter_invalid', 'A counter needs a label.')
     const now = new Date().toISOString()
     return conn
       .insert(simpleCounters)
@@ -2000,10 +2001,10 @@ export function incrementCounter(
 ): SimpleCounterLogRow {
   return txRun((conn) => {
     const counter = conn.select().from(simpleCounters).where(eq(simpleCounters.id, counterId)).get()
-    if (!counter) throw new Error(`counter #${counterId} not found`)
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error(`Not a YYYY-MM-DD day: ${day}`)
+    if (!counter) repoError('task_counter_not_found', `counter #${counterId} not found`)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) repoError('task_day_invalid', `Not a YYYY-MM-DD day: ${day}`)
     if (!Number.isInteger(by) || by === 0)
-      throw new Error('A tap changes the count by a whole number, not 0')
+      repoError('task_counter_invalid', 'A tap changes the count by a whole number, not 0')
     if (by < 0) {
       // Undo a tap: never below zero, and a missing day has nothing to undo.
       const existing = conn
@@ -2011,7 +2012,7 @@ export function incrementCounter(
         .from(simpleCounterLogs)
         .where(and(eq(simpleCounterLogs.counterId, counterId), eq(simpleCounterLogs.day, day)))
         .get()
-      if (!existing || existing.count + by < 0) throw new Error('Cannot go below zero')
+      if (!existing || existing.count + by < 0) repoError('task_counter_underflow', 'Cannot go below zero')
     }
     conn
       .insert(simpleCounterLogs)
@@ -2072,20 +2073,20 @@ export function upsertMetricDay(
   database?: DbOrTx,
 ): MetricDayRow {
   return txRun((conn) => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error(`Not a YYYY-MM-DD day: ${day}`)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) repoError('task_day_invalid', `Not a YYYY-MM-DD day: ${day}`)
     if (
       patch.impact !== undefined &&
       patch.impact !== null &&
       (patch.impact < 1 || patch.impact > 4)
     ) {
-      throw new Error('Impact is 1-4.')
+      repoError('task_rating_invalid', 'Impact is 1-4.')
     }
     if (
       patch.energy !== undefined &&
       patch.energy !== null &&
       (patch.energy < 1 || patch.energy > 3)
     ) {
-      throw new Error('Energy is 1-3.')
+      repoError('task_rating_invalid', 'Energy is 1-3.')
     }
     const now = new Date().toISOString()
     const existing = conn.select().from(metricDays).where(eq(metricDays.day, day)).get()

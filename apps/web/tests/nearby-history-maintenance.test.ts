@@ -98,3 +98,68 @@ describe('GET /api/nearby/events', () => {
     expect(secondBody.maintenance).toBeUndefined()
   })
 })
+
+/**
+ * The hold (#6371). Sync history carries no workspace dimension, so a hold cannot be enforced inside
+ * `pruneSyncHistory` - there is nothing on those rows to compare a workspace id against. The sweep
+ * asks at the one place both callers share, using the workspace the session is pinned to, and
+ * refuses rather than deleting while the hold is in force.
+ */
+describe('the sweep and a legal hold (#6371)', () => {
+  const HELD = 'ws-under-hold'
+  const STALE = 'held-stale-event'
+
+  it('refuses while a hold is in force, deletes nothing, and runs once the hold has ended', async () => {
+    const db = await import('@learning-hub/db')
+    const raw = db.getRawDb()
+    raw
+      .prepare(
+        `INSERT OR IGNORE INTO workspaces (id, name, slug, created_by, created_with)
+         VALUES (?, ?, ?, ?, ?)`,
+      )
+      .run(HELD, 'Held', 'held-slug', 'actor-held', '{}')
+    raw
+      .prepare(
+        `INSERT OR REPLACE INTO workspace_legal_holds
+           (workspace_id, authority_ref, ends_at_ms, open_ended, since_ms, set_by)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+      )
+      .run(HELD, 'court-order-1', null, 1, NOW, 'operator')
+    db.syncEventsRepo.appendSyncEvents([
+      {
+        id: STALE,
+        kind: 'remote_change',
+        subjectTable: 'notes',
+        subjectId: 'note-held',
+        changed: [],
+        hlc: 9,
+        at: NOW - 400 * DAY,
+      },
+    ])
+    const survived = () =>
+      Number((raw.prepare('SELECT COUNT(*) AS n FROM sync_events WHERE id = ?').get(STALE) as {
+        n: number
+      }).n)
+    expect(survived()).toBe(1)
+
+    M.resetHistoryMaintenanceClock()
+    expect(M.runHistoryMaintenance({ now: NOW, force: true, workspaceId: HELD })).toEqual({
+      ran: false,
+      skipped: 'legal-hold',
+    })
+    // Refused, not postponed: the row the sweep would have deleted is still there.
+    expect(survived()).toBe(1)
+
+    // The hold ends. The refusal did not move the sweep clock, so the run that was owed happens on
+    // the next poll rather than six hours after a sweep that never ran.
+    raw
+      .prepare(
+        'UPDATE workspace_legal_holds SET open_ended = 0, ends_at_ms = ? WHERE workspace_id = ?',
+      )
+      .run(NOW - 1, HELD)
+    const after = M.runHistoryMaintenance({ now: NOW + 1, workspaceId: HELD })
+    expect(after.ran).toBe(true)
+    expect(after.skipped).toBeUndefined()
+    expect(survived()).toBe(0)
+  })
+})

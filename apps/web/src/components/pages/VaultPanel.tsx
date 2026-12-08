@@ -231,7 +231,7 @@ export function VaultPanel({
                   : ''}
               </p>
               {preview.issues.length > 0 && (
-                <ul className="list-disc ps-5 text-xs text-rose-800 dark:text-rose-200">
+                <ul className="list-disc ps-5 text-xs text-danger-text">
                   {preview.issues.slice(0, 20).map((i, n) => (
                     <li key={n} className="break-words">
                       {i.path}: {i.message ?? i.reason}

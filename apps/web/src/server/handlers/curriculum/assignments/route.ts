@@ -239,6 +239,14 @@ export const POST = withRoute(async (req: Request) => {
       throw new ApiError(403, 'Only course staff can do that', undefined, 'not_staff')
     }
   }
+  // #8272: `reopenedBy` and `grantedBy` are the verified caller, never a field - the same rule
+  // `extensions` already makes for its own `grantedBy`. A body that names another account is refused
+  // rather than quietly replaced, because the change log is what a later reader trusts.
+  const namedBy =
+    'reopenedBy' in body ? body.reopenedBy : 'grantedBy' in body ? body.grantedBy : undefined
+  if (namedBy !== undefined && namedBy !== actor.actorId) {
+    throw new ApiError(403, 'The caller is always you', undefined, 'actor_mismatch')
+  }
   const now = Date.now()
   const fail = (error: { code: string }) =>
     Response.json(
@@ -282,7 +290,7 @@ export const POST = withRoute(async (req: Request) => {
       return res.ok ? Response.json({ ok: true, versionNo: res.versionNo }) : fail(res.error)
     }
     case 'reopen': {
-      const res = reopenAssignment(body.assignmentId, body.reopenedBy, now)
+      const res = reopenAssignment(body.assignmentId, actor.actorId, now)
       return res.ok ? Response.json({ ok: true, reopenedAt: now }) : fail(res.error)
     }
     case 'extension': {
@@ -291,7 +299,7 @@ export const POST = withRoute(async (req: Request) => {
           assignmentId: body.assignmentId,
           userId: body.userId,
           newDueAt: body.newDueAt,
-          grantedBy: body.grantedBy,
+          grantedBy: actor.actorId,
         },
         now,
       )

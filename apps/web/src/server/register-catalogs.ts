@@ -41,3 +41,26 @@ registerWholeEnglish(englishCatalog)
  * `.next/server/app/diagnostics/platform-server.html` if that file exists (the prerendered copy).
  * If either shows keys, import this module from the page's own graph instead of relying on boot.
  */
+
+/*
+ * DECISION, recorded 2026-12-08 (#7903 finding): the whole English catalog is registered here on
+ * purpose, and the import of `@learning-hub/core/i18n/catalogs/en` above is what pays for it.
+ *
+ * It was measured and then questioned. The lane set behind that import is 648 files and 4,792,736
+ * bytes, and `catalogs/lanes/en-lanes.ts` is 322 static imports in 27,696 bytes, so the edge reads
+ * like 322 imports in every route that translates. It is not. Four places in the tree agree that
+ * the module is server-only:
+ *
+ * - `catalogs/en.ts`: "Nothing a route reaches imports this module."
+ * - `catalogs/en-core.ts`: it sits in a module of its own so that nothing a route reaches imports
+ *   it before the split lands.
+ * - `app/diagnostics/translations/page.tsx`: "The whole English catalog ... is too large to ship to
+ *   a reader, which is why no ordinary route imports it."
+ * - this file, in the paragraph above: never in a browser graph.
+ *
+ * The client pays per lane instead, one lane at a time, through `ensureLanes` in
+ * `catalogs/registry.ts` and the loaders in `catalogs/lanes/lane-loaders.mjs`. So cutting this
+ * import cannot move a route's byte count, and it does take away the words the server render needs,
+ * which is exactly the regression the INVARIANT block above records. If a size number here has to
+ * come down, the edge to measure is the per-lane one, not this one.
+ */

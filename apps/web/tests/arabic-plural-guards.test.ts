@@ -29,7 +29,10 @@ const ar = createTranslator('ar')
  * the bare translator therefore compares a formatted render against an unformatted string, and the
  * two differ in the digits while agreeing on the plural.
  */
-const arReader = createAppTranslator('ar', undefined)
+// The preference is explicit, because the digits of a message's numbers come from it now: with no
+// preference the translator writes plain digits on both paths, so a reader who chose Arabic-Indic has
+// to say so here rather than relying on which function formatted the value.
+const arReader = createAppTranslator('ar', 'arab')
 
 // Server rendering escapes the characters a person reads as characters; decode the three this copy uses.
 const plain = (markup: string) =>

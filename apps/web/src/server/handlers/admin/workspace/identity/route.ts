@@ -39,7 +39,10 @@ export const PATCH = withRoute(async (req: Request) => {
   // Identity first, so an anonymous caller is refused for that before its parameters are judged.
   const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
-  requirePrincipal(req, { capability: 'settings.workspace', workspaceId })
+  // `allowMember` is the whole point of this route's gate: `settings.workspace` is held by the owner
+  // AND by an admin seat, and without the flag every non-owner session was refused at the door, so
+  // the capability the catalog grants an admin could never be used here (#8315).
+  requirePrincipal(req, { capability: 'settings.workspace', workspaceId, allowMember: true })
   // Renaming the workspace changes its identity: new hosted work (SUS-001 rule 2).
   assertHostedWorkAllowed(workspaceId)
   const body = await readJson(req, bodySchema)
@@ -48,7 +51,10 @@ export const PATCH = withRoute(async (req: Request) => {
   if (!current) throw new ApiError(404, 'Workspace not found', undefined, 'not_found')
 
   const renamed = renameWorkspace({
-    actorIsOwner: true,
+    // The gate above already refused a caller without `settings.workspace`, which is the answer the
+    // rule takes: the docstring has claimed since it was written that "the core rule is handed the
+    // answer the gate reached", and until now it was handed a hardcoded yes (#8315).
+    canRename: true,
     actorId: principal.actorId,
     at,
     current: { name: current.name, slug: current.slug, iconUrl: null },

@@ -12,6 +12,8 @@
  */
 import { z } from 'zod'
 import { buildHistory, historyHasMore, summarizeHistory } from '@learning-hub/core/stats/history'
+import { db } from '@learning-hub/db/client'
+import { installHoldsOneSeat } from '@learning-hub/db/repos/card-learner-state'
 import { listCardReviews } from '@learning-hub/db/repos/card-history'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -39,9 +41,13 @@ export const GET = withRoute(async (req: Request) => {
   // card in another workspace answers the same 404 as a missing one, and its reviews are never read.
   requireCardReachable(principal, cardId)
 
+  // Whose history (#6794). On an install with one seat every review of the card is that person's,
+  // and the rows written before a review carried an actor are theirs too, so the list stays whole.
+  // On an install with more, another seat's grades of the card are not this reader's study history.
   const page = listCardReviews(cardId, {
     limit: queryNumber(url.searchParams.get('limit')),
     offset: queryNumber(url.searchParams.get('offset')),
+    actorId: installHoldsOneSeat(db) ? undefined : principal.actorId,
   })
   const rows = buildHistory(page.rows, new Set(page.undoneIds), { limit: page.limit, offset: 0 })
 

@@ -166,7 +166,7 @@ export function StepUpStudio() {
                   <div className="flex min-w-0 items-start gap-2">
                     {isDestructive(action) ? (
                       <TriangleAlert
-                        className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
+                        className="mt-0.5 size-4 shrink-0 text-status-warning-text"
                         aria-hidden
                       />
                     ) : (
@@ -181,7 +181,7 @@ export function StepUpStudio() {
                         {t(line.key, line.params)}
                       </p>
                       {note ? (
-                        <p className="text-xs text-amber-700 dark:text-amber-400">
+                        <p className="text-xs text-status-warning-text">
                           {t(note.key, { n: note.n })}
                         </p>
                       ) : null}
@@ -210,14 +210,14 @@ export function StepUpStudio() {
                 {open && tone !== 'allowed' && tone !== 'locked' ? (
                   <p
                     role="status"
-                    className="mt-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300"
+                    className="mt-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-status-warning-text"
                   >
                     {t('stepup.unavailable')}
                   </p>
                 ) : null}
 
                 {open && tone === 'locked' ? (
-                  <div className="mt-3 flex items-start gap-2 rounded-2xl bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-300">
+                  <div className="mt-3 flex items-start gap-2 rounded-2xl bg-rose-500/10 p-3 text-xs text-danger-text">
                     <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
                     <div>
                       <p className="font-medium">{t('stepup.locked.title')}</p>

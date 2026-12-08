@@ -47,6 +47,7 @@ import { writeBack, writeBackState } from '@learning-hub/core/focus/plan-handoff
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
+import { blockSeat } from '@/server/seat-scope'
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
 
@@ -69,8 +70,8 @@ async function blockId(ctx: unknown): Promise<number> {
 
 /** GET /api/planner/blocks/:id */
 export const GET = withRoute(async (req: Request, ctx?: unknown) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const block = getPlannedBlock(await blockId(ctx))
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const block = getPlannedBlock(await blockId(ctx), { seat: blockSeat(principal) })
   if (!block) throw new ApiError(404, 'Block not found')
   return Response.json({ ok: true, block })
 })
@@ -101,12 +102,13 @@ export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
       times: done
         ? { actualSeconds: totals.seconds, partialSeconds: null }
         : { partialSeconds: totals.seconds, actualSeconds: null },
+      seat: blockSeat(principal),
     })
     if (!result) throw new ApiError(404, 'Block not found')
     return Response.json({ ok: true, block: result.block, key: plan.idempotencyKey })
   }
   if ('date' in body) {
-    const block = getPlannedBlock(id)
+    const block = getPlannedBlock(id, { seat: blockSeat(principal) })
     if (!block) throw new ApiError(404, 'Block not found')
     const from = { date: block.date, startMinute: block.startMinute, endMinute: block.endMinute }
     // A block that has run carries state, and state never travels across dates: moving it would
@@ -125,7 +127,7 @@ export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
     const length = block.endMinute - block.startMinute
     const target = listPlannedBlocks(
       { from: body.date, to: body.date },
-      { scope: writeScope(principal) },
+      { scope: writeScope(principal), seat: blockSeat(principal) },
     )
     const gap = freeGapsBetween(STUDY_WINDOW.startMinute, STUDY_WINDOW.endMinute, target).find(
       (g) => g.endMinute - g.startMinute >= length,
@@ -138,23 +140,23 @@ export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
         'no_room_on_day',
       )
     }
-    const moved = movePlannedBlock(id, {
-      date: body.date,
-      startMinute: gap.startMinute,
-      endMinute: gap.startMinute + length,
-    })
+    const moved = movePlannedBlock(
+      id,
+      { date: body.date, startMinute: gap.startMinute, endMinute: gap.startMinute + length },
+      { seat: blockSeat(principal) },
+    )
     if (!moved) throw new ApiError(404, 'Block not found')
     return Response.json({ ok: true, block: moved, moved: true, from })
   }
-  const written = setPlannedBlockStatus(id, body.status)
+  const written = setPlannedBlockStatus(id, body.status, { seat: blockSeat(principal) })
   if (!written) throw new ApiError(404, 'Block not found')
   return Response.json({ ok: true, block: written.block, previousStatus: written.previousStatus })
 })
 
 /** DELETE /api/planner/blocks/:id — remove this one block, leaving the rest of its day alone. */
 export const DELETE = withRoute(async (req: Request, ctx?: unknown) => {
-  requirePrincipal(req, { capability: 'content.delete' })
-  const removed = removePlannedBlock(await blockId(ctx))
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
+  const removed = removePlannedBlock(await blockId(ctx), { seat: blockSeat(principal) })
   if (!removed) throw new ApiError(404, 'Block not found')
   return Response.json({ ok: true, id: removed.id, date: removed.date })
 })

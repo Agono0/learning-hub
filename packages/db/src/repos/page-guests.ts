@@ -89,34 +89,59 @@ export function listPageGuests(
     .map(toRecord)
 }
 
-/** A resend resets the expiry from the new send time. */
+/**
+ * A resend resets the expiry from the new send time.
+ *
+ * `workspaceId` is required, not optional: the route that calls this guards a page in one
+ * workspace, and the guest row it writes has to belong to that same workspace. Without it a guest
+ * of any workspace could be re-invited by id, and the caller's guard would have covered a page
+ * this call never touches (#7936).
+ */
 export function resendPageGuestInvite(
-  input: { id: string; expiresAt: number },
+  input: { id: string; workspaceId: string; expiresAt: number },
   opts: { db?: LearningHubDB; now?: number } = {},
 ): PageGuestRecord | null {
   const db = opts.db ?? getDb()
   const [row] = db
     .update(pageGuests)
     .set({ invitedAt: opts.now ?? Date.now(), expiresAt: input.expiresAt })
-    .where(and(eq(pageGuests.id, input.id), isNull(pageGuests.removedAt)))
+    .where(
+      and(
+        eq(pageGuests.id, input.id),
+        eq(pageGuests.workspaceId, input.workspaceId),
+        isNull(pageGuests.removedAt),
+      ),
+    )
     .returning()
     .all()
   return row ? toRecord(row) : null
 }
 
-/** Removing a guest ends their page access in the same transaction as the mark. */
+/**
+ * Removing a guest ends their page access in the same transaction as the mark.
+ *
+ * Scoped by workspace for the reason {@link resendPageGuestInvite} gives: a guest id alone names a
+ * row in some workspace, and the guard that let the caller in proved access to a page in one
+ * (#7936). A guest of another workspace answers false, which the route maps to 404.
+ */
 export function removePageGuest(
-  id: string,
+  input: { id: string; workspaceId: string },
   opts: { db?: LearningHubDB; now?: number } = {},
 ): boolean {
   const db = opts.db ?? getDb()
   const result = db
     .update(pageGuests)
     .set({ removedAt: opts.now ?? Date.now() })
-    .where(and(eq(pageGuests.id, id), isNull(pageGuests.removedAt)))
+    .where(
+      and(
+        eq(pageGuests.id, input.id),
+        eq(pageGuests.workspaceId, input.workspaceId),
+        isNull(pageGuests.removedAt),
+      ),
+    )
     .run()
   if (result.changes === 0) return false
-  db.delete(guestPageAccess).where(eq(guestPageAccess.guestId, id)).run()
+  db.delete(guestPageAccess).where(eq(guestPageAccess.guestId, input.id)).run()
   return true
 }
 
@@ -143,14 +168,14 @@ export function listGuestPages(guestId: string, opts: { db?: LearningHubDB } = {
 
 /** Converting a guest to a member keeps the page access and clears the invite. */
 export function convertPageGuestToMember(
-  input: { id: string; userId: string; level: GuestLevelRow },
+  input: { id: string; workspaceId: string; userId: string; level: GuestLevelRow },
   opts: { db?: LearningHubDB; now?: number } = {},
 ): PageGuestRecord | null {
   const db = opts.db ?? getDb()
   const [row] = db
     .update(pageGuests)
     .set({ userId: input.userId, level: input.level, acceptedAt: opts.now ?? Date.now() })
-    .where(eq(pageGuests.id, input.id))
+    .where(and(eq(pageGuests.id, input.id), eq(pageGuests.workspaceId, input.workspaceId)))
     .returning()
     .all()
   return row ? toRecord(row) : null

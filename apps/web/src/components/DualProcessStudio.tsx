@@ -471,7 +471,7 @@ export function DualProcessStudio() {
               onClick={() => setSelectedScenarioId(sc.id)}
               className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${
                 sc.id === selectedScenarioId
-                  ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/40 text-ac-text dark:text-ac-text shadow-xs'
+                  ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/40 text-ac-text shadow-xs'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-secondary hover:text-strong'
               }`}
             >
@@ -521,13 +521,13 @@ export function DualProcessStudio() {
           }}
           className={`p-3 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             stage === 'stage_2_forcing'
-              ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20 ring-1 ring-sky-500/40'
+              ? 'border-sky-500 bg-sky-500/10 ring-1 ring-sky-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg)'
           }`}
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
             <span>{t('s4m.dualprocess.05')}</span>
-            <span className="text-10 text-status-info-text dark:text-status-info-text">
+            <span className="text-10 text-status-info-text">
               <bdi dir="ltr">
                 {completedForcingStepIds.length}/{scenario.cognitiveForcingSteps.length}
               </bdi>
@@ -600,7 +600,7 @@ export function DualProcessStudio() {
                   key={idx}
                   className="panel-inset p-3 text-xs text-strong font-medium flex items-center gap-2"
                 >
-                  <span className="w-5 h-5 rounded-md bg-amber-100 dark:bg-amber-950/40 text-status-warning-text dark:text-status-warning-text font-bold flex items-center justify-center shrink-0">
+                  <span className="w-5 h-5 rounded-md bg-amber-100 dark:bg-amber-950/40 text-status-warning-text font-bold flex items-center justify-center shrink-0">
                     {idx + 1}
                   </span>
                   <span>{cue}</span>
@@ -682,8 +682,8 @@ export function DualProcessStudio() {
               />
 
               {system1ChoiceId === scenario.defaultSystem1DiagnosisId && (
-                <div className="flex items-start gap-2.5 p-3 rounded-lg bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/30 text-xs text-danger-text dark:text-danger-text">
-                  <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-danger-text dark:text-danger-text" />
+                <div className="flex items-start gap-2.5 p-3 rounded-lg bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/30 text-xs text-danger-text">
+                  <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-danger-text" />
                   <div>
                     <strong className="font-bold">{t('s4m.dualprocess.16')} </strong>
                     {scenario.vividHeuristicTrapDescription}
@@ -738,7 +738,7 @@ export function DualProcessStudio() {
           {/* Pause Countdown Banner if active */}
           {isPausing && (
             <div className="p-4 rounded-xl bg-violet-50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-900/40 text-center space-y-2">
-              <div className="text-xs font-bold uppercase tracking-wider text-ac-text dark:text-ac-text">
+              <div className="text-xs font-bold uppercase tracking-wider text-ac-text">
                 {t('s4m.dualprocess.22')}
               </div>
               <div className="text-3xl font-extrabold text-strong">
@@ -853,7 +853,7 @@ export function DualProcessStudio() {
                         {isDiscovered ? anom : t('s4m.dualprocess.66')}
                       </div>
                       {isDiscovered && (
-                        <p className="text-11 text-danger-text dark:text-danger-text mt-1">
+                        <p className="text-11 text-danger-text mt-1">
                           {t('s4m.dualprocess.67', { id: scenario.defaultSystem1DiagnosisId })}
                         </p>
                       )}
@@ -972,7 +972,7 @@ export function DualProcessStudio() {
 
                 <div className="panel-inset p-3">
                   <div className="text-11 text-secondary">{t('s4m.dualprocess.41')}</div>
-                  <div className="text-xs font-bold text-ac-text dark:text-ac-text mt-0.5 uppercase">
+                  <div className="text-xs font-bold text-ac-text mt-0.5 uppercase">
                     {reflectiveTier.replace(/_/g, ' ')}
                   </div>
                 </div>

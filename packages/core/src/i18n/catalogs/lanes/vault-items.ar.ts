@@ -4,7 +4,7 @@ export const ar: Record<VaultItemsKey, string> = {
   'vaultitems.totp.heading': 'رمز المصادقة',
   'vaultitems.totp.hint':
     'أضف إلى هذه الملاحظة سطرًا يبدأ بـ totp: ثم مفتاح الإعداد، أو الصق رابط otpauth. يُحسب الرمز على هذا الجهاز ولا يُنسخ من تلقاء نفسه.',
-  'vaultitems.totp.code': 'الرمز {code}، باقي {seconds} ثانية',
+  'vaultitems.totp.code': 'الرمز {code}، باقي {seconds, plural, zero {لا ثانية} one {ثانية واحدة} two {ثانيتان} few {# ثوانٍ} many {# ثانية} other {# ثانية}}',
   'vaultitems.totp.invalid': 'مفتاح الإعداد هذا غير صالح، لذلك لا يظهر رمز.',
   'vaultitems.expiry.label': 'احذف هذا العنصر',
   'vaultitems.expiry.never': 'أبدًا',
@@ -30,7 +30,7 @@ export const ar: Record<VaultItemsKey, string> = {
   'vaultitems.csv.field.password': 'كلمة المرور',
   'vaultitems.csv.field.url': 'الموقع',
   'vaultitems.csv.field.notes': 'ملاحظات',
-  'vaultitems.csv.review': 'سيُستورد {import} عنصرًا وسيُتخطى {skip} صفًا.',
+  'vaultitems.csv.review': 'سيُستورد {import, plural, zero {لا عنصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}} وسيُتخطى {skip, plural, zero {لا صف} one {صف واحد} two {صفان} few {# صفوف} many {# صفًا} other {# صف}}.',
   'vaultitems.csv.skipMissingTitle': 'السطر {line}: بلا عنوان.',
   'vaultitems.csv.skipInvalid': 'السطر {line}: لم تنجح الفحوص في {fields}.',
   'vaultitems.csv.confirm':

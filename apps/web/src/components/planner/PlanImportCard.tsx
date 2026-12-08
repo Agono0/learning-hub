@@ -189,7 +189,7 @@ function PlanImportPreviewBody({
         <li>{t('pln.import.update', { count: preview.counts.update })}</li>
         <li>{t('pln.import.skip', { count: preview.counts.skip })}</li>
         {preview.counts.refuse > 0 && (
-          <li className="text-amber-700 dark:text-amber-400">
+          <li className="text-status-warning-text">
             {t('pln.import.refuse', { count: preview.counts.refuse })}
           </li>
         )}
@@ -201,7 +201,7 @@ function PlanImportPreviewBody({
 
       {refused.length > 0 && (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-2">
-          <p className="mb-1 text-xs font-medium text-amber-800 dark:text-amber-300">
+          <p className="mb-1 text-xs font-medium text-status-warning-text">
             {t('pln.import.refusedTitle')}
           </p>
           <ul className="space-y-1 text-xs text-secondary">

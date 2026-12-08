@@ -285,7 +285,7 @@ export function SelfExplanationStudio({
                       isSelected
                         ? 'border-(--ac-strong) bg-indigo-600/10 text-ac-text font-bold shadow-xs'
                         : isDone
-                          ? 'border-emerald-500/40 bg-(--glass-bg) text-status-success-text dark:text-status-success-text'
+                          ? 'border-emerald-500/40 bg-(--glass-bg) text-status-success-text'
                           : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-(--glass-bg) text-tertiary bg-neutral-100/40 dark:bg-(--hub-panel-2)/40'
                     }`}
                   >
@@ -436,14 +436,14 @@ export function SelfExplanationStudio({
                 {/* Deficiencies Checklist if any */}
                 {currentTelemetry.identifiedDeficiencies.length > 0 && (
                   <div className="space-y-1.5 pt-2 border-t border-neutral-200/30 dark:border-(--hub-border)/30">
-                    <span className="text-10 font-bold uppercase text-status-warning-text dark:text-status-warning-text tracking-wider">
+                    <span className="text-10 font-bold uppercase text-status-warning-text tracking-wider">
                       {t('s4m.selfexplanation.gaps')}
                     </span>
                     <div className="space-y-1">
                       {currentTelemetry.identifiedDeficiencies.map((d, i) => (
                         <div
                           key={i}
-                          className="rounded bg-amber-500/10 p-2 text-11 text-amber-800 dark:text-status-warning-text"
+                          className="rounded bg-amber-500/10 p-2 text-11 text-status-warning-text"
                         >
                           {d}
                         </div>
@@ -507,7 +507,7 @@ export function SelfExplanationStudio({
 
               {/* Counterfactual Premise Box */}
               <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 space-y-2">
-                <span className="text-10 font-bold uppercase text-status-warning-text dark:text-status-warning-text tracking-wider">
+                <span className="text-10 font-bold uppercase text-status-warning-text tracking-wider">
                   {t('s4m.selfexplanation.mutation')}
                 </span>
                 <p className="text-xs font-semibold text-strong leading-relaxed">
@@ -708,7 +708,7 @@ export function SelfExplanationStudio({
             </div>
 
             {copyStatus && (
-              <div className="mt-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-2 text-xs font-semibold text-status-success-text dark:text-status-success-text">
+              <div className="mt-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-2 text-xs font-semibold text-status-success-text">
                 {copyStatus}
               </div>
             )}
@@ -746,7 +746,7 @@ export function SelfExplanationStudio({
                     <div className="space-y-3">
                       <div className="flex items-center justify-between border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-2">
                         <Badge tone="violet">{card.tags[0]?.replace('-', ' ').toUpperCase()}</Badge>
-                        <span className="font-mono text-xs font-bold text-status-success-text dark:text-status-success-text">
+                        <span className="font-mono text-xs font-bold text-status-success-text">
                           {t('s4m.selfexplanation.card.initialS', {
                             days: card.suggestedInitialStability,
                           })}

@@ -57,6 +57,7 @@ import { writeFailureText } from '@/lib/write-failure'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import { readState } from '@/lib/read-state'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import type { BulkSkipReason } from '@learning-hub/core/tasks'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useConfirm } from '@/components/ui/use-confirm'
 
@@ -85,8 +86,27 @@ interface SubtasksResponse {
   tasks: Array<TaskRowTask & { parentId: number | null; isDone: boolean }>
 }
 
+/**
+ * The key for a bulk skip's reason, and the one parameter it takes (#7903). The producer sends a
+ * code, so the sentence is the reader's language rather than core's English.
+ */
+function bulkSkipKey(reason: BulkSkipReason): { key: string; params: Record<string, string> } {
+  switch (reason.code) {
+    case 'notFound':
+      return { key: 'taskspanels.bulk-why-not-found', params: {} }
+    case 'doneCannotWontDo':
+      return { key: 'taskspanels.bulk-why-done-wontdo', params: {} }
+    case 'domain':
+      return { key: 'taskspanels.bulk-why-refused', params: { code: reason.domainCode } }
+    case 'failed':
+      return { key: 'taskspanels.bulk-why-failed', params: {} }
+  }
+}
+
 export default function TasksPage() {
   const { ask, confirmDialog } = useConfirm()
+  // Declared with the other hooks so the bulk callback below can compose its message (#7903).
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [today, setToday] = useState('')
   const [selected, setSelected] = useState<Set<number>>(new Set())
@@ -250,7 +270,7 @@ export default function TasksPage() {
 
   const bulkM = useMutation({
     mutationFn: (op: Record<string, unknown>) =>
-      apiSend<{ applied: unknown[]; skipped: Array<{ id: number; reason: string }> }>(
+      apiSend<{ applied: unknown[]; skipped: Array<{ id: number; reason: BulkSkipReason }> }>(
         '/api/tasks/bulk',
         'POST',
         { ids: [...selected], op },
@@ -258,9 +278,14 @@ export default function TasksPage() {
     onSuccess: (res) => {
       invalidate()
       setSelected(new Set())
-      if (res.skipped.length > 0) {
+      const first = res.skipped[0]
+      if (first !== undefined) {
+        const why = bulkSkipKey(first.reason)
         setPageError(
-          `${res.skipped.length} task${res.skipped.length === 1 ? '' : 's'} could not be updated (${res.skipped[0]?.reason}).`,
+          t('taskspanels.bulk-skipped', {
+            count: res.skipped.length,
+            reason: t(why.key, why.params),
+          }),
         )
       }
     },
@@ -422,7 +447,6 @@ export default function TasksPage() {
     // (react-hooks/exhaustive-deps is not a registered rule in this repo.)
   }, [displayTasks, cursorIndex, openTaskId, completeM, shortcutsEnabled])
 
-  const { t } = useAppTranslator()
   const loading = tasksQ.isLoading || tagsQ.isLoading || projectsQ.isLoading || sectionsQ.isLoading
   const loadError = tasksQ.error ?? tagsQ.error ?? projectsQ.error ?? sectionsQ.error
 

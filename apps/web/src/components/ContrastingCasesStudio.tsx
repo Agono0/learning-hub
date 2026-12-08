@@ -489,10 +489,10 @@ export function ContrastingCasesStudio() {
             {/* Formal Governing Equation */}
             <div className="rounded-lg border border-emerald-200 dark:border-emerald-900/40 bg-emerald-50/40 dark:bg-emerald-950/20 p-3.5 space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
+                <span className="text-xs font-semibold text-status-success-text">
                   {activeSet.canonicalTelling.formalLawName}
                 </span>
-                <span className="font-mono text-xs font-bold text-emerald-800 dark:text-status-success-text">
+                <span className="font-mono text-xs font-bold text-status-success-text">
                   {activeSet.canonicalTelling.formalEquation}
                 </span>
               </div>
@@ -504,7 +504,7 @@ export function ContrastingCasesStudio() {
             {/* Why Intuitive Rules Fail vs How Theory Coordinates */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="rounded-lg border border-amber-200 dark:border-amber-900/40 bg-amber-50/40 dark:bg-amber-950/20 p-3 space-y-1">
-                <h4 className="text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-center gap-1">
+                <h4 className="text-xs font-semibold text-status-warning-text flex items-center gap-1">
                   <HelpCircle className="h-3.5 w-3.5" />
                   {t('s4m.contrastingcases.23')}
                 </h4>
@@ -570,7 +570,7 @@ export function ContrastingCasesStudio() {
                         : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:bg-surface-elevated text-secondary'
                     } ${
                       transferSubmitted && idx === activeSet.transferChallenge.correctOptionIndex
-                        ? 'border-emerald-500 bg-emerald-500/15 text-emerald-800 dark:text-status-success-text'
+                        ? 'border-emerald-500 bg-emerald-500/15 text-status-success-text'
                         : ''
                     }`}
                   >

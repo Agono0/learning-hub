@@ -89,6 +89,9 @@ for (const route of routes)
         ).slice(0, 5),
       }))
       const file = fname
+      // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+      // the font load is the right family at the wrong weight, which looks entirely right.
+      await page.evaluate(() => document.fonts.ready)
       await page.screenshot({ path: path.join(out, file), fullPage: true })
       const low = contrast ? await measureContrastShot(page) : undefined
       report.push({
@@ -152,6 +155,9 @@ async function measureContrastShot(page) {
     content:
       '#root *{color:transparent !important;-webkit-text-fill-color:transparent !important;text-shadow:none !important}',
   })
+  // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+  // the font load is the right family at the wrong weight, which looks entirely right.
+  await page.evaluate(() => document.fonts.ready)
   const png = (await page.screenshot({ fullPage: true })).toString('base64')
   const res = await page.evaluate(
     async ({ items, png }) => {

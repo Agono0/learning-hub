@@ -51,6 +51,9 @@ const rows = await p.$$('[data-testid="lesson-discussion"] li > div')
 let n = 0
 for (const r of rows) {
   if (!(await r.$('button,select'))) continue
+  // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+  // the font load is the right family at the wrong weight, which looks entirely right.
+  await r.evaluate(() => document.fonts.ready)
   await r.screenshot({ path: `${out}/row-${as}-${lang}-${n++}.png` }).catch(() => {})
 }
 console.log('rows shot', n)

@@ -15,6 +15,7 @@ import {
   setDb,
   updateIdea,
   type LearningHubDB,
+  INSTALL_CONTENT_SCOPE,
 } from '../src/index'
 import { MIGRATIONS, assertMigrationOrder } from '../src/migrations'
 import { ideaLinkIntegrityMigration } from '../src/migrations/361-idea-link-integrity'
@@ -36,7 +37,7 @@ afterAll(() => {
 
 describe('createIdeaLink guards (IDE-106)', () => {
   it('refuses a link from an idea to itself', () => {
-    const a = createIdea({ title: 'solo' })
+    const a = createIdea(INSTALL_CONTENT_SCOPE, { title: 'solo' })
     expect(() => createIdeaLink({ fromIdeaId: a.id, toIdeaId: a.id })).toThrow(IdeaLinkError)
     try {
       createIdeaLink({ fromIdeaId: a.id, toIdeaId: a.id })
@@ -47,7 +48,7 @@ describe('createIdeaLink guards (IDE-106)', () => {
   })
 
   it('refuses an endpoint that is not an idea and writes nothing', () => {
-    const a = createIdea({ title: 'real' })
+    const a = createIdea(INSTALL_CONTENT_SCOPE, { title: 'real' })
     for (const [from, to] of [
       [a.id, 987654],
       [987654, a.id],
@@ -64,8 +65,8 @@ describe('createIdeaLink guards (IDE-106)', () => {
   })
 
   it('returns the existing link for the same pair and type, and keeps a different type', () => {
-    const a = createIdea({ title: 'one' })
-    const b = createIdea({ title: 'two' })
+    const a = createIdea(INSTALL_CONTENT_SCOPE, { title: 'one' })
+    const b = createIdea(INSTALL_CONTENT_SCOPE, { title: 'two' })
     const first = createIdeaLink({ fromIdeaId: a.id, toIdeaId: b.id, context: 'because' })
     const again = createIdeaLink({ fromIdeaId: a.id, toIdeaId: b.id, context: 'ignored' })
     expect(again.id).toBe(first.id)
@@ -78,8 +79,8 @@ describe('createIdeaLink guards (IDE-106)', () => {
   })
 
   it('deleting an idea removes its links, so the pair can be linked again', () => {
-    const a = createIdea({ title: 'keep' })
-    const b = createIdea({ title: 'drop' })
+    const a = createIdea(INSTALL_CONTENT_SCOPE, { title: 'keep' })
+    const b = createIdea(INSTALL_CONTENT_SCOPE, { title: 'drop' })
     createIdeaLink({ fromIdeaId: a.id, toIdeaId: b.id })
     expect(deleteIdea(b.id)).toBe(true)
     expect(listIdeaLinks({ ideaId: a.id })).toEqual([])
@@ -88,14 +89,14 @@ describe('createIdeaLink guards (IDE-106)', () => {
 
 describe('idea search covers tags (IDE-112)', () => {
   it('finds an idea by a tag that is in neither its title nor its content', () => {
-    const tagged = createIdea({ title: 'plain title', content: 'plain body', tags: ['spaced-rep'] })
-    createIdea({ title: 'other', content: 'other body', tags: ['unrelated'] })
+    const tagged = createIdea(INSTALL_CONTENT_SCOPE, { title: 'plain title', content: 'plain body', tags: ['spaced-rep'] })
+    createIdea(INSTALL_CONTENT_SCOPE, { title: 'other', content: 'other body', tags: ['unrelated'] })
     const hits = ideaSearch('spaced-rep')
     expect(hits.map((h) => h.id)).toEqual([tagged.id])
   })
 
   it('matches part of a tag, and a quote in a tag does not break the query', () => {
-    const t = createIdea({ title: 'quoted', tags: ['say "hi"'] })
+    const t = createIdea(INSTALL_CONTENT_SCOPE, { title: 'quoted', tags: ['say "hi"'] })
     expect(ideaSearch('say "hi').map((h) => h.id)).toContain(t.id)
     expect(ideaSearch('spaced').length).toBeGreaterThan(0)
   })
@@ -103,8 +104,8 @@ describe('idea search covers tags (IDE-112)', () => {
 
 describe('listPromotedProjects (IDE-121)', () => {
   it('lists a promoted project with its source idea, newest first', () => {
-    const a = createIdea({ title: 'promote me', tags: ['x'] })
-    const b = createIdea({ title: 'and me' })
+    const a = createIdea(INSTALL_CONTENT_SCOPE, { title: 'promote me', tags: ['x'] })
+    const b = createIdea(INSTALL_CONTENT_SCOPE, { title: 'and me' })
     updateIdea(a.id, { promote: true }, { now: new Date('2026-01-01T00:00:00Z') })
     updateIdea(b.id, { promote: true }, { now: new Date('2026-01-02T00:00:00Z') })
     const list = listPromotedProjects({ workspaceId: null })
@@ -119,7 +120,7 @@ describe('listPromotedProjects (IDE-121)', () => {
   })
 
   it('keeps a project whose idea was deleted, with idea null', () => {
-    const a = createIdea({ title: 'ephemeral' })
+    const a = createIdea(INSTALL_CONTENT_SCOPE, { title: 'ephemeral' })
     const { project } = updateIdea(a.id, { promote: true })
     deleteIdea(a.id)
     const row = listPromotedProjects({ workspaceId: null }).find((p) => p.project.id === project!.id)

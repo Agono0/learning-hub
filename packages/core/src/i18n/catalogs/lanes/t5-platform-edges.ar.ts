@@ -25,7 +25,7 @@ export const ar: Record<string, string> = {
   'platform.device.row.windowsFloor': 'أقدم ويندوز مدعوم',
   'platform.device.row.partialInstall': 'تثبيت متوقف',
   'platform.device.row.downgrade': 'الرجوع لنسخة أقدم',
-  'platform.device.row.integrity': 'حزمة معدَّلة',
+  'platform.device.row.integrity': 'عبوة معدَّلة',
   'platform.device.row.loopback': 'مقبس الاقتران',
   'platform.device.row.loopbackConnections': 'اتصالات الاقتران',
   'platform.device.row.pairingToken': 'مقارنة رمز الاقتران',

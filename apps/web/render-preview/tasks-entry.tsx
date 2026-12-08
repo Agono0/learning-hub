@@ -5,7 +5,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import TasksPage from '../app/tasks/page'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
 
@@ -95,12 +95,12 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   return json({})
 }
 
-const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-
 void ensureCatalog(lang).then(() =>
+  // The route this entry stands in for, so the shell highlights it (#8002).
+  setHarnessPathname('/tasks') &&
   createRoot(document.getElementById('root')!).render(
-    <QueryClientProvider client={client}>
+    <LayoutTree>
       <TasksPage />
-    </QueryClientProvider>,
+    </LayoutTree>,
   ),
 )

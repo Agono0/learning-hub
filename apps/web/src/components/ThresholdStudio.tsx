@@ -404,7 +404,7 @@ export function ThresholdStudio() {
                         </div>
 
                         <div className="p-3 rounded-lg bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 space-y-1.5">
-                          <div className="text-11 font-bold uppercase tracking-wider text-status-warning-text dark:text-status-warning-text">
+                          <div className="text-11 font-bold uppercase tracking-wider text-status-warning-text">
                             {t('s4m.threshold.12')}
                           </div>
                           <p className="text-xs text-strong">{probe.perturbedProblem}</p>
@@ -433,8 +433,8 @@ export function ThresholdStudio() {
                               className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                                 isSelected
                                   ? opt.isGenuineIntegration
-                                    ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 text-emerald-950 dark:text-emerald-200 font-medium'
-                                    : 'bg-rose-50 dark:bg-rose-950/40 border-rose-400 text-rose-950 dark:text-rose-200 font-medium'
+                                    ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 text-status-success-text font-medium'
+                                    : 'bg-rose-50 dark:bg-rose-950/40 border-rose-400 text-danger-text font-medium'
                                   : 'bg-(--glass-bg) border-neutral-200 dark:border-(--hub-border) text-secondary hover:border-neutral-300'
                               }`}
                             >
@@ -470,7 +470,7 @@ export function ThresholdStudio() {
           <Panel>
             <div className="mb-4 pb-3 border-b border-neutral-100 dark:border-(--hub-border)">
               <h3 className="text-base font-semibold text-strong flex items-center gap-2">
-                <Compass className="h-4 w-4 text-blue-500" />
+                <Compass className="h-4 w-4 text-status-info-text" />
                 {t('s4m.threshold.31')}
               </h3>
               <p className="text-xs text-secondary mt-0.5">{t('s4m.threshold.32')}</p>
@@ -575,7 +575,7 @@ export function ThresholdStudio() {
                   <ArrowRight className="h-4 w-4 text-secondary rtl:-scale-x-100" />
                   <div>
                     <div className="text-xs text-secondary">{t('s4m.threshold.22')}</div>
-                    <div className="text-lg font-bold text-status-success-text dark:text-status-success-text">
+                    <div className="text-lg font-bold text-status-success-text">
                       {`${formatAppPercent(curriculumBridge.modulatedMastery)}`}
                     </div>
                   </div>

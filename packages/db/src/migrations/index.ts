@@ -497,8 +497,30 @@ import { skillsCatalogKeysMigration } from './782-skills-catalog-keys'
 import { courseStaffGrantsMigration } from './777-course-staff-grants'
 import { readingPrefsPerWorkspaceMigration } from './785-reading-prefs-per-workspace'
 import { commitmentsOwnerMigration } from './793-commitments-owner'
+import { taskItemsWontDoColumnMigration } from './794-task-items-wont-do-column'
+import { cardLearnerStateMigration } from './795-card-learner-state'
+import { cardAttemptImageActorMigration } from './796-card-attempt-image-actor'
+import { invoiceCreditAppliedMigration } from './797-invoice-credit-applied'
+import { promoCodesMigration } from './798-promo-codes'
+import { spendingCapMigration } from './799-spending-cap'
+import { refundRequestsMigration } from './800-refund-requests'
+import { chargeDisputesMigration } from './801-charge-disputes'
+import { priceChangeAnnouncementsMigration } from './802-price-changes'
+import { standingDiscountsMigration } from './803-standing-discounts'
+import { plannerDayStoreLearnerMigration } from './804-planner-day-store-learner'
+import { savedExamPlanLearnerMigration } from './805-saved-exam-plan-learner'
+import { examPlanAcceptLearnerMigration } from './806-exam-plan-accept-learner'
+import { plannedBlockLearnerMigration } from './807-planned-block-learner'
+import { personalActivityOwnerMigration } from './808-personal-activity-owner'
+import { focusPairingsMigration } from './809-focus-pairings'
+import { focusSessionMovesMigration } from './812-focus-session-moves'
+import { xpEventsOwnerMigration } from './813-xp-events-owner'
+import { streaksLearnerMigration } from './814-streaks-learner'
+import { focusSessionMovesPlannedMinutesMigration } from './815-focus-session-moves-planned-minutes'
+import { courseProjectStageProgressMigration } from './811-course-project-stage-progress'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
+import { captureMailAddressOwnerMigration } from './789-capture-mail-address-owner'
 import { revlogWorkspaceBackfillMigration } from './786-revlog-workspace-backfill'
 import { studyDayOwnerMigration } from './787-study-day-owner'
 import { journalTombstoneOwnerKeyMigration } from './790-journal-tombstone-owner-key'
@@ -1260,6 +1282,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // 776: written quotes, on its own table and its own number, taken because 775 is the promotion
   // backfill above (#7636, landed first). Additive and idempotent.
   billingQuotesMigration,
+
+  // 777: a staff seat that names the courses it covers (#7580). One table, no backfill.
+  courseStaffGrantsMigration,
   // Who graded a card, so a member seat's review is its own (#6794). One nullable `actor_id` on
   // `revlog` and on `revlog_undos`, never backfilled: a row written before the column is not
   // attributable and stays NULL. Number 778: this first went up as 774, then 776, and each was
@@ -1268,9 +1293,6 @@ export const MIGRATIONS: readonly Migration[] = [
   // mastery-learner expand that consumes this column, which moved off 777 when the course staff
   // grants took that number. Recorded in docs/migrations/reserved.md.
   revlogActorAttributionMigration,
-
-  // 777: a staff seat that names the courses it covers (#7580). One table, no backfill.
-  courseStaffGrantsMigration,
   // Whose capture it is, and what it should be called. Reserved number 779 (docs/migrations/reserved.md).
   captureOwnerAndTitleMigration,
 
@@ -1300,6 +1322,11 @@ export const MIGRATIONS: readonly Migration[] = [
   // docs/migrations/reserved.md.
   journalEntryOwnerMigration,
 
+  // 784: tracked time says whose it is (#2421). One nullable `workspace_id` and one index on
+  // `task_time_logs`; the backfill copies the task's workspace when `task_items` has that column,
+  // which today it does not. Recorded in docs/migrations/reserved.md.
+  taskTimeLogsWorkspaceMigration,
+
   // 785: the reader's settings belong to a workspace (#7771). `reading_prefs` was keyed on the literal
   // `'default'`, one row for the install, so one seat's font changed the other seat's screen. The key
   // becomes the workspace id, `'local'` for an install with no workspace row, and the existing row
@@ -1313,11 +1340,6 @@ export const MIGRATIONS: readonly Migration[] = [
   // when neither names one. Recorded in docs/migrations/reserved.md.
   revlogWorkspaceBackfillMigration,
 
-  // 784: tracked time says whose it is (#2421). One nullable `workspace_id` and one index on
-  // `task_time_logs`; the backfill copies the task's workspace when `task_items` has that column,
-  // which today it does not. Recorded in docs/migrations/reserved.md.
-  taskTimeLogsWorkspaceMigration,
-
   // 787: whose study day it is (#7803). One nullable `user_id` and the day key split into a partial
   // index per shape, no backfill because a pre-existing day carries nothing that says who wrote it
   // and is shown to nobody rather than attributed by guess. Recorded in docs/migrations/reserved.md.
@@ -1327,6 +1349,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // task's project where the project names one, and left NULL otherwise - the install's own rows,
   // which no member's read matches. Recorded in docs/migrations/reserved.md.
   taskItemsWorkspaceMigration,
+
+  // 789: whose mail an inbound address files for (#7725). One nullable `owner_id`, no backfill, and the
+  // release path reads it rather than the releasing principal. Recorded in docs/migrations/reserved.md.
+  captureMailAddressOwnerMigration,
 
   // 790: a journal tombstone remembers whose day it was (#7775). The once-per-day XP award was keyed
   // on the date alone, so two people on one day shared one award and one person's delete suppressed
@@ -1340,6 +1366,115 @@ export const MIGRATIONS: readonly Migration[] = [
   // NULL owner is the install's own and only a caller with no workspace seat edits it.
   // Recorded in docs/migrations/reserved.md.
   commitmentsOwnerMigration,
+
+  // 794: the "won't do" column says the word it means (#3204). 031 shipped it as `wonthado` and
+  // #7439 fixed the model without the column, so this renames the stored column to `wont_do`. Bytes
+  // are kept, no row is copied, and the legacy JSON read in `taskItemSchema` stays for trash
+  // snapshots written under the old spelling. Recorded in docs/migrations/reserved.md.
+  taskItemsWontDoColumnMigration,
+
+  // 795: one schedule per seat (#6794). `cards` holds the ten FSRS columns for the whole install,
+  // so two seats in a workspace share one memory schedule; 778 made a review row say who graded,
+  // and this is the row that makes the queue per seat. Additive, no backfill: the card's columns
+  // stay the install's own schedule, and the writer seeds a single-seat install's first row from
+  // the card while a multi-seat install's starts new. Recorded in docs/migrations/reserved.md.
+  cardLearnerStateMigration,
+  cardAttemptImageActorMigration,
+
+  // 797: an invoice says how much credit was applied to it (#8083). `decideIssue` computed the
+  // credit and the net due after it, the issue response returned both, and `recordInvoice` stored
+  // neither - so a covered invoice read unpaid at its gross total, took a hand mark for money
+  // nobody owed, and would have carried a payment link for the full gross. One column holding the
+  // fact; net due stays arithmetic at read time so the two cannot disagree. No backfill: a row
+  // issued by a tree that dropped the figure cannot say what it was. Recorded in
+  // docs/migrations/reserved.md.
+  invoiceCreditAppliedMigration,
+
+  // 798: promo codes and their redemptions (spec 15.67). Both tables in one migration because a code
+  // and its redemptions are one schema change - split, a code can exist and not be redeemable. The
+  // columns are the terms `missingIssueTerms` names, redemptions are rows because `canEditCode`
+  // decides what a user may do from them, and a redemption stores the day a free run ends rather
+  // than a duration that drifts. Recorded in docs/migrations/reserved.md.
+  promoCodesMigration,
+
+  // 799: a spending cap per workspace with its per-period alert state (spec 15.51). The cap is its
+  // own row because it covers variable charges and never the plan's renewal; the alert state carries
+  // its period so it invalidates itself without a write on the read path; nothing stores "paused",
+  // because `pausedByCap` derives it and a stored flag would need a second write to undo. Recorded in
+  // docs/migrations/reserved.md.
+  spendingCapMigration,
+
+  // 800: refund requests and their decisions (spec 15.66). One table: the reasons live on the rows
+  // (so "a new reason after a refusal" is read from every reason the invoice carried, not from a
+  // copied array), the idempotency key is unique (so a provider retry cannot refund twice), and
+  // nothing writes `invoices.status` - the refunded state is arithmetic, and that column feeds
+  // `recordPayState`, so a new word there would change two other surfaces. Recorded in
+  // docs/migrations/reserved.md.
+  refundRequestsMigration,
+
+  // 801: disputed charges and how they ended (spec 15.97). One table keyed on the provider's event id,
+  // unique, because only that event opens a dispute and a re-delivered webhook must not open a second
+  // one. The evidence deadline is stored because missing it loses by default; the outcome and the
+  // money stay null while open, since a verdict before the bank's is the clawback the rules refuse.
+  // Nothing writes `invoices.dispute_open`: the disputed mark is read from these rows, because that
+  // column was read by two surfaces and written by nothing. Recorded in docs/migrations/reserved.md.
+  chargeDisputesMigration,
+
+  // 802: price change announcements (spec 15.99). One table holding only what a change states - the two
+  // amounts, the notice days, the cancel URL - and deliberately no current price, no unique key per plan
+  // and no `current` flag, so it cannot become the price book PLN-005 refuses by accretion. The
+  // effective instant and the first affected renewal are computed, not stored. Recorded in
+  // docs/migrations/reserved.md.
+  priceChangeAnnouncementsMigration,
+
+  // 803: standing discounts (spec 15.69). One table holding the terms of a team grant and never the
+  // resulting price - a discount plus a list price is a price, and PLN-005 keeps prices out. No active
+  // flag (active is `ended_at IS NULL` and not past `ends_at`, read when it matters), and
+  // one-at-a-time is the transaction that ends the previous row and inserts the next. Recorded in
+  // docs/migrations/reserved.md.
+  standingDiscountsMigration,
+  plannerDayStoreLearnerMigration,
+  savedExamPlanLearnerMigration,
+  examPlanAcceptLearnerMigration,
+  plannedBlockLearnerMigration,
+  personalActivityOwnerMigration,
+
+  // 809: the pairing between two people (spec 08 file 36, F20). One table holding who invited whom,
+  // who has confirmed, whether it is running and the planned end - and no fourth fact, no stored
+  // expiry and no history, because the frame is fixed at three fields, the window stays one constant
+  // and an end leaves nothing behind. Recorded in docs/migrations/reserved.md.
+  focusPairingsMigration,
+
+  // 811: a project stage's tick state belongs to one learner (#7072). One table keyed on the stage
+  // and the learner, because the stage row is course content rewritten from the course file on every
+  // import, and a learner column there would have the reconcile Map keep one learner's row and the
+  // delete-by-id take the others. Recorded in docs/migrations/reserved.md.
+  courseProjectStageProgressMigration,
+
+  // 812: the session a person moves to their other device (spec 08 file 29, F22). One table holding
+  // the four facts MovedSession carries - elapsed, subject, break rhythm - and no scene, sound or
+  // note, which stay on the device that made them. Keyed on the actor, since both devices in a move
+  // are one person's; the claim instant is what stops a second device taking the same move, and
+  // there is no expiry because the offer stays good. Recorded in docs/migrations/reserved.md.
+  focusSessionMovesMigration,
+
+  // 813: XP belongs to the learner who earned it (#8276). One nullable `owner_id` and the one
+  // install-wide dedupe key split into two, because the old index made a second learner's lesson
+  // completion a silent no-op while the route still answered with the points. No backfill: a row
+  // written before the column is the install's own, and guessing from `meta` would put one person's
+  // points on another's profile. Recorded in docs/migrations/reserved.md.
+  xpEventsOwnerMigration,
+
+  // 814: a streak belongs to a person (#8276's sibling). One nullable `learner_id` on the single-row
+  // `streaks` table and a unique index over the seats, so one member's review day stops advancing
+  // another member's current count and spending their freezes. No backfill: the one existing row is a
+  // blend and nothing on it says whose day advanced it. Recorded in docs/migrations/reserved.md.
+  streaksLearnerMigration,
+
+  // 815: the session's own length travels with a move (F22). One nullable `planned_minutes`, because
+  // the receiving device's draft length made a 25-minute block come back as a 50-minute one. Null only
+  // on a row published before the column; nothing writes null. Recorded in docs/migrations/reserved.md.
+  focusSessionMovesPlannedMinutesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

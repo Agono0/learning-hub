@@ -23,7 +23,7 @@ import {
   type UntestedMaterialRow,
 } from '@learning-hub/core/retrieval'
 import { getDb, type LearningHubDB } from '../client'
-import { LOCAL_WORKSPACE_ID } from './plans-usage'
+import { isInstallScope } from './plans-usage'
 
 /** One panel row: the ranked core facts plus the mining excerpt and deep link. */
 export interface UntestedMaterialItem extends UntestedMaterialRow {
@@ -57,7 +57,7 @@ export function listUntestedMaterial(opts: {
   // Notes have no workspace column of their own: a note belongs to the install, so the notes half
   // of the panel is the install's own workspace's. A tenant workspace sees its own sources and no
   // notes, rather than the install's notes.
-  const includeNotes = opts.workspaceId === LOCAL_WORKSPACE_ID
+  const includeNotes = isInstallScope(opts.workspaceId)
 
   // One UNION over both surfaces; NOT EXISTS keeps it a pure scan of the
   // link-back columns with no join fan-out. `trim` skips whitespace-only

@@ -108,10 +108,20 @@ export const MEMBERS = [
   // a report - scripts/i18n-coverage.mjs exits 1 on a malformed manifest, a missing key in a
   // complete locale, an empty value, a stale key or a placeholder set that differs from English.
   'check:i18n-parity',
+  // #8086: the parser above runs on main only, because this whole list does. The plural ratchet
+  // that a pull request does run reads the values that select on a count, so a select with no
+  // `other` or an Arabic plural with no `zero` was invisible on the merge path. Same parser, same
+  // rules, asked here as its own step so main answers it too.
+  'check:catalog-parse',
   // #6243: parity compares key SETS across locales, so a key bound twice inside one file is
   // present once in the set and invisible to it. This step asks the within-file question.
   'check:i18n-duplicate-keys',
   'check:i18n-coverage',
+  // The per-file English-string ratchet over scripts/i18n-coverage-baseline.json, which AGENTS.md
+  // tells every lane to rewrite. It cannot be called check:i18n-coverage: that name runs
+  // scripts/i18n-coverage.mjs, a different gate (per-locale catalog coverage), so the ratchet ran
+  // nowhere while check:i18n-coverage:test tested the file nothing ran (#8054).
+  'check:i18n-studio-strings',
   'check:i18n-keys-used',
   // The namespace a literal `t('ns.key')` call asks for has to exist somewhere. This gate was
   // warn-only and unnamed here, so a namespace defined nowhere in a catalog read as green; the
@@ -461,6 +471,14 @@ export const MEMBERS = [
   // check:copy-literals resolves its own), and a generator that dies without naming a stale subset
   // is exit 2 rather than the 'every subset is current' it used to print.
   'check:surface-subsets',
+  // A member seat is one line from the guard (`allowMember: true`), and nothing in the suite noticed
+  // when a route took it: this check existed, its cases were in check:tooling, and no npm step and no
+  // workflow ran the check itself. It stayed dark through `3c7a1f7e3`, which converted 71 handlers
+  // and left 60 routes member-serving that no row described - including one baseline row for a route
+  // that had stopped serving members, which certifies the opposite of the truth. It reads the tree
+  // and the committed baseline, needs node and nothing else, and every member route now carries a row
+  // saying how it serves a member.
+  'check:seat-surface',
   // The tree has to build. This runs the same in-memory esbuild bundle as the landing gate
   // (check-land-ready.mjs section 1b): the hub worker's whole import graph, every handler module,
   // writing nothing, about eight seconds, no cache and no network. It is a member so the tree's
@@ -500,6 +518,8 @@ export function selectSteps(args, group = 'members') {
  * a script is in neither list, so a new check cannot be added and forgotten.
  */
 export const NOT_IN_RUNNER = {
+  'check:branch-base':
+    "a pre-PR check by design, and AGENTS.md tells a lane to run it before opening one: it refuses a branch that is behind origin/main, and in CI that is the normal state of every branch whose base has moved since it was cut, so a step here would redden most pull requests for a condition nobody can keep at zero. The branch-versus-main question CI can answer is check:stale-deletions, which runs in the `added` job of pr-checks.yml",
   'check:land-ready':
     'runs on the tree a landing is about to push, from scripts/land.mjs, so it has no runner membership: a runner would check main after the landing, which is a different tree, and the checks it makes reach main through the landing itself',
   'check:identity':
@@ -522,6 +542,10 @@ export const NOT_IN_RUNNER = {
     'reports and baselines, deliberately not a runner member: it compares the nullability the schema declares with the nullability an ALTER TABLE ADD COLUMN gives the same column, and the class is empty at the sha it landed at (49 added columns, all 49 agreeing, no baseline file needed). It exits 1 only on a disagreement, so wiring it into MEMBERS is one line here and one there whenever the merger wants it gating a landing',
   'test:vendor-sqlite-wasm': 'native build tooling test, not a repo guard',
   'test:update-manifest': 'native build tooling test, not a repo guard',
+  'check:seat-surface':
+    'not a member until its baseline is regenerated: the baseline was written at 456d94016 (2026-12-08 03:48) and two member-serving routes were added after it - apps/web/src/server/handlers/auth/seat/route.ts and billing/quotes/route.ts, both allowMember: true - which the 130-entry baseline does not carry, so the gate exits 1 on main today. Wiring it first turns check:members red on the first run. The decision it needs is the two-member case each converted route is meant to carry (docs/design/member-seats.md). Tracked in #8054',
+  'check:merged-content':
+    'needs a GitHub token and a schedule: it reads the newest merged pull requests over the API (--token-file) and asks whether the lines they added are on main. No automated workflow in this tree has both - nightly.yml is manual-only on purpose ("releases are built on request") and ci.yml runs per push on one commit, not an audit of what already merged. Its home is a scheduled audit workflow, which is an owner decision rather than a workflow edit. Tracked in #8054',
 }
 
 const NO_TOOL_OUTPUT = /command not found|: not found|spawn \S+ ENOENT/

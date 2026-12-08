@@ -186,7 +186,9 @@ export function FormFieldsEditor({
   return (
     <section aria-labelledby="fe-title" className="space-y-4">
       <h2 id="fe-title" className="text-lg font-semibold">
-        Fields
+        {/* The same word the fields tab carries. The family is the tab's, because no heading key
+            exists for this editor; the words are the same and the concept is the same list (#8024). */}
+        {tr.t('s4.el.forms.tab.fields')}
       </h2>
       {loadError ? (
         <LoadFailure error={loadError} what="failure.what.this" onRetry={() => void load()} />

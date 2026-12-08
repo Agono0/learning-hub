@@ -49,18 +49,12 @@ import { repoFailure, type KnownCause } from './repo-error'
 import type { Route } from './shared'
 
 /**
- * The causes a league repo states, and the status each answers with (#6599). Everything else - a
- * closed database, a constraint violation, a bug in the repo - is rethrown and answers 500.
+ * The leagues repos name their causes with a `RepoError` code now (#6601), so this route maps no
+ * substrings: `repoFailure` answers a code it knows and rethrows anything else to the 500 path. The
+ * seven entries that used to live here included `'needs'`, which matched any sentence about a
+ * requirement, and `'not found'`, which matched any repo in the file whose message happened to say it.
  */
-const LEAGUE_CAUSES: readonly KnownCause[] = [
-  { match: 'not found', status: 404, code: 'league_not_found' },
-  { match: 'already exists', status: 409, code: 'league_conflict' },
-  { match: 'already complete', status: 409, code: 'league_conflict' },
-  { match: 'is not complete', status: 409, code: 'duel_not_complete' },
-  { match: 'needs', status: 400, code: 'invalid_duel' },
-  { match: 'unknown prompt', status: 400, code: 'invalid_duel' },
-  { match: 'no answerable cards', status: 400, code: 'invalid_deck' },
-]
+const LEAGUE_CAUSES: readonly KnownCause[] = []
 
 // ── Schemas ─────────────────────────────────────────────────────────────────
 

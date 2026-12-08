@@ -5,12 +5,66 @@
  * Wood & Rünger 2016) to shield deep work sessions against distraction,
  * context switches, and attention residue (Leroy 2009).
  */
-import { z } from 'zod'
-
-import { pinVaultSchema } from './pin'
-import { COOLDOWN_SECONDS } from './session'
+import { pinVaultSchema, type PinVault } from './pin'
+import { asFocusLockSchema, COOLDOWN_SECONDS, type FocusLockIssue } from './session'
 
 export { COOLDOWN_SECONDS }
+
+// ─── Validation ────────────────────────────────────────────────────────────
+
+type Validated<T> = { data: T } | { issues: FocusLockIssue[] }
+
+function issue(path: (string | number)[], message: string): Validated<never> {
+  return { issues: [{ path, message }] }
+}
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+/** A whole number inside a closed window. */
+function intBetween(raw: unknown, min: number, max: number, path: string): Validated<number> {
+  if (typeof raw !== 'number' || !Number.isInteger(raw)) return issue([path], 'Expected an integer')
+  if (raw < min || raw > max) {
+    return issue([path], `Expected a number between ${min} and ${max}`)
+  }
+  return { data: raw }
+}
+
+/** A trimmed string inside a length window; the trimmed value is what the caller gets. */
+function trimmedBetween(raw: unknown, min: number, max: number, path: string): Validated<string> {
+  if (typeof raw !== 'string') return issue([path], 'Expected a string')
+  const value = raw.trim()
+  if (value.length < min) return issue([path], `Expected at least ${min} character(s)`)
+  if (value.length > max) return issue([path], `Expected at most ${max} characters`)
+  return { data: value }
+}
+
+/** A trimmed string list with a per-item window and a cap on the list itself. */
+function trimmedList(
+  raw: unknown,
+  itemMin: number,
+  itemMax: number,
+  maxItems: number,
+  path: string,
+): Validated<string[]> {
+  if (!Array.isArray(raw)) return issue([path], 'Expected an array')
+  if (raw.length > maxItems) return issue([path], `Expected at most ${maxItems} items`)
+  const out: string[] = []
+  for (let i = 0; i < raw.length; i += 1) {
+    const item = trimmedBetween(raw[i], itemMin, itemMax, `${path}.${i}`)
+    if ('issues' in item) return item
+    out.push(item.data)
+  }
+  return { data: out }
+}
+
+function optionalStringOrNull(raw: unknown, path: string): Validated<string | null> {
+  if (raw === null) return { data: null }
+  if (typeof raw !== 'string') return issue([path], 'Expected a string or null')
+  return { data: raw }
+}
+
 
 export const DEFAULT_ALLOWED_DOMAINS = [
   'youtube.com',
@@ -299,22 +353,64 @@ export function exitGate(
 
 // ─── Zod Schemas ───────────────────────────────────────────────────────────
 
-export const maxFocusStartSchema = z.object({
-  minutes: z.number().int().min(10).max(240).default(25),
-  allowlistId: z.number().int().positive().optional(),
-  extraDomains: z.array(z.string().trim().min(1).max(255)).max(100).optional(),
-  extraApps: z.array(z.string().trim().min(1).max(100)).max(50).optional(),
-  task: z.string().trim().max(500).optional(),
-  /**
-   * #6251: the pre-session phone-protocol ticks, recorded with the session the same way the
+export interface MaxFocusStartInput {
+  minutes: number
+  allowlistId?: number
+  extraDomains?: string[]
+  extraApps?: string[]
+  task?: string
+  /** #6251: the pre-session phone-protocol ticks, recorded with the session the same way the
    * standard start records them (#2311, `startSessionSchema` in
    * apps/web/src/server/handlers/focus/route.ts). Nothing gates on them: a person can start with
-   * none ticked, and a start that sends none records null.
-   */
-  protocol: z.record(z.string(), z.boolean()).optional(),
-})
+   * none ticked, and a start that sends none records null. */
+  protocol?: Record<string, boolean>
+}
 
-export type MaxFocusStartInput = z.infer<typeof maxFocusStartSchema>
+/**
+ * The start body, checked field by field. Unknown keys are dropped, which is what the schema did:
+ * the handler reads this object and nothing else.
+ */
+export function validateMaxFocusStart(raw: unknown): Validated<MaxFocusStartInput> {
+  if (!isPlainObject(raw)) return issue([], 'Expected an object')
+  const out: MaxFocusStartInput = { minutes: 25 }
+  if (raw.minutes !== undefined) {
+    const minutes = intBetween(raw.minutes, 10, 240, 'minutes')
+    if ('issues' in minutes) return minutes
+    out.minutes = minutes.data
+  }
+  if (raw.allowlistId !== undefined) {
+    const allowlistId = intBetween(raw.allowlistId, 1, Number.MAX_SAFE_INTEGER, 'allowlistId')
+    if ('issues' in allowlistId) return allowlistId
+    out.allowlistId = allowlistId.data
+  }
+  if (raw.extraDomains !== undefined) {
+    const extraDomains = trimmedList(raw.extraDomains, 1, 255, 100, 'extraDomains')
+    if ('issues' in extraDomains) return extraDomains
+    out.extraDomains = extraDomains.data
+  }
+  if (raw.extraApps !== undefined) {
+    const extraApps = trimmedList(raw.extraApps, 1, 100, 50, 'extraApps')
+    if ('issues' in extraApps) return extraApps
+    out.extraApps = extraApps.data
+  }
+  if (raw.task !== undefined) {
+    const task = trimmedBetween(raw.task, 0, 500, 'task')
+    if ('issues' in task) return task
+    out.task = task.data
+  }
+  if (raw.protocol !== undefined) {
+    if (!isPlainObject(raw.protocol)) return issue(['protocol'], 'Expected an object')
+    const protocol: Record<string, boolean> = {}
+    for (const [key, value] of Object.entries(raw.protocol)) {
+      if (typeof value !== 'boolean') return issue(['protocol', key], 'Expected a boolean')
+      protocol[key] = value
+    }
+    out.protocol = protocol
+  }
+  return { data: out }
+}
+
+export const maxFocusStartSchema = asFocusLockSchema(validateMaxFocusStart)
 
 /**
  * Enforcement tier a Max Focus session actually reached (M2-03; mirrors the
@@ -333,64 +429,212 @@ export const FOCUS_TIERS = ['owner', 'accessibility', 'windows-admin', 'windows-
 /** The {@link FOCUS_TIERS} union. */
 export type FocusSessionTier = (typeof FOCUS_TIERS)[number]
 
-export const focusLockStatusSchema = z.object({
-  active: z.boolean(),
-  sessionId: z.number().nullable(),
-  mode: z.enum(['standard', 'max']),
-  endsAt: z.string().nullable(),
-  lockedUntil: z.string().nullable(),
-  exitRequestedAt: z.string().nullable(),
-  exitState: z.enum(['none', 'locked', 'cooldown', 'can_confirm', 'ended']),
-  cooldownRemainingSec: z.number().int().nonnegative(),
-  allowlist: z.object({
-    domains: z.array(z.string()),
-    apps: z.array(z.string()),
-  }),
-  lastHeartbeatAt: z.string().nullable(),
-  task: z.string().nullable(),
+export interface FocusLockStatus {
+  active: boolean
+  sessionId: number | null
+  mode: 'standard' | 'max'
+  endsAt: string | null
+  lockedUntil: string | null
+  exitRequestedAt: string | null
+  exitState: 'none' | 'locked' | 'cooldown' | 'can_confirm' | 'ended'
+  cooldownRemainingSec: number
+  allowlist: { domains: string[]; apps: string[] }
+  lastHeartbeatAt: string | null
+  task: string | null
   /** M2-03: persisted lock phase of the session row (null when no max session). */
-  state: z.enum(['locked', 'cooldown', 'can_confirm', 'ended']).nullable().optional(),
+  state?: 'locked' | 'cooldown' | 'can_confirm' | 'ended' | null
   /** M2-03: enforcement tier reached (null when unknown / no max session). */
-  tier: z.enum(FOCUS_TIERS).nullable().optional(),
+  tier?: FocusSessionTier | null
   /** M2-03: absolute hard-cap timestamp (ISO) past which the session auto-unlocks. */
-  hardCapAt: z.string().nullable().optional(),
-})
+  hardCapAt?: string | null
+}
 
-export type FocusLockStatus = z.infer<typeof focusLockStatusSchema>
+const EXIT_STATES = ['none', 'locked', 'cooldown', 'can_confirm', 'ended'] as const
+const SESSION_STATES = ['locked', 'cooldown', 'can_confirm', 'ended'] as const
 
-export const focusExitActionSchema = z.discriminatedUnion('action', [
-  z.object({
-    action: z.literal('request'),
-  }),
-  z.object({
-    action: z.literal('confirm'),
-    reflection: z
-      .string()
-      .trim()
-      .min(20, 'Reflection must be at least 20 characters before early exit.'),
-    /**
-     * M2-04: the PIN attempt + the device-held vault record to verify it
-     * against. Optional here so older clients still parse; the exit HANDLER
-     * requires both on `confirm` and verifies via {@link verifyPin}.
-     */
-    pin: z.string().max(12).optional(),
-    vault: pinVaultSchema.optional(),
-  }),
-  z.object({
-    action: z.literal('cancel'),
-  }),
-])
+function oneOf<T extends string>(raw: unknown, allowed: readonly T[], path: string): Validated<T> {
+  if (typeof raw !== 'string' || !(allowed as readonly string[]).includes(raw)) {
+    return issue([path], `Expected one of ${allowed.join(', ')}`)
+  }
+  return { data: raw as T }
+}
 
-export type FocusExitAction = z.infer<typeof focusExitActionSchema>
+export function validateFocusLockStatus(raw: unknown): Validated<FocusLockStatus> {
+  if (!isPlainObject(raw)) return issue([], 'Expected an object')
+  if (typeof raw.active !== 'boolean') return issue(['active'], 'Expected a boolean')
+  if (raw.sessionId !== null && (typeof raw.sessionId !== 'number' || !Number.isInteger(raw.sessionId))) {
+    return issue(['sessionId'], 'Expected an integer or null')
+  }
+  const mode = oneOf(raw.mode, ['standard', 'max'] as const, 'mode')
+  if ('issues' in mode) return mode
+  const exitState = oneOf(raw.exitState, EXIT_STATES, 'exitState')
+  if ('issues' in exitState) return exitState
+  if (typeof raw.cooldownRemainingSec !== 'number' || !Number.isInteger(raw.cooldownRemainingSec) || raw.cooldownRemainingSec < 0) {
+    return issue(['cooldownRemainingSec'], 'Expected a non-negative integer')
+  }
+  if (!isPlainObject(raw.allowlist)) return issue(['allowlist'], 'Expected an object')
+  const domains = raw.allowlist.domains
+  const apps = raw.allowlist.apps
+  if (!Array.isArray(domains) || domains.some((d) => typeof d !== 'string')) {
+    return issue(['allowlist', 'domains'], 'Expected an array of strings')
+  }
+  if (!Array.isArray(apps) || apps.some((a) => typeof a !== 'string')) {
+    return issue(['allowlist', 'apps'], 'Expected an array of strings')
+  }
+  const out: FocusLockStatus = {
+    active: raw.active,
+    sessionId: raw.sessionId,
+    mode: mode.data,
+    endsAt: null,
+    lockedUntil: null,
+    exitRequestedAt: null,
+    exitState: exitState.data,
+    cooldownRemainingSec: raw.cooldownRemainingSec,
+    allowlist: { domains: domains as string[], apps: apps as string[] },
+    lastHeartbeatAt: null,
+    task: null,
+  }
+  for (const field of ['endsAt', 'lockedUntil', 'exitRequestedAt', 'lastHeartbeatAt', 'task'] as const) {
+    const parsed = optionalStringOrNull(raw[field], field)
+    if ('issues' in parsed) return parsed
+    out[field] = parsed.data
+  }
+  if (raw.state !== undefined) {
+    if (raw.state === null) out.state = null
+    else {
+      const state = oneOf(raw.state, SESSION_STATES, 'state')
+      if ('issues' in state) return state
+      out.state = state.data
+    }
+  }
+  if (raw.tier !== undefined) {
+    if (raw.tier === null) out.tier = null
+    else {
+      const tier = oneOf(raw.tier, FOCUS_TIERS, 'tier')
+      if ('issues' in tier) return tier
+      out.tier = tier.data
+    }
+  }
+  if (raw.hardCapAt !== undefined) {
+    const parsed = optionalStringOrNull(raw.hardCapAt, 'hardCapAt')
+    if ('issues' in parsed) return parsed
+    out.hardCapAt = parsed.data
+  }
+  return { data: out }
+}
 
-export const focusAllowlistInputSchema = z.object({
-  name: z.string().trim().min(1).max(100),
-  domains: z.array(z.string().trim().min(1).max(255)).default([]),
-  apps: z.array(z.string().trim().min(1).max(100)).default([]),
-  isDefault: z.boolean().default(false),
-})
+export const focusLockStatusSchema = asFocusLockSchema(validateFocusLockStatus)
 
-export type FocusAllowlistInput = z.infer<typeof focusAllowlistInputSchema>
+export type FocusExitAction =
+  | { action: 'request' }
+  | {
+      action: 'confirm'
+      reflection: string
+      /** M2-04: the PIN attempt, verified by the handler against {@link PinVault}. */
+      pin?: string
+      vault?: PinVault
+    }
+  | { action: 'cancel' }
+
+/**
+ * The exit body: which of the three actions, and for `confirm` the reflection and the optional PIN
+ * attempt. The reflection's 20-character floor is the friction the flow is built on, so its message
+ * is the one the reader sees.
+ */
+export function validateFocusExitAction(raw: unknown): Validated<FocusExitAction> {
+  if (!isPlainObject(raw)) return issue([], 'Expected an object')
+  const action = raw.action
+  if (action === 'request') return { data: { action: 'request' } }
+  if (action === 'cancel') return { data: { action: 'cancel' } }
+  if (action !== 'confirm') {
+    return issue(['action'], "Expected 'request', 'confirm' or 'cancel'")
+  }
+  if (typeof raw.reflection !== 'string' || raw.reflection.trim().length < 20) {
+    return issue(
+      ['reflection'],
+      'Reflection must be at least 20 characters before early exit.',
+    )
+  }
+  const out: FocusExitAction = { action: 'confirm', reflection: raw.reflection.trim() }
+  if (raw.pin !== undefined) {
+    if (typeof raw.pin !== 'string' || raw.pin.length > 12) {
+      return issue(['pin'], 'Expected at most 12 characters')
+    }
+    out.pin = raw.pin
+  }
+  if (raw.vault !== undefined) {
+    const vault = pinVaultSchema.safeParse(raw.vault)
+    if (!vault.success) {
+      return { issues: vault.error.issues.map((i) => ({ ...i, path: ['vault', ...i.path] })) }
+    }
+    out.vault = vault.data
+  }
+  return { data: out }
+}
+
+export const focusExitActionSchema = asFocusLockSchema(validateFocusExitAction)
+
+export interface FocusAllowlistInput {
+  name: string
+  domains: string[]
+  apps: string[]
+  isDefault: boolean
+}
+
+/** A new allowlist: the name is required, the two lists and the default flag are not. */
+export function validateFocusAllowlistInput(raw: unknown): Validated<FocusAllowlistInput> {
+  if (!isPlainObject(raw)) return issue([], 'Expected an object')
+  const name = trimmedBetween(raw.name, 1, 100, 'name')
+  if ('issues' in name) return name
+  const out: FocusAllowlistInput = { name: name.data, domains: [], apps: [], isDefault: false }
+  if (raw.domains !== undefined) {
+    const domains = trimmedList(raw.domains, 1, 255, Number.MAX_SAFE_INTEGER, 'domains')
+    if ('issues' in domains) return domains
+    out.domains = domains.data
+  }
+  if (raw.apps !== undefined) {
+    const apps = trimmedList(raw.apps, 1, 100, Number.MAX_SAFE_INTEGER, 'apps')
+    if ('issues' in apps) return apps
+    out.apps = apps.data
+  }
+  if (raw.isDefault !== undefined) {
+    if (typeof raw.isDefault !== 'boolean') return issue(['isDefault'], 'Expected a boolean')
+    out.isDefault = raw.isDefault
+  }
+  return { data: out }
+}
+
+export const focusAllowlistInputSchema = asFocusLockSchema(validateFocusAllowlistInput)
+
+/** A patch to an existing allowlist: every field optional, each one still checked when present. */
+export function validateFocusAllowlistInputPatch(
+  raw: unknown,
+): Validated<Partial<FocusAllowlistInput>> {
+  if (!isPlainObject(raw)) return issue([], 'Expected an object')
+  const out: Partial<FocusAllowlistInput> = {}
+  if (raw.name !== undefined) {
+    const name = trimmedBetween(raw.name, 1, 100, 'name')
+    if ('issues' in name) return name
+    out.name = name.data
+  }
+  if (raw.domains !== undefined) {
+    const domains = trimmedList(raw.domains, 1, 255, Number.MAX_SAFE_INTEGER, 'domains')
+    if ('issues' in domains) return domains
+    out.domains = domains.data
+  }
+  if (raw.apps !== undefined) {
+    const apps = trimmedList(raw.apps, 1, 100, Number.MAX_SAFE_INTEGER, 'apps')
+    if ('issues' in apps) return apps
+    out.apps = apps.data
+  }
+  if (raw.isDefault !== undefined) {
+    if (typeof raw.isDefault !== 'boolean') return issue(['isDefault'], 'Expected a boolean')
+    out.isDefault = raw.isDefault
+  }
+  return { data: out }
+}
+
+export const focusAllowlistInputPatchSchema = asFocusLockSchema(validateFocusAllowlistInputPatch)
 
 // Session state machine (M2-01) — re-exported so hosts consume one entry.
 export * from './session'

@@ -222,7 +222,7 @@ export function ReciprocalTeachingStudio() {
       mission:
         'Generate thought-provoking causal questions targeting central mechanisms rather than superficial facts (King 1999).',
       icon: <HelpCircle className="h-4 w-4" />,
-      color: 'text-blue-500',
+      color: 'text-status-info-text',
     },
     clarifier: {
       title: 'Clarifier (Debugger)',
@@ -479,7 +479,7 @@ export function ReciprocalTeachingStudio() {
                   key={m.id}
                   className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-2"
                 >
-                  <div className="text-xs font-semibold text-danger-text dark:text-danger-text">
+                  <div className="text-xs font-semibold text-danger-text">
                     {t('s4m.reciprocal.misc.misconception', { text: m.misconception })}
                   </div>
                   <div className="text-xs text-secondary">
@@ -488,7 +488,7 @@ export function ReciprocalTeachingStudio() {
                     </span>
                     {m.clarification}
                   </div>
-                  <div className="text-11 text-status-success-text dark:text-status-success-text">
+                  <div className="text-11 text-status-success-text">
                     <span className="font-medium">{t('s4m.reciprocal.misc.evidence')}</span>
                     {m.evidence}
                   </div>
@@ -588,7 +588,7 @@ export function ReciprocalTeachingStudio() {
                     </p>
 
                     {turn.resolvedMisconceptionId && (
-                      <div className="text-11 text-status-success-text dark:text-status-success-text flex items-center gap-1">
+                      <div className="text-11 text-status-success-text flex items-center gap-1">
                         <CheckCircle2 className="h-3 w-3" /> {t('s4m.reciprocal.15')}
                       </div>
                     )}

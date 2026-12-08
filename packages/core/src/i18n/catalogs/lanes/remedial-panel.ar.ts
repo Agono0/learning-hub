@@ -23,5 +23,10 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}',
   'curriculum.remedial.hidden':
     '{hours, plural, zero {يبقى مخفيًا أقل من ساعة.} one {يبقى مخفيًا ساعة أخرى.} two {يبقى مخفيًا ساعتين أخريين.} few {يبقى مخفيًا # ساعات أخرى.} many {يبقى مخفيًا # ساعة أخرى.} other {يبقى مخفيًا # ساعة أخرى.}}',
+  'curriculum.remedial.noPrereqs': 'لا متطلبات مسجلة لهذا المفهوم. أضف الاعتماديات في منشئ الرسم أولًا.',
+  'curriculum.remedial.noMastery': 'لا بيانات إتقان لهذه المتطلبات بعد. الحكم يحتاج بيانات تدريب.',
+  'curriculum.remedial.belowBar': 'إتقان المتطلب "{title}" ({mastery}%) أقل من المطلوب {required}%.',
+  'curriculum.remedial.lapses':
+    'المتطلب "{title}" لديه {count, plural, zero {لا انقطاعات قريبة} one {انقطاع واحد قريب} two {انقطاعان قريبان} few {# انقطاعات قريبة} many {# انقطاعًا قريبًا} other {# انقطاع قريب}}. راجع هذا الأساس قبل المتابعة.',
   'search.tips.heading': 'نصائح البحث — {title}',
 }

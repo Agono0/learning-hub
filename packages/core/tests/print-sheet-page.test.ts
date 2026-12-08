@@ -169,6 +169,17 @@ describe('the direction the sheet runs in', () => {
       'rtl',
     )
   })
+
+  it('keeps Arabic prose right to left when it carries English terms', () => {
+    // Latin outweighs the Arabic here, so a share of the letters turns the sheet around. The first
+    // strong letter of the prose does not.
+    const body = 'شغّل npm run build ثم اكتب git commit -m "fix" قبل أن تدفع إلى main.'
+    expect(pageSheetDirection('الطرفية', body)).toBe('rtl')
+  })
+
+  it('keeps an English page left to right when it quotes Arabic early', () => {
+    expect(pageSheetDirection('Chapter 3', 'The sign reads "مرحبا" above the door.')).toBe('ltr')
+  })
 })
 
 describe('the sheet stylesheet', () => {

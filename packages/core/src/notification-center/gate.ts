@@ -392,8 +392,15 @@ export interface FeedRow {
   channel: NotificationChannelId
   title: string
   at: string
+  /**
+   * Why the item was held, as the code the gate decided with.
+   *
+   * It used to carry a finished English sentence beside this code, built from
+   * `DELIVERY_DECISION_REASON`, and the feed printed the sentence on a page translated around it. The
+   * words are the panel's now: the row crosses the wire with the code, and the surface that shows it
+   * words it in the reader's language. Nothing else read the sentence.
+   */
   decision: DeliveryDecision
-  reason: string
 }
 
 export interface FeedDay {
@@ -430,7 +437,6 @@ export function buildSuppressionFeed(
       title: e.title,
       at: e.createdAt,
       decision: e.decision,
-      reason: DELIVERY_DECISION_REASON[e.decision],
     })
     days.set(key, rows)
   }

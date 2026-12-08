@@ -124,6 +124,15 @@ export const POST = withRoute(async (req: Request) => {
   // course, so it stays an install-level staff action and says so where it is checked.
   // grant and request name their course; the two that name an accommodation take it from the row.
   if ('courseId' in body) requireCourseStanding(actor, body.courseId)
+  // #8272: `grantedBy` and `reviewerId` are the verified caller, never a field. A body that names
+  // another account is refused rather than quietly replaced, which is what `extensions` and `marks`
+  // already do with the same field: a grant or a review attributed to somebody who did not make it is
+  // a record a later reader cannot trust.
+  const namedBy =
+    'grantedBy' in body ? body.grantedBy : 'reviewerId' in body ? body.reviewerId : undefined
+  if (namedBy !== undefined && namedBy !== actor.actorId) {
+    return authorityRefusal('Naming another account as the one acting')
+  }
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },
@@ -139,7 +148,7 @@ export const POST = withRoute(async (req: Request) => {
         factor: body.factor,
         reason: body.reason,
         note: body.note,
-        grantedBy: body.grantedBy,
+        grantedBy: actor.actorId,
       })
       return res.ok ? Response.json({ ok: true, accommodations: res.accommodations }) : fail(res)
     }
@@ -155,7 +164,7 @@ export const POST = withRoute(async (req: Request) => {
       // A review names no course, so there is nothing to scope this to: it is an install-level
       // staff action, and the capability is the right question here (#7580).
       if (!isCourseStaffForAnyCourse(actor)) return authorityRefusal('Deciding an accommodation review')
-      const item = decideReview(body.reviewId, body.decision, body.reviewerId)
+      const item = decideReview(body.reviewId, body.decision, actor.actorId)
       return item
         ? Response.json({ ok: true, item })
         : Response.json({ ok: false, error: 'not_found' }, { status: 404 })

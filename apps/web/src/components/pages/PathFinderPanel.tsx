@@ -96,7 +96,7 @@ export function PathFinderView({
         <p
           dir="auto"
           role="alert"
-          className="text-sm text-rose-600"
+          className="text-sm text-danger-text"
           data-testid="path-finder-error"
         >
           {error}

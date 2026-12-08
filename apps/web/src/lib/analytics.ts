@@ -38,7 +38,7 @@ import { getDeviceIdentity } from '@/lib/device'
 import { readStoredSetting } from '@/lib/settings-store'
 
 /** What `privacy.analytics.mode` may say. Anything unrecognised is the safe reading: off. */
-export type AnalyticsMode = 'on' | 'off'
+type AnalyticsMode = 'on' | 'off'
 
 export function analyticsMode(): AnalyticsMode {
   try {

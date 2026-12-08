@@ -45,7 +45,7 @@ export function EditHintChip({
       data-testid="edit-hint"
       data-overlap={hint.overlap ? 'true' : 'false'}
       title={names}
-      className="ms-2 inline-flex items-center rounded-full border border-amber-300/70 bg-amber-50 px-2 py-0.5 text-xs text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
+      className="ms-2 inline-flex items-center rounded-full border border-amber-300/70 bg-amber-50 px-2 py-0.5 text-xs text-status-warning-text dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
     >
       <span dir="auto">{label}</span>
     </span>

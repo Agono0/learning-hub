@@ -20,7 +20,9 @@ import {
 import {
   SUPPRESSION_RETENTION_DAYS,
   buildSuppressionFeed,
+  type FeedRow,
 } from '@learning-hub/core/notification-center/gate'
+import type { Translator } from '@learning-hub/core/i18n'
 import { Button } from '@/ui'
 import {
   channelDescription,
@@ -102,6 +104,34 @@ export function ChannelDetails({
   )
 }
 
+/**
+ * Why an item was held, in the reader's words. The row carries the decision code; this panel is the
+ * only place that words it.
+ *
+ * Every branch is a literal `t()` call rather than a key built from the code at render: a key
+ * assembled that way is invisible to the surface-catalog generator, and the list would paint the
+ * dotted key name instead of a sentence. `deliver` is here for the type, not the list: the feed skips
+ * delivered items (`buildSuppressionFeed`).
+ */
+function decisionText(decision: FeedRow['decision'], t: Translator['t']): string {
+  switch (decision) {
+    case 'deliver':
+      return t('notifications.extras.why.deliver')
+    case 'suppress_master':
+      return t('notifications.extras.why.suppress_master')
+    case 'suppress_dnd':
+      return t('notifications.extras.why.suppress_dnd')
+    case 'suppress_quiet_hours':
+      return t('notifications.extras.why.suppress_quiet_hours')
+    case 'suppress_channel':
+      return t('notifications.extras.why.suppress_channel')
+    case 'suppress_channel_hours':
+      return t('notifications.extras.why.suppress_channel_hours')
+    case 'suppress_cap':
+      return t('notifications.extras.why.suppress_cap')
+  }
+}
+
 export function SuppressionFeed({
   entries,
   zone,
@@ -134,7 +164,7 @@ export function SuppressionFeed({
                   className="flex flex-wrap items-baseline gap-x-3 py-2 text-sm"
                 >
                   <span className="min-w-0 flex-1 truncate">{r.title}</span>
-                  <span className="text-xs text-tertiary">{r.reason}</span>
+                  <span className="text-xs text-tertiary">{decisionText(r.decision, t)}</span>
                   <time className="text-xs text-tertiary" dateTime={r.at}>
                     {new Date(r.at).toLocaleTimeString(locale, {
                       timeZone: zone,

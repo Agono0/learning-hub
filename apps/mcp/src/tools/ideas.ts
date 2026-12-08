@@ -19,6 +19,7 @@ import {
   getIdea,
   ideaSearch,
   listIdeas,
+  INSTALL_CONTENT_SCOPE,
 } from '@learning-hub/db'
 import {
   evolveIdeas,
@@ -48,7 +49,7 @@ export const ideaTools: RegisteredTool[] = [
       tags: z.array(z.string()).optional(),
     },
     ({ title, content, tags }) => {
-      const idea = createIdea({ title, content: content ?? '', tags: tags ?? [] })
+      const idea = createIdea(INSTALL_CONTENT_SCOPE, { title, content: content ?? '', tags: tags ?? [] })
       return json({ ok: true, idea })
     },
   ),

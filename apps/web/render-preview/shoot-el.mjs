@@ -46,6 +46,9 @@ for (const w of widths)
       await p.waitForTimeout(600)
     }
     const f = path.join(out, `${tag}-${w}-${t}.png`)
+    // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+    // the font load is the right family at the wrong weight, which looks entirely right.
+    await page.evaluate(() => document.fonts.ready)
     await p.locator(sel).nth(idx).screenshot({ path: f })
     console.log(f)
   }

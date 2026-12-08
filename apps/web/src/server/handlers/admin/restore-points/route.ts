@@ -207,8 +207,8 @@ export const POST = withRoute(async (req: Request) => {
   await mkdir(dir, { recursive: true })
 
   if (body.action === 'snapshot') {
-    // A workspace with no page-workspace row makes the page read throw a PageError; as a 404 it
-    // matches the page routes, as an unmapped throw it was a 500 for the owner (#4978).
+    // A workspace with no page-workspace row makes the page read throw a PageError; `pageAction`
+    // answers it as the 404 it is, matching the page routes (#4978, #7941).
     const built = await pageAction(() => buildArchive(body.workspaceId))
     const id = pointId(new Date())
     await writeFile(path.join(dir, `${id}.zip`), built.bytes)

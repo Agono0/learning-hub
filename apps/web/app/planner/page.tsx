@@ -28,12 +28,14 @@ import { conflictMarks } from '@/lib/planner-day-blocks'
 import { apiGet, apiSend } from '@/lib/transport'
 import { formatAppNumber } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { PageHeader } from '@/ui'
+import { PageHeader, Skeleton } from '@/ui'
 // `Tabs` and `TabItem` left the barrel in #6682 / #7518 (they reach @/motion); the kit's own module is
 // the import path.
 import { Tabs, type TabItem } from '@/ui/Tabs'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { useStudyDays } from '@/components/planner/use-study-days'
+import { readResultOf } from '@/lib/read-state'
 import { tabPanelProps } from '@/lib/control-a11y'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -182,10 +184,16 @@ export default function PlannerPage() {
     [busy],
   )
 
-  const { data, isError, error, refetch } = useQuery<PlannerData>({
+  const { data, isPending, isError, error, refetch } = useQuery<PlannerData>({
     queryKey: ['study-plan'],
     queryFn: () => apiGet<PlannerData>('/api/study-plan', { tz: new Date().getTimezoneOffset() }),
   })
+
+  // The ledger seven cards below share (CloseOutCard, CatchUpCard, WorkloadCard, WeekSuggestionsCard,
+  // PlannerDayActions, MonthCard, RebalanceCard). None of them can say it failed: without it they
+  // draw nothing or leave their own reads disabled, so the page says it once, here (#8001).
+  const { ledger } = useStudyDays()
+  const ledgerState = readResultOf(ledger)
 
   // Exam windows: the learner's own list, and today's blocks read against it (AMB-506).
   const [windows, setWindows] = usePlannerWindows()
@@ -358,6 +366,7 @@ export default function PlannerPage() {
     return open ? { id: String(open.id), minutes: open.minutes } : null
   }, [todayBlocks])
   const moveBlockMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'failure.what.plannedBlock'),
     mutationFn: (args: { id: string; date: string }) =>
       apiSend<{ ok: boolean; block: { startMinute: number } }>(
         `/api/planner/blocks/${args.id}`,
@@ -404,6 +413,21 @@ export default function PlannerPage() {
     { key: 'calendars', label: t('pln.page.tab.calendars') },
   ]
 
+  // The day's read is still in flight: a skeleton, not the finished frame. Everything below draws
+  // from `data?.` defaults, so the unfixed frame showed a 06:00-23:00 clock with no blocks, a header
+  // counting 0 and a "plan the week" action - a plausible "your day is clear" for a learner whose day
+  // may already be planned. The ledger beside it already knows how to say a read failed; this says
+  // one is running (#8106).
+  if (isPending) {
+    return (
+      <div className="w-full space-y-4" data-planner-pending="">
+        <Skeleton className="h-9 w-56" />
+        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-40 w-full" />
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-6">
       <MotionSurface id="planner.page">
@@ -427,6 +451,14 @@ export default function PlannerPage() {
           error={error}
           what={t('planner.failure.what')}
           onRetry={() => void refetch()}
+        />
+      )}
+
+      {ledgerState.status === 'failed' && (
+        <LocalizedLoadFailure
+          error={ledgerState.error}
+          what={t('planner.failure.what')}
+          onRetry={() => void ledger.refetch()}
         />
       )}
 

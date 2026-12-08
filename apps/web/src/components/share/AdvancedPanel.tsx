@@ -135,7 +135,7 @@ export function AdvancedPanel() {
           <input
             className="input"
             aria-label={t('l11b.share.handle.aria')}
-            placeholder="Your public handle"
+            placeholder={t('studios.share.handleLabel')}
             value={handle}
             onChange={(e) => setHandle(e.target.value)}
           />

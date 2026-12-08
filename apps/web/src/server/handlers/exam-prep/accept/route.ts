@@ -12,9 +12,10 @@
  *             learner accepts is the plan they were shown.
  *
  * A dry run writes nothing and states how many blocks and minutes the accept would create
- * (rule 7). A second accept is refused with 409 and the date of the plan already accepted
- * (rule 4). Rest days produce no block at all (PLN-319 rule 7). An exam is required: the
- * acceptance is keyed by it, which is what makes a second accept refusable.
+ * (rule 7). A second accept by the same seat is refused with 409 and the date that seat already
+ * accepted (rule 4, #8212: the acceptance is keyed by the exam and the seat, so on a shared exam date
+ * one member's accept no longer refuses another's). Rest days produce no block at all (PLN-319
+ * rule 7). An exam is required: the acceptance is keyed by it.
  */
 import { z } from 'zod'
 import { PREP_DEFAULTS, placeAcceptedBlocks, previewAccept } from '@learning-hub/core/exam-prep'
@@ -25,7 +26,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
 import { requireDeckInCallerScope } from '@/server/deck-scope'
 import { readJson, withRoute } from '@/lib/api'
-import { examInWorkspace, examScope } from '../_shared'
+import { examInWorkspace, examScope, planSeat } from '../_shared'
+import { blockSeat } from '@/server/seat-scope'
 
 export const access = {
   public: false,
@@ -67,7 +69,12 @@ export const POST = withRoute(async (req: Request) => {
   })
   if (!run.ok) return fail(run.status, { error: run.error })
 
-  const accepted = getPlanAcceptance(body.examId, { scope: examScope(principal) })
+  // The caller's own acceptance (#8212): on a shared exam date another member's accept is a separate
+  // act, so it neither refuses this one nor is refused by it.
+  const accepted = getPlanAcceptance(body.examId, {
+    scope: examScope(principal),
+    seat: planSeat(principal),
+  })
   const decision = previewAccept(run.value.plan, {
     examTitle: run.value.title,
     alreadyAcceptedAt: accepted?.acceptedAt ?? null,
@@ -87,7 +94,8 @@ export const POST = withRoute(async (req: Request) => {
   const occupied: Record<string, { startMinute: number; endMinute: number }[]> = {}
   for (const row of listPlannedBlocks(
     { from: dates[0]!, to: dates[dates.length - 1]! },
-    { scope: writeScope(principal) },
+    // The caller's own blocks (#8209): another member's 09:00 does not occupy this seat's day.
+    { scope: writeScope(principal), seat: blockSeat(principal) },
   )) {
     ;(occupied[row.date] ??= []).push({ startMinute: row.startMinute, endMinute: row.endMinute })
   }
@@ -107,13 +115,17 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   const acceptedAt = new Date().toISOString()
-  const result = acceptExamPlan({
-    examId: body.examId,
-    examTitle: run.value.title,
-    acceptedAt,
-    plannedReviews: decision.preview.plannedReviews,
-    blocks: placed,
-  })
+  const result = acceptExamPlan(
+    {
+      examId: body.examId,
+      examTitle: run.value.title,
+      acceptedAt,
+      plannedReviews: decision.preview.plannedReviews,
+      blocks: placed,
+    },
+    // Recorded against the caller's seat (#8212), from the principal and never from the request.
+    { seat: planSeat(principal), workspaceId: writeScope(principal).workspaceId },
+  )
   if (!result.created) {
     return fail(409, {
       reason: 'already-accepted',

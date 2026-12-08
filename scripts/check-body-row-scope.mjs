@@ -40,7 +40,7 @@
  *
  * What it does not do, and the run says so when it matters: it does not judge a call whose callee
  * signature it cannot find (`unjudged`, printed and a failure - a call it cannot resolve is not a
- * pass, and the exit says so), it does not follow an id through a
+ * pass, and the run exits 2 rather than 1), it does not follow an id through a
  * helper of the handler's own, and it does not read a body id that arrives as a query string, a
  * header, or a form field - those are other classes.
  *
@@ -496,7 +496,7 @@ export function baselineBody(pairs, measuredAt, previous, reason) {
     },
     writerGaps: {
       $comment:
-        'Findings that are about the writer, not the route: the handler cannot scope because the row is written with no owner at all. The sentence per pair says what the writer does and what would have to change first, so a reader can check the claim rather than trust it. A pair belongs here only while that sentence is true; when the writer starts recording an owner, the pair becomes fixable and leaves this section.',
+        'Findings that are about the writer, not the route: the handler cannot scope because the row is written with no owner at all. The sentence per pair says what the writer does and what would have to change first, so a reader can check the claim rather than trust it. Each sentence makes two claims - the route cannot scope, and something writes the row with no owner - and they go stale separately: a route that starts passing a scope leaves the second claim true, so the pair stays. A passing comparison therefore means at least one clause still holds, not that the whole sentence does; read the sentence before trusting the entry, and split a pair into one claim each if it is edited.',
       count: Object.keys(writerKept).length,
       pairs: writerKept,
     },
@@ -523,6 +523,19 @@ function baselineAtMergeBase(root, ref) {
   } catch {
     return { sha: mergeBase, baseline: null }
   }
+}
+
+/**
+ * The exit code for a run, from what it measured. Pure, and exported so a test can assert it without
+ * a checkout: `main()` returns 1 from every finding and baseline branch before it reaches here, so
+ * the ordering that matters - a finding is exit 1 even when the same run could not judge other
+ * calls, and only a run with no finding and an unjudged call is the could-not-run - is the whole of
+ * this function. Exit 2 is what `run-checks.mjs:567` reports as COULD-NOT-RUN rather than a pass.
+ */
+export function verdictFor({ findings = 0, unjudged = 0 }) {
+  if (findings > 0) return 1
+  if (unjudged > 0) return 2
+  return 0
 }
 
 function main() {
@@ -682,6 +695,10 @@ function main() {
     console.log('  whose signature carries the workspace')
     return 1
   }
+  // A call this gate could not judge is a could-not-run, not a finding: #7560 settled the same
+  // question for check:row-scope, and the two gates answer one question. Exit 2 is this repo
+  // could-not-run code, which run-checks.mjs reports as COULD-NOT-RUN, so a lane that broke
+  // nothing is not told it broke something and the reds stay readable.
   if (scan.unjudged.length > 0) {
     console.log(
       `  ${scan.unjudged.length} call(s) could not be judged (printed above), and this check cannot answer for them`,
@@ -689,9 +706,9 @@ function main() {
     console.log(
       '  a call whose callee signature cannot be found is not a pass: give the callee a signature this scan can read, or make the call one it can see through',
     )
-    return 1
+    return verdictFor({ unjudged: scan.unjudged.length })
   }
-  return 0
+  return verdictFor({})
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -49,6 +49,11 @@ export const ar: Record<string, string> = {
   'capacity.featureFlags.unavailable': 'لم يُقرأ: تعذّر تحميل حالة المفاتيح.',
   'capacity.featureFlags.storeUnreachable':
     'تعذّرت قراءة مخزن المفاتيح، فهذه ليست قائمة مفاتيح متوقفة - بل قائمة لم يستطع أحد قراءتها. ولم يُحكم بشيء منها.',
+  'capacity.featureFlags.reason.noSnapshot': 'لم تُقرأ أي لقطة بعد، لذا المفتاح متوقف.',
+  'capacity.featureFlags.reason.notInSnapshot': 'المفتاح ليس في اللقطة، لذا هو متوقف.',
+  'capacity.featureFlags.reason.offForEveryone': 'المفتاح متوقف للجميع.',
+  'capacity.featureFlags.reason.onForEveryone': 'المفتاح مفعّل للجميع.',
+  'capacity.featureFlags.reason.rollout': 'هذه المساحة عند {bucket} في طرح بنسبة {percent} بالمئة.',
 
   'outbound.intro':
     'ما يُفحص عنده كل طلب يخرج من التطبيق قبل أن يخرج: أي العناوين يُرفض، وأي الروابط لا يُتبع، ولماذا.',

@@ -222,6 +222,14 @@ describe('held mail', () => {
     expect(kept[0]?.text).toBe('The body that was held.')
     expect(kept[0]?.sourceTitle).toBe('Over the limit')
     expect(db.captureMailRepo.heldItem(id)?.releasedAt).not.toBeNull()
+    // The row stays as the audit record and the message itself lives in the capture, so the two
+    // content columns are cleared and the capture id is recorded where a second press can find it
+    // (#7958).
+    expect(db.captureMailRepo.heldItem(id)?.body).toBe('')
+    expect(db.captureMailRepo.heldItem(id)?.subject).toBe('')
+    expect(db.captureMailRepo.captureIdForMessage('addr-main', '<held-1@example.com>')).toBe(
+      releaseId,
+    )
     const after = await (await get()).json()
     expect(after.heldCount).toBe(0)
     expect(after.held).toHaveLength(0)
@@ -232,6 +240,25 @@ describe('held mail', () => {
     expect(
       db.listAllQuickCaptures(500, true).filter((item) => item.clientId === `mail-release:${id}`),
     ).toHaveLength(1)
+  })
+
+  it('refuses a row released before the capture was recorded, because its body is gone for good', async () => {
+    const id = db.captureMailRepo.hold({
+      addressId: 'addr-main',
+      messageId: '<held-prior-release@example.com>',
+      sender: 'old@example.com',
+      subject: 'Released by an older build',
+      body: 'The body this row used to carry.',
+      byteSize: 2048,
+      reason: 'daily-messages',
+      receivedAt: Date.now(),
+    })
+    // A release that predates this change: the row was marked released and no capture was recorded
+    // on the message row, so there is nothing to answer a second press with.
+    db.captureMailRepo.markHeldReleased(id, Date.now())
+    const res = await post({ action: 'release-held', id })
+    expect(res.status).toBe(409)
+    expect((await res.json()).code).toBe('body_missing')
   })
 
   it('refuses to keep a held message whose body is gone, and leaves the row in place', async () => {

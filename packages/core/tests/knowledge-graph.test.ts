@@ -53,7 +53,13 @@ describe('knowledge graph & prerequisite DAG', () => {
     const check = evaluateRemedialPause('neural-networks', nodes, edges, 0.7)
     expect(check.blocked).toBe(true)
     expect(check.remedialConceptId).toBe('linear-algebra')
-    expect(check.reason).toContain('Linear Algebra')
+    // The producer hands back the facts, not the sentence (#7903).
+    expect(check.blockedBy).toEqual({
+      code: 'masteryBelowBar',
+      prerequisiteTitle: 'Linear Algebra',
+      masteryPercent: 45,
+      requiredPercent: 70,
+    })
   })
 
   it('allows progression when prerequisites are mastered', () => {

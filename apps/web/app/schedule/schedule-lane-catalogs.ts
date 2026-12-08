@@ -16,10 +16,17 @@
  * The imports below mirror the manifest's list one for one; a manifest edit that is not
  * matched here leaves that lane's keys showing as keys on this surface, which is exactly the
  * defect this module exists to remove.
+ *
+ * `s4-english-leftovers` is the one lane registered here that the manifest does not name: this
+ * surface paints none of its keys itself, but `<LoadFailure>` does (its retry label), and the lane
+ * reached this route only through that component's own import. Registering it here makes the
+ * surface pay for a lane it renders, which is what `check:ui-lane-reach` asks for.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 import { en as en_t1_schedule_page } from '@learning-hub/core/i18n/catalogs/lanes/t1-schedule-page'
 
 registerLaneCatalogs({
+  's4-english-leftovers': en_s4_english_leftovers,
   't1-schedule-page': en_t1_schedule_page,
 })

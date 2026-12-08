@@ -818,7 +818,7 @@ export function SelfRegulatedLearningStudio() {
 
             {/* Expert Reflection Prompt Callout */}
             <div className="rounded-xl border border-purple-500/30 bg-purple-500/5 p-4 text-xs space-y-1">
-              <span className="font-bold text-ac-text dark:text-ac-text flex items-center gap-1.5">
+              <span className="font-bold text-ac-text flex items-center gap-1.5">
                 <Brain className="h-4 w-4" />
                 {t('studios.srl.phase3.expert')}
               </span>
@@ -881,7 +881,7 @@ export function SelfRegulatedLearningStudio() {
                 </div>
 
                 <div className="space-y-1">
-                  <span className="font-semibold text-ac-text dark:text-ac-text">
+                  <span className="font-semibold text-ac-text">
                     {t('studios.srl.deck.attribution')}
                   </span>
                   <p className="text-secondary text-11">{card.attributionCalibrationInsight}</p>

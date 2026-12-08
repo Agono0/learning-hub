@@ -21,6 +21,7 @@
 
 import React, { useCallback, useMemo, useRef } from 'react'
 import { animate, motion, useMotionValue, useStillness } from '@/motion'
+import { formatAppClock } from '@/lib/format'
 
 export interface DayBlock {
   id: string
@@ -59,9 +60,6 @@ export function snapToTick(min: number, stepMin: number): number {
   const snapped = Math.round(min / stepMin) * stepMin
   return Math.min(Math.max(snapped, 0), DAY - stepMin)
 }
-
-const pad2 = (n: number) => String(n).padStart(2, '0')
-const clock = (min: number) => `${pad2(Math.floor((min % DAY) / 60))}:${pad2(Math.round(min % 60))}`
 
 export function OneClockDial({
   blocks,
@@ -236,7 +234,7 @@ export function OneClockDial({
       aria-valuemin={0}
       aria-valuemax={DAY - stepMin}
       aria-valuenow={valueMin}
-      aria-valuetext={`${clock(valueMin)}${active ? `, ${active.title}` : ''}`}
+      aria-valuetext={`${formatAppClock(valueMin)}${active ? `, ${active.title}` : ''}`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -287,7 +285,7 @@ export function OneClockDial({
       </motion.div>
 
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1">
-        <div className="text-3xl font-semibold tabular-nums text-strong">{clock(valueMin)}</div>
+        <div className="text-3xl font-semibold tabular-nums text-strong">{formatAppClock(valueMin)}</div>
         <div className="max-w-[60%] truncate text-sm text-faint" dir="auto">
           {active ? active.title : ''}
         </div>

@@ -27,6 +27,12 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 import { BillingTaxPanel } from '@/components/BillingTaxPanel'
 import { BillingRecordsPanel } from '@/components/billing/BillingRecordsPanel'
+import { PromoCodePanel } from '@/components/billing/PromoCodePanel'
+import { SpendingCapPanel } from '@/components/billing/SpendingCapPanel'
+import { RefundRequestPanel } from '@/components/billing/RefundRequestPanel'
+import { DisputePanel } from '@/components/billing/DisputePanel'
+import { PriceChangePanel } from '@/components/billing/PriceChangePanel'
+import { StandingDiscountPanel } from '@/components/billing/StandingDiscountPanel'
 import { BillingSettlePanel } from '@/components/BillingSettlePanel'
 import '@/ui/lane-catalogs/subsets/src-components--l20-billing'
 import '@/ui/lane-catalogs/subsets/src-components--l5s-billing-settle'
@@ -621,6 +627,13 @@ export function BillingScreen() {
       {workspaceId ? (
         <BillingRecordsPanel workspaceId={workspaceId} onReadState={setRecordsFailed} />
       ) : null}
+
+      {workspaceId && summary?.role === 'owner' ? <PromoCodePanel workspaceId={workspaceId} /> : null}
+      {workspaceId && summary?.role === 'owner' ? <SpendingCapPanel workspaceId={workspaceId} /> : null}
+      {workspaceId && summary?.role === 'owner' ? <RefundRequestPanel workspaceId={workspaceId} /> : null}
+      {workspaceId && summary?.role === 'owner' ? <DisputePanel workspaceId={workspaceId} /> : null}
+      {workspaceId && summary?.role === 'owner' ? <PriceChangePanel workspaceId={workspaceId} /> : null}
+      {workspaceId && summary?.role === 'owner' ? <StandingDiscountPanel workspaceId={workspaceId} /> : null}
     </div>
   )
 }

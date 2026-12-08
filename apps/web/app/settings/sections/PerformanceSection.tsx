@@ -81,7 +81,7 @@ export function PerformanceSection() {
               setEmpty(true)
             }}
           >
-            Clear this list
+            {t('s39.offq.dropped.clear')}
           </button>
         </>
       )}

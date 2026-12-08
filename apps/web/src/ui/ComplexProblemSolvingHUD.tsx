@@ -48,16 +48,16 @@ const TIER_DESC_KEYS: Record<CognitiveControlTier, string> = {
 
 const CONTROL_TIER_CONFIG: Record<CognitiveControlTier, { tone: string }> = {
   ballistic_reactive: {
-    tone: 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30',
+    tone: 'bg-rose-500/10 text-danger-text border-rose-500/30',
   },
   symptom_firefighter: {
     tone: 'bg-amber-500/10 text-status-warning-text dark:text-amber-400 border-amber-500/30',
   },
   strategic_coordinator: {
-    tone: 'bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/30',
+ tone: 'bg-sky-500/10 text-status-info-text border-sky-500/30',
   },
   systems_governor: {
-    tone: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30',
+    tone: 'bg-emerald-500/10 text-status-success-text border-emerald-500/30',
   },
 }
 
@@ -175,7 +175,7 @@ export function ComplexProblemSolvingHUD({
         {/* Detected Dörner Pathologies */}
         {evaluation.detectedPathologies.length > 0 && (
           <div className="pt-2 border-t border-neutral-200 dark:border-[var(--hub-border)] space-y-2">
-            <div className="text-xs font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+            <div className="text-xs font-semibold uppercase tracking-wider text-danger-text flex items-center gap-1.5">
               <AlertTriangle className="h-3.5 w-3.5" />
               {t('s54.cps.pathologies')}
             </div>
@@ -187,7 +187,7 @@ export function ComplexProblemSolvingHUD({
                     key={idx}
                     className="p-3 rounded-lg border border-rose-500/30 bg-rose-500/5 space-y-1"
                   >
-                    <div className="flex items-center gap-1.5 font-semibold text-xs text-rose-700 dark:text-rose-400">
+                    <div className="flex items-center gap-1.5 font-semibold text-xs text-danger-text">
                       <Icon className="h-3.5 w-3.5 shrink-0" />
                       {pathology.title}
                     </div>

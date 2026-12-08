@@ -128,6 +128,7 @@ export function FocusScenePanel({
     deviceTime: now,
     clockOverride: clockChoice as ClockFormat,
     workspaceFormat: locale.startsWith('ar') ? 'digital-12' : 'digital-24',
+    locale,
     numerals: numerals === 'arab' ? 'arabic' : 'latin',
     textScale: 1,
     reducedMotion:

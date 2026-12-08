@@ -117,6 +117,10 @@ describe('a member who holds the seat and no capability is refused', () => {
       'POST /api/share/plan/copy',
       () => H.planCopy.POST(member.request('/api/share/plan/copy', { method: 'POST' })),
     ],
+    [
+      'GET /api/planner/reminders',
+      () => H.reminders.GET(member.request(`/api/planner/reminders?workspaceId=${workspaceId}`)),
+    ],
   ]
 
   it.each(cases)('%s answers capability_missing', async (_route, call) => {
@@ -132,10 +136,6 @@ describe('a route that never admits a member refuses the session before any seat
   // the audit says so, but it is what makes the seat alone safe there, so it is pinned.
   const cases: [string, () => Promise<Response>][] = [
     ['GET /api/me/access', () => H.meAccess.GET(member.request('/api/me/access'))],
-    [
-      'GET /api/planner/reminders',
-      () => H.reminders.GET(member.request(`/api/planner/reminders?workspaceId=${workspaceId}`)),
-    ],
     [
       'GET /api/snapshots',
       () => H.snapshots.GET(member.request(`/api/snapshots?workspaceId=${workspaceId}`)),

@@ -336,16 +336,6 @@ export const SETTINGS_REGISTRY = defineRegistry(
       apply: 'live',
     },
     {
-      id: 'appearance.keep-screen-on-while-reading',
-      section: 'appearance',
-      labelKey: 'settings.appearance.keepScreenOn.label',
-      descriptionKey: 'settings.appearance.keepScreenOn.description',
-      type: 'boolean',
-      default: false,
-      scope: 'device',
-      apply: 'live',
-    },
-    {
       id: 'appearance.dark-image-dimming',
       section: 'appearance',
       labelKey: 'settings.appearance.imageDimming.label',

@@ -320,7 +320,7 @@ registerLaneCatalogs({
     "studios.quickhud.checking": "Checking due cards…",
     "studios.quickhud.closeLabel": "Close quick HUD",
     "studios.quickhud.escToClose": "Esc to close",
-    "studios.quickhud.hintFailed": "Embedding failed — try again.,",
+    "studios.quickhud.hintFailed": "Embedding failed — try again.",
     "studios.quickhud.hintNoModel": "Semantic model unavailable on this device — build the index from Settings.",
     "studios.quickhud.noneDue": "No cards due for micro-review right now.",
     "studios.quickhud.pressSpace": "Press Space to reveal answer",

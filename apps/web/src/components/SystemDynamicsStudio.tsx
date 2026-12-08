@@ -169,7 +169,7 @@ export function SystemDynamicsStudio() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded text-11 font-semibold bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30">
+              <span className="px-2 py-0.5 rounded text-11 font-semibold bg-cyan-500/15 text-status-info-text border border-cyan-500/30">
                 Forrester (1968) · Sterman (2000) · Meadows (2008) · Senge (1990)
               </span>
               <span className="text-xs text-tertiary">{t('s4m.systemdynamics.01')}</span>
@@ -205,7 +205,7 @@ export function SystemDynamicsStudio() {
               onClick={() => handleSelectScenario(scenario)}
               className={`cursor-pointer rounded-lg border p-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                 isSelected
-                  ? 'border-cyan-500 bg-cyan-50/40 dark:bg-cyan-950/20 shadow-xs'
+                  ? 'border-cyan-500 bg-cyan-500/10 shadow-xs'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:bg-surface-elevated'
               }`}
             >
@@ -330,7 +330,7 @@ export function SystemDynamicsStudio() {
                       </select>
                     </div>
                     <p className="text-xs text-secondary">{stock.description}</p>
-                    <div className="text-11 font-medium text-cyan-700 dark:text-cyan-400">
+                    <div className="text-11 font-medium text-status-info-text">
                       {t('s4m.systemdynamics.50', { unit: stock.unit, value: stock.initialValue })}
                     </div>
                   </div>
@@ -365,7 +365,7 @@ export function SystemDynamicsStudio() {
                       </select>
                     </div>
                     <p className="text-xs text-secondary">{flow.formulaDescription}</p>
-                    <div className="text-11 font-medium text-emerald-700 dark:text-emerald-400">
+                    <div className="text-11 font-medium text-status-success-text">
                       {t('s4m.systemdynamics.51', { rate: flow.defaultRate, unit: flow.unit })}
                     </div>
                   </div>
@@ -574,7 +574,7 @@ export function SystemDynamicsStudio() {
               <div className="space-y-3 pt-2">
                 <div className="flex items-center justify-between text-xs font-medium text-secondary">
                   <span>{simulationRun.summary}</span>
-                  <span className="font-semibold text-cyan-600 dark:text-cyan-400">
+                  <span className="font-semibold text-status-info-text">
                     {simulationRun.steps.length} Sample Points
                   </span>
                 </div>
@@ -605,7 +605,7 @@ export function SystemDynamicsStudio() {
                                 {Math.round((step.stocks[s.id] ?? 0) * 100) / 100}
                               </td>
                             ))}
-                            <td className="p-2 text-11 font-medium text-cyan-700 dark:text-cyan-400">
+                            <td className="p-2 text-11 font-medium text-status-info-text">
                               {step.dominantLoopId ?? 'None'}
                             </td>
                           </tr>
@@ -675,7 +675,7 @@ export function SystemDynamicsStudio() {
                     className="rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2.5 text-xs space-y-1"
                   >
                     <div className="flex items-center justify-between text-11 font-medium text-tertiary">
-                      <span className="uppercase text-cyan-600 dark:text-cyan-400">
+                      <span className="uppercase text-status-info-text">
                         {card.cardType.replace(/_/g, ' ')}
                       </span>
                       <span>

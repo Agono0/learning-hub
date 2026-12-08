@@ -590,7 +590,7 @@ export function CognitiveLoadStudio() {
                       : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50/20 dark:bg-(--hub-panel-2)/20'
                   }`}
                 >
-                  <span className="font-bold text-emerald-700 dark:text-emerald-400 block mb-1">
+                  <span className="font-bold text-status-success-text block mb-1">
                     {t('studios.clt.q1Title')}
                   </span>
                   <p className="text-11 text-secondary">{t('studios.clt.q1Desc')}</p>
@@ -629,7 +629,7 @@ export function CognitiveLoadStudio() {
                       : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50/20 dark:bg-(--hub-panel-2)/20'
                   }`}
                 >
-                  <span className="font-bold text-rose-700 dark:text-rose-400 block mb-1">
+                  <span className="font-bold text-danger-text block mb-1">
                     {t('studios.clt.q4Title')}
                   </span>
                   <p className="text-11 text-secondary">{t('studios.clt.q4Desc')}</p>
@@ -694,11 +694,11 @@ export function CognitiveLoadStudio() {
                       <span className="font-bold block text-secondary">&lt; 40%</span>
                       <span className="text-secondary">{t('studios.clt.arousalUnder')}</span>
                     </div>
-                    <div className="p-1.5 rounded bg-emerald-100/60 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300">
+                    <div className="p-1.5 rounded bg-emerald-100/60 dark:bg-emerald-950/40 text-status-success-text">
                       <span className="font-bold block">45% - 65%</span>
                       <span>{t('studios.clt.arousalPeak')}</span>
                     </div>
-                    <div className="p-1.5 rounded bg-rose-100/60 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300">
+                    <div className="p-1.5 rounded bg-rose-100/60 dark:bg-rose-950/40 text-danger-text">
                       <span className="font-bold block">&gt; 75%</span>
                       <span>{t('studios.clt.arousalOver')}</span>
                     </div>
@@ -843,7 +843,7 @@ export function CognitiveLoadStudio() {
               {/* Verified Solution Panel */}
               {solutionRevealed && (
                 <div className="p-4 rounded-lg bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-300 dark:border-emerald-800 space-y-2 animate-fade-in">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-status-success-text">
                     <CheckCircle2 className="w-4 h-4" />
                     <span>{t('studios.clt.solutionKey')}</span>
                   </div>
@@ -952,7 +952,7 @@ export function CognitiveLoadStudio() {
                 </p>
                 <div className="grid grid-cols-4 gap-2 pt-2" data-testid="clt-schedule-projection">
                   <div className="rounded border border-rose-200 bg-rose-50 p-2 text-center dark:border-rose-900 dark:bg-rose-950/30">
-                    <span className="block text-10 text-rose-600 dark:text-rose-400 font-semibold">
+                    <span className="block text-10 text-danger-text font-semibold">
                       {t('s4m.cognitiveload.grade.again')}
                     </span>
                     <span className="text-xs font-bold font-mono text-strong">
@@ -964,7 +964,7 @@ export function CognitiveLoadStudio() {
                     </span>
                   </div>
                   <div className="rounded border border-amber-200 bg-amber-50 p-2 text-center dark:border-amber-900 dark:bg-amber-950/30">
-                    <span className="block text-10 text-amber-600 dark:text-amber-400 font-semibold">
+                    <span className="block text-10 text-status-warning-text font-semibold">
                       {t('s4m.cognitiveload.grade.hard')}
                     </span>
                     <span className="text-xs font-bold font-mono text-strong">
@@ -988,7 +988,7 @@ export function CognitiveLoadStudio() {
                     </span>
                   </div>
                   <div className="rounded border border-emerald-200 bg-emerald-50 p-2 text-center dark:border-emerald-900 dark:bg-emerald-950/30">
-                    <span className="block text-10 text-emerald-600 dark:text-emerald-400 font-semibold">
+                    <span className="block text-10 text-status-success-text font-semibold">
                       {t('s4m.cognitiveload.grade.easy')}
                     </span>
                     <span className="text-xs font-bold font-mono text-strong">

@@ -20,7 +20,7 @@ import { executeReview, executeBatchReview, ReviewPayload } from '@learning-hub/
 import { cards } from '@learning-hub/db/schema/01-content'
 import { dayKey } from '@learning-hub/core/streaks'
 import { Grade } from '@learning-hub/core/types'
-import { tzOffsetValueSchema } from '@learning-hub/core/platform-api-envelope'
+import { TZ_OFFSET_MAX, TZ_OFFSET_MIN } from '@learning-hub/core/platform-api-envelope'
 import { sendJson, readJson, readQuery } from '../http'
 import type { Route } from './shared'
 
@@ -37,7 +37,7 @@ const reviewItemSchema = z.object({
   // The server decides when the review happened; the client only says where it is (#5653, #5654).
   // `today` used to be accepted here and a far-future value froze the streak until 2099 and minted
   // a ~4e12 revlog id; the engine now refuses an out-of-window date and no route offers one.
-  tzOffset: tzOffsetValueSchema.optional(),
+  tzOffset: z.number().int().min(TZ_OFFSET_MIN).max(TZ_OFFSET_MAX).optional(),
 })
 
 const reviewBodySchema = reviewItemSchema

@@ -24,6 +24,7 @@ import { outcomeFrom } from '@learning-hub/core/elo'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
+import { inCallerWorkspace } from '@/server/deck-scope'
 import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
 
 /**
@@ -102,16 +103,25 @@ async function buildPlan(exam: { date: string; title: string }, workspaceId: str
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'exam.sit' })
+  const principal = requirePrincipal(req, { capability: 'exam.sit' })
   const body = await readJson(req, examPostSchema)
   const action = body.action
 
   if (action === 'set') {
     if (!body.title?.trim() || !body.date)
       return Response.json({ error: 'title and date required' }, { status: 400 })
+    // The date belongs to the workspace that set it (#8290): every read in this route filters
+    // `inCurriculumWorkspace(examDates.workspaceId, examScope(req))`, and a row written with no
+    // workspace matches none of them - `set` answered with a plan that the next `plan` call then
+    // denied as unset. The write takes the same scope its reads do.
     const [exam] = await db
       .insert(examDates)
-      .values({ title: body.title.trim(), date: body.date, courseId: body.courseId ?? null })
+      .values({
+        title: body.title.trim(),
+        date: body.date,
+        courseId: body.courseId ?? null,
+        workspaceId: examScope(req),
+      })
       .returning()
     return Response.json({ ok: true, exam, plan: await buildPlan(exam, examScope(req)) })
   }
@@ -129,6 +139,11 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (action === 'mock') {
+    // The paper is built from the caller's own pool (#8290, the read #8225 fixed in the simulator):
+    // `exam.sit` says the caller may sit an exam somewhere, never on whose cards, so the unfiltered
+    // read put another workspace's prompts in the paper. The predicate is the deck family's - a
+    // card's workspace is its deck's, and a null one is the install's own content, which only an
+    // unpinned owner reaches.
     const cardRows = await db
       .select()
       .from(cards)
@@ -136,6 +151,7 @@ export const POST = withRoute(async (req: Request) => {
         and(
           eq(cards.suspended, false),
           lte(cards.due, new Date(Date.now() + 365 * 86_400_000).toISOString()),
+          inCallerWorkspace(cards.workspaceId, principal.workspaceId),
         ),
       )
       .limit(120)
@@ -166,7 +182,17 @@ export const POST = withRoute(async (req: Request) => {
     const wantedIds = [...new Set(results.map((r) => r.cardId))]
     const cardsById = new Map<number, typeof cards.$inferSelect>()
     if (wantedIds.length > 0) {
-      const rows = await db.select().from(cards).where(inArray(cards.id, wantedIds))
+      // The paper's cards are the caller's too: a card id from another workspace is treated as one
+      // that does not exist, which the loop below already skips (#8290).
+      const rows = await db
+        .select()
+        .from(cards)
+        .where(
+          and(
+            inArray(cards.id, wantedIds),
+            inCallerWorkspace(cards.workspaceId, principal.workspaceId),
+          ),
+        )
       for (const card of rows) cardsById.set(card.id, card)
     }
     // A card an author suspended while the learner was sitting the paper is withdrawn: it does not
@@ -207,6 +233,9 @@ export const POST = withRoute(async (req: Request) => {
             outcome,
             correct,
             workspaceId: examWorkspaceId,
+            // The learner is the caller (#7072). Without this the row written is the blended one that
+            // belongs to nobody, and every per-learner read of the same skill finds nothing.
+            learnerId: principal.actorId,
           })
           out.push({
             cardId: card.id,

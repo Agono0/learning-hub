@@ -22,7 +22,7 @@ import { usePageTheme, type PageTheme } from '@/lib/use-page-theme'
  * comment. The default is the strongest pair in both modes, because it is the pen most marks are
  * made with.
  */
-export interface InkColour {
+interface InkColour {
   /** Stable key: the label and the values can change, a stored choice refers to this. */
   key: string
   /** What the picker calls it. */
@@ -45,7 +45,7 @@ export const INK_PALETTE: readonly InkColour[] = [
 
 /** A palette key. `string` rather than the literal union, because a stored choice may name
  * a key this build no longer has, and that has to resolve to the default pen, not crash a pad. */
-export type InkKey = string
+type InkKey = string
 
 /** One pen's value for a surface of that theme. An unknown key falls back to the default pen. */
 export function inkValue(key: InkKey, theme: PageTheme): string {

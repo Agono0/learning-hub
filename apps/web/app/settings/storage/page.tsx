@@ -288,7 +288,7 @@ export default function StorageSettingsPage() {
         <div
           className={`panel space-y-1 p-4 text-sm ${
             report.ok
-              ? 'border-green-300 dark:border-green-800'
+              ? 'border-status-success-text'
               : 'border-rose-300 dark:border-rose-800'
           }`}
           role="status"
@@ -307,7 +307,7 @@ export default function StorageSettingsPage() {
             </>
           ) : (
             <>
-              <p role="alert" className="font-medium text-rose-600 dark:text-rose-400">
+              <p role="alert" className="font-medium text-danger-text">
                 {t('settings.packs.importFailed')}
               </p>
               <ul className="list-disc ps-5 text-xs text-tertiary">

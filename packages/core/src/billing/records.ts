@@ -14,6 +14,8 @@
  * stores. Nothing in this file invents a price, a tax rate, a credit balance or a send: a figure the
  * provider owns is passed in and printed as given.
  */
+
+import { deriveInvoicePayState, type InvoicePayState } from './pay-state'
 import {
   DEFAULT_PAD_WIDTH,
   formatInvoiceNumber,
@@ -79,6 +81,8 @@ export interface StoredRecord {
   netMinor: number
   taxMinor: number
   totalMinor: number
+  /** The credit the provider applied to this invoice, in minor units (#8083). */
+  creditAppliedMinor: number
   status: string
   issuedAt: string
   dueAt: string | null
@@ -124,11 +128,14 @@ export interface RecordsInput {
  * recorded; it is not the same fact as a provider charge, and the two are named apart everywhere
  * (IDO-001, PMT-001).
  */
-export function recordPayState(record: StoredRecord): 'paid' | 'hand-settled' | 'unpaid' | 'void' {
-  if (record.status === 'void') return 'void'
-  if (record.paidAt !== null) return 'paid'
-  if (record.status === 'hand-settled') return 'hand-settled'
-  return 'unpaid'
+export function recordPayState(record: StoredRecord): InvoicePayState {
+  return deriveInvoicePayState({
+    kind: record.kind,
+    status: record.status,
+    paidAt: record.paidAt,
+    totalMinor: record.totalMinor,
+    creditAppliedMinor: record.creditAppliedMinor,
+  })
 }
 
 /** The next number for this workspace: per workspace, monotone, continuing across a year rollover. */
@@ -656,7 +663,9 @@ export function todayIn(now: string, timeZone: string): string {
 function archiveState(record: StoredRecord): ArchiveInvoice['state'] {
   const state = recordPayState(record)
   if (state === 'void') return 'void'
-  if (state === 'paid' || state === 'hand-settled') return 'paid'
+  // A covered invoice is closed for money: nothing is owed on it, so it is never `open` in a
+  // manifest whose whole job is to say which invoices still have something outstanding.
+  if (state === 'paid' || state === 'hand-settled' || state === 'credited-zero') return 'paid'
   return 'open'
 }
 

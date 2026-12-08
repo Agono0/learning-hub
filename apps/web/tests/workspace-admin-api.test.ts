@@ -173,6 +173,7 @@ describe('GET /api/workspaces/slug-available (WCR-002)', () => {
 
 describe('the invite round trip (INV-001/002)', () => {
   it('creates, accepts, and refuses a second use (rules 2 and 8)', async () => {
+    const dbm = await import('@learning-hub/db')
     const { workspaceId, ownerId } = await makeWorkspace()
     const created = await H.invites.POST(
       Req(
@@ -194,7 +195,17 @@ describe('the invite round trip (INV-001/002)', () => {
       role: 'editor',
       outcome: 'joined-existing-account',
     })
-    // PRM-021 rule 5: a second accept by the SAME address (two browsers) is idempotent and returns
+    // The row says what happened: the seat was claimed with the link, and no address was verified
+    // against the account (#7820).
+    const acceptedRow = dbm
+      .getDb()
+      .select()
+      .from(dbm.workspaceInvites)
+      .all()
+      .find((r) => r.email === 'new@x.com' && r.workspaceId === workspaceId)!
+    expect(acceptedRow.acceptedBySource).toBe('token')
+    expect(acceptedRow.acceptedByActorId).toBe(asOwner.actorId)
+    // PRM-021 rule 5: a second accept by the SAME account (two browsers) is idempotent and returns
     // the same grant, so it is not a refusal and it adds no seat.
     const again = await H.accept.POST(
       Req(
@@ -208,7 +219,6 @@ describe('the invite round trip (INV-001/002)', () => {
     // caller here is a different ACCOUNT with its own session, and it sends the invited address in
     // the body: the repeat is judged on the account (#7844), so a session is never issued for the
     // row the first acceptor created.
-    const dbm = await import('@learning-hub/db')
     const elsewhere = createWorkspace({
       name: 'Elsewhere',
       slug: `elsewhere-${seq}-${Math.random().toString(36).slice(2, 6)}`,

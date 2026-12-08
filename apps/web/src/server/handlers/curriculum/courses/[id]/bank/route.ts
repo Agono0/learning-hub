@@ -44,7 +44,7 @@ const pinSchema = z.object({
   version: z.number().int().positive().optional(),
 })
 
-function view(courseId: number) {
+function view(courseId: number, actor: Awaited<ReturnType<typeof courseActor>>) {
   const pin = courseBankPin(writeScope(actor.principal), courseId)
   if (!pin) return null
   const bank = getBank(writeScope(actor.principal), pin.bankId)
@@ -67,7 +67,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
   const actor = await courseActor(req, 'content.read')
   if (!id) return notFound('course')
-  const pin = view(id)
+  const pin = view(id, actor)
   if (!pin) return Response.json({ ok: true, pin })
   // Staff see the whole view, and so does a learner enrolled in this course. Anyone else - a member
   // of the workspace who is not on this course - gets the bank and its title, which is what "a
@@ -99,7 +99,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     by: actor.actorId,
   })
   if (!res.ok) throw new ApiError(404, 'Not found', undefined, res.error.code)
-  return Response.json({ ok: true, pin: view(id) })
+  return Response.json({ ok: true, pin: view(id, actor) })
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
@@ -111,5 +111,5 @@ export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
     throw new ApiError(403, 'Course staff only', undefined, 'staff_only')
   }
   unpinCourseBank(writeScope(actor.principal), id)
-  return Response.json({ ok: true, pin: view(id) })
+  return Response.json({ ok: true, pin: view(id, actor) })
 })

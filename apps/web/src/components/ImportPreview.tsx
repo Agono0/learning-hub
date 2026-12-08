@@ -73,7 +73,7 @@ export function ImportPreview({
         </p>
         <p className="mt-1 text-sm font-medium">{headline}</p>
         <p className="text-sm text-secondary">{t('s4.el.preview.newDeck', { name: deckName })}</p>
-        {warning && <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">{warning}</p>}
+        {warning && <p className="mt-1 text-sm text-status-warning-text">{warning}</p>}
 
         {samples.length > 0 && (
           <div className="mt-3">

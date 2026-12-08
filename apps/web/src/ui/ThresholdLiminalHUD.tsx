@@ -49,7 +49,7 @@ export function ThresholdLiminalHUD({
     <MotionSurface id="hud.threshold-liminal" className="panel p-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 dark:border-(--hub-border) pb-3 mb-4">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950/40 text-status-warning-text dark:text-status-warning-text">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950/40 text-status-warning-text">
             <KeyRound className="h-4 w-4" />
           </div>
           <div>
@@ -81,7 +81,7 @@ export function ThresholdLiminalHUD({
               {t('s57.thresholdliminalhud.07')}
             </span>
             <span
-              className={`text-xs font-semibold ${mimicryRiskScore > 30 ? 'text-danger-text dark:text-danger-text' : 'text-status-success-text dark:text-status-success-text'}`}
+              className={`text-xs font-semibold ${mimicryRiskScore > 30 ? 'text-danger-text' : 'text-status-success-text'}`}
             >
               {`${mimicryRiskScore}%`}
             </span>
@@ -103,7 +103,7 @@ export function ThresholdLiminalHUD({
         <div className="panel-inset p-3">
           <div className="flex items-center justify-between mb-1.5">
             <span className="flex items-center gap-1.5 text-xs font-medium text-secondary">
-              <Compass className="h-3.5 w-3.5 text-blue-500" />
+              <Compass className="h-3.5 w-3.5 text-status-info-text" />
               {t('s57.thresholdliminalhud.10')}
             </span>
             <span className="text-xs font-semibold text-strong">{`${oscillationStability}%`}</span>

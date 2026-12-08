@@ -157,7 +157,7 @@ export function SyncDiagnosticsPanel() {
       aria-label={t('s40.diag.syncPanel')}
       data-testid="sync-diagnostics"
     >
-      <SectionHeader title="Sync diagnostics" />
+      <SectionHeader title={t('s40.diag.syncPanel')} />
       <p className="text-secondary text-sm">
         A local report of sync health for support. Counts, timings and error codes only, never your
         content.
@@ -228,7 +228,7 @@ export function SyncDiagnosticsPanel() {
 
               {d.lastPush && (
                 <div className="space-y-1.5" aria-label={t('s40.diag.lastPush')}>
-                  <h3 className="font-medium">Last push</h3>
+                  <h3 className="font-medium">{t('s40.diag.lastPush')}</h3>
                   <Row label="When">
                     <Time iso={d.lastPush.at} />
                   </Row>

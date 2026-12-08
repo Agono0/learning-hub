@@ -207,7 +207,7 @@ export default function ElaborativeInterrogationPage() {
         />
       ) : null}
       {error ? (
-        <p dir="auto" role="alert" className="text-sm text-rose-600">
+        <p dir="auto" role="alert" className="text-sm text-danger-text">
           {error}
         </p>
       ) : null}
@@ -392,7 +392,7 @@ export default function ElaborativeInterrogationPage() {
           </button>
           <button
             type="button"
-            className="ml-2 rounded bg-neutral-900 px-3 py-1.5 text-sm text-white disabled:opacity-50"
+            className="ms-2 rounded bg-neutral-900 px-3 py-1.5 text-sm text-white disabled:opacity-50"
             disabled={busy}
             onClick={() => {
               setBusy(true)

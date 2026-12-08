@@ -209,6 +209,20 @@ describe('GET and POST /api/decks/doctor', () => {
     )
     expect(res.status).not.toBe(403)
   })
+
+  it('answers a rename action that names a different deck than the body', async () => {
+    const H = await import('@/server/handlers/decks/doctor/route')
+    const res = await H.POST(
+      owner.request('/api/decks/doctor', {
+        method: 'POST',
+        json: {
+          deckId: ownDeck,
+          actions: [{ kind: 'rename-deck', deckId: otherDeck, to: 'x', rule: 'r' }],
+        },
+      }),
+    )
+    expect(await refusal(res)).toEqual({ status: 400, code: 'rename_deck_mismatch' })
+  })
 })
 
 /**

@@ -346,10 +346,31 @@ export const plannedBlocks = table(
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
+    /**
+     * The seat whose focus time this is (#8209). NULL is the install's own seat, not a missing value.
+     *
+     * A NULL means "written before 807, so the row cannot say whose it is": on a one-seat install that
+     * is the owner's, on a multi-seat install it is whoever planned it, which the row does not record.
+     * Nothing reads a NULL as a wildcard; it is the install's own week and no member's.
+     */
+    learnerId: text('learner_id'),
   },
   (t) => [
-    uniqueIndex('planned_blocks_date_start_idx').on(t.date, t.startMinute),
-    uniqueIndex('planned_blocks_source_uid_idx').on(t.sourceUid),
+    // One block per slot and one block per imported UID, per seat. Two indexes per rule rather than
+    // one over all three columns, because SQLite treats every NULL as distinct - the split 780, 782,
+    // 783, 787, 804, 805 and 806 use.
+    uniqueIndex('planned_blocks_date_start_idx')
+      .on(t.date, t.startMinute)
+      .where(sql`"learner_id" IS NULL AND "workspace_id" IS NULL`),
+    uniqueIndex('planned_blocks_learner_date_start_uq')
+      .on(t.workspaceId, t.learnerId, t.date, t.startMinute)
+      .where(sql`"learner_id" IS NOT NULL`),
+    uniqueIndex('planned_blocks_source_uid_idx')
+      .on(t.sourceUid)
+      .where(sql`"learner_id" IS NULL AND "workspace_id" IS NULL`),
+    uniqueIndex('planned_blocks_learner_source_uid_uq')
+      .on(t.workspaceId, t.learnerId, t.sourceUid)
+      .where(sql`"learner_id" IS NOT NULL`),
   ],
 )
 export type PlannedBlockRow = typeof plannedBlocks.$inferSelect
@@ -358,7 +379,8 @@ export type PlannedBlockRow = typeof plannedBlocks.$inferSelect
  * Accepted exam plans (migration 351, spec 19.24 PLN-321): one row per exam whose review plan the
  * learner accepted. It is what makes a second accept refusable with the first acceptance's date
  * instead of doubling the week. The blocks themselves live in `planned_blocks` with
- * `source = 'exam-prep'`; this row records only the decision. One row per exam (unique index).
+ * `source = 'exam-prep'`; this row records only the decision. One row per exam per seat (806): the
+ * exam is shared with a workspace, the act of accepting it is one person's.
  */
 export const examPlanAccepts = table(
   'exam_plan_accepts',
@@ -371,15 +393,31 @@ export const examPlanAccepts = table(
     blockCount: integer('block_count').notNull(),
     totalMinutes: integer('total_minutes').notNull(),
     plannedReviews: integer('planned_reviews').notNull(),
+    /**
+     * The seat that accepted (#8212). NULL is the install's own seat, not a missing value: it is the
+     * row every install already has and the only row a one-seat install writes.
+     *
+     * A NULL means "written before 806, so the row cannot say who accepted": on a one-seat install
+     * that is the owner's, on a multi-seat install it is whoever accepted first, which the row does
+     * not record. It is never read as a wildcard, and it does not refuse a member's own accept.
+     */
+    learnerId: text('learner_id'),
   },
-  (t) => [uniqueIndex('exam_plan_accepts_exam_uq').on(t.examId)],
+  (t) => [
+    // One acceptance per exam per seat; two shapes, two indexes, because SQLite treats every NULL as
+    // distinct - the split 780, 782, 783, 787, 804 and 805 use.
+    uniqueIndex('exam_plan_accepts_exam_uq').on(t.examId).where(sql`"learner_id" IS NULL`),
+    uniqueIndex('exam_plan_accepts_learner_uq')
+      .on(t.examId, t.learnerId)
+      .where(sql`"learner_id" IS NOT NULL`),
+  ],
 )
 export type ExamPlanAcceptRow = typeof examPlanAccepts.$inferSelect
 
 /**
  * Saved exam plans (migration 352, spec 19.24 PLN-325): the plan a learner comes back to, with the
- * date it was computed and the assumptions it used. One row per exam, replaced on recompute, so a
- * saved plan is never duplicated. Acceptance lives in `exam_plan_accepts`; the blocks live in
+ * date it was computed and the assumptions it used. One row per exam per seat (805), replaced on
+ * recompute, so a saved plan is never duplicated and one member's regenerate cannot replace another's. Acceptance lives in `exam_plan_accepts`; the blocks live in
  * `planned_blocks` with `source = 'exam-prep'`.
  */
 export const savedExamPlans = table(
@@ -394,8 +432,20 @@ export const savedExamPlans = table(
     assumptionsJson: text('assumptions_json').notNull(),
     /** Set when this saved plan's blocks were accepted (PLN-321). */
     acceptedAt: text('accepted_at'),
+    /**
+     * The seat whose computed answer this is (#8213). NULL is the install's own seat, not a missing
+     * value: it is the row every install already has and the only row a one-seat install writes.
+     */
+    learnerId: text('learner_id'),
   },
-  (t) => [uniqueIndex('saved_exam_plans_exam_uq').on(t.examId)],
+  (t) => [
+    // Two shapes, two indexes: SQLite treats every NULL as distinct, so an index over the pair would
+    // stop constraining the install's own rows - the split 780, 782, 783, 787 and 804 use.
+    uniqueIndex('saved_exam_plans_exam_uq').on(t.examId).where(sql`"learner_id" IS NULL`),
+    uniqueIndex('saved_exam_plans_learner_uq')
+      .on(t.examId, t.learnerId)
+      .where(sql`"learner_id" IS NOT NULL`),
+  ],
 )
 export type SavedExamPlanRow = typeof savedExamPlans.$inferSelect
 
@@ -1384,12 +1434,43 @@ export type WeaknessSnapshotRow = typeof weaknessSnapshots.$inferSelect
  * exact JSON the client already wrote to localStorage, so the move off the device is a read and a
  * write in the same shape.
  */
-export const plannerDayStore = table('planner_day_store', {
-  workspaceId: text('workspace_id'),
-  key: text('key').primaryKey(),
-  value: text('value').notNull(),
-  updatedAt: text('updated_at').notNull(),
-})
+/**
+ * The three planner documents the day surfaces read and write whole (spec 08.05, AMB-501/504/506),
+ * one row per key per seat (#8197).
+ *
+ * The table was keyed on `key` alone, so the whole install held at most three rows and every
+ * workspace and every seat read and wrote the same ones: a write in a second workspace replaced the
+ * first's document, and the `workspace_id` column that would have said whose it was was written by
+ * nothing. `learner_id` is the seat, and the two partial indexes are the two shapes a row can have:
+ *
+ *  - no workspace and no learner: the install's own document, which is the row every install already
+ *    has, because an owner session holds no workspace to name it with;
+ *  - a learner id: one member's own document in their workspace.
+ *
+ * Two indexes rather than one key over all three columns because SQLite treats every NULL as
+ * distinct: a unique index over a nullable column does not constrain two NULLs, so each shape needs
+ * its own - the split 780, 782, 783 and 787 use.
+ */
+export const plannerDayStore = table(
+  'planner_day_store',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
+    /** The seat this document belongs to. NULL is the install's own seat, not a missing value. */
+    learnerId: text('learner_id'),
+    key: text('key').notNull(),
+    value: text('value').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('planner_day_store_own_uq')
+      .on(t.key)
+      .where(sql`"workspace_id" IS NULL AND "learner_id" IS NULL`),
+    uniqueIndex('planner_day_store_learner_uq')
+      .on(t.workspaceId, t.learnerId, t.key)
+      .where(sql`"learner_id" IS NOT NULL`),
+  ],
+)
 
 /**
  * Self-regulated learning sessions (migration 271, spec 46.01 MTC-107). One row per sitting of the SRL
@@ -2052,11 +2133,19 @@ export const invoices = table(
     netMinor: integer('net_minor').notNull().default(0),
     taxMinor: integer('tax_minor').notNull().default(0),
     totalMinor: integer('total_minor').notNull().default(0),
+    /** The credit the provider applied to this invoice, in minor units (#8083). */
+    creditAppliedMinor: integer('credit_applied_minor').notNull().default(0),
     status: text('status').notNull().default('open'),
     issuedAt: text('issued_at').notNull(),
     dueAt: text('due_at'),
     paidAt: text('paid_at'),
     buyerReference: text('buyer_reference'),
+    /**
+     * Kept for rows written before CBK-001 (spec 15.97): nothing writes it now, and the disputed mark
+     * is an open row in `charge_disputes`, which the records list, the year roll-up and the dispute
+     * panel all read. Left in place rather than dropped because a column that always reads false is
+     * harmless, and a migration that removes it is a second change to the same table.
+     */
     disputeOpen: integer('dispute_open', { mode: 'boolean' }).notNull().default(false),
     createdAt: text('created_at').notNull(),
   },
