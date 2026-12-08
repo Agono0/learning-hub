@@ -18,6 +18,8 @@
  * wrong workspace and a caller naming a row that is gone are different mistakes.
  */
 import { ApiError } from '@/lib/api'
+import type { Principal } from '@learning-hub/core/auth/index'
+import { writeScope } from '@/server/write-scope'
 
 /** Refuse a row that names a workspace other than the caller's; a null workspace is the install's. */
 export function requireRowInCallerWorkspace(
@@ -33,4 +35,26 @@ export function requireRowInCallerWorkspace(
       'row_not_in_workspace',
     )
   }
+}
+
+/**
+ * The guard as a route calls it: the row's workspace against the scope the caller's own write would
+ * land in.
+ *
+ * `principal.workspaceId` is the wrong side of the comparison, and #7611 shipped it that way for a
+ * few hours. An owner who created a workspace holds a seat in it but their session is not pinned to
+ * it, so `principal.workspaceId` is null while `writeScope` answers that workspace - which is where
+ * every row the owner writes lands. Comparing against the pin therefore refused the owner their own
+ * goals, habits, quotes, ideas, images and palace entries on any install with a workspace. The scope
+ * that wrote the row is the scope that has to read it.
+ *
+ * The owner is not exempted from the comparison: an owner with no seat writes null rows and reaches
+ * the install's content, and an owner with a seat reaches their workspace's rows and not another
+ * workspace's, which is what the list reads already do.
+ */
+export function requireRowInCallerScope(
+  rowWorkspaceId: string | null | undefined,
+  principal: Principal,
+): void {
+  requireRowInCallerWorkspace(rowWorkspaceId, writeScope(principal).workspaceId)
 }

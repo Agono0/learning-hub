@@ -18,7 +18,7 @@
 import { getImage } from '@learning-hub/db/repos/images'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireRowInCallerWorkspace } from '@/server/row-workspace'
+import { requireRowInCallerScope } from '@/server/row-workspace'
 import { getImageStore } from '@/server/storage'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
@@ -28,7 +28,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   const { id } = await ctx.params
   const row = getImage(Number(id))
   if (!row) return new Response('not found', { status: 404 })
-  requireRowInCallerWorkspace(row.workspaceId, principal.workspaceId)
+  requireRowInCallerScope(row.workspaceId, principal)
   const stored = await getImageStore().get(row.filename)
   if (!stored) return new Response('image file missing', { status: 404 })
   return new Response(new Uint8Array(stored.bytes), {

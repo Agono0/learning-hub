@@ -7,7 +7,7 @@ import { getHabitPlan, habitContextFor, listHabitEntries } from '@learning-hub/d
 import { getHabit } from '@learning-hub/db/repos/habits'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireRowInCallerWorkspace } from '@/server/row-workspace'
+import { requireRowInCallerScope } from '@/server/row-workspace'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
 export const access = { public: false, scope: 'actor', capability: 'habits.read' } as const
@@ -27,7 +27,7 @@ export const GET = withRoute(async (req: Request, { params }: Params) => {
   if (!Number.isInteger(habitId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const habit = getHabit(habitId)
   if (!habit) return Response.json({ error: 'Habit not found' }, { status: 404 })
-  requireRowInCallerWorkspace(habit.workspaceId, principal.workspaceId)
+  requireRowInCallerScope(habit.workspaceId, principal)
 
   const tz = tzOffsetFromQuery(req)
   const today = dayKey(new Date(), tz)

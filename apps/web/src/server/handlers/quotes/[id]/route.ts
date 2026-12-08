@@ -15,7 +15,7 @@ import {
 } from '@learning-hub/db/repos/quotes'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireRowInCallerWorkspace } from '@/server/row-workspace'
+import { requireRowInCallerScope } from '@/server/row-workspace'
 
 export const access = {
   public: false,
@@ -68,7 +68,7 @@ export const PUT = withRoute(async (req: Request, { params }: Params) => {
   const id = await quoteId(params)
   const existing = getQuote(id)
   if (!existing) throw new ApiError(404, 'Quote not found')
-  requireRowInCallerWorkspace(existing.workspaceId, principal.workspaceId)
+  requireRowInCallerScope(existing.workspaceId, principal)
   const body = await readJson(req, putQuoteSchema)
 
   const contentChange =
@@ -102,7 +102,7 @@ export const DELETE = withRoute(async (req: Request, { params }: Params) => {
   const id = await quoteId(params)
   const existing = getQuote(id)
   if (!existing) throw new ApiError(404, 'Quote not found')
-  requireRowInCallerWorkspace(existing.workspaceId, principal.workspaceId)
+  requireRowInCallerScope(existing.workspaceId, principal)
   if (!existing.isUserAdded) {
     throw new ApiError(403, 'Curated quotes cannot be deleted. You can hide them instead.')
   }

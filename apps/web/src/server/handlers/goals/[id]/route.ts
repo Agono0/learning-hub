@@ -4,7 +4,7 @@ import { MAX_IF_THEN_CHARS, validateWoopGoal } from '@learning-hub/core/motivati
 import { deleteGoal, getGoal, updateGoal } from '@learning-hub/db/repos/goals'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireRowInCallerWorkspace } from '@/server/row-workspace'
+import { requireRowInCallerScope } from '@/server/row-workspace'
 
 export const access = {
   public: false,
@@ -36,7 +36,7 @@ export const PATCH = withRoute(async (req: Request, { params }: Params) => {
 
   const existing = getGoal(goalId)
   if (!existing) return Response.json({ error: 'Goal not found' }, { status: 404 })
-  requireRowInCallerWorkspace(existing.workspaceId, principal.workspaceId)
+  requireRowInCallerScope(existing.workspaceId, principal)
 
   const body = await readJson(req, patchGoalSchema)
   // sent-and-empty clears the field (→ null); absent keeps the stored value
@@ -92,7 +92,7 @@ export const DELETE = withRoute(async (req: Request, { params }: Params) => {
   const goalId = Number.parseInt(id, 10)
   if (!Number.isInteger(goalId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const row = getGoal(goalId)
-  if (row) requireRowInCallerWorkspace(row.workspaceId, principal.workspaceId)
+  if (row) requireRowInCallerScope(row.workspaceId, principal)
   deleteGoal(goalId)
   return Response.json({ ok: true })
 })
