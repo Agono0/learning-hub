@@ -50,7 +50,12 @@ const FACES: readonly string[] = [
 function useFontStamp(): void {
   React.useEffect(() => {
     let cancelled = false
-    void document.fonts.ready.then(() => {
+    void document.fonts.ready.then(async () => {
+      if (cancelled) return
+      // `document.fonts.check()` only answers true for a face that has been *fetched*, and a face no
+      // visible text on the page uses is never fetched - so a page in real type stamped its unused
+      // faces as fallback (#8044). Ask for each face by name first, then judge what is there.
+      await Promise.all(FACES.map((face) => document.fonts.load(face).catch(() => [])))
       if (cancelled) return
       const missing = FACES.filter((face) => !document.fonts.check(face))
       document.documentElement.dataset.fonts =
