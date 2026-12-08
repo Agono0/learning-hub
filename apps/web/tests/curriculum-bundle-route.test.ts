@@ -84,7 +84,7 @@ describe('POST /api/curriculum/import/bundle', () => {
     expect(body.report.lessons.added).toBe(2)
     expect(courseBySlug()).toHaveLength(1)
     expect(importRuns()).toHaveLength(1)
-    const run = dbm.listCourseImports({ limit: 5 })[0]!
+    const run = importRuns()[0]!
     expect(run.manifestName).toBe('manifest.json')
     expect(run.lessonCount).toBe(2)
     expect(run.unitCount).toBe(1)
@@ -122,5 +122,42 @@ describe('GET /api/curriculum/import/bundle', () => {
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.imports.length).toBeGreaterThanOrEqual(1)
+  })
+})
+
+describe('the import log belongs to one workspace', () => {
+  it('records the importing member\u2019s workspace and shows the run only there', async () => {
+    const { makeTestMember } = await import('./helpers/member-session')
+    const member = await makeTestMember({ role: 'editor' })
+    const other = await makeTestMember({ role: 'editor' })
+    const memberFiles = files().map((f) =>
+      f.name === 'manifest.json'
+        ? { name: f.name, text: f.text.replace('Intro to Statistics', 'Member Statistics') }
+        : f,
+    )
+    const res = await route.POST(
+      member.request('/api/curriculum/import/bundle', {
+        method: 'POST',
+        json: { files: memberFiles },
+      }),
+    )
+    expect(res.status).toBe(200)
+    expect(((await res.json()) as { ok: boolean }).ok).toBe(true)
+
+    // The course and its run row land in the importing member's workspace, not the install's.
+    const runs = importRuns().filter((run) => run.courseSlug === 'member-statistics')
+    expect(runs).toHaveLength(1)
+    expect(runs[0]!.workspaceId).toBe(member.workspaceId)
+    expect(courseBySlug('member-statistics')[0]!.workspaceId).toBe(member.workspaceId)
+
+    // The member reads their own run; another workspace's member reads none of it.
+    const mine = (await (
+      await route.GET(member.request('/api/curriculum/import/bundle'))
+    ).json()) as { imports: { courseSlug: string }[] }
+    expect(mine.imports.map((run) => run.courseSlug)).toContain('member-statistics')
+    const theirs = (await (
+      await route.GET(other.request('/api/curriculum/import/bundle'))
+    ).json()) as { imports: unknown[] }
+    expect(theirs.imports).toHaveLength(0)
   })
 })
