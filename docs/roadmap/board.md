@@ -29,6 +29,9 @@ This body is the index: every task with its id, title, size and dependencies. Ea
 
 ## Start here: the ten things that are worse than unfinished
 
+> **This ranking predates today's landings and is not a work queue until it is re-ranked.** Every row below was checked against the tree at `b6f0121139` on 2026-12-08 and every one is contradicted: nine are done, and the tenth is moot because its work landed. Do not pick from this table. Pick from the ticked task index, or re-rank a row from the tree before you rank it.
+
+
 Each is a screen or a build telling someone something untrue. They are first because a wrong answer costs more than a missing feature.
 
 | # | what | task |
@@ -45,6 +48,22 @@ Each is a screen or a build telling someone something untrue. They are first bec
 | 10 | The quota branch is 20 commits behind and diverged, so it cannot merge as it stands. | `A1` (automations) |
 - [x] C1 (Start here item 1) — cleared by `eb1308ac` (Dec 4, 02:25 UTC), which removed the duplicate import block from the 18 real files. The 19th file the board named, `lib/local-graph-layout.ts`, was a false positive: a duplicate import inside a worker template string, not code.
 
+
+
+## The ten rows, checked
+
+| # | the row's claim | what the tree says | the line that settles it |
+| --- | --- | --- | --- |
+| 1 | 19 files do not typecheck, one the exam packs screen | Done, and the board already ticked it below the table | tick line "cleared by `eb1308ac`"; `apps/web/app/exam-sim/packs/page.tsx` has 3 imports, no duplicate. `tsc` cannot run here, so this one rests on the commit and the tick |
+| 2 | `check:design-laws` red at `ExamSelfCheck.tsx:72` | Done | `apps/web/src/components/exam-profiles/ExamSelfCheck.tsx:77` reads `border-danger-strong`; no `border-rose-500` in the file |
+| 3 | a held capture is lost on reload; the sheet never says how much room it needed | Contradicted | `apps/web/app/capture/share-target/route.ts:5` holds files in a bounded on-disk handoff container (ten items, 20 MB, oldest dropped first, `:88-118`); `apps/web/src/lib/capture-outbox-idb.ts:2` is the outbox in IndexedDB |
+| 4 | the queue lives in `localStorage` and dies at 5 MB, with no warning | Contradicted | `apps/web/src/lib/capture-outbox-idb.ts:2-8`: one object store keyed by `clientId`, and the old `lh.capture.outbox.v1` value is migrated in and deleted. The storage warning row exists as `storageRow` in `apps/web/src/components/capture/CaptureSettingsPanel.tsx` |
+| 5 | "Keep it" on held mail creates no capture | Contradicted | `apps/web/src/server/handlers/capture/mail/settings/route.ts:13`: `release-held` "becomes a capture and the row is marked released with the capture id" |
+| 6 | the share target is GET with title/text/url only | Contradicted | `apps/web/public/manifest.webmanifest:31-34` declares `"method": "POST"`, `"enctype": "multipart/form-data"`, and `:39` a `files` field accepting `image/*` and more |
+| 7 | `/settings/capture` prints the key as the label, English only | Contradicted | `apps/web/src/components/capture/CaptureSettingsPanel.tsx:8-12` describes that as the state it used to be in ("It used to render the row's own key as the label"), and every row now takes its label from the catalog |
+| 8 | the automation quota's cap fails open when the limit key is missing | Contradicted, it fails closed | `packages/db/src/repos/automation-quota.ts:36-37` returns `{ limit: null, unreadable: true }` for a missing, non-finite or negative limit; `packages/db/src/automation-engine.ts:197` turns that into `limit_unreadable` and records the drop. `workspaceRunQuota` is passed at the dispatch sites, e.g. `handlers/automations/[id]/backfill/route.ts:72` and `handlers/automations/usage/route.ts:44` |
+| 9 | the vault revocation audits zero wraps because no wrap is ever created | Contradicted | `apps/web/src/server/handlers/vault/epoch/route.ts:10-14`: "until it did, `saveWrap` had no caller anywhere in the tree". The POST that records a device wrap now exists, and wraps are listed at `:98` and `:136` |
+| 10 | the quota branch is 20 commits behind and diverged | Moot | the quota code is on main, at the two files row 8 names |
 
 ## What this board corrects
 
