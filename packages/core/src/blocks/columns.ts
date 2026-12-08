@@ -250,3 +250,26 @@ export function setColumnBodyKeepingShape(
   )
   return kept ? next : null
 }
+
+/**
+ * Offset in `source` of body line `line` of column `index`, or null when the column has no such line.
+ *
+ * A click on a block inside a column has to put the caret on that block's own line rather than at the
+ * end of the column list (#4733). The parsed body is dedented and trimmed, so an offset inside it
+ * cannot be used as an offset in the source; the line count is the mapping that survives, because
+ * `parseColumns` and `setColumnBody` keep every blank line where it is.
+ *
+ * The offset points at the line's first non-space character, so a caret placed there sits in the
+ * block rather than in the indentation before it.
+ */
+export function columnBodyLineOffset(source: string, index: number, line: number): number | null {
+  const lines = source.replace(/\r\n?/g, '\n').split('\n')
+  const span = columnBodyLines(lines, index)
+  if (!span || line < 0) return null
+  const at = span.at + 1 + line
+  if (at >= span.stop) return null
+  const text = lines[at]!
+  let offset = 0
+  for (let i = 0; i < at; i += 1) offset += lines[i]!.length + 1
+  return offset + (text.length - text.trimStart().length)
+}
