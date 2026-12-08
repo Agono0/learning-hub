@@ -27,6 +27,7 @@ import { XP_REWARDS } from '@learning-hub/core/xp'
 import { type FrictionTrigger } from '@learning-hub/core/types'
 import { updateStreakInTx } from '../review-service'
 import { getDb, type LearningHubDB } from '../client'
+import { repoError } from '../repo-error'
 import { focusAllowlists, focusBridge, focusSessions, frictionEvents } from '../schema'
 import { withTransaction, type Transaction } from '../transaction'
 import { awardXp } from './xp'
@@ -116,7 +117,7 @@ export function getMaxFocusSessionRow(id: number, database?: DbOrTx): FocusSessi
 /** Internal: require a row, with a clear error for the setters below. */
 function requireSessionRow(id: number, database?: DbOrTx): FocusSessionRow {
   const row = getMaxFocusSessionRow(id, database)
-  if (!row) throw new Error(`Focus session #${id} not found`)
+  if (!row) repoError('session_not_found', `Focus session #${id} not found`)
   return row
 }
 
@@ -190,7 +191,7 @@ export function endMaxFocusSessionByReason(
 
   return withTransaction((tx) => {
     const existing = tx.select().from(focusSessions).where(eq(focusSessions.id, sessionId)).get()
-    if (!existing) throw new Error(`Focus session #${sessionId} not found`)
+    if (!existing) repoError('session_not_found', `Focus session #${sessionId} not found`)
     if (existing.endedAt) return existing
 
     const endedAt = args.endedAt ?? new Date().toISOString()
@@ -556,7 +557,7 @@ export function startMaxFocusSession(
 
     // A lock that expired while the app was closed must not block a new one.
     if (existing && !closeExpiredMaxSession(existing, tx)) {
-      throw new Error(
+      repoError('session_in_progress',
         `Focus session #${existing.id} is already in progress. Complete or exit it before starting Max Focus.`,
       )
     }
@@ -972,7 +973,7 @@ export function finishFocusSession(
 
   return withTransaction((tx) => {
     const existing = tx.select().from(focusSessions).where(eq(focusSessions.id, sessionId)).get()
-    if (!existing) throw new Error(`Focus session #${sessionId} not found`)
+    if (!existing) repoError('session_not_found', `Focus session #${sessionId} not found`)
     if (existing.endedAt) return { session: existing, xpAwarded: 0 }
 
     const now = opts.now ?? new Date()
@@ -1011,7 +1012,7 @@ export function abandonFocusSession(
 
   return withTransaction((tx) => {
     const existing = tx.select().from(focusSessions).where(eq(focusSessions.id, sessionId)).get()
-    if (!existing) throw new Error(`Focus session #${sessionId} not found`)
+    if (!existing) repoError('session_not_found', `Focus session #${sessionId} not found`)
     if (existing.endedAt) return existing
 
     const now = opts.now ?? new Date()
