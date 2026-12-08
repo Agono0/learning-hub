@@ -43,6 +43,7 @@
     "check:i18n-coverage": "tsx scripts/i18n-coverage.mjs",
     "check:branch-base": "node scripts/check-branch-base.mjs",
     "check:i18n-coverage:test": "node --test scripts/check-i18n-coverage.test.mjs",
+    "check:i18n-studio-strings": "node scripts/check-i18n-coverage.mjs",
     "check:unrun-tests": "node scripts/check-unrun-tests.mjs",
     "check:seat-surface": "node scripts/check-seat-surface.mjs",
     "check:merged-content": "node scripts/check-merged-content.mjs",
