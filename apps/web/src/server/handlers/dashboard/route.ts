@@ -44,6 +44,7 @@ import { dayKey, isWeekend } from '@learning-hub/core/streaks'
 import { guardSection } from '@learning-hub/core/agenda'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 /** One unfinished thing the dashboard invites the learner back to. */
 export interface OpenLoop {
@@ -123,7 +124,7 @@ function isFreshStartMoment(d: Date): boolean {
 
 /** GET /api/dashboard */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const now = new Date()
   const today = dayKey(now)
   // Journal rows are keyed by the learner's LOCAL day (the page writes `date` from its own
@@ -132,12 +133,15 @@ export const GET = withRoute(async (req: Request) => {
   // wrote their entry to go and log a small win (JRA-202). Everything else on this payload
   // stays on the UTC key it has always used.
   const journalToday = dayKey(now, tzOffsetFromQuery(req))
+  // The caller's workspace (#7089): the dashboard's counters are counts of rows somebody owns, and
+  // every one of them was counting the whole install.
+  const scope = writeScope(principal)
   // Each section is read on its own (AGD-113): one failure is named in
   // `degraded` and its rows are left out, instead of failing the whole page.
   const failed: string[] = []
 
   // Shared stats repo: the same aggregations MCP/CLI/the headless server serve.
-  const dueCount = await guardSection('reviews', () => getDueCardCount({ now }), 0, failed)
+  const dueCount = await guardSection('reviews', () => getDueCardCount({ now, scope }), 0, failed)
   const streakRow = await guardSection('streak', () => getStreakRow({ now }), null, failed)
   const { total: xpTotal, today: xpToday } = await guardSection(
     'xp',
@@ -251,7 +255,7 @@ export const GET = withRoute(async (req: Request) => {
   // ADR 0004) over the same UTC day key the agenda and XP totals use.
   const reviewsToday = await guardSection(
     'reviewsToday',
-    () => getTodayReviewTallies({ now }).reviews,
+    () => getTodayReviewTallies({ now, scope }).reviews,
     0,
     failed,
   )
