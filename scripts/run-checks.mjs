@@ -352,6 +352,28 @@ export const BUILD = ['web:tauri']
 export const GROUPS = { members: MEMBERS, build: BUILD }
 
 /**
+ * Which steps an invocation runs. A member named positionally selects it, because that is what
+ * everyone types and what this wrapper used to ignore: `node scripts/run-checks.mjs check:parses`
+ * ran all 134 steps, and in a call that caps at 120 seconds that reads as a mystery rather than a
+ * defect. A name that is not in the group is refused rather than dropped, so a typo cannot run the
+ * whole sweep either.
+ */
+export function selectSteps(args, group = 'members') {
+  const members = GROUPS[group] ?? []
+  const takesValue = new Set(['--root', '--json', '--group', '--only'])
+  const positional = args.filter((a, i) => !a.startsWith('-') && !takesValue.has(args[i - 1]))
+  const onlyIndex = args.indexOf('--only')
+  const only = onlyIndex >= 0 ? (args[onlyIndex + 1] ?? '').split(',').filter(Boolean) : []
+  const requested = [...positional, ...only]
+  if (!requested.length) return members
+  const unknown = requested.filter((name) => !members.includes(name))
+  if (unknown.length) {
+    throw new Error(`unknown step ${unknown.join(', ')}; --list prints the ${group} group`)
+  }
+  return members.filter((name) => requested.includes(name))
+}
+
+/**
  * check:/test: scripts deliberately outside both groups, with the reason. A guard test fails when
  * a script is in neither list, so a new check cannot be added and forgotten.
  */
@@ -575,8 +597,13 @@ async function main() {
     console.error(`unknown group ${group}; groups: ${Object.keys(GROUPS).join(', ')}`)
     process.exit(2)
   }
-  const only = opt('--only')?.split(',')
-  const steps = only ?? GROUPS[group]
+  let steps
+  try {
+    steps = selectSteps(args, group)
+  } catch (err) {
+    console.error(err.message)
+    process.exit(2)
+  }
   if (args.includes('--list')) {
     console.log(steps.join('\n'))
     return
