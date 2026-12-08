@@ -50,7 +50,11 @@ export const POST = withRoute(async (req: Request) => {
   const userId = worldUserId(principal)
   const body = await readJson(req, verifyReviewSchema)
 
-  const review = resolvePayableReview(body.revlogId, body.cardId, userId)
+  // The review is the caller's: its workspace comes from the card's deck, and the install's own
+  // (null) pool is admitted rather than treated as another tenant (#2421).
+  const review = resolvePayableReview(body.revlogId, body.cardId, userId, Date.now(), {
+    workspaceId: principal.workspaceId,
+  })
   if (!review.ok) {
     return Response.json({
       ok: true,
