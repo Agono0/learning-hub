@@ -375,6 +375,13 @@ is absent.
     in one afternoon before anyone saw it. A landing that bypasses `scripts/land.mjs` skips every guard the
     door has, not only the trailers - so the rule is not "do not self-merge", it is "every landing goes through
     the door".
+    When the door's artefact line names a **package** rather than a loader - `prettier`, `drizzle-orm` - the
+    generators that import it did not run, and the landing is **unverified** for what they write: the surface
+    manifests, the lane catalogs, the enforcement wiring and the schema snapshot. Unverified is not the same as
+    skipped by absence, and it is not a pass. A pull request touching one of those artefacts either lands from a
+    box that has the package, or its author runs the check and quotes the rc in the body. Measured on
+    2026-12-08 at 15:18, after the door learned the loader rungs: four of the ten generators name a package on a
+    bare box, with two loaders tried and named first.
     Build the merge payload as a file and check it before the call: the billing lane's payload is assembled in
     Python and refuses a message carrying any of those three trailers, which is why its eleven landings are
     clean. A check that fails at send time beats discipline at compose time - the same fix as the zero-byte
