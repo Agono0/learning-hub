@@ -132,7 +132,6 @@ export const INLINE_COPY_SOURCES: readonly InlineCopySource[] = [
   { path: 'src/components/course-authoring/DuplicateDismissals.tsx', count: 2 },
   { path: 'src/components/course-authoring/helpers.tsx', count: 3 },
   { path: 'src/components/course-authoring/panels.tsx', count: 12 },
-  { path: 'src/components/course-path/CoursePathStudio.tsx', count: 25 },
   { path: 'src/components/CoveragePaceCard.tsx', count: 1 },
   { path: 'src/components/DeckDoctorSheet.tsx', count: 8 },
   { path: 'src/components/diagnostics/TranslationLintReport.tsx', count: 1 },
