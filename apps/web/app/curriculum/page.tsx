@@ -27,7 +27,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import Link from 'next/link'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
-import { useAppFormatters } from '@/lib/format'
+import { formatAppPercent, useAppFormatters } from '@/lib/format'
 import { skillGraphLocale, skillGraphText } from '@/lib/skill-graph-copy'
 import { Badge, PageHeader, Skeleton, useToast } from '@/ui'
 import { MotionSurface } from '@/motion'
@@ -758,7 +758,7 @@ export default function CurriculumPage() {
                     </div>
                     <div className="mt-1 flex flex-wrap justify-between gap-x-2 text-xs text-tertiary">
                       <span className="whitespace-nowrap">
-                        {s.masteryLabel} · {Math.round(s.pKnown * 100)}%
+                        {s.masteryLabel} · {formatAppPercent(s.pKnown)}
                       </span>
                       <span className="whitespace-nowrap">
                         {t.t('cls.mock.eloN', { n: Math.round(s.elo) })}
