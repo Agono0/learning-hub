@@ -167,7 +167,6 @@ import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { GlassPanel } from '@/components/ui/glass-panel'
-import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import './settings-lane-catalogs'
 
 const PROVIDERS: {
