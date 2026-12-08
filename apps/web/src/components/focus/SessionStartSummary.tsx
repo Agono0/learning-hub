@@ -66,16 +66,18 @@ export function SessionStartSummary({
 
   // The rule states the shape of the break line; the catalog states its words.
   const breakShape = breakRhythmText(draft.breakIntervalMin, draft.breakLengthMin)
+  // Two counted numbers, so both go through the catalog's plural block rather than being pasted
+  // into a sentence: Arabic wants دقائق for 3-10 and دقيقة for 11 and up, and a fixed word is wrong
+  // for half the settings a person can choose.
   const breakText =
     breakShape === 'No breaks'
       ? t('focus.summary.breaksOff')
-      : t('focus.summary.breakRhythm', {
-          interval: String(draft.breakIntervalMin),
-          length:
-            draft.breakLengthMin === null
-              ? t('focus.summary.breakOpen')
-              : String(draft.breakLengthMin),
-        })
+      : draft.breakLengthMin === null
+        ? t('focus.summary.breakOpenRhythm', { interval: draft.breakIntervalMin })
+        : t('focus.summary.breakRhythm', {
+            interval: draft.breakIntervalMin,
+            length: draft.breakLengthMin,
+          })
 
   const rows: Record<SummaryLineId, ReactNode> = {
     length: (

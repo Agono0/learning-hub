@@ -9,8 +9,7 @@
  * spread hides the collision, which is exactly the defect the test exists to catch.
  */
 export const LEGACY_EN: Record<string, string> = {
-  'common.refresh-failed':
-    'The list could not be refreshed, so it may be out of date.',
+  'common.refresh-failed': 'The list could not be refreshed, so it may be out of date.',
   'database.timeline.title': 'Timeline',
   'database.timeline.property': 'Timeline date property',
   'database.timeline.choose': 'Choose',
@@ -267,6 +266,7 @@ export const LEGACY_EN: Record<string, string> = {
   'focus.summary.breaks': 'Breaks',
   'focus.summary.breaksOff': 'no breaks',
   'focus.summary.breakRhythm': 'every {interval} min, {length} min breaks',
+  'focus.summary.breakOpenRhythm': 'a break every {interval} min, open ended',
   'focus.summary.breakOpen': 'open ended',
   'focus.summary.breakInterval': 'Break interval',
   'focus.summary.breakLength': 'Break length',
@@ -1212,7 +1212,8 @@ export const LEGACY_EN: Record<string, string> = {
   'hotkeys.copyMarkdown': 'Copy as Markdown',
   'hotkeys.copied': 'Copied.',
   'clipboard.copyFailed': 'Could not copy. Select the text and copy it by hand.',
-  'storage.writeFailed': 'This device could not store that, so nothing was saved. Free some space or allow storage, then try again.',
+  'storage.writeFailed':
+    'This device could not store that, so nothing was saved. Free some space or allow storage, then try again.',
   'hotkeys.sheetTitle': 'Learning Hub hotkeys',
   'editor.core.placeholder': 'Start writing. Type / for blocks, [[ to link a page.',
   'editor.core.task.toggle': 'Toggle task',
@@ -1336,8 +1337,7 @@ export const LEGACY_EN: Record<string, string> = {
   'notes.tags.renameTo': 'New tag name',
   'notes.tags.renameGo': 'Rename tag',
   'notes.tags.renamed': 'Tag renamed in your notes.',
-  'notes.tags.renamedMerged':
-    'Tag renamed in your notes, and the two tags are now one.',
+  'notes.tags.renamedMerged': 'Tag renamed in your notes, and the two tags are now one.',
   'notes.tags.renameLocked': 'Locked notes were left as they are.',
   'notes.search.save': 'Save this search',
   'notes.search.saveName': 'Name for this search',
@@ -1359,7 +1359,8 @@ export const LEGACY_EN: Record<string, string> = {
   'editor.render.bookmark.plain': 'No preview available. This card links to the address.',
   'editor.render.card.field': 'Web address',
   'editor.render.card.submit': 'Add',
-  'editor.render.card.invalid': 'That address cannot be used. Enter a web address that starts with http or https.',
+  'editor.render.card.invalid':
+    'That address cannot be used. Enter a web address that starts with http or https.',
   'editor.render.card.empty': 'No address yet.',
   'editor.render.embed.empty': 'No address yet.',
   'editor.render.embed.field': 'Address to embed',
