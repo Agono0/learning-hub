@@ -18,14 +18,11 @@ import {
   type MetacognitiveCalibrationProfile,
 } from '@learning-hub/core/metacognition'
 
+import { Badge, Button, Panel, ProgressBar } from '@/ui'
 import {
   MetacognitiveCalibrationLivePanel,
   type LiveCalibrationState,
-  Badge,
-  Button,
-  Panel,
-  ProgressBar,
-} from '@/ui'
+} from '@/ui/MetacognitiveCalibrationLivePanel'
 import { MetacognitiveCalibrationHUD } from '@/ui/MetacognitiveCalibrationHUD'
 import { Markdown } from '@/ui/Markdown'
 import { apiGet } from '@/lib/transport'
