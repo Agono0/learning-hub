@@ -137,6 +137,11 @@ export const MEMBERS = [
   // lang="en", and nine translator shapes it must not report as defects.
   'check:a11y-labels:test',
   'check:surface-lanes',
+  // The other half of the surface question: a surface that renders an @/ui component pays for
+  // the lanes that component registers itself, because registration is a module-scope side
+  // effect and fifty-one files under src/ui import one. This names the surface that would paint
+  // a key it never asked to load.
+  'check:ui-lane-reach',
   // The subset half of the same question: a surface ships only the keys its committed subset
   // under src/ui/lane-catalogs/subsets carries, and a missing key is a raw key on screen.
   // gen-surface-catalogs --check has exited 1 on a stale subset since it shipped and no script
