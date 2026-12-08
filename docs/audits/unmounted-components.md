@@ -8,18 +8,18 @@ Mounting is an import-graph question, not a grep. The graph of `apps/web` was bu
 
 Everything beside a verdict is a measurement taken on one tree, and no test re-derives it: the mounting question is answered by the import graph, while the paths and counts in the right-hand column were read once, by hand. Three claims had decayed by 2026-12-07 without a verdict changing. The `BlockRowMenu` row named a fixture that is not in the tree, the `/focus` page mentions "MaxFocus" 19 times rather than 24, and the inline-string counts were wrong on all five files that carried any. A number here is a measurement, not a guarantee: re-run it before relying on it.
 
-Three of the eighteen audited files were already reachable before the audit was written (`VaultHistoryPanel`, `share/CardReportSheet`, and `pages/designer/DeletePageDialog`, wired in #6315 and landed as `64c308690`). Four are the ledger rows below, and two of those four have since been wired and landed. Eleven rows remain, twelve files, because the two UI primitives share one row.
+Three of the eighteen audited files were already reachable before the audit was written (`VaultHistoryPanel`, `share/CardReportSheet`, and `pages/designer/DeletePageDialog`, wired in #6315 and landed as `64c308690`). Four are the ledger rows below, and three of those four have since been wired and landed. Eleven rows remain, twelve files, because the two UI primitives share one row.
 
 ## The four rows the ledger marks shipped
 
 | row   | file                               | surface      | what stands between it and the surface                                                                                                                                                                        | status                                            |
 | ----- | ---------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| S3-46 | `tasks/TaskSummaryTable.tsx`       | `/worklog`   | the route returns `perTask: { taskId, title, totalMs }`, with no `projectId` and no session rows, so there is nothing to group by                                                                             | a route change: #6495                             |
+| S3-46 | `tasks/TaskSummaryTable.tsx`       | `/worklog`   | was: the rollup row carried no `projectId` and no `parentId`, so there was nothing to group by. The "no session rows" half of that verdict was wrong: the page reads sessions from `/api/tasks-time` | landed: `80a24ec79`, the table over the rollup   |
 | S3-47 | `tasks/RepeatConfigDialog.tsx`     | `TaskDetail` | was: no edit surface. `TaskDetail` contained "repeat" zero times, so rules were created by `AddTaskBar` and never shown or edited                                                                             | landed: `417192b93`, a repeat row in `TaskDetail` |
 | S3-48 | `tasks/TaskRemindersDialog.tsx`    | `TaskDetail` | `TaskDetail` already does per-task reminders inline against the same query key and the same POST/DELETE routes; replacing that block with a modal, which adds the global switch and quiet hours, is a UX call | the owner: decide the replacement                 |
 | S3-51 | `tasks/TrackingReminderDialog.tsx` | `/habits`    | was: the counter surface is mounted there, but nothing opened the dialog                                                                                                                                      | landed: `5603ff8c8`, the counters affordance      |
 
-Two of the four are wired and landed: S3-47 in `417192b93` and S3-51 in `5603ff8c8`. One waits on a route change that is filed as its own issue (#6495), and one on a decision only the owner can make: S3-48, replacing the inline reminders block with the modal. They are still marked separately, because only one of the four waits on a person.
+Three of the four are wired and landed: S3-47 in `417192b93`, S3-51 in `5603ff8c8` and S3-46 in `80a24ec79`. The fourth waits on a decision only the owner can make: S3-48, replacing the inline reminders block with the modal.
 
 ## Wiring list by area
 
