@@ -15,6 +15,8 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import CaptureSharePage from '../app/capture/share/page'
 import { CaptureSettingsPanel } from '../src/components/capture/CaptureSettingsPanel'
+import { ScanToCards } from '../src/components/capture/ScanToCards'
+import { ToastProvider } from '../src/ui/Toast'
 import { CaptureQueuePanel } from '../src/components/capture/CaptureQueuePanel'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
 import { localOutboxStore } from '../src/lib/capture-outbox-store'
@@ -30,6 +32,8 @@ document.body.className =
   'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
 try {
   window.localStorage.setItem('language.locale', JSON.stringify(lang))
+  const numeralsParam = params.get('numerals')
+  if (numeralsParam) window.localStorage.setItem('language.numerals', JSON.stringify(numeralsParam))
 } catch {
   // The page then renders English, and the shot's language probe says so.
 }
@@ -182,7 +186,11 @@ const root = createRoot(document.getElementById('root')!)
 void Promise.all([seedOutbox(), ensureCatalog(lang)]).then(() => {
   root.render(
     <Shell>
-      {screen === 'settings' ? (
+      {screen === 'scan' ? (
+        <ToastProvider>
+          <ScanToCards />
+        </ToastProvider>
+      ) : screen === 'settings' ? (
         <CaptureSettingsPanel />
       ) : screen === 'queue' ? (
         <CaptureQueuePanel />
