@@ -6,6 +6,7 @@ import { collectUserFacts, getReminderSettings } from '@learning-hub/db/repos/re
 import { planReminders } from '@learning-hub/core/reminders'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { seatLearner } from '@/server/seat-scope'
 import { writeScope } from '@/server/write-scope'
 
 export const access = {
@@ -17,7 +18,7 @@ export const access = {
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.read' })
   const settings = getReminderSettings()
-  const facts = collectUserFacts(undefined, writeScope(principal))
+  const facts = collectUserFacts(undefined, writeScope(principal), seatLearner(principal).learnerId)
   const candidates = planReminders(facts, settings)
 
   return Response.json({
@@ -40,7 +41,7 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.edit' })
   const settings = getReminderSettings()
-  const facts = collectUserFacts(undefined, writeScope(principal))
+  const facts = collectUserFacts(undefined, writeScope(principal), seatLearner(principal).learnerId)
   const candidates = planReminders(facts, settings)
 
   return Response.json({

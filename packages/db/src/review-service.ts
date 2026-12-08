@@ -38,6 +38,7 @@ import {
 } from './repos/card-learner-state'
 import { deckFsrsConfigs, globalFsrsConfig, resolveFsrsConfig } from './repos/fsrs-config'
 import { CardNotFoundError, ValidationError } from './review-errors'
+import { readStreakRow, streakSeatFor } from './repos/streaks'
 
 export { CardNotFoundError, ValidationError } from './review-errors'
 
@@ -153,11 +154,16 @@ export const REVIEW_TIME_MAX_AHEAD_MS = 5 * 60_000
 export const REVIEW_TIME_MAX_BEHIND_MS = 7 * DAY_MS
 
 /**
- * Update the streak row inside an active transaction (DEF-001 fix: safely
- * preserve the existing current and best streaks). Reads the single streaks
- * row, applies core's `recordActivity` for `activityAt`, then updates — or
- * inserts, when no row exists yet — and returns the resulting StreakState.
- * Shared by the review engine and the route adapters that already hold a tx.
+ * Update one seat's streak row inside an active transaction (DEF-001 fix: safely preserve the
+ * existing current and best streaks). Reads that seat's row, applies core's `recordActivity` for
+ * `activityAt`, then updates it - or inserts one for the seat when it has none - and returns the
+ * resulting StreakState. Shared by the review engine and the route adapters that already hold a tx.
+ *
+ * `seat` is the actor the activity came from, and it is never taken from the request (#8396): the
+ * row it lands in is the install's own for the install's seat and the seat's own otherwise, so one
+ * member's review day cannot advance another member's run, spend their freezes or consume the one
+ * weekend amulet. A caller that passes nothing writes the install's row, which is what the CLI, the
+ * headless server and MCP mean by "record activity".
  *
  * `offsetMinutes` is required on purpose (#5654): it used to default to 0, so every caller bucketed
  * by the UTC day whatever the learner's clock said - a Cairo (UTC+2) review at 01:30 local counted on
@@ -173,8 +179,10 @@ export function updateStreakInTx(
   now: Date,
   offsetMinutes: number,
   activityAt: Date = now,
+  seat: string | null = null,
 ): StreakState {
-  const streakRow = tx.select().from(streaks).limit(1).get()
+  const rowSeat = streakSeatFor(tx, seat)
+  const streakRow = readStreakRow(rowSeat, tx)
   const initialStreak: StreakState = {
     current: streakRow?.current ?? 0,
     best: streakRow?.best ?? 0,
@@ -194,7 +202,7 @@ export function updateStreakInTx(
   if (streakRow) {
     tx.update(streaks).set(streakValues).where(eq(streaks.id, streakRow.id)).run()
   } else {
-    tx.insert(streaks).values(streakValues).run()
+    tx.insert(streaks).values({ ...streakValues, learnerId: rowSeat }).run()
   }
   return nextStreak
 }
@@ -396,7 +404,7 @@ function executeReviewInTx(
 
   // g. Update Streak (DEF-001 fix, shared helper). The learner's offset buckets the day (#5654); a
   // caller that sent none is on UTC as far as this row knows, which is what the revlog row records.
-  const nextStreak = updateStreakInTx(tx, now, zoneOffset)
+  const nextStreak = updateStreakInTx(tx, now, zoneOffset, now, seat)
 
   // h. Elo & Mastery updates (if card linked to curriculum skillId)
   let eloResult = null
@@ -531,7 +539,7 @@ export async function executeBatchReview(
 
   // Streak state before the batch — used to publish streak events (updated /
   // broken) after the commit. A break is any decrease of `current`.
-  const prevStreak = database.select().from(streaks).limit(1).get() ?? null
+  const prevStreak = readStreakRow(streakSeatFor(database, payloads[0]?.actorId ?? null), database)
 
   // 3. Synchronous Atomic Transaction Execution
   const results = withTransaction((tx) => {

@@ -17,6 +17,7 @@ import { forecastNext30Days } from '@learning-hub/core/fsrs'
 import { getDb, type LearningHubDB } from '../client'
 import type { ContentScope } from './content-scope'
 import { installHoldsOneSeat, seatDueAtMost } from './card-learner-state'
+import { readStreakRow } from './streaks'
 import { cards, decks, streaks, xpEvents } from '../schema'
 
 /** Options every function here accepts (tests may inject a database handle). */
@@ -204,10 +205,17 @@ export function getDueForecast(
   return forecastNext30Days(dueRows.filter((r) => !r.suspended).map((r) => ({ due: r.due })))
 }
 
-/** The single streak row, or null before the first review. */
+/**
+ * The caller's streak row, or null before that seat has ever been active (#8396).
+ *
+ * `seat` is the seat the row belongs to, and it used to be ignored: this read was
+ * `select().from(streaks).limit(1)`, so every seat in a workspace was shown whichever row came first.
+ * Omitted, it answers the install's own row, which is what the CLI, the headless server and MCP ask
+ * for because they act for the install.
+ */
 export function getStreakRow(options: StatsQueryOptions = {}): typeof streaks.$inferSelect | null {
   const db = options.database ?? getDb()
-  return db.select().from(streaks).limit(1).all()[0] ?? null
+  return readStreakRow(options.seat ?? null, db)
 }
 
 /** One day of the review series (from the `v_daily_reviews` view). */

@@ -45,7 +45,7 @@ import { dayKey, isWeekend } from '@learning-hub/core/streaks'
 import { guardSection } from '@learning-hub/core/agenda'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { seatActor } from '@/server/seat-scope'
+import { seatActor, seatLearner } from '@/server/seat-scope'
 import { worldUserId } from '@/server/handlers/world/owner'
 import { writeScope } from '@/server/write-scope'
 
@@ -154,7 +154,12 @@ export const GET = withRoute(async (req: Request) => {
     0,
     failed,
   )
-  const streakRow = await guardSection('streak', () => getStreakRow({ now }), null, failed)
+  const streakRow = await guardSection(
+    'streak',
+    () => getStreakRow({ now, seat: seatLearner(principal).learnerId }),
+    null,
+    failed,
+  )
   const { total: xpTotal, today: xpToday } = await guardSection(
     'xp',
     () => getXpTotals({ now }),

@@ -26,7 +26,7 @@ import { z } from 'zod'
 import { sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { listPauses } from '@learning-hub/db/repos/time-prefs'
-import { streaks } from '@learning-hub/db/schema/06-motivation-events'
+import { readStreakRow } from '@learning-hub/db/repos/streaks'
 import { dayKey } from '@learning-hub/core/streaks'
 import {
   buildStreakLedger,
@@ -37,6 +37,7 @@ import {
 } from '@learning-hub/core/goals/streak-rules'
 import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { seatLearner } from '@/server/seat-scope'
 import { writeScope } from '@/server/write-scope'
 import { notUndoneReview } from '@learning-hub/db/repos/cards'
 
@@ -93,7 +94,9 @@ export const GET = withRoute(async (req: Request) => {
   // SQLite date() modifier that turns a UTC timestamp into the local day.
   const localMod = `${tz <= 0 ? '+' : '-'}${Math.abs(tz)} minutes`
 
-  const [row] = db.select().from(streaks).limit(1).all()
+  // The caller's own row (#8396), not whichever row came first: a member's ledger used to describe
+  // the owner's run while every day underneath it was the member's own.
+  const row = readStreakRow(seatLearner(principal).learnerId, db)
   const record = {
     current: row?.current ?? 0,
     best: row?.best ?? 0,

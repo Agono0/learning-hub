@@ -7,7 +7,8 @@
 import { and, gte, lt, sql } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { cards, revlog } from '@learning-hub/db/schema/01-content'
-import { streaks, xpEvents } from '@learning-hub/db/schema/06-motivation-events'
+import { xpEvents } from '@learning-hub/db/schema/06-motivation-events'
+import { readStreakRow } from '@learning-hub/db/repos/streaks'
 import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
 import { clozeSegments } from '@learning-hub/core/cards'
 import {
@@ -47,7 +48,11 @@ function cardLabel(content: CardContent): string {
  * so no review is dropped or double-counted across a tz boundary; core scopes
  * the final buckets.
  */
-export async function gatherWeeklyReportRaw(offsetMinutes: number): Promise<WeeklyReportRaw> {
+export async function gatherWeeklyReportRaw(
+  offsetMinutes: number,
+  /** Whose streak the report carries (#8396); null is the install's own row. */
+  seat: string | null = null,
+): Promise<WeeklyReportRaw> {
   const weekEnd = dayKey(new Date(), offsetMinutes)
   const weekStartMs = Date.parse(weekEnd + 'T00:00:00Z') - 6 * DAY_MS
   // local-day window expressed as UTC instants: local = UTC - offset
@@ -106,7 +111,7 @@ export async function gatherWeeklyReportRaw(offsetMinutes: number): Promise<Week
       .from(cards)
       .limit(50_000)
       .all(),
-    db.select().from(streaks).limit(1).all(),
+    Promise.resolve([readStreakRow(seat, db)]),
   ])
 
   const weeklyCards: WeeklyCardRow[] = cardRows.map((c) => ({
@@ -134,7 +139,10 @@ export async function gatherWeeklyReportRaw(offsetMinutes: number): Promise<Week
 }
 
 /** Full weekly report: raw rows → core pure math. */
-export async function computeWeeklyReport(offsetMinutes: number): Promise<WeeklyReportMetrics> {
-  const raw = await gatherWeeklyReportRaw(offsetMinutes)
+export async function computeWeeklyReport(
+  offsetMinutes: number,
+  seat: string | null = null,
+): Promise<WeeklyReportMetrics> {
+  const raw = await gatherWeeklyReportRaw(offsetMinutes, seat)
   return computeWeeklyReportMetrics(raw)
 }

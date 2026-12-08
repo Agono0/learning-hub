@@ -7,6 +7,7 @@
 import { rowLimit } from '../limits'
 import type { ContentScope } from './content-scope'
 import { inCurriculumWorkspace } from './curriculum-scope'
+import { readStreakRow } from './streaks'
 import { and, desc, eq, gte, lte, sql } from 'drizzle-orm'
 import {
   planReminders,
@@ -28,7 +29,6 @@ import {
   reminderLog,
   revlog,
   pushSubscriptions,
-  streaks,
   userSettings,
   xpEvents,
 } from '../schema'
@@ -74,7 +74,15 @@ export function updateReminderSettings(
   return getReminderSettings(conn)
 }
 
-export function collectUserFacts(database?: LearningHubDB, scope?: ContentScope): UserFacts {
+export function collectUserFacts(
+  database?: LearningHubDB,
+  scope?: ContentScope,
+  /**
+   * Whose streak the facts read (#8396). Omitted is the install's own row; a route passes the
+   * caller's seat, so a reminder is planned against the run the person actually has.
+   */
+  seat: string | null = null,
+): UserFacts {
   const conn = database ?? getDb()
   const now = new Date()
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString()
@@ -116,7 +124,7 @@ export function collectUserFacts(database?: LearningHubDB, scope?: ContentScope)
 
   // 4. Current streak — the real consecutive-day streak (with freezes/amulet),
   //    not "number of distinct days ever reviewed".
-  const streakRow = conn.select().from(streaks).limit(1).get()
+  const streakRow = readStreakRow(seat, conn)
   const currentStreak = streakRow
     ? liveStreak(
         {
