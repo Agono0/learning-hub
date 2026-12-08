@@ -60,6 +60,11 @@ export interface NightGuardDecision {
   reason: NightGuardReason
   /** The stop time in force tonight, extended by an exam window when one applies. */
   stopTime: string
+  /**
+   * The same stop time as a minute of the day. A surface formats this one, so its digits follow the
+   * reader's numeral preference; `stopTime` is the plain value the rules and tests compare.
+   */
+  stopMinute: number
   /** The next day's first commitment, when one is known. */
   nextCommitment: NextCommitment | null
 }
@@ -109,7 +114,7 @@ export function nightGuardDecision(input: NightGuardInput): NightGuardDecision {
   const stopMinute = stopTimeFor(input.prefs, input.today)
   const stopTime = formatPlanClock(stopMinute)
   const nextCommitment = input.nextCommitment ?? null
-  const base = { stopTime, nextCommitment }
+  const base = { stopTime, stopMinute, nextCommitment }
 
   if (!input.prefs.enabled) return { ...base, show: false, reason: 'off' }
   if (input.sessionRunning) return { ...base, show: false, reason: 'session-running' }
