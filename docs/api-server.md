@@ -58,20 +58,21 @@ There is no login. The server is meant for the local user's own machine. What it
   posts). `curl -d` defaults to a form type, so add `-H 'Content-Type: application/json'`, or set
   `LEARNING_HUB_ALLOW_ANY_CONTENT_TYPE=1` to turn the check off. Bodyless writes and all reads are
   not checked.
-- **Bearer token, required.** `LEARNING_HUB_API_TOKEN` is not optional: the server refuses to start
-  without one, on loopback as much as on a widened bind (`--host 0.0.0.0`, a LAN address). This host
-  resolves no principal, so the token is the only thing that says a caller is allowed here at all.
-  Every request must then send `Authorization: Bearer <token>` (the scheme name is
-  case-insensitive; `401` otherwise). `LEARNING_HUB_ALLOW_UNAUTHENTICATED=1` no longer changes that:
-  it used to let a widened bind serve every request with no principal, and the boot refusal now
-  mentions the flag rather than honouring it. `GET /health` is not exempt: it reports the database
-  path, so it needs the token too. `GET /healthz` is the one exception: it needs no token, works on
-  any bind, and answers exactly `{"ok":true}` (GET only; `HEAD` and other methods follow the normal
-  rules). The Host check still applies to it.
-- **One workspace.** The server refuses to start on an install that holds more than one workspace.
-  No route here names a workspace or an actor, so on a multi-seat install "the" workspace is not a
-  thing this surface can name, and picking one would read and write another seat's rows. A seat signs
-  in on the web host.
+- **Bearer token.** Set `LEARNING_HUB_API_TOKEN` and every request must send
+  `Authorization: Bearer <token>` (the scheme name is case-insensitive; `401` otherwise). When the
+  server listens beyond loopback (`--host 0.0.0.0`, a LAN address) a token is required: with none
+  set it refuses to start rather than listening and refusing every request, and that holds whatever
+  `Origin` a client sends, because any client can send any `Origin`.
+  `LEARNING_HUB_ALLOW_UNAUTHENTICATED=1` turns that off and the server then warns at boot and
+  serves. Loopback binds stay open without a token, and so does a single-workspace install.
+  `GET /health` is not exempt: it reports the database path, so it needs the token too.
+  `GET /healthz` is the one exception: it needs no token, works on any bind, and answers exactly
+  `{"ok":true}` (GET only; `HEAD` and other methods follow the normal rules). The Host check still
+  applies to it.
+- **One workspace.** The server refuses to start on an install that holds more than one workspace,
+  whatever the bind and whatever the token. No route here names a workspace or an actor, so on a
+  multi-seat install "the" workspace is not a thing this surface can name, and picking one would read
+  and write another seat's rows. A seat signs in on the web host.
 - **Body size.** A JSON body over 1 MiB gets `413`. The web app's own API uses the same default
   with a few reviewed exceptions. `POST /api/review/attempt-image` now limits `imageData` to 8M
   characters: that is a new product limit set with this hardening, not a constraint that existed
@@ -99,14 +100,13 @@ its boundary is written down here and pinned by `tests/e2e/tier1-features/server
 - **Loopback.** Any program running as a user on this machine can reach the port and acts with the
   full authority of the database it opened. Do not run it on a machine shared with people you do
   not trust with that database.
-- **The token.** A shared bearer token (`LEARNING_HUB_API_TOKEN`) is required on every bind, and the
-  server refuses to start without one rather than listening and refusing every request. The token is
-  a shared secret, not a person: it does not identify who is calling. `LEARNING_HUB_ALLOW_UNAUTHENTICATED=1`
-  is no longer an escape hatch - it does not make a tokenless server listen - and the refusal names
-  it so an operator who relied on it is told rather than left guessing.
-- **One workspace.** An install that holds more than one workspace is refused at boot for the same
-  reason: with no principal there is nothing on this host that could say which workspace a request
-  means.
+- **Beyond loopback.** A shared bearer token (`LEARNING_HUB_API_TOKEN`) is required, and without one
+  the server refuses to start rather than listening and refusing every request. The token is a shared
+  secret, not a person: it does not identify who is calling. `LEARNING_HUB_ALLOW_UNAUTHENTICATED=1`
+  is an escape hatch, not a supported mode: it makes the server start and serve with no principal, so
+  anyone who can reach the port has full database authority, and the server says so at boot.
+- **More than one workspace.** Refused at boot, whatever the bind and whatever the token: with no
+  principal on this host there is nothing that could say which workspace a request means.
 
 "Every route requires a principal" holds for the web host. The headless server is loopback-only,
 with a 401 beyond it. Anything that needs to know who is calling belongs on the web host, not here.

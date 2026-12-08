@@ -52,16 +52,14 @@ describe('boot lines (PLAT-1770)', () => {
     expect(bootDbLine('/data/hub.sqlite')).toBe('[server] db: /data/hub.sqlite')
   })
 
-  it('refuses a server with no token at boot, whatever the bind', () => {
+  it('warns only when a widened bind has no token', () => {
     expect(exposedBindWarning({ allowUnauthenticated: false, hasToken: true })).toBeNull()
     expect(exposedBindWarning({ allowUnauthenticated: true, hasToken: true })).toBeNull()
     expect(exposedBindWarning({ allowUnauthenticated: false, hasToken: false })).toContain(
-      'refusing to start',
+      'refuses to start',
     )
-    // The escape hatch no longer changes the outcome, and the message says so instead of promising a
-    // server that will not listen.
     expect(exposedBindWarning({ allowUnauthenticated: true, hasToken: false })).toContain(
-      'no longer changes that',
+      'anyone who can reach this port can read and write your data',
     )
   })
 })

@@ -545,13 +545,12 @@ describe('the entry module', () => {
     expect(isLivenessPayload({ ok: false })).toBe(false)
   })
 
-  it('refuses a server with no token at boot, and says the opt-out no longer helps', () => {
+  it('says nothing about a widened bind when a token is configured, and names the consequence when not', () => {
     expect(exposedBindWarning({ allowUnauthenticated: true, hasToken: true })).toBeNull()
     const optedOut = exposedBindWarning({ allowUnauthenticated: true, hasToken: false })
     const refused = exposedBindWarning({ allowUnauthenticated: false, hasToken: false })
-    expect(refused).toContain('refusing to start')
-    expect(optedOut).toContain('refusing to start')
-    expect(optedOut).toContain('no longer changes that')
+    expect(optedOut).toContain('can read and write your data')
+    expect(refused).toContain('refuses to start')
     expect(optedOut).not.toBe(refused)
   })
 })
