@@ -111,6 +111,25 @@ export const REPO_ERROR_STATUS: Readonly<Record<string, number>> = {
   invalid_title: 400,
   invalid_week_start: 400,
   file_too_large: 400,
+  // The tasks family (#6601): every throw in `repos/tasks.ts` was a refusal of the caller's own
+  // request - a row that is absent, a name that is empty, a tag that is taken - and every one of
+  // them answered 500. The codes name the row the caller asked for and the value the repo refused.
+  // A conflict with the row that is there answers 409, which is what a person can act on; this is
+  // the first family where the surface had no earlier answer to preserve, because these were 500s.
+  task_row_not_found: 404,
+  task_not_found: 404,
+  task_counter_not_found: 404,
+  task_tag_exists: 409,
+  task_counter_underflow: 409,
+  task_tag_unknown: 400,
+  task_tag_invalid: 400,
+  task_project_invalid: 400,
+  task_section_invalid: 400,
+  task_attachment_invalid: 400,
+  task_view_invalid: 400,
+  task_counter_invalid: 400,
+  task_day_invalid: 400,
+  task_rating_invalid: 400,
 }
 
 /** The status a code answers with, or null when the code is not one a route may map. */
