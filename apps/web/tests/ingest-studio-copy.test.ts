@@ -54,10 +54,13 @@ const GONE = [
   "label: 'Codebase / Syntax'",
   "label: 'Markdown & Study Notes'",
   "|| 'the selected deck'",
-  'Select All',
-  'Deselect All',
-  'Question / Front',
-  'Answer / Back',
+  // The four #5347 keyed. Their old inline text is now the catalog's own value, so the assertion
+  // imports it rather than typing it: a test that types a sentence the catalog owns keeps asserting
+  // the sentence it used to be while the app says something else.
+  en['studios.ingest.selectAll'],
+  en['studios.ingest.deselectAll'],
+  en['studios.ingest.cardFront'],
+  en['studios.ingest.cardBack'],
 ]
 
 describe('/ingest studio copy (#2813)', () => {

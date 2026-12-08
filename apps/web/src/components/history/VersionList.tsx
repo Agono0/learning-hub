@@ -101,6 +101,7 @@ export function VersionList({
   useEffect(() => {
     // the prop is the trigger: a new value re-runs this read
     void refreshKey
+    void readAgain
     let current = true
     setSelected(null)
     setPreview(null)
@@ -120,6 +121,7 @@ export function VersionList({
   useEffect(() => {
     // the prop is the trigger: a new value re-runs this read
     void refreshKey
+    void readAgain
     if (selected === null) return
     let current = true
     setError('')

@@ -12,6 +12,7 @@ import {
   missingTools,
   renderTable,
   requiredTools,
+  selectSteps,
 } from './run-checks.mjs'
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
@@ -224,4 +225,17 @@ test('surface manifest invariants run as a required repository check', () => {
     'check:surface-lane-manifests must run after check:surface-catalogs',
   )
   assert.ok(!NOT_IN_RUNNER['check:surface-lane-manifests'])
+})
+
+test('a member named positionally selects that member, and nothing else', () => {
+  // The defect this pins: `node scripts/run-checks.mjs check:parses` used to run all 134 steps,
+  // because a bare argument was ignored and the full group ran instead.
+  assert.deepEqual(selectSteps(['check:parses']), ['check:parses'])
+  assert.deepEqual(selectSteps(['--group', 'members', 'check:parses']), ['check:parses'])
+  assert.deepEqual(selectSteps(['--only', 'check:gate-map,check:parses']), ['check:gate-map', 'check:parses'])
+  assert.deepEqual(selectSteps([]), MEMBERS)
+})
+
+test('a name that is not in the group is refused rather than silently running the sweep', () => {
+  assert.throws(() => selectSteps(['check:parse']), /unknown step check:parse/)
 })

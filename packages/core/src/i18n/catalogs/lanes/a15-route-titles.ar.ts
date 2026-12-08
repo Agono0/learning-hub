@@ -240,7 +240,7 @@ export const ar: Record<string, string> = {
   'shell.nav.physiology': 'الفسيولوجيا',
   'shell.nav.planner': 'المخطط',
   'shell.nav.pretest': 'مختبر الاختبار القبلي',
-  'shell.nav.private-vault': 'الخزنة الخاصة',
+  'shell.nav.secrets': 'الأسرار',
   'shell.nav.productive-failure': 'الإخفاق المنتج',
   'shell.nav.prototype-exemplar': 'النموذج الأولي والمثال',
   'shell.nav.quotes': 'الاقتباسات',

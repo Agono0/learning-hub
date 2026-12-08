@@ -153,7 +153,7 @@
         "/devices",
         "/diagnostics",
         "/dev",
-        "/private-vault",
+        "/secrets",
         "/vault-health",
         "/permissions",
         "/notifications",

@@ -272,5 +272,3 @@ export function RepeatConfigDialog({
     </Sheet>
   )
 }
-
-export default RepeatConfigDialog
