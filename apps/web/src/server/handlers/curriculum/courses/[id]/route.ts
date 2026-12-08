@@ -27,7 +27,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const actor = await courseActor(req, 'content.read')
   const id = await routeId(ctx)
   if (id) courseRoleOf(actor, id)
-  const overview = id ? getCourseOverview(writeScope(actor), id, actor.actorId) : null
+  const overview = id ? getCourseOverview(writeScope(actor.principal), id, actor.actorId) : null
   return overview ? Response.json(overview) : notFound('course')
 })
 

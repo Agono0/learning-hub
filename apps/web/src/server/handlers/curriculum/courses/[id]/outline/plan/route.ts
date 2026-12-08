@@ -37,7 +37,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const actor = await courseActor(req, 'content.read')
   const id = await routeId(ctx)
   if (id) courseRoleOf(actor, id)
-  const overview = id ? getCourseOverview(writeScope(actor), id, actor.actorId) : null
+  const overview = id ? getCourseOverview(writeScope(actor.principal), id, actor.actorId) : null
   if (!overview) return notFound('course')
 
   // The plan spends the weeks from the unit the learner was placed at; no lesson is dropped or locked.
