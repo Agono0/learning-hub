@@ -163,11 +163,6 @@
     },
     {
       "method": "POST",
-      "route": "/api/courses/shared/[token]/enrol",
-      "reason": "enrols the caller through a shared link. The write is enrolFromSharedLink in packages/db/src/repos/course-share-links.ts, exported through a barrel the scan does not follow, so this row records a detector gap rather than a route that writes nothing."
-    },
-    {
-      "method": "POST",
       "route": "/api/curiosity",
       "reason": "runtime-neutral handler for the Epistemic Curiosity & Information Gap Studio. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
     },
