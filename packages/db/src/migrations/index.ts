@@ -515,6 +515,7 @@ import { personalActivityOwnerMigration } from './808-personal-activity-owner'
 import { focusPairingsMigration } from './809-focus-pairings'
 import { localWorkspaceBackfillMigration } from './810-local-workspace-backfill'
 import { workspaceNullableRebuildMigration } from './816-workspace-nullable-rebuild'
+import { examWorkspaceNullableRebuildMigration } from './817-exam-workspace-nullable-rebuild'
 import { focusSessionMovesMigration } from './812-focus-session-moves'
 import { xpEventsOwnerMigration } from './813-xp-events-owner'
 import { streaksLearnerMigration } from './814-streaks-learner'
@@ -1490,6 +1491,12 @@ export const MIGRATIONS: readonly Migration[] = [
   // indexes, triggers and views recreated verbatim. Guarded on `workspace_id` still being NOT NULL,
   // so it is a no-op on a database already through it. Recorded in docs/migrations/reserved.md.
   workspaceNullableRebuildMigration,
+
+  // 817: the five exam tables the exam writers still write accept NULL too (#8304) - certificates,
+  // disputes, integrity events, oral answers and question flags. Same rebuild as 816 through
+  // `rebuild-nullable.ts`, because 816's inline copy stays untouched: a shipped migration must mean
+  // the same thing on every machine that has run it. Recorded in docs/migrations/reserved.md.
+  examWorkspaceNullableRebuildMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
