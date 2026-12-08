@@ -15,5 +15,11 @@ export const GET = withRoute(async (req: Request) => {
   // proves: the page this reads is named in the query. Ask the resolver the page routes ask, so a
   // member with no seat on that page is answered 404 instead of its blocks and its titles.
   if (pageId) requirePageAccess(principal, workspaceId, pageId, 'content.read', 'read')
-  return pageAction(() => Response.json({ links: storedAmbiguousLinks(workspaceId, { pageId }) }))
+  // Every row carries titles, and the workspace-wide list names no page to check, so the list
+  // itself is bounded by what the reader may open.
+  return pageAction(() =>
+    Response.json({
+      links: storedAmbiguousLinks(workspaceId, { pageId, readerId: principal.actorId }),
+    }),
+  )
 })
