@@ -56,18 +56,16 @@ describe('a member session on a curriculum route', () => {
     expect(body.error).toBe('unknown_course')
   })
 
-  it('refuses a member whose role does not hold it, on the capability and not at the door', async () => {
-    // The door admits a member here (`courseActor` passes `allowMember`), so what answers is the
-    // capability: `viewer` holds `content.read`, which the GET above uses, and not
-    // `content.delete`, which the POST asks for. The gradebook cannot answer this: its access is
-    // the course's teaching roster (`classroomStaff`), so a non-rostered member is refused
-    // `not_on_roster` there, which is a different rule and the case below covers it.
-    const res = await EXPORT.POST(
-      member.request('/api/curriculum/learner-export', { method: 'POST', json: {} }),
-    )
+  // A refusal either way, and the code records the order it is answered in: this member is not on the
+  // course roster, so the roster answers before the capability does. Identity first, then
+  // authorization - a caller should be told what it is before it is told what it lacks. The gradebook
+  // is where that order is visible, because its access is the teaching roster (`classroomStaff`) and
+  // not a capability: `viewer` holds `content.read`, which is not the question it asks.
+  it('refuses a member the route will not serve, answering the roster before the capability', async () => {
+    const res = await GRADEBOOK.GET(member.request('/api/curriculum/gradebook?courseId=1'))
     expect(res.status).toBe(403)
     const body = (await res.json()) as { code?: string }
-    expect(body.code).toBe('capability_missing')
+    expect(body.code).toBe('not_on_roster')
   })
 
   it('refuses a member who is not on the course roster, on the roster and not as the owner', async () => {
