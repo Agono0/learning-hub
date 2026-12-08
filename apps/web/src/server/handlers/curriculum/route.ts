@@ -206,6 +206,11 @@ export const PATCH = withRoute(async (req: Request) => {
     awardXp(db, {
       source: 'lesson',
       meta: { lessonId: lesson.id, title: lesson.title },
+    // Rows written before this key carried a seat are keyed `lesson:<id>`, and that key does not
+    // name a learner, so they cannot be attributed by reading them. They will not collide with the
+    // key below, which means a learner who finished this lesson before this change can be awarded
+    // once more. That one-time double award is accepted rather than backfilled: a backfill would have
+    // to invent an owner, and a wrong owner here pays the wrong person.
       dedupeKey: `lesson:${lesson.id}:${actorId}`,
     })
   }
