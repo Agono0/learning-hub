@@ -3,9 +3,9 @@
   "counts": {
     "routes": 1098,
     "methods": 1750,
-    "refuse": 52,
+    "refuse": 67,
     "public": 45,
-    "scopes": 346,
+    "scopes": 331,
     "seat": 54,
     "capability": 1303,
     "unrecognised": 1
@@ -4096,39 +4096,39 @@
       "DELETE": "capability:content.read"
     },
     "/api/nearby/conflicts": {
-      "GET": "scopes:requireOwnerPrincipal",
-      "POST": "scopes:requireOwnerPrincipal"
+      "GET": "refuse:key-refused",
+      "POST": "refuse:key-refused"
     },
     "/api/nearby/discovery": {
-      "GET": "scopes:requireOwnerPrincipal",
-      "POST": "scopes:requireOwnerPrincipal"
+      "GET": "refuse:key-refused",
+      "POST": "refuse:key-refused"
     },
     "/api/nearby/events": {
-      "GET": "scopes:requireOwnerPrincipal",
-      "POST": "scopes:requireOwnerPrincipal"
+      "GET": "refuse:key-refused",
+      "POST": "refuse:key-refused"
     },
     "/api/nearby/history": {
-      "GET": "scopes:requireOwnerPrincipal",
+      "GET": "refuse:key-refused",
       "POST": "scopes:requireSessionOnly"
     },
     "/api/nearby/history/search": {
-      "GET": "scopes:requireOwnerPrincipal"
+      "GET": "refuse:key-refused"
     },
     "/api/nearby/pairing": {
-      "GET": "scopes:requireOwnerPrincipal",
+      "GET": "refuse:key-refused",
       "POST": "scopes:requireSessionOnly"
     },
     "/api/nearby/peers": {
-      "GET": "scopes:requireOwnerPrincipal",
-      "PATCH": "scopes:requireOwnerPrincipal",
-      "DELETE": "scopes:requireOwnerPrincipal"
+      "GET": "refuse:key-refused",
+      "PATCH": "refuse:key-refused",
+      "DELETE": "refuse:key-refused"
     },
     "/api/nearby/preview": {
-      "GET": "scopes:requireOwnerPrincipal",
-      "POST": "scopes:requireOwnerPrincipal"
+      "GET": "refuse:key-refused",
+      "POST": "refuse:key-refused"
     },
     "/api/nearby/session": {
-      "GET": "scopes:requireOwnerPrincipal",
+      "GET": "refuse:key-refused",
       "POST": "scopes:requireSessionOnly"
     },
     "/api/note-properties/[id]": {
