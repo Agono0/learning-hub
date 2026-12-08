@@ -11,7 +11,7 @@ import { eq } from 'drizzle-orm'
 import { getDb } from '@learning-hub/db/client'
 import { listAssignments, type AssignmentView } from '@learning-hub/db/repos/assignments'
 import { teacherRoleOf } from '@learning-hub/db/repos/course-teachers'
-import { listCourseEnrolments } from '@learning-hub/db/repos/enrollments'
+import { enrolmentOf, listCourseEnrolments } from '@learning-hub/db/repos/enrollments'
 import { markView } from '@learning-hub/db/repos/marks'
 import { listAssignmentSubmissions, type SubmissionView } from '@learning-hub/db/repos/submissions'
 import { courses } from '@learning-hub/db/schema/04-curriculum'
@@ -81,6 +81,51 @@ export async function classroomStaff(
     throw new ApiError(403, 'Your role on this course does not allow this', undefined, 'role_power')
   }
   return { actor, role }
+}
+
+/** The two roles a course's own content is read or written by, once the caller is on the course. */
+type CourseMemberRole = 'teacher' | 'learner'
+
+/**
+ * The caller's role on one course, resolved from the course rather than from a capability.
+ *
+ * `courseActor` proves the caller holds the capability somewhere, and capabilities such as
+ * `study.state` and `content.read` are not workspace-scoped: one says what a person may do, never
+ * which course they may do it on. So a route that opens a member door and stops at the capability
+ * has not scoped anything to the course. This is the missing half. A roster row makes the caller a
+ * teacher, the staff capability makes them a teacher the way `classroomStaff` reads it, and an
+ * active enrolment makes them a learner. Anyone else is refused here, by code, so the answer is
+ * the course's and not the caller's to claim.
+ */
+export function courseRoleOf(
+  actor: Pick<CourseActor, 'principal' | 'actorId'>,
+  courseId: number,
+): CourseMemberRole {
+  const rostered = teacherRoleOf(courseId, actor.actorId)
+  if (rostered || hasCapability(actor.principal, COURSE_STAFF_CAPABILITY)) return 'teacher'
+  if (enrolmentOf(courseId, actor.actorId)?.state === 'active') return 'learner'
+  throw new ApiError(403, 'You are not on this course', undefined, 'not_on_course')
+}
+
+/**
+ * The course role for a WRITE, where the course decides and a capability does not.
+ *
+ * A read that is too wide leaks; a write that is too wide corrupts. `courseRoleOf` treats any holder
+ * of the course-staff capability as a teacher of every course, which a read can carry and a write
+ * cannot: with `study.state` gone, that branch would be the only thing between a staff-capability
+ * holder and another course's learner progress. So a write resolves the role from the course itself
+ * - a roster row, an active enrolment - plus the install owner, and never from the capability.
+ *
+ * This narrowness is deliberate, not an oversight: remove it in favour of `courseRoleOf` once a
+ * staff gate exists that names the courses it covers.
+ */
+export function courseRoleForWrite(
+  actor: Pick<CourseActor, 'principal' | 'actorId'>,
+  courseId: number,
+): CourseMemberRole {
+  if (teacherRoleOf(courseId, actor.actorId) || actor.principal.isOwner) return 'teacher'
+  if (enrolmentOf(courseId, actor.actorId)?.state === 'active') return 'learner'
+  throw new ApiError(403, 'You are not on this course', undefined, 'not_on_course')
 }
 
 export function courseTitle(courseId: number): string {

@@ -5,9 +5,9 @@
     "methods": 1748,
     "refuse": 0,
     "public": 2,
-    "scopes": 307,
+    "scopes": 309,
     "seat": 81,
-    "capability": 1227,
+    "capability": 1225,
     "none": 131
   },
   "bounds": {
@@ -3013,7 +3013,7 @@
     },
     "/api/curriculum/lessons/[id]": {
       "GET": "capability:content.read",
-      "POST": "capability:study.state"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/curriculum/marks": {
       "GET": "capability:courses.staff",
@@ -3037,7 +3037,7 @@
       "POST": "capability:courses.staff"
     },
     "/api/curriculum/practice": {
-      "POST": "capability:study.state"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/curriculum/prompt": {
       "GET": "capability:content.read",

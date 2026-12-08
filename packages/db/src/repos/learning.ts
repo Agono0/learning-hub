@@ -658,6 +658,36 @@ export function lessonIdForCard(cardId: number, database?: LearningHubDB): numbe
   return row?.id ?? null
 }
 
+/**
+ * The course a card belongs to, or null when it belongs to none.
+ *
+ * A lesson card carries an `lhcf:<courseSlug>/<lessonSlug>/...` source key, which is the precise
+ * path: the course is the one whose slug matches. A card in a course's own deck resolves through
+ * `courses.deck_id` instead, because it is that course's content even before a lesson claims it.
+ * A card that belongs to neither is a plain deck card and answers null.
+ */
+export function courseIdForCard(cardId: number, database?: LearningHubDB): number | null {
+  const db = database ?? getDb()
+  const card = db
+    .select({ deckId: cards.deckId, sourceKey: cards.sourceKey })
+    .from(cards)
+    .where(eq(cards.id, cardId))
+    .get()
+  if (!card) return null
+  const m = card.sourceKey ? /^lhcf:([^/]+)\//.exec(card.sourceKey) : null
+  if (m) {
+    const course = db.select({ id: courses.id }).from(courses).where(eq(courses.slug, m[1]!)).get()
+    if (course) return course.id
+  }
+  if (card.deckId == null) return null
+  const byDeck = db
+    .select({ id: courses.id })
+    .from(courses)
+    .where(eq(courses.deckId, card.deckId))
+    .get()
+  return byDeck?.id ?? null
+}
+
 /** Count one practice attempt on a lesson (starts the lesson if needed). */
 export function recordLessonAttempt(
   lessonId: number,

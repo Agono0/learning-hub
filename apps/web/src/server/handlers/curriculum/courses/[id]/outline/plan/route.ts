@@ -19,7 +19,8 @@ import {
 } from '@learning-hub/core/courses'
 import { ApiError, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../../_shared'
-import { requirePrincipal } from '@/lib/auth'
+import { courseActor } from '@/server/curriculum-identity'
+import { courseRoleOf } from '@/server/classroom'
 
 const querySchema = z.object({
   minutesPerWeek: z.coerce.number().int().min(0).max(10_000),
@@ -28,14 +29,17 @@ const querySchema = z.object({
 const csvQuerySchema = querySchema.pick({ minutesPerWeek: true })
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // `courseActor` is the member door (#5163); the capability is not course-scoped, so the course in
+  // the path decides whether the caller is on it before the plan is built.
+  const actor = await courseActor(req, 'content.read')
   const id = await routeId(ctx)
-  const overview = id ? getCourseOverview(id, principal.actorId) : null
+  if (id) courseRoleOf(actor, id)
+  const overview = id ? getCourseOverview(id, actor.actorId) : null
   if (!overview) return notFound('course')
 
   // The plan spends the weeks from the unit the learner was placed at; no lesson is dropped or locked.
   const placedModuleId =
-    latestPlacement(principal.actorId, overview.course.id)?.placedUnit?.id ?? null
+    latestPlacement(actor.actorId, overview.course.id)?.placedUnit?.id ?? null
 
   const url = new URL(req.url)
   if (url.searchParams.get('format') === 'csv') {
