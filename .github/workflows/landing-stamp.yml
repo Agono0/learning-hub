@@ -49,6 +49,11 @@ env:
   # window - a `jq -n` quoting bug truncated a merge payload to zero bytes, and the API fell back to the
   # repository's default merge method with a generated title.
   #
+  # Three kinds of entry, three different responses. A `window` is a mechanism nobody predicted - the
+  # rule existed and the lane did not have it yet. An `error` is a mistake with its mechanism named.
+  # A `violation` is a rule the tree already knew and the commit broke anyway: that one goes to the
+  # lane as well as into this file, because the file records it and only the lane can stop doing it.
+  #
   # An entry without a dated cause fails the job, so the list cannot grow by a silent append, and the
   # count is the record and is checked. There is no positional guard any more: the boundary at
   # `6901f5cb9` is information, not a refusal. A guard that refused every later entry could not record a
@@ -78,6 +83,7 @@ env:
     b3ae763aa7d3085bca8f826632f3a8affea65aa1 2026-12-08 window: merged by its own lane before rule 13 reached it
     55b0af1332546e9b0f5115e3073a02d2ec6d4e63 2026-12-08 window: merged by its own lane before rule 13 reached it
     5b644f572045da1b967945cb9dc434539d021565 2026-12-08 error: a jq -n quoting bug truncated the merge payload to zero bytes, so the API fell back to a merge commit with a generated title
+    54f3bada0d838c638392eddb6dcf231a1555a437 2026-12-08 violation: ends with a Co-authored-by trailer, which the owner banned on 2026-12-01 - never credit a placeholder co-author again, whatever name follows it. The rule is in the tree twice (commitlint `no-co-authored-by` at `commitlint.config.mjs:20`, and the trailer check in `scripts/check-commit-identity.mjs`), and neither caught it: a squash message composed through the merge API never meets the local commit-msg hook, and the two workflows that run the identity check are disabled. The door refuses this shape in FOREIGN_TRAILERS; the lane merged itself and did not pass through the door.
 
 jobs:
   stamp:
@@ -118,8 +124,8 @@ jobs:
             fi
             exempt="${exempt} ${e}"
           done <<< "${EXEMPT_UNSTAMPED}"
-          if [ "${exempt_entries}" != "23" ]; then
-            echo "::error::EXEMPT_UNSTAMPED holds ${exempt_entries} entries; the recorded count is 23 and the list is closed"
+          if [ "${exempt_entries}" != "24" ]; then
+            echo "::error::EXEMPT_UNSTAMPED holds ${exempt_entries} entries; the recorded count is 24 and the list is closed"
             fail=1
           fi
           unstamped=""

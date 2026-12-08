@@ -305,6 +305,10 @@ jobs:
       # The names are listed from the condition rather than checked for existence: a suite that was
       # meant to run and wrote no exit file is a failure, and a `[ -f ]` test here would read it as
       # "did not apply" and pass.
+      # The list below is a summary string, not a second predicate. Whether a suite runs is decided
+      # once, by `needs.changes.outputs.workflows_only` on each step's `if:`; this step only prints
+      # what did or did not run. A merge conflict in this block is a conflict about words - the name
+      # list and the sentence - and never about the condition, so resolve it by keeping both names.
       - name: Verdict
         env:
           SUITES_SKIPPED: ${{ needs.changes.outputs.workflows_only }}
