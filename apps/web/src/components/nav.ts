@@ -168,26 +168,33 @@ export const NAV: NavGroup[] = [
         icon: Route,
         shortLabel: 'Path',
       },
+      // A member reads the changelog and files wrong-answer reports: `POST /api/course-authoring`
+      // admits a member for `feedback.send`, `feedback.withdraw`, `itemReport.send` and
+      // `itemReport.seen`, and the read behind both screens passes `allowMember` (#7600). Authoring
+      // the course stays the owner's, which is the route's owner-only default.
       {
         href: '/course-authoring/changelog',
         label: 'Course changelog',
         icon: ListOrdered,
         shortLabel: 'Changelog',
-        ownerOnly: true,
       },
       {
         href: '/course-authoring/report',
         label: 'Report a wrong answer',
         icon: Repeat,
         shortLabel: 'Report',
-        ownerOnly: true,
       },
       // Audit #3100: hand-marking had no entry point, so the screen was reachable only by path.
+      // Gated by the capability the work needs rather than by `ownerOnly` (#7600): this screen reads
+      // the course the author saved in this browser and calls no route, so there is nothing for a
+      // request to refuse and `ownerOnly` would claim otherwise. The row says whose work hand-marking
+      // is - a course's staff - which is the question the nav can actually answer.
       {
         href: '/course-authoring/hand-marks',
         label: 'Hand marks',
         icon: PenTool,
         shortLabel: 'Marks',
+        capability: 'courses.staff',
       },
       { href: '/reading', label: 'Reading', icon: BookOpen },
       { href: '/bookmarks', label: 'Bookmarks', icon: BookOpen },

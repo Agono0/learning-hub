@@ -356,6 +356,11 @@ export const NAV_DESTINATION_CAPABILITIES: Readonly<Record<string, CapabilityId>
   '/operator': 'audit.read',
   '/audit': 'audit.read',
   '/billing': 'billing.view',
+  // Hand-marking overrules a course's automatic alignment and Bloom readings, so it is course
+  // staff's work (#7600). The screen itself reads the author's saved draft out of this browser and
+  // calls no route, so this row is the only gate there is: it says who the work belongs to, and it
+  // is deliberately not an `ownerOnly` claim that a route refuses someone.
+  '/course-authoring/hand-marks': 'courses.staff',
 }
 
 /**
