@@ -26,6 +26,7 @@ import {
   readingPrefs,
 } from '../schema'
 import { withTransaction } from '../transaction'
+import { installScopeMatches } from './install-scope'
 
 export type ReadingBookRow = typeof readingBooks.$inferSelect
 export type ReadingChapterRow = typeof readingBookChapters.$inferSelect
@@ -266,7 +267,7 @@ export function getReaderSettings(
   const row = db
     .select()
     .from(readingPrefs)
-    .where(eq(readingPrefs.workspaceId, readingPrefsKey(opts.workspaceId)))
+    .where(installScopeMatches(readingPrefs.workspaceId, readingPrefsKey(opts.workspaceId)))
     .all()[0]
   if (!row) return { ...DEFAULT_READER_SETTINGS }
   return parseReaderSettings(row.settings)

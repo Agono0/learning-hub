@@ -52,7 +52,9 @@ export const LOCAL_WORKSPACE_ID = 'local'
  * This is the one predicate for the question. Every reader asks it; the writers and the backfill
  * that removes the second spelling are a separate change (#8304).
  */
-export function isInstallScope(workspaceId: string | null | undefined): boolean {
+export function isInstallScope(
+  workspaceId: string | null | undefined,
+): workspaceId is null | undefined | typeof LOCAL_WORKSPACE_ID {
   return workspaceId === null || workspaceId === undefined || workspaceId === LOCAL_WORKSPACE_ID
 }
 

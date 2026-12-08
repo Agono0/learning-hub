@@ -45,6 +45,7 @@ import {
   examQuestions,
 } from '../schema'
 import { withTransaction } from '../transaction'
+import { installScopeMatches } from './install-scope'
 
 export interface ExamProfileOptions {
   db?: LearningHubDB
@@ -104,7 +105,7 @@ export function listExamProfiles(
   opts: ExamWorkspaceOptions & { includeArchived?: boolean; archivedOnly?: boolean },
 ): ExamProfile[] {
   const db = opts.db ?? getDb()
-  const inWorkspace = eq(examProfiles.workspaceId, opts.workspaceId)
+  const inWorkspace = installScopeMatches(examProfiles.workspaceId, opts.workspaceId)
   const where = opts.archivedOnly
     ? and(inWorkspace, sql`${examProfiles.archivedAt} is not null`)
     : opts.includeArchived
@@ -125,7 +126,7 @@ export function getExamProfile(id: number, opts: ExamWorkspaceOptions): ExamProf
   const row = db
     .select()
     .from(examProfiles)
-    .where(and(eq(examProfiles.id, id), eq(examProfiles.workspaceId, opts.workspaceId)))
+    .where(and(eq(examProfiles.id, id), installScopeMatches(examProfiles.workspaceId, opts.workspaceId)))
     .get()
   return row ? toProfile(row) : null
 }
@@ -201,7 +202,7 @@ export function updateExamProfile(
         version: nextVersion,
         updatedAt: at,
       })
-      .where(and(eq(examProfiles.id, id), eq(examProfiles.workspaceId, opts.workspaceId)))
+      .where(and(eq(examProfiles.id, id), installScopeMatches(examProfiles.workspaceId, opts.workspaceId)))
       .returning()
       .get()
     if (changed) {
@@ -230,7 +231,7 @@ export function archiveExamProfile(id: number, opts: ExamWorkspaceOptions): bool
     .where(
       and(
         eq(examProfiles.id, id),
-        eq(examProfiles.workspaceId, opts.workspaceId),
+        installScopeMatches(examProfiles.workspaceId, opts.workspaceId),
         isNull(examProfiles.archivedAt),
       ),
     )
@@ -246,7 +247,7 @@ export function restoreExamProfile(id: number, opts: ExamWorkspaceOptions): bool
   const changed = db
     .update(examProfiles)
     .set({ archivedAt: null, updatedAt: at })
-    .where(and(eq(examProfiles.id, id), eq(examProfiles.workspaceId, opts.workspaceId)))
+    .where(and(eq(examProfiles.id, id), installScopeMatches(examProfiles.workspaceId, opts.workspaceId)))
     .returning({ id: examProfiles.id })
     .all()
   return changed.length > 0
@@ -317,7 +318,7 @@ export function deleteExamProfileIfUnreferenced(
     const exists = tx
       .select({ id: examProfiles.id })
       .from(examProfiles)
-      .where(and(eq(examProfiles.id, id), eq(examProfiles.workspaceId, opts.workspaceId)))
+      .where(and(eq(examProfiles.id, id), installScopeMatches(examProfiles.workspaceId, opts.workspaceId)))
       .get()
     if (!exists) return { deleted: false, reason: 'not_found' }
     const counts = examProfileReferenceCounts(id, { db: tx as unknown as LearningHubDB })
@@ -433,7 +434,7 @@ export function listExamProfileVersions(
     .where(
       and(
         eq(examProfileVersions.profileId, profileId),
-        eq(examProfiles.workspaceId, opts.workspaceId),
+        installScopeMatches(examProfiles.workspaceId, opts.workspaceId),
       ),
     )
     .orderBy(asc(examProfileVersions.version))
@@ -455,7 +456,7 @@ export function getExamProfileVersion(
       and(
         eq(examProfileVersions.profileId, profileId),
         eq(examProfileVersions.version, version),
-        eq(examProfiles.workspaceId, opts.workspaceId),
+        installScopeMatches(examProfiles.workspaceId, opts.workspaceId),
       ),
     )
     .get()
@@ -488,7 +489,7 @@ export function examPoolForDecks(
   const scope =
     opts.workspaceId === null
       ? isNull(decks.workspaceId)
-      : or(isNull(decks.workspaceId), eq(decks.workspaceId, opts.workspaceId))
+      : or(isNull(decks.workspaceId), installScopeMatches(decks.workspaceId, opts.workspaceId))
   const rows = db
     .select({ id: cards.id, type: cards.type, content: cards.content })
     .from(cards)
@@ -599,7 +600,7 @@ export function saveExamAnswers(
     .where(
       and(
         eq(examAttempts.id, attemptId),
-        eq(examAttempts.workspaceId, opts.workspaceId),
+        installScopeMatches(examAttempts.workspaceId, opts.workspaceId),
         eq(examAttempts.status, 'running'),
       ),
     )
@@ -638,7 +639,7 @@ export function submitExamAttempt(
     .where(
       and(
         eq(examAttempts.id, attemptId),
-        eq(examAttempts.workspaceId, opts.workspaceId),
+        installScopeMatches(examAttempts.workspaceId, opts.workspaceId),
         eq(examAttempts.status, 'running'),
       ),
     )
@@ -689,7 +690,7 @@ export function startDrillAttempt(
     .select()
     .from(examAttempts)
     .where(
-      and(eq(examAttempts.id, input.fromAttemptId), eq(examAttempts.workspaceId, opts.workspaceId)),
+      and(eq(examAttempts.id, input.fromAttemptId), installScopeMatches(examAttempts.workspaceId, opts.workspaceId)),
     )
     .get()
   if (!source) {
@@ -779,7 +780,7 @@ export function getExamAttempt(
     db
       .select()
       .from(examAttempts)
-      .where(and(eq(examAttempts.id, id), eq(examAttempts.workspaceId, opts.workspaceId)))
+      .where(and(eq(examAttempts.id, id), installScopeMatches(examAttempts.workspaceId, opts.workspaceId)))
       .get() ?? null
   )
 }
@@ -790,7 +791,7 @@ export function listExamAttempts(
   profileId: number | null = null,
 ): Array<typeof examAttempts.$inferSelect> {
   const db = opts.db ?? getDb()
-  const inWorkspace = eq(examAttempts.workspaceId, opts.workspaceId)
+  const inWorkspace = installScopeMatches(examAttempts.workspaceId, opts.workspaceId)
   const query = db.select().from(examAttempts)
   return profileId === null
     ? query.where(inWorkspace).orderBy(desc(examAttempts.startedAt)).all()
@@ -808,7 +809,7 @@ export function listRunningExamAttempts(
   return db
     .select()
     .from(examAttempts)
-    .where(and(eq(examAttempts.workspaceId, opts.workspaceId), eq(examAttempts.status, 'running')))
+    .where(and(installScopeMatches(examAttempts.workspaceId, opts.workspaceId), eq(examAttempts.status, 'running')))
     .orderBy(desc(examAttempts.startedAt))
     .all()
 }
@@ -826,7 +827,7 @@ export function discardRunningExamAttempt(id: number, opts: ExamWorkspaceOptions
       .where(
         and(
           eq(examAttempts.id, id),
-          eq(examAttempts.workspaceId, opts.workspaceId),
+          installScopeMatches(examAttempts.workspaceId, opts.workspaceId),
           eq(examAttempts.status, 'running'),
         ),
       )

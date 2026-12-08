@@ -7,6 +7,7 @@ import type { AttachmentRow, DocumentRow, HighlightRow } from '@learning-hub/cor
 import { getDb, type LearningHubDB } from '../client'
 import { highlights, pageSearchIndex, sitePages, sources } from '../schema'
 import { listStoredPages } from './pages'
+import { installScopeMatches } from './install-scope'
 
 type Opts = { db?: LearningHubDB }
 
@@ -33,7 +34,7 @@ export function listSearchableDocuments(opts: ScopedOpts): DocumentRow[] {
       addedAt: sources.addedAt,
     })
     .from(sources)
-    .where(eq(sources.workspaceId, opts.workspaceId))
+    .where(installScopeMatches(sources.workspaceId, opts.workspaceId))
     .orderBy(asc(sources.id))
     .limit(MAX_SEARCH_DOCUMENTS)
     .all()
@@ -55,7 +56,7 @@ export function listSearchableHighlights(opts: ScopedOpts): HighlightRow[] {
     })
     .from(highlights)
     .innerJoin(sources, eq(sources.id, highlights.sourceId))
-    .where(eq(sources.workspaceId, opts.workspaceId))
+    .where(installScopeMatches(sources.workspaceId, opts.workspaceId))
     .orderBy(asc(highlights.id))
     .all()
     .map((row) => ({
@@ -88,7 +89,7 @@ export function listAttachmentIndexRows(
   return db
     .select()
     .from(pageSearchIndex)
-    .where(eq(pageSearchIndex.workspaceId, input.workspaceId))
+    .where(installScopeMatches(pageSearchIndex.workspaceId, input.workspaceId))
     .all()
     .filter((row) => row.kind === 'attachment')
     .filter((row) => (input.includeTrash === true ? true : !row.trashed))
