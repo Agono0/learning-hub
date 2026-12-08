@@ -161,6 +161,8 @@
         "check:source-literals",
         "check:spec-map",
         "check:stray-python",
+        "check:suite-wiring",
+        "check:suite-wiring:test",
         "check:supply-chain",
         "check:surface-catalogs",
         "check:surface-lane-manifests",
@@ -451,6 +453,8 @@
         "check:source-literals",
         "check:spec-map",
         "check:stray-python",
+        "check:suite-wiring",
+        "check:suite-wiring:test",
         "check:supply-chain",
         "check:surface-catalogs",
         "check:surface-lane-manifests",
@@ -1145,6 +1149,13 @@
       "sha256": "1f19ddcd09c571a8c7f0a1b19aa79bb08fa16912e807aab2044561b0ecac82d8",
       "directScriptReferences": [
         "check:stray-python"
+      ]
+    },
+    {
+      "path": "scripts/check-suite-wiring.mjs",
+      "sha256": "54f86de9c0a4ef451c1b98b5cae3b5794eb80e436af15ba2c4913a8d5fb2d5fa",
+      "directScriptReferences": [
+        "check:suite-wiring"
       ]
     },
     {
@@ -2710,6 +2721,30 @@
     {
       "name": "check:stray-python",
       "command": "node scripts/check-stray-python.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:suite-wiring",
+      "command": "node scripts/check-suite-wiring.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:suite-wiring:test",
+      "command": "node --test scripts/check-suite-wiring.test.mjs",
       "groups": [
         "members"
       ],

@@ -293,6 +293,13 @@ export const MEMBERS = [
   // can see a file no include matches. This asks each package's own runner and holds the answer
   // against the tree. It spawns vitest per package, so it belongs here and not in check:tooling.
   'check:uncollected-tests',
+  // The other end of the same question: a workspace whose `test` script is bare `vitest run`
+  // reports the files it reached and never the files its config selects, so its green says nothing
+  // about the ones it missed. Six workspaces ran that way, 600 test files between them (#7094);
+  // apps/web and packages/core already went through the collection wrapper. This reads ten
+  // package.json files and each workspace's own config, so it costs nothing to run on a landing.
+  'check:suite-wiring',
+  'check:suite-wiring:test',
   'check:hooks',
   'check:hooks:test',
   'check:route-handlers',
