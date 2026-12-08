@@ -634,8 +634,42 @@ function credentialArgs(tokenFile) {
   return ['-c', `credential.helper=${helper}`]
 }
 
+/**
+ * A fetch that survives a socket the server has already closed, and that says what went wrong.
+ *
+ * The door regenerates artefacts for a minute and a half before it touches the API again. A
+ * keep-alive socket that sat idle through that window can be dead when it is reused, and undici
+ * reports it as `TypeError: fetch failed` with no URL, no status and no cause - which reads exactly
+ * like a refusal and killed five consecutive runs on 8 Dec. So a transport failure is retried with
+ * a short backoff, and when it still fails the error carries the method, the URL and the cause.
+ *
+ * Only GET and HEAD are retried. A POST or a PATCH may have created a comment, a ref or a lock
+ * before the socket died, and repeating it could create a second one.
+ */
+async function apiFetch(url, init) {
+  const method = String(init.method || 'GET').toUpperCase()
+  const retryable = method === 'GET' || method === 'HEAD'
+  const attempts = retryable ? 3 : 1
+  let lastError
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      return await fetch(url, init)
+    } catch (err) {
+      lastError = err
+      if (attempt === attempts) break
+      await new Promise((resolve) => setTimeout(resolve, 250 * attempt))
+    }
+  }
+  const cause = lastError && lastError.cause
+  const detail = cause ? ` (${cause.code || cause.message || String(cause)})` : ''
+  const tries = retryable ? ` after ${attempts} attempts` : ''
+  throw new Error(
+    `${method} ${url} failed: ${(lastError && lastError.message) || lastError}${detail}${tries}`,
+  )
+}
+
 async function call(token, path, { method = 'GET', body } = {}) {
-  const res = await fetch(`${API}${path}`, {
+  const res = await apiFetch(`${API}${path}`, {
     method,
     headers: {
       authorization: `bearer ${token}`,
