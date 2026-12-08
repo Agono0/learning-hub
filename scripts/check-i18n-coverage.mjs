@@ -24,6 +24,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { codeWithoutComments } from './lib/surface-lane-keys.mjs'
+import { missingBaselinePaths } from './lib/baseline-paths.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const COMPONENTS = join(ROOT, 'apps/web/src/components')
@@ -122,6 +123,15 @@ function main(argv) {
   }
 
   const baseline = JSON.parse(readFileSync(BASELINE, 'utf8'))
+  // A row for a file that is not in the tree absorbs any future finding created at that path again.
+  const goneFiles = missingBaselinePaths(ROOT, Object.keys(baseline))
+  if (goneFiles.length > 0) {
+    for (const file of goneFiles) console.error(`  missing ${file}: in the baseline, not in the tree`)
+    console.error(
+      `i18n coverage: ${goneFiles.length} baseline row(s) name a file that is not in the tree. A row for a missing file absorbs any future finding created at that path again; run --write to drop it.`,
+    )
+    return 1
+  }
   const grown = rows.filter((row) => row.strings > (baseline[row.file] ?? 0))
   const improved = rows.filter((row) => row.strings < (baseline[row.file] ?? 0))
   const gone = Object.keys(baseline).filter((file) => !rows.some((row) => row.file === file))
