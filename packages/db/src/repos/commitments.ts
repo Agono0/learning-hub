@@ -3,7 +3,7 @@
  *
  * Implements precommitment devices (Ariely & Wertenbroch 2002; Bryan et al. 2010).
  */
-import { and, desc, eq, gte, lt, sql } from 'drizzle-orm'
+import { and, desc, eq, gte, isNull, lt, or, sql } from 'drizzle-orm'
 import { dayKey } from '@learning-hub/core/streaks'
 import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../client'
@@ -233,12 +233,13 @@ export function adjudicateCommitments(
  */
 export function createCommitment(
   input: CreateCommitmentInput,
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; ownerId?: string | null } = {},
 ): CommitmentRow {
   const db = opts.db ?? getDb()
   const [row] = db
     .insert(commitments)
     .values({
+      ownerId: opts.ownerId ?? null,
       title: input.title,
       metric: input.metric,
       threshold: input.threshold,
@@ -254,13 +255,34 @@ export function createCommitment(
 /**
  * Update an existing commitment contract.
  */
+/**
+ * Whose row a write may touch (#7839).
+ *
+ * A row with no owner is the install's own, and `includeUnowned` is what a caller with no workspace
+ * seat passes: on that install there is nobody else the row could belong to. A member excludes those
+ * rows, because on a multi-seat install nothing on them says whose they are and handing one to a
+ * member is the leak this column exists to stop.
+ */
+function commitmentOwnedBy(ownerId: string | null, includeUnowned: boolean) {
+  if (ownerId === null) return isNull(commitments.ownerId)
+  return includeUnowned
+    ? or(eq(commitments.ownerId, ownerId), isNull(commitments.ownerId))
+    : eq(commitments.ownerId, ownerId)
+}
+
 export function updateCommitment(
   id: number,
   input: PatchCommitmentInput,
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; ownerId?: string | null; includeUnowned?: boolean } = {},
 ): CommitmentRow | null {
   const db = opts.db ?? getDb()
-  const [existing] = db.select().from(commitments).where(eq(commitments.id, id)).limit(1).all()
+  const owned = commitmentOwnedBy(opts.ownerId ?? null, opts.includeUnowned ?? false)
+  const [existing] = db
+    .select()
+    .from(commitments)
+    .where(and(eq(commitments.id, id), owned))
+    .limit(1)
+    .all()
   if (!existing) return null
 
   // Rewriting the title changes the row's natural key: tombstone the old key so the other devices
@@ -276,7 +298,7 @@ export function updateCommitment(
       status: input.status ?? existing.status,
       endsAt: input.endsAt !== undefined ? input.endsAt?.trim() || null : existing.endsAt,
     })
-    .where(eq(commitments.id, id))
+    .where(and(eq(commitments.id, id), owned))
     .returning()
     .all()
 
@@ -287,10 +309,17 @@ export function updateCommitment(
 /**
  * Delete a commitment by id.
  */
-export function deleteCommitment(id: number, opts: { db?: LearningHubDB } = {}): boolean {
+export function deleteCommitment(
+  id: number,
+  opts: { db?: LearningHubDB; ownerId?: string | null; includeUnowned?: boolean } = {},
+): boolean {
   const db = opts.db ?? getDb()
   const commit = pendingTombstone('commitments', id, opts.db)
-  const res = db.delete(commitments).where(eq(commitments.id, id)).run()
+  const owned = commitmentOwnedBy(opts.ownerId ?? null, opts.includeUnowned ?? false)
+  const res = db
+    .delete(commitments)
+    .where(and(eq(commitments.id, id), owned))
+    .run()
   if (res.changes > 0) commit()
   return res.changes > 0
 }

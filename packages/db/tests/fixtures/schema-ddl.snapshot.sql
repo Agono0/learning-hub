@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 625 CREATE TABLE, 690 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
+-- schema-ddl snapshot: 625 CREATE TABLE, 691 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -973,6 +973,7 @@ CREATE TABLE IF NOT EXISTS `comment_threads` (
 );
 CREATE TABLE IF NOT EXISTS `commitments` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `owner_id` text,
   `title` text NOT NULL,
   `metric` text NOT NULL,
   `threshold` integer NOT NULL,
@@ -6878,6 +6879,7 @@ CREATE INDEX IF NOT EXISTS `comment_reactions_comment_idx` ON `comment_reactions
 CREATE INDEX IF NOT EXISTS `comment_reports_comment_idx` ON `comment_reports` (`comment_id`);
 CREATE INDEX IF NOT EXISTS `comment_threads_page_idx` ON `comment_threads` (`page_id`, `resolved_at`);
 CREATE INDEX IF NOT EXISTS `comment_threads_block_idx` ON `comment_threads` (`block_id`);
+CREATE INDEX IF NOT EXISTS `commitments_owner_idx` ON `commitments` (`owner_id`);
 CREATE INDEX IF NOT EXISTS `community_copies_copier_idx` ON `community_copies` (`copier`, `created_at`);
 CREATE INDEX IF NOT EXISTS `community_copies_item_idx` ON `community_copies` (`item_id`, `copier`);
 CREATE INDEX IF NOT EXISTS `community_items_state_idx` ON `community_items` (`state`, `language`);

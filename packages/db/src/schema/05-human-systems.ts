@@ -107,8 +107,16 @@ export const habitEntries = table(
 )
 
 /** Commitment devices: a weekly metric threshold plus visible stakes. */
-export const commitments = table('commitments', {
+export const commitments = table(
+  'commitments',
+  {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  /**
+   * Whose commitment this is (#7839). Null on a row written before the column existed: nothing on
+   * those rows names a person, so they are the install's own and only a caller with no workspace
+   * seat edits them - the rule migration 779 gave a capture's owner.
+   */
+  ownerId: text('owner_id'),
   title: text('title').notNull(),
   metric: text('metric').notNull(), // reviews|focus_minutes|lessons
   threshold: integer('threshold').notNull(), // weekly target
@@ -118,7 +126,10 @@ export const commitments = table('commitments', {
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
   endsAt: text('ends_at'),
-})
+  },
+  // One person's commitments, newest first (#7839).
+  (t) => [index('commitments_owner_idx').on(t.ownerId)],
+)
 
 /** Daily journal entry: mood, small wins, gratitude, worry dump. */
 export const journalEntries = table(

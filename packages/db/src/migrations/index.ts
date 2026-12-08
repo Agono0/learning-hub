@@ -496,6 +496,7 @@ import { skillsCatalogKeysMigration } from './782-skills-catalog-keys'
 
 import { courseStaffGrantsMigration } from './777-course-staff-grants'
 import { readingPrefsPerWorkspaceMigration } from './785-reading-prefs-per-workspace'
+import { commitmentsOwnerMigration } from './793-commitments-owner'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { revlogWorkspaceBackfillMigration } from './786-revlog-workspace-backfill'
@@ -1332,6 +1333,13 @@ export const MIGRATIONS: readonly Migration[] = [
   // the other's. The key names the owner, and this rewrites the tombstones already written onto it so
   // the days that were paid stay paid. Data only, no DDL. Recorded in docs/migrations/reserved.md.
   journalTombstoneOwnerKeyMigration,
+
+  // 793: a commitment says whose it is (#7839). `commitments` carried nothing that names a person, so
+  // PATCH and DELETE by id could not be scoped even in principle. One nullable `owner_id` and one
+  // index, backfilled from `owner_identity.actor_id` only where that table holds exactly one row; a
+  // NULL owner is the install's own and only a caller with no workspace seat edits it.
+  // Recorded in docs/migrations/reserved.md.
+  commitmentsOwnerMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
