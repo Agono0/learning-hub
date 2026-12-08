@@ -72,7 +72,10 @@ it('creates linked cards from highlight drafts once and skips the rest', () => {
   const hs = createHighlightCandidates(src.id, ['alpha fact', 'beta fact'], { db })
   const deck = findOrCreateDeck({ workspaceId: null }, 'Highlights deck', { db })
   expect(
-    createCardsFromHighlights(deck.id + 999, [{ highlightId: hs[0]!.id, front: 'Q' }], { db }),
+    createCardsFromHighlights(deck.id + 999, [{ highlightId: hs[0]!.id, front: 'Q' }], {
+      db,
+      sourceWorkspaceId: src.workspaceId,
+    }),
   ).toBeNull()
   const r = createCardsFromHighlights(
     deck.id,
@@ -81,7 +84,7 @@ it('creates linked cards from highlight drafts once and skips the rest', () => {
       { highlightId: hs[1]!.id, front: '   ' },
       { highlightId: 999999, front: 'ghost' },
     ],
-    { db },
+    { db, sourceWorkspaceId: src.workspaceId },
   )!
   expect(r.created).toHaveLength(1)
   expect(r.skippedInvalid.sort()).toEqual([hs[1]!.id, 999999].sort())
@@ -90,6 +93,7 @@ it('creates linked cards from highlight drafts once and skips the rest', () => {
   expect(row.triaged).toBe(1)
   const again = createCardsFromHighlights(deck.id, [{ highlightId: hs[0]!.id, front: 'Q2' }], {
     db,
+    sourceWorkspaceId: src.workspaceId,
   })!
   expect(again.created).toHaveLength(0)
   expect(again.skippedLinked).toEqual([hs[0]!.id])

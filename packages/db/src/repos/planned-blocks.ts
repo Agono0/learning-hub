@@ -16,6 +16,7 @@ import { and, asc, eq, gte, isNotNull, isNull, lte, sql } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
 import { focusSessionRecords, plannedBlocks, type PlannedBlockRow } from '../schema'
+import { sessionScope } from './sessions'
 
 interface BlockState {
   status: string | null
@@ -231,7 +232,7 @@ export function movePlannedBlock(
  */
 export function blockSessionTotals(
   blockId: number,
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; workspaceId?: string | null } = {},
 ): { seconds: number; anyFullLength: boolean } {
   const db = opts.db ?? getDb()
   const rows = db
@@ -241,7 +242,13 @@ export function blockSessionTotals(
     })
     .from(focusSessionRecords)
     .where(
-      and(eq(focusSessionRecords.blockId, String(blockId)), isNull(focusSessionRecords.deletedAt)),
+      and(
+        eq(focusSessionRecords.blockId, String(blockId)),
+        isNull(focusSessionRecords.deletedAt),
+        // A block's totals are the caller's records on it (#5493). `planned_blocks` carries no
+        // workspace column yet, so the block itself is not scoped here; the records it sums are.
+        sessionScope(opts.workspaceId ?? null),
+      ),
     )
     .all()
   return {
@@ -257,7 +264,7 @@ export function blockSessionTotals(
  */
 export function unassignedSecondsByDay(
   range: { from: string; to: string },
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; workspaceId?: string | null } = {},
 ): { date: string; seconds: number }[] {
   const db = opts.db ?? getDb()
   return db
@@ -272,6 +279,7 @@ export function unassignedSecondsByDay(
         isNull(focusSessionRecords.deletedAt),
         gte(focusSessionRecords.localDate, range.from),
         lte(focusSessionRecords.localDate, range.to),
+        sessionScope(opts.workspaceId ?? null),
         sql`not exists (select 1 from ${plannedBlocks} where cast(${plannedBlocks.id} as text) = ${focusSessionRecords.blockId})`,
       ),
     )

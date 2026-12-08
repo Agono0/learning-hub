@@ -288,7 +288,7 @@ function planArchive(body: DryRunBody): {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.create' })
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, dryRunSchema, { maxBytes: MAX_IMPORT_BODY_BYTES })
   const planned =
     body.source === 'csv'
@@ -298,6 +298,8 @@ export const POST = withRoute(async (req: Request) => {
         : planMarkdown(body)
 
   const job = createImportJob({
+    // Who asked for the dry run, so the read and the rollback can tell whose job it is (#7089).
+    requestedBy: principal.actorId,
     source: body.source,
     fingerprint: planned.fingerprint,
     fileName: body.fileName ?? null,

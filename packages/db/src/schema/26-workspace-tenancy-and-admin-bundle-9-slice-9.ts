@@ -387,7 +387,12 @@ export const workspaceAuditLog = table(
   'workspace_audit_log',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
-    workspaceId: text('workspace_id').notNull(),
+    // Null on a row whose change is not about a workspace: a certificate belongs to a learner and a
+    // pass mark to a course. The chain key is (scope, scope_key); for a workspace row both are this
+    // id, so an existing chain is unchanged (migration 767).
+    workspaceId: text('workspace_id'),
+    scope: text('scope').notNull().default('workspace'),
+    scopeKey: text('scope_key').notNull().default(''),
     actor: text('actor').notNull(),
     action: text('action').notNull(),
     target: text('target').notNull(),
@@ -407,8 +412,8 @@ export const workspaceAuditLog = table(
     clientMetaJson: text('client_meta_json'),
   },
   (t) => [
-    index('workspace_audit_log_ws_at_idx').on(t.workspaceId, t.at),
-    index('workspace_audit_log_ws_action_idx').on(t.workspaceId, t.action, t.at),
+    index('workspace_audit_log_chain_at_idx').on(t.scope, t.scopeKey, t.at),
+    index('workspace_audit_log_chain_action_idx').on(t.scope, t.scopeKey, t.action, t.at),
   ],
 )
 /** Saved audit filters (PRM-045 rule 5): a named query per principal, never its results. */

@@ -90,6 +90,9 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
     () => evaluatePretestingSession([...sessionState.states.values()] as PretestCardState[]),
     [sessionState],
   )
+  // A local number, not `report.cards.length`: a plural selector has to be a number the call site
+  // proves finite, and a member access proves nothing (check:plural-args).
+  const cardCount = report.cards.length
 
   const active =
     sessionState.activeCardId === null
@@ -140,7 +143,10 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
     // gives the translucent panels the ground they assume. Without it, light mode resolves
     // text-faint/tertiary to dark inks on dark panels. In dark mode the wrapper paints
     // --hub-bg on --hub-bg, so the dark render is identical.
-    <div className={cx('dark space-y-4 rounded-2xl bg-neutral-900 dark:bg-(--hub-bg)', className)} data-testid="pretesting-lab">
+    <div
+      className={cx('dark space-y-4 rounded-2xl bg-neutral-900 dark:bg-(--hub-bg)', className)}
+      data-testid="pretesting-lab"
+    >
       {/* Protocol banner */}
       <div className="rounded-2xl border border-indigo-500/25 bg-indigo-500/5 p-4">
         <h3 className="flex items-center gap-2 text-sm font-bold text-white">
@@ -304,7 +310,10 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
           <p className="mx-auto mt-1 max-w-md text-sm text-faint">
             {candidates.length === 0
               ? 'Pretesting works on young, fragile cards. Review some material first — new cards will appear here ranked by fragility.'
-              : `${report.cards.length} cards ran the protocol with ${formatAppPercent(report.protocolCompliance)} full compliance.`}
+              : t.t('l7.pretest.done.summary', {
+                  count: cardCount,
+                  percent: formatAppPercent(report.protocolCompliance),
+                })}
           </p>
           {candidates.length > 0 && (
             <button

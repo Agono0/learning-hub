@@ -652,6 +652,30 @@
       "measured": "2026-12-08",
       "compared": "aggregate",
       "note": "May only shrink, and only by classifying a value: the gate fails if the count rises, and the chain lowers it one tranche per landing. Never regenerate it with --update to make a run green."
+    },
+    "scripts/list-scope-baseline.json": {
+      "quantity": "list routes that pass a workspace or an actor to a repository function whose body never puts it in a predicate, directly or through one forwarded call - the rule that a scope argument is not the same thing as a scope used - against a ratchet that may only shrink",
+      "unit": "entries",
+      "shape": "entries",
+      "path": "unspent",
+      "count": 0,
+      "measuredBy": "scripts/check-list-scope.mjs",
+      "command": "node scripts/check-list-scope.mjs",
+      "measured": "2026-12-08",
+      "compared": "per-entry",
+      "note": "The check reads GET routes with no id in the path, finds the repository functions they call, and fails when one takes a workspace or an actor and never spends it. The baseline is empty at the commit that added the check: the class is empty today, and the gate's job is to keep it empty. Two callees it cannot follow are printed as unjudged and never counted. The 580 callee calls in list routes that take no scope at all are measured and printed, not counted here: they are the install-level families, and a table with no owner column cannot be scoped by a predicate."
+    },
+    "scripts/row-scope-baseline.json": {
+      "quantity": "route-methods that take an object id from the path, use it as a row selector with no scope, and that a row predicate can still fix, against a ratchet that may only shrink. The same file records the findings no predicate can fix - their table has no owner column and no foreign-key path to one - in unscopableUntilSchema, one entry per table with the reason, and the findings where the row is real but is not the caller's row to scope in explainedOtherwise, one entry per pair with the reason; both are printed by the check as explained rather than counted here",
+      "unit": "entries",
+      "shape": "entries",
+      "path": "unscoped",
+      "count": 0,
+      "measuredBy": "scripts/check-row-scope.mjs",
+      "command": "node scripts/check-row-scope.mjs",
+      "measured": "2026-12-08",
+      "compared": "per-entry",
+      "note": "The file lists the route-methods whose row selector cannot scope and whose table carries an owner column to scope on (a repository call whose signature has no workspace or owner parameter, or an inline where(eq(<table>.id, id)) with no workspace predicate). The check compares the SET, so a swap at the same count is a finding, and the file may only shrink: a pair it holds that the file at the merge base did not is a finding in the commit that added it. The counted list is empty since #7330 and #7334 landed the four predicates it held: the gate now fails on the first new one rather than on a remembered four. The 33 findings that no predicate can fix are in unscopableUntilSchema with the reason per table, and the 6 where the row is real but is not the caller's row to scope (a share token the route reads no session for, a shared collection the route exists to install, a moderation decision, a staff-level authoring action) are in explainedOtherwise with the reason per pair: the check prints both as explained, keeps them out of this count, and fails if one of them stops being a finding while its entry stays."
     }
   },
   "unstated": {

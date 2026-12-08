@@ -28,7 +28,7 @@ const checkSchema = z.object({
 
 /** POST /api/focus/blocklist/check — allow or block one navigation. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, checkSchema)
   const lock = getActiveFocusLock()
   // Store the host in the same normalized form the block list uses: a hit
@@ -38,7 +38,7 @@ export const POST = withRoute(async (req: Request) => {
   const decision = decideNavigation({
     host,
     lock: { active: lock.active, domains: lock.allowlist.domains },
-    blocklist: listBlockRules(),
+    blocklist: listBlockRules({ actorId: principal.actorId }),
   })
   if (decision.outcome === 'block') {
     const pattern = decision.matched?.pattern ?? null

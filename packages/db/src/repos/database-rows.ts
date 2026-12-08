@@ -9,7 +9,6 @@ import {
   nextAutoNumber,
   assertRowValid,
   type WriteSurface,
-  type WriteSurface,
   type ViewConfig,
   dbAssert,
   type CellValue,

@@ -37,6 +37,7 @@ import {
 } from '@learning-hub/core/goals/streak-rules'
 import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { notUndoneReview } from '@learning-hub/db/repos/cards'
 
 /** Days the ledger covers by default: a quarter, long enough to show a run. */
@@ -58,11 +59,16 @@ function reviewDays(from: string, localMod: string): string[] {
 }
 
 /** Focus days come from the record's own frozen local date, never re-derived. */
-function focusDays(from: string): string[] {
+function focusDays(from: string, workspaceId: string | null): string[] {
+  // The caller's records only (#5493): a day counts as a focus day because this workspace studied,
+  // not because another one did. The review and habit reads in this file are a separate family and
+  // are not scoped here.
+  const scope =
+    workspaceId === null ? sql`workspace_id IS NULL` : sql`workspace_id = ${workspaceId}`
   const rows = db.all<{ day: string }>(
     sql`SELECT DISTINCT local_date AS day
         FROM focus_session_records
-        WHERE deleted_at IS NULL AND local_date >= ${from}`,
+        WHERE deleted_at IS NULL AND ${scope} AND local_date >= ${from}`,
   )
   return rows.map((r) => r.day).filter((d): d is string => typeof d === 'string')
 }
@@ -76,7 +82,7 @@ function habitDays(from: string): string[] {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const tz = tzOffsetFromQuery(req)
   const windowDays = q.days ?? CONSISTENCY_WINDOW_DAYS
@@ -101,7 +107,7 @@ export const GET = withRoute(async (req: Request) => {
     .map((p) => ({ start: p.startDate, end: p.endDate }))
 
   const reviews = reviewDays(from, localMod)
-  const focus = focusDays(from)
+  const focus = focusDays(from, writeScope(principal).workspaceId)
   const habits = habitDays(from)
   const combined = [...new Set([...reviews, ...focus, ...habits])]
 
