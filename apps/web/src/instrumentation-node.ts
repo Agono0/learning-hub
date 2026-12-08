@@ -46,14 +46,15 @@ export async function registerNodeRuntime(): Promise<void> {
  * `./server/deletion-sweep` existed and nothing started it, so a deployment that runs the web app
  * and not the headless server accepted a deletion request and never ran one - the same broken
  * promise that file was written to fix, one level up (#3808). The mail leg depends on the same
- * thing: a reminder nobody sweeps is never mailed. `LH_DELETION_TICK=off` turns it off for an
- * install that drives the sweep another way, the same switch the backup ticker has.
+ * thing: a reminder nobody sweeps is never mailed. It is off by default and starts only when
+ * `LH_DELETION_TICK=on`: a tick that begins running in a deployment because a commit landed is not
+ * a change anyone agreed to, and the owner turns features on by his word.
  *
  * The address is the owner member's own (`ownerMailAddress`), resolved on every notice rather than
  * once at boot, so a deletion filed before the owner row existed still mails once it does.
  */
 async function startDeletionSweep(): Promise<void> {
-  if (process.env.LH_DELETION_TICK === 'off') return
+  if (process.env.LH_DELETION_TICK !== 'on') return
   const [{ startDeletionSweep: start }, { ownerMailAddress }] = await Promise.all([
     import('./server/deletion-sweep'),
     import('@learning-hub/db/repos/owner-contact'),
