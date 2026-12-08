@@ -507,6 +507,7 @@ import { refundRequestsMigration } from './800-refund-requests'
 import { chargeDisputesMigration } from './801-charge-disputes'
 import { priceChangeAnnouncementsMigration } from './802-price-changes'
 import { standingDiscountsMigration } from './803-standing-discounts'
+import { plannerDayStoreLearnerMigration } from './804-planner-day-store-learner'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { captureMailAddressOwnerMigration } from './789-capture-mail-address-owner'
@@ -1422,6 +1423,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // one-at-a-time is the transaction that ends the previous row and inserts the next. Recorded in
   // docs/migrations/reserved.md.
   standingDiscountsMigration,
+  plannerDayStoreLearnerMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
