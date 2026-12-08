@@ -24,7 +24,10 @@ import {
   reopenSettings,
 } from '@learning-hub/core/forms'
 import { readJson, withRoute } from '@/lib/api'
-import { formInScope, guardFormError, notFound } from '../guard'
+import { formInScope, formInScopeWithActor, guardFormError, notFound } from '../guard'
+import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
+import { withTransaction } from '@learning-hub/db/transaction'
+import type { LearningHubDB } from '@learning-hub/db/client'
 
 const patchSchema = z.object({
   title: z.string().trim().min(1).max(300).optional(),
@@ -76,8 +79,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  const form = formInScope(req, 'content.edit')
-  if (!form) return notFound()
+  const scoped = formInScopeWithActor(req, 'content.edit')
+  if (!scoped) return notFound()
+  const { form, actor } = scoped
   const id = form.id
   const body = await readJson(req, patchSchema)
   return guardFormError(() => {
@@ -100,7 +104,6 @@ export const PATCH = withRoute(async (req: Request) => {
     if (body.timeLimitMinutes !== undefined) patch.timeLimitMinutes = body.timeLimitMinutes
     // ORP-001 rule 5: turning the limit on never deletes a response, so it is written by the
     // call that says so rather than through the generic patch.
-    if (body.oneResponsePer !== undefined) setOneResponsePer(id, body.oneResponsePer)
     // SOP-001 rules 1 and 4: the moment keeps its zone, and opening and
     // closing are set independently but never in an order that cannot open.
     if (body.opening !== undefined) {
@@ -135,14 +138,54 @@ export const PATCH = withRoute(async (req: Request) => {
       patch.opensAt !== undefined ? patch.opensAt : form.opensAt,
       patch.closesAt !== undefined ? patch.closesAt : form.closesAt,
     )
-    updateForm(id, patch)
+    // The change and its audit row are written in one transaction, so a form that changed always
+    // has the row that says who changed it.
+    withTransaction((tx) => {
+      const db = tx as unknown as LearningHubDB
+      if (body.oneResponsePer !== undefined) setOneResponsePer(id, body.oneResponsePer, db)
+      updateForm(id, patch, db)
+      appendAuditEvent(db, {
+        workspaceId: form.workspaceId,
+        actor,
+        action: 'form.updated',
+        target: id,
+        targetTitle: patch.title ?? form.title,
+        oldValue: {
+          title: form.title,
+          state: form.state,
+          closesAt: form.closesAt,
+          maxResponses: form.maxResponses,
+          oneResponsePer: form.oneResponsePer,
+        },
+        newValue: {
+          title: patch.title ?? form.title,
+          state: patch.state ?? form.state,
+          closesAt: patch.closesAt !== undefined ? patch.closesAt : form.closesAt,
+          maxResponses: patch.maxResponses !== undefined ? patch.maxResponses : form.maxResponses,
+          oneResponsePer: body.oneResponsePer ?? form.oneResponsePer,
+        },
+      })
+    })
     return Response.json(getFormInWorkspace(id, form.workspaceId))
   })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  const form = formInScope(req, 'content.delete')
-  if (!form) return notFound()
-  deleteForm(form.id)
+  const scoped = formInScopeWithActor(req, 'content.delete')
+  if (!scoped) return notFound()
+  const { form, actor } = scoped
+  withTransaction((tx) => {
+    const db = tx as unknown as LearningHubDB
+    deleteForm(form.id, db)
+    appendAuditEvent(db, {
+      workspaceId: form.workspaceId,
+      actor,
+      action: 'form.deleted',
+      target: form.id,
+      targetTitle: form.title,
+      oldValue: { title: form.title, state: form.state, publicId: form.publicId },
+      newValue: null,
+    })
+  })
   return Response.json({ deleted: true, rowsDeleted: 0 })
 })

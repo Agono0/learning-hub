@@ -155,10 +155,17 @@ export const POST = withRoute(async (req: Request) => {
       if (!deckId)
         return Response.json({ error: 'deck not found', code: 'deck_not_found' }, { status: 404 })
 
+      // The card's workspace is its deck's, read before the write (#2421).
+      const deck = db
+        .select({ workspaceId: decks.workspaceId })
+        .from(decks)
+        .where(eq(decks.id, deckId))
+        .get()
       const [card] = await db
         .insert(cards)
         .values({
           deckId,
+          workspaceId: deck?.workspaceId ?? null,
           type: 'basic',
           content: {
             basic: {
