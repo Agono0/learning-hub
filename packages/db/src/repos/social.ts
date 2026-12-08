@@ -7,12 +7,13 @@ import { and, desc, eq, gt, gte, sql } from 'drizzle-orm'
 import type { ContentScope } from './content-scope'
 import { inCurriculumWorkspace } from './curriculum-scope'
 import { notUndoneReview } from './cards'
+import { readStreakRow } from './streaks'
 import { BOSS_ROSTER, calculateCombatTurn } from '@learning-hub/core/boss'
 import { computeLevel } from '@learning-hub/core/motivation'
 import type { FriendStats } from '@learning-hub/core/share'
 import { liveStreak } from '@learning-hub/core/streaks'
 import { getDb, type LearningHubDB } from '../client'
-import { bossBattles, friends, onlineIdentity, revlog, streaks, xpEvents } from '../schema'
+import { bossBattles, friends, onlineIdentity, revlog, xpEvents } from '../schema'
 import { withTransaction } from '../transaction'
 import { awardXp } from './xp'
 
@@ -193,6 +194,8 @@ export function deleteFriend(id: number, database?: LearningHubDB): boolean {
 export function generateUserStatsEnvelope(
   database?: LearningHubDB,
   scope?: ContentScope,
+  /** Whose streak the envelope carries (#8396). Omitted is the install's own row. */
+  seat: string | null = null,
 ): FriendStats {
   const conn = database ?? getDb()
   const now = new Date()
@@ -224,7 +227,7 @@ export function generateUserStatsEnvelope(
   const level = computeLevel(allTimeXpRow?.total ?? 0).level
 
   // 4. Streak — the live consecutive-day streak, not "distinct days ever"
-  const row = conn.select().from(streaks).limit(1).get()
+  const row = readStreakRow(seat, conn)
   const streak = row
     ? liveStreak(
         {

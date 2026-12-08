@@ -11,6 +11,7 @@ import { XP_REWARDS } from '@learning-hub/core/xp'
 import { eventBus } from '@learning-hub/core/events'
 import { readJson, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { seatActor } from '@/server/seat-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
 
@@ -98,7 +99,7 @@ export const PATCH = withRoute(async (req: Request, { params }: Params) => {
       })
       xpAwarded = XP_REWARDS.focusSession
       // focus work counts toward the streak, in the caller's own day (#5654)
-      updateStreakInTx(tx, new Date(), body.tzOffset)
+      updateStreakInTx(tx, new Date(), body.tzOffset, new Date(), seatActor(principal))
     }
 
     return { row, xpAwarded }

@@ -4,6 +4,7 @@ import { checkinHabit } from '@learning-hub/db/repos/habits'
 import { dayKey } from '@learning-hub/core/streaks'
 import { readJson, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { seatActor } from '@/server/seat-scope'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
 export const access = { public: false, scope: 'actor', capability: 'habits.write' } as const
@@ -25,7 +26,7 @@ const checkinSchema = z.object({
  * and one habit cannot mint an award per invented date.
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsWrite })
+  const principal = requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsWrite })
   const body = await readJson(req, checkinSchema)
   const today = dayKey(new Date(), body.tzOffset)
 
@@ -35,6 +36,8 @@ export const POST = withRoute(async (req: Request) => {
     today,
     note: body.note,
     now: new Date(),
+    // Whose streak this extends (#8396): the caller's seat, from the session, never from the body.
+    actorId: seatActor(principal),
   })
 
   if (result.notFound) return Response.json({ error: 'Habit not found' }, { status: 404 })

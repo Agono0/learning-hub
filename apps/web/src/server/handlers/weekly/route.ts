@@ -27,6 +27,7 @@ import { computeWeeklyReport } from '@/lib/weekly'
 import { getActiveAIClientFromDb } from '@/lib/ai'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { seatLearner } from '@/server/seat-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -42,9 +43,9 @@ function sanitizeAIError(err: unknown): string {
 
 /** GET /api/weekly?tzOffset=N — the zod-validated weekly report. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const offsetMinutes = tzOffsetFromQuery(req)
-  const metrics = await computeWeeklyReport(offsetMinutes)
+  const metrics = await computeWeeklyReport(offsetMinutes, seatLearner(principal).learnerId)
 
   const prompt = coachPrompt(metrics.coachMetrics)
   let suggestions: WeeklySuggestion[]

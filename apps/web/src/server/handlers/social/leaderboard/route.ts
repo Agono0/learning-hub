@@ -11,6 +11,7 @@ import {
 } from '@learning-hub/db/repos/social'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { seatLearner } from '@/server/seat-scope'
 import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'social.leaderboard' } as const
@@ -22,7 +23,11 @@ const addFriendSchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'social.leaderboard' })
-  const userStats = generateUserStatsEnvelope(undefined, writeScope(principal))
+  const userStats = generateUserStatsEnvelope(
+    undefined,
+    writeScope(principal),
+    seatLearner(principal).learnerId,
+  )
   const friends = listFriends()
 
   const friendEntries = friends.map((f) => {

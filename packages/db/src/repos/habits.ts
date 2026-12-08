@@ -204,6 +204,12 @@ export function checkinHabit(opts: {
   today?: string
   note?: string | null
   now?: Date
+  /**
+   * The seat that ticked it (#8396). Omitted is the install's own row, which is what the CLI, the
+   * headless server and MCP mean; the route passes the caller's seat, so a member's check-in extends
+   * their own run instead of the install's.
+   */
+  actorId?: string | null
   db?: LearningHubDB
 }): {
   notFound?: true
@@ -251,7 +257,7 @@ export function checkinHabit(opts: {
     // it arrived: a check-in for yesterday extends yesterday's run, and the streak row's `updatedAt`
     // still carries the wall clock. Noon UTC of that day with a zero offset is that day's key
     // whatever the server's zone is doing.
-    updateStreakInTx(tx, nowDate, 0, new Date(`${opts.date}T12:00:00.000Z`))
+    updateStreakInTx(tx, nowDate, 0, new Date(`${opts.date}T12:00:00.000Z`), opts.actorId ?? null)
 
     return { alreadyDone: false, date: opts.date, xpAwarded: XP_REWARDS.habit }
   }, opts.db)

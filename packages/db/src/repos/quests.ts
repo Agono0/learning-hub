@@ -15,6 +15,7 @@ import { dayKey } from '@learning-hub/core/streaks'
 import { type QuestItem } from '@learning-hub/core/types'
 import { getDb, type LearningHubDB } from '../client'
 import { masteryForLearner } from './mastery-scope'
+import { readStreakRow } from './streaks'
 import {
   arenaRuns,
   achievements,
@@ -31,7 +32,6 @@ import {
   palaces,
   quests,
   revlog,
-  streaks,
   userSettings,
   xpEvents,
 } from '../schema'
@@ -299,6 +299,12 @@ export function getAchievementStats(
      * written no per-learner row yet holds.
      */
     learnerId?: string | null
+    /**
+     * Whose streak these figures read (#8396). Omitted is the install's own row, which is what the
+     * CLI, the headless server and MCP ask for; a route passes the caller's seat so a member's
+     * achievements do not count the owner's run as their own.
+     */
+    seat?: string | null
   } = {},
 ): AchievementStats {
   const db = opts.db ?? getDb()
@@ -309,7 +315,7 @@ export function getAchievementStats(
     .where(notUndoneReview(revlog.id))
     .all()
 
-  const [streakRow] = db.select().from(streaks).limit(1).all()
+  const streakRow = readStreakRow(opts.seat ?? null, db)
 
   const [teachbackCount] = db
     .select({ n: sql<number>`count(*)` })
