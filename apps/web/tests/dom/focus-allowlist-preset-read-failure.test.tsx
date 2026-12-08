@@ -4,7 +4,7 @@
  * The preset picker in the Max Focus configurator is drawn from GET /api/focus/allowlists. When
  * that read failed the select rendered with no options at all, which is the same sentence an empty
  * answer would draw - a fact about the person's presets taken from a read that never answered. The
- * picker now goes through ReadGate, so its options are only reachable from a resolved answer.
+ * picker now goes through ReadOutcome, so its options are only reachable from a resolved answer.
  *
  * Two cases: the failure is named when the read fails, and the picker still draws its presets when
  * the read answers, so the fix cannot be "remove the picker".

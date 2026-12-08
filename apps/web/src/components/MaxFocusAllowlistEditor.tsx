@@ -3,7 +3,8 @@
 import React, { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ListPlus, Plus, Trash2, X } from 'lucide-react'
-import { ReadGate } from '@/components/ReadGate'
+import { ReadOutcome } from '@/components/ReadOutcome'
+import { readResultOf } from '@/lib/read-state'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, IconButton, TextField, Toggle } from '@/ui'
@@ -133,10 +134,11 @@ export function MaxFocusAllowlistEditor() {
         </p>
       )}
 
-      <ReadGate
-        query={presets}
+      <ReadOutcome
+        state={readResultOf(presets)}
+        onRetry={() => void presets.refetch()}
         what={t('failure.what.allowlistPresets')}
-        skeleton={<p className="text-xs text-tertiary">{t('focus.allowlist.loading')}</p>}
+        loading={<p className="text-xs text-tertiary">{t('focus.allowlist.loading')}</p>}
         isEmpty={(answer) => answer.allowlists.length === 0}
         empty={<p className="text-xs text-tertiary">{t('focus.allowlist.empty')}</p>}
       >
@@ -176,7 +178,7 @@ export function MaxFocusAllowlistEditor() {
             ))}
           </ul>
         )}
-      </ReadGate>
+      </ReadOutcome>
 
       {/* Create flow — one input + one primary action. */}
       <div className="flex gap-2">
