@@ -2556,7 +2556,7 @@ export const ar: Record<string, string> = {
   's4m.reprfluency.contrast': 'التضاد: {label}',
   's4m.reprfluency.challenges.title': 'تماثلات الترجمة بين الأنماط ({done}/{total})',
   's4m.reprfluency.challenge.number': 'التحدي #{number}:',
-  's4m.reprfluency.challenge.deft': 'DeFT: {mode}',
+  's4m.reprfluency.challenge.deft': 'وظيفة DeFT: {mode}',
   's4m.reprfluency.deck.title': 'بطاقات الترجمة للمراجعة المتباعدة ({count, plural, zero {لا بطاقات مولّدة} one {بطاقة واحدة مولّدة} two {بطاقتان مولّدتان} few {# بطاقات مولّدة} many {# بطاقة مولّدة} other {# بطاقة مولّدة}})',
   's4m.reprfluency.card.number': 'البطاقة #{number}',
   's4m.constellation.subtitle': 'رسم معرفي تفاعلي لأجسام متعددة بمدار سماوي ثلاثي الأبعاد واجتياز للمسار الأمثل',
@@ -2586,6 +2586,6 @@ export const ar: Record<string, string> = {
   's4m.reciprocal.misc.clarification': 'التوضيح: ',
   's4m.reciprocal.misc.evidence': 'الدليل: ',
   's4m.reciprocal.misc.draft': 'بخصوص الفهم الخاطئ «{text}»، يوضح النص أن {clarification} لأن {evidence}.',
-  's4m.reciprocal.turn.icap': 'ICAP: {level}',
+  's4m.reciprocal.turn.icap': 'مستوى ICAP: {level}',
   's4m.reciprocal.turn.score': 'النتيجة: {score}',
 }
