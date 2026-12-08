@@ -1,6 +1,7 @@
-import { and, desc, eq, isNull } from 'drizzle-orm'
+import { desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@/lib/db'
+import { getOpenFocusSessionFor } from '@learning-hub/db/repos/focus-lock'
 import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -26,21 +27,9 @@ export const GET = withRoute(async (req: Request) => {
     .limit(20)
     .all()
   // "running" = not completed AND not ended; abandoned/exited sessions keep
-  // completed=false but have endedAt, and must not be restored as live.
-  const running =
-    db
-      .select()
-      .from(focusSessions)
-      .where(
-        and(
-          eq(focusSessions.actorId, principal.actorId),
-          eq(focusSessions.completed, false),
-          isNull(focusSessions.endedAt),
-        ),
-      )
-      .orderBy(desc(focusSessions.id))
-      .limit(1)
-      .get() ?? null
+  // completed=false but have endedAt, and must not be restored as live. Asked for this actor: the
+  // repo's install-level call answers with whichever block is newest anywhere (#8236).
+  const running = getOpenFocusSessionFor(principal.actorId) ?? null
   return Response.json({ sessions: rows, running })
 })
 
