@@ -15,13 +15,18 @@ export { PageHeader, type PageHeaderProps } from './PageHeader'
 export { TextField, TextArea, SelectField } from './Field'
 export { Toggle } from './Toggle'
 export { Slider } from './Slider'
-export { Tabs, type TabItem, type TabsProps } from './Tabs'
+// Three components are deliberately NOT re-exported here, for the reason Markdown is not: each
+// one reaches a dependency no screen asking for a Button should pay for.
+//   - `Tabs` and `LeitnerProgression` import `@/motion`, which is framer-motion.
+//   - `FeynmanExplanationCard` imports `@learning-hub/core/feynman`, which imports zod.
+// A barrel import from any of the ~750 files that use this kit then carries that dependency into
+// the route, so import them from their own modules: `@/ui/Tabs`, `@/ui/LeitnerBox`,
+// `@/ui/FeynmanExplanationCard`. (#6682, #3017)
 export { ScrollFade, type ScrollFadeProps } from './ScrollFade'
 export { Scroller } from './Scroller'
 export { Sheet, type SheetProps } from './Sheet'
 export { EmptyState, Badge, Bidi, Callout, LoadingStatus, LtrBlock, Skeleton } from './Feedback'
 export { StatCard, type StatCardProps } from './StatCard'
-export { LeitnerProgression, type LeitnerBoxData, type LeitnerProgressionProps } from './LeitnerBox'
 export {
   MetacognitiveCalibrationCard,
   type MetacognitiveCalibrationCardProps,
@@ -31,7 +36,6 @@ export {
   type MetacognitiveCalibrationLivePanelProps,
   type LiveCalibrationState,
 } from './MetacognitiveCalibrationLivePanel'
-export { FeynmanExplanationCard, type FeynmanExplanationCardProps } from './FeynmanExplanationCard'
 
 export { ToastProvider, useToast, type ToastInput, type ToastTone } from './Toast'
 export { ProgressBar, ProgressRing } from './Progress'

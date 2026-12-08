@@ -66,15 +66,14 @@ import { readerTodayKey } from '@/lib/reader-day'
 import {
   Button,
   IconButton,
-  LeitnerProgression,
   Menu,
   PageHeader,
   SelectField,
   Skeleton,
   Toggle,
   EmptyState,
-  type LeitnerBoxData,
 } from '@/ui'
+import { LeitnerProgression, type LeitnerBoxData } from '@/ui/LeitnerBox'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { queryKeys } from '@/lib/query-keys'

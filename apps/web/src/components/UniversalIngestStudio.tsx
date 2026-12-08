@@ -20,17 +20,8 @@ import {
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
-import {
-  Badge,
-  Button,
-  Callout,
-  IconButton,
-  Panel,
-  SelectField,
-  Tabs,
-  TextArea,
-  TextField,
-} from '@/ui'
+import { Badge, Button, Callout, IconButton, Panel, SelectField, TextArea, TextField } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { MathText } from '@/ui/MathText'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { trackEvent } from '@/lib/analytics'

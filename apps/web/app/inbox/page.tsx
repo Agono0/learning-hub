@@ -20,11 +20,11 @@ import {
   PageHeader,
   SelectField,
   Skeleton,
-  Tabs,
   TextArea,
   TextField,
   useToast,
 } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'

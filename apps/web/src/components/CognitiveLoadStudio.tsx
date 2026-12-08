@@ -18,7 +18,8 @@ import {
   type ComprehensiveCognitiveLoadEvaluation,
   type ElementScaffoldStage,
 } from '@learning-hub/core/cognitive-load'
-import { Badge, Button, Panel, ProgressBar, Tabs } from '@/ui'
+import { Badge, Button, Panel, ProgressBar } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { CognitiveLoadFlowHUD } from '@/ui/CognitiveLoadFlowHUD'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'

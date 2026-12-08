@@ -7,7 +7,8 @@
  */
 import React, { useEffect, useState } from 'react'
 import { Workflow } from 'lucide-react'
-import { Callout, PageHeader, Tabs } from '@/ui'
+import { Callout, PageHeader } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { OverviewPanel } from '@/components/automations/OverviewPanel'
 import { RulesPanel } from '@/components/automations/RulesPanel'

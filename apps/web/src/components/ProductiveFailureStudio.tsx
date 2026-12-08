@@ -31,7 +31,8 @@ import {
   pfiText,
   RATINGS_PENDING_TEXT,
 } from '@/lib/pf-studio'
-import { Badge, Button, Callout, Panel, Tabs } from '@/ui'
+import { Badge, Button, Callout, Panel } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { ProductiveFailureHUD } from '@/ui/ProductiveFailureHUD'
 import {
   AlertTriangle,

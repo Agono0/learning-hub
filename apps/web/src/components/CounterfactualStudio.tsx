@@ -13,7 +13,8 @@ import {
   XCircle,
   Layers,
 } from 'lucide-react'
-import { Panel, Button, Badge, Tabs } from '@/ui'
+import { Panel, Button, Badge } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { CounterfactualHUD } from '@/ui/CounterfactualHUD'
 import {
   createStandardEducationSCM,
