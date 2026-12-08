@@ -35,10 +35,11 @@
  *               function at all, so a check that read only repository calls would miss it.
  *
  * What it does not do, and the run says so when it matters: it does not judge a call whose callee
- * signature it cannot find (`unjudged`, printed, never a pass), it does not follow an id through a
- * function of the handler's own that takes it as an argument (`pick(rows, id)` is not a row
- * selector), and it does not read a raw `db.select().from(t)` whose `where` names the id as a
- * variable other than one derived above.
+ * signature it cannot find. Those calls are printed as `unjudged`, and a run that could not judge any
+ * of them exits 2 rather than 0, so `run-checks` reports COULD-NOT-RUN instead of a green that covers
+ * the gap (#7560). It also does not follow an id through a function of the handler's own that takes it
+ * as an argument (`pick(rows, id)` is not a row selector), and it does not read a raw
+ * `db.select().from(t)` whose `where` names the id as a variable other than one derived above.
  *
  * Usage:
  *   node scripts/check-row-scope.mjs
@@ -699,6 +700,12 @@ function main() {
     )
     return 1
   }
+  // A call this gate could not judge is not a pass (#7560). Until now the list was printed and the run
+  // returned 0, so a green covered every call whose scope the scanner could not establish. It exits 2 -
+  // this repo's could-not-run code, which `run-checks.mjs:567` reports as COULD-NOT-RUN rather than a
+  // pass - and every finding and baseline error above returns 1 first, so a red stays the loudest thing
+  // the run prints.
+  if (scan.unjudged.length > 0) return 2
   return 0
 }
 
