@@ -8,9 +8,11 @@ character count of `document.body.innerText`, the horizontal overflow and any `p
 ## The denominator, re-derived
 
 - 297 routes have a `page.tsx` under `apps/web/app`.
-- 58 entries import a page (grep for a `/page` import in `*-entry.tsx`). Those are the mounted routes.
+- 59 entries import a page (grep for a `/page` import in `*-entry.tsx`, counting `entry.tsx`). Those entries
+  cover **45 distinct routes**, because several routes have two or three entries (`planner/page` has three:
+  `planner`, `planner-shell`, `shell-planner`).
 - 110 bundles existed when the build was cut off at a 100 s limit; 101 `*.html` files had a bundle and were shot.
-- Of the 58 mounted entries, 45 were shot. 13 had no bundle yet.
+- Of the 59 mounted entries, 45 were shot. 14 had no bundle yet, and they cover 7 routes that no shot reached.
 
 ## What the 45 frames showed
 
