@@ -21,7 +21,11 @@ import type { ExamStatistics, TopicAccuracy } from '@learning-hub/core/exam-prof
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { Button, Callout, EmptyState, PageHeader, Panel, ProgressBar, Skeleton } from '@/ui'
+import { Button } from '@/ui/Button'
+import { Callout, EmptyState, Skeleton } from '@/ui/Feedback'
+import { PageHeader } from '@/ui/PageHeader'
+import { Panel } from '@/ui/Panel'
+import { ProgressBar } from '@/ui/Progress'
 import './exam-profiles-lane-catalogs'
 
 export interface StatisticsResponse {

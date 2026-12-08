@@ -37,18 +37,13 @@ import type { ExamProfile } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { reportWriteFailure } from '@/lib/write-failure'
-import {
-  Button,
-  Callout,
-  EmptyState,
-  IconButton,
-  PageHeader,
-  Panel,
-  SelectField,
-  Sheet,
-  Skeleton,
-  TextField,
-} from '@/ui'
+import { Button } from '@/ui/Button'
+import { Callout, EmptyState, Skeleton } from '@/ui/Feedback'
+import { SelectField, TextField } from '@/ui/Field'
+import { IconButton } from '@/ui/IconButton'
+import { PageHeader } from '@/ui/PageHeader'
+import { Panel } from '@/ui/Panel'
+import { Sheet } from '@/ui/Sheet'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './exam-profiles-lane-catalogs'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'

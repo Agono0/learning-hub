@@ -18,17 +18,11 @@ import type { Dispute, DisputeOutcome } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
-import {
-  Button,
-  Callout,
-  EmptyState,
-  PageHeader,
-  Panel,
-  SelectField,
-  Skeleton,
-  TextArea,
-  TextField,
-} from '@/ui'
+import { Button } from '@/ui/Button'
+import { Callout, EmptyState, Skeleton } from '@/ui/Feedback'
+import { SelectField, TextArea, TextField } from '@/ui/Field'
+import { PageHeader } from '@/ui/PageHeader'
+import { Panel } from '@/ui/Panel'
 import './exam-profiles-lane-catalogs'
 
 interface QueueRow {

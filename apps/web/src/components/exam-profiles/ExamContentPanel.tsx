@@ -14,7 +14,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiDownload, apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { Button, Callout, Panel, SelectField, TextField } from '@/ui'
+import { Button } from '@/ui/Button'
+import { Callout } from '@/ui/Feedback'
+import { SelectField, TextField } from '@/ui/Field'
+import { Panel } from '@/ui/Panel'
 import './exam-profiles-lane-catalogs'
 
 type T = (key: string, vars?: Record<string, string | number>) => string
