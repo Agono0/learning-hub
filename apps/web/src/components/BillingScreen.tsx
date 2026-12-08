@@ -7,7 +7,9 @@
  * owner's (IVL-003), no invoice recorded yet, no invoice matching the filters, a failed read with a
  * retry, and the list itself. The year's totals come from the stored rows through the core's
  * roll-up, so the screen and the invoices cannot disagree, and a correction or a dispute is its own
- * line instead of a silent adjustment.
+ * line instead of a silent adjustment. The roll-up hands back minor units with their currency and
+ * this screen formats each figure with the same formatter as an invoice row, so a total reads in the
+ * reader's digits and in the same shape as the row above it (spec 13.11).
  *
  * It is records only: no provider, no checkout, no card field anywhere, and the line under the title
  * says so before anyone goes looking for a Pay button.
@@ -52,9 +54,10 @@ interface SummaryPayload {
         year: number
         subtotals: {
           currency: string
-          net: string
-          tax: string
-          gross: string
+          /** Minor units, with the currency: the digits are the reader's, so this screen formats them. */
+          netMinor: number
+          taxMinor: number
+          grossMinor: number
           invoiceCount: number
         }[]
         splitByCurrency: boolean
@@ -455,15 +458,17 @@ export function BillingScreen() {
             <ul className="space-y-1 text-sm">
               {totals.subtotals.map((subtotal) => (
                 <li key={subtotal.currency} className="flex flex-wrap gap-4">
-                  <span className="text-secondary">{subtotal.currency}</span>
                   <span>
-                    {t('billing.totals.net')}: <bdi dir="auto">{subtotal.net}</bdi>
+                    {t('billing.totals.net')}:{' '}
+                    <bdi dir="auto">{money(subtotal.netMinor, subtotal.currency)}</bdi>
                   </span>
                   <span>
-                    {t('billing.totals.tax')}: <bdi dir="auto">{subtotal.tax}</bdi>
+                    {t('billing.totals.tax')}:{' '}
+                    <bdi dir="auto">{money(subtotal.taxMinor, subtotal.currency)}</bdi>
                   </span>
                   <span className="font-medium">
-                    {t('billing.totals.gross')}: <bdi dir="auto">{subtotal.gross}</bdi>
+                    {t('billing.totals.gross')}:{' '}
+                    <bdi dir="auto">{money(subtotal.grossMinor, subtotal.currency)}</bdi>
                   </span>
                 </li>
               ))}

@@ -30,6 +30,7 @@ vi.mock('next/navigation', () => ({
 }))
 
 import { BillingScreen } from '../../src/components/BillingScreen'
+import { formatAppNumber } from '../../src/lib/format'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
 
 const WORKSPACE = 'ws-billing-bidi'
@@ -49,7 +50,9 @@ const summary = {
   summary: {
     ok: true,
     year: 2026,
-    subtotals: [{ currency: 'EGP', net: '1250.00 EGP', tax: '175.00 EGP', gross: '1425.00 EGP' }],
+    subtotals: [
+      { currency: 'EGP', netMinor: 125_000, taxMinor: 17_500, grossMinor: 142_500, invoiceCount: 1 },
+    ],
     splitByCurrency: false,
     emptyLine: null,
   },
@@ -75,13 +78,20 @@ afterEach(() => {
 
 describe('the billing screen in Arabic', () => {
   it('wraps the three totals in a direction-auto isolate and keys the correction line', async () => {
+    // The route sends minor units and the screen formats them the way it formats an invoice row, so
+    // the totals read in the reader's digits rather than in a string the server wrote. This test
+    // guards the isolate, not the glyphs: the expected strings come from the same formatter.
+    const net = formatAppNumber(1_250, { style: 'currency', currency: 'EGP' })
+    const tax = formatAppNumber(175, { style: 'currency', currency: 'EGP' })
+    const gross = formatAppNumber(1_425, { style: 'currency', currency: 'EGP' })
+
     const { container } = render(<BillingScreen />)
-    await waitFor(() => expect(container.textContent).toContain('1250.00 EGP'))
+    await waitFor(() => expect(container.textContent).toContain(net))
 
     const wrapped = [...container.querySelectorAll('bdi[dir="auto"]')].map((el) => el.textContent)
-    expect(wrapped).toContain('1250.00 EGP')
-    expect(wrapped).toContain('175.00 EGP')
-    expect(wrapped).toContain('1425.00 EGP')
+    expect(wrapped).toContain(net)
+    expect(wrapped).toContain(tax)
+    expect(wrapped).toContain(gross)
     // The correction is keyed Arabic, so it is page-direction text with the number isolated by
     // the translator, not an auto-direction island (which would take its direction from the
     // Latin number and read the Arabic sentence left to right).
@@ -92,6 +102,6 @@ describe('the billing screen in Arabic', () => {
     expect(li?.textContent).toContain('\u2068CN-2026-0002\u2069')
     expect(li?.querySelector('bdi')).toBeNull()
     // Nothing is left as a bare text node beside its label.
-    expect(screen.queryByText('1250.00 EGP', { selector: 'span' })).toBeNull()
+    expect(screen.queryByText(net, { selector: 'span' })).toBeNull()
   })
 })
