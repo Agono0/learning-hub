@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 import { Button, Callout, EmptyState, LoadingStatus, Panel, Skeleton } from '@/ui'
 import { apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
 
 interface HypnogramSegment {
@@ -106,6 +107,7 @@ export function TonightConsolidationPanel({
   className,
   onCeilingChange,
 }: TonightConsolidationPanelProps) {
+  const t = useAppTranslator()
   const [bedtime, setBedtime] = useState('23:00')
   const [wakeTime, setWakeTime] = useState('07:00')
   const [chronotype, setChronotype] = useState(0)
@@ -132,8 +134,7 @@ export function TonightConsolidationPanel({
 
   return (
     <Panel
-      dir="ltr"
-      title="Tonight's consolidation plan"
+      title={t('l12.sleep.title')}
       className={className}
       actions={
         <Button
@@ -142,18 +143,18 @@ export function TonightConsolidationPanel({
           loading={planMutation.isPending}
           onClick={() => planMutation.mutate()}
         >
-          Build plan
+          {t('l12.sleep.build')}
         </Button>
       }
     >
-      {/* Every string in this panel is English (engine output and fixed copy), so the Panel is one
-          explicit LTR block: punctuation and alignment stay put inside an Arabic page. */}
+      {/* The panel's own copy is translated. The clock times, card ids and formulas the model
+          reports keep their Latin form, so those spans alone are pinned LTR. */}
       <div className="space-y-4 text-start">
         {/* ── Sleep profile inputs ── */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <label className="text-xs text-tertiary dark:text-faint">
             <span className="mb-1 flex items-center gap-1">
-              <BedDouble className="h-3.5 w-3.5" /> Bedtime
+              <BedDouble className="h-3.5 w-3.5" /> {t('l12.sleep.field.bedtime')}
             </span>
             <input
               type="time"
@@ -164,7 +165,7 @@ export function TonightConsolidationPanel({
           </label>
           <label className="text-xs text-tertiary dark:text-faint">
             <span className="mb-1 flex items-center gap-1">
-              <Clock className="h-3.5 w-3.5" /> Wake
+              <Clock className="h-3.5 w-3.5" /> {t('l12.sleep.field.wake')}
             </span>
             <input
               type="time"
@@ -174,7 +175,7 @@ export function TonightConsolidationPanel({
             />
           </label>
           <label className="text-xs text-tertiary dark:text-faint">
-            <span className="mb-1">Chronotype (owl −1 … lark +1)</span>
+            <span className="mb-1">{t('l12.sleep.field.chronotype')}</span>
             <input
               type="range"
               min={-1}
@@ -183,12 +184,12 @@ export function TonightConsolidationPanel({
               value={chronotype}
               onChange={(e) => setChronotype(Number(e.target.value))}
               className="mt-2 w-full accent-indigo-500"
-              aria-label="Chronotype"
+              aria-label={t('l12.sleep.field.chronotype.aria')}
             />
             <span className="font-mono text-11 text-tertiary">{chronotype.toFixed(1)}</span>
           </label>
           <label className="text-xs text-tertiary dark:text-faint">
-            <span className="mb-1">Sleep debt (hours, 0–12)</span>
+            <span className="mb-1">{t('l12.sleep.field.debt')}</span>
             <input
               type="range"
               min={0}
@@ -197,14 +198,14 @@ export function TonightConsolidationPanel({
               value={sleepDebtHours}
               onChange={(e) => setSleepDebtHours(Number(e.target.value))}
               className="mt-2 w-full accent-amber-500"
-              aria-label="Sleep debt hours"
+              aria-label={t('l12.sleep.field.debt.aria')}
             />
             <span className="font-mono text-11 text-tertiary">{sleepDebtHours}h</span>
           </label>
           <label className="col-span-2 text-xs text-tertiary dark:text-faint sm:col-span-4">
             <span className="mb-1 flex items-center gap-1">
-              <ShieldCheck className="h-3.5 w-3.5" /> Acoustic ceiling ({maxAcousticDba} dBA ·
-              arousal limit 42)
+              <ShieldCheck className="h-3.5 w-3.5" /> {t('l12.sleep.field.acoustic')} (
+              {maxAcousticDba} dBA · {t('l12.sleep.field.acoustic.limit')} 42)
             </span>
             <input
               type="range"
@@ -214,28 +215,27 @@ export function TonightConsolidationPanel({
               value={maxAcousticDba}
               onChange={(e) => setMaxAcousticDba(Number(e.target.value))}
               className="w-full accent-(--ac-strong)"
-              aria-label="Maximum acoustic dBa"
+              aria-label={t('l12.sleep.field.acoustic.aria')}
             />
           </label>
         </div>
 
         {planMutation.isError ? (
-          <Callout tone="danger" title="Could not build the plan">
+          <Callout tone="danger" title={t('l12.sleep.error.title')}>
             <Button variant="ghost" onClick={() => planMutation.mutate()}>
-              Try again
+              {t('l12.sleep.build.again')}
             </Button>
           </Callout>
         ) : null}
 
         {planMutation.isPending ? (
           <div>
-            <LoadingStatus label="Building the plan…" />
+            <LoadingStatus label={t('l12.sleep.loading')} />
             <Skeleton className="h-40" />
           </div>
         ) : !plan ? (
-          <EmptyState icon={<Moon className="h-6 w-6" />} title="No plan built yet">
-            Set your sleep window above and press “Build plan” — the model fits a hypnogram, finds
-            your slow-wave blocks, and schedules your most fragile cards into them.
+          <EmptyState icon={<Moon className="h-6 w-6" />} title={t('l12.sleep.empty.title')}>
+            {t('l12.sleep.empty.body')}
           </EmptyState>
         ) : (
           <>
@@ -243,9 +243,9 @@ export function TonightConsolidationPanel({
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-tertiary dark:text-faint">
                 <span>
-                  {plan.hypnogram.cycleCount} cycles ·{' '}
+                  {plan.hypnogram.cycleCount} {t('l12.sleep.stats.cycles')} ·{' '}
                   {Math.floor(plan.hypnogram.totalOpportunityMinutes / 60)}h{' '}
-                  {plan.hypnogram.totalOpportunityMinutes % 60}m window · SWS{' '}
+                  {plan.hypnogram.totalOpportunityMinutes % 60}m {t('l12.sleep.stats.window')} · SWS{' '}
                   {formatAppPercent(plan.hypnogram.swsShare)} · REM{' '}
                   {formatAppPercent(plan.hypnogram.remShare)}
                 </span>
@@ -264,7 +264,7 @@ export function TonightConsolidationPanel({
               <div
                 className="flex h-12 w-full overflow-hidden rounded-lg border border-neutral-200 dark:border-(--hub-border)"
                 role="img"
-                aria-label={`Model hypnogram: ${plan.hypnogram.segments.length} stage segments`}
+                aria-label={`${t('l12.sleep.hypnogram.aria')} ${plan.hypnogram.segments.length} ${t('l12.sleep.hypnogram.segments')}`}
               >
                 {plan.hypnogram.segments.map((seg, i) => {
                   const width =
@@ -274,7 +274,7 @@ export function TonightConsolidationPanel({
                   return (
                     <div
                       key={i}
-                      title={`Cycle ${seg.cycleIndex}: ${STAGE_LABELS[seg.stage]} ${seg.startMinute}–${seg.endMinute} min`}
+                      title={`${t('l12.sleep.hypnogram.cycle')} ${seg.cycleIndex}: ${STAGE_LABELS[seg.stage]} ${seg.startMinute}–${seg.endMinute} min`}
                       style={{
                         width: `${width}%`,
                         background: STAGE_COLORS[seg.stage],
@@ -289,7 +289,7 @@ export function TonightConsolidationPanel({
 
             {/* ── Safety audit ── */}
             {!plan.safety.withinArousalCeiling ? (
-              <Callout tone="danger" title="Acoustic ceiling exceeded">
+              <Callout tone="danger" title={t('l12.sleep.ceiling.title')}>
                 <span className="inline-flex items-start gap-2">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   {plan.safety.note}
@@ -304,22 +304,22 @@ export function TonightConsolidationPanel({
 
             {/* ── Cue playlist ── */}
             {plan.cues.length === 0 ? (
-              <EmptyState icon={<Brain className="h-6 w-6" />} title="Nothing to schedule">
-                No review-state cards available yet — review cards today and they will be ranked
-                into tonight's plan by fragility.
+              <EmptyState icon={<Brain className="h-6 w-6" />} title={t('l12.sleep.cues.empty.title')}>
+                {t('l12.sleep.cues.empty.body')}
               </EmptyState>
             ) : (
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs text-tertiary dark:text-faint">
                   <span>
-                    {plan.cues.length} cues · mean predicted boost ≈{' '}
+                    {plan.cues.length} {t('l12.sleep.stats.cues')} ·{' '}
+                    {t('l12.sleep.stats.meanBoost')} ≈{' '}
                     <strong className="text-neutral-800 dark:text-neutral-100">
                       {plan.meanPredictedBoostPct}%
                     </strong>
                   </span>
                   {plan.unscheduledCardIds.length > 0 && (
                     <span className="text-status-warning-text dark:text-status-warning-text">
-                      {plan.unscheduledCardIds.length} cards didn't fit the slow-wave windows
+                      {plan.unscheduledCardIds.length} {t('l12.sleep.stats.didntFit')}
                     </span>
                   )}
                 </div>
@@ -331,13 +331,16 @@ export function TonightConsolidationPanel({
                     >
                       <div className="min-w-0">
                         <span className="font-mono font-semibold text-neutral-800 dark:text-neutral-100">
-                          {String(Math.floor(cue.offsetMinutes / 60)).padStart(2, '0')}:
-                          {String(Math.round(cue.offsetMinutes % 60)).padStart(2, '0')} · card #
-                          {cue.cardId}
+                          <span dir="ltr" className="inline-block">
+                            {String(Math.floor(cue.offsetMinutes / 60)).padStart(2, '0')}:
+                            {String(Math.round(cue.offsetMinutes % 60)).padStart(2, '0')} ·{' '}
+                            {t('l12.sleep.cue.card')} #{cue.cardId}
+                          </span>
                         </span>
                         <span className="block text-tertiary dark:text-faint">
-                          cycle {cue.cycleIndex} · Δ weight {cue.blockDeltaWeight} ·{' '}
-                          {cue.baseFrequency} Hz {cue.harmonicType.replace('_', ' ')}
+                          {t('l12.sleep.cue.cycle')} {cue.cycleIndex} ·{' '}
+                          {t('l12.sleep.cue.weight')} {cue.blockDeltaWeight} · {cue.baseFrequency}{' '}
+                          {t('l12.sleep.cue.hz')} {cue.harmonicType.replace('_', ' ')}
                         </span>
                       </div>
                       <span
@@ -354,7 +357,7 @@ export function TonightConsolidationPanel({
             {/* ── Assumptions ── */}
             <details className="rounded-lg border border-neutral-200 p-3 text-xs dark:border-(--hub-border)">
               <summary className="cursor-pointer font-semibold text-neutral-600 dark:text-secondary">
-                <Info className="me-1 inline h-3.5 w-3.5" /> Model assumptions (
+                <Info className="me-1 inline h-3.5 w-3.5" /> {t('l12.sleep.assumptions')} (
                 {plan.assumptions.length})
               </summary>
               <ul className="mt-2 list-disc space-y-1 ps-4 text-tertiary dark:text-faint">

@@ -238,7 +238,6 @@ export const INLINE_COPY_SOURCES: readonly InlineCopySource[] = [
   { path: 'src/components/tasks/TaskSummaryTable.tsx', count: 3 },
   { path: 'src/components/tasks/TrackingReminderDialog.tsx', count: 3 },
   { path: 'src/components/ThresholdStudio.tsx', count: 23 },
-  { path: 'src/components/TonightConsolidationPanel.tsx', count: 12 },
   { path: 'src/components/ui/alert-dialog.tsx', count: 2 },
   { path: 'src/components/ui/dialog.tsx', count: 4 },
   { path: 'src/components/UniversalIngestStudio.tsx', count: 7 },

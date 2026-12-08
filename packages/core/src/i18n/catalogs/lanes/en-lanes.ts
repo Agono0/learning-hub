@@ -151,6 +151,7 @@ import { en as en_l11c_template_links } from './l11c-template-links'
 import { en as en_l11d_template_publish } from './l11d-template-publish'
 import { en as en_l12_asset_credits } from './l12-asset-credits'
 import { en as en_l12_device_discovery } from './l12-device-discovery'
+import { en as en_l12_sleep_consolidation } from './l12-sleep-consolidation'
 import { en as en_l13_a2_databases } from './l13-a2-databases'
 import { en as en_l13b_reminders_catchup } from './l13b-reminders-catchup'
 import { en as en_l14_first_run } from './l14-first-run'
@@ -471,6 +472,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l11d_template_publish,
   en_l12_asset_credits,
   en_l12_device_discovery,
+  en_l12_sleep_consolidation,
   en_l13_a2_databases,
   en_l13b_reminders_catchup,
   en_l14_first_run,
