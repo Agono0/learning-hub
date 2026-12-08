@@ -22,7 +22,10 @@ env:
   # the door that pushed them, and it exists so main can be green for a reason a reader can act on
   # rather than red for one nobody can. It is not a place to park an unstamped commit: adding an
   # entry means arguing against this sentence, not finding an empty slot.
-  KNOWN_BEFORE: "0aeb19e99eb68e200dc97eb10cd36871a61527ca f757a21c378f9c886030eb0641291457788c3e49"
+  # 7a015ec649: landed by our own door's verdict path before it wrote trailers. The cause is fixed -
+  # --from-verdict now rewrites the landing commit with the four trailers (#7158) - so this entry
+  # records a defect that no longer exists rather than excusing one that does.
+  KNOWN_BEFORE: "0aeb19e99eb68e200dc97eb10cd36871a61527ca f757a21c378f9c886030eb0641291457788c3e49 7a015ec649b9cbde88adeaed8100c61c94045ac7"
 
 jobs:
   stamp:
