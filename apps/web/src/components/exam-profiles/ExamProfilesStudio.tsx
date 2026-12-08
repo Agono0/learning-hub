@@ -361,7 +361,7 @@ export function ExamProfilesStudio() {
                             max: formatNumber(range.max, locale),
                           })}{' '}
                       ·{' '}
-                      {t('exam.profiles.minutes', { minutes: profile.config.timing.totalMinutes })}
+                      {t('exam.profiles.minutes', { minutes: profile.config.timing.totalMinutes ?? 0 })}
                       {profile.regionTag && profile.regionTag !== 'any'
                         ? ` · ${profile.regionTag.toUpperCase()}`
                         : ''}
@@ -442,7 +442,7 @@ export function ExamProfilesStudio() {
                       {arabicUi ? preset.nameAr : preset.nameEn}
                     </p>
                     <p className="mt-1 text-xs text-tertiary">
-                      {t('exam.profiles.minutes', { minutes: preset.config.timing.totalMinutes })} ·{' '}
+                      {t('exam.profiles.minutes', { minutes: preset.config.timing.totalMinutes ?? 0 })} ·{' '}
                       {t('exam.profiles.sections', { count: preset.config.sections.length })}
                     </p>
                     <p className="mt-1 text-xs text-faint" dir="auto">

@@ -560,8 +560,8 @@ export default function AnalyticsPage() {
                 className="group relative flex-1"
                 title={t('s4.el.analytics.leaks.cell', {
                   date: l.date,
-                  leaks: l.leaks,
-                  sessions: l.sessions,
+                  leaks: l.leaks ?? 0,
+                  sessions: l.sessions ?? 0,
                 })}
               >
                 <div
@@ -574,7 +574,7 @@ export default function AnalyticsPage() {
         )}
         {d?.focusLeakTrend.slice(-3).map((l) => (
           <p key={l.date} className="text-xs text-tertiary">
-            {t('s4.el.analytics.leaks.row', { date: l.date, leaks: l.leaks, sessions: l.sessions })}
+            {t('s4.el.analytics.leaks.row', { date: l.date, leaks: l.leaks ?? 0, sessions: l.sessions ?? 0 })}
             {l.avgPerSession != null
               ? ` ${t('s4.el.analytics.leaks.rowAvg', { avg: l.avgPerSession })}`
               : ''}

@@ -447,7 +447,7 @@ export function SystemDynamicsStudio() {
                   <p className="text-xs text-secondary">{loop.explanation}</p>
                   {loop.delayDescription && (
                     <div className="text-11 text-status-warning-text dark:text-amber-400 font-medium">
-                      {t('s4m.systemdynamics.53', { desc: loop.delayDescription, steps: loop.delaySteps })}
+                      {t('s4m.systemdynamics.53', { desc: loop.delayDescription, steps: loop.delaySteps ?? 0 })}
                     </div>
                   )}
                 </div>

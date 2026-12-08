@@ -1386,7 +1386,7 @@ function ReviewPageInner() {
                   >
                     {d.emoji} {d.name}
                     <span className="ms-2 text-xs text-tertiary">
-                      {t('l7.review.dueCount', { count: d.due })}
+                      {t('l7.review.dueCount', { count: d.due ?? 0 })}
                     </span>
                   </button>
                 ))}
@@ -1415,7 +1415,7 @@ function ReviewPageInner() {
                         {isSelected ? '✓ ' : ''}
                         {d.emoji} {d.name}
                         <span className="ms-2 text-xs text-tertiary">
-                          {t('l7.review.dueCount', { count: d.due })}
+                          {t('l7.review.dueCount', { count: d.due ?? 0 })}
                         </span>
                       </button>
                     )

@@ -611,7 +611,7 @@ export function ModelInquiryStudio() {
                   <span>{t('s4m.modelinquiry.55', { n: percent(simResults.fidelity / 100) })}</span>
                 </div>
                 <div className="text-xs text-secondary leading-relaxed">
-                  {t('s4m.modelinquiry.56', { n: simResults.contradictions.length })}
+                  {t('s4m.modelinquiry.56', { n: simResults.contradictions.length ?? 0 })}
                 </div>
               </div>
             )}

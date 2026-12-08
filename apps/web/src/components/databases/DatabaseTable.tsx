@@ -101,7 +101,7 @@ function FilesCell({
   const missing = files ? ids.filter((id) => !known.has(id)) : []
   return (
     <span dir="auto" className="block min-h-6 w-full break-words py-1">
-      {t('database.files.count', { count: ids.length })}
+      {t('database.files.count', { count: ids.length ?? 0 })}
       {missing.map((id) => (
         <span
           key={id}

@@ -493,7 +493,7 @@ export function UniversalIngestStudio() {
                   <CheckCircle2 className="h-4 w-4 text-status-success-text" />
                   <span>
                     {t('studios.ingest.savedTo', {
-                      count: saveMutation.data.created,
+                      count: saveMutation.data.created ?? 0,
                       deck: savedDeckName || t('studios.ingest.selectedDeck'),
                     })}
                   </span>
