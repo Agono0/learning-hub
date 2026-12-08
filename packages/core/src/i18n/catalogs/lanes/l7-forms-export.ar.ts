@@ -116,8 +116,8 @@ export const ar: Record<string, string> = {
   'l7.tab.keys': 'مفاتيح الواجهة',
   'l7.common.loading': 'جارٍ التحميل',
   'l7.forms.versions.title': 'سجل الإصدارات',
-  'l7.forms.versions.empty': 'لا إصدارات بعد. يُحفظ إصدار في كل مرة تنشر.',
-  'l7.forms.versions.restored': 'استُعيد كإصدار جديد. الردود الأقدم تبقى صحيحة.',
+  'l7.forms.versions.empty': 'مفيش إصدارات لسه. بيتحفظ إصدار كل مرة تنشر.',
+  'l7.forms.versions.restored': 'اترجّع كإصدار جديد. الردود الأقدم بتفضل صحيحة.',
   'l7.forms.versions.restored.broken':
     'استُعيد. {count, plural, zero {لا حقول} one {حقل واحد} two {حقلان} few {# حقول} many {# حقلًا} other {# حقل}} تشير إلى خاصية تغيّرت أو حُذفت ({fields}). يبقى النموذج {state} حتى تصلحها.',
   'l7.forms.versions.latest': 'الأحدث',
@@ -132,9 +132,9 @@ export const ar: Record<string, string> = {
   'l7.forms.versions.cancel': 'إلغاء',
   'l7.forms.versions.restore': 'استعد هذا الإصدار',
   'l7.forms.versions.restore.note':
-    'يحفظ هذا حقول هذا الإصدار كإصدار جديد. تبقى الإصدارات الوسيطة ولا يتغير أي رد.',
-  'l7.forms.versions.same': 'هذا الإصدار مطابق للنموذج الحالي.',
-  'l7.forms.versions.changes': 'التغييرات منذ هذا الإصدار',
+    'ده بيحفظ حقول الإصدار ده كإصدار جديد. الإصدارات اللي في النص بتفضل زي ما هي، ومفيش رد بيتغير.',
+  'l7.forms.versions.same': 'الإصدار ده مطابق للنموذج الحالي.',
+  'l7.forms.versions.changes': 'التغييرات من الإصدار ده',
   'l7.forms.responses.title': 'الردود',
   'l7.forms.responses.count.one':
     '{count, plural, zero {لا ردود مكتملة} one {رد مكتمل واحد} two {ردان مكتملان} few {# ردود مكتملة} many {# ردًّا مكتملًا} other {# رد مكتمل}}',
@@ -148,9 +148,9 @@ export const ar: Record<string, string> = {
   'l7.forms.responses.filter.read': 'مقروء',
   'l7.forms.responses.filter.archived': 'مؤرشف',
   'l7.forms.responses.export': 'صدّر CSV',
-  'l7.forms.responses.empty': 'لا ردود هنا بعد.',
+  'l7.forms.responses.empty': 'مفيش ردود هنا لسه.',
   'l7.forms.responses.oneQuestion': 'سؤال واحد',
-  'l7.forms.responses.partial.note': 'أُجيب من ضم سؤال واحد: لم تُطرح بقية الأسئلة.',
+  'l7.forms.responses.partial.note': 'اتجاوب من ضمّ سؤال واحد: بقية الأسئلة ما اتعرضتش.',
   'l7.forms.responses.markRead': 'علّمه مقروءًا',
   'l7.forms.responses.markNew': 'علّمه جديدًا',
   'l7.forms.responses.archive': 'أرشف',
@@ -158,7 +158,7 @@ export const ar: Record<string, string> = {
   'l7.forms.responses.delete': 'احذف',
   'l7.forms.responses.delete.confirm': 'احذف نهائيًا',
   'l7.forms.responses.delete.note':
-    'الحذف يزيل هذا الرد وصفه في قاعدة البيانات. الأرشفة تُبعده ويمكن التراجع عنها.',
+    'الحذف بيشيل الرد ده وصفه من قاعدة البيانات. الأرشفة بتشيله من الطريق وينفع ترجع عنها.',
   'l7.forms.responses.cancel': 'إلغاء',
   'l7.forms.responses.more': 'حمّل المزيد',
   'l7.forms.responses.copyFailed': 'تعذّر نسخ الرابط',
@@ -464,15 +464,15 @@ export const ar: Record<string, string> = {
   'l7.run.step.skipped': 'لم يُنفَّذ',
   // ORP-001/ORP-002 (spec 14.118): رد واحد لكل مجيب، وما لا يمنعه الحد بصراحة.
   'l7.forms.oneResponse.label': 'من يمكنه الإجابة',
-  'l7.forms.oneResponse.off': 'أي شخص، بأي عدد من المرات',
-  'l7.forms.oneResponse.account': 'رد واحد لكل حساب مسجّل الدخول',
-  'l7.forms.oneResponse.email': 'رد واحد لكل بريد موثّق',
+  'l7.forms.oneResponse.off': 'أي حد، بأي عدد من المرات',
+  'l7.forms.oneResponse.account': 'رد واحد لكل حساب داخل',
+  'l7.forms.oneResponse.email': 'رد واحد لكل بريد متأكد منه',
   'l7.forms.oneResponse.help':
     'الحد بقوة الهوية التي تقف خلفه فقط. شخص مصمّم ولديه بريد ثانٍ يستطيع أن يجيب مرتين، ولا قاعدة على مستوى الرد تمنع ذلك دون جمع المزيد عن كل مجيب، وهو ما يرفض هذا المنتج جمعه. لرد واحد لكل شخص، انشر النموذج لجمهور من الأعضاء المسجّلين.',
   'l7.forms.oneResponse.already':
-    'لقد أجبت على هذا النموذج من قبل. لا تظهر إجاباتك السابقة هنا، لأن هذه الصفحة لا تستطيع إثبات من يقرأها.',
+    'انت جاوبت على النموذج ده قبل كده. إجاباتك السابقة مش بتظهر هنا، لأن الصفحة دي ما تقدرش تثبت مين اللي بيقراها.',
   'l7.forms.oneResponse.turnedOn':
-    'تفعيل هذا لا يحذف أي رد موجود، ومن أجاب من قبل يلزمه الحد من الآن.',
+    'تفعيل ده مش بيحذف أي رد موجود، واللي جاوب قبل كده بيلزمه الحد من دلوقتي.',
   // PMK-001/PMK-002 (spec 14.115): حالة علامة المنصة، مقالة بوضوح.
   'l7.forms.mark.title': 'الإشارة إلى المنصة',
   'l7.forms.mark.free':
@@ -489,7 +489,8 @@ export const ar: Record<string, string> = {
   // QIM-001/QIM-002 (spec 14.120): لصق قائمة أسئلة في المنشئ.
   'l7.forms.paste.title': 'الصق قائمة أسئلة',
   'l7.forms.paste.label': 'سؤال واحد في كل سطر',
-  'l7.forms.paste.hint': 'لا يُضاف شيء حتى تؤكّد. يُقرأ النص على هذا الجهاز ولا يُرسل إلى أي مكان.',
+  'l7.forms.paste.hint':
+    'مفيش حاجة بتتضاف لحد ما تأكّد. النص بيتقرا على الجهاز ده ومش بيتبعت لأي مكان.',
   'l7.forms.paste.propose': 'أرني ما سيُضاف',
   'l7.forms.paste.preview':
     '{count, plural, zero {لا سؤال جاهز.} one {سؤال واحد جاهز.} two {سؤالان جاهزان.} few {# أسئلة جاهزة.} many {# سؤالًا جاهزًا.} other {# سؤال جاهز.}} {dropped, plural, zero {لا سطر كان فارغًا أو رموزًا فقط} one {سطر واحد كان فارغًا أو رموزًا فقط} two {سطران كانا فارغين أو رموزًا فقط} few {# أسطر كانت فارغة أو رموزًا فقط} many {# سطرًا كان فارغًا أو رموزًا فقط} other {# سطر كان فارغ أو رموز فقط}}، {overflow, plural, zero {ولم يُترك شيء بسبب حد الحقول.} one {وسطر واحد ترك لأن النموذج بلغ حد الحقول.} two {وسطران تركا لأن النموذج بلغ حد الحقول.} few {و# أسطر تركت لأن النموذج بلغ حد الحقول.} many {و# سطرًا ترك لأن النموذج بلغ حد الحقول.} other {و# سطر ترك لأن النموذج بلغ حد الحقول.}}',
@@ -673,31 +674,31 @@ export const ar: Record<string, string> = {
   'l7.forms.publish.action': 'نشر النموذج',
   'l7.forms.publish.close.action': 'إغلاق النموذج',
   'l7.forms.publish.reopen.action': 'إعادة فتح النموذج',
-  'l7.forms.publish.done': 'تم النشر. صار الرابط يقبل الردود.',
-  'l7.forms.publish.closed': 'أُغلق النموذج. يعرض الرابط صفحة الإغلاق.',
-  'l7.forms.publish.reopened': 'فُتح النموذج مرة أخرى على الرابط نفسه.',
-  'l7.forms.publish.fix': 'في هذا النموذج حقول معطوبة. أصلحها قبل النشر.',
-  'l7.forms.publish.ask.title': 'أنشر بلا موعد فتح؟',
+  'l7.forms.publish.done': 'اتنشر. الرابط بقى بيقبل ردود.',
+  'l7.forms.publish.closed': 'النموذج اتقفل. الرابط بيعرض صفحة الإغلاق.',
+  'l7.forms.publish.reopened': 'النموذج اتفتح تاني على نفس الرابط.',
+  'l7.forms.publish.fix': 'في النموذج ده حقول بايظة. صلّحها قبل النشر.',
+  'l7.forms.publish.ask.title': 'تنشر من غير موعد فتح؟',
   'l7.forms.publish.ask.body':
-    'لا يوجد موعد فتح لهذا النموذج، لذا سيقبل الردود فور نشره. يمكنك تحديد موعد فتح لاحقًا من الإعدادات.',
+    'مفيش موعد فتح للنموذج ده، فهيقبل الردود أول ما يتنشر. تقدر تحدد موعد فتح بعدين من الإعدادات.',
   'l7.forms.publish.ask.confirm': 'انشر بلا موعد',
   'l7.forms.publish.close.title': 'أُغلق هذا النموذج؟',
   'l7.forms.publish.close.body':
-    'يتوقف الرابط عن قبول الردود. إعادة الفتح تُبقي الرابط نفسه وتلغي حد الردود.',
+    'الرابط بيبطّل يقبل ردود. إعادة الفتح بتخلي نفس الرابط وبتلغي حد الردود.',
   'l7.forms.publish.close.confirm': 'إغلاق النموذج',
   'l7.forms.opening.title': 'فتح مجدول',
   'l7.forms.opening.hint':
-    'انشر الآن واقبل الردود من وقت محدد. يحتفظ الموعد بمنطقته الزمنية، ويرفض الخادم الإرسال حتى يحين.',
+    'انشر دلوقتي واقبل الردود من وقت محدد. الموعد بيفضل بمنطقته الزمنية، والسيرفر بيرفض الإرسال لحد ما يجي.',
   'l7.forms.opening.moment': 'يفتح في',
-  'l7.forms.opening.moment.hint': 'بتوقيت ساعتك. تُحفظ المنطقة الزمنية أدناه معه.',
+  'l7.forms.opening.moment.hint': 'بتوقيت ساعتك. المنطقة الزمنية اللي تحت بتتحفظ معاه.',
   'l7.forms.opening.zone': 'المنطقة الزمنية',
   'l7.forms.opening.save': 'حفظ موعد الفتح',
-  'l7.forms.opening.clear': 'الفتح عند النشر بدلًا من ذلك',
-  'l7.forms.opening.cleared': 'أُلغي موعد الفتح. يفتح النموذج عند نشره.',
-  'l7.forms.opening.saved': 'تم الحفظ. يفتح النموذج في ذلك الموعد.',
-  'l7.forms.opening.none': 'لا يوجد موعد فتح: يقبل النموذج الردود فور نشره.',
+  'l7.forms.opening.clear': 'الفتح وقت النشر بدال كده',
+  'l7.forms.opening.cleared': 'موعد الفتح اتلغى. النموذج بيفتح وقت ما يتنشر.',
+  'l7.forms.opening.saved': 'اتحفظ. النموذج بيفتح في الموعد ده.',
+  'l7.forms.opening.none': 'مفيش موعد فتح: النموذج بيقبل الردود أول ما يتنشر.',
   'l7.forms.opening.independent':
-    'الفتح والإغلاق منفصلان. يظل تاريخ الإغلاق أو حد الردود ساريًا وحده.',
+    'الفتح والإغلاق منفصلين. تاريخ الإغلاق أو حد الردود بيفضل شغال لوحده.',
   'l7.forms.opening.toGo.minutes':
     '{n, plural, zero {يفتح بعد أقل من دقيقة} one {يفتح بعد دقيقة واحدة} two {يفتح بعد دقيقتين} few {يفتح بعد # دقائق} many {يفتح بعد # دقيقة} other {يفتح بعد # دقيقة}}',
   'l7.forms.opening.toGo.hours':
@@ -886,7 +887,7 @@ export const ar: Record<string, string> = {
   'l7.forms.response.link.copied': 'تم نسخ الرابط',
   'l7.forms.response.linked.title': 'الرد المرتبط',
   'l7.forms.response.linked.close': 'إغلاق',
-  'l7.forms.response.linked.gone': 'هذا الرد لم يعد موجودًا.',
+  'l7.forms.response.linked.gone': 'الرد ده مابقاش موجود.',
   'l7.forms.welcome.title': 'شاشة الترحيب',
   'l7.forms.welcome.hint':
     'شاشة واحدة قبل السؤال الأول: ما هذا النموذج وكم يستغرق. ليست سؤالًا ولا تُحسب ردًا.',
