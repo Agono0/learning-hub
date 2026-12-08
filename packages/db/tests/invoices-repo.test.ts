@@ -141,9 +141,9 @@ describe('YBS-001 the year comes from the rows', () => {
     expect(summary.subtotals.map((s) => s.currency).sort()).toEqual(['EGP', 'USD'])
     const egp = summary.subtotals.find((s) => s.currency === 'EGP')!
     // 10_000 + (-5_000) net, 1_400 + (-700) tax, 11_400 + (-5_700) gross.
-    expect(egp.net).toBe('50.00 EGP')
-    expect(egp.tax).toBe('7.00 EGP')
-    expect(egp.gross).toBe('57.00 EGP')
+    expect(egp.netMinor).toBe(5_000)
+    expect(egp.taxMinor).toBe(700)
+    expect(egp.grossMinor).toBe(5_700)
     expect(egp.invoiceCount).toBe(2)
   })
 

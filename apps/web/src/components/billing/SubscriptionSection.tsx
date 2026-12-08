@@ -28,6 +28,7 @@ import { RESUME_REMINDER_DAYS } from '@learning-hub/core/billing/pause'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout, Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useBillingFormat } from './billing-format'
 import { trackEvent } from '@/lib/analytics'
 import '@/ui/lane-catalogs/subsets/src-components-billing--l20-billing'
 import '@/ui/lane-catalogs/subsets/src-components-billing--l3-designer-settings'
@@ -69,6 +70,7 @@ interface SubscriptionView {
 
 export function SubscriptionSection({ workspaceId }: { workspaceId?: string }) {
   const t = useAppTranslator()
+  const { day } = useBillingFormat()
   const [result, setResult] = useState<{ tone: 'accent' | 'danger'; text: string } | null>(null)
 
   const query = useQuery({
@@ -129,10 +131,10 @@ export function SubscriptionSection({ workspaceId }: { workspaceId?: string }) {
       ) : (
         <div className="space-y-2">
           <p className="text-sm font-medium" data-testid="subscription-line">
-            {t.t(view.line.key, { date: view.line.date })}
+            {t.t(view.line.key, { date: day(view.line.date) })}
           </p>
           <p className="text-xs text-tertiary">
-            {t.t('s6l.billing.periodEnd', { date: row.periodEnd.slice(0, 10) })}
+            {t.t('s6l.billing.periodEnd', { date: day(row.periodEnd) })}
           </p>
           {view.daysLeft !== null ? (
             <p className="text-xs text-tertiary" data-testid="subscription-days-left">
@@ -149,7 +151,7 @@ export function SubscriptionSection({ workspaceId }: { workspaceId?: string }) {
                 <p className="text-xs text-tertiary" data-testid="subscription-pause-reminder">
                   {t.t('s6al.billing.pauseReminder', {
                     count: RESUME_REMINDER_DAYS,
-                    date: reminderDay(row.pauseUntil),
+                    date: day(reminderDay(row.pauseUntil)),
                   })}
                 </p>
               ) : null}
