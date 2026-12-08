@@ -1271,6 +1271,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // 776: written quotes, on its own table and its own number, taken because 775 is the promotion
   // backfill above (#7636, landed first). Additive and idempotent.
   billingQuotesMigration,
+
+  // 777: a staff seat that names the courses it covers (#7580). One table, no backfill.
+  courseStaffGrantsMigration,
   // Who graded a card, so a member seat's review is its own (#6794). One nullable `actor_id` on
   // `revlog` and on `revlog_undos`, never backfilled: a row written before the column is not
   // attributable and stays NULL. Number 778: this first went up as 774, then 776, and each was
@@ -1279,9 +1282,6 @@ export const MIGRATIONS: readonly Migration[] = [
   // mastery-learner expand that consumes this column, which moved off 777 when the course staff
   // grants took that number. Recorded in docs/migrations/reserved.md.
   revlogActorAttributionMigration,
-
-  // 777: a staff seat that names the courses it covers (#7580). One table, no backfill.
-  courseStaffGrantsMigration,
   // Whose capture it is, and what it should be called. Reserved number 779 (docs/migrations/reserved.md).
   captureOwnerAndTitleMigration,
 
@@ -1299,10 +1299,6 @@ export const MIGRATIONS: readonly Migration[] = [
   // Recorded in docs/migrations/reserved.md.
   prototypeSessionActorMigration,
 
-  // 789: whose mail an inbound address files for (#7725). One nullable `owner_id`, no backfill, and the
-  // release path reads it rather than the releasing principal. Recorded in docs/migrations/reserved.md.
-  captureMailAddressOwnerMigration,
-
   // The skills catalog's keys name a workspace (#7707). Until this, `skills_name_idx` was unique on the
   // name alone and `skill_edges_pair_idx` on the pair alone, so two workspaces could not both hold a
   // skill called "Fractions" - a write that refuses on a row the writer cannot see. No data and no
@@ -1314,6 +1310,11 @@ export const MIGRATIONS: readonly Migration[] = [
   // wrote it and is shown to nobody rather than attributed by guess. Recorded in
   // docs/migrations/reserved.md.
   journalEntryOwnerMigration,
+
+  // 784: tracked time says whose it is (#2421). One nullable `workspace_id` and one index on
+  // `task_time_logs`; the backfill copies the task's workspace when `task_items` has that column,
+  // which today it does not. Recorded in docs/migrations/reserved.md.
+  taskTimeLogsWorkspaceMigration,
 
   // 785: the reader's settings belong to a workspace (#7771). `reading_prefs` was keyed on the literal
   // `'default'`, one row for the install, so one seat's font changed the other seat's screen. The key
@@ -1328,11 +1329,6 @@ export const MIGRATIONS: readonly Migration[] = [
   // when neither names one. Recorded in docs/migrations/reserved.md.
   revlogWorkspaceBackfillMigration,
 
-  // 784: tracked time says whose it is (#2421). One nullable `workspace_id` and one index on
-  // `task_time_logs`; the backfill copies the task's workspace when `task_items` has that column,
-  // which today it does not. Recorded in docs/migrations/reserved.md.
-  taskTimeLogsWorkspaceMigration,
-
   // 787: whose study day it is (#7803). One nullable `user_id` and the day key split into a partial
   // index per shape, no backfill because a pre-existing day carries nothing that says who wrote it
   // and is shown to nobody rather than attributed by guess. Recorded in docs/migrations/reserved.md.
@@ -1342,6 +1338,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // task's project where the project names one, and left NULL otherwise - the install's own rows,
   // which no member's read matches. Recorded in docs/migrations/reserved.md.
   taskItemsWorkspaceMigration,
+
+  // 789: whose mail an inbound address files for (#7725). One nullable `owner_id`, no backfill, and the
+  // release path reads it rather than the releasing principal. Recorded in docs/migrations/reserved.md.
+  captureMailAddressOwnerMigration,
 
   // 790: a journal tombstone remembers whose day it was (#7775). The once-per-day XP award was keyed
   // on the date alone, so two people on one day shared one award and one person's delete suppressed
