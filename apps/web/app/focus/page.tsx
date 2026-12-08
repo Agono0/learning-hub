@@ -132,6 +132,7 @@ import {
   FocusPlanSuggestion,
   planFloorNote,
 } from '@/components/focus/FocusPlanStrip'
+import './focus-lane-catalogs'
 
 // The 3D presentation canvas is optional during focus sessions — keep three.js
 // out of the focus route's critical path (same pattern as /world and the graph).
@@ -1983,7 +1984,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                         className="text-xs"
                         onClick={() => detoxStep.mutate(s.id)}
                       >
-                        Mark done
+                        {t('motivation.goal.done')}
                       </Button>
                     )}
                   </li>
