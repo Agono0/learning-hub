@@ -59,6 +59,12 @@ describe('the four model studios speak Arabic', () => {
     }
   })
 
+  it('pins the 211 keys this lane adds, so the number in the PR body cannot drift', () => {
+    // #6989 states 211 in its body; a number that lives only there goes stale without saying so.
+    const total = Object.values(STUDIOS).reduce((sum, count) => sum + count, 0)
+    expect(total).toBe(211)
+  })
+
   it('keeps the count in a plural block, in both locales', () => {
     const counted: Array<[string, string]> = [
       ['s4m.modelinquiry.56', 'n'],
