@@ -71,7 +71,7 @@ function isPriority(value: unknown): value is TaskPriority {
 export interface BoardChipFilter {
   isDone?: boolean
   /** Won't-do tasks are excluded from every chip unless explicitly matched. */
-  wonthado?: boolean
+  wontDo?: boolean
   /** Task priority is one of these (absent = any). */
   priority?: TaskPriority[]
   /** Task belongs to this project id (absent = any project). */
@@ -94,7 +94,7 @@ function narrowChipFilter(input: unknown): BoardChipFilter | null {
   if (input === undefined) return {}
   if (!isRecord(input)) return null
   const out: BoardChipFilter = {}
-  for (const key of ['isDone', 'wonthado', 'hasDue', 'overdue', 'urgent', 'important'] as const) {
+  for (const key of ['isDone', 'wontDo', 'hasDue', 'overdue', 'urgent', 'important'] as const) {
     const value = input[key]
     if (value === undefined) continue
     if (typeof value !== 'boolean') return null
@@ -308,7 +308,7 @@ type EisenhowerQuadrant = 'q1' | 'q2' | 'q3' | 'q4'
  * Done and won't-do tasks have no quadrant.
  */
 export function eisenhowerQuadrant(task: TaskItem, today: string): EisenhowerQuadrant | null {
-  if (task.isDone || task.wonthado) return null
+  if (task.isDone || task.wontDo) return null
   const urgent = isUrgent(task, today)
   const important = isImportant(task)
   if (urgent && important) return 'q1'
@@ -331,7 +331,7 @@ export function kanbanBoardView(): BoardView {
     chip: {
       id: `builtin:kanban:${priority}`,
       label,
-      filter: { isDone: false, wonthado: false, priority: [priority] },
+      filter: { isDone: false, wontDo: false, priority: [priority] },
       apply: { priority, isDone: false },
     },
   })
@@ -383,7 +383,7 @@ export function eisenhowerBoardView(): BoardView {
       // task into Q1.
       filter: {
         isDone: false,
-        wonthado: false,
+        wontDo: false,
         important,
         urgent,
       },
@@ -412,7 +412,7 @@ export function eisenhowerBoardView(): BoardView {
 export function matchesChip(task: TaskItem, chip: BoardRuleChip, today: string): boolean {
   const f = chip.filter
   if (f.isDone !== undefined && task.isDone !== f.isDone) return false
-  if (f.wonthado !== undefined && task.wonthado !== f.wonthado) return false
+  if (f.wontDo !== undefined && task.wontDo !== f.wontDo) return false
   if (f.priority !== undefined && !f.priority.includes(task.priority)) return false
   if (f.projectId !== undefined && task.projectId !== f.projectId) return false
   if (f.tagId !== undefined && !task.tagIds.includes(f.tagId)) return false
@@ -444,7 +444,7 @@ export function describeChip(chip: BoardRuleChip): ChipCaption {
   const f = chip.filter
   const open = f.isDone === false || f.isDone === undefined
   if (f.isDone === true) return { key: 'boards.caption.done', values: {} }
-  if (f.wonthado === true) return { key: 'boards.caption.wontDo', values: {} }
+  if (f.wontDo === true) return { key: 'boards.caption.wontDo', values: {} }
   if (f.priority !== undefined && f.priority.length === 1) {
     const only = f.priority[0]
     if (only === 'none') return { key: 'boards.caption.noPriority', values: {} }
@@ -506,7 +506,7 @@ export function buildBoard(
  * re-validated through `taskItemSchema` — an illegal patch throws zod's
  * error at the boundary instead of producing a half-valid row. Done and
  * won't-do tasks are not re-opened by accident: an `isDone: false` apply on
- * a won't-do task keeps `wonthado` intact (won't-do is a user decision,
+ * a won't-do task keeps `wontDo` intact (won't-do is a user decision,
  * S3-66).
  */
 export function applyChip(task: TaskItem, chip: BoardRuleChip, today: string): TaskItem {

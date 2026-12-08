@@ -137,7 +137,7 @@ export function taskToSearchDoc(
   task: TaskItem,
   opts: { isArchived?: boolean } = {},
 ): (SearchDoc & { task: TaskItem }) | null {
-  if (task.wonthado) return null
+  if (task.wontDo) return null
   return {
     id: task.id,
     title: task.title,

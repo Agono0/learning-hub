@@ -12,8 +12,8 @@
 import type { TaskItem } from './shared'
 
 /** True when the task is written off (excluded from all counts). */
-export function isWontDo(task: Pick<TaskItem, 'wonthado'>): boolean {
-  return task.wonthado === true // a missing flag (older rows) is live, never undefined
+export function isWontDo(task: Pick<TaskItem, 'wontDo'>): boolean {
+  return task.wontDo === true // a missing flag (older rows) is live, never undefined
 }
 
 /**
@@ -23,13 +23,13 @@ export function isWontDo(task: Pick<TaskItem, 'wonthado'>): boolean {
  * open ↔ won't-do ↔ open, never won't-do → done directly.
  */
 export function setWontDo(task: TaskItem, wontDo: boolean, now: string): TaskItem {
-  if (task.wonthado === wontDo) return task
+  if (task.wontDo === wontDo) return task
   if (wontDo && task.isDone) {
     // Kept unreachable by bulkApply/S3-03, but guarded here too — a done
     // task has nothing to write off.
     return task
   }
-  return { ...task, wonthado: wontDo, updatedAt: now }
+  return { ...task, wontDo: wontDo, updatedAt: now }
 }
 
 /**
@@ -37,11 +37,11 @@ export function setWontDo(task: TaskItem, wontDo: boolean, now: string): TaskIte
  * list before counting or summing. Order preserved. This is the ONLY way
  * views should build counts — a won't-do task must never inflate a number.
  */
-export function withoutWontDo<T extends Pick<TaskItem, 'wonthado' | 'isDone'>>(
+export function withoutWontDo<T extends Pick<TaskItem, 'wontDo' | 'isDone'>>(
   tasks: T[],
   opts: { excludeDone?: boolean } = {},
 ): T[] {
-  return tasks.filter((t) => !t.wonthado && (!opts.excludeDone || !t.isDone))
+  return tasks.filter((t) => !t.wontDo && (!opts.excludeDone || !t.isDone))
 }
 
 /**

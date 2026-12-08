@@ -32,7 +32,7 @@ function task(overrides: Partial<TaskItem> = {}): TaskItem {
     deadline: null,
     isDone: false,
     doneAt: null,
-    wonthado: false,
+    wontDo: false,
     repeatCfgId: null,
     order: 0,
     createdAt: NOW,
@@ -46,7 +46,7 @@ describe('nesting rules (one level)', () => {
     expect(canHaveSubtasks(task())).toBe(true)
     expect(canHaveSubtasks(task({ parentId: 9 }))).toBe(false)
     expect(canHaveSubtasks(task({ isDone: true, doneAt: NOW }))).toBe(false)
-    expect(canHaveSubtasks(task({ wonthado: true }))).toBe(false)
+    expect(canHaveSubtasks(task({ wontDo: true }))).toBe(false)
   })
 
   it('attachSubtask links the child immutably', () => {

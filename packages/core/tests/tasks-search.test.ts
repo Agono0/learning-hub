@@ -108,14 +108,14 @@ describe('taskToSearchDoc', () => {
       deadline: null,
       isDone: false,
       doneAt: null,
-      wonthado: true,
+      wontDo: true,
       repeatCfgId: null,
       order: 0,
       createdAt: NOW,
       updatedAt: NOW,
     })
     expect(asDocs([t])).toEqual([])
-    const live = taskItemSchema.parse({ ...t, wonthado: false })
+    const live = taskItemSchema.parse({ ...t, wontDo: false })
     const mapped = asDocs([live])[0]
     expect(mapped).toMatchObject({
       id: 5,

@@ -15,8 +15,8 @@ import { TaskDomainError, type TaskItem } from './shared'
 // ── Nesting rules ───────────────────────────────────────────────────────────
 
 /** True when this task may receive subtasks (it is not itself a subtask). */
-export function canHaveSubtasks(task: Pick<TaskItem, 'parentId' | 'isDone' | 'wonthado'>): boolean {
-  return task.parentId === null && !task.isDone && !task.wonthado
+export function canHaveSubtasks(task: Pick<TaskItem, 'parentId' | 'isDone' | 'wontDo'>): boolean {
+  return task.parentId === null && !task.isDone && !task.wontDo
 }
 
 /**
