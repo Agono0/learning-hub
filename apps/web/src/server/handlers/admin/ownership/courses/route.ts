@@ -11,10 +11,15 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
 
+/**
+ * Owner-only. The handler calls `requirePrincipal(req)` with no `allowMember`, so a member session is
+ * refused before the counts are read; `scope: 'actor'` is what that gate proves. The declaration used
+ * to name `members.role`, which nothing in this file asks for, and reading it as a member route was a
+ * promise the code never made.
+ */
 export const access = {
   public: false,
-  scope: 'workspace-member',
-  capability: 'members.role',
+  scope: 'actor',
 } as const
 
 export const GET = withRoute(async (req: Request) => {
