@@ -7,7 +7,7 @@
  * the course mind map (M5).
  */
 import { queryId } from '@/lib/query-params'
-import { eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { listIdeaLinks } from '@learning-hub/db/repos/ideas'
 import { cards, noteLinks, notes } from '@learning-hub/db/schema/01-content'
@@ -22,6 +22,9 @@ import {
 import { ideas } from '@learning-hub/db/schema/05-human-systems'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
+import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
+import type { ContentScope } from '@learning-hub/db/repos/content-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -38,16 +41,18 @@ interface GraphNode {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  // The graph is the caller's: every skill and prereq edge it reads is filtered to the workspace the
+  // principal is writing in, so one workspace's catalog cannot appear in another's graph.
+  const scope = writeScope(requirePrincipal(req, { capability: 'content.read' }))
   const courseId = queryId(new URL(req.url).searchParams, 'courseId')
   if (courseId !== null) {
-    return courseMindMap(courseId)
+    return courseMindMap(courseId, scope)
   }
-  return knowledgeGraph()
+  return knowledgeGraph(scope)
 })
 
 /** Course mind map: units → lessons → skills with prereq edges. */
-async function courseMindMap(courseId: number) {
+async function courseMindMap(courseId: number, scope: ContentScope) {
   const [course] = await db.select().from(courses).where(eq(courses.id, courseId)).limit(1)
   if (!course)
     return Response.json({ nodes: [], edges: [], error: 'course not found' }, { status: 404 })
@@ -91,7 +96,12 @@ async function courseMindMap(courseId: number) {
     const skillRows = await db
       .select({ id: skills.id, name: skills.name })
       .from(skills)
-      .where(inArray(skills.id, [...skillIds]))
+      .where(
+        and(
+          inArray(skills.id, [...skillIds]),
+          inCurriculumWorkspace(skills.workspaceId, scope.workspaceId),
+        ),
+      )
     for (const s of skillRows) {
       nodes.push({ id: `skill:${s.id}`, kind: 'skill', label: s.name, refId: s.id })
     }
@@ -119,7 +129,11 @@ async function courseMindMap(courseId: number) {
 
   // prereq edges BETWEEN the course's own skills
   if (skillIds.size > 1) {
-    const skillEdgeRows = await db.select().from(skillEdges).limit(500)
+    const skillEdgeRows = await db
+      .select()
+      .from(skillEdges)
+      .where(inCurriculumWorkspace(skillEdges.workspaceId, scope.workspaceId))
+      .limit(500)
     for (const e of skillEdgeRows) {
       if (skillIds.has(e.fromSkillId) && skillIds.has(e.toSkillId)) {
         edges.push({
@@ -135,13 +149,17 @@ async function courseMindMap(courseId: number) {
 }
 
 /** Whole-library knowledge graph (the default, pre-M5 behavior). */
-async function knowledgeGraph() {
+async function knowledgeGraph(scope: ContentScope) {
   const noteRows = await db.select({ id: notes.id, title: notes.title }).from(notes).limit(300)
   const ideaRows = await db
     .select({ id: ideas.id, title: ideas.title, stage: ideas.stage })
     .from(ideas)
     .limit(200)
-  const skillRows = await db.select({ id: skills.id, name: skills.name }).from(skills).limit(100)
+  const skillRows = await db
+    .select({ id: skills.id, name: skills.name })
+    .from(skills)
+    .where(inCurriculumWorkspace(skills.workspaceId, scope.workspaceId))
+    .limit(100)
   const cardRows = await db
     .select({ id: cards.id, type: cards.type, deckId: cards.deckId, noteId: cards.noteId })
     .from(cards)
@@ -149,7 +167,11 @@ async function knowledgeGraph() {
 
   const noteLinkRows = await db.select().from(noteLinks).limit(600)
   const ideaLinkRows = listIdeaLinks({ limit: 400 })
-  const skillEdgeRows = await db.select().from(skillEdges).limit(200)
+  const skillEdgeRows = await db
+    .select()
+    .from(skillEdges)
+    .where(inCurriculumWorkspace(skillEdges.workspaceId, scope.workspaceId))
+    .limit(200)
 
   const nodes = [
     ...noteRows.map((n) => ({

@@ -15,6 +15,8 @@ import {
 import { weaknessRadar } from '@learning-hub/core/weakness'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
+import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
 import { notUndoneReview } from '@learning-hub/db/repos/cards'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
@@ -22,7 +24,9 @@ export const access = { public: false, scope: 'actor', capability: 'content.read
 const WEEK_MS = 7 * 86_400_000
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  // The catalog, the prereq edges and the mastery table are the caller's own: each read carries the
+  // workspace the principal is working in, so a second workspace's skills stay out of this page.
+  const workspaceId = writeScope(requirePrincipal(req, { capability: 'content.read' })).workspaceId
   const { cards, revlog } = await import('@learning-hub/db/schema/01-content')
   const { mastery, skills, skillEdges } = await import('@learning-hub/db/schema/04-curriculum')
   // Three independent reads, started together, each carrying only the columns this page renders:
@@ -35,10 +39,12 @@ export const GET = withRoute(async (req: Request) => {
         description: skills.description,
         trackId: skills.trackId,
       })
-      .from(skills),
+      .from(skills)
+      .where(inCurriculumWorkspace(skills.workspaceId, workspaceId)),
     db
       .select({ fromSkillId: skillEdges.fromSkillId, toSkillId: skillEdges.toSkillId })
-      .from(skillEdges),
+      .from(skillEdges)
+      .where(inCurriculumWorkspace(skillEdges.workspaceId, workspaceId)),
     db
       .select({
         skillId: mastery.skillId,
@@ -47,7 +53,8 @@ export const GET = withRoute(async (req: Request) => {
         correct: mastery.correct,
         elo: mastery.elo,
       })
-      .from(mastery),
+      .from(mastery)
+      .where(inCurriculumWorkspace(mastery.workspaceId, workspaceId)),
   ])
   const masteryInputs = masteryRows.map((m): MasteryInput => ({
     skillId: m.skillId,
