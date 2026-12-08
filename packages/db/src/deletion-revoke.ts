@@ -24,9 +24,15 @@
  * The workspace the account created is the same class (#6163): `workspaces.created_by` is not one of
  * the personal key columns the inventory reads, so no registry line reaches it, and what to do with
  * the row depends on who is still in it. Where other members remain, the creator is replaced with the
- * ref an anonymised row carries and the workspace is otherwise untouched. Where the account was the
- * last member, the row is left alone here: removing a workspace is a cascade across the tenancy
- * tables, which is the open half of #6163 and not a guess this step may make.
+ * ref an anonymised row carries and the workspace is otherwise untouched.
+ *
+ * Where the account was the last member, the row is left alone, and that is the decision on #6163
+ * rather than an omission: a workspace survives its last member. Purging the workspace with them is
+ * the destination, and it is not reachable from here yet - a cascade would have to name which of the
+ * 30 `created_by` tables in #7608 outlive a workspace, and a wrong guess deletes a legal hold or an
+ * invoice. What the surviving row leaves behind is a memberless workspace, so the follow-up the
+ * decision commits to is an admin path that lists those and assigns an owner. Until that path exists
+ * the row is a tombstone, which is only acceptable because it is a named one.
  */
 import type { LearningHubDB } from './client'
 import { accountRef } from './deletion-ref'
