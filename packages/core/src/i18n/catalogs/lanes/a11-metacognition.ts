@@ -105,7 +105,7 @@ export const en: Record<string, string> = {
     '{count, plural, one {# review} other {# reviews}} · accuracy {accuracy} · confidence {confidence}',
   'metacog.live.drillsWaiting':
     '{count, plural, one {# confident miss waiting for a correction drill} other {# confident misses waiting for a correction drill}}',
-  'metacog.live.status.noEvidence': 'No evidence yet',
+  'metacog.live.status.noEvidence': 'Not enough evidence yet',
   'metacog.live.status.expertlyCalibrated': 'Expertly calibrated',
   'metacog.live.status.mildOverconfidence': 'Mild overconfidence',
   'metacog.live.status.severeFluencyIllusion': 'Severe fluency illusion',

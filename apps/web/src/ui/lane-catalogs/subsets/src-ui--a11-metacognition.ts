@@ -24,7 +24,7 @@ registerLaneCatalogs({
     "metacog.live.sampleLine": "{count, plural, one {# review} other {# reviews}} · accuracy {accuracy} · confidence {confidence}",
     "metacog.live.status.expertlyCalibrated": "Expertly calibrated",
     "metacog.live.status.mildOverconfidence": "Mild overconfidence",
-    "metacog.live.status.noEvidence": "No evidence yet",
+    "metacog.live.status.noEvidence": "Not enough evidence yet",
     "metacog.live.status.severeFluencyIllusion": "Severe fluency illusion",
     "metacog.live.status.uncalibrated": "Uncalibrated guessing",
     "metacog.live.status.underconfident": "Underconfident (impostor bias)",
