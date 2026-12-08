@@ -446,7 +446,7 @@ export function SkillsStudio() {
                           : 'text-tertiary hover:text-strong'
                       }`}
                     >
-                      {t('s4m.skills.28', { n: currentResult.tickets.length })}
+                      {t('s4m.skills.28', { n: currentResult.tickets.length ?? 0 })}
                     </button>
                   )}
                   {activeSkillId === 'code-review' && (
@@ -472,7 +472,7 @@ export function SkillsStudio() {
                           : 'text-tertiary hover:text-strong'
                       }`}
                     >
-                      {t('s4m.skills.29', { n: currentResult.generatedCards.length })}
+                      {t('s4m.skills.29', { n: currentResult.generatedCards.length ?? 0 })}
                     </button>
                   )}
                   <button
@@ -602,7 +602,7 @@ export function SkillsStudio() {
                       <div className="space-y-3">
                         <div className="flex items-center gap-2 text-danger-text text-xs font-bold">
                           <AlertTriangle className="h-4 w-4" />
-                          <span>{t('s4m.skills.48', { n: violations.length })}</span>
+                          <span>{t('s4m.skills.48', { n: violations.length ?? 0 })}</span>
                         </div>
                         {violations.map((v, i) => (
                           <div
@@ -632,7 +632,7 @@ export function SkillsStudio() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between pb-1">
                     <span className="text-xs text-secondary font-semibold">
-                      {t('s4m.skills.46', { n: currentResult.generatedCards.length })}
+                      {t('s4m.skills.46', { n: currentResult.generatedCards.length ?? 0 })}
                     </span>
                     <Button
                       variant="primary"

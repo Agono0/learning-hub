@@ -717,7 +717,7 @@ export function DualProcessStudio() {
                 <span className="text-xs text-secondary">
                   {t('s4m.dualprocess.63', {
                     done: completedForcingStepIds.length,
-                    total: scenario.cognitiveForcingSteps.length,
+                    total: scenario.cognitiveForcingSteps.length ?? 0,
                   })}
                 </span>
               </div>
@@ -797,7 +797,7 @@ export function DualProcessStudio() {
                             {t('s4m.dualprocess.24')}
                           </>
                         ) : (
-                          <>{t('s4m.dualprocess.65', { n: step.minimumExecutionSeconds })}</>
+                          <>{t('s4m.dualprocess.65', { n: step.minimumExecutionSeconds ?? 0 })}</>
                         )}
                       </Button>
                     </div>
