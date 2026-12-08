@@ -1,0 +1,10 @@
+{
+  "note": "Lazy Node-only edges that are deliberate. `check:client-graph --strict` fails on a lazy edge that is not named here, so the rule holds for new code and each existing one carries its reason. `file` is the importing module, `spec` is the package it imports at call time. An entry the walk no longer finds is printed as stale and does not fail the gate - the reachable set is only known from a run.",
+  "entries": [
+    {
+      "file": "packages/core/src/anki.ts",
+      "spec": "better-sqlite3",
+      "why": "The Node default opener for .apkg imports. anki.ts:525 loads it inside the open function, not at module scope, so a browser bundle never pulls the native driver; the header at anki.ts:515-520 states the same reason, and portable runtimes pass their own opener instead (#6289)."
+    }
+  ]
+}

@@ -12,7 +12,7 @@ import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { edgesOf, resolveRelative, isNodeOnly, walk } from './check-client-graph.mjs'
+import { edgesOf, lazyEdgeKey, readLazyAllowlist, resolveRelative, isNodeOnly, walk } from './check-client-graph.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const script = join(here, 'check-client-graph.mjs')
@@ -129,4 +129,67 @@ test('the script exits 1 on a static edge and 0 on a clean tree', () => {
     rmSync(bad, { recursive: true, force: true })
     rmSync(good, { recursive: true, force: true })
   }
+})
+
+test('lazyEdgeKey names the importer and the package, not the chain that reaches it', () => {
+  const finding = {
+    spec: 'better-sqlite3',
+    kind: 'lazy',
+    chain: ['/repo/a.ts', '/repo/b.ts', 'better-sqlite3'],
+  }
+  assert.match(lazyEdgeKey(finding), /b\.ts -> better-sqlite3$/)
+})
+
+test('--strict fails on a lazy edge with no allowance and passes once the allowlist names it', () => {
+  const dir = fixture({
+    'index.ts': "export * from './settings'\n",
+    'settings.ts':
+      "export async function f() {\n  const { db } = await import('better-sqlite3')\n  return db\n}\n",
+    'allow.json': JSON.stringify({ entries: [] }),
+  })
+  const allowPath = join(dir, 'allow.json')
+  const run = () =>
+    spawnSync(
+      process.execPath,
+      [script, '--entry', join(dir, 'index.ts'), '--strict', '--allowlist', allowPath],
+      { encoding: 'utf8' },
+    )
+  try {
+    const bare = run()
+    assert.equal(bare.status, 1)
+    assert.match(bare.stdout, /no allowance \(1/)
+
+    writeFileSync(
+      allowPath,
+      JSON.stringify({
+        entries: [
+          { file: join(dir, 'settings.ts'), spec: 'better-sqlite3', why: 'a fixture reason' },
+        ],
+      }),
+    )
+    const allowedRun = run()
+    assert.equal(allowedRun.status, 0)
+    assert.match(allowedRun.stdout, /allowed \(1\)/)
+    assert.match(allowedRun.stdout, /a fixture reason/)
+
+    // An entry the walk no longer finds is printed and does not fail.
+    writeFileSync(
+      allowPath,
+      JSON.stringify({
+        entries: [
+          { file: join(dir, 'settings.ts'), spec: 'better-sqlite3', why: 'a fixture reason' },
+          { file: join(dir, 'gone.ts'), spec: 'node:fs', why: 'no longer there' },
+        ],
+      }),
+    )
+    const staleRun = run()
+    assert.equal(staleRun.status, 0)
+    assert.match(staleRun.stdout, /stale allowlist entries \(1\)/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('readLazyAllowlist returns no entries when the file is absent', () => {
+  assert.deepEqual(readLazyAllowlist(join(tmpdir(), 'no-such-allowlist.json')), [])
 })
