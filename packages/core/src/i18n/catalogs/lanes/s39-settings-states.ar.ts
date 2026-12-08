@@ -92,6 +92,20 @@ export const ar: Record<string, string> = {
   's39.dfp.tok.credential-manager': 'مدير بيانات الاعتماد',
   's39.dfp.tok.webauthn-bridge': 'جسر WebAuthn',
   's39.dfp.tok.system-browser': 'متصفح النظام',
+  's39.offq.block.title': 'صندوق الصادر على هذا الجهاز',
+  's39.offq.block.reading': 'جارٍ قراءة الطابور…',
+  's39.offq.block.waiting':
+    '{count, plural, zero {لا شيء في الانتظار} one {تغيير واحد في الانتظار} two {تغييران في الانتظار} few {# تغييرات في الانتظار} many {# تغييرًا في الانتظار} other {# تغيير في الانتظار}}',
+  's39.offq.block.refused':
+    '{count, plural, zero {لا شيء مرفوض} one {تغيير واحد مرفوض} two {تغييران مرفوضان} few {# تغييرات مرفوضة} many {# تغييرًا مرفوضًا} other {# تغيير مرفوض}}',
+  's39.offq.block.stale':
+    '{count, plural, zero {لا شيء أقدم من شهر} one {تغيير واحد أقدم من شهر} two {تغييران أقدمان من شهر} few {# تغييرات أقدم من شهر} many {# تغييرًا أقدم من شهر} other {# تغيير أقدم من شهر}}',
+  's39.offq.block.empty':
+    'لا شيء في الانتظار. يظهر هنا أي تغيير يُجرى أثناء انقطاع الاتصال، مع سبب رفض الخادم له إن رفضه.',
+  's39.offq.block.refusedReason': 'مرفوض: {reason}',
+  's39.offq.block.staleBadge': 'أقدم من شهر',
+  's39.offq.state.pending': 'في الانتظار',
+  's39.offq.state.failed': 'مرفوض',
   's39.offq.title': 'في انتظار الإرسال',
   's39.offq.intro':
     'تُحفظ هنا التغييرات التي أجريتها حين تعذّر الوصول إلى الخادم، وتُرسل بالترتيب الذي أجريتها به. لم يصل أيٌّ منها إلى الخادم بعد.',

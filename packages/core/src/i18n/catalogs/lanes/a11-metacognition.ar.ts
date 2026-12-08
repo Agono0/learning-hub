@@ -83,6 +83,24 @@ export const ar: Record<string, string> = {
   'mtc.calib.drill.recalled': 'تذكّرت',
   'a11.calibration.live.aria': 'المعايرة من سجل مراجعتك',
   'a11.calibration.live.reload.aria': 'أعد تحميل المعايرة',
+  'a11.calibration.live.title': 'من سجل مراجعاتك',
+  'a11.calibration.live.reload': 'إعادة التحميل',
+  'a11.calibration.live.loading': 'جارٍ قراءة سجل مراجعاتك…',
+  'a11.calibration.live.empty.title': 'لا توجد بيانات كافية بعد: لا يُعرض مؤشر معايرة.',
+  'a11.calibration.live.empty.body':
+    '{sample} من {min} مراجعة بتقييم ثقة. قيّم ثقتك في بضع مراجعات أخرى ليظهر الملف هنا.',
+  'a11.calibration.live.index': 'مؤشر المعايرة',
+  'a11.calibration.live.reviews': '{count} مراجعة · دقة {accuracy} · ثقة {confidence}',
+  'a11.calibration.live.drills':
+    '{count, plural, zero {لا إخفاق واثق بانتظار تدريب تصحيحي} one {إخفاق واحد واثق بانتظار تدريب تصحيحي} two {إخفاقان واثقان بانتظار تدريب تصحيحي} few {# إخفاقات واثقة بانتظار تدريب تصحيحي} many {# إخفاقًا واثقًا بانتظار تدريب تصحيحي} other {# إخفاق واثق بانتظار تدريب تصحيحي}}',
+  'a11.calibration.live.status.no_evidence': 'لا دليل بعد',
+  'a11.calibration.live.status.expertly_calibrated': 'معايرة خبيرة',
+  'a11.calibration.live.status.mild_overconfidence': 'ثقة زائدة طفيفة',
+  'a11.calibration.live.status.severe_fluency_illusion': 'وهم طلاقة شديد',
+  'a11.calibration.live.status.underconfident_impostor':
+    'ثقة أقل من الواقع (تحيّز المحتال)',
+  'a11.calibration.live.status.uncalibrated_guessing': 'تخمين بلا معايرة',
+
   'mtc.studio.tab.crucible': 'بوتقة المعرفة',
   'mtc.studio.tab.curve': 'منحنى المعايرة',
   'mtc.studio.tab.lab': 'مختبر التصحيح المفرط',
