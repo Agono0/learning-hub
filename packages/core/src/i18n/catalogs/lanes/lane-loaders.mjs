@@ -301,6 +301,7 @@ export const LANE_LOADERS = {
   's6am-surgery-prefs': () => import('./s6am-surgery-prefs'),
   's6an-placement': () => import('./s6an-placement'),
   's6b-search-library': () => import('./s6b-search-library'),
+  's6b-search-page': () => import('./s6b-search-page'),
   's6d-page-shell': () => import('./s6d-page-shell'),
   's6e-workspace-rules': () => import('./s6e-workspace-rules'),
   's6f-operator-console': () => import('./s6f-operator-console'),

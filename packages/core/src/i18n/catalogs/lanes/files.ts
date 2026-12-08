@@ -299,6 +299,7 @@ import { en as en_s6al_pause_notes } from './s6al-pause-notes'
 import { en as en_s6am_surgery_prefs } from './s6am-surgery-prefs'
 import { en as en_s6an_placement } from './s6an-placement'
 import { en as en_s6b_search_library } from './s6b-search-library'
+import { en as en_s6b_search_page } from './s6b-search-page'
 import { en as en_s6d_page_shell } from './s6d-page-shell'
 import { en as en_s6e_workspace_rules } from './s6e-workspace-rules'
 import { en as en_s6f_operator_console } from './s6f-operator-console'
@@ -621,6 +622,7 @@ import { ar as ar_s6al_pause_notes } from './s6al-pause-notes.ar'
 import { ar as ar_s6am_surgery_prefs } from './s6am-surgery-prefs.ar'
 import { ar as ar_s6an_placement } from './s6an-placement.ar'
 import { ar as ar_s6b_search_library } from './s6b-search-library.ar'
+import { ar as ar_s6b_search_page } from './s6b-search-page.ar'
 import { ar as ar_s6d_page_shell } from './s6d-page-shell.ar'
 import { ar as ar_s6e_workspace_rules } from './s6e-workspace-rules.ar'
 import { ar as ar_s6f_operator_console } from './s6f-operator-console.ar'
@@ -954,6 +956,7 @@ export const LANE_FILES: Record<
   's6am-surgery-prefs': { en: en_s6am_surgery_prefs, ar: ar_s6am_surgery_prefs },
   's6an-placement': { en: en_s6an_placement, ar: ar_s6an_placement },
   's6b-search-library': { en: en_s6b_search_library, ar: ar_s6b_search_library },
+  's6b-search-page': { en: en_s6b_search_page, ar: ar_s6b_search_page },
   's6d-page-shell': { en: en_s6d_page_shell, ar: ar_s6d_page_shell },
   's6e-workspace-rules': { en: en_s6e_workspace_rules, ar: ar_s6e_workspace_rules },
   's6f-operator-console': { en: en_s6f_operator_console, ar: ar_s6f_operator_console },
