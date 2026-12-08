@@ -39,7 +39,8 @@
  *                       reported again for the rest of the method.
  *
  * What it does not do, and the run says so when it matters: it does not judge a call whose callee
- * signature it cannot find (`unjudged`, printed, never a pass), it does not follow an id through a
+ * signature it cannot find (`unjudged`, printed and a failure - a call it cannot resolve is not a
+ * pass, and the exit says so), it does not follow an id through a
  * helper of the handler's own, and it does not read a body id that arrives as a query string, a
  * header, or a form field - those are other classes.
  *
@@ -679,8 +680,12 @@ function main() {
   }
   if (scan.unjudged.length > 0) {
     console.log(
-      `  ${scan.unjudged.length} call(s) could not be judged (printed above), not counted`,
+      `  ${scan.unjudged.length} call(s) could not be judged (printed above), and this check cannot answer for them`,
     )
+    console.log(
+      '  a call whose callee signature cannot be found is not a pass: give the callee a signature this scan can read, or make the call one it can see through',
+    )
+    return 1
   }
   return 0
 }
