@@ -14,6 +14,8 @@ import { BlockOpError } from '@learning-hub/core/blocks/tree'
 import { PresetError } from '@learning-hub/db/repos/graph-presets'
 import { MarketplaceStateError } from '@learning-hub/db/repos/marketplace'
 import { ContextLimitError, ContextValidationError } from '@learning-hub/db/repos/context-variability'
+import { CanvasViewError } from '@learning-hub/db/repos/canvas-views'
+import { AccessRefusal } from '@learning-hub/db/repos/access-grants'
 import {
   ApiError,
   aiErrorResponse,
@@ -267,6 +269,28 @@ describe('withRoute', () => {
       throw new ContextLimitError('contexts', 50)
     })
     expect((await capped(new Request('http://localhost/api/test'), undefined)).status).toBe(409)
+  })
+
+  it('answers a canvas view problem from the map its handler uses (#6601)', async () => {
+    const taken = withRoute(async () => {
+      throw new CanvasViewError('name-taken')
+    })
+    expect((await taken(new Request('http://localhost/api/test'), undefined)).status).toBe(409)
+    const bad = withRoute(async () => {
+      throw new CanvasViewError('bad-name')
+    })
+    expect((await bad(new Request('http://localhost/api/test'), undefined)).status).toBe(400)
+  })
+
+  it('answers an access refusal the way the links handler does (#6601)', async () => {
+    const handler = withRoute(async () => {
+      throw new AccessRefusal('share_not_yours', 403)
+    })
+    const res = await handler(new Request('http://localhost/api/test'), undefined)
+    expect(res.status).toBe(403)
+    const body = (await res.json()) as { error: string; code?: string }
+    expect(body.error).toBe('Not allowed')
+    expect(body.code).toBe('share_not_yours')
   })
 
   it('jsonError omits the detail key when absent', () => {

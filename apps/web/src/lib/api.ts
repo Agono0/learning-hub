@@ -52,6 +52,13 @@ import { MarketplaceGateError, MarketplaceStateError } from '@learning-hub/db/re
 import { DesignConflictError, DesignLimitError } from '@learning-hub/db/repos/designs'
 import { ContextLimitError, ContextValidationError } from '@learning-hub/db/repos/context-variability'
 import { InterferenceLimitError, InterferenceValidationError } from '@learning-hub/db/repos/interference'
+import { PackConflictError } from '@learning-hub/db/repos/template-packs'
+import { LayoutConflictError } from '@learning-hub/db/repos/designer-layouts'
+import { ReportConflictError } from '@learning-hub/db/repos/marketplace-trust'
+import { CanvasViewError } from '@learning-hub/db/repos/canvas-views'
+import { AccessRefusal } from '@learning-hub/db/repos/access-grants'
+import { UndoConflictError } from '@learning-hub/db/repos/fsrs'
+import { ItemNotPurchasableError } from '@learning-hub/db/repos/world'
 import { recordRouteTiming } from '@/server/route-timing'
 import { principalOf } from './request-principal'
 import {
@@ -516,6 +523,32 @@ export function withRoute<C = unknown>(
         return finish(jsonError(400, err.message))
       if (err instanceof ContextLimitError || err instanceof InterferenceLimitError)
         return finish(jsonError(409, err.message))
+      // Seven classes that carry their own answer (#6601): a `status` on the error, or a problem whose
+      // status the one handler that maps it already fixes. Each branch copies that handler, including
+      // the words it chooses - an access refusal says only "Not allowed" there, so it says only that
+      // here too, and the reason travels as the code the surface already keys off.
+      if (
+        err instanceof PackConflictError ||
+        err instanceof LayoutConflictError ||
+        err instanceof ReportConflictError
+      )
+        return finish(jsonError(err.status, err.message))
+      if (err instanceof AccessRefusal)
+        return finish(jsonError(err.status, 'Not allowed', undefined, err.reason))
+      if (err instanceof UndoConflictError) return finish(jsonError(409, err.message))
+      if (err instanceof ItemNotPurchasableError)
+        return finish(
+          jsonError(
+            409,
+            'That item cannot be purchased.',
+            { itemId: err.itemId, reason: err.reason },
+            'not_purchasable',
+          ),
+        )
+      if (err instanceof CanvasViewError) {
+        const status = err.problem === 'cap' || err.problem === 'name-taken' ? 409 : 400
+        return finish(jsonError(status, err.message, undefined, err.problem))
+      }
       if (err instanceof CardNotFoundError) return finish(jsonError(404, err.message))
       // The code is additive (#2901 follow-up): a ValidationError without one answers exactly as it
       // always did, and the two refusals a members screen has to explain now carry one.
