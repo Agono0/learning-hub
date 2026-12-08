@@ -8,15 +8,19 @@ import { reviewStateOf, setReviewInterval } from '@learning-hub/core/sites'
 import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
+import { requirePageAccess } from '../../../../../pages/_collab'
 import { assertSiteWorkspace, guardSiteError, notFound, sitePageParams } from '../../../../guard'
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   requireKeyHolds(principal, 'content.edit')
   const { id, pageId } = sitePageParams(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
   assertSiteWorkspace(principal, site.workspaceId)
+  // The site's workspace is the seat; the page is the thing being marked, so a site editor who
+  // cannot edit this page is refused on the page.
+  requirePageAccess(principal, site.workspaceId, pageId, 'content.edit', 'write')
   return guardSiteError(() => {
     if (!sitesRepo.isSiteEditor(id, principal.actorId))
       return Response.json(
@@ -50,12 +54,14 @@ const intervalSchema = z.object({ intervalDays: z.number().int() }).strict()
  * the marker it ages: one place decides what "stale" is for this page.
  */
 export const PATCH = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   requireKeyHolds(principal, 'content.edit')
   const { id, pageId } = sitePageParams(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
   assertSiteWorkspace(principal, site.workspaceId)
+  // The interval belongs to this page's mark, so the page's own access decides it too.
+  requirePageAccess(principal, site.workspaceId, pageId, 'content.edit', 'write')
   const body = await readJson(req, intervalSchema)
   return guardSiteError(() => {
     if (!sitesRepo.isSiteEditor(id, principal.actorId))
