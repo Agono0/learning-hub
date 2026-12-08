@@ -35,3 +35,17 @@ More of this block is built than the row said. `packages/core/src/exam-profiles/
 | ARE-173 rules 1 to 4: anonymized grading with a per-attempt code, reveal as an explicit logged action, set before grading starts. | absent | the grading queue | nothing. |
 | ARE-170 rules 1 to 4: a grading audit trail, append-only, visible to learner and teacher, exported with ARE-149. | not checked in this pass | `packages/core/src/exam-sim/audit-log.ts` | the module exists and this pass did not read it against the rule; rule 4 cannot be answered until ARE-149's export exists. |
 | ARE-168 rules 1 to 4: correcting a key on the learner's own exam, with an explicit regrade choice, audit, and statistics marked. | not checked in this pass | `packages/core/src/exam-sim/grading-pipeline.ts`, `audit-log.ts` | both files mention a regrade; this pass did not read the flow end to end. |
+
+---
+
+## 24/15 oral and practical exams (`15-oral-practical-exams.md`)
+
+The model half is built and the screens are not. `packages/core/src/exam-profiles/oral.ts` carries the three answer kinds (`OralAnswerKind` at `:24`), the transcript cap, retention (`OralRetention`, `DEFAULT_RETENTION`, `normalizeRetention`, `MAX_RETENTION_DAYS = 365`) and the surface state machine (`oralSurfaceState` at `:138`); `rubric.ts` carries the rubric model, weighted criteria, `checkOralRubric` and the mark rows. **Answered in core, unshown on a screen:** ARE-174 rules 1 to 4 (the answer kinds and the state machine exist), ARE-177 rules 1 and 2 (the rubric and its marks), ARE-178 rule 1 (retention is modelled and worded).
+
+| rule | verdict | where it belongs | what is missing |
+| --- | --- | --- | --- |
+| ARE-175 rules 1 to 4: recitation scored against a target passage with `spokenMatchPercent`, the estimate label, a replay, and a could-not-score state instead of zero. | **different** | a recitation section in the sitting flow, over `spokenMatchPercent` | the matcher is named in `oral.ts` and no exam surface calls it: nothing plays a target, nothing compares, and there is no could-not-score state because there is no score. |
+| ARE-176 rules 1 to 4: practical exams as ordered checklists with per-step marks, evidence photos and an overall rubric. | absent | a checklist model in `packages/core/src/exam-profiles/` and a sitting surface | nothing: the word appears nowhere in the exam code. |
+| ARE-179 rules 1 to 4: a viva scheduled with the teacher, synced to the calendar feed, drawing a question pool, graded by rubric afterwards. | absent | the calendar feed and a viva surface | nothing: no viva, no pool marking, no reschedule keeping pool state. |
+| ARE-180 rules 1 to 4: hands-free review drawing weakest-first from an exam profile's pool, logged to `audio_sessions`. | absent | the audio-session path in `packages/db/src/repos/audio.ts` | nothing links an exam profile to an audio session. |
+| ARE-181 rules 1 to 3: an oral attempt review that lines up each question, the recording with speed control, the rubric marks and the comments, with a flag into the dispute flow. | absent | the review screen for oral attempts | nothing: `ExamSittingStudio` mentions oral answers; no review surface plays a recording or shows criterion marks beside it. |
