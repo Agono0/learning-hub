@@ -318,9 +318,20 @@ export function principalRefusal(req: Request): Response | null {
  * The transition rule: routes that still receive an identity field keep accepting it as a CLAIM,
  * and it must equal the verified principal. Throws 403 otherwise. Remove the field from the
  * schema once the clients stop sending it.
+ *
+ * `required` is for the sites whose schema already demands the field: it says at the call site that
+ * an absent claim is a refusal rather than "no claim". It changes nothing a client can reach today -
+ * a body or query missing a required field is refused by the schema before this runs - and it is
+ * there so the rule survives the field becoming optional, and so a reader can tell the two kinds of
+ * site apart. The sites whose schema makes the field optional pass nothing and say why.
  */
-export function assertClaim(principal: Principal, claimed: string | null | undefined): void {
-  if (!claimMatches(principal, claimed)) {
+export function assertClaim(
+  principal: Principal,
+  claimed: string | null | undefined,
+  opts: { required?: boolean } = {},
+): void {
+  const absent = claimed === null || claimed === undefined || claimed === ''
+  if ((opts.required === true && absent) || !claimMatches(principal, claimed)) {
     throw new ApiError(403, 'Not allowed', undefined, 'actor_mismatch')
   }
 }

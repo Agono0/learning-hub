@@ -25,7 +25,7 @@ export const POST = withRoute(async (req: Request) => {
   const { id } = formParams(req)
   if (!getOwnedForm(principal, id)) return notFound()
   const body = await readJson(req, bodySchema)
-  assertClaim(principal, body.actorId)
+  assertClaim(principal, body.actorId, { required: true })
   const window = { since: body.since, until: body.until }
   if (!body.confirm) {
     const ids = previewBurst(id, body.sampleId, window)

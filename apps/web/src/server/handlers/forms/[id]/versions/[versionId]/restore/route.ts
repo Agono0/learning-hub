@@ -19,7 +19,7 @@ export const POST = withRoute(async (req: Request) => {
   const form = getOwnedForm(principal, id)
   if (!form) return notFound()
   const { actorId } = await readJson(req, bodySchema)
-  assertClaim(principal, actorId)
+  assertClaim(principal, actorId, { required: true })
   const result = restoreFormVersion(id, segmentAfter(req, 'versions'), actorId)
   if (!result) return notFound()
   return Response.json(

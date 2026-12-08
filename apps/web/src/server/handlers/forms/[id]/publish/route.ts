@@ -34,7 +34,7 @@ export const POST = withRoute(async (req: Request) => {
   if (!form) return notFound()
 
   const { actorId } = await readJson(req, bodySchema)
-  assertClaim(principal, actorId)
+  assertClaim(principal, actorId, { required: true })
   const fields = listFormFields(id)
   // SOP-001 rule 5: a form with no fields would publish as an empty page. The broken-field check
   // below cannot catch that, because zero fields has zero broken ones. The core rule is asked

@@ -18,6 +18,8 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   requireKeyHolds(principal, 'security.staff')
   const body = await readJson(req, bodySchema)
+  // Optional claim: the schema lets `actorId` be absent, and the route acts as the verified
+  // principal when it is, so an absent claim is not a mismatch here.
   assertClaim(principal, body.actorId)
   // A file that is already queued keeps the workspace it was queued in. The row is addressed by file
   // id, so without this the body decided where a held file belonged, and a second call could name a
