@@ -479,6 +479,7 @@ import { deckNamePerWorkspaceMigration } from './757-deck-name-per-workspace'
 import { mergeReportErrorCodeMigration } from './758-merge-report-error-code'
 import { scenesWorkspaceDimensionMigration } from './760-scenes-workspace-dimension'
 import { featureFlagsWorkspaceMigration } from './761-feature-flags-workspace'
+import { sceneBuiltinsPerWorkspaceMigration } from './771-scene-builtins-per-workspace'
 import { sourcesWordCountMigration } from './762-sources-word-count'
 import { plannedBlockMovedMarkerMigration } from './763-planned-block-moved-marker'
 import { savedSearchRunsMigration } from './765-saved-search-runs'
@@ -1169,6 +1170,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // 761: the number the 760 entry already reserved for this table, so it is taken here rather than
   // skipped again.
   featureFlagsWorkspaceMigration,
+  // A built-in scene is one row per workspace, so the key is `(workspace_id, id)` and the same for
+  // the slot and hidden tables (#7052). Number 771: 770 is the curriculum expand on its own branch.
+  sceneBuiltinsPerWorkspaceMigration,
   // The length of a reading source in words, stored on the row so the shelf can show a size
   // without reading every document body (#5806). Number 762: 761 is skipped because 760's own
   // comment refers to `feature_flags` taking it and another lane was about to take it for the

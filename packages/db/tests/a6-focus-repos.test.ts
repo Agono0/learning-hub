@@ -138,26 +138,44 @@ describe('scene catalog repo (AMB-1203, AMB-1206)', () => {
     expect(db.listSceneSlots().morning).toBeNull()
   })
 
-  it('refuses a slot write from another workspace, and leaves the row where it was', () => {
-    // The conflict target is the slot name, which is the table's primary key and not the
-    // workspace: without the guard, a write in ws-b rewrites ws-a's binding and moves the row
-    // into ws-b (#6955).
+  it('gives each workspace its own slot row, so a write in one leaves the other alone', () => {
+    // Since 771 (#7052) the key is `(workspace_id, slot)`: a binding in ws-b is ws-b's own row and
+    // cannot reach ws-a's, which is what the guard used to have to refuse.
     db.setSceneSlot('evening', 'scene-a', 'ws-a')
-    expect(() => db.setSceneSlot('evening', 'scene-b', 'ws-b')).toThrow(/belongs to ws-a/)
-    expect(db.listSceneSlots().evening).toBe('scene-a')
+    db.setSceneSlot('evening', 'scene-b', 'ws-b')
+    expect(db.listSceneSlots('ws-a').evening).toBe('scene-a')
+    expect(db.listSceneSlots('ws-b').evening).toBe('scene-b')
   })
 
-  it('refuses a hidden-preference write from another workspace', () => {
+  it('hides a scene in one workspace without hiding it in another', () => {
     expect(db.setSceneHidden('scene-a', true, 'ws-a')).toBe(true)
-    expect(() => db.setSceneHidden('scene-a', false, 'ws-b')).toThrow(/belongs to ws-a/)
-    expect(db.listHiddenSceneIds()).toContain('scene-a')
+    expect(db.setSceneHidden('scene-a', false, 'ws-b')).toBe(true)
+    expect(db.listHiddenSceneIds('ws-a')).toContain('scene-a')
+    expect(db.listHiddenSceneIds('ws-b')).not.toContain('scene-a')
   })
 
-  it("refuses a save that would take another workspace's scene", () => {
+  it('saves the same id into two workspaces as two rows, neither touching the other', () => {
     const doc = createDefaultScene('scene-foreign', 'Foreign')
     expect(db.saveScene(doc, { workspaceId: 'ws-a' }).ok).toBe(true)
-    expect(() => db.saveScene(doc, { workspaceId: 'ws-b' })).toThrow(/belongs to ws-a/)
-    expect(db.getScene('scene-foreign')?.workspaceId).toBe('ws-a')
+    expect(db.saveScene(doc, { workspaceId: 'ws-b' }).ok).toBe(true)
+    expect(db.getScene('scene-foreign', 'ws-a')?.workspaceId).toBe('ws-a')
+    expect(db.getScene('scene-foreign', 'ws-b')?.workspaceId).toBe('ws-b')
+    // A save naming a workspace rewrites only that workspace's row.
+    expect(db.saveScene({ ...doc, name: 'Renamed' }, { workspaceId: 'ws-b' }).ok).toBe(true)
+    expect(db.getScene('scene-foreign', 'ws-a')?.name).toBe('Foreign')
+    expect(db.getScene('scene-foreign', 'ws-b')?.name).toBe('Renamed')
+  })
+
+  it('seeds the built-in scenes once per workspace', () => {
+    db.ensureBuiltinScenes('ws-seed-a')
+    db.ensureBuiltinScenes('ws-seed-b')
+    const a = db.listScenes('ws-seed-a').map((row) => row.id)
+    const b = db.listScenes('ws-seed-b').map((row) => row.id)
+    expect(a.length).toBeGreaterThan(0)
+    expect(a).toEqual(b)
+    // A second seed of the same workspace adds nothing.
+    db.ensureBuiltinScenes('ws-seed-a')
+    expect(db.listScenes('ws-seed-a')).toHaveLength(a.length)
   })
 
   it('records when a scene was last opened', () => {

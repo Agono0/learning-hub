@@ -24,7 +24,7 @@ export const GET = withRoute(async (req: Request) => {
   const rows = listScenes(workspaceId)
   // Which of them the list leaves out (AMB-14102 rule 1): the client needs the
   // ids to filter and to count, and one field keeps both from drifting.
-  return Response.json({ scenes: rows, hidden: listHiddenSceneIds() })
+  return Response.json({ scenes: rows, hidden: listHiddenSceneIds(workspaceId) })
 })
 
 /**
