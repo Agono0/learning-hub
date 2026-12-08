@@ -46,7 +46,7 @@ describe('placement (FTR-007 rule 1)', () => {
 })
 
 describe('the label the sheet prints (FTR-002 rule 5)', () => {
-  it('prints the label as written, in the reader's numerals', () => {
+  it('prints the label as written, in the reader\'s numerals', () => {
     expect(exportNotes(DOC, 'end', 'latn').notes.map((note) => note.display)).toEqual(['1', '2'])
     expect(exportNotes(DOC, 'end', 'arab').notes.map((note) => note.display)).toEqual(['١', '٢'])
     // A label that is not a number keeps its shape in either set.
@@ -58,8 +58,8 @@ describe('the label the sheet prints (FTR-002 rule 5)', () => {
   })
 })
 
-describe('the page's own footnotes (FTR-007, the print sheet)', () => {
-  it('adapts the editor's entries, in label order, and leaves an undefined body out', () => {
+describe('the page\'s own footnotes (FTR-007, the print sheet)', () => {
+  it('adapts the editor\'s entries, in label order, and leaves an undefined body out', () => {
     const out = exportPageNotes(
       [
         { label: '2', n: 2, refCount: 1, body: 'second', defLine: 6 },
