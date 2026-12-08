@@ -12,7 +12,7 @@ import {
   MIN_RETAKES_PER_DAY,
   type ExamRetakePolicy,
 } from '@learning-hub/core/exam-profiles'
-import { SelectField, TextField } from '@/ui'
+import { SelectField, TextField } from '@/ui/Field'
 import './exam-profiles-lane-catalogs'
 
 /** The window a per-day limit counts over, named in the field label. */

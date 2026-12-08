@@ -43,19 +43,14 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import { ExamRetakeField, retakeWaitMinutes, retakeWaitText } from './ExamRetakeField'
 import { useStoredSetting } from '@/lib/settings-store'
 import { reportWriteFailure } from '@/lib/write-failure'
-import {
-  Button,
-  Callout,
-  EmptyState,
-  IconButton,
-  PageHeader,
-  Panel,
-  SelectField,
-  Sheet,
-  Skeleton,
-  TextField,
-  Toggle,
-} from '@/ui'
+import { Button } from '@/ui/Button'
+import { Callout, EmptyState, Skeleton } from '@/ui/Feedback'
+import { SelectField, TextField } from '@/ui/Field'
+import { IconButton } from '@/ui/IconButton'
+import { PageHeader } from '@/ui/PageHeader'
+import { Panel } from '@/ui/Panel'
+import { Sheet } from '@/ui/Sheet'
+import { Toggle } from '@/ui/Toggle'
 import { formatNumber } from '@learning-hub/core/i18n/index'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
