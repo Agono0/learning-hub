@@ -22,6 +22,21 @@ export function sameDeckWorkspace(workspaceId: string | null) {
   return workspaceId === null ? isNull(decks.workspaceId) : eq(decks.workspaceId, workspaceId)
 }
 
+/**
+ * The same null-safe workspace predicate as {@link sameDeckWorkspace}, over another table's column.
+ *
+ * Cards and review rows carry their own workspace column, and a route that reads them across tables
+ * needs the same rule for each. A null workspace is the install's own content, so it matches null
+ * rather than matching nothing: `eq(column, null)` compiles and never matches, which is the quiet way
+ * to lose a row.
+ */
+export function inCallerWorkspace(
+  column: Parameters<typeof isNull>[0],
+  workspaceId: string | null,
+) {
+  return workspaceId === null ? isNull(column) : eq(column, workspaceId)
+}
+
 export function requireDeckInWorkspace(deckId: number, workspaceId: string | null): void {
   const deck = db
     .select({ workspaceId: decks.workspaceId })
