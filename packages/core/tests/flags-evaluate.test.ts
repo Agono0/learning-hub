@@ -125,4 +125,49 @@ describe('feature flags and rollouts (FFL-001 and FFL-002)', () => {
     expect(preview.gaining).toBeGreaterThanOrEqual(0)
     expect(preview.alreadyOn + preview.gaining).toBeLessThanOrEqual(50)
   })
+
+  it('names the reason as a code and its facts, never a sentence', () => {
+    const reasonOf = (input: Parameters<typeof evaluateFlag>[0]) => evaluateFlag(input).reason
+    expect(
+      reasonOf({
+        flagName: 'f',
+        workspaceId: 'w1',
+        store: { reachable: false, snapshot: {} },
+        lastGoodSnapshot: null,
+      }),
+    ).toEqual({ code: 'noSnapshot' })
+    expect(
+      reasonOf({
+        flagName: 'gone',
+        workspaceId: 'w1',
+        store: { reachable: true, snapshot: {} },
+        lastGoodSnapshot: null,
+      }),
+    ).toEqual({ code: 'notInSnapshot' })
+    expect(
+      reasonOf({
+        flagName: 'f',
+        workspaceId: 'w1',
+        store: { reachable: true, snapshot: { f: flag({ rolloutPercent: 0 }) } },
+        lastGoodSnapshot: null,
+      }),
+    ).toEqual({ code: 'offForEveryone' })
+    expect(
+      reasonOf({
+        flagName: 'f',
+        workspaceId: 'w1',
+        store: { reachable: true, snapshot: { f: flag({ rolloutPercent: 100 }) } },
+        lastGoodSnapshot: null,
+      }),
+    ).toEqual({ code: 'onForEveryone' })
+    // The one answer that is about two numbers carries them, so the panel words it without parsing.
+    expect(
+      reasonOf({
+        flagName: 'f',
+        workspaceId: 'w_42',
+        store: { reachable: true, snapshot: { f: flag({ rolloutPercent: 40 }) } },
+        lastGoodSnapshot: null,
+      }),
+    ).toEqual({ code: 'rollout', bucket: rolloutBucket('w_42'), percent: 40 })
+  })
 })

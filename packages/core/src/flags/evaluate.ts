@@ -73,45 +73,58 @@ export function rolloutBucket(workspaceId: string): number {
   return hash / 10
 }
 
+/**
+ * Why the gate answered the way it did, as a code and the facts behind it.
+ *
+ * It used to be a sentence, and the sentence was English on an Arabic page: the panel painted the
+ * route's own words. A code crosses the wire and the panel that shows it words it in the reader's
+ * language. `rollout` carries the two numbers because that answer is about them, so no consumer has
+ * to parse a sentence to find them.
+ */
+export type FlagGateReason =
+  | { code: 'noSnapshot' }
+  | { code: 'notInSnapshot' }
+  | { code: 'offForEveryone' }
+  | { code: 'onForEveryone' }
+  | { code: 'rollout'; bucket: number; percent: number }
+
+export interface FlagEvaluation {
+  enabled: boolean
+  reason: FlagGateReason
+  source: 'snapshot' | 'last_good' | 'missing'
+}
+
 /** FFL-001 rules 2 to 5: the evaluation, with the outage behaviour stated. */
 export function evaluateFlag(input: {
   flagName: string
   workspaceId: string
   store: FlagStore
   lastGoodSnapshot: Record<string, FlagDefinition> | null
-}): { enabled: boolean; reason: string; source: 'snapshot' | 'last_good' | 'missing' } {
+}): FlagEvaluation {
   const snapshot = input.store.reachable ? input.store.snapshot : input.lastGoodSnapshot
   if (!snapshot)
-    return {
-      enabled: false,
-      reason: 'no snapshot has ever been read, so the flag is off',
-      source: 'missing',
-    }
+    return { enabled: false, reason: { code: 'noSnapshot' }, source: 'missing' }
   const flag = snapshot[input.flagName]
   if (!flag)
-    return {
-      enabled: false,
-      reason: 'the flag is not in the snapshot, so it is off',
-      source: 'missing',
-    }
+    return { enabled: false, reason: { code: 'notInSnapshot' }, source: 'missing' }
   if (flag.rolloutPercent <= 0) {
     return {
       enabled: false,
-      reason: 'the flag is off for everyone',
+      reason: { code: 'offForEveryone' },
       source: input.store.reachable ? 'snapshot' : 'last_good',
     }
   }
   if (flag.rolloutPercent >= 100) {
     return {
       enabled: true,
-      reason: 'the flag is on for everyone',
+      reason: { code: 'onForEveryone' },
       source: input.store.reachable ? 'snapshot' : 'last_good',
     }
   }
   const bucket = rolloutBucket(input.workspaceId)
   return {
     enabled: bucket < flag.rolloutPercent,
-    reason: `this workspace sits at ${bucket} in a ${flag.rolloutPercent} percent rollout`,
+    reason: { code: 'rollout', bucket, percent: flag.rolloutPercent },
     source: input.store.reachable ? 'snapshot' : 'last_good',
   }
 }
