@@ -10,6 +10,7 @@ import {
   notesFollowSession,
   reconcileBreaks,
   recordMove,
+  resumeFromMove,
 } from '../src/focus/resume/device-move'
 import { en as focPhoneEn } from '../src/i18n/catalogs/lanes/foc-phone'
 import { ar as focPhoneAr } from '../src/i18n/catalogs/lanes/foc-phone.ar'
@@ -108,5 +109,61 @@ describe('the tab that was resumed (F22)', () => {
   it('carries that one line in the catalog, in both locales', () => {
     expect(focPhoneEn['focPhone.moved.line']).toBe(afterMove().note)
     expect(focPhoneAr['focPhone.moved.line']).toBeTruthy()
+  })
+})
+
+describe('what the receiving device builds', () => {
+  it('resumes at the moved position, with this device\'s rhythm and its one note', () => {
+    const move = movedSession({
+      elapsedSeconds: 900,
+      subject: 'Read',
+      breakIntervalMin: 30,
+      breakLengthMin: 5,
+    })
+    const now = Date.UTC(2026, 11, 8, 12, 0, 0)
+    const resumed = resumeFromMove(move, { breakIntervalMin: 45, breakLengthMin: 10 }, now)
+    // A move carries a position, not a history: one segment, and it ends at the claim.
+    expect(resumed.snapshot.segments).toEqual([
+      { startedAt: new Date(now - 900_000).toISOString(), endedAt: new Date(now).toISOString() },
+    ])
+    expect(resumed.snapshot.phase).toBe('running')
+    expect(resumed.snapshot.paused).toBe(false)
+    // The next break is due one interval of focused time from the session's own start.
+    expect(resumed.snapshot.nextBreakAtFocused).toBe(45 * 60)
+    // Rule 4: the receiving device's rhythm wins for the rest of the session, and says so once.
+    expect(resumed.breaks).toEqual({ breakIntervalMin: 45, breakLengthMin: 10 })
+    expect(resumed.note).toBe(
+      reconcileBreaks(
+        { breakIntervalMin: 30, breakLengthMin: 5 },
+        { breakIntervalMin: 45, breakLengthMin: 10 },
+      ).note,
+    )
+  })
+
+  it('is silent when the rhythms already agree, and carries no break when breaks are off', () => {
+    const same = resumeFromMove(
+      movedSession({ elapsedSeconds: 60, subject: null, breakIntervalMin: 45, breakLengthMin: 5 }),
+      { breakIntervalMin: 45, breakLengthMin: 5 },
+      Date.now(),
+    )
+    expect(same.note).toBeNull()
+    expect(same.snapshot.nextBreakAtFocused).toBe(45 * 60)
+    const off = resumeFromMove(
+      movedSession({ elapsedSeconds: 60, subject: null, breakIntervalMin: 0, breakLengthMin: null }),
+      { breakIntervalMin: 0, breakLengthMin: null },
+      Date.now(),
+    )
+    // null, not Infinity: the snapshot is JSON on the way to storage.
+    expect(off.snapshot.nextBreakAtFocused).toBeNull()
+  })
+
+  it('carries the break note in the catalog, in both locales', () => {
+    expect(focPhoneEn['focPhone.move.breaks']).toBe(
+      reconcileBreaks(
+        { breakIntervalMin: 30, breakLengthMin: 5 },
+        { breakIntervalMin: 45, breakLengthMin: 10 },
+      ).note,
+    )
+    expect(focPhoneAr['focPhone.move.breaks']).toBeTruthy()
   })
 })
