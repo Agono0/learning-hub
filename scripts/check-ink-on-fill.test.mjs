@@ -24,6 +24,33 @@ test('a fill under AA is a finding, with both palettes measured', () => {
   assert.equal(hit.dark, 3.2)
 })
 
+test('a class map is read, because a fill in a lookup is still a fill', () => {
+  // `components/consistency/ConsistencyView.tsx:88` shipped `amulet: 'bg-violet-500 text-white'`
+  // inside a `Record<DayMark, string>`, and the sweep that fixed the 600 steps walked past it: the
+  // fill was never on a JSX attribute. Reading the map is the fix, and the line it reports is the
+  // literal's, so a reader lands on the entry rather than on the declaration.
+  const source = `
+const MARK_CLASS: Record<DayMark, string> = {
+  frozen: 'bg-indigo-700 text-white',
+  amulet: 'bg-violet-500 text-white',
+}
+`
+  const hits = scanned(source)
+  assert.deepEqual(
+    hits.map((hit) => [hit.line, hit.token, hit.kind, hit.element]),
+    [[4, 'bg-violet-500', 'ink-under-aa', 'MARK_CLASS']],
+  )
+})
+
+test('a variable whose name does not say CLASS is not read as a class list', () => {
+  const source = `
+const MARK_LABEL: Record<DayMark, string> = {
+  amulet: 'bg-violet-500 text-white',
+}
+`
+  assert.deepEqual(scanned(source), [])
+})
+
 test('one step darker is clean, which is the fix the sweep applied', () => {
   assert.deepEqual(kinds('rounded-lg bg-amber-700 px-3 text-xs text-white'), [])
   assert.deepEqual(kinds('rounded-lg bg-emerald-700 px-3 text-xs text-white'), [])
