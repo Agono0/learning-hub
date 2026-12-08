@@ -27,6 +27,8 @@ This one is not about the tracker, and it belongs here anyway, because it is the
 
 One exit code, never a row. A gate that is red on the base for any single row makes the base run non-zero, and every row that gate prints on the landing tree is then filed as `template gates: red on the base, not this landing - <gate>`, including a row this landing introduced. The row behind the base's red is never read, which is how a red can sit on main since the morning while landings keep passing through it.
 
+The gate's findings do start with the path, and the touched-file filter does catch a landing that touches the route file, so the inheritance bites exactly where a shared helper drifts several routes at once or where the base is already red for another row. Per-row inheritance fixes both; a diff-based checker fixes neither.
+
 **Three dated rows as evidence the hole was live.** All read on the tree; none of them was run.
 
 - `apps/web/src/server/handlers/curriculum/courses/[id]/slug/route.ts:26` declares `capability: 'courses.staff'`, and the only capability call, `:60 courseActor(req, 'content.read')`, names `content.read`. Introduced by `b3e361fb9` at 12:09.
