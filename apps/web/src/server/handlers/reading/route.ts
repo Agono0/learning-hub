@@ -7,7 +7,6 @@ import { queryId } from '@/lib/query-params'
 import { z } from 'zod'
 import { extractEpubBytes } from '@learning-hub/core/ingest'
 import { LOCAL_WORKSPACE_ID } from '@learning-hub/db/repos/plans-usage'
-import { countWords } from '@learning-hub/core/word-count'
 import {
   createSource,
   deleteSource,
@@ -64,7 +63,7 @@ function leanSource(row: ReturnType<typeof listSourceLibrary>['sources'][number]
     status: row.status,
     addedAt: row.addedAt,
     lastReadAt: row.lastReadAt,
-    wordCount: countWords(row.content ?? ''),
+    wordCount: row.wordCount,
   }
 }
 export const GET = withRoute(async (req: Request) => {

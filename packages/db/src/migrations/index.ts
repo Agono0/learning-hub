@@ -475,6 +475,7 @@ import { primingSessionsMigration } from './755-priming-sessions'
 import { captureAddressFormatMigration } from './756-capture-address-format'
 import { deckNamePerWorkspaceMigration } from './757-deck-name-per-workspace'
 import { scenesWorkspaceDimensionMigration } from './760-scenes-workspace-dimension'
+import { sourcesWordCountMigration } from './761-sources-word-count'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1152,6 +1153,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // already held them, so this takes the number the integration lead allocated. Step 1 of two; NOT
   // NULL needs every function in `repos/scenes.ts` to take a required scope first.
   scenesWorkspaceDimensionMigration,
+  // The length of a reading source in words, stored on the row so the shelf can show a size
+  // without reading every document body (#5806). Number 761: 760 is the scenes workspace
+  // dimension above and nothing held 761 when this was cut.
+  sourcesWordCountMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -15,6 +15,7 @@ import {
   type HighlightRow as CoreHighlightRow,
 } from '@learning-hub/core/reading'
 import { extractSurveyHeadings } from '@learning-hub/core/ingest'
+import { countWords } from '@learning-hub/core/word-count'
 import { type HighlightTriage, type SourceKind } from '@learning-hub/core/types'
 import {
   appendLogLine,
@@ -260,6 +261,7 @@ export function createSource(
     .values({
       title: input.title,
       content: input.content,
+      wordCount: countWords(input.content),
       kind: input.kind ?? 'paste',
       url: input.url ?? null,
       priority: input.priority ?? 50,
@@ -297,7 +299,10 @@ export function updateSource(
   const values: Partial<typeof sources.$inferInsert> = {}
 
   if (patch.title !== undefined) values.title = patch.title
-  if (patch.content !== undefined) values.content = patch.content
+  if (patch.content !== undefined) {
+    values.content = patch.content
+    values.wordCount = countWords(patch.content)
+  }
   if (patch.url !== undefined) values.url = patch.url
 
   if (patch.position !== undefined) {
