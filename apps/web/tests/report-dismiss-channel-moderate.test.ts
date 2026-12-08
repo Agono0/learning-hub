@@ -18,6 +18,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { allScopes, capabilitiesForScopes } from '@learning-hub/core/publicapi'
+import { en as accessOverviewEn } from '@learning-hub/core/i18n/catalogs/lanes/l5-access-overview'
 import {
   BUILTIN_ROLE_CAPABILITIES,
   CAPABILITIES,
@@ -52,7 +53,9 @@ async function fileReport(channel = 'chan-1'): Promise<string> {
   const res = await REPORTS.POST(
     owner.request(`/api/channels/${channel}/reports`, {
       method: 'POST',
-      json: { sourceKey: `card-${filed}`, kind: 'wrongAnswer', note: 'the answer is wrong' },
+      // A fixture note, not the app's sentence: the check flagged it for colliding with
+      // `s4n.a11y.wrong`, and renaming the fixture is the fix it asks for.
+      json: { sourceKey: `card-${filed}`, kind: 'wrongAnswer', note: 'answer key mismatch' },
     }),
     ctxFor(channel),
   )
@@ -81,7 +84,9 @@ describe('the capability the dismiss route asks', () => {
   it('is in the catalog, with the label a person is asked to grant', () => {
     expect(isCapabilityId(CAPABILITY)).toBe(true)
     const def = CAPABILITIES.find((entry) => entry.id === CAPABILITY)
-    expect(def?.label).toBe('Close reports on a share channel')
+    // The roles screen reads this sentence from the lane catalog, so the test takes it from there
+    // instead of typing a second copy that could drift from it.
+    expect(def?.label).toBe(accessOverviewEn['access.overview.power.channel.moderate'])
   })
 
   it('is held by the roles content.edit already admitted, and by no other', () => {
