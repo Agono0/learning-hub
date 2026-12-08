@@ -1366,6 +1366,7 @@ export const LEGACY_EN: Record<string, string> = {
   'editor.render.embed.plainTitle': 'Link (not an allowed embed)',
   'editor.render.embed.plain':
     'This site is not on the embed list, so it opens as a link instead of a frame.',
+  'editor.render.embed.failed': 'The embed did not load, so it opens as a link instead.',
   'editor.render.embed.frame': 'Embedded {provider}',
   'editor.render.embed.open': 'Open {provider} in a new tab',
   'editor.render.tabs.group': '{count, plural, one {# tab} other {# tabs}}',
