@@ -1,11 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-08",
-<<<<<<< HEAD
-  "unreachable": 442,
-=======
-  "unreachable": 441,
->>>>>>> origin/main
+  "unreachable": 436,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/access/expiry-notice.ts",
