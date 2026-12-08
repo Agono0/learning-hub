@@ -37,7 +37,7 @@ import {
   writeStoredFit,
   type SessionRowForEnergy,
 } from '@/lib/planner-day'
-import { formatMinuteOfDay } from '@/lib/planner-day-blocks'
+import { formatAppClock } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './planner-lane-catalogs'
 import { GlassPanel } from '@/components/ui/glass-panel'
@@ -154,14 +154,14 @@ export function EnergyCurveCard() {
             key={point.hour}
             className="flex-1 rounded-sm bg-hub-accent/60"
             style={{ height: `${Math.max(4, Math.round(point.value * 100))}%` }}
-            title={`${formatMinuteOfDay(point.hour * 60)}`}
+            title={`${formatAppClock(point.hour * 60)}`}
           />
         ))}
       </div>
 
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-secondary">
-        <span>{t('planner.day.energyPeak', { time: formatMinuteOfDay(peak * 60) })}</span>
-        <span>{t('planner.day.energyDip', { time: formatMinuteOfDay(dip * 60) })}</span>
+        <span>{t('planner.day.energyPeak', { time: formatAppClock(peak * 60) })}</span>
+        <span>{t('planner.day.energyDip', { time: formatAppClock(dip * 60) })}</span>
       </div>
 
       {sessionsState.status === 'failed' ? (

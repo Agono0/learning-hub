@@ -24,7 +24,7 @@ import { busyForDay, resolveConflicts } from '@learning-hub/core/planner/conflic
 import type { CalendarEvent, PlannerBlock } from '@learning-hub/core/planner/conflicts'
 import { windowFor } from '@learning-hub/core/planner/windows'
 import { useStoredSetting } from '@/lib/settings-store'
-import { formatMinuteOfDay } from '@/lib/planner-day-blocks'
+import { formatAppClock } from '@/lib/format'
 import { currentAppLocale, formatCalendarDay } from '@/lib/app-locale'
 import { Badge } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -85,8 +85,8 @@ export function ConflictBanner({
         {resolved.moved.slice(0, 5).map((move) => (
           <li key={move.id}>
             {t('planner.day.conflictMoved', {
-              from: formatMinuteOfDay(move.fromStartMinute),
-              to: formatMinuteOfDay(move.toStartMinute),
+              from: formatAppClock(move.fromStartMinute),
+              to: formatAppClock(move.toStartMinute),
             })}
           </li>
         ))}
