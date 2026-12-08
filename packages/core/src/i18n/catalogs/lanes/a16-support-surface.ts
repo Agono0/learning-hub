@@ -26,7 +26,7 @@ export const en: Record<string, string> = {
   'support.selfCheck.copied': 'Copied',
   'support.selfCheck.unknown':
     'Not readable in this build: {items}. They are shown as unknown rather than as passing.',
-  'support.selfCheck.item.vault_exists': 'A vault exists on this device',
+  'support.selfCheck.item.vault_exists': 'Secrets are set up on this device',
   'support.selfCheck.item.unlock_method_present': 'An unlock method is set up',
   'support.selfCheck.item.recovery_key_confirmed': 'The recovery key was confirmed at setup',
   'support.selfCheck.item.ceremony_steps_completed': 'Every setup step finished',
@@ -118,7 +118,7 @@ export const en: Record<string, string> = {
     'The key did not match. Try the recovery key, then a second device with an approved join.',
   'support.script.corrupt': 'A write was interrupted. Restore from the last good copy, or reset.',
   'support.script.unsupportedVersion':
-    'This version is too old for the vault. Update the app first, and do not reset.',
+    'This version is too old for Secrets. Update the app first, and do not reset.',
   'support.script.missingDeviceKey':
     'This device lost its key. Join again from an approved device, or use the recovery key.',
   'support.script.quota':
@@ -156,7 +156,7 @@ export const en: Record<string, string> = {
   'support.crash.sample':
     'The preview uses a sample event and a sample stack line, so you can see what the filter does.',
   'support.recovery.notHere':
-    'This screen does not delete anything by itself: the reset runs in the vault, and this build has no reset route yet.',
+    'This screen does not delete anything by itself: the reset runs in Secrets, and this build has no reset route yet.',
   'support.bundle.unavailableReason.ceremonyRecord':
     'the setup record is written on the device and no route reads it',
   'support.bundle.unavailableReason.diagnosticEntries':

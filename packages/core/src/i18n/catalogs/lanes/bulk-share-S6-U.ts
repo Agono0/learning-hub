@@ -24,7 +24,7 @@ export const en: Record<string, string> = {
   'bulkShare.reason.missing': 'the page is not in this workspace',
   'bulkShare.reason.trashed': 'the page is in the trash',
   'bulkShare.reason.not-full-access': 'only an owner or admin of the page can share it',
-  'bulkShare.reason.vault-blocks-anyone': 'a page with a private vault item cannot go to anyone',
+  'bulkShare.reason.vault-blocks-anyone': 'a page with a Secrets item cannot go to anyone',
   'bulkShare.reason.unchanged': 'it was already set this way',
   'bulkShare.needsConfirm': 'Confirm that you want these links open to anyone, then try again.',
   'bulkShare.failed': 'The pages could not be shared. Nothing was changed.',

@@ -408,10 +408,10 @@ export const en: Record<string, string> = {
   'diagnostics.integrity.check.count': '{count, plural, zero {none} one {# row} other {# rows}}',
   'diagnostics.integrity.check.orphanBytes.title': 'Attachment bytes nothing names',
   'diagnostics.integrity.check.orphanBytes.body':
-    'Deleting a file from the vault keeps its bytes, and nothing ever removes a blob. These are the bytes no live file row names: a page that shows a file needs a live row, so taking these cannot break an embed that works.',
+    'Deleting a file from Secrets keeps its bytes, and nothing ever removes a blob. These are the bytes no live file row names: a page that shows a file needs a live row, so taking these cannot break an embed that works.',
   'diagnostics.integrity.check.brokenEmbed.title': 'Page images whose file is gone',
   'diagnostics.integrity.check.brokenEmbed.body':
-    'A page names a file that has no row, or that you deleted from the vault. Reported only: the page is yours, and deleting the block would be the wrong fix.',
+    'A page names a file that has no row, or that you deleted from Secrets. Reported only: the page is yours, and deleting the block would be the wrong fix.',
   'diagnostics.integrity.check.staleSearchRows.title': 'Search rows that disagree with their page',
   'diagnostics.integrity.check.staleSearchRows.body':
     'A search row says a page is live when it is in the trash, or the other way round, so search shows a page you deleted. The repair writes what the page says, and removes rows whose page is not there at all.',
@@ -430,7 +430,7 @@ export const en: Record<string, string> = {
     'A relation cell names a row that no longer exists. Reported only here: the repair belongs to the database relation path, which writes a cell the way the grid does, with its validation and history.',
   'diagnostics.integrity.reason.noLiveFileRow': 'no live file row names it',
   'diagnostics.integrity.reason.noFileRow': 'no file with this id',
-  'diagnostics.integrity.reason.fileDeleted': 'the file was deleted from the vault',
+  'diagnostics.integrity.reason.fileDeleted': 'the file was deleted from Secrets',
   'diagnostics.integrity.reason.noPage': 'the page is not there',
   'diagnostics.integrity.reason.trashFlag': 'the trash flag is wrong',
   'diagnostics.integrity.reason.rowGone': 'the row is gone',
@@ -490,9 +490,9 @@ export const en: Record<string, string> = {
   'shell.nav.settings-developer': 'Developer',
   'shell.nav.settings-residency': 'Data residency',
   'shell.nav.settings-log-redaction': 'Log contents',
-  'shell.nav.settings-vault-metadata': 'Vault metadata',
+  'shell.nav.settings-vault-metadata': 'Secrets metadata',
   'shell.nav.settings-capture': 'Capture settings',
-  'shell.nav.settings-vault-erasure': 'Erase vault',
+  'shell.nav.settings-vault-erasure': 'Erase secrets',
   'shell.nav.settings-telemetry': 'Telemetry',
   'shell.navShort.templates': 'Templates',
   'shell.group.learn': 'Learn',
