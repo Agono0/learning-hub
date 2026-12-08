@@ -25,7 +25,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
 import { inCallerWorkspace } from '@/server/deck-scope'
-import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
+import { inCallerWorkspace } from '@/server/deck-scope'
 
 /**
  * The workspace these exam reads belong to: the caller's own, resolved the way a write resolves it.
@@ -70,7 +70,7 @@ export const GET = withRoute(async (req: Request) => {
   const [exam] = await db
     .select()
     .from(examDates)
-    .where(inCurriculumWorkspace(examDates.workspaceId, examScope(req)))
+    .where(inCallerWorkspace(examDates.workspaceId, examScope(req)))
     .orderBy(desc(examDates.date))
     .limit(1)
   const plan = exam ? await buildPlan(exam, examScope(req)) : null
@@ -87,7 +87,7 @@ async function buildPlan(exam: { date: string; title: string }, workspaceId: str
     })
     .from(skills)
     .leftJoin(mastery, eq(mastery.skillId, skills.id))
-    .where(inCurriculumWorkspace(skills.workspaceId, workspaceId))
+    .where(inCallerWorkspace(skills.workspaceId, workspaceId))
   return {
     examTitle: exam.title,
     ...examCountdownPlan(
@@ -111,7 +111,7 @@ export const POST = withRoute(async (req: Request) => {
     if (!body.title?.trim() || !body.date)
       return Response.json({ error: 'title and date required' }, { status: 400 })
     // The date belongs to the workspace that set it (#8290): every read in this route filters
-    // `inCurriculumWorkspace(examDates.workspaceId, examScope(req))`, and a row written with no
+    // `inCallerWorkspace(examDates.workspaceId, examScope(req))`, and a row written with no
     // workspace matches none of them - `set` answered with a plan that the next `plan` call then
     // denied as unset. The write takes the same scope its reads do.
     const [exam] = await db
@@ -130,7 +130,7 @@ export const POST = withRoute(async (req: Request) => {
     const [exam] = await db
       .select()
       .from(examDates)
-      .where(inCurriculumWorkspace(examDates.workspaceId, examScope(req)))
+      .where(inCallerWorkspace(examDates.workspaceId, examScope(req)))
       .orderBy(desc(examDates.date))
       .limit(1)
     if (!exam)

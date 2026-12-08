@@ -21,7 +21,7 @@ import '@/lib/ai'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
-import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
+import { inCallerWorkspace } from '@/server/deck-scope'
 import {
   actorPreferenceValues,
   writeActorPreferences,
@@ -131,7 +131,7 @@ async function isWorkspaceEmpty(workspaceId: string | null): Promise<boolean> {
   const [anyCourse] = await db
     .select({ id: courses.id })
     .from(courses)
-    .where(inCurriculumWorkspace(courses.workspaceId, workspaceId))
+    .where(inCallerWorkspace(courses.workspaceId, workspaceId))
     .limit(1)
   if (anyCourse) return false
   const [anyCard] = await db.select({ id: cards.id }).from(cards).limit(1)

@@ -12,7 +12,7 @@ import { mastery, skills } from '@learning-hub/db/schema/04-curriculum'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
-import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
+import { inCallerWorkspace } from '@/server/deck-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -85,7 +85,7 @@ export const GET = withRoute(async (req: Request) => {
       .select({ name: skills.name, pKnown: mastery.pKnown, attempts: mastery.attempts })
       .from(skills)
       .leftJoin(mastery, eq(mastery.skillId, skills.id))
-      .where(inCurriculumWorkspace(skills.workspaceId, workspaceId)),
+      .where(inCallerWorkspace(skills.workspaceId, workspaceId)),
   ])
   // Names are matched trimmed and case-insensitively: a skill stored as "Recursion " is the same
   // prerequisite as the graph's "recursion", and an exact match would silently report no data.
