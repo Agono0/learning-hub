@@ -69,10 +69,10 @@ function pct(value: number): string {
 }
 
 export function MetacognitiveCalibrationLivePanel({
-  const t = useAppTranslator()
   state,
   onRefresh,
 }: MetacognitiveCalibrationLivePanelProps) {
+  const t = useAppTranslator()
   return (
     <section
       aria-label={t('a11.calibration.live.aria')}

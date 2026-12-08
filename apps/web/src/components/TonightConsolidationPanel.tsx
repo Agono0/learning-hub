@@ -104,10 +104,10 @@ export interface TonightConsolidationPanelProps {
  * the hypnogram is drawn from the model segments (never invented client-side).
  */
 export function TonightConsolidationPanel({
-  const t = useAppTranslator()
   className,
   onCeilingChange,
 }: TonightConsolidationPanelProps) {
+  const t = useAppTranslator()
   const [bedtime, setBedtime] = useState('23:00')
   const [wakeTime, setWakeTime] = useState('07:00')
   const [chronotype, setChronotype] = useState(0)

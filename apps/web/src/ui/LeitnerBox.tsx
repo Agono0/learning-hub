@@ -69,12 +69,12 @@ const TIER_ACCENTS: Record<number, { bg: string; text: string; ring: string; bor
  * Displays spaced repetition conveyor stages from Box 1 (Acquisition) to Box 5 (Mastery).
  */
 export function LeitnerProgression({
-  const t = useAppTranslator()
   boxes,
   selectedLevel,
   onSelectBox,
   className,
 }: LeitnerProgressionProps): ReactNode {
+  const t = useAppTranslator()
   const totalCards = boxes.reduce((acc, b) => acc + b.count, 0)
   const totalDue = boxes.reduce((acc, b) => acc + (b.dueCount ?? 0), 0)
   const masteredCount = boxes.find((b) => b.level === 5)?.count ?? 0

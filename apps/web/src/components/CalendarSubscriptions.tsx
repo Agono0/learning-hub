@@ -62,7 +62,6 @@ const PREVIEW_LIMIT = 5
  */
 export function CalendarSubscriptions(): React.ReactElement {
   const { t } = useAppTranslator()
-  const t = useAppTranslator()
   const [subs, setSubs] = useState<CalendarSubscription[]>([])
   const [cache, setCache] = useState<CalendarFeedCache[]>([])
   const [name, setName] = useState('')

@@ -49,7 +49,6 @@ function load(): Saved {
 
 export default function ElaborativeInterrogationPage() {
   const { t } = useAppTranslator()
-  const t = useAppTranslator()
   const [saved, setSaved] = useState<Saved>({ facts: [], states: [] })
   const [ready, setReady] = useState(false)
   const [text, setText] = useState('')
