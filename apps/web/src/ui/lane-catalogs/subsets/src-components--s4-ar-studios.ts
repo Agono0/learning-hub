@@ -1203,6 +1203,7 @@ registerLaneCatalogs({
     "s4m.threshold.41": "Meyer & Land (2003, 2005): Transformative portals that reorganize a learner’s worldview.",
     "s4m.threshold.42": "TSI:",
     "s4m.threshold.43": "Troublesome Nature: {name}",
+    "s4m.threshold.note.gateway.value": "{value}x applied to the downstream conceptual cluster.",
     "s4m.workload.01": "Filter forecast by deck",
     "s4m.workload.02": "No workload data available",
     "s4m.workload.03": "Total Active Cards",

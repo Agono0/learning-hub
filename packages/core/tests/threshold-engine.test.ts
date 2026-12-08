@@ -109,9 +109,13 @@ describe('Threshold Concepts & Liminal Space Navigation Engine', () => {
     expect(bridgeTransformed.gatewayMultiplier).toBe(1.35)
     expect(bridgeTransformed.modulatedMastery).toBeGreaterThan(0.75)
     expect(bridgeTransformed.unlockedConceptsCount).toBe(4)
-    expect(bridgeTransformed.reasoningNotes.some((n) => n.includes('Permanent irreversible'))).toBe(
-      true,
+    const transformationRow = bridgeTransformed.reasoningRows.find(
+      (row) => row.labelKey === 's4m.threshold.note.transformation',
     )
+    expect(transformationRow).toBeDefined()
+    const unlocksRow = bridgeTransformed.reasoningRows.find((row) => row.value?.kind === 'unlocks')
+    expect(unlocksRow?.value?.kind).toBe('unlocks')
+    expect(unlocksRow?.value?.kind === 'unlocks' ? unlocksRow.value.conceptKeys.length : 0).toBe(4)
 
     // Pre-liminal bottlenecked
     const bridgePreliminal = bridgeThresholdToCurriculum(

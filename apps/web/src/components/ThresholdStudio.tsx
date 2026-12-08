@@ -22,6 +22,7 @@ import {
   evaluateLiminalTrajectory,
   bridgeThresholdToCurriculum,
   type LiminalPhase,
+  type ThresholdReasoningValue,
   type ThresholdDiagnosticResult,
   type ThresholdCurriculumBridge,
 } from '@learning-hub/core/threshold/threshold-engine'
@@ -147,6 +148,20 @@ export function ThresholdStudio() {
   const phase: LiminalPhase = diagnosticResult.phase
   const fluencyScore = diagnosticResult.overallFluencyScore
 
+  /** A reasoning row's value, composed from the engine's data and translated here. */
+  const renderReasoningValue = (value: ThresholdReasoningValue): string => {
+    switch (value.kind) {
+      case 'phase':
+        return `${t(value.phaseKey)} (${value.fluencyScore}%)`
+      case 'multiplier':
+        return t('s4m.threshold.note.gateway.value', { value: `${value.multiplier}` })
+      case 'unlocks':
+        return value.conceptKeys.map((key) => t(key)).join(', ')
+      default:
+        return ''
+    }
+  }
+
   return (
     <MotionSurface id="studio.threshold" className="space-y-6">
       {/* Liminal Navigation HUD */}
@@ -157,7 +172,7 @@ export function ThresholdStudio() {
         oscillationStability={diagnosticResult.oscillationStability}
         unlockedDownstreamCount={currentConcept.unlockedDownstreamConcepts.length}
         canCrossPortal={diagnosticResult.canCrossPortal}
-        remediationSummary={diagnosticResult.prescribedRemediation}
+        remediationSummary={t(diagnosticResult.prescribedRemediationKey)}
       />
 
       <div
@@ -538,7 +553,7 @@ export function ThresholdStudio() {
                 {t('s4m.threshold.17')}
               </div>
               <p className="text-xs text-strong leading-relaxed">
-                {diagnosticResult.prescribedRemediation}
+                {t(diagnosticResult.prescribedRemediationKey)}
               </p>
             </div>
           </Panel>
@@ -601,10 +616,15 @@ export function ThresholdStudio() {
                   {t('s4m.threshold.25')}
                 </div>
                 <div className="space-y-1.5 text-xs text-secondary">
-                  {curriculumBridge.reasoningNotes.map((note, idx) => (
+                  {curriculumBridge.reasoningRows.map((row, idx) => (
                     <div key={idx} className="flex items-start gap-1.5">
                       <Sparkles className="h-3.5 w-3.5 text-status-warning-text shrink-0 mt-0.5" />
-                      <span>{note}</span>
+                      <span>
+                        <span className="font-semibold text-strong">{t(row.labelKey)}</span>
+                        {row.value && row.value.kind !== 'text'
+                          ? `: ${renderReasoningValue(row.value)}`
+                          : null}
+                      </span>
                     </div>
                   ))}
                 </div>
