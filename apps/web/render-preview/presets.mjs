@@ -3292,6 +3292,10 @@ export const PRESETS = {
       { state: 'wrap-up', method: 'POST', path: '/api/sessions' },
       // The notification centre logs the block's completion on its way out.
       { state: 'wrap-up', method: 'POST', path: '/api/notifications/log' },
+      { state: 'wrap-up-ar', method: 'POST', path: '/api/focus' },
+      { state: 'wrap-up-ar', method: 'PATCH', path: '/api/focus/1' },
+      { state: 'wrap-up-ar', method: 'POST', path: '/api/sessions' },
+      { state: 'wrap-up-ar', method: 'POST', path: '/api/notifications/log' },
     ],
     legacy: null,
     page: 'focus-directions.html',
@@ -3315,6 +3319,13 @@ export const PRESETS = {
         query: 'd=baseline&lang=en&phase=wrap&fixture=session',
         vars: { phase: 'wrap-up' },
       },
+      // The same state in Arabic: the numbers are formatted per locale, so the frame has to be shot
+      // in the language whose plural rules the line is written for.
+      {
+        label: 'wrap-up-ar',
+        query: 'd=baseline&lang=ar&phase=wrap&fixture=session',
+        vars: { phase: 'wrap-up' },
+      },
     ],
     widths: [{ width: 390, height: 844 }],
     themes: ['light'],
@@ -3327,9 +3338,12 @@ export const PRESETS = {
       // The choices are made on the page's own controls: the summary's break select and the block
       // card's one start button. Writing the draft straight into the store would photograph a screen
       // nobody can produce.
-      if (phase === 'wrap-up') await page.selectOption('select[aria-label="Break interval"]', '0')
+      // By test id, not by label: the label is translated, and a preset that can only find its
+      // controls in English cannot photograph the Arabic screen at all.
+      if (phase === 'wrap-up')
+        await page.selectOption('[data-testid="focus-break-interval"]', '0')
       if (phase === 'break-due')
-        await page.selectOption('select[aria-label="Break interval"]', '20')
+        await page.selectOption('[data-testid="focus-break-interval"]', '20')
       await page.getByTestId('focus-start').click()
       await page.waitForSelector('[data-testid="focus-running-bar"]', { timeout: 20000 })
       // Time is moved with `fastForward`, not by setting the system time: the block's length is
@@ -3343,15 +3357,16 @@ export const PRESETS = {
       }
       if (phase === 'break-due') {
         await forward(21)
-        await page.waitForSelector('section[aria-label="Break"]', { timeout: 20000 })
+        await page.waitForSelector('[data-testid="focus-break-panel"]', { timeout: 20000 })
       }
       if (phase === 'wrap-up') {
-        // The block's 25 minutes, then the break the engine starts on its own, then idle: the wrap-up
-        // arrives when the block is over, which is after the break rather than at its last second.
-        await forward(26)
-        await forward(2)
-        await forward(2)
-        await page.waitForSelector('section[aria-label="Session wrap-up"]', { timeout: 20000 })
+        // The block's own 25 minutes, then the break that follows it. Stepping past the block's end
+        // in the first jump is what used to make the wrap-up read 26 minutes: focus keeps accruing
+        // until the wrap-up renders, so a coarse jump turns a one-second behaviour into a one-minute
+        // number. Two stages, each ending where the thing they move to begins.
+        await forward(25)
+        await forward(5)
+        await page.waitForSelector('[data-testid="focus-wrapup"]', { timeout: 20000 })
       }
     },
     probe: (page) =>
@@ -3361,8 +3376,8 @@ export const PRESETS = {
         const clock = document.querySelector('[data-testid="focus-clock"]')
         return {
           bar: document.querySelector('[data-testid="focus-running-bar"]') !== null,
-          breakPanel: document.querySelector('section[aria-label="Break"]') !== null,
-          wrapPanel: document.querySelector('section[aria-label="Session wrap-up"]') !== null,
+          breakPanel: document.querySelector('[data-testid="focus-break-panel"]') !== null,
+          wrapPanel: document.querySelector('[data-testid="focus-wrapup"]') !== null,
           summary: document.querySelector('[data-testid="focus-start-summary"]') !== null,
           clock: (clock?.innerText || '').trim().slice(0, 12),
           rawKeys: [

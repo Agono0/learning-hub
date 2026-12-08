@@ -75,6 +75,7 @@ export function BreakPanel({
     <section
       className="panel flex flex-col items-center gap-3 p-10 text-center opacity-90"
       aria-label={t('focus.break.title')}
+      data-testid="focus-break-panel"
       data-break-scene={dimsScene()}
     >
       <Coffee className="h-6 w-6 text-tertiary" aria-hidden="true" />
@@ -205,6 +206,7 @@ export function WrapUpPanel({
       className="panel space-y-4 p-6 transition-opacity"
       style={{ transitionDuration: `${view.fadeMs}ms` }}
       aria-label={t('focus.wrapup.title')}
+      data-testid="focus-wrapup"
     >
       <h2 className="text-sm font-semibold text-strong">{t('focus.wrapup.title')}</h2>
       <p className="text-sm" data-wrap-up-wording="">

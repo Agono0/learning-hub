@@ -126,6 +126,7 @@ export function SessionStartSummary({
         <span className="flex items-center gap-1.5">
           <select
             className="input"
+            data-testid="focus-break-interval"
             aria-label={t('focus.summary.breakInterval')}
             value={draft.breakIntervalMin}
             onChange={(e) => onChange({ ...draft, breakIntervalMin: Number(e.target.value) })}
