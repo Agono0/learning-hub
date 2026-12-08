@@ -219,11 +219,18 @@ export const POST = withRoute(async (req: Request) => {
 
   // Multi-row transactional write complying with Rule #6
   withTransaction((tx) => {
+    // The card's workspace is its deck's, read in the same transaction as the write (#2421).
+    const deck = tx
+      .select({ workspaceId: decks.workspaceId })
+      .from(decks)
+      .where(eq(decks.id, targetDeckId!))
+      .get()
     for (const cand of fresh) {
       if (cand.format === 'cloze') {
         tx.insert(cards)
           .values({
             deckId: targetDeckId!,
+            workspaceId: deck?.workspaceId ?? null,
             type: 'cloze',
             content: { cloze: { text: cand.front, answers: [cand.back], mode: 'basic' } },
             due: now,
@@ -233,6 +240,7 @@ export const POST = withRoute(async (req: Request) => {
         tx.insert(cards)
           .values({
             deckId: targetDeckId!,
+            workspaceId: deck?.workspaceId ?? null,
             type: 'basic',
             content: { basic: { front: cand.front, back: cand.back } },
             due: now,

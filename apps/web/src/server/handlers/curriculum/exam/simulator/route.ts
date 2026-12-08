@@ -305,10 +305,17 @@ export const POST = withRoute(async (req: Request) => {
     const now = new Date().toISOString()
     // Multi-row transactional insert complying with Rule #6
     withTransaction((tx) => {
+      // The card's workspace is its deck's, read in the same transaction as the write (#2421).
+      const deck = tx
+        .select({ workspaceId: decks.workspaceId })
+        .from(decks)
+        .where(eq(decks.id, target.deckId))
+        .get()
       for (const miss of body.misses) {
         tx.insert(cards)
           .values({
             deckId: target.deckId,
+            workspaceId: deck?.workspaceId ?? null,
             type: 'basic',
             content: { basic: { front: miss.front, back: miss.back } },
             due: now,
