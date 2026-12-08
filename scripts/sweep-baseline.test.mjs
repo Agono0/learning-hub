@@ -196,3 +196,42 @@ test('every claim names routes that exist and states that exist', () => {
     'a state file no claim names',
   )
 })
+
+/**
+ * The pages the harness mounts without a `'use client'` of their own: it imports their client half
+ * from `CLIENT_CHILD` in the sweep. Read out of the sweep rather than copied here, so a new entry
+ * counts and a deleted one fails.
+ */
+function clientChildren() {
+  const src = readFileSync(resolve(sweepDir, 'sweep.cjs'), 'utf8')
+  const block = src.slice(
+    src.indexOf('const CLIENT_CHILD = {'),
+    src.indexOf('function clientChildOf'),
+  )
+  const keys = [...block.matchAll(/'([^']+page\.tsx)':/g)].map((match) => match[1])
+  assert.ok(keys.length > 0, 'CLIENT_CHILD names no page the test could read')
+  return keys
+}
+
+/** `'use client'` may sit under a licence or doc comment, so the first three lines are not enough. */
+const USE_CLIENT = /^(?:\s*(?:\/\*[\s\S]*?\*\/|\/\/[^\n]*\n))*\s*['"]use client['"]/
+
+/**
+ * A claim whose routes are all server components is a claim no run can answer: the sweep records
+ * those pages as `server-component` and never shoots them. `--plan` prints the same split; this
+ * keeps a claim from drifting into it while nobody is looking.
+ */
+test('every claim has at least one route a shot can answer', () => {
+  const tree = pages()
+  const children = clientChildren()
+  const mountable = (page) =>
+    children.includes(page) || USE_CLIENT.test(readFileSync(resolve(here, '..', 'apps', 'web', page), 'utf8'))
+  for (const claim of claims) {
+    const matched = tree.filter((page) => claim.routes.some((sel) => matchesRoute(page, sel)))
+    const shootable = matched.filter(mountable)
+    assert.ok(
+      shootable.length > 0,
+      `${claim.id} names ${matched.length} routes and not one is a page a shot can answer`,
+    )
+  }
+})
