@@ -1,2 +1,2 @@
-fonts/
+# The five faces are vendored here (#8044); only generated bundles are ignored.
 *-bundle.js
