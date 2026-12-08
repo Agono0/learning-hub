@@ -60,9 +60,12 @@ export const POST = withRoute(async (req: Request) => {
   // until the author links it. No placeholder course is ever created. Bank references resolve
   // once the question bank tables land (LMS-210); until then every bank name counts as unknown
   // and its exercises are copied from the document, which never blocks publishing.
+  // Only the caller's own courses can satisfy a prerequisite: an install-wide set would let a
+  // document link to a course the caller cannot see.
   const knownSlugs = db
     .select({ slug: courses.slug })
     .from(courses)
+    .where(inCurriculumWorkspace(courses.workspaceId, writeScope(principal).workspaceId))
     .all()
     .map((r) => r.slug)
     .filter((slug): slug is string => Boolean(slug))
