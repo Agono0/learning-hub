@@ -396,6 +396,17 @@ export const en: Record<string, string> = {
   'diagnostics.integrity.confirm.one':
     'This repairs the {count} rows this check found: {check}. It cannot be undone.',
   'diagnostics.integrity.confirm.action': 'Repair',
+  // REL-1004 rule 3: the reason a repair is run, asked for on the screen and recorded with it.
+  'diagnostics.integrity.repairReason.label': 'Why are you repairing these rows?',
+  'diagnostics.integrity.repairReason.hint':
+    'Saved with the repair, with your name and the counts on both sides of it. Ten characters or more.',
+  'diagnostics.integrity.repairReason.tooShort': 'Ten characters or more.',
+  // The receipt: one line per repair kind, labelled rather than counted, so no plural is needed.
+  'diagnostics.integrity.record.line': '{kind} - before: {before}, after: {after}',
+  'diagnostics.integrity.recurrence': 'Repair kinds that came back after the repair: {count}',
+  'diagnostics.integrity.kind.orphan': 'orphan rows',
+  'diagnostics.integrity.kind.countMismatch': 'a count that disagrees',
+  'diagnostics.integrity.kind.duplicate': 'duplicates',
   'diagnostics.integrity.fix': 'Repair',
   'diagnostics.integrity.fixing': 'Repairing',
   'diagnostics.integrity.fixAll': 'Repair everything that can be repaired',
