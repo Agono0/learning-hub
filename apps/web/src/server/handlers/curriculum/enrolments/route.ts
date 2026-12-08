@@ -18,6 +18,7 @@ import {
   setCourseEnrolmentMode,
 } from '@learning-hub/db/repos/enrollments'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { isCourseStaff } from '@/server/classroom'
 import { courseActor } from '@/server/curriculum-identity'
 import { writeScope } from '@/server/write-scope'
 import { requirePrincipal } from '@/lib/auth'
@@ -78,7 +79,8 @@ export const GET = withRoute(async (req: Request) => {
   // list of everybody else. The role is derived from the verified principal, never from the request.
   if (url.searchParams.get('roster') === '1') {
     const actor = await courseActor(req, 'content.read')
-    if (actor.role !== 'publisher') {
+    // #7580: the roster of THIS course, so the grant on this course answers, not the capability.
+    if (!isCourseStaff(actor, id)) {
       throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
     }
     return Response.json({ ok: true, learners: listCourseEnrolments(id) })
