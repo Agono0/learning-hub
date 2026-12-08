@@ -14,6 +14,7 @@
  */
 import * as examDatesRepo from '@learning-hub/db/repos/exam-dates'
 import type { Principal } from '@learning-hub/core/auth/index'
+import { seatActor, seatScope } from '@/server/seat-scope'
 import { examWorkspace } from '../exam-profiles/_shared'
 
 /**
@@ -30,4 +31,16 @@ export function examScope(principal: Principal) {
 /** The exam date this id names, or null when it names one the caller cannot see. */
 export function examInWorkspace(examId: number, principal: Principal) {
   return examDatesRepo.getExamDate(examId, examScope(principal))
+}
+
+/**
+ * Whose saved plan a request reads or writes (#8213).
+ *
+ * A member session names its own seat; the install's own session, and an API key acting for it, name
+ * no seat, which is the row the install already has and the only row a one-seat install writes. Taken
+ * from the principal and never from the request, so a caller cannot read or replace another member's
+ * plan by naming them - the exam id comes from the request, the seat does not.
+ */
+export function planSeat(principal: Principal): { learnerId: string | null } {
+  return { learnerId: seatScope(principal).kind === 'actor' ? seatActor(principal) : null }
 }
