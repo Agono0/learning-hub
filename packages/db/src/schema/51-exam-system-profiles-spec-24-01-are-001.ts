@@ -23,7 +23,9 @@ export const examProfiles = table(
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
     /** The workspace this profile belongs to. Every read and write names it. */
-    workspaceId: text('workspace_id').notNull().default('local'),
+    // Nullable since 816/817: the install's own rows answer null (#8304). A fresh database is
+    // built from this file, so the constraint and the default have to be absent here too.
+    workspaceId: text('workspace_id'),
     nameEn: text('name_en').notNull(),
     nameAr: text('name_ar').notNull(),
     /** Free text on purpose: a new region never needs a code change. */
@@ -92,7 +94,9 @@ export const examAttempts = table(
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
     /** The workspace this sitting belongs to, taken from the profile it was opened against. */
-    workspaceId: text('workspace_id').notNull().default('local'),
+    // Nullable since 816/817: the install's own rows answer null (#8304). A fresh database is
+    // built from this file, so the constraint and the default have to be absent here too.
+    workspaceId: text('workspace_id'),
     profileId: integer('profile_id')
       .notNull()
       .references(() => examProfiles.id),

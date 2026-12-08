@@ -49,7 +49,9 @@ export const examPacks = table(
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
     /** The workspace the pack was downloaded in, taken from its profile. */
-    workspaceId: text('workspace_id').notNull().default('local'),
+    // Nullable since 816/817: the install's own rows answer null (#8304). A fresh database is
+    // built from this file, so the constraint and the default have to be absent here too.
+    workspaceId: text('workspace_id'),
     profileId: integer('profile_id')
       .notNull()
       .references(() => examProfiles.id),
@@ -630,7 +632,9 @@ export const examBlueprints = table(
     provenance: text('provenance', { mode: 'json' }).$type<ExamBlueprintProvenance | null>(),
     authorCredit: text('author_credit').notNull().default(''),
     /** The workspace the template belongs to (migration 623); `local` for rows from before it. */
-    workspaceId: text('workspace_id').notNull().default('local'),
+    // Nullable since 816/817: the install's own rows answer null (#8304). A fresh database is
+    // built from this file, so the constraint and the default have to be absent here too.
+    workspaceId: text('workspace_id'),
     retiredAt: text('retired_at'),
     createdAt: text('created_at')
       .notNull()
@@ -1799,7 +1803,9 @@ export const examIntegrityEvents = table(
       .notNull()
       .references(() => examAttempts.id, { onDelete: 'cascade' }),
     /** The sitting's workspace, so a teacher's read is scoped without a join. */
-    workspaceId: text('workspace_id').notNull().default('local'),
+    // Nullable since 816/817: the install's own rows answer null (#8304). A fresh database is
+    // built from this file, so the constraint and the default have to be absent here too.
+    workspaceId: text('workspace_id'),
     /** consent, statement or leave. */
     kind: text('kind').notNull(),
     /** Server instant: the client's clock never writes this column. */
@@ -1838,7 +1844,9 @@ export const examOralAnswers = table(
     attemptId: integer('attempt_id')
       .notNull()
       .references(() => examAttempts.id, { onDelete: 'cascade' }),
-    workspaceId: text('workspace_id').notNull().default('local'),
+    // Nullable since 816/817: the install's own rows answer null (#8304). A fresh database is
+    // built from this file, so the constraint and the default have to be absent here too.
+    workspaceId: text('workspace_id'),
     /** The question this answer belongs to, which is the card id in a sitting. */
     cardId: integer('card_id').notNull(),
     sectionId: text('section_id').notNull(),

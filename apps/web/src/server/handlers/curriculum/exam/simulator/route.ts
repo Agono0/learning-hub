@@ -313,9 +313,9 @@ async function resolveRemediationDeck(
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'exam.sit' })
   // One value for the read this handler grades (#8225), taken the way the deck family takes it: the
-  // pin, with null meaning the install's own content. `sourcesWorkspace` answers 'local' for an
-  // unpinned owner, and every card written before cards carried a workspace is null, so using it
-  // here would make those cards ungradeable for the owner who wrote them.
+  // pin, with null meaning the install's own content. `sourcesWorkspace` answers null for an
+  // unpinned owner too (#8304), and every card written before cards carried a workspace is null,
+  // so using it here would make those cards ungradeable for the owner who wrote them.
   const workspaceId = principal.workspaceId
   const body = await readJson(req, gradePostSchema)
 
