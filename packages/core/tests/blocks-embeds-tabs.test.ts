@@ -45,7 +45,8 @@ describe('embed providers (BLK-053)', () => {
   it('never grants top navigation and builds the CSP from the allowlist', () => {
     const t = resolveEmbed('https://vimeo.com/123456789')!
     expect(t.sandbox).not.toMatch(/top-navigation/)
-    expect(EMBED_FRAME_SRC_DIRECTIVE).toContain('https://player.vimeo.com')
+    expect(EMBED_FRAME_SRC_DIRECTIVE).toContain('https://*.vimeo.com')
+    expect(EMBED_FRAME_SRC_DIRECTIVE).toContain("'self'")
     expect(EMBED_FRAME_SRC_DIRECTIVE).not.toContain('evil')
   })
 

@@ -160,6 +160,24 @@ export function frameOrigins(providers: readonly EmbedProvider[] = EMBED_PROVIDE
   return [...new Set(providers.map((p) => new URL(p.template.replace('{id}', 'x')).origin))].sort()
 }
 
+/**
+ * The origins a `frame-src` names: one entry per provider host pattern, in provider order, with
+ * `https://` in front and duplicates dropped. A `*.host` pattern stays a wildcard, because CSP
+ * matches subdomains for it and not the bare host, which is why every provider lists both. This is
+ * the list `EMBED_FRAME_SRC_DIRECTIVE` sends; it is not `frameOrigins()`, which holds the origin of
+ * each provider's embed template instead of the hosts the provider answers on.
+ */
+export function frameHostOrigins(providers: readonly EmbedProvider[] = EMBED_PROVIDERS): string[] {
+  const origins: string[] = []
+  for (const provider of providers) {
+    for (const host of provider.hosts) {
+      const origin = `https://${host}`
+      if (!origins.includes(origin)) origins.push(origin)
+    }
+  }
+  return origins
+}
+
 /** Exact host or one subdomain level under a `*.` pattern. */
 export function hostMatches(pattern: string, host: string): boolean {
   const h = host.toLowerCase()
