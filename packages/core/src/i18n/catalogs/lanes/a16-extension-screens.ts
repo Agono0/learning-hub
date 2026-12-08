@@ -121,10 +121,14 @@ export const en: Record<string, string> = {
   'capture.ext.popup.endsAt': 'Ends at',
   'capture.ext.popup.friction': 'Friction',
   'capture.ext.popup.originLabel': 'App address',
+  // The pairing form's two fields carry their example as a placeholder, which never reaches
+  // `innerText`: without these keys the page printed the key itself inside the input.
+  'capture.ext.popup.originPlaceholder': 'https://app.learning-hub.example',
   'capture.ext.popup.portLabel': 'Port',
   'capture.ext.popup.save': 'Save',
   'capture.ext.popup.saveTitle': 'Save this page',
   'capture.ext.popup.sendThem': 'Send them',
   'capture.ext.popup.status': 'Status',
   'capture.ext.popup.tokenLabel': 'Pairing token',
+  'capture.ext.popup.tokenPlaceholder': 'Paste the pairing token',
 }

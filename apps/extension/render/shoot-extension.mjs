@@ -32,7 +32,8 @@
  *
  * The runner writes `docs/assets/screenshots/extension/<page>-<width>-<scheme>-<lang>.png` and a
  * `manifest.json` next to them with what each shot was. It exits non-zero when a page throws, when
- * the document scrolls sideways at 390, or when a raw catalog key is visible in the text.
+ * the document scrolls sideways at 390, or when a raw catalog key is visible in the text or in an
+ * attribute a person reads.
  */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -145,13 +146,27 @@ for (const scheme of SCHEMES) {
 
         const read = await tab.evaluate(() => {
           const text = document.body.innerText
+          const KEY = /capture\.[a-z]+\.[A-Za-z0-9.]+/
+          // A key can also ship as an attribute. A placeholder, title, aria-label or alt is read by a
+          // person but never reaches `innerText`, which is how the pairing form printed
+          // `capture.ext.popup.tokenPlaceholder` inside its input while this check passed.
+          const attributeKeys = []
+          for (const el of document.querySelectorAll('*')) {
+            for (const name of ['placeholder', 'title', 'aria-label', 'alt']) {
+              const value = el.getAttribute(name)
+              if (value !== null && KEY.test(value))
+                attributeKeys.push(`${el.tagName.toLowerCase()}[${name}]="${value}"`)
+            }
+          }
+          if (KEY.test(document.title)) attributeKeys.push(`<title>="${document.title}"`)
           return {
             innerWidth: window.innerWidth,
             dpr: window.devicePixelRatio,
             dir: document.documentElement.dir,
             lang: document.documentElement.lang,
             text,
-            rawKey: /capture\.[a-z]+\.[A-Za-z0-9.]+/.test(text),
+            rawKey: KEY.test(text),
+            attributeKeys: attributeKeys.slice(0, 6),
             scrollX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
             width: document.documentElement.clientWidth,
           }
@@ -172,6 +187,7 @@ for (const scheme of SCHEMES) {
           documentLang: read.lang,
           scrollsSideways: read.scrollX,
           rawKey: read.rawKey,
+          attributeKeys: read.attributeKeys,
           innerWidth: read.innerWidth,
           devicePixelRatio: read.dpr,
           text: read.text.replace(/\n+/g, ' | ').slice(0, 400),
@@ -179,6 +195,10 @@ for (const scheme of SCHEMES) {
         if (errors.length > 0) problems.push(`${file}: page threw ${errors.join('; ')}`)
         if (read.scrollX) problems.push(`${file}: the document scrolls sideways at ${width}`)
         if (read.rawKey) problems.push(`${file}: a raw catalog key is visible`)
+        if (read.attributeKeys.length > 0)
+          problems.push(
+            `${file}: a raw catalog key is in an attribute a person reads (${read.attributeKeys.join(', ')})`,
+          )
         if (lang.tag === 'ar' && read.dir !== 'rtl') problems.push(`${file}: dir is not rtl`)
         if (read.innerWidth !== width) {
           problems.push(`${file}: viewport is ${read.innerWidth}px wide, not ${width}`)
@@ -195,7 +215,7 @@ writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2
 
 for (const row of manifest) {
   console.log(
-    `${row.file}  ${row.width}px (inner ${row.innerWidth} @${row.devicePixelRatio}x) ${row.scheme} ${row.lang} dir=${row.dir} sideways=${row.scrollsSideways} rawKey=${row.rawKey}`,
+    `${row.file}  ${row.width}px (inner ${row.innerWidth} @${row.devicePixelRatio}x) ${row.scheme} ${row.lang} dir=${row.dir} sideways=${row.scrollsSideways} rawKey=${row.rawKey} attrKeys=${row.attributeKeys.length}`,
   )
 }
 if (problems.length > 0) {

@@ -94,6 +94,18 @@ describe('the extension reads one catalog in both languages', () => {
     }
   })
 
+  it('renders a page attribute from a sentence, not from the key', () => {
+    // A placeholder, title or aria-label is read by a person and never reaches `innerText`, so a
+    // raw-key check that reads the text misses it. This is the one the pairing form failed: the
+    // token and address inputs printed `capture.ext.popup.tokenPlaceholder` and
+    // `capture.ext.popup.originPlaceholder` in both languages because the catalogs did not carry
+    // the two keys the page asked for.
+    for (const { file, key } of pageKeys()) {
+      expect(translate('en', key), `${file}: ${key}`).not.toBe(key)
+      expect(translate('ar', key), `${file}: ${key}`).not.toBe(key)
+    }
+  })
+
   it('keeps a sentence out of the source: no key reads back as itself', () => {
     for (const { pattern } of referencedKeys()) {
       for (const key of matches(pattern, en)) {

@@ -110,10 +110,13 @@ export const ar: Record<string, string> = {
   'capture.ext.popup.endsAt': 'ينتهي في',
   'capture.ext.popup.friction': 'الاحتكاك',
   'capture.ext.popup.originLabel': 'عنوان التطبيق',
+  // The example address is a URL a person types, so it reads the same in both languages.
+  'capture.ext.popup.originPlaceholder': 'https://app.learning-hub.example',
   'capture.ext.popup.portLabel': 'المنفذ',
   'capture.ext.popup.save': 'احفظ',
   'capture.ext.popup.saveTitle': 'احفظ هذه الصفحة',
   'capture.ext.popup.sendThem': 'أرسلها',
   'capture.ext.popup.status': 'الحالة',
   'capture.ext.popup.tokenLabel': 'رمز الاقتران',
+  'capture.ext.popup.tokenPlaceholder': 'ألصق رمز الاقتران',
 }
