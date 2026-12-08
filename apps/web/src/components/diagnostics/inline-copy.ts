@@ -269,7 +269,6 @@ export const INLINE_COPY_SOURCES: readonly InlineCopySource[] = [
   { path: 'src/ui/InquiryHUD.tsx', count: 3 },
   { path: 'src/ui/ItemPreviewModal.tsx', count: 5 },
   { path: 'src/ui/KnowledgeSpaceHUD.tsx', count: 1 },
-  { path: 'src/ui/LeitnerBox.tsx', count: 2 },
   { path: 'src/ui/OntologicalShiftHUD.tsx', count: 2 },
   { path: 'src/ui/PrototypeExemplarHud.tsx', count: 16 },
   { path: 'src/ui/SkipLink.tsx', count: 1 },
