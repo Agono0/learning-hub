@@ -21,6 +21,7 @@
     "check:parses": "node scripts/check-esbuild-parses.mjs",
     "check:schema-ddl": "tsx scripts/gen-schema-ddl-snapshot.ts --check",
     "check:schema-drift": "tsx scripts/check-schema-drift.ts",
+    "check:schema-migration-parity": "node scripts/check-schema-migration-parity.mjs",
     "check:migration-order": "tsx scripts/check-migration-order.ts",
     "check:migration-collisions": "node scripts/check-migration-collisions.mjs",
     "check:identity": "node scripts/check-commit-identity.mjs",
