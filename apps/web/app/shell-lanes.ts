@@ -20,10 +20,8 @@ export const APP_SHELL_LANES = [
   'a6f-focus-goal',
   'bulk-share-S6-U',
   'c1-capture-intake',
-  'c4-focus-scene',
   'context-variability-page',
   'failure-what',
-  'foc-room',
   'foc-block-start',
   'foc-phone',
   'foc-week',
@@ -40,5 +38,6 @@ export const APP_SHELL_LANES = [
   's6j-product-areas',
   'share-recipient-pages-S52',
   't2-plan-sharing',
+  'tasks-panels',
   'tutor-page',
 ] as const

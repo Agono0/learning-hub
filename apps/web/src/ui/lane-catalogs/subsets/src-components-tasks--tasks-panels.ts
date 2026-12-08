@@ -127,7 +127,6 @@ registerLaneCatalogs({
     "taskspanels.repeat-remove-title": "Remove this repeat?",
     "taskspanels.repeat-save": "Save rule",
     "taskspanels.repeat-skip": "Skip dates",
-    "taskspanels.repeat-skip-add-label": "Add a skip date",
     "taskspanels.repeat-skip-none": "No skipped dates.",
     "taskspanels.repeat-skip-remove": "Remove skip date {date}",
     "taskspanels.repeat-start": "Start date",
