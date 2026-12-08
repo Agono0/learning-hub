@@ -10,7 +10,7 @@
  * reads; nothing here grades a card, writes a revlog row or moves FSRS state. Both methods call
  * requirePrincipal first, and the owner is the verified session's actor id, never a body or query field.
  */
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
 import { cards } from '@learning-hub/db/schema/01-content'
@@ -22,7 +22,7 @@ import { type TutorSessionTurn } from '@learning-hub/core/tutor-practice/session
 import { requireAI } from '@/lib/ai'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireCardInWorkspace } from '@/server/deck-scope'
+import { inCallerWorkspace, requireCardInWorkspace } from '@/server/deck-scope'
 
 export const access = {
   public: false,
@@ -121,7 +121,15 @@ async function resolveGroundedContext(
   }
 
   if (body.lessonId) {
-    const [lesson] = await db.select().from(lessons).where(eq(lessons.id, body.lessonId)).limit(1)
+    // The lesson's title and objective become the tutor's target answer, so it is the caller's
+    // lesson or nothing (#7745) - the same rule the card above follows.
+    const [lesson] = await db
+      .select()
+      .from(lessons)
+      .where(
+        and(eq(lessons.id, body.lessonId), inCallerWorkspace(lessons.workspaceId, workspaceId)),
+      )
+      .limit(1)
     if (lesson) {
       return {
         topic: lesson.title,
