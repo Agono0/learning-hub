@@ -241,7 +241,9 @@ export function undoMerge(
     noteId = row.noteId
     return { ok: true, value: { restored: plan.plan.restore.map((o) => o.id) } }
   }, opts.db)
-  if (result.ok && noteId !== null) deleteNote(noteId, { db: opts.db })
+  // The note this merge created was made with `{ workspaceId: null }` at :181, so it is the install's
+  // own and the undo deletes it under that scope.
+  if (result.ok && noteId !== null) deleteNote({ workspaceId: null }, noteId, { db: opts.db })
   return result
 }
 
