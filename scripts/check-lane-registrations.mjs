@@ -35,7 +35,24 @@ const LANES = 'packages/core/src/i18n/catalogs/lanes'
 const SUBSETS = 'apps/web/src/ui/lane-catalogs/subsets/'
 const SCAN = ['apps/web', 'packages']
 const SKIP = new Set(['node_modules', '.next', 'dist', 'build', '.git', 'coverage'])
-/** A test fixture registers a tag that names no lane file on purpose, to exercise the runtime guard. */
+/**
+ * A test fixture registers a tag that names no lane file on purpose, because that is how the
+ * registry's own rules are exercised. The three that do it, and what each one pins:
+ *
+ *   probe-lane      `apps/web/tests/dom/use-app-translator-lanes.test.tsx:52-57` - a surface renders
+ *                   a raw key before anything registers it, then registers the lane and announces
+ *                   it, and the key has to become the word. The tag exists only to be registered at
+ *                   runtime, which is the recovery path this pins.
+ *   conflict-add    `packages/core/tests/i18n-lane-catalog-conflicts.test.ts:17` - the registry adds
+ *                   keys, shadows a core key, and refuses a disagreement. Named for the first of the
+ *                   three outcomes the file covers.
+ *   zz-empty-lane   `packages/core/tests/i18n-lane-empty-map.test.ts:7` - a lane registered with no
+ *                   words is not marked loaded (#3802), so its chunk is still fetched.
+ *
+ * A fixture whose purpose lives only inside its own test is a fixture the next reader deletes, so
+ * the reason is here as well. This gate counts fixtures for duplicate detection and never reports
+ * them as unknown or orphan.
+ */
 const TEST_PATH = /(?:^|\/)(?:tests|__tests__|fixtures)\//
 
 /** Every .ts/.tsx under the scan roots, minus the generated lane folder itself. */
