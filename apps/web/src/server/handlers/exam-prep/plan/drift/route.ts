@@ -15,7 +15,7 @@ import { getReadinessExam } from '@learning-hub/db/repos/readiness'
 import { getSavedExamPlan } from '@learning-hub/db/repos/saved-exam-plans'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
-import { examInWorkspace, examScope } from '../_shared'
+import { examInWorkspace, examScope } from '../../_shared'
 import { withRoute } from '@/lib/api'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
