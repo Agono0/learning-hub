@@ -26,6 +26,7 @@ import {
   csvFor,
   csvHeader,
   totalFromPicks,
+  type GradingRole,
 } from '@learning-hub/core/grading'
 import {
   changesOf,
@@ -73,8 +74,11 @@ const bodySchema = z.discriminatedUnion('action', [
     submissionId: id,
     newTotal: z.number().int().min(0),
     reason: z.string().trim().min(1).max(500),
+    // The acting person and their role are the verified caller's, never the body's: the role is
+    // derived from the caller's capabilities one line below, the way `release` already does it. The
+    // field stays accepted so a body that names someone else is refused rather than silently
+    // attributed to the caller, and the grader screen sends neither field at all.
     actorId: z.string().trim().min(1).optional(),
-    role: z.enum(['assigned_teacher', 'publisher', 'learner', 'other']).optional(),
   }),
   z.object({ action: z.literal('request'), submissionId: id, note: z.string().max(1000) }),
   z.object({ action: z.literal('read'), submissionId: id }),
@@ -123,6 +127,10 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  // The verified identity a regrade records, captured where `actor` is in scope. The switch below
+  // cannot see `actor`, and reading the fields back off the parsed body lost the narrowing that made
+  // them strings, which is the type error this replaces.
+  let regradeIdentity: { actorId: string; role: GradingRole } | undefined
   // Identity first, then the body: the action decides which power the caller's role has to carry.
   requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, bodySchema)
@@ -136,7 +144,9 @@ export const POST = withRoute(async (req: Request) => {
     // a submission, which resolves to its course first. An assistant drafts and nothing more; a
     // co-teacher drafts, releases and regrades.
     const courseId =
-      body.action === 'export' ? body.courseId : (courseOfSubmission(body.submissionId)?.courseId ?? 0)
+      body.action === 'export'
+        ? body.courseId
+        : (courseOfSubmission(body.submissionId)?.courseId ?? 0)
     if (courseId === 0) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
     const power =
       body.action === 'draft' ? 'draft-grade' : body.action === 'release' ? 'release' : 'grade'
@@ -156,7 +166,7 @@ export const POST = withRoute(async (req: Request) => {
       }
       body.actorId = actor.actorId
     }
-    if (body.action === 'regrade') body.role = actor.role
+    if (body.action === 'regrade') regradeIdentity = { actorId: actor.actorId, role: actor.role }
   }
   const now = Date.now()
   const fail = (error: { code: string }) =>
@@ -181,18 +191,26 @@ export const POST = withRoute(async (req: Request) => {
         : fail(res.error)
     }
     case 'release': {
+      // Filled for every release above; the guard is here because the assignment does not narrow the
+      // field's optional type inside the switch, and a cast would hide a release with no one's name on it.
+      if (body.releasedBy === undefined)
+        throw new ApiError(500, 'the release has no verified actor')
       const res = releaseFeedback(body.submissionId, body.releasedBy, now)
       return res.ok
         ? Response.json({ ok: true, total: res.total, releasedAt: now })
         : fail(res.error)
     }
     case 'regrade': {
+      // The branch above fills this for every request that reaches this case; it is typed as
+      // possibly-absent only because the switch cannot see `actor`. A guard rather than a cast: a cast
+      // would hide exactly the value this route must never invent.
+      if (!regradeIdentity) throw new ApiError(500, 'the regrade has no verified actor')
       const res = regrade({
         submissionId: body.submissionId,
         newTotal: body.newTotal,
         reason: body.reason,
-        actorId: body.actorId,
-        role: body.role,
+        actorId: regradeIdentity.actorId,
+        role: regradeIdentity.role,
         now,
       })
       return res.ok
