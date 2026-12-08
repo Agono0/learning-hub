@@ -1471,6 +1471,9 @@ export const ar: Record<string, string> = {
   'settings.read.blocked.failed': 'الحفظ متوقف: تعذّر تحميل إعداداتك المخزّنة.',
   'settings.lock.title': 'الإعدادات مقفلة أثناء الجلسة',
   'settings.lock.body': 'جلسة مقفلة قيد التشغيل — إعدادات هذا الجهاز مجمدة حتى تنتهي. اخرج من الجلسة من Focus Studio لإجراء تغييرات.',
+  'settings.lock.unknown.title': 'تعذّر التحقق من قفل جلسة التركيز',
+  'settings.lock.unknown.body':
+    'جلسة التركيز القصوى ترفض تغييرات الإعدادات أثناء عملها. التحقق الذي يبلّغ عن وجودها لم يُجب، لذا يبقى الحفظ متوقفًا بدل عرض حفظ سترفضه الجلسة.',
   'settings.ai.heading': 'مزوّد الذكاء الاصطناعي',
   'settings.ai.provider.none': 'بدون (وضع يدوي)',
   'settings.ai.provider.google': 'Google Gemini',

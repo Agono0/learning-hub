@@ -88,7 +88,11 @@ import { AddDevicePanel } from '@/components/settings/AddDevicePanel'
 import { ShortcutsSection } from '@/components/settings/ShortcutsSection'
 import { UpdatesSettingsSection } from '@/components/UpdatesSettingsSection'
 import { apiGet, apiSend } from '@/lib/transport'
-import { settingsSubmitBlock, themeControlBlock } from './settings-submit-guard'
+import {
+  settingsSubmitBlock,
+  themeControlBlock,
+  type SettingsLockState,
+} from './settings-submit-guard'
 import {
   Badge,
   Button,
@@ -461,16 +465,23 @@ export default function SettingsPage() {
     queryFn: () => apiGet('/api/focus/max'),
     refetchInterval: 10000,
   })
-  const settingsLocked = Boolean(
-    maxLockQuery.data?.lock?.active && maxLockQuery.data?.lock?.mode === 'max',
-  )
+  // A read that did not answer is not the answer "no session is running". Read as one, it left the
+  // form open during a session, the save came back 423, and the taxonomy has no 423 branch - so the
+  // person was told something unexpected had happened. 'unknown' holds the form instead.
+  const lockState: SettingsLockState =
+    maxLockQuery.status === 'success'
+      ? maxLockQuery.data?.lock?.active && maxLockQuery.data?.lock?.mode === 'max'
+        ? 'locked'
+        : 'open'
+      : 'unknown'
+  const settingsLocked = lockState === 'locked'
   const s = data?.settings
   // The form below starts at defaults and is filled from `s`. Until `s` exists nothing may be
   // written: Save and the theme picker send the whole form.
   const submitBlock = settingsSubmitBlock({
     status: settingsRead.status,
     hasStored: Boolean(s),
-    locked: settingsLocked,
+    lock: lockState,
   })
   const [provider, setProvider] = useState<AIProvider>('none')
   const [model, setModel] = useState('')
@@ -761,6 +772,17 @@ export default function SettingsPage() {
       {submitBlock === 'loading' && (
         <Callout tone="neutral" title={t('settings.read.loading.title')}>
           {t('settings.read.loading.body')}
+        </Callout>
+      )}
+      {/* The lock read answered nothing, so the page cannot say whether a session holds the
+          settings. It says that and offers the read again, instead of drawing an open form the
+          server would refuse at submit. */}
+      {submitBlock === 'lock-unknown' && maxLockQuery.isError && (
+        <Callout tone="danger" title={t('settings.lock.unknown.title')}>
+          <p>{t('settings.lock.unknown.body')}</p>
+          <Button onClick={() => void maxLockQuery.refetch()}>
+            {t('settings.read.failed.retry')}
+          </Button>
         </Callout>
       )}
 
