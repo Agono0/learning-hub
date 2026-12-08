@@ -14,13 +14,8 @@ import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--l8d-platform'
-import {
-  browserFacts,
-  browserSummary,
-  defaultBrowserCase,
-  type BrowserCase,
-  type BrowserFact,
-} from '@/lib/platform-browser-facts'
+import { defaultBrowserCase, type BrowserCase } from '@/lib/platform-browser-facts'
+import { browserFactLines, browserSummary, type BrowserLine } from './platform-browser-copy'
 
 const CHECKS: Array<{ key: keyof BrowserCase; labelKey: string }> = [
   { key: 'installed', labelKey: 'platform.browser.check.installed' },
@@ -33,16 +28,16 @@ export function PlatformBrowserPanel() {
   const [input, setInput] = useState<BrowserCase>(() => defaultBrowserCase())
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
 
-  const facts = useMemo(() => browserFacts(input), [input])
+  const facts = useMemo(() => browserFactLines(input, t), [input, t])
 
   const copy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(browserSummary(input))
+      await navigator.clipboard.writeText(browserSummary(input, t))
       setCopied('copied')
     } catch {
       setCopied('failed')
     }
-  }, [input])
+  }, [input, t])
 
   return (
     <Panel
@@ -94,7 +89,10 @@ export function PlatformBrowserPanel() {
 
       <div className="grid gap-2 text-sm sm:grid-cols-2">
         {CHECKS.map((check) => (
-          <label key={check.key} className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
+          <label
+            key={check.key}
+            className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11"
+          >
             <input
               type="checkbox"
               checked={Boolean(input[check.key])}
@@ -117,7 +115,7 @@ export function PlatformBrowserPanel() {
   )
 }
 
-function FactList({ facts }: { facts: BrowserFact[] }) {
+function FactList({ facts }: { facts: BrowserLine[] }) {
   return (
     <dl className="grid gap-2 text-sm sm:grid-cols-2">
       {facts.map((fact) => (

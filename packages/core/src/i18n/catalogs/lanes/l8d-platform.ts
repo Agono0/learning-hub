@@ -316,8 +316,7 @@ export const en: Record<string, string> = {
   // (#2743). The fact lines a panel prints come from its facts library and are not these keys.
   'platform.copy.summary': 'Copy summary',
   'platform.copy.done': 'Summary copied.',
-  'platform.copy.clipboard':
-    'The clipboard is unavailable here; select the lines above instead.',
+  'platform.copy.clipboard': 'The clipboard is unavailable here; select the lines above instead.',
 
   'platform.browser.title': 'The browser install',
   'platform.browser.intro':
@@ -327,7 +326,6 @@ export const en: Record<string, string> = {
   'platform.browser.check.installed': 'The app is already installed',
   'platform.browser.check.dev': 'This is a development build',
   'platform.browser.check.unpaired': 'The extension is unpaired',
-
 
   'platform.failure.title': 'When something fails',
   'platform.failure.intro':
@@ -369,8 +367,7 @@ export const en: Record<string, string> = {
   'platform.refusal.check.metered': 'The connection is metered',
   'platform.refusal.check.iosLockdown': 'iOS Lockdown Mode is on',
   'platform.refusal.check.androidAdvancedProtection': 'Android Advanced Protection is on',
-  'platform.refusal.check.definitiveInvalidGrant':
-    'The refresh failed with an invalid grant',
+  'platform.refusal.check.definitiveInvalidGrant': 'The refresh failed with an invalid grant',
   'platform.refusal.switch.cloudSwitch': 'Cloud says export',
   'platform.refusal.switch.deviceSwitch': 'Device says export',
   'platform.refusal.value.unset': 'Unset',
@@ -401,15 +398,13 @@ export const en: Record<string, string> = {
   'platform.surface.second.running-unlocked': 'Already running, unlocked',
   'platform.surface.second.running-locked': 'Already running, locked',
   'platform.surface.second.stale-marker': 'A stale marker after a crash',
-  'platform.surface.check.savedWindowOffscreen':
-    'The saved window position is off every display',
+  'platform.surface.check.savedWindowOffscreen': 'The saved window position is off every display',
   'platform.surface.check.savedFullscreen': 'The saved window mode was fullscreen',
   'platform.surface.check.savedDisplayConnected': 'That display is still connected',
   'platform.surface.check.keepRunningInBackground': 'Keep running in the tray when closed',
   'platform.surface.check.sessionOrSyncActive': 'A session or sync is running',
   'platform.surface.check.modalOpen': 'A modal is open',
-  'platform.surface.check.belowMinimumWebview':
-    'The webview is below the minimum version',
+  'platform.surface.check.belowMinimumWebview': 'The webview is below the minimum version',
   'platform.surface.check.overMemoryBudget': 'The webview is over its memory budget',
   'platform.surface.check.cachesTrimmable': 'Caches can still be trimmed',
   'platform.surface.check.deviceOwner': 'This device is the device owner',
@@ -421,4 +416,117 @@ export const en: Record<string, string> = {
   'platform.surface.number.screenWidth': 'Display width',
   'platform.surface.number.screenHeight': 'Display height',
   'platform.surface.number.webviewCrashes': 'Webview crashes in a minute',
+  'platform.browser.phrase.and': ' and ',
+  'platform.browser.phrase.blocks': 'blocks content',
+  'platform.browser.phrase.neverBlocks': 'never blocks content',
+  'platform.browser.phrase.registers': 'registers',
+  'platform.browser.phrase.doesNotRegister': 'does not register',
+  'platform.browser.phrase.update.reload-toast': 'a reload toast',
+  'platform.browser.phrase.cachesAuthenticated': 'caches authenticated data',
+  'platform.browser.phrase.neverCachesAuthenticated': 'never caches authenticated data',
+  'platform.browser.phrase.forcesReload': 'forces a reload',
+  'platform.browser.phrase.neverForcesReload': 'never forces a reload',
+  'platform.browser.phrase.critical.update-now-prompt': 'an update-now prompt',
+  'platform.browser.phrase.offline.queue-or-clear-offline-state':
+    'queues the action or clears the offline state',
+  'platform.browser.phrase.offline.unavailable-state': 'an unavailable state',
+  'platform.browser.phrase.offline.localized': 'localized',
+  'platform.browser.phrase.offline.englishOnly': 'English only',
+  'platform.browser.phrase.periodic.assumed': 'assumed',
+  'platform.browser.phrase.periodic.neverAssumed': 'never assumed',
+  'platform.browser.phrase.sync.sync-on-next-open': 'on the next open',
+  'platform.browser.phrase.push.syncs': 'syncs between devices',
+  'platform.browser.phrase.push.neverSyncs': 'never syncs or exports',
+  'platform.browser.phrase.remove.server-record': 'the server record',
+  'platform.browser.phrase.remove.browser-subscription': 'the browser subscription',
+  'platform.browser.phrase.banner.persistent-with-persistence-path':
+    'The banner stays up, with a path to make it persistent',
+  'platform.browser.phrase.recovery.re-authenticate': 'signing in again',
+  'platform.browser.phrase.recovery.re-sync': 'syncing again',
+  'platform.browser.phrase.pretendsData': 'the app presents data as still present',
+  'platform.browser.phrase.neverPretendsData': 'nothing pretends data is still there',
+  'platform.browser.phrase.focus.blocks': 'block the session',
+  'platform.browser.phrase.focus.neverBlocks': 'never block it',
+  'platform.browser.phrase.wakeLock.taken': 'taken',
+  'platform.browser.phrase.wakeLock.neverTaken': 'never taken',
+  'platform.browser.phrase.required': 'required',
+  'platform.browser.phrase.optional': 'optional',
+  'platform.browser.phrase.target.browser-tab': 'a browser tab',
+  'platform.browser.phrase.uninstall.deletes': 'deletes server data',
+  'platform.browser.phrase.uninstall.keeps':
+    'leaves server data alone, because deletion follows the account flow',
+  'platform.browser.phrase.unpaired.pairing-state': 'its pairing state',
+  'platform.browser.phrase.mechanism.declarative-net-request': 'declarative net request rules',
+  'platform.browser.phrase.shames': 'names and shames',
+  'platform.browser.phrase.neverShames': 'never shames',
+  'platform.browser.phrase.records': 'recorded',
+  'platform.browser.phrase.neverRecords': 'never recorded',
+  'platform.browser.phrase.stale.survive': 'survive it',
+  'platform.browser.phrase.stale.clear': 'clear fully when it ends',
+  'platform.browser.phrase.mode.passive-no-new-blocks': 'It goes passive with no new blocks',
+  'platform.browser.phrase.update.enforcesBeforeSync': 'enforces before syncing',
+  'platform.browser.phrase.update.resyncsBeforeEnforcing': 're-syncs before enforcing',
+  'platform.browser.phrase.source.ci-artifacts': 'CI artifacts, not local builds',
+  'platform.browser.phrase.cli.forks': 'forks the data model',
+  'platform.browser.phrase.cli.same': 'reads and writes the same local database as the app',
+  'platform.browser.phrase.allowed': 'allowed',
+  'platform.browser.phrase.refused': 'refused',
+  'platform.browser.reason.allowed': 'the visit count is met and nothing is pending',
+  'platform.browser.reason.installed': 'the app is already installed',
+  'platform.browser.reason.dismissed':
+    'it was dismissed {days, plural, one {# day} other {# days}} ago, and a dismissal holds for {hold, plural, one {# day} other {# days}}',
+  'platform.browser.reason.visits': 'it takes {min, plural, one {# visit} other {# visits}}',
+  'platform.browser.fact.install-prompt.label': 'Install prompt',
+  'platform.browser.fact.install-prompt.value':
+    "At {visits, plural, one {visit #} other {visit #}}, the prompt is {verdict}. The app's own affordance appears at most {max, plural, one {# time} other {# times}} per device, and the prompt {blocks}. The reason: {reason}.",
+  'platform.browser.fact.manifest.label': 'What the install declares',
+  'platform.browser.fact.manifest.value':
+    '{name}, {display}, and the icon sizes it declares: {sizes}.',
+  'platform.browser.fact.worker.label.dev': 'A development build',
+  'platform.browser.fact.worker.label.prod': 'A production build',
+  'platform.browser.fact.worker.value':
+    'The service worker {registers}; a new version offers {surface}, and it {caches}.',
+  'platform.browser.fact.worker-activation.label': 'A new worker while someone is editing',
+  'platform.browser.fact.worker-activation.value':
+    'It {forced}; a critical update offers {surface}, preserving state.',
+  'platform.browser.fact.offline.label': 'An action that needs the network',
+  'platform.browser.fact.offline.value':
+    'What it does: {outcome}. A network-only feature shows {feature}, and the offline page is {page}.',
+  'platform.browser.fact.background-sync.label': 'Background sync',
+  'platform.browser.fact.background-sync.value':
+    'Periodic sync is {periodic}; without it the app syncs {fallback}, with an honest indicator.',
+  'platform.browser.fact.push.label': 'Push notifications',
+  'platform.browser.fact.push.value': 'A subscription: {syncs}. Unsubscribing removes {removes}.',
+  'platform.browser.fact.session-only.label': 'A session-only install',
+  'platform.browser.fact.session-only.value':
+    '{banner}, and after an eviction recovery needs {recovery}; {pretends}.',
+  'platform.browser.fact.focus.label': 'A focus session in the browser',
+  'platform.browser.fact.focus.value':
+    'Presentation failures {blocks}, and a wake lock outside a session is {wakeLock}.',
+  'platform.browser.fact.clipboard.label': 'Copying a secret',
+  'platform.browser.fact.clipboard.value':
+    'The clipboard is cleared after {seconds, plural, one {# second} other {# seconds}} where the platform allows it.',
+  'platform.browser.fact.enhancement.label': 'Progressive enhancement',
+  'platform.browser.fact.enhancement.value':
+    'File System Access: {fsa}. Window controls overlay: {overlay}.',
+  'platform.browser.fact.scope.label': 'A link outside the install scope',
+  'platform.browser.fact.scope.value': 'Opens in {target}; uninstalling {uninstall}.',
+  'platform.browser.fact.extension-blocking.label.unpaired': 'The extension, unpaired',
+  'platform.browser.fact.extension-blocking.label.paired': 'The extension, paired',
+  'platform.browser.fact.extension-blocking.value.unpaired':
+    'It shows {state}, not a broken gate; blocking uses {mechanism}, and the blocked page {shames}.',
+  'platform.browser.fact.extension-blocking.value.paired':
+    'Blocking uses {mechanism}; the blocked page {shames}.',
+  'platform.browser.fact.extension-history.label': 'What the extension remembers',
+  'platform.browser.fact.extension-history.value':
+    'Browsing history: {records}. Rules from a session: {stale}.',
+  'platform.browser.fact.extension-unreachable.label': 'The shell is unreachable',
+  'platform.browser.fact.extension-unreachable.value':
+    '{mode}. No new blocks, and existing rules expire by alarm. A mid-session extension update {update}.',
+  'platform.browser.fact.tooling.label': 'Where builds and data come from',
+  'platform.browser.fact.tooling.value': 'Store uploads come from {source}, and the CLI {cli}.',
+  'platform.browser.summary.heading': 'What the browser install and the extension do',
+  'platform.browser.summary.line': '{label}: {value} ({rule})',
+  'platform.browser.phrase.size':
+    '{count, plural, one {#} other {#}}',
 }
