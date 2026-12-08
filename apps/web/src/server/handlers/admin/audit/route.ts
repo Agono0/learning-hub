@@ -22,7 +22,7 @@ import { queryWorkspaceAudit } from '@learning-hub/db/repos/workspace-audit-read
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'workspace-member' } as const
+const access = { public: false, scope: 'workspace-member', capability: 'audit.read' } as const
 
 const csv = (v: string | undefined) =>
   v
@@ -51,7 +51,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'audit.read', allowMember: true })
   const q = readQuery(req, querySchema)
   // A key is pinned to the one workspace it was made for. Its owner's seat in another workspace
   // must not open that workspace's log through this key.

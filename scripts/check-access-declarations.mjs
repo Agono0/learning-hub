@@ -145,6 +145,12 @@ const CAPABILITY_LITERAL = /'([a-z][a-z0-9-]*(?:[.:][a-z][a-z0-9-]*)+)'/g
 
 const PRINT_WIDTH = 100
 
+/** The three files this check reads outside a handler: the catalog, the inventory and the app root. */
+const HANDLERS = 'apps/web/src/server/handlers'
+const APP_ROOT = 'apps/web/src'
+const ROUTE_CAPABILITIES_FILE = 'packages/core/src/workspace/capabilities.ts'
+const GUARD_FILE = 'packages/core/src/permissions/guard.ts'
+
 export function declarationOf(src) {
   const m = /(?:export )?const access\s*=\s*\{([\s\S]*?)\}\s*(?:as const)?/.exec(src)
   if (!m) return null
@@ -167,6 +173,145 @@ export function capabilitiesOf(gates) {
   const out = new Set()
   for (const g of gates) for (const m of g.matchAll(CAPABILITY_LITERAL)) out.add(m[1])
   return [...out].sort()
+}
+
+/** The handler-relative route for a route file, or null when it is outside the handlers tree. */
+export function routeOf(file) {
+  const p = file.replace(/\\/g, '/')
+  const i = p.indexOf(`${HANDLERS}/`)
+  if (i < 0) return null
+  return p.slice(i + HANDLERS.length + 1).replace(/\/route\.ts$/, '')
+}
+
+/** `ROUTE_CAPABILITIES` name -> id, from the catalog that declares them. */
+export function routeCapabilityTable() {
+  try {
+    const block = /export const ROUTE_CAPABILITIES[^=]*=\s*\{([\s\S]*?)\n\}/.exec(
+      readFileSync(ROUTE_CAPABILITIES_FILE, 'utf8'),
+    )
+    if (!block) return {}
+    return Object.fromEntries(
+      [...block[1].matchAll(/(\w+):\s*'([^']+)'/g)].map((m) => [m[1], m[2]]),
+    )
+  } catch {
+    return {}
+  }
+}
+
+/** A capability id from a const initialiser: a literal, or `ROUTE_CAPABILITIES.<name>`. */
+function capabilityOfExpression(expr, table) {
+  const literal = /^\s*'([^']+)'\s*$/.exec(expr)
+  if (literal) return literal[1]
+  const ref = /^\s*ROUTE_CAPABILITIES\.(\w+)\s*$/.exec(expr)
+  return ref ? (table[ref[1]] ?? null) : null
+}
+
+/**
+ * The capability constants a handler can pass: its own `const X_CAPABILITY = ...` and the ones it
+ * imports by name. A gate that passes a constant asks for a capability exactly as one that passes a
+ * literal does, and this check read only literals - so 44 handlers enforced a capability their
+ * declaration did not name, and the check could not fail a handler that dropped the gate.
+ */
+export function capabilityConstants(file, table = routeCapabilityTable()) {
+  const src = readFileSync(file, 'utf8')
+  const out = {}
+  for (const m of src.matchAll(/(?:export )?const ((?:[A-Z][A-Z0-9_]*)?CAPABILITY)\s*=\s*([^\n]+)/g)) {
+    const id = capabilityOfExpression(m[2], table)
+    if (id) out[m[1]] = id
+  }
+  for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*'((?:@\/|\.{1,2}\/)[^']+)'/g)) {
+    const names = m[1]
+      .split(',')
+      .map((s) => s.trim().split(/\s+as\s+/).pop())
+      .filter((n) => n && /CAPABILITY$/.test(n))
+    if (names.length === 0) continue
+    const base = m[2].startsWith('@/')
+      ? resolve(APP_ROOT, m[2].slice(2))
+      : resolve(dirname(file), m[2])
+    for (const name of names) {
+      for (const candidate of [`${base}.ts`, join(base, 'index.ts')]) {
+        try {
+          const decl = new RegExp(`export const ${name}\\s*=\\s*([^\\n]+)`).exec(
+            readFileSync(candidate, 'utf8'),
+          )
+          const id = decl ? capabilityOfExpression(decl[1], table) : null
+          if (id) {
+            out[name] = id
+            break
+          }
+        } catch {}
+      }
+    }
+  }
+  return out
+}
+
+const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
+
+/** The methods this handler exports, in the spellings the tree uses. */
+export function methodsOf(src) {
+  const out = new Set()
+  for (const m of src.matchAll(
+    /export\s+(?:const|async function|function)\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b/g,
+  ))
+    out.add(m[1])
+  return [...out]
+}
+
+/**
+ * Gates that decide the capability themselves. `databaseScope` asks `databaseCapability(req.method)`,
+ * so a handler that calls it needs `row.read` for a read and `row.write` for anything else. A call
+ * that names a capability instead - `databaseScope(req, 'audit.read')` - is the route overriding
+ * that rule, and the override wins.
+ */
+const HELPER_CAPABILITIES = { databaseScope: 'database', databaseAction: 'database' }
+
+/** Every capability id these gates ask for: literals, constants and the helper rules together. */
+export function capabilitiesFor(gates, file) {
+  const out = new Set(capabilitiesOf(gates))
+  const table = routeCapabilityTable()
+  const constants = capabilityConstants(file, table)
+  const methods = methodsOf(readFileSync(file, 'utf8'))
+  for (const gate of gates) {
+    const name = gate.slice(0, gate.indexOf('('))
+    const args = gate.slice(gate.indexOf('(') + 1, -1)
+    for (const m of args.matchAll(/\bROUTE_CAPABILITIES\.(\w+)/g)) {
+      const id = table[m[1]]
+      if (id) out.add(id)
+    }
+    for (const m of args.matchAll(/\b((?:[A-Z][A-Z0-9_]*)?CAPABILITY)\b/g)) {
+      const id = constants[m[1]]
+      if (id) out.add(id)
+    }
+    if (HELPER_CAPABILITIES[name] === 'database' && capabilitiesOf([gate]).length === 0) {
+      if (methods.some((m) => READ_METHODS.has(m))) out.add('row.read')
+      if (methods.some((m) => !READ_METHODS.has(m))) out.add('row.write')
+    }
+  }
+  return [...out].sort()
+}
+
+let PUBLIC_PATHS = null
+
+/** Every path `PUBLIC_ROUTES` says may answer without a principal. */
+export function publicPaths() {
+  if (PUBLIC_PATHS) return PUBLIC_PATHS
+  try {
+    const block = /export const PUBLIC_ROUTES[^=]*=\s*\{([\s\S]*?)\n\}/.exec(
+      readFileSync(GUARD_FILE, 'utf8'),
+    )
+    PUBLIC_PATHS = new Set(
+      block ? [...block[1].matchAll(/^\s*'([^']+)':/gm)].map((m) => m[1]) : [],
+    )
+  } catch {
+    PUBLIC_PATHS = new Set()
+  }
+  return PUBLIC_PATHS
+}
+
+/** Whether the route a handler file serves is one the inventory says answers without a session. */
+export function isPublicPath(route) {
+  return route !== null && publicPaths().has(`api/${route}`)
 }
 
 /** The strongest scope these calls prove, or null when they prove none. */
@@ -310,7 +455,7 @@ export function deriveAccess(file, reason = null) {
   return {
     public: false,
     scope: scopeOf(gates) ?? 'actor',
-    capabilities: capabilitiesOf(gates),
+    capabilities: capabilitiesFor(gates, file),
     ungated: false,
   }
 }
@@ -525,6 +670,13 @@ export function checkFile(file, reason = null) {
     return want.public
       ? `${rel} declares public: false but calls no gate in ${where}`
       : `${rel} declares public: true but calls a gate in ${where}, which refuses a caller with no principal`
+  }
+
+  // A path the inventory lists as answering without a session cannot be declared as one a member has
+  // to reach, whatever its gates resolve to: the page is served to a visitor who has no session, and
+  // a declaration that says otherwise is the shape the next handler copies (#7370 follow-up).
+  if (decl.public === 'false' && isPublicPath(routeOf(file))) {
+    return `${rel} declares public: false, but its path is in PUBLIC_ROUTES in ${GUARD_FILE}: a route that answers without a session is public`
   }
 
   if (decl.scope === null) {

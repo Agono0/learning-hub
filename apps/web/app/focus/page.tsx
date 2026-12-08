@@ -1628,7 +1628,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                   {/* The phone protocol checklist lives here: Max Focus is the mode where the
                       phone is the point, so the pre-commit card is where it is agreed to. A
                       standard start does not send it at all. */}
-                  <div className="rounded-lg border border-(--hub-border) p-3">
+                  <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) p-3">
                     <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-strong">
                       <Phone className="h-3.5 w-3.5" />
                       {tShared('focPhone.protocol.title')}

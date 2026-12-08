@@ -24,7 +24,11 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireCardInWorkspace } from '@/server/deck-scope'
 
-const access = { public: false, scope: 'workspace-member', capability: 'ai:invoke' } as const
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['ai:invoke', 'tutor.practice'],
+} as const
 
 const voiceTurnSchema = z.object({
   action: z.enum(['start', 'turn']).default('turn'),

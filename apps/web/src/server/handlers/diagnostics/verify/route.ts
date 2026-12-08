@@ -14,7 +14,7 @@ import { withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { artifactPath, readJsonArtifact } from '@/server/artifact-file'
 
-const access = { public: false, scope: 'actor' } as const
+const access = { public: false, scope: 'actor', capability: 'settings.read' } as const
 
 /** Written by `node scripts/verify-changed.mjs`; gitignored, and absent on a fresh checkout. */
 export const REPORT_PATH = artifactPath('..', '..', '.verify-changed', 'report.json')
@@ -24,7 +24,10 @@ export async function readReport(path: string = REPORT_PATH): Promise<unknown | 
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requireSessionOnly(req, { message: "The diagnostics screens report this install's own state. Use a signed-in session." })
+  requireSessionOnly(req, {
+    capability: 'settings.read',
+    message: "The diagnostics screens report this install's own state. Use a signed-in session.",
+  })
   const report = await readReport()
   return Response.json({ ok: true, report })
 })

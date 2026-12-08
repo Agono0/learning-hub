@@ -464,7 +464,6 @@ export const UNDECIDED_ROLE_CAPABILITIES = [
   'link-index.manage',
   'online.manage',
   'push.manage',
-  'reading.write',
   'settings.read',
   'settings.write',
   'social.leaderboard',
@@ -503,6 +502,11 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     'capture.rules',
     'capture.organize',
     'vault.read',
+    // A reader who may open a book may write its text layer, its outline and its annotations. The
+    // id was declared and assigned to no role, which is a broken catalog rather than a boundary: a
+    // capability nobody holds is a capability that does not exist. It sits with the role that
+    // writes content, and not with `commenter` or `viewer`, which read.
+    'reading.write',
     // `ai:invoke` is here because the AI routes always asked for `content.edit` first, and
     // `POST /api/ai/ask` admits a member session (`allowMember: true`): an editor asking about
     // pages they can open is the behaviour `tests/ai-ask-deny.test.ts` pins. Declaring the

@@ -17,7 +17,11 @@ import { requirePrincipal } from '@/lib/auth'
 import { sourceFor } from '../../../../reading/guard'
 import { noteLayerChange, seedNativeLayers } from '@/server/page-text-layers'
 
-const access = { public: false, scope: 'actor' } as const
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['reading.read', 'reading.write'],
+} as const
 
 const noStore = { 'cache-control': 'no-store' }
 const wordSchema = z.object({
@@ -58,7 +62,7 @@ function documentIdOf(raw: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { capability: 'reading.read', allowMember: true })
   const { id: documentId } = await ctx.params
   const id = documentIdOf(documentId)
   sourceFor(principal, id, 'content.read')
@@ -66,7 +70,7 @@ export const GET = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'reading.write' })
   const { id: documentId } = await ctx.params
   const docId = documentIdOf(documentId)
   sourceFor(principal, docId, 'content.edit')

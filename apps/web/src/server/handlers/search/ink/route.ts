@@ -17,7 +17,7 @@ import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor' } as const
+const access = { public: false, scope: 'actor', capabilities: ['ink.read', 'ink.write'] } as const
 
 const OWNER_ID_RE = /^[A-Za-z0-9_.:-]+$/
 const noStore = { 'cache-control': 'no-store' }

@@ -6,7 +6,7 @@ import { readJson, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
-const access = { public: false, scope: 'actor' } as const
+const access = { public: false, scope: 'actor', capability: 'habits.write' } as const
 
 const checkinSchema = z.object({
   habitId: z.coerce.number().int().positive('habitId is required'),
