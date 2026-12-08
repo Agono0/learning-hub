@@ -110,7 +110,10 @@ export const GET = withRoute(async (req: Request) => {
   const learnerIdFor = (requested: string | null): string => {
     const asked = requested?.trim() ?? ''
     if (asked === '' || asked === actor.actorId) return actor.actorId
-    if (actor.role !== 'publisher') {
+    // Install-level staff, and install-level on purpose (#7580). This read names a learner and no
+    // course - the same learner's record across every course they are on - so there is no course to
+    // scope it to. A course-scoped version would be a read that names the course as well.
+    if (!isCourseStaffForAnyCourse(actor)) {
       throw new ApiError(403, 'not your account', undefined, 'actor_mismatch')
     }
     return asked
