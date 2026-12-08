@@ -57,6 +57,7 @@ import {
 } from '@learning-hub/core/capture/scan-defaults'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, SelectField, TextArea, Toggle } from '@/ui'
+import { formatAppPercent } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../capture-lane-catalogs'
 
@@ -651,7 +652,10 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
 
                 {quality && (
                   <p className="text-xs opacity-70">
-                    {t('capture.camera.quality', { cer: Math.round(quality.cer * 1000) / 10 })}{' '}
+                    {/* One decimal, from the formatter (#6951): the sign belongs to the reader. */}
+                    {t('capture.camera.quality', {
+                      cer: formatAppPercent(quality.cer, { fractionDigits: 1 }),
+                    })}{' '}
                     {t('capture.camera.qualityNote')}
                   </p>
                 )}
