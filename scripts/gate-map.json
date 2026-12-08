@@ -781,7 +781,7 @@
     },
     {
       "path": "scripts/check-copy-literals.mjs",
-      "sha256": "390a4f764b8c355c29c8044d36d4dd6639e643143ddff9622e20daa1ec0ae9ed",
+      "sha256": "0794f52ff8b3b58ed1e76ee0bdd9a37537816ce55e9b8fba0301e9b014d92b5f",
       "directScriptReferences": [
         "check:copy-literals"
       ]
@@ -1145,7 +1145,7 @@
     },
     {
       "path": "scripts/check-plural-forms.mjs",
-      "sha256": "60acf254c9a9fbf809348100a5c1da80f0b7567a69be68da9052d8f4e854324d",
+      "sha256": "9cb41db9efef0c88f1c6b1bfbe2857ff59ec24a94e86ab27a29913dfd45666b3",
       "directScriptReferences": [
         "check:plural"
       ]

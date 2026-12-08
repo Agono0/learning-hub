@@ -51,10 +51,11 @@ export interface DeckHistoryListProps {
     actor: (actor: string) => string
     /**
      * A line for a row whose stored summary is a catalog key rather than a sentence, or null when
-     * the row already holds its words (#3332). The kind is stored; the facts that filled the
-     * template are not, so the line says what kind of change it was and no more.
+     * the row already holds its words (#3332). The kind and the count are stored; the facts that
+     * filled the template (`source`, `target`, `from`, `to`) are not, so the line says what kind of
+     * change it was and, where the row recorded a number, how many cards it touched.
      */
-    recorded: (kind: string, summary: string) => string | null
+    recorded: (kind: string, summary: string, count: number) => string | null
   }
 }
 
@@ -84,7 +85,7 @@ export function DeckHistoryList({
             className="flex flex-col gap-0.5 border-b border-neutral-200 pb-3 dark:border-(--hub-border)"
           >
             <span className="text-sm text-neutral-900 dark:text-neutral-100">
-              {labels.recorded(line.kind, line.summary) ?? line.summary}
+              {labels.recorded(line.kind, line.summary, line.count) ?? line.summary}
             </span>
             <span className="text-xs text-neutral-600 dark:text-neutral-400">
               {line.date}
@@ -117,8 +118,33 @@ export function DeckHistorySheet({ open, deckId, deckName, onClose }: DeckHistor
   // and the facts it interpolated were never stored (#3332): `deck_change_log` keeps kind, summary,
   // count, actor and date, and no from/to/source/target. So the row is rebuilt from its kind, which
   // is honest about what was lost, instead of printing `l11b.history.rename` on someone's screen.
-  const recordedLine = (kind: string, summary: string): string | null => {
+  const recordedLine = (kind: string, summary: string, count: number): string | null => {
     if (storedSummaryKind(summary) === null) return null
+    // A repaired row uses its count only when the row recorded one above zero. `changeLine` defaults
+    // the count to 0 when a writer supplied none, so a 0 in an old row can mean "not recorded"
+    // rather than "none", and Arabic's zero category turns that into a flat claim that nothing was
+    // imported. A wrong nothing-happened on someone's history is worse than the vague line, so a 0
+    // keeps the kind-only sentence below.
+    if (count > 0) {
+      switch (kind) {
+        case 'import':
+          return t('l11b.history.recordedCount.import', { n: count })
+        case 'source-update':
+          return t('l11b.history.recordedCount.source-update', { n: count })
+        case 'move-in':
+          return t('l11b.history.recordedCount.move-in', { n: count })
+        case 'move-out':
+          return t('l11b.history.recordedCount.move-out', { n: count })
+        case 'copy':
+          return t('l11b.history.recordedCount.copy', { n: count })
+        case 'reset':
+          return t('l11b.history.recordedCount.reset', { n: count })
+        case 'bulk-edit':
+          return t('l11b.history.recordedCount.bulk-edit', { n: count })
+        default:
+          break
+      }
+    }
     switch (kind) {
       case 'import':
         return t('l11b.history.recorded.import')
