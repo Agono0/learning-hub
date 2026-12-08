@@ -65,7 +65,7 @@ export function StandingDiscountPanel({ workspaceId }: { workspaceId: string }) 
       {active ? (
         <p className="text-sm">
           <Badge tone="success">{t('billing.discount.active')}</Badge>{' '}
-          <span className="ml-2">{active.ownerLine}</span>
+          <span className="ms-2">{active.ownerLine}</span>
         </p>
       ) : (
         <p className="text-sm text-muted">{t('billing.discount.none')}</p>

@@ -76,7 +76,7 @@ function App() {
     <div className={`relative min-h-screen ${FIELDS[p.get('bg') ?? 'white'] ?? FIELDS.white}`}>
       {/* one hard edge, nothing else */}
       {band ? (
-        <div className="absolute top-1/2 right-0 left-0 h-12 -translate-y-1/2 bg-black" />
+        <div className="absolute top-1/2 inset-x-0 h-12 -translate-y-1/2 bg-black" />
       ) : null}
       <div
         className={
