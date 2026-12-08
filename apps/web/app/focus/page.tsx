@@ -1799,6 +1799,16 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                       </span>
                     )}
                   </div>
+                  {/* The pairing token below is this read. A failed read left the field showing
+                      "loading token" for good, so the desktop lock was neither applied nor
+                      released and nothing on screen said why. */}
+                  {bridge.isError ? (
+                    <LoadFailure
+                      error={bridge.error}
+                      what="failure.what.maxFocusLock"
+                      onRetry={() => void bridge.refetch()}
+                    />
+                  ) : null}
                   <p className="text-tertiary text-xs leading-relaxed">
                     {tShared('focus.extension.installA')}{' '}
                     <code className="text-secondary bg-neutral-100 dark:bg-(--hub-panel-2) px-1 py-0.5 rounded">
