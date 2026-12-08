@@ -156,7 +156,7 @@ function toRow(row: typeof deletionRequests.$inferSelect): DeletionRequestRow {
  * Not a widening: the fields the domain type has and the row does not are exactly the fields core
  * never reads, and the one it renames (`accountId` -> `userId`) is named here once, on purpose.
  */
-function toDomain(row: DeletionRequestRow): DeletionRequest {
+export function toDomain(row: DeletionRequestRow): DeletionRequest {
   return {
     id: row.id,
     userId: row.accountId,
