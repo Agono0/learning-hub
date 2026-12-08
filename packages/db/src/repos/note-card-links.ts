@@ -157,13 +157,22 @@ export interface NoteCardLinkRepairResult {
 
 /**
  * Apply the plan in one transaction and re-run the check afterwards, so the caller reports the
- * count it measured rather than the count it hoped for (REL-1004 rule 4).
+ * count it measured rather than the count it hoped for (REL-1004 rule 4). The scope reaches both
+ * reads, so the set it planned over and the set it reports after are the same question asked twice.
  */
 export function repairDanglingNoteCardLinks(
   database: LearningHubDB = getDb(),
   limit: number = NOTE_CARD_LINK_LIMIT,
+  /**
+   * Whose rows to repair (#7089). Omitted means the whole install, which is what a maintenance run
+   * and a test ask for; the diagnostics route passes the caller's scope so the screen and the
+   * button on it cannot disagree. It reaches the card half of the findings only: `note_bullets`
+   * carries no workspace column, so `bulletsWithoutCard` is the install's whatever scope is passed,
+   * and a bullet naming a card that is gone is cleared either way.
+   */
+  scope?: ContentScope,
 ): NoteCardLinkRepairResult {
-  const before = findDanglingNoteCardLinks(database, limit)
+  const before = findDanglingNoteCardLinks(database, limit, scope)
   const plan = planNoteCardLinkRepair(before, limit)
   let clearedCards = 0
   let clearedBullets = 0
@@ -188,7 +197,7 @@ export function repairDanglingNoteCardLinks(
   }
   return {
     before,
-    after: findDanglingNoteCardLinks(database, limit),
+    after: findDanglingNoteCardLinks(database, limit, scope),
     plan,
     clearedCards,
     clearedBullets,
