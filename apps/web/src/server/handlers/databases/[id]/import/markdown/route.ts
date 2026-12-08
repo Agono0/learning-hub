@@ -41,7 +41,7 @@ const schema = z
   .strict()
 
 export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const { files, fingerprint } = await readJson(req, schema, { maxBytes: MAX_MARKDOWN_BODY_BYTES })
   return databaseAction(() =>
