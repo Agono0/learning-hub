@@ -7,7 +7,7 @@
  *   leaves this route. The export is audited by the repo in the same call (AEX-003).
  * GET: the owner's list of past audit exports (who took the log out, when, which range).
  */
-import { utcOffsetValueSchema } from '@learning-hub/core/platform-api-envelope'
+import { UTC_OFFSET_MAX, UTC_OFFSET_MIN } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import {
   exportAuditLog,
@@ -32,7 +32,7 @@ const postSchema = z.object({
   actorId: z.string().trim().min(1).max(200),
   from: day,
   to: day,
-  utcOffsetMinutes: utcOffsetValueSchema.default(0),
+  utcOffsetMinutes: z.number().int().min(UTC_OFFSET_MIN).max(UTC_OFFSET_MAX).default(0),
   /** Present when the owner chose to encrypt; the dialog collected or generated it. */
   password: z.string().min(1).max(200).optional(),
 })

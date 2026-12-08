@@ -78,7 +78,13 @@ import { wasCapabilityChecked } from './key-scope-mark'
  * (negative east of UTC, e.g. -120 for UTC+2). Optional in bodies with 0 =
  * the UTC default; day-bucketing routes pass it straight to `dayKey`.
  */
-export const tzOffsetSchema = tzOffsetValueSchema.optional().default(TZ_OFFSET_DEFAULT)
+export const tzOffsetSchema = z
+  .number()
+  .int()
+  .min(TZ_OFFSET_MIN)
+  .max(TZ_OFFSET_MAX)
+  .optional()
+  .default(TZ_OFFSET_DEFAULT)
 
 /**
  * Read `tzOffset` from the query string of a GET request (same semantics as

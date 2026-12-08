@@ -9,7 +9,7 @@
  *
  * Access: requirePrincipal is the first call.
  */
-import { utcOffsetValueSchema } from '@learning-hub/core/platform-api-envelope'
+import { UTC_OFFSET_MAX, UTC_OFFSET_MIN } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import { planSetDue } from '@learning-hub/core/cards/schedule-actions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
@@ -22,7 +22,7 @@ export const access = { public: false, scope: 'actor', capability: 'study.state'
 const bodySchema = z
   .object({
     day: z.string().min(1).max(10),
-    offsetMinutes: utcOffsetValueSchema,
+    offsetMinutes: z.number().int().min(UTC_OFFSET_MIN).max(UTC_OFFSET_MAX),
     confirm: z.boolean().optional(),
   })
   .strict()

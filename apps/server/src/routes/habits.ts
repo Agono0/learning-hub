@@ -10,8 +10,9 @@
  */
 import { asc, eq } from 'drizzle-orm'
 import {
+  TZ_OFFSET_MAX,
+  TZ_OFFSET_MIN,
   tzOffsetQueryValueSchema,
-  tzOffsetValueSchema,
 } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -64,7 +65,7 @@ const checkinSchema = z.object({
     }, 'date must be a real calendar day')
     .optional(),
   note: z.string().max(500).optional(),
-  tzOffset: tzOffsetValueSchema.optional(),
+  tzOffset: z.number().int().min(TZ_OFFSET_MIN).max(TZ_OFFSET_MAX).optional(),
 })
 
 /** GET /habits/history?id=N — one habit's full check-in log. */

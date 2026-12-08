@@ -5,8 +5,9 @@
  */
 import { asc, eq } from 'drizzle-orm'
 import {
+  TZ_OFFSET_MAX,
+  TZ_OFFSET_MIN,
   tzOffsetQueryValueSchema,
-  tzOffsetValueSchema,
 } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -249,7 +250,7 @@ async function postDifficultyAudit(req: IncomingMessage, res: ServerResponse): P
     z.object({
       windowDays: z.number().int().min(1).max(28).default(7),
       minutesByTechnique: z.record(z.string(), z.number().min(0).max(10000)),
-      tzOffset: tzOffsetValueSchema.optional(),
+      tzOffset: z.number().int().min(TZ_OFFSET_MIN).max(TZ_OFFSET_MAX).optional(),
     }),
   )
   // Measured telemetry is always recomputed server-side.

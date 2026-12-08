@@ -12,7 +12,7 @@
  *        and returns the full integrated audit: dividend, fluency-illusion
  *        risk, spacing/interleaving verdicts, substitution plan, composite.
  */
-import { tzOffsetValueSchema } from '@learning-hub/core/platform-api-envelope'
+import { TZ_OFFSET_MAX, TZ_OFFSET_MIN } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import {
   auditDesirableDifficulty,
@@ -35,7 +35,7 @@ export const access = {
 
 const auditInputSchema = selfReportedBehaviorSchema.extend({
   /** Optional timezone offset (minutes) for day bucketing, as elsewhere */
-  tzOffset: tzOffsetValueSchema.optional(),
+  tzOffset: z.number().int().min(TZ_OFFSET_MIN).max(TZ_OFFSET_MAX).optional(),
 })
 
 /** How many days back the GET audit window looks. */

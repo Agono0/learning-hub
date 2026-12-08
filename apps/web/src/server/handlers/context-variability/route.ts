@@ -5,7 +5,7 @@
  * POST starts, ends or logs a session, and adds or archives a goal.
  * Cards, schedules and reviews are never changed here.
  */
-import { utcOffsetQueryValueSchema } from '@learning-hub/core/platform-api-envelope'
+import { UTC_OFFSET_MAX, UTC_OFFSET_MIN, utcOffsetQueryValueSchema } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
