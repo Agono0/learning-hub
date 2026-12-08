@@ -69,6 +69,9 @@ for (const s of list)
         misses: [...new Set(window.__misses)],
       }))
       const file = `${s.name}-${width}-${theme}.png`
+      // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+      // the font load is the right family at the wrong weight, which looks entirely right.
+      await page.evaluate(() => document.fonts.ready)
       await page.screenshot({ path: path.join(out, file), fullPage: true })
       report.push({ file, sideways: m.sw > m.cw, ...m, errors: errors.slice(0, 3) })
       await ctx.close()

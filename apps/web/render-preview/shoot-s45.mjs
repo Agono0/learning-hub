@@ -68,6 +68,9 @@ for (const route of routes)
             .slice(0, 120),
         }
       })
+      // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+      // the font load is the right family at the wrong weight, which looks entirely right.
+      await page.evaluate(() => document.fonts.ready)
       await page.screenshot({ path: path.join(out, fname), fullPage: true })
       report.push({
         route,

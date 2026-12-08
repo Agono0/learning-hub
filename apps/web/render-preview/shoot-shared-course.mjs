@@ -36,6 +36,9 @@ for (const lang of langs)
       )
       await p.waitForTimeout(700)
       const f = path.join(out, `shared-${state}-${lang}-${t}.png`)
+      // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+      // the font load is the right family at the wrong weight, which looks entirely right.
+      await p.evaluate(() => document.fonts.ready)
       await p.screenshot({ path: f, fullPage: true })
       console.log(f)
       await p.close()

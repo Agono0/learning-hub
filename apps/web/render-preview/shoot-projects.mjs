@@ -28,12 +28,18 @@ for (const lang of ['ar', 'en'])
         )
       const text1 = await p.evaluate(() => document.body.innerText)
       const empty = /No projects yet|لا مشاريع/.test(text1)
+      // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+      // the font load is the right family at the wrong weight, which looks entirely right.
+      await p.evaluate(() => document.fonts.ready)
       await p.screenshot({ path: `${out}/failed-${lang}-${w}-${theme}.png`, fullPage: true })
       const o1 = await over()
       const btn = p.getByRole('button', { name: /Try again|حاول مجددًا|إعادة المحاولة|مرة أخرى/ })
       const hasRetry = (await btn.count()) > 0
       if (hasRetry) await btn.first().click()
       await p.waitForTimeout(1500)
+      // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+      // the font load is the right family at the wrong weight, which looks entirely right.
+      await p.evaluate(() => document.fonts.ready)
       await p.screenshot({ path: `${out}/recovered-${lang}-${w}-${theme}.png`, fullPage: true })
       const o2 = await over()
       const text2 = await p.evaluate(() => document.body.innerText)

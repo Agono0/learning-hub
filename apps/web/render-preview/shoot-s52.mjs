@@ -28,6 +28,9 @@ for (const hud of huds)
             .slice(0, 3)
             .join(','),
         )
+        // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+        // the font load is the right family at the wrong weight, which looks entirely right.
+        await p.evaluate(() => document.fonts.ready)
         await p.screenshot({ path: `${out}/${hud}-${v}-${w}-${theme}.png`, fullPage: true })
         console.log(hud, v, w, theme, 'overflow', over, 'rawkeys', raw, errs.join(';'))
         await p.close()

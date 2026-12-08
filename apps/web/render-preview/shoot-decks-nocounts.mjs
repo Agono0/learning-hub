@@ -17,6 +17,9 @@ const seen = await page.evaluate(() => {
   const text = document.body.innerText
   return { hasSlashWithCountWord: /\/\s*(due|مستحقة)/.test(text), hasEnglishDue: /\bdue\b/.test(text) }
 })
+// Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+// the font load is the right family at the wrong weight, which looks entirely right.
+await page.evaluate(() => document.fonts.ready)
 await page.screenshot({ path: '/downloads/decks-list-ar-nocounts.png' })
 console.log(JSON.stringify(seen))
 await browser.close()

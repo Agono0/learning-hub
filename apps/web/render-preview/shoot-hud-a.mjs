@@ -25,6 +25,9 @@ for (const hud of huds)
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       const h = await p.evaluate(() => document.documentElement.scrollHeight)
+      // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+      // the font load is the right family at the wrong weight, which looks entirely right.
+      await p.evaluate(() => document.fonts.ready)
       await p.screenshot({
         path: `${out}/${hud}-${lang}-${w}-${theme}.png`,
         fullPage: true,
