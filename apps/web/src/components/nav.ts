@@ -188,6 +188,7 @@ export const NAV: NavGroup[] = [
         label: 'Hand marks',
         icon: PenTool,
         shortLabel: 'Marks',
+        ownerOnly: true,
       },
       { href: '/reading', label: 'Reading', icon: BookOpen },
       { href: '/bookmarks', label: 'Bookmarks', icon: BookOpen },
@@ -736,7 +737,13 @@ export const NAV: NavGroup[] = [
       { href: '/step-up', label: 'Proof of identity', icon: KeyRound },
       { href: '/file-quarantine', label: 'Held files', icon: FileWarning, ownerOnly: true },
       { href: '/settings', label: 'Settings', icon: Settings },
-      { href: '/settings/developer', label: 'Developer', icon: KeyRound },
+      // Owner-only, like the operator console above it: the panels behind these six screens ask
+      // routes that admit no member session at all (`handlers/workspaces`, `sync`,
+      // `telemetry/policy`, `vault/log-policy`, `vault/metadata-policy`), so an editor, a commenter
+      // and an admin seat all reach a refusal. A capability row in `NAV_DESTINATION_CAPABILITIES`
+      // is right once one of those routes grows `allowMember` and a workspace predicate; today the
+      // gate is ownership, and saying so is the only honest entry.
+      { href: '/settings/developer', label: 'Developer', icon: KeyRound, ownerOnly: true },
       { href: '/settings/platform-runtime', label: 'Platform runtime', icon: ServerCog },
       { href: '/settings/operator', label: 'Operator console', icon: ServerCog, ownerOnly: true },
       { href: '/settings/device', label: 'This device', icon: MonitorSmartphone },
@@ -750,7 +757,12 @@ export const NAV: NavGroup[] = [
       // beside Account, the screen that would send someone here.
       { href: '/settings/account-deletion', label: 'Delete account', icon: ShieldOff },
       { href: '/settings/browser', label: 'Browser support', icon: Globe },
-      { href: '/settings/compliance', label: 'Compliance checklist', icon: ShieldCheck },
+      {
+        href: '/settings/compliance',
+        label: 'Compliance checklist',
+        icon: ShieldCheck,
+        ownerOnly: true,
+      },
       // Audit #2751: the paired-devices screen had no nav entry.
       { href: '/settings/devices', label: 'Paired devices', icon: Smartphone },
       { href: '/settings/direction', label: 'Text direction', icon: Compass },
@@ -763,8 +775,8 @@ export const NAV: NavGroup[] = [
       // The sub-processor list is public to every member, and until this entry existed nothing
       // in the app linked to it, so the page was unreachable however finished it was.
       { href: '/settings/sub-processors', label: 'Sub-processors', icon: ServerCog },
-      { href: '/settings/log-redaction', label: 'Log contents', icon: ScrollText },
-      { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye },
+      { href: '/settings/log-redaction', label: 'Log contents', icon: ScrollText, ownerOnly: true },
+      { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye, ownerOnly: true },
       { href: '/settings/capture', label: 'Capture settings', icon: Inbox },
       // The widget creator: where a home-screen widget's rows, accent, theme and cadence are chosen.
       {
@@ -775,7 +787,7 @@ export const NAV: NavGroup[] = [
       },
       { href: '/settings/vault-erasure', label: 'Erase vault', icon: ShieldOff, ownerOnly: true },
       { href: '/settings/deletions', label: 'Deletions', icon: ScrollText },
-      { href: '/settings/telemetry', label: 'Telemetry', icon: Radio },
+      { href: '/settings/telemetry', label: 'Telemetry', icon: Radio, ownerOnly: true },
       { href: '/settings/support', label: 'Help and support', icon: LifeBuoy },
       // Audit #3121: the glossary was reachable only by URL; it is the reference that answers
       // the vocabulary the rest of these screens use.
