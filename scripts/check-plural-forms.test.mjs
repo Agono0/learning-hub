@@ -10,6 +10,7 @@ import {
   regressions,
   scanValue,
   scannedCount,
+  unclassifiedFindings,
 } from './plural-rules.mjs'
 
 const AR =
@@ -181,5 +182,28 @@ describe('locale parity', () => {
     )
     assert.equal(found.length, 1)
     assert.equal(found[0].arg, 'nights')
+  })
+})
+
+describe('a counted noun and the clause it lives in', () => {
+  // The window after a placeholder used to run across punctuation, so the next clause's verb was
+  // read as a noun: "It {outcome}. A feature shows {feature}" reported `shows`, and
+  // "{fsa}. Window controls overlay" reported `controls`. Both are verbs, not counts.
+  it('does not read the next sentence as a noun', () => {
+    const en = { k: 'It {outcome}. A network-only feature shows {feature}.' }
+    const ar = { k: '{outcome}. وتعرض الميزة {feature}.' }
+    assert.deepEqual(Object.keys(unclassifiedFindings(ar, en)), [])
+  })
+
+  it('does not read the next clause as a noun', () => {
+    const en = { k: 'The prompt {blocks}, and the app own affordance appears.' }
+    const ar = { k: 'والطلب {blocks}، ويظهر الزر.' }
+    assert.deepEqual(Object.keys(unclassifiedFindings(ar, en)), [])
+  })
+
+  it('still finds a counted noun in the same clause', () => {
+    const en = { k: 'It takes {min} more visits before the prompt.' }
+    const ar = { k: 'محتاج {min} زيارات.' }
+    assert.deepEqual(Object.keys(unclassifiedFindings(ar, en)), ['k'])
   })
 })

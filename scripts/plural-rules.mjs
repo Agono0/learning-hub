@@ -133,7 +133,12 @@ function pluralNounAfter(en, arg, words = 4) {
   let m
   while ((m = re.exec(en))) {
     const after = en.slice(m.index + m[0].length, m.index + m[0].length + 80)
-    const tokens = after.split(/[\s,;:.!?()]+/).filter(Boolean).slice(0, words)
+    // A counted noun agrees with the count inside its own clause. Reading past a comma, a full stop
+    // or a colon finds the next clause's verb instead: "It {outcome}. A feature shows {feature}"
+    // reported `shows` as a noun, and "{fsa}. Window controls overlay" reported `controls`. So the
+    // window stops at the first boundary, and only a word in the same clause can be the noun.
+    const clause = after.split(/[.,;:!?]/)[0]
+    const tokens = clause.split(/[\s()]+/).filter(Boolean).slice(0, words)
     for (const token of tokens) {
       if (!/^[A-Za-z][A-Za-z'-]*$/.test(token)) break
       if (token.includes('-')) continue
