@@ -18,6 +18,11 @@ permissions:
 
 env:
   BASELINE_SHA: 9f89e137ef
+  # This list is CLOSED. It holds commits that reached main before the trailer requirement reached
+  # the door that pushed them, and it exists so main can be green for a reason a reader can act on
+  # rather than red for one nobody can. It is not a place to park an unstamped commit: adding an
+  # entry means arguing against this sentence, not finding an empty slot.
+  KNOWN_BEFORE: "0aeb19e99eb68e200dc97eb10cd36871a61527ca f757a21c378f9c886030eb0641291457788c3e49"
 
 jobs:
   stamp:
@@ -49,6 +54,12 @@ jobs:
             [ -n "$landed_side" ] || missing="$missing Landed-Side"
             [ -n "$landed_pr" ] || missing="$missing Landed-PR"
             [ -n "$landed_head" ] || missing="$missing Landed-Head"
+            case " ${KNOWN_BEFORE} " in
+              *" ${sha} "*)
+                echo "known-before: ${sha} (${subject}) reached main before the trailer rule reached the door that pushed it; attested, not restamped"
+                continue
+                ;;
+            esac
             if [ -n "$missing" ]; then
               echo "::error::$sha ($subject) is on main without:$missing"
               unstamped="${unstamped} ${sha}"
