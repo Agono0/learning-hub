@@ -42,10 +42,6 @@
       "why": "gates a caller and then reads streaks, xpEvents without it; found by the first measured run of this gate, not adjudicated here. Fixing it means deciding what the read should be scoped to, which is a handler change of its own."
     },
     {
-      "file": "apps/web/src/server/handlers/tasks-schedule/route.ts",
-      "why": "gates a caller and then reads cards, userSettings without it; found by the first measured run of this gate, not adjudicated here. Fixing it means deciding what the read should be scoped to, which is a handler change of its own."
-    },
-    {
       "file": "apps/web/src/server/handlers/workload/route.ts",
       "why": "gates a caller and then reads cards, userSettings without it; found by the first measured run of this gate, not adjudicated here. Fixing it means deciding what the read should be scoped to, which is a handler change of its own."
     }

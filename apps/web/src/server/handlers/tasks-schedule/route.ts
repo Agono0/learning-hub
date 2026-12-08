@@ -42,6 +42,8 @@ import { and, eq, gte, lte } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
+import { writeScope } from '@/server/write-scope'
 import { z } from 'zod'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
@@ -70,7 +72,12 @@ function anchorDay(task: TaskRow, zone: string, dayStartHour: number): string | 
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // The cards this route counts belong to one workspace, and until now the query did not say so: the
+  // handler resolved the caller and then read every card in the install, so the study calendar of a
+  // seat in one workspace showed the due cards of another (#7802). A null scope matches the install's
+  // own rows, which is what a caller with no workspace is.
+  const scope = writeScope(principal)
   const q = readQuery(req, querySchema)
   const zone = resolveZone(q.zone)
   const dayStartHour = clampDayStartHour(q.dayStartHour ?? 0)
@@ -103,7 +110,14 @@ export const GET = withRoute(async (req: Request) => {
     const rows = db
       .select({ due: cards.due })
       .from(cards)
-      .where(and(eq(cards.suspended, false), gte(cards.due, rangeStart), lte(cards.due, rangeEnd)))
+      .where(
+        and(
+          eq(cards.suspended, false),
+          inCurriculumWorkspace(cards.workspaceId, scope.workspaceId),
+          gte(cards.due, rangeStart),
+          lte(cards.due, rangeEnd),
+        ),
+      )
       .all()
     dueAt = rows.map((r) => r.due)
   } catch {
@@ -125,6 +139,9 @@ export const GET = withRoute(async (req: Request) => {
 
   // Where the sessions that never happened could go next. The learner's study
   // hours are the budget; a plan is a proposal and this read writes nothing.
+  // One settings row per install: `user_settings.id` defaults to 'default' and the row carries no
+  // workspace column, so the study hours and review ceiling here are the install's, not a
+  // workspace's. That is the row the settings screens write, so reading it unscoped is correct.
   const settings = db.select().from(userSettings).limit(1).all()[0]
   const capacity = {
     hours: settings?.studyHours ?? DEFAULT_STUDY_CAPACITY.hours,
