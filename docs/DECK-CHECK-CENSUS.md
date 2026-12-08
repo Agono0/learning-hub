@@ -69,7 +69,7 @@ for the first and a 404 for the second would tell a stranger which ids are real.
 
 ## What is left, and the gate
 
-`apps/web/tests/deck-check-baseline.test.ts` scans every `route.ts` under
+`apps/web/tests/deck-check-scope.test.ts` scans every `route.ts` under
 `apps/web/src/server/handlers` for a body deck or card id and for the check, and fails when a
 handler that skips the check is not on its list. The list can only shrink: a row that stops being an
 offender fails the second test, and the third test names the open holes so the count cannot grow
@@ -108,7 +108,7 @@ this file is for; each fix is its own small PR with its own failing test.
 
 ## How to re-run the scans
 
-The check scan is the gate: `npx vitest run tests/deck-check-baseline.test.ts` from `apps/web`.
+The check scan is the gate: `npx vitest run tests/deck-check-scope.test.ts` from `apps/web`.
 
 The scoped-read scan is a source grep: a `select(` chain whose `where` mentions `workspaceId`, over
 `apps/web/src/server/handlers`, twelve sites, plus the scenes repo.
