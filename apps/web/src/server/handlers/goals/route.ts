@@ -33,7 +33,7 @@ const createGoalSchema = z.object({
 
 /** POST /api/goals — create a WOOP goal (validated: wish + if-then plan shape). */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createGoalSchema)
   const asString = (v?: string | null): string | null =>
     v !== undefined && v !== null && v.trim() !== '' ? v : null
@@ -61,7 +61,7 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
 
-  const created = createGoal({
+  const created = createGoal(writeScope(principal), {
     wish: wish.trim(),
     outcome,
     obstacle,

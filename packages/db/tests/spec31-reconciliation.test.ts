@@ -10,7 +10,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { initDb, setDb, type LearningHubDB } from '../src/index'
+import { initDb, setDb, type LearningHubDB, INSTALL_CONTENT_SCOPE } from '../src/index'
 import { commitments, forestPlots, ifthenPlans } from '../src/schema'
 import {
   adjudicateCommitments,
@@ -128,7 +128,7 @@ describe('commitment adjudication (ECO-1006)', () => {
 
 describe('goal reconciliation (ECO-1002, ECO-1003)', () => {
   it('creates the missing plan row and derives the free text from the rows', () => {
-    const goal = createGoal({
+    const goal = createGoal(INSTALL_CONTENT_SCOPE, {
       wish: 'Read more',
       ifCondition: 'it is 9pm and I am on the couch',
       thenAction: 'I will read two pages',
@@ -164,7 +164,7 @@ describe('goal reconciliation (ECO-1002, ECO-1003)', () => {
   })
 
   it('derives progress from the plan set and status from progress', () => {
-    const goal = createGoal({
+    const goal = createGoal(INSTALL_CONTENT_SCOPE, {
       wish: 'Ship the feature',
       ifCondition: 'the build is red',
       thenAction: 'I will read the first failing test',
@@ -183,14 +183,14 @@ describe('goal reconciliation (ECO-1002, ECO-1003)', () => {
   })
 
   it('marks a goal missed when its due date passed under 100 percent', () => {
-    const goal = createGoal({ wish: 'Learn the guitar', dueDate: '2026-01-01' })
+    const goal = createGoal(INSTALL_CONTENT_SCOPE, { wish: 'Learn the guitar', dueDate: '2026-01-01' })
     const result = reconcileGoal(goal.id, { now: new Date('2026-05-06T10:00:00Z') })!
     expect(result.progressPct).toBe(0)
     expect(result.status).toBe('missed')
   })
 
   it('keeps a free-text-only plan instead of erasing it', () => {
-    const goal = createGoal({ wish: 'Walk daily', ifThenPlan: 'If I wake up, then I will walk' })
+    const goal = createGoal(INSTALL_CONTENT_SCOPE, { wish: 'Walk daily', ifThenPlan: 'If I wake up, then I will walk' })
     const result = reconcileGoal(goal.id)!
     expect(result.plans).toBe(0)
     expect(result.planText).toBe('If I wake up, then I will walk')

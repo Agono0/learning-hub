@@ -40,7 +40,7 @@ describe('ideas/[id] DELETE', () => {
   })
 
   it('deletes an existing idea and returns ok, then 404s on a repeat', async () => {
-    const idea = db.createIdea({ title: 'delete me' })
+    const idea = db.createIdea(db.INSTALL_CONTENT_SCOPE, { title: 'delete me' })
     const res = await del(String(idea.id))
     expect(res.status).toBe(200)
     const body = (await res.json()) as { ok?: boolean }
@@ -54,7 +54,7 @@ describe('ideas/[id] DELETE', () => {
 
 describe('ideas list pagination (IDE-114 rule 1)', () => {
   it('pages with limit and offset and reports the full total', async () => {
-    for (const title of ['page one', 'page two', 'page three']) db.createIdea({ title })
+    for (const title of ['page one', 'page two', 'page three']) db.createIdea(db.INSTALL_CONTENT_SCOPE, { title })
 
     const first = await listHandler.GET(new Request('http://localhost/api/ideas?limit=2'))
     expect(first.status).toBe(200)
@@ -118,9 +118,9 @@ describe('ideas create limits match the headless server (IDE-114 rule 3)', () =>
 
 describe('ideas resurface route (IDE-110)', () => {
   it('returns only stale non-project ideas, most decayed first', async () => {
-    const old = db.createIdea({ title: 'old seed' })
-    const fresh = db.createIdea({ title: 'fresh seed' })
-    const promoted = db.createIdea({ title: 'promoted idea' })
+    const old = db.createIdea(db.INSTALL_CONTENT_SCOPE, { title: 'old seed' })
+    const fresh = db.createIdea(db.INSTALL_CONTENT_SCOPE, { title: 'fresh seed' })
+    const promoted = db.createIdea(db.INSTALL_CONTENT_SCOPE, { title: 'promoted idea' })
     const sixtyDaysAgo = new Date(Date.now() - 60 * 86_400_000).toISOString()
     const dbc = db.getDb()
     dbc

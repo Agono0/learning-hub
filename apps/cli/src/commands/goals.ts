@@ -23,6 +23,7 @@ import {
 } from '@learning-hub/db/repos/goals'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'
+import { INSTALL_CONTENT_SCOPE } from '@learning-hub/db/repos/content-scope'
 
 function parseFlag(args: string[], flag: string): string | undefined {
   const idx = args.indexOf(flag)
@@ -60,7 +61,7 @@ function createGoalCommand(args: string[]): void {
     process.exitCode = 1
     return
   }
-  const goal = createGoal({
+  const goal = createGoal(INSTALL_CONTENT_SCOPE, {
     wish,
     outcome: parseFlag(args, '--outcome'),
     obstacle: parseFlag(args, '--obstacle'),

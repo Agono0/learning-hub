@@ -5,7 +5,7 @@
  */
 import { rowLimit } from '../limits'
 import { and, desc, eq } from 'drizzle-orm'
-import { inReadScope, type ContentScope } from './content-scope'
+import { inReadScope, requireContentScope, type ContentScope } from './content-scope'
 import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../client'
 import { goals, goalsQuotes, ifthenPlans } from '../schema'
@@ -97,11 +97,17 @@ export function getGoal(id: number, opts: { db?: LearningHubDB } = {}): GoalRow 
 /**
  * Insert a new WOOP goal.
  */
-export function createGoal(input: CreateGoalInput, opts: { db?: LearningHubDB } = {}): GoalRow {
+export function createGoal(
+  scope: ContentScope,
+  input: CreateGoalInput,
+  opts: { db?: LearningHubDB } = {},
+): GoalRow {
+  const workspaceId = requireContentScope(scope, 'createGoal')
   const db = opts.db ?? getDb()
   const [created] = db
     .insert(goals)
     .values({
+      workspaceId,
       wish: input.wish.trim(),
       outcome: input.outcome ?? null,
       obstacle: input.obstacle ?? null,

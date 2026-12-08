@@ -28,6 +28,7 @@ import {
   updateQuote,
   xpEvents,
   type LearningHubDB,
+  INSTALL_CONTENT_SCOPE,
 } from '../src/index'
 
 let testDb: LearningHubDB
@@ -110,7 +111,7 @@ describe('Quotes repository (Batch B5)', () => {
 
 describe('Ideas repository (Batch B5)', () => {
   it('creates, lists, links, details, and deletes ideas with cascade', () => {
-    const parentA = createIdea(
+    const parentA = createIdea(INSTALL_CONTENT_SCOPE,
       {
         title: 'Spaced Repetition in VR',
         content: 'Immersion memory palaces using WebXR',
@@ -119,7 +120,7 @@ describe('Ideas repository (Batch B5)', () => {
       { db: testDb },
     )
 
-    const parentB = createIdea(
+    const parentB = createIdea(INSTALL_CONTENT_SCOPE,
       {
         title: 'FSRS-6 Scheduling Engine',
         content: 'Free Spaced Repetition Scheduler algorithm',
@@ -167,7 +168,7 @@ describe('Ideas repository (Batch B5)', () => {
   })
 
   it('updates ideas with resurfacing and promotes to projects', () => {
-    const idea = createIdea({ title: 'Build a distributed raft cluster' }, { db: testDb })
+    const idea = createIdea(INSTALL_CONTENT_SCOPE, { title: 'Build a distributed raft cluster' }, { db: testDb })
 
     const updated = updateIdea(
       idea.id,
@@ -197,7 +198,7 @@ describe('Ideas repository (Batch B5)', () => {
   })
 
   it('promoting an already-promoted idea creates no second project', () => {
-    const idea = createIdea({ title: 'Ship the beta' }, { db: testDb })
+    const idea = createIdea(INSTALL_CONTENT_SCOPE, { title: 'Ship the beta' }, { db: testDb })
 
     const first = updateIdea(idea.id, { promote: true }, { db: testDb })
     expect(first.project).toBeDefined()
@@ -211,8 +212,8 @@ describe('Ideas repository (Batch B5)', () => {
   })
 
   it('evolves two parent ideas into a hybrid offspring with parent-of links and XP', () => {
-    const a = createIdea({ title: 'Knowledge Graph Visualization' }, { db: testDb })
-    const b = createIdea({ title: 'Adaptive Audio Ambience' }, { db: testDb })
+    const a = createIdea(INSTALL_CONTENT_SCOPE, { title: 'Knowledge Graph Visualization' }, { db: testDb })
+    const b = createIdea(INSTALL_CONTENT_SCOPE, { title: 'Adaptive Audio Ambience' }, { db: testDb })
 
     const hybrid = createHybridIdea(
       {
