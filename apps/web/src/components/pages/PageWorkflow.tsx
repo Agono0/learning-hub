@@ -50,7 +50,7 @@ interface WorkflowData {
 const CHIP: Record<StatusColor, string> = {
   neutral:
     'border-neutral-300 bg-neutral-100 text-neutral-700 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-200',
-  sky: 'border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-700 dark:bg-sky-950 dark:text-sky-200',
+ sky: 'border-sky-300 bg-sky-50 text-status-info-text dark:border-sky-700 dark:bg-sky-950',
   amber:
     'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200',
   emerald:

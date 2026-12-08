@@ -31,7 +31,7 @@ const MATURITY_CONFIG: Record<
   },
   perturbation_analyst: {
     label: 's57.modelinquiryhud.05',
-    tone: 'bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/30',
+ tone: 'bg-sky-500/10 text-status-info-text border-sky-500/30',
     description: 's57.modelinquiryhud.06',
   },
   gedanken_theorist: {

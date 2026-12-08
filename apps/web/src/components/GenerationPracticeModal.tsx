@@ -452,7 +452,7 @@ export function GenerationPracticeModal({
 
                 {/* Masked display for Tier 1 Stem Completion */}
                 {ladder.tier === 'stem_completion' && ladder.maskedTarget && (
-                  <div className="p-3.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900/40 text-sm font-mono text-sky-900 dark:text-status-info-text leading-relaxed select-all">
+ <div className="p-3.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900/40 text-sm font-mono text-status-info-text leading-relaxed select-all">
                     {ladder.maskedTarget}
                   </div>
                 )}

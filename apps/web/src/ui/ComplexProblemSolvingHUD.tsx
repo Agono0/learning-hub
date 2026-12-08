@@ -54,7 +54,7 @@ const CONTROL_TIER_CONFIG: Record<CognitiveControlTier, { tone: string }> = {
     tone: 'bg-amber-500/10 text-status-warning-text dark:text-amber-400 border-amber-500/30',
   },
   strategic_coordinator: {
-    tone: 'bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/30',
+ tone: 'bg-sky-500/10 text-status-info-text border-sky-500/30',
   },
   systems_governor: {
     tone: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30',

@@ -243,7 +243,7 @@ export function CognitiveFlexibilityStudio({
                 }}
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                   isSelected
-                    ? 'border border-sky-600/50 bg-sky-500/10 text-sky-800'
+ ? 'border border-sky-600/50 bg-sky-500/10 text-status-info-text'
                     : 'border border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 text-tertiary hover:text-neutral-900 dark:hover:text-slate-200'
                 }`}
               >
@@ -469,7 +469,7 @@ export function CognitiveFlexibilityStudio({
                     </h3>
 
                     {/* Active Lens Interpretation Context */}
-                    <div className="rounded-lg border border-sky-500/20 bg-sky-50 dark:bg-sky-950/20 p-3 text-xs text-sky-800 dark:text-sky-200 leading-relaxed">
+ <div className="rounded-lg border border-sky-500/20 bg-sky-50 dark:bg-sky-950/20 p-3 text-xs text-status-info-text leading-relaxed">
                       <strong className="text-status-info-text">
                         {t('s4m.cognitiveflexibility.systemicLensAngle')} ({activeLens}):
                       </strong>{' '}
