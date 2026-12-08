@@ -11,10 +11,10 @@
     "Duplicate exports": 46,
     "Referenced optional peerDependencies": 1,
     "Unlisted dependencies": 1,
-    "Unused dependencies": 9,
+    "Unused dependencies": 7,
     "Unused exported types": 442,
     "Unused exports": 1504,
-    "Unused files": 79
+    "Unused files": 61
   },
   "ceilingRule": "A ceiling only ever moves down, and it sits at what the tree counts: if it is above the count it is not a ceiling. Raising one needs the reason recorded in the same commit.",
   "what": {
