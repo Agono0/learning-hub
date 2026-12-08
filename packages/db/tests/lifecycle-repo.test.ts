@@ -70,7 +70,7 @@ describe('the lifecycle repo', () => {
     if (!retired.ok) return
     expect(retired.lifecycle.retiredAt).toBe(now)
     expect(retired.lifecycle.retiredReason).toBe('replaced')
-    expect(life.discoverableCourses(trackId)).toEqual([])
+    expect(life.discoverableCourses({ workspaceId: null }, trackId)).toEqual([])
     expect(life.lifecycleOf(courseId)!.retiredAt).toBe(now)
   })
 
@@ -118,7 +118,9 @@ describe('the lifecycle repo', () => {
   it('un-retires and restores discovery and enrolment', () => {
     const back = life.unretireCourse(courseId)
     expect(back.ok).toBe(true)
-    expect(life.discoverableCourses(trackId).map((course) => course.id)).toContain(courseId)
+    expect(
+      life.discoverableCourses({ workspaceId: null }, trackId).map((course) => course.id),
+    ).toContain(courseId)
     expect(life.unretireCourse(courseId)).toMatchObject({ ok: false, code: 'not_retired' })
   })
 })
@@ -126,7 +128,7 @@ describe('the lifecycle repo', () => {
 describe('slugs and imports on the database', () => {
   it('keeps a retired slug held and names the holder on a collision', () => {
     expect(life.lifecycleOf(courseId)).not.toBeNull()
-    const holders = life.slugHolders()
+    const holders = life.slugHolders({ workspaceId: null })
     expect(holders.some((holder) => holder.slug === 'drawing')).toBe(true)
     const taken = life.changeSlug(courseId, 'drawing-2')
     expect(taken).toMatchObject({ ok: false, code: 'slug_taken', holderTitle: 'Drawing (copy)' })
@@ -135,8 +137,11 @@ describe('slugs and imports on the database', () => {
   })
 
   it('updates the course an import matches rather than creating a second one', () => {
-    expect(life.importTargetFor('drawing-main')).toEqual({ action: 'update', courseId })
-    expect(life.importTargetFor('never-used')).toEqual({ action: 'create' })
+    expect(life.importTargetFor('drawing-main', { workspaceId: null })).toEqual({
+      action: 'update',
+      courseId,
+    })
+    expect(life.importTargetFor('never-used', { workspaceId: null })).toEqual({ action: 'create' })
   })
 })
 
@@ -162,7 +167,7 @@ describe('the copy deck', () => {
 
 describe('retirement effects on the database', () => {
   it("lists a teacher's courses grouped by state with honest counts", () => {
-    const rows = life.teacherCourseList()
+    const rows = life.teacherCourseList({ workspaceId: null })
     const retired = rows.find((row) => row.courseId === String(courseId))!
     expect(['draft', 'active', 'retired']).toContain(retired.state)
     expect(retired.copies).toBeGreaterThanOrEqual(1)
@@ -201,7 +206,7 @@ describe('slugHolders, the caller-less read', () => {
         ownerActorId: 'acct-someone-else',
       })
       .run()
-    const holders = life.slugHolders()
+    const holders = life.slugHolders({ workspaceId: null })
     const withSlugs = db
       .select()
       .from(schema.courses)
