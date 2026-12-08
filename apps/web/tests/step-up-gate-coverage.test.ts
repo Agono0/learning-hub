@@ -27,8 +27,15 @@ const ROOTS = [
   join(here, '..', 'app', 'api'),
 ]
 
-/** Calls that ask for a proof before the work happens. */
-const GATE_CALLS = ['requireMoneyProof(', 'moneyProofState(', 'stepUpDecision(']
+/**
+ * Calls that ask for a proof before the work happens.
+ *
+ * One name, because it is the one the tree has (#7022): `requireMoneyProof(` and `moneyProofState(`
+ * were listed here and appear nowhere in `apps` or `packages`, so two thirds of this vocabulary
+ * could not match anything a handler writes. The test below keeps the list from rotting the same way
+ * again - a rename has to fail here rather than silently disarm the third test.
+ */
+const GATE_CALLS = ['stepUpDecision(']
 
 interface Source {
   /** Path relative to the web app, so a failure names the file a reader can open. */
@@ -86,6 +93,21 @@ describe('PRM-351 every step-up action has a gate or a stated reason it has none
 
   it('reads the tree it is checking', () => {
     expect(SOURCES.length).toBeGreaterThan(1000)
+  })
+
+  it('names only gate calls the tree actually has', () => {
+    // The gate lives in core, which the handler scan does not cover, so this reads its definition
+    // directly. A renamed or deleted gate has to fail this line instead of leaving GATE_CALLS full
+    // of strings no handler can ever match (#7022).
+    const stepUp = readFileSync(
+      join(here, '..', '..', '..', 'packages', 'core', 'src', 'auth', 'step-up.ts'),
+      'utf8',
+    )
+    for (const call of GATE_CALLS) {
+      expect(stepUp, `${call} is not a call this tree defines`).toContain(
+        `export function ${call.replace('(', '')}`,
+      )
+    }
   })
 
   it('finds a gate that names the action, for every action that has one', () => {
