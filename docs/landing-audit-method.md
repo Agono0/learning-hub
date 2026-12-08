@@ -108,3 +108,55 @@ almost never accounting drift.
 Only the mismatches, each with the pull request number, the landed sha, and claimed versus landed
 file count and line totals - plus one count of clean landings. A list of every good landing buries
 the one that went wrong.
+
+## After the push: the ancestry check, whatever the exit message said
+
+`scripts/land.mjs` pushes the squash commit to `main` and only then comments and closes the pull
+request. The commit reaches `main` before either of those steps, so a failure after the push
+(`fetch failed`, a 502 from the API, a killed process) reports a landing that happened as a landing
+that did not. A lane that believes it re-lands work that is already on main, and the pull request
+stays open with its content on main, which is a trap for the next lane that picks it up.
+
+So the exit message is not the result. This is:
+
+```bash
+git fetch origin main
+git merge-base --is-ancestor <sha> origin/main && echo landed
+```
+
+Run it after every `land.mjs` run, whatever it printed, including a run that looks like it failed.
+If the sha is an ancestor of a freshly fetched `origin/main`, the landing succeeded: post
+`ahmed: landed <sha>` on the pull request and close it yourself. Do not run the lander again.
+
+The sha to test is the one the lander printed, never your branch head. The lander squashes, so the
+commit on main is a new object with the same tree: `git merge-base --is-ancestor <branch head>
+origin/main` returns false for every landing that succeeded, and a lane that tests its head reads a
+successful landing as a failure. If the run was killed before it printed anything, find the commit by
+its subject instead: `git log origin/main --oneline --grep='(<pull request number>)'`.
+
+Two landings on 2026-12-07 show both halves. #6276 landed as `a21e67f5d` and its post-merge step
+died with `fetch failed`, so it stayed open with its file byte-identical to main until the ancestry
+check closed it. #6330 landed as `cb3c5d99d` and its own post-merge step died on a `ReferenceError`
+in the patch it was landing, which is the same gap from the other side: the code that reports the
+result was the code under test.
+
+### Fetch before every run, not just after
+
+A lander read before `git fetch` is a lander that does not know main moved. `77791b084` landed red
+that way: the run gated a tree against a stale base, passed, and the post-landing checks it skipped
+were the ones that would have caught the manifest it did not regenerate. `land.mjs` refuses on a
+moved `origin/main` now, but the refusal is only as good as the fetch that preceded it.
+
+### A pull request that is open with its content on main
+
+Before working an open pull request, check whether main already carries it:
+
+```bash
+git fetch origin <branch>
+git diff --quiet origin/<branch> origin/main -- <the files the pull request changes> && echo already-on-main
+```
+
+Empty output means main holds the branch's version of every file it touches. The pull request is
+then either landed (its number appears in a commit subject on main: `git log origin/main --grep='(N)'`)
+or superseded by another lane's copy of the same fix. Close it with the evidence either way; do not
+land a second copy and do not leave it open for someone else to work.
