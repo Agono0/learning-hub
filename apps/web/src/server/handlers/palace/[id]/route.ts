@@ -8,7 +8,7 @@ import { z } from 'zod'
 import { deletePalace, getPalaceWithItems, updatePalace } from '@learning-hub/db/repos/memory'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireRowInCallerWorkspace } from '@/server/row-workspace'
+import { requireRowInCallerScope } from '@/server/row-workspace'
 
 export const access = {
   public: false,
@@ -43,7 +43,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   const palaceId = Number(id)
   const result = getPalaceWithItems(palaceId)
   if (!result) return Response.json({ error: 'not found' }, { status: 404 })
-  requireRowInCallerWorkspace(result.palace.workspaceId, principal.workspaceId)
+  requireRowInCallerScope(result.palace.workspaceId, principal)
   return Response.json(result)
 })
 
@@ -53,7 +53,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   const palaceId = parseId(id)
   const existing = getPalaceWithItems(palaceId)
   if (!existing) return Response.json({ error: 'not found' }, { status: 404 })
-  requireRowInCallerWorkspace(existing.palace.workspaceId, principal.workspaceId)
+  requireRowInCallerScope(existing.palace.workspaceId, principal)
   const body = await readJson(req, patchPalaceSchema)
   const result = updatePalace(palaceId, body)
   if (!result) return Response.json({ error: 'not found' }, { status: 404 })
@@ -66,7 +66,7 @@ export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id
   const palaceId = parseId(id)
   const existing = getPalaceWithItems(palaceId)
   if (!existing) return Response.json({ error: 'not found' }, { status: 404 })
-  requireRowInCallerWorkspace(existing.palace.workspaceId, principal.workspaceId)
+  requireRowInCallerScope(existing.palace.workspaceId, principal)
   deletePalace(palaceId)
   return Response.json({ ok: true })
 })

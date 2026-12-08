@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { deleteHabit, getHabit, updateHabit } from '@learning-hub/db/repos/habits'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireRowInCallerWorkspace } from '@/server/row-workspace'
+import { requireRowInCallerScope } from '@/server/row-workspace'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
 export const access = { public: false, scope: 'actor', capability: 'habits.write' } as const
@@ -29,7 +29,7 @@ export const PATCH = withRoute(async (req: Request, { params }: Params) => {
   if (!Number.isInteger(habitId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const existing = getHabit(habitId)
   if (!existing) return Response.json({ error: 'Habit not found' }, { status: 404 })
-  requireRowInCallerWorkspace(existing.workspaceId, principal.workspaceId)
+  requireRowInCallerScope(existing.workspaceId, principal)
 
   const body = await readJson(req, patchHabitSchema)
   // present-and-empty clears the field (→ null); absent keeps the stored value
@@ -61,7 +61,7 @@ export const DELETE = withRoute(async (req: Request, { params }: Params) => {
   const habitId = Number.parseInt(id, 10)
   if (!Number.isInteger(habitId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const existing = getHabit(habitId)
-  if (existing) requireRowInCallerWorkspace(existing.workspaceId, principal.workspaceId)
+  if (existing) requireRowInCallerScope(existing.workspaceId, principal)
   const res = deleteHabit(habitId)
   return Response.json(res)
 })

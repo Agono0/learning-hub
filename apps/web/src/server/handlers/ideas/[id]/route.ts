@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { deleteIdea, getIdeaDetail, updateIdea } from '@learning-hub/db/repos/ideas'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireRowInCallerWorkspace } from '@/server/row-workspace'
+import { requireRowInCallerScope } from '@/server/row-workspace'
 
 export const access = {
   public: false,
@@ -29,7 +29,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   const ideaId = Number(id)
   const detail = getIdeaDetail(ideaId)
   if (!detail) return Response.json({ error: 'not found' }, { status: 404 })
-  requireRowInCallerWorkspace(detail.idea.workspaceId, principal.workspaceId)
+  requireRowInCallerScope(detail.idea.workspaceId, principal)
   return Response.json(detail)
 })
 
@@ -41,7 +41,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 
   const existing = getIdeaDetail(ideaId)
   if (!existing) return Response.json({ error: 'not found' }, { status: 404 })
-  requireRowInCallerWorkspace(existing.idea.workspaceId, principal.workspaceId)
+  requireRowInCallerScope(existing.idea.workspaceId, principal)
   const result = updateIdea(ideaId, body)
   if (!result.idea) return Response.json({ error: 'not found' }, { status: 404 })
   return Response.json({ ok: true, idea: result.idea, project: result.project })
@@ -54,7 +54,7 @@ export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id
   // Honest result: 404 when nothing was deleted (headless server parity).
   const existing = getIdeaDetail(ideaId)
   if (!existing) return Response.json({ error: 'not found' }, { status: 404 })
-  requireRowInCallerWorkspace(existing.idea.workspaceId, principal.workspaceId)
+  requireRowInCallerScope(existing.idea.workspaceId, principal)
   const ok = deleteIdea(ideaId)
   if (!ok) return Response.json({ error: 'not found' }, { status: 404 })
   return Response.json({ ok: true })

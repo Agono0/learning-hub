@@ -12,6 +12,7 @@ import { db } from '@learning-hub/db/client'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { ApiError } from '@/lib/api'
 import { requireSeat, requireWorkspaceMember, type Principal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 /**
  * The decks that belong to the caller's workspace, for a lookup by name or for "the first deck".
@@ -61,6 +62,12 @@ export function requireDeckRowInCallerWorkspace(
   principal: Principal,
   workspaceId: string | null,
 ): void {
+  // The null arm keeps asking the PIN, because its question is different: a caller whose session or
+  // key names a workspace must not reach install-level content. The set arm asks the scope the write
+  // would use, because that is what puts a workspace on a deck: an owner who created a workspace
+  // holds a seat in it while their session is not pinned to it, and comparing against the pin
+  // refused them their own workspace's decks (#7089).
+  const caller = writeScope(principal).workspaceId
   if (workspaceId === null) {
     if (principal.workspaceId !== null)
       throw new ApiError(
@@ -74,7 +81,7 @@ export function requireDeckRowInCallerWorkspace(
   // The route answers `deck_not_in_workspace` for a deck in another workspace, which is the
   // contract `tests/deck-scope-api.test.ts` pins for the whole deck family. Answering `wrong_workspace`
   // here would make reset-settings the one deck route with a different refusal for the same fact.
-  if (workspaceId !== principal.workspaceId)
+  if (workspaceId !== caller)
     throw new ApiError(403, 'That deck is not in this workspace', undefined, 'deck_not_in_workspace')
   requireSeat(principal, workspaceId)
 }

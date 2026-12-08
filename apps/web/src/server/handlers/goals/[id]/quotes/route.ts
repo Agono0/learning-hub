@@ -3,7 +3,7 @@ import { getGoal, linkGoalQuote, unlinkGoalQuote } from '@learning-hub/db/repos/
 import { getQuote, listQuotesForGoal } from '@learning-hub/db/repos/quotes'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, type Principal } from '@/lib/auth'
-import { requireRowInCallerWorkspace } from '@/server/row-workspace'
+import { requireRowInCallerScope } from '@/server/row-workspace'
 
 export const access = {
   public: false,
@@ -21,7 +21,7 @@ async function goalId(params: Params['params'], principal: Principal): Promise<n
   if (!Number.isInteger(n) || n < 1) throw new ApiError(400, 'Invalid id')
   const goal = getGoal(n)
   if (!goal) throw new ApiError(404, 'Goal not found')
-  requireRowInCallerWorkspace(goal.workspaceId, principal.workspaceId)
+  requireRowInCallerScope(goal.workspaceId, principal)
   return n
 }
 
@@ -39,7 +39,7 @@ export const POST = withRoute(async (req: Request, { params }: Params) => {
   const body = await readJson(req, pinSchema)
   const quote = getQuote(body.quoteId)
   if (!quote) throw new ApiError(404, 'Quote not found')
-  requireRowInCallerWorkspace(quote.workspaceId, principal.workspaceId)
+  requireRowInCallerScope(quote.workspaceId, principal)
   linkGoalQuote(id, body.quoteId)
   return Response.json({ quotes: listQuotesForGoal(id) }, { status: 201 })
 })
