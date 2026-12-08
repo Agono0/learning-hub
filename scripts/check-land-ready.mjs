@@ -615,7 +615,7 @@ function checkGenerators() {
       const loadFailure =
         result.status === 2 ||
         Boolean(result.signal) ||
-        /^(?:ERR_[A-Z_]+|Cannot find (?:module|package)|SyntaxError|TypeError|ReferenceError)\b|^\s+at\s/m.test(
+        /^(?:ERR_[A-Z_]+|Cannot find (?:module|package)|SyntaxError|TypeError|ReferenceError)\b|^node:internal|^\s+at\s/m.test(
           output,
         )
       if (loadFailure && existsSync(tsxBinary)) {
@@ -689,7 +689,13 @@ function checkGenerators() {
     )
   }
   lines.push(
-    `generated artifacts: ${failures.length > before ? 'FAIL' : 'ok'} (${ran} generator(s) checked)`,
+    // A skip and a pass must not share a sentence. A landing where six of the generators never ran
+    // printed `ok (0 generator(s) checked)` and read as a measurement of every artefact (#8402).
+    `generated artifacts: ${
+      failures.length > before ? 'FAIL' : generators.length > ran ? 'INCOMPLETE' : 'ok'
+    } (${ran} of ${generators.length} generator(s) ran${
+      generators.length > ran ? `, ${generators.length - ran} could not run` : ''
+    })`,
   )
 }
 
