@@ -18,16 +18,24 @@ import {
 } from '@learning-hub/core/courses'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../../_shared'
-import { requirePrincipal } from '@/lib/auth'
+import { classroomStaff } from '@/server/classroom'
 
 const bodySchema = z.object({
   markdown: z.string().min(1).max(200_000),
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
   const id = await routeId(ctx)
-  const overview = id ? getCourseOverview(id, principal.actorId) : null
+  if (!id) return notFound('course')
+  // Who may preview an outline against a course is that course's teaching roster, through `classroomStaff`:
+  // the same predicate every course-scoped staff route already uses, so there is one answer to
+  // "who teaches this course" rather than a second one written here. The route asked
+  // `content.read` with no member door before this, so a member session was refused as an
+  // owner-only route before the capability was read (#5163), and a rostered co-teacher was
+  // refused the course they teach. `post` is the authoring power: a co-teacher holds it and an
+  // assistant does not.
+  const { actor } = await classroomStaff(req, id, 'post')
+  const overview = getCourseOverview(id, actor.actorId)
   if (!overview) return notFound('course')
   const { markdown } = await readJson(req, bodySchema)
 
