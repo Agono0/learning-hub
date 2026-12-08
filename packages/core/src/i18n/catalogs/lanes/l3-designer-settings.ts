@@ -9,9 +9,6 @@ export const en: Record<string, string> = {
     'Which keyboard a number field opens. The decimal pad has a separator key for numbers with a fraction.',
   'settings.appearance.numericKeypad.option.numeric': 'Whole numbers',
   'settings.appearance.numericKeypad.option.decimal': 'With decimals',
-  'settings.appearance.keepScreenOn.label': 'Keep the screen on while reading',
-  'settings.appearance.keepScreenOn.description':
-    'The screen does not sleep while a text is open, so a long page does not dim mid-sentence.',
   'settings.appearance.imageDimming.label': 'Dim images in dark mode',
   'settings.appearance.imageDimming.description':
     'A bright photo on a dark page is hard on the eyes. This turns the images down in dark mode only.',
