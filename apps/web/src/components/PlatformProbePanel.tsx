@@ -161,22 +161,18 @@ function Field({
   )
 }
 
-/**
- * The two codes a give-up carries. They reach the sentence as words, not as the code itself
- * (#3454): the sentence around them is already localized, so a raw code in it is the only
- * English left in that row.
- */
-const GIVE_UP_REASON: Record<string, string> = {
-  'not-retryable': 's4.el.platformServer.reason.not-retryable',
-  'attempts-exhausted': 's4.el.platformServer.reason.attempts-exhausted',
-}
-
 export function PlatformProbePanel() {
   const { t } = useAppTranslator()
-  const giveUpReason = (raw: string): string => {
-    const key = GIVE_UP_REASON[raw]
-    return key ? t(key) : raw
-  }
+  // Two literal calls on purpose (#3454). A `Record<code, key>` lookup is invisible to
+  // `scripts/gen-surface-catalogs.mjs`, which reads literal keys and template stems only, so this
+  // surface's subset would not carry the words and the row would paint the dotted key.
+  // `scripts/check-i18n-dynamic-keys.mjs` ratchets that class, so it is not one to add to.
+  const giveUpReason = (raw: string): string =>
+    raw === 'not-retryable'
+      ? t('s4.el.platformServer.reason.not-retryable')
+      : raw === 'attempts-exhausted'
+        ? t('s4.el.platformServer.reason.attempts-exhausted')
+        : raw
   const [path, setPath] = useState('/api/platform/server-surface')
   const [method, setMethod] = useState('GET')
   const [status, setStatus] = useState('503')
