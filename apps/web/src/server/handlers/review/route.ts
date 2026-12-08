@@ -65,6 +65,7 @@ import { CARD_NEW, newCardsAllowed, planReviewCap } from '@learning-hub/core/dec
 import { readJson, withRoute } from '@/lib/api'
 import { intervalRecord } from '@/lib/interval-label'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardInWorkspace } from '@/server/deck-scope'
 import { ensureEnginesLoaded } from '@/server/engine'
 import { parseCardIds } from './card-ids'
 import { isCorrectGrade } from '@learning-hub/core/grades'
@@ -428,9 +429,11 @@ export const POST = withRoute(async (req: Request) => {
   // is owner-only today, like its own GET above. Widening who may grade is a different change with
   // its own question (which learner a member's grade belongs to), so this gate keeps the caller set
   // exactly as it is and only narrows what a key can reach.
-  requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   ensureEnginesLoaded()
   const body = await readJson(req, reviewBodySchema)
+  // A grade is written against a card the caller can reach, or it is not written (#2421).
+  requireCardInWorkspace(body.cardId, principal.workspaceId)
   const payload: ReviewPayload = {
     cardId: body.cardId,
     grade: body.grade,

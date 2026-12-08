@@ -12,6 +12,7 @@ import { useQuery } from '@tanstack/react-query'
 import { altState } from '@learning-hub/core/capture/a11y/alt-text'
 import { apiGet, hubFetch } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import '../capture-lane-catalogs'
 
 interface AttachmentMeta {
@@ -67,6 +68,17 @@ export function CaptureAttachments({ captureId }: { captureId: number }) {
       apiGet<{ attachments: AttachmentMeta[] }>('/api/capture/attachments', { captureId }),
   })
   const images = (list.data?.attachments ?? []).filter((a) => a.mimeType.startsWith('image/'))
+  // A capture whose photos could not be read drew nothing at all, which reads exactly like a
+  // capture that kept none: the person cannot tell that photos exist and are not being shown.
+  if (list.isError) {
+    return (
+      <LocalizedLoadFailure
+        error={list.error}
+        what={t('failure.what.captureAttachments')}
+        onRetry={() => void list.refetch()}
+      />
+    )
+  }
   if (images.length === 0) return null
   // CAX-005: a kept photo has no stored description yet, so its alt state is read from the module
   // rather than assumed. A photo with no alt says so in words and is never given its file name; an

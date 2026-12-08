@@ -123,6 +123,13 @@ export const POST = withRoute(async (req: Request) => {
         deckId = created!.id
       }
     }
+    // The card's workspace is its deck's, whichever branch above supplied the deck: the body's id,
+    // the deck found by name, or the one just created. Read once, used by every card below.
+    const deckWorkspace = db
+      .select({ workspaceId: decks.workspaceId })
+      .from(decks)
+      .where(eq(decks.id, deckId))
+      .get()
     // One insert for the whole teach-back set: five separate writes made grading
     // wait on five round trips for cards the person sees appear at once anyway.
     const suggested = score.suggestedCards.slice(0, 5)
@@ -133,6 +140,7 @@ export const POST = withRoute(async (req: Request) => {
           .values(
             suggested.map((c) => ({
               deckId,
+              workspaceId: deckWorkspace?.workspaceId ?? null,
               type: 'basic' as const,
               content: { basic: { front: c.front, back: c.back } },
               tags: ['teachback', 'gap'],

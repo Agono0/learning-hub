@@ -15,7 +15,10 @@ import {
   setSubmissionStatus,
 } from '@learning-hub/db/repos/forms'
 import { readJson, withRoute } from '@/lib/api'
-import { formInScope, notFound } from '../../../guard'
+import { formInScope, formInScopeWithActor, notFound } from '../../../guard'
+import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
+import { withTransaction } from '@learning-hub/db/transaction'
+import type { LearningHubDB } from '@learning-hub/db/client'
 
 const patchSchema = z.object({
   status: z.enum(['new', 'read', 'archived']),
@@ -44,22 +47,50 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  const form = formInScope(req, 'content.edit')
-  if (!form) return notFound()
+  const scoped = formInScopeWithActor(req, 'content.edit')
+  if (!scoped) return notFound()
+  const { form, actor } = scoped
   const rowId = rowIdParam(req)
   // The response is named by the path, and the repo takes its id alone, so the row is proved to be
   // a response of the form the request named before anything is written.
-  if (!getSubmission(form.id, rowId)) return notFound()
+  const submission = getSubmission(form.id, rowId)
+  if (!submission) return notFound()
   const { status } = await readJson(req, patchSchema)
-  setSubmissionStatus([rowId], status)
+  withTransaction((tx) => {
+    const db = tx as unknown as LearningHubDB
+    setSubmissionStatus([rowId], status, db)
+    appendAuditEvent(db, {
+      workspaceId: form.workspaceId,
+      actor,
+      action: 'form.response.status_changed',
+      target: rowId,
+      targetTitle: form.title,
+      oldValue: { status: submission.status },
+      newValue: { status },
+    })
+  })
   return Response.json({ status })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  const form = formInScope(req, 'content.delete')
-  if (!form) return notFound()
+  const scoped = formInScopeWithActor(req, 'content.delete')
+  if (!scoped) return notFound()
+  const { form, actor } = scoped
   const rowId = rowIdParam(req)
-  if (!getSubmission(form.id, rowId)) return notFound()
-  deleteSubmission(rowId)
+  const submission = getSubmission(form.id, rowId)
+  if (!submission) return notFound()
+  withTransaction((tx) => {
+    const db = tx as unknown as LearningHubDB
+    deleteSubmission(rowId, db)
+    appendAuditEvent(db, {
+      workspaceId: form.workspaceId,
+      actor,
+      action: 'form.response.deleted',
+      target: rowId,
+      targetTitle: form.title,
+      oldValue: { status: submission.status },
+      newValue: null,
+    })
+  })
   return Response.json({ deleted: true })
 })

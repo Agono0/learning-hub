@@ -1,6 +1,12 @@
 /**
  * Message keys owned by the access review (spec 11.104, PRM-1080 to PRM-1089). Add this lane's keys
- * here, in both locales, and nowhere else. Needs one line in lanes/index.ts at integration.
+ * here, in both locales, and nowhere else. Integrated through ./en-lanes and ./ar-lanes like every
+ * other lane; what it still needs is a screen.
+ *
+ * Marked, not deleted: nothing reads these keys yet. The only code that names any of them is
+ * `permissions/review.ts`, which returns the seven limit sentences as message keys and is imported by
+ * nothing but its own test, so the copy below ships in both locales with no component asking for it.
+ * The spec area is unbuilt, not abandoned.
  *
  * The seven limit sentences are separate keys on purpose: the spec asks for each limit to be its own
  * Arabic sentence so the list survives translation in order.

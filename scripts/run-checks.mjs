@@ -88,6 +88,10 @@ export const MEMBERS = [
   'check:mounts',
   'check:scripts',
   'check:api',
+  // 47441bb99 added scripts/check-api-flows.test.mjs and wired it to nothing - no script the runner
+  // runs, no workflow step - so check:unrun-tests went red on main while the gate those cases cover
+  // kept running. The cases are the ratchet's own proof; they belong in the runner beside it.
+  'test:api-flows',
   // check:i18n is four scripts chained with &&; each is its own step so one that cannot start
   // does not hide the others. check:i18n-coverage arrived with #3001 and was never registered here,
   // so check:members failed on its absence and the coverage gate never ran in CI; it is a gate, not
@@ -289,6 +293,13 @@ export const MEMBERS = [
   // can see a file no include matches. This asks each package's own runner and holds the answer
   // against the tree. It spawns vitest per package, so it belongs here and not in check:tooling.
   'check:uncollected-tests',
+  // The other end of the same question: a workspace whose `test` script is bare `vitest run`
+  // reports the files it reached and never the files its config selects, so its green says nothing
+  // about the ones it missed. Six workspaces ran that way, 600 test files between them (#7094);
+  // apps/web and packages/core already went through the collection wrapper. This reads ten
+  // package.json files and each workspace's own config, so it costs nothing to run on a landing.
+  'check:suite-wiring',
+  'check:suite-wiring:test',
   'check:hooks',
   'check:hooks:test',
   'check:route-handlers',
@@ -352,6 +363,8 @@ export const MEMBERS = [
   // plants an identity-only POST and proves the gate names it rather than passing.
   'check:key-routes',
   'check:key-routes:test',
+  'check:row-scope',
+  'check:row-scope:test',
   // Ten px font sizes sat in four files and nothing failed, because this gate existed and nothing
   // ran it: no npm script, no member, no CI step. It refuses a font size in apps/web that ignores
   // the reader's text-size setting, which works by changing <html>'s font-size, so a `text-[11px]`
@@ -386,6 +399,7 @@ export const MEMBERS = [
   // asked for lang="en", and the other collision was a duplicate import in ExamResultView.tsx.
   'check:cross-gate-pairs',
   'check:cross-gate-pairs:test',
+>>>>>>> origin/main
 ]
 
 /** Not run on every push: needs a real `next build` and more memory than a small box has. */

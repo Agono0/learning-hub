@@ -19,6 +19,9 @@ export default defineConfig({
     process.env.LH_PROD === '1'
       ? ['**/accessibility-controls.spec.ts', '**/accessibility-overlays.spec.ts']
       : ['**/accessibility-fixture-production.spec.ts'],
+  // The dev server compiles a route on its first hit, which on this repo is 9-10 seconds for the
+  // pages API; `warm-routes.ts` pays that once, after the server is up and before any spec runs.
+  globalSetup: './tests/ui/setup/warm-routes.ts',
   // One worker: the suite shares one server + DB clone, so tests must run in order.
   workers: 1,
   fullyParallel: false,

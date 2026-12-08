@@ -154,6 +154,8 @@
         "check:route-bytes",
         "check:route-handlers",
         "check:route-wiring",
+        "check:row-scope",
+        "check:row-scope:test",
         "check:schema-ddl",
         "check:schema-drift",
         "check:scope-order",
@@ -163,11 +165,14 @@
         "check:source-literals",
         "check:spec-map",
         "check:stray-python",
+        "check:suite-wiring",
+        "check:suite-wiring:test",
         "check:supply-chain",
         "check:surface-catalogs",
         "check:surface-lane-manifests",
         "check:surface-lanes",
         "check:surface-manifests",
+        "check:surface-subsets",
         "check:sweep-baseline",
         "check:tests",
         "check:text-scale",
@@ -195,6 +200,7 @@
         "format:check",
         "lint",
         "next",
+        "test:api-flows",
         "test:conflict-markers",
         "test:dom",
         "test:hardcoded-white",
@@ -444,6 +450,8 @@
         "check:route-bytes",
         "check:route-handlers",
         "check:route-wiring",
+        "check:row-scope",
+        "check:row-scope:test",
         "check:schema-ddl",
         "check:schema-drift",
         "check:scope-order",
@@ -453,11 +461,14 @@
         "check:source-literals",
         "check:spec-map",
         "check:stray-python",
+        "check:suite-wiring",
+        "check:suite-wiring:test",
         "check:supply-chain",
         "check:surface-catalogs",
         "check:surface-lane-manifests",
         "check:surface-lanes",
         "check:surface-manifests",
+        "check:surface-subsets",
         "check:sweep-baseline",
         "check:tests",
         "check:text-scale",
@@ -485,6 +496,7 @@
         "db:seed",
         "next",
         "test",
+        "test:api-flows",
         "test:conflict-markers",
         "test:dom",
         "test:hardcoded-white",
@@ -585,7 +597,7 @@
     },
     {
       "path": "scripts/check-api-flows.mjs",
-      "sha256": "a64fba99d078e7ccb6a7127cd2166c24e63f156780fb350f48c6c34aeafb6ef8",
+      "sha256": "42f486b961afb512f731d2b8e4b23f7e583b0381c8f0e5abd9c25571edf5b432",
       "directScriptReferences": [
         "check:api"
       ]
@@ -642,7 +654,7 @@
     },
     {
       "path": "scripts/check-baseline-quantity.mjs",
-      "sha256": "762b3da0552cdd3f11d715355722cf554e4b6095f194fc409a7d16af65a68ad0",
+      "sha256": "204e321b8477bc3f3826612c26ef7cf141b0c6bb21130c783f8115dc065a4dca",
       "directScriptReferences": [
         "check:baseline-quantity"
       ]
@@ -890,7 +902,7 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "277431988d6d8f8473ffdc6c023463ccd768ced6793c26ad1db029167b7e7432",
+      "sha256": "c32e0503cc216254545be47480a0fbac4eb765b00aec07ebdb1b256c693dc0ec",
       "directScriptReferences": [
         "check:land-ready"
       ]
@@ -900,6 +912,13 @@
       "sha256": "22c864aca15262a53f9e5d984ea439aed02ce5147bcfb7cc3ca5512ee2dd4957",
       "directScriptReferences": [
         "check:lane-registrations"
+      ]
+    },
+    {
+      "path": "scripts/check-list-scope.mjs",
+      "sha256": "6781385bca82abe5bd963a76b7e9b88766d5233d3ed0d1e185412f35b4f69d0f",
+      "directScriptReferences": [
+        "check:list-scope"
       ]
     },
     {
@@ -1026,7 +1045,7 @@
     },
     {
       "path": "scripts/check-plural-forms.mjs",
-      "sha256": "2b908ed6563d2b5ae232f6974d69291dcd5ef0d34a802a58388420453cb64838",
+      "sha256": "5015a2e00d8a4c06dda8df27778837658df6d66409f150de9d7c14be04077a61",
       "directScriptReferences": [
         "check:plural"
       ]
@@ -1071,7 +1090,7 @@
     },
     {
       "path": "scripts/check-route-bytes.mjs",
-      "sha256": "4ae0f80b00ab0449cefa18e185ed6553ffb85739f1cc0617f8c95d970b26d90d",
+      "sha256": "1dabd0f8d43e3c560ccb6c9114c58814c2fdf9fba0d127314175f51d31e491ec",
       "directScriptReferences": [
         "check:route-bytes"
       ]
@@ -1088,6 +1107,13 @@
       "sha256": "cf3798f84fcf108c48665d4a952f14e5c3f9b792a19740322cb706e5e173446d",
       "directScriptReferences": [
         "check:route-wiring"
+      ]
+    },
+    {
+      "path": "scripts/check-row-scope.mjs",
+      "sha256": "f8f2851d8082d74e3dc0a1a7577f9bc370869ff1b17d418f954021d6eb9bd8e2",
+      "directScriptReferences": [
+        "check:row-scope"
       ]
     },
     {
@@ -1155,6 +1181,13 @@
       ]
     },
     {
+      "path": "scripts/check-suite-wiring.mjs",
+      "sha256": "54f86de9c0a4ef451c1b98b5cae3b5794eb80e436af15ba2c4913a8d5fb2d5fa",
+      "directScriptReferences": [
+        "check:suite-wiring"
+      ]
+    },
+    {
       "path": "scripts/check-supply-chain.mjs",
       "sha256": "28500f5a1e11eaa89a77c07bfb250fd356b6d64c9e6806a6778090e55cdf02a5",
       "directScriptReferences": [
@@ -1170,8 +1203,10 @@
     },
     {
       "path": "scripts/check-surface-subsets-against-base.mjs",
-      "sha256": "03c0bef86bbe4cf9c043353eea1228b50765e88dbf710fbc76ec95bf8d77e0a8",
-      "directScriptReferences": []
+      "sha256": "4c63d5f8651c25f64ce25d0c5a9b399fa6ec8021dc98be992d2548484a3fbf87",
+      "directScriptReferences": [
+        "check:surface-subsets"
+      ]
     },
     {
       "path": "scripts/check-test-collection.mjs",
@@ -2238,6 +2273,20 @@
       ]
     },
     {
+      "name": "check:list-scope",
+      "command": "node scripts/check-list-scope.mjs",
+      "groups": [],
+      "exclusionReason": null,
+      "workflowReferences": []
+    },
+    {
+      "name": "check:list-scope:test",
+      "command": "node --test scripts/check-list-scope.test.mjs",
+      "groups": [],
+      "exclusionReason": null,
+      "workflowReferences": []
+    },
+    {
       "name": "check:load-failure",
       "command": "node scripts/check-load-failure-adoption.mjs",
       "groups": [
@@ -2634,6 +2683,30 @@
       ]
     },
     {
+      "name": "check:row-scope",
+      "command": "node scripts/check-row-scope.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:row-scope:test",
+      "command": "node --test scripts/check-row-scope.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "check:schema-ddl",
       "command": "tsx scripts/gen-schema-ddl-snapshot.ts --check",
       "groups": [
@@ -2749,6 +2822,30 @@
       ]
     },
     {
+      "name": "check:suite-wiring",
+      "command": "node scripts/check-suite-wiring.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:suite-wiring:test",
+      "command": "node --test scripts/check-suite-wiring.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "check:supply-chain",
       "command": "node scripts/check-supply-chain.mjs",
       "groups": [
@@ -2799,6 +2896,18 @@
     {
       "name": "check:surface-manifests",
       "command": "tsx scripts/gen-surface-manifests.mjs --check",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:surface-subsets",
+      "command": "node scripts/check-surface-subsets-against-base.mjs",
       "groups": [
         "members"
       ],
@@ -3082,6 +3191,18 @@
     {
       "name": "ci:changes:test",
       "command": "node --test scripts/ci-changes.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "test:api-flows",
+      "command": "node --test scripts/check-api-flows.test.mjs",
       "groups": [
         "members"
       ],

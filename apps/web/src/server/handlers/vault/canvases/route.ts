@@ -11,6 +11,10 @@ import {
   listWorkspaceCanvases,
 } from '@learning-hub/db/repos/vault'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
+import { withTransaction } from '@learning-hub/db/transaction'
+import type { LearningHubDB } from '@learning-hub/db/client'
 import { pageAction, pageScope } from '../../pages/route'
 
 const schema = z
@@ -32,9 +36,23 @@ export const POST = withRoute(async (req: Request) => {
   return pageAction(() => {
     // A new canvas is content: the capability is the one a write asks for, not the read default.
     const workspaceId = pageScope(req, 'content.create')
-    const canvas = body.layout
-      ? createPageTreeCanvas(workspaceId, body.layout, body.title || 'Page map')
-      : createWorkspaceCanvas(workspaceId, { title: body.title, doc: body.doc })
+    const actor = requirePrincipal(req, { allowMember: true }).actorId
+    const canvas = withTransaction((tx) => {
+      const db = tx as unknown as LearningHubDB
+      const created = body.layout
+        ? createPageTreeCanvas(workspaceId, body.layout, body.title || 'Page map', db)
+        : createWorkspaceCanvas(workspaceId, { title: body.title, doc: body.doc }, db)
+      appendAuditEvent(db, {
+        workspaceId,
+        actor,
+        action: 'canvas.created',
+        target: String(created.id),
+        targetTitle: created.title ?? null,
+        oldValue: null,
+        newValue: { title: created.title ?? null, layout: body.layout ?? null },
+      })
+      return created
+    })
     return Response.json({ canvas }, { status: 201 })
   })
 })

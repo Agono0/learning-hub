@@ -125,7 +125,13 @@ export interface CreateHighlightCardsResult {
 export function createCardsFromHighlights(
   deckId: number,
   items: HighlightCardInput[],
-  opts: { now?: Date; db?: LearningHubDB } = {},
+  /**
+   * `sourceWorkspaceId` is required on purpose: a highlight reaches its workspace only through its
+   * source, and the highlight's text becomes the card's back, so reading the highlight by id alone
+   * copies another workspace's quote into the caller's deck (#2421). The reading family keeps its
+   * install content under `local`, which is why this is the source workspace rather than the deck's.
+   */
+  opts: { now?: Date; db?: LearningHubDB; sourceWorkspaceId: string },
 ): CreateHighlightCardsResult | null {
   if (items.length > MAX_CARDS_FROM_HIGHLIGHTS) items = items.slice(0, MAX_CARDS_FROM_HIGHLIGHTS)
   const db = opts.db ?? getDb()
@@ -143,12 +149,19 @@ export function createCardsFromHighlights(
     for (const it of items) {
       if (seen.has(it.highlightId)) continue
       seen.add(it.highlightId)
-      const [h] = tx
+      const [row] = tx
         .select()
         .from(highlights)
-        .where(eq(highlights.id, it.highlightId))
+        .innerJoin(sources, eq(highlights.sourceId, sources.id))
+        .where(
+          and(
+            eq(highlights.id, it.highlightId),
+            eq(sources.workspaceId, opts.sourceWorkspaceId),
+          ),
+        )
         .limit(1)
         .all()
+      const h = row?.highlights
       const front = it.front.trim()
       const back = (it.back ?? h?.text ?? '').trim()
       if (!h || !front || !back) {

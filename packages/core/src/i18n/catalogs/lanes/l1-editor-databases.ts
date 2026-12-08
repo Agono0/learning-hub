@@ -135,6 +135,11 @@ export const en: Record<string, string> = {
   'blocks.off':
     'Block editing is off. Unset NEXT_PUBLIC_BLOCKS_EDITOR, or set it to 1, to turn it back on.',
   'blocks.start': 'Start writing. Enter makes it the first block.',
+  'pages.workspace.none': 'No workspace chosen',
+  'pages.workspace.noneHint': 'Pages live inside a workspace. Choose one to open its pages.',
+  'pages.workspace.noneYet': 'There is no workspace yet. Create one to keep pages in.',
+  'pages.workspace.pick': 'Workspace',
+  'pages.workspace.open': 'Open',
   'blocks.saving': 'Saving…',
   'database.grid.addRow': 'Add row',
   'database.grid.copyLink': 'Copy link to row',

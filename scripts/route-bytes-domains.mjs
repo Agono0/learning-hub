@@ -51,6 +51,46 @@ const CORE_ROOT = '(core root)'
 
 const kbf = (bytes) => `${(bytes / 1024).toFixed(0)} KB`
 
+/**
+ * Every byte a route pulls, bucketed by who owns the file: a workspace package, a node_modules
+ * package, app-local code under apps/web, or anything else. The core breakdown above answers "which
+ * part of core", which is the wrong question when the growth is outside core - 898 KB of a 1065 KB
+ * route was not core at all, and this is the instrument that says which block it is.
+ */
+export function packageBuckets(outputs, startPath, { base = WEB } = {}) {
+  const byPath = new Map(Object.entries(outputs).map(([key, value]) => [resolve(base, key), value]))
+  const seen = new Set()
+  const queue = [startPath]
+  const buckets = {}
+  while (queue.length) {
+    const current = queue.shift()
+    if (seen.has(current)) continue
+    seen.add(current)
+    const output = byPath.get(current)
+    if (!output) continue
+    for (const [input, meta] of Object.entries(output.inputs ?? {})) {
+      const mod = input.match(/node_modules\/((?:@[^/]+\/)?[^/]+)/)
+      const workspace = input.match(/(?:^|\/)packages\/([^/]+)\//)
+      const key = mod
+        ? `node_modules/${mod[1]}`
+        : workspace
+          ? `packages/${workspace[1]}`
+          : /(?:^|\/)(apps\/web\/(?:src|app))\//.test(input)
+            ? 'apps/web (app-local)'
+            : 'other'
+      const row = (buckets[key] ??= { bytes: 0, modules: 0 })
+      row.bytes += meta.bytesInOutput
+      row.modules += 1
+    }
+    for (const imported of output.imports ?? []) {
+      if (imported.kind === 'import-statement') queue.push(resolve(base, imported.path))
+    }
+  }
+  return Object.entries(buckets)
+    .map(([name, row]) => ({ name, ...row }))
+    .sort((a, b) => b.bytes - a.bytes)
+}
+
 /** Which core domain a metafile input path belongs to, or null when it is not core at all. */
 export function coreDomainOf(inputPath, { corePrefix = CORE_PREFIX } = {}) {
   const clean = inputPath.replace(/^(\.\.\/)+/, '')
@@ -303,6 +343,13 @@ async function main(argv) {
     }
   }
   const breakdown = domainBreakdown(outputs, target.start)
+  const packages = packageBuckets(outputs, target.start)
+  if (!args.json) {
+    console.log(`--- who owns the bytes on ${target.route} (top 20)`)
+    for (const row of packages.slice(0, 20)) {
+      console.log(`  ${kbf(row.bytes).padStart(9)}  ${row.name}  (${row.modules} module(s))`)
+    }
+  }
   const symbolMap = symbolDomains()
   const samples = (
     args.samples ?? ['/contrasting', '/review', '/settings/privacy', '/p', '/notes']

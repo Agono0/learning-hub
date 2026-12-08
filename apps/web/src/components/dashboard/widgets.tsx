@@ -640,7 +640,7 @@ const UNTESTED_MAX_ROWS = 5
  * the material or pre-fills the card miner from its excerpt.
  */
 function UntestedMaterialWidget(_props: WidgetProps) {
-  const { c, locale } = useDashCopy()
+  const { c, locale, t } = useDashCopy()
   const [mineText, setMineText] = React.useState<string | null>(null)
   const { data, isLoading } = useQuery<{ items: UntestedItem[]; notesExcluded?: boolean }>({
     queryKey: ['insights-untested'],
@@ -715,11 +715,7 @@ function UntestedMaterialWidget(_props: WidgetProps) {
           </ul>
           {items.length > UNTESTED_MAX_ROWS && (
             <p className="mt-2 text-xs text-tertiary">
-              {c(
-                'dash.untested.more',
-                `and ${items.length - UNTESTED_MAX_ROWS} more read-but-untested items.`,
-                { count: items.length - UNTESTED_MAX_ROWS },
-              )}
+              {t('dash.untested.more', { count: items.length - UNTESTED_MAX_ROWS })}
             </p>
           )}
         </>

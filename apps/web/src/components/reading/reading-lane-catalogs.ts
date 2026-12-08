@@ -44,7 +44,10 @@ import '@/ui/lane-catalogs/subsets/src-components-reading--l3-designer-settings'
 // leftovers, and one key of it is not worth the whole lane here.
 import '@/ui/lane-catalogs/subsets/src-components-reading--s4-s50'
 
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+
 registerLaneCatalogs({
+  'failure-what': en_failure_what,
   'l18-ocr-text-layer': en_l18_ocr_text_layer,
   'l18-review-mode': en_l18_review_mode,
   'l6-learning-capture': en_l6_learning_capture,
