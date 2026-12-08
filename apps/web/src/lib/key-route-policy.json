@@ -7,7 +7,7 @@
     "public": 46,
     "scopes": 331,
     "seat": 54,
-    "capability": 1306,
+    "capability": 1307,
     "unrecognised": 1
   },
   "bounds": {
@@ -3132,7 +3132,10 @@
       ]
     },
     "/api/curriculum/moderation": {
-      "GET": "capability:courses.staff",
+      "GET": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ],
       "POST": "capability:content.read"
     },
     "/api/curriculum/my-certificates": {
