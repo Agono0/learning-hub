@@ -4,8 +4,8 @@
     "routes": 1100,
     "methods": 1753,
     "refuse": 67,
-    "public": 45,
-    "scopes": 331,
+    "public": 44,
+    "scopes": 332,
     "seat": 54,
     "capability": 1306,
     "unrecognised": 1
@@ -3699,7 +3699,7 @@
       "GET": "capability:content.read"
     },
     "/api/forms/draft": {
-      "POST": "public"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/forms/notices": {
       "GET": "capability:content.read"
