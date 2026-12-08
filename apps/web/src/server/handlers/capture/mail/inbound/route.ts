@@ -343,6 +343,8 @@ export const POST = withRoute(async (req: Request) => {
   const folder = deck === null ? null : normalizeFolder(deck.replace(/\//g, ' '))
   const { capture, duplicate } = createQuickCaptureOnce({
     text: inert.stored,
+    // The address decides whose mail this is (#7725); a webhook has no principal of its own.
+    ownerId: row.ownerId ?? null,
     sourceUrl: null,
     sourceTitle: body.subject,
     tags: filing.tags,

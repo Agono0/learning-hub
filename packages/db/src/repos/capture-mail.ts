@@ -51,6 +51,18 @@ export function addressByLocalPart(
 }
 
 /** Every address ever issued, newest first, for the settings panel. */
+/** One address by its id, for the release path: the owner comes from the address, not the releaser. */
+export function addressById(id: string, opts: Opts = {}): CaptureMailAddressRow | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select()
+    .from(captureMailAddresses)
+    .where(eq(captureMailAddresses.id, id))
+    .limit(1)
+    .all()
+  return row[0] ?? null
+}
+
 export function addresses(opts: Opts = {}): CaptureMailAddressRow[] {
   const db = opts.db ?? getDb()
   return db.select().from(captureMailAddresses).orderBy(desc(captureMailAddresses.createdAt)).all()
@@ -65,12 +77,15 @@ export function insertAddress(
     destinationId: string | null
     tags: string[]
     createdAt: number
+    /** The member the address files for; omitted by callers that predate migration 789. */
+    ownerId?: string | null
   },
   opts: Opts = {},
 ): void {
   const db = opts.db ?? getDb()
   db.insert(captureMailAddresses)
     .values({
+      ownerId: row.ownerId ?? null,
       id: row.id,
       localPart: row.localPart,
       label: row.label,
