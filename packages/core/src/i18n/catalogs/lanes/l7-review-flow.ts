@@ -377,7 +377,6 @@ export const en: Record<string, string> = {
   'l7.pretest.guess.aria': 'Your pretest guess',
   'l7.leitner.boxes.aria': 'Leitner boxes',
   'l7.pretest.retest.aria': 'Retest answer',
+  'l7.pretest.done.summary':
+    '{count, plural, one {# card ran the protocol with {percent} full compliance.} other {# cards ran the protocol with {percent} full compliance.}}',
 }
-
-
-

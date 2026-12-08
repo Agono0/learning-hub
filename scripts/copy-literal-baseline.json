@@ -938,7 +938,6 @@
   "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:path.plan-count|apps/web/tests/learning-path-ui.test.ts": "rendered:path.plan-count",
   "packages/core/src/i18n/catalogs/lanes/l4d-p10-collab.ts:diagnostics.table.caption|apps/web/tests/link-index-panel-a11y.test.ts": "rendered:diagnostics.table.caption",
   "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:diagnostics.rebuild-done|apps/web/tests/link-index-panel.test.ts": "rendered:diagnostics.rebuild-done",
-  "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:index.build.done|apps/web/tests/link-index-panel.test.ts": "rendered:index.build.done",
   "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:diagnostics.corruption-count|apps/web/tests/link-index-panel.test.ts": "rendered:diagnostics.corruption-count",
   "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:diagnostics.resolution-page-id|apps/web/tests/link-index-resolution-panel.test.ts": "rendered:diagnostics.resolution-page-id",
   "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:diagnostics.resolution-none|apps/web/tests/link-index-resolution-panel.test.ts": "rendered:diagnostics.resolution-none",

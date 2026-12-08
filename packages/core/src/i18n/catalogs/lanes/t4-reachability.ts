@@ -5,7 +5,7 @@
  * keys `bannerMessage` in `apps/web/src/lib/reachability.ts` returns, so the catalog has to carry
  * exactly those names or the module's answer names a string nobody has.
  *
- * The three counted messages are MF1 plurals because the count is a number inside a sentence. Arabic
+ * The counted messages are MF1 plurals because the count is a number inside a sentence. Arabic
  * needs zero/one/two/few/many/other where English needs one/other, and a singular/plural ternary
  * cannot express a dual, so the words have to live in a catalog rather than in a conditional.
  *
@@ -24,4 +24,6 @@ export const en: Record<string, string> = {
     '{count, plural, one {Cannot reach the server. # change is waiting.} other {Cannot reach the server. # changes are waiting.}}',
   'reachabilityBanner.sending':
     '{count, plural, one {Sending # waiting change…} other {Sending # waiting changes…}}',
+  'reachabilityBanner.expired':
+    '{count, plural, one {# edit waited more than a week and was not sent. Open it and save it again.} other {# edits waited more than a week and were not sent. Open them and save them again.}}',
 }

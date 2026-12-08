@@ -7,7 +7,8 @@
 import { LANE_AR } from './lanes/ar'
 
 export const ar: Record<string, string> = {
-  'common.refresh-failed': 'تعذّر تحديث القائمة، فقد تكون قديمة.',
+  'common.refresh-failed':
+    'تعذّر تحديث القائمة، فقد تكون قديمة.',
   'database.timeline.title': 'المخطط الزمني',
   'database.timeline.property': 'خاصية تاريخ المخطط',
   'database.timeline.choose': 'اختر',
@@ -1003,7 +1004,7 @@ export const ar: Record<string, string> = {
   'vault.canvas.type.unresolved': 'غير محلولة',
   'vault.canvas.unsaved': 'تغييرات غير محفوظة',
   'vault.canvases.link': 'اللوحات',
-  'vault.export.download': 'تنزيل المخزن (.zip)',
+  'vault.export.download': 'تنزيل الصفحات (.zip)',
   'vault.file.deleteConfirm': 'حذف الملف',
   'vault.file.deleteTitle': 'حذف {name}؟',
   'vault.files.add': 'إضافة ملفات',
@@ -1019,7 +1020,7 @@ export const ar: Record<string, string> = {
   'vault.import.copy': 'استيراد نسخة',
   'vault.import.done': 'تم استيراد {pages} صفحة و{files} ملف و{canvases} لوحة.',
   'vault.import.existing': 'عند وجود الصفحة مسبقًا',
-  'vault.import.file': 'استيراد مخزن (.zip)',
+  'vault.import.file': 'استيراد صفحات (.zip)',
   'vault.import.overwrite': 'استبدالها (مع حفظ نسخة في السجل)',
   'vault.import.preview': '{pages} صفحة و{files} ملف و{canvases} لوحة.',
   'vault.import.skip': 'تخطّيها',
@@ -1027,7 +1028,7 @@ export const ar: Record<string, string> = {
   'vault.import.under': 'استيراد تحت',
   'vault.import.unresolved':
     '{count, plural, zero {لا روابط بلا وجهة.} one {رابط واحد بلا وجهة.} two {رابطان بلا وجهة.} few {# روابط بلا وجهة.} many {# رابطًا بلا وجهة.} other {# رابط بلا وجهة.}}',
-  'vault.panel.title': 'المخزن والملفات واللوحات',
+  'vault.panel.title': 'الصفحات والملفات واللوحات',
   'vault.undo.body':
     'ستنتقل الصفحات التي أنشأها إلى سلة المهملات، وتُحذف الملفات واللوحات التي أضافها.',
   'vault.undo.confirm': 'تراجع عن الاستيراد',
@@ -1351,6 +1352,8 @@ export const ar: Record<string, string> = {
   'notes.tags.renameTo': 'اسم الوسم الجديد',
   'notes.tags.renameGo': 'أعد تسمية الوسم',
   'notes.tags.renamed': 'أُعيدت تسمية الوسم في ملاحظاتك.',
+  'notes.tags.renamedMerged':
+    'أُعِيدَت تسمية الوسم في ملاحظاتك، وصار الوسمان وسمًا واحدًا.',
   'notes.tags.renameLocked': 'تُركت الملاحظات المقفلة كما هي.',
   'notes.search.save': 'احفظ هذا البحث',
   'notes.search.saveName': 'اسم هذا البحث',

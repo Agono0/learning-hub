@@ -414,10 +414,10 @@ export function SchemaDistillationStudio({
                 const nodesAtLevel = nodesByLevel.get(lvl) || []
                 const levelLabel =
                   lvl === 1
-                    ? t('s4m.schemadistillation.35')
+                    ? t('s4m.schemadistillation.35', { level: lvl })
                     : lvl === 2
-                      ? t('s4m.schemadistillation.36')
-                      : t('s4m.schemadistillation.37')
+                      ? t('s4m.schemadistillation.36', { level: lvl })
+                      : t('s4m.schemadistillation.37', { level: lvl })
 
                 return (
                   <div

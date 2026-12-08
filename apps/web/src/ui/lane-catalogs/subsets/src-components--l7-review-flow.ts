@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l7-review-flow": {
+    "l7.pretest.done.summary": "{count, plural, one {# card ran the protocol with {percent} full compliance.} other {# cards ran the protocol with {percent} full compliance.}}",
     "l7.pretest.guess.aria": "Your pretest guess",
     "l7.pretest.retest.aria": "Retest answer",
   },

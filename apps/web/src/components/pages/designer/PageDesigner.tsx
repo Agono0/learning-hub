@@ -77,6 +77,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import '../pages-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 import { LoadFailure } from '@/ui/LoadFailure'
+import { PagesWorkspaceGate } from '@/components/pages/PagesWorkspaceGate'
 import { useActivePagesWorkspace } from '@/lib/use-active-pages-workspace'
 
 const btn = 'min-h-9 rounded-lg border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-600'
@@ -546,17 +547,11 @@ export function PageDesigner() {
   }
 
   if (!workspaceId) {
+    // It used to say "pick a workspace" and offer nothing to pick with, which on a fresh browser
+    // is a dead end rather than a spinner: true words with no way to act on them.
     return (
-      <div dir={dir} role="status" className="mx-auto flex max-w-3xl flex-col gap-2 p-4">
-        <h1 className="text-xl font-semibold">{t('designer.pick.title')}</h1>
-        <p className="text-sm text-secondary">{t('designer.pick.body')}</p>
-        <p className="text-sm">{t('vault.pickWorkspace')}</p>
-        {/* The dead end: this screen asked for a workspace and offered nothing to choose one with.
-            `/p` is where workspaces are listed, created and remembered, so the empty state sends
-            the reader there instead of stopping at the sentence. */}
-        <a className="text-sm underline" href="/p">
-          {t('a3.pages.openPagesToChoose')}
-        </a>
+      <div dir={dir} className="mx-auto flex max-w-3xl flex-col gap-2 p-4">
+        <PagesWorkspaceGate onChosen={setWorkspaceId} />
       </div>
     )
   }

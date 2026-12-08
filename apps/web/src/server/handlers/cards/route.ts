@@ -177,13 +177,18 @@ export const POST = withRoute(async (req: Request) => {
   // refuses it, and `withRoute` turns that into `{"error":"Internal error"}` with a 500
   // (lib/api.ts:263). Check here so the caller gets the same coded 404 as the bulk path below
   // instead of a server error.
-  const deck = db.select({ id: decks.id }).from(decks).where(eq(decks.id, body.deckId)).get()
+  const deck = db
+    .select({ id: decks.id, workspaceId: decks.workspaceId })
+    .from(decks)
+    .where(eq(decks.id, body.deckId))
+    .get()
   if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
 
   const [card] = await db
     .insert(cards)
     .values({
       deckId: body.deckId,
+      workspaceId: deck.workspaceId,
       type: body.type,
       content: validated.data,
       tags: body.tags ?? [],
@@ -240,7 +245,11 @@ export const PUT = withRoute(async (req: Request) => {
   // The deck is checked before the transaction. `bulkSchema` only says the id is a positive
   // integer, so without this the first check is the insert's foreign key, which threw out of the
   // transaction and surfaced as `{"error":"Internal error"}` with a 500 (#2215).
-  const deck = db.select({ id: decks.id }).from(decks).where(eq(decks.id, body.deckId)).get()
+  const deck = db
+    .select({ id: decks.id, workspaceId: decks.workspaceId })
+    .from(decks)
+    .where(eq(decks.id, body.deckId))
+    .get()
   if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
   const created: number[] = []
   const rejected: { index: number; issues: string[] }[] = []
@@ -260,6 +269,7 @@ export const PUT = withRoute(async (req: Request) => {
           .insert(cards)
           .values({
             deckId: body.deckId,
+            workspaceId: deck.workspaceId,
             type: item.type ?? 'basic',
             content: validated.data,
             tags: item.tags ?? [],
