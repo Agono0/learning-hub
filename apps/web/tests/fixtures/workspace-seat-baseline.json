@@ -3,7 +3,7 @@
     "sha": "45e7c6884",
     "date": "2026-12-08",
     "command": "python3 apps/web/tests/helpers/seat-scan-port.py from the repo root (the platform lane's port of scanSeatViolations, calibrated at 1024d37cd to 54 flagged / 54 entries / 0 fresh / 0 stale), with the tests lane's patched copy of the same port for the changed scanner; the patched copy reproduces the unpatched port's reading exactly - 148 flagged / 51 entries / 97 fresh / 0 stale at this sha - when its two rule changes are switched off",
-    "note": "Every entry is a handler the joined request-workspace rule still reads as taking a workspace or a deck without a seat on this sha. The count moved from 52 to 32 in the same change that narrowed the scanner: 19 rows left because the scanner no longer reads them as taking a workspace id from the request, and 22 rows are fresh and deliberately stay out of this file - all 22 are the pin-only idiom, which refuses a key pinned elsewhere but never asks for a seat. A count measured on a branch, or on a tree behind main, is not this count."
+    "note": "Every entry is a handler the joined request-workspace rule still reads as taking a workspace or a deck without a seat on this sha. The count moved from 51 to 32 in the same change that narrowed the scanner: 19 rows left and none were added, because the scanner no longer reads them as taking a workspace id from the request. Seven of the rows that remain carry the pin-only idiom in their own note - a pin comparison refuses a key pinned elsewhere but never asks for a seat. The accounting, and the superseded counts, are in docs/security/seat-scan-accounting.md. A count measured on a branch, or on a tree behind main, is not this count."
   },
   "entries": [
     {
