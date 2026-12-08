@@ -57,8 +57,8 @@ export const GET = withRoute(async (req: Request) => {
 
   const now = Date.now()
   // A workspace with no page-workspace row (a tenant created by `create-tenant` holds none until it
-  // has pages) makes the page read throw a PageError. Unmapped, that answered 500 for the owner too;
-  // the page routes answer it as the 404 it is, and this one now does the same.
+  // has pages) makes the page read throw a PageError. `pageAction` answers it as the 404 it is, from
+  // the one status table (#7941); before that table existed this was a 500 for the owner too.
   const pages = await pageAction(() => listStoredPages(workspaceId))
   const items: StoredItem[] = pages.map((page) => ({
     id: page.id,
