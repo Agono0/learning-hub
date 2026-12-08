@@ -64,6 +64,8 @@
         "check:backfill-verification",
         "check:barrel-imports",
         "check:baseline-quantity",
+        "check:binding-errors",
+        "check:binding-errors:test",
         "check:body-row-scope",
         "check:body-row-scope:test",
         "check:branch-base:test",
@@ -382,6 +384,8 @@
         "check:backfill-verification",
         "check:barrel-imports",
         "check:baseline-quantity",
+        "check:binding-errors",
+        "check:binding-errors:test",
         "check:body-row-scope",
         "check:body-row-scope:test",
         "check:branch-base:test",
@@ -1665,16 +1669,26 @@
     {
       "name": "check:binding-errors",
       "command": "node scripts/check-binding-errors.mjs",
-      "groups": [],
+      "groups": [
+        "members"
+      ],
       "exclusionReason": null,
-      "workflowReferences": []
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
     },
     {
       "name": "check:binding-errors:test",
       "command": "node --test scripts/check-binding-errors.test.mjs",
-      "groups": [],
+      "groups": [
+        "members"
+      ],
       "exclusionReason": null,
-      "workflowReferences": []
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
     },
     {
       "name": "check:body-row-scope",
@@ -3092,7 +3106,7 @@
       "groups": [
         "members"
       ],
-      "exclusionReason": "not a member until its baseline is regenerated: the baseline was written at 456d94016 (2026-12-08 03:48) and two member-serving routes were added after it - apps/web/src/server/handlers/auth/seat/route.ts and billing/quotes/route.ts, both allowMember: true - which the 130-entry baseline does not carry, so the gate exits 1 on main today. Wiring it first turns check:members red on the first run. The decision it needs is the two-member case each converted route is meant to carry (docs/design/member-seats.md). Tracked in #8054",
+      "exclusionReason": null,
       "workflowReferences": [
         ".github/workflows/ci.yml",
         ".github/workflows/release-ci.yml"
