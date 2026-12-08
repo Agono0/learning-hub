@@ -31,6 +31,8 @@ import {
 import { getCourseOverview } from './learning'
 import { latestAudit } from './completion-audits'
 import { appendAuditEvent } from './workspace-audit-trail'
+import { courseWorkspaceId } from './curriculum'
+import { inCurriculumWorkspace } from './curriculum-scope'
 
 type Actor = { id: string; role: string }
 
@@ -95,7 +97,15 @@ export function validityFor(courseId: number, db: LearningHubDB = getDb()): numb
     db
       .select()
       .from(courseCertificateValidity)
-      .where(eq(courseCertificateValidity.courseId, courseId))
+      .where(
+        and(
+          eq(courseCertificateValidity.courseId, courseId),
+          inCurriculumWorkspace(
+            courseCertificateValidity.workspaceId,
+            courseWorkspaceId(courseId, db),
+          ),
+        ),
+      )
       .all()[0]?.months ?? null
   )
 }
@@ -117,11 +127,25 @@ export function setValidity(
   db.$client.transaction(() => {
     if (months === null) {
       db.delete(courseCertificateValidity)
-        .where(eq(courseCertificateValidity.courseId, courseId))
+        .where(
+          and(
+            eq(courseCertificateValidity.courseId, courseId),
+            inCurriculumWorkspace(
+              courseCertificateValidity.workspaceId,
+              courseWorkspaceId(courseId, db),
+            ),
+          ),
+        )
         .run()
     } else {
       db.insert(courseCertificateValidity)
-        .values({ courseId, months, updatedAt: now, updatedBy: actor.id })
+        .values({
+          workspaceId: courseWorkspaceId(courseId, db),
+          courseId,
+          months,
+          updatedAt: now,
+          updatedBy: actor.id,
+        })
         .onConflictDoUpdate({
           target: courseCertificateValidity.courseId,
           set: { months, updatedAt: now, updatedBy: actor.id },
@@ -189,7 +213,12 @@ export function getCertificateView(
   const history = db
     .select()
     .from(certificateHistory)
-    .where(eq(certificateHistory.certificateId, row.id))
+    .where(
+      and(
+        eq(certificateHistory.certificateId, row.id),
+        inCurriculumWorkspace(certificateHistory.workspaceId, row.workspaceId ?? null),
+      ),
+    )
     .orderBy(desc(certificateHistory.recordedAt), desc(certificateHistory.id))
     .all()
     .map((h) => ({
@@ -262,7 +291,13 @@ function certificateFor(
   return db
     .select()
     .from(certificates)
-    .where(and(eq(certificates.courseId, courseId), eq(certificates.userId, learner)))
+    .where(
+      and(
+        eq(certificates.courseId, courseId),
+        eq(certificates.userId, learner),
+        inCurriculumWorkspace(certificates.workspaceId, courseWorkspaceId(courseId, db)),
+      ),
+    )
     .all()[0]
 }
 
@@ -288,6 +323,7 @@ export function reissue(
   db.$client.transaction(() => {
     db.insert(certificateHistory)
       .values({
+        workspaceId: row.workspaceId ?? null,
         certificateId: row.id,
         code: row.code,
         issuedAt: row.reissuedAt ?? row.issuedAt,
@@ -397,6 +433,7 @@ export function recertify(
     if (!code) throw new Error('no free certificate code')
     db.insert(certificateHistory)
       .values({
+        workspaceId: row.workspaceId ?? null,
         certificateId: row.id,
         code: row.code,
         issuedAt: row.reissuedAt ?? row.issuedAt,
