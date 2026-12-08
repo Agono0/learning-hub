@@ -367,12 +367,14 @@ const ARGUMENT_GUARD_CALL = new RegExp(
  * `hasCapability` answers a question instead of refusing, so the same call computes a display flag
  * in one handler (`collab/presence` assigns `canEdit` from it) and a refusal in another
  * (`admin/audit` and the grader branch of `exam-attempts/disputes/[id]`). Only a call in a position
- * that decides the response counts - an `if` condition or a `return` - because that is the shape of
- * a refusal; a call assigned to a variable or used as a filter predicate is how a route reports
- * what it could do, and demanding a declaration for that would be a false finding.
+ * that decides the response counts - an `if` condition or a `return`, on the same line as the call
+ * because a window that may cross a newline also reaches an unrelated `if` above an assignment -
+ * because that is the shape of a refusal; a call assigned to a variable or used as a filter
+ * predicate is how a route reports what it could do, and demanding a declaration for that would be
+ * a false finding.
  */
 const DECIDING_HAS_CAPABILITY = [
-  /\bif\s*\(([^;{}]*?)\bhasCapability\s*\(((?:[^()]|\([^()]*\))*)\)/g,
+  /\bif\s*\(([^;\n]*?)\bhasCapability\s*\(((?:[^()]|\([^()]*\))*)\)/g,
   /\breturn\b([^;\n]*?)\bhasCapability\s*\(((?:[^()]|\([^()]*\))*)\)/g,
 ]
 

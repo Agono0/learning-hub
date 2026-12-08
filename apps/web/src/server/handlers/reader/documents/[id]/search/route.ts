@@ -16,7 +16,11 @@ import { requirePrincipal } from '@/lib/auth'
 import { sourceFor } from '../../../../reading/guard'
 import { searchDocument } from '@/server/page-text-layers'
 
-export const access = { public: false, scope: 'actor', capability: 'reading.read' } as const
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'reading.read'],
+} as const
 
 const noStore = { 'cache-control': 'no-store' }
 

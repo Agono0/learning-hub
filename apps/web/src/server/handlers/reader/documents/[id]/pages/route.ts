@@ -20,7 +20,7 @@ import { noteLayerChange, seedNativeLayers } from '@/server/page-text-layers'
 export const access = {
   public: false,
   scope: 'actor',
-  capabilities: ['reading.read', 'reading.write'],
+  capabilities: ['content.edit', 'content.read', 'reading.read', 'reading.write'],
 } as const
 
 const noStore = { 'cache-control': 'no-store' }

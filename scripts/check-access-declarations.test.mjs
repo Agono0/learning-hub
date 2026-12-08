@@ -568,3 +568,40 @@ test('a capability imported by a relative path resolves, not only an @/ import',
   // ordinary in this tree, which is why they are pinned rather than left to the tree check.
   assert.deepEqual(checkTree(root), [])
 })
+
+test('a guard that takes its capability as an argument is read, not treated as asking nothing', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-decl-'))
+  mkdirSync(join(root, 'reader'), { recursive: true })
+  writeFileSync(
+    join(root, 'reader', 'route.ts'),
+    handler(
+      "{ public: false, scope: 'actor' }",
+      "import { requirePrincipal } from '@/lib/auth'\nimport { sourceFor } from '@/server/handlers/reading/guard'\nexport const GET = withRoute(async (req: Request) => {\n  const principal = requirePrincipal(req)\n  const source = sourceFor(principal, 1, 'content.edit')\n  return Response.json({ source })\n})",
+    ),
+  )
+
+  // `sourceFor` refuses a caller who does not hold the need it is given, and its name says nothing
+  // about which one that is, so this file asked for `content.edit` while the check read it as
+  // asking for nothing.
+  const problems = checkTree(root)
+  assert.equal(problems.length, 1, problems.join('\n'))
+  assert.match(problems[0], /leaves out 'content\.edit', which its gate asks for/)
+})
+
+test('a guard default asks for its capability too, so a two-argument call still names one', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-decl-'))
+  mkdirSync(join(root, 'billing'), { recursive: true })
+  writeFileSync(
+    join(root, 'billing', 'route.ts'),
+    handler(
+      "{ public: false, scope: 'actor' }",
+      "import { requirePrincipal } from '@/lib/auth'\nimport { resolveBillingWorkspace } from '@/server/handlers/billing/workspace'\nexport const GET = withRoute(async (req: Request) => {\n  const principal = requirePrincipal(req)\n  const { workspaceId } = resolveBillingWorkspace(principal, null)\n  return Response.json({ workspaceId })\n})",
+    ),
+  )
+
+  // The capability is a defaulted parameter here, and a default refuses exactly as a passed value
+  // does: eight billing routes asked `billing.view` on their GET half while declaring only manage.
+  const problems = checkTree(root)
+  assert.equal(problems.length, 1, problems.join('\n'))
+  assert.match(problems[0], /leaves out 'billing\.view', which its gate asks for/)
+})
