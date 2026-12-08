@@ -20,7 +20,7 @@ Method: the import graph of `apps/web` from its 1400 route entry files (`page`, 
 
 Three of the fourteen rows have a caller: `VaultHistoryPanel.tsx` from `PrivateVaultStudio.tsx`, `share/CardReportSheet.tsx` from `app/shared/detail/page.tsx`, and `pages/designer/DeletePageDialog.tsx` from `PageDesigner.tsx`.
 
-The other eleven rows, twelve files, have no caller. What is in the tree today, per row:
+The other eleven rows, twelve files, have no caller. Since this pass one of them gained one: `designer/EntityPicker.tsx` is rendered by `components/databases/DatabaseWorkspace.tsx` (#7769), so row 6 is the row whose verdict has moved. What is in the tree today, per row:
 
 | row | file | area | surface it belongs to | what is in the tree today |
 | --- | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ The other eleven rows, twelve files, have no caller. What is in the tree today, 
 | 3 | `pages/designer/CopyBlockPagePicker.tsx` | designer, page | `PageDesigner` | no importer, no test; the only copy route in the tree is whole-page, `app/api/pages/[id]/copy/route.ts` |
 | 4 | `pages/designer/BlockRowMenu.tsx` | designer, page | `PageDesigner` | one importer, `apps/web/.render-preview/chrome-fixture.tsx`, which is in the repository and holds no route entry; no test |
 | 5 | `pages/designer/BlockAppearance.tsx` | designer, page | `PageDesigner` | no importer, no test; `PageDesigner.tsx` contains "appearance" zero times |
-| 6 | `designer/EntityPicker.tsx` | designer, database | a database/view/property panel (DSG-601) | no importer; the name appears once in `src/lib/a11y-rules.ts`, as a rule target rather than a consumer |
+| 6 | `designer/EntityPicker.tsx` | designer, database | a database/view/property panel (DSG-601) | **mounted since this pass** (#7769): `components/databases/DatabaseWorkspace.tsx` renders it as the collection picker; the `src/lib/a11y-rules.ts` entry stays a rule target, not a consumer |
 | 7 | `designer/SettingsPanelFooter.tsx` | designer, database | the designer settings panel (DSG-603) | no importer, no test |
 | 8 | `MaxFocusDisclosures.tsx` | focus and accessibility | `/focus`, before the accessibility or device-admin jump (M2-12, M2-17) | its own test only; `app/focus/page.tsx` says "MaxFocus" 24 times and "accessibility" or "deviceAdmin" zero times, and `platform/accessibility-watcher.ts` names the component in two comments |
 | 9 | `graph/SharePreset.tsx` | graph | `/graph` | two tests, no component; no client calls `/api/graph/presets*` (the routes exist and are wired into `hub/handlers-registry.ts`), and `app/graph/page.tsx` contains no "preset" |
@@ -70,7 +70,7 @@ Three of the four are wired and landed: S3-47 in `417192b93`, S3-51 in `5603ff8c
 
 | file                      | surface it belongs to                    | what stands between it and the surface                                                                                                 |
 | ------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `EntityPicker.tsx`        | a database/view/property panel (DSG-601) | feature absent: the panel is not built, and the only mention of the component is in `src/lib/a11y-rules.ts`. No test. Needs a surface. |
+| `EntityPicker.tsx`        | a database/view/property panel (DSG-601) | **mounted**: `DatabaseWorkspace.tsx` renders it where the plain `<select>` over `collections` stood, so the database half of DSG-601 has a surface. Still absent: the view and property halves - the view switcher is a row of buttons and the property picks live in the filter, sort and group builders, so those are the next mounts. No test of its own. |
 | `SettingsPanelFooter.tsx` | the designer settings panel (DSG-603)    | feature absent: there is no settings panel to put a footer under. No test. Needs a surface.                                            |
 
 ### Focus and accessibility (`src/components/`)
