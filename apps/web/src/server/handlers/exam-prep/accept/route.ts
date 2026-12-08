@@ -22,6 +22,7 @@ import { acceptExamPlan, getPlanAcceptance } from '@learning-hub/db/repos/exam-p
 import { runExamPrep } from '@learning-hub/db/repos/exam-prep'
 import { listPlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 import { readJson, withRoute } from '@/lib/api'
 import { examInWorkspace } from '../_shared'
@@ -83,7 +84,10 @@ export const POST = withRoute(async (req: Request) => {
   // What the plan's days already hold, so an accepted block never lands on top of another one.
   const dates = decision.preview.blocks.map((b) => b.date)
   const occupied: Record<string, { startMinute: number; endMinute: number }[]> = {}
-  for (const row of listPlannedBlocks({ from: dates[0]!, to: dates[dates.length - 1]! })) {
+  for (const row of listPlannedBlocks(
+    { from: dates[0]!, to: dates[dates.length - 1]! },
+    { scope: writeScope(principal) },
+  )) {
     ;(occupied[row.date] ??= []).push({ startMinute: row.startMinute, endMinute: row.endMinute })
   }
   const { placed, unplaced } = placeAcceptedBlocks(decision.preview.blocks, occupied)
