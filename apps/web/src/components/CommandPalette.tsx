@@ -273,8 +273,8 @@ export function CommandPalette() {
          */}
         <div className="palette-surface rounded-xl">
         <div className="px-4 pb-1 pt-2">
-          <p className="text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">Everything, one search</p>
-          <p className="text-[11px] text-neutral-600 dark:text-neutral-400">Commands, workspaces and notes</p>
+          <p className="text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">{t('nav.palette.title')}</p>
+          <p className="text-[11px] text-neutral-600 dark:text-neutral-400">{t('nav.palette.subtitle')}</p>
         </div>
         {/*
          * The focus treatment is not a class here. The app's focus standard in globals.css is

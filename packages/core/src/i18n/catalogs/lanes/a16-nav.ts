@@ -23,4 +23,6 @@ export const en: Record<string, string> = {
   'nav.link.kind.course': 'Course',
   'nav.link.kind.lesson': 'Lesson',
   'nav.link.kind.bank': 'Question bank',
+  'nav.palette.title': 'Everything, one search',
+  'nav.palette.subtitle': 'Commands, workspaces and notes',
 }
