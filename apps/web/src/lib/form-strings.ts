@@ -3,6 +3,10 @@
  * Arabic note, FFM-006 Arabic note). The form's own labels, help and consent
  * text come from the owner and are never translated here. Numbers use the
  * language's digits and size units use its words.
+ *
+ * Stays a local map rather than a lane: its keys are families (units, files, counts) that the plural
+ * helpers below walk as groups, so flattening them would lose the grouping those helpers iterate.
+ * Reviewed 2026-12-08 and kept under the keep-nested branch.
  */
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { pluralCategory, type PluralCategory } from '@learning-hub/core/i18n/plural'

@@ -78,6 +78,7 @@ import { ar as ar_audio_packs_S6_AC } from './audio-packs-S6-AC.ar'
 import { ar as ar_aue_quota } from './aue-quota.ar'
 import { ar as ar_aue_usage } from './aue-usage.ar'
 import { ar as ar_axs_planner_keyboard } from './axs-planner-keyboard.ar'
+import { ar as ar_backup_legacy_scan } from './backup-legacy-scan.ar'
 import { ar as ar_bil_documents } from './bil-documents.ar'
 import { ar as ar_bil_integrity } from './bil-integrity.ar'
 import { ar as ar_bulk_share_S6_U } from './bulk-share-S6-U.ar'
@@ -306,6 +307,7 @@ import { ar as ar_s6f_operator_console } from './s6f-operator-console.ar'
 import { ar as ar_s6j_product_areas } from './s6j-product-areas.ar'
 import { ar as ar_s6l_billing_snapshot } from './s6l-billing-snapshot.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
+import { ar as ar_settings_pause_precheck } from './settings-pause-precheck.ar'
 import { ar as ar_share_recipient_pages_S52 } from './share-recipient-pages-S52.ar'
 import { ar as ar_skill_graph } from './skill-graph.ar'
 import { ar as ar_sync_queue } from './sync-queue.ar'
@@ -407,6 +409,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_aue_quota,
   ar_aue_usage,
   ar_axs_planner_keyboard,
+  ar_backup_legacy_scan,
   ar_bil_documents,
   ar_bil_integrity,
   ar_bulk_share_S6_U,
@@ -635,6 +638,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_s6j_product_areas,
   ar_s6l_billing_snapshot,
   ar_s6m_inbox,
+  ar_settings_pause_precheck,
   ar_share_recipient_pages_S52,
   ar_skill_graph,
   ar_sync_queue,

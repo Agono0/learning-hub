@@ -79,6 +79,7 @@ import { en as en_audio_packs_S6_AC } from './audio-packs-S6-AC'
 import { en as en_aue_quota } from './aue-quota'
 import { en as en_aue_usage } from './aue-usage'
 import { en as en_axs_planner_keyboard } from './axs-planner-keyboard'
+import { en as en_backup_legacy_scan } from './backup-legacy-scan'
 import { en as en_bil_documents } from './bil-documents'
 import { en as en_bil_integrity } from './bil-integrity'
 import { en as en_bulk_share_S6_U } from './bulk-share-S6-U'
@@ -307,6 +308,7 @@ import { en as en_s6f_operator_console } from './s6f-operator-console'
 import { en as en_s6j_product_areas } from './s6j-product-areas'
 import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
 import { en as en_s6m_inbox } from './s6m-inbox'
+import { en as en_settings_pause_precheck } from './settings-pause-precheck'
 import { en as en_share_recipient_pages_S52 } from './share-recipient-pages-S52'
 import { en as en_skill_graph } from './skill-graph'
 import { en as en_sync_queue } from './sync-queue'
@@ -408,6 +410,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_aue_quota,
   en_aue_usage,
   en_axs_planner_keyboard,
+  en_backup_legacy_scan,
   en_bil_documents,
   en_bil_integrity,
   en_bulk_share_S6_U,
@@ -636,6 +639,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_s6j_product_areas,
   en_s6l_billing_snapshot,
   en_s6m_inbox,
+  en_settings_pause_precheck,
   en_share_recipient_pages_S52,
   en_skill_graph,
   en_sync_queue,
