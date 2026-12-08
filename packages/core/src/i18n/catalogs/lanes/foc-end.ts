@@ -9,7 +9,7 @@
  */
 export const en: Record<string, string> = {
   'focEnd.offer.line':
-    '{n, plural, zero {no} one {#} two {#} few {#} many {#} other {#}} of the planned minutes are left.',
+    '{n, plural, =0 {None of the planned minutes are left} one {# of the planned minutes is left} other {# of the planned minutes are left}}.',
   'focEnd.offer.start': 'Start the remaining {n} min',
   'focEnd.offer.no': 'No',
   'focEnd.restore.sceneGone': 'That scene is no longer available. The default scene is playing.',
