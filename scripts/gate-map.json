@@ -202,7 +202,7 @@
     },
     {
       "path": ".github/workflows/landing-stamp.yml",
-      "sha256": "96f0cd96decaf83c481935eb943c00d28a15f82fcdbde5bea84dbf412cbd9b91",
+      "sha256": "dfaf06446516f7209ff40b24d8886b899023e9d7f817e7b2aba9873bec376879",
       "directScripts": [],
       "directScriptPaths": [],
       "scriptClosure": []
