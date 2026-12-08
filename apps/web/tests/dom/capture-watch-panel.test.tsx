@@ -13,6 +13,7 @@ const { apiSend } = vi.hoisted(() => ({ apiSend: vi.fn(async () => ({})) }))
 vi.mock('../../src/lib/transport', () => ({ apiSend }))
 
 import { WatchedFolderPanel } from '../../src/components/capture/intake/WatchedFolderPanel'
+import { WATCH_STORAGE_KEY } from '../../src/lib/watch-store'
 
 const DAY_MS = 864e5
 
@@ -21,6 +22,7 @@ type PickerWindow = Window & { showDirectoryPicker?: () => Promise<unknown> }
 afterEach(() => {
   cleanup()
   apiSend.mockClear()
+  window.localStorage.clear()
   delete (window as PickerWindow).showDirectoryPicker
 })
 
@@ -107,5 +109,49 @@ describe('watched folder panel', () => {
       text: '# one',
       sourceTitle: 'lecture-01.md',
     })
+  })
+})
+
+describe('a watch that outlives the visit', () => {
+  it('keeps the watch it made, and lets the person pause and remove it', async () => {
+    ;(window as PickerWindow).showDirectoryPicker = async () =>
+      folder([{ name: 'lecture-01.md', text: '# one', age: 3 * DAY_MS }])
+    render(<WatchedFolderPanel />)
+
+    fireEvent.click(await screen.findByRole('button', { name: /Choose a folder/i }))
+    await screen.findByText(/will become captures/i)
+
+    fireEvent.click(screen.getByRole('button', { name: /Pause the watch/i }))
+    await waitFor(() => {
+      const stored = JSON.parse(window.localStorage.getItem(WATCH_STORAGE_KEY) ?? 'null')
+      expect(stored?.health?.state).toBe('paused')
+    })
+    // A paused watch still has to be resumable and removable, not just quiet.
+    expect(screen.getByRole('button', { name: /Resume the watch/i })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: /Remove the watch/i }))
+    await waitFor(() => expect(window.localStorage.getItem(WATCH_STORAGE_KEY)).toBeNull())
+  })
+
+  it('says a stored folder is gone rather than showing an empty list', async () => {
+    window.localStorage.setItem(
+      WATCH_STORAGE_KEY,
+      JSON.stringify({
+        watch: {
+          id: 'watch-previous',
+          pathLabel: 'Course notes',
+          includeSubfolders: false,
+          enabled: true,
+          createdAt: Date.now() - DAY_MS,
+          lastScanAt: Date.now() - DAY_MS,
+        },
+        health: { state: 'active', failureCount: 0, lastErrorKind: null, failingSince: null },
+        records: [],
+      }),
+    )
+    render(<WatchedFolderPanel />)
+
+    expect(await screen.findByText(/no longer at this path/i)).toBeTruthy()
+    expect(screen.queryByText(/will become captures/i)).toBeNull()
   })
 })
