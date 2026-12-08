@@ -600,51 +600,51 @@ function checkGenerators() {
     if (!existsSync(script)) continue
     const argv = generator.args ?? ['--check']
     const tsxBinary = join(root, 'node_modules', '.bin', 'tsx')
-    // Node first, whatever the list says the generator runs under (#8402). Node 22 strips types, and
-    // asking for a binary a generator does not need is what let a lane catalog with six missing
-    // commas reach main: this loop reported `node_modules/.bin/tsx is missing`, called it a notice,
-    // and the landing went through - while `gen-surface-catalogs` imports the lane catalogs and is
-    // exactly the thing that sees a missing comma. Whether a generator needs tsx is now answered by
-    // the run, not declared in the list above.
-    let result = run(process.execPath, [script, ...argv])
-    let ranUnder = 'node'
-    if (result.status !== 0) {
-      const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
-      // A generator that ran and found something is a finding, and retrying it under tsx would only
-      // report the same finding twice. A generator that died on its own import is a different
-      // question: that is what a `.ts` entry point without type stripping looks like, and it is the
-      // one case where tsx is the answer rather than a workaround.
+    // Four rungs, because the landing box has no bun, no tsx, no typescript and no node_modules/.bin,
+    // and 304 of 328 landings today went through the API rather than through a door that could not
+    // run (#8402). Node 22 strips types itself, and the repo's own resolver hook loads the
+    // extensionless imports the catalogs use, so tsx was never required for five of the six.
+    //
+    // Which rung ran is printed, not just the outcome: "ran under strip-types" is the difference
+    // between working on the landing box and working on a box with a toolchain.
+    const HOOK = join(root, 'scripts', 'lib', 'ts-extensionless.mjs')
+    const rungs = [
+      { name: 'strip-types', command: process.execPath, args: ['--experimental-strip-types', '--import', HOOK] },
+      { name: 'transform-types', command: process.execPath, args: ['--experimental-transform-types', '--import', HOOK] },
+    ]
+    if (existsSync(tsxBinary)) rungs.push({ name: 'tsx', command: tsxBinary, args: [] })
+    let result = null
+    let ranUnder = null
+    let first = null
+    for (const rung of rungs) {
+      const attempt = run(rung.command, [...rung.args, script, ...argv])
+      if (result === null) first = attempt
+      result = attempt
+      ranUnder = rung.name
+      if (attempt.status === 0) break
+      const output = `${attempt.stdout ?? ''}${attempt.stderr ?? ''}`
+      // Only a syntax limit of strip-only mode promotes the run to the next rung: that is what
+      // `--experimental-transform-types` answers. Everything else that is not a load failure is a
+      // generator that ran, and retrying it would report the same verdict twice.
+      const stripOnlyLimit = /ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX/.test(output)
       const loadFailure =
-        result.status === 2 ||
-        Boolean(result.signal) ||
+        attempt.status === 2 ||
+        Boolean(attempt.signal) ||
         /^(?:ERR_[A-Z_]+|Cannot find (?:module|package)|SyntaxError|TypeError|ReferenceError)\b|^node:internal|^\s+at\s/m.test(
           output,
         )
-      if (loadFailure && existsSync(tsxBinary)) {
-        result = run(tsxBinary, [script, ...argv])
-        ranUnder = 'tsx'
-      } else if (loadFailure) {
-        // No fallback left, so this is a named hole rather than a notice: the generator's name, what
-        // it would have caught, the exit the node run gave, and the line node printed. A skip nobody
-        // reads is how this break got through; a refusal that quotes its own reason is not.
-        const first = output.split('\n').map((l) => l.trim()).filter(Boolean)[0] ?? 'no output'
-        // The wording is the one this file already uses for could-not-run, so the two modes stay
-        // distinguishable by their own text; what is new is the sentence that says which generator
-        // is now unchecked and what it would have caught.
-        failures.push(
-          `${generator.label}: could not run: ${first} (${generator.script}, ` +
-            `${result.status === null ? 'did not exit' : `exit ${result.status}`}) - this is not a ` +
-            `verdict on the tree; node could not load it and node_modules/.bin/tsx is missing, so ` +
-            `${CAUGHT_BY_GENERATOR[generator.label] ?? 'the artifact it writes goes unchecked'}`,
-        )
-        continue
-      }
+      if (!stripOnlyLimit && !loadFailure) break
+      // tsx is the last rung and only helps a load failure; a syntax limit it cannot fix either.
+      if (rung.name === 'tsx') break
     }
+    // The transform-types rung exists for a parameter property, not for a generator that needs a
+    // database: when it fails for any other reason the door says could-not-run and quotes the line,
+    // rather than letting the loader take the blame for the generator's own state.
     ran += 1
     // Not prefixed with the generator's own label: the lines that carry that prefix are the verdicts,
     // and a note that shares it becomes the line a reader (and the tests) picks up as the verdict.
-    if (ranUnder === 'tsx')
-      console.log(`generators: ${generator.label} ran under tsx, not node - node could not load ${generator.script}`)
+    if (ranUnder && ranUnder !== 'strip-types')
+      console.log(`generators: ${generator.label} ran under ${ranUnder} - strip-types could not load ${generator.script}`)
     if (result.status === 0) continue
     // Two things can exit non-zero here and they are not the same message. Exit 2 is the repo's
     // could-not-run contract (`gen-surface-manifests` takes it, #6507): nothing was compared, so the
@@ -689,7 +689,7 @@ function checkGenerators() {
         lines[0] ??
         `--check ${how}`
       failures.push(
-        `${generator.label}: could not run: ${first} (${generator.script} ${argv.join(' ')}, ${how}) - this is not a verdict on the tree`,
+        `${generator.label}: could not run: ${first} (${generator.script} ${argv.join(' ')}, ${how}) - this is not a verdict on the tree, so ${CAUGHT_BY_GENERATOR[generator.label] ?? 'the artifact it writes goes unchecked'}`,
       )
       continue
     }
