@@ -5,9 +5,9 @@
     "methods": 1750,
     "refuse": 89,
     "public": 2,
-    "scopes": 305,
+    "scopes": 307,
     "seat": 71,
-    "capability": 1264,
+    "capability": 1262,
     "unrecognised": 50
   },
   "bounds": {
@@ -3326,8 +3326,8 @@
       "POST": "capability:content.edit"
     },
     "/api/designs": {
-      "GET": "capability:content.read",
-      "POST": "capability:content.create"
+      "GET": "scopes:requireSessionOnly",
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/devices/pairing/relay": {
       "POST": "capability"
