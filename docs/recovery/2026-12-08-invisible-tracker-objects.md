@@ -8,15 +8,20 @@
 
 So "I filed it" and "it exists" are both true and neither is checkable. A lane that needs a tracker write has to route it through an account whose content is visible. That is the rule this file exists to leave behind.
 
-**The probe has answered, and it is the harder answer.** agono0 cannot comment on `#8572` at all: `422` on the comment, the node does not resolve, and the issue is `404` both anonymously and with the owner's own token. An invisible object cannot be rescued in place. **Recreation under agono0 is the only path for the eight objects.** The six comments are the easy case: their threads are visible, so reposting the text as agono0 on each thread is enough.
+**The probe has answered, and it is the harder answer.** agono0 cannot comment on `#8572` at all: `422` on the comment, the node does not resolve, and the issue is `404` both anonymously and with the owner's own token. An invisible object cannot be rescued in place. **Recreation under agono0 is the only path for the objects below.** Only the comments that sit on *visible* threads can simply be reposted.
 
-**A trap that affects more than this record.** `GET /issues/<n>/comments` answers **200 with an empty array** for an issue that does not resolve. An empty comment list is therefore not evidence that a thread has no comments, and any comment count taken through that endpoint today is unreliable - including counts other lanes reported in good faith. Count comments by id from the creating account's own record, or not at all.
+## Two measurement traps, both of which produced wrong numbers today
 
-## What is here
+1. **`GET /issues/<n>/comments` answers 200 with an empty array for an issue that does not resolve.** An empty comment list is not evidence that a thread has no comments, and any comment count taken through that endpoint is unreliable - including counts other lanes reported in good faith.
+2. **The issue's own `comments` field does not count hidden comments.** `#8121` reads `comments: 2` while holding two visible comments, one of them the repost of a hidden one - a hidden comment contributes nothing to the counter. So neither the counter nor the list can tell you whether a hidden comment exists, and counting cannot settle either of the two unresolved comments in this record.
 
-Eight objects invisible in their entirety (five pull requests, three issues) and six comments invisible on threads that are themselves visible. Bodies and texts are verbatim from the files the objects were created from. Labels: none on any of the eight.
+Both traps are the same shape as the one this file exists for: **a number appearing in a report is not evidence that the object is reachable.**
 
-## The eight invisible objects - recreate as agono0
+## What is here, and the correction to the first count
+
+**Nine objects**, not eight: five pull requests and four issues. The first version of this file said eight, because it was counted from a lane report rather than from the creating account's own record, and `#8221` was missing from it - the same mistake in miniature that this file documents. It is included now, with its title and body recovered from the record of the call that created it.
+
+Four comments remain on threads that are visible and only need reposting; the two comments on `#8221` are not among them, because that issue is invisible and its comments travel with it.
 
 ### 8214: Pull request - check(migration-order): an entry's id must match the number in its file name
 
@@ -81,7 +86,7 @@ Three records were wrong about one check: the runner's membership list did not c
 **Unrun.** `node --test scripts/run-checks.test.mjs` and `node scripts/check-binding-errors.mjs`.
 ```
 
-### 8220: Pull request (closed as superseded) - (title to confirm with the creating token before recreating; do not recreate this one - main regenerated the map itself at 0b8753f72 in #8255)
+### 8220: Pull request (closed as superseded) - title not recorded before it was hidden - do not recreate this one, main regenerated the map itself at 0b8753f72 in #8255
 
 closed, superseded. Labels: none.
 
@@ -142,6 +147,79 @@ Measured before the owner's stop order on local runs:
 ## Checks I could not run
 
 The owner's standing order stopped local runs partway through. Not run: the test file after the wording fix, the door end to end after the fix, and eslint on the two changed files.
+```
+
+### 8221: Issue - A correct gate that fires after the merge: check:migration-order was right and the registry shipped broken
+
+open, no labels; its two hidden comments are below the body and travel with it. Labels: none.
+
+```markdown
+## What happened
+
+`check:migration-order` was correct, had a must-fail case, and the registry shipped broken anyway. The check fires after the merge, so it reported a database that could not open instead of stopping one.
+
+- **09:01:39 +0200, `c5d4b29d1`**: `scripts/check-migration-order.mjs` landed. It reads the import map and the array order out of `packages/db/src/migrations/index.ts`, reads each module's own `id`, and fails on the first id that is not above the one before it. Node built-ins only, no tsx, no node_modules. Exit 1 for a measured defect, 2 only for a file it could not read.
+- **The must-fail case was already there**: `scripts/check-migration-order.test.mjs:93`, "the registry that shipped on 2026-12-08 fails, naming the pair".
+- **11:55, `26575a4dd`** (adds migration 778) landed with the registry in order: 0 inverted pairs in that commit's tree.
+- **11:57, `dc7316327`** (adds 777) landed with the registry **already inverted in its own tree**: `index.ts:1257` 778 then `:1260` 777.
+- **12:13, `5254d55f4`**: two inverted pairs in its tree. **12:20, `a0736b520`**: three.
+- **At `fee3c64f4`** the registry is 501 entries, ids 1..803, no duplicates, every module on disk registered, and three inverted pairs: `index.ts:1281/1284` 778 then 777, `:1304/:1310` 789 then 782, `:1329/:1334` 786 then 784.
+- **Consequence**: `assertMigrationOrder` (`packages/db/src/migrations/runner.ts:128-142`) throws from `runMigrations` (`:161`), its first statement, which runs inside the create pass (`packages/db/src/client.ts:291-296`). Nothing sorts or dedupes the array on the way in. A fresh database cannot open at all - not migrations, every path that opens a database.
+
+## Why the gate could not have fired
+
+- `check:migration-order` is a `MEMBERS` entry (`scripts/run-checks.mjs:233`).
+- `MEMBERS` runs from `ci.yml:197-207`, on push to main.
+- That workflow has no `pull_request` trigger, by the owner's 2026-12-07 decision recorded at `ci.yml:1-12` ("the owner declined a pull_request trigger for this workflow, and that stands").
+- `pr-checks.yml` runs route-bytes, render-manifest, stale-deletions, commit-identity, workflow-shape, workflow-routing and the typechecks. It never runs `run-checks`.
+- On main the members step is also compared against the commit it replaced, and only names that commit did not fail are red (`ci.yml:209-215`).
+
+So the defect is not a missing check. It is a correct check whose only caller runs after the merge.
+
+## The general number
+
+**151 of the 180 `run-checks` members need no compiler and no workflow change, and none of them runs before a merge.** 93 are `node scripts/*.mjs` source scans, 58 are `node --test` case files on fixtures; the remaining 29 need tsx, vitest, `typecheck:changed` or `check:build`. Measured at `fee3c64f4` by reading `MEMBERS` against `package.json` scripts.
+
+## A hypothesis that was wrong, recorded
+
+I expected `scripts/gate-map.json` to be describing a subset of the tree. It is not. At `fee3c64f4` it lists **113 of the 115 gate scripts on disk**, every listed path exists (0 stale rows), and the two missing rows are exactly `scripts/check-binding-errors.mjs` and `scripts/check-catalog-parse.mjs`. The map's failure is two missing rows and two moved workflow hashes, not a subset. Refreshed in #8215.
+
+## Same class, other instances
+
+- `check:row-scope` answers `0` on a tree where a route matches its stated rule.
+- `typecheck:bounded` cannot fail.
+- `check:arg-order`: 1,006 calls it could not resolve, with no ceiling on that number.
+- `run-checks.test.mjs` itself: it is in `check:tooling` (`package.json:32`) and `check:tooling` is a member (`run-checks.mjs:363`), so it runs - on main only, which is the same defect in the same place.
+```
+
+Its two hidden comments, which belong on the recreated issue:
+
+**Comment 7516152692:**
+
+```markdown
+**A non-instance for this list: `check:row-scope` and `databases/[id]/lock`.** The suspicion was that the scan cannot see a call inside a wrapper callback, so its `0` was a lower bound on what it examined. It is not.
+
+- `calls()` (`scripts/check-row-scope.mjs:117-131`) is a flat text scan of the method body, so `databaseLockLevel(...)` inside `databaseAction(() => …)` is collected like any other call. The skip at `:288-293` is about the wrapper call's own first argument - an object literal, or an argument containing `=>` - and does not hide what is nested inside it.
+- The zero is honest for this route. It calls `databaseLockLevel(id, workspaceId)` (`apps/web/src/server/handlers/databases/[id]/lock/route.ts:31`), `:293` skips any call that passes an argument matching `SCOPE_ARG` (`:83`), and the repository's signature is `(databaseId, workspaceId, db)` with its query predicating on both columns (`packages/db/src/repos/databases.ts:137-148`, the #8181 fix). The workspace really is in the predicate.
+- Scale check: 135 of the 1,107 `route.ts` files put a call inside `databaseAction(()`, `pageAction(()` or `withTransaction((`, and all 135 import from `@learning-hub/db`. Every one of them is visited.
+
+So the `0` is a real zero under the rule as written, and the output wording does not need to change. What the rule *can* be fooled by is a scope-shaped argument that never reaches a predicate - `writeScope(actor)` in `a8f6ab245` - which is #8229, a different question from this one.
+```
+
+**Comment 7516568825:**
+
+```markdown
+**The door stopped this lane's own pull request before the merge, and the mechanism is worth recording here.** It is the first check today that changed an outcome rather than reporting one afterwards.
+
+The change was a regenerated `scripts/gate-map.json`. The generator could not be run, so the file was produced by a replica of it. The replica reproduced every dimension that comes from the tree: 194 gates, 115 gate sources, 16 workflows, every script path, every direct script reference. For one field it took its answer from the wrong document: each gate's `exclusionReason`, which it read out of the **committed map** instead of out of `NOT_IN_RUNNER`, the map the gate itself reads.
+
+That is the field the gate compares. The committed map carried `"exclusionReason": null` for three gates whose reason text the runner already held (`check:branch-base`, `check:merged-content`, `check:seat-surface`), so the replica copied the nulls forward, and the regenerated file agreed with the old one on precisely the dimension that was wrong.
+
+`node scripts/gate-map.mjs` refused it, naming the three. With the replica reading `NOT_IN_RUNNER`, the same gate exits 0 at 109,332 bytes.
+
+**Why this is the argument for a door that runs before the merge, and not for a more careful replica.** The replica was internally consistent, complete on every field derived from the tree, and reproducible; re-reading it would never have found the gap, because the gap was in the one field it echoed. What found it was a check asking a different question: does this file match what the tree says, rather than does this file match what the last file said.
+
+The same shape appears twice more today. `check:migration-order` was red on a registry order that main had already fixed in #8200, so its red was a fact about the branch's base, not about the branch. And the arg-order gate printed 1,006 unchecked calls and exited 0, which is a check reporting a number where it owed a verdict. Neither was visible in the output the check produced; both needed something else to ask the question.
 ```
 
 ### 8288: Issue - check:seat-surface: 22 problems on main, all of them the baseline disagreeing with the tree
@@ -245,9 +323,7 @@ The ten generators now run on every landing. Three carry measured costs in the d
 Measurable with `node scripts/check-land-ready.mjs --template-only` and a `--with-toolchain` pass on the same tree, once runs are allowed.
 ```
 
-## The six invisible comments - repost as agono0 on the same thread
-
-Each of these threads is visible, so the comment text below can be reposted where it was written. The comment id is the object that is hidden.
+## The four invisible comments on visible threads - repost as agono0 on the same thread
 
 ### 1. On issue #8054 - comment id 7516127051
 
@@ -268,35 +344,7 @@ The gate reports each as "now serves members but is not in the baseline", so `ch
 The three cards routes take `study.state`, which the member capability set carries (`packages/core/src/workspace/capabilities.ts:590`); the billing one takes `billing.view`. A `builtinMember` row needs the two-member case that proves it, `pending` until the case lands, which is the `--strict` debt #8121 tracks.
 ```
 
-### 2. On issue #8221 - comment id 7516152692
-
-```markdown
-**A non-instance for this list: `check:row-scope` and `databases/[id]/lock`.** The suspicion was that the scan cannot see a call inside a wrapper callback, so its `0` was a lower bound on what it examined. It is not.
-
-- `calls()` (`scripts/check-row-scope.mjs:117-131`) is a flat text scan of the method body, so `databaseLockLevel(...)` inside `databaseAction(() => …)` is collected like any other call. The skip at `:288-293` is about the wrapper call's own first argument - an object literal, or an argument containing `=>` - and does not hide what is nested inside it.
-- The zero is honest for this route. It calls `databaseLockLevel(id, workspaceId)` (`apps/web/src/server/handlers/databases/[id]/lock/route.ts:31`), `:293` skips any call that passes an argument matching `SCOPE_ARG` (`:83`), and the repository's signature is `(databaseId, workspaceId, db)` with its query predicating on both columns (`packages/db/src/repos/databases.ts:137-148`, the #8181 fix). The workspace really is in the predicate.
-- Scale check: 135 of the 1,107 `route.ts` files put a call inside `databaseAction(()`, `pageAction(()` or `withTransaction((`, and all 135 import from `@learning-hub/db`. Every one of them is visited.
-
-So the `0` is a real zero under the rule as written, and the output wording does not need to change. What the rule *can* be fooled by is a scope-shaped argument that never reaches a predicate - `writeScope(actor)` in `a8f6ab245` - which is #8229, a different question from this one.
-```
-
-### 3. On issue #8221 - comment id 7516568825
-
-```markdown
-**The door stopped this lane's own pull request before the merge, and the mechanism is worth recording here.** It is the first check today that changed an outcome rather than reporting one afterwards.
-
-The change was a regenerated `scripts/gate-map.json`. The generator could not be run, so the file was produced by a replica of it. The replica reproduced every dimension that comes from the tree: 194 gates, 115 gate sources, 16 workflows, every script path, every direct script reference. For one field it took its answer from the wrong document: each gate's `exclusionReason`, which it read out of the **committed map** instead of out of `NOT_IN_RUNNER`, the map the gate itself reads.
-
-That is the field the gate compares. The committed map carried `"exclusionReason": null` for three gates whose reason text the runner already held (`check:branch-base`, `check:merged-content`, `check:seat-surface`), so the replica copied the nulls forward, and the regenerated file agreed with the old one on precisely the dimension that was wrong.
-
-`node scripts/gate-map.mjs` refused it, naming the three. With the replica reading `NOT_IN_RUNNER`, the same gate exits 0 at 109,332 bytes.
-
-**Why this is the argument for a door that runs before the merge, and not for a more careful replica.** The replica was internally consistent, complete on every field derived from the tree, and reproducible; re-reading it would never have found the gap, because the gap was in the one field it echoed. What found it was a check asking a different question: does this file match what the tree says, rather than does this file match what the last file said.
-
-The same shape appears twice more today. `check:migration-order` was red on a registry order that main had already fixed in #8200, so its red was a fact about the branch's base, not about the branch. And the arg-order gate printed 1,006 unchecked calls and exited 0, which is a check reporting a number where it owed a verdict. Neither was visible in the output the check produced; both needed something else to ask the question.
-```
-
-### 4. On pull request #8121 - comment id 7516157971
+### 2. On pull request #8121 - comment id 7516157971
 
 ```markdown
 Superseded by `a21a02719` (13:41 today), which landed this branch's content on main under its own commit.
@@ -321,7 +369,7 @@ Superseded by `a21a02719` (13:41 today), which landed this branch's content on m
 **What is not carried over, and where it lives now.** The two-member case for `/api/auth/seat` was on `check/seat-case-auth-seat` (`515787d27`), never part of this branch and never PR'd; the 32 other cases are still owed and belong to whoever picks up the `--strict` flip. The four member-serving routes that landed after `a21a02719` (`billing/standing-discount`, `cards/[id]/forget`, `cards/[id]/schedule-undo`, `cards/[id]/set-due`) are recorded on #8054 for the next `--write`.
 ```
 
-### 5. On issue #8211 - comment id 7516703818
+### 3. On issue #8211 - comment id 7516703818
 
 ```markdown
 **Operational note for any lane that does door work, added here because this is the issue a lane reads before it starts measuring: the token these lanes use allows 60 REST calls an hour, and the 403 it returns does not say so.**
@@ -338,7 +386,7 @@ What to do instead:
 - A `check-runs` response of `total_count: 0` means the workflows are off (#7893), which is a fact about the tree. It is not the same as a 403, which is a fact about the token.
 ```
 
-### 6. On issue #8437 - comment id 7518901107
+### 4. On issue #8437 - comment id 7518901107
 
 ```markdown
 The door's generator class is behind `--with-toolchain` while already running in `--check` mode, so the flag was gating a read: `land.mjs` never passes it, which is why this map went stale with nothing to say so. `door/merged-tree-coverage` = `f8827daf3` moves `checkGenerators()` into the always path (all ten entries, `gate map` among them) and adds `check:unrun-tests`, `check:plural-args` and `check:plural-coverage` to section 4, since each can be red on main and green on a branch.
@@ -346,11 +394,11 @@ The door's generator class is behind `--with-toolchain` while already running in
 It carries no tests - it was written under the no-local-runs order - and the five rows it owes are in #8572.
 ```
 
-## Two things left open in this record
+## Two things still unresolved, and counting cannot settle them
 
-- **`comment-8121b.md`** was written as a correction to the #8121 comment above. Whether it was posted as a second comment or folded into an edit was never confirmed; if a second comment exists on #8121 it is invisible too and needs the same treatment. Text is in the branch at `recovery/comment-8121b.md`.
-- **A comment on #8027** was attempted around 13:16 and the URL in that lane's report was a placeholder rather than a returned link, so whether it exists is unknown. Do not recreate it blind: read `GET /issues/8027/comments` with the creating token and compare against the anonymous list.
+- **A possible second comment on #8121.** `comment-8121b.md` was written as a correction to the #8121 comment above; whether it was posted as a second comment or folded into an edit was never confirmed. Text is at `docs/recovery/comment-8121b.md`. The counter reads 2 and cannot answer it.
+- **A possible comment on #8027** from 13:16, whose URL in that lane's report was a placeholder rather than a returned link. Whether it exists is unknown; read the thread with the creating token before recreating it blind.
 
 ## How these were created, so recreation is mechanical
 
-Every object was created with a POST from the `agono-instinct` token, and every one of them returned `201` with a real `html_url` and a real `id`. Nothing here was a fabricated link: the objects exist, they are simply invisible to every other reader. The bodies above are the exact request bodies minus the JSON envelope.
+Every object was created with a POST from the `agono-instinct` token and every one returned `201` with a real `html_url` and a real `id`. Nothing here is a fabricated link: the objects exist and are simply invisible to every other reader. The bodies above are the exact request bodies minus the JSON envelope.
