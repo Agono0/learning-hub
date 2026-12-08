@@ -57,7 +57,7 @@ export function SharedPlanView({
   onCopy?: () => void
   copyState?: CopyState
 }) {
-  const { t, dir } = useAppTranslator(locale ?? 'en')
+  const { t, dir } = useAppTranslator(locale ?? undefined)
   const excluded = [...payload.excluded].sort(
     (a, b) =>
       (EXCLUDED_ORDER.indexOf(a as (typeof EXCLUDED_ORDER)[number]) === -1

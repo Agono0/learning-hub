@@ -41,6 +41,8 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
         pageId: id,
         workspaceId,
         principalId: principal.actorId,
+        // English is deliberate when the request names no language: a digest has no reader to
+        // follow, and the baseline entry for this file is the record of that decision.
         locale: locale ?? 'en',
         arabicIndicDigits: arabicIndicDigits === '1',
       }),
