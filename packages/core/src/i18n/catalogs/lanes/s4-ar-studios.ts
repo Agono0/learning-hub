@@ -1232,6 +1232,7 @@ export const en: Record<string, string> = {
   // ---- alert copy the studio failure paths say in the reader's language ----
   's4m.difficultyaudit.13': 'The audit service did not return a report — try again.',
   's4m.difficultyaudit.14': 'Could not run the audit — check your connection and try again.',
+  's4m.difficultyaudit.difficultyDividend': 'Difficulty Dividend',
   's4m.dualcodingcanvas.36': 'The card was saved, but the drawing could not be stored.',
   's4m.dualcodingcanvas.37': 'Could not save the flashcard. Check the deck and try again.',
   's4m.dualprocess.01': 'Dual-Process & Forcing Studio',

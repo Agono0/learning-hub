@@ -731,6 +731,7 @@ registerLaneCatalogs({
     "s4m.difficultyaudit.12": "Swaps move up to 80% of each low-utility block into evidence-backed techniques; dividends are exact arithmetic on your logged mix, not vibes.",
     "s4m.difficultyaudit.13": "The audit service did not return a report — try again.",
     "s4m.difficultyaudit.14": "Could not run the audit — check your connection and try again.",
+    "s4m.difficultyaudit.difficultyDividend": "Difficulty Dividend",
     "s4m.dualcodingcanvas.01": "Close studio",
     "s4m.dualcodingcanvas.02": "Concept title...",
     "s4m.dualcodingcanvas.03": "Enter detailed verbal proposition...",

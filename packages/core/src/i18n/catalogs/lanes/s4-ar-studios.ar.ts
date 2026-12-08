@@ -1235,6 +1235,7 @@ export const ar: Record<string, string> = {
   // ---- alert copy the studio failure paths say in the reader's language ----
   's4m.difficultyaudit.13': 'لم تُرجع خدمة التدقيق تقريرًا — حاول مجددًا.',
   's4m.difficultyaudit.14': 'تعذّر تشغيل التدقيق — تحقّق من اتصالك وحاول مجددًا.',
+  's4m.difficultyaudit.difficultyDividend': 'عائد الصعوبة',
   's4m.dualcodingcanvas.36': 'حُفظت البطاقة، لكن تعذّر تخزين الرسم.',
   's4m.dualcodingcanvas.37': 'تعذّر حفظ البطاقة. تحقّق من المجموعة وحاول مجددًا.',
   's4m.dualprocess.01': 'استوديو العمليتين المعرفيتين وقوى الإجبار',
