@@ -2,7 +2,8 @@ name: landing-stamp
 
 # Every landing carries four trailers naming the side that landed it, the pull request it landed and
 # the head it pinned. Both sides push as the same GitHub account, so Landed-By names nobody: the side
-# is the attribution, ours writes `instinct` and theirs writes `ahmed`.
+# is the attribution, ours writes `instinct` and theirs writes `bro` - the two names `SIDES` in
+# `scripts/land.mjs:198` accepts, which is the list that refuses a landing.
 # A commit on main without them arrived some other way - a hand push, a local squash - and no gate
 # saw it. This job is the thing that notices, on the push itself rather than at the next audit.
 #
