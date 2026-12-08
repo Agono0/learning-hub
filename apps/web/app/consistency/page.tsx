@@ -21,7 +21,8 @@ import { MotionSurface } from '@/motion'
 import './consistency-lane-catalogs'
 
 export default function ConsistencyPage() {
-  const { t } = useConsistencyCopy()
+  const translator = useConsistencyCopy()
+  const { t } = translator
   const q = useQuery({
     queryKey: ['consistency'],
     queryFn: () =>
@@ -67,7 +68,7 @@ export default function ConsistencyPage() {
 
   return (
     <MotionSurface id="consistency.page">
-      <ConsistencyView report={q.data} />
+      <ConsistencyView report={q.data} locale={translator.locale} />
     </MotionSurface>
   )
 }
