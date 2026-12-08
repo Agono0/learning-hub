@@ -97,6 +97,14 @@ npx wrangler d1 migrations apply learning-hub-d1 --local --config apps/worker/wr
 
 ## 5. Deployment
 
+**Run `node scripts/vendor-sqlite-wasm.mjs` before deploying, every time.** The worker imports
+`vendor/sqlite-wasm/index.mjs` dynamically at boot and that directory is not checked in: the script
+produces it. Without it the worker fails with `Failed to fetch dynamically imported module:
+vendor/sqlite-wasm/index.mjs`, and the user sees the same "Couldn't load today's dashboard" screen a past
+process bug produced - so a deploy that skipped this step looks exactly like a regression that was already
+fixed, and the next hour goes to hunting a bug that is not there. `npm run worker:deploy` now runs it
+first; a deploy by hand, by CI or by another tool has to run it too.
+
 ### Option A: From Repository Root
 
 ```bash
