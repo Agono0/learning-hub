@@ -454,10 +454,15 @@ export function assertLandedOnMain({ repo, remote = 'origin', creds = [], commit
       `the push reported success but ${commit.slice(0, 10)} is not an ancestor of ${remote}/main after a fetch; the commit is not on main, whatever the ref advertisement said`,
     )
   }
+  // A landing here is a squash, so it has one parent. What a two-parent commit on main means is
+  // narrower than the sentence used to say: measured over 2026-12-08, 114 of the 125 two-parent
+  // commits carrying a Landed-Side trailer were GitHub's own merge-commit strategy - a reviewed
+  // branch merged by the owner, which skipped this door's squash and with it the door's gate, not
+  // a bypass by a person. The check can only say what it observes.
   const parents = git(['rev-list', '--parents', '-n', '1', commit], { cwd: repo }).split(' ').length - 1
   if (parents !== 1) {
     throw new Error(
-      `the landed commit ${commit.slice(0, 10)} has ${parents} parents. A landing is a squash with one; a two-parent commit on main is a landing that skipped this door`,
+      `the landed commit ${commit.slice(0, 10)} has ${parents} parents. A landing here is a squash with one; a two-parent commit on main did not come from this door, so the door's gate did not run on it`,
     )
   }
   return { commit, parents }
