@@ -412,6 +412,39 @@ describe('member admin (ADX-001/003/004)', () => {
   })
 })
 
+describe('invite resends (PRM-022 rule 3, PRM-024 rule 2)', () => {
+  it('counts resends, not first sends, against the workspace daily cap (#7822)', () => {
+    const { created, owner } = setup()
+    // Twenty invites created today. Creation stamps `lastSentAt`, so a counter that read the invites
+    // sent today saw twenty resends before this workspace had resent one, and refused the first real
+    // resend with a message about twenty.
+    const invites = Array.from({ length: 20 }, (_, i) =>
+      createInvite(
+        {
+          workspaceId: created.workspaceId,
+          actorId: owner.id,
+          email: `bulk-${i}@x.com`,
+          role: 'viewer',
+        },
+        { db, now: NOW, seatLimit: null },
+      ),
+    )
+    const later = new Date(Date.parse(NOW) + 61 * 60 * 1000).toISOString()
+    const resent = resendInvite(
+      { workspaceId: created.workspaceId, actorId: owner.id, inviteId: invites[0]!.inviteId },
+      { db, now: later },
+    )
+    expect(resent.inviteId).toBe(invites[0]!.inviteId)
+    // The number it reads now is the audit log, which records the resend and not the creation.
+    const resentRows = db
+      .select()
+      .from(workspaceAuditLog)
+      .all()
+      .filter((e) => e.workspaceId === created.workspaceId && e.action === 'invite.resent')
+    expect(resentRows).toHaveLength(1)
+  })
+})
+
 describe('settings (ADX-005)', () => {
   it('writes typed settings with old/new audit, and gates pro settings (rules 2 and 8)', () => {
     const { created, owner } = setup()
