@@ -150,6 +150,46 @@ in all: 32 branches whose head commit is dated 2026-12-08, 51 dated 2026-12-07, 
 | #8355 | `509be024a` | 2026-12-08 | 1 | fix(i18n): a repaired deck-history row says how many cards, and the copy line stops claiming a duplication |
 | #8477 | `f1240567c` | 2026-12-08 | 1 | check(land-ready): the door typechecks the closure of the files a landing touches |
 
+
+## Verdicts for the 32 dated 2026-12-08
+
+Worked first because a lane may still be holding them. One line each. `landed` means a replay onto main is open as a new pull request; this survey merged nothing.
+
+| PR | verdict | note |
+| --- | --- | --- |
+| #6780 | blocked | cherry-pick onto main conflicts in `apps/web/src/lib/key-route-policy.json` and `apps/web/tests/key-route-classification.test.ts` |
+| #6863 | blocked | cherry-pick onto main conflicts in `docs/api-key-route-policy.md` |
+| #6989 | blocked | replay stops on a commit that is already upstream (the series is partly on main); needs a lane to pick it up from there |
+| #6990 | blocked | cherry-pick onto main conflicts in `apps/web/src/components/SkillsStudio.tsx` and `apps/web/src/ui/lane-catalogs/subsets/src-components--s4-ar-studios.ts` |
+| #6991 | blocked | cherry-pick onto main conflicts in `apps/web/src/ui/lane-catalogs/subsets/src-components--s4-ar-studios.ts` and `packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ar.ts` |
+| #6992 | blocked | cherry-pick onto main conflicts in `apps/web/src/ui/lane-catalogs/subsets/src-components--s4-ar-studios.ts` and `packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ar.ts` |
+| #6993 | blocked | cherry-pick onto main conflicts in `apps/web/src/ui/lane-catalogs/subsets/src-components--s4-ar-studios.ts` and `apps/web/tests/recall-studios-arabic.test.ts` |
+| #6994 | blocked | cherry-pick onto main conflicts in `apps/web/app/sleep-tmr/page.tsx` and `scripts/plural-allowlist.json` |
+| #6997 | blocked | cherry-pick onto main conflicts in `apps/extension/tests/i18n-catalog.test.ts` and `packages/core/src/i18n/catalogs/lanes/a16-extension-screens.ar.ts` |
+| #7144 | blocked | cherry-pick onto main conflicts in `apps/extension/tests/i18n-catalog.test.ts` and `packages/core/src/i18n/catalogs/lanes/a16-extension-screens.ar.ts` |
+| #7145 | blocked | cherry-pick onto main conflicts in `apps/web/src/components/consistency/ConsistencyView.tsx` and `apps/web/tests/consistency-view.test.ts` |
+| #7153 | blocked | cherry-pick onto main conflicts in `apps/web/tests/dom/platform-runtime-surface-ar-failure.test.tsx` |
+| #7351 | superseded | main's pages-lane-catalogs.ts registers l6-learning-capture and p2-page-building once each; the duplicate imports and keys this branch removed are already gone |
+| #7365 | landed | replayed onto main and opened as #8570 |
+| #7430 | blocked | cherry-pick onto main conflicts in `docs/roadmap/area-7-design-motion-and-render.md` and `docs/roadmap/board.md` |
+| #7487 | landed | replayed onto main and opened as #8571 |
+| #7488 | landed | replayed onto main and opened as #8575 |
+| #7489 | blocked | cherry-pick onto main conflicts in `scripts/check-ink-on-fill.mjs` |
+| #7490 | blocked | cherry-pick onto main conflicts in `scripts/check-access-declarations.mjs` |
+| #7491 | landed | replayed onto main and opened as #8577 |
+| #7493 | blocked | cherry-pick onto main conflicts in `packages/core/src/access/audit-chain.ts` and `packages/db/src/repos/workspace-audit-trail.ts` |
+| #7494 | landed | replayed onto main and opened as #8573 |
+| #7495 | blocked | cherry-pick onto main conflicts in `apps/web/render-preview/sweep/sweep.cjs` |
+| #7496 | blocked | cherry-pick onto main conflicts in `apps/web/src/components/CircadianAlertnessStudio.tsx` |
+| #7500 | landed | replayed onto main and opened as #8578 |
+| #7503 | superseded | main's check-land-ready.mjs already carries the types section, added by #8477 as #8538 |
+| #7576 | blocked | cherry-pick onto main conflicts in `apps/web/app/metrics/page.tsx` and `apps/web/app/planner/page.tsx` |
+| #7850 | blocked | replay stops on a commit that is already upstream (the series is partly on main); needs a lane to pick it up from there |
+| #8220 | blocked | cherry-pick onto main conflicts in `scripts/gate-map.json` |
+| #8325 | contained | landed as a24e2a7ea under #8325; the file differs from main today only because later commits edited it again |
+| #8355 | contained | landed as e66e1d657 under #8373; main's generated subset is 14 keys ahead of this branch's copy |
+| #8477 | landed | replayed onto main and opened as #8538 (merged, 84e7e2191) |
+
 ## Re-running the survey
 
 ```bash
