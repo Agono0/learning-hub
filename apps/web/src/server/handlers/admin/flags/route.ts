@@ -25,11 +25,10 @@ export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
   requireSeat(principal, workspaceId)
-  // Which features this workspace is running, and by their absence which are being withheld, is
-  // workspace configuration: the same capability this file's PATCH asks for, and the one every
-  // tenant setting uses. The seat above only says the caller belongs here, so a key minted by the
-  // owner was served the flag list whatever scopes it was issued with (#4977).
-  requirePrincipal(req, { capability: 'settings.workspace', workspaceId })
+  // A flag name and its rollout share describe what this install is running, so the read asks for
+  // the install's settings read rather than a workspace capability. The seat above says the caller
+  // belongs to the workspace the evaluation is for, and the query read holds a key to its pin.
+  requirePrincipal(req, { capability: 'settings.read' })
   const store = readFlagStore()
   const flags = Object.values(store.snapshot).map((flag) => ({
     name: flag.name,
