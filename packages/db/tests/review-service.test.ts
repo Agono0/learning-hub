@@ -473,3 +473,112 @@ describe('canonical review-service', () => {
     ).rejects.toThrow(ValidationError)
   })
 })
+
+/**
+ * One schedule per seat (#6794).
+ *
+ * The card's ten scheduling columns are the install's own schedule. A member's grade writes the
+ * member's row and must not move them, because moving them is the shared queue this row removes; a
+ * caller with no seat at all - a script, the CLI - is the install acting as itself and still moves
+ * them, because every reader that has not been converted reads them.
+ */
+describe('per-seat schedules (#6794)', () => {
+  const NOW = new Date('2026-11-04T12:00:00.000Z')
+
+  function seedCard(db: ReturnType<typeof createTestDb>['db']) {
+    db.insert(schema.cards)
+      .values({
+        id: 1,
+        deckId: 1,
+        type: 'basic',
+        content: { basic: { front: 'What is SQLite?', back: 'Embedded database' } },
+        due: NOW.toISOString(),
+        // Already reviewed by the install: state 2 with a real stability.
+        state: 2,
+        stability: 12.5,
+        difficulty: 5,
+        reps: 4,
+        lapses: 0,
+        lastReview: '2026-11-01T12:00:00.000Z',
+        createdAt: NOW.toISOString(),
+      })
+      .run()
+  }
+
+  /** Two active seats, which is what makes the install multi-seat. */
+  function seedTwoSeats(db: ReturnType<typeof createTestDb>['db']) {
+    db.insert(schema.workspaces)
+      .values({
+        id: 'ws-1',
+        name: 'Workspace',
+        slug: 'workspace',
+        createdBy: 'seat-a',
+        createdWith: {},
+        state: 'active',
+        createdAt: NOW.toISOString(),
+      } as never)
+      .run()
+    db.insert(schema.workspaceMembers)
+      .values([
+        {
+          id: 'm-1',
+          workspaceId: 'ws-1',
+          email: 'a@example.com',
+          displayName: 'A',
+          role: 'editor',
+          state: 'active',
+        },
+        {
+          id: 'm-2',
+          workspaceId: 'ws-1',
+          email: 'b@example.com',
+          displayName: 'B',
+          role: 'editor',
+          state: 'active',
+        },
+      ] as never)
+      .run()
+  }
+
+  it('a seat grades into its own row and leaves the card, and a caller with no seat moves the card', async () => {
+    const { db } = createTestDb()
+    seedCard(db)
+
+    const seatGrade = await executeReview(
+      { cardId: 1, grade: 3, confidence: 1, actorId: 'seat-a' },
+      { db, now: NOW },
+    )
+    const rows = db.select().from(schema.cardLearnerState).all()
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.learnerId).toBe('seat-a')
+    expect(rows[0]?.reps).toBe(5)
+    // The grade the seat saw is its own row's, and the card's columns did not move: no owner row
+    // exists on this install, so no seat is the install's own.
+    expect(seatGrade.card.reps).toBe(5)
+    expect(db.select().from(schema.cards).get()?.reps).toBe(4)
+
+    // A caller with no seat is the install acting as itself, so the card's columns move and no
+    // seat row is written for it.
+    const scriptGrade = await executeReview({ cardId: 1, grade: 3 }, { db, now: NOW })
+    expect(scriptGrade.card.reps).toBe(5)
+    expect(db.select().from(schema.cards).get()?.reps).toBe(5)
+    expect(db.select().from(schema.cardLearnerState).all()).toHaveLength(1)
+  })
+
+  it('seeds a single-seat install from the card, and starts a second seat new', async () => {
+    const { db } = createTestDb()
+    seedCard(db)
+
+    // One seat on the install: the card's state is that person's history, so their first row
+    // continues it rather than resetting to new.
+    const solo = await executeReview({ cardId: 1, grade: 3, actorId: 'seat-a' }, { db, now: NOW })
+    expect(solo.preReview.state).toBe(2)
+    expect(db.select().from(schema.cardLearnerState).all()[0]?.state).toBeGreaterThan(0)
+
+    // Two seats on the same install: the card's blended state is nobody's memory, so a seat's first
+    // row starts new and its pre-review state says so.
+    seedTwoSeats(db)
+    const second = await executeReview({ cardId: 1, grade: 3, actorId: 'seat-b' }, { db, now: NOW })
+    expect(second.preReview.state).toBe(0)
+  })
+})

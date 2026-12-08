@@ -282,6 +282,51 @@ export const cards = table(
   ],
 )
 
+/**
+ * One seat's schedule for one card (#6794).
+ *
+ * `cards` holds ten scheduling columns, and they are the install's own schedule: on a single-seat
+ * install they are that person's history, and on a multi-seat one they are a blend of everyone's
+ * reviews. This table is the row that makes a queue per seat - the seat that graded a card has a row
+ * here, and a read for that seat uses it instead of the card's columns.
+ *
+ * Keyed `(card_id, learner_id)` and with no workspace column: a card belongs to one deck in one
+ * workspace, so the pair is already unambiguous, and a workspace column would let one card hold two
+ * rows for one person. A person's memory of a card does not reset when they switch workspace.
+ *
+ * Expand only, and no backfill. A card's own columns stay the install's own schedule and keep their
+ * present meaning, and a seat with no row here reads them. The exception is decided by the writer and
+ * not here: on an install with exactly one seat that seat's first row is seeded from the card,
+ * because there the card's state *is* their own history, while on an install with more than one seat
+ * the row starts new, because the blend is nobody's memory.
+ */
+export const cardLearnerState = table(
+  'card_learner_state',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    cardId: integer('card_id')
+      .notNull()
+      .references(() => cards.id, { onDelete: 'cascade' }),
+    /** The seat this schedule belongs to: `principal.actorId`, the id `revlog.actor_id` records. */
+    learnerId: text('learner_id').notNull(),
+    // ── FSRS-6 memory state: the same ten columns `cards` carries ──
+    due: text('due').notNull(),
+    stability: real('stability').notNull().default(0),
+    difficulty: real('difficulty').notNull().default(0),
+    elapsedDays: integer('elapsed_days').notNull().default(0),
+    scheduledDays: integer('scheduled_days').notNull().default(0),
+    reps: integer('reps').notNull().default(0),
+    lapses: integer('lapses').notNull().default(0),
+    state: integer('state').notNull().default(0), // 0 New 1 Learning 2 Review 3 Relearning
+    lastReview: text('last_review'),
+    learningStep: integer('learning_step').notNull().default(0),
+  },
+  (t) => [
+    uniqueIndex('card_learner_state_uq').on(t.cardId, t.learnerId),
+    index('card_learner_due_idx').on(t.learnerId, t.due),
+  ],
+)
+
 /** Anki-compatible append-only review log. id = epoch ms of the review. */
 /**
  * The undo journal for find and replace across cards (spec 10.99 FNR-001.4): one row per replacement,
