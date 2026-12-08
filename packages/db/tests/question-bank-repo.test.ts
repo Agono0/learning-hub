@@ -61,9 +61,12 @@ describe('a pinned course does not move with the bank', () => {
     const key = added.ok ? added.key : ''
     const pinnedCourse = course('Pinned')
     const liveCourse = course('Live')
-    expect(R.pinCourseBank({ workspaceId: null }, { courseId: pinnedCourse, bankId: bank.id, by: 'author-3' }).ok).toBe(
-      true,
-    )
+    expect(
+      R.pinCourseBank(
+        { workspaceId: null },
+        { courseId: pinnedCourse, bankId: bank.id, by: 'author-3' },
+      ).ok,
+    ).toBe(true)
     // The bank moves on: the answer changes.
     expect(R.editBankItem({ workspaceId: null }, bank.id, key, mcq(2), 'author-3').ok).toBe(true)
     const pinned = R.examItemsForCourse({ workspaceId: null }, pinnedCourse)!
@@ -78,7 +81,10 @@ describe('a pinned course does not move with the bank', () => {
   it('refuses a pin on a version the bank never had', () => {
     const bank = R.createBank({ workspaceId: null }, { ownerId: 'author-4', title: 'Calculus' })
     const c = course('Limits')
-    const res = R.pinCourseBank({ workspaceId: null }, { courseId: c, bankId: bank.id, version: 9, by: 'author-4' })
+    const res = R.pinCourseBank(
+      { workspaceId: null },
+      { courseId: c, bankId: bank.id, version: 9, by: 'author-4' },
+    )
     expect(res.ok).toBe(false)
     expect(!res.ok && res.error.code).toBe('unknown_version')
   })
@@ -115,7 +121,13 @@ describe('an edit that would rewrite an awarded mark (rule 3)', () => {
     expect(!refused.ok && refused.error.code).toBe('marks_awarded')
     // Wording only is still allowed.
     expect(
-      R.editBankItem({ workspaceId: null }, bank.id, key, { ...mcq(1), prompt: 'Which is correct?' }, 'author-6').ok,
+      R.editBankItem(
+        { workspaceId: null },
+        bank.id,
+        key,
+        { ...mcq(1), prompt: 'Which is correct?' },
+        'author-6',
+      ).ok,
     ).toBe(true)
   })
 })

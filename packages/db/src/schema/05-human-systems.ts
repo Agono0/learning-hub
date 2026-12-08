@@ -5,6 +5,7 @@ import {
   index,
   integer,
   real,
+  sql,
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
@@ -124,6 +125,12 @@ export const journalEntries = table(
   'journal_entries',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /**
+     * Whose entry this is (#7736). Null is a row written before the column existed: nothing on it says
+     * who wrote it, so it is shown to nobody rather than attributed by guess. Every new row carries
+     * the id `worldUserId(principal)` gives, which is `'default'` for the install owner.
+     */
+    userId: text('user_id'),
     date: text('date').notNull(), // YYYY-MM-DD
     mood: integer('mood'), // 1-5 emoji scale (Daylio pattern)
     smallWins: text('small_wins'),
@@ -134,7 +141,17 @@ export const journalEntries = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [uniqueIndex('journal_date_idx').on(t.date)],
+  // One entry per person per day, and the unattributed rows keep a key of their own: a unique index
+  // over a nullable column does not constrain two NULLs, so each shape needs its own partial index
+  // (#7736, the same shape 780 and 782 use).
+  (t) => [
+    uniqueIndex('journal_date_idx')
+      .on(t.date)
+      .where(sql`"user_id" IS NULL`),
+    uniqueIndex('journal_date_owner_uq')
+      .on(t.userId, t.date)
+      .where(sql`"user_id" IS NOT NULL`),
+  ],
 )
 
 /** Motivational quotes (seeded or user-added) with who/when/why context. */
@@ -178,7 +195,7 @@ export const ideas = table(
   'ideas',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
-  workspaceId: text('workspace_id'),
+    workspaceId: text('workspace_id'),
     title: text('title').notNull(),
     content: text('content').notNull().default(''),
     stage: text('stage').$type<IdeaStage>().notNull().default('seed'),

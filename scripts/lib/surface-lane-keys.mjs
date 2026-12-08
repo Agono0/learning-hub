@@ -1,4 +1,6 @@
-/** Key shape and literal t() calls shared by the surface gate and manifest generator. */
+import { findStaticKeyCalls } from './i18n-key-args.mjs'
+
+/** Key shape and the keys a surface's calls name, shared by the surface gate and manifest generator. */
 export const SURFACE_KEY = /^[a-z][A-Za-z0-9_-]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 
 /**
@@ -100,11 +102,26 @@ export function codeWithoutComments(text) {
   return out
 }
 
-/** Fresh patterns per scan: callers never share mutable RegExp.lastIndex state. */
+/**
+ * Every key this file's `t()` calls name: the literals, plus the ones a non-literal argument still
+ * names statically.
+ *
+ * A ternary with literal branches (`t(kind === 'a' ? 'x.a' : 'x.b')`) and a read into a file-local
+ * map of string literals (`t(LABELS[kind])`) name real keys, and the surface-catalog generator has
+ * resolved both since #7460. This function did not, so the two disagreed: a surface whose only
+ * evidence for a lane was a resolved call kept painting that lane's keys while the derivation
+ * dropped the lane from its manifest, and no gate failed - the subset is keyed off the manifest, so
+ * it was not even written, and the surface painted raw dotted keys in English as well as Arabic
+ * (#7472). One resolver, read the same way by both consumers.
+ *
+ * Fresh patterns per scan: callers never share mutable RegExp.lastIndex state.
+ */
 export function calledSurfaceKeys(text) {
   const calls = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
   const code = codeWithoutComments(text)
-  return calls.flatMap((pattern) => [...code.matchAll(pattern)].map((match) => match[1]))
+  const literals = calls.flatMap((pattern) => [...code.matchAll(pattern)].map((match) => match[1]))
+  const resolved = findStaticKeyCalls(text).flatMap((call) => call.keys)
+  return [...literals, ...resolved]
 }
 
 /**

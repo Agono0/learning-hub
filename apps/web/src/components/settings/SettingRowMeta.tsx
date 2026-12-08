@@ -11,7 +11,12 @@
  * The view is presentational so the rendered sentences can be tested without a store.
  */
 import React from 'react'
-import { SETTINGS_REGISTRY, settingDescription, type SettingDef, type SettingValue } from '@learning-hub/core/settings/registry'
+import {
+  SETTINGS_REGISTRY,
+  settingDescription,
+  type SettingDef,
+  type SettingValue,
+} from '@learning-hub/core/settings/registry'
 import { explainSetting, type PreviewKind } from '@learning-hub/core/discover/explain'
 import {
   resolveFollowChoice,
@@ -72,11 +77,7 @@ function followSentence(
   return { state, text: t(state.labelKey) }
 }
 
-function ParentReason({
-  def,
-  t,
-  parentValue,
-}: Pick<RowMetaInput, 'def' | 't' | 'parentValue'>) {
+function ParentReason({ def, t, parentValue }: Pick<RowMetaInput, 'def' | 't' | 'parentValue'>) {
   if (!def.dependsOn) return null
   const dependency = { child: def.id, parent: def.dependsOn, childValue: '' }
   const state = childState(dependency, parentValue === false ? 'off' : 'on')

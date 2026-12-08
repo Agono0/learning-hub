@@ -527,22 +527,22 @@ export function DatabaseTable({
                     })}
                     onClick={() => setEditing({ rowId: row.id, propertyId: p.id })}
                   >
-                    {p.type === 'relation'
-                      ? (() => {
-                          const value = cellValue(row, p)
-                          return (
-                            <>
-                              {relationLabels(value, rowTitles)
-                                .map((ref) => ref.label || t('database.views.relationMissing'))
-                                .join(', ')}
-                            </>
-                          )
-                        })()
-                      : p.type === 'files' ? (
-                        <FilesCell value={cellValue(row, p)} files={workspaceFiles} t={t} />
-                      ) : (
-                        cellText(row, p, locale, fmt.numerals, cellDate)
-                      )}
+                    {p.type === 'relation' ? (
+                      (() => {
+                        const value = cellValue(row, p)
+                        return (
+                          <>
+                            {relationLabels(value, rowTitles)
+                              .map((ref) => ref.label || t('database.views.relationMissing'))
+                              .join(', ')}
+                          </>
+                        )
+                      })()
+                    ) : p.type === 'files' ? (
+                      <FilesCell value={cellValue(row, p)} files={workspaceFiles} t={t} />
+                    ) : (
+                      cellText(row, p, locale, fmt.numerals, cellDate)
+                    )}
                   </button>
                 ))}
               {(p.type === 'url' || p.type === 'email') &&

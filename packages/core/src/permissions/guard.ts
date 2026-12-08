@@ -68,8 +68,6 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     'PUBLIC_BY_DESIGN: a respondent begins a timed attempt on a published form, sent by whoever holds the form link and before they have any session; the publicId is the only credential. The handler reads nothing but that form, records one attempt row (only the hash of the attempt token is stored) and returns the token, deadline and time disclosure, never form content or other respondents data. It answers the same 404 for a draft or unknown form, 400 for an untimed form and 409 for a closed one.',
   'api/f/[publicId]/upload':
     'PUBLIC_BY_DESIGN: an upload attached to a published form submission, by whoever holds the form link',
-  'api/forms/draft':
-    'PUBLIC_BY_DESIGN: the save-and-resume token is the credential - random, stored hashed, expires in 30 days, and the answers never live in the token; the submitter has no session yet. The token travels in the request body, never in the URL, so it cannot reach an access log or a referrer header',
   'api/forms/submission/[token]':
     'PUBLIC_BY_DESIGN: the confirmation token is the credential - issued once, stored hashed, and it is the only thing a submitter holds',
   'api/forms/submission/[token]/deletion-request':
@@ -141,6 +139,8 @@ export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
     "own data: theme, haptics and the collapsed sidebar groups of the caller, named by the verified actor rather than by the request, so a member session is admitted (allowMember) and no capability is asked for. An API key is refused (403 session_required) rather than admitted on identity alone: with no capability named, nothing else would bound it, and a key minted for a page scope must not write a person's preferences",
   'api/admin/health':
     'admin-only: the workspace health summary reads meters, retention, webhook deliveries and the last backup across the workspace, so it requires a session and the members.read capability for that workspace',
+  'api/forms/draft':
+    "session-only: resuming a saved draft takes a token that holds a draft id and asks for no capability, so the route requires a session and nothing else; the handler calls requireSessionOnly before it reads the body, which refuses a caller with no principal (401) and an API key (403 session_required), and the token still reads only the draft it was issued for",
   'api/admin/agreements':
     'admin-only: reading the accepted agreement version names who accepted it, so the read requires members.read; accepting one writes the workspace setting, so it requires settings.workspace for that workspace',
   'api/admin/limit-warnings':

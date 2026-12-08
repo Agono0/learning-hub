@@ -218,6 +218,8 @@ registerLaneCatalogs({
     "platform.surface.secondLaunch": "Second launch",
     "platform.surface.standing": "Whatever the case is",
     "platform.surface.title": "Screens and windows",
+    "storage.failure.read": "Storage is blocked, so this screen shows defaults rather than the values you saved.",
     "storage.failure.title": "This device is not saving changes",
+    "storage.failure.write": "Storage is full or blocked, so the change you just made applies to this visit only and will not survive a reload.",
   },
 })

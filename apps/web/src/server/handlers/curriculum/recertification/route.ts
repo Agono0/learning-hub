@@ -15,6 +15,7 @@ import {
 } from '@learning-hub/db/repos/recertification'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
+import { requireCourseStanding } from '@/server/course-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'courses.staff' } as const
 
@@ -36,16 +37,23 @@ const STATUS: Record<string, number> = {
   nothing_to_do: 409,
 }
 
+/**
+ * Install-level staff, and install-level on purpose (#7580). Nothing in this route's requests names
+ * a course - the run covers every course - so there is no course to scope the gate to. Asking the
+ * caller for a course here would let them pick the course that authorises an operation that then
+ * runs install-wide, which is worse than an honest install-level gate. A course-scoped
+ * recertification would be a different route, with a course in its body.
+ */
 async function staffActor(req: Request) {
   const actor = await courseActor(req, 'courses.staff')
   if (actor.role !== 'publisher') {
     throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
   }
-  return { id: actor.actorId, role: actor.role }
+  return actor
 }
 
 export const GET = withRoute(async (req: Request) => {
-  await staffActor(req)
+  const actor = await staffActor(req)
   const q = new URL(req.url).searchParams
   if (q.has('userId') || q.has('actorId')) {
     throw new ApiError(403, 'The caller is always you', undefined, 'actor_mismatch')
@@ -55,6 +63,7 @@ export const GET = withRoute(async (req: Request) => {
   if (courseId !== null && (!Number.isInteger(courseId) || courseId <= 0)) {
     return Response.json({ ok: false, error: 'bad courseId' }, { status: 400 })
   }
+  if (courseId !== null) requireCourseStanding(actor, courseId)
   return Response.json({
     ok: true,
     preview: previewRecertification(courseId),
@@ -63,8 +72,11 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const who = await staffActor(req)
+  const actor = await staffActor(req)
   const body = await readJson(req, bodySchema)
+  // A run started by id is the course's own run; a run started here names its course.
+  if (body.courseId !== undefined) requireCourseStanding(actor, body.courseId)
+  const who = { id: actor.actorId, role: actor.role }
   let res
   if (body.action === 'stop') {
     res = stopRecertification(body.runId, who)

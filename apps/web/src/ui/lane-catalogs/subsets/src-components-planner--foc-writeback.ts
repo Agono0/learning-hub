@@ -13,7 +13,6 @@ registerLaneCatalogs({
     "focWriteBack.done": "Done {n} min",
     "focWriteBack.partial": "In progress, {n} min so far",
     "focWriteBack.pending": "Session time not saved to this block yet. It will be retried when you next open this page.",
-    "focWriteBack.planned": "Planned {n} min",
     "focWriteBack.unassigned": "{n} min not on a block",
   },
 })

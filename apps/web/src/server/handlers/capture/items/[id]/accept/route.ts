@@ -6,7 +6,8 @@ import { z } from 'zod'
 import { acceptCapture } from '@learning-hub/db/repos/capture-inbox'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireDeckInWorkspace } from '@/server/deck-scope'
+import { captureOwnerGuard } from '../../../owner-guard'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
 
 export const access = {
   public: false,
@@ -37,8 +38,10 @@ export const POST = withRoute(async (req: Request, ctx: Ctx) => {
   const id = Number((await ctx.params).id)
   if (!Number.isInteger(id) || id <= 0)
     return Response.json({ error: 'Invalid id' }, { status: 400 })
+  const refusal = captureOwnerGuard(principal, id)
+  if (refusal !== null) return refusal
   const body = await readJson(req, bodySchema)
-  if (body.destination === 'card') requireDeckInWorkspace(body.deckId, principal.workspaceId)
+  if (body.destination === 'card') requireDeckInCallerScope(body.deckId, principal)
   const { today, ...input } = body
   const result = acceptCapture(id, input, { today })
   if (!result.ok) return Response.json({ error: result.error }, { status: result.status })

@@ -29,6 +29,7 @@ import { Badge, EmptyState, PageHeader } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { EvaluationSheet } from '@/components/tasks/EvaluationSheet'
 import { ImpactStars } from '@/components/tasks/ImpactStars'
+import { LazyChart } from '@/components/tasks/LazyChart'
 import { FocusMetricsSection } from '@/components/metrics/FocusMetricsSection'
 import {
   aggregateMetricDays,
@@ -59,7 +60,6 @@ const HEAT_FILL = [
   'var(--ac-strong)',
   'var(--ac-strong)',
 ] as const
-
 
 /** A catalog lookup: the translator's `t`, without depending on the React hook's type. */
 type Translate = (key: string, params?: Record<string, string | number>) => string
@@ -249,7 +249,9 @@ export default function MetricsPage() {
             <h2 className="flex items-center gap-2 text-sm font-semibold text-strong">
               <BarChart3 className="h-4 w-4" aria-hidden /> {t('s4.el.metrics.tracked.title')}
             </h2>
-            <Badge tone="neutral">{t('s4.el.metrics.window.weeks', { count: HEATMAP_WEEKS })}</Badge>
+            <Badge tone="neutral">
+              {t('s4.el.metrics.window.weeks', { count: HEATMAP_WEEKS })}
+            </Badge>
           </div>
           {trackedDays.length === 0 ? (
             <EmptyState
@@ -279,7 +281,19 @@ export default function MetricsPage() {
                 <h3 className="mb-1 text-xs font-semibold text-secondary">
                   {t('s4.el.metrics.tracked.dailyTitle', { count: LINE_DAYS })}
                 </h3>
-                <LineChart points={trackedPoints} height={128} label={t('s4.el.metrics.lineChart')} />
+                {/* S3-96: the tracked-time chart is the heavy SVG on this page, so it renders when
+                    the reader asks for it rather than on first paint. #5660 found LazyChart with
+                    nothing mounting it. */}
+                <LazyChart
+                  label={t('s4.el.metrics.tracked.dailyTitle', { count: LINE_DAYS })}
+                  ready={trackedPoints.length > 0}
+                >
+                  <LineChart
+                    points={trackedPoints}
+                    height={128}
+                    label={t('s4.el.metrics.lineChart')}
+                  />
+                </LazyChart>
               </div>
               <div>
                 <h3 className="mb-2 text-xs font-semibold text-secondary">
@@ -332,8 +346,12 @@ export default function MetricsPage() {
       <MotionSurface id="metrics.page">
         <section className="panel space-y-4" aria-label={t('s4.el.metrics.reviews.aria')}>
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-strong">{t('s4.el.metrics.reviews.title')}</h2>
-            <Badge tone="neutral">{t('s4.el.metrics.window.weeks', { count: HEATMAP_WEEKS })}</Badge>
+            <h2 className="text-sm font-semibold text-strong">
+              {t('s4.el.metrics.reviews.title')}
+            </h2>
+            <Badge tone="neutral">
+              {t('s4.el.metrics.window.weeks', { count: HEATMAP_WEEKS })}
+            </Badge>
           </div>
           {reviewDays.length === 0 ? (
             <EmptyState
@@ -360,7 +378,9 @@ export default function MetricsPage() {
                 <Stat
                   label={t('s4.el.metrics.stat.bestDay')}
                   value={
-                    reviewAgg.maxDay ? t('s4.el.metrics.value', { value: reviewAgg.maxDay.value }) : '—'
+                    reviewAgg.maxDay
+                      ? t('s4.el.metrics.value', { value: reviewAgg.maxDay.value })
+                      : '—'
                   }
                 />
               </div>
@@ -368,7 +388,11 @@ export default function MetricsPage() {
                 <h3 className="mb-1 text-xs font-semibold text-secondary">
                   {t('s4.el.metrics.reviews.dailyTitle', { count: LINE_DAYS })}
                 </h3>
-                <LineChart points={reviewPoints} height={128} label={t('s4.el.metrics.lineChart')} />
+                <LineChart
+                  points={reviewPoints}
+                  height={128}
+                  label={t('s4.el.metrics.lineChart')}
+                />
               </div>
               {reviewHeatmap && reviewHeatmap.max > 0 ? (
                 <div>

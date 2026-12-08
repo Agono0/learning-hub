@@ -56,7 +56,11 @@ const CASES: unknown[] = [
   base({ nodes: { [N]: node({ actions: [{ event: 'tap', action: 'go' }] }) } }),
   base({ nodes: { [N]: node({ actions: [{ event: 'nope', action: 'go' }] }) } }),
   base({ nodes: { [N]: node({ actions: [{ event: 'tap', action: 'go', extra: 1 }] }) } }),
-  base({ nodes: { [N]: node({ actions: Array.from({ length: 7 }, () => ({ event: 'tap', action: 'a' })) }) } }),
+  base({
+    nodes: {
+      [N]: node({ actions: Array.from({ length: 7 }, () => ({ event: 'tap', action: 'a' })) }),
+    },
+  }),
   base({ nodes: { [N]: node({ motion: { preset: 'fadeIn' } }) } }),
   base({ nodes: { [N]: node({ motion: { preset: 'fadeIn', duration: 99 } }) } }),
   base({ nodes: { [N]: node({ motion: { preset: 'nope' } }) } }),
@@ -69,7 +73,10 @@ const CASES: unknown[] = [
   base({
     styleLayers: {
       l1: layer({
-        declarations: Array.from({ length: 201 }, () => ({ property: 'a', value: { type: 'number', number: 1 } })),
+        declarations: Array.from({ length: 201 }, () => ({
+          property: 'a',
+          value: { type: 'number', number: 1 },
+        })),
       }),
     },
   }),
@@ -98,13 +105,19 @@ const CASES: unknown[] = [
   base({ bindings: { b1: { id: 'b1', nodeId: N, prop: '' } } }),
   base({
     parts: {
-      pt1: { id: 'pt1', name: 'Header', root: N, slots: { title: M }, overridable: { [M]: ['text'] } },
+      pt1: {
+        id: 'pt1',
+        name: 'Header',
+        root: N,
+        slots: { title: M },
+        overridable: { [M]: ['text'] },
+      },
     },
   }),
   base({ parts: { pt1: { id: 'pt1', name: 'Header', root: N, slots: { title: 'short' } } } }),
   base({
     assets: {
-      [('a'.repeat(64))]: { hash: 'a'.repeat(64), mime: 'image/png', bytes: 10 },
+      ['a'.repeat(64)]: { hash: 'a'.repeat(64), mime: 'image/png', bytes: 10 },
     },
   }),
   base({ assets: { x: { hash: 'nope', mime: 'image/png', bytes: 10 } } }),
@@ -152,7 +165,11 @@ const styleValues: unknown[] = [
       { color: { space: 'hsl', channels: [1, 2, 3] }, at: 1 },
     ],
   },
-  { type: 'gradient', angle: 90, stops: [{ color: { space: 'srgb', channels: [0, 0, 0] }, at: 0 }] },
+  {
+    type: 'gradient',
+    angle: 90,
+    stops: [{ color: { space: 'srgb', channels: [0, 0, 0] }, at: 0 }],
+  },
   {
     type: 'gradient',
     angle: 90,
@@ -174,7 +191,12 @@ for (const value of styleValues) {
 for (const value of [
   [],
   [{ type: 'number', number: 1 }],
-  [{ type: 'number', number: 1 }, { type: 'number', number: 2 }, { type: 'number', number: 3 }, { type: 'number', number: 4 }],
+  [
+    { type: 'number', number: 1 },
+    { type: 'number', number: 2 },
+    { type: 'number', number: 3 },
+    { type: 'number', number: 4 },
+  ],
   [{ type: 'nope' }],
 ]) {
   CASES.push(base({ styleLayers: { l1: layer({ declarations: [{ property: 'p', value }] }) } }))
@@ -203,7 +225,10 @@ describe('templateDocumentSchema conversion', () => {
     expect(result.ok).toBe(false)
     if (result.ok) return
     expect(result.issues).toEqual([
-      { path: `nodes.${N}.kind`, message: 'Invalid string: must match pattern /^[a-z][A-Za-z0-9.-]{0,40}$/' },
+      {
+        path: `nodes.${N}.kind`,
+        message: 'Invalid string: must match pattern /^[a-z][A-Za-z0-9.-]{0,40}$/',
+      },
     ])
   })
 

@@ -164,7 +164,9 @@ export function resultSummary(
   previous: InstalledTemplate,
   diff: { changes: readonly { kind: string }[]; total: number },
 ): UpdateResultSummary {
-  const added = diff.changes.filter((c) => c.kind === 'node-added' || c.kind === 'page-added').length
+  const added = diff.changes.filter(
+    (c) => c.kind === 'node-added' || c.kind === 'page-added',
+  ).length
   return {
     pagesChanged: diff.changes.filter(
       (c) => c.kind === 'page-changed' || c.kind === 'page-added' || c.kind === 'page-removed',
@@ -172,6 +174,7 @@ export function resultSummary(
     itemsAdded: added,
     conflicts: merge.conflicts.length,
     moved: Math.max(0, merge.install.movedByUpdate.length - previous.movedByUpdate.length),
-    hiddenOldValues: Object.keys(merge.install.fromRemoved).length - Object.keys(previous.fromRemoved).length,
+    hiddenOldValues:
+      Object.keys(merge.install.fromRemoved).length - Object.keys(previous.fromRemoved).length,
   }
 }

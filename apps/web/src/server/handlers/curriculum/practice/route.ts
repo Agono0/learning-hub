@@ -12,7 +12,11 @@
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { gradeExercise } from '@learning-hub/core/practice'
-import { courseIdForCard, lessonIdForCard, recordLessonAttempt } from '@learning-hub/db/repos/learning'
+import {
+  courseIdForCard,
+  lessonIdForCard,
+  recordLessonAttempt,
+} from '@learning-hub/db/repos/learning'
 import { executeReview } from '@learning-hub/db/review-service'
 import { cards } from '@learning-hub/db/schema/01-content'
 import { db } from '@/lib/db'
@@ -23,6 +27,7 @@ import { courseRoleForWrite } from '@/server/classroom'
 import { notFound } from '../_shared'
 import { requireCardInWorkspace } from '@/server/deck-scope'
 import { writeScope } from '@/server/write-scope'
+import { seatActor } from '@/server/seat-scope'
 
 export const access = { public: false, scope: 'workspace-member' } as const
 
@@ -76,9 +81,13 @@ export const POST = withRoute(async (req: Request) => {
     grade: result.grade,
     confidence: body.confidence ?? 1,
     timeMs: body.timeMs,
+    // The seat that answered, so the review row is attributable (#6794). This route already admits
+    // a member session, and this is the grade a member actually writes today.
+    actorId: seatActor(principal),
   })
   const lessonId = lessonIdForCard(writeScope(principal), card.id)
-  if (lessonId !== null) recordLessonAttempt(writeScope(principal), lessonId, result.correct, principal.actorId)
+  if (lessonId !== null)
+    recordLessonAttempt(writeScope(principal), lessonId, result.correct, principal.actorId)
 
   return Response.json({
     result,

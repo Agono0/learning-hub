@@ -13,7 +13,8 @@ import { savePlanVersion } from '@learning-hub/db/repos/prep-plan-versions'
 import { saveExamPlan } from '@learning-hub/db/repos/saved-exam-plans'
 import { requirePrincipal } from '@/lib/auth'
 import { readJson, withRoute } from '@/lib/api'
-import { examInWorkspace } from '../_shared'
+import { writeScope } from '@/server/write-scope'
+import { examInWorkspace } from '../../_shared'
 
 export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
@@ -46,6 +47,7 @@ export const POST = withRoute(async (req: Request) => {
     perDay: body.perDay ?? 30,
     minGain: 0.01,
     maxReviewsPerCard: 3,
+    workspaceId: writeScope(principal).workspaceId,
   })
   if (!run.ok) return fail(run.status, { error: run.error })
 

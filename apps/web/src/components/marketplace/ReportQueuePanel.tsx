@@ -328,11 +328,7 @@ export function ReportQueuePanel({ t }: { t: T }) {
   if (refused) return null
   if (error !== null)
     return (
-      <LoadFailure
-        error={error}
-        what={t('marketplace.queue.title')}
-        onRetry={() => void load()}
-      />
+      <LoadFailure error={error} what={t('marketplace.queue.title')} onRetry={() => void load()} />
     )
   if (!data) return <Skeleton />
   return (

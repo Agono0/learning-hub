@@ -140,7 +140,9 @@ export function scopeDecision({
   baseline = {},
   exists = () => true,
 } = {}) {
-  const underScripts = [...changed, ...deleted].find((file) => file === 'scripts' || file.startsWith('scripts/'))
+  const underScripts = [...changed, ...deleted].find(
+    (file) => file === 'scripts' || file.startsWith('scripts/'),
+  )
   if (underScripts) {
     return {
       scoped: false,
@@ -149,7 +151,10 @@ export function scopeDecision({
   }
   const config = changed.find((file) => WHOLE_TREE_PATHS.has(file))
   if (config) {
-    return { scoped: false, reason: `${config} decides what the whole tree reports, so the whole tree is read` }
+    return {
+      scoped: false,
+      reason: `${config} decides what the whole tree reports, so the whole tree is read`,
+    }
   }
   if (deleted.length) {
     const named = deleted.slice(0, 3).join(', ')
@@ -158,7 +163,9 @@ export function scopeDecision({
       reason: `this landing deletes ${named}${deleted.length > 3 ? ` and ${deleted.length - 3} more` : ''}, and a baseline entry can only go stale by disappearing`,
     }
   }
-  const missing = Object.keys(baseline).map(pathOf).find((path) => !exists(path))
+  const missing = Object.keys(baseline)
+    .map(pathOf)
+    .find((path) => !exists(path))
   if (missing) {
     return {
       scoped: false,

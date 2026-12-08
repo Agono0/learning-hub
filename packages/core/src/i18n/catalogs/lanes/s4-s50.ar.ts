@@ -270,7 +270,8 @@ export const ar: Record<string, string> = {
   's4m.circadian.caffeine.customHour': 'الساعة (٠-٢٣)',
   's4m.circadian.caffeine.addDose': 'أضف جرعة مخصصة',
   's4m.circadian.binaural.title': 'مشغّل صوت التوجيه ثنائي الأذن الإجرائي',
-  's4m.circadian.binaural.body': 'يولّد حاملات جيبية نقية ستيريوفونية مباشرة في سماعات الرأس لإحداث استجابات تتبع التردد في القشرة السمعية (هيرمان 2001). يتطلب سماعات ستيريو.',
+  's4m.circadian.binaural.body':
+    'يولّد حاملات جيبية نقية ستيريوفونية مباشرة في سماعات الرأس لإحداث استجابات تتبع التردد في القشرة السمعية (هيرمان 2001). يتطلب سماعات ستيريو.',
   's4m.circadian.binaural.gamma': '⚡ تركيز غاما ٤٠ هرتز',
   's4m.circadian.binaural.gammaBody':
     'يسار ٢٠٠ هرتز، يمين ٢٤٠ هرتز. يعزّز ربط الذاكرة النشطة والحساب وحل المسائل.',

@@ -509,7 +509,12 @@ describe('deletion may start (SUS-001 rule 7, SUS-002)', () => {
       .run()
   }
 
-  const workspaceRow = (id: string) => db.select().from(workspaces).all().find((w) => w.id === id)!
+  const workspaceRow = (id: string) =>
+    db
+      .select()
+      .from(workspaces)
+      .all()
+      .find((w) => w.id === id)!
   const schedules = (id: string) =>
     db
       .select()

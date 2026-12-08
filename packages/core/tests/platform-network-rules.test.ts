@@ -38,9 +38,9 @@ describe('classifying a failure', () => {
   })
 
   it('reads an untrusted chain from a private root as interception, not as a bad certificate', () => {
-    expect(
-      classifyFailure({ code: 'SELF_SIGNED_CERT_IN_CHAIN', privateRootIssuer: true }),
-    ).toBe('tls_intercepted')
+    expect(classifyFailure({ code: 'SELF_SIGNED_CERT_IN_CHAIN', privateRootIssuer: true })).toBe(
+      'tls_intercepted',
+    )
     // The same code without a known interception issuer stays a plain trust failure.
     expect(classifyFailure({ code: 'SELF_SIGNED_CERT_IN_CHAIN' })).toBe('tls_untrusted')
   })
@@ -96,24 +96,36 @@ describe('classifying a failure', () => {
 describe('deciding a retry', () => {
   it('backs off exponentially inside the class budget and stops at it', () => {
     expect(RETRY_POLICIES.read.maxAttempts).toBe(3)
-    expect(decideRetry({ cls: 'read', attempt: 0, status: 503, hasIdempotencyKey: false })).toEqual({
-      retry: true,
-      delayMs: 500,
-    })
-    expect(decideRetry({ cls: 'read', attempt: 1, status: 503, hasIdempotencyKey: false })).toEqual({
-      retry: true,
-      delayMs: 1000,
-    })
+    expect(decideRetry({ cls: 'read', attempt: 0, status: 503, hasIdempotencyKey: false })).toEqual(
+      {
+        retry: true,
+        delayMs: 500,
+      },
+    )
+    expect(decideRetry({ cls: 'read', attempt: 1, status: 503, hasIdempotencyKey: false })).toEqual(
+      {
+        retry: true,
+        delayMs: 1000,
+      },
+    )
     // The third attempt is the last one: the budget refuses before any policy runs.
-    expect(decideRetry({ cls: 'read', attempt: 2, status: 503, hasIdempotencyKey: false })).toEqual({
-      retry: false,
-      reason: 'budget',
-    })
+    expect(decideRetry({ cls: 'read', attempt: 2, status: 503, hasIdempotencyKey: false })).toEqual(
+      {
+        retry: false,
+        reason: 'budget',
+      },
+    )
   })
 
   it('honours Retry-After but never past the class ceiling', () => {
     expect(
-      decideRetry({ cls: 'read', attempt: 0, status: 429, hasIdempotencyKey: false, retryAfterMs: 5000 }),
+      decideRetry({
+        cls: 'read',
+        attempt: 0,
+        status: 429,
+        hasIdempotencyKey: false,
+        retryAfterMs: 5000,
+      }),
     ).toEqual({ retry: true, delayMs: 5000 })
     expect(
       decideRetry({
@@ -133,20 +145,24 @@ describe('deciding a retry', () => {
   })
 
   it('never retries a 4xx unchanged, but does retry 408 and 429', () => {
-    expect(
-      decideRetry({ cls: 'read', attempt: 0, status: 400, hasIdempotencyKey: false }),
-    ).toEqual({ retry: false, reason: 'client_error' })
-    expect(
-      decideRetry({ cls: 'read', attempt: 0, status: 404, hasIdempotencyKey: false }),
-    ).toEqual({ retry: false, reason: 'client_error' })
-    expect(decideRetry({ cls: 'read', attempt: 0, status: 408, hasIdempotencyKey: false })).toEqual({
-      retry: true,
-      delayMs: 500,
-    })
-    expect(decideRetry({ cls: 'read', attempt: 0, status: 429, hasIdempotencyKey: false })).toEqual({
-      retry: true,
-      delayMs: 500,
-    })
+    expect(decideRetry({ cls: 'read', attempt: 0, status: 400, hasIdempotencyKey: false })).toEqual(
+      { retry: false, reason: 'client_error' },
+    )
+    expect(decideRetry({ cls: 'read', attempt: 0, status: 404, hasIdempotencyKey: false })).toEqual(
+      { retry: false, reason: 'client_error' },
+    )
+    expect(decideRetry({ cls: 'read', attempt: 0, status: 408, hasIdempotencyKey: false })).toEqual(
+      {
+        retry: true,
+        delayMs: 500,
+      },
+    )
+    expect(decideRetry({ cls: 'read', attempt: 0, status: 429, hasIdempotencyKey: false })).toEqual(
+      {
+        retry: true,
+        delayMs: 500,
+      },
+    )
   })
 
   it('retries a mutation only when it carries an idempotency key', () => {
@@ -159,12 +175,12 @@ describe('deciding a retry', () => {
   })
 
   it('retries a network failure and refuses anything that is not transient', () => {
-    expect(decideRetry({ cls: 'read', attempt: 0, failure: 'offline', hasIdempotencyKey: false })).toEqual(
-      { retry: true, delayMs: 500 },
-    )
-    expect(decideRetry({ cls: 'read', attempt: 0, failure: 'other', hasIdempotencyKey: false })).toEqual(
-      { retry: false, reason: 'not_retryable' },
-    )
+    expect(
+      decideRetry({ cls: 'read', attempt: 0, failure: 'offline', hasIdempotencyKey: false }),
+    ).toEqual({ retry: true, delayMs: 500 })
+    expect(
+      decideRetry({ cls: 'read', attempt: 0, failure: 'other', hasIdempotencyKey: false }),
+    ).toEqual({ retry: false, reason: 'not_retryable' })
   })
 
   it('gives a background sync and an upload more attempts than a read', () => {
@@ -181,19 +197,19 @@ describe('deciding a retry', () => {
 
 describe('whether the device or the server is down', () => {
   it('needs the platform signal and the probe to agree before calling the device offline', () => {
-    expect(connectivityFrom({ platformOnline: false, probeReachable: false, apiReachable: false })).toBe(
-      'offline',
-    )
+    expect(
+      connectivityFrom({ platformOnline: false, probeReachable: false, apiReachable: false }),
+    ).toBe('offline')
     // The platform says offline but the probe got through: not offline.
-    expect(connectivityFrom({ platformOnline: false, probeReachable: true, apiReachable: true })).toBe(
-      'online',
-    )
+    expect(
+      connectivityFrom({ platformOnline: false, probeReachable: true, apiReachable: true }),
+    ).toBe('online')
   })
 
   it('blames the server when the network answers and the API does not', () => {
-    expect(connectivityFrom({ platformOnline: true, probeReachable: true, apiReachable: false })).toBe(
-      'server_down',
-    )
+    expect(
+      connectivityFrom({ platformOnline: true, probeReachable: true, apiReachable: false }),
+    ).toBe('server_down')
   })
 })
 
@@ -252,10 +268,12 @@ describe('the request metric', () => {
   it('marks a slow request past five seconds and rounds the latency', () => {
     expect(SLOW_REQUEST_MS).toBe(5000)
     expect(
-      buildRequestMetric({ url: 'https://a.test/', cls: 'read', latencyMs: 5001, outcome: 'ok' }).slow,
+      buildRequestMetric({ url: 'https://a.test/', cls: 'read', latencyMs: 5001, outcome: 'ok' })
+        .slow,
     ).toBe(true)
     expect(
-      buildRequestMetric({ url: 'https://a.test/', cls: 'read', latencyMs: 5000, outcome: 'ok' }).slow,
+      buildRequestMetric({ url: 'https://a.test/', cls: 'read', latencyMs: 5000, outcome: 'ok' })
+        .slow,
     ).toBe(false)
     expect(
       buildRequestMetric({ url: 'https://a.test/', cls: 'read', latencyMs: 5000.6, outcome: 'ok' })
@@ -268,8 +286,12 @@ describe('the request metric', () => {
       buildRequestMetric({ url: 'not a url', cls: 'read', latencyMs: -5, outcome: 'offline' }),
     ).toEqual({ host: 'unknown', cls: 'read', latencyMs: 0, outcome: 'offline', slow: false })
     expect(
-      buildRequestMetric({ url: 'https://a.test/', cls: 'read', latencyMs: Number.NaN, outcome: 'ok' })
-        .latencyMs,
+      buildRequestMetric({
+        url: 'https://a.test/',
+        cls: 'read',
+        latencyMs: Number.NaN,
+        outcome: 'ok',
+      }).latencyMs,
     ).toBe(0)
   })
 })

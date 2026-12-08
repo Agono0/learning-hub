@@ -358,7 +358,7 @@ export const ar: Record<string, string> = {
   'l9.tutor.err.too_short':
     'يحتاج الوقت إلى {min, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} على الأقل.',
   'l9.tutor.err.overlap': 'هذا يتداخل مع وقت آخر حددته.',
-  'l9.tutor.err.too_many': 'يمكنك تحديد {max} وقتًا كحد أقصى.',
+  'l9.tutor.err.too_many': 'يمكنك تحديد {max, plural, zero {صفر أوقات} one {وقت واحد} two {وقتين} few {# أوقات} many {# وقتًا} other {# وقت}} كحد أقصى.',
   'l9.tutor.err.no_profile': 'احفظ أوقاتك أولًا.',
   'l9.tutor.err.generic': 'لم تنجح العملية. حاول مرة أخرى.',
   'l9.waitlist.title': 'قائمة الانتظار',
@@ -1500,7 +1500,7 @@ export const ar: Record<string, string> = {
   'l9.rec.error': 'تعذّر تحميل سجلك. حاول بعد قليل.',
   'l9.rec.window.active':
     'ما زال المقرر متاحًا لك. بعد انتهائه تبقى أعمالك مقروءة لمدة {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
-  'l9.rec.window.readable': 'تبقى أعمالك مقروءة حتى {date}. بقي {days} يومًا.',
+  'l9.rec.window.readable': 'تبقى أعمالك مقروءة حتى {date}. باقي {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'l9.rec.window.expired': 'انتهت المدة في {date}. لم يعد سجلك محفوظًا.',
   'l9.rec.zone': 'التواريخ بالتوقيت العالمي.',
   'l9.rec.certificate': 'رمز الشهادة',
@@ -1828,7 +1828,7 @@ export const ar: Record<string, string> = {
   'l9.bank.versions': 'النسخ',
   'l9.bank.reach.title': 'من يصله هذا',
   'l9.bank.reach.none': 'لا مقرر يقرأ هذا البنك بعد.',
-  'l9.bank.reach.line': '{course} يقرأ النسخة {version} · {attempts} محاولة مصحّحة',
+  'l9.bank.reach.line': '{course} يقرأ النسخة {version} · {attempts, plural, zero {صفر محاولات} one {محاولة واحدة} two {محاولتين} few {# محاولات} many {# محاولة} other {# محاولة}} مصحّحة',
   'l9.bank.reach.current': 'الحالية',
   'l9.bank.reach.behind': 'متأخرة',
   'l9.bank.reach.marks': 'هذا يغيّر إجابة.',

@@ -225,6 +225,7 @@ export const en: Record<string, string> = {
   'exam.packs.offlineRefused': 'This paper does not allow offline runs.',
   'exam.packs.total': '{count, plural, one {# pack} other {# packs}}, {kb} KB in all',
   'exam.packs.offlineNote': 'Offline runs are self-reported practice, not verified sittings.',
+  'exam.packs.languageEnglish': 'English',
   'exam.error.name_missing': 'Both the English and the Arabic name are required.',
   'exam.error.no_sections': 'A paper needs at least one section.',
   'exam.error.section_id_missing': 'This section has no id.',
@@ -244,9 +245,11 @@ export const en: Record<string, string> = {
   'exam.error.points_invalid': 'Points per question must be above zero.',
   'exam.error.negative_invalid': 'The subtraction must be from {min} up to, not including, {max}.',
   'exam.error.weight_section_unknown': 'A weight names a section that does not exist ({id}).',
-  'exam.error.weights_not_normalized': 'Section weights add up to {sum}; they must add up to {target}.',
+  'exam.error.weights_not_normalized':
+    'Section weights add up to {sum}; they must add up to {target}.',
   'exam.error.pass_fraction_invalid': 'The pass mark must be between {min} and {max}.',
-  'exam.error.band_bounds_invalid': 'A band must run from {min} to {max} with its end above its start.',
+  'exam.error.band_bounds_invalid':
+    'A band must run from {min} to {max} with its end above its start.',
   'exam.error.band_name_missing': 'Every band needs both names.',
   'exam.error.band_overlap': 'Two bands overlap around {from}.',
   'exam.error.band_gap': 'A score near {from} falls in no band.',

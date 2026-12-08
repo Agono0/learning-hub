@@ -18,6 +18,8 @@ registerLaneCatalogs({
     "s6l.snapshot.none": "No cleaned source is kept on this device.",
     "s6l.snapshot.retentionLine": "Deleted automatically thirty days after it was kept.",
     "s6l.snapshot.settingTitle": "Keep the cleaned source of a captured page",
+    "s6l.snapshot.switchOff": "Off: nothing is kept.",
+    "s6l.snapshot.switchOn": "On: the cleaned source is kept for thirty days.",
     "s6l.snapshot.totalBytes": "Stored on this device: {size}",
   },
 })

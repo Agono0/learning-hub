@@ -314,12 +314,13 @@ export function reachesTranslator(node, sf) {
       n = parent
       continue
     }
-    if (
-      ts.isCallExpression(parent) &&
-      parent.arguments.some((arg) => unwrap(arg) === n)
-    )
+    if (ts.isCallExpression(parent) && parent.arguments.some((arg) => unwrap(arg) === n))
       return isTranslatorCall(parent) || takesTranslator(parent)
-    if (ts.isVariableDeclaration(parent) && parent.initializer === n && ts.isIdentifier(parent.name))
+    if (
+      ts.isVariableDeclaration(parent) &&
+      parent.initializer === n &&
+      ts.isIdentifier(parent.name)
+    )
       return namePassedToTranslator(sf, parent.name.text)
     if (ts.isReturnStatement(parent) || ts.isArrowFunction(parent)) {
       const name = enclosingFunctionName(parent)

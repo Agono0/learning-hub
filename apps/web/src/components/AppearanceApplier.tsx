@@ -13,7 +13,11 @@
  */
 
 import { useEffect } from 'react'
-import { NO_OS_PREFERENCES, type OsPreferences, type RootState } from '@learning-hub/core/settings/appearance'
+import {
+  NO_OS_PREFERENCES,
+  type OsPreferences,
+  type RootState,
+} from '@learning-hub/core/settings/appearance'
 import { applyAppearance, clearAppearance } from '@/lib/appearance-dom'
 import { SETTINGS_CHANGED_EVENT, readStoredSetting } from '@/lib/settings-store'
 

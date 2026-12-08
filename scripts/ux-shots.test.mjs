@@ -12,7 +12,6 @@ import {
   WIDTHS,
   THEMES,
   STATES,
-  FIXTURES,
   pageProblem,
   parseSeeded,
   ROUTE_FORBID,

@@ -37,7 +37,17 @@ import { classify, TEST_FILE, vitestPackages } from './lib/test-collection.mjs'
 const args = process.argv.slice(2)
 const JSON_OUT = args.includes('--json')
 const ROOT = resolve(args.find((a) => !a.startsWith('--')) ?? process.cwd())
-const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', '.next', 'coverage', '.turbo', 'render-preview', '.vitest'])
+const SKIP_DIRS = new Set([
+  'node_modules',
+  '.git',
+  'dist',
+  'build',
+  '.next',
+  'coverage',
+  '.turbo',
+  'render-preview',
+  '.vitest',
+])
 
 /** What one package's runner says it selects, or the reason it could not be asked. */
 function collectedBy(pkg) {
@@ -55,7 +65,17 @@ function collectedBy(pkg) {
     })
     if (r.status !== 0) {
       const text = `${r.stderr ?? ''}\n${r.stdout ?? ''}`.replace(/\u001b\[[0-9;]*m/g, '')
-      const stated = text.split('\n').map((l) => l.trim()).find((l) => /^Error: /.test(l)) ?? text.split('\n').map((l) => l.trim()).filter(Boolean).slice(-1)[0] ?? ''
+      const stated =
+        text
+          .split('\n')
+          .map((l) => l.trim())
+          .find((l) => /^Error: /.test(l)) ??
+        text
+          .split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean)
+          .slice(-1)[0] ??
+        ''
       return { error: `${pkg.rel} could not be asked under ${label}: ${stated}` }
     }
     for (const line of (r.stdout ?? '').split('\n')) {
@@ -83,7 +103,9 @@ function walk(dir, out) {
 function main() {
   const packages = vitestPackages(ROOT)
   if (packages.length === 0) {
-    console.error('check-uncollected-tests: found no package that runs vitest — that is not a clean tree, it is a discovery that looked in the wrong place')
+    console.error(
+      'check-uncollected-tests: found no package that runs vitest — that is not a clean tree, it is a discovery that looked in the wrong place',
+    )
     return 1
   }
   const collected = new Map()
@@ -98,21 +120,39 @@ function main() {
   const result = classify({ root: ROOT, entries: files, packages, collected })
 
   if (result.uncollected.length > 0) {
-    console.error(`check-uncollected-tests: ${result.uncollected.length} test file(s) no config collects:`)
+    console.error(
+      `check-uncollected-tests: ${result.uncollected.length} test file(s) no config collects:`,
+    )
     for (const [rel, pkg, asked] of result.uncollected.sort((a, b) => a[0].localeCompare(b[0]))) {
       console.error(`  ${rel} — ${pkg} asked ${asked.join(', ')} and none of them selected it`)
     }
   }
   if (unaskable.length > 0) {
-    console.error(`check-uncollected-tests: ${unaskable.length} package(s) could not be asked, so this run is not a pass:`)
+    console.error(
+      `check-uncollected-tests: ${unaskable.length} package(s) could not be asked, so this run is not a pass:`,
+    )
     for (const line of unaskable) console.error(`  ${line}`)
   }
   if (result.uncollected.length === 0 && unaskable.length === 0) {
     const selected = [...collected.values()].reduce((n, e) => n + e.files.size, 0)
-    console.log(`check-uncollected-tests: ${result.checked} test files under ${packages.length} vitest packages, every one collected (${selected} selected in total, ${result.outOfScope.length} files belong to another runner)`)
+    console.log(
+      `check-uncollected-tests: ${result.checked} test files under ${packages.length} vitest packages, every one collected (${selected} selected in total, ${result.outOfScope.length} files belong to another runner)`,
+    )
   }
   if (JSON_OUT) {
-    console.log(JSON.stringify({ packages: packages.map((p) => p.rel), checked: result.checked, uncollected: result.uncollected, unaskable, outOfScope: result.outOfScope.length }, null, 1))
+    console.log(
+      JSON.stringify(
+        {
+          packages: packages.map((p) => p.rel),
+          checked: result.checked,
+          uncollected: result.uncollected,
+          unaskable,
+          outOfScope: result.outOfScope.length,
+        },
+        null,
+        1,
+      ),
+    )
   }
   return result.uncollected.length === 0 && unaskable.length === 0 ? 0 : 1
 }

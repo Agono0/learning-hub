@@ -30,8 +30,7 @@ export function NotesCommandHost() {
   useHotkeys()
 
   useEffect(() => {
-    const workspace = () =>
-      resolveWorkspaceId(pagesRequest, readDeviceStorage(WORKSPACE_KEY))
+    const workspace = () => resolveWorkspaceId(pagesRequest, readDeviceStorage(WORKSPACE_KEY))
     const offs = [
       commandBus.register('notes.create', async () => {
         const link = await createPageLink(pagesRequest, await workspace(), '')

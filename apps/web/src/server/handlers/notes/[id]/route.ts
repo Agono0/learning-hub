@@ -37,7 +37,11 @@ const patchNoteSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // A member reaches the detail for the same reason the list reaches them: the read below is
+  // `getNoteDetailInScope`, so a note in another workspace answers 404 exactly as a missing one does
+  // (#7089). Without this flag the list answered a member 200 and the row it returned could not be
+  // opened.
+  const principal = requirePrincipal(req, { capability: 'content.read', allowMember: true })
   const { id } = await ctx.params
   const noteId = Number(id)
   const detail = getNoteDetailInScope(writeScope(principal), noteId)

@@ -27,8 +27,11 @@ describe('query-scoped result state', () => {
       offset: 25,
     })
     expect(searchRequest('x', 'all').limit).toBe(24)
-    expect(searchScopeLabel('all')).toContain('overview')
-    expect(searchScopeLabel('notes')).toBe('Notes')
+    // The scope word comes from the translator, never from the English map beside it: an optional
+    // translator here is what painted "All kinds overview" on an Arabic screen (#7659, #7743).
+    const t = (key: string) => `t:${key}`
+    expect(searchScopeLabel('all', t)).toBe('t:search.scope.all-kinds')
+    expect(searchScopeLabel('notes', t)).toBe('t:search.scope.notes')
   })
   it('clears data on a fresh scope and rejects late responses/errors', () => {
     const old = finishSearch(beginSearch('old'), 'old', response, 0)

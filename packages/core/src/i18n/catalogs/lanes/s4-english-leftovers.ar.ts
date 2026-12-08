@@ -100,7 +100,7 @@ export const ar: Record<string, string> = {
   's4.el.analytics.leaks.cell':
     '⁨{date}⁩: {leaks, plural, zero {صفر تسريبة} one {تسريبة واحدة} two {تسريبتان} few {# تسريبات} many {# تسريبة} other {# تسريبة}} في {sessions, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}}',
   's4.el.analytics.leaks.row':
-    '⁨{date}⁩: {leaks} تسريبة / {sessions, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}}',
+    '⁨{date}⁩: {leaks, plural, zero {صفر تسريبات} one {تسريبة واحدة} two {تسريبتين} few {# تسريبات} many {# تسريبة} other {# تسريبة}} / {sessions, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}}',
   's4.el.analytics.leaks.rowAvg': '· متوسط {avg}',
 
   // ---- /forms ----
@@ -445,8 +445,7 @@ export const ar: Record<string, string> = {
   's4.el.sync.report.mergeFailed': 'فشل الدمج',
   's4.el.sync.report.refusedPayload':
     'هذه النسخة الاحتياطية ليست مما يستطيع التطبيق قراءته. لم يتغيّر شيء.',
-  's4.el.sync.report.refusedStorage':
-    'تعذّر على الجهاز كتابة البيانات المدموجة. لم يتغيّر شيء.',
+  's4.el.sync.report.refusedStorage': 'تعذّر على الجهاز كتابة البيانات المدموجة. لم يتغيّر شيء.',
   's4.el.sync.report.technical': 'تفصيل تقني',
   's4.el.sync.report.refused': 'رُفض الدمج: ⁨{error}⁩. لم يتغيّر شيء.',
   's4.el.sync.report.sep': '، ',
@@ -556,6 +555,8 @@ export const ar: Record<string, string> = {
   's4.el.failure.title.unknown': 'حدث أمر غير متوقع',
   's4.el.failure.reload': 'أعد تحميل الصفحة',
   's4.el.failure.retry': 'حاول مرة أخرى',
+  's4.failure.seat.ownerOnly': 'لا يستطيع تحميل {what} إلا مالك مساحة العمل.',
+  's4.failure.seat.capability': 'صلاحيات مقعدك لا تتيح تحميل {what}.',
   's4.el.failure.problemCode': 'رمز المشكلة: ⁨{code}⁩',
   's4.el.failure.reportIfRepeats': 'أبلغ عن هذا إن تكرر.',
 
@@ -950,7 +951,8 @@ export const ar: Record<string, string> = {
   's4.el.metrics.value': '{value}',
 
   // ---- /elaborative-interrogation: the four refusals its own handlers raise ----
-  's4.el.interrogation.noFacts': 'لم يُعثر على حقائق بطول جملة. استخدم جملًا كاملة من {min} إلى {max} كلمة.',
+  's4.el.interrogation.noFacts':
+    'لم يُعثر على حقائق بطول جملة. استخدم جملًا كاملة من {min} إلى {max} كلمة.',
   's4.el.interrogation.extractionFailed': 'تعذّر الاستخراج. حاول مجددًا.',
   's4.el.interrogation.gradingFailed': 'تعذّر التصحيح. حاول مجددًا.',
   's4.el.interrogation.exportFailed': 'تعذّر التصدير. حاول مجددًا.',

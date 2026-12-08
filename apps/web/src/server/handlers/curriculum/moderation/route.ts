@@ -17,9 +17,13 @@ import {
   releaseView,
   secondMarkerView,
 } from '@learning-hub/db/repos/moderation'
-import { withRoute } from '@/lib/api'
-import { readCourseJson } from '@/server/curriculum-identity'
+import { ApiError, withRoute } from '@/lib/api'
+import { courseActor, readCourseJson } from '@/server/curriculum-identity'
+import { isCourseStaff } from '@/server/classroom'
+import { requireCourseStanding } from '@/server/course-scope'
 import { callerRefusal } from '@/server/authority'
+import { courseOfSubmission } from '@learning-hub/db/repos/submissions'
+import { getAssignment } from '@learning-hub/db/repos/assignments'
 
 export const access = { public: false, scope: 'actor' } as const
 
@@ -103,9 +107,20 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema, 'courses.staff')
-  const moderationRefusal = callerRefusal(req, 'Moderation')
-  if (moderationRefusal) return moderationRefusal
+  const actor = await courseActor(req, 'content.read')
+  const body = await readCourseJson(req, bodySchema, 'content.read')
+  // #7791: every action here changes a submission or an assignment, and each of those belongs to
+  // exactly one course. The install-wide capability was the only gate, so any holder could mark,
+  // adjudicate, correct, release or hold anything in the install. Ask the course the row names.
+  const courseId =
+    'submissionId' in body
+      ? (courseOfSubmission(body.submissionId)?.courseId ?? 0)
+      : (getAssignment(body.assignmentId)?.courseId ?? 0)
+  if (courseId === 0) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+  requireCourseStanding(actor, courseId)
+  if (!isCourseStaff(actor, courseId)) {
+    throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
+  }
   const fail = (error: { code: string; detail?: string; blockers?: string[] }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },

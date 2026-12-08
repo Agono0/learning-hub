@@ -173,5 +173,9 @@ export function drainSummary(state: DrainState, t: Translator): DrainSummary | n
   if (state.failed > 0) parts.push(t.t('a16.offline.drain.failed', { count: state.failed }))
   if (parts.length === 0) return null
   // The separator is punctuation the reader's language owns: Arabic uses its own comma.
-  return { text: parts.join(t.dir === 'rtl' ? '، ' : ', '), politeness: 'polite', dismissible: true }
+  return {
+    text: parts.join(t.dir === 'rtl' ? '، ' : ', '),
+    politeness: 'polite',
+    dismissible: true,
+  }
 }

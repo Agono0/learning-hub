@@ -17,6 +17,8 @@ describe('counts', () => {
   it('reads numbers with their unit, in the locale plural form', () => {
     expect(formatWidgetCount(1, cards, { locale: 'en-US', digits: 'latin' })).toBe('1 card')
     expect(formatWidgetCount(12, cards, { locale: 'en-US', digits: 'latin' })).toBe('12 cards')
-    expect(formatWidgetCount(3, cards, { locale: 'ar-EG', digits: 'arabic' })).toMatch(/[\u0660-\u0669]/)
+    expect(formatWidgetCount(3, cards, { locale: 'ar-EG', digits: 'arabic' })).toMatch(
+      /[\u0660-\u0669]/,
+    )
   })
 })

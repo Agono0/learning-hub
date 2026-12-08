@@ -69,7 +69,8 @@ export function normalizePath(raw: string, maxLength = 300): string {
   const segments = path.split('/').map((segment) => {
     if (!segment) return segment
     if (/^[0-9]+$/.test(segment)) return ':id'
-    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment)) return ':id'
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment))
+      return ':id'
     if (/^[0-9a-f]{16,}$/i.test(segment)) return ':id'
     if (segment.length > 64) return ':id'
     return segment
@@ -79,7 +80,9 @@ export function normalizePath(raw: string, maxLength = 300): string {
 }
 
 /** Round to Umami's precision and drop anything that is not a plain value. */
-export function eventData(data: Record<string, UmamiValue | null | undefined>): Record<string, UmamiValue> {
+export function eventData(
+  data: Record<string, UmamiValue | null | undefined>,
+): Record<string, UmamiValue> {
   const out: Record<string, UmamiValue> = {}
   let count = 0
   for (const [rawKey, rawValue] of Object.entries(data)) {
@@ -141,11 +144,7 @@ export function bucketPercent(percent: number): string {
 }
 
 /** A pageview: an event with no name. */
-export function buildPageview(
-  context: UmamiContext,
-  path: string,
-  title?: string,
-): UmamiPayload {
+export function buildPageview(context: UmamiContext, path: string, title?: string): UmamiPayload {
   const payload = base(context, path)
   if (title) payload.title = title.slice(0, 200)
   return { type: 'event', payload }

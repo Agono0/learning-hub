@@ -15,7 +15,7 @@ import { capPracticeCards, partitionPracticeCards } from '@learning-hub/core/exa
 import { matchText } from '@learning-hub/core/practice'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireDeckInWorkspace } from '@/server/deck-scope'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
 
 export const access = {
   public: false,
@@ -310,7 +310,7 @@ export const POST = withRoute(async (req: Request) => {
     }
     // A deck the body names is the caller's, or the remediation cards are refused (#2421). The
     // lookup above keeps its own answer for a deck that is not there at all.
-    if (body.deckId !== undefined) requireDeckInWorkspace(target.deckId, principal.workspaceId)
+    if (body.deckId !== undefined) requireDeckInCallerScope(target.deckId, principal)
 
     const now = new Date().toISOString()
     // Multi-row transactional insert complying with Rule #6

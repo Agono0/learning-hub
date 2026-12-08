@@ -16,7 +16,8 @@ export async function loadActiveWorkspaceId(): Promise<string> {
   // A blocked profile throws SecurityError from getItem; the workspace list is still usable.
   let remembered: string | null = null
   try {
-    remembered = typeof localStorage === 'undefined' ? null : localStorage.getItem(ACTIVE_WORKSPACE_KEY)
+    remembered =
+      typeof localStorage === 'undefined' ? null : localStorage.getItem(ACTIVE_WORKSPACE_KEY)
   } catch {
     remembered = null
   }

@@ -40,7 +40,6 @@ import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const ROOT = process.env.LH_GATE_ROOT ? resolve(process.env.LH_GATE_ROOT) : dirname(here)
-const BASELINE = join(ROOT, 'scripts', 'arg-order-baseline.json')
 const PACKAGES = ['db', 'core']
 const APPS = ['web', 'server', 'mcp', 'cli', 'extension', 'native', 'worker']
 
@@ -466,7 +465,7 @@ function readBaseline(root = ROOT) {
 }
 
 /** Findings the baseline does not excuse, and entries that no longer match anything. */
-export function compare(findings, entries, root = ROOT) {
+export function compare(findings, entries, _root = ROOT) {
   const known = new Map(entries.map((entry) => [entry.key, entry]))
   const seen = new Set()
   const unexcused = []
@@ -492,7 +491,7 @@ function main() {
     console.error(`check:arg-order could not run: no packages/ under ${ROOT}`)
     return 2
   }
-  const { findings, skipped, files, counts } = scanTree(ROOT)
+  const { findings, skipped, counts } = scanTree(ROOT)
   const { entries } = readBaseline(ROOT)
   const { unexcused, stale } = compare(findings, entries, ROOT)
   const summary = `check:arg-order: ${counts.apps} app files + ${counts.packages} package files, ${findings.length} flagged call(s), ${entries.length} baselined, ${skipped.length} binding(s) it could not tie to one declaration`

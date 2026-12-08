@@ -22,16 +22,16 @@ const postSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.organize' })
+  const principal = requirePrincipal(req, { capability: 'capture.organize' })
   const { text, tags, dryRun } = await readJson(req, postSchema)
-  const parsed = parseLinkList(text, captureOrganizeRepo.existingUrlKeys())
+  const parsed = parseLinkList(text, captureOrganizeRepo.existingUrlKeys(principal))
   if (dryRun)
     return Response.json({
       create: parsed.create,
       skipped: parsed.skipped,
       ignored: parsed.ignored,
     })
-  const created = captureOrganizeRepo.createLinkCaptures(parsed.create, tags)
+  const created = captureOrganizeRepo.createLinkCaptures(parsed.create, tags, principal)
   return Response.json(
     { created, skipped: parsed.skipped, ignored: parsed.ignored },
     { status: 201 },

@@ -269,7 +269,9 @@ export function PrintDeckSheet({ request }: { request: PrintRouteRequest }) {
   if (refused) {
     return (
       <div className="mx-auto max-w-2xl space-y-3 p-6 print:hidden">
-        <p className="text-sm text-neutral-700 dark:text-neutral-200">{t.t('l11b.print.refused')}</p>
+        <p className="text-sm text-neutral-700 dark:text-neutral-200">
+          {t.t('l11b.print.refused')}
+        </p>
         {recoveryControls}
       </div>
     )

@@ -36,7 +36,7 @@ test('a subpath import is what the gate asks for, so it is not a finding', () =>
 })
 
 test('a comment that mentions the barrel is not an import', () => {
-  assert.deepEqual(barrelImports("// the barrel @learning-hub/core used to be imported here\n"), [])
+  assert.deepEqual(barrelImports('// the barrel @learning-hub/core used to be imported here\n'), [])
 })
 
 test('findings names the file and the line, and skips the tests directory', () => {

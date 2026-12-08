@@ -14,9 +14,11 @@
  */
 import { and, asc, eq, gte, isNotNull, isNull, lte, sql } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
+import type { ContentScope } from './content-scope'
 import { withTransaction } from '../transaction'
 import { focusSessionRecords, plannedBlocks, type PlannedBlockRow } from '../schema'
 import { sessionScope } from './sessions'
+import { inCurriculumWorkspace } from './curriculum-scope'
 
 interface BlockState {
   status: string | null
@@ -150,15 +152,28 @@ export function replacePlannedBlocks(
 }
 
 /** The blocks of a day-key range, in day and start order. */
+/**
+ * The blocks of one range, for one workspace.
+ *
+ * `scope` is optional so the callers that have no principal keep working, but every route has one and
+ * passes it: a week of planned study is one workspace's time, and another workspace's blocks are not a
+ * calendar the caller can see. The predicate is the repo's null-safe workspace rule (#7089).
+ */
 export function listPlannedBlocks(
   range: { from: string; to: string },
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; scope?: ContentScope } = {},
 ): PlannedBlockRow[] {
   const db = opts.db ?? getDb()
   return db
     .select()
     .from(plannedBlocks)
-    .where(and(gte(plannedBlocks.date, range.from), lte(plannedBlocks.date, range.to)))
+    .where(
+      and(
+        gte(plannedBlocks.date, range.from),
+        lte(plannedBlocks.date, range.to),
+        opts.scope ? inCurriculumWorkspace(plannedBlocks.workspaceId, opts.scope.workspaceId) : undefined,
+      ),
+    )
     .orderBy(asc(plannedBlocks.date), asc(plannedBlocks.startMinute))
     .all()
 }
@@ -330,9 +345,7 @@ export interface PlanImportApplied {
  * imported from (null when the app placed it). The import needs both halves: the UID decides
  * update-versus-add, and the slot decides whether an item from a file would double-book a block.
  */
-export function listPlanImportExisting(
-  opts: { db?: LearningHubDB } = {},
-): {
+export function listPlanImportExisting(opts: { db?: LearningHubDB } = {}): {
   uid: string | null
   day: string
   startMinute: number | null

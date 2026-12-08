@@ -3,6 +3,11 @@
  * 16.29 PAL-003, PAL-005, PAL-007). Keys are unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'ui.temporal.date': 'Choose a date',
+  'ui.temporal.time': 'Choose a time',
+  'ui.temporal.datetime': 'Choose a date and time',
+  'ui.temporal.month': 'Choose a month',
+  'ui.temporal.week': 'Choose a week',
   'nav.history.back': 'Back',
   'nav.history.forward': 'Forward',
   'nav.recent.title': 'Recent and pinned',

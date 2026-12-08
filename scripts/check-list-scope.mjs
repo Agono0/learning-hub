@@ -62,7 +62,9 @@ export function functionBody(sources, name, localText = '') {
   // A local helper is not exported, and a repository is written out of them: `listStoredPageTrash`
   // spends its workspace by handing it to `listPageTrash`, which lives in the same file. Searching
   // only exports would call every one of those an unspent scope.
-  const local = new RegExp(`(?:^|\\n)\\s*(?:export\\s+)?(?:async\\s+)?function\\s+${name}\\s*\\(`).exec(localText)
+  const local = new RegExp(
+    `(?:^|\\n)\\s*(?:export\\s+)?(?:async\\s+)?function\\s+${name}\\s*\\(`,
+  ).exec(localText)
   if (local) {
     const open = localText.indexOf('(', local.index)
     let depth = 0
@@ -78,7 +80,11 @@ export function functionBody(sources, name, localText = '') {
       }
     }
     const next = localText.indexOf('\nfunction ', close)
-    return { file: '<local>', params: localText.slice(open + 1, close), body: localText.slice(close, next > 0 ? next : localText.length) }
+    return {
+      file: '<local>',
+      params: localText.slice(open + 1, close),
+      body: localText.slice(close, next > 0 ? next : localText.length),
+    }
   }
   const re = new RegExp(`export\\s+(?:async\\s+)?function\\s+${name}\\s*\\(`)
   for (const [file, text] of sources) {
@@ -98,7 +104,11 @@ export function functionBody(sources, name, localText = '') {
       }
     }
     const next = text.indexOf('\nexport ', close)
-    return { file, params: text.slice(open + 1, close), body: text.slice(close, next > 0 ? next : text.length) }
+    return {
+      file,
+      params: text.slice(open + 1, close),
+      body: text.slice(close, next > 0 ? next : text.length),
+    }
   }
   return null
 }
@@ -137,7 +147,8 @@ export function spendsScope(sources, params, body, seen = new Set(), localText =
       // package that spends the scope is the common case, and guessing here would be a false finding.
       if (!next) return { spent: false, unresolved: true }
       followed++
-      if (spendsScope(sources, next.params, next.body, seen, localText).spent) return { spent: true }
+      if (spendsScope(sources, next.params, next.body, seen, localText).spent)
+        return { spent: true }
     }
     // The scope left this body in a call this check could follow, and the call below it never showed
     // a predicate it can read (a raw-SQL builder, a map of pages). That is a parser limit, not a
@@ -200,7 +211,13 @@ export function scanListScope(root) {
         // A function that reads no table cannot leak a row: a guard that happens to take a scope is
         // not a list selector, and counting it would be the noise that makes a baseline meaningless.
         if (!/\.(?:from|select|get|all|run)\(/.test(found.body)) continue
-        const result = spendsScope(sources, found.params, found.body, new Set(), readFileSync(found.file, 'utf8'))
+        const result = spendsScope(
+          sources,
+          found.params,
+          found.body,
+          new Set(),
+          readFileSync(found.file, 'utf8'),
+        )
         if (result.spent) continue
         if (result.unresolved) unjudged.push(`${route} ${callee}`)
         else findings.push({ route, callee, param: declared[0] })
@@ -308,21 +325,58 @@ function main() {
     console.log('  nothing was compared: the file has been hand edited')
     return 2
   }
-  const result = compare(scan.findings, baseline)
-  if (result.verdict === 'added') {
-    console.log(`list scope: ${result.added.length} callee(s) take a scope and never spend it sha=${short(sha)}`)
-    for (const key of result.added) console.log(`  + ${key}`)
-    console.log('  put the scope in the where clause, or stop passing it and say why the rows are shared')
+  // A call the scan cannot resolve is not a pass, and it is not a finding about the route either:
+  // it is a question the check could not answer. So it is named here, one row per call, with the
+  // reading that says the scope does reach a predicate - and any call that is not named fails, and a
+  // name that stops matching a call fails too. A seeded allowlist would hide the next one; two rows
+  // with their reasons is a sentence a reader can check (#7561).
+  const allowedUnjudged = baseline?.unjudged ?? {}
+  const unjudgedNow = new Set(scan.unjudged)
+  const unjudgedUnexpected = [...unjudgedNow].filter((line) => !(line in allowedUnjudged)).sort()
+  const unjudgedStale = Object.keys(allowedUnjudged).filter((line) => !unjudgedNow.has(line)).sort()
+  if (unjudgedUnexpected.length > 0 || unjudgedStale.length > 0) {
+    if (unjudgedUnexpected.length > 0) {
+      console.log(
+        `list scope: ${unjudgedUnexpected.length} route(s) this check could not judge sha=${short(sha)}`,
+      )
+      for (const line of unjudgedUnexpected) console.log(`  ? ${line}`)
+      console.log(
+        '  a call it cannot resolve is not a pass: make it judgeable, or name it in the baseline with the reading that says the scope reaches a predicate',
+      )
+    }
+    if (unjudgedStale.length > 0) {
+      console.log(
+        `list scope: ${unjudgedStale.length} baseline unjudged entr(y/ies) no longer match a call sha=${short(sha)}`,
+      )
+      for (const line of unjudgedStale) console.log(`  - ${line}`)
+      console.log('  a reading that outlives its call is a number nobody can trust')
+    }
     return 1
   }
+
+  const result = compare(scan.findings, baseline)
+  // Printed before the verdict branch: a gate that fails without saying what it measured makes its
+  // failure look smaller than it is, and the added-callee branch used to return above this line.
   console.log(
     `list scope: ${result.count} callee(s) take a scope and never spend it, baseline ${result.baselineCount}, ` +
       `${scan.unscoped} callee(s) in list routes take no scope at all (measured, not counted), ` +
       `scanned ${scan.routes} list routes at sha=${short(sha)}`,
   )
   if (result.verdict === 'lower') {
-    console.log(`  ${result.cleared.length} pair(s) no longer a finding: the baseline can be lowered`)
+    console.log(
+      `  ${result.cleared.length} pair(s) no longer a finding: the baseline can be lowered`,
+    )
     for (const key of result.cleared) console.log(`  - ${key}`)
+  }
+  if (result.verdict === 'added') {
+    console.log(
+      `list scope: ${result.added.length} callee(s) take a scope and never spend it sha=${short(sha)}`,
+    )
+    for (const key of result.added) console.log(`  + ${key}`)
+    console.log(
+      '  put the scope in the where clause, or stop passing it and say why the rows are shared',
+    )
+    return 1
   }
   return 0
 }

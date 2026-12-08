@@ -12,7 +12,9 @@ registerLaneCatalogs({
   "l6-learning-capture": {
     "l6.inboxEmpty.add": "Add one from {paths}.",
     "l6.inboxEmpty.cleared.title": "Cleared {count} today.",
+    "l6.inboxEmpty.deferred.count": "{count} deferred.",
     "l6.inboxEmpty.deferred.none": "Nothing is deferred.",
+    "l6.inboxEmpty.deferred.waiting": "{count} deferred and waiting.",
     "l6.inboxEmpty.filtered.body": "The inbox is not empty; this view of it is.",
     "l6.inboxEmpty.filtered.clear": "Clear filters",
     "l6.inboxEmpty.filtered.title": "Nothing matches these filters.",

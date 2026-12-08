@@ -60,7 +60,9 @@ const run = (raw: Database.Database) =>
   guildMembersUniqueAliasMigration.up(createMigrationContext(raw as unknown as RawSqliteHandle))
 
 const members = (raw: Database.Database) =>
-  raw.prepare('SELECT id, guild_id, alias, role, xp_contributed FROM guild_members ORDER BY id').all()
+  raw
+    .prepare('SELECT id, guild_id, alias, role, xp_contributed FROM guild_members ORDER BY id')
+    .all()
 
 const indexNames = (raw: Database.Database) =>
   (

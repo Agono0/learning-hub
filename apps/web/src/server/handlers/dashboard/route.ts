@@ -44,6 +44,7 @@ import { dayKey, isWeekend } from '@learning-hub/core/streaks'
 import { guardSection } from '@learning-hub/core/agenda'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { worldUserId } from '@/server/handlers/world/owner'
 import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
@@ -299,7 +300,12 @@ export const GET = withRoute(async (req: Request) => {
       const [journalRow] = await db
         .select({ id: journalEntries.id })
         .from(journalEntries)
-        .where(eq(journalEntries.date, journalToday))
+        .where(
+          and(
+            eq(journalEntries.date, journalToday),
+            eq(journalEntries.userId, worldUserId(principal)),
+          ),
+        )
         .limit(1)
       return journalRow != null
     },

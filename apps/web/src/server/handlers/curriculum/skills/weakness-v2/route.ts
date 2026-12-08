@@ -22,7 +22,7 @@ import {
 import { cardPreviewText } from '@learning-hub/core/cards'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { inCallerWorkspace, requireDeckInWorkspace, sameDeckWorkspace } from '@/server/deck-scope'
+import { inCallerWorkspace, requireDeckInCallerScope, sameDeckWorkspace } from '@/server/deck-scope'
 
 export const access = {
   public: false,
@@ -174,18 +174,23 @@ export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, postSchema)
   let targetDeckId = body.deckId
   // A deck named by the body is the caller's to write into, or it is refused (#2421).
-  if (targetDeckId) requireDeckInWorkspace(targetDeckId, principal.workspaceId)
+  if (targetDeckId) requireDeckInCallerScope(targetDeckId, principal)
 
   // If targetDeckId is not explicitly provided, look up the original card's deck
   if (!targetDeckId && body.originalCardId) {
     const orig = await db
       .select({ deckId: cards.deckId })
       .from(cards)
-      .where(eq(cards.id, body.originalCardId))
+      .where(
+        and(
+          eq(cards.id, body.originalCardId),
+          inCallerWorkspace(cards.workspaceId, principal.workspaceId),
+        ),
+      )
       .limit(1)
     if (orig.length > 0 && orig[0].deckId) {
       // The original card's deck is checked the same way: its id came from the body too.
-      requireDeckInWorkspace(orig[0].deckId, principal.workspaceId)
+      requireDeckInCallerScope(orig[0].deckId, principal)
       targetDeckId = orig[0].deckId
     }
   }

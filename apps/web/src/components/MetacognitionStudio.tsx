@@ -18,14 +18,11 @@ import {
   type MetacognitiveCalibrationProfile,
 } from '@learning-hub/core/metacognition'
 
+import { Badge, Button, Panel, ProgressBar } from '@/ui'
 import {
   MetacognitiveCalibrationLivePanel,
   type LiveCalibrationState,
-  Badge,
-  Button,
-  Panel,
-  ProgressBar,
-} from '@/ui'
+} from '@/ui/MetacognitiveCalibrationLivePanel'
 import { MetacognitiveCalibrationHUD } from '@/ui/MetacognitiveCalibrationHUD'
 import { Markdown } from '@/ui/Markdown'
 import { apiGet } from '@/lib/transport'
@@ -404,9 +401,7 @@ export function MetacognitionStudio({
                     {formatAppPercent(prospectiveJOL)}
                   </span>
                 </div>
-                <p className="text-xs text-tertiary">
-                  {t('mtc.studio.jol.body')}
-                </p>
+                <p className="text-xs text-tertiary">{t('mtc.studio.jol.body')}</p>
                 <input
                   type="range"
                   min="0"
@@ -503,9 +498,7 @@ export function MetacognitionStudio({
                     {formatAppPercent(retrospectiveConfidence)}
                   </span>
                 </div>
-                <p className="text-xs text-tertiary">
-                  {t('mtc.studio.rcj.body')}
-                </p>
+                <p className="text-xs text-tertiary">{t('mtc.studio.rcj.body')}</p>
                 <input
                   type="range"
                   min="0"
@@ -650,9 +643,7 @@ export function MetacognitionStudio({
                 <h4 className="text-base font-semibold text-strong">
                   {t('mtc.studio.curve.title')}
                 </h4>
-                <p className="text-xs text-tertiary">
-                  {t('mtc.studio.curve.subtitle')}
-                </p>
+                <p className="text-xs text-tertiary">{t('mtc.studio.curve.subtitle')}</p>
               </div>
               <Badge tone="neutral">
                 {t('mtc.studio.curve.trialsAnalyzed', { count: profile.sampleSize })}
@@ -767,12 +758,8 @@ export function MetacognitionStudio({
           <Panel className="space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200/50 dark:border-(--hub-border)/50 pb-3">
               <div>
-                <h4 className="text-base font-semibold text-strong">
-                  {t('mtc.studio.lab.title')}
-                </h4>
-                <p className="text-xs text-tertiary">
-                  {t('mtc.studio.lab.subtitle')}
-                </p>
+                <h4 className="text-base font-semibold text-strong">{t('mtc.studio.lab.title')}</h4>
+                <p className="text-xs text-tertiary">{t('mtc.studio.lab.subtitle')}</p>
               </div>
               <Badge tone="warning">
                 {t('mtc.studio.lab.errorCount', { count: profile.hypercorrectionCount })}
@@ -815,7 +802,9 @@ export function MetacognitionStudio({
 
                         {selectedOpt?.misconceptionRationale && (
                           <div className="text-xs text-tertiary">
-                            <span className="font-semibold text-strong">{t('mtc.studio.lab.illusion')} </span>
+                            <span className="font-semibold text-strong">
+                              {t('mtc.studio.lab.illusion')}{' '}
+                            </span>
                             {selectedOpt.misconceptionRationale}
                           </div>
                         )}
@@ -842,9 +831,7 @@ export function MetacognitionStudio({
                 <h4 className="text-base font-semibold text-strong">
                   {t('mtc.studio.deck.title')}
                 </h4>
-                <p className="text-xs text-tertiary">
-                  {t('mtc.studio.deck.subtitle')}
-                </p>
+                <p className="text-xs text-tertiary">{t('mtc.studio.deck.subtitle')}</p>
               </div>
 
               <div className="flex items-center gap-2">

@@ -454,7 +454,8 @@ export const GET = withRoute(async (req: Request) => {
   // exam, and counting it here would shift every later item onto the wrong key.
   const courseRowId = Number(courseId)
   const pinned =
-    Number.isSafeInteger(courseRowId) && courseRowId > 0 ? examItemsForCourse({ workspaceId }, courseRowId)
+    Number.isSafeInteger(courseRowId) && courseRowId > 0
+      ? examItemsForCourse({ workspaceId }, courseRowId)
       : null
   const analysis = pinned
     ? itemAnalysis({

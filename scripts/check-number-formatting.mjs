@@ -157,7 +157,8 @@ function toFixedInCopy(text) {
  * is a prop or a hook result is not this rule's business: it is already bound to the numerals by
  * whoever built it.
  */
-const CORE_FORMATNUMBER_IMPORT = /import\s*\{[^}]*\bformatNumber\b[^}]*\}\s*from\s*'(?:@learning-hub\/core[^']*|\.{1,2}\/[^']*)'/
+const CORE_FORMATNUMBER_IMPORT =
+  /import\s*\{[^}]*\bformatNumber\b[^}]*\}\s*from\s*'(?:@learning-hub\/core[^']*|\.{1,2}\/[^']*)'/
 
 function formatNumberArity(text) {
   let count = 0
@@ -349,7 +350,7 @@ const HINT = {
   'hardcoded-tolocale-locale':
     "Format with formatMoment from @/lib/app-locale; a literal 'en' prints English dates on an Arabic screen. If the value is a key or an export cell rather than text on a screen, record it in scripts/formatting-allowlist.json with its reason.",
   'formatnumber-arity':
-    'Pass the numerals preference as formatNumber\'s fourth argument (currentNumerals() from @/lib/format, or formatAppNumber which applies it for you). With three arguments the locale is honoured and the interface numerals are silently dropped, so the same screen shows Latin digits next to Arabic-Indic ones. If the fixed digits are deliberate, record it in scripts/formatting-allowlist.json with its reason.',
+    "Pass the numerals preference as formatNumber's fourth argument (currentNumerals() from @/lib/format, or formatAppNumber which applies it for you). With three arguments the locale is honoured and the interface numerals are silently dropped, so the same screen shows Latin digits next to Arabic-Indic ones. If the fixed digits are deliberate, record it in scripts/formatting-allowlist.json with its reason.",
   'hardcoded-format-locale':
     'Format through the core formatters with the active locale. If the fixed locale is deliberate - a field read out of a zone, a date key, a canonical export cell - record it in scripts/formatting-allowlist.json with its reason.',
 }
@@ -414,7 +415,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
  */
 function requireBaseline(file, what) {
   if (!existsSync(file)) {
-    console.error(`check-number-formatting: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    console.error(
+      `check-number-formatting: no ${what} at ${file} - refusing to report "no findings" against nothing`,
+    )
     process.exit(1)
   }
   return JSON.parse(readFileSync(file, 'utf8'))

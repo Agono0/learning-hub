@@ -35,7 +35,7 @@
  * the wrong type is a typecheck's job, not this one's. A hit here is a candidate until a typecheck
  * or a reading of the call site confirms it - which is what the allow list below records.
  */
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, dirname, resolve as resolvePath } from 'node:path'
 
 import { loadTypeScript } from './lib/typescript-tool.mjs'
@@ -183,39 +183,64 @@ function lookupType(name, fromFile) {
   return null
 }
 
-function resolveMembers(name, seen = new Set(), fromFile = '') {
-  if (!name || seen.has(name))
+/**
+ * Resolved chains, keyed by the file they were resolved from and the name: a name is file-first, so
+ * one tree can hold two types of the same name. Without this a diamond in a base chain resolves
+ * twice, and the second visit would answer "unknown" because the first one put it on the path.
+ */
+const resolvedTypes = new Map()
+
+/**
+ * The members of `name`'s whole chain.
+ *
+ * `complete` is the flag the caller's guard reads: it means every base in the chain resolved to a
+ * type this script can read, so the member set is the declared surface and a prop missing from it is
+ * a prop the type does not declare. A chain that hits a name it cannot resolve - a Radix primitive
+ * behind `ComponentProps`, a name declared in several files - is `complete: false`, and the caller
+ * skips the call site rather than judging it against part of its type. A cycle is incomplete for the
+ * same reason: it is a chain this reader cannot finish.
+ */
+function resolveMembers(name, path = new Set(), fromFile = '') {
+  const key = `${fromFile}::${name}`
+  const memo = resolvedTypes.get(key)
+  if (memo) return memo
+  if (!name || path.has(name))
     return { members: new Set(), dom: false, known: false, complete: false }
-  seen.add(name)
+  const nextPath = new Set(path).add(name)
   const bare = name.replace(/<.*$/s, '').split('.').pop()
   const t = lookupType(name, fromFile)
   // A name that merely looks like a DOM attributes type (`ComponentProps`, which is a type alias
   // over a Radix primitive) proves nothing: only an interface @types/react actually declares does.
   const genericDom = DOM_RE.test(name) && REACT_TYPES.has(bare)
-  if (!t) {
-    const r = REACT_TYPES.get(bare)
-    if (!r) return { members: new Set(), dom: genericDom, known: false, complete: false }
-    const members = new Set(r.members)
-    let dom = genericDom || /Attributes$|^DOMAttributes$|^AriaAttributes$/.test(bare)
-    for (const base of r.bases) {
-      const target = baseTarget(base)
-      const rr = resolveMembers(target, seen, t?.file ?? fromFile)
-      for (const m of rr.members) members.add(m)
-      dom = dom || rr.dom
-    }
-    return { members, dom, known: true }
-  }
-  const members = new Set(t.members)
-  let dom = t.dom || genericDom
+  const react = t ? null : REACT_TYPES.get(bare)
+  if (!t && !react) return { members: new Set(), dom: genericDom, known: false, complete: false }
+
+  const members = new Set()
+  let dom = genericDom
   let complete = true
-  for (const base of t.bases) {
-    // `Omit<X, 'k'>` / `Pick<...>` / `Partial<X>`: the permissiveness of X survives the wrapper.
-    const target = baseTarget(base)
-    const r = resolveMembers(target, seen, fromFile)
-    for (const m of r.members) members.add(m)
-    dom = dom || r.dom || DOM_RE.test(base)
+  if (react) {
+    for (const m of react.members) members.add(m)
+    dom = dom || /Attributes$|^DOMAttributes$|^AriaAttributes$/.test(bare)
+    for (const base of react.bases) {
+      const r = resolveMembers(baseTarget(base), nextPath, fromFile)
+      for (const m of r.members) members.add(m)
+      dom = dom || r.dom
+      if (!r.known || !r.complete) complete = false
+    }
+  } else {
+    for (const m of t.members) members.add(m)
+    dom = dom || t.dom
+    for (const base of t.bases) {
+      // `Omit<X, 'k'>` / `Pick<...>` / `Partial<X>`: the permissiveness of X survives the wrapper.
+      const r = resolveMembers(baseTarget(base), nextPath, fromFile)
+      for (const m of r.members) members.add(m)
+      dom = dom || r.dom || DOM_RE.test(base)
+      if (!r.known || !r.complete) complete = false
+    }
   }
-  return { members, dom, known: true }
+  const result = { members, dom, known: true, complete }
+  resolvedTypes.set(key, result)
+  return result
 }
 
 /** A component that destructures `...rest` and spreads it on a node accepts anything. */

@@ -361,8 +361,7 @@ export function KnowledgeSpaceStudio() {
                         ? t('s4m.knownspace.22')
                         : diagnosis?.diagnosedState.stateId}
                     </strong>{' '}
-                    {t('s4m.knownspace.13', { percent: percent(session?.confidence ?? 0.85) })}
-                    .
+                    {t('s4m.knownspace.13', { percent: percent(session?.confidence ?? 0.85) })}.
                   </p>
                   <div className="pt-2">
                     <Button onClick={() => setActiveTab('fsrs_deck')}>
@@ -420,7 +419,8 @@ export function KnowledgeSpaceStudio() {
                         onClick={() => handleResponseSubmit(true)}
                         className="min-h-[44px] flex-1 flex items-center justify-center gap-2"
                       >
-                        <CheckCircle2 className="w-4 h-4" />{t('s4m.knownspace.17')}
+                        <CheckCircle2 className="w-4 h-4" />
+                        {t('s4m.knownspace.17')}
                       </Button>
                       {/* Admitting a miss is not a threat and must not look like one: this is a
                           person telling a spaced-repetition system the truth, and the answer feeds
@@ -431,7 +431,8 @@ export function KnowledgeSpaceStudio() {
                         onClick={() => handleResponseSubmit(false)}
                         className="min-h-[44px] flex-1 flex items-center justify-center gap-2"
                       >
-                        <XCircle className="w-4 h-4" />{t('s4m.knownspace.18')}
+                        <XCircle className="w-4 h-4" />
+                        {t('s4m.knownspace.18')}
                       </Button>
                     </div>
                   )}
@@ -504,9 +505,7 @@ export function KnowledgeSpaceStudio() {
               <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
                 {t('s4m.knownspace.24')}
               </h4>
-              <p className="text-xs text-neutral-500">
-                {t('s4m.knownspace.25')}
-              </p>
+              <p className="text-xs text-neutral-500">{t('s4m.knownspace.25')}</p>
             </div>
             <Badge tone="accent">{t('s4m.knownspace.26')}</Badge>
           </div>
@@ -619,9 +618,7 @@ export function KnowledgeSpaceStudio() {
                 <Sparkles className="w-5 h-5 text-emerald-600" />
                 {t('s4m.knownspace.40', { total: deck.length ?? 0 })}
               </h4>
-              <p className="text-xs text-neutral-500">
-                {t('s4m.knownspace.41')}
-              </p>
+              <p className="text-xs text-neutral-500">{t('s4m.knownspace.41')}</p>
             </div>
             <Button
               onClick={exportDeck}
@@ -676,9 +673,7 @@ export function KnowledgeSpaceStudio() {
               <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
                 {t('s4m.knownspace.43')}
               </h4>
-              <p className="text-xs text-neutral-500">
-                {t('s4m.knownspace.44')}
-              </p>
+              <p className="text-xs text-neutral-500">{t('s4m.knownspace.44')}</p>
             </div>
             <Badge tone="accent">{t('s4m.knownspace.45')}</Badge>
           </div>
@@ -687,9 +682,7 @@ export function KnowledgeSpaceStudio() {
             <div className="font-semibold text-teal-900 dark:text-teal-200 text-sm">
               {t('s4m.knownspace.46', { percent: percent(1) })}
             </div>
-            <p className="text-teal-800 dark:text-teal-300">
-              {t('s4m.knownspace.47')}
-            </p>
+            <p className="text-teal-800 dark:text-teal-300">{t('s4m.knownspace.47')}</p>
           </div>
         </Panel>
       )}

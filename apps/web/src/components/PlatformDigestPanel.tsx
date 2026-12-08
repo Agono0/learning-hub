@@ -54,14 +54,14 @@ interface DigestStatusResponse {
 function isDigestStatus(value: DigestStatusResponse | undefined): value is DigestStatusResponse {
   return Boolean(
     value &&
-      value.plan?.plan &&
-      value.plan.window &&
-      value.plan.summary &&
-      Array.isArray(value.plan.subscribers) &&
-      value.plan.delivery &&
-      Array.isArray(value.plan.delivery.skipped) &&
-      value.plan.retry &&
-      value.ledger,
+    value.plan?.plan &&
+    value.plan.window &&
+    value.plan.summary &&
+    Array.isArray(value.plan.subscribers) &&
+    value.plan.delivery &&
+    Array.isArray(value.plan.delivery.skipped) &&
+    value.plan.retry &&
+    value.ledger,
   )
 }
 

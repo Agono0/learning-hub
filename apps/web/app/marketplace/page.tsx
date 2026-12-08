@@ -44,10 +44,7 @@ export default function MarketplacePage() {
     const url = next ? `/marketplace?id=${encodeURIComponent(next)}` : '/marketplace'
     window.history.pushState(null, '', url)
     setId(next)
-    if (!next)
-      requestAnimationFrame(() =>
-        window.scrollTo({ top: savedMarketScroll() }),
-      )
+    if (!next) requestAnimationFrame(() => window.scrollTo({ top: savedMarketScroll() }))
     else {
       writeSessionStorage('lh.market.scroll', String(window.scrollY))
       window.scrollTo({ top: 0 })

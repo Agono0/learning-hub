@@ -37,7 +37,7 @@ const schema = z.discriminatedUnion('action', [
 ])
 
 export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const workspaceId = databaseScope(req)
   const input = await readJson(req, schema)

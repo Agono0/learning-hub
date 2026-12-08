@@ -16,7 +16,6 @@
     "api/f/[publicId]/submit": ["POST"],
     "api/f/[publicId]/submit-plain": ["POST"],
     "api/f/[publicId]/upload": ["POST"],
-    "api/forms/draft": ["POST"],
     "api/forms/submission/[token]": ["GET", "PATCH"],
     "api/forms/submission/[token]/deletion-request": ["POST"],
     "api/forms/uploads/[hash]": ["GET"],

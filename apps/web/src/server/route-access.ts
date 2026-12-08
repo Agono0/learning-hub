@@ -72,7 +72,9 @@ export function routeAccessProblems(path: string, access: unknown): string[] {
     } else {
       for (const id of decl.capabilities) {
         if (typeof id !== 'string' || !isCapabilityId(id))
-          problems.push(`${path}: access.capabilities names ${String(id)}, which is not in the catalog`)
+          problems.push(
+            `${path}: access.capabilities names ${String(id)}, which is not in the catalog`,
+          )
       }
     }
   }

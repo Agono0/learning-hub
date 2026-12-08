@@ -163,7 +163,10 @@ test('a baseline may only shrink', () => {
 })
 
 /** A baseline with one counted pair and one explained one. */
-const split = (explainedPairs = ['GET /api/mindmaps/[id]'], reason = 'mindmaps has no owner column') => ({
+const split = (
+  explainedPairs = ['GET /api/mindmaps/[id]'],
+  reason = 'mindmaps has no owner column',
+) => ({
   measuredAt: 'abc1234',
   count: 1,
   unscoped: ['GET /api/images/[id]'],
@@ -218,14 +221,16 @@ test('an explanation with no reason, or a count that does not match, is a findin
   assert.deepEqual(explainedGaps(miscounted), ['count=2 lists=1'])
 })
 
-test('a pair explained as not the caller\'s row is explained, never counted', () => {
+test("a pair explained as not the caller's row is explained, never counted", () => {
   // The row is real and the table may have an owner column, but the route reads no session for it
   // (a share token) or the action is moderation. Counting it would put a fix on the board that
   // would break the feature, so it is explained and the count leaves it out.
   const baseline = split()
   baseline.explainedOtherwise = {
     count: 1,
-    pairs: { 'GET /api/share/[token]': 'the route reads no session; possession of the token is it' },
+    pairs: {
+      'GET /api/share/[token]': 'the route reads no session; possession of the token is it',
+    },
   }
   const result = compare(
     [

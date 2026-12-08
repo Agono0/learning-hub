@@ -20,6 +20,7 @@ export const LIB_HELPER_LANES = [
   'failure-what',
   'interference-page',
   'l10c-studios',
+  'l11b-planner-day',
   'l15b-admin-console',
   'l15c-c8-workspace-admin',
   'l2-pages-collab',

@@ -231,4 +231,3 @@ export const ar: Record<string, string> = {
   'taskspanels.summary.taskFallback': 'مهمة رقم {id}',
   'taskspanels.summary.projectFallback': 'مشروع رقم {id}',
 }
-

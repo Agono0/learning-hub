@@ -66,7 +66,8 @@ const inputs = result.metafile.inputs
 const zodImporters = new Set()
 for (const [file, info] of Object.entries(inputs)) {
   if (!file.includes('packages/core/src') && !file.includes('packages/db/src')) continue
-  if ((info.imports ?? []).some((i) => i.original === 'zod' || i.path === 'zod')) zodImporters.add(file)
+  if ((info.imports ?? []).some((i) => i.original === 'zod' || i.path === 'zod'))
+    zodImporters.add(file)
 }
 
 const rows = []
@@ -85,7 +86,11 @@ for (const entry of entries) {
       queue.push(imp.path)
     }
   }
-  rows.push({ route: key.replace(/\/page\.tsx$/, '') || '/', doors: doors.size, modules: [...doors].sort() })
+  rows.push({
+    route: key.replace(/\/page\.tsx$/, '') || '/',
+    doors: doors.size,
+    modules: [...doors].sort(),
+  })
 }
 
 rows.sort((a, b) => a.doors - b.doors || a.route.localeCompare(b.route))
@@ -97,7 +102,13 @@ if (json) {
   const hist = new Map()
   for (const r of rows) hist.set(r.doors, (hist.get(r.doors) ?? 0) + 1)
   console.log(`${rows.length} routes · ${zodImporters.size} core modules import zod`)
-  console.log('doors: ' + [...hist].sort((a, b) => a[0] - b[0]).map(([d, n]) => `${d}:${n}`).join('  '))
+  console.log(
+    'doors: ' +
+      [...hist]
+        .sort((a, b) => a[0] - b[0])
+        .map(([d, n]) => `${d}:${n}`)
+        .join('  '),
+  )
   console.log('')
   for (const r of shown) {
     console.log(`${String(r.doors).padStart(3)}  ${r.route}`)

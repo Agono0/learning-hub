@@ -378,6 +378,7 @@ import * as billingSettings from '../server/handlers/billing/settings/route'
 import * as billingSettlements from '../server/handlers/billing/settlements/route'
 import * as billingRecords from '../server/handlers/billing/records/route'
 import * as billingTaxExemption from '../server/handlers/billing/tax-exemption/route'
+import * as billingQuotes from '../server/handlers/billing/quotes/route'
 import * as vaultShred from '../server/handlers/vault/shred/route'
 import * as vaultEpoch from '../server/handlers/vault/epoch/route'
 import * as vaultHistory from '../server/handlers/vault/history/route'
@@ -793,7 +794,6 @@ import * as calendarFeedsRefreshRoute from '../server/handlers/calendar-feeds/re
 
 /** Request→Response function as produced by `withRoute` (context optional). */
 export type HubHandler = (req: Request, context?: unknown) => Promise<Response>
-
 
 /** HTTP methods the registry routes (HEAD is served by the GET handler). */
 export const HUB_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const
@@ -1633,6 +1633,7 @@ add('billing/settings', billingSettings)
 add('billing/settlements', billingSettlements)
 add('billing/records', billingRecords)
 add('billing/tax-exemption', billingTaxExemption)
+add('billing/quotes', billingQuotes)
 add('vault/shred', vaultShred)
 add('blocks/[id]', blocksIdDirection)
 add('pages/[id]/unread', pagesIdUnread)

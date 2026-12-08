@@ -54,6 +54,16 @@ export interface ReviewPayload {
    * keeps null and the streak falls back to the UTC bucket, the same fallback `livedDayKey` uses.
    */
   zoneOffsetMinutes?: number
+  /**
+   * The seat this review belongs to (#6794). Recorded on the revlog row, so a review written by a
+   * member is attributable to them and the owner's own history stays readable beside it. Omitted
+   * means the caller has no seat to name - a script, a test - and the row stays unattributable
+   * rather than being credited to whoever happens to be first.
+   *
+   * This does not make the queue per seat: `cards` holds `due`, `state` and `reps`, so the grade
+   * moves the schedule for everyone in the workspace until the per-learner state row lands.
+   */
+  actorId?: string | null
   desiredRetention?: number // Override deck/user setting (0.9)
   fsrsWeights?: readonly number[] | null // Override deck/user FSRS-6 weights
 }
@@ -316,6 +326,7 @@ function executeReviewInTx(
     id: revlogId,
     cardId: card.id,
     workspaceId: cardDeck?.workspaceId ?? null,
+    actorId: payload.actorId ?? null,
     rating: payload.grade,
     state: card.state, // Pre-review state (Anki specification)
     elapsedDays,

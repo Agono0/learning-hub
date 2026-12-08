@@ -67,8 +67,8 @@ describe('the backlog plan', () => {
       nowMinute: 660, // 11:00: the 10:00 session has gone
       zone: CAIRO,
     })
-    expect(plan.moves.map((m) => [m.session.id, m.toDay, m.time])).toEqual([
-      ['task-1', '2026-12-04', '10:00'],
+    expect(plan.moves.map((m) => [m.session.id, m.toDay, m.timeMinute])).toEqual([
+      ['task-1', '2026-12-04', 600],
     ])
   })
 
@@ -81,8 +81,8 @@ describe('the backlog plan', () => {
       nowMinute: 540, // 09:00: the 10:00 session is still to come
       zone: CAIRO,
     })
-    expect(plan.moves.map((m) => [m.session.id, m.toDay, m.time])).toEqual([
-      ['task-1', TODAY, '10:00'],
+    expect(plan.moves.map((m) => [m.session.id, m.toDay, m.timeMinute])).toEqual([
+      ['task-1', TODAY, 600],
     ])
   })
 
@@ -95,8 +95,8 @@ describe('the backlog plan', () => {
       nowMinute: 600, // 10:00 exactly
       zone: CAIRO,
     })
-    expect(plan.moves.map((m) => [m.session.id, m.toDay, m.time])).toEqual([
-      ['task-1', TODAY, '10:00'],
+    expect(plan.moves.map((m) => [m.session.id, m.toDay, m.timeMinute])).toEqual([
+      ['task-1', TODAY, 600],
     ])
   })
 
@@ -149,7 +149,7 @@ describe('the backlog plan', () => {
     // 10:00 in Cairo is 08:00Z, on the day it moved to.
     expect(plan.moves[0]).toMatchObject({
       toDay: TODAY,
-      time: '10:00',
+      timeMinute: 600,
       due: '2026-12-03T08:00:00.000Z',
     })
   })

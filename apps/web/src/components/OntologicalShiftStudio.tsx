@@ -425,9 +425,7 @@ export function OntologicalShiftStudio() {
           <h1 className="text-2xl font-bold text-strong tracking-tight">
             {t('s4m.ontologicalshift.49')}
           </h1>
-          <p className="text-sm text-secondary mt-1">
-            {t('s4m.ontologicalshift.50')}
-          </p>
+          <p className="text-sm text-secondary mt-1">{t('s4m.ontologicalshift.50')}</p>
         </div>
 
         {/* Scenario Switcher Tabs */}
@@ -666,9 +664,7 @@ export function OntologicalShiftStudio() {
                 <span className="text-xs text-secondary">{t('s4m.ontologicalshift.16')}</span>
               </div>
               <h2 className="text-lg font-bold text-strong">{t('s4m.ontologicalshift.17')}</h2>
-              <p className="text-xs text-secondary mt-1">
-                {t('s4m.ontologicalshift.53')}
-              </p>
+              <p className="text-xs text-secondary mt-1">{t('s4m.ontologicalshift.53')}</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 max-w-full">
@@ -809,9 +805,7 @@ export function OntologicalShiftStudio() {
                 <strong className="text-strong">{t('s4m.ontologicalshift.30')}</strong>{' '}
                 {scenario.syntheticModelCompromise}
               </p>
-              <p className="text-11 text-tertiary">
-                {t('s4m.ontologicalshift.56')}
-              </p>
+              <p className="text-11 text-tertiary">{t('s4m.ontologicalshift.56')}</p>
             </div>
           )}
 
@@ -902,14 +896,10 @@ export function OntologicalShiftStudio() {
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <Badge tone="accent">{t('s4m.ontologicalshift.33')}</Badge>
-                <span className="text-xs text-secondary">
-                  {t('s4m.ontologicalshift.58')}
-                </span>
+                <span className="text-xs text-secondary">{t('s4m.ontologicalshift.58')}</span>
               </div>
               <h2 className="text-lg font-bold text-strong">{t('s4m.ontologicalshift.34')}</h2>
-              <p className="text-xs text-secondary mt-1">
-                {t('s4m.ontologicalshift.59')}
-              </p>
+              <p className="text-xs text-secondary mt-1">{t('s4m.ontologicalshift.59')}</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 max-w-full">
@@ -953,7 +943,9 @@ export function OntologicalShiftStudio() {
                     }`}
                   >
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-bold text-strong">Anomaly {idx + 1}</span>
+                      <span className="text-xs font-bold text-strong">
+                        {t('s4m.ontologicalshift.anomaly')} {idx + 1}
+                      </span>
                       {isInspected ? (
                         <CheckCircle2 className="w-4 h-4 text-status-success-text" />
                       ) : (
@@ -963,9 +955,7 @@ export function OntologicalShiftStudio() {
                     <p className="text-xs text-secondary leading-relaxed">{anomaly}</p>
                     <div className="mt-3 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
                       <span className="text-10 text-ac-text dark:text-ac-text font-semibold">
-                        {isInspected
-                          ? t('s4m.ontologicalshift.64')
-                          : t('s4m.ontologicalshift.65')}
+                        {isInspected ? t('s4m.ontologicalshift.64') : t('s4m.ontologicalshift.65')}
                       </span>
                     </div>
                   </div>
@@ -1018,13 +1008,12 @@ export function OntologicalShiftStudio() {
               <div className="flex items-center gap-2 mb-1">
                 <Badge tone="success">{t('s4m.ontologicalshift.41')}</Badge>
                 <span className="text-xs text-secondary">
-                  {t('s4m.ontologicalshift.60')} ({shiftCards.length} {t('s4m.ontologicalshift.61')})
+                  {t('s4m.ontologicalshift.60')} ({shiftCards.length} {t('s4m.ontologicalshift.61')}
+                  )
                 </span>
               </div>
               <h2 className="text-lg font-bold text-strong">{t('s4m.ontologicalshift.42')}</h2>
-              <p className="text-xs text-secondary mt-1">
-                {t('s4m.ontologicalshift.62')}
-              </p>
+              <p className="text-xs text-secondary mt-1">{t('s4m.ontologicalshift.62')}</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 max-w-full">

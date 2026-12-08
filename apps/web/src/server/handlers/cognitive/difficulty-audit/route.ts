@@ -25,6 +25,7 @@ import {
 import { deriveMeasuredBehavior, AUDIT_WINDOW_DAYS } from '@learning-hub/db/repos/difficulty-audit'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = {
   public: false,
@@ -42,10 +43,10 @@ const WINDOW_DAYS = AUDIT_WINDOW_DAYS
 
 /** GET /api/cognitive/difficulty-audit — real telemetry audits + prompt catalog. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const tzOffset = Number(url.searchParams.get('tzOffset') ?? '0')
-  const measured = deriveMeasuredBehavior(tzOffset)
+  const measured = deriveMeasuredBehavior(tzOffset, undefined, undefined, writeScope(principal))
 
   return Response.json({
     ok: true,
@@ -64,12 +65,12 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/cognitive/difficulty-audit — full integrated audit. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, auditInputSchema)
   const { tzOffset, ...selfReported } = body
   // The measured stream is ALWAYS recomputed server-side — clients may not
   // inject flattering telemetry.
-  const measured = deriveMeasuredBehavior(tzOffset ?? 0)
+  const measured = deriveMeasuredBehavior(tzOffset ?? 0, undefined, undefined, writeScope(principal))
   const report = auditDesirableDifficulty(selfReported, measured)
   return Response.json({ ok: true, report, measured })
 })

@@ -255,7 +255,9 @@ export function regenerateGeneratedFiles({
       const moved = lanes
         ? `; ${lanes.from} to ${lanes.to} lanes${lanes.added.length ? `, added ${lanes.added.join(', ')}` : ''}${lanes.removed.length ? `, removed ${lanes.removed.join(', ')}` : ''}`
         : ''
-      log(`regenerated ${file}: +${Number(added) || 0} -${Number(removed) || 0}${moved}${rows.length ? ` [${rows.join(' | ')}]` : ''}`)
+      log(
+        `regenerated ${file}: +${Number(added) || 0} -${Number(removed) || 0}${moved}${rows.length ? ` [${rows.join(' | ')}]` : ''}`,
+      )
     }
     return { tree: nextTree, regenerated: detail }
   } finally {
@@ -287,7 +289,6 @@ function laneDelta(before, after) {
     removed: a.filter((x) => !b.includes(x)),
   }
 }
-
 
 /** Lines the branch added, per file, so the guard can ask whether a lost line was the branch's own. */
 function branchAddedLines({ repo, mainSha, headSha }) {

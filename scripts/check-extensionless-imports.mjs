@@ -89,10 +89,21 @@ function main() {
           knownSeen.add(relative(root, file))
           continue
         }
-        findings.push(`${relative(root, file)}: import "${m[1]}" resolves only with the ${ext} extension`)
+        findings.push(
+          `${relative(root, file)}: import "${m[1]}" resolves only with the ${ext} extension`,
+        )
       }
     }
   }
+  for (const file of KNOWN.keys()) {
+    if (!knownSeen.has(file))
+      console.log(`stale: ${file} is in KNOWN but no longer imports a non-default extension`)
+  }
+  // Printed before the findings branch: a red used to return above both this count and the stale
+  // KNOWN list, so the person running it saw the findings and nothing about what was scanned.
+  console.log(
+    `ok: ${scanned} source file(s), no extensionless import of a non-default extension${knownSeen.size ? ` (${knownSeen.size} known, listed above)` : ''}`,
+  )
   if (findings.length) {
     for (const finding of findings) console.log(`FAIL ${finding}`)
     console.log(
@@ -100,12 +111,6 @@ function main() {
     )
     return 1
   }
-  for (const file of KNOWN.keys()) {
-    if (!knownSeen.has(file)) console.log(`stale: ${file} is in KNOWN but no longer imports a non-default extension`)
-  }
-  console.log(
-    `ok: ${scanned} source file(s), no extensionless import of a non-default extension${knownSeen.size ? ` (${knownSeen.size} known, listed above)` : ''}`,
-  )
   return 0
 }
 

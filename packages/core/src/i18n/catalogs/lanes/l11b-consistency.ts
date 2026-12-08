@@ -31,8 +31,7 @@ export const en: Record<string, string> = {
   'consistency.reconcile.historyAhead':
     'The days here add up to {history, plural, one {# day} other {# days}}, but your streak says {recorded}. Today may not have reached the streak yet.',
   'consistency.reconcile.title': 'The number and the days do not agree',
-  'consistency.window':
-    'Last {days, plural, one {# day} other {# days}}, {from} to {to}',
+  'consistency.window': 'Last {days, plural, one {# day} other {# days}}, {from} to {to}',
   'consistency.source.reviews': 'Reviews',
   'consistency.source.focus': 'Focus sessions',
   'consistency.source.habits': 'Habits',

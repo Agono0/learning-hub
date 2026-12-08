@@ -21,7 +21,18 @@ export interface UpsertJournalInput {
   smallWins?: string | null
   gratitude?: string | null
   worryDump?: string | null
+  /** Whose entry this is (#7736); omitted by the CLI and MCP, which means the install owner's. */
+  userId?: string | null
 }
+
+/**
+ * The id a journal row belongs to (#7736). `'default'` is the install owner's, which is what
+ * `worldUserId(principal)` gives them in the app and what the CLI and MCP write as, since neither has a
+ * principal. A row written before the column existed has NULL and belongs to nobody: it is not shown,
+ * because nothing on it says who wrote it.
+ */
+const DEFAULT_JOURNAL_OWNER = 'default'
+const ownerOf = (userId?: string | null): string => userId ?? DEFAULT_JOURNAL_OWNER
 
 /**
  * List journal entries within a date range (inclusive), ordered newest first.
@@ -29,13 +40,20 @@ export interface UpsertJournalInput {
 export function listJournalEntries(opts: {
   from: string
   to: string
+  userId?: string | null
   db?: LearningHubDB
 }): JournalEntryRow[] {
   const db = opts.db ?? getDb()
   return db
     .select()
     .from(journalEntries)
-    .where(and(gte(journalEntries.date, opts.from), lte(journalEntries.date, opts.to)))
+    .where(
+      and(
+        gte(journalEntries.date, opts.from),
+        lte(journalEntries.date, opts.to),
+        eq(journalEntries.userId, ownerOf(opts.userId)),
+      ),
+    )
     .orderBy(desc(journalEntries.date))
     .all()
 }
@@ -45,10 +63,15 @@ export function listJournalEntries(opts: {
  */
 export function getJournalEntry(
   date: string,
-  opts: { db?: LearningHubDB } = {},
+  opts: { userId?: string | null; db?: LearningHubDB } = {},
 ): JournalEntryRow | null {
   const db = opts.db ?? getDb()
-  const [row] = db.select().from(journalEntries).where(eq(journalEntries.date, date)).limit(1).all()
+  const [row] = db
+    .select()
+    .from(journalEntries)
+    .where(and(eq(journalEntries.date, date), eq(journalEntries.userId, ownerOf(opts.userId))))
+    .limit(1)
+    .all()
   return row ?? null
 }
 
@@ -57,13 +80,18 @@ export function getJournalEntry(
  */
 export function listJournalEntriesSince(
   sinceDate: string,
-  opts: { db?: LearningHubDB } = {},
+  opts: { userId?: string | null; db?: LearningHubDB } = {},
 ): JournalEntryRow[] {
   const db = opts.db ?? getDb()
   return db
     .select()
     .from(journalEntries)
-    .where(gte(journalEntries.date, sinceDate))
+    .where(
+      and(
+        gte(journalEntries.date, sinceDate),
+        eq(journalEntries.userId, ownerOf(opts.userId)),
+      ),
+    )
     .all()
     .sort((a, b) => (a.date < b.date ? -1 : 1))
 }
@@ -73,11 +101,12 @@ export function listJournalEntriesSince(
  */
 export function searchJournalEntries(
   query: string,
-  opts: { from?: string; to?: string; db?: LearningHubDB } = {},
+  opts: { from?: string; to?: string; userId?: string | null; db?: LearningHubDB } = {},
 ): JournalEntryRow[] {
   const db = opts.db ?? getDb()
   const q = query.toLowerCase()
   let sql = db.select().from(journalEntries).$dynamic()
+  sql = sql.where(eq(journalEntries.userId, ownerOf(opts.userId)))
   if (opts.from) sql = sql.where(gte(journalEntries.date, opts.from))
   if (opts.to) sql = sql.where(lte(journalEntries.date, opts.to))
   const allRows = sql.orderBy(desc(journalEntries.date)).all()
@@ -106,10 +135,11 @@ export function upsertJournalEntry(
   opts: { db?: LearningHubDB; suppressXp?: boolean } = {},
 ): { entry: JournalEntryRow; created: boolean; xpAwarded: number } {
   return withTransaction((tx) => {
+    const owner = ownerOf(input.userId)
     const [existing] = tx
       .select()
       .from(journalEntries)
-      .where(eq(journalEntries.date, input.date))
+      .where(and(eq(journalEntries.date, input.date), eq(journalEntries.userId, owner)))
       .limit(1)
       .all()
 
@@ -132,6 +162,7 @@ export function upsertJournalEntry(
       .insert(journalEntries)
       .values({
         date: input.date,
+        userId: owner,
         mood: input.mood ?? null,
         smallWins: input.smallWins ?? null,
         gratitude: input.gratitude ?? null,
@@ -161,10 +192,14 @@ export function upsertJournalEntry(
  */
 export function deleteJournalEntry(
   date: string,
-  opts: { db?: LearningHubDB } = {},
+  opts: { userId?: string | null; db?: LearningHubDB } = {},
 ): { deleted: boolean } {
   return withTransaction((tx) => {
-    const res = tx.delete(journalEntries).where(eq(journalEntries.date, date)).returning().all()
+    const res = tx
+      .delete(journalEntries)
+      .where(and(eq(journalEntries.date, date), eq(journalEntries.userId, ownerOf(opts.userId))))
+      .returning()
+      .all()
     if (res.length === 0) return { deleted: false }
     recordDeletionTombstone(
       'journal_entries',
@@ -181,13 +216,14 @@ export function deleteJournalEntry(
 export function setJournalAiInsight(
   date: string,
   insight: string,
-  opts: { db?: LearningHubDB } = {},
+  opts: { userId?: string | null; db?: LearningHubDB } = {},
 ): JournalEntryRow {
   return withTransaction((tx) => {
+    const owner = ownerOf(opts.userId)
     const [existing] = tx
       .select()
       .from(journalEntries)
-      .where(eq(journalEntries.date, date))
+      .where(and(eq(journalEntries.date, date), eq(journalEntries.userId, owner)))
       .limit(1)
       .all()
 
@@ -203,7 +239,7 @@ export function setJournalAiInsight(
 
     const [created] = tx
       .insert(journalEntries)
-      .values({ date, aiInsight: insight })
+      .values({ date, userId: owner, aiInsight: insight })
       .returning()
       .all()
     return created!

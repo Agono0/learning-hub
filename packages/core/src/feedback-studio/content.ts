@@ -303,7 +303,11 @@ function readBoolean(raw: unknown, path: ContentPath, issues: ContentIssue[]): b
   return raw
 }
 
-function readDifficulty(raw: unknown, path: ContentPath, issues: ContentIssue[]): number | undefined {
+function readDifficulty(
+  raw: unknown,
+  path: ContentPath,
+  issues: ContentIssue[],
+): number | undefined {
   if (typeof raw !== 'number' || !Number.isFinite(raw)) {
     issues.push({ path, message: expected('number', raw) })
     return undefined

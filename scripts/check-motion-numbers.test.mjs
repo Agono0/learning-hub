@@ -80,9 +80,15 @@ test('a literal time in a stylesheet or an inline style is flagged', () => {
 })
 
 test('a token definition and a named loop are not call sites', () => {
-  assert.deepEqual(countText('.a { --duration-base: 240ms; --ease-settle: cubic-bezier(1,1,1,1); }'), {})
+  assert.deepEqual(
+    countText('.a { --duration-base: 240ms; --ease-settle: cubic-bezier(1,1,1,1); }'),
+    {},
+  )
   assert.deepEqual(countText('.breathe { animation: breathe 8s ease-in-out infinite; }'), {})
-  assert.deepEqual(countText('.d { animation: glow-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }'), {})
+  assert.deepEqual(
+    countText('.d { animation: glow-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }'),
+    {},
+  )
 })
 
 test('a curve typed at the call site is flagged', () => {
@@ -96,5 +102,5 @@ test('a curve typed at the call site is flagged', () => {
 
 test('a token curve passes', () => {
   assert.deepEqual(countText('const t = { ease: ease.settle, duration: duration.base / 1000 }'), {})
-  assert.deepEqual(countText("style={{ transitionTimingFunction: cssEase(ease.enter) }}"), {})
+  assert.deepEqual(countText('style={{ transitionTimingFunction: cssEase(ease.enter) }}'), {})
 })

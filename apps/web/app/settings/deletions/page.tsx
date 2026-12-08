@@ -67,10 +67,12 @@ export default function DeletionLogPage() {
   // deletion as milliseconds; the retention rules read the ISO stamp HIS-001 stores, so each row
   // carries that form and everything below it reads one shape.
   const rows = sortByDeletedDesc(
-    (Array.isArray(deletionsQuery.data?.deletions) ? deletionsQuery.data.deletions : []).map((row) => ({
-      ...row,
-      deletedAt: new Date(row.deletedAt).toISOString(),
-    })),
+    (Array.isArray(deletionsQuery.data?.deletions) ? deletionsQuery.data.deletions : []).map(
+      (row) => ({
+        ...row,
+        deletedAt: new Date(row.deletedAt).toISOString(),
+      }),
+    ),
   )
   const now = new Date().toISOString()
 

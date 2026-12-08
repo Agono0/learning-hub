@@ -31,7 +31,11 @@ beforeAll(async () => {
   db = await initDb({ path: join(tmp, 'deck-derived.db') })
   setDb(db)
   deckId = db.insert(decks).values({ name: 'Scoped', workspaceId: WS }).returning().all()[0]!.id
-  otherDeckId = db.insert(decks).values({ name: 'Other', workspaceId: 'ws-other' }).returning().all()[0]!.id
+  otherDeckId = db
+    .insert(decks)
+    .values({ name: 'Other', workspaceId: 'ws-other' })
+    .returning()
+    .all()[0]!.id
 })
 
 afterAll(() => {
@@ -49,7 +53,9 @@ describe('card writers take the workspace from their deck', () => {
     expect(row.workspaceId).toBe(WS)
 
     const other = addBasicCard(otherDeckId, 'f', 'b', { db })
-    expect(db.select().from(cards).where(eq(cards.id, other!)).all()[0]!.workspaceId).toBe('ws-other')
+    expect(db.select().from(cards).where(eq(cards.id, other!)).all()[0]!.workspaceId).toBe(
+      'ws-other',
+    )
   })
 
   it('createCardFromNote writes the deck workspace', () => {

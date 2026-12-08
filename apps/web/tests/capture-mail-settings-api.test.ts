@@ -215,7 +215,7 @@ describe('held mail', () => {
     // Keep it means kept: one capture with the held body, the subject as its title, and the row
     // marked released.
     const kept = db
-      .listQuickCaptures(500, true)
+      .listAllQuickCaptures(500, true)
       .filter((item) => item.clientId === `mail-release:${id}`)
     expect(kept).toHaveLength(1)
     expect(kept[0]?.id).toBe(releaseId)
@@ -230,7 +230,7 @@ describe('held mail', () => {
     expect(again.status).toBe(200)
     expect((await again.json()).captureId).toBe(releaseId)
     expect(
-      db.listQuickCaptures(500, true).filter((item) => item.clientId === `mail-release:${id}`),
+      db.listAllQuickCaptures(500, true).filter((item) => item.clientId === `mail-release:${id}`),
     ).toHaveLength(1)
   })
 
@@ -245,14 +245,14 @@ describe('held mail', () => {
       reason: 'daily-bytes',
       receivedAt: Date.now(),
     })
-    const before = db.listQuickCaptures(500, true).length
+    const before = db.listAllQuickCaptures(500, true).length
     const res = await post({ action: 'release-held', id })
     expect(res.status).toBe(409)
     expect(await res.json()).toEqual({ ok: false, code: 'body_missing' })
     // The row is not marked resolved and still counts as held, and nothing was captured.
     expect(db.captureMailRepo.heldItem(id)?.releasedAt).toBeNull()
     expect((await (await get()).json()).heldCount).toBe(1)
-    expect(db.listQuickCaptures(500, true)).toHaveLength(before)
+    expect(db.listAllQuickCaptures(500, true)).toHaveLength(before)
   })
 
   it('deletes a held message and drops its body', async () => {

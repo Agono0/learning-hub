@@ -43,6 +43,7 @@ export interface BreakDecision {
 /** Rules 1 to 5, in the order the reader would notice them. */
 export function breakDue(state: BreakState, activeMs: number, now: Date): BreakDecision {
   if (!state.enabled) return { show: false, reason: 'off', kind: null, sound: false, key: null }
+  // A value compared against the stored quiet-hours strings, never shown: it stays Latin.
   const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
   if (
     state.quietHours.enabled &&

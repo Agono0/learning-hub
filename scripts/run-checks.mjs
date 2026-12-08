@@ -68,6 +68,15 @@ export const MEMBERS = [
   // state where nobody can say whether it runs at all. It needs node and the tree, runs in 40 ms
   // and is green on main, so it is a member and not an exclusion.
   'check:access-declarations',
+  // The other half of the same question. `check:access-declarations` compares what a handler says
+  // about its caller with the gate it calls; neither it nor any other gate noticed a handler that
+  // calls the gate as a bare statement and then reads the table anyway, so the request is
+  // authenticated and the data is not scoped (#7637, four found by reading). It reads names, needs
+  // node and the tree, runs in under 200 ms, and is green on main with the eighteen handlers it
+  // found on the day it was written baselined by file, so it fails only on a new one or a stale
+  // entry.
+  'check:authorize-and-discard',
+  'check:authorize-and-discard:test',
   'check:duplicate-exports',
   'check:export-ambiguity',
   'check:barrel-imports',
@@ -115,6 +124,8 @@ export const MEMBERS = [
   // dotted key in English as well as Arabic. It is a ratchet: the ceiling is today's population and
   // only a rise fails, because a gate that refused the whole class would be red on main and ignored.
   'check:i18n-dynamic-keys',
+  'test:i18n-key-args',
+  'test:surface-key-args',
   // The ratchet's own cases: what a template names, and that a call in a comment or a string is not
   // a call.
   'check:i18n-dynamic-keys:test',
@@ -135,6 +146,11 @@ export const MEMBERS = [
   // lang="en", and nine translator shapes it must not report as defects.
   'check:a11y-labels:test',
   'check:surface-lanes',
+  // The other half of the surface question: a surface that renders an @/ui component pays for
+  // the lanes that component registers itself, because registration is a module-scope side
+  // effect and fifty-one files under src/ui import one. This names the surface that would paint
+  // a key it never asked to load.
+  'check:ui-lane-reach',
   // The subset half of the same question: a surface ships only the keys its committed subset
   // under src/ui/lane-catalogs/subsets carries, and a missing key is a raw key on screen.
   // gen-surface-catalogs --check has exited 1 on a stale subset since it shipped and no script
@@ -162,6 +178,12 @@ export const MEMBERS = [
   // catalog with Arabic lane maps.
   'check:lane-registrations',
   'check:lane-registrations:test',
+  // check:lane-registrations checks the tags a registerLaneCatalogs call passes; this checks the
+  // import that makes the call happen at all. A component can paint a lane's keys and import
+  // nothing that registers that lane - three studios shipped that way, rendering English until
+  // some other module on the route happened to load the lane, and dotted keys where none did.
+  'check:lane-imports',
+  'check:lane-imports:test',
   'check:route-baseline',
   'check:honest-refusal',
   'check:anonymous-refusal',

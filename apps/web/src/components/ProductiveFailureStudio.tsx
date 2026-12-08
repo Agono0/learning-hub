@@ -602,7 +602,9 @@ export function ProductiveFailureStudio() {
                           <p className="text-xs text-secondary mt-1">{rep.description}</p>
                         </div>
                         <span className="text-xs font-mono font-bold text-strong shrink-0">
-                          {t('s4.pf.phase1.plausibility', { score: rep.intuitivePlausibilityScore })}
+                          {t('s4.pf.phase1.plausibility', {
+                            score: rep.intuitivePlausibilityScore,
+                          })}
                         </span>
                       </div>
 
@@ -637,9 +639,7 @@ export function ProductiveFailureStudio() {
                   <Sparkles className="w-4 h-4 text-status-warning-text" />
                   {t('s4.pf.builder.title')}
                 </h3>
-                <p className="text-xs text-secondary">
-                  {t('s4.pf.builder.intro')}
-                </p>
+                <p className="text-xs text-secondary">{t('s4.pf.builder.intro')}</p>
               </div>
 
               <form onSubmit={handleAddCustomRepresentation} className="space-y-3">
@@ -770,12 +770,8 @@ export function ProductiveFailureStudio() {
                 <span className="text-10 font-semibold tracking-wider uppercase text-danger-text dark:text-danger-text">
                   {t('s4.pf.impasse.kicker')}
                 </span>
-                <h2 className="text-base font-bold text-strong">
-                  {t('s4.pf.impasse.title')}
-                </h2>
-                <p className="text-xs text-secondary">
-                  {t('s4.pf.impasse.body')}
-                </p>
+                <h2 className="text-base font-bold text-strong">{t('s4.pf.impasse.title')}</h2>
+                <p className="text-xs text-secondary">{t('s4.pf.impasse.body')}</p>
               </div>
               <Badge tone="warning" className="text-xs">
                 {t('s4.pf.impasse.badge', { count: affectiveRating })}
@@ -933,9 +929,7 @@ export function ProductiveFailureStudio() {
                 onChange={(e) => setAffectiveRating(Number(e.target.value))}
                 className="w-full accent-(--ac-strong) cursor-pointer"
               />
-              <p className="text-11 text-tertiary">
-                {t('s4.pf.impasse.kapur')}
-              </p>
+              <p className="text-11 text-tertiary">{t('s4.pf.impasse.kapur')}</p>
             </div>
           </Panel>
 
@@ -964,12 +958,8 @@ export function ProductiveFailureStudio() {
         <div className="space-y-6">
           {locked ? (
             <Panel className="p-5 space-y-3">
-              <h2 className="text-base font-bold text-strong">
-                {t('s4.pf.locked.title')}
-              </h2>
-              <p className="text-xs text-secondary leading-relaxed">
-                {t('s4.pf.locked.body')}
-              </p>
+              <h2 className="text-base font-bold text-strong">{t('s4.pf.locked.title')}</h2>
+              <p className="text-xs text-secondary leading-relaxed">{t('s4.pf.locked.body')}</p>
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   variant="primary"
@@ -999,9 +989,7 @@ export function ProductiveFailureStudio() {
                     <h2 className="text-base font-bold text-strong">
                       {scenario.canonicalConsolidation.expertPrincipleTitle}
                     </h2>
-                    <p className="text-xs text-secondary">
-                      {t('s4.pf.consolidation.subtitle')}
-                    </p>
+                    <p className="text-xs text-secondary">{t('s4.pf.consolidation.subtitle')}</p>
                   </div>
                   <Badge tone="success" className="text-xs">
                     {t('s4.pf.consolidation.badge')}
@@ -1049,9 +1037,7 @@ export function ProductiveFailureStudio() {
                     <Compass className="w-4 h-4 text-ac-text" />
                     {t('s4.pf.juxt.title')}
                   </h3>
-                  <p className="text-xs text-secondary">
-                    {t('s4.pf.juxt.subtitle')}
-                  </p>
+                  <p className="text-xs text-secondary">{t('s4.pf.juxt.subtitle')}</p>
                 </div>
 
                 <div className="space-y-3">
@@ -1131,9 +1117,7 @@ export function ProductiveFailureStudio() {
 
               {/* Consolidation Self-Evaluation Sliders */}
               <Panel className="p-5 space-y-4">
-                <h3 className="text-sm font-bold text-strong">
-                  {t('s4.pf.cig.title')}
-                </h3>
+                <h3 className="text-sm font-bold text-strong">{t('s4.pf.cig.title')}</h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                   <div className="space-y-1.5">
@@ -1228,9 +1212,7 @@ export function ProductiveFailureStudio() {
                   <Target className="w-4 h-4 text-status-success-text" />
                   {t('s4.pf.transfer.title')}
                 </h3>
-                <p className="text-xs text-secondary">
-                  {t('s4.pf.transfer.body')}
-                </p>
+                <p className="text-xs text-secondary">{t('s4.pf.transfer.body')}</p>
               </div>
               <Badge tone="neutral" className="text-xs">
                 {t('s4.pf.transfer.score', { value: metrics.adaptiveTransferScore })}
@@ -1255,7 +1237,10 @@ export function ProductiveFailureStudio() {
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-2.5">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-strong">
-                          {t('s4.pf.transfer.probe', { index: idx + 1, domain: probe.targetDomain })}
+                          {t('s4.pf.transfer.probe', {
+                            index: idx + 1,
+                            domain: probe.targetDomain,
+                          })}
                         </span>
                         <Badge
                           tone={distanceColors[probe.transferDistance]}
@@ -1352,11 +1337,15 @@ export function ProductiveFailureStudio() {
                     {isSubmitted && (
                       <div className="panel-inset p-3 text-11 space-y-1">
                         <div>
-                          <strong className="text-strong">{t('s4.pf.transfer.deepInvariant')} </strong>
+                          <strong className="text-strong">
+                            {t('s4.pf.transfer.deepInvariant')}{' '}
+                          </strong>
                           <span className="text-secondary">{probe.deepStructuralInvariant}</span>
                         </div>
                         <div>
-                          <strong className="text-strong">{t('s4.pf.transfer.surfaceVariation')} </strong>
+                          <strong className="text-strong">
+                            {t('s4.pf.transfer.surfaceVariation')}{' '}
+                          </strong>
                           <span className="text-secondary">{probe.surfaceFeaturesDifference}</span>
                         </div>
                       </div>

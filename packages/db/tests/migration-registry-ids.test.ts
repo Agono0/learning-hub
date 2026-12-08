@@ -22,7 +22,9 @@ function realTree(): RegistryFile[] {
 
 describe('registry ids match file names', () => {
   it('rejects a file named for one number that registers another', () => {
-    const findings = checkRegistryIds([{ fileName: '720-reading-inbox.ts', id: 717, registered: true }])
+    const findings = checkRegistryIds([
+      { fileName: '720-reading-inbox.ts', id: 717, registered: true },
+    ])
     expect(findings.map((f) => f.code)).toEqual(['id_mismatch:720-reading-inbox.ts:717!=720'])
   })
 

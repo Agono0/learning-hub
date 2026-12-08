@@ -164,8 +164,7 @@ function rowFor(
   const ageMs = queuedAt === null ? null : Math.max(0, now - queuedAt)
   const nameRecorded = row.label !== undefined
   const label = typeof row.label === 'string' && row.label !== '' ? row.label : null
-  const stuck =
-    !SELF_CLEARING.has(state) && ageMs !== null && ageMs >= QUEUE_STUCK_AFTER_MS
+  const stuck = !SELF_CLEARING.has(state) && ageMs !== null && ageMs >= QUEUE_STUCK_AFTER_MS
   return {
     seq: row.seq,
     kind: kindOf(row),
@@ -192,17 +191,10 @@ function actionFor(state: QueuedChangeState, reason: QueueReason | null): QueueA
   return null
 }
 
-function reasonForRejected(
-  row: RejectedChange,
-  input: QueueViewInput,
-  now: number,
-): QueueReason {
+function reasonForRejected(row: RejectedChange, input: QueueViewInput, now: number): QueueReason {
   // A code recorded when the row was refused wins: it was classified with the status and code the
   // failure actually had, and re-reading free text can only lose information.
-  if (
-    typeof row.code === 'string' &&
-    QUEUE_REASON_CODES.includes(row.code as QueueReasonCode)
-  ) {
+  if (typeof row.code === 'string' && QUEUE_REASON_CODES.includes(row.code as QueueReasonCode)) {
     const code = row.code as QueueReasonCode
     const reason: QueueReason = { code, action: queueActionFor(code) }
     if (typeof row.errorCode === 'string') reason.errorCode = row.errorCode

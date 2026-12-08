@@ -1,5 +1,7 @@
 'use client'
 
+import '@/ui/lane-catalogs/subsets/src-components--s4-ar-studios'
+import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -648,7 +650,7 @@ export function ConstellationStudio({
                 {t('s4m.constellation.01')}
               </h2>
               <p dir="auto" className="text-11 text-faint">
-                Interactive n-body knowledge graph with 3D celestial orbit & optimal path traversal
+                {t('s4m.constellation.subtitle')}
               </p>
             </div>
           </div>
@@ -707,7 +709,11 @@ export function ConstellationStudio({
                   isPhysicsActive ? 'bg-emerald-400 animate-pulse' : 'bg-slate-600',
                 )}
               />
-              <span>Physics {isPhysicsActive ? 'Live' : 'Paused'}</span>
+              <span>
+                {isPhysicsActive
+                  ? t('s4m.constellation.physics.live')
+                  : t('s4m.constellation.physics.paused')}
+              </span>
             </button>
 
             {/* Physics Tuning Controls Toggle */}
@@ -720,7 +726,7 @@ export function ConstellationStudio({
                   ? 'border-indigo-500/40 bg-indigo-600/30 text-ac-text'
                   : 'border-white/10 bg-white/5 text-faint hover:text-white',
               )}
-              title="Configure Physics Parameters"
+              title={t('s4m.constellation.physics.tuneTitle')}
             >
               <Sliders className="h-3.5 w-3.5" />
               <span>{t('s4m.chrome.tuning')}</span>
@@ -731,7 +737,7 @@ export function ConstellationStudio({
               type="button"
               onClick={() => setSoundEnabled((p) => !p)}
               className="flex h-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
-              title="Toggle Celestial Soundscape"
+              title={t('s4m.constellation.sound.toggle')}
             >
               {soundEnabled ? (
                 <Volume2 className="h-4 w-4 text-indigo-400" />
@@ -742,7 +748,7 @@ export function ConstellationStudio({
 
             {/* Fullscreen Button */}
             <IconButton
-              label="Toggle Fullscreen"
+              label={t('s4m.constellation.fullscreen.toggle')}
               size="sm"
               onClick={toggleFullscreen}
               className="rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white"
@@ -787,7 +793,8 @@ export function ConstellationStudio({
             <div className="absolute top-4 start-4 z-30 w-72 rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-2xl backdrop-blur-xl text-xs space-y-3">
               <div className="flex items-center justify-between border-b border-white/5 pb-2">
                 <span className="font-bold text-white flex items-center gap-1.5">
-                  <Sliders className="h-3.5 w-3.5 text-indigo-400" /> Physics Tuning
+                  <Sliders className="h-3.5 w-3.5 text-indigo-400" />{' '}
+                  {t('s4m.constellation.physics.panel')}
                 </span>
                 <button
                   type="button"
@@ -873,10 +880,14 @@ export function ConstellationStudio({
                 <div className="flex items-center gap-2">
                   <Compass className="h-4 w-4 text-status-info-text" />
                   <h4 className="text-xs font-bold text-white tracking-tight">
-                    Learning Route: {activeLearningPath.targetTitle}
+                    {t('s4m.constellation.route.title', {
+                      title: activeLearningPath.targetTitle,
+                    })}
                   </h4>
                   <span className="rounded-full bg-sky-500/10 border border-sky-500/30 px-2 py-0.5 text-10 font-semibold text-status-info-text">
-                    {activeLearningPath.totalEstimatedMinutes} min total
+                    {t('s4m.constellation.route.minutes', {
+                      minutes: activeLearningPath.totalEstimatedMinutes,
+                    })}
                   </span>
                 </div>
                 <button
@@ -884,7 +895,7 @@ export function ConstellationStudio({
                   onClick={() => setActiveLearningPath(null)}
                   className="text-xs text-faint hover:text-white"
                 >
-                  Clear Route
+                  {t('s4m.constellation.route.clear')}
                 </button>
               </div>
 
@@ -931,8 +942,10 @@ export function ConstellationStudio({
             <div className="flex items-center gap-1.5 text-indigo-300 font-medium">
               <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />
               <span>
-                Analogy Bridge: {crossSyntheses[0]?.conceptA.title} ↔{' '}
-                {crossSyntheses[0]?.conceptB.title}
+                {t('s4m.constellation.bridge.title', {
+                  a: crossSyntheses[0]?.conceptA.title,
+                  b: crossSyntheses[0]?.conceptB.title,
+                })}
               </span>
             </div>
           ) : bottlenecks.length > 0 ? (

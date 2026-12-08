@@ -4,8 +4,8 @@
  * review, hides the learner's own line or asks for a review.
  *
  * The two POST actions that are staff work - granting, withdrawing and deciding a review - check
- * the staff capability before they run, the same way the staff view of GET does. The two that are
- * a learner's own - asking for a review and hiding a line - are allowed for a caller who is not
+ * the staff seat on the course before they run, the same way the staff view of GET does. The two
+ * that are a learner's own - asking for a review and hiding a line - are allowed for a caller who is not
  * staff only when the row or the named learner is the caller's own account. The acting account is
  * the verified principal: `readCourseJson` rewrites the actor fields to it and refuses a mismatch.
  */
@@ -23,7 +23,9 @@ import {
 } from '@learning-hub/db/repos/accommodations'
 import { withRoute } from '@/lib/api'
 import { authorityRefusal } from '@/server/authority'
+import { isCourseStaff, isCourseStaffForAnyCourse } from '@/server/classroom'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
+import { requireCourseStanding } from '@/server/course-scope'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
@@ -80,9 +82,10 @@ export const GET = withRoute(async (req: Request) => {
   if (!Number.isInteger(courseId) || courseId <= 0) {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
+  requireCourseStanding(actor, courseId)
   const learnerId = params.get('learnerId')
   const role = params.get('role') ?? 'learner'
-  const staff = actor.role === 'publisher'
+  const staff = isCourseStaff(actor, courseId)
   if (role === 'learner') {
     // A learner's own line is keyed on the verified account. Only course staff may name another
     // learner here; for everyone else the query string is ignored, never trusted.
@@ -115,8 +118,12 @@ export const POST = withRoute(async (req: Request) => {
   // Who is acting, resolved from the request's credentials before any of the body is read. The
   // role comes from the capability the principal holds, never from a field (curriculum-identity).
   const actor = await courseActor(req, 'content.read')
-  const staff = actor.role === 'publisher'
   const body = await readCourseJson(req, bodySchema, 'content.read')
+  // #7580: every branch names its course - from the body, or from the row it acts on - so the staff
+  // question is asked per branch. The one exception is `review`, which names a review and no
+  // course, so it stays an install-level staff action and says so where it is checked.
+  // grant and request name their course; the two that name an accommodation take it from the row.
+  if ('courseId' in body) requireCourseStanding(actor, body.courseId)
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },
@@ -125,7 +132,7 @@ export const POST = withRoute(async (req: Request) => {
   switch (body.action) {
     case 'grant': {
       // A grant changes what a learner is allowed in an assessment. Only course staff may write one.
-      if (!staff) return authorityRefusal('Granting an accommodation')
+      if (!isCourseStaff(actor, body.courseId)) return authorityRefusal('Granting an accommodation')
       const res = grantAccommodation({
         courseId: body.courseId,
         userId: body.userId,
@@ -137,12 +144,17 @@ export const POST = withRoute(async (req: Request) => {
       return res.ok ? Response.json({ ok: true, accommodations: res.accommodations }) : fail(res)
     }
     case 'withdraw': {
-      if (!staff) return authorityRefusal('Withdrawing an accommodation')
+      const line = accommodationById(body.accommodationId)
+      if (line) requireCourseStanding(actor, line.courseId)
+      if (!line || !isCourseStaff(actor, line.courseId))
+        return authorityRefusal('Withdrawing an accommodation')
       const res = withdrawAccommodation(body.accommodationId)
       return res.ok ? Response.json({ ok: true, accommodations: res.accommodations }) : fail(res)
     }
     case 'review': {
-      if (!staff) return authorityRefusal('Deciding an accommodation review')
+      // A review names no course, so there is nothing to scope this to: it is an install-level
+      // staff action, and the capability is the right question here (#7580).
+      if (!isCourseStaffForAnyCourse(actor)) return authorityRefusal('Deciding an accommodation review')
       const item = decideReview(body.reviewId, body.decision, body.reviewerId)
       return item
         ? Response.json({ ok: true, item })
@@ -150,7 +162,7 @@ export const POST = withRoute(async (req: Request) => {
     }
     case 'request': {
       // A learner asks for a review of their own line; staff may ask on anyone's behalf.
-      if (!staff && body.userId !== actor.actorId)
+      if (!isCourseStaff(actor, body.courseId) && body.userId !== actor.actorId)
         return authorityRefusal('Asking for a review of another learner')
       const item = requestReview(body.courseId, body.userId)
       return item
@@ -159,8 +171,10 @@ export const POST = withRoute(async (req: Request) => {
     }
     case 'hide': {
       // Hiding changes only how the line is shown, but it is still the learner's own line.
-      if (!staff) {
-        const row = accommodationById(body.accommodationId)
+      const own = accommodationById(body.accommodationId)
+      if (own) requireCourseStanding(actor, own.courseId)
+      if (!own || !isCourseStaff(actor, own.courseId)) {
+        const row = own
         if (!row || row.userId !== actor.actorId)
           return authorityRefusal("Hiding another learner's line")
       }

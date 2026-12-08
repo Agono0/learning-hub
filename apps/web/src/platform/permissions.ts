@@ -11,14 +11,23 @@
  * never a fabricated "granted".
  */
 import { isTauri } from '@/lib/transport'
-import { PERMISSION_CATALOG, PERMISSION_IDS, emptySnapshot, claimManualPermission, type PermissionDecision, type PermissionId, type PermissionPromptPrefs, type PermissionPromptDecision, type PermissionSnapshot, type PermissionStatus } from '@learning-hub/core/permissions'
+import {
+  PERMISSION_CATALOG,
+  PERMISSION_IDS,
+  emptySnapshot,
+  claimManualPermission,
+  type PermissionDecision,
+  type PermissionId,
+  type PermissionPromptPrefs,
+  type PermissionPromptDecision,
+  type PermissionSnapshot,
+  type PermissionStatus,
+} from '@learning-hub/core/permissions'
 import {
   emptyPermissionPrefs,
   parsePermissionPrefs,
   withDecision,
 } from '@learning-hub/core/permissions/permissions.schema'
-
-
 
 /** localStorage key for the device-local ask preferences (never synced). */
 const PREFS_STORAGE_KEY = 'lh-permission-prefs'

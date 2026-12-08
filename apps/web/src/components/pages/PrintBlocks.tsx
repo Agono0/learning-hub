@@ -20,7 +20,8 @@ import { printSheetBlocks, type PrintSheetBlock } from '@learning-hub/core/pages
 import { safeBookmarkUrl, bookmarkHost } from '@learning-hub/core/blocks/bookmark'
 import { resolveEmbed } from '@learning-hub/core/blocks/embeds'
 import { cleanTabLabel } from '@learning-hub/core/blocks/tabs'
-import { safeMediaSrc, formatFileSize } from '@learning-hub/core/blocks/media'
+import { safeMediaSrc } from '@learning-hub/core/blocks/media'
+import { formatSize } from '@learning-hub/core/i18n/format-options'
 import { Equation } from '@/ui/Equation'
 
 function words(block: Block): string {
@@ -327,7 +328,7 @@ function BlockBody({
       return (
         <p className="my-1" dir="auto">
           {caption || name}
-          {typeof block.props.size === 'number' ? ` (${formatFileSize(block.props.size)})` : ''}
+          {typeof block.props.size === 'number' ? ` (${formatSize(block.props.size, locale)})` : ''}
           {/^https?:/i.test(src) ? (
             <>
               {'\u00A0'}

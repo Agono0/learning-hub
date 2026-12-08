@@ -60,6 +60,21 @@ const MATURITY_CONFIG = {
   },
 }
 
+/**
+ * The maturity band labels as keys the surface generator can see.
+ *
+ * `t(MATURITY_CONFIG[band].label)` is a dynamic call: `gen-surface-catalogs` cannot
+ * read it, so the four band keys were missing from this surface's subset and an Arabic
+ * reader saw `s54.anchored.band-master-label` painted as the key itself. A map bound to
+ * a KEY name carries its literals into the subset instead.
+ */
+const BAND_LABEL_KEYS: Record<keyof typeof MATURITY_CONFIG, string> = {
+  inert_knower: 's54.anchored.band-inert-label',
+  procedural_solver: 's54.anchored.band-procedural-label',
+  contextual_strategist: 's54.anchored.band-contextual-label',
+  macrocontext_master: 's54.anchored.band-master-label',
+}
+
 export function AnchoredInstructionHUD({
   evaluation,
   activeCaseTitle,
@@ -87,7 +102,7 @@ export function AnchoredInstructionHUD({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <Badge tone={currentMaturity.tone}>{t(currentMaturity.label)}</Badge>
+          <Badge tone={currentMaturity.tone}>{t(BAND_LABEL_KEYS[evaluation.maturityBand])}</Badge>
           <Badge tone={evaluation.decisionApproved ? 'success' : 'warning'}>
             {evaluation.decisionApproved
               ? t('s54.anchored.decision-approved')

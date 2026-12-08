@@ -64,8 +64,10 @@ export const SHARED_COMPONENT_LANES = [
   'l48-practice-studios',
   'l4c-collab',
   'l5-access-overview',
+  'l5-access-review',
   'l5-owner-auth',
   'l5-security-vault',
+  'vlt-epoch',
   'l5c-permissions-audit',
   'l5d-invites',
   'l5e-principals',
@@ -112,6 +114,7 @@ export const SHARED_COMPONENT_LANES = [
   'transport-panel',
   'vault-archive-S27',
   'vault-items',
+  'vlt-epoch',
   'wgt-home-widgets',
   'wiring-S6-AE',
 ] as const

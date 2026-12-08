@@ -98,11 +98,21 @@ describe('pass mark', () => {
     const c = course('At')
     R.setPassMark(c, 0.5, staff)
     const mark = R.effectivePassMark(c, 0.8)!
-    expect(R.recordExamAttempt({ workspaceId: null }, c, [0.5], mark, { database: db, questionCount: 1 })).toMatchObject({
+    expect(
+      R.recordExamAttempt({ workspaceId: null }, c, [0.5], mark, {
+        database: db,
+        questionCount: 1,
+      }),
+    ).toMatchObject({
       ok: true,
       passed: true,
     })
-    expect(R.recordExamAttempt({ workspaceId: null }, c, [0.4], mark, { database: db, questionCount: 1 })).toMatchObject({
+    expect(
+      R.recordExamAttempt({ workspaceId: null }, c, [0.4], mark, {
+        database: db,
+        questionCount: 1,
+      }),
+    ).toMatchObject({
       ok: true,
       passed: false,
     })

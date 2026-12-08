@@ -129,6 +129,7 @@ import { captureMailNotifiedMigration } from './631-capture-mail-notified'
 import { captureAttachmentsMigration } from './632-capture-attachments'
 import { capturePrivateContextMigration } from './640-capture-private-context'
 import { captureProvenanceMigration } from './641-capture-provenance'
+import { captureOwnerAndTitleMigration } from './779-capture-owner-and-title'
 import { dropApiTokensMigration } from './642-drop-api-tokens'
 import { importBatchesMigration } from './705-import-batches'
 import { pageAliasesMigration } from './711-page-aliases'
@@ -486,6 +487,17 @@ import { plannedBlockMovedMarkerMigration } from './763-planned-block-moved-mark
 import { savedSearchRunsMigration } from './765-saved-search-runs'
 import { focusSessionWorkspaceScopeMigration } from './768-focus-session-workspace-scope'
 import { focusSessionNoteWorkspaceScopeMigration } from './773-focus-session-note-workspace-scope'
+import { masteryKeyWorkspaceMigration } from './774-mastery-key-workspace'
+import { masteryLearnerExpandMigration } from './780-mastery-learner-expand'
+import { promotedProjectWorkspaceBackfillMigration } from './775-promoted-project-workspace-backfill'
+import { billingQuotesMigration } from './776-billing-quotes'
+import { revlogActorAttributionMigration } from './778-revlog-actor-attribution'
+import { skillsCatalogKeysMigration } from './782-skills-catalog-keys'
+
+import { courseStaffGrantsMigration } from './777-course-staff-grants'
+import { prototypeSessionActorMigration } from './781-prototype-session-actor'
+import { revlogWorkspaceBackfillMigration } from './786-revlog-workspace-backfill'
+import { journalEntryOwnerMigration } from './783-journal-entry-owner'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { offlineExamPacksWorkspaceMigration } from './769-offline-exam-packs-workspace'
 import { curriculumTenancyExpandMigration } from './770-curriculum-tenancy-expand'
@@ -1224,6 +1236,69 @@ export const MIGRATIONS: readonly Migration[] = [
   // branch and 771 and 772 are the scene built-ins' and the purge ledger's. Recorded in
   // docs/migrations/reserved.md.
   focusSessionNoteWorkspaceScopeMigration,
+  // The mastery row's key moves off the skill alone and onto the skill inside a workspace (#7072):
+  // `mastery_skill_idx` said one row per skill for the whole install, so the second workspace's
+  // first write hit the other workspace's row and was dropped by `onConflictDoNothing`. Two partial
+  // indexes instead of one composite key, because SQLite treats every NULL as distinct and the
+  // install-scope row still needs to be one per skill. No backfill: a NULL workspace row stays the
+  // install's own. Number 774: 773 is the session note's, landed. Recorded in
+  // docs/migrations/reserved.md.
+  masteryKeyWorkspaceMigration,
+  // A project promoted from an idea takes the workspace of that idea (#7636). Until the fix in the
+  // same change, the promotion wrote its `projects` row with no workspace at all, so a project grown
+  // from a workspace's idea was attributed to the install and vanished from that workspace's list.
+  // The row carries `idea_id`, and the idea carries its workspace, so the attribution is recovered
+  // rather than guessed; a project with no idea, or an idea with none, is left as it is. Number 775:
+  // 774 is the mastery key's, landed. Recorded in docs/migrations/reserved.md.
+  promotedProjectWorkspaceBackfillMigration,
+  // 776: written quotes, on its own table and its own number, taken because 775 is the promotion
+  // backfill above (#7636, landed first). Additive and idempotent.
+  billingQuotesMigration,
+  // Who graded a card, so a member seat's review is its own (#6794). One nullable `actor_id` on
+  // `revlog` and on `revlog_undos`, never backfilled: a row written before the column is not
+  // attributable and stays NULL. Number 778: this first went up as 774, then 776, and each was
+  // taken by another lane while the pull request was open - 774 by the mastery key (#7072) and 776
+  // by the written quotes (#7626); 775 is the promoted-project backfill and 780 is the
+  // mastery-learner expand that consumes this column, which moved off 777 when the course staff
+  // grants took that number. Recorded in docs/migrations/reserved.md.
+  revlogActorAttributionMigration,
+
+  // 777: a staff seat that names the courses it covers (#7580). One table, no backfill.
+  courseStaffGrantsMigration,
+  // Whose capture it is, and what it should be called. Reserved number 779 (docs/migrations/reserved.md).
+  captureOwnerAndTitleMigration,
+
+  // The mastery row gains a learner, and its keys grow to name one (#7072). Expand only: the column
+  // is nullable, the rows that exist keep a NULL learner and keep exactly the meaning they have
+  // today, and the contract step follows the data owner's decision about the blended rows. Number
+  // 780: 774 is the mastery key's, 775 the promoted-project backfill's (#7636), 776 the billing
+  // quotes table's (#7626), 777 the course staff grants table's (#7580), 778 the revlog actor
+  // attribution's (#6794) and 779 the capture owner columns' (#2827), all landed or reserved.
+  // Recorded in docs/migrations/reserved.md.
+  masteryLearnerExpandMigration,
+
+  // 781: whose prototype session it is (#7089). One nullable `actor_id` on the session ledger and
+  // one index, no SQL backfill because the install owner's handle is not a row in the database.
+  // Recorded in docs/migrations/reserved.md.
+  prototypeSessionActorMigration,
+
+  // The skills catalog's keys name a workspace (#7707). Until this, `skills_name_idx` was unique on the
+  // name alone and `skill_edges_pair_idx` on the pair alone, so two workspaces could not both hold a
+  // skill called "Fractions" - a write that refuses on a row the writer cannot see. No data and no
+  // backfill: the narrowed keys constrain a subset of the rows the old ones did. Number 782.
+  skillsCatalogKeysMigration,
+
+  // 783: whose journal entry it is (#7736). One nullable `user_id` and the day key split into a
+  // partial index per shape, no backfill because a pre-existing entry carries nothing that says who
+  // wrote it and is shown to nobody rather than attributed by guess. Recorded in
+  // docs/migrations/reserved.md.
+  journalEntryOwnerMigration,
+
+  // 786: the revlog workspace backfill (#7771). Data only, no DDL: a review row written before
+  // `revlog.workspace_id` existed takes the workspace of the card it graded (the card's own, else the
+  // card's deck's - the same COALESCE the review service resolves when it inserts), and stays NULL
+  // when neither names one. Recorded in docs/migrations/reserved.md.
+  revlogWorkspaceBackfillMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

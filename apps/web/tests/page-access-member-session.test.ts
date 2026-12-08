@@ -50,8 +50,13 @@ const req = (path: string, method = 'GET', body?: unknown, headers: Record<strin
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 
 /** A session for the member, the way the app issues one: a real row and a real token. */
-function memberHeaders(actorId = MEMBER): Record<string, string> {
-  const session = createVerifiedSession({ actorId, kind: 'browser', deviceLabel: 'test' })
+function memberHeaders(workspaceId: string | null, actorId = MEMBER): Record<string, string> {
+  const session = createVerifiedSession({
+    actorId,
+    kind: 'browser',
+    deviceLabel: 'test',
+    workspaceId,
+  })
   return { cookie: `lh_session=${encodeURIComponent(session.token)}` }
 }
 
@@ -91,7 +96,7 @@ it('lets a member with a grant read the page', async () => {
   const { workspaceId, shared } = await workspaceWithPages()
   addPageWorkspaceMember({ workspaceId, principalId: MEMBER, role: 'viewer' })
   setPageGrant({ pageId: shared, principalId: MEMBER, level: 'edit' })
-  const res = await read(workspaceId, shared, memberHeaders())
+  const res = await read(workspaceId, shared, memberHeaders(workspaceId))
   expect(res.status).toBe(200)
   expect((await res.json()).page.id).toBe(shared)
 })
@@ -99,12 +104,12 @@ it('lets a member with a grant read the page', async () => {
 it('lets a member read a page their seat alone gives them', async () => {
   const { workspaceId, shared } = await workspaceWithPages()
   addPageWorkspaceMember({ workspaceId, principalId: MEMBER, role: 'viewer' })
-  expect((await read(workspaceId, shared, memberHeaders())).status).toBe(200)
+  expect((await read(workspaceId, shared, memberHeaders(workspaceId))).status).toBe(200)
 })
 
 it('refuses a member with no seat in the page workspace', async () => {
   const { workspaceId, shared } = await workspaceWithPages()
-  const res = await read(workspaceId, shared, memberHeaders('actor-outsider'))
+  const res = await read(workspaceId, shared, memberHeaders(null, 'actor-outsider'))
   expect(res.status).toBe(403)
   expect((await res.json()).code).toBe('wrong_workspace')
 })
@@ -114,8 +119,8 @@ it('lets a deny row naming a member beat the allow their seat gives them', async
   addPageWorkspaceMember({ workspaceId, principalId: MEMBER, role: 'editor' })
   setPageGrant({ pageId: narrow, principalId: MEMBER, level: 'view', effect: 'deny' })
   // The seat still lets them read the other page: the deny is about one page, not about them.
-  expect((await read(workspaceId, shared, memberHeaders())).status).toBe(200)
-  const refused = await read(workspaceId, narrow, memberHeaders())
+  expect((await read(workspaceId, shared, memberHeaders(workspaceId))).status).toBe(200)
+  const refused = await read(workspaceId, narrow, memberHeaders(workspaceId))
   expect(refused.status).toBe(404)
   expect(await refused.json()).toEqual({
     error: 'Page is unavailable in this workspace',
@@ -129,7 +134,7 @@ it('does not widen a member beyond the routes that check a seat for themselves',
   // The member list has no seat check of its own; it was safe only because nobody but the owner
   // could hold a session, and it keeps refusing a member.
   const res = await H.adminMembers.GET(
-    req(`admin/members?workspaceId=${workspaceId}`, 'GET', undefined, memberHeaders()),
+    req(`admin/members?workspaceId=${workspaceId}`, 'GET', undefined, memberHeaders(workspaceId)),
   )
   expect(res.status).toBe(403)
   expect((await res.json()).code).toBe('not_owner')

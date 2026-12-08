@@ -36,7 +36,7 @@ export const ar: Record<string, string> = {
     'لم يُكتب شيء ناقصًا. أصلح الملف واستورده مرة أخرى، أو اختر ملفًا آخر.',
   'notes.transfer.undo': 'تراجع عن هذا الاستيراد',
   'notes.transfer.undoing': 'جارٍ التراجع…',
-  'notes.transfer.undone': 'تمت إزالة {removed} ملاحظة أنشأها هذا الاستيراد.',
+  'notes.transfer.undone': 'تمت إزالة {removed, plural, zero {صفر ملاحظات} one {ملاحظة واحدة} two {ملاحظتين} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}} أنشأها هذا الاستيراد.',
   'notes.transfer.undone.kept':
     'تم الاحتفاظ بـ{count, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتين} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}} لأنك حررتها بعد الاستيراد: {names}',
   'notes.transfer.jobs.heading': 'أحدث عمليات الاستيراد',

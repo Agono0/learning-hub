@@ -15,12 +15,12 @@
  */
 export const COMPONENT_PLANNER_LANES = [
   'failure-what',
-  'foc-block-start',
   'foc-week',
   'foc-writeback',
   'l11b-planner-day',
   'l6-learning-capture',
   'pln-export',
   'pln-import',
+  'pln-page',
   'pln-workload',
 ] as const

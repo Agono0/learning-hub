@@ -343,4 +343,3 @@ export const en: Record<string, string> = {
     'The difficulty and your skill are lined up: this is the state where it sticks. Stay with it.',
   's54.feedback.quality.aria': 'Feedback quality metrics',
 }
-

@@ -11,6 +11,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "l7-forms-export": {
     "l7.common.cancel": "Cancel",
+    "l7.common.copied": "Copied",
     "l7.common.create": "Create",
     "l7.common.delete": "Delete",
     "l7.common.error": "Something went wrong. Try again.",
@@ -48,6 +49,8 @@ registerLaneCatalogs({
     "l7.sites.empty.body": "A site publishes one page and the sub-pages you tick.",
     "l7.sites.empty.title": "No sites yet",
     "l7.sites.index.label": "Let search engines index this site",
+    "l7.sites.index.off.note": "Turning this off later does not remove results that already exist.",
+    "l7.sites.index.on.warn": "Search engines can find and list this site.",
     "l7.sites.lang.add": "Add a language",
     "l7.sites.lang.add.hint": "A short code, such as fr, tr or pt-BR.",
     "l7.sites.lang.fallback": "This page is not available in that language yet, so you are reading it in {language}.",
@@ -68,6 +71,7 @@ registerLaneCatalogs({
     "l7.sites.lang.switcher": "Language",
     "l7.sites.lang.title": "Languages",
     "l7.sites.lang.unavailable": "not available yet",
+    "l7.sites.link.copy": "Copy link",
     "l7.sites.list.failed": "The sites list did not load.",
     "l7.sites.mode.edit": "Edit: named accounts only",
     "l7.sites.mode.edit.banner": "You are editing this site",
@@ -116,6 +120,8 @@ registerLaneCatalogs({
     "l7.sites.tree.covered": "Published because a page above it publishes its sub-pages",
     "l7.sites.tree.hint": "A ticked page is readable by anyone with the link. Nothing outside this list is published.",
     "l7.sites.tree.root": "The first page is always published",
+    "l7.sites.tree.subpages": "Also publish its sub-pages",
+    "l7.sites.tree.subpages.on": "Publishing its sub-pages",
     "l7.sites.unpublish": "Unpublish",
     "l7.sites.unpublish.confirm": "Every path under this address stops working at once.",
     "l7.sites.unpublish.failed": "The site was not unpublished. It is still public.",

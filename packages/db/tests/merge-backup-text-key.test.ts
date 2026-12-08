@@ -44,13 +44,22 @@ function putRow(db: Database.Database, table: string, ms: number, label: string)
     }
   }
   if (!labelCol) {
-    const t = cols.find((c) => c.pk === 0 && c.notnull && !/INT|REAL|NUM/i.test(c.type) && !/_at$/.test(c.name) && !/json|payload|tags/i.test(c.name))
+    const t = cols.find(
+      (c) =>
+        c.pk === 0 &&
+        c.notnull &&
+        !/INT|REAL|NUM/i.test(c.type) &&
+        !/_at$/.test(c.name) &&
+        !/json|payload|tags/i.test(c.name),
+    )
     if (!t) throw new Error(`${table}: no plain text column to vary`)
     labelCol = t.name
     row[labelCol] = label
   }
   const names = Object.keys(row)
-  db.prepare(`INSERT INTO "${table}" (${names.map((n) => `"${n}"`).join(',')}) VALUES (${names.map(() => '?').join(',')})`).run(...Object.values(row))
+  db.prepare(
+    `INSERT INTO "${table}" (${names.map((n) => `"${n}"`).join(',')}) VALUES (${names.map(() => '?').join(',')})`,
+  ).run(...Object.values(row))
   return labelCol
 }
 
@@ -65,7 +74,9 @@ describe('mergeBackup on tables keyed by text or composite keys', () => {
       const labelCol = putRow(local.sqlite, table, OLD, 'old')
       putRow(remote.sqlite, table, NEW, 'new')
       const read = () =>
-        (local.sqlite.prepare(`SELECT "${labelCol}" AS v FROM "${table}"`).all() as { v: string }[]).map((r) => r.v)
+        (
+          local.sqlite.prepare(`SELECT "${labelCol}" AS v FROM "${table}"`).all() as { v: string }[]
+        ).map((r) => r.v)
 
       const snapshot = backupAll(remote.sqlite)
       const first = await mergeBackup(snapshot, local.raw)

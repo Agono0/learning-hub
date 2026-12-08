@@ -116,3 +116,37 @@ test('an apostrophe in JSX text does not open a string and hide the call after i
   const source = `export function X() {\n  return <p>Don't stop {t('${key}')}</p>\n}`
   assert.deepEqual(calledSurfaceKeys(source), [key])
 })
+
+// #7472: a key the call names through a ternary or a file-local literal map is a key the generator
+// already collects. The derivation has to read the same file the same way, or a surface keeps a
+// lane's keys and loses the lane from its manifest.
+const demoLanes = new Map([
+  ['demo.alpha', ['demo']],
+  ['demo.beta', ['demo']],
+])
+
+test('a key chosen by a ternary names its lane', () => {
+  const called = calledSurfaceKeys("t(kind === 'a' ? 'demo.alpha' : 'demo.beta')")
+  assert.deepEqual(called.sort(), ['demo.alpha', 'demo.beta'])
+  assert.deepEqual(deriveSurfaceLanes(new Set(), called, demoLanes, []), ['demo'])
+})
+
+test('a key read out of a file-local literal map names its lane', () => {
+  const source = [
+    "const LABELS = { a: 'demo.alpha', b: 'demo.beta' }",
+    'export function Panel({ kind }) { return <p>{t(LABELS[kind])}</p> }',
+  ].join('\n')
+  const called = calledSurfaceKeys(source)
+  assert.deepEqual(called.sort(), ['demo.alpha', 'demo.beta'])
+  assert.deepEqual(deriveSurfaceLanes(new Set(), called, demoLanes, []), ['demo'])
+})
+
+test('a resolved value that is not a catalog key invents no lane', () => {
+  const source = [
+    "const LABELS = { a: 'not a key', b: 'demo.alpha' }",
+    'export function Panel({ kind }) { return <p>{t(LABELS[kind])}</p> }',
+  ].join('\n')
+  const called = calledSurfaceKeys(source)
+  assert.deepEqual(deriveSurfaceLanes(new Set(), called, demoLanes, []), ['demo'])
+  assert.deepEqual(deriveSurfaceLanes(new Set(), new Set(['not a key']), demoLanes, []), [])
+})

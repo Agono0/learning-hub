@@ -11,7 +11,16 @@
  * claim of religious merit and no ruling, only a one minute tolerance note.
  */
 import { useEffect, useState } from 'react'
-import { PRACTICE_CITIES, PRACTICE_METHODS, findCity, prayerTimes, PRAYER_NAMES, validatePracticeProfile, type PracticeMethod, type PracticeProfile } from '@learning-hub/core/practices/prayer'
+import {
+  PRACTICE_CITIES,
+  PRACTICE_METHODS,
+  findCity,
+  prayerTimes,
+  PRAYER_NAMES,
+  validatePracticeProfile,
+  type PracticeMethod,
+  type PracticeProfile,
+} from '@learning-hub/core/practices/prayer'
 import { formatAppClock } from '@/lib/format'
 import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
 import { Toggle } from '@/ui'
@@ -21,6 +30,7 @@ import { apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../settings-lane-catalogs'
 import { GlassPanel } from '@/components/ui/glass-panel'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 export function PracticeSection() {
   const locale = useStoredSetting<string>('language.locale')
@@ -134,7 +144,7 @@ export function PracticeSection() {
           <div className="grid gap-2 sm:grid-cols-2">
             <label className="block space-y-1">
               <span className="label">{t(def('practice.ramadan-from').labelKey)}</span>
-              <input
+              <TemporalInput
                 className="input"
                 type="date"
                 value={from}
@@ -143,7 +153,7 @@ export function PracticeSection() {
             </label>
             <label className="block space-y-1">
               <span className="label">{t(def('practice.ramadan-to').labelKey)}</span>
-              <input
+              <TemporalInput
                 className="input"
                 type="date"
                 value={to}

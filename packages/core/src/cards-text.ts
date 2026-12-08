@@ -370,6 +370,91 @@ export function pickCardPrompt(card: { type?: string; content: CardContent; reps
 }
 
 /**
+ * One line of text for a card's front, for any format this build stores (#7584).
+ *
+ * The arena routes and the ahead store each carried their own four-key fallback -
+ * `front ?? text ?? prompt ?? question` - which covers basic, cloze, mcq and typein and returns an
+ * empty string for every other format: an occlusion, proof_step, grammar, matching or exercise card
+ * was drawn as a blank prompt on a screen whose whole job is to show two card fronts. Keying off the
+ * format name the content is wrapped in means a format that is added gets its line here instead of
+ * going blank in three places at once.
+ *
+ * `null` means the format has no text front at all - an occlusion card is an image with regions - so a
+ * caller can say so rather than print nothing.
+ */
+export function cardFrontText(content: unknown): string | null {
+  const collapse = (s: string) => s.replace(/\s+/g, ' ').trim()
+  const text = (v: unknown) => (typeof v === 'string' ? collapse(v) : null)
+  if (typeof content === 'string') return collapse(content)
+  if (!content || typeof content !== 'object') return null
+  const c = content as Record<string, unknown>
+  const payload = (key: string) => {
+    const v = c[key]
+    return v && typeof v === 'object' ? (v as Record<string, unknown>) : null
+  }
+
+  const basic = payload('basic')
+  if (basic) return text(basic.front)
+  const cloze = payload('cloze')
+  if (cloze) return text(cloze.text)
+  const mcq = payload('mcq')
+  if (mcq) return text(mcq.question)
+  const typein = payload('typein')
+  if (typein) return text(typein.question)
+  const sketch = payload('sketch')
+  if (sketch) return text(sketch.prompt)
+  // The schema names this field `theorem` (packages/core/src/cards.ts); `statement` never existed.
+  const proof = payload('proof_step')
+  if (proof) return text(proof.theorem)
+  const grammar = payload('grammar')
+  if (grammar) return text(grammar.sentence)
+  const matching = payload('matching')
+  if (matching) {
+    const pairs = Array.isArray(matching.pairs) ? (matching.pairs as Record<string, unknown>[]) : []
+    const lefts = pairs.map((pair) => pair?.left).filter((left): left is string => typeof left === 'string')
+    return lefts.length > 0 ? collapse(lefts.join(' / ')) : null
+  }
+  const exercise = payload('exercise')
+  if (exercise) return text(exercise.prompt)
+  // An occlusion card carries an image and region rects, and no text front to show.
+  if (payload('occlusion')) return null
+  // Unwrapped content, or a format this build does not know: the four keys the old fallbacks tried.
+  return text(c.front ?? c.text ?? c.prompt ?? c.question)
+}
+
+/**
+ * A format's display name, for a card whose front carries no text of its own (#7694).
+ *
+ * `cardFrontText` answers `null` for an image-occlusion card, which is right - its front is a
+ * picture with regions - but a list or a log that prints the answer prints nothing, and a panel that
+ * falls back to "empty card" then calls a picture empty. The name is the honest thing to show.
+ */
+export function cardFormatLabel(type: string): string {
+  switch (type) {
+    case 'occlusion':
+      return 'Image occlusion'
+    case 'matching':
+      return 'Matching'
+    case 'sketch':
+      return 'Sketch'
+    case 'proof_step':
+      return 'Proof step'
+    case 'grammar':
+      return 'Grammar'
+    case 'cloze':
+      return 'Cloze'
+    case 'mcq':
+      return 'Multiple choice'
+    case 'typein':
+      return 'Type-in'
+    case 'exercise':
+      return 'Exercise'
+    default:
+      return 'Card'
+  }
+}
+
+/**
  * Short front-text preview of any card (weakness lists, lint panels, search
  * results). Markdown markers stripped; truncated to ~90 chars.
  */
@@ -390,10 +475,13 @@ export function cardPreviewText(type: string, content: unknown, max = 90): strin
   if (typein?.question) return clean(typein.question)
   const sketch = c.sketch as { prompt?: string } | undefined
   if (sketch?.prompt) return clean(sketch.prompt)
-  const proof = c.proof_step as { statement?: string } | undefined
-  if (proof?.statement) return clean(proof.statement)
+  const proof = c.proof_step as { theorem?: string } | undefined
+  if (proof?.theorem) return clean(proof.theorem)
   const grammar = c.grammar as { sentence?: string } | undefined
   if (grammar?.sentence) return clean(grammar.sentence)
+  const matching = c.matching as { pairs?: { left?: string }[] } | undefined
+  const lefts = (matching?.pairs ?? []).map((pair) => pair?.left).filter((left): left is string => !!left)
+  if (lefts.length > 0) return clean(lefts.join(' / '))
   return null
 }
 

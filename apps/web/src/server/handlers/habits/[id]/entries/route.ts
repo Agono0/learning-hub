@@ -13,6 +13,7 @@ import {
 import { getHabit } from '@learning-hub/db/repos/habits'
 import { readJson, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireRowInCallerScope } from '@/server/row-workspace'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
 export const access = { public: false, scope: 'actor', capability: 'habits.write' } as const
@@ -41,11 +42,12 @@ const actionSchema = z.object({
  * Dates are local date strings; no UTC instant is stored.
  */
 export const POST = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsWrite })
+  const principal = requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsWrite })
   const habitId = Number.parseInt((await params).id, 10)
   if (!Number.isInteger(habitId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const habit = getHabit(habitId)
   if (!habit) return Response.json({ error: 'Habit not found' }, { status: 404 })
+  requireRowInCallerScope(habit.workspaceId, principal)
 
   const body = await readJson(req, actionSchema)
   const nowMs = Date.now()

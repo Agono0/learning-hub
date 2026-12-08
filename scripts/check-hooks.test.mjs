@@ -1,7 +1,14 @@
 // Run: node --test scripts/check-hooks.test.mjs
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { describe as describeKey, entriesForPaths, findingsFrom, regressions, scopeDecision, staleEntries } from './hooks-rules.mjs'
+import {
+  describe as describeKey,
+  entriesForPaths,
+  findingsFrom,
+  regressions,
+  scopeDecision,
+  staleEntries,
+} from './hooks-rules.mjs'
 
 const dep = (path, message, line = 10) => ({
   category: 'lint/correctness/useExhaustiveDependencies',
@@ -135,7 +142,11 @@ describe('scope', () => {
   })
 
   it('reads the whole tree when anything was deleted, because a baseline entry can only go stale that way', () => {
-    const decision = scopeDecision({ changed: ['apps/web/src/a.tsx'], deleted: ['apps/web/src/gone.tsx'], exists })
+    const decision = scopeDecision({
+      changed: ['apps/web/src/a.tsx'],
+      deleted: ['apps/web/src/gone.tsx'],
+      exists,
+    })
     assert.equal(decision.scoped, false)
     assert.match(decision.reason, /gone\.tsx/)
   })

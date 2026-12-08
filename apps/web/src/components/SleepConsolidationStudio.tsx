@@ -248,9 +248,7 @@ export function SleepConsolidationStudio({
                 {t('s4m.sleepconsolidation.02')}
               </span>
             </h2>
-            <p className="text-xs opacity-75">
-              {t('s4m.sleepconsolidation.20')}
-            </p>
+            <p className="text-xs opacity-75">{t('s4m.sleepconsolidation.20')}</p>
           </div>
         </div>
 
@@ -259,9 +257,7 @@ export function SleepConsolidationStudio({
           <button
             type="button"
             onClick={() => setRedShiftMode((v) => !v)}
-            title={
-              redShiftMode ? t('s4m.sleepconsolidation.14') : t('s4m.sleepconsolidation.15')
-            }
+            title={redShiftMode ? t('s4m.sleepconsolidation.14') : t('s4m.sleepconsolidation.15')}
             className={cx(
               'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
               redShiftMode
@@ -279,7 +275,8 @@ export function SleepConsolidationStudio({
       <div className="panel relative z-10 my-4 p-4">
         <div className="flex items-center justify-between mb-3 text-xs">
           <span className="font-semibold uppercase tracking-wider opacity-75 flex items-center gap-1.5">
-            <Bed className="h-4 w-4 text-indigo-400" /> {t('s4m.sleepconsolidation.16', { n: sleepHours })}
+            <Bed className="h-4 w-4 text-indigo-400" />{' '}
+            {t('s4m.sleepconsolidation.16', { n: sleepHours })}
           </span>
           <span className="text-status-success-text font-medium text-11">
             {t('s4m.sleepconsolidation.17', { pct: 22.4 })}
@@ -351,7 +348,9 @@ export function SleepConsolidationStudio({
                 >
                   <div className="flex items-center gap-2.5">
                     <IconButton
-                      label={isPlaying ? t('s4m.sleepconsolidation.21') : t('s4m.sleepconsolidation.22')}
+                      label={
+                        isPlaying ? t('s4m.sleepconsolidation.21') : t('s4m.sleepconsolidation.22')
+                      }
                       size="sm"
                       variant="bare"
                       onClick={() => handleAuditionEarcon(cue.cardId, cue.earcon)}
@@ -417,7 +416,9 @@ export function SleepConsolidationStudio({
               <ShieldCheck className="h-3.5 w-3.5 text-status-success-text" />{' '}
               {t('s4m.sleepconsolidation.28')}
             </span>
-            <span className="text-status-success-text">{t('s4m.sleepconsolidation.25', { n: volumeDba })}</span>
+            <span className="text-status-success-text">
+              {t('s4m.sleepconsolidation.25', { n: volumeDba })}
+            </span>
           </div>
           <input
             type="range"
@@ -428,9 +429,7 @@ export function SleepConsolidationStudio({
             onChange={(e) => setVolumeDba(Number(e.target.value))}
             className="w-full accent-indigo-500"
           />
-          <p className="text-10 text-faint">
-            {t('s4m.sleepconsolidation.29', { dba: 42 })}
-          </p>
+          <p className="text-10 text-faint">{t('s4m.sleepconsolidation.29', { dba: 42 })}</p>
         </div>
       </div>
 

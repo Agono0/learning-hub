@@ -112,7 +112,9 @@ test('a body key that is not a row id is not a finding', () => {
 
 test('an inline where on the id with no workspace predicate is a finding, and with one is not', () => {
   const bare = tree({
-    [CARD_ROUTE]: handler('  return db.select().from(cards).where(eq(cards.id, body.cardId)).get()'),
+    [CARD_ROUTE]: handler(
+      '  return db.select().from(cards).where(eq(cards.id, body.cardId)).get()',
+    ),
   })
   const scoped = tree({
     [CARD_ROUTE]: handler(

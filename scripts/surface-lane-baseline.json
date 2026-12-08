@@ -5,65 +5,7 @@
   "literalOnlyLanes": {
     "app": [
       "c4-focus-scene",
-      "failure-what",
-      "foc-block-start",
-      "foc-phone",
-      "foc-room",
-      "t2-plan-sharing"
-    ],
-    "app/canvas": [
-      "failure-what"
-    ],
-    "app/courses": [
-      "failure-what"
-    ],
-    "app/decks": [
-      "failure-what"
-    ],
-    "app/diagnostics": [
-      "failure-what"
-    ],
-    "app/exam-sim": [
-      "failure-what"
-    ],
-    "app/ideas": [
-      "failure-what"
-    ],
-    "app/inbox": [
-      "failure-what"
-    ],
-    "app/notes": [
-      "failure-what"
-    ],
-    "app/online": [
-      "failure-what"
-    ],
-    "app/quotes": [
-      "failure-what"
-    ],
-    "app/reading": [
-      "failure-what",
-      "l6-reading-literals"
-    ],
-    "app/review": [
-      "failure-what"
-    ],
-    "app/settings": [
-      "failure-what"
-    ],
-    "app/themes": [
-      "failure-what"
-    ],
-    "src/components/capture": [
-      "a16-capture-clipper",
-      "a16-capture-share"
-    ],
-    "src/components/focus": [
-      "c4c-focus-wiring"
-    ],
-    "src/components/pages": [
-      "l6-learning-capture",
-      "p2-page-building"
+      "foc-room"
     ],
     "src/lib": [
       "a6f-focus-goal",
@@ -71,16 +13,10 @@
       "foc-week",
       "l6m-multidoc",
       "l6u-reading-lists",
-      "l9b-tutor-attendance",
       "p1-designer-panels",
-      "s4-english-leftovers",
       "s6j-product-areas",
       "t2-plan-sharing",
-      "t4-reachability",
       "t5-platform-edges"
-    ],
-    "src/components": [
-      "are-disputes"
     ]
   },
   "literalOnlyLanesNote": "Lanes a surface mentions only as a literal string, never through t() in a file the surface owns. The manifest test's derived set counts literal mentions, so without this section those lanes read as missing from the manifest while the gate, which only sees t() calls, has no entry to suppress them. One-way ratchet like entries: a lane may only be removed from a surface's list."

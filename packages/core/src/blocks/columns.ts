@@ -221,3 +221,55 @@ export function setColumnBody(source: string, index: number, body: string): stri
         ]
   return out.join('\n')
 }
+
+/**
+ * `setColumnBody`, but only when the result still parses to the same list: the same number of
+ * columns, `body` in column `index`, and every other column's body untouched.
+ *
+ * `setColumnBody` never rewrites a carrier line, so a write cannot drop a column or change a ratio.
+ * What it can do is put a body line back at the indent of the line it replaces, and where a source
+ * writes its bodies two spaces in - a hand-edited or imported page, not one this editor produced -
+ * that indent is the one `parseColumns` reads a `column` carrier at. The list would then parse as
+ * one column more than it has ratios for, and the container could no longer draw what it parsed.
+ * A nested block's write comes through here so that this is refused instead of written.
+ *
+ * Null when the write is refused: the caller writes nothing and the block keeps its source.
+ */
+export function setColumnBodyKeepingShape(
+  source: string,
+  index: number,
+  body: string,
+): string | null {
+  const before = parseColumns(source)
+  if (!before || index < 0 || index >= before.columns.length) return null
+  const next = setColumnBody(source, index, body)
+  const after = parseColumns(next)
+  if (!after || after.columns.length !== before.columns.length) return null
+  const kept = after.columns.every((column, i) =>
+    i === index ? column.body === body : column.body === before.columns[i]!.body,
+  )
+  return kept ? next : null
+}
+
+/**
+ * Offset in `source` of body line `line` of column `index`, or null when the column has no such line.
+ *
+ * A click on a block inside a column has to put the caret on that block's own line rather than at the
+ * end of the column list (#4733). The parsed body is dedented and trimmed, so an offset inside it
+ * cannot be used as an offset in the source; the line count is the mapping that survives, because
+ * `parseColumns` and `setColumnBody` keep every blank line where it is.
+ *
+ * The offset points at the line's first non-space character, so a caret placed there sits in the
+ * block rather than in the indentation before it.
+ */
+export function columnBodyLineOffset(source: string, index: number, line: number): number | null {
+  const lines = source.replace(/\r\n?/g, '\n').split('\n')
+  const span = columnBodyLines(lines, index)
+  if (!span || line < 0) return null
+  const at = span.at + 1 + line
+  if (at >= span.stop) return null
+  const text = lines[at]!
+  let offset = 0
+  for (let i = 0; i < at; i += 1) offset += lines[i]!.length + 1
+  return offset + (text.length - text.trimStart().length)
+}

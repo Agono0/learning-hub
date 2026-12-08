@@ -532,9 +532,15 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
               placeholder=""
               taskLabel={t('editor.core.task.toggle')}
               toggleOrdinal={toggleOrdinals.get(s.index)}
-              activate={() => {
-                pendingCaret.current = s.end
-                setCaret(s.end)
+              activate={(at) => {
+                // A nested block passes the offset of its own line, so the caret lands there; a
+                // block with no offset takes the end of the segment, as it always did.
+                const target =
+                  typeof at === 'number'
+                    ? Math.max(s.start, Math.min(s.end, s.start + at))
+                    : s.end
+                pendingCaret.current = target
+                setCaret(target)
               }}
               setText={(text) => onChange(replaceRange(value, s.start, s.end, text))}
             />

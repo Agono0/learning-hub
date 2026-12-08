@@ -52,7 +52,7 @@ function fnName(fn) {
   return null
 }
 
-function classify(call, sf) {
+function classify(call, _sf) {
   if (call.arguments.length !== 1) return { skip: 'more than one argument (custom catalogs)' }
   let target = call
   // useMemo(() => createTranslator(x), [..]) becomes the hook itself

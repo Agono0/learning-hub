@@ -22,6 +22,7 @@ import { podcastScript, studyGuide } from '@learning-hub/core/media'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
 import { sourcesWorkspace } from '../../reading/_workspace'
 import { insertGeneratedCourse } from '@/lib/curriculum-server'
 import { writeScope } from '@/server/write-scope'
@@ -74,6 +75,11 @@ export const POST = withRoute(async (req: Request) => {
     if (!text.trim()) return Response.json({ error: 'payload.text required' }, { status: 400 })
     const deckId = Number(payload.deckId ?? 0)
     if (!deckId) return Response.json({ error: 'payload.deckId required' }, { status: 400 })
+    // The deck id arrives in the body, so `content.edit` says what the caller may do rather than
+    // whose deck this is (#6433). Without this, a caller in one workspace wrote twenty cards into
+    // another workspace's deck, and the cards carried that deck's workspace, so the write read as
+    // legitimate. The deck family's writers ask the same question (`cards/route.ts:240`).
+    requireDeckInCallerScope(deckId, principal)
     let out: z.infer<typeof clozeCardsSchema>
     try {
       out = await ai.generateJSON({

@@ -14,13 +14,7 @@ const toulminNodeTypeSchemaOracle = z.enum([
   'qualifier',
   'rebuttal',
 ])
-const toulminRelationSchemaOracle = z.enum([
-  'supports',
-  'warrants',
-  'backs',
-  'qualifies',
-  'rebuts',
-])
+const toulminRelationSchemaOracle = z.enum(['supports', 'warrants', 'backs', 'qualifies', 'rebuts'])
 const toulminNodeSchemaOracle = z.object({
   id: z.string().min(1),
   type: toulminNodeTypeSchemaOracle,

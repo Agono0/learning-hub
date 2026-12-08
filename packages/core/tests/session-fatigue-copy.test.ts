@@ -21,8 +21,7 @@ import { ar } from '../src/i18n/catalogs/lanes/t1-schedule-sitting.ar'
 import { en } from '../src/i18n/catalogs/lanes/t1-schedule-sitting'
 
 const ROOT = resolve(__dirname, '../../..')
-const SUBSET =
-  'apps/web/src/ui/lane-catalogs/subsets/src-components--t1-schedule-sitting.ts'
+const SUBSET = 'apps/web/src/ui/lane-catalogs/subsets/src-components--t1-schedule-sitting.ts'
 
 function audit(over: Partial<FatAudit> = {}): FatAudit {
   return {
@@ -36,7 +35,15 @@ function audit(over: Partial<FatAudit> = {}): FatAudit {
     medianSessionReviews: 0,
     medianSecondsPerReview: 0,
     curve: [],
-    knee: { at: null, drop: null, dropLow: null, dropHigh: null, before: 0, after: 0, verdict: 'insufficient' },
+    knee: {
+      at: null,
+      drop: null,
+      dropLow: null,
+      dropHigh: null,
+      before: 0,
+      after: 0,
+      verdict: 'insufficient',
+    },
     warmup: { first: null, next: null, slowStart: false },
     advice: {
       maxReviews: null,
@@ -112,7 +119,7 @@ describe('the catalog the card paints says the same thing', () => {
     }
   })
 
-  it('names the two grades that count in Arabic, in the app\'s own words for them', () => {
+  it("names the two grades that count in Arabic, in the app's own words for them", () => {
     // Six Arabic surfaces label grade 3 "جيد" and grade 4 "سهل"; the review buttons in
     // l7-review-flow say "كويس" in the colloquial. The schedule lane is written in MSA, so it
     // takes the majority label, and "مراجعة" rather than "إجابة" because a review is what is rated.

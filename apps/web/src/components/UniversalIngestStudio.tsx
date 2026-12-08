@@ -24,6 +24,7 @@ import { Badge, Button, Callout, IconButton, Panel, SelectField, TextArea, TextF
 import { Tabs } from '@/ui/Tabs'
 import { MathText } from '@/ui/MathText'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { trackEvent } from '@/lib/analytics'
 import { bucketCount } from '@learning-hub/core/telemetry'
 import '@/ui/lane-catalogs/subsets/src-components--c1-capture-intake'
@@ -155,7 +156,7 @@ export function UniversalIngestStudio() {
   }, [decks.data, deckId])
 
   const ingestMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your import'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.import'),
     mutationFn: () =>
       apiSend<IngestResponse>('/api/ingest/multimodal', 'POST', {
         kind: KIND_MAP[media],
@@ -178,7 +179,7 @@ export function UniversalIngestStudio() {
   })
 
   const saveMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your import'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.import'),
     mutationFn: (cardsToSave: EditableIngestedCard[]) => {
       const tagList = customTags
         .split(',')
@@ -292,10 +293,26 @@ export function UniversalIngestStudio() {
         value={media}
         onChange={handleMediaChange}
         items={[
-          { key: 'youtube', label: t('studios.ingest.format.youtube'), icon: <Video className="h-4 w-4" /> },
-          { key: 'pdf', label: t('studios.ingest.format.pdf'), icon: <FileText className="h-4 w-4" /> },
-          { key: 'code', label: t('studios.ingest.format.code'), icon: <Code2 className="h-4 w-4" /> },
-          { key: 'notes', label: t('studios.ingest.format.notes'), icon: <BookOpen className="h-4 w-4" /> },
+          {
+            key: 'youtube',
+            label: t('studios.ingest.format.youtube'),
+            icon: <Video className="h-4 w-4" />,
+          },
+          {
+            key: 'pdf',
+            label: t('studios.ingest.format.pdf'),
+            icon: <FileText className="h-4 w-4" />,
+          },
+          {
+            key: 'code',
+            label: t('studios.ingest.format.code'),
+            icon: <Code2 className="h-4 w-4" />,
+          },
+          {
+            key: 'notes',
+            label: t('studios.ingest.format.notes'),
+            icon: <BookOpen className="h-4 w-4" />,
+          },
         ]}
       />
 
@@ -440,6 +457,15 @@ export function UniversalIngestStudio() {
           }
         >
           <div className="space-y-4">
+            {/* The deck select's options are this read. A failed read drew "no decks" inside the
+                select and left Save disabled, with nothing saying the read had failed. */}
+            {decks.isError ? (
+              <LocalizedLoadFailure
+                error={decks.error}
+                what={t('failure.what.decks')}
+                onRetry={() => void decks.refetch()}
+              />
+            ) : null}
             <div className="panel-inset flex flex-col gap-3 sm:flex-row sm:items-end p-4">
               <SelectField
                 label={t('studios.ingest.deckLabel')}
@@ -450,7 +476,7 @@ export function UniversalIngestStudio() {
                   setDeckId(e.target.value ? Number(e.target.value) : '')
                 }}
               >
-                {(decks.data?.decks ?? []).length === 0 ? (
+                {decks.data !== undefined && decks.data.decks.length === 0 ? (
                   <option value="">{t('studios.ingest.noDecks')}</option>
                 ) : null}
                 {(decks.data?.decks ?? []).map((d) => (
@@ -521,7 +547,7 @@ export function UniversalIngestStudio() {
                           />
                         </label>
                         <span className="font-semibold text-neutral-600 dark:text-faint">
-                          Card #{idx + 1}
+                          {t('studios.ingest.cardLabel')} #{idx + 1}
                         </span>
                         <Badge tone={card.format === 'cloze' ? 'accent' : 'neutral'}>
                           {card.format.toUpperCase()}

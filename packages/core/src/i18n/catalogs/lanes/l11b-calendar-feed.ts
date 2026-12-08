@@ -77,4 +77,3 @@ export const en: Record<string, string> = {
     'One line when a break is up. The break itself is not affected.',
   'l11b.calendar.feedType.aria': 'Feed type',
 }
-

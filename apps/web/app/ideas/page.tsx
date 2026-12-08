@@ -296,10 +296,7 @@ export default function IdeasPage() {
 
   return (
     <MotionSurface id="ideas.page" as="div" className="space-y-5">
-      <PageHeader
-        title={tr('ideas.page.title')}
-        subtitle={tr('ideas.page.subtitle')}
-      />
+      <PageHeader title={tr('ideas.page.title')} subtitle={tr('ideas.page.subtitle')} />
 
       {limitError !== null && <PlanLimitNotice error={limitError} />}
       {error && <Callout tone="warning">{error}</Callout>}
@@ -371,7 +368,10 @@ export default function IdeasPage() {
           <Skeleton className="h-40" />
         </div>
       ) : ideas.length === 0 ? (
-        <EmptyState icon={<Rocket className="h-6 w-6" aria-hidden />} title={tr('ideas.empty.title')}>
+        <EmptyState
+          icon={<Rocket className="h-6 w-6" aria-hidden />}
+          title={tr('ideas.empty.title')}
+        >
           {tr('ideas.empty.body')}
         </EmptyState>
       ) : (

@@ -19,13 +19,21 @@
  */
 import { loadTs } from './lib/ts-module.mjs'
 
-const { LOCALES } = await loadTs('../packages/core/src/i18n/locales.ts', 'check:i18n-coverage', import.meta.url)
+const { LOCALES } = await loadTs(
+  '../packages/core/src/i18n/locales.ts',
+  'check:i18n-coverage',
+  import.meta.url,
+)
 const { CATALOG_LOADERS } = await loadTs(
   '../packages/core/src/i18n/catalogs/registry.ts',
   'check:i18n-coverage',
   import.meta.url,
 )
-const { en } = await loadTs('../packages/core/src/i18n/catalogs/en.ts', 'check:i18n-coverage', import.meta.url)
+const { en } = await loadTs(
+  '../packages/core/src/i18n/catalogs/en.ts',
+  'check:i18n-coverage',
+  import.meta.url,
+)
 const { validateMessage } = await loadTs(
   '../packages/core/src/i18n/plural.ts',
   'check:i18n-coverage',

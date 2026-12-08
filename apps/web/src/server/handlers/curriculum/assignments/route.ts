@@ -39,6 +39,7 @@ import {
 import { DEFAULT_LOCALE } from '@learning-hub/core/i18n'
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
+import { requireCourseStanding } from '@/server/course-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -137,10 +138,14 @@ export const GET = withRoute(async (req: Request) => {
     if (!Number.isInteger(numeric) || numeric <= 0) {
       return Response.json({ ok: false, error: 'pass id' }, { status: 400 })
     }
-    const assignment =
-      actor.role === 'publisher'
-        ? getAssignment(numeric)
-        : getAssignmentForLearner(numeric, actor.actorId)
+    // #7580: which view this is depends on the assignment's course, so the assignment is read
+    // first and the staff question is asked about the course it names.
+    const raw = getAssignment(numeric)
+    if (!raw) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    requireCourseStanding(actor, raw.courseId)
+    const assignment = isCourseStaff(actor, raw.courseId)
+      ? raw
+      : getAssignmentForLearner(numeric, actor.actorId)
     if (!assignment) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
     const policy = latePolicyOf(assignment.courseId)
     const submissionCount = countAssignmentSubmissions(numeric)
@@ -158,17 +163,19 @@ export const GET = withRoute(async (req: Request) => {
   }
   const submissionsFor = url.searchParams.get('submissionsFor')
   if (submissionsFor !== null) {
-    // Every learner's submission for the assignment is staff-only. A key whose scopes do not carry
-    // the course-staff capability is refused here (#2816).
-    if (actor.role !== 'publisher') {
-      throw new ApiError(403, 'Only course staff can do that', undefined, 'not_staff')
-    }
+    // Every learner's submission for the assignment is staff-only: the caller must be staff of the
+    // assignment's course (#7580, #2816), which is asked below once the assignment is read.
     const assignmentId = Number(submissionsFor)
     if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
       return Response.json({ ok: false, error: 'pass submissionsFor' }, { status: 400 })
     }
     const assignment = getAssignment(assignmentId)
     if (!assignment) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    requireCourseStanding(actor, assignment.courseId)
+    // #7580: staff of THIS assignment's course, asked once the course is known.
+    if (!isCourseStaff(actor, assignment.courseId)) {
+      throw new ApiError(403, 'Only course staff can do that', undefined, 'not_staff')
+    }
     const rows = listAssignmentSubmissions(assignmentId)
     const policy = latePolicyOf(assignment.courseId)
     return Response.json({
@@ -192,8 +199,9 @@ export const GET = withRoute(async (req: Request) => {
   if (!Number.isInteger(courseId) || courseId <= 0) {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
-  if (actor.role === 'publisher') {
-    return Response.json({ ok: true, role: actor.role, assignments: listAssignments(courseId) })
+  requireCourseStanding(actor, courseId)
+  if (isCourseStaff(actor, courseId)) {
+    return Response.json({ ok: true, role: 'publisher', assignments: listAssignments(courseId) })
   }
   if (!learnerEnrolledIn(courseId, actor.actorId)) {
     return Response.json({ ok: false, error: 'not_enrolled' }, { status: 403 })
@@ -207,6 +215,17 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readCourseJson(req, bodySchema, 'courses.staff')
+  const actor = await courseActor(req, 'courses.staff')
+  // Every action names its target one way or another, and the target's course is what decides
+  // whether the caller may touch it, so it is resolved before any repo is called: `create` and
+  // `latePolicy` name the course, the rest name an assignment that carries one.
+  const target =
+    'courseId' in body
+      ? body.courseId
+      : 'id' in body
+        ? getAssignment(body.id)?.courseId
+        : getAssignment(body.assignmentId)?.courseId
+  if (target !== undefined) requireCourseStanding(actor, target)
   const now = Date.now()
   const fail = (error: { code: string }) =>
     Response.json(

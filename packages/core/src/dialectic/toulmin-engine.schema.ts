@@ -156,11 +156,7 @@ function readNumber(
   return raw
 }
 
-function readBoolean(
-  raw: unknown,
-  path: ToulminPath,
-  issues: ToulminIssue[],
-): boolean | undefined {
+function readBoolean(raw: unknown, path: ToulminPath, issues: ToulminIssue[]): boolean | undefined {
   if (typeof raw !== 'boolean') {
     issues.push({ path, message: expected('boolean', raw) })
     return undefined
@@ -193,11 +189,7 @@ function readRecord(
   return { ...raw }
 }
 
-function readArray(
-  raw: unknown,
-  path: ToulminPath,
-  issues: ToulminIssue[],
-): unknown[] | undefined {
+function readArray(raw: unknown, path: ToulminPath, issues: ToulminIssue[]): unknown[] | undefined {
   if (!Array.isArray(raw)) {
     issues.push({ path, message: expected('array', raw) })
     return undefined
@@ -228,13 +220,9 @@ function readNode(
       ? DEFAULT_CONFIDENCE
       : readNumber(raw.confidence, [...path, 'confidence'], issues, 0, 1)
   const verified =
-    raw.verified === undefined
-      ? false
-      : readBoolean(raw.verified, [...path, 'verified'], issues)
+    raw.verified === undefined ? false : readBoolean(raw.verified, [...path, 'verified'], issues)
   const metadata =
-    raw.metadata === undefined
-      ? undefined
-      : readRecord(raw.metadata, [...path, 'metadata'], issues)
+    raw.metadata === undefined ? undefined : readRecord(raw.metadata, [...path, 'metadata'], issues)
   if (
     issues.length !== before ||
     id === undefined ||

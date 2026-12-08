@@ -13,6 +13,7 @@ import { undoCardReview, UndoConflictError } from '@learning-hub/db/repos/fsrs'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireCardInWorkspace } from '@/server/deck-scope'
+import { undoSeat } from '@/server/seat-scope'
 
 export const access = {
   public: false,
@@ -52,6 +53,10 @@ export const POST = withRoute(async (req: Request) => {
   // credential's (#3901). The caller set is unchanged - this is still `requirePrincipal` with no
   // `allowMember`, not the learner gate the study routes use - so nothing that could not undo
   // before can undo now.
+  //
+  // The `seat` handed to `undoCardReview` below is the stricter half (#6794): when a member seat
+  // does reach an undo, it reaches only a review that seat wrote. Today no member reaches it, and
+  // the check waits for the change that admits one.
   const principal = requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, undoBodySchema)
   if (body.preReview.id !== body.cardId) {
@@ -66,6 +71,7 @@ export const POST = withRoute(async (req: Request) => {
       cardId: body.cardId,
       revlogId: body.revlogId,
       preReview: body.preReview,
+      seat: undoSeat(principal),
     })
   } catch (err) {
     // Stale / replayed / cross-card undo: the card row was not touched.

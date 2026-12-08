@@ -140,7 +140,8 @@ export default function ElaborativeInterrogationPage() {
     setError(null)
     try {
       const r = await apiSend<{ facts: EiFact[] }>(API, 'POST', { action: 'extract', text })
-      if (r.facts.length === 0) setError(t('s4.el.interrogation.noFacts', { min: FACT_MIN_WORDS, max: FACT_MAX_WORDS }))
+      if (r.facts.length === 0)
+        setError(t('s4.el.interrogation.noFacts', { min: FACT_MIN_WORDS, max: FACT_MAX_WORDS }))
       else
         setSaved((s) => ({
           facts: [

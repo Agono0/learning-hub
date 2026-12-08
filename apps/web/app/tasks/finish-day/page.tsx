@@ -105,10 +105,7 @@ export default function FinishDayPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
-      <PageHeader
-        title={t('s4.page.finishDay.title')}
-        subtitle={t('s4.page.finishDay.subtitle')}
-      />
+      <PageHeader title={t('s4.page.finishDay.title')} subtitle={t('s4.page.finishDay.subtitle')} />
 
       {pageError !== null && (
         <p dir="auto" role="alert" className="mb-4 text-sm text-danger-text">

@@ -35,6 +35,8 @@ registerLaneCatalogs({
     "l7.redirects.delete": "Delete redirect",
     "l7.redirects.empty": "No redirects. Renaming a published page adds one.",
     "l7.redirects.title": "Redirects",
+    "l7.robots.off": "Indexing is off: robots.txt disallows everything and no sitemap is served.",
+    "l7.robots.on": "Indexing is on: the sitemap is listed in robots.txt, and search and API paths are disallowed.",
     "l7.robots.title": "What search engines see",
     "l7.search.failed": "The search did not answer. Try again.",
     "l7.search.label": "Search this site",

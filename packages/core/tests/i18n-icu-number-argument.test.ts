@@ -124,7 +124,9 @@ describe('a lane quantity follows the stored numerals preference', () => {
   it('renders the sentence without the figure instead of a Latin number', () => {
     // The throw this used to assert is gone (#5891): the Arabic page must not blank because one
     // figure could not be written.
-    const out = arabic.t('settings.appearance.accent.passes', { ratio: '4.51' as unknown as number })
+    const out = arabic.t('settings.appearance.accent.passes', {
+      ratio: '4.51' as unknown as number,
+    })
     expect(out).not.toMatch(/4\.51|NaN|\{ratio\}/)
     expect(out.trim().length).toBeGreaterThan(0)
   })

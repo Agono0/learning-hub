@@ -126,7 +126,10 @@ export function MetacognitionRadar({
           </div>
           <div className="text-11 text-tertiary dark:text-faint">
             {t('ui.kit.radar.brier', {
-              value: formatAppNumber(brierScore, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+              value: formatAppNumber(brierScore, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              }),
             })}
           </div>
         </div>

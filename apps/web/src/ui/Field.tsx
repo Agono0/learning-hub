@@ -8,6 +8,7 @@ import React, {
   type TextareaHTMLAttributes,
 } from 'react'
 import { cx } from './cx'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 interface FieldChrome {
   label: ReactNode
@@ -100,7 +101,17 @@ export function TextField({
       aria-describedby={describedBy}
       aria-invalid={invalid}
       aria-required={ariaRequired}
-      render={(attrs) => <input className="input" dir="auto" {...input} {...attrs} />}
+      render={(attrs) =>
+        input.type === 'date' ||
+        input.type === 'time' ||
+        input.type === 'datetime-local' ||
+        input.type === 'month' ||
+        input.type === 'week' ? (
+          <TemporalInput className="input" dir="auto" {...input} type={input.type} {...attrs} />
+        ) : (
+          <input className="input" dir="auto" {...input} {...attrs} />
+        )
+      }
     />
   )
 }

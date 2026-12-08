@@ -23,7 +23,12 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { formatMoment } from '@/lib/app-locale'
 import { reportWriteFailure } from '@/lib/write-failure'
-import { Button, Callout, EmptyState, IconButton, PageHeader, Panel, Sheet, Skeleton } from '@/ui'
+import { Button } from '@/ui/Button'
+import { Callout, EmptyState, Skeleton } from '@/ui/Feedback'
+import { IconButton } from '@/ui/IconButton'
+import { PageHeader } from '@/ui/PageHeader'
+import { Panel } from '@/ui/Panel'
+import { Sheet } from '@/ui/Sheet'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './exam-profiles-lane-catalogs'
@@ -67,7 +72,7 @@ export function ExamPacksStudio() {
   })
 
   const deletePack = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your exam pack'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.examPacks'),
     mutationFn: (id: number) => apiSend(`/api/exam-packs/${id}`, 'DELETE'),
     onSuccess: () => {
       setDeleting(null)

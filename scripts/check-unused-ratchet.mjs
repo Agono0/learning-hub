@@ -123,7 +123,9 @@ export function testFacingProblems(entries, readSource) {
       continue
     }
     if (/[*?[\]]/.test(testPath) || testPath.endsWith('/')) {
-      problems.push(`${key}: ${testPath} is a directory or a glob; name the one test file that imports it`)
+      problems.push(
+        `${key}: ${testPath} is a directory or a glob; name the one test file that imports it`,
+      )
       continue
     }
     const source = readSource(testPath)
@@ -132,7 +134,9 @@ export function testFacingProblems(entries, readSource) {
       continue
     }
     if (!importsSymbol(source, symbol)) {
-      problems.push(`${key}: ${testPath} no longer imports ${symbol}; the entry outlived its reason`)
+      problems.push(
+        `${key}: ${testPath} no longer imports ${symbol}; the entry outlived its reason`,
+      )
     }
   }
   return problems
@@ -187,7 +191,11 @@ function runKnip() {
     )
     process.exit(2)
   }
-  const run = spawnSync(BIN, ['--production'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  const run = spawnSync(BIN, ['--production'], {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  })
   if (run.error) {
     console.error(`unused: could not run ${BIN}: ${run.error.message}`)
     process.exit(2)
@@ -210,11 +218,15 @@ function measuredAt() {
 function main() {
   const current = runKnip()
   if (Object.keys(current).length === 0) {
-    console.error('unused: knip printed no summary, so nothing was counted; this is a broken run, not a clean tree.')
+    console.error(
+      'unused: knip printed no summary, so nothing was counted; this is a broken run, not a clean tree.',
+    )
     process.exit(2)
   }
 
-  const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : { ceiling: {} }
+  const baseline = existsSync(BASELINE)
+    ? JSON.parse(readFileSync(BASELINE, 'utf8'))
+    : { ceiling: {} }
   const ceiling = baseline.ceiling ?? {}
   const testFacing = baseline.testFacing ?? {}
 
@@ -255,21 +267,34 @@ function main() {
 
   if (process.argv.includes('--update')) {
     const next = Object.fromEntries(
-      [...new Set([...Object.keys(current), ...Object.keys(ceiling)])].sort().map((name) => [name, current[name] ?? 0]),
+      [...new Set([...Object.keys(current), ...Object.keys(ceiling)])]
+        .sort()
+        .map((name) => [name, current[name] ?? 0]),
     )
     const raised = Object.keys(next).filter((name) => next[name] > (ceiling[name] ?? 0))
-    writeFileSync(BASELINE, `${JSON.stringify({ ...baseline, measured: measuredAt(), ceiling: next }, null, 2)}\n`)
+    writeFileSync(
+      BASELINE,
+      `${JSON.stringify({ ...baseline, measured: measuredAt(), ceiling: next }, null, 2)}\n`,
+    )
     console.log(`unused ceiling written: ${Object.keys(next).length} categories`)
-    for (const name of raised) console.log(`  RAISED ${name}: ${ceiling[name] ?? 0} -> ${next[name]}`)
+    for (const name of raised)
+      console.log(`  RAISED ${name}: ${ceiling[name] ?? 0} -> ${next[name]}`)
     process.exit(0)
   }
 
-  const rows = compare(withoutAcceptedFiles(withoutTestFacing(current, testFacing), acceptedFiles), ceiling)
+  const rows = compare(
+    withoutAcceptedFiles(withoutTestFacing(current, testFacing), acceptedFiles),
+    ceiling,
+  )
   const up = rows.filter((row) => row.state === 'up')
   const down = rows.filter((row) => row.state === 'down')
 
-  for (const row of up) console.error(`unused: ${row.name} is ${row.now}, the accepted ceiling is ${row.was} (+${row.now - row.was})`)
-  for (const row of down) console.log(`unused: ${row.name} ${row.now}/${row.was} — down, run --update to tighten`)
+  for (const row of up)
+    console.error(
+      `unused: ${row.name} is ${row.now}, the accepted ceiling is ${row.was} (+${row.now - row.was})`,
+    )
+  for (const row of down)
+    console.log(`unused: ${row.name} ${row.now}/${row.was} — down, run --update to tighten`)
 
   if (up.length) {
     console.error(

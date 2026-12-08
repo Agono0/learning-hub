@@ -34,6 +34,7 @@ import { ErrorBoundary } from '@/ui'
 import { InstallAffordance } from '@/ui/InstallAffordance'
 import { classifyRequestError } from '@/lib/use-api-error'
 import { ProfileTunedBanner } from '@/components/dashboard/ProfileTunedBanner'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { FirstRunChecklist } from '@/components/FirstRunChecklist'
 import { NextUpCard } from '@/components/dashboard/NextUpCard'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
@@ -164,7 +165,8 @@ export default function DashboardPage() {
   const d = isDashboardData(payload) ? payload : undefined
   const isError = requestFailed || (payload !== undefined && d === undefined)
 
-  const { widgets, order, setOrder } = useDashboardWidgets()
+  const { widgets, order, setOrder, contribFailed, contribError, refetchContrib } =
+    useDashboardWidgets()
   const locale = useStoredSetting<string>('language.locale')
   const numerals = useStoredSetting<string>('language.numerals')
   const { t: tr, dir: textDir } = useAppTranslator(locale)
@@ -443,6 +445,16 @@ export default function DashboardPage() {
           is read after mount), so wrapping it would add a permanent empty div
           that shifts the space-y-5 rhythm. */}
       <ProfileTunedBanner />
+
+      {/* The plugin widgets are a read of their own. When it failed the dashboard simply drew
+          fewer tiles, which reads as "you have no plugins" rather than a read that did not land. */}
+      {contribFailed ? (
+        <LocalizedLoadFailure
+          error={contribError}
+          what={tr('failure.what.pluginWidgets')}
+          onRetry={() => void refetchContrib()}
+        />
+      ) : null}
 
       {system.kind === 'grid' ? (
         <>

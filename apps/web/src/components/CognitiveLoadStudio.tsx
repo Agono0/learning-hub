@@ -23,6 +23,7 @@ import { Tabs } from '@/ui/Tabs'
 import { CognitiveLoadFlowHUD } from '@/ui/CognitiveLoadFlowHUD'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
+import '@/ui/lane-catalogs/subsets/src-components--s4-ar-studios'
 import { CognitiveLoadBannerCheck } from './CognitiveLoadBannerCheck'
 import {
   Activity,
@@ -160,7 +161,9 @@ export function CognitiveLoadStudio() {
                 {t('studios.clt.benchmarkDomain')}
               </span>
               <span className="text-10 px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary font-mono">
-                Sweller Element Interactivity: {scenario.elementInteractivityScore}/10
+                {t('s4m.cognitiveload.interactivity', {
+                  score: scenario.elementInteractivityScore,
+                })}
               </span>
             </div>
             <h2 className="text-base font-bold text-strong">{scenario.title}</h2>
@@ -253,7 +256,7 @@ export function CognitiveLoadStudio() {
                       className="text-xs px-2 py-0.5"
                       onClick={() => applyPreset('underload')}
                     >
-                      Underload
+                      {t('s4m.cognitiveload.preset.underload')}
                     </Button>
                   </div>
                 </div>
@@ -735,7 +738,10 @@ export function CognitiveLoadStudio() {
                       setLearnerAnswerInput('')
                     }}
                   >
-                    Phase {stg.phaseIndex}: {stg.phase.replace('_', ' ')}
+                    {t('s4m.cognitiveload.stage.tab', {
+                      number: stg.phaseIndex,
+                      phase: stg.phase.replace('_', ' '),
+                    })}
                   </Button>
                 ))}
               </div>
@@ -746,7 +752,7 @@ export function CognitiveLoadStudio() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <Badge tone="accent" className="text-xs font-mono">
-                    Phase {currentStage.phaseIndex} of 3
+                    {t('s4m.cognitiveload.stage.badge', { number: currentStage.phaseIndex })}
                   </Badge>
                   <h4 className="text-base font-bold text-strong mt-1">{currentStage.title}</h4>
                 </div>
@@ -936,7 +942,9 @@ export function CognitiveLoadStudio() {
                   {scenario.defaultScaffoldStages[0]!.samplePrompt}
                 </h4>
                 <div className="panel-inset p-3 text-xs font-mono text-secondary">
-                  Target Answer: {scenario.defaultScaffoldStages[0]!.solutionKey}
+                  {t('s4m.cognitiveload.stage.targetAnswer', {
+                    answer: scenario.defaultScaffoldStages[0]!.solutionKey,
+                  })}
                 </div>
 
                 <p className="text-11 text-tertiary dark:text-faint">
@@ -945,7 +953,7 @@ export function CognitiveLoadStudio() {
                 <div className="grid grid-cols-4 gap-2 pt-2" data-testid="clt-schedule-projection">
                   <div className="rounded border border-rose-200 bg-rose-50 p-2 text-center dark:border-rose-900 dark:bg-rose-950/30">
                     <span className="block text-10 text-rose-600 dark:text-rose-400 font-semibold">
-                      Again (1)
+                      {t('s4m.cognitiveload.grade.again')}
                     </span>
                     <span className="text-xs font-bold font-mono text-strong">
                       {Math.max(
@@ -957,7 +965,7 @@ export function CognitiveLoadStudio() {
                   </div>
                   <div className="rounded border border-amber-200 bg-amber-50 p-2 text-center dark:border-amber-900 dark:bg-amber-950/30">
                     <span className="block text-10 text-amber-600 dark:text-amber-400 font-semibold">
-                      Hard (2)
+                      {t('s4m.cognitiveload.grade.hard')}
                     </span>
                     <span className="text-xs font-bold font-mono text-strong">
                       {Math.max(
@@ -969,7 +977,7 @@ export function CognitiveLoadStudio() {
                   </div>
                   <div className="rounded border border-indigo-200 bg-indigo-50 p-2 text-center dark:border-indigo-900 dark:bg-indigo-950/30">
                     <span className="block text-10 text-ac-text dark:text-indigo-400 font-semibold">
-                      Good (3)
+                      {t('s4m.cognitiveload.grade.good')}
                     </span>
                     <span className="text-xs font-bold font-mono text-strong">
                       {Math.max(
@@ -981,7 +989,7 @@ export function CognitiveLoadStudio() {
                   </div>
                   <div className="rounded border border-emerald-200 bg-emerald-50 p-2 text-center dark:border-emerald-900 dark:bg-emerald-950/30">
                     <span className="block text-10 text-emerald-600 dark:text-emerald-400 font-semibold">
-                      Easy (4)
+                      {t('s4m.cognitiveload.grade.easy')}
                     </span>
                     <span className="text-xs font-bold font-mono text-strong">
                       {Math.max(

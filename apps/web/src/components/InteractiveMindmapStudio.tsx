@@ -164,9 +164,7 @@ export function InteractiveMindmapStudio({
               onChange={(e) => setTitle(e.target.value)}
               className="bg-transparent text-sm font-bold text-white tracking-tight outline-none focus:border-b focus:border-sky-400 focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
             />
-            <p className="text-11 text-faint">
-              {t('s4m.mindmap.01')}
-            </p>
+            <p className="text-11 text-faint">{t('s4m.mindmap.01')}</p>
           </div>
         </div>
 
@@ -344,7 +342,9 @@ export function InteractiveMindmapStudio({
           {selectedNode && (
             <div className="panel p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-white tracking-tight">{t('s4m.mindmap.04')}</span>
+                <span className="text-xs font-bold text-white tracking-tight">
+                  {t('s4m.mindmap.04')}
+                </span>
                 <span className="text-10 text-faint font-mono">{selectedNode.id}</span>
               </div>
               <input

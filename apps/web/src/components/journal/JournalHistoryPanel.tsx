@@ -15,6 +15,7 @@ import {
 import { JournalHistoryEntry } from './JournalHistoryEntry'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './journal-lane-catalogs'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 /** The top of the mood scale, passed as a value so the digit follows the reader's numerals. */
 const MOOD_SCALE = 5
@@ -52,7 +53,7 @@ export function JournalHistoryPanel() {
           </button>
           <label className="text-sm">
             {t('worklog.history.panel.monthLabel')}
-            <input
+            <TemporalInput
               className="input mt-1 block"
               type="month"
               min="0001-01"
@@ -88,9 +89,7 @@ export function JournalHistoryPanel() {
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
-        <p className="text-xs text-secondary">
-          {t('worklog.history.panel.scope', { from, to })}
-        </p>
+        <p className="text-xs text-secondary">{t('worklog.history.panel.scope', { from, to })}</p>
       </div>
       {result.isPending ? (
         <p role="status">{t('worklog.history.panel.loading')}</p>

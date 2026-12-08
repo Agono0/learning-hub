@@ -50,8 +50,7 @@ export function FeedbackInsightPanel({
       { id: authorId, authorIds: [authorId] },
       {
         title: (days) => t('lmsfb.insight.window', { days }),
-        medianBasis: (units, withNotes) =>
-          t('lmsfb.insight.medianBasis', { units, withNotes }),
+        medianBasis: (units, withNotes) => t('lmsfb.insight.medianBasis', { units, withNotes }),
         itemsTitle: (count) => t('lmsfb.insight.items.title') + ` (${count})`,
         otherVersion: (count) => t('lmsfb.insight.items.otherVersion', { count }),
         unit: (unit, count, high) =>
@@ -87,7 +86,10 @@ export function FeedbackInsightPanel({
             ) : (
               <ul className="space-y-2">
                 {insight.units.map((u) => (
-                  <li key={u.unitId} className="rounded-xl border border-neutral-200 dark:border-(--hub-border) p-3 text-sm">
+                  <li
+                    key={u.unitId}
+                    className="rounded-xl border border-neutral-200 dark:border-(--hub-border) p-3 text-sm"
+                  >
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium" dir="auto">
                         {t('lmsfb.insight.unit', { unit: u.unitId })}

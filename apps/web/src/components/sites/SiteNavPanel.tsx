@@ -183,9 +183,7 @@ export function SiteNavPanel({ t, site }: { t: Translator['t']; site: SiteView }
               <Button
                 variant="ghost"
                 onClick={() =>
-                  sitesApi
-                    .deleteRedirect(site.id, r.fromPath)
-                    .then(() => loadRedirects())
+                  sitesApi.deleteRedirect(site.id, r.fromPath).then(() => loadRedirects())
                 }
               >
                 {t('l7.redirects.delete')}

@@ -286,14 +286,14 @@ export function CircadianAlertnessStudio({
               }`}
             >
               <div className="flex items-center justify-between mb-1">
-                <span className="text-sm font-bold flex items-center gap-1.5">{t('s4m.circadian.chronotype.lark')}</span>
+                <span className="text-sm font-bold flex items-center gap-1.5">
+                  {t('s4m.circadian.chronotype.lark')}
+                </span>
                 {chronotype === 'morning_lark' && (
                   <CheckCircle2 className="h-4 w-4 text-status-warning-text" />
                 )}
               </div>
-              <p className="text-xs opacity-80">
-                {t('s4m.circadian.chronotype.larkBody')}
-              </p>
+              <p className="text-xs opacity-80">{t('s4m.circadian.chronotype.larkBody')}</p>
             </button>
 
             <button
@@ -313,9 +313,7 @@ export function CircadianAlertnessStudio({
                   <CheckCircle2 className="h-4 w-4 text-indigo-400" />
                 )}
               </div>
-              <p className="text-xs opacity-80">
-                {t('s4m.circadian.chronotype.intermediateBody')}
-              </p>
+              <p className="text-xs opacity-80">{t('s4m.circadian.chronotype.intermediateBody')}</p>
             </button>
 
             <button
@@ -328,12 +326,12 @@ export function CircadianAlertnessStudio({
               }`}
             >
               <div className="flex items-center justify-between mb-1">
-                <span className="text-sm font-bold flex items-center gap-1.5">{t('s4m.circadian.chronotype.owl')}</span>
+                <span className="text-sm font-bold flex items-center gap-1.5">
+                  {t('s4m.circadian.chronotype.owl')}
+                </span>
                 {chronotype === 'night_owl' && <CheckCircle2 className="h-4 w-4 text-indigo-400" />}
               </div>
-              <p className="text-xs opacity-80">
-                {t('s4m.circadian.chronotype.owlBody')}
-              </p>
+              <p className="text-xs opacity-80">{t('s4m.circadian.chronotype.owlBody')}</p>
             </button>
           </div>
 
@@ -341,7 +339,8 @@ export function CircadianAlertnessStudio({
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-semibold text-secondary flex items-center gap-1">
-                  <Sun className="h-3.5 w-3.5 text-status-warning-text" /> {t('s4m.circadian.wakeHour')}
+                  <Sun className="h-3.5 w-3.5 text-status-warning-text" />{' '}
+                  {t('s4m.circadian.wakeHour')}
                 </label>
                 <span className="text-xs font-mono font-bold text-status-warning-text">
                   {wakeHour}:00
@@ -460,19 +459,24 @@ export function CircadianAlertnessStudio({
               {/* Legend */}
               <div className="flex flex-wrap items-center gap-4 text-xs text-faint pt-1">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-amber-400" /> {t('s4m.circadian.legend.memory')}
+                  <span className="h-2.5 w-2.5 rounded-sm bg-amber-400" />{' '}
+                  {t('s4m.circadian.legend.memory')}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400" /> {t('s4m.circadian.legend.flow')}
+                  <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400" />{' '}
+                  {t('s4m.circadian.legend.flow')}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-rose-400" /> {t('s4m.circadian.legend.dip')}
+                  <span className="h-2.5 w-2.5 rounded-sm bg-rose-400" />{' '}
+                  {t('s4m.circadian.legend.dip')}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-indigo-400" /> {t('s4m.circadian.legend.windDown')}
+                  <span className="h-2.5 w-2.5 rounded-sm bg-indigo-400" />{' '}
+                  {t('s4m.circadian.legend.windDown')}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-indigo-900/60" /> {t('s4m.circadian.legend.replay')}
+                  <span className="h-2.5 w-2.5 rounded-sm bg-indigo-900/60" />{' '}
+                  {t('s4m.circadian.legend.replay')}
                 </span>
               </div>
             </div>
@@ -483,7 +487,8 @@ export function CircadianAlertnessStudio({
             <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3.5 space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-status-warning-text flex items-center gap-1">
-                  <Zap className="h-3.5 w-3.5 text-status-warning-text" /> {t('s4m.circadian.window.deepFocus')}
+                  <Zap className="h-3.5 w-3.5 text-status-warning-text" />{' '}
+                  {t('s4m.circadian.window.deepFocus')}
                 </span>
                 <Badge tone="warning">
                   {circadianResult.windows.workingMemoryPeak.startHour}:00–
@@ -498,7 +503,8 @@ export function CircadianAlertnessStudio({
             <div className="rounded-xl border border-rose-500/20 bg-rose-500/5 p-3.5 space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-danger-text flex items-center gap-1">
-                  <Coffee className="h-3.5 w-3.5 text-danger-text" /> {t('s4m.circadian.window.dip')}
+                  <Coffee className="h-3.5 w-3.5 text-danger-text" />{' '}
+                  {t('s4m.circadian.window.dip')}
                 </span>
                 <Badge tone="danger">
                   {circadianResult.windows.postLunchDip.startHour}:00–
@@ -513,7 +519,8 @@ export function CircadianAlertnessStudio({
             <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-3.5 space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-indigo-300 flex items-center gap-1">
-                  <Brain className="h-3.5 w-3.5 text-indigo-400" /> {t('s4m.circadian.window.creative')}
+                  <Brain className="h-3.5 w-3.5 text-indigo-400" />{' '}
+                  {t('s4m.circadian.window.creative')}
                 </span>
                 <Badge tone="violet">
                   {circadianResult.windows.creativeIncubation.startHour}:00–
@@ -558,7 +565,9 @@ export function CircadianAlertnessStudio({
             <div className="lg:col-span-2 space-y-3">
               <div className="panel-inset flex flex-wrap items-center justify-between gap-2 p-3">
                 <div>
-                  <span className="text-xs text-faint">{t('s4m.circadian.caffeine.remaining')}</span>
+                  <span className="text-xs text-faint">
+                    {t('s4m.circadian.caffeine.remaining')}
+                  </span>
                   <div className="flex items-center gap-2 mt-0.5">
                     <span className="text-xl font-bold font-mono text-strong">
                       {caffeineResult.bedtimeRemainingMg} mg
@@ -623,7 +632,9 @@ export function CircadianAlertnessStudio({
                     >
                       <Coffee className="h-3 w-3 text-status-warning-text" />
                       <span className="font-mono font-semibold">{dose.mg}mg</span>
-                      <span className="text-tertiary">{t('s4m.circadian.caffeine.at', { hour: dose.hour })}</span>
+                      <span className="text-tertiary">
+                        {t('s4m.circadian.caffeine.at', { hour: dose.hour })}
+                      </span>
                       <button
                         type="button"
                         onClick={() => removeDose(idx)}
@@ -635,7 +646,9 @@ export function CircadianAlertnessStudio({
                     </div>
                   ))}
                   {doses.length === 0 && (
-                    <span className="text-xs text-tertiary italic">{t('s4m.circadian.caffeine.empty')}</span>
+                    <span className="text-xs text-tertiary italic">
+                      {t('s4m.circadian.caffeine.empty')}
+                    </span>
                   )}
                 </div>
               </div>
@@ -715,9 +728,7 @@ export function CircadianAlertnessStudio({
         }
       >
         <div className="space-y-4">
-          <p className="text-xs text-secondary">
-            {t('s4m.circadian.binaural.body')}
-          </p>
+          <p className="text-xs text-secondary">{t('s4m.circadian.binaural.body')}</p>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <button
@@ -737,9 +748,7 @@ export function CircadianAlertnessStudio({
                   <span className="h-2 w-2 rounded-full bg-amber-400 animate-ping" />
                 )}
               </div>
-              <p className="text-xs opacity-80">
-                {t('s4m.circadian.binaural.gammaBody')}
-              </p>
+              <p className="text-xs opacity-80">{t('s4m.circadian.binaural.gammaBody')}</p>
             </button>
 
             <button
@@ -759,9 +768,7 @@ export function CircadianAlertnessStudio({
                   <span className="h-2 w-2 rounded-full bg-indigo-400 animate-ping" />
                 )}
               </div>
-              <p className="text-xs opacity-80">
-                {t('s4m.circadian.binaural.alphaBody')}
-              </p>
+              <p className="text-xs opacity-80">{t('s4m.circadian.binaural.alphaBody')}</p>
             </button>
 
             <button
@@ -781,9 +788,7 @@ export function CircadianAlertnessStudio({
                   <span className="h-2 w-2 rounded-full bg-indigo-400 animate-ping" />
                 )}
               </div>
-              <p className="text-xs opacity-80">
-                {t('s4m.circadian.binaural.deltaBody')}
-              </p>
+              <p className="text-xs opacity-80">{t('s4m.circadian.binaural.deltaBody')}</p>
             </button>
           </div>
 

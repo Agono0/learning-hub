@@ -28,10 +28,18 @@
  * back as `oklab()`, and an `rgb()` parser over it silently yields nothing), white composited over
  * the resolved colour. Re-measure rather than edit a number when a palette moves.
  *
- * What it cannot see: a class list built at runtime (`className={`... ${x}`}`), the same blind spot
- * `check-hardcoded-white.mjs` documents. 23 such lists exist; every one that carries white ink on a
- * fill was read by hand and is correct. That makes this gate a floor on the count, not a claim that
- * the count is zero.
+ * What it reads besides a JSX `className`: a class map, because a fill does not stop being a fill
+ * when it arrives through a lookup. `components/consistency/ConsistencyView.tsx:88` held
+ * `amulet: 'bg-violet-500 text-white'` in a `Record<DayMark, string>`, which is 4.40:1 under white;
+ * the sweep that fixed the 600 steps walked past it, and this header used to promise that the 23
+ * runtime-built lists "were read by hand and are correct". That promise was wrong once, at that
+ * line. So it is a mechanism now: every string literal in the initializer of a variable whose name
+ * contains CLASS is read as a class list.
+ *
+ * What it still cannot see: a class list built by concatenation, a template literal with `${...}`
+ * (the fill and the word cannot both be read from the source), a class string that arrives from
+ * another module at runtime, and a map whose name does not say CLASS. That makes this gate a floor
+ * on the count, not a claim that the count is zero.
  *
  * The accent has a fill role of its own. `--ac-mid` is the identity colour - text, icons, rings and
  * washes - and `data-theme` re-values it per palette, so white on it measured 4.47:1 on the default
@@ -107,7 +115,8 @@ export const ALLOWED_UNDER_AA = {
   'indigo-600/20': 'an accent wash; white on it is a wash over the page, not a fill',
   'indigo-600/30': 'an accent wash; white on it is a wash over the page, not a fill',
   'indigo-600/50': 'an accent wash; white on it is a wash over the page, not a fill',
-  'indigo-600/90': '5.12:1 over the light page at 90% alpha, one step off opaque indigo-600 (6.29:1)',
+  'indigo-600/90':
+    '5.12:1 over the light page at 90% alpha, one step off opaque indigo-600 (6.29:1)',
 }
 
 /** Hues that paint a dark scrim rather than a brand fill, so a wash of one is the glass idiom. */
@@ -131,9 +140,11 @@ export function utility(token) {
 /** True when the class list sets text large enough for the 3.0:1 threshold. */
 export function isLargeText(classList) {
   const tokens = classList.split(/\s+/).filter(Boolean)
-  return tokens.some((token) => LARGE_TEXT.test(utility(token))) ||
+  return (
+    tokens.some((token) => LARGE_TEXT.test(utility(token))) ||
     (tokens.some((token) => LARGE_BOLD.test(utility(token))) &&
       tokens.some((token) => utility(token) === 'font-bold'))
+  )
 }
 
 /**
@@ -167,7 +178,12 @@ export function findingsIn(classList) {
       continue
     }
     if (ratio.light < threshold || ratio.dark < threshold) {
-      found.push({ token: utility(token), kind: 'ink-under-aa', light: ratio.light, dark: ratio.dark })
+      found.push({
+        token: utility(token),
+        kind: 'ink-under-aa',
+        light: ratio.light,
+        dark: ratio.dark,
+      })
     }
   }
   return found
@@ -189,7 +205,13 @@ function classStrings(attribute, ts) {
 
 /** Findings in one file's source: `[{ line, token, kind, light, dark, element }]`. */
 export function scanSource(text, fileName, ts) {
-  const source = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const source = ts.createSourceFile(
+    fileName,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  )
   const found = []
   const walk = (node) => {
     if (ts.isJsxAttribute(node) && node.name.getText() === 'className' && node.initializer) {
@@ -202,6 +224,30 @@ export function scanSource(text, fileName, ts) {
         }
       }
     }
+    // A class map: `const MARK_CLASS: Record<DayMark, string> = { amulet: 'bg-violet-500
+    // text-white' }`. The fill and the word are both here, so the question is answerable - and it
+    // was answered wrongly by hand once, at ConsistencyView.tsx:88.
+    if (
+      ts.isVariableDeclaration(node) &&
+      node.name &&
+      ts.isIdentifier(node.name) &&
+      node.name.text.includes('CLASS') &&
+      node.initializer
+    ) {
+      // The line of the literal, not of the declaration: a map with forty entries has to point a
+      // reader at the one entry that fails.
+      const visit = (child) => {
+        if (ts.isStringLiteral(child) || ts.isNoSubstitutionTemplateLiteral(child)) {
+          for (const hit of findingsIn(child.text)) {
+            const { line } = source.getLineAndCharacterOfPosition(child.getStart(source))
+            found.push({ line: line + 1, ...hit, element: node.name.text })
+          }
+          return
+        }
+        ts.forEachChild(child, visit)
+      }
+      visit(node.initializer)
+    }
     ts.forEachChild(node, walk)
   }
   walk(source)
@@ -210,7 +256,11 @@ export function scanSource(text, fileName, ts) {
 
 /** Every tracked file this gate owns. */
 export function ownedFiles(cwd = process.cwd()) {
-  const out = execFileSync('git', ['ls-files', '-z'], { cwd, encoding: 'utf8', maxBuffer: 64 << 20 })
+  const out = execFileSync('git', ['ls-files', '-z'], {
+    cwd,
+    encoding: 'utf8',
+    maxBuffer: 64 << 20,
+  })
   return out
     .split('\0')
     .filter((path) => path && ROOTS.some((root) => path.startsWith(root)))

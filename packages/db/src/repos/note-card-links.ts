@@ -12,6 +12,8 @@
  * the repair is one transaction, and both are only reached from the diagnostics screen or a job.
  */
 import { and, eq, inArray, isNotNull, isNull } from 'drizzle-orm'
+import type { ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
 import {
   NOTE_CARD_LINK_LIMIT,
   planNoteCardLinkRepair,
@@ -28,6 +30,7 @@ import { withTransaction, type Transaction } from '../transaction'
 export function findDanglingNoteCardLinks(
   database: LearningHubDB = getDb(),
   limit: number = NOTE_CARD_LINK_LIMIT,
+  scope?: ContentScope,
 ): NoteCardLinkFindings {
   const cap = Math.max(0, Math.floor(limit))
   const read = cap + 1
@@ -35,7 +38,13 @@ export function findDanglingNoteCardLinks(
     .select({ id: cards.id })
     .from(cards)
     .leftJoin(notes, eq(cards.noteId, notes.id))
-    .where(and(isNotNull(cards.noteId), isNull(notes.id)))
+    .where(
+      and(
+        isNotNull(cards.noteId),
+        isNull(notes.id),
+        scope ? inCurriculumWorkspace(cards.workspaceId, scope.workspaceId) : undefined,
+      ),
+    )
     .limit(read)
     .all()
     .map((row) => row.id)
@@ -43,7 +52,13 @@ export function findDanglingNoteCardLinks(
     .select({ id: cards.id })
     .from(cards)
     .leftJoin(noteBullets, eq(cards.bulletId, noteBullets.id))
-    .where(and(isNotNull(cards.bulletId), isNull(noteBullets.id)))
+    .where(
+      and(
+        isNotNull(cards.bulletId),
+        isNull(noteBullets.id),
+        scope ? inCurriculumWorkspace(cards.workspaceId, scope.workspaceId) : undefined,
+      ),
+    )
     .limit(read)
     .all()
     .map((row) => row.id)

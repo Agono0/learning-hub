@@ -57,7 +57,10 @@ export const NO_VERDICT = new Set(['NO-START', 'NO-TOOL'])
  * command that clears it.
  */
 export const NEVER_INHERITED = new Map([
-  ['check:surface-catalogs', 'regenerate with `node scripts/gen-surface-catalogs.mjs` and commit the output'],
+  [
+    'check:surface-catalogs',
+    'regenerate with `node scripts/gen-surface-catalogs.mjs` and commit the output',
+  ],
 ])
 
 /**
@@ -175,7 +178,6 @@ export function compare({ head, base, baseSha, ledger }) {
 
 /** The table a person reads, in the run summary and on stdout. */
 export function renderVerdict({ rows, problems, notes = [], failed }, baseSha) {
-  const count = (v) => rows.filter((r) => r.verdict === v).length
   const inherited = rows.filter((r) => r.verdict === 'inherited').map((r) => r.name)
   const lines = []
   lines.push(
@@ -216,7 +218,12 @@ function main() {
   const head = readVerdicts(opt('--head'))
   const base = readVerdicts(opt('--base'))
   const baseSha = opt('--base-sha')
-  const result = compare({ head, base, baseSha, ledger: readLedger(opt('--ledger') ?? join(ROOT, 'inherited-reds.json')) })
+  const result = compare({
+    head,
+    base,
+    baseSha,
+    ledger: readLedger(opt('--ledger') ?? join(ROOT, 'inherited-reds.json')),
+  })
   const text = renderVerdict(result, baseSha)
   console.log(text)
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`)

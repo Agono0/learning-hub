@@ -1,7 +1,7 @@
 export const ar: Record<string, string> = {
   'studios.notes.count': '{count} / {max}',
-  'studios.notes.left': 'متبقي {left} حرفًا',
-  'studios.notes.atLimit': 'بلغت الحد. تتسع الملاحظة لـ {max} حرف، وما زاد عنه يُقتطع.',
+  'studios.notes.left': 'متبقي {left, plural, zero {صفر أحرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}',
+  'studios.notes.atLimit': 'بلغت الحد. تتسع الملاحظة لـ {max, plural, zero {صفر أحرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}، وما زاد عنه يُقتطع.',
   'studios.notes.saving': 'جارٍ الحفظ...',
   'studios.spatial.historyFailed':
     'تعذر تحميل المحاولات السابقة. تظل الإجابات الجديدة محسوبة في هذه الجلسة.',
@@ -9,7 +9,7 @@ export const ar: Record<string, string> = {
   'studios.notes.saved': 'تم الحفظ',
   'studios.notes.loading': 'جارٍ تحميل الملاحظات...',
   'studios.notes.failed': 'تعذر الحفظ. نصك ما زال هنا. تحقق من الاتصال وحاول مرة أخرى.',
-  'studios.notes.tooLong': 'تتجاوز هذه الملاحظة {max} حرف فلم تُحفظ. اختصرها وحاول مرة أخرى.',
+  'studios.notes.tooLong': 'تتجاوز هذه الملاحظة {max, plural, zero {صفر أحرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}} فلم تُحفظ. اختصرها وحاول مرة أخرى.',
   'studios.notes.retry': 'حاول مرة أخرى',
   'studios.notes.editFailed': 'لم يُحفظ التعديل. الملاحظة كما هي.',
   'studios.load.banner.title': 'شريط صفحة المراجعة',
@@ -59,6 +59,10 @@ export const ar: Record<string, string> = {
   'studios.spatial.uttal_et_al_2013':
     'أوتال وآخرون (2013): تنتقل مهارات التصور المكاني إلى مجالات العلوم والتقنية والهندسة والرياضيات (d ≈ 0.47).',
   'studios.spatial.interactive_orbit_yaw': 'الدوران التفاعلي الأفقي:',
+  'studios.spatial.interactiveModel': 'النموذج التفاعلي',
+  'studios.spatial.of': 'من',
+  'studios.spatial.referenceFrame': 'الإطار المرجعي',
+  'studios.spatial.step': 'الخطوة',
   'studios.spatial.spatial_verification_questions': 'أسئلة التحقق المكاني:',
   'studios.spatial.rationale': 'التفسير:',
   'studios.spatial.spatial_spaced_repetition_fsrs':
@@ -238,6 +242,8 @@ export const ar: Record<string, string> = {
     'الوحدات اللفظية ({count, plural, zero {لا شيء} one {وحدة لفظية واحدة} two {وحدتان لفظيتان} few {# وحدات لفظية} many {# وحدة لفظية} other {# وحدة لفظية}})',
   'studios.dual.tourStep': 'جولة مجزأة (الخطوة {step} من {total})',
   'studios.dual.selectStep': 'انتقل إلى الخطوة {step}',
+  'studios.dual.coords': 'الإحداثيات:',
+  'studios.dual.shape': 'الشكل:',
   'studios.repr.saveFailed': 'تعذرت إضافة البطاقات. لم يتغير تدريبك. حاول مرة أخرى.',
   'studios.repr.tier.unimodal_novice': 'مبتدئ في نمط واحد',
   'studios.repr.tier.bimodal_translator': 'متمرس في التحويل بين نمطين',
@@ -470,8 +476,7 @@ export const ar: Record<string, string> = {
   'studios.srl.adaptive': 'الاستدلال الاستراتيجي التكيفي لدورة التعلّم التالية ⁨(Zimmerman 2002)⁩:',
   'studios.srl.prompts': 'مطالبات تنظيمية فوق-معرفية لترسيخ التنظيم الذاتي المغلق كعادات تلقائية.',
   'studios.srl.resetSession': 'أعد ضبط الجلسة',
-  'studios.srl.proximalPlaceholder':
-    'صُغ هدفًا قريبًا محدّدًا وقابلًا للقياس لهذه الجلسة الدراسية...',
+  'studios.srl.proximalPlaceholder': 'صُغ هدفًا قريبًا محدّدًا وقابلًا للقياس لهذه الجلسة الدراسية...',
   'studios.srl.adaptationPlaceholder':
     'فصّل التكيّف التكتيكي الدقيق الذي ستطبّقه في مرحلة التمهيد التالية...',
 
@@ -513,12 +518,14 @@ export const ar: Record<string, string> = {
   'studios.ingest.input.youtube': 'تفريغ الفيديو (VTT أو SRT أو مقاطع موقوتة)',
   'studios.ingest.input.pdf': 'نص الورقة (تعريفات ومبرهنات ومعادلات LaTeX)',
   'studios.ingest.input.code': 'الشيفرة المصدرية (دوال وواجهات وأصناف)',
-  'studios.ingest.input.notes': 'ملاحظات ماركداون (عناوين وأسئلة وأجوبة وتعريفات غامقة وفراغات إخفاء)',
+  'studios.ingest.input.notes':
+    'ملاحظات ماركداون (عناوين وأسئلة وأجوبة وتعريفات غامقة وفراغات إخفاء)',
   'studios.ingest.save':
     '{count, plural, zero {احفظ البطاقات في المجموعة} one {احفظ بطاقة واحدة في المجموعة} two {احفظ بطاقتين في المجموعة} few {احفظ # بطاقات في المجموعة} many {احفظ # بطاقة في المجموعة} other {احفظ # بطاقة في المجموعة}}',
   'studios.ingest.savedTo':
     '{count, plural, zero {لم تُحفظ أي بطاقة في {deck}.} one {حُفظت بطاقة واحدة في {deck}.} two {حُفظت بطاقتان في {deck}.} few {حُفظت # بطاقات في {deck}.} many {حُفظت # بطاقة في {deck}.} other {حُفظت # بطاقة في {deck}.}}',
   'studios.ingest.selectedDeck': 'المجموعة المختارة',
+  'studios.ingest.cardLabel': 'بطاقة',
   'studios.share.intro':
     'اختر المجموعة التي تريد مشاركتها. يحصل المشتركون على نسخة يدرسونها، وتصلهم تحديثاتك اللاحقة دون المساس بملاحظاتهم أو تقدّمهم أو جدولهم.',
   'studios.share.whoCanJoin': 'من يستطيع الانضمام',
@@ -650,7 +657,8 @@ export const ar: Record<string, string> = {
   'studios.srl.phase1.advance': 'انتقل إلى مرحلة الأداء',
   'studios.srl.phase2.title': 'مرحلة زيمرمان ٢: التنفيذ الإرادي والتحكم',
   'studios.srl.phase2.subtitle': 'نشر الاستراتيجيات آنيًا واستعادة التركيز',
-  'studios.srl.phase2.corno': 'لين كورنو (١٩٩٣) وباري زيمرمان (٢٠٠٠): التحكم الإرادي يحمي تنفيذ نوايا التعلّم من التشتت المعرفي والإجهاد الانفعالي ومآزق المهام.',
+  'studios.srl.phase2.corno':
+    'لين كورنو (١٩٩٣) وباري زيمرمان (٢٠٠٠): التحكم الإرادي يحمي تنفيذ نوايا التعلّم من التشتت المعرفي والإجهاد الانفعالي ومآزق المهام.',
   'studios.srl.phase2.friction': 'عائق الاحتكاك المستهدف:',
   'studios.srl.phase2.tactic': 'تكتيك التدخل الإرادي:',
   'studios.srl.phase2.maxim': 'حكمة التوجيه الذاتي ما وراء المعرفي:',
@@ -663,10 +671,10 @@ export const ar: Record<string, string> = {
   'studios.srl.phase3.external': 'خارجي',
   'studios.srl.phase3.expert': 'إرشاد التأمل الذاتي لدى الخبير:',
   'studios.srl.deck.copy': 'انسخ بيانات المجموعة JSON',
-  'studios.srl.deck.title': '{count, plural, zero {لا بطاقات FSRS-6 تنظيمية} one {بطاقة FSRS-6 تنظيمية واحدة} two {بطاقتان FSRS-6 تنظيميتان} few {# بطاقات FSRS-6 تنظيمية} many {# بطاقة FSRS-6 تنظيمية} other {# بطاقة FSRS-6 تنظيمية}}',
+  'studios.srl.deck.title':
+    '{count, plural, zero {لا بطاقات FSRS-6 تنظيمية} one {بطاقة FSRS-6 تنظيمية واحدة} two {بطاقتان FSRS-6 تنظيميتان} few {# بطاقات FSRS-6 تنظيمية} many {# بطاقة FSRS-6 تنظيمية} other {# بطاقة FSRS-6 تنظيمية}}',
   'studios.srl.deck.multiplier': 'مضاعف S₀: {value}×',
   'studios.srl.deck.prompt': 'مطالبة الدورة التنظيمية:',
   'studios.srl.deck.tactic': 'قاعدة التكتيك الإرادي:',
   'studios.srl.deck.attribution': 'بصيرة الإسناد:',
 }
-

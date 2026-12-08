@@ -161,7 +161,13 @@ export function readUnreadableBaseline(path = UNREADABLE_BASELINE) {
  * ratchet holding; anything above it is the finding.
  */
 export function unreadableGrowth(unreadable, baseline) {
-  if (!baseline) return { recorded: null, measured: unreadable.length, growth: 0, byFile: countByFile(unreadable) }
+  if (!baseline)
+    return {
+      recorded: null,
+      measured: unreadable.length,
+      growth: 0,
+      byFile: countByFile(unreadable),
+    }
   return {
     recorded: baseline.unreadable,
     measured: unreadable.length,
@@ -198,7 +204,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         2,
       )}\n`,
     )
-    console.log(`wrote ${relative(root, UNREADABLE_BASELINE)} with ${unreadable.length} unreadable construction(s)`)
+    console.log(
+      `wrote ${relative(root, UNREADABLE_BASELINE)} with ${unreadable.length} unreadable construction(s)`,
+    )
     process.exit(dangling.length === 0 ? 0 : 1)
   }
 

@@ -357,11 +357,11 @@ export function getCourseOverview(
       .all()
       .map((l) => [l.id, l.content?.cardIds?.length ?? 0]),
   )
-  const { stages, total: stagesTotal, completed: stagesCompleted } = stageStats(
-    db,
-    courseId,
-    workspaceId,
-  )
+  const {
+    stages,
+    total: stagesTotal,
+    completed: stagesCompleted,
+  } = stageStats(db, courseId, workspaceId)
   const projects = [...new Set(stages.map((s) => s.projectSlug))].map((slug) => ({
     slug,
     title: stages.find((s) => s.projectSlug === slug)!.projectTitle,
@@ -471,7 +471,10 @@ export interface LessonView {
   prevLessonId: number | null
   nextLessonId: number | null
   /** Titles of the neighbouring lessons, so the next step can name what comes next. */
-  neighbours: { prev: { id: number; title: string } | null; next: { id: number; title: string } | null }
+  neighbours: {
+    prev: { id: number; title: string } | null
+    next: { id: number; title: string } | null
+  }
   /** Lessons of this course completed by this learner, out of all lessons in the course. */
   courseProgress: { completed: number; total: number }
   /** Every lesson of the course in study order, with this learner's status; `current` marks this one. */
@@ -510,7 +513,9 @@ export function getLessonView(
   const course = db
     .select()
     .from(courses)
-    .where(and(eq(courses.id, unit.courseId), inCurriculumWorkspace(courses.workspaceId, workspaceId)))
+    .where(
+      and(eq(courses.id, unit.courseId), inCurriculumWorkspace(courses.workspaceId, workspaceId)),
+    )
     .get()!
   const { lessons: ls } = courseLessons(db, course.id, learner, workspaceId)
   const index = ls.findIndex((l) => l.id === lessonId)
@@ -680,7 +685,14 @@ export function saveLessonReflections(
       return
     }
     tx.insert(lessonProgress)
-      .values({ workspaceId, lessonId, userId: learner, startedAt: stamp, updatedAt: stamp, reflections })
+      .values({
+        workspaceId,
+        lessonId,
+        userId: learner,
+        startedAt: stamp,
+        updatedAt: stamp,
+        reflections,
+      })
       .run()
   }, database)
 }
@@ -732,7 +744,9 @@ export function completeLesson(
     if (firstTime)
       tx.update(lessons)
         .set({ completedAt: stamp })
-        .where(and(eq(lessons.id, lessonId), inCurriculumWorkspace(lessons.workspaceId, workspaceId)))
+        .where(
+          and(eq(lessons.id, lessonId), inCurriculumWorkspace(lessons.workspaceId, workspaceId)),
+        )
         .run()
     return firstTime
   }, database)
@@ -835,7 +849,9 @@ export function courseIdForCard(
   const byDeck = db
     .select({ id: courses.id })
     .from(courses)
-    .where(and(eq(courses.deckId, card.deckId), inCurriculumWorkspace(courses.workspaceId, workspaceId)))
+    .where(
+      and(eq(courses.deckId, card.deckId), inCurriculumWorkspace(courses.workspaceId, workspaceId)),
+    )
     .get()
   return byDeck?.id ?? null
 }

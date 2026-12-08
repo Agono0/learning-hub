@@ -21,7 +21,14 @@ const meta = (row: CaptureAttachmentRow): CaptureAttachmentMeta => {
 }
 
 export function addAttachment(
-  data: { captureId: number; clientId: string; mimeType: string; dataBase64: string },
+  data: {
+    captureId: number
+    clientId: string
+    mimeType: string
+    dataBase64: string
+    /** The member who uploaded it; NULL only for rows written before attachments carried an owner. */
+    ownerId?: string | null
+  },
   opts: Opts = {},
 ): { attachment: CaptureAttachmentMeta; created: boolean } {
   const db = opts.db ?? getDb()
@@ -36,6 +43,7 @@ export function addAttachment(
     .insert(captureAttachments)
     .values({
       captureId: data.captureId,
+      ownerId: data.ownerId ?? null,
       clientId: data.clientId,
       mimeType: data.mimeType,
       byteSize: bytes.byteLength,

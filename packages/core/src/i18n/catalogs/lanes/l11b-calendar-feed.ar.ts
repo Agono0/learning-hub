@@ -70,4 +70,3 @@ export const ar: Record<string, string> = {
     'سطر واحد عند انتهاء الاستراحة. والاستراحة نفسها لا تتأثر.',
   'l11b.calendar.feedType.aria': 'نوع التغذية',
 }
-

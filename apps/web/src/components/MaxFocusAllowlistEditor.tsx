@@ -154,7 +154,10 @@ export function MaxFocusAllowlistEditor() {
                     </span>
                   )}
                   <span className="ms-2 text-xs text-tertiary">
-                    {t('focus.allowlist.counts', { domains: p.domains.length, apps: p.apps.length })}
+                    {t('focus.allowlist.counts', {
+                      domains: p.domains.length,
+                      apps: p.apps.length,
+                    })}
                   </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-1">

@@ -16,6 +16,10 @@ import { enrollments } from '@learning-hub/db/schema/48-community-library-items-
 import { canChangeSlug } from '@learning-hub/core/authoring/slug'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { courseActor } from '@/server/curriculum-identity'
+import { isCourseStaff } from '@/server/classroom'
+import { requireCourseStanding } from '@/server/course-scope'
+import { sourcesWorkspace } from '@/server/handlers/reading/_workspace'
 import { z } from 'zod'
 
 export const access = { public: false, scope: 'actor', capability: 'courses.staff' } as const
@@ -23,7 +27,10 @@ export const access = { public: false, scope: 'actor', capability: 'courses.staf
 const bodySchema = z.object({ slug: z.string().min(1) })
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'courses.staff' })
+  // #7798: identity first, then the course. The capability used to be the gate, which let any
+  // holder rename the slug of a course they do not teach and locked out a rostered teacher who
+  // does not hold it.
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const courseId = Number(id)
   if (!Number.isInteger(courseId) || courseId <= 0)
@@ -33,6 +40,27 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   const db = getDb()
   const row = db.select().from(courses).where(eq(courses.id, courseId)).get()
   if (!row) return Response.json({ error: 'not_found' }, { status: 404 })
+  // The course id comes from the path, and `courses.staff` says what the caller may do rather than
+  // whose course this is (#6433): the slug is the address learners hold links to, so the row's
+  // workspace has to be the caller's before it is written. Install content carries a null workspace
+  // and belongs to every workspace on the install.
+  const workspaceId = sourcesWorkspace(principal)
+  if (row.workspaceId !== null && row.workspaceId !== workspaceId)
+    throw new ApiError(
+      403,
+      'That course is not in this workspace',
+      undefined,
+      'course_not_in_workspace',
+    )
+
+  // #7798: the check above says the course is in the caller's workspace, which is not the same
+  // question as whether the caller teaches it. The slug is the address learners hold links to, so
+  // the course decides before anything is written.
+  const actor = await courseActor(req, 'content.read')
+  requireCourseStanding(actor, courseId)
+  if (!isCourseStaff(actor, courseId)) {
+    throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
+  }
 
   // A learner holds a link to the slug, so any enrolment at all is enough to refuse the change.
   const learners = db

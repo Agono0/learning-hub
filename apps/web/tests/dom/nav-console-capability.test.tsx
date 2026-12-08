@@ -29,8 +29,8 @@ import {
   BUILTIN_ROLES,
   CAPABILITIES,
   CONSOLE_PANEL_CAPABILITIES,
-  NAV_DESTINATION_CAPABILITIES,
   consolePanelVisible,
+  capabilityForDestination,
 } from '@learning-hub/core/workspace/capabilities'
 import { ADMIN_TABS } from '../../src/lib/workspace-admin-controller'
 import { WorkspaceAdminConsole } from '../../src/components/workspace-admin/WorkspaceAdminConsole'
@@ -39,25 +39,35 @@ import { HubApiError } from '../../src/lib/transport'
 const hrefs = (held: string[] | null) =>
   navForViewer(true, held).flatMap((group) => group.items.map((item) => item.href))
 
+/**
+ * The nav entries the table gates, and the capabilities they ask for (#6794).
+ *
+ * Read off the nav's own entries rather than off the table's keys: the table carries area prefixes
+ * (`/admin`, `/billing`) beside whole hrefs, and a prefix is not an entry a viewer is offered.
+ */
+const gatedHrefs = () =>
+  ALL_NAV_ITEMS.map((item) => item.href).filter(
+    (href) => capabilityForDestination(href) !== null,
+  )
+const gatedCapabilities = () =>
+  [...new Set(gatedHrefs().map((href) => capabilityForDestination(href) as string))]
+
 describe('the nav offers only what the seat can open', () => {
   it('leaves out every gated destination when the seat lacks its capability', () => {
     const seen = hrefs(['content.read'])
-    for (const [href, capability] of Object.entries(NAV_DESTINATION_CAPABILITIES)) {
-      expect(capability).toBeTruthy()
-      expect(seen).not.toContain(href)
-    }
+    expect(gatedHrefs().length).toBeGreaterThan(0)
+    for (const href of gatedHrefs()) expect(seen).not.toContain(href)
   })
 
   it('offers them back to a seat that holds the capabilities, and keeps ungated entries', () => {
-    const held = Object.values(NAV_DESTINATION_CAPABILITIES)
-    const seen = hrefs(held)
-    for (const href of Object.keys(NAV_DESTINATION_CAPABILITIES)) expect(seen).toContain(href)
+    const seen = hrefs(gatedCapabilities())
+    for (const href of gatedHrefs()) expect(seen).toContain(href)
     expect(seen).toContain('/settings')
   })
 
   it('treats unknown powers as no', () => {
     const seen = hrefs(null)
-    for (const href of Object.keys(NAV_DESTINATION_CAPABILITIES)) expect(seen).not.toContain(href)
+    for (const href of gatedHrefs()) expect(seen).not.toContain(href)
   })
 })
 
@@ -269,10 +279,14 @@ describe('the console says what it cannot show (#nav-capability)', () => {
     expect(await screen.findByTestId('admin-rename-open')).not.toBeNull()
   })
 
-  it('keeps every nav item capability equal to the table the console gates on', () => {
+  it('keeps every declared nav item capability equal to the table the console gates on', () => {
+    // One direction only, since #6794: the table also gates whole areas by prefix, and an entry
+    // under a prefix (`/settings/vault-erasure`) is gated without declaring a capability of its own.
+    // The nav asks the table for every entry now, so a declared capability that disagrees with the
+    // table is the mistake this case can still catch.
     for (const item of ALL_NAV_ITEMS) {
-      const row = NAV_DESTINATION_CAPABILITIES[item.href]
-      expect(item.capability ?? null, item.href).toBe(row ?? null)
+      if (item.capability === undefined) continue
+      expect(capabilityForDestination(item.href), item.href).toBe(item.capability)
     }
   })
 
@@ -313,6 +327,17 @@ describe('the console says what it cannot show (#nav-capability)', () => {
       '/sessions',
       '/settings/security',
       '/file-quarantine',
+      // Five settings screens whose own routes admit no member session (a read of `requirePrincipal`
+      // in `handlers/workspaces`, `sync`, `telemetry/policy`, `vault/log-policy`,
+      // `vault/metadata-policy`). They are gated on ownership rather than on a capability row
+      // because the refusal is `not_owner` for every non-owner seat, admin included. The hand-marks
+      // studio is deliberately not here: it is client-only, it calls no route, and a gate on it
+      // would create the refusal rather than mirror one.
+      '/settings/developer',
+      '/settings/compliance',
+      '/settings/log-redaction',
+      '/settings/vault-metadata',
+      '/settings/telemetry',
     ]) {
       expect(gated.has(href), href).toBe(true)
     }

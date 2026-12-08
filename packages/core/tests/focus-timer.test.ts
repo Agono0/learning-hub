@@ -9,7 +9,6 @@ import {
   channelForEvent,
   describePhase,
   deserializeTimerState,
-  formatClock,
   idleTimerState,
   isFocusing,
   pauseTimer,
@@ -233,12 +232,6 @@ describe('cancel + persistence', () => {
 })
 
 describe('presentation', () => {
-  it('formatClock zero-pads mm:ss', () => {
-    expect(formatClock(0)).toBe('00:00')
-    expect(formatClock(65)).toBe('01:05')
-    expect(formatClock(600)).toBe('10:00')
-  })
-
   it('describePhase labels every phase (color never the only signal)', () => {
     expect(describePhase(idleTimerState())).toBe('Idle')
     expect(describePhase(started())).toBe('Focus 1')

@@ -173,6 +173,13 @@ describe('the classification matches what the handlers do', () => {
     // they always were. Before the doors, the table could not tell them apart from a route that
     // resolves nobody. The three that left this count since are methods that gate through the
     // authority helper, which the generator now resolves from `AUTHORITY_HELPERS`.
+    //
+    // The nearby surface joined `refuse:key-refused` as 15 methods and not as a new count of
+    // `refuse`: `requireOwnerPrincipal` refuses a key inside `requireSessionOnly` before it reads
+    // the capability its call site names, so the rows that read `scopes:requireOwnerPrincipal`
+    // described a scope check no key ever reached. This number was 11 while the table held 10 -
+    // `POST /api/auth/sessions/revoke-others` left the bucket for `capability:session.manage` in
+    // 82ae6a8d6 and the count was not brought along - so it is measured here rather than trusted.
     const identityOnly = Object.entries(committed.routes).flatMap(([path, methods]) =>
       Object.entries(methods)
         .filter(([, row]) => row === 'refuse')
@@ -189,7 +196,7 @@ describe('the classification matches what the handlers do', () => {
         .map(([method]) => `${method} ${path}`),
     )
     expect(identityOnly.length).toBe(42)
-    expect(refusedEveryKey.length).toBe(11)
+    expect(refusedEveryKey.length).toBe(25)
     expect(committed.counts.refuse).toBe(identityOnly.length + refusedEveryKey.length)
     // 48, not 49: the backup export and restore gate through requireSessionOnly, which the
     // generator reads as a scopes row rather than an unmeasured one (#3196).

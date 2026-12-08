@@ -257,7 +257,9 @@ export default function DataIntegrityPage() {
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             error={
-              reason.length > 0 && !reasonReady ? t('diagnostics.integrity.repairReason.tooShort') : undefined
+              reason.length > 0 && !reasonReady
+                ? t('diagnostics.integrity.repairReason.tooShort')
+                : undefined
             }
             data-testid="data-integrity-reason"
           />
@@ -395,7 +397,10 @@ export default function DataIntegrityPage() {
                 </ul>
               )}
               {Object.keys(done.recurrences).length > 0 && (
-                <p className="text-xs text-status-warning-text" data-testid="data-integrity-recurrence">
+                <p
+                  className="text-xs text-status-warning-text"
+                  data-testid="data-integrity-recurrence"
+                >
                   {t('diagnostics.integrity.recurrence', {
                     count: Object.values(done.recurrences).reduce((sum, n) => sum + n, 0),
                   })}

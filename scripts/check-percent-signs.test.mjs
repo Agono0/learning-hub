@@ -13,8 +13,13 @@ import { findPercentSigns } from './check-percent-signs.mjs'
 const file = (text) => [{ path: 'packages/core/src/i18n/catalogs/x.ts', text }]
 
 test('a slot followed by either sign is a template that chose its own sign', () => {
-  const found = findPercentSigns(file(["  'a.percent': '{percent}%',", "  'b.percent': '{score}٪',"].join('\n')))
-  assert.deepEqual(found.map((f) => f.key), ['a.percent', 'b.percent'])
+  const found = findPercentSigns(
+    file(["  'a.percent': '{percent}%',", "  'b.percent': '{score}٪',"].join('\n')),
+  )
+  assert.deepEqual(
+    found.map((f) => f.key),
+    ['a.percent', 'b.percent'],
+  )
 })
 
 test('a sign before the slot counts too', () => {
@@ -29,7 +34,12 @@ test('a value on the line after its key is still read', () => {
 
 test('a sign with no slot, and a slot with no sign, are not this rule', () => {
   const found = findPercentSigns(
-    file(["  'e.text': 'About 40% of readers stop here.',", "  'f.percent': 'Progress: {percent}',"].join('\n')),
+    file(
+      [
+        "  'e.text': 'About 40% of readers stop here.',",
+        "  'f.percent': 'Progress: {percent}',",
+      ].join('\n'),
+    ),
   )
   assert.deepEqual(found, [])
 })

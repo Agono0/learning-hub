@@ -41,8 +41,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   if (!overview) return notFound('course')
 
   // The plan spends the weeks from the unit the learner was placed at; no lesson is dropped or locked.
-  const placedModuleId =
-    latestPlacement(actor.actorId, overview.course.id)?.placedUnit?.id ?? null
+  const placedModuleId = latestPlacement(actor.actorId, overview.course.id)?.placedUnit?.id ?? null
 
   const url = new URL(req.url)
   if (url.searchParams.get('format') === 'csv') {

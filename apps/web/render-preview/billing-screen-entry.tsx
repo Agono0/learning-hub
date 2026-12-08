@@ -51,9 +51,9 @@ const summaryPopulated = {
     subtotals: [
       {
         currency: 'EGP',
-        net: '1250.00 EGP',
-        tax: '175.00 EGP',
-        gross: '1425.00 EGP',
+        netMinor: 125_000,
+        taxMinor: 17_500,
+        grossMinor: 142_500,
         invoiceCount: 3,
       },
     ],

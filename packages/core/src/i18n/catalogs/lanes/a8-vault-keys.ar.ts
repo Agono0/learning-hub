@@ -37,4 +37,3 @@ export const ar: Record<string, string> = {
   'vaultkeys.atrest.error.typed': 'اكتب كلمة التأكيد كما هي تمامًا.',
   'vaultkeys.search.aria': 'ابحث في أسرارك',
 }
-

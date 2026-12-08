@@ -23,8 +23,19 @@
 
 import { CANONICAL_COGNITIVE_BIAS_CATALOG } from './content'
 
-import type { CognitiveBiasType, CognitiveForcingFunctionType } from './cognitive-forcing-engine.schema'
-export type { CognitiveBiasType, CognitiveForcingFunctionType, CognitiveForcingStep, DiagnosticHypothesis, DiagnosticScenario, DualProcessSessionMetrics, MindSystem } from './cognitive-forcing-engine.schema'
+import type {
+  CognitiveBiasType,
+  CognitiveForcingFunctionType,
+} from './cognitive-forcing-engine.schema'
+export type {
+  CognitiveBiasType,
+  CognitiveForcingFunctionType,
+  CognitiveForcingStep,
+  DiagnosticHypothesis,
+  DiagnosticScenario,
+  DualProcessSessionMetrics,
+  MindSystem,
+} from './cognitive-forcing-engine.schema'
 
 // TD-05: scenario corpora (bias catalog, calibrated diagnostic scenarios) are
 // CONTENT, not logic — they live in ./content.ts so engine diffs stay about
@@ -35,13 +46,6 @@ export { CANONICAL_COGNITIVE_BIAS_CATALOG, CALIBRATED_DIAGNOSTIC_SCENARIOS } fro
 // -----------------------------------------------------------------------------
 // Schemas & Types
 // -----------------------------------------------------------------------------
-
-
-
-
-
-
-
 
 export interface FSRSDebiasingCard {
   id: string

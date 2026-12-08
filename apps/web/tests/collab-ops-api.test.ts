@@ -150,12 +150,13 @@ describe('/api/collab/ops', () => {
 
   it('answers 403, not 404, when the caller may read the page and not write it (COL-010 rule 3)', async () => {
     const db = await import('@learning-hub/db')
+    const workspaceId = new URLSearchParams(scope).get('workspaceId')!
     const viewer = db.createVerifiedSession({
       actorId: 'a-viewer',
       kind: 'browser',
       deviceLabel: 'v',
+      workspaceId,
     })
-    const workspaceId = new URLSearchParams(scope).get('workspaceId')!
     db.addPageWorkspaceMember({ workspaceId, principalId: 'a-viewer', role: 'viewer' })
     const headers = {
       cookie: `lh_session=${encodeURIComponent(viewer.token)}`,
@@ -195,6 +196,7 @@ describe('/api/collab/ops', () => {
       actorId: 'a-writer',
       kind: 'browser',
       deviceLabel: 'w',
+      workspaceId,
     })
     db.addPageWorkspaceMember({ workspaceId, principalId: 'a-writer', role: 'editor' })
     const headers = {

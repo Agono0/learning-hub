@@ -3,6 +3,10 @@
  * Arabic note, FFM-006 Arabic note). The form's own labels, help and consent
  * text come from the owner and are never translated here. Numbers use the
  * language's digits and size units use its words.
+ *
+ * Stays a local map rather than a lane: its keys are families (units, files, counts) that the plural
+ * helpers below walk as groups, so flattening them would lose the grouping those helpers iterate.
+ * Reviewed 2026-12-08 and kept under the keep-nested branch.
  */
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { pluralCategory, type PluralCategory } from '@learning-hub/core/i18n/plural'
@@ -231,7 +235,9 @@ const ar: FormStrings = {
   errorsToFix: (n) => `${arNum(n)} ${arCount(n, arErrors)} للتصحيح`,
   errorPrefix: 'خطأ',
   required: 'مطلوب',
-  requiredMsg: (l) => `${l} مطلوب`,
+  // No label: Arabic would have to agree with the field's gender, and the form schema does not
+  // carry one. "This field is required" is true of every field and sits beside the field it names.
+  requiredMsg: () => 'هذا الحقل مطلوب',
   chooseOne: 'اختر واحدًا',
   yes: 'نعم',
   send: 'إرسال الرد',

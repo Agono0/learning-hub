@@ -16,5 +16,3 @@ export const en: Record<string, string> = {
   'focEnd.report.aria': 'Max Focus session ended',
   'focEnd.report.dismiss.aria': 'Dismiss session report',
 }
-
-

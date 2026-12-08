@@ -7,6 +7,10 @@
  * with its effect line and follow/override wording, and has its own reset. Quick access and the
  * profiles panel sit above the groups, and the state shell (announce, undo, restore, revert, sync)
  * is mounted here as it is on the main settings page.
+ *
+ * A reset shows what it will change before it writes: the list is built from `resetGroup`'s own
+ * values, so the preview cannot promise a default the write does not set, and a group already at its
+ * defaults says so instead of going through the write path for nothing (A11-004).
  */
 import React, { useMemo, useState } from 'react'
 import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
@@ -42,6 +46,42 @@ export default function AccessibilitySettingsPage() {
     generation: number
   } | null>(null)
 
+  // What a press would change, held between the press and its confirmation. The list comes from the
+  // same call the write makes, which is the only way the preview and the write cannot disagree:
+  // `a11y/settings.ts` keeps its own fallbacks for the toggle engine, and those are not these values.
+  const [pending, setPending] = useState<{
+    group: A11yGroup
+    changes: { id: string; labelKey: string }[]
+  } | null>(null)
+
+  /** The settings a reset of `group` would move, with the label each row already carries. */
+  const planFor = (group: A11yGroup) => {
+    const changes: { id: string; labelKey: string }[] = []
+    for (const [id, value] of Object.entries(resetGroup(SETTINGS_REGISTRY, group))) {
+      if (sameValue(readStoredSetting(id), value)) continue
+      changes.push({ id, labelKey: SETTINGS_REGISTRY.get(id)?.labelKey ?? id })
+    }
+    return changes
+  }
+
+  /**
+   * A press lists the plan before it writes. A group already at its defaults has nothing to list and
+   * nothing to write, so it says that rather than walking the write path for zero changes.
+   */
+  const askReset = (group: A11yGroup) => {
+    const changes = planFor(group)
+    if (changes.length === 0) {
+      setPending(null)
+      setStatus((previous) => ({
+        group,
+        text: t('s6a.home.groupResetNothing', { group: t(`a11y.group.${group}`) }),
+        generation: (previous?.generation ?? 0) + 1,
+      }))
+      return
+    }
+    setPending({ group, changes })
+  }
+
   const reset = (group: A11yGroup) => {
     let changed = 0
     for (const [id, value] of Object.entries(resetGroup(SETTINGS_REGISTRY, group))) {
@@ -51,6 +91,7 @@ export default function AccessibilitySettingsPage() {
       if (writeStoredSetting(id, value, { announce: false })) changed += 1
     }
     const text = t('s6a.home.groupResetDone', { count: changed, group: t(`a11y.group.${group}`) })
+    setPending(null)
     setStatus((previous) => ({
       group,
       text,
@@ -69,7 +110,9 @@ export default function AccessibilitySettingsPage() {
         return (
           <GlassPanel
             as="section"
-            key={section.group} id={`a11y-${section.group}`} aria-labelledby={`a11y-${section.group}-title`}
+            key={section.group}
+            id={`a11y-${section.group}`}
+            aria-labelledby={`a11y-${section.group}-title`}
             radius={18}
             className="p-4 scroll-mt-24 space-y-4"
           >
@@ -77,7 +120,7 @@ export default function AccessibilitySettingsPage() {
               <h2 id={`a11y-${section.group}-title`} className="text-base font-semibold">
                 {t(section.titleKey)}
               </h2>
-              <Button variant="ghost" onClick={() => reset(section.group)}>
+              <Button variant="ghost" onClick={() => askReset(section.group)}>
                 {t('s6a.home.groupReset', { group: t(section.titleKey) })}
               </Button>
             </div>
@@ -86,6 +129,29 @@ export default function AccessibilitySettingsPage() {
             ) : (
               section.settings.map((def) => <RegistryRow key={def.id} id={def.id} />)
             )}
+            {pending && pending.group === section.group ? (
+              <div
+                data-a11y-reset-plan=""
+                className="rounded-xl border border-neutral-300 p-3 dark:border-(--hub-border)"
+              >
+                <p className="text-sm font-medium">
+                  {t('s6a.home.groupResetPlanTitle', { count: pending.changes.length })}
+                </p>
+                <ul className="mt-1 list-disc space-y-1 ps-5 text-sm text-secondary">
+                  {pending.changes.map((change) => (
+                    <li key={change.id}>{t(change.labelKey)}</li>
+                  ))}
+                </ul>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button onClick={() => reset(section.group)}>
+                    {t('s6a.home.groupResetConfirm', { count: pending.changes.length })}
+                  </Button>
+                  <Button variant="ghost" onClick={() => setPending(null)}>
+                    {t('s6a.home.groupResetCancel')}
+                  </Button>
+                </div>
+              </div>
+            ) : null}
             {/*
               Mounted for every group, before anything has been reset, so the region is registered
               with the reader. The sentence belongs to the group it changed, where the press

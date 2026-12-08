@@ -31,6 +31,9 @@ export const ar: Record<string, string> = {
   'pln.blocks.nothingMoved': 'تم النقل. لم تحتج أي حصة أخرى إلى تغيير.',
   'pln.blocks.unscheduled':
     '{n, plural, zero {كل الحصص تناسب اليوم} one {حصة واحدة لم تعد تناسب اليوم وتبقى في قائمتك} two {حصتان لم تعودا تناسبان اليوم وتبقيان في قائمتك} few {# حصص لم تعد تناسب اليوم وتبقى في قائمتك} many {# حصة لم تعد تناسب اليوم وتبقى في قائمتك} other {# حصة لم تعد تناسب اليوم وتبقى في قائمتك}}.',
+  'pln.reschedule.moved': 'انتقلت مهمة {task} من {from} إلى {to}',
+  'pln.reschedule.unscheduled':
+    'مهمة {task}: {minutes, plural, zero {لم تجد أي دقيقة مكانًا} one {دقيقة واحدة لم تجد مكانًا} two {دقيقتان لم تجدا مكانًا} few {# دقائق لم تجد مكانًا} many {# دقيقة لم تجد مكانًا} other {# دقيقة لم تجد مكانًا}}، وتبقى في قائمة المهام',
   'pln.blocks.undo': 'تراجع',
   'pln.blocks.undone': 'تم التراجع.',
   'pln.blocks.note': 'لا تنتقل الحصص إلى الماضي ولا فوق حصة مثبّتة.',
@@ -61,7 +64,7 @@ export const ar: Record<string, string> = {
   'pln.week.range': '{from} إلى {to}',
   'pln.week.capacity':
     'في {days, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} خططت لأكثر من الوقت المتاح، بزيادة {min, plural, zero {# دقيقة} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} في المجموع.',
-  'pln.week.shorter': 'خططت {planned} دقيقة في الأيام المخططة وسجّلت منها {done}.',
+  'pln.week.shorter': 'خططت {planned, plural, zero {صفر دقايق} one {دقيقة واحدة} two {دقيقتين} few {# دقايق} many {# دقيقة} other {# دقيقة}} في الأيام المخططة وسجّلت منها {done}.',
   'pln.week.noRest': 'كان في كل يوم من هذا الأسبوع مذاكرة مخططة أو مسجّلة.',
   'pln.week.actionPlanner': 'افتح المخطِّط',
   'pln.week.actionSettings': 'افتح ساعات المذاكرة',

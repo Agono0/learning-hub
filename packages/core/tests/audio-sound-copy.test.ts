@@ -15,12 +15,17 @@ import { CATALOGS } from '@learning-hub/core/i18n'
 // sharded runner and a plain `vitest run` reach it), `process.cwd()` is not packages/core, the
 // reads threw ENOENT in the module body, and the file reported as one failed suite with no tests.
 const GENERATORS = ['tonal', 'textures', 'places'].map((name) =>
-  readFileSync(fileURLToPath(new URL(`../src/audio/generators/${name}.ts`, import.meta.url)), 'utf8'),
+  readFileSync(
+    fileURLToPath(new URL(`../src/audio/generators/${name}.ts`, import.meta.url)),
+    'utf8',
+  ),
 )
 
 const ids = Array.from(
   new Set(
-    GENERATORS.flatMap((source) => [...source.matchAll(/define(?:Tonal)?\(\s*'([a-z0-9_]+)'/g)].map((m) => m[1])),
+    GENERATORS.flatMap((source) =>
+      [...source.matchAll(/define(?:Tonal)?\(\s*'([a-z0-9_]+)'/g)].map((m) => m[1]),
+    ),
   ),
 ).sort()
 

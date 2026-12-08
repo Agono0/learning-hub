@@ -123,7 +123,10 @@ export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
       return Response.json({ ok: true, block, moved: false, from })
     }
     const length = block.endMinute - block.startMinute
-    const target = listPlannedBlocks({ from: body.date, to: body.date })
+    const target = listPlannedBlocks(
+      { from: body.date, to: body.date },
+      { scope: writeScope(principal) },
+    )
     const gap = freeGapsBetween(STUDY_WINDOW.startMinute, STUDY_WINDOW.endMinute, target).find(
       (g) => g.endMinute - g.startMinute >= length,
     )
@@ -162,4 +165,3 @@ export const access = {
   scope: 'actor',
   capabilities: ['content.delete', 'content.edit', 'content.read'],
 } as const
-

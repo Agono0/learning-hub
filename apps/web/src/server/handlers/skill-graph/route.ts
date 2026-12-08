@@ -120,7 +120,7 @@ function graphView(userId: string, subjectId: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read', allowMember: true })
   requireKeyHolds(principal, 'content.read')
   const { actorId } = principal
   const subjectId = new URL(req.url).searchParams.get('subjectId')
@@ -131,7 +131,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.edit', allowMember: true })
   requireKeyHolds(principal, 'content.edit')
   const { actorId } = principal
   const body = await readJson(req, bodySchema)

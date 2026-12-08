@@ -78,6 +78,8 @@ import { ar as ar_audio_packs_S6_AC } from './audio-packs-S6-AC.ar'
 import { ar as ar_aue_quota } from './aue-quota.ar'
 import { ar as ar_aue_usage } from './aue-usage.ar'
 import { ar as ar_axs_planner_keyboard } from './axs-planner-keyboard.ar'
+import { ar as ar_backup_legacy_scan } from './backup-legacy-scan.ar'
+import { ar as ar_backup_safety } from './backup-safety.ar'
 import { ar as ar_bil_documents } from './bil-documents.ar'
 import { ar as ar_bil_integrity } from './bil-integrity.ar'
 import { ar as ar_bulk_share_S6_U } from './bulk-share-S6-U.ar'
@@ -94,6 +96,7 @@ import { ar as ar_cap_i18n } from './cap-i18n.ar'
 import { ar as ar_cap_i18n_core } from './cap-i18n-core.ar'
 import { ar as ar_cap_provenance } from './cap-provenance.ar'
 import { ar as ar_cap_settings } from './cap-settings.ar'
+import { ar as ar_changelog_feedback } from './changelog-feedback.ar'
 import { ar as ar_cmd_palette } from './cmd-palette.ar'
 import { ar as ar_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U.ar'
 import { ar as ar_context_variability_page } from './context-variability-page.ar'
@@ -251,12 +254,14 @@ import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
 import { ar as ar_p4_page_trash } from './p4-page-trash.ar'
+import { ar as ar_pages_aliases } from './pages-aliases.ar'
 import { ar as ar_pln_export } from './pln-export.ar'
 import { ar as ar_pln_import } from './pln-import.ar'
 import { ar as ar_pln_page } from './pln-page.ar'
 import { ar as ar_pln_task_templates } from './pln-task-templates.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
 import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
+import { ar as ar_quality_checks } from './quality-checks.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
 import { ar as ar_relation_edges_S6_X } from './relation-edges-S6-X.ar'
 import { ar as ar_relations_S6_X } from './relations-S6-X.ar'
@@ -296,14 +301,18 @@ import { ar as ar_s6al_pause_notes } from './s6al-pause-notes.ar'
 import { ar as ar_s6am_surgery_prefs } from './s6am-surgery-prefs.ar'
 import { ar as ar_s6an_placement } from './s6an-placement.ar'
 import { ar as ar_s6b_search_library } from './s6b-search-library.ar'
+import { ar as ar_s6b_search_page } from './s6b-search-page.ar'
 import { ar as ar_s6d_page_shell } from './s6d-page-shell.ar'
 import { ar as ar_s6e_workspace_rules } from './s6e-workspace-rules.ar'
 import { ar as ar_s6f_operator_console } from './s6f-operator-console.ar'
 import { ar as ar_s6j_product_areas } from './s6j-product-areas.ar'
 import { ar as ar_s6l_billing_snapshot } from './s6l-billing-snapshot.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
+import { ar as ar_settings_pause_precheck } from './settings-pause-precheck.ar'
 import { ar as ar_share_recipient_pages_S52 } from './share-recipient-pages-S52.ar'
+import { ar as ar_skill_graph } from './skill-graph.ar'
 import { ar as ar_sync_queue } from './sync-queue.ar'
+import { ar as ar_t1_schedule_page } from './t1-schedule-page.ar'
 import { ar as ar_t1_schedule_sitting } from './t1-schedule-sitting.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
@@ -401,6 +410,8 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_aue_quota,
   ar_aue_usage,
   ar_axs_planner_keyboard,
+  ar_backup_legacy_scan,
+  ar_backup_safety,
   ar_bil_documents,
   ar_bil_integrity,
   ar_bulk_share_S6_U,
@@ -417,6 +428,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_cap_i18n_core,
   ar_cap_provenance,
   ar_cap_settings,
+  ar_changelog_feedback,
   ar_cmd_palette,
   ar_cognitive_prefs_S6_U,
   ar_context_variability_page,
@@ -574,12 +586,14 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_p1_designer_panels,
   ar_p2_page_building,
   ar_p4_page_trash,
+  ar_pages_aliases,
   ar_pln_export,
   ar_pln_import,
   ar_pln_page,
   ar_pln_task_templates,
   ar_pln_workload,
   ar_pro_guest_reader,
+  ar_quality_checks,
   ar_quotes_library,
   ar_relation_edges_S6_X,
   ar_relations_S6_X,
@@ -619,14 +633,18 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_s6am_surgery_prefs,
   ar_s6an_placement,
   ar_s6b_search_library,
+  ar_s6b_search_page,
   ar_s6d_page_shell,
   ar_s6e_workspace_rules,
   ar_s6f_operator_console,
   ar_s6j_product_areas,
   ar_s6l_billing_snapshot,
   ar_s6m_inbox,
+  ar_settings_pause_precheck,
   ar_share_recipient_pages_S52,
+  ar_skill_graph,
   ar_sync_queue,
+  ar_t1_schedule_page,
   ar_t1_schedule_sitting,
   ar_t1_study_sync,
   ar_t2_plan_sharing,

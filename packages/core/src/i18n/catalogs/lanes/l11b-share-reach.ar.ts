@@ -6,6 +6,3 @@ export const ar: Record<string, string> = {
   'l11b.share.title.aria': 'العنوان',
   'l11b.share.handle.aria': 'معرّفك العلني',
 }
-
-
-

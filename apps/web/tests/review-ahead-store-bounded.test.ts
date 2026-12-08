@@ -73,7 +73,7 @@ describe('the due count', () => {
       { due: at(NOW.getTime() + DAY) },
     ])
 
-    const view = store.readAhead(NOW, 3)
+    const view = store.readAhead(NOW, 3, store.INSTALL_WIDE_SCOPE)
 
     expect(view.dueCount).toBe(2)
     expect(view.plan).toEqual({ ok: false, reason: 'queue_not_empty' })
@@ -93,7 +93,7 @@ describe('the window', () => {
       ...Array.from({ length: 3 }, () => ({ due: dayAfter })),
     ])
 
-    const view = store.readAhead(NOW, 3)
+    const view = store.readAhead(NOW, 3, store.INSTALL_WIDE_SCOPE)
 
     expect(view.dueCount).toBe(0)
     expect(view.windowTotal).toBe(253)
@@ -116,7 +116,7 @@ describe('the window', () => {
       { due: tomorrow, learningStep: 2 },
     ])
 
-    const view = store.readAhead(NOW, 3)
+    const view = store.readAhead(NOW, 3, store.INSTALL_WIDE_SCOPE)
 
     expect(view.windowTotal).toBe(1)
     expect(view.shown).toBe(1)
@@ -126,7 +126,7 @@ describe('the window', () => {
     // A one-day window ends at midnight UTC after tomorrow, matching `endOfWindow` in the planner.
     seed([{ due: '2026-12-06T23:30:00.000Z' }, { due: '2026-12-07T00:30:00.000Z' }])
 
-    const view = store.readAhead(NOW, 1)
+    const view = store.readAhead(NOW, 1, store.INSTALL_WIDE_SCOPE)
 
     expect(view.windowTotal).toBe(1)
     expect(view.shown).toBe(1)
@@ -138,7 +138,7 @@ describe('the window', () => {
   it('refuses an out-of-bounds window without reading it', () => {
     seed([{ due: at(NOW.getTime() + DAY) }])
 
-    const view = store.readAhead(NOW, 9)
+    const view = store.readAhead(NOW, 9, store.INSTALL_WIDE_SCOPE)
 
     expect(view.plan).toEqual({ ok: false, reason: 'bad_window' })
     expect(view.windowTotal).toBe(0)

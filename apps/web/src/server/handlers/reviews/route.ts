@@ -33,8 +33,7 @@ export const GET = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req, 'content.read')
   const principal = requirePrincipal(req, { workspaceId })
   const query = readQuery(req, querySchema)
-  if (query.pageId)
-    requirePageAccess(principal, workspaceId, query.pageId, 'content.read', 'read')
+  if (query.pageId) requirePageAccess(principal, workspaceId, query.pageId, 'content.read', 'read')
   const requests = listReviewRequests({
     pageId: query.pageId,
     assigneeId: query.assigneeId,

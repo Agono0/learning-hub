@@ -1,8 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { CALIBRATED_QUESTION_BANKS, calculateItemInformation, calculateProbability3PL, calculateSEM, thetaToPercentileRank, type AdaptiveExamConfig } from '../src/practice'
-import { AdaptiveExamSession, SuccessiveRelearningBuffer, calculateTestInformation, estimateAbilityEAP, evaluateSPRT, selectNextAdaptiveItem } from '../src/practice/cat-engine.schema'
-
-
+import {
+  CALIBRATED_QUESTION_BANKS,
+  calculateItemInformation,
+  calculateProbability3PL,
+  calculateSEM,
+  thetaToPercentileRank,
+  type AdaptiveExamConfig,
+} from '../src/practice'
+import {
+  AdaptiveExamSession,
+  SuccessiveRelearningBuffer,
+  calculateTestInformation,
+  estimateAbilityEAP,
+  evaluateSPRT,
+  selectNextAdaptiveItem,
+} from '../src/practice/cat-engine.schema'
 
 describe('Computerized Adaptive Testing & Item Response Theory (IRT) Engine', () => {
   describe('3-Parameter Logistic (3PL) Model Foundations', () => {

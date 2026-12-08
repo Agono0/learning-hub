@@ -25,50 +25,67 @@ export interface SelfRegulatedLearningHUDProps {
   readonly onPhaseSelect?: (phase: SRLCyclicalPhase) => void
 }
 
-const PHASE_CONFIG: Record<
-  SRLCyclicalPhase,
-  { label: string; desc: string; tone: 'accent' | 'warning' | 'violet' }
-> = {
+const PHASE_CONFIG: Record<SRLCyclicalPhase, { tone: 'accent' | 'warning' | 'violet' }> = {
   forethought: {
-    label: 's57.srlhud.01',
-    desc: 's57.srlhud.02',
     tone: 'accent',
   },
   performance_control: {
-    label: 's57.srlhud.03',
-    desc: 's57.srlhud.04',
     tone: 'warning',
   },
   self_reflection: {
-    label: 's57.srlhud.05',
-    desc: 's57.srlhud.06',
     tone: 'violet',
   },
 }
 
+/**
+ * The phase and tier words as keys the surface generator can see.
+ *
+ * `t(PHASE_CONFIG[phase].label)` reads a field of a nested config object, which
+ * `gen-surface-catalogs` cannot resolve, so the six keys stayed out of this
+ * surface's subset and an Arabic reader saw `s57.srlhud.01` where the phase name
+ * belongs. Flat maps bound to a KEY name carry their literals into the subset.
+ */
+const PHASE_LABEL_KEYS: Record<SRLCyclicalPhase, string> = {
+  forethought: 's57.srlhud.01',
+  performance_control: 's57.srlhud.03',
+  self_reflection: 's57.srlhud.05',
+}
+
+const PHASE_DESC_KEYS: Record<SRLCyclicalPhase, string> = {
+  forethought: 's57.srlhud.02',
+  performance_control: 's57.srlhud.04',
+  self_reflection: 's57.srlhud.06',
+}
+
+const TIER_LABEL_KEYS: Record<SRLSessionMetrics['currentMaturityTier'], string> = {
+  naive_regulator: 's57.srlhud.07',
+  emerging_regulator: 's57.srlhud.09',
+  strategic_regulator: 's57.srlhud.11',
+  autonomous_master: 's57.srlhud.13',
+}
+
+const TIER_DESC_KEYS: Record<SRLSessionMetrics['currentMaturityTier'], string> = {
+  naive_regulator: 's57.srlhud.08',
+  emerging_regulator: 's57.srlhud.10',
+  strategic_regulator: 's57.srlhud.12',
+  autonomous_master: 's57.srlhud.14',
+}
+
 const TIER_CONFIG: Record<
   SRLSessionMetrics['currentMaturityTier'],
-  { label: string; tone: 'neutral' | 'accent' | 'warning' | 'success'; desc: string }
+  { tone: 'neutral' | 'accent' | 'warning' | 'success' }
 > = {
   naive_regulator: {
-    label: 's57.srlhud.07',
     tone: 'neutral',
-    desc: 's57.srlhud.08',
   },
   emerging_regulator: {
-    label: 's57.srlhud.09',
     tone: 'accent',
-    desc: 's57.srlhud.10',
   },
   strategic_regulator: {
-    label: 's57.srlhud.11',
     tone: 'warning',
-    desc: 's57.srlhud.12',
   },
   autonomous_master: {
-    label: 's57.srlhud.13',
     tone: 'success',
-    desc: 's57.srlhud.14',
   },
 }
 
@@ -80,7 +97,6 @@ export function SelfRegulatedLearningHUD({
 }: SelfRegulatedLearningHUDProps) {
   const { t } = useAppTranslator()
   const phaseInfo = PHASE_CONFIG[activePhase]
-  const tierInfo = TIER_CONFIG[metrics.currentMaturityTier]
 
   const maturityFraction = Math.min(1, Math.max(0, metrics.cyclicalMaturityIndex))
   const forethoughtFraction = Math.min(1, Math.max(0, metrics.forethoughtPlanningQuality))
@@ -98,10 +114,13 @@ export function SelfRegulatedLearningHUD({
                 {t('s57.srlhud.15')}
               </span>
               <Badge tone={phaseInfo.tone} className="shrink-0 whitespace-nowrap">
-                {t(phaseInfo.label)}
+                {t(PHASE_LABEL_KEYS[activePhase])}
               </Badge>
-              <Badge tone={tierInfo.tone} className="shrink-0 whitespace-nowrap">
-                {t(tierInfo.label)}
+              <Badge
+                tone={TIER_CONFIG[metrics.currentMaturityTier].tone}
+                className="shrink-0 whitespace-nowrap"
+              >
+                {t(TIER_LABEL_KEYS[metrics.currentMaturityTier])}
               </Badge>
             </div>
             <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
@@ -163,13 +182,11 @@ export function SelfRegulatedLearningHUD({
                           {idx + 1}
                         </span>
                       )}
-                      {t(PHASE_CONFIG[phase].label)}
+                      {t(PHASE_LABEL_KEYS[phase])}
                     </span>
                     {isCurrent && <Badge tone="accent">{t('s57.srlhud.18')}</Badge>}
                   </div>
-                  <p className="text-11 text-secondary line-clamp-2">
-                    {t(PHASE_CONFIG[phase].desc)}
-                  </p>
+                  <p className="text-11 text-secondary line-clamp-2">{t(PHASE_DESC_KEYS[phase])}</p>
                 </button>
               )
             },

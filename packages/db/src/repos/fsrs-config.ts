@@ -24,7 +24,10 @@ export interface FsrsSchedulerConfig {
 export function globalFsrsConfig(opts: { db?: LearningHubDB } = {}): FsrsSchedulerConfig {
   const db = opts.db ?? getDb()
   const settings = db
-    .select({ desiredRetention: userSettings.desiredRetention, fsrsWeights: userSettings.fsrsWeights })
+    .select({
+      desiredRetention: userSettings.desiredRetention,
+      fsrsWeights: userSettings.fsrsWeights,
+    })
     .from(userSettings)
     .limit(1)
     .get()
@@ -66,7 +69,8 @@ export function resolveFsrsConfig(
 ): FsrsSchedulerConfig {
   const deck = deckId === undefined ? undefined : byDeck.get(deckId)
   return {
-    desiredRetention: override?.desiredRetention ?? deck?.desiredRetention ?? global.desiredRetention,
+    desiredRetention:
+      override?.desiredRetention ?? deck?.desiredRetention ?? global.desiredRetention,
     fsrsWeights:
       override?.fsrsWeights !== undefined
         ? override.fsrsWeights

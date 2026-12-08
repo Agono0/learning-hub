@@ -1,0 +1,778 @@
+[
+  {
+    "file": "apps/web/src/components/access/AccessGrantPanel.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/AdaptiveExamStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/admin/InviteMailPanel.tsx",
+    "lane": "l15-security-settings"
+  },
+  {
+    "file": "apps/web/src/components/admin/InviteMailPanel.tsx",
+    "lane": "s6e-workspace-rules"
+  },
+  {
+    "file": "apps/web/src/components/admin/LimitWarningsPanel.tsx",
+    "lane": "l15-security-settings"
+  },
+  {
+    "file": "apps/web/src/components/admin/LimitWarningsPanel.tsx",
+    "lane": "s6e-workspace-rules"
+  },
+  {
+    "file": "apps/web/src/components/admin/WorkspaceRulesPanel.tsx",
+    "lane": "l15-security-settings"
+  },
+  {
+    "file": "apps/web/src/components/admin/WorkspaceRulesPanel.tsx",
+    "lane": "s6e-workspace-rules"
+  },
+  {
+    "file": "apps/web/src/components/ambient/SavedMixes.tsx",
+    "lane": "l6-mix-layering-S6-N"
+  },
+  {
+    "file": "apps/web/src/components/AnalogicalTransferStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/AnchoredInstructionStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/AppShell.tsx",
+    "lane": "a15-route-focus"
+  },
+  {
+    "file": "apps/web/src/components/AppShell.tsx",
+    "lane": "a17-shell-mobile"
+  },
+  {
+    "file": "apps/web/src/components/arena/ArenaCoachMarks.tsx",
+    "lane": "onboarding-tips-S6-G"
+  },
+  {
+    "file": "apps/web/src/components/arena/ArenaExportButtons.tsx",
+    "lane": "l10a-arena-economy"
+  },
+  {
+    "file": "apps/web/src/components/arena/ArenaProgressPanel.tsx",
+    "lane": "l10a-arena-economy"
+  },
+  {
+    "file": "apps/web/src/components/ArgumentationStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/audio-packs/AudioPackSubmitForm.tsx",
+    "lane": "audio-packs-S6-AC"
+  },
+  {
+    "file": "apps/web/src/components/AudioCommuteStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/AudioDigestCard.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/backup/BackupInspectionPanel.tsx",
+    "lane": "s4-english-leftovers"
+  },
+  {
+    "file": "apps/web/src/components/backup/SyncActivityCard.tsx",
+    "lane": "s4-english-leftovers"
+  },
+  {
+    "file": "apps/web/src/components/CalendarSubscriptions.tsx",
+    "lane": "l11b-calendar-feed"
+  },
+  {
+    "file": "apps/web/src/components/CalendarSubscriptions.tsx",
+    "lane": "m1-state-messages"
+  },
+  {
+    "file": "apps/web/src/components/capture/inbox/TriageKeys.tsx",
+    "lane": "l6-capture-triage-S6"
+  },
+  {
+    "file": "apps/web/src/components/capture/ProvenanceRow.tsx",
+    "lane": "cap-provenance"
+  },
+  {
+    "file": "apps/web/src/components/capture/QuickCaptureBox.tsx",
+    "lane": "cap-i18n"
+  },
+  {
+    "file": "apps/web/src/components/capture/settings/AudioSection.tsx",
+    "lane": "cap-settings"
+  },
+  {
+    "file": "apps/web/src/components/capture/settings/DefaultsSection.tsx",
+    "lane": "cap-settings"
+  },
+  {
+    "file": "apps/web/src/components/capture/settings/TransferSection.tsx",
+    "lane": "cap-settings"
+  },
+  {
+    "file": "apps/web/src/components/CircadianAlertnessStudio.tsx",
+    "lane": "s4-s50"
+  },
+  {
+    "file": "apps/web/src/components/cognitive/FlowFrame.tsx",
+    "lane": "onboarding-tips-S6-G"
+  },
+  {
+    "file": "apps/web/src/components/cognitive/SimpleModeGate.tsx",
+    "lane": "onboarding-tips-S6-G"
+  },
+  {
+    "file": "apps/web/src/components/CognitiveApprenticeshipStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/conversion/SnapshotRetentionPanel.tsx",
+    "lane": "l3-designer-settings"
+  },
+  {
+    "file": "apps/web/src/components/conversion/SnapshotRetentionPanel.tsx",
+    "lane": "s6l-billing-snapshot"
+  },
+  {
+    "file": "apps/web/src/components/CounterfactualStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/course-authoring/ReportMarkedAnswer.tsx",
+    "lane": "s6ad-library-copy"
+  },
+  {
+    "file": "apps/web/src/components/CourseMarkScalePanel.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/CourseStaffPage.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/DifficultyAuditStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/DualCodingAnalyzer.tsx",
+    "lane": "l10c-studios"
+  },
+  {
+    "file": "apps/web/src/components/DualCodingCanvasStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/DualProcessStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/DynamicAssessmentStudio.tsx",
+    "lane": "s60-metrics"
+  },
+  {
+    "file": "apps/web/src/components/editor-prefs/EditorPrefsSection.tsx",
+    "lane": "editor-prefs-S6-C"
+  },
+  {
+    "file": "apps/web/src/components/EmbodiedLearningStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/EmergencyDialerTile.tsx",
+    "lane": "foc-phone"
+  },
+  {
+    "file": "apps/web/src/components/graph/KnowledgeGraphEdges.tsx",
+    "lane": "l6-ink-S6-H"
+  },
+  {
+    "file": "apps/web/src/components/ideas/IdeaLinksPanel.tsx",
+    "lane": "a16-idea-inbox"
+  },
+  {
+    "file": "apps/web/src/components/ideas/PromotedProjects.tsx",
+    "lane": "a16-idea-inbox"
+  },
+  {
+    "file": "apps/web/src/components/ImportPreview.tsx",
+    "lane": "s4-english-leftovers"
+  },
+  {
+    "file": "apps/web/src/components/InformationGapStudio.tsx",
+    "lane": "l10c-studios"
+  },
+  {
+    "file": "apps/web/src/components/InformationGapStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/ink/HandwritingSearch.tsx",
+    "lane": "l6-ink-S6-H"
+  },
+  {
+    "file": "apps/web/src/components/ink/InkPenSettings.tsx",
+    "lane": "l6-ink-pen-S6-W"
+  },
+  {
+    "file": "apps/web/src/components/ink/InkPenSettings.tsx",
+    "lane": "l6-ink-S6-H"
+  },
+  {
+    "file": "apps/web/src/components/ink/InkRegionNotes.tsx",
+    "lane": "l6-ink-zones-S6-T"
+  },
+  {
+    "file": "apps/web/src/components/ink/InkRegions.tsx",
+    "lane": "l6-ink-zones-S6-Q"
+  },
+  {
+    "file": "apps/web/src/components/ink/InkRegions.tsx",
+    "lane": "l6-ink-zones-S6-T"
+  },
+  {
+    "file": "apps/web/src/components/ink/NoteRegionsPanel.tsx",
+    "lane": "l6-ink-pen-S6-W"
+  },
+  {
+    "file": "apps/web/src/components/InteractiveMindmapStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/journal/StudyLogPanel.tsx",
+    "lane": "a16-destructive"
+  },
+  {
+    "file": "apps/web/src/components/journal/StudyLogPanel.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/journal/StudyLogPanel.tsx",
+    "lane": "s3-worklog"
+  },
+  {
+    "file": "apps/web/src/components/KnowledgeSpaceStudio.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/LocalizedLoadFailure.tsx",
+    "lane": "s4-s50"
+  },
+  {
+    "file": "apps/web/src/components/MaxFocusAllowlistEditor.tsx",
+    "lane": "a6-ambient-blocklist"
+  },
+  {
+    "file": "apps/web/src/components/MaxFocusAllowlistEditor.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/MaxFocusExitGate.tsx",
+    "lane": "a6-ambient-blocklist"
+  },
+  {
+    "file": "apps/web/src/components/MaxFocusPrecheck.tsx",
+    "lane": "a6-ambient-blocklist"
+  },
+  {
+    "file": "apps/web/src/components/MaxFocusReportCard.tsx",
+    "lane": "foc-end"
+  },
+  {
+    "file": "apps/web/src/components/MaxFocusSessionHistory.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/MemoryPalace3DStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/MetacognitiveJournalStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/ModelInquiryStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/NearbyPanel.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/NotificationDigest.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/notifications/DeepLinkReader.tsx",
+    "lane": "l6-ink-S6-H"
+  },
+  {
+    "file": "apps/web/src/components/NotificationSnooze.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/onboarding/OnboardingTipsPanel.tsx",
+    "lane": "s6j-product-areas"
+  },
+  {
+    "file": "apps/web/src/components/OnboardingWizard.tsx",
+    "lane": "l10c-studios"
+  },
+  {
+    "file": "apps/web/src/components/OntologicalShiftStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/OperatorAreas.tsx",
+    "lane": "s6ak-operator-areas"
+  },
+  {
+    "file": "apps/web/src/components/OperatorAreas.tsx",
+    "lane": "s6f-operator-console"
+  },
+  {
+    "file": "apps/web/src/components/OperatorConsole.tsx",
+    "lane": "s6f-operator-console"
+  },
+  {
+    "file": "apps/web/src/components/pages/blocks/PageLayoutControls.tsx",
+    "lane": "editor-prefs-S6-C"
+  },
+  {
+    "file": "apps/web/src/components/pages/PrintBlocks.tsx",
+    "lane": "c3-page-canvas"
+  },
+  {
+    "file": "apps/web/src/components/pages/RecentsList.tsx",
+    "lane": "a3-pages-workspace"
+  },
+  {
+    "file": "apps/web/src/components/pages/RecentsList.tsx",
+    "lane": "l3-designer-settings"
+  },
+  {
+    "file": "apps/web/src/components/pages/ShareDialog.tsx",
+    "lane": "l2-pages-collab"
+  },
+  {
+    "file": "apps/web/src/components/pages/ShareDialog.tsx",
+    "lane": "m1-state-messages"
+  },
+  {
+    "file": "apps/web/src/components/pages/usePageTreeActions.ts",
+    "lane": "l3-designer-settings"
+  },
+  {
+    "file": "apps/web/src/components/PeerInstructionStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/PlacementCheck.tsx",
+    "lane": "s4-english-leftovers"
+  },
+  {
+    "file": "apps/web/src/components/PlacementCheck.tsx",
+    "lane": "s6an-placement"
+  },
+  {
+    "file": "apps/web/src/components/PlacementCheck.tsx",
+    "lane": "s6j-product-areas"
+  },
+  {
+    "file": "apps/web/src/components/PlacementLink.tsx",
+    "lane": "s6an-placement"
+  },
+  {
+    "file": "apps/web/src/components/platform-browser-copy.ts",
+    "lane": "l8d-platform"
+  },
+  {
+    "file": "apps/web/src/components/platform-direction-copy.ts",
+    "lane": "c6-platform-server"
+  },
+  {
+    "file": "apps/web/src/components/PlatformCapabilitiesPanel.tsx",
+    "lane": "c6-platform-server"
+  },
+  {
+    "file": "apps/web/src/components/PlatformDeviceFactsPanel.tsx",
+    "lane": "s39-settings-states"
+  },
+  {
+    "file": "apps/web/src/components/PlatformLinksPanel.tsx",
+    "lane": "c6-platform-server"
+  },
+  {
+    "file": "apps/web/src/components/PlatformProbePanel.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/PlatformRuntimeSurfacePanel.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/PretestingLab.tsx",
+    "lane": "l7-review-flow"
+  },
+  {
+    "file": "apps/web/src/components/PrimingHistoryPanel.tsx",
+    "lane": "s4-s50"
+  },
+  {
+    "file": "apps/web/src/components/PrimingHistoryPanel.tsx",
+    "lane": "s61-coherence-studio"
+  },
+  {
+    "file": "apps/web/src/components/print/PrintDeckSheet.tsx",
+    "lane": "a11-weakness-radar"
+  },
+  {
+    "file": "apps/web/src/components/print/PrintSheetSwitch.tsx",
+    "lane": "l11b-print"
+  },
+  {
+    "file": "apps/web/src/components/ProductiveFailureStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/ProductiveFailureStudio.tsx",
+    "lane": "s4-s50"
+  },
+  {
+    "file": "apps/web/src/components/PrototypeExemplarStudio.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/PrototypeExemplarStudio.tsx",
+    "lane": "l10c-studios"
+  },
+  {
+    "file": "apps/web/src/components/PrototypeExemplarStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/quotes/GoalQuotePins.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/quotes/GoalQuotePins.tsx",
+    "lane": "l6x-excerpts"
+  },
+  {
+    "file": "apps/web/src/components/reading/HighlightLinks.tsx",
+    "lane": "l6-learning-capture"
+  },
+  {
+    "file": "apps/web/src/components/reading/HighlightLinks.tsx",
+    "lane": "s5-rv5y-reading"
+  },
+  {
+    "file": "apps/web/src/components/reading/HighlightPalette.tsx",
+    "lane": "s5-rv5y-reading"
+  },
+  {
+    "file": "apps/web/src/components/reading/lists/ListExportPanel.tsx",
+    "lane": "l6u-reading-lists"
+  },
+  {
+    "file": "apps/web/src/components/reading/LiteratureNoteBar.tsx",
+    "lane": "l18-reading-inbox"
+  },
+  {
+    "file": "apps/web/src/components/reading/LiteratureNoteBar.tsx",
+    "lane": "s4-s50"
+  },
+  {
+    "file": "apps/web/src/components/reading/ReadingDirections.tsx",
+    "lane": "l6-reading-sq3r"
+  },
+  {
+    "file": "apps/web/src/components/reading/ReadingInboxPanel.tsx",
+    "lane": "l18-reading-inbox"
+  },
+  {
+    "file": "apps/web/src/components/reading/ReadingLibraryPanel.tsx",
+    "lane": "l6-learning-capture"
+  },
+  {
+    "file": "apps/web/src/components/reading/ReadingLibraryPanel.tsx",
+    "lane": "l6-reading-literals"
+  },
+  {
+    "file": "apps/web/src/components/reading/ReadingSourceTools.tsx",
+    "lane": "l6-learning-capture"
+  },
+  {
+    "file": "apps/web/src/components/reading/ReadingSourceTools.tsx",
+    "lane": "l6-source-trash"
+  },
+  {
+    "file": "apps/web/src/components/reading/ReadingTextSample.tsx",
+    "lane": "l3-designer-settings"
+  },
+  {
+    "file": "apps/web/src/components/reading/ResurfacePanel.tsx",
+    "lane": "l6-learning-capture"
+  },
+  {
+    "file": "apps/web/src/components/reading/ResurfacePanel.tsx",
+    "lane": "s5-rv5y-reading"
+  },
+  {
+    "file": "apps/web/src/components/reading/SourceTrashPanel.tsx",
+    "lane": "l18-reading-inbox"
+  },
+  {
+    "file": "apps/web/src/components/reading/SourceTrashPanel.tsx",
+    "lane": "l6-source-trash"
+  },
+  {
+    "file": "apps/web/src/components/schedule/NextSessionCard.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/SchemaDistillationStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/ScrollToFirstMatch.tsx",
+    "lane": "wiring-S6-AE"
+  },
+  {
+    "file": "apps/web/src/components/search/LibrarySearch.tsx",
+    "lane": "l6-learning-capture"
+  },
+  {
+    "file": "apps/web/src/components/search/LibrarySearch.tsx",
+    "lane": "s6b-search-library"
+  },
+  {
+    "file": "apps/web/src/components/SelfExplanationStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/SelfRegulatedLearningStudio.tsx",
+    "lane": "l10c-studios"
+  },
+  {
+    "file": "apps/web/src/components/SelfRegulatedLearningStudio.tsx",
+    "lane": "wiring-S6-AE"
+  },
+  {
+    "file": "apps/web/src/components/settings/FsrsComparison.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/settings/FsrsComparison.tsx",
+    "lane": "l3-designer-settings"
+  },
+  {
+    "file": "apps/web/src/components/settings/ProfilesPanel.tsx",
+    "lane": "s6a-settings"
+  },
+  {
+    "file": "apps/web/src/components/settings/QuickAccessPanel.tsx",
+    "lane": "s6a-settings"
+  },
+  {
+    "file": "apps/web/src/components/settings/ReadingTypographyStudio.tsx",
+    "lane": "l3-designer-settings"
+  },
+  {
+    "file": "apps/web/src/components/settings/SettingRowMeta.tsx",
+    "lane": "a16-settings-state"
+  },
+  {
+    "file": "apps/web/src/components/settings/SettingRowMeta.tsx",
+    "lane": "s6a-settings"
+  },
+  {
+    "file": "apps/web/src/components/settings/SettingsStateShell.tsx",
+    "lane": "a16-discover"
+  },
+  {
+    "file": "apps/web/src/components/settings/SettingsStateShell.tsx",
+    "lane": "a16-settings-state"
+  },
+  {
+    "file": "apps/web/src/components/settings/SettingsStateShell.tsx",
+    "lane": "s6a-settings"
+  },
+  {
+    "file": "apps/web/src/components/settings/UnsavedChanges.tsx",
+    "lane": "a16-settings-state"
+  },
+  {
+    "file": "apps/web/src/components/share/AdvancedPanel.tsx",
+    "lane": "l11b-share-reach"
+  },
+  {
+    "file": "apps/web/src/components/share/BulkSharePanel.tsx",
+    "lane": "bulk-share-S6-U"
+  },
+  {
+    "file": "apps/web/src/components/share/CopiedPlansPanel.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/share/CopiedPlansPanel.tsx",
+    "lane": "s6ad-library-copy"
+  },
+  {
+    "file": "apps/web/src/components/share/PlanInviteAccept.tsx",
+    "lane": "s6j-product-areas"
+  },
+  {
+    "file": "apps/web/src/components/share/PlanSharePanel.tsx",
+    "lane": "a16-destructive"
+  },
+  {
+    "file": "apps/web/src/components/share/PlanSharePanel.tsx",
+    "lane": "s6j-product-areas"
+  },
+  {
+    "file": "apps/web/src/components/share/SharedPlanPage.tsx",
+    "lane": "s6j-product-areas"
+  },
+  {
+    "file": "apps/web/src/components/share/SharedPlanView.tsx",
+    "lane": "s6ad-library-copy"
+  },
+  {
+    "file": "apps/web/src/components/share/SharedPlanView.tsx",
+    "lane": "s6j-product-areas"
+  },
+  {
+    "file": "apps/web/src/components/share/WorkspaceWelcome.tsx",
+    "lane": "s6j-product-areas"
+  },
+  {
+    "file": "apps/web/src/components/SkillsStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/SleepConsolidationStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/SocraticDialecticStudio.tsx",
+    "lane": "l47-debate-page"
+  },
+  {
+    "file": "apps/web/src/components/StudyBuddiesPanel.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/StudyPlannerMatrix.tsx",
+    "lane": "pln-page"
+  },
+  {
+    "file": "apps/web/src/components/SuccessiveRelearningStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/SystemDynamicsStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/TagPane.tsx",
+    "lane": "cognitive-prefs-S6-U"
+  },
+  {
+    "file": "apps/web/src/components/TagPane.tsx",
+    "lane": "l2-pages-graph"
+  },
+  {
+    "file": "apps/web/src/components/tasks/TaskRemindersDialog.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/TermsGlossary.tsx",
+    "lane": "l18-terms-glossary"
+  },
+  {
+    "file": "apps/web/src/components/TermsGlossary.tsx",
+    "lane": "l18-terms-glossary-S6-I"
+  },
+  {
+    "file": "apps/web/src/components/TermsGlossary.tsx",
+    "lane": "s4-system-leftovers"
+  },
+  {
+    "file": "apps/web/src/components/ThresholdStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/TonightConsolidationPanel.tsx",
+    "lane": "l11b-weekly-pattern"
+  },
+  {
+    "file": "apps/web/src/components/TutorSessionsPanel.tsx",
+    "lane": "failure-what"
+  },
+  {
+    "file": "apps/web/src/components/ui/stale-data-notice.tsx",
+    "lane": "wiring-S6-AE"
+  },
+  {
+    "file": "apps/web/src/components/VaultSearch.tsx",
+    "lane": "a8-vault-keys"
+  },
+  {
+    "file": "apps/web/src/components/WorkedExampleStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/components/WorkloadStudio.tsx",
+    "lane": "s4-ar-studios"
+  },
+  {
+    "file": "apps/web/src/lib/free-recall-round.ts",
+    "lane": "s4-english-leftovers"
+  },
+  {
+    "file": "apps/web/src/lib/interference-pair-copy.ts",
+    "lane": "interference-page"
+  },
+  {
+    "file": "apps/web/src/lib/interval-label.ts",
+    "lane": "u1-duration-units"
+  },
+  {
+    "file": "apps/web/src/lib/pair-failure.ts",
+    "lane": "l5-owner-auth"
+  },
+  {
+    "file": "apps/web/src/lib/scoped-search.ts",
+    "lane": "l2-pages-graph"
+  },
+  {
+    "file": "apps/web/src/ui/ErrorBoundary.tsx",
+    "lane": "s4-english-leftovers"
+  },
+  {
+    "file": "apps/web/src/ui/FadedScaffoldingHUD.tsx",
+    "lane": "l10c-studios"
+  },
+  {
+    "file": "apps/web/src/ui/FeedbackStudioHUD.tsx",
+    "lane": "s54-hud-keys"
+  },
+  {
+    "file": "apps/web/src/ui/MetacognitiveCalibrationLivePanel.tsx",
+    "lane": "a11-metacognition"
+  },
+  {
+    "file": "apps/web/src/ui/WorldCanvas.tsx",
+    "lane": "s4-english-leftovers"
+  }
+]

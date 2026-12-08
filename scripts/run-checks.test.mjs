@@ -55,7 +55,10 @@ test('a step that ran to a test summary is FAIL, whatever its output quotes (#62
 test('a timeout is could-not-run, not a failure', () => {
   assert.equal(classify({ timedOut: true, exitCode: null, output: '' }), 'COULD-NOT-RUN')
   // A killed child still reports an exit code from the signal; the state must not follow it.
-  assert.equal(classify({ timedOut: true, exitCode: 137, output: 'warn: something' }), 'COULD-NOT-RUN')
+  assert.equal(
+    classify({ timedOut: true, exitCode: 137, output: 'warn: something' }),
+    'COULD-NOT-RUN',
+  )
 })
 
 test('a missing dependency is NO-TOOL, even when the step reached a summary', () => {
@@ -68,7 +71,10 @@ test('a missing dependency is NO-TOOL, even when the step reached a summary', ()
     'NO-TOOL',
   )
   // A broken import of a repository path is still a failure of the code under test.
-  assert.equal(classify({ exitCode: 1, output: 'Cannot find module ./fixture\n1..3\n# tests 3\n' }), 'FAIL')
+  assert.equal(
+    classify({ exitCode: 1, output: 'Cannot find module ./fixture\n1..3\n# tests 3\n' }),
+    'FAIL',
+  )
 })
 
 test('the table counts the states apart', () => {
@@ -247,7 +253,10 @@ test('a member named positionally selects that member, and nothing else', () => 
   // because a bare argument was ignored and the full group ran instead.
   assert.deepEqual(selectSteps(['check:parses']), ['check:parses'])
   assert.deepEqual(selectSteps(['--group', 'members', 'check:parses']), ['check:parses'])
-  assert.deepEqual(selectSteps(['--only', 'check:gate-map,check:parses']), ['check:gate-map', 'check:parses'])
+  assert.deepEqual(selectSteps(['--only', 'check:gate-map,check:parses']), [
+    'check:gate-map',
+    'check:parses',
+  ])
   assert.deepEqual(selectSteps([]), MEMBERS)
 })
 

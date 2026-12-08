@@ -439,7 +439,7 @@ export function DeliberatePracticeStudio() {
             }`}
           >
             <Crosshair className="h-4 w-4" />
-            Micro-Skill Drills ({activeDrills.length})
+            {t('s4m.deliberatepractice.microSkillDrills')} ({activeDrills.length})
           </button>
           <button
             type="button"
@@ -476,7 +476,7 @@ export function DeliberatePracticeStudio() {
             }`}
           >
             <Brain className="h-4 w-4" />
-            FSRS Micro-Repair Deck ({exportedCards.length})
+            {t('s4m.deliberatepractice.microRepairDeck')} ({exportedCards.length})
           </button>
         </div>
 
@@ -496,7 +496,9 @@ export function DeliberatePracticeStudio() {
                     </span>
                   </p>
                 </div>
-                <Badge tone="cyan">Target: {suite.targetMasteryGoal.slice(0, 32)}…</Badge>
+                <Badge tone="cyan">
+                  {t('s4m.deliberatepractice.target')} {suite.targetMasteryGoal.slice(0, 32)}…
+                </Badge>
               </div>
 
               <div className="space-y-4">
@@ -509,7 +511,9 @@ export function DeliberatePracticeStudio() {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-strong text-sm">{drill.title}</span>
-                          <Badge tone="accent">Deficit: {drill.targetedDeficit}</Badge>
+                          <Badge tone="accent">
+                            {t('s4m.deliberatepractice.deficit')} {drill.targetedDeficit}
+                          </Badge>
                         </div>
                         {isAnswered && (
                           <Badge tone={answer.isCorrect ? 'success' : 'danger'}>
@@ -610,7 +614,9 @@ export function DeliberatePracticeStudio() {
                   </h3>
                   <p className="text-xs text-secondary">{t('s4m.deliberatepractice.08')}</p>
                 </div>
-                <Badge tone="warning">Checkpoints: {suite.impasseCheckpoints.length}</Badge>
+                <Badge tone="warning">
+                  {t('s4m.deliberatepractice.checkpoints')} {suite.impasseCheckpoints.length}
+                </Badge>
               </div>
 
               <div className="space-y-5">

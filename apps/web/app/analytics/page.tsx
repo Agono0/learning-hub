@@ -574,7 +574,11 @@ export default function AnalyticsPage() {
         )}
         {d?.focusLeakTrend.slice(-3).map((l) => (
           <p key={l.date} className="text-xs text-tertiary">
-            {t('s4.el.analytics.leaks.row', { date: l.date, leaks: l.leaks ?? 0, sessions: l.sessions ?? 0 })}
+            {t('s4.el.analytics.leaks.row', {
+              date: l.date,
+              leaks: l.leaks ?? 0,
+              sessions: l.sessions ?? 0,
+            })}
             {l.avgPerSession != null
               ? ` ${t('s4.el.analytics.leaks.rowAvg', { avg: l.avgPerSession })}`
               : ''}

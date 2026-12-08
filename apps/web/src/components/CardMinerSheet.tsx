@@ -65,7 +65,7 @@ export function CardMinerSheet({
   const mine = useMutation({
     // A refused AI request (plan limit) is shown as its own named state below, not as a toast.
     onError: (err) => {
-      if (!planLimitRefusal(err)) reportWriteFailure(err, 'your mined cards')
+      if (!planLimitRefusal(err)) reportWriteFailure(err, 'failure.what.minedCards')
     },
     mutationFn: (mode: 'ai' | 'manual') =>
       apiSend<{ ok: boolean; usedAI: boolean; needsSetup?: boolean; drafts: Draft[] }>(
@@ -75,7 +75,7 @@ export function CardMinerSheet({
       ),
   })
   const save = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your mined cards'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.minedCards'),
     mutationFn: async (drafts: Draft[]) => {
       let saved = 0
       for (const d of drafts) {

@@ -50,7 +50,10 @@ describe('CloseDaySheet', () => {
   it('says there is no adherence figure for a day nobody planned, rather than 0%', () => {
     const out = html(React.createElement(CloseDaySheet, { items: [] }))
     expect(out).toContain(en.t('planner.day.closeNoPlan'))
-    expect(out).not.toContain('0%')
+    // The badge is the figure. Asserting on the text "0%" instead made this fail on markup that has
+    // nothing to do with adherence: the glass panel's own style carries `background-size:100% 100%`,
+    // which contains "0%" and always has.
+    expect(out).not.toContain('data-testid="close-day-percent"')
   })
 
   it('names how many times the flagged item has been carried, not how many items are flagged', () => {
@@ -77,7 +80,12 @@ describe('CloseDaySheet', () => {
         }),
       ),
     )
-    expect(out).toContain(ar.t('planner.day.closeFlagged', { count: 3 }))
+    // The page formats numerals in the reader's system, so the count renders as ٣ while the catalog
+    // keeps the placeholder. Compare the words, and compare the number by value rather than by
+    // glyph, so this asserts the plural resolved instead of which digits the reader prefers.
+    const latin = (text: string) =>
+      text.replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    expect(latin(out)).toContain(latin(ar.t('planner.day.closeFlagged', { count: 3 })))
   })
 
   it('offers the carry and replan actions, and says nothing is open when nothing is', () => {

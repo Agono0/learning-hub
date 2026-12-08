@@ -30,6 +30,9 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const body = await readCourseJson(req, createSchema, 'courses.staff')
   const actor = await courseActor(req, 'courses.staff')
+  // A capability question, and it stays one (#7580). A question bank belongs to a workspace, not to
+  // a course: there is no course in this request to name, so `isCourseStaff` has nothing to answer
+  // about. The capability is the right gate here; where a course IS named, the course is.
   if (actor.role === 'learner') {
     throw new ApiError(403, 'Course staff only', undefined, 'staff_only')
   }

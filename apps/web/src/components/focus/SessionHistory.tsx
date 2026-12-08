@@ -26,6 +26,7 @@ import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
 import { currentNumerals } from '@/lib/format'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 type Row = FocusSessionRecord & { deletedAt?: string | null }
 
@@ -79,7 +80,7 @@ export function SessionHistory({ locale }: { locale: string }) {
       await apiSend(`/api/sessions/${id}`, 'DELETE')
     } catch (err) {
       // A delete that did not land leaves the session in the list; say so.
-      reportWriteFailure(err, 'that session delete')
+      reportWriteFailure(err, 'failure.what.sessionDelete')
       return
     }
     await load()
@@ -94,7 +95,7 @@ export function SessionHistory({ locale }: { locale: string }) {
       counted = await apiSend<{ count?: number }>(`/api/sessions?from=${from}&to=${to}`, 'DELETE')
     } catch (err) {
       // A failed delete is not an empty range: saying "nothing there" would be wrong.
-      reportWriteFailure(err, 'that range delete')
+      reportWriteFailure(err, 'failure.what.rangeDelete')
       return
     }
     const count = counted?.count ?? 0
@@ -205,7 +206,7 @@ export function SessionHistory({ locale }: { locale: string }) {
       <div className="mt-3 flex flex-wrap items-end gap-2 text-xs">
         <label className="flex flex-col">
           {t('focus.history.from')}
-          <input
+          <TemporalInput
             type="date"
             value={from}
             onChange={(e) => setFrom(e.target.value)}
@@ -214,7 +215,7 @@ export function SessionHistory({ locale }: { locale: string }) {
         </label>
         <label className="flex flex-col">
           {t('focus.history.to')}
-          <input
+          <TemporalInput
             type="date"
             value={to}
             onChange={(e) => setTo(e.target.value)}

@@ -728,9 +728,9 @@ export function DesirableDifficultyStudio({
                 <p className="text-11 text-tertiary mt-1">
                   {t('s4m.desirabledifficulty.33')} <em>{t('s4m.desirabledifficulty.34')}</em>{' '}
                   {t('s4m.desirabledifficulty.35')} <em>{t('s4m.desirabledifficulty.36')}</em>{' '}
-                  remains durable. This decay creates the{' '}
-                  <strong>{t('s4m.desirabledifficulty.37')}</strong> opportunity for high-yield
-                  retrieval practice!
+                  {t('s4m.desirabledifficulty.remainsDurable')}{' '}
+                  <strong>{t('s4m.desirabledifficulty.37')}</strong>{' '}
+                  {t('s4m.desirabledifficulty.opportunity')}
                 </p>
               </div>
             </Panel>
@@ -1056,7 +1056,8 @@ export function DesirableDifficultyStudio({
                           Tier {card.metadata.tier.replace('_', ' ').toUpperCase()}
                         </Badge>
                         <span className="font-mono text-xs font-bold text-status-success-text dark:text-status-success-text">
-                          Initial S: {card.suggestedInitialStability}d
+                          {t('s4m.desirabledifficulty.initialStability')}{' '}
+                          {card.suggestedInitialStability}d
                         </span>
                       </div>
 

@@ -125,42 +125,44 @@ export function setPassMark(
   const title =
     db.select({ title: courses.title }).from(courses).where(eq(courses.id, courseId)).all()[0]
       ?.title ?? null
-  db.$client.transaction(() => {
-    if (mark === null) {
-      db.delete(coursePassMarks).where(eq(coursePassMarks.courseId, courseId)).run()
-    } else {
-      db.insert(coursePassMarks)
-        .values({ courseId, passMark: mark, updatedAt: now, updatedBy: actor.id })
-        .onConflictDoUpdate({
-          target: coursePassMarks.courseId,
-          set: { passMark: mark, updatedAt: now, updatedBy: actor.id },
+  db.$client
+    .transaction(() => {
+      if (mark === null) {
+        db.delete(coursePassMarks).where(eq(coursePassMarks.courseId, courseId)).run()
+      } else {
+        db.insert(coursePassMarks)
+          .values({ courseId, passMark: mark, updatedAt: now, updatedBy: actor.id })
+          .onConflictDoUpdate({
+            target: coursePassMarks.courseId,
+            set: { passMark: mark, updatedAt: now, updatedBy: actor.id },
+          })
+          .run()
+      }
+      db.insert(coursePassMarkAudit)
+        .values({
+          courseId,
+          beforeMark: view.effective,
+          afterMark: next,
+          at: now,
+          actorId: actor.id,
+          certificatesBelow: below,
         })
         .run()
-    }
-    db.insert(coursePassMarkAudit)
-      .values({
-        courseId,
-        beforeMark: view.effective,
-        afterMark: next,
-        at: now,
-        actorId: actor.id,
-        certificatesBelow: below,
+      // The mark decides who passed, and it belongs to the course rather than to a workspace, so the
+      // chain row is keyed to the course. Both marks are on it: the question a dispute asks is what
+      // the mark was before, not only what it is now.
+      appendAuditEvent(db, {
+        scope: 'content',
+        scopeKey: String(courseId),
+        workspaceId: null,
+        actor: actor.id,
+        action: 'course.pass_mark.changed',
+        target: String(courseId),
+        targetTitle: title,
+        oldValue: { passMark: view.effective },
+        newValue: { passMark: next, certificatesBelow: below, certificatesIssued: certs.length },
       })
-      .run()
-    // The mark decides who passed, and it belongs to the course rather than to a workspace, so the
-    // chain row is keyed to the course. Both marks are on it: the question a dispute asks is what
-    // the mark was before, not only what it is now.
-    appendAuditEvent(db, {
-      scope: 'content',
-      scopeKey: String(courseId),
-      workspaceId: null,
-      actor: actor.id,
-      action: 'course.pass_mark.changed',
-      target: String(courseId),
-      targetTitle: title,
-      oldValue: { passMark: view.effective },
-      newValue: { passMark: next, certificatesBelow: below, certificatesIssued: certs.length },
     })
-  }).immediate()
+    .immediate()
   return { ok: true, value: { effective: next, certificatesBelow: below, issued: certs.length } }
 }

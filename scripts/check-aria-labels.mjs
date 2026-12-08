@@ -197,7 +197,7 @@ function labelCarryingComponents(files) {
 }
 
 /** The static copy inside a template literal or a `+` join, or null when the expression is neither. */
-function staticCopy(node, source) {
+function staticCopy(node, _source) {
   if (ts.isTemplateExpression(node)) {
     return [node.head.text, ...node.templateSpans.map((span) => span.literal.text)].join(' ').trim()
   }

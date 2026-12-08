@@ -52,10 +52,6 @@
     "reason": "possession-credential"
   },
   {
-    "route": "forms/draft",
-    "reason": "possession-credential"
-  },
-  {
     "route": "forms/submission/[token]/deletion-request",
     "reason": "possession-credential"
   },

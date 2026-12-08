@@ -208,7 +208,7 @@ export const SURFACE_NOTES = {
   },
   'reading.sample': {
     purpose: 'static',
-    note: 'The reading-text sample. It is text under the reader\'s own typesetting; any entrance would move the thing the settings are being judged on.',
+    note: "The reading-text sample. It is text under the reader's own typesetting; any entrance would move the thing the settings are being judged on.",
   },
   'access.header': {
     purpose: 'explain hierarchy',

@@ -54,7 +54,7 @@ const isLaneCatalogFile = (f) => f === LANE_CATALOGS || f.startsWith(LANE_CATALO
 const TEXT = /\.(ts|tsx|js|jsx|mjs|cjs|json|md|mdx|yml|yaml|html|css|sh)$/
 const SRC = /\.(ts|tsx|js|jsx|mjs|cjs)$/
 const CORPUS_NOTE =
-  'apps, packages, scripts, without the lane files and without apps/web/src/ui/lane-catalogs (a lane\'s own generated subsets restate its keys, so they are not evidence that a component asks for them)'
+  "apps, packages, scripts, without the lane files and without apps/web/src/ui/lane-catalogs (a lane's own generated subsets restate its keys, so they are not evidence that a component asks for them)"
 const asJson = process.argv.includes('--json')
 const onlyDead = process.argv.includes('--dead')
 
@@ -200,7 +200,9 @@ const deadManifests = surfaces
   .map((s) => s.manifest)
 
 if (asJson) {
-  console.log(JSON.stringify({ corpus: CORPUS_NOTE, lanes, surfaces, deadLanes, deadManifests }, null, 2))
+  console.log(
+    JSON.stringify({ corpus: CORPUS_NOTE, lanes, surfaces, deadLanes, deadManifests }, null, 2),
+  )
 } else if (onlyDead) {
   for (const l of deadLanes) console.log(`lane ${l}`)
   for (const m of deadManifests) console.log(`manifest ${m}`)

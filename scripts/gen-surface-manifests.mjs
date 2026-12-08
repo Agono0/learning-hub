@@ -52,7 +52,11 @@ async function loadCatalog(specifier) {
     return await import(specifier)
   } catch (error) {
     const code = error?.code
-    const unresolvable = ['ERR_MODULE_NOT_FOUND', 'ERR_UNSUPPORTED_DIR_IMPORT', 'ERR_UNKNOWN_FILE_EXTENSION']
+    const unresolvable = [
+      'ERR_MODULE_NOT_FOUND',
+      'ERR_UNSUPPORTED_DIR_IMPORT',
+      'ERR_UNKNOWN_FILE_EXTENSION',
+    ]
     if (!unresolvable.includes(code)) throw error
     console.error(`${COMMAND}: could not start - ${error.message}`)
     console.error(`  run it through tsx:  npm run ${COMMAND}`)
@@ -133,10 +137,9 @@ const registrationCoverage = resolveSurfaceRegistrations({
   aliases: [join(WEB, 'src')],
 })
 for (const [dir, result] of registrationCoverage) {
-  console.log(
-    `registration coverage ${relative(WEB, dir)}: ${result.lanes.size} reachable lane(s)`,
-  )
-  for (const fallback of result.fallbacks) console.log(`FALLBACK ${relative(WEB, dir)}: ${fallback}`)
+  console.log(`registration coverage ${relative(WEB, dir)}: ${result.lanes.size} reachable lane(s)`)
+  for (const fallback of result.fallbacks)
+    console.log(`FALLBACK ${relative(WEB, dir)}: ${fallback}`)
 }
 
 const calledBySurface = new Map(manifests.map((file) => [dirname(file), new Set()]))

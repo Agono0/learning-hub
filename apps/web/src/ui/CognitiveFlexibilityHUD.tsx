@@ -47,47 +47,69 @@ export interface CognitiveFlexibilityHUDProps {
   onSelectLens?: (lens: PerspectiveLens) => void
 }
 
+/**
+ * The hat and lens words as keys the surface generator can see: it resolves a
+ * literal map bound to a name containing `KEY`, and it cannot resolve
+ * `t(config.label)`. The config objects keep the icon and the colours.
+ */
+const HAT_LABEL_KEYS: Record<ThinkingHatType, string> = {
+  white_hat: 's54.flexibility.hat-white',
+  red_hat: 's54.flexibility.hat-red',
+  black_hat: 's54.flexibility.hat-black',
+  yellow_hat: 's54.flexibility.hat-yellow',
+  green_hat: 's54.flexibility.hat-green',
+  blue_hat: 's54.flexibility.hat-blue',
+}
+
+const LENS_LABEL_KEYS: Record<PerspectiveLens, string> = {
+  mechanistic_technical: 's54.flexibility.lens-mechanistic',
+  socio_economic: 's54.flexibility.lens-socio-economic',
+  ecological_systemic: 's54.flexibility.lens-ecological',
+  teleological_ethical: 's54.flexibility.lens-ethical',
+}
+
+const LENS_DESC_KEYS: Record<PerspectiveLens, string> = {
+  mechanistic_technical: 's54.flexibility.lens-mechanistic-desc',
+  socio_economic: 's54.flexibility.lens-socio-economic-desc',
+  ecological_systemic: 's54.flexibility.lens-ecological-desc',
+  teleological_ethical: 's54.flexibility.lens-ethical-desc',
+}
+
 const HAT_CONFIG: Record<
   ThinkingHatType,
-  { label: string; icon: React.ElementType; color: string; bg: string; border: string }
+  { icon: React.ElementType; color: string; bg: string; border: string }
 > = {
   white_hat: {
-    label: 's54.flexibility.hat-white',
     icon: HelpCircle,
     color: 'text-neutral-900 dark:text-slate-100',
     bg: 'bg-neutral-200/50 dark:bg-slate-700/50',
     border: 'border-slate-500/40',
   },
   red_hat: {
-    label: 's54.flexibility.hat-red',
     icon: Flame,
     color: 'text-danger-text',
     bg: 'bg-rose-50 dark:bg-rose-950/40',
     border: 'border-rose-500/40',
   },
   black_hat: {
-    label: 's54.flexibility.hat-black',
     icon: ShieldAlert,
     color: 'text-status-warning-text',
     bg: 'bg-amber-50 dark:bg-amber-950/40',
     border: 'border-amber-500/40',
   },
   yellow_hat: {
-    label: 's54.flexibility.hat-yellow',
     icon: Sparkles,
     color: 'text-yellow-700 dark:text-yellow-400',
     bg: 'bg-yellow-50 dark:bg-yellow-950/40',
     border: 'border-yellow-500/40',
   },
   green_hat: {
-    label: 's54.flexibility.hat-green',
     icon: Lightbulb,
     color: 'text-status-success-text',
     bg: 'bg-emerald-50 dark:bg-emerald-950/40',
     border: 'border-emerald-500/40',
   },
   blue_hat: {
-    label: 's54.flexibility.hat-blue',
     icon: Compass,
     color: 'text-status-info-text',
     bg: 'bg-sky-50 dark:bg-sky-950/40',
@@ -95,29 +117,18 @@ const HAT_CONFIG: Record<
   },
 }
 
-const LENS_CONFIG: Record<
-  PerspectiveLens,
-  { label: string; icon: React.ElementType; desc: string }
-> = {
+const LENS_CONFIG: Record<PerspectiveLens, { icon: React.ElementType }> = {
   mechanistic_technical: {
-    label: 's54.flexibility.lens-mechanistic',
     icon: Cpu,
-    desc: 's54.flexibility.lens-mechanistic-desc',
   },
   socio_economic: {
-    label: 's54.flexibility.lens-socio-economic',
     icon: Scale,
-    desc: 's54.flexibility.lens-socio-economic-desc',
   },
   ecological_systemic: {
-    label: 's54.flexibility.lens-ecological',
     icon: Globe,
-    desc: 's54.flexibility.lens-ecological-desc',
   },
   teleological_ethical: {
-    label: 's54.flexibility.lens-ethical',
     icon: Eye,
-    desc: 's54.flexibility.lens-ethical-desc',
   },
 }
 
@@ -249,7 +260,7 @@ export function CognitiveFlexibilityHUD({
                 <span
                   className={`text-xs font-medium truncate ${isSelected ? config.color : 'text-secondary'}`}
                 >
-                  {t(config.label).split(':')[0]}
+                  {t(HAT_LABEL_KEYS[hat]).split(':')[0]}
                 </span>
               </button>
             )
@@ -291,10 +302,12 @@ export function CognitiveFlexibilityHUD({
                   <span
                     className={`text-xs font-bold ${isSelected ? 'text-status-info-text' : 'text-neutral-900 dark:text-slate-200'}`}
                   >
-                    {t(config.label)}
+                    {t(LENS_LABEL_KEYS[lens])}
                   </span>
                 </div>
-                <span className="text-10 leading-tight text-faint truncate">{t(config.desc)}</span>
+                <span className="text-10 leading-tight text-faint truncate">
+                  {t(LENS_DESC_KEYS[lens])}
+                </span>
               </button>
             )
           })}

@@ -12,24 +12,20 @@ import { db } from '@learning-hub/db/client'
 import { listSettledGradeLogs } from '@learning-hub/db/repos/arena'
 import { cards } from '@learning-hub/db/schema/01-content'
 import { ARENA_GRADE_LOG_WINDOW, buildCardTimeline } from '@learning-hub/core/arena/card-timeline'
+import { cardFormatLabel, cardFrontText } from '@learning-hub/core/cards-text'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { worldUserId } from '@/server/handlers/world/owner'
 import { requireCardReachable } from '@/server/deck-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
-function frontOf(content: unknown): string {
-  let text = ''
-  if (typeof content === 'string') text = content
-  else if (content && typeof content === 'object') {
-    const c = content as Record<string, unknown>
-    const inner = Object.values(c).find((v) => v && typeof v === 'object') as
-      Record<string, unknown> | undefined
-    const src = inner ?? c
-    text = String(src.front ?? src.text ?? src.prompt ?? src.question ?? '')
-  }
-  text = text.replace(/\s+/g, ' ').trim()
-  return text.length > 200 ? `${text.slice(0, 199)}…` : text
+const FRONT_MAX = 200
+
+function frontOf(content: unknown, type: string): string {
+  // A card whose front is a picture still says what it is (#7694).
+  const text = cardFrontText(content) ?? cardFormatLabel(type)
+  return text.length > FRONT_MAX ? `${text.slice(0, FRONT_MAX - 1)}…` : text
 }
 
 export const GET = withRoute(async (req: Request) => {
@@ -42,13 +38,18 @@ export const GET = withRoute(async (req: Request) => {
   // are never read.
   requireCardReachable(principal, id)
 
-  const timeline = buildCardTimeline(listSettledGradeLogs({ limit: ARENA_GRADE_LOG_WINDOW }), id)
+  // The grades are the caller's own runs (#7720): the card check above says the card is reachable,
+  // and this says whose history of it is read.
+  const timeline = buildCardTimeline(
+    listSettledGradeLogs({ userId: worldUserId(principal), limit: ARENA_GRADE_LOG_WINDOW }),
+    id,
+  )
   if (timeline.attempts.length === 0) throw new ApiError(404, 'card has no arena history')
 
   const row = (await db.select().from(cards).where(eq(cards.id, id)).limit(1))[0]
   return Response.json({
     ...timeline,
-    front: row ? frontOf(row.content) : '(card removed)',
+    front: row ? frontOf(row.content, row.type) : '(card removed)',
     format: row?.type ?? null,
   })
 })

@@ -28,8 +28,7 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-audit-scope-')
 const WS = 'ws-chain'
 const LEARNER = 'principal-learner'
 
-const rows = () =>
-  getDb().select().from(workspaceAuditLog).orderBy(workspaceAuditLog.id).all()
+const rows = () => getDb().select().from(workspaceAuditLog).orderBy(workspaceAuditLog.id).all()
 
 beforeAll(async () => {
   await initDb(process.env.LEARNING_HUB_DB!)

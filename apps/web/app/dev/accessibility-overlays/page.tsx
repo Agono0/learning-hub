@@ -8,9 +8,8 @@ import { notFound } from 'next/navigation'
  */
 export default async function AccessibilityOverlaysPage() {
   if (process.env.NODE_ENV === 'development') {
-    const { OverlayAccessibilityFixture } = await import(
-      '@/components/accessibility/OverlayAccessibilityFixture'
-    )
+    const { OverlayAccessibilityFixture } =
+      await import('@/components/accessibility/OverlayAccessibilityFixture')
     return <OverlayAccessibilityFixture />
   }
   notFound()

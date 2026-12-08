@@ -160,7 +160,9 @@ export default function CapacityPage() {
               <div className="text-2xl font-bold text-strong">{data.measurements.length}</div>
             </div>
             <div className="rounded-2xl border border-neutral-200 p-4 dark:border-(--hub-border)">
-              <div className="text-xs text-tertiary">{t('diagnostics.capacity.growing', { percent: 20 })}</div>
+              <div className="text-xs text-tertiary">
+                {t('diagnostics.capacity.growing', { percent: 20 })}
+              </div>
               <div className="text-2xl font-bold text-strong">{data.flags.length}</div>
             </div>
             <div className="rounded-2xl border border-neutral-200 p-4 dark:border-(--hub-border)">

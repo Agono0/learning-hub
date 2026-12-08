@@ -34,6 +34,7 @@ const MAX_EPUB_BASE64 = 50 * 1024 * 1024
 /** Reader cap: the base64 payload above plus the JSON wrapper and the title around it. */
 const MAX_INGEST_BODY_BYTES = MAX_EPUB_BASE64 + 64 * 1024
 import { codedHtmlLimit } from '../_codes-html'
+import { safeMessage } from '../../errors'
 
 const ingestSchema = z.discriminatedUnion('mode', [
   z.object({
@@ -155,7 +156,7 @@ export const POST = withRoute(async (req: Request) => {
       return Response.json(
         {
           ok: false,
-          error: `Network error fetching URL: ${err instanceof Error ? err.message : 'failed'}`,
+          error: `Network error fetching URL: ${err instanceof Error ? safeMessage(err) : 'failed'}`,
           code: 'fetch_failed',
         },
         { status: 502 },

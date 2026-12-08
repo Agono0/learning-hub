@@ -36,9 +36,7 @@ export function PlatformDirectionPanel() {
 
   const copy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(
-        directionSummary(t('c6.direction.summary.title'), lines),
-      )
+      await navigator.clipboard.writeText(directionSummary(t('c6.direction.summary.title'), lines))
       setCopied('copied')
     } catch {
       setCopied('failed')
@@ -112,9 +110,7 @@ export function PlatformDirectionPanel() {
         ))}
       </dl>
 
-      {copied === 'copied' ? (
-        <Callout tone="success">{t('c6.direction.copied')}</Callout>
-      ) : null}
+      {copied === 'copied' ? <Callout tone="success">{t('c6.direction.copied')}</Callout> : null}
       {copied === 'failed' ? (
         <Callout tone="warning">{t('c6.direction.copyFailed')}</Callout>
       ) : null}

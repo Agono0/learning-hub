@@ -81,7 +81,7 @@ export function WorkloadStudio() {
 
   // Balance reviews mutation
   const balanceMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your workload plan'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.workloadPlan'),
     mutationFn: () =>
       apiSend<WorkloadResponse>('/api/workload', 'POST', {
         action: 'balance',
@@ -105,7 +105,7 @@ export function WorkloadStudio() {
 
   // Backlog catch-up mutation
   const catchUpMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your workload plan'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.workloadPlan'),
     mutationFn: () =>
       apiSend<WorkloadResponse>('/api/workload', 'POST', {
         action: 'catch_up',
@@ -284,6 +284,15 @@ export function WorkloadStudio() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 max-w-full">
+              {/* A deck list that never answered drew a filter with only "All decks" in it, which
+                  reads as "you have one deck" instead of a read that did not land. */}
+              {decksQ.isError ? (
+                <LoadFailure
+                  error={decksQ.error}
+                  what="failure.what.decks"
+                  onRetry={() => void decksQ.refetch()}
+                />
+              ) : null}
               {/* Deck Filter */}
               <select
                 aria-label={t('s4m.workload.01')}

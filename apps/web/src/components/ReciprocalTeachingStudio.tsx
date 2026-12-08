@@ -46,6 +46,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import '@/ui/lane-catalogs/subsets/src-components--s4-ar-studios'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MathText } from '@/ui/MathText'
 
@@ -93,9 +94,9 @@ export function ReciprocalTeachingStudio() {
   }, [dialogueTurns, currentPassage])
 
   // Handle Passage Switch
-    // Resolve before moving state: a picker only offers ids from this list, but a stale or
-    // hand-edited one must not leave the selection naming one item while the panel shows the
-    // first. An id that names nothing leaves the selection where it was.
+  // Resolve before moving state: a picker only offers ids from this list, but a stale or
+  // hand-edited one must not leave the selection naming one item while the panel shows the
+  // first. An id that names nothing leaves the selection where it was.
   const handlePassageChange = (newPassageId: string) => {
     const newPassage = passages.find((p) => p.id === newPassageId)
     if (!newPassage) return
@@ -308,8 +309,11 @@ export function ReciprocalTeachingStudio() {
                 <div>
                   <h3 className="text-base font-semibold text-strong">{currentPassage.title}</h3>
                   <p className="text-xs text-secondary capitalize">
-                    Discipline: {currentPassage.discipline.replace('_', ' ')} • Difficulty:{' '}
-                    {currentPassage.difficulty} • {currentPassage.wordCount} words
+                    {t('s4m.reciprocal.passage.meta', {
+                      discipline: currentPassage.discipline.replace('_', ' '),
+                      difficulty: currentPassage.difficulty,
+                      count: currentPassage.wordCount,
+                    })}
                   </p>
                 </div>
 
@@ -393,7 +397,9 @@ export function ReciprocalTeachingStudio() {
                           <span className={meta.color}>{meta.icon}</span>
                           <span className="text-xs font-semibold text-strong">{meta.title}</span>
                         </div>
-                        {isSelected && <Badge tone="accent">Active</Badge>}
+                        {isSelected && (
+                          <Badge tone="accent">{t('s4m.reciprocal.badge.active')}</Badge>
+                        )}
                       </div>
                       <p className="text-11 text-secondary mt-1.5 leading-snug">{meta.mission}</p>
                     </button>
@@ -433,7 +439,7 @@ export function ReciprocalTeachingStudio() {
                         {stem.role}
                       </Badge>
                       <Badge tone="accent" className="uppercase">
-                        Target: {stem.icapTarget}
+                        {t('s4m.reciprocal.stem.target', { target: stem.icapTarget })}
                       </Badge>
                     </div>
                     <p className="text-xs font-medium text-strong leading-snug">"{stem.stem}"</p>
@@ -474,14 +480,16 @@ export function ReciprocalTeachingStudio() {
                   className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-2"
                 >
                   <div className="text-xs font-semibold text-danger-text dark:text-danger-text">
-                    Misconception: "{m.misconception}"
+                    {t('s4m.reciprocal.misc.misconception', { text: m.misconception })}
                   </div>
                   <div className="text-xs text-secondary">
-                    <span className="font-medium text-strong">Clarification: </span>
+                    <span className="font-medium text-strong">
+                      {t('s4m.reciprocal.misc.clarification')}
+                    </span>
                     {m.clarification}
                   </div>
                   <div className="text-11 text-status-success-text dark:text-status-success-text">
-                    <span className="font-medium">Evidence: </span>
+                    <span className="font-medium">{t('s4m.reciprocal.misc.evidence')}</span>
                     {m.evidence}
                   </div>
                   <Button
@@ -489,7 +497,11 @@ export function ReciprocalTeachingStudio() {
                     className="w-full text-xs text-(--hub-primary,#2563eb) py-1"
                     onClick={() => {
                       setInputText(
-                        `Regarding the misconception that "${m.misconception}", the text clarifies that ${m.clarification} because ${m.evidence}.`,
+                        t('s4m.reciprocal.misc.draft', {
+                          text: m.misconception,
+                          clarification: m.clarification,
+                          evidence: m.evidence,
+                        }),
                       )
                       setSelectedMisconceptionId(m.id)
                       setCurrentRole('clarifier')
@@ -563,10 +575,10 @@ export function ReciprocalTeachingStudio() {
                           }
                           className="uppercase font-mono text-10"
                         >
-                          ICAP: {turn.icapLevel}
+                          {t('s4m.reciprocal.turn.icap', { level: turn.icapLevel })}
                         </Badge>
                         <span className="text-10 text-secondary">
-                          Score: {turn.elaborationScore}
+                          {t('s4m.reciprocal.turn.score', { score: turn.elaborationScore })}
                         </span>
                       </div>
                     </div>

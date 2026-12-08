@@ -197,7 +197,16 @@ export function createTranslator(
       const isolateValues = options?.isolate ?? directionFor(resolved) === 'rtl'
       if (hasMessageBlock(template))
         return keepOrder(
-          formatMessage(template, params, resolved, numerals, key, write, isolateValues, numberOptions),
+          formatMessage(
+            template,
+            params,
+            resolved,
+            numerals,
+            key,
+            write,
+            isolateValues,
+            numberOptions,
+          ),
         )
       // A number with its sign, percent sign or ratio is one isolated run, so the mark stays on it.
       const folded = isolateValues
@@ -249,25 +258,4 @@ export function formatPercent(
   return directionFor(locale) === 'rtl' && resolveNumberingSystem(locale, numerals) === 'latn'
     ? isolate(formatted)
     : formatted
-}
-
-/**
- * Formats a byte count as a size in megabytes with one decimal (TZN-005 rule 3).
- *
- * Megabytes are the unit the spec fixes, so a file of a few kilobytes reads as 0.0 MB rather than
- * switching units under the reader and making two files in one list incomparable. `MB` itself is an
- * abbreviation rather than a word, so it is not translated.
- */
-export function formatFileSize(
-  bytes: number,
-  locale: string,
-  numerals?: NumeralPreference | string | null,
-): string {
-  const megabytes = (Number.isFinite(bytes) ? Math.max(0, bytes) : 0) / (1024 * 1024)
-  return `${formatNumber(
-    megabytes,
-    locale,
-    { minimumFractionDigits: 1, maximumFractionDigits: 1 },
-    numerals,
-  )} MB`
 }

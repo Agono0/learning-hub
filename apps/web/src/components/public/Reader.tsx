@@ -27,7 +27,7 @@ import { safeBookmarkUrl, bookmarkHost } from '@learning-hub/core/blocks/bookmar
 import { resolveEmbed } from '@learning-hub/core/blocks/embeds'
 import { cleanTabLabel } from '@learning-hub/core/blocks/tabs'
 import { normalizeRatios } from '@learning-hub/core/blocks/columns'
-import { formatFileSize } from '@learning-hub/core/blocks/media'
+import { formatSize } from '@learning-hub/core/i18n/format-options'
 import {
   WIDGET_KIND,
   messageFor,
@@ -402,7 +402,7 @@ export function ReaderBlocks({
               <span className="min-w-0 flex-1 truncate">{name || src.split('/').pop()}</span>
               {typeof block.props.size === 'number' ? (
                 <bdi dir="ltr" className="text-xs opacity-70">
-                  {formatFileSize(block.props.size)}
+                  {formatSize(block.props.size, locale)}
                 </bdi>
               ) : null}
             </a>

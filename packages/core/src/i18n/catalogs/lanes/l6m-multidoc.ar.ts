@@ -29,7 +29,7 @@ export const ar: Record<string, string> = {
   'l6m.split.pairs': 'أزواج حفظتها',
   'l6m.split.reopen': 'افتح مرة أخرى',
   'l6m.tabs.title': 'المستندات المفتوحة',
-  'l6m.tabs.intro': 'حتى {limit} مستندًا. عند الحد يفسح الأقدم مكانًا.',
+  'l6m.tabs.intro': 'حتى {limit, plural, zero {صفر مستندات} one {مستند واحد} two {مستندين} few {# مستندات} many {# مستندًا} other {# مستند}}. عند الحد يفسح الأقدم مكانًا.',
   'l6m.tabs.open': 'افتح مستندًا',
   'l6m.tabs.pick': 'اختر مستندًا',
   'l6m.tabs.empty': 'لا مستندات مفتوحة.',

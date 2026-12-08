@@ -194,11 +194,14 @@ export function staticSpecifier(argument) {
  * returning one of those.
  */
 export function factoryIsStub(factory) {
-  const text = String(factory ?? '').replace(/\s+/g, ' ').trim()
+  const text = String(factory ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
   if (!text) return false
   if (/^(?:async )?\(\s*\)\s*=>\s*(?:null|undefined)\s*$/.test(text)) return true
   if (/^(?:async )?\(\s*\)\s*=>\s*\(?\s*\{\s*\}\s*\)?\s*$/.test(text)) return true
-  if (/^(?:async )?\(\s*\)\s*=>\s*\{\s*return\s+(?:null|undefined|\{\})\s*;?\s*\}\s*$/.test(text)) return true
+  if (/^(?:async )?\(\s*\)\s*=>\s*\{\s*return\s+(?:null|undefined|\{\})\s*;?\s*\}\s*$/.test(text))
+    return true
   if (/^(?:async )?\(\s*\)\s*=>\s*\(\s*(?:null|undefined|\{\s*\})\s*\)\s*$/.test(text)) return true
   // an object factory whose export is a stub, or a literal null
   if (/(?::|,)\s*\(\s*\)\s*=>\s*(?:null|undefined)\b/.test(text)) return true
@@ -294,7 +297,10 @@ function readBaseline() {
   if (!existsSync(BASELINE)) return requireBaseline(BASELINE, 'baseline')
   try {
     const parsed = JSON.parse(readFileSync(BASELINE, 'utf8'))
-    return { note: parsed.note ?? NOTE, entries: Array.isArray(parsed.entries) ? parsed.entries : [] }
+    return {
+      note: parsed.note ?? NOTE,
+      entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+    }
   } catch {
     return { note: NOTE, entries: [] }
   }
@@ -325,7 +331,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const unreasoned = baseline.entries.filter((entry) => !String(entry.why ?? '').trim())
   const missingFiles = baseline.entries.filter(
     (entry) =>
-      entry.key.includes('/') && !entry.key.startsWith('dynamic|') && !existsSync(join(root, entry.key)),
+      entry.key.includes('/') &&
+      !entry.key.startsWith('dynamic|') &&
+      !existsSync(join(root, entry.key)),
   )
 
   let failed = false
@@ -367,7 +375,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
  */
 function requireBaseline(file, what) {
   if (!existsSync(file)) {
-    console.error(`check-component-mocks: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    console.error(
+      `check-component-mocks: no ${what} at ${file} - refusing to report "no findings" against nothing`,
+    )
     process.exit(1)
   }
   return JSON.parse(readFileSync(file, 'utf8'))

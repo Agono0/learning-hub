@@ -23,7 +23,9 @@ import {
   undoDeleteExamAttempts,
 } from '@learning-hub/db/repos/exam-attempts'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { isCourseStaff } from '@/server/classroom'
 import { courseActor } from '@/server/curriculum-identity'
+import { requireCourseStanding } from '@/server/course-scope'
 
 export const access = {
   public: false,
@@ -53,18 +55,20 @@ const deleteSchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const actor = await courseActor(req, 'content.read')
-  if (actor.role !== 'publisher') {
+  const url = new URL(req.url)
+  const courseId = Number(url.searchParams.get('courseId'))
+  if (!Number.isInteger(courseId) || courseId <= 0) {
+    return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
+  }
+  requireCourseStanding(actor, courseId)
+  // #7580: the staff question is about this course, so it is asked once the course is known.
+  if (!isCourseStaff(actor, courseId)) {
     throw new ApiError(
       403,
       'Exam attempts do not record who sat them yet, so only course staff can read them',
       undefined,
       'staff_only',
     )
-  }
-  const url = new URL(req.url)
-  const courseId = Number(url.searchParams.get('courseId'))
-  if (!Number.isInteger(courseId) || courseId <= 0) {
-    return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
   const attemptRaw = url.searchParams.get('attemptId')
   // What a delete would cost, before anything is removed (LMS-228).
@@ -94,18 +98,19 @@ export const GET = withRoute(async (req: Request) => {
   }
   const view = getExamAttempts(courseId, Date.now(), undefined, actor.actorId)
   if (!view) return Response.json({ ok: false, error: 'unknown_course' }, { status: 404 })
-  return Response.json({ ok: true, staff: actor.role === 'publisher', ...view })
+  return Response.json({ ok: true, staff: isCourseStaff(actor, courseId), ...view })
 })
 
 export const POST = withRoute(async (req: Request) => {
   const actor = await courseActor(req, 'exam.sit')
   const body = await readJson(req, bodySchema)
+  requireCourseStanding(actor, body.courseId)
   if (body.action === 'undoDelete') {
     const undone = undoDeleteExamAttempts(body.courseId, body.ids, actor.actorId, Date.now())
     if (undone.ok) return Response.json({ ok: true, restored: undone.restored })
     return Response.json({ ok: false, error: undone.error }, { status: 409 })
   }
-  if (actor.role !== 'publisher') {
+  if (!isCourseStaff(actor, body.courseId)) {
     throw new ApiError(403, 'Only course staff may set the retake rules', undefined, 'staff_only')
   }
   const res = setRetakeRules(
@@ -124,6 +129,7 @@ export const POST = withRoute(async (req: Request) => {
 export const DELETE = withRoute(async (req: Request) => {
   const actor = await courseActor(req, 'exam.sit')
   const body = await readJson(req, deleteSchema)
+  requireCourseStanding(actor, body.courseId)
   const res = deleteExamAttempts(body.courseId, body.attemptId ?? null, actor.actorId, Date.now())
   if (!res.ok) return Response.json({ ok: false, error: res.error }, { status: 404 })
   return Response.json({

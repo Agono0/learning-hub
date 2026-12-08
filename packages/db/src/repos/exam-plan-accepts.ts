@@ -13,6 +13,7 @@ import type { PlacedAcceptedBlock } from '@learning-hub/core/exam-prep/accept'
 import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
 import { examPlanAccepts, plannedBlocks, type ExamPlanAcceptRow } from '../schema'
+import { getExamDate, type ExamDateReadOptions } from './exam-dates'
 
 export interface ExamPlanAcceptInput {
   examId: number
@@ -26,9 +27,11 @@ export interface ExamPlanAcceptInput {
 /** The acceptance of this exam's plan, or null when it was never accepted. */
 export function getPlanAcceptance(
   examId: number,
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; scope?: ExamDateReadOptions } = {},
 ): ExamPlanAcceptRow | null {
   const db = opts.db ?? getDb()
+  // Keyed on the exam, with no scope of its own: readable while that exam is the caller's (#7089).
+  if (opts.scope !== undefined && getExamDate(examId, { ...opts.scope, db }) === null) return null
   return db.select().from(examPlanAccepts).where(eq(examPlanAccepts.examId, examId)).get() ?? null
 }
 

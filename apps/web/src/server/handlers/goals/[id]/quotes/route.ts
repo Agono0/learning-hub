@@ -2,7 +2,8 @@ import { z } from 'zod'
 import { getGoal, linkGoalQuote, unlinkGoalQuote } from '@learning-hub/db/repos/goals'
 import { getQuote, listQuotesForGoal } from '@learning-hub/db/repos/quotes'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, type Principal } from '@/lib/auth'
+import { requireRowInCallerScope } from '@/server/row-workspace'
 
 export const access = {
   public: false,
@@ -14,35 +15,39 @@ type Params = { params: Promise<{ id: string }> }
 
 const pinSchema = z.object({ quoteId: z.coerce.number().int().min(1) })
 
-async function goalId(params: Params['params']): Promise<number> {
+async function goalId(params: Params['params'], principal: Principal): Promise<number> {
   const { id } = await params
   const n = Number(id)
   if (!Number.isInteger(n) || n < 1) throw new ApiError(400, 'Invalid id')
-  if (!getGoal(n)) throw new ApiError(404, 'Goal not found')
+  const goal = getGoal(n)
+  if (!goal) throw new ApiError(404, 'Goal not found')
+  requireRowInCallerScope(goal.workspaceId, principal)
   return n
 }
 
 /** GET /api/goals/[id]/quotes lists the quotes pinned to a goal (QTS-401). */
 export const GET = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const id = await goalId(params)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const id = await goalId(params, principal)
   return Response.json({ quotes: listQuotesForGoal(id) })
 })
 
 /** POST /api/goals/[id]/quotes { quoteId } pins a quote; pinning twice is a safe no-op. */
 export const POST = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req, { capability: 'content.edit' })
-  const id = await goalId(params)
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  const id = await goalId(params, principal)
   const body = await readJson(req, pinSchema)
-  if (!getQuote(body.quoteId)) throw new ApiError(404, 'Quote not found')
+  const quote = getQuote(body.quoteId)
+  if (!quote) throw new ApiError(404, 'Quote not found')
+  requireRowInCallerScope(quote.workspaceId, principal)
   linkGoalQuote(id, body.quoteId)
   return Response.json({ quotes: listQuotesForGoal(id) }, { status: 201 })
 })
 
 /** DELETE /api/goals/[id]/quotes { quoteId } removes one pin. */
 export const DELETE = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req, { capability: 'content.delete' })
-  const id = await goalId(params)
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
+  const id = await goalId(params, principal)
   const body = await readJson(req, pinSchema)
   unlinkGoalQuote(id, body.quoteId)
   return Response.json({ quotes: listQuotesForGoal(id) })

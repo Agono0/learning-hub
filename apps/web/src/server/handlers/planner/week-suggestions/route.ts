@@ -13,6 +13,7 @@ import { weekSuggestions, type WeekDayFigures } from '@learning-hub/core/planner
 import { listPlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { listTimeLogs } from '@learning-hub/db/repos/tasks'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { readQuery, withRoute } from '@/lib/api'
 
 const querySchema = z.object({
@@ -24,11 +25,11 @@ const querySchema = z.object({
 
 /** GET /api/planner/week-suggestions */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const start = planWeekStart(q.day, q.weekStart)
   const end = planDayAdd(start, 6)
-  const blocks = listPlannedBlocks({ from: start, to: end })
+  const blocks = listPlannedBlocks({ from: start, to: end }, { scope: writeScope(principal) })
   const logs = listTimeLogs({ from: start, to: end })
   const days: WeekDayFigures[] = planDayRange(start, end).map((date) => ({
     date,
@@ -50,4 +51,3 @@ export const GET = withRoute(async (req: Request) => {
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
-

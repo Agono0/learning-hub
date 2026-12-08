@@ -278,7 +278,10 @@ test('the gate reads packages and scripts, and not their catalogs or tests', () 
   assert.equal(isSourcePath('scripts/check-source-literals.mjs'), true)
   // The catalog tree is English copy in the place copy belongs, like the generated subsets.
   assert.equal(isSourcePath('packages/core/src/i18n/catalogs/lanes/a16-announce.ts'), false)
-  assert.equal(isSourcePath('apps/web/src/ui/lane-catalogs/subsets/app-decks--l7-review-flow.ts'), false)
+  assert.equal(
+    isSourcePath('apps/web/src/ui/lane-catalogs/subsets/app-decks--l7-review-flow.ts'),
+    false,
+  )
   // Tests and declaration files stay out.
   assert.equal(isSourcePath('scripts/check-source-literals.test.mjs'), false)
   assert.equal(isSourcePath('packages/core/src/types.d.ts'), false)
@@ -296,13 +299,16 @@ test('a diff that holds only filtered source is could-not-run, not a pass', () =
   mkdirSync(join(root, 'apps/web/src'), { recursive: true })
   writeFileSync(
     join(root, 'apps/web/src/Ok.tsx'),
-    "export function Ok() {\n  return <p>Save your changes before you leave.</p>\n}\n",
+    'export function Ok() {\n  return <p>Save your changes before you leave.</p>\n}\n',
   )
   git(['add', '-A'])
   git(['commit', '-qm', 'base'])
 
   // A test file is source-shaped and under a source root, and the gate does not read it.
-  writeFileSync(join(root, 'apps/web/src/Ok.test.tsx'), "it('says', () => {\n  expect('x').toBe('x')\n})\n")
+  writeFileSync(
+    join(root, 'apps/web/src/Ok.test.tsx'),
+    "it('says', () => {\n  expect('x').toBe('x')\n})\n",
+  )
   // Staged, not untracked: `git diff HEAD` is what the gate reads, and an untracked file is in no
   // diff at all.
   git(['add', 'apps/web/src/Ok.test.tsx'])

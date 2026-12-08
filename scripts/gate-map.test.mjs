@@ -6,27 +6,54 @@ import { test } from 'node:test'
 import { expandCalls, main, makeMap, scriptCalls, serialize, structuralView } from './gate-map.mjs'
 
 test('lexical calls ignore whole-line comments and deduplicate', () => {
-  assert.deepEqual(scriptCalls('# npm run check:fake\nnpm run check:a && bun run check:a\npnpm run check:b'), ['check:a', 'check:b'])
+  assert.deepEqual(
+    scriptCalls('# npm run check:fake\nnpm run check:a && bun run check:a\npnpm run check:b'),
+    ['check:a', 'check:b'],
+  )
 })
 
 test('closure follows aliases and runner groups without cycling', () => {
-  const scripts = { top: 'npm run alias', alias: 'npm run top && node scripts/run-checks.mjs --group build', heavy: 'node heavy.mjs' }
+  const scripts = {
+    top: 'npm run alias',
+    alias: 'npm run top && node scripts/run-checks.mjs --group build',
+    heavy: 'node heavy.mjs',
+  }
   assert.deepEqual(expandCalls(['top'], scripts, { build: ['heavy'] }), ['alias', 'heavy', 'top'])
 })
 
 test('map records commands, missing runner scripts, exclusions and reference limits', () => {
   const map = makeMap({
-    scripts: { 'check:a': 'node a.mjs', 'check:manual': 'node manual.mjs', 'check:members': 'node scripts/run-checks.mjs' },
+    scripts: {
+      'check:a': 'node a.mjs',
+      'check:manual': 'node manual.mjs',
+      'check:members': 'node scripts/run-checks.mjs',
+    },
     groups: { members: ['check:a', 'check:missing'] },
     excluded: { 'check:manual': 'manual only' },
     workflows: { '.github/workflows/ci.yml': 'run: npm run check:members' },
   })
   assert.equal(map.gates.find((row) => row.name === 'check:missing').command, null)
-  assert.deepEqual(map.gates.find((row) => row.name === 'check:a').workflowReferences, ['.github/workflows/ci.yml'])
+  assert.deepEqual(map.gates.find((row) => row.name === 'check:a').workflowReferences, [
+    '.github/workflows/ci.yml',
+  ])
   assert.deepEqual(map.gates.find((row) => row.name === 'check:manual').workflowReferences, [])
   assert.equal(map.gates.find((row) => row.name === 'check:manual').exclusionReason, 'manual only')
   assert.match(map.disclaimer, /No gate was executed/)
-  assert.equal(serialize(map), serialize(makeMap({ scripts: { 'check:a': 'node a.mjs', 'check:manual': 'node manual.mjs', 'check:members': 'node scripts/run-checks.mjs' }, groups: { members: ['check:a', 'check:missing'] }, excluded: { 'check:manual': 'manual only' }, workflows: { '.github/workflows/ci.yml': 'run: npm run check:members' } })))
+  assert.equal(
+    serialize(map),
+    serialize(
+      makeMap({
+        scripts: {
+          'check:a': 'node a.mjs',
+          'check:manual': 'node manual.mjs',
+          'check:members': 'node scripts/run-checks.mjs',
+        },
+        groups: { members: ['check:a', 'check:missing'] },
+        excluded: { 'check:manual': 'manual only' },
+        workflows: { '.github/workflows/ci.yml': 'run: npm run check:members' },
+      }),
+    ),
+  )
 })
 
 test('deletable control: stale script command fails the committed-map comparison', () => {
@@ -48,12 +75,19 @@ test('deletable control: stale script command fails the committed-map comparison
     assert.equal(main([], root), 0)
     writeFileSync(join(root, '.github/workflows/ci.yml'), 'if: false\nrun: npm run check:control\n')
     assert.equal(main([], root), 1)
-  } finally { rmSync(root, { recursive: true, force: true }) }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })
 
-
 test('source inventory changes invalidate the map and keep orphan entry points visible', () => {
-  const input = { scripts: {}, groups: {}, excluded: {}, workflows: {}, gateSources: { 'scripts/check-orphan.mjs': 'process.exit(0)' } }
+  const input = {
+    scripts: {},
+    groups: {},
+    excluded: {},
+    workflows: {},
+    gateSources: { 'scripts/check-orphan.mjs': 'process.exit(0)' },
+  }
   const before = makeMap(input)
   assert.deepEqual(before.gateSources[0].directScriptReferences, [])
   input.gateSources['scripts/check-orphan.mjs'] = 'process.exit(1)'
@@ -82,7 +116,10 @@ test('a gate-script edit alone is reported and does not fail (issue #4820)', () 
   try {
     mkdirSync(join(root, 'scripts'))
     mkdirSync(join(root, '.github/workflows'), { recursive: true })
-    writeFileSync(join(root, 'package.json'), JSON.stringify({ scripts: { 'check:a': 'node scripts/check-a.mjs' } }))
+    writeFileSync(
+      join(root, 'package.json'),
+      JSON.stringify({ scripts: { 'check:a': 'node scripts/check-a.mjs' } }),
+    )
     writeFileSync(join(root, '.github/workflows/ci.yml'), 'run: npm run check:a\n')
     writeFileSync(join(root, 'scripts/check-a.mjs'), 'process.exit(0)\n')
     assert.equal(main(['--write'], root), 0)
@@ -98,5 +135,7 @@ test('a gate-script edit alone is reported and does not fail (issue #4820)', () 
     assert.equal(main(['--write'], root), 0)
     rmSync(join(root, 'scripts/check-b.mjs'))
     assert.equal(main([], root), 1)
-  } finally { rmSync(root, { recursive: true, force: true }) }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })

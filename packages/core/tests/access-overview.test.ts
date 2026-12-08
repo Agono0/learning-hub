@@ -299,7 +299,6 @@ describe('PRM-1072 powers in plain words', () => {
         'devices.pair',
         'journal.privacy',
         'platform.intake',
-        'tutor.practice',
       ].sort(),
     )
     for (const cap of CAPABILITIES)

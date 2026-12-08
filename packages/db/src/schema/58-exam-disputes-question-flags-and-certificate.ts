@@ -205,6 +205,8 @@ export const captureAttachments = table(
     captureId: integer('capture_id')
       .notNull()
       .references(() => quickCaptures.id, { onDelete: 'cascade' }),
+    /** Whose attachment this is (#2827, migration 779), taken from its capture. Nullable for a row written before the column. */
+    ownerId: text('owner_id'),
     clientId: text('client_id').notNull(),
     mimeType: text('mime_type').notNull(),
     byteSize: integer('byte_size').notNull(),

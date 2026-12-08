@@ -128,33 +128,61 @@ export const GET = withRoute(async (req: Request) => {
   )
 })
 
-/** The queue the browser hands over, checked for shape before any rule reads it. */
-function queueFrom(value: unknown): Parameters<typeof buildOutboxView>[0] {
+/**
+ * The queue the browser hands over, translated into the shape the view reads.
+ *
+ * Two shapes meet here and they are not the same one (#7569). `apps/web/src/lib/offline-queue.ts`
+ * stores a write as what a replay needs: `id`, `path`, `method`, `body`, `createdAt`, `attempts`,
+ * `nextAttemptAt` and `label`, because the queue's job is to send that request again.
+ * `buildOutboxView` reads what the screen needs: `id`, `kind`, `itemId`, `payload`, `createdAtMs`,
+ * `attempts`, `state`, `reason` and `idempotencyKey`. Nothing produced the second shape, so a check
+ * that required it emptied every queue the browser sent, and the panel read "Nothing is waiting"
+ * however much was queued.
+ *
+ * The browser's shape is the one that is right: it is the persisted queue, and the drain replays it.
+ * So the translation lives here, at the boundary, and the check stays strict - an entry with no id,
+ * no path, no known method or no creation time is not a queued write and is dropped.
+ */
+const QUEUE_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'] as const
+
+type OutboxQueue = Parameters<typeof buildOutboxView>[0]
+
+function outboxEntry(entry: Record<string, unknown>): OutboxQueue[number] | null {
+  if (typeof entry.id !== 'string' || entry.id === '') return null
+  if (typeof entry.path !== 'string' || entry.path === '') return null
+  if (typeof entry.createdAt !== 'number' || !Number.isFinite(entry.createdAt)) return null
+  const method = typeof entry.method === 'string' ? entry.method.toUpperCase() : ''
+  if (!(QUEUE_METHODS as readonly string[]).includes(method)) return null
+  const label = typeof entry.label === 'string' ? entry.label.trim() : ''
+  return {
+    id: entry.id,
+    // The browser's label is the reader's own words ("saved card"); with none, the request itself
+    // is the most specific true thing to show, because the queue stores no other name for the write.
+    kind: label !== '' ? label : `${method} ${entry.path}`,
+    // The path is the thing the write changes: the queue keeps no record id, and two writes to one
+    // path are two writes to one thing, which is what `itemId` is for.
+    itemId: entry.path,
+    payload: entry.body,
+    createdAtMs: entry.createdAt,
+    attempts:
+      typeof entry.attempts === 'number' && Number.isFinite(entry.attempts) ? entry.attempts : 0,
+    // A refused write never reaches this list: the queue drops a 4xx permanently and keeps no
+    // reason (its own rule, `offline-queue.ts`). What it holds is a write still waiting, possibly
+    // backing off after a network failure, so every entry here is pending.
+    state: 'pending' as const,
+    idempotencyKey: entry.id,
+  }
+}
+
+function queueFrom(value: unknown): OutboxQueue {
   if (!Array.isArray(value)) return []
-  return value
-    .filter(
-      (entry): entry is Record<string, unknown> => Boolean(entry) && typeof entry === 'object',
-    )
-    .filter(
-      (entry) =>
-        typeof entry.id === 'string' &&
-        typeof entry.kind === 'string' &&
-        typeof entry.createdAtMs === 'number',
-    )
-    .slice(0, 200)
-    .map((entry) => ({
-      id: entry.id as string,
-      kind: entry.kind as string,
-      itemId: typeof entry.itemId === 'string' ? entry.itemId : '',
-      field: typeof entry.field === 'string' ? entry.field : undefined,
-      payload: entry.payload,
-      createdAtMs: entry.createdAtMs as number,
-      attempts: typeof entry.attempts === 'number' ? entry.attempts : 0,
-      state: entry.state === 'failed' ? ('failed' as const) : ('pending' as const),
-      reason: typeof entry.reason === 'string' ? entry.reason : undefined,
-      idempotencyKey:
-        typeof entry.idempotencyKey === 'string' ? entry.idempotencyKey : (entry.id as string),
-    }))
+  const entries: OutboxQueue[number][] = []
+  for (const raw of value.slice(0, 200)) {
+    if (!raw || typeof raw !== 'object') continue
+    const entry = outboxEntry(raw as Record<string, unknown>)
+    if (entry) entries.push(entry)
+  }
+  return entries
 }
 
 export const POST = withRoute(async (req: Request) => {

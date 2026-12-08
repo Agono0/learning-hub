@@ -10,7 +10,8 @@ import { formatMessage } from '@learning-hub/core/i18n/plural'
 const FALLBACK: Record<string, string> = {
   'metrics.title': 'Graph metrics',
   'metrics.pages': '{count} pages, {linked} with links',
-  'metrics.connections': '{connections, plural, one {# connection} other {# connections}} over {links, plural, one {# link} other {# links}}',
+  'metrics.connections':
+    '{connections, plural, one {# connection} other {# connections}} over {links, plural, one {# link} other {# links}}',
   'metrics.density': 'Density {density}',
   'metrics.clustering': 'Clustering {value}',
   'metrics.components': '{count} separate groups',
@@ -21,7 +22,8 @@ const FALLBACK: Record<string, string> = {
   'metrics.bridges': 'Pages that hold the graph together',
   'metrics.bridges-definition':
     'A bridge page is one whose removal splits the graph into more separate groups.',
-  'metrics.bridges-too-small': 'Bridge pages need at least {min, plural, one {# page} other {# pages}} in the graph.',
+  'metrics.bridges-too-small':
+    'Bridge pages need at least {min, plural, one {# page} other {# pages}} in the graph.',
   'metrics.bottlenecks': 'Pages most paths run through',
   'metrics.bottlenecks-definition':
     'Ranked by the share of shortest paths between other pages that run through the page.',

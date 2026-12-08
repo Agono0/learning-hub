@@ -12,11 +12,7 @@
  */
 import { formatDate } from '@learning-hub/core/i18n/format-dates'
 
-export function formatDayKey(
-  day: string,
-  locale: string,
-  numerals?: string | null,
-): string {
+export function formatDayKey(day: string, locale: string, numerals?: string | null): string {
   return formatDate(
     new Date(`${day}T00:00:00Z`),
     locale,

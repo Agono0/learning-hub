@@ -3,6 +3,7 @@ import { createGoal, getGoal, listGoals, reconcileGoal } from '@learning-hub/db/
 import { MAX_IF_THEN_CHARS, validateWoopGoal } from '@learning-hub/core/motivation'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = {
   public: false,
@@ -12,8 +13,10 @@ export const access = {
 
 /** GET /api/goals — WOOP goals, newest first. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const rows = listGoals()
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // The list read every goal on the install (#7089). The table carries a workspace, so the route
+  // reads it in the caller's scope: the install's own rows plus that workspace, never another's.
+  const rows = listGoals({ scope: writeScope(principal) })
   return Response.json({ goals: rows })
 })
 

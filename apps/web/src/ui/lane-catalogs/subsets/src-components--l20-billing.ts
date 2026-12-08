@@ -52,6 +52,8 @@ registerLaneCatalogs({
     "billing.settings.currency.hint": "Three-letter code, set before the first invoice.",
     "billing.settings.currency.locked": "An invoice already exists, so the currency changes through support: a converted total is not the same total.",
     "billing.settings.error": "The billing settings could not be loaded.",
+    "billing.settings.failed": "The change could not be saved. Try again in a moment.",
+    "billing.settings.invalid": "That value was refused. A currency is a three-letter code; a timezone is a named zone like Africa/Cairo.",
     "billing.settings.loading": "Loading the billing settings…",
     "billing.settings.open": "Open the billing screen",
     "billing.settings.save": "Save",

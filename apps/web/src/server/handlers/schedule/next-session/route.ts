@@ -25,6 +25,7 @@ import { recentFatigueReviews } from '@learning-hub/db/repos/cards'
 import { dueQueue } from '@learning-hub/db/repos/fsrs'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 /** Most reviews the audit reads; the audit's own defaults drop anything outside its 60-day window. */
 const REVIEW_LIMIT = 5000
@@ -32,10 +33,10 @@ const REVIEW_LIMIT = 5000
 const QUEUE_LIMIT = 200
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const reviews = recentFatigueReviews({ limit: REVIEW_LIMIT })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const reviews = recentFatigueReviews({ limit: REVIEW_LIMIT, scope: writeScope(principal) })
   const audit = runFatigueAudit(reviews)
-  const queue = dueQueue({ limit: QUEUE_LIMIT })
+  const queue = dueQueue({ limit: QUEUE_LIMIT, scope: writeScope(principal) })
   const next = planNextSession(
     queue.map((card) => card.id),
     audit,
@@ -55,4 +56,3 @@ export const GET = withRoute(async (req: Request) => {
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
-

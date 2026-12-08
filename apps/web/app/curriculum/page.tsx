@@ -38,6 +38,7 @@ import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 import { MockClock } from '@/components/MockClock'
 import { WeaknessRadarPanel } from './weakness-radar-panel'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 interface Lesson {
   id: number
@@ -161,7 +162,12 @@ export default function CurriculumPage() {
       ),
   })
   const examData = examQuery.data
-  const { data: sourcesData } = useQuery<{ sources: SourceRow[] }>({
+  const {
+    data: sourcesData,
+    isError: sourcesFailed,
+    error: sourcesError,
+    refetch: refetchSources,
+  } = useQuery<{ sources: SourceRow[] }>({
     queryKey: ['sources-for-course'],
     queryFn: () => apiGet<{ sources: SourceRow[] }>('/api/reading'),
   })
@@ -211,7 +217,10 @@ export default function CurriculumPage() {
   }, [startedAt])
 
   const course = useMemo(
-    () => (Array.isArray(tree?.tracks) ? tree.tracks : []).flatMap((t) => t.courses).find((c) => c.id === courseId) ?? null,
+    () =>
+      (Array.isArray(tree?.tracks) ? tree.tracks : [])
+        .flatMap((t) => t.courses)
+        .find((c) => c.id === courseId) ?? null,
     [tree, courseId],
   )
   const skills = skillData?.skills ?? []
@@ -575,6 +584,15 @@ export default function CurriculumPage() {
             </>
           ) : (
             <>
+              {/* The source list is this select's options. A failed read drew it holding only
+                  "from source", so a person with PDFs read it as having none to build from. */}
+              {sourcesData === undefined && sourcesFailed ? (
+                <LocalizedLoadFailure
+                  error={sourcesError}
+                  what={tFail('failure.what.readingSource')}
+                  onRetry={() => void refetchSources()}
+                />
+              ) : null}
               <div className="grid gap-3 sm:grid-cols-3">
                 <input
                   className="input sm:col-span-2"
@@ -724,11 +742,7 @@ export default function CurriculumPage() {
           {/* Weakness radar */}
           {skillData?.radar &&
             (skillData.radar.skills.length > 0 || skillData.radar.leeches.length > 0) && (
-              <WeaknessRadarPanel
-                radar={skillData.radar}
-                t={t}
-                formatPercent={fmt.percent}
-              />
+              <WeaknessRadarPanel radar={skillData.radar} t={t} formatPercent={fmt.percent} />
             )}
 
           {/* Skill tree */}
@@ -853,7 +867,7 @@ export default function CurriculumPage() {
                 />
                 <label className="flex flex-col gap-1">
                   <span className="text-xs text-tertiary">{t.t('cls.mock.examDate')}</span>
-                  <input
+                  <TemporalInput
                     className="input w-40"
                     type="date"
                     aria-label={t.t('cls.mock.examDate')}

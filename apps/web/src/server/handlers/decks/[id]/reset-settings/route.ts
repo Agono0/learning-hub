@@ -104,7 +104,11 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   if (deckId === null) return Response.json({ error: 'bad id' }, { status: 400 })
   // Whether a deck has a reset to undo is a fact about the deck's workspace, so the seat is asked
   // for here too rather than answering for a deck the caller cannot reach.
-  const deck = db.select({ workspaceId: decks.workspaceId }).from(decks).where(eq(decks.id, deckId)).get()
+  const deck = db
+    .select({ workspaceId: decks.workspaceId })
+    .from(decks)
+    .where(eq(decks.id, deckId))
+    .get()
   if (!deck) return Response.json({ error: 'not found' }, { status: 404 })
   requireDeckRowInCallerWorkspace(principal, deck.workspaceId)
   const row = latestUndo(deckId)

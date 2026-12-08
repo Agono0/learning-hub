@@ -12,9 +12,7 @@ import type { FeedbackQueuedNote, FeedbackQueue } from '@learning-hub/core/cours
 import { apiSend, HubApiError } from '@/lib/transport'
 
 export type SendOutcome =
-  | { kind: 'stored' }
-  | { kind: 'refused'; reason: string }
-  | { kind: 'offline' }
+  { kind: 'stored' } | { kind: 'refused'; reason: string } | { kind: 'offline' }
 
 export async function sendQueuedNote(
   workspaceId: string,
