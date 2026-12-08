@@ -79,6 +79,7 @@ export const MEMBERS = [
   // never been typechecked; off the barrel the same file completes at 1,102 MB. The gate is what
   // keeps the 25th route file from buying the whole surface back.
   'check:server-barrel-imports',
+  'check:web-barrel-imports',
   // A close is only as good as the commit it names: this gate reads the comment an issue close
   // rested on and checks the commit it cites is an ancestor of fetched origin/main. Landed with
   // its test and nothing calling either (#2370's class).

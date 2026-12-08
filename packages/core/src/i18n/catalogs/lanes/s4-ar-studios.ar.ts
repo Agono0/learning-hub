@@ -1138,7 +1138,8 @@ export const ar: Record<string, string> = {
   's4m.categorization.schedule.restNote':
     'التباعد يحتاج إلى فجوات، فلا تملأ هذا اليوم (لانداور وبيورك 1978).',
   's4m.categorization.schedule.frontier': 'الحدّ',
-  's4m.categorization.schedule.refresh': 'تحديث #{ordinal}',
+  's4m.categorization.schedule.refresh': 'تحديث',
+  's4m.categorization.schedule.refreshNumbered': 'تحديث #{ordinal}',
   's4m.categorization.schedule.trials':
     '{count, plural, zero {لا تجارب} one {تجربة واحدة} two {تجربتان} few {# تجارب} many {# تجربة} other {# تجربة}}',
   's4m.categorization.deck.generate': 'أنشئ البطاقات',

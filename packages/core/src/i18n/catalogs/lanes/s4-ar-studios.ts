@@ -1137,7 +1137,8 @@ export const en: Record<string, string> = {
   's4m.categorization.schedule.restNote':
     'Spacing needs gaps — do not backfill this day (Landauer & Bjork 1978).',
   's4m.categorization.schedule.frontier': 'frontier',
-  's4m.categorization.schedule.refresh': 'refresh #{ordinal}',
+  's4m.categorization.schedule.refresh': 'refresh',
+  's4m.categorization.schedule.refreshNumbered': 'refresh #{ordinal}',
   's4m.categorization.schedule.trials': '{count, plural, one {# trial} other {# trials}}',
   's4m.categorization.deck.generate': 'Generate Cards',
   's4m.categorization.deck.generating': 'Synthesizing…',
