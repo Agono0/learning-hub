@@ -924,6 +924,18 @@ export function regeneratedNote(lines) {
 }
 
 /**
+ * What the landing comment says about the gate. When the landing reuses a verdict taken on an
+ * earlier attempt, the skips belong to that verdict and are still the record for this landing: the
+ * sentence "every template gate ran" was printed on a landing whose gate had skipped five, because
+ * the state was reset at the top of the second attempt and the gate was not run again.
+ */
+export function gateSkipNote(gateSkips) {
+  return gateSkips
+    ? `The landing door could not run ${gateSkips.replace(/^land-ready: skipped - /, '')}. Each one is named rather than assumed, and each returns to the refusing set the moment the toolchain that runs it is installed - this line is the record that they did not answer for this landing.`
+    : 'Every template gate in the landing door ran on this tree.'
+}
+
+/**
  * What the landing comment says about the generators that could not run. A skip that only reached the
  * lane's console would be a skip nobody reading the pull request can see, and the difference between
  * "the artefacts were current" and "the artefacts were never checked" is the whole point of the line.
@@ -1217,7 +1229,6 @@ export async function land({
       // it refused on that inconsistency instead of on its own diff. Do not move this call below the
       // commit or below `assertLandReady` because it looks tidier there.
       regenerated = []
-      regenerationSkipped = []
       if (!cheapNext) {
         ;({ tree, skipped: regenerationSkipped = [] } = regenerate({
           repo,
@@ -1287,7 +1298,6 @@ export async function land({
         log,
       })
       lockHeld = true
-      gateSkips = null
       if (!cheapNext) {
         phase('gate starting')
         try {
@@ -1457,9 +1467,7 @@ export async function land({
     '',
     ...regeneratedNote(regenerated),
     ...regenerationSkipNote(regenerationSkipped),
-    gateSkips
-      ? `The landing door could not run ${gateSkips.replace(/^land-ready: skipped - /, '')}. Each one is named rather than assumed, and each returns to the refusing set the moment the toolchain that runs it is installed - this line is the record that they did not answer for this landing.`
-      : 'Every template gate in the landing door ran on this tree.', 
+    gateSkipNote(gateSkips),
     message.stripped
       ? `${message.stripped} commit${message.stripped === 1 ? '' : 's'} in this pull request carried a \`Co-authored-by\` line; it was removed from the landed message.`
       : 'No commit in this pull request carried a `Co-authored-by` line.',
