@@ -290,7 +290,7 @@ function TrendSectionRow({ section, name, t }: { section: SectionTrend; name: st
 }
 
 /** This paper's sittings, oldest first, with the change since the one before. */
-function TrendPanel({
+export function TrendPanel({
   trend,
   t,
   arabicUi,
@@ -317,7 +317,7 @@ function TrendPanel({
                   // the digits, which a pre-formatted string cannot do. The sign `signedPoints` adds is
                   // the section rows' form, and a positive change reads the same without it here.
                   value: Math.round(trend.overallDelta * 100),
-                  sittings: trend.points.length,
+                  sittings: trend.points.length ?? 0,
                 })}
           </p>
           <p className="text-xs text-tertiary">{t('exam.insights.trendBasis')}</p>

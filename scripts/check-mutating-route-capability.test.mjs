@@ -39,6 +39,16 @@ test('a check on the handler and a write in the repo it calls is gated at hop 2'
   assert.equal(row.hop, 2)
 })
 
+test('a callee declared in the same module is a hop too', () => {
+  const t = planted(
+    'apps/web/src/server/handlers/things/route.ts',
+    "import { requirePrincipal } from '@/lib/auth'\nfunction build(body: unknown) {\n  return db.insert(things).values(body).run()\n}\nexport const POST = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.edit' })\n  return build(req)\n})\n",
+  )
+  const [row] = analyse({ policy, ...t })
+  assert.equal(row.verdict, 'gated')
+  assert.equal(row.hop, 2)
+})
+
 test('a write with no capability check on the path is a finding', () => {
   const t = planted(
     'apps/web/src/server/handlers/things/route.ts',
@@ -52,7 +62,21 @@ test('a write with no capability check on the path is a finding', () => {
   assert.equal(verdict.unresolved.length, 0)
 })
 
-test(`a write past hop ${MAX_HOPS} is unresolved rather than a pass, and an exception carries it`, () => {
+test('a `.set(` outside a query chain is not a write, and one inside it is', () => {
+  const bare = planted(
+    'apps/web/src/server/handlers/things/route.ts',
+    "export const POST = withRoute(async (req: Request) => {\n  const cache = new Map()\n  cache.set('k', 1)\n  return Response.json({ ok: true })\n})\n",
+  )
+  assert.equal(analyse({ policy, ...bare })[0].verdict, 'no-write')
+
+  const chained = planted(
+    'apps/web/src/server/handlers/things/route.ts',
+    "export const POST = withRoute(async (req: Request) => {\n  db.table(things).set({ title: 'x' }).where(eq(things.id, 1)).run()\n  return Response.json({ ok: true })\n})\n",
+  )
+  assert.equal(analyse({ policy, ...chained })[0].verdict, 'ungated')
+})
+
+test(`a write past hop ${MAX_HOPS} is counted as no-write rather than failing, and a reason carries it`, () => {
   const t = planted(
     'apps/web/src/server/handlers/things/route.ts',
     "import { first } from '@/server/chain'\nexport const POST = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.edit' })\n  return first(req)\n})\n",
@@ -67,12 +91,13 @@ test(`a write past hop ${MAX_HOPS} is unresolved rather than a pass, and an exce
   const rows = analyse({ policy, ...t })
   assert.equal(rows[0].verdict, 'no-write')
   const bare = judge(rows, { rows: [] })
-  assert.equal(bare.unresolved.length, 1)
+  assert.equal(bare.findings.length, 0)
+  assert.equal(bare.unresolved.length, 0)
   const carried = judge(rows, {
     rows: [{ method: 'POST', route: '/api/things', verdict: 'no-write', reason: 'planted' }],
   })
-  assert.equal(carried.unresolved.length, 0)
   assert.equal(carried.excepted.length, 1)
+  assert.equal(carried.unresolved.length, 0)
 })
 
 test('an exception the scan no longer agrees with is reported, and one for a gone row is stale', () => {

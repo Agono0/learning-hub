@@ -65,6 +65,7 @@ export const POST = withRoute(async (req: Request) => {
   const { workspaceId, memberId, role } = resolveBillingWorkspace(
     principal,
     body.workspaceId ?? null,
+    'billing.manage',
   )
   if (role !== 'owner')
     throw new ApiError(403, 'Not allowed', undefined, 'billing.tax_exemption.owner_only')

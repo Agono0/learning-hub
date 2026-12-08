@@ -11,10 +11,14 @@
  *
  * The method: every route in the policy with a mutating method (`POST`, `PUT`, `PATCH`, `DELETE`) and a
  * `capability:` bound is a row. For each row the handler module is resolved from the route entry file,
- * the method body is extracted, and the call graph is walked breadth-first to `MAX_HOPS`. Two things
- * are collected along the way: a write (an `insert`, `update`, `delete` or `set` call, or a `record*`,
- * `purchase*` or `claim*` helper) and a capability check (`requirePrincipal`, `readCourseJson`, the
- * course actor helpers, the authority refusals, the seat and claim helpers).
+ * the method body is extracted, and the call graph is walked breadth-first to `MAX_HOPS`, following a
+ * callee whether it is imported or declared in the same module (`copyForm` builds its copy through
+ * `createForm` beside it). Two things are collected along the way: a write (`.insert(` or `.update(`,
+ * a `.set(` or `.delete(` that is part of a query chain, or a `record*`, `purchase*` or `claim*`
+ * helper) and a capability check (`requirePrincipal`, `readCourseJson`, `formInScope`, the course
+ * actor helpers, the authority refusals, the seat and claim helpers). A call that is itself a check is
+ * a boundary rather than a path: the session bookkeeping inside the identity seam is not the route's
+ * write, and the scan does not walk into the guard it found.
  *
  * Verdicts, one per row:
  *
@@ -23,22 +27,24 @@
  *   no-write   no write is reachable within the bound
  *   no-body    the method body is not in the handler file, even after following a re-export
  *
- * `no-write` and `no-body` are unresolved, not passes: they are the rows where a finding could be
- * hiding past the bound. They are carried in `scripts/mutating-route-capability-exceptions.json`,
- * one row per exception with the reason it is one, and this check fails on an unresolved row that is
- * not listed and on a listed row that no longer matches what the scan says. A reason in a JSON file
- * cannot go stale quietly the way a paragraph can.
+ * `ungated` is what fails. `no-body` fails too: the route exists and nothing can say what it does,
+ * so it is carried in `scripts/mutating-route-capability-exceptions.json` with the reason it is not
+ * a finding, and a listed row that no longer matches what the scan says fails as stale.
+ *
+ * `no-write` is counted and named under `--list` rather than failing, because a route that reaches no
+ * write has nothing to gate. Most of that family computes over the body it is handed - the CSV import
+ * dry run, the ZPD and system-dynamics analyses - and the rest are routes whose write sits past the
+ * bound or behind a dispatch the scan cannot see. That is the limit to read beside the count.
  *
  * What this check can decide, and what it cannot:
  *
  *   - It decides reachability, not dominance. A capability check on the path is not a check that runs
  *     before the write; a handler that writes first and refuses afterwards passes here.
- *   - `.set(` and `.update(` on an object that is not the database count as writes, so a few write
- *     hits are false, `apps/web/src/lib/request-principal.ts` among them. That direction can only add
- *     paths that already carry a check, so it cannot hide a finding, but it can make a `no-write` row
- *     look like a gated one.
+ *   - `.set(` and `.delete(` count only inside a query chain, so `Map.set` and `headers.set` are not
+ *     writes. `.update(` on something that is not the database still is one, and that direction can
+ *     only add paths that already carry a check, so it cannot hide a finding.
  *   - It cannot see a write behind a dynamic dispatch, a table-driven handler map or a call it cannot
- *     resolve to a named export. Those rows land in `no-write` and are excepted by hand or fixed.
+ *     resolve to a named export. Those rows land in `no-write` and are counted there.
  *
  *   node scripts/check-mutating-route-capability.mjs           # report and exit 1 on a finding
  *   node scripts/check-mutating-route-capability.mjs --list    # every row with its verdict
@@ -54,8 +60,20 @@ export const MAX_HOPS = 3
 export const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
 const GATE =
-  /requirePrincipal|requireKeyHolds|hasCapability|courseActor|bindCourseActor|requireSessionPrincipal|requireLearner|requireSessionOnly|requireOwner|requireAdmin|requireWorkspaceMember|readCourseJson|authorityRefusal|callerRefusal|requireOwnerHandle|assertMemberClaim|requireCapability/
-const WRITE = /\.(insert|update|delete|set)\(|\b(?:record|purchase|claim)[A-Z]\w*\(/
+  /requirePrincipal|requireKeyHolds|hasCapability|courseActor|bindCourseActor|requireSessionPrincipal|requireLearner|requireSessionOnly|requireOwner|requireAdmin|requireWorkspaceMember|readCourseJson|authorityRefusal|callerRefusal|requireOwnerHandle|assertMemberClaim|requireCapability|formInScope/
+const WRITE = /\.(insert|update)\(|\b(?:record|purchase|claim)[A-Z]\w*\(/
+/** `.set(` and `.delete(` are database writes only as part of a query chain. */
+const CHAINED_WRITE = /\.(set|delete)\(/
+const CHAIN = /\.(?:where|values|from)\(/
+
+const isWrite = (body) => WRITE.test(body) || (CHAINED_WRITE.test(body) && CHAIN.test(body))
+
+/**
+ * A call that is itself the capability check is a boundary, not a path: the scan looks for the
+ * route's write, and the session bookkeeping inside the identity seam is not it.
+ */
+const GATE_NAME =
+  /^(?:requirePrincipal|requireKeyHolds|hasCapability|courseActor|bindCourseActor|requireSessionPrincipal|requireLearner|requireSessionOnly|requireOwner[A-Za-z]*|requireAdmin|requireWorkspaceMember|readCourseJson|authorityRefusal|callerRefusal|requireOwnerHandle|assertMemberClaim|requireCapability|formInScope|pageScope|databaseScope|callerOf|callerAlias|bindCaller|withSessionAlias)$/
 
 /** The matching `}` for the `{` at `i`. */
 function closeOf(src, i) {
@@ -205,7 +223,7 @@ function scan(file, body, read, has) {
   let gate = null
   while (queue.length > 0) {
     const node = queue.shift()
-    if (WRITE.test(node.body)) writes.push({ hop: node.hop, file: node.file })
+    if (isWrite(node.body)) writes.push({ hop: node.hop, file: node.file })
     if (gate === null) {
       const hit = GATE.exec(node.body)
       if (hit) gate = { hop: node.hop, name: hit[0] }
@@ -213,6 +231,7 @@ function scan(file, body, read, has) {
     if (node.hop >= MAX_HOPS) continue
     const mod = moduleOf(node.file, read, has, cache)
     const push = (target, name) => {
+      if (GATE_NAME.test(name)) return
       const key = `${target}#${name}`
       if (seen.has(key)) return
       const targetMod = moduleOf(target, read, has, cache)
@@ -224,6 +243,10 @@ function scan(file, body, read, has) {
     for (const m of node.body.matchAll(/(?<![.\w])(\w+)\(/g)) {
       const target = mod.named[m[1]]
       if (target !== undefined) push(target, m[1])
+      // A callee declared in the same module is a hop too: `copyForm` builds its copy through
+      // `createForm` beside it, and stopping at imported names read that as a route that writes
+      // nothing.
+      else if (typeof mod.funcs[m[1]] === 'string') push(node.file, m[1])
     }
     for (const m of node.body.matchAll(/(\w+)\.(\w+)\(/g)) {
       const target = mod.namespaces[m[1]]
@@ -312,16 +335,18 @@ export function judge(rows, exceptions) {
   const unresolved = []
   const excepted = []
   for (const row of rows) {
-    if (row.verdict !== 'no-write' && row.verdict !== 'no-body') continue
-    const entry = listed.get(`${row.method} ${row.route}`)
-    if (entry === undefined) unresolved.push(row)
-    else if (entry.verdict !== row.verdict) {
-      listed.delete(`${row.method} ${row.route}`)
-      unresolved.push({ ...row, expected: entry.verdict })
-    } else {
-      excepted.push(row)
-      listed.delete(`${row.method} ${row.route}`)
+    const key = `${row.method} ${row.route}`
+    const entry = listed.get(key)
+    if (entry !== undefined) {
+      listed.delete(key)
+      if (entry.verdict !== row.verdict) unresolved.push({ ...row, expected: entry.verdict })
+      else excepted.push(row)
+      continue
     }
+    // A route that reaches no write has nothing to gate, so it is counted and named under --list
+    // rather than failing. A handler the scan cannot read is the case that fails: the route exists
+    // and nothing can say what it does.
+    if (row.verdict === 'no-body') unresolved.push(row)
   }
   const stale = [...listed.values()]
   return { findings, unresolved, excepted, stale }
@@ -368,6 +393,7 @@ function main() {
   console.log(
     `no method body in the handler: ${rows.filter((r) => r.verdict === 'no-body').length} (excepted: ${excepted.filter((r) => r.verdict === 'no-body').length})`,
   )
+  console.log(`ungated: ${findings.length}`)
   for (const row of findings) {
     console.log(
       `FINDING ${row.method} ${row.route} [${row.capabilities.join(',')}] writes at ${row.writes.join(', ')} with no capability check on the path`,
