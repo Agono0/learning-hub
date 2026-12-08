@@ -88,6 +88,10 @@ export const MEMBERS = [
   'check:mounts',
   'check:scripts',
   'check:api',
+  // 47441bb99 added scripts/check-api-flows.test.mjs and wired it to nothing - no script the runner
+  // runs, no workflow step - so check:unrun-tests went red on main while the gate those cases cover
+  // kept running. The cases are the ratchet's own proof; they belong in the runner beside it.
+  'test:api-flows',
   // check:i18n is four scripts chained with &&; each is its own step so one that cannot start
   // does not hide the others. check:i18n-coverage arrived with #3001 and was never registered here,
   // so check:members failed on its absence and the coverage gate never ran in CI; it is a gate, not
