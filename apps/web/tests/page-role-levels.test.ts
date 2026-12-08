@@ -43,8 +43,13 @@ const req = (path: string, method = 'GET', body?: unknown, headers: Record<strin
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 
 /** A session for a member, the way the app issues one: a real row and a real token. */
-function memberHeaders(actorId: string): Record<string, string> {
-  const session = createVerifiedSession({ actorId, kind: 'browser', deviceLabel: 'test' })
+function memberHeaders(actorId: string, workspaceId: string): Record<string, string> {
+  const session = createVerifiedSession({
+    actorId,
+    kind: 'browser',
+    deviceLabel: 'test',
+    workspaceId,
+  })
   return { cookie: `lh_session=${encodeURIComponent(session.token)}` }
 }
 
@@ -84,14 +89,14 @@ const create = (workspaceId: string, headers: Record<string, string> = {}) =>
 it('lets a viewer read the page', async () => {
   const { workspaceId, pageId } = await workspaceWithPage()
   addPageWorkspaceMember({ workspaceId, principalId: VIEWER, role: 'viewer' })
-  const res = await read(workspaceId, pageId, memberHeaders(VIEWER))
+  const res = await read(workspaceId, pageId, memberHeaders(VIEWER, workspaceId))
   expect(res.status).toBe(200)
 })
 
 it('refuses a viewer the write a seat alone would have allowed before', async () => {
   const { workspaceId, pageId } = await workspaceWithPage()
   addPageWorkspaceMember({ workspaceId, principalId: VIEWER, role: 'viewer' })
-  const res = await write(workspaceId, pageId, memberHeaders(VIEWER))
+  const res = await write(workspaceId, pageId, memberHeaders(VIEWER, workspaceId))
   expect(res.status).toBe(404)
   expect(await res.json()).toEqual({
     error: 'Page is unavailable in this workspace',
@@ -105,14 +110,14 @@ it('refuses a viewer the write a seat alone would have allowed before', async ()
 it('refuses a viewer a new page, which names no page to check a role on', async () => {
   const { workspaceId } = await workspaceWithPage()
   addPageWorkspaceMember({ workspaceId, principalId: VIEWER, role: 'viewer' })
-  const res = await create(workspaceId, memberHeaders(VIEWER))
+  const res = await create(workspaceId, memberHeaders(VIEWER, workspaceId))
   expect(res.status).toBe(404)
 })
 
 it('lets an editor write and create', async () => {
   const { workspaceId, pageId } = await workspaceWithPage()
   addPageWorkspaceMember({ workspaceId, principalId: EDITOR, role: 'editor' })
-  const headers = memberHeaders(EDITOR)
+  const headers = memberHeaders(EDITOR, workspaceId)
   const wrote = await write(workspaceId, pageId, headers)
   expect(wrote.status).toBe(200)
   expect((await wrote.json()).page.title).toBe('Renamed')

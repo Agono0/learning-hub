@@ -36,8 +36,13 @@ beforeAll(async () => {
   }
 })
 
-const asEditor = (): Record<string, string> => {
-  const session = createVerifiedSession({ actorId: EDITOR, kind: 'browser', deviceLabel: 'test' })
+const asEditor = (workspaceId: string): Record<string, string> => {
+  const session = createVerifiedSession({
+    actorId: EDITOR,
+    kind: 'browser',
+    deviceLabel: 'test',
+    workspaceId,
+  })
   return { cookie: `lh_session=${encodeURIComponent(session.token)}` }
 }
 const req = (path: string, method: string, headers: Record<string, string>, body?: unknown) =>
@@ -89,16 +94,16 @@ it('collab/seed: a member seeds a page their seat reaches (5722)', async () => {
   const r = await room('Seed open')
   // The member holds `content.edit` on the page, not `collab.edit`: seeding asks for the same need
   // an op append does, so an editor can start the session they are allowed to have.
-  const res = await seedPost(r, r.open.id, asEditor())
+  const res = await seedPost(r, r.open.id, asEditor(r.workspaceId))
   expect(res.status).toBe(201)
   expect((await res.json()).seeded).toBe(true)
-  expect((await seedGet(r, r.open.id, asEditor())).status).toBe(200)
+  expect((await seedGet(r, r.open.id, asEditor(r.workspaceId))).status).toBe(200)
 })
 
 it('collab/seed: a page a deny row hides answers 404, and nothing is seeded (5722)', async () => {
   const r = await room('Seed hidden')
-  expect((await seedGet(r, r.hidden.id, asEditor())).status).toBe(404)
-  expect((await seedPost(r, r.hidden.id, asEditor())).status).toBe(404)
+  expect((await seedGet(r, r.hidden.id, asEditor(r.workspaceId))).status).toBe(404)
+  expect((await seedPost(r, r.hidden.id, asEditor(r.workspaceId))).status).toBe(404)
   // The owner still sees the page unseeded: the refused call wrote no op.
   const asOwner = await (await seedGet(r, r.hidden.id, ownerHeaders())).json()
   expect(asOwner.seeded).toBe(false)
@@ -108,15 +113,15 @@ it('collab/seed: a page a deny row hides answers 404, and nothing is seeded (572
 it('collab/seed: a page the member may read and not edit answers 403, not 404 (5722)', async () => {
   const r = await room('Seed read only')
   setPageGrant({ pageId: r.open.id, principalId: EDITOR, level: 'view' })
-  expect((await seedGet(r, r.open.id, asEditor())).status).toBe(200)
-  const res = await seedPost(r, r.open.id, asEditor())
+  expect((await seedGet(r, r.open.id, asEditor(r.workspaceId))).status).toBe(200)
+  const res = await seedPost(r, r.open.id, asEditor(r.workspaceId))
   expect(res.status).toBe(403)
   expect((await res.json()).code).toBe('page_read_only')
 })
 
 it('search/result-link: a member opens a page result their seat reaches (5722)', async () => {
   const r = await room('Link open')
-  const res = await linkGet(r, 'page', r.open.id, asEditor())
+  const res = await linkGet(r, 'page', r.open.id, asEditor(r.workspaceId))
   expect(res.status).toBe(200)
   const body = await res.json()
   expect(body.state).toBe('open-page')
@@ -125,7 +130,7 @@ it('search/result-link: a member opens a page result their seat reaches (5722)',
 
 it('search/result-link: a page a deny row hides is gone to the member, with no title (5722)', async () => {
   const r = await room('Link hidden')
-  const res = await linkGet(r, 'page', r.hidden.id, asEditor())
+  const res = await linkGet(r, 'page', r.hidden.id, asEditor(r.workspaceId))
   expect(res.status).toBe(200)
   const text = await res.text()
   const body = JSON.parse(text)
@@ -140,7 +145,7 @@ it('search/result-link: a page a deny row hides is gone to the member, with no t
 
 it('search/result-link: a block on a denied page is gone too, not an open-block (5722)', async () => {
   const r = await room('Link hidden block')
-  const res = await linkGet(r, 'block', `${r.hidden.id}#bl-1`, asEditor())
+  const res = await linkGet(r, 'block', `${r.hidden.id}#bl-1`, asEditor(r.workspaceId))
   const body = await res.json()
   expect(body.state).toBe('gone')
   expect(body.openPath).toBeNull()

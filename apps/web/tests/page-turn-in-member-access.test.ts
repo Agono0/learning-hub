@@ -48,8 +48,13 @@ beforeAll(async () => {
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 
 /** A session for a member, the way the app issues one: a real row and a real token. */
-const memberHeaders = (actorId: string): Record<string, string> => {
-  const session = createVerifiedSession({ actorId, kind: 'browser', deviceLabel: 'test' })
+const memberHeaders = (actorId: string, workspaceId: string): Record<string, string> => {
+  const session = createVerifiedSession({
+    actorId,
+    kind: 'browser',
+    deviceLabel: 'test',
+    workspaceId,
+  })
   return { cookie: `lh_session=${encodeURIComponent(session.token)}` }
 }
 
@@ -102,7 +107,7 @@ type Room = Awaited<ReturnType<typeof room>>
 
 const post = (r: Room, as: string, body: Record<string, unknown>, id = assignment) =>
   H.submissions.POST(
-    req(`assignments/${id}/submissions?${r.scope}`, 'POST', memberHeaders(as), body),
+    req(`assignments/${id}/submissions?${r.scope}`, 'POST', memberHeaders(as, r.workspaceId), body),
     ctx(id),
   )
 
@@ -113,7 +118,7 @@ const turnIn = (r: Room, as: string, pageId: string) => post(r, as, { action: 't
 
 const withdraw = (r: Room, as: string, id: string) =>
   H.withdraw.POST(
-    req(`submissions/${id}/withdraw?${r.scope}`, 'POST', memberHeaders(as), {}),
+    req(`submissions/${id}/withdraw?${r.scope}`, 'POST', memberHeaders(as, r.workspaceId), {}),
     ctx(id),
   )
 
@@ -124,7 +129,7 @@ const listFor = async (r: Room, as: string, asTeacher = false) =>
         req(
           `assignments/${assignment}/submissions?${r.scope}${asTeacher ? '&asTeacher=1' : ''}`,
           'GET',
-          memberHeaders(as),
+          memberHeaders(as, r.workspaceId),
         ),
         ctx(assignment),
       )
