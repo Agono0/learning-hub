@@ -1,9 +1,6 @@
 /** Surface direction and mirroring (DSG-304). */
 import { describe, expect, it } from 'vitest'
 import {
-  ARABIC_LETTER_THRESHOLD,
-  DETECTION_SAMPLE_CHARS,
-  arabicLetterShare,
   detectDirection,
   directionChangeKeepsContent,
   iconMirrors,
@@ -29,22 +26,18 @@ describe('resolution order', () => {
 })
 
 describe('content detection', () => {
-  it('switches only at sixty percent Arabic letters', () => {
-    expect(ARABIC_LETTER_THRESHOLD).toBe(0.6)
-    expect(arabicLetterShare('abc هه')).toBeCloseTo(0.4, 5)
-    expect(detectDirection('abc هه')).toBe('ltr')
-    expect(detectDirection('a هه')).toBe('rtl')
-    // Exactly at the line: three Arabic letters of five is sixty percent, and the rule is "at least".
-    expect(detectDirection('ابج de')).toBe('rtl')
+  it('reads the first strong letter, and digits state nothing', () => {
+    expect(detectDirection('مرحبا hello there friend')).toBe('rtl')
+    expect(detectDirection('hello world')).toBe('ltr')
+    expect(detectDirection('123 مرحبا')).toBe('rtl')
+    expect(detectDirection('123 456')).toBe('ltr')
   })
 
-  it('reads only the first two hundred characters', () => {
-    expect(DETECTION_SAMPLE_CHARS).toBe(200)
-    expect(detectDirection(`${'a'.repeat(200)}${arabicBody}`)).toBe('ltr')
-  })
-
-  it('ignores digits when measuring the share', () => {
-    expect(arabicLetterShare('١٢٣٤')).toBe(0)
+  it('keeps Arabic prose right to left when it carries English terms', () => {
+    // Latin outweighs the Arabic here, which is the case a lesson with code in it hits. A share of
+    // the letters turned this page around; the first strong letter does not.
+    const body = 'شغّل npm run build ثم اكتب git commit -m "fix" قبل أن تدفع إلى main.'
+    expect(detectDirection(body)).toBe('rtl')
   })
 })
 

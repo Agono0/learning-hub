@@ -86,6 +86,7 @@ import {
   type LifecyclePhase,
 } from '@/components/focus/FocusLifecycle'
 import { FocusBlockCard } from '@/components/focus/FocusBlockCard'
+import { StudyWithSomeone } from '@/components/focus/StudyWithSomeone'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useGlobalTimer } from '@/lib/use-global-timer'
 import { createStartLatch, leakCounts } from '@/lib/timer-settle'
@@ -1001,6 +1002,11 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
           }
         />
       )}
+
+      {/* F20: the draft state's "Study with someone" action. It renders only while nothing is
+          running - a pairing is an invitation to start together, not a second clock - and the card
+          owns its own poll, so nothing here holds pairing state. */}
+      {activeTab === 'standard' && session === null && <StudyWithSomeone />}
 
       {/* Today's plan (AMB-1800): the block a person already planned is the next thing they
           would act on, so it sits under the card that starts one instead of behind the

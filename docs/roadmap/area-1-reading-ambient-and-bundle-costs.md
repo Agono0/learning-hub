@@ -306,6 +306,14 @@ The named reader in the backlog is `apps/web/src/lib/platform-surface-facts.ts`.
 **Dependencies.** None.
 
 **Size.** S-M.
+
+**State on 2026-12-08 (`1b2928054`).** The count this task starts from is stale in both directions:
+ambient is 7 modules with no reader, not 4, and the three the older count does not have are
+`image-rules.ts`, `scene-engine.ts` and `storage-budget.ts`. `presets.ts` is deleted and
+`scene-engine.ts` is now read by `/scene`; the rest need the surfaces named in
+`docs/wiring-backlog.md` ("Ambient cluster, one reader and one duplicate gone"), and neither
+`SceneSwitcher` nor `BackgroundPicker` has the branch this task says to wire into.
+
 ## AMB-4. The ambient screen's failure and edge states have specs and no surface
 
 **Why it exists.** The same id scan as READ-3, run over `docs/product-spec/08-ambient-focus/` (411 files, 1,572 rule ids): **920 ids appear in no non-test source file**, and **92 whole files** have not a single id present. The ones that matter for `/scene` are the states a session actually lands in:

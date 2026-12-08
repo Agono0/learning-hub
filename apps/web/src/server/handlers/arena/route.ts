@@ -498,6 +498,8 @@ export const POST = withRoute(async (req: Request) => {
       const achievements = evaluateAndUnlockAchievements({
         db: tx,
         workspaceId: writeScope(principal).workspaceId,
+        // Whose mastery the figure counts (#7072): the seat that played, not the workspace's rows.
+        learnerId: principal.actorId,
       }).newlyUnlocked
 
       // Per-card schedule recap: what FSRS actually did with each graded

@@ -1877,6 +1877,8 @@ export const en: Record<string, string> = {
   'l9.deps.track.title': 'Track order',
   'l9.deps.track.clear': 'The order matches every prerequisite.',
   'l9.deps.track.learnerOrder': 'The order a learner walks',
+  'l9.deps.track.mismatch':
+    '"{course}" needs "{requires}", but the track places "{requires}" later. Learners reach it first.',
   'l9.deps.error': 'Could not load this view. Try again in a moment.',
   'l9.mod.blocker.first_mark': 'The first mark is outstanding.',
   'l9.mod.blocker.second_mark': 'A second mark is outstanding.',

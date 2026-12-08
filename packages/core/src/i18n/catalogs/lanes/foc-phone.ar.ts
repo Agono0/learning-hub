@@ -63,4 +63,16 @@ export const ar: Record<string, string> = {
   'focPhone.max.active': 'الجلسة مقفلة',
   'focPhone.history.emptyBody': 'ستظهر هنا بلوكاتك المكتملة، مع عدد مرات تبديلك للتبويب.',
   'focPhone.dialer.open.aria': 'افتح لوحة الاتصال بالطوارئ',
+  'focPhone.pair.title': 'ادرس مع شخص آخر',
+  'focPhone.pair.hint':
+    'شخص آخر ولحظة بداية واحدة. لا يعبر بينكما سوى هل أنت في الجلسة، وهل أنهيتها، وموعد انتهائك المخطط.',
+  'focPhone.pair.pick': 'اختر شخصا من مساحة عملك',
+  'focPhone.pair.invite': 'دعوة',
+  'focPhone.pair.confirm': 'ابدأا معا',
+  'focPhone.pair.confirmedWaiting': 'تم التأكيد. بانتظار الشخص الآخر',
+  'focPhone.pair.running': 'كلاكما في الجلسة',
+  'focPhone.pair.ended': 'انتهت المشاركة',
+  'focPhone.pair.end': 'أنه للطرفين',
+  'focPhone.pair.empty': 'لا يوجد أحد آخر في مساحة العمل بعد.',
+  'focPhone.pair.failed': 'لم يتم الأمر.',
 }
