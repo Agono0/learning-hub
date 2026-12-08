@@ -719,12 +719,12 @@
       "unit": "entries",
       "shape": "entries",
       "path": "unscoped",
-      "count": 21,
+      "count": 19,
       "measuredBy": "scripts/check-body-row-scope.mjs",
       "command": "node scripts/check-body-row-scope.mjs",
       "measured": "2026-12-08",
       "compared": "per-entry",
-      "note": "The body half of #7089 and the class #2421 fixed seven of: the path check reads ids from ctx.params and never reads a request body, so this one reads the body. Seeded at 21 counted pairs across 1,094 route files at 67c2691b5, with 19 pairs across 16 tables explained as unscopable-until-schema, 9 explained as not the caller's row, and 1 writer gap (POST /api/sites/[id]/assets, because createImage writes images.workspaceId null and the MIG-002 contract step has not run). The check compares the SET, so a swap at the same count is a finding, and the file may only shrink: a pair it holds that the file at the merge base did not is a finding in the commit that added it. The seed was set by hand under the no-runs order, so its first CI execution is unverified."
+      "note": "The body half of #7089 and the class #2421 fixed seven of: the path check reads ids from ctx.params and never reads a request body, so this one reads the body. Seeded at 21 counted pairs, two of them fixed in the PR that followed (`POST` and `PUT /api/cards` now check the deck the body names, so the seed stands at 19) across 1,094 route files at 67c2691b5, with 19 pairs across 16 tables explained as unscopable-until-schema, 9 explained as not the caller's row, and 1 writer gap (POST /api/sites/[id]/assets, because createImage writes images.workspaceId null and the MIG-002 contract step has not run). The check compares the SET, so a swap at the same count is a finding, and the file may only shrink: a pair it holds that the file at the merge base did not is a finding in the commit that added it. The seed was set by hand under the no-runs order, so its first CI execution is unverified."
     }
   },
   "unstated": {
