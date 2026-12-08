@@ -19,6 +19,7 @@ const base = (over: Partial<FocusSceneInput> = {}): FocusSceneInput => ({
   deviceTime: new Date(2026, 11, 3, 9, 5, 0),
   clockOverride: null,
   workspaceFormat: 'digital-24',
+  locale: 'en',
   numerals: 'latin',
   textScale: 1,
   reducedMotion: false,
@@ -71,6 +72,9 @@ describe('the clock on the scene', () => {
 
   it('follows the numeral preference and caps text scaling at 200 percent', () => {
     expect(focusScene(base({ numerals: 'arabic' })).clock.digits).toBe('arabic')
+    expect(focusScene(base({ locale: 'ar', numerals: 'arabic' })).clock.text).toBe(
+      '\u0660\u0669:\u0660\u0665',
+    )
     expect(focusScene(base({ textScale: 1.6 })).clock.scale).toBe(1.6)
     expect(focusScene(base({ textScale: 3 })).clock.scale).toBe(2)
     expect(focusScene(base({ textScale: 0.4 })).clock.scale).toBe(1)

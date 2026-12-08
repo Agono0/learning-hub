@@ -102,19 +102,23 @@ export function formatDate(
  *
  * `minute` is a minute of the day and a value past the end of it reads as the end of it: a block
  * that ends at 24:00 must not roll over to 00:00 and read as the start of the same day.
+ *
+ * A 12-hour clock that has always read `9:30` passes `{ padHours: false }`: it keeps its shape and
+ * still takes the reader's digits, the same way a countdown keeps `m:ss` through `formatElapsed`.
  */
 export function formatClockMinute(
   minute: number,
   locale: string,
   numerals?: NumeralPreference | string | null,
+  options?: { padHours?: boolean },
 ): string {
   if (!Number.isFinite(minute)) return INVALID_NUMBER_DASH
   const clamped = Math.min(24 * 60, Math.max(0, Math.floor(minute)))
-  return `${clockPart(Math.floor(clamped / 60), locale, numerals)}:${clockPart(
-    clamped % 60,
-    locale,
-    numerals,
-  )}`
+  const hourPart =
+    options?.padHours === false
+      ? formatNumber(Math.floor(clamped / 60), locale, { useGrouping: false }, numerals)
+      : clockPart(Math.floor(clamped / 60), locale, numerals)
+  return `${hourPart}:${clockPart(clamped % 60, locale, numerals)}`
 }
 
 /**
