@@ -52,14 +52,18 @@ describe('the update facts in Arabic', () => {
   })
 
   it('keeps the rule ids as they are, so a support report still names the rule', () => {
-    const ar = updateFacts(defaultUpdateCase(), 'ar')
-    const en = updateFacts(defaultUpdateCase(), 'en')
-    expect(ar.map((f) => f.rule)).toEqual(en.map((f) => f.rule))
+    const arFacts = updateFacts(defaultUpdateCase(), ar)
+    const enFacts = updateFacts(defaultUpdateCase(), en)
+    expect(arFacts.map((f) => f.rule)).toEqual(enFacts.map((f) => f.rule))
   })
 
-  it('English output is unchanged when no language is given', () => {
-    expect(updateFacts(defaultUpdateCase())).toEqual(updateFacts(defaultUpdateCase(), 'en'))
-    expect(updateSummary(defaultUpdateCase(), ar)).toContain(
+  // The module used to default to English when no language was named. It takes a translator now, so
+  // there is no default to assert; what still holds is the other direction, that an English
+  // translator writes English and heads the summary in English.
+  it('an English translator writes English and heads the summary in English', () => {
+    for (const fact of [...updateFacts(defaultUpdateCase(), en), ...standingUpdateRules(en)])
+      expect(fact.label, fact.key).not.toMatch(/[\u0600-\u06FF]/)
+    expect(updateSummary(defaultUpdateCase(), en)).toContain(
       'What the platform layer decides about an update',
     )
   })
