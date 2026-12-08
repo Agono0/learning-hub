@@ -83,7 +83,7 @@ export interface CreateSourceInput {
   addedAt?: string
   lastReadAt?: string | null
   /** The workspace the source belongs to. Omitted means the install's own, 'local'. */
-  workspaceId?: string
+  workspaceId?: string | null
 }
 
 export interface PatchSourceInput {
@@ -476,12 +476,15 @@ export function listHighlights(
   opts: {
     sourceId?: number
     /** The caller's workspace (#8164): the rows are filtered through their source, in SQL. */
-    workspaceId?: string
+    workspaceId?: string | null
     db?: LearningHubDB
   } = {},
 ): HighlightRow[] {
   const db = opts.db ?? getDb()
-  if (opts.workspaceId) {
+  // A present scope is enforced, `null` included: `null` is the install's own rows, which
+  // `installScopeMatches` already matches under either spelling. A truthiness test here would have
+  // turned the install scope into no filter at all once the writers answer `null` (#8304).
+  if (opts.workspaceId !== undefined) {
     const filters: SQL[] = [installScopeMatches(sources.workspaceId, opts.workspaceId)]
     if (opts.sourceId) filters.push(eq(highlights.sourceId, opts.sourceId))
     return db
@@ -814,7 +817,7 @@ const toLine = (r: AnnotationLogRow) => ({
 /** The change log of one highlight, oldest first. */
 export function listAnnotationLog(
   highlightId: number,
-  opts: { workspaceId?: string; db?: LearningHubDB } = {},
+  opts: { workspaceId?: string | null; db?: LearningHubDB } = {},
 ): AnnotationLogRow[] {
   const db = opts.db ?? getDb()
   // A change log is about one highlight, so its scope is that highlight's source (#8164): a
@@ -870,14 +873,17 @@ export function deleteHighlight(
 
 /** The trash, newest first. Expired rows are not listed. */
 export function listHighlightTrash(
-  opts: { now?: Date; workspaceId?: string; db?: LearningHubDB } = {},
+  opts: { now?: Date; workspaceId?: string | null; db?: LearningHubDB } = {},
 ): HighlightTrashRow[] {
   const db = opts.db ?? getDb()
   const now = (opts.now ?? new Date()).toISOString()
   const window = sql`${highlightTrash.expiresAt} > ${now}`
   // The trash keeps the whole row, notes included, so an unscoped listing is a read across
   // workspaces (#8164). The row's source is its scope, the same as a live highlight's.
-  if (opts.workspaceId) {
+  // A present scope is enforced, `null` included: `null` is the install's own rows, which
+  // `installScopeMatches` already matches under either spelling. A truthiness test here would have
+  // turned the install scope into no filter at all once the writers answer `null` (#8304).
+  if (opts.workspaceId !== undefined) {
     return db
       .select({ row: highlightTrash })
       .from(highlightTrash)
