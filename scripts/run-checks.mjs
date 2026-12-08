@@ -218,10 +218,19 @@ export const MEMBERS = [
   // cases and its baseline (#7089, `scripts/list-scope-baseline.json`, count 0) and was declared in
   // package.json with no runner entry, so no build ran it and the guard below named it instead.
   'check:list-scope',
+  // Its own cases. They were declared in package.json beside the gate and named in neither this
+  // list nor NOT_IN_RUNNER, so nothing ran them and run-checks.test.mjs was red on their absence.
+  // They need node and a temporary tree only, and pass in 60 ms on a bare box.
+  'check:list-scope:test',
   'check:migration-order',
-  // The migration registry ids: 446 files, no id problem. Declared in package.json with no runner
-  // entry, so a build never ran it either.
+  // The migration registry ids: 473 files, no id problem. Declared in package.json with no runner
+  // entry, so a build never ran it either. It moved off `tsx` for the same reason the order check
+  // did: importing the registry pulled the db package's runtime imports, so the step died on a
+  // missing module before it asked its own question.
   'check:migration-ids',
+  // Its own cases, in the shape the order check's took: a fixtures tree in a temporary directory,
+  // the script run against it with --root, node built-ins only.
+  'check:migration-ids:test',
   // Migrations are numbered by hand on separate branches, so two open PRs can claim the same number
   // and no single PR's CI can see it (#3796). The script reads every open PR from the API, so it
   // needs GITHUB_TOKEN and refuses without one rather than passing quietly, locally too: that is a
@@ -382,6 +391,14 @@ export const MEMBERS = [
   'check:row-scope:test',
   'check:body-row-scope',
   'check:body-row-scope:test',
+  // Whether a route that binds a capability actually reaches a capability check and a write. The
+  // key-route policy says which capability a route asks for and nothing about the handler behind
+  // it. Declared in package.json with no runner entry, so no build ran it; it was also red on main
+  // when it was placed - one no-write row (POST /api/curriculum/learner-export) was stale, the scan
+  // now reaches a write for that route and calls it gated - so the row went with the wiring. Bare
+  // node, about 3 s.
+  'check:mutating-route-capability',
+  'check:mutating-route-capability:test',
   // Ten px font sizes sat in four files and nothing failed, because this gate existed and nothing
   // ran it: no npm script, no member, no CI step. It refuses a font size in apps/web that ignores
   // the reader's text-size setting, which works by changing <html>'s font-size, so a `text-[11px]`

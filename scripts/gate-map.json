@@ -124,17 +124,21 @@
         "check:lane-registrations",
         "check:lane-registrations:test",
         "check:list-scope",
+        "check:list-scope:test",
         "check:load-failure",
         "check:members",
         "check:merge-reverts",
         "check:merge-reverts:test",
         "check:migration-collisions",
         "check:migration-ids",
+        "check:migration-ids:test",
         "check:migration-order",
         "check:motion",
         "check:motion-map",
         "check:motion-numbers",
         "check:mounts",
+        "check:mutating-route-capability",
+        "check:mutating-route-capability:test",
         "check:numbers",
         "check:parses",
         "check:percent-signs",
@@ -425,17 +429,21 @@
         "check:lane-registrations",
         "check:lane-registrations:test",
         "check:list-scope",
+        "check:list-scope:test",
         "check:load-failure",
         "check:members",
         "check:merge-reverts",
         "check:merge-reverts:test",
         "check:migration-collisions",
         "check:migration-ids",
+        "check:migration-ids:test",
         "check:migration-order",
         "check:motion",
         "check:motion-map",
         "check:motion-numbers",
         "check:mounts",
+        "check:mutating-route-capability",
+        "check:mutating-route-capability:test",
         "check:numbers",
         "check:parses",
         "check:percent-signs",
@@ -837,7 +845,7 @@
     },
     {
       "path": "scripts/check-i18n-coverage.mjs",
-      "sha256": "dce861e9bb94e3f1094100992f9d529dd2e876fe42b687ced697b76c5a25f979",
+      "sha256": "8e2884fbafab93bca9c872c13bd50c861bd5d043b1cecceddfbcccf321fcfb67",
       "directScriptReferences": []
     },
     {
@@ -979,8 +987,8 @@
       ]
     },
     {
-      "path": "scripts/check-migration-registry-ids.ts",
-      "sha256": "d0e1b69de2976dbaa0677b2607dd25edc8d4903bbf4851da0986a3de7a410eb6",
+      "path": "scripts/check-migration-registry-ids.mjs",
+      "sha256": "fb8d7ad08fd2b032279c7223f847445aa5dcc59e20dcb1fb0e965f3048cf2294",
       "directScriptReferences": [
         "check:migration-ids"
       ]
@@ -2344,9 +2352,14 @@
     {
       "name": "check:list-scope:test",
       "command": "node --test scripts/check-list-scope.test.mjs",
-      "groups": [],
+      "groups": [
+        "members"
+      ],
       "exclusionReason": null,
-      "workflowReferences": []
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
     },
     {
       "name": "check:load-failure",
@@ -2408,7 +2421,19 @@
     },
     {
       "name": "check:migration-ids",
-      "command": "tsx scripts/check-migration-registry-ids.ts",
+      "command": "node scripts/check-migration-registry-ids.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:migration-ids:test",
+      "command": "node --test scripts/check-migration-registry-ids.test.mjs",
       "groups": [
         "members"
       ],
@@ -2481,16 +2506,26 @@
     {
       "name": "check:mutating-route-capability",
       "command": "node scripts/check-mutating-route-capability.mjs",
-      "groups": [],
+      "groups": [
+        "members"
+      ],
       "exclusionReason": null,
-      "workflowReferences": []
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
     },
     {
       "name": "check:mutating-route-capability:test",
       "command": "node --test scripts/check-mutating-route-capability.test.mjs",
-      "groups": [],
+      "groups": [
+        "members"
+      ],
       "exclusionReason": null,
-      "workflowReferences": []
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
     },
     {
       "name": "check:numbers",
