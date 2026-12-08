@@ -13,7 +13,6 @@ registerLaneCatalogs({
     "l9.invites.manage.copied": "Invite link copied. It opens the join page with the token; anyone with it can join until you revoke it.",
     "l9.invites.manage.create": "Make an invite",
     "l9.invites.manage.creating": "Making the invite",
-    "l9.invites.manage.empty": "No invites yet. Make one to bring someone in.",
     "l9.invites.manage.emptyShort": "No invites yet",
     "l9.invites.manage.label": "Label for the next invite",
     "l9.invites.manage.labelPlaceholder": "e.g. study group",
