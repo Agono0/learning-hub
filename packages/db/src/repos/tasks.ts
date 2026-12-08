@@ -1367,6 +1367,8 @@ export function insertTimeLog(
     sessionMs: number
     startedAt?: string | null
     source?: TimeLogSource
+    /** The workspace the session was tracked in (#7771). Null on a single-device install. */
+    workspaceId?: string | null
   },
   database?: DbOrTx,
 ): TimeLog | null {
@@ -1379,7 +1381,11 @@ export function insertTimeLog(
       source: input.source ?? 'manual',
     })
     if (!normalized) return null
-    const [row] = conn.insert(taskTimeLogs).values(timeLogToInsert(normalized)).returning().all()
+    const [row] = conn
+      .insert(taskTimeLogs)
+      .values({ ...timeLogToInsert(normalized), workspaceId: input.workspaceId ?? null })
+      .returning()
+      .all()
     recomputeTaskMap(conn, input.taskId)
     return timeLogFromRow(row!)
   }, database)
@@ -1408,8 +1414,46 @@ export function trackTaskTime(
 }
 
 /** List session rows (worklog/history queries), newest first. */
+/**
+ * The workspace predicate for tracked time (#7771).
+ *
+ * A bare `workspace_id = ?` would hide every row written before the column existed, and those rows
+ * are somebody's own history. So the rule follows the `'local'` bucket precedent: an install holding
+ * one workspace has no ambiguity, and its NULL rows are that workspace's; an install holding several
+ * has rows nothing on them attributes, so they are excluded and `countUnattributedTimeLogs` says how
+ * many, which is the size of the attribution pass that comes later.
+ */
+function timeLogScope(workspaceId: string | null): SQL {
+  if (workspaceId === null) return sql`${taskTimeLogs.workspaceId} IS NULL`
+  return sql`(${taskTimeLogs.workspaceId} = ${workspaceId} OR ((SELECT count(*) FROM "workspaces") <= 1 AND ${taskTimeLogs.workspaceId} IS NULL))`
+}
+
+/** How many sessions in the range carry no workspace, on an install where that means unattributable. */
+export function countUnattributedTimeLogs(
+  opts: { from?: string; to?: string; database?: DbOrTx } = {},
+): number {
+  const conn = opts.database ?? getDb()
+  const where: SQL[] = [sql`${taskTimeLogs.workspaceId} IS NULL`]
+  if (opts.from !== undefined) where.push(gte(taskTimeLogs.day, opts.from))
+  if (opts.to !== undefined) where.push(lte(taskTimeLogs.day, opts.to))
+  const [row] = conn
+    .select({ n: sql<number>`count(*)` })
+    .from(taskTimeLogs)
+    .where(and(...where))
+    .all()
+  return Number(row?.n ?? 0)
+}
+
 export function listTimeLogs(
-  opts: { taskId?: number; day?: string; from?: string; to?: string; database?: DbOrTx } = {},
+  opts: {
+    taskId?: number
+    day?: string
+    from?: string
+    to?: string
+    /** The caller's workspace (#7771). Omitted means every row, which is what a host with no request asks for. */
+    workspaceId?: string | null
+    database?: DbOrTx
+  } = {},
 ): TimeLog[] {
   const conn = opts.database ?? getDb()
   const where: SQL[] = []
@@ -1417,6 +1461,7 @@ export function listTimeLogs(
   if (opts.day !== undefined) where.push(eq(taskTimeLogs.day, opts.day))
   if (opts.from !== undefined) where.push(gte(taskTimeLogs.day, opts.from))
   if (opts.to !== undefined) where.push(lte(taskTimeLogs.day, opts.to))
+  if (opts.workspaceId !== undefined) where.push(timeLogScope(opts.workspaceId))
   return conn
     .select()
     .from(taskTimeLogs)
@@ -1443,7 +1488,15 @@ export function deleteTimeLog(id: number, database?: DbOrTx): boolean {
 
 /** Total tracked ms over the filter (worklog totals, S3-28). */
 export function sumTimeLogs(
-  opts: { taskId?: number; day?: string; from?: string; to?: string; database?: DbOrTx } = {},
+  opts: {
+    taskId?: number
+    day?: string
+    from?: string
+    to?: string
+    /** The caller's workspace (#7771), on the same null rule as `listTimeLogs`. */
+    workspaceId?: string | null
+    database?: DbOrTx
+  } = {},
 ): number {
   const conn = opts.database ?? getDb()
   const where: SQL[] = []
@@ -1451,6 +1504,7 @@ export function sumTimeLogs(
   if (opts.day !== undefined) where.push(eq(taskTimeLogs.day, opts.day))
   if (opts.from !== undefined) where.push(gte(taskTimeLogs.day, opts.from))
   if (opts.to !== undefined) where.push(lte(taskTimeLogs.day, opts.to))
+  if (opts.workspaceId !== undefined) where.push(timeLogScope(opts.workspaceId))
   const [row] = conn
     .select({ total: sql<number>`coalesce(sum(${taskTimeLogs.sessionMs}), 0)` })
     .from(taskTimeLogs)

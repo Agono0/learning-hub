@@ -12,6 +12,7 @@ import { z } from 'zod'
 import { getTaskItem, insertTimeLog } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { taskErrorResponse } from '../../tasks/_shared'
 
 export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
@@ -25,7 +26,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   try {
     const body = await readJson(req, bodySchema)
     const task = getTaskItem(body.taskId)
@@ -42,6 +43,9 @@ export const POST = withRoute(async (req: Request) => {
       sessionMs: body.sessionMs,
       startedAt: body.startedAt ?? null,
       source: body.source,
+      // Whose session this is (#7771): the row had no owner column, so a member's tracked time counted
+      // toward the owner's planner.
+      workspaceId: writeScope(principal).workspaceId,
     })
     if (!log) return Response.json({ skipped: true })
     const fresh = getTaskItem(body.taskId)!
