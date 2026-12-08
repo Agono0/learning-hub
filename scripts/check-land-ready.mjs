@@ -653,6 +653,10 @@ function checkTemplateGates() {
     { label: 'check:i18n-keys-used', script: 'scripts/check-i18n-keys-used.mjs', runner: 'tsx', when: true },
     { label: 'check:copy-literals', script: 'scripts/check-copy-literals.mjs', when: true },
     { label: 'check:i18n-parity', script: 'scripts/check-i18n-parity.mjs', runner: 'tsx', when: true },
+    // The other half of the surface question: a surface that renders an @/ui component pays for
+    // the lanes that component registers itself. A source read with a ratchet baseline, so it
+    // runs whenever the landing touches apps/web and costs well under a second.
+    { label: 'check:ui-lane-reach', script: 'scripts/check-ui-lane-reach.mjs', when: touchedWeb },
   ]
   // tsx is a dev dependency the repo already has; the two TypeScript gates need it because they
   // import the lane modules themselves rather than a built copy. A missing binary is a
