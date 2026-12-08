@@ -47,7 +47,6 @@ export const UNCHECKED_COPY_SOURCES: readonly UncheckedCopySource[] = [
   { path: 'src/components/pages/SnapshotScopeNote.tsx', shape: 'en-ar-properties' },
   { path: 'src/components/pages/blocks/CardEmbedBlock.tsx', shape: 'en-ar-properties' },
   { path: 'src/components/planner/ReminderReconcileCard.tsx', shape: 'en-ar-properties' },
-  { path: 'src/components/quality-checks-copy.ts', shape: 'en-ar-consts' },
   { path: 'src/components/reading/reading-direction-copy.ts', shape: 'en-ar-properties' },
   { path: 'src/components/settings/BrowserLanguageHint.tsx', shape: 'en-ar-properties' },
   { path: 'src/components/settings/EmbedHostsPanel.tsx', shape: 'en-ar-properties' },

@@ -263,6 +263,7 @@ export const LANE_LOADERS = {
   'pln-task-templates': () => import('./pln-task-templates'),
   'pln-workload': () => import('./pln-workload'),
   'pro-guest-reader': () => import('./pro-guest-reader'),
+  'quality-checks': () => import('./quality-checks'),
   'quotes-library': () => import('./quotes-library'),
   'relation-edges-S6-X': () => import('./relation-edges-S6-X'),
   'relations-S6-X': () => import('./relations-S6-X'),

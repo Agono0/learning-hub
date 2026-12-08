@@ -261,6 +261,7 @@ import { en as en_pln_page } from './pln-page'
 import { en as en_pln_task_templates } from './pln-task-templates'
 import { en as en_pln_workload } from './pln-workload'
 import { en as en_pro_guest_reader } from './pro-guest-reader'
+import { en as en_quality_checks } from './quality-checks'
 import { en as en_quotes_library } from './quotes-library'
 import { en as en_relation_edges_S6_X } from './relation-edges-S6-X'
 import { en as en_relations_S6_X } from './relations-S6-X'
@@ -585,6 +586,7 @@ import { ar as ar_pln_page } from './pln-page.ar'
 import { ar as ar_pln_task_templates } from './pln-task-templates.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
 import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
+import { ar as ar_quality_checks } from './quality-checks.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
 import { ar as ar_relation_edges_S6_X } from './relation-edges-S6-X.ar'
 import { ar as ar_relations_S6_X } from './relations-S6-X.ar'
@@ -920,6 +922,7 @@ export const LANE_FILES: Record<
   'pln-task-templates': { en: en_pln_task_templates, ar: ar_pln_task_templates },
   'pln-workload': { en: en_pln_workload, ar: ar_pln_workload },
   'pro-guest-reader': { en: en_pro_guest_reader, ar: ar_pro_guest_reader },
+  'quality-checks': { en: en_quality_checks, ar: ar_quality_checks },
   'quotes-library': { en: en_quotes_library, ar: ar_quotes_library },
   'relation-edges-S6-X': { en: en_relation_edges_S6_X, ar: ar_relation_edges_S6_X },
   'relations-S6-X': { en: en_relations_S6_X, ar: ar_relations_S6_X },
