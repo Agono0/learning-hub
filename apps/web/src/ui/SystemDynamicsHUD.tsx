@@ -176,7 +176,7 @@ export function SystemDynamicsHUD({
               {t('s57.systemdynamicshud.15')}
             </h3>
             {canonicalArchetype && (
-              <span className="px-2 py-0.5 rounded text-11 font-semibold bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30 uppercase">
+              <span className="px-2 py-0.5 rounded text-11 font-semibold bg-cyan-500/15 text-status-info-text border border-cyan-500/30 uppercase">
                 {canonicalArchetype.replace(/_/g, ' ')}
               </span>
             )}
