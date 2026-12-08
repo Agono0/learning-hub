@@ -30,7 +30,7 @@ import {
   stateForReadError,
   type SharedCourseState,
 } from '@/components/community/shared-course-screen'
-import { apiGet, apiSend } from '@/lib/transport'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Skeleton } from '@/ui'
 import '../../courses-lane-catalogs'
@@ -81,10 +81,20 @@ function SharedCourse() {
       // request is in rather than showing an enrolment that is not there yet.
       setEnrolled(body?.state === 'active')
       setRequested(body?.state === 'requested')
-    } catch {
-      // A refused enrolment is not a withdrawn link. Replacing the course with "this link was
-      // withdrawn" told the reader their link had died when the course was still open in front of them.
-      setEnrolFailed(true)
+    } catch (error) {
+      // A refusal that says the row is already there is not a failure. The preview was read before
+      // that row existed - the link opened in another tab, or the person came back to it - so the
+      // answer is the state they are actually in. The failure line is for a refusal that changed
+      // nothing, and it says so; showing it here would tell someone who is enrolled that the course
+      // did not start.
+      const code = error instanceof HubApiError ? error.code : null
+      if (code === 'already_enrolled') setEnrolled(true)
+      else if (code === 'already_requested') setRequested(true)
+      else {
+        // A refused enrolment is not a withdrawn link. Replacing the course with "this link was
+        // withdrawn" told the reader their link had died when the course was still open in front of them.
+        setEnrolFailed(true)
+      }
     }
     setBusy(false)
   }

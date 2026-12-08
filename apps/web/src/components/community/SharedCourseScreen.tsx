@@ -123,6 +123,7 @@ export function SharedCourseScreen({
         access={access}
         busy={busy}
         enrolled={enrolled}
+        requested={requested}
         onEnrol={onEnrol}
         t={t}
       />
