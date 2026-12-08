@@ -11,19 +11,13 @@
 import React, { Suspense, useCallback, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import type { OutlineDiff, ParsedOutline } from '@learning-hub/core/courses'
+import type { ImportFinding, OutlineDiff, ParsedOutline } from '@learning-hub/core/courses'
 import { useIdParam } from '@/lib/use-id-param'
 import { apiSend } from '@/lib/transport'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
 import '../../courses-lane-catalogs'
-
-interface ImportFinding {
-  code: string
-  line: number
-  message: string
-}
 
 interface PreviewResponse {
   parsed: ParsedOutline
@@ -33,6 +27,32 @@ interface PreviewResponse {
 }
 
 const DIFF_KINDS = ['added', 'removed', 'renamed', 'moved', 'recounted'] as const
+
+type ImportTranslator = ReturnType<typeof useAppTranslator>
+
+/**
+ * Words an import finding from its code (#7903), the same way the outline panel words its own. The
+ * producer's `message` stays the fallback for a code this build does not know, and the line number
+ * is not part of the sentence because the list prints it beside one. Each `t()` call is literal so
+ * the surface catalogs record the keys.
+ */
+function importFindingText(finding: ImportFinding, t: ImportTranslator): string {
+  const { params } = finding
+  switch (finding.code) {
+    case 'no_title':
+      return t.t('l9.outline.import.finding.no_title')
+    case 'no_modules':
+      return t.t('l9.outline.import.finding.no_modules')
+    case 'lesson_outside_module':
+      return t.t('l9.outline.import.finding.lesson_outside_module', { title: params?.title ?? '' })
+    case 'empty_lesson_title':
+      return t.t('l9.outline.import.finding.empty_lesson_title')
+    case 'unreadable_line':
+      return t.t('l9.outline.import.finding.unreadable_line', { text: params?.text ?? '' })
+    default:
+      return finding.message
+  }
+}
 
 function SyllabusImport() {
   const courseId = useIdParam()
@@ -147,7 +167,7 @@ function SyllabusImport() {
                     <span className="text-xs uppercase text-tertiary">
                       {t.t('l9.outline.import.line', { line: String(finding.line) })}
                     </span>{' '}
-                    {finding.message}
+                    {importFindingText(finding, t)}
                   </li>
                 ))}
               </ul>

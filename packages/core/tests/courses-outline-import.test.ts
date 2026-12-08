@@ -6,6 +6,7 @@ import {
 } from '../src/courses/outline'
 import {
   diffCourseOutlines,
+  IMPORT_FINDING_CODES,
   parseOutlineMarkdown,
   type ParsedModule,
 } from '../src/courses/outline-import'
@@ -66,6 +67,26 @@ describe('parseOutlineMarkdown', () => {
   it('reports a missing title and missing modules', () => {
     const parsed = parseOutlineMarkdown('')
     expect(parsed.findings.map((f) => f.code).sort()).toEqual(['no_modules', 'no_title'])
+  })
+
+  it('names the values its sentences use, so a reader can word the code', () => {
+    const stray = parseOutlineMarkdown('- 1. Stray lesson')
+    const outside = stray.findings.find((f) => f.code === 'lesson_outside_module')
+    expect(outside?.params).toEqual({ title: 'Stray lesson' })
+
+    const prose = parseOutlineMarkdown('some prose that is not a list')
+    const unreadable = prose.findings.find((f) => f.code === 'unreadable_line')
+    expect(unreadable?.params).toEqual({ text: 'some prose that is not a list' })
+  })
+
+  it('emits only codes IMPORT_FINDING_CODES names', () => {
+    const covered = new Set<string>(IMPORT_FINDING_CODES)
+    const samples = ['', 'some prose', '- 1. Stray', '# Course\n## Module\n- 1. Lesson\ntail']
+    for (const sample of samples) {
+      for (const finding of parseOutlineMarkdown(sample).findings) {
+        expect(covered.has(finding.code), `the parser emits ${finding.code}`).toBe(true)
+      }
+    }
   })
 })
 

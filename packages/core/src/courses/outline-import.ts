@@ -22,11 +22,33 @@ export interface ParsedOutline {
 }
 
 export type ImportFindingCode =
-  'no_title' | 'no_modules' | 'lesson_outside_module' | 'empty_lesson_title' | 'unreadable_line'
+  | 'no_title'
+  | 'no_modules'
+  | 'lesson_outside_module'
+  | 'empty_lesson_title'
+  | 'unreadable_line'
+
+/**
+ * Every code a reader can be handed, so a surface that words a finding from its code can be held to
+ * the whole list (#7903).
+ */
+export const IMPORT_FINDING_CODES: readonly ImportFindingCode[] = [
+  'no_title',
+  'no_modules',
+  'lesson_outside_module',
+  'empty_lesson_title',
+  'unreadable_line',
+]
 
 export interface ImportFinding {
   code: ImportFindingCode
   line: number
+  /**
+   * The values the message names, so a reader's catalog can word the code (#7903). `message` stays
+   * beside them: the API body and the log line are English, and a client with no catalog for the
+   * code keeps the sentence rather than showing a dotted key.
+   */
+  params?: { title?: string; text?: string }
   message: string
 }
 
@@ -106,6 +128,7 @@ export function parseOutlineMarkdown(markdown: string): ParsedSyllabus {
         findings.push({
           code: 'lesson_outside_module',
           line: number,
+          params: { title: lesson.title },
           message: `Line ${number}: "${lesson.title}" is not under a module heading, so it was ignored.`,
         })
         return
@@ -124,6 +147,7 @@ export function parseOutlineMarkdown(markdown: string): ParsedSyllabus {
     findings.push({
       code: 'unreadable_line',
       line: number,
+      params: { text: line.slice(0, 60) },
       message: `Line ${number}: "${line.slice(0, 60)}" is neither a heading nor a lesson.`,
     })
   })

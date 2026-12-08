@@ -835,6 +835,14 @@ registerLaneCatalogs({
     "l9.outline.finding.lesson_without_objective": "{title} states no objective.",
     "l9.outline.finding.no_modules": "This course has no modules, so it has no syllabus.",
     "l9.outline.finding.untitled_module": "Module {position} has no title.",
+    "l9.outline.import.finding.empty_lesson_title": "A lesson has no title, so it was ignored.",
+    "l9.outline.import.finding.lesson_outside_module":
+      "{title} is not under a module heading, so it was ignored.",
+    "l9.outline.import.finding.no_modules": "The syllabus has no modules.",
+    "l9.outline.import.finding.no_title": "The syllabus has no course title line.",
+    "l9.outline.import.finding.unreadable_line":
+      "Nothing here is a heading or a lesson: {text}",
+    "l9.outline.import.line": "line {line}",
     "l9.outline.lesson": "{cards} cards, ~{minutes} min",
     "l9.outline.lesson.completed": "Done",
     "l9.outline.lesson.in_progress": "In progress",
