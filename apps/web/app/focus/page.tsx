@@ -1111,7 +1111,7 @@ export default function FocusPage() {
                         <FocusPlanStrip
                           plan={plan}
                           t={tShared}
-                          locale={locale ?? 'en'}
+                          locale={sharedTranslator.locale}
                           numerals={numeralsPref}
                           planChanged={planChanged}
                           onStart={(view) => {
