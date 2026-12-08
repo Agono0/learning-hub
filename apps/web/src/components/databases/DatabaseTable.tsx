@@ -107,7 +107,7 @@ function FilesCell({
           key={id}
           dir="ltr"
           data-missing-file={id}
-          className="ms-1 font-mono text-xs text-rose-700 dark:text-rose-300"
+          className="ms-1 font-mono text-xs text-danger-text"
         >
           {id}
         </span>
@@ -443,7 +443,7 @@ export function DatabaseTable({
                   dir="auto"
                   className={`block min-h-6 w-full break-words py-1 ${
                     formulaTable.get(row.id)?.[p.id]?.ok === false
-                      ? 'font-mono text-rose-700 dark:text-rose-300'
+                      ? 'font-mono text-danger-text'
                       : ''
                   }`}
                 >
