@@ -1017,7 +1017,7 @@ export const ar: Record<string, string> = {
   'vault.history.title': 'سجل الاستيراد',
   'vault.history.undo': 'تراجع',
   'vault.history.undone': '(تم التراجع)',
-  'vault.import.commit': 'استيراد {pages} صفحة',
+  'vault.import.commit': 'استيراد {pages, plural, zero {صفر صفحات} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}',
   'vault.import.copy': 'استيراد نسخة',
   'vault.import.done': 'تم استيراد {pages} صفحة و{files} ملف و{canvases} لوحة.',
   'vault.import.existing': 'عند وجود الصفحة مسبقًا',
