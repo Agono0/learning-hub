@@ -144,7 +144,12 @@ export interface ParsedHubDeck {
    * say which cards were dropped; this says why, so the import response can let a learner fix the
    * file instead of guessing. Same order, same 1-based positions.
    */
-  invalidCards: { index: number; errors: string[] }[]
+  invalidCards: {
+    index: number
+    errors: string[]
+    /** The same errors keyed by code, so a reader's catalog can word the refusal. */
+    issues?: { code?: string; path?: string }[]
+  }[]
 }
 
 /**
@@ -169,7 +174,11 @@ export function parseHubDeckJson(text: string): ParsedHubDeck {
 
   const cards: ParsedHubDeck['cards'] = []
   const invalidCardIndices: number[] = []
-  const invalidCards: { index: number; errors: string[] }[] = []
+  const invalidCards: {
+    index: number
+    errors: string[]
+    issues?: { code?: string; path?: string }[]
+  }[] = []
   parsed.data.cards.forEach((card, i) => {
     // The envelope's `type` is a free string, so the union is checked here rather than cast in:
     // an unknown format skips its card the same way a bad payload does, and a format that the
@@ -181,7 +190,7 @@ export function parseHubDeckJson(text: string): ParsedHubDeck {
     const validated = validateCardContent(card.type, card.content)
     if (!validated.ok) {
       invalidCardIndices.push(i + 1)
-      invalidCards.push({ index: i + 1, errors: validated.errors })
+      invalidCards.push({ index: i + 1, errors: validated.errors, issues: validated.issues })
       return
     }
     cards.push({ type: card.type, content: validated.data, tags: card.tags ?? [] })
