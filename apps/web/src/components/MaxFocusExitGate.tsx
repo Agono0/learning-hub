@@ -7,6 +7,7 @@ import { createPinVault, toAsciiDigits } from '@learning-hub/core/focus-lock/pin
 import { apiSend } from '@/lib/transport'
 import { Button, Callout, TextArea, TextField, Bidi } from '@/ui'
 import { writeFailureText } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * The subset of GET /api/focus/max's lock payload the gate needs. Kept
@@ -80,6 +81,7 @@ export function MaxFocusExitGate({
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const unmounted = useRef(false)
+  const { t } = useAppTranslator()
 
   useEffect(() => {
     unmounted.current = false
@@ -125,7 +127,7 @@ export function MaxFocusExitGate({
           disabled={pending}
           onClick={() => void send('request')}
         >
-          Request early exit — starts a 60-second reflection
+          {t('focus.exit.request')}
         </Button>
       </div>
     )
@@ -137,10 +139,10 @@ export function MaxFocusExitGate({
       <div className="mx-auto max-w-md space-y-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-start">
         <div className="flex items-center gap-2 text-sm font-semibold text-status-warning-text">
           <AlertTriangle className="h-4 w-4 shrink-0" />
-          Early exit cooldown: {lock.cooldownRemainingSec}s remaining
+          {t('focus.exit.cooldown', { sec: lock.cooldownRemainingSec })}
         </div>
         <p className="text-xs text-tertiary">
-          Take a slow breath. Ulysses contracts separate sudden impulses from deliberate actions.
+          {t('focus.exit.wait')}
         </p>
         <Button
           variant="primary"
@@ -148,7 +150,7 @@ export function MaxFocusExitGate({
           disabled={pending}
           onClick={() => void send('cancel')}
         >
-          Resist impulse and return to focus
+          {t('focus.exit.stay')}
         </Button>
       </div>
     )
@@ -160,15 +162,15 @@ export function MaxFocusExitGate({
       <div className="mx-auto max-w-md space-y-3 rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4 text-start">
         <div className="flex items-center gap-2 text-sm font-semibold text-strong">
           <ShieldCheck className="h-4 w-4 text-status-success-text" />
-          {vaultChecked ? 'Set your exit PIN (first use)' : 'Checking PIN setup…'}
+          {vaultChecked ? t('focus.exit.setPin') : t('focus.exit.checkingPin')}
         </div>
         {vaultChecked && (
           <>
             <p className="text-xs text-tertiary">
-              Exiting early requires this PIN plus a written reason — stored only on this device.
+              {t('focus.exit.pinWhy')}
             </p>
             <TextField
-              label="Exit PIN (4–12 digits)"
+              label={t('focus.exit.pinLabel')}
               type="password"
               inputMode="numeric"
               autoComplete="new-password"
@@ -176,14 +178,14 @@ export function MaxFocusExitGate({
               onChange={(e) => setSetupPin(toAsciiDigits(e.target.value).slice(0, 12))}
             />
             <TextField
-              label="Repeat the PIN"
+              label={t('focus.exit.pinRepeat')}
               type="password"
               inputMode="numeric"
               autoComplete="new-password"
               value={setupPin2}
               onChange={(e) => setSetupPin2(toAsciiDigits(e.target.value).slice(0, 12))}
               error={
-                setupPin2.length > 0 && setupPin2 !== setupPin ? 'PINs do not match yet' : undefined
+                setupPin2.length > 0 && setupPin2 !== setupPin ? t('focus.exit.pinMismatch') : undefined
               }
             />
             <Button
@@ -207,7 +209,7 @@ export function MaxFocusExitGate({
                 })()
               }}
             >
-              Save PIN and continue
+              {t('focus.exit.savePin')}
             </Button>
             {error && (
               <p dir="auto" className="text-xs text-danger-text" role="alert">
@@ -227,17 +229,17 @@ export function MaxFocusExitGate({
     <div className="mx-auto max-w-md space-y-3 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-start">
       <div className="flex items-center gap-2 text-sm font-semibold text-danger-text">
         <ShieldAlert className="h-4 w-4 shrink-0" />
-        Cooldown complete — verify to end the session
+        {t('focus.exit.cooldownDone')}
       </div>
       <TextArea
-        label="Why are you breaking focus? (minimum 20 characters)"
-        placeholder="Name the impulse and what you will do instead — this is logged to your friction history."
+        label={t('focus.exit.reasonLabel')}
+        placeholder={t('focus.exit.reasonPlaceholder')}
         value={reflection}
         onChange={(e) => setReflection(e.target.value)}
         maxLength={500}
       />
       <TextField
-        label="Exit PIN"
+        label={t('focus.exit.pinField')}
         type="password"
         inputMode="numeric"
         autoComplete="current-password"
@@ -245,7 +247,7 @@ export function MaxFocusExitGate({
         onChange={(e) => setPin(toAsciiDigits(e.target.value).slice(0, 12))}
       />
       {error && (
-        <Callout tone="danger" title="Exit refused">
+        <Callout tone="danger" title={t('focus.exit.refused')}>
           <Bidi>{error}</Bidi>
         </Callout>
       )}
@@ -262,7 +264,7 @@ export function MaxFocusExitGate({
             })
           }
         >
-          Confirm early exit
+          {t('focus.exit.confirm')}
         </Button>
         <Button
           variant="ghost"
@@ -274,7 +276,7 @@ export function MaxFocusExitGate({
             void send('cancel')
           }}
         >
-          Cancel and stay
+          {t('focus.exit.cancel')}
         </Button>
       </div>
     </div>
