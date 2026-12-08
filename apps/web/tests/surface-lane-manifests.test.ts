@@ -474,9 +474,9 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
     'a16-capture-scan':
       'settings/capture/page.tsx renders CaptureSettingsPanel (src/components/capture/CaptureSettingsPanel.tsx), which paints the capture.scan.* keys; no a16 key is visible to the derivation under this surface',
     'c4-focus-scene':
-      "packages/core/src/settings/registry.ts carries sixteen of the lane's keys and this surface renders the settings registry, so no focScene literal sits under app/settings for the derivation to read",
+      "no file under app/settings paints a c4 key and packages/core/src/settings/registry.ts carries none of them: the lane's painters are FocusLockPanel and ImmersiveFocusScene in src/components/focus, rendered by app/focus/page.tsx, and settings-lane-catalogs.ts registers the whole lane. No render path from app/settings into those panels was found by reading, so whether this surface needs the registration is open.",
     's6am-surgery-prefs':
-      'packages/core/src/blocks/editor-prefs-rows.ts paints the s6am passage copy for the block editor preference rows reachable from this surface; the derivation reads only files under app/settings, where no s6am key is painted',
+      'app/settings/page.tsx renders EditorPrefsSection (src/components/editor-prefs), whose rows carry labelKey s6am.vim.label and hintKey s6am.vim.hint from packages/core/src/blocks/editor-prefs-rows.ts, so the surface holds no literal s6am key; the passage and urlPaste copy in this lane is painted by src/components/pages/PageSurgeryPanel.tsx and BlockEditor.tsx, which this surface does not render, and settings-lane-catalogs.ts registers the whole lane',
   },
   'app/workspace-admin': {
     'l7-forms-export':
@@ -486,7 +486,7 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
     's4-ar-leftovers':
       'no file under src/components calls a key in this lane, so the derivation cannot name it; the lane is named by app/shell-lanes.ts, and this module carries the registration so a component rendered through the shell does not paint its keys raw. What would settle it: a component the shell renders that paints an s4-ar key. There is none today, so the registration is the only thing keeping the lane in the shell graph.',
     't2-plan-sharing':
-      'its keys are planShare.*, painted by src/components/share/PlanSharePanel.tsx, which has its own manifest; this module carries the registration from the #4073 union so a component rendered through the shell does not paint the lane raw',
+      'its keys are planShare.import.*, painted by src/components/tasks/PlanImportPanel.tsx, and src/components/tasks/tasks-lanes.ts carries the lane; this module carries the registration from the #4073 union so a component rendered through the shell does not paint the lane raw',
   },
   'src/components/focus': {
     'a15-settings-a11y':
