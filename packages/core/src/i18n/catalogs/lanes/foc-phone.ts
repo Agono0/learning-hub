@@ -12,6 +12,16 @@ export const en: Record<string, string> = {
   'focPhone.draft.taskPlaceholder': 'One task only (task-player mode): what will you finish?',
   'focPhone.summary.seconds': '{seconds} s',
   'focPhone.moved.line': 'This session moved to another device.',
+  'focPhone.move.continue': 'Continue on another device',
+  'focPhone.move.pending': 'A session is already waiting for your other device.',
+  'focPhone.move.failed': 'That did not go through.',
+  'focPhone.move.gone': 'That session is no longer waiting.',
+  'focPhone.move.waitingTitle': 'A session is waiting on your other device',
+  'focPhone.move.waitingHint':
+    'It carries the time you have done, the subject and the break rhythm. The scene and the sound stay on the other device.',
+  'focPhone.move.resume': 'Continue here',
+  'focPhone.move.notNow': 'Not now',
+  'focPhone.move.breaks': 'Breaks on this device are used for the rest of this session.',
 
   'focPhone.protocol.title': 'Pre-session phone protocol',
   'focPhone.protocol.phone_away': 'Phone in another room (not just face-down)',

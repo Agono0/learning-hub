@@ -74,6 +74,7 @@ import {
   repeatedInterruptionNote,
 } from '@learning-hub/core/focus/end/interrupted-end'
 import { restoredSession, untrackedNote } from '@learning-hub/core/focus/resume/restore-notes'
+import { recordMove, resumeFromMove } from '@learning-hub/core/focus/resume/device-move'
 import { isAppSpeaking, isInBackground, playAppCue, readDeviceSound } from '@/lib/session-cues'
 import { isNoteShortcut } from '@/lib/session-notes-client'
 import { type BreakState, startBreak } from '@learning-hub/core/focus/breaks/break-state'
@@ -110,6 +111,16 @@ import { BreakPanel, WrapUpPanel } from './SessionOverlays'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
 import { GlassPanel } from '@/components/ui/glass-panel'
+
+/** The move this person's other device published, as this tab reads it (F22). */
+interface MoveFrame {
+  id: string
+  elapsedSeconds: number
+  subject: string | null
+  breakIntervalMin: number
+  breakLengthMin: number | null
+  publishedAtMs: number
+}
 
 /** An open-ended break: the state the panel renders when no fixed length was set. */
 const OPEN_BREAK = startBreak({ sessionSeconds: 0, lengthMinutes: null, keepSound: true })
@@ -171,6 +182,13 @@ interface Props {
   onRequestLegacyEnd(): void
   /** Adds ms to the legacy countdown so a break pauses it. */
   onExtendLegacyTimer(ms: number): void
+  /**
+   * F22: this device claimed a session that was running on another one, and continues it. The page
+   * starts its own clock at the moved position with no server row, because this session's record is
+   * written once - here, when it ends - and a row at the claim would be a second record of one
+   * session.
+   */
+  onResumeMoved?(input: { minutes: number; task: string | null; startedAtMs: number }): void
   onPhaseChange?(phase: LifecyclePhase): void
   /** The draft as it changes, so the page's finish line follows the summary's length. */
   onDraftChange?(draft: SessionDraft): void
@@ -296,6 +314,7 @@ export function FocusLifecycle({
   onRequestLegacyStart,
   onRequestLegacyEnd,
   onExtendLegacyTimer,
+  onResumeMoved,
   onPhaseChange,
   onDraftChange,
   planLoading,
@@ -362,6 +381,13 @@ export function FocusLifecycle({
   const [staleBreakNote, setStaleBreakNote] = useState(false)
   const [restoreOffer, setRestoreOffer] = useState<PersistedSession | null>(null)
   const restoreCheckedRef = useRef(false)
+  // F22: the move the other device is holding, whether a request is in flight, and the one line this
+  // tab says about it. `moveCheckedRef` keeps the poll to one per mount.
+  const [moveOffer, setMoveOffer] = useState<MoveFrame | null>(null)
+  const [moveBusy, setMoveBusy] = useState(false)
+  const [moveLine, setMoveLine] = useState<string | null>(null)
+  const [moveBreakNote, setMoveBreakNote] = useState(false)
+  const moveCheckedRef = useRef(false)
   // Session notes (slice 5k): ids written this session, the open panel,
   // the start time for per-note offsets, and the end reflection.
   const noteIdsRef = useRef<string[]>([])
@@ -844,6 +870,121 @@ export function FocusLifecycle({
     // now, because the person ended it now rather than letting it run out.
     await closeRestored(saved, Date.now(), 'wrap-up')
   }, [restoreOffer, closeRestored])
+
+  // F22: one poll while this tab is idle. A move the person's other device published becomes an
+  // offer here, and nothing is claimed until they say so: a claim is permanent, so a tab that
+  // grabbed the session on load could take it from the device they meant to use.
+  useEffect(() => {
+    if (moveCheckedRef.current) return
+    if (phase !== 'draft') return
+    moveCheckedRef.current = true
+    void apiGet<{ move?: MoveFrame | null }>('/api/focus/moves')
+      .then((answer) => {
+        const move = answer?.move
+        if (!move) return
+        setMoveOffer(move)
+      })
+      .catch(() => {
+        /* no answer is not a move: the offer stays away */
+      })
+  }, [phase])
+
+  /** F22: continue the session the other device handed over, at the position it left off. */
+  const continueMoved = useCallback(async () => {
+    const offer = moveOffer
+    if (!offer || moveBusy) return
+    setMoveBusy(true)
+    setMoveLine(null)
+    let move: MoveFrame | null = null
+    try {
+      const answer = await apiSend<{ move?: MoveFrame } | undefined>(
+        `/api/focus/moves/${offer.id}/claim`,
+        'POST',
+      )
+      move = answer?.move ?? null
+    } catch {
+      setMoveBusy(false)
+      setMoveOffer(null)
+      setMoveLine(t('focPhone.move.gone'))
+      return
+    }
+    if (!move) {
+      setMoveBusy(false)
+      setMoveOffer(null)
+      setMoveLine(t('focPhone.move.gone'))
+      return
+    }
+    // The rhythm question is settled by the module that owns the rule: this device's breaks win for
+    // the rest of the session, and it says so once (rule 4).
+    const resumed = resumeFromMove(move, draft, Date.now())
+    const next: SessionDraft = {
+      ...draft,
+      taskLabel: move.subject ?? undefined,
+      breakIntervalMin: resumed.breaks.breakIntervalMin,
+      breakLengthMin: resumed.breaks.breakLengthMin,
+      // A move carries a position, not a countdown: the session is already under way here.
+      countdownSeconds: 0,
+    }
+    const startedAtMs = Date.now() - move.elapsedSeconds * 1000
+    const machine = FocusSession.restore(next, resumed.snapshot, () => Date.now())
+    controllerRef.current = buildController(next, 0, machine)
+    sessionStartRef.current = startedAtMs
+    setDraft(next)
+    setMoveOffer(null)
+    setMoveBreakNote(resumed.note !== null)
+    setMoveBusy(false)
+    setPhase('running')
+    onResumeMoved?.({
+      minutes: next.plannedMinutes,
+      task: next.taskLabel ?? null,
+      startedAtMs,
+    })
+  }, [moveOffer, moveBusy, draft, buildController, onResumeMoved, t])
+
+  /**
+   * F22: offer this running session to the person's other device. What crosses is the frame the core
+   * module defines - the position, the subject and the break rhythm - and nothing the frame does not
+   * name: the scene and the sound stay on this device (rule 3), and so do the notes (rule 7).
+   */
+  const offerToOtherDevice = useCallback(async () => {
+    const controller = controllerRef.current
+    if (!controller || moveBusy) return
+    setMoveBusy(true)
+    setMoveLine(null)
+    try {
+      await apiSend('/api/focus/moves', 'POST', {
+        elapsedSeconds: controller.machine.focusedSeconds(),
+        subject: draft.taskLabel ?? null,
+        breakIntervalMin: draft.breakIntervalMin,
+        breakLengthMin: draft.breakLengthMin,
+      })
+    } catch (err) {
+      setMoveBusy(false)
+      // A pending move is not a failure: the other device already holds one, and publishing a second
+      // would be two sessions on one person's devices - the state this feature exists to prevent.
+      setMoveLine(
+        t(
+          (err as { code?: string }).code === 'move_pending'
+            ? 'focPhone.move.pending'
+            : 'focPhone.move.failed',
+        ),
+      )
+      return
+    }
+    // Rule 5: this device stops and says only that the session moved. No record is written here -
+    // the session is not over, it is on the other device now, and a record would count it twice.
+    recordMove({
+      getItem: readDeviceStorage,
+      setItem: writeDeviceStorage,
+      removeItem: removeDeviceStorage,
+    })
+    controller.machine.discard()
+    clearSessionState(window.localStorage)
+    onRequestLegacyEnd()
+    setMoveBusy(false)
+    setMoveLine(t('focPhone.moved.line'))
+    setPhase('draft')
+  }, [draft, moveBusy, onRequestLegacyEnd, t])
 
   // ── Interruptions (AMB-2901, 2903, 2906) ──
   // Hidden tab / screen lock / audio taken: pause. Coming back: resume
@@ -1488,6 +1629,14 @@ export function FocusLifecycle({
         )}
         <button
           type="button"
+          onClick={() => void offerToOtherDevice()}
+          disabled={moveBusy}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs disabled:opacity-60 dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11"
+        >
+          {t('focPhone.move.continue')}
+        </button>
+        <button
+          type="button"
           onClick={startManualBreak}
           className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11"
         >
@@ -1509,6 +1658,44 @@ export function FocusLifecycle({
 
   return (
     <>
+      {moveLine !== null && (
+        <p className="mb-2 text-sm text-tertiary" role="status">
+          {moveLine}
+        </p>
+      )}
+      {moveBreakNote && (
+        <p className="mb-2 text-sm text-tertiary" role="status">
+          {t('focPhone.move.breaks')}
+        </p>
+      )}
+      {moveOffer !== null && (
+        <GlassPanel
+          as="section"
+          radius={18}
+          className="mb-3 space-y-3 p-4"
+          aria-label={t('focPhone.move.waitingTitle')}
+        >
+          <p className="text-sm font-medium">{t('focPhone.move.waitingTitle')}</p>
+          <p className="text-sm text-tertiary">{t('focPhone.move.waitingHint')}</p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => void continueMoved()}
+              disabled={moveBusy}
+              className="rounded-lg bg-hub-accent px-4 py-1.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center"
+            >
+              {t('focPhone.move.resume')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMoveOffer(null)}
+              className="rounded-lg border border-neutral-300 px-4 py-1.5 text-sm dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center"
+            >
+              {t('focPhone.move.notNow')}
+            </button>
+          </div>
+        </GlassPanel>
+      )}
       {discardNotice === 'room-left' && (
         <p className="mb-2 text-sm text-tertiary" role="status">
           {t('focStart.discard.roomLeft')}
