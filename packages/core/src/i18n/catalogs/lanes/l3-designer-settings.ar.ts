@@ -2230,7 +2230,7 @@ export const ar: Record<string, string> = {
   'permission.notifications.title':
     'الإشعارات',
   'permission.notifications.summary':
-    'يتيح لـ Learning HUB إظهار تذكيرات المراجعة واكتمال مؤقت التركيز وتنبيهات السلسلة خارج التطبيق.',
+    'يتيح لـ Learning HUB إظهار تذكيرات المراجعة وتنبيهات انتهاء مؤقت التركيز وتنبيهات السلسلة خارج التطبيق.',
   'permission.notifications.denied.0': 'لا تظهر تذكيرات المراجعة وأنت بعيد عن التطبيق',
   'permission.notifications.denied.1': 'لا يصلك تنبيه عند انتهاء مؤقت التركيز في الخلفية',
   'permission.notifications.denied.2': 'تقتصر تنبيهات حفظ السلسلة على لافتات داخل التطبيق',
