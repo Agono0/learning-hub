@@ -279,6 +279,9 @@ is absent.
     issue yourself with a comment that says why, so the closure carries a reason instead of a merge. The
     same trap runs the other way inside the squash message: it must not close the pull request it came
     from, because the door has already done that.
+    A quoted closing keyword still closes: writing the phrase inside a sentence about the incident closes
+    the issue, so quote the mechanism and not the words. The only reason the near-miss above stayed open
+    is that the squash message was the title plus the trailers rather than the branch message pasted in.
 
 14. **Stage explicit paths, never `git add -A`.** A file you wrote but did not mean to commit is
     untracked until `git add` picks it up, and `-A` picks up every one of them: a script written for
