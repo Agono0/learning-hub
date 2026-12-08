@@ -68,7 +68,7 @@ export type { HighlightTriage, SourceKind }
  * is the workspace their rows are written to.
  */
 export interface SourceWorkspaceOptions {
-  workspaceId: string
+  workspaceId: string | null
   db?: LearningHubDB
 }
 
@@ -902,7 +902,7 @@ export function listHighlightTrash(
  */
 export function restoreHighlightInWorkspace(
   trashId: number,
-  workspaceId: string,
+  workspaceId: string | null,
   opts: { now?: Date; db?: LearningHubDB } = {},
 ): { ok: true; highlight: HighlightRow } | { ok: false; reason: RestoreRefusal } {
   const db = opts.db ?? getDb()

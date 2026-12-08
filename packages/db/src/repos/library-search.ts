@@ -18,7 +18,7 @@ type Opts = { db?: LearningHubDB }
  * join to its source is the only thing standing between two workspaces, which is why the filter is
  * on that join and not optional.
  */
-type ScopedOpts = { workspaceId: string; db?: LearningHubDB }
+type ScopedOpts = { workspaceId: string | null; db?: LearningHubDB }
 
 /** The most documents one search reads, so a very large shelf cannot make a keystroke expensive. */
 export const MAX_SEARCH_DOCUMENTS = 5000
@@ -70,7 +70,7 @@ export function listSearchableHighlights(opts: ScopedOpts): HighlightRow[] {
 
 /** Attachment rows of one workspace's index, with the title of the page each sits on. Trash only when asked. */
 export function listAttachmentIndexRows(
-  input: { workspaceId: string; siteId?: string; includeTrash?: boolean },
+  input: { workspaceId: string | null; siteId?: string; includeTrash?: boolean },
   opts: Opts = {},
 ): AttachmentRow[] {
   const db = opts.db ?? getDb()

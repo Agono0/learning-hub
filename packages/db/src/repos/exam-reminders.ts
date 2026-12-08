@@ -28,6 +28,7 @@ import {
 import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { examDateReminderSettings, examDateReminders, examDates } from '../schema'
+import { installScopeMatches } from './install-scope'
 
 export interface ExamReminderOptions {
   db?: LearningHubDB
@@ -35,15 +36,15 @@ export interface ExamReminderOptions {
 }
 
 export interface ExamReminderWorkspaceOptions extends ExamReminderOptions {
-  workspaceId: string
+  workspaceId: string | null
 }
 
 const nowIso = (opts: ExamReminderOptions) => (opts.now ?? new Date()).toISOString()
 
-function examWorkspacePredicate(workspaceId: string) {
-  return workspaceId === 'local'
-    ? or(eq(examDates.workspaceId, workspaceId), isNull(examDates.workspaceId))
-    : eq(examDates.workspaceId, workspaceId)
+function examWorkspacePredicate(workspaceId: string | null) {
+  // The install's own scope answers to two spellings - `null` and the `'local'` sentinel - and
+  // `installScopeMatches` is the one rule that says so (#8304).
+  return installScopeMatches(examDates.workspaceId, workspaceId)
 }
 
 export type StoredExamReminder = typeof examDateReminders.$inferSelect
