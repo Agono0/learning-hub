@@ -1715,7 +1715,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                   <span className="font-mono text-xs text-ac-text">
                     {/* The Arabic line is a plural block, so it takes the number itself and the
                         translator applies the numerals preference; a pre-formatted string throws. */}
-                    {t('rooms.guild.memberXp', { xp: m.xpContributed })}
+                    {t('rooms.guild.memberXp', { xp: m.xpContributed ?? 0 })}
                   </span>
                 </div>
               ))}

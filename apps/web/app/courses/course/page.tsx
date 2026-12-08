@@ -412,9 +412,9 @@ function Course() {
             >
               <p className="text-sm text-tertiary">
                 {exam.passScore === null
-                  ? t.t('cls.exam.subtitle', { count: exam.questions, pass: 'none' })
+                  ? t.t('cls.exam.subtitle', { count: exam.questions ?? 0, pass: 'none' })
                   : t.t('cls.course.examMeta', {
-                      count: exam.questions,
+                      count: exam.questions ?? 0,
                       pass: Math.round(exam.passScore * 100),
                     })}
                 {exam.minutes ? ` · ${t.t('cls.course.minutes', { n: exam.minutes })}` : ''}

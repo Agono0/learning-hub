@@ -378,8 +378,8 @@ export default function BackupPage() {
       const m = res.mergeResult
       const mergeSummary = m
         ? t('s4.el.backup.feedback.mergeSummary', {
-            inserted: m.inserted,
-            updated: m.updated,
+            inserted: m.inserted ?? 0,
+            updated: m.updated ?? 0,
             rescheduledSuffix: m.rescheduledCards
               ? t('s4.el.backup.feedback.mergeSummary.rescheduled', { count: m.rescheduledCards })
               : '',

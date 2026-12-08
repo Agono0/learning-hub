@@ -204,7 +204,7 @@ export function CognitiveApprenticeshipHUD({
             <span className="font-medium text-strong">
               {t('s54.apprenticeship.maxims', {
                 done: metrics.extractedPrincipleCount,
-                total: metrics.totalAvailablePrinciples,
+                total: metrics.totalAvailablePrinciples ?? 0,
               })}
             </span>
           </div>

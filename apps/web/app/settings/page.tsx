@@ -615,7 +615,7 @@ export default function SettingsPage() {
         setFsrsMessage({
           ok: false,
           text: t('settings.fsrs.msg.need', {
-            min: res.optimization.minRequired,
+            min: res.optimization.minRequired ?? 0,
             current: res.optimization.sampleCount,
           }),
         })

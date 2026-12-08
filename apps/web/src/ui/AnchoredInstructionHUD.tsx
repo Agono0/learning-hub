@@ -162,7 +162,7 @@ export function AnchoredInstructionHUD({
             <span className="text-11 text-secondary">
               {t('s54.anchored.subgoal-optimal-count', {
                 done: evaluation.subGoalFeedback.filter((f) => f.status === 'optimal').length,
-                total: evaluation.subGoalFeedback.length,
+                total: evaluation.subGoalFeedback.length ?? 0,
               })}
             </span>
           </div>

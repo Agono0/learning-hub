@@ -309,7 +309,7 @@ export function KnowledgeSpaceStudio() {
         >
           <span className="flex items-center justify-center gap-1.5">
             <Sparkles className="w-4 h-4 text-emerald-600" aria-hidden="true" />
-            {t('s4m.knownspace.06', { total: deck.length })}
+            {t('s4m.knownspace.06', { total: deck.length ?? 0 })}
           </span>
         </button>
 
@@ -617,7 +617,7 @@ export function KnowledgeSpaceStudio() {
             <div>
               <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-emerald-600" />
-                {t('s4m.knownspace.40', { total: deck.length })}
+                {t('s4m.knownspace.40', { total: deck.length ?? 0 })}
               </h4>
               <p className="text-xs text-neutral-500">
                 {t('s4m.knownspace.41')}

@@ -79,8 +79,8 @@ export default function VerifyPage() {
       t('diagnostics.verify.tests.notRun', { workspace: isolate(workspace), why: isolate(why) }),
     union: report?.union
       ? t('diagnostics.verify.union', {
-          covered: report.union.distinct,
-          project: report.union.project,
+          covered: report.union.distinct ?? 0,
+          project: report.union.project ?? 0,
           missing: report.union.missing,
           peak: report.union.maxPeakMb,
           box: report.union.boxRam,

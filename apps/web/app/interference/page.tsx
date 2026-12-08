@@ -285,7 +285,7 @@ export default function InterferencePage() {
                       a: d.a,
                       b: d.b,
                       correct: d.correct,
-                      total: d.total,
+                      total: d.total ?? 0,
                       accuracy: similarityLabel(d.accuracy, t),
                       days: d.days,
                     })}

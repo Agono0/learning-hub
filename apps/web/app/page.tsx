@@ -332,7 +332,7 @@ export default function DashboardPage() {
           subtitle={tr('dashboard.header.subtitle', {
             date: dateLabel,
             level,
-            xp: d.xpToday,
+            xp: d.xpToday ?? 0,
           })}
         />
         {/* The page controls sit on their own row under the title: at phone width the title and

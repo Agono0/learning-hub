@@ -284,7 +284,7 @@ export function NotificationCenter() {
           description={t('notif.master.description')}
         />
         <p className="text-xs text-tertiary">
-          {t('notif.usedToday', { used: prefsQ.data?.deliveredToday ?? 0, cap: prefs.dailyCap })}
+          {t('notif.usedToday', { used: prefsQ.data?.deliveredToday ?? 0, cap: prefs.dailyCap ?? 0 })}
         </p>
       </Panel>
 

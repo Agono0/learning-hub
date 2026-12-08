@@ -42,7 +42,7 @@ export function SyncActivityCard() {
   const describeGroup = (g: ReturnType<typeof groupConflicts>[number]): string => {
     const won =
       g.incomingWon > 0 && g.localWon > 0
-        ? t('s4.el.sync.conflicts.both', { incoming: g.incomingWon, local: g.localWon })
+        ? t('s4.el.sync.conflicts.both', { incoming: g.incomingWon ?? 0, local: g.localWon ?? 0 })
         : g.incomingWon > 0
           ? t('s4.el.sync.conflicts.incoming')
           : t('s4.el.sync.conflicts.local')
