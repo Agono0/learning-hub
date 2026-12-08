@@ -90,6 +90,16 @@ function main(argv) {
       return null
     }
   })
+  const unmeasured = rows.filter((r) => r.missing > 0)
+  if (unmeasured.length > 0) {
+    console.error(
+      `bundle budget: could not run - ${unmeasured.length} route(s) have chunk files that could not be stat'ed, so their size is unknown`,
+    )
+    for (const row of unmeasured)
+      console.error(`  - ${row.route}: ${row.missing} of ${row.chunks} chunk file(s) unreadable`)
+    console.error('  A route measured without them reads as small. Fix the tree, then re-run.')
+    return 2
+  }
   const over = overBudget(rows, budgetKb)
 
   if (asJson) {
