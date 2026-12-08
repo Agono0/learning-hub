@@ -15,6 +15,7 @@ import {
   assertMainUnmoved,
   assertNoTrailer,
   assertNotDraft,
+  assertExpectedHead,
   assertHeadIsFetched,
   assertSameTree,
   assertTreeChanges,
@@ -56,7 +57,7 @@ test('the composed title names the pull request and the body joins its commits',
     title: 'feat(schedule): the sitting report crosses as keys',
     commits: [{ commit: { message: 'one' } }, { commit: { message: 'two\n\nwith a body' } }],
   })
-  assert.equal(message.title, 'feat(schedule): the sitting report crosses as keys (4530)')
+  assert.equal(message.title, 'feat(schedule): the sitting report crosses as keys (#4530)')
   assert.equal(message.body, 'one\n\ntwo\n\nwith a body')
   assert.equal(message.stripped, 0)
 })
@@ -84,6 +85,31 @@ test('a trailer that survives is refused, not pushed', () => {
   assert.doesNotThrow(() => assertNoTrailer('body only', 'the body'))
 })
 
+test('a subject names the pull request it lands, and only its own', () => {
+  const base = { number: 12, commits: [{ commit: { message: 'one' } }] }
+  assert.equal(composeSquashMessage({ ...base, title: 'a title (#12)' }).title, 'a title (#12)')
+  assert.equal(composeSquashMessage({ ...base, title: 'a title (12)' }).title, 'a title (12)')
+  assert.equal(composeSquashMessage({ ...base, title: 'a title' }).title, 'a title (#12)')
+  assert.throws(
+    () => composeSquashMessage({ ...base, title: 'a title (#99)' }),
+    /this is pull request #12/,
+  )
+})
+
+test('the door refuses a head the lane did not push, and says where the pull request points', () => {
+  const head = '5a9ce1950c3deb35f65c4d29e963a91e8134afe7'
+  const other = 'bbb517db24'
+  assert.throws(
+    () => assertExpectedHead({ expected: head, apiHead: other, branch: 'fix/6843-x', number: 7012 }),
+    /on fix\/6843-x, not the 5a9ce1950c this landing was asked for/,
+  )
+  assert.doesNotThrow(() =>
+    assertExpectedHead({ expected: head, apiHead: head, branch: 'fix/ar-x', number: 7012 }),
+  )
+  // Required, not optional: without it the door cannot tell its head from another branch's.
+  assert.throws(() => assertExpectedHead({ expected: '', apiHead: head, number: 7012 }), /--expect-head <sha> is required/)
+})
+
 test('a subject that is itself a trailer leaves nothing to commit but the title', () => {
   const message = composeSquashMessage({
     number: 7,
@@ -92,7 +118,7 @@ test('a subject that is itself a trailer leaves nothing to commit but the title'
   })
   assert.equal(message.body, '')
   assert.equal(message.stripped, 1)
-  assert.equal(message.title, 'real title (7)')
+  assert.equal(message.title, 'real title (#7)')
 })
 
 test('the two merges must agree, or nothing is pushed', () => {
@@ -514,6 +540,7 @@ test('a landing that reaches main returns success, and main carries the squash',
 
   const result = await land({
     number: 1,
+    expectHead: headSha,
     token: 'test',
     repo: work,
     remote: 'origin',
@@ -524,9 +551,9 @@ test('a landing that reaches main returns success, and main carries the squash',
   })
 
   assert.equal(result.closed, true)
-  assert.match(result.title, /feat\(x\): add x \(1\)/)
+  assert.match(result.title, /feat\(x\): add x \(#1\)/)
   // And the push really happened: origin/main is the squashed commit, not the base.
   git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main'], work)
   assert.equal(git(['rev-parse', 'refs/remotes/origin/main'], work), result.commit)
-  assert.equal(git(['log', '-1', '--format=%s', 'refs/remotes/origin/main'], work), 'feat(x): add x (1)')
+  assert.equal(git(['log', '-1', '--format=%s', 'refs/remotes/origin/main'], work), 'feat(x): add x (#1)')
 })
