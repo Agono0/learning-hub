@@ -58,9 +58,12 @@ describe('the settings routes name a capability at the identity call', () => {
 
   it('the generated table says so, per method', () => {
     const routes = (policy as unknown as { routes: Record<string, Record<string, string>> }).routes
+    // The at-rest conversion became session-only (#5143): its POST goes through
+    // `requireSessionPrincipal`, which refuses every key outright, so the table records that bound
+    // instead of a capability a key could hold. The read beside it still asks `settings.read`.
     expect(routes['/api/settings/at-rest']).toEqual({
       GET: 'capability:settings.read',
-      POST: 'capability:settings.write',
+      POST: 'scopes:requireSessionPrincipal',
     })
     expect(routes['/api/settings/capacity']).toEqual({
       GET: 'capability:settings.read',

@@ -25,6 +25,9 @@
  *                         operation floor, or a refusal of every key
  *   'seat:<helper>'     - a helper checks a seat or the workspace pin, and never the key's scopes
  *   'refuse'            - the method resolves an identity and nothing reads the key's scopes
+ *   'refuse:key-refused' - the method refuses every key outright, before any check: the test guards
+ *                         a throw and asks nothing beyond the credential. It is the strongest bound
+ *                         in the table, and the one a substring match cannot see (`refusesEveryKey`)
  *   'public'            - the method resolves an identity it does not need, because the credential
  *                         is in the request itself: a share link's token, not who is calling. No key
  *                         is admitted by asking, so the answer says that instead of `refuse`
@@ -48,6 +51,15 @@
  * its body refuses a session untouched and asks `hasCapability(principal, capability)` for a key
  * (`apps/web/src/lib/auth.ts:175`), so a route that gates through it names a capability, and the key
  * is bounded by the one it names.
+ *
+ * The same rule decides a refusal. A body that throws for every key reads no scope and no seat, so
+ * the table records it as `refuse:key-refused` and not as the `seat:key-pin-check` an earlier
+ * substring test gave it: `if (principal.via === 'api_key') throw ...` and
+ * `if (principal.via === 'api_key' && principal.workspaceId !== workspaceId) throw ...` share a
+ * substring and are opposite answers. What separates them is the statement the test guards and the
+ * conjuncts its condition adds, which is what `apiKeyTests` reads. Neither refusal answer a handler
+ * writes for a key - `capability_missing` or `session_required` - is a capability read: no
+ * capability would satisfy either, so a route that answers one to a key has asked for nothing.
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -485,6 +497,129 @@ function checkVerdict(check, args, where = {}) {
   return { kind: 'capability', capability: null }
 }
 
+/** The comparison a body makes against the credential itself. */
+const API_KEY_TEST = "via === 'api_key'"
+
+/** The top-level `&&` conjuncts of a condition, each trimmed. */
+function conjuncts(condition) {
+  const parts = []
+  let depth = 0
+  let quote = null
+  let start = 0
+  for (let i = 0; i < condition.length; i += 1) {
+    const ch = condition[i]
+    if (quote) {
+      if (ch === '\\') i += 1
+      else if (ch === quote) quote = null
+      continue
+    }
+    if (ch === "'" || ch === '"' || ch === '`') quote = ch
+    else if (ch === '(' || ch === '[' || ch === '{') depth += 1
+    else if (ch === ')' || ch === ']' || ch === '}') depth -= 1
+    else if (ch === '&' && condition[i + 1] === '&' && depth === 0) {
+      parts.push(condition.slice(start, i))
+      start = i + 2
+      i += 1
+    }
+  }
+  parts.push(condition.slice(start))
+  return parts.map((part) => part.trim()).filter(Boolean)
+}
+
+/**
+ * True when a condition tests nothing but the credential: one conjunct, and it is the
+ * `via === 'api_key'` comparison.
+ *
+ * A pin check adds the workspace comparison and a capability check adds `hasCapability`, so neither
+ * reads as this. That is the difference the substring test could not see.
+ */
+function credentialOnly(condition) {
+  const parts = conjuncts(condition)
+  if (parts.length !== 1) return false
+  const one = parts[0].replace(/^\(+/, '').replace(/\)+$/, '').trim()
+  return one === `principal.${API_KEY_TEST}` || one === API_KEY_TEST
+}
+
+/** The statement that starts at `from`: a braced block, or everything up to its closing semicolon. */
+function statementAfter(body, from) {
+  let i = from
+  while (i < body.length && /\s/.test(body[i])) i += 1
+  const braced = body[i] === '{'
+  let depth = 0
+  let quote = null
+  for (; i < body.length; i += 1) {
+    const ch = body[i]
+    if (quote) {
+      if (ch === '\\') i += 1
+      else if (ch === quote) quote = null
+      continue
+    }
+    if (ch === "'" || ch === '"' || ch === '`') quote = ch
+    else if (ch === '(' || ch === '[' || ch === '{') depth += 1
+    else if (ch === ')' || ch === ']' || ch === '}') {
+      depth -= 1
+      if (braced && depth === 0) return body.slice(from, i + 1)
+    } else if (ch === ';' && depth === 0) return body.slice(from, i + 1)
+  }
+  return body.slice(from)
+}
+
+/**
+ * Every `if` in the body whose condition tests the credential, with that condition and the statement
+ * it guards.
+ *
+ * This replaces a substring test, which cannot tell a refusal from a read: a body that throws for
+ * every key matched the same `includes` as a pin check, and eleven handlers that refuse every key
+ * were recorded as `seat:key-pin-check` - an admission, which is the opposite of what they do.
+ */
+function apiKeyTests(body) {
+  const tests = []
+  let from = 0
+  for (;;) {
+    const at = body.indexOf(API_KEY_TEST, from)
+    if (at === -1) break
+    from = at + API_KEY_TEST.length
+    const open = body.lastIndexOf('if (', at)
+    if (open === -1) continue
+    let depth = 1
+    let quote = null
+    let i = open + 4
+    for (; i < body.length; i += 1) {
+      const ch = body[i]
+      if (quote) {
+        if (ch === '\\') i += 1
+        else if (ch === quote) quote = null
+        continue
+      }
+      if (ch === "'" || ch === '"' || ch === '`') quote = ch
+      else if (ch === '(') depth += 1
+      else if (ch === ')') {
+        depth -= 1
+        if (depth === 0) break
+      }
+    }
+    tests.push({
+      condition: body.slice(open + 4, i).trim(),
+      consequent: statementAfter(body, i + 1),
+    })
+  }
+  return tests
+}
+
+/**
+ * True when the body refuses every key outright: the test guards a throw and the condition asks
+ * nothing beyond the credential.
+ *
+ * A refusal is a bound, and the strongest one in the table, so it is recorded as `refuse` rather
+ * than as a seat check that admitted the key. `capability_missing` and `session_required` are the
+ * answers a handler writes for one, and neither is a capability read: no capability satisfies them.
+ */
+function refusesEveryKey(body) {
+  return apiKeyTests(body).some(
+    (test) => credentialOnly(test.condition) && /^\s*\{?\s*throw\b/.test(test.consequent),
+  )
+}
+
 /**
  * What a body does with a key: a capability it names, 'scopes' when a helper bounds the key without
  * naming one, 'seat' when it only checks a seat or the workspace pin, null when it does neither.
@@ -495,6 +630,9 @@ function checkVerdict(check, args, where = {}) {
  * safe.
  */
 function keyBoundReason(body, where = {}) {
+  // A refusal of every key is read before anything else: the body throws for a key, so it reads no
+  // capability and no seat, and no later rule may record it as an admission.
+  if (refusesEveryKey(body)) return { kind: 'refuse', reason: 'key-refused' }
   // A capability the body names itself is the strongest statement the table can make, so it is read
   // before any helper that bounds the key without naming what it asks for.
   for (const check of KEY_CHECKS) {
@@ -506,8 +644,21 @@ function keyBoundReason(body, where = {}) {
   // The same check written inline instead of behind a helper: `principal.via === 'api_key' &&
   // !hasCapability(principal, X)`. It reads the key's capability X like any other, so it is a
   // capability check and not the scope read this rule used to report.
-  if (body.includes("via === 'api_key'") && body.includes('hasCapability(')) {
-    const argument = callArguments(body, 'hasCapability')[1]
+  const tests = apiKeyTests(body)
+  const guarded = tests.find((test) => test.condition.includes('hasCapability('))
+  // A body can also ask for the capability in its own statement just after the pin check, as
+  // `admin/audit` does (`if (principal.via === 'api_key' && ...) throw`, then
+  // `if (!hasCapability(principal, 'audit.read')) throw`). The call is still the route's bound, so a
+  // body that tests the credential and calls `hasCapability` reads as that capability; only the
+  // argument is taken from the guarded condition when there is one, because that is the call the
+  // credential test itself makes.
+  const inline = guarded
+    ? guarded.condition
+    : tests.length > 0 && body.includes('hasCapability(')
+      ? body
+      : null
+  if (inline) {
+    const argument = callArguments(inline, 'hasCapability')[1]
     return {
       kind: 'capability',
       capability: quotedCapability(argument) ?? constantCapability(where, argument),
@@ -519,7 +670,9 @@ function keyBoundReason(body, where = {}) {
       if (callsHelper(body, check.name)) return { kind, reason: check.name }
     }
   }
-  if (body.includes("via === 'api_key'")) {
+  // Anything left that tests the credential is a pin check: the condition compares the key's own
+  // workspace with the one the request names, so a key inside its pin passes and the seat decides.
+  if (tests.length > 0) {
     // `withRoute`'s end-of-request backstop is not this route's bound. A key that reaches the end of
     // a route with nothing reading its scopes is refused there, so the wrapper reads as a refusal
     // and the route is still classified by what its own body does (the share routes that resolve an

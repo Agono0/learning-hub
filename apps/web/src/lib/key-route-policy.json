@@ -3,11 +3,11 @@
   "counts": {
     "routes": 1096,
     "methods": 1748,
-    "refuse": 0,
+    "refuse": 11,
     "public": 2,
-    "scopes": 307,
-    "seat": 81,
-    "capability": 1227,
+    "scopes": 305,
+    "seat": 70,
+    "capability": 1229,
     "none": 131
   },
   "bounds": {
@@ -2244,35 +2244,35 @@
       "POST": "none"
     },
     "/api/auth/session-region/confirm": {
-      "POST": "seat:key-pin-check"
+      "POST": "refuse:key-refused"
     },
     "/api/auth/session-region": {
-      "GET": "seat:key-pin-check",
-      "POST": "seat:key-pin-check"
+      "GET": "refuse:key-refused",
+      "POST": "refuse:key-refused"
     },
     "/api/auth/sessions/persistent": {
-      "POST": "seat:key-pin-check"
+      "POST": "refuse:key-refused"
     },
     "/api/auth/sessions/revoke-others": {
-      "POST": "seat:key-pin-check"
+      "POST": "refuse:key-refused"
     },
     "/api/auth/sessions/revoke": {
-      "POST": "seat:key-pin-check"
+      "POST": "refuse:key-refused"
     },
     "/api/auth/sessions": {
-      "GET": "seat:key-pin-check",
-      "POST": "seat:key-pin-check"
+      "GET": "refuse:key-refused",
+      "POST": "refuse:key-refused"
     },
     "/api/auth/sessions/touch": {
-      "POST": "seat:key-pin-check"
+      "POST": "refuse:key-refused"
     },
     "/api/auth/setup": {
       "GET": "none",
       "POST": "none"
     },
     "/api/auth/step-up": {
-      "GET": "seat:key-pin-check",
-      "POST": "seat:key-pin-check"
+      "GET": "refuse:key-refused",
+      "POST": "refuse:key-refused"
     },
     "/api/automation-index": {
       "GET": "seat:requireSeat"
@@ -2881,19 +2881,19 @@
       "POST": "capability:content.read"
     },
     "/api/curriculum/classroom/gradebook-csv": {
-      "GET": "capability:courses.staff"
+      "GET": "capability:content.read"
     },
     "/api/curriculum/classroom/guardian-preview": {
-      "GET": "capability:courses.staff"
+      "GET": "capability:content.read"
     },
     "/api/curriculum/classroom/learner": {
-      "GET": "capability:courses.staff"
+      "GET": "capability:content.read"
     },
     "/api/curriculum/classroom/overview": {
-      "GET": "capability:courses.staff"
+      "GET": "capability:content.read"
     },
     "/api/curriculum/classroom/queue": {
-      "GET": "capability:courses.staff"
+      "GET": "capability:content.read"
     },
     "/api/curriculum/completion-audits": {
       "GET": "capability:content.read",
@@ -2973,18 +2973,18 @@
       "POST": "capability:exam.sit"
     },
     "/api/curriculum/extensions": {
-      "GET": "capability:courses.staff",
+      "GET": "capability:content.read",
       "POST": "capability:courses.staff"
     },
     "/api/curriculum/glossary": {
       "GET": "capability:content.read"
     },
     "/api/curriculum/gradebook": {
-      "GET": "capability:courses.staff",
+      "GET": "capability:content.read",
       "POST": "capability:courses.staff"
     },
     "/api/curriculum/grading": {
-      "GET": "capability:courses.staff",
+      "GET": "capability:content.read",
       "POST": "capability:courses.staff"
     },
     "/api/curriculum/graph/dependencies": {
@@ -3016,7 +3016,7 @@
       "POST": "capability:study.state"
     },
     "/api/curriculum/marks": {
-      "GET": "capability:courses.staff",
+      "GET": "capability:content.read",
       "POST": "capability:courses.staff"
     },
     "/api/curriculum/moderation": {
@@ -4836,8 +4836,8 @@
       "POST": "capability:content.edit"
     },
     "/api/resurface/notes": {
-      "GET": "scopes:pageScope",
-      "PUT": "scopes:pageScope"
+      "GET": "capability:study.state",
+      "PUT": "capability:study.state"
     },
     "/api/resurface": {
       "GET": "capability:study.state",

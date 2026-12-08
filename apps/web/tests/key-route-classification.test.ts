@@ -167,7 +167,16 @@ describe('a helper that takes its capability from its caller is in KEY_CHECKS', 
 
 describe('the ratchet is empty on this tree', () => {
   it('classifies no mutating route as identity-only', () => {
-    expect(buildKeyRoutePolicy(root).counts.refuse).toBe(0)
+    // `refuse` alone is the identity-only answer. `refuse:key-refused` is its opposite - the method
+    // throws for every key before it asks anything (#5530) - so it is read as the bound it is and
+    // not counted here.
+    const policy = buildKeyRoutePolicy(root)
+    const identityOnly = Object.entries(policy.routes).flatMap(([path, methods]) =>
+      Object.entries(methods)
+        .filter(([, row]) => row === 'refuse')
+        .map(([method]) => `${method} ${path}`),
+    )
+    expect(identityOnly).toEqual([])
   })
 
   it('and the baseline has nothing left to carry', () => {
