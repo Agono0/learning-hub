@@ -393,7 +393,7 @@ export const ar: Record<string, string> = {
   'workflow.freshness.renew': 'تجديد',
   'workflow.freshness.outdated':
     '{count, plural, zero {تجاوزت موعد مراجعتها الآن.} one {تجاوزت موعد مراجعتها بيوم واحد.} two {تجاوزت موعد مراجعتها بيومين.} few {تجاوزت موعد مراجعتها بـ # أيام.} many {تجاوزت موعد مراجعتها بـ # يومًا.} other {تجاوزت موعد مراجعتها بـ # يوم.}}',
-  'collections.add-note.full': 'هذه المجموعة ممتلئة ({limit} ملاحظة).',
+  'collections.add-note.full': 'هذه المجموعة ممتلئة ({limit, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}}).',
   'collections.add-note.invalid': 'لا يمكن إضافة هذه الملاحظة: إنها مفقودة أو في المهملات.',
   'collections.add-note.placeholder': 'ابحث عن ملاحظة لإضافتها…',
   'collections.cancel': 'إلغاء',

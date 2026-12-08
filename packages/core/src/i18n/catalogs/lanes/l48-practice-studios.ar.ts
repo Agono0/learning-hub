@@ -126,7 +126,7 @@ export const ar: Record<string, string> = {
   'fbStudio.history.clearConfirm': 'نعم، امسح السجل',
   'fbStudio.history.keep': 'أبقِه',
   'fbStudio.history.note':
-    'كل درجة مُبلَّغة ذاتيًا: أنت من أدخلها. الأحدث أولًا، ويُحتفظ بآخر {count} (حتى ٢٠٠).',
+    'كل درجة مُبلَّغة ذاتيًا: أنت من أدخلها. الأحدث أولًا، ويُحتفظ بآخر {count, plural, zero {لا درجات} one {درجة واحدة} two {درجتين} few {# درجات} many {# درجة} other {# درجة}} (حتى ٢٠٠).',
   'fbStudio.history.newest': 'يُعرض أحدث ٢٠ فقط.',
   'fbStudio.library.title': 'مخططات الدراسة',
   'fbStudio.library.subtitle': 'عرّف طريقة دراسة في ملف JSON صغير، وثبّتها، وشغّلها خطوة بخطوة.',
