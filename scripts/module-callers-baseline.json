@@ -1,10 +1,9 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-08",
-  "unreachable": 472,
+  "unreachable": 471,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
-    "packages/core/src/a11y/settings.ts",
     "packages/core/src/access/expiry-notice.ts",
     "packages/core/src/access/grant-sync.ts",
     "packages/core/src/access/move.ts",
@@ -542,10 +541,7 @@
     },
     {
       "at": "7bbf5573",
-      "prefixes": [
-        "packages/core/src/blocks/text-schema.ts",
-        "packages/core/src/errors/schema.ts"
-      ],
+      "prefixes": ["packages/core/src/blocks/text-schema.ts", "packages/core/src/errors/schema.ts"],
       "why": "the two modules outside the removed domains that also lost their path in the same change: `blocks/text-schema.ts` is imported only by `pages/normalize.ts`, and `errors/schema.ts` by nothing outside its own package, so neither has a name-level path to a route or a page. Wire or delete."
     },
     {
@@ -591,9 +587,7 @@
     },
     {
       "at": "fb7bcccbe",
-      "prefixes": [
-        "packages/db/src/schema/tenancy.ts"
-      ],
+      "prefixes": ["packages/db/src/schema/tenancy.ts"],
       "why": "A decision registry, not a module: one line per table saying whether a row belongs to a workspace or the install (MIG-002, #2421). Its reader is packages/db/tests/tenancy-decisions.test.ts, which fails when a landed table has no decision, so the file has a guard but no app entry and none is wanted - nothing in a request path should be able to consult or change it. Listed rather than deleted: the test is the only thing that reads it, and deleting it would remove the check that every table's tenancy is recorded."
     }
   ]
