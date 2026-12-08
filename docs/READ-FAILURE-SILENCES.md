@@ -14,14 +14,14 @@ A third shape belongs to a different batch: a read that fails open, so a control
 
 Each has a DOM test that fails on the pre-fix file and passes on the fixed one.
 
-| surface | area | test | what was silent |
-| --- | --- | --- | --- |
-| `apps/web/src/components/CardMinerSheet.tsx` | cards/mining | `tests/dom/card-miner-deck-read-failure.test.tsx` | the deck picker was drawn from GET /api/decks and Save needs a chosen deck, so a failed read left an empty picker and a Save that could never enable |
-| `apps/web/src/components/capture/inbox/CaptureAttachments.tsx` | ambient/capture | `tests/dom/capture-attachments-read-failure.test.tsx` | an empty attachment list draws nothing, which is right for a capture that kept no photo, so a failed read drew nothing too and photos that exist were absent |
-| `apps/web/src/components/reading/ReaderBook.tsx` | reading | `tests/dom/reader-marks-read-failure.test.tsx` | ReaderLostMarks reports marks whose anchor moved or did not survive a re-import; a failed read handed it an empty list, so a lost highlight was reported nowhere |
-| `apps/web/app/settings/page.tsx` fsrs section | settings | `tests/dom/settings-fsrs-comparison-failure.test.tsx` | the heading and intro come from the settings read; a failed fsrs read left a section that looked complete and dropped the comparison it exists to show |
-| `apps/web/app/inbox/organize/page.tsx` stale section | ambient/capture | `tests/dom/inbox-organize-stale-read-failure.test.tsx` | the heading and days control draw unconditionally, so a failed read drew a section that looked empty and the reader concluded nothing was stale |
-| `apps/web/app/boards/page.tsx` tasks | tasks | `tests/dom/boards-tasks-read-failure.test.tsx` | the empty state above the columns is a statement that the person has no tasks; a failed read leaves the list empty too, so it was drawn from a read that never answered |
+| surface                                                        | area            | test                                                   | what was silent                                                                                                                                                         |
+| -------------------------------------------------------------- | --------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web/src/components/CardMinerSheet.tsx`                   | cards/mining    | `tests/dom/card-miner-deck-read-failure.test.tsx`      | the deck picker was drawn from GET /api/decks and Save needs a chosen deck, so a failed read left an empty picker and a Save that could never enable                    |
+| `apps/web/src/components/capture/inbox/CaptureAttachments.tsx` | ambient/capture | `tests/dom/capture-attachments-read-failure.test.tsx`  | an empty attachment list draws nothing, which is right for a capture that kept no photo, so a failed read drew nothing too and photos that exist were absent            |
+| `apps/web/src/components/reading/ReaderBook.tsx`               | reading         | `tests/dom/reader-marks-read-failure.test.tsx`         | ReaderLostMarks reports marks whose anchor moved or did not survive a re-import; a failed read handed it an empty list, so a lost highlight was reported nowhere        |
+| `apps/web/app/settings/page.tsx` fsrs section                  | settings        | `tests/dom/settings-fsrs-comparison-failure.test.tsx`  | the heading and intro come from the settings read; a failed fsrs read left a section that looked complete and dropped the comparison it exists to show                  |
+| `apps/web/app/inbox/organize/page.tsx` stale section           | ambient/capture | `tests/dom/inbox-organize-stale-read-failure.test.tsx` | the heading and days control draw unconditionally, so a failed read drew a section that looked empty and the reader concluded nothing was stale                         |
+| `apps/web/app/boards/page.tsx` tasks                           | tasks           | `tests/dom/boards-tasks-read-failure.test.tsx`         | the empty state above the columns is a statement that the person has no tasks; a failed read leaves the list empty too, so it was drawn from a read that never answered |
 
 The tests are the evidence column rather than commit shas: the branch is rebuilt on main as the sweep goes on, so a sha names an object that may no longer exist while a test path stays where it is.
 
@@ -29,20 +29,26 @@ The tests are the evidence column rather than commit shas: the branch is rebuilt
 
 - `app/inbox/page.tsx` `deferredQ` - the read feeds one hint line, the next deferred item and its day, inside an empty state whose own read answered. On failure that hint is absent and the empty state is still true: nothing false is drawn, and no control opens that cannot work. Honest surface, missing hint. If an absent optional hint counted, every surface with a hint would be a defect and the class would stop being actionable.
 
+## Already draws the failure
+
+- `apps/web/src/components/NotificationSnooze.tsx` `list`, in `SnoozedPanel` - `ReadGate` with `what={t('failure.what.snoozes')}`, an empty state and a retry. The census row is stale: there is nothing here to convert.
+
 ## Read and confirmed in class, not yet converted
 
 - `app/inbox/organize/page.tsx` `staleQuery` - the section header and its days field draw unconditionally, the list is drawn from the read, and the "nothing is stale" line is gated on `staleQuery.data`. A failed read therefore draws a section that looks empty, and the reader concludes nothing is stale. Same shape as the fsrs section. **Converted** - see its row in the table above.
 - `app/inbox/organize/page.tsx` `archivedQuery` - `archived.length === 0` draws "nothing archived yet" whether the read answered empty or failed. That is a claim, not a silence, and belongs with the claims work.
 
+- `apps/web/src/components/cards/CardBrowser.tsx` `decks` - the add-card sheet draws `cards.browser.addCard.noDeck` when `decks.data?.decks` is empty, and a failed read is empty too, so the sheet tells the person they have no decks and offers them a link to go and create one. The deck selectors in the toolbar and in the sheet come from the same read and are empty for the same reason.
+
 ## Pages with no workspace chosen (a separate unit)
 
 Three routes were reported from reading code rather than from a test, which is itself the finding: no test in the suite could have seen any of them, because each needs a browser with no stored workspace.
 
-| page | what it actually did | what it does now |
-| --- | --- | --- |
+| page             | what it actually did                                                                                                                                              | what it does now                                                                |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | `pages/designer` | already returned a pick state at `PageDesigner.tsx:537` - three lines telling the person to pick a workspace and no control to pick with. A dead end, not a hang. | draws `PagesWorkspaceGate`, which lists the workspaces and opens the one chosen |
-| `pages/canvas` | no render guard at all: a full canvas over data it never read, identical to a workspace with no pages | draws the gate |
-| `pages/print` | the error was already `print:hidden`, so nothing was ever printed on paper; the real defect was `a3.pages.printNothing` drawn when no workspace was chosen | draws the gate |
+| `pages/canvas`   | no render guard at all: a full canvas over data it never read, identical to a workspace with no pages                                                             | draws the gate                                                                  |
+| `pages/print`    | the error was already `print:hidden`, so nothing was ever printed on paper; the real defect was `a3.pages.printNothing` drawn when no workspace was chosen        | draws the gate                                                                  |
 
 `PagesWorkspaceGate` keeps the three states apart: the list still loading, no workspace chosen (picker, or a plain line when there are none), and a list read that failed (shared failure notice with a retry).
 
@@ -51,144 +57,154 @@ Three routes were reported from reading code rather than from a test, which is i
 Not this pass's work, listed so a reader can see the pool was real rather than padded.
 
 ### #6562
-| read | names |
-| --- | --- |
+
+| read                                  | names         |
+| ------------------------------------- | ------------- |
 | `apps/web/app/settings/page.tsx`:1853 | identityQuery |
 
 ### #6569
-| read | names |
-| --- | --- |
+
+| read                              | names   |
+| --------------------------------- | ------- |
 | `apps/web/app/focus/page.tsx`:550 | maxLock |
 
 ### #6632
-| read | names |
-| --- | --- |
+
+| read                                              | names  |
+| ------------------------------------------------- | ------ |
 | `apps/web/app/tasks/projects/detail/page.tsx`:137 | tasksQ |
-| `apps/web/app/tasks/tags/detail/page.tsx`:102 | tasksQ |
+| `apps/web/app/tasks/tags/detail/page.tsx`:102     | tasksQ |
 
 ### #6649
-| read | names |
-| --- | --- |
-| `apps/web/app/settings/page.tsx`:2222 | settingsQuery |
-| `apps/web/app/review/page.tsx`:383 | decksData |
-| `apps/web/app/decks/page.tsx`:285 | cards |
-| `apps/web/app/planner/page.tsx`:121 | todayBlocks, blocksLoading |
-| `apps/web/app/debate/page.tsx`:148 | detail |
-| `apps/web/app/tutor/page.tsx`:204 | sessionsData |
-| `apps/web/app/online/page.tsx`:1294 | guildDetailQuery |
-| `apps/web/src/components/AppShell.tsx`:121 | data |
-| `apps/web/src/components/online/LibraryPanels.tsx`:199 | ratingQuery |
+
+| read                                                   | names                      |
+| ------------------------------------------------------ | -------------------------- |
+| `apps/web/app/settings/page.tsx`:2222                  | settingsQuery              |
+| `apps/web/app/review/page.tsx`:383                     | decksData                  |
+| `apps/web/app/decks/page.tsx`:285                      | cards                      |
+| `apps/web/app/planner/page.tsx`:121                    | todayBlocks, blocksLoading |
+| `apps/web/app/debate/page.tsx`:148                     | detail                     |
+| `apps/web/app/tutor/page.tsx`:204                      | sessionsData               |
+| `apps/web/app/online/page.tsx`:1294                    | guildDetailQuery           |
+| `apps/web/src/components/AppShell.tsx`:121             | data                       |
+| `apps/web/src/components/online/LibraryPanels.tsx`:199 | ratingQuery                |
 
 ## Remaining candidates
 
 Labelled from the two source lines the census artifact carries, not from reading each file. Each needs reading before it is counted; a row that turns out not to be a defect leaves the list.
 
 ### apps/web
-| read | names |
-| --- | --- |
-| `apps/web/app/boards/page.tsx`:207 | tasksQuery |
-| `apps/web/app/boards/page.tsx`:219 | tagsQuery |
-| `apps/web/app/boards/page.tsx`:223 | projectsQuery |
-| `apps/web/app/curriculum/page.tsx`:136 | tree |
-| `apps/web/app/curriculum/page.tsx`:140 | skillData |
-| `apps/web/app/curriculum/page.tsx`:162 | sourcesData |
-| `apps/web/app/feynman/page.tsx`:107 | decksData |
-| `apps/web/app/focus/page.tsx`:284 | list |
-| `apps/web/app/focus/page.tsx`:556 | allowlists |
-| `apps/web/app/focus/page.tsx`:561 | bridge |
-| `apps/web/app/focus/page.tsx`:614 | planQuery |
-| `apps/web/app/focus/page.tsx`:808 | detox |
-| `apps/web/app/games/page.tsx`:185 | game |
-| `apps/web/app/games/page.tsx`:259 | data |
-| `apps/web/app/inbox/organize/page.tsx`:328 | staleQuery |
-| `apps/web/app/journal/page.tsx`:148 | reflections |
-| `apps/web/app/mindmap/page.tsx`:86 | decksData |
-| `apps/web/app/palace/page.tsx`:107 | cards |
-| `apps/web/app/planner/page.tsx`:264 | engagement |
-| `apps/web/app/reading/page.tsx`:307 | detail |
-| `apps/web/app/reading/page.tsx`:404 | exposureQuery |
-| `apps/web/app/review/page.tsx`:389 | settingsData |
-| `apps/web/app/settings/page.tsx`:451 | fsrsQuery |
-| `apps/web/app/voice-tutor/page.tsx`:56 | cardsData |
+
+| read                                       | names         |
+| ------------------------------------------ | ------------- |
+| `apps/web/app/boards/page.tsx`:207         | tasksQuery    |
+| `apps/web/app/boards/page.tsx`:219         | tagsQuery     |
+| `apps/web/app/boards/page.tsx`:223         | projectsQuery |
+| `apps/web/app/curriculum/page.tsx`:136     | tree          |
+| `apps/web/app/curriculum/page.tsx`:140     | skillData     |
+| `apps/web/app/curriculum/page.tsx`:162     | sourcesData   |
+| `apps/web/app/feynman/page.tsx`:107        | decksData     |
+| `apps/web/app/focus/page.tsx`:284          | list          |
+| `apps/web/app/focus/page.tsx`:556          | allowlists    |
+| `apps/web/app/focus/page.tsx`:561          | bridge        |
+| `apps/web/app/focus/page.tsx`:614          | planQuery     |
+| `apps/web/app/focus/page.tsx`:808          | detox         |
+| `apps/web/app/games/page.tsx`:185          | game          |
+| `apps/web/app/games/page.tsx`:259          | data          |
+| `apps/web/app/inbox/organize/page.tsx`:328 | staleQuery    |
+| `apps/web/app/journal/page.tsx`:148        | reflections   |
+| `apps/web/app/mindmap/page.tsx`:86         | decksData     |
+| `apps/web/app/palace/page.tsx`:107         | cards         |
+| `apps/web/app/planner/page.tsx`:264        | engagement    |
+| `apps/web/app/reading/page.tsx`:307        | detail        |
+| `apps/web/app/reading/page.tsx`:404        | exposureQuery |
+| `apps/web/app/review/page.tsx`:389         | settingsData  |
+| `apps/web/app/settings/page.tsx`:451       | fsrsQuery     |
+| `apps/web/app/voice-tutor/page.tsx`:56     | cardsData     |
 
 ### apps/web/src/components/MaxFocusAllowlistEditor.tsx
-| read | names |
-| --- | --- |
+
+| read                                                     | names   |
+| -------------------------------------------------------- | ------- |
 | `apps/web/src/components/MaxFocusAllowlistEditor.tsx`:48 | presets |
 
 ### apps/web/src/components/NotificationSnooze.tsx
-| read | names |
-| --- | --- |
-| `apps/web/src/components/NotificationSnooze.tsx`:100 | list |
+
+| read                                                 | names |
+| ---------------------------------------------------- | ----- |
+| `apps/web/src/components/NotificationSnooze.tsx`:100 | list  |
 
 ### apps/web/src/components/WorkloadStudio.tsx
-| read | names |
-| --- | --- |
+
+| read                                            | names  |
+| ----------------------------------------------- | ------ |
 | `apps/web/src/components/WorkloadStudio.tsx`:67 | decksQ |
 
-### apps/web/src/components/cards
-| read | names |
-| --- | --- |
-| `apps/web/src/components/cards/CardBrowser.tsx`:219 | decks |
-
 ### apps/web/src/components/dashboard
-| read | names |
-| --- | --- |
+
+| read                                                | names   |
+| --------------------------------------------------- | ------- |
 | `apps/web/src/components/dashboard/widgets.tsx`:963 | contrib |
 
 ### apps/web/src/components/exam-prep
-| read | names |
-| --- | --- |
+
+| read                                                      | names |
+| --------------------------------------------------------- | ----- |
 | `apps/web/src/components/exam-prep/ExamPrepStudio.tsx`:62 | exams |
 
 ### apps/web/src/components/exam-profiles
-| read | names |
-| --- | --- |
+
+| read                                                             | names      |
+| ---------------------------------------------------------------- | ---------- |
 | `apps/web/src/components/exam-profiles/ExamContentPanel.tsx`:121 | templatesQ |
-| `apps/web/src/components/exam-profiles/ExamDatesStudio.tsx`:384 | profilesQ |
+| `apps/web/src/components/exam-profiles/ExamDatesStudio.tsx`:384  | profilesQ  |
 
 ### apps/web/src/components/focus
-| read | names |
-| --- | --- |
+
+| read                                                   | names   |
+| ------------------------------------------------------ | ------- |
 | `apps/web/src/components/focus/FocusPlanStrip.tsx`:194 | history |
 
 ### apps/web/src/components/journal
-| read | names |
-| --- | --- |
+
+| read                                                   | names     |
+| ------------------------------------------------------ | --------- |
 | `apps/web/src/components/journal/StudyLogPanel.tsx`:71 | sessionsQ |
 
 ### apps/web/src/components/readiness
-| read | names |
-| --- | --- |
+
+| read                                                       | names |
+| ---------------------------------------------------------- | ----- |
 | `apps/web/src/components/readiness/ReadinessStudio.tsx`:31 | exams |
 
 ### apps/web/src/components/search
-| read | names |
-| --- | --- |
+
+| read                                                   | names  |
+| ------------------------------------------------------ | ------ |
 | `apps/web/src/components/search/LibrarySearch.tsx`:132 | owners |
 
 ## Kept visible, not forced into the silence batch
 
-| bucket | read | names |
-| --- | --- | --- |
-| act | `apps/web/app/settings/page.tsx`:458 | maxLockQuery |
-| act | `apps/web/src/lib/use-max-focus-notifier.tsx`:99 | lockQuery |
-| borderline | `apps/web/app/courses/course/page.tsx`:668 | data |
-| borderline | `apps/web/app/courses/course/page.tsx`:761 | data |
-| borderline | `apps/web/app/search/page.tsx`:111 | data |
-| borderline | `apps/web/src/components/quotes/GoalQuotePins.tsx`:35 | library |
-| claim | `apps/web/src/components/UniversalIngestStudio.tsx`:147 | decks |
+| bucket     | read                                                    | names        |
+| ---------- | ------------------------------------------------------- | ------------ |
+| act        | `apps/web/app/settings/page.tsx`:458                    | maxLockQuery |
+| act        | `apps/web/src/lib/use-max-focus-notifier.tsx`:99        | lockQuery    |
+| borderline | `apps/web/app/courses/course/page.tsx`:668              | data         |
+| borderline | `apps/web/app/courses/course/page.tsx`:761              | data         |
+| borderline | `apps/web/app/search/page.tsx`:111                      | data         |
+| borderline | `apps/web/src/components/quotes/GoalQuotePins.tsx`:35   | library      |
+| claim      | `apps/web/src/components/UniversalIngestStudio.tsx`:147 | decks        |
 
 ## Not a defect on reading
 
-| read | names |
-| --- | --- |
-| `apps/web/app/inbox/page.tsx`:338 | deferredQ |
-| `apps/web/app/settings/page.tsx`:1557 | data |
-| `apps/web/app/settings/storage/page.tsx`:139 | scenes |
-| `apps/web/src/components/DualCodingAnalyzer.tsx`:34 | quick |
-| `apps/web/src/components/NotificationDigest.tsx`:106 | ws |
-| `apps/web/src/components/dashboard/widgets.tsx`:643 | data, isLoading |
-| `apps/web/src/components/dashboard/widgets.tsx`:909 | data |
-| `apps/web/src/components/reading/ReaderBook.tsx`:680 | marksQuery |
-| `apps/web/src/components/rooms/RoomScreen.tsx`:79 | identity |
+| read                                                 | names           |
+| ---------------------------------------------------- | --------------- |
+| `apps/web/app/inbox/page.tsx`:338                    | deferredQ       |
+| `apps/web/app/settings/page.tsx`:1557                | data            |
+| `apps/web/app/settings/storage/page.tsx`:139         | scenes          |
+| `apps/web/src/components/DualCodingAnalyzer.tsx`:34  | quick           |
+| `apps/web/src/components/NotificationDigest.tsx`:106 | ws              |
+| `apps/web/src/components/dashboard/widgets.tsx`:643  | data, isLoading |
+| `apps/web/src/components/dashboard/widgets.tsx`:909  | data            |
+| `apps/web/src/components/reading/ReaderBook.tsx`:680 | marksQuery      |
+| `apps/web/src/components/rooms/RoomScreen.tsx`:79    | identity        |
