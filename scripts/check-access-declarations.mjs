@@ -855,15 +855,24 @@ export function checkTree(root = 'apps/web/src/server/handlers', exemptions = []
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2)
+  // `LH_GATE_ROOT` points the scan at another tree, the way the other gates do, which is how
+  // `gates-fail-on-findings.test.mjs` plants a handler and reads this gate's exit code. Without it
+  // the scan is the one it has always been: the handlers under the checkout, by relative path.
+  const gateRoot = process.env.LH_GATE_ROOT ? resolve(process.env.LH_GATE_ROOT) : null
   const root =
-    args.find((a) => !a.startsWith('--') && !a.startsWith('/')) ?? 'apps/web/src/server/handlers'
+    args.find((a) => !a.startsWith('--') && !a.startsWith('/')) ??
+    (gateRoot ? join(gateRoot, HANDLERS) : HANDLERS)
   if (!existsSync(root)) {
     console.error(`access declarations: ${root} is not in this tree, so no handler was read`)
     process.exit(2)
   }
-  const exemptions = JSON.parse(
-    readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'access-exemptions.json'), 'utf8'),
-  )
+  // The exemption list belongs to the tree being scanned: a fixture that names no exemptions must
+  // not inherit the checkout's, where every entry would read as a leftover on a tree it never
+  // described.
+  const exemptionsFile = gateRoot
+    ? join(gateRoot, 'scripts', 'access-exemptions.json')
+    : join(dirname(fileURLToPath(import.meta.url)), 'access-exemptions.json')
+  const exemptions = existsSync(exemptionsFile) ? JSON.parse(readFileSync(exemptionsFile, 'utf8')) : []
   if (args.includes('--write')) {
     const { written, ungated } = writeDeclarations(root, exemptions)
     console.log(
