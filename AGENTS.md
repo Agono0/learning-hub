@@ -126,6 +126,13 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     squash is redone, or someone needs the original shape of a change; a stale
     branch costs nothing, and deleting one through the API is irreversible. A
     cleanup instruction that does not say local means local.
+
+    **Observed, not a rule somebody set:** the remote refused a push to a branch named
+    `test/capture-organize-archive-store` with `remote rejected ... (failed)` and no further
+    detail, and the same commit pushed to `fix/capture-organize-archive-store` on the first try.
+    Which layer refuses it is not known from that message, so treat this as an observation to test
+    rather than a naming rule to rely on; a lane that believes it is a rule will not try the next
+    prefix.
 20. **A filter that can match everything proves nothing.** When a check filters on a field that can be
     null or empty, the empty value matches every row and the check clears work it never looked at.
     Confirm the filter can tell the two apart before you trust what it cleared. Example: `git log
@@ -188,6 +195,15 @@ answer. Two cases produced this rule in one day: a repo file that mentions `work
 and only ever reads it, taken for a writer and nearly chosen as the place to test a trigger; and a
 test whose name says it covers a gate that no code invokes. Both are the same error at different
 layers.
+
+**The other half: a grep miss is not an absence when the name arrives through `export *`.** A
+barrel that re-exports a module brings every name in it into scope without naming any of them, so
+searching the barrel's own file for a table or a function finds nothing while callers import it
+successfully. `quickCaptures` is exported from `@learning-hub/db` and `db.quickCaptures` works, and
+`grep quickCaptures packages/db/src/index.ts` returns nothing, because the index does
+`export * from './schema'` and `schema.ts` does `export * from './schema/15-...'`. A lane that
+trusts the miss concludes the table is unused. Follow the `export *` chain before deciding a name
+is absent.
 
 ### Rule enforcement table
 
