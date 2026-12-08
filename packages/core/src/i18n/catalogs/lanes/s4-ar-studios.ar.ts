@@ -68,6 +68,8 @@ export const ar: Record<string, string> = {
   's4m.cognitiveflexibility.26':
     'تختبر هذه البطاقات قدرتك على إعادة تمثيل المسائل غير محددة البنية من منظورات متقابلة بفواصل زمنية. وبفصل الاسترجاع عن إشارات السياق المحلي تكتسب كل بطاقة حتى ١٫٣٥ ضعف الثبات الابتدائي في FSRS.',
   's4m.cognitiveflexibility.27': 'إعادة ضبط جلسة الاستوديو',
+  's4m.cognitiveflexibility.systemicLensAngle': 'زاوية العدسة النظمية',
+  's4m.cognitiveflexibility.cognitiveAnalysis': 'تحليلك المعرفي',
   's4m.epistemicnetwork.01': 'نصوص الخطاب المعرفي ونافذة المقطع المتحركة',
   's4m.epistemicnetwork.02': 'أدخل نص العبارة أو الاستدلال اللفظي...',
   's4m.epistemicnetwork.03': 'مصفوفة التجاور المعرفي ومقاييس المركزية',
@@ -106,6 +108,9 @@ export const ar: Record<string, string> = {
   's4m.epistemicnetwork.33': 'وزن تواقع المتعلم',
   's4m.epistemicnetwork.34': 'وزن الخبير المرجعي',
   's4m.epistemicnetwork.35': 'توجيه التركيب العلاجي:',
+  's4m.epistemicnetwork.density': 'الكثافة:',
+  's4m.epistemicnetwork.missingConnection': 'الوصلة المفقودة:',
+  's4m.epistemicnetwork.gap': 'الفجوة:',
   's4m.deliberatepractice.01': 'إعادة ضبط الجلسة',
   's4m.deliberatepractice.02':
     'أندرس إريكسون (١٩٩٣، ٢٠١٦) • كيرت فانلين (١٩٩٠) إصلاح مخطط المأزق • كيث وفريزه (٢٠٠٨) EMT',

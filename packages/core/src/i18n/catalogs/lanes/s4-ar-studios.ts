@@ -69,6 +69,8 @@ export const en: Record<string, string> = {
   's4m.cognitiveflexibility.26':
     'These cards test your ability to re-represent ill-structured problems from opposing perspectives under spaced conditions. By disentangling retrieval from local context cues, each card gains up to a 1.35x FSRS initial stability multiplier.',
   's4m.cognitiveflexibility.27': 'Reset Studio Session',
+  's4m.cognitiveflexibility.systemicLensAngle': 'Systemic Lens Angle',
+  's4m.cognitiveflexibility.cognitiveAnalysis': 'Your Cognitive Analysis',
   's4m.epistemicnetwork.01': 'Cognitive Discourse Transcripts & Moving Stanza Window',
   's4m.epistemicnetwork.02': 'Enter utterance text / verbal reasoning...',
   's4m.epistemicnetwork.03': 'Epistemic Adjacency Matrix & Centrality Metrics',
@@ -109,6 +111,9 @@ export const en: Record<string, string> = {
   's4m.epistemicnetwork.33': 'Learner Co-occurrence Weight',
   's4m.epistemicnetwork.34': 'Expert Benchmark Weight',
   's4m.epistemicnetwork.35': 'Remedial Synthesis Directive:',
+  's4m.epistemicnetwork.density': 'Density:',
+  's4m.epistemicnetwork.missingConnection': 'Missing Connection:',
+  's4m.epistemicnetwork.gap': 'Gap:',
   's4m.deliberatepractice.01': 'Reset session',
   's4m.deliberatepractice.02':
     'Anders Ericsson (1993, 2016) • Kurt VanLehn (1990) Impasse Schema Repair • Keith & Frese (2008) EMT',
