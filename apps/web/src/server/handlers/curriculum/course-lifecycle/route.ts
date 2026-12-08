@@ -49,6 +49,15 @@ const bodySchema = z.discriminatedUnion('action', [
     courseId: z.number().int().positive(),
     reason: z.string().max(500),
     note: z.string().max(500).optional(),
+    /**
+     * #8281: the change log's label for who retired it, and it comes from the request. The ruling is
+     * that the row must store the verified actor id and the name must be resolved where the list
+     * renders, and this is held as it is because the identity model has no name for an actor outside a
+     * workspace: `actor_id` is a column on `workspace_members`, the only `display_name` is that row's,
+     * and an install-level course carries a null workspace, so there is nothing to resolve an id
+     * against. Writing the id here would replace a label a caller can choose with an id nobody can
+     * turn into a name. See #8281 - the fix is the model, not this field.
+     */
     by: z.string().trim().min(1),
   }),
   z.object({
