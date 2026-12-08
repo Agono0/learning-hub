@@ -606,6 +606,8 @@ export async function land({
   tokenFile,
   repo,
   dryRun = false,
+  gateOnly = false,
+  verdictOut = '',
   attempts = 3,
   allowDraft = false,
   reconciled = '',
@@ -625,6 +627,11 @@ export async function land({
   assertNoTrailer(message.title, 'the title')
   assertNoTrailer(message.body, 'the body')
 
+  // A gate that runs for a hundred seconds in silence is indistinguishable from a hang, so every
+  // phase says where it is and how long it has taken so far. The output is a pipe, not a terminal;
+  // these lines are the only evidence a killed run leaves behind.
+  const startedAt = Date.now()
+  const phase = (what) => log(`land: ${what} (+${((Date.now() - startedAt) / 1000).toFixed(1)}s)`)
   const creds = credentialArgs(tokenFile)
   const fetchRefs = () =>
     git([...creds, 'fetch', '--quiet', remote, `+refs/pull/${number}/head:refs/land/pr-${number}`, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
@@ -633,7 +640,9 @@ export async function land({
     headSha: git(['rev-parse', `refs/land/pr-${number}`], { cwd: repo }),
   })
 
+  phase('fetching refs')
   fetchRefs()
+  phase('refs fetched')
   const lander = assertLanderIsMain(repo, { override: landerOverride })
   let { mainSha, headSha } = readShas()
   // The branch can move between the API read above and this fetch. One re-fetch, then the refusal.
@@ -693,6 +702,7 @@ export async function land({
         throw new Error(`${retryErr.message} (retried once after re-fetching main)`)
       }
     }
+    phase('merge tree built')
 
     // A stale generated artifact used to be a refusal and nothing more: the gate could only say no, and
     // a branch whose catalogs were one input behind cost the lane a run (#6283). Regenerate it here,
@@ -723,6 +733,7 @@ export async function land({
     } else {
       log('traffic:rebase-only - the commits main gained touch nothing a generator reads, so the artefacts are still current')
     }
+    phase('artefacts regenerated')
 
     // Before the commit is written: a squash of a branch whose content is already on main has no diff.
     assertTreeChanges(tree, git(['rev-parse', `${mainSha}^{tree}`], { cwd: repo }), number)
@@ -743,7 +754,43 @@ export async function land({
 
     // And the last content gate before main moves: the tree that is about to be pushed, checked out
     // and checked, so a red stops the landing rather than reporting on one that already happened.
-    if (!cheapNext) gate(commit, mainSha, log, repo)
+    // A gate-only run has to tell a refusal apart from a run that never finished: a refusal writes a
+    // verdict that says refused and exits 2, while a run that is killed leaves no verdict at all.
+    if (!cheapNext) {
+      phase('gate starting')
+      try {
+        gate(commit, mainSha, log, repo)
+        phase('gate passed')
+      } catch (err) {
+        if (!gateOnly) throw err
+        const refusalPath = verdictOut || join(tmpdir(), `land-verdict-${number}.json`)
+        writeFileSync(
+          refusalPath,
+          `${JSON.stringify({ schemaVersion: 1, number, headSha, mainSha, tree, commit, verdict: 'refused', reason: String(err.message || err), gatedAt: new Date().toISOString() }, null, 2)}\n`,
+        )
+        log(`gate-only: REFUSED #${number} head=${headSha.slice(0, 10)} main=${mainSha.slice(0, 10)}: ${String(err.message || err).slice(0, 300)}`)
+        log(`verdict written to ${refusalPath}`)
+        process.exit(2)
+      }
+    }
+
+    if (gateOnly) {
+      const verdictPath = verdictOut || join(tmpdir(), `land-verdict-${number}.json`)
+      const verdict = {
+        schemaVersion: 1,
+        number,
+        headSha,
+        mainSha,
+        tree,
+        commit,
+        verdict: 'pass',
+        gatedAt: new Date().toISOString(),
+      }
+      writeFileSync(verdictPath, `${JSON.stringify(verdict, null, 2)}\n`)
+      log(`gate-only: PASS #${number} head=${headSha.slice(0, 10)} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`)
+      log(`verdict written to ${verdictPath}`)
+      return { ...message, commit, tree, mainSha, headSha, verdict: 'pass', verdictPath }
+    }
 
     if (dryRun) {
       log(`dry run ${number}: stripped_trailers=${message.stripped} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`)
@@ -875,6 +922,54 @@ export async function land({
   return { ...message, commit, tree, mainSha, closed: true }
 }
 
+/**
+ * Push a commit that a `--gate-only` run already built and gated, without rebuilding or re-gating.
+ *
+ * The verdict is only worth anything tied to both shas it names: the branch head it measured and the
+ * main it measured against. So this refuses unless main is still exactly there, the commit's single
+ * parent is that same main, and its tree is the tree the verdict recorded. A verdict for a different
+ * main is not a verdict, and reusing one is how a rebase quietly overwrites newer content.
+ */
+export async function landFromVerdict({ path, token, tokenFile, repo, remote = 'origin', log = console.log }) {
+  const verdict = JSON.parse(readFileSync(path, 'utf8'))
+  for (const key of ['number', 'headSha', 'mainSha', 'tree', 'commit', 'verdict']) {
+    if (!verdict[key]) throw new Error(`the verdict at ${path} has no ${key}`)
+  }
+  if (verdict.verdict !== 'pass') {
+    throw new Error(`the verdict at ${path} is "${verdict.verdict}", not a pass: ${verdict.reason || 'no reason recorded'}`)
+  }
+  const creds = credentialArgs(tokenFile)
+  git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
+  const now = git(['rev-parse', 'refs/remotes/origin/main'], { cwd: repo })
+  if (now !== verdict.mainSha) {
+    throw new Error(
+      `main moved: the verdict was gated against ${verdict.mainSha} and main is now ${now}. Refusing to reuse a verdict taken against a different main; re-run --gate-only.`,
+    )
+  }
+  const parents = git(['rev-list', '--parents', '-n1', verdict.commit], { cwd: repo }).split(' ').slice(1)
+  if (parents.length !== 1 || parents[0] !== verdict.mainSha) {
+    throw new Error(
+      `the gated commit ${verdict.commit} has parents ${parents.join(', ')}; a landing has exactly one, and it is the main the verdict names (${verdict.mainSha})`,
+    )
+  }
+  const tree = git(['rev-parse', `${verdict.commit}^{tree}`], { cwd: repo })
+  if (tree !== verdict.tree) {
+    throw new Error(`the gated commit's tree is ${tree}, not the ${verdict.tree} the verdict recorded`)
+  }
+  assertCommitIsOwner(
+    git(['log', '-1', '--format=%an\n%ae\n%cn\n%ce\n%B', verdict.commit], { cwd: repo }),
+    'the commit about to be pushed',
+  )
+  log(
+    `verdict pass for #${verdict.number}, head ${verdict.headSha.slice(0, 10)} gated on main ${verdict.mainSha.slice(0, 10)}; pushing ${verdict.commit.slice(0, 10)}`,
+  )
+  git([...creds, 'push', '--quiet', remote, `${verdict.commit}:refs/heads/main`], { cwd: repo })
+  const pushed = git(['ls-remote', remote, 'refs/heads/main'], { cwd: repo }).split('\t')[0]
+  if (pushed !== verdict.commit) throw new Error(`main is at ${pushed}, expected ${verdict.commit}`)
+  log(`landed from verdict: ${verdict.number} sha=${verdict.commit} tree=${tree.slice(0, 10)} gated_against=${verdict.mainSha.slice(0, 10)}`)
+  return { ...verdict, closed: false }
+}
+
 function tokenFrom(argv) {
   const env = process.env.GITHUB_TOKEN || process.env.GH_TOKEN
   if (env) return env.trim()
@@ -897,24 +992,35 @@ if (isMain) {
   const attempts = attemptsIndex >= 0 ? Number(argv[attemptsIndex + 1]) || 3 : 3
   const landerIndex = argv.indexOf('--lander-override')
   const landerOverride = landerIndex >= 0 ? (argv[landerIndex + 1] ?? '') : ''
-  if (!number) {
+  const verdictIndex = argv.indexOf('--from-verdict')
+  const fromVerdict = verdictIndex >= 0 ? (argv[verdictIndex + 1] ?? '') : ''
+  const verdictOutIndex = argv.indexOf('--verdict-out')
+  const verdictOut = verdictOutIndex >= 0 ? (argv[verdictOutIndex + 1] ?? '') : ''
+  const gateOnly = argv.includes('--gate-only')
+  if (!number && !fromVerdict) {
     console.error(
-      'usage: node scripts/land.mjs <pr-number> [--dry-run] [--allow-draft] [--attempts N] [--token-file PATH] [--repo-dir PATH] [--reconciled "<what you did>"] [--lander-override "<why this copy differs>"]',
+      'usage: node scripts/land.mjs <pr-number> [--dry-run] [--gate-only [--verdict-out PATH]] [--from-verdict PATH] [--allow-draft] [--attempts N] [--token-file PATH] [--repo-dir PATH] [--reconciled "<what you did>"] [--lander-override "<why this copy differs>"]',
     )
     process.exit(2)
   }
   try {
-    await land({
-      number,
-      token: tokenFrom(argv),
-      tokenFile,
-      repo,
-      dryRun: argv.includes('--dry-run'),
-      attempts,
-      allowDraft: argv.includes('--allow-draft'),
-      reconciled,
-      landerOverride,
-    })
+    if (fromVerdict) {
+      await landFromVerdict({ path: fromVerdict, token: tokenFrom(argv), tokenFile, repo })
+    } else {
+      await land({
+        number,
+        token: tokenFrom(argv),
+        tokenFile,
+        repo,
+        dryRun: argv.includes('--dry-run'),
+        gateOnly,
+        verdictOut,
+        attempts,
+        allowDraft: argv.includes('--allow-draft'),
+        reconciled,
+        landerOverride,
+      })
+    }
   } catch (err) {
     console.error(String(err.message || err))
     process.exit(1)
