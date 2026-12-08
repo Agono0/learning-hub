@@ -4,11 +4,11 @@
     "routes": 1098,
     "methods": 1750,
     "refuse": 54,
-    "public": 2,
+    "public": 45,
     "scopes": 343,
-    "seat": 69,
+    "seat": 68,
     "capability": 1270,
-    "unrecognised": 43
+    "unrecognised": 1
   },
   "bounds": {
     "POST /api/ai/ask": {
@@ -1434,7 +1434,7 @@
       "GET": "capability:members.read"
     },
     "/api/admin/invite-mail/events": {
-      "POST": "unrecognised"
+      "POST": "public"
     },
     "/api/admin/invite-mail": {
       "GET": "capability:members.read",
@@ -1629,8 +1629,8 @@
       "POST": "scopes:requireSessionOnly"
     },
     "/api/auth/pair": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "public",
+      "POST": "public"
     },
     "/api/auth/session-region/confirm": {
       "POST": "refuse:key-refused"
@@ -1656,8 +1656,8 @@
       "POST": "refuse:key-refused"
     },
     "/api/auth/setup": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "public",
+      "POST": "public"
     },
     "/api/auth/step-up": {
       "GET": "refuse:key-refused",
@@ -1816,7 +1816,7 @@
       "DELETE": "capability:calendar.feeds"
     },
     "/api/calendar.ics/[token]": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/calendar.ics": {
       "GET": "capability:content.read"
@@ -1876,7 +1876,7 @@
       "POST": "capability:capture.organize"
     },
     "/api/capture/mail/inbound": {
-      "POST": "unrecognised"
+      "POST": "public"
     },
     "/api/capture/mail/settings": {
       "GET": "capability:capture.read",
@@ -2229,7 +2229,7 @@
       "POST": "capability:content.edit"
     },
     "/api/courses/shared/[token]": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/courses/shared/[token]/withdraw": {
       "POST": "capability:content.edit"
@@ -2708,7 +2708,7 @@
       "POST": "capability:content.edit"
     },
     "/api/embed/client.js": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/embeddings/index": {
       "GET": "capability:embeddings.manage",
@@ -2844,28 +2844,28 @@
       "GET": "capability:content.read"
     },
     "/api/f/[publicId]/embed": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/f/[publicId]/plain": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/f/[publicId]/q/[fieldId]": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/f/[publicId]": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/f/[publicId]/start": {
-      "POST": "unrecognised"
+      "POST": "public"
     },
     "/api/f/[publicId]/submit-plain": {
-      "POST": "unrecognised"
+      "POST": "public"
     },
     "/api/f/[publicId]/submit": {
       "POST": "public"
     },
     "/api/f/[publicId]/upload": {
-      "POST": "unrecognised"
+      "POST": "public"
     },
     "/api/first-run": {
       "GET": "capability:content.read"
@@ -2979,7 +2979,7 @@
       "GET": "capability:content.read"
     },
     "/api/forms/draft": {
-      "POST": "unrecognised"
+      "POST": "public"
     },
     "/api/forms/notices": {
       "GET": "capability:content.read"
@@ -2989,14 +2989,14 @@
       "POST": "capability:content.edit"
     },
     "/api/forms/submission/[token]/deletion-request": {
-      "POST": "unrecognised"
+      "POST": "public"
     },
     "/api/forms/submission/[token]": {
-      "GET": "unrecognised",
-      "PATCH": "unrecognised"
+      "GET": "public",
+      "PATCH": "public"
     },
     "/api/forms/uploads/[hash]": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/free-recall": {
       "GET": "capability:content.read",
@@ -3134,7 +3134,7 @@
       "GET": "scopes:pageScope"
     },
     "/api/hooks/[pathToken]": {
-      "POST": "unrecognised"
+      "POST": "public"
     },
     "/api/hud/capture": {
       "GET": "capability:content.read",
@@ -3221,7 +3221,7 @@
       "POST": "capability:content.edit"
     },
     "/api/invites/[token]": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/invites/accept": {
       "POST": "capability:content.edit"
@@ -3512,7 +3512,7 @@
       "POST": "capability:content.edit"
     },
     "/api/one-time/[id]/open": {
-      "POST": "unrecognised"
+      "POST": "public"
     },
     "/api/one-time/[id]": {
       "GET": "capability:content.read",
@@ -4011,7 +4011,7 @@
       "POST": "capability"
     },
     "/api/platform/manifest": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/platform/runtime": {
       "GET": "capability:settings.workspace",
@@ -4047,10 +4047,10 @@
       "POST": "capability:content.edit"
     },
     "/api/public/pages/[token]/report": {
-      "POST": "unrecognised"
+      "POST": "public"
     },
     "/api/public/pages/[token]": {
-      "GET": "seat:readsAsMember"
+      "GET": "public"
     },
     "/api/push": {
       "GET": "capability:push.manage",
@@ -4285,28 +4285,28 @@
       "POST": "scopes:pageScope"
     },
     "/api/s/[publicId]/assets/[path]": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/s/[publicId]/databases/[databaseId]": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/s/[publicId]/plain": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/s/[publicId]/plain/search": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/s/[publicId]/robots.txt": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/s/[publicId]": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/s/[publicId]/search": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/s/[publicId]/sitemap.xml": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/saved-searches/[name]": {
       "PATCH": "capability:content.edit",
@@ -4445,7 +4445,7 @@
       "POST": "capability:content.read"
     },
     "/api/share/[token]": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/share/bulk": {
       "POST": "scopes:pageScope"
@@ -5014,7 +5014,7 @@
       "GET": "capability:content.read"
     },
     "/api/v1/telemetry/crash": {
-      "POST": "unrecognised"
+      "POST": "public"
     },
     "/api/vacation": {
       "GET": "capability:content.read",
@@ -5094,10 +5094,10 @@
       "POST": "capability:vault.write"
     },
     "/api/verify/certificate": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/verify/exam-certificate": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/api/webhooks/[id]/deliveries/[deliveryId]/replay": {
       "POST": "capability:webhooks.deliver"
@@ -5289,12 +5289,12 @@
       "POST": "capability:content.edit"
     },
     "/capture/share-target": {
-      "GET": "unrecognised",
-      "POST": "unrecognised",
-      "DELETE": "unrecognised"
+      "GET": "public",
+      "POST": "public",
+      "DELETE": "public"
     },
     "/offline": {
-      "GET": "unrecognised"
+      "GET": "public"
     },
     "/share/channels/[channelId]/manifest": {
       "GET": "unrecognised"
