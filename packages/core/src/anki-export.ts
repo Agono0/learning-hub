@@ -9,9 +9,8 @@
  * - `exportDeckToJSON` / `parseHubDeckJson` — our own JSON deck schema, which
  *   can carry EVERY card format (mcq, typein, occlusion, …) losslessly.
  *
- * Pure module (zod only) — safe for client bundles.
+ * Pure module (no runtime dependencies) — safe for client bundles.
  */
-import { z } from 'zod'
 import { isCardFormat, validateCardContent } from './cards'
 import { toAnkiMath } from './notation'
 import type { CardContent, CardFormat } from './types'
@@ -119,19 +118,105 @@ export function exportDeckToJSON(deck: DeckExportInput): HubDeckJSON {
   }
 }
 
-const hubDeckCardSchema = z.object({
-  type: z.string().min(1),
-  // zod v4: z.unknown() keeps the key required — content must be present.
-  content: z.unknown(),
-  tags: z.array(z.string()).optional(),
-})
+/** One validation problem: the field, and what is wrong with it. */
+interface DeckIssue {
+  path: readonly PropertyKey[]
+  message: string
+}
 
-const hubDeckSchema = z.object({
-  kind: z.literal(HUB_DECK_KIND),
-  version: z.number().int(),
-  name: z.string().min(1),
-  cards: z.array(hubDeckCardSchema),
-})
+type DeckParseResult<T> =
+  | { success: true; data: T }
+  | { success: false; error: { issues: DeckIssue[] } }
+
+/** One card as the file carries it, before its content is validated per format. */
+interface DeckCard {
+  type: string
+  content: unknown
+  tags?: string[]
+}
+
+/** The deck envelope this module reads: our own JSON deck, at the version it writes. */
+interface HubDeckEnvelope {
+  kind: typeof HUB_DECK_KIND
+  version: number
+  name: string
+  cards: DeckCard[]
+}
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+/** A non-empty string, the only string shape the envelope takes. */
+function requiredText(value: unknown, path: readonly PropertyKey[], issues: DeckIssue[]): void {
+  if (typeof value !== 'string' || value.length === 0) {
+    issues.push({ path, message: 'Expected a non-empty string' })
+  }
+}
+
+function cardIssues(raw: unknown, path: readonly PropertyKey[]): DeckIssue[] {
+  if (!isPlainObject(raw)) return [{ path, message: 'Expected an object' }]
+  const issues: DeckIssue[] = []
+  requiredText(raw.type, [...path, 'type'], issues)
+  // `content` is required even though any value satisfies it: a card without a payload is a card
+  // nobody can render, and a missing key is a different mistake from an empty one.
+  if (!('content' in raw)) {
+    issues.push({ path: [...path, 'content'], message: 'Expected the content key' })
+  }
+  if (raw.tags !== undefined) {
+    if (!Array.isArray(raw.tags)) {
+      issues.push({ path: [...path, 'tags'], message: 'Expected an array of strings' })
+    } else {
+      raw.tags.forEach((tag, index) => {
+        if (typeof tag !== 'string') {
+          issues.push({ path: [...path, 'tags', index], message: 'Expected a string' })
+        }
+      })
+    }
+  }
+  return issues
+}
+
+/**
+ * The envelope schema, written out: our kind, an integer version, a non-empty
+ * name and a list of cards. Unknown keys are dropped, as the object schemas
+ * dropped them.
+ */
+function parseHubDeckEnvelope(raw: unknown): DeckParseResult<HubDeckEnvelope> {
+  if (!isPlainObject(raw)) {
+    return { success: false, error: { issues: [{ path: [], message: 'Expected an object' }] } }
+  }
+  const issues: DeckIssue[] = []
+  if (raw.kind !== HUB_DECK_KIND) {
+    issues.push({ path: ['kind'], message: `Expected "${HUB_DECK_KIND}"` })
+  }
+  const version = raw.version
+  if (typeof version !== 'number' || Number.isNaN(version) || !Number.isInteger(version)) {
+    issues.push({ path: ['version'], message: 'Expected an integer' })
+  }
+  requiredText(raw.name, ['name'], issues)
+  const cards: DeckCard[] = []
+  if (!Array.isArray(raw.cards)) {
+    issues.push({ path: ['cards'], message: 'Expected an array' })
+  } else {
+    raw.cards.forEach((entry, index) => {
+      const entryIssues = cardIssues(entry, ['cards', index])
+      if (entryIssues.length > 0) {
+        issues.push(...entryIssues)
+        return
+      }
+      const card = entry as Record<string, unknown>
+      const parsed: DeckCard = { type: card.type as string, content: card.content }
+      if (card.tags !== undefined) parsed.tags = card.tags as string[]
+      cards.push(parsed)
+    })
+  }
+  if (issues.length > 0) return { success: false, error: { issues } }
+  return {
+    success: true,
+    data: { kind: HUB_DECK_KIND, version: version as number, name: raw.name as string, cards },
+  }
+}
 
 /** Parsed + per-card validated JSON deck, ready for import. */
 export interface ParsedHubDeck {
@@ -165,7 +250,7 @@ export function parseHubDeckJson(text: string): ParsedHubDeck {
   } catch {
     throw new Error('deck JSON is not valid JSON')
   }
-  const parsed = hubDeckSchema.safeParse(raw)
+  const parsed = parseHubDeckEnvelope(raw)
   if (!parsed.success) {
     const issue = parsed.error.issues[0]
     const path = issue ? issue.path.map(String).join('.') : '?'
