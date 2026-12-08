@@ -161,8 +161,22 @@ function Field({
   )
 }
 
+/**
+ * The two codes a give-up carries. They reach the sentence as words, not as the code itself
+ * (#3454): the sentence around them is already localized, so a raw code in it is the only
+ * English left in that row.
+ */
+const GIVE_UP_REASON: Record<string, string> = {
+  'not-retryable': 's4.el.platformServer.reason.not-retryable',
+  'attempts-exhausted': 's4.el.platformServer.reason.attempts-exhausted',
+}
+
 export function PlatformProbePanel() {
   const { t } = useAppTranslator()
+  const giveUpReason = (raw: string): string => {
+    const key = GIVE_UP_REASON[raw]
+    return key ? t(key) : raw
+  }
   const [path, setPath] = useState('/api/platform/server-surface')
   const [method, setMethod] = useState('GET')
   const [status, setStatus] = useState('503')
@@ -375,9 +389,13 @@ export function PlatformProbePanel() {
               value={
                 probes.retry.decision.kind === 'retry'
                   ? t('s4.el.probe.retry.retry', { ms: probes.retry.decision.delayMs ?? 0 })
-                  : t('s4.el.probe.retry.giveUp', {
-                      reason: probes.retry.decision.reason ?? probes.retry.decision.kind,
-                    })
+                  : probes.retry.decision.kind === 'delivered'
+                    ? t('s4.el.platformServer.delivery.delivered')
+                    : t('s4.el.probe.retry.giveUp', {
+                        reason: probes.retry.decision.reason
+                          ? giveUpReason(probes.retry.decision.reason)
+                          : probes.retry.decision.kind,
+                      })
               }
             />
             <Row
