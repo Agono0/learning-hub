@@ -366,7 +366,7 @@ export const ar: Record<string, string> = {
   'l9.waitlist.loading': 'جارٍ تحميل قائمة الانتظار',
   'l9.waitlist.error': 'لم تُحمّل قائمة الانتظار. حاول بعد قليل.',
   'l9.waitlist.count':
-    '{count, plural, zero {لا أماكن مشغولة} one {مكان واحد مشغول} two {مكانان مشغولان} few {# أماكن مشغولة} many {# مكانًا مشغولة} other {# مكان مشغولة}} من {limit}',
+    '{count, plural, zero {لا أماكن مشغولة} one {مكان واحد مشغول} two {مكانان مشغولان} few {# أماكن مشغولة} many {# مكانًا مشغولة} other {# مكان مشغولة}} من {limit, plural, zero {لا أماكن} one {مكان واحد} two {مكانين} few {# أماكن} many {# مكانًا} other {# مكان}}',
   'l9.waitlist.noLimit':
     '{count, plural, zero {لا أعضاء، بلا حد محدد} one {عضو واحد، بلا حد محدد} two {عضوان، بلا حد محدد} few {# أعضاء، بلا حد محدد} many {# عضوًا، بلا حد محدد} other {# عضو، بلا حد محدد}}',
   'l9.waitlist.empty': 'لا أحد في الانتظار.',
@@ -639,7 +639,7 @@ export const ar: Record<string, string> = {
   'l9.limits.action.publish': 'منشورات المكتبة',
   'l9.limits.action.join_request': 'طلبات الانضمام',
   'l9.limits.action.report': 'الإبلاغات',
-  'l9.limits.used': '{used} من {limit}',
+  'l9.limits.used': '{used, plural, zero {لا شيء مستخدم} one {واحد مستخدم} two {اثنان مستخدمان} few {# مستخدمة} many {# مستخدمًا} other {# مستخدم}} من {limit, plural, zero {لا أماكن} one {مكان واحد} two {مكانين} few {# أماكن} many {# مكانًا} other {# مكان}}',
   'l9.limits.resets': 'يُصفّر',
   'l9.limits.lifted': 'رفع مشرف حدودك حتى',
   'l9.limits.newAccount': 'الحساب الجديد له نصف هذه الحدود في يومه الأول.',

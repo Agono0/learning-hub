@@ -1,4 +1,5 @@
 {
+  "a11.weakness.forecast.calloutBody": "the 7/14/30-day horizons of a forecast formula, fixed by the model rather than counted at runtime",
   "a11y.panel.jump": "a bare number, a size, or a tally of numbers followed by participles, with no counted noun",
   "a11y.panel.jump-block": "a name, id, path, title or label substituted into the sentence; no counted noun",
   "a11y.panel.truncated": "a bare number, a size, or a tally of numbers followed by participles, with no counted noun",
@@ -1022,6 +1023,7 @@
   "settings.calendar.timezone.travelSwitch": "a name, id or label substituted into the sentence; no counted noun",
   "settings.diagnostics.sizeBytes": "a unit word that does not inflect (\"{size} بايت\"); byte is a loanword with one form",
   "settings.diagnostics.sizeKb": "an abbreviated unit (\"د\", \"ث\", \"ك.ب\", \"كيلوبايت\", \"ميغابايت\"); the unit does not agree with the number",
+  "settings.discovery.instanceName.tooManyBytes": "a byte measure compared against a fixed cap; bytes are a unit, not a counted noun",
   "settings.fsrs.intro": "a bare number with no counted noun after it",
   "settings.fsrs.msg.reset": "a version string; no counted noun",
   "settings.fsrs.resetDialog.body": "a bare weight count after the definite article (\"الـ{weights}\"); no noun agrees with the number",
@@ -1064,6 +1066,7 @@
   "synthesis.accepted": "a name, id, path, title or label substituted into the sentence; no counted noun",
   "synthesis.shared": "a list of names; no counted noun",
   "t7.resume.word": "a position ('الكلمة {word} من {total}'); no counted noun in the sentence",
+  "t7.room.pending": "a scene name substituted into the sentence; the rule read the name as a count",
   "taskspanels.addbar-suggestions": "the argument is the kind of suggestion, not a number; the English plural noun after it is what the shape rule reads",
   "taskspanels.summary.projectFallback": "a name, id, path, title or label substituted into the sentence; no counted noun",
   "taskspanels.summary.taskFallback": "a name, id, path, title or label substituted into the sentence; no counted noun",

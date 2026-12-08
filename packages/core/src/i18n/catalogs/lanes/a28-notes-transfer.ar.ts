@@ -16,7 +16,7 @@ export const ar: Record<string, string> = {
   'notes.transfer.import.pick.csv': 'اختر ملف CSV',
   'notes.transfer.reading': 'جارٍ قراءة الملف…',
   'notes.transfer.preview.heading': 'ما سيفعله هذا الاستيراد',
-  'notes.transfer.preview.counts': '{notes} ملاحظة، {properties} خاصية، {links} رابطًا',
+  'notes.transfer.preview.counts': '{notes, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}}، {properties, plural, zero {لا خصائص} one {خاصية واحدة} two {خاصيتان} few {# خصائص} many {# خاصية} other {# خاصية}}، {links, plural, zero {لا روابط} one {رابط واحد} two {رابطان} few {# روابط} many {# رابطًا} other {# رابط}}',
   'notes.transfer.preview.issues':
     '{count, plural, zero {لا أمور تحتاج انتباهك} one {أمر واحد يحتاج انتباهك} two {أمران يحتاجان انتباهك} few {# أمور تحتاج انتباهك} many {# أمرًا يحتاج انتباهك} other {# أمر يحتاج انتباهك}}',
   'notes.transfer.preview.unrepresentable':

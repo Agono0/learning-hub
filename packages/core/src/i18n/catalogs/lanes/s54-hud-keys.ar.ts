@@ -296,7 +296,7 @@ export const ar: Record<string, string> = {
   's54.concept-schema.leap': 'قفزة مخطط إبداعية',
   's54.concept-schema.mli': 'مؤشر التعلم ذي المعنى',
   's54.concept-schema.dominant': 'الاستيعاب السائد',
-  's54.concept-schema.depth': 'العمق: {depth} مستويات • {nodes} عقدة',
+  's54.concept-schema.depth': 'العمق: {depth, plural, zero {لا مستوى} one {مستوى واحد} two {مستويان} few {# مستويات} many {# مستوى} other {# مستوى}} • {nodes, plural, zero {لا عقدة} one {عقدة واحدة} two {عقدتان} few {# عقد} many {# عقدة} other {# عقدة}}',
   's54.concept-schema.role-root': 'مخطط مرساة جذري',
   's54.concept-schema.role-derivative': 'استيعاب مشتق',
   's54.concept-schema.role-correlative': 'استيعاب ارتباطي',
@@ -305,7 +305,7 @@ export const ar: Record<string, string> = {
   's54.concept-schema.assimilation': 'الاستيعاب الأوزوبلي:',
   's54.concept-schema.assimilation-body':
     'التعلم ذو المعنى يدمج المفاهيم في قضايا هرمية بدلاً من ارتباطات آلية.',
-  's54.concept-schema.counts': '{nodes} مفهوم • {props} قضية',
+  's54.concept-schema.counts': '{nodes, plural, zero {لا مفهوم} one {مفهوم واحد} two {مفهومان} few {# مفاهيم} many {# مفهومًا} other {# مفهوم}} • {props, plural, zero {لا قضية} one {قضية واحدة} two {قضيتان} few {# قضايا} many {# قضية} other {# قضية}}',
   's54.flowstate.title': 'جاهزية التدفّق',
   's54.flowstate.minutes.label': 'دقائق التركيز في هذه الجلسة',
   's54.flowstate.minutes.aria': 'دقائق التركيز',

@@ -78,5 +78,5 @@ export const ar: Record<string, string> = {
 
   // The whole device state as a file (slice S15, READ-5).
   'l6u.state.ready':
-    'جاهز للاستيراد (القوائم: {lists}، العروض: {views}، الألسنة: {tabs}). هذا يستبدل ما على هذا الجهاز.',
+    'جاهز للاستيراد (القوائم: {lists, plural, zero {لا قائمة} one {قائمة واحدة} two {قائمتان} few {# قوائم} many {# قائمة} other {# قائمة}}، العروض: {views, plural, zero {لا عرض} one {عرض واحد} two {عرضان} few {# عروض} many {# عرضًا} other {# عرض}}، الألسنة: {tabs, plural, zero {لا لسان} one {لسان واحد} two {لسانان} few {# ألسنة} many {# لسانًا} other {# لسان}}). هذا يستبدل ما على هذا الجهاز.',
 }
