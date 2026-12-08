@@ -1110,6 +1110,8 @@ export const ar: Record<string, string> = {
   'l9.mod.err.scale': 'اضبط سلّم المقرر قبل التصحيح.',
   'l9.mod.err.second': 'هناك درجة ثانية معلّقة.',
   'l9.mod.err.disagree': 'الدرجتان تفصل بينهما أكثر من نطاق؛ يحسمها محكّم.',
+  'l9.mod.disagree.required': 'الدرجتان {first} و{second}، وتقعان في {bandA} و{bandB}، لذلك يحسمها محكّم.',
+  'l9.mod.disagree.noBand': 'بلا نطاق',
   'l9.mod.err.generic': 'لم تنجح العملية. حاول مرة أخرى.',
   'l9.result.title': 'نتيجتك',
   'l9.result.intro': 'درجتك، والنطاق الذي تقع فيه، والمعايير التي أنتجتها.',

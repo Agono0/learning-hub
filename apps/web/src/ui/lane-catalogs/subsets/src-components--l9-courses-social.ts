@@ -770,6 +770,8 @@ registerLaneCatalogs({
     "l9.mod.correctNew": "Corrected mark",
     "l9.mod.correctNote": "Note",
     "l9.mod.correctReason": "Why it changed",
+    "l9.mod.disagree.noBand": "no band",
+    "l9.mod.disagree.required": "The two marks are {first} and {second}, which fall in {bandA} and {bandB}, so an adjudicator decides.",
     "l9.mod.error": "The marking view did not load. Try again shortly.",
     "l9.mod.final": "Final mark",
     "l9.mod.firstWas": "The first mark was",
