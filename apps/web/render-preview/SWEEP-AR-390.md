@@ -1,0 +1,53 @@
+# Arabic phone-width sweep: what it proved, and what it did not
+
+Run 2026-12-08, 15:19-15:21 EET, on main at `64ba96055`, after the font-stamp fix (#8446).
+Method: build the entries, load each `file://.../<entry>.html?lang=ar` in real Chromium at
+390x844, wait 900 ms, record `dir`, `lang`, the `data-fonts` stamp, the first `h1`, the
+character count of `document.body.innerText`, the horizontal overflow and any `pageerror`.
+
+## The denominator, re-derived
+
+- 297 routes have a `page.tsx` under `apps/web/app`.
+- 58 entries import a page (grep for a `/page` import in `*-entry.tsx`). Those are the mounted routes.
+- 110 bundles existed when the build was cut off at a 100 s limit; 101 `*.html` files had a bundle and were shot.
+- Of the 58 mounted entries, 45 were shot. 13 had no bundle yet.
+
+## What the 45 frames showed
+
+| outcome | count | routes |
+| --- | --- | --- |
+| came up Arabic (`dir=rtl`, `lang=ar`) | 29 | access-shell, account, admin, arena-3d, backup-header, boards, capture, courses-course-seeded, courses-loaded, curriculum-loaded, dashboard, dashboard-shell, decks-list, finish-day, focus-directions, lesson, lesson-seeded, online-hub, pages, projects, s4, s45, s55-analytics, search, settings-main, settings-states, settings-study-shell, settings-subprocessors, tasks |
+| came up English despite `?lang=ar` | 16 | capacity, cards, consistency-back, courses-fail, load-failure, page, palace-failure, planner, planner-shell, practice, review, rv8d, s44, s61, scene-wiring, schedule |
+| did not load | 0 | - |
+
+In the 29 Arabic frames: **no horizontal overflow, no `pageerror`, and no font stamp in
+`fallback`** - the stamp reads `real` wherever the entry sets one, which is the whole point of
+#8446. One confirmed defect: the kanban column headings stay English on `/boards` (#8447).
+
+## What this does not prove
+
+- **The 16 English frames are a harness gap, not a product defect.** Those entries never read the
+  `?lang=ar` parameter, so no Arabic frame of those routes exists at all.
+- **Three frames measured 0 characters and are not defects.** `finish-day`, `settings-states` and
+  `tasks` measured empty at 900 ms. Both of those entries run the page's real queries against a
+  mocked transport, and `app/tasks/page.tsx:450` draws a skeleton while they are pending. A
+  skeleton holds no text, so it measures exactly like an empty document. The wait was too short;
+  these three are unverified, neither clean nor broken.
+- **Nothing was shot against a running app.** `next dev` cannot boot (#8443), so every frame here
+  is a harness frame of a component tree, not a route served over HTTP.
+
+## How to redo it
+
+```bash
+cd apps/web
+node render-preview/build.mjs --all          # every bundle the sweep needs
+node render-preview/sweep-ar-390.mjs         # shoot each entry at 390 in Arabic, print the classes
+```
+
+Two traps worth keeping:
+
+1. The URL is `<entry>.html?lang=ar`. Build it without the `.html` and every `goto` returns
+   `ERR_FILE_NOT_FOUND`, while the summary still prints `notRTL none` and `overflow none` because
+   no page loaded. Print `LOADED` next to those counts and refuse a summary where `LOADED` is 0.
+2. A browser-context close race kills a concurrent sweep. Close each context in a `try`, and append
+   each row to the result file as it finishes so a timeout leaves the rows already shot.
