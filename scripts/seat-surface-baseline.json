@@ -224,7 +224,7 @@
     },
     "/api/auth/seat": {
       "serves": "builtinMember",
-      "case": "pending"
+      "case": "apps/web/tests/member-seat-auth-seat.test.ts"
     },
     "/api/billing/invoices": {
       "serves": "customRoleOnly",
