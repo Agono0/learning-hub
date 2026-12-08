@@ -2,7 +2,7 @@
  * The ratchet has to fire on the thing it exists to catch. A gate that only ever reads code that
  * passes is not a gate, so each case below plants the input rather than describing it.
  */
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -151,6 +151,27 @@ test('a reworded catalog value keeps the entry when the test follows it', () => 
     staleEntries({ 'cat/deck.ts:deck.save|a.test.ts': 'deck.save' }, entries, dir),
     [],
   )
+})
+
+test('two catalog entries that share an English value are both live, not one live and one stale', () => {
+  // The map a caller builds by value keeps only the last descriptor, so the older pair vanishes from
+  // it. That is what made this gate report a live entry as stale, and the documented remedy for a
+  // stale line is to delete it - so this case is a gate deleting its own finding.
+  const dir = mkdtempSync(join(tmpdir(), 'copy-shared-'))
+  mkdirSync(join(dir, 'packages/core/src/i18n/catalogs'), { recursive: true })
+  writeFileSync(
+    join(dir, 'packages/core/src/i18n/catalogs/x.ts'),
+    "export const en = {\n  'a.older': 'Same words',\n  'a.newer': 'Same words',\n}\n",
+  )
+  writeFileSync(join(dir, 'a.test.ts'), "expect(text).toBe('Same words')\n")
+  const byValue = new Map([
+    ['Same words', { file: 'packages/core/src/i18n/catalogs/x.ts', key: 'a.newer' }],
+  ])
+  const baseline = {
+    'packages/core/src/i18n/catalogs/x.ts:a.older|a.test.ts': 'a.older',
+    'packages/core/src/i18n/catalogs/x.ts:a.newer|a.test.ts': 'a.newer',
+  }
+  assert.deepEqual(staleEntries(baseline, byValue, dir), [])
 })
 
 test('a catalog key that is gone, or a test that stopped asserting it, is slack', () => {
