@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 788, which workspace a task belongs to (#7805). Number allocated in `docs/migrations/reserved.md`.
+ * 788, which workspace a task belongs to (#7840). Number allocated in `docs/migrations/reserved.md`.
  *
  * `task_items` had no owner column and no workspace column: id, parent, project, title, notes,
  * priority, estimate, import batch, tracked time, due, deadline, done flags and timestamps. A task
