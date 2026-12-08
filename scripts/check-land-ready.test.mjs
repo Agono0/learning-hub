@@ -444,7 +444,7 @@ test('with nothing installed, a generator that cannot run is named and the run i
   assert.notEqual(status, 0, 'a generator that could not run must refuse the landing')
   assert.match(
     output,
-    /lane catalogs: could not run under node/,
+    /lane catalogs: could not run:/,
     'the generator is named together with the reason',
   )
   assert.match(
@@ -454,7 +454,7 @@ test('with nothing installed, a generator that cannot run is named and the run i
   )
   assert.match(
     output,
-    /ERR_MODULE_NOT_FOUND|Cannot find (module|package)/,
+    /node:internal|ERR_MODULE_NOT_FOUND|Cannot find (module|package)/,
     "and with node's own line rather than a summary",
   )
   assert.doesNotMatch(

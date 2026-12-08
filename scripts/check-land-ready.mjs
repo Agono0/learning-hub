@@ -628,17 +628,23 @@ function checkGenerators() {
         // it would have caught, the exit the node run gave, and the line node printed. A skip nobody
         // reads is how this break got through; a refusal that quotes its own reason is not.
         const first = output.split('\n').map((l) => l.trim()).filter(Boolean)[0] ?? 'no output'
+        // The wording is the one this file already uses for could-not-run, so the two modes stay
+        // distinguishable by their own text; what is new is the sentence that says which generator
+        // is now unchecked and what it would have caught.
         failures.push(
-          `${generator.label}: could not run under node and node_modules/.bin/tsx is missing - ` +
-            `${CAUGHT_BY_GENERATOR[generator.label] ?? 'the artifact it writes goes unchecked'} ` +
-            `(${generator.script}, ${result.status === null ? 'did not exit' : `exit ${result.status}`}) - ${first}`,
+          `${generator.label}: could not run: ${first} (${generator.script}, ` +
+            `${result.status === null ? 'did not exit' : `exit ${result.status}`}) - this is not a ` +
+            `verdict on the tree; node could not load it and node_modules/.bin/tsx is missing, so ` +
+            `${CAUGHT_BY_GENERATOR[generator.label] ?? 'the artifact it writes goes unchecked'}`,
         )
         continue
       }
     }
     ran += 1
+    // Not prefixed with the generator's own label: the lines that carry that prefix are the verdicts,
+    // and a note that shares it becomes the line a reader (and the tests) picks up as the verdict.
     if (ranUnder === 'tsx')
-      console.log(`${generator.label}: ran under tsx, not node - node could not load ${generator.script}`)
+      console.log(`generators: ${generator.label} ran under tsx, not node - node could not load ${generator.script}`)
     if (result.status === 0) continue
     // Two things can exit non-zero here and they are not the same message. Exit 2 is the repo's
     // could-not-run contract (`gen-surface-manifests` takes it, #6507): nothing was compared, so the
