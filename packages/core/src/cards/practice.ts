@@ -97,27 +97,26 @@ export interface PretendInterval {
   grade: Grade
   dueAt: string
   scheduledDays: number
-  label: string
   /**
-   * The same interval as data, so a surface can write the badge in the reader's locale instead of
-   * printing `label`, which is English by construction (#3222).
+   * The interval as data, so a surface writes the badge in the reader's locale. There is no
+   * preformatted label: #3222 moved the string onto the caller and `previewGrades` stopped
+   * returning one, so requiring it here only asked for a field nothing set.
    */
-  interval?: IntervalParts
+  interval: IntervalParts
   /** Always `true`; the marker travels with the number so a copied number keeps its context. */
   pretend: true
 }
 
 /**
  * Mark every previewed interval as pretend (PRC-002 rules 1 and 2). The input is exactly what
- * `previewGrades` returned, so the labels are the real ones the grade buttons show.
+ * `previewGrades` returned, so the intervals are the real ones the grade buttons show.
  */
 export function pretendIntervals(
   preview: readonly {
     grade: Grade
     dueAt: string
     scheduledDays: number
-    label: string
-    interval?: IntervalParts
+    interval: IntervalParts
   }[],
 ): PretendInterval[] {
   return preview.map((interval) => ({ ...interval, pretend: true as const }))
@@ -170,8 +169,7 @@ export function practiceRun<TCard extends PracticeCardRow>(input: {
     grade: Grade
     dueAt: string
     scheduledDays: number
-    label: string
-    interval?: IntervalParts
+    interval: IntervalParts
   }[]
   asOf?: Date
 }): PracticeRun<TCard> {

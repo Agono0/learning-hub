@@ -39,10 +39,9 @@ interface PracticeInterval {
   grade: Grade
   dueAt: string
   scheduledDays: number
-  label: string
   pretend: true
-  /** The same interval as data, so the badge follows the reader's locale (#3222). */
-  interval?: IntervalParts
+  /** The interval as data, so the badge follows the reader's locale (#3222). */
+  interval: IntervalParts
 }
 
 interface PracticeResponse {
@@ -253,9 +252,7 @@ function PracticeSession() {
                     ].join(' ')}
                   >
                     <span className="block font-medium tabular-nums">
-                      {interval.interval
-                        ? formatIntervalParts(interval.interval, t)
-                        : interval.label}
+                      {formatIntervalParts(interval.interval, t)}
                     </span>
                     {/* Every pretend number carries its marker (PRC-002 rule 2). */}
                     <span className="block text-11 text-tertiary">{t('l6.practice.pretend')}</span>
