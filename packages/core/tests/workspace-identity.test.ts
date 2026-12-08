@@ -75,7 +75,7 @@ describe('identity (WIC-001 rule 2)', () => {
 describe('a workspace display name and icon (WIC-001 to WIC-003)', () => {
   it('renames the workspace and leaves the slug alone', () => {
     const change = renameWorkspace({
-      actorIsOwner: true,
+      canRename: true,
       actorId: 'u1',
       at: '2026-06-01T09:00:00Z',
       current,
@@ -89,13 +89,16 @@ describe('a workspace display name and icon (WIC-001 to WIC-003)', () => {
     expect(NAME_VERSUS_SLUG_NOTE).toContain('slug is the address')
   })
 
-  it('refuses a rename from anyone but the owner, and an empty or long name', () => {
+  it('refuses a rename from a caller without settings.workspace, and an empty or long name', () => {
     const base = { actorId: 'u1', at: '2026-06-01T09:00:00Z', current }
-    expect(renameWorkspace({ ...base, actorIsOwner: false, name: 'X' }).ok).toBe(false)
-    expect(renameWorkspace({ ...base, actorIsOwner: true, name: '   ' }).ok).toBe(false)
+    const refused = renameWorkspace({ ...base, canRename: false, name: 'X' })
+    expect(refused.ok).toBe(false)
+    // The refusal names the capability rather than the owner, because the gate is what decides it.
+    if (!refused.ok) expect(refused.reason).toContain('settings.workspace')
+    expect(renameWorkspace({ ...base, canRename: true, name: '   ' }).ok).toBe(false)
     const tooLong = renameWorkspace({
       ...base,
-      actorIsOwner: true,
+      canRename: true,
       name: 'a'.repeat(WORKSPACE_NAME_MAX + 1),
     })
     expect(tooLong.ok).toBe(false)
@@ -108,7 +111,7 @@ describe('a workspace display name and icon (WIC-001 to WIC-003)', () => {
 
   it('accepts a square image in a stated format and stores the rendered sizes', () => {
     const upload = uploadIcon({
-      actorIsOwner: true,
+      canRename: true,
       actorId: 'u1',
       at: '2026-06-01T09:00:00Z',
       mimeType: 'image/png',
@@ -125,7 +128,7 @@ describe('a workspace display name and icon (WIC-001 to WIC-003)', () => {
 
   it('rejects a format, a size or a shape it cannot serve, with the reason', () => {
     const base = {
-      actorIsOwner: true,
+      canRename: true,
       actorId: 'u1',
       at: '2026-06-01T09:00:00Z',
       bytes: 1000,
@@ -148,7 +151,7 @@ describe('a workspace display name and icon (WIC-001 to WIC-003)', () => {
 
   it('renders an animation as its first frame and says so', () => {
     const upload = uploadIcon({
-      actorIsOwner: true,
+      canRename: true,
       actorId: 'u1',
       at: '2026-06-01T09:00:00Z',
       mimeType: 'image/webp',
@@ -164,7 +167,7 @@ describe('a workspace display name and icon (WIC-001 to WIC-003)', () => {
 
   it('restores the generated mark when the icon is removed, audited', () => {
     const removed = removeIcon({
-      actorIsOwner: true,
+      canRename: true,
       actorId: 'u1',
       at: '2026-06-01T09:00:00Z',
       current: { ...current, iconUrl: '/assets/w1/icon.png' },
