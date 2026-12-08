@@ -282,7 +282,7 @@ export function SleepConsolidationStudio({
             <Bed className="h-4 w-4 text-indigo-400" /> {t('s4m.sleepconsolidation.16', { n: sleepHours })}
           </span>
           <span className="text-status-success-text font-medium text-11">
-            {t('s4m.sleepconsolidation.17')}
+            {t('s4m.sleepconsolidation.17', { pct: 22.4 })}
           </span>
         </div>
 
@@ -406,7 +406,7 @@ export function SleepConsolidationStudio({
           >
             <option value="pink">{t('s4m.sleepconsolidation.09')}</option>
             <option value="brown">{t('s4m.sleepconsolidation.23')}</option>
-            <option value="delta_sine">{t('s4m.sleepconsolidation.24')}</option>
+            <option value="delta_sine">{t('s4m.sleepconsolidation.24', { hz: 1.2 })}</option>
             <option value="none">{t('s4m.sleepconsolidation.10')}</option>
           </select>
         </div>
@@ -429,7 +429,7 @@ export function SleepConsolidationStudio({
             className="w-full accent-indigo-500"
           />
           <p className="text-10 text-faint">
-            {t('s4m.sleepconsolidation.29')}
+            {t('s4m.sleepconsolidation.29', { dba: 42 })}
           </p>
         </div>
       </div>

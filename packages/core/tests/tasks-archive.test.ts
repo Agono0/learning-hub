@@ -32,7 +32,7 @@ function doneTask(daysAgo: number, overrides: Partial<TaskItem> = {}): TaskItem 
     deadline: null,
     isDone: true,
     doneAt,
-    wonthado: false,
+    wontDo: false,
     repeatCfgId: null,
     order: 0,
     createdAt: doneAt,

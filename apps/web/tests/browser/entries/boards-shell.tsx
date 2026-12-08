@@ -50,7 +50,7 @@ function taskRow(id: number, title: string, over: Partial<TaskItem> = {}): TaskI
     deadline: null,
     isDone: false,
     doneAt: null,
-    wonthado: false,
+    wontDo: false,
     repeatCfgId: null,
     order: 0,
     createdAt: STAMP,

@@ -166,10 +166,10 @@ export function PrivateVaultStudio() {
       if (reason) {
         setLockNote(
           reason === 'idle'
-            ? 'privatevault.lock.idle'
+            ? 'secrets.lock.idle'
             : reason === 'background'
-              ? 'privatevault.lock.background'
-              : 'privatevault.lock.manual',
+              ? 'secrets.lock.background'
+              : 'secrets.lock.manual',
         )
       }
       setTickWait(c.waitMs())
@@ -195,9 +195,9 @@ export function PrivateVaultStudio() {
   if (!ctl) {
     return (
       <div className="space-y-6">
-        <PageHeader title={t('privatevault.title')} subtitle={t('privatevault.subtitle')} />
+        <PageHeader title={t('secrets.title')} subtitle={t('secrets.subtitle')} />
         {unreadable ? (
-          <Callout tone="warning">{t('privatevault.unlock.unreadable')}</Callout>
+          <Callout tone="warning">{t('secrets.unlock.unreadable')}</Callout>
         ) : (
           <Skeleton className="h-48 w-full" />
         )}
@@ -208,8 +208,8 @@ export function PrivateVaultStudio() {
   return (
     <MotionSurface id="studio.private-vault" className="mx-auto w-full max-w-3xl space-y-6">
       <PageHeader
-        title={t('privatevault.title')}
-        subtitle={t('privatevault.subtitle')}
+        title={t('secrets.title')}
+        subtitle={t('secrets.subtitle')}
         icon={<KeyRound className="h-7 w-7 text-ac-text" aria-hidden />}
         actions={
           status === 'unlocked' ? (
@@ -221,26 +221,26 @@ export function PrivateVaultStudio() {
                 aria-expanded={noteOpen}
                 onClick={() => setNoteOpen((o) => !o)}
               >
-                {t('privatevault.capture.action')}
+                {t('secrets.capture.action')}
               </Button>
               <Button
                 variant="secondary"
                 icon={<Lock className="h-4 w-4" aria-hidden />}
                 onClick={() => {
-                  setLockNote('privatevault.lock.manual')
+                  setLockNote('secrets.lock.manual')
                   ctl.lock('manual')
                 }}
               >
-                {t('privatevault.toolbar.lock')}
+                {t('secrets.toolbar.lock')}
               </Button>
             </div>
           ) : undefined
         }
       />
 
-      {wiped && <Callout tone="warning">{t('privatevault.unlock.wiped')}</Callout>}
+      {wiped && <Callout tone="warning">{t('secrets.unlock.wiped')}</Callout>}
       {unreadable && status !== 'unlocked' && (
-        <Callout tone="warning">{t('privatevault.unlock.unreadable')}</Callout>
+        <Callout tone="warning">{t('secrets.unlock.unreadable')}</Callout>
       )}
 
       {status === 'unlocked' && noteOpen && <CaptureNote t={t} />}
@@ -259,7 +259,7 @@ export function PrivateVaultStudio() {
           open
           recoveryKey={recoveryDisplay}
           locale={locale ?? 'en'}
-          limit={t('privatevault.recovery.limit')}
+          limit={t('secrets.recovery.limit')}
           onClose={({ confirmed }) => {
             if (confirmed) ctl.confirmRecovery()
             setRecoveryDisplay(null)
@@ -301,7 +301,7 @@ type T = (k: string, p?: Record<string, string | number>) => string
 function waitText(t: T, ms: number): string {
   const p = waitParts(ms)
   return t(
-    p.unit === 'seconds' ? 'privatevault.settings.seconds' : 'privatevault.settings.minutes',
+    p.unit === 'seconds' ? 'secrets.settings.seconds' : 'secrets.settings.minutes',
     {
       n: p.n,
     },
@@ -336,10 +336,10 @@ function CreateForm({
     }
     setError(
       r.error === 'passphrase_short'
-        ? t('privatevault.error.short', { n: MIN_PASSPHRASE_LENGTH })
+        ? t('secrets.error.short', { n: MIN_PASSPHRASE_LENGTH })
         : r.error === 'passphrase_mismatch'
-          ? t('privatevault.error.mismatch')
-          : t('privatevault.error.exists'),
+          ? t('secrets.error.mismatch')
+          : t('secrets.error.exists'),
     )
   }
 
@@ -347,14 +347,14 @@ function CreateForm({
     <form onSubmit={submit} className="panel space-y-4" aria-labelledby="pv-create-h">
       <div>
         <h2 id="pv-create-h" className="text-lg font-semibold text-strong">
-          {t('privatevault.create.heading')}
+          {t('secrets.create.heading')}
         </h2>
-        <p className="mt-1 text-sm text-secondary">{t('privatevault.create.intro')}</p>
+        <p className="mt-1 text-sm text-secondary">{t('secrets.create.intro')}</p>
       </div>
       <TextField
-        label={t('privatevault.field.passphrase')}
+        label={t('secrets.field.passphrase')}
         data-testid="pv-passphrase"
-        hint={t('privatevault.field.passphraseHint', { n: MIN_PASSPHRASE_LENGTH })}
+        hint={t('secrets.field.passphraseHint', { n: MIN_PASSPHRASE_LENGTH })}
         type="password"
         autoComplete="new-password"
         autoFocus
@@ -362,7 +362,7 @@ function CreateForm({
         onChange={(e) => setPw(e.target.value)}
       />
       <TextField
-        label={t('privatevault.field.confirm')}
+        label={t('secrets.field.confirm')}
         data-testid="pv-confirm"
         type="password"
         autoComplete="new-password"
@@ -379,7 +379,7 @@ function CreateForm({
         loading={busy}
         disabled={pw === '' || confirm === ''}
       >
-        {t('privatevault.create.action')}
+        {t('secrets.create.action')}
       </Button>
     </form>
   )
@@ -423,7 +423,7 @@ function UnlockForm({
     if (r.ok) {
       onNotice(
         r.notice
-          ? t('privatevault.unlock.notice', {
+          ? t('secrets.unlock.notice', {
               count: r.notice.wrongCount,
               time: fmtTime(new Date(r.notice.lastWrongWallMs)),
             })
@@ -433,35 +433,35 @@ function UnlockForm({
     }
     if (r.error === 'wrong') {
       if (r.wiped) onWiped()
-      else setError(useRecovery ? t('privatevault.recovery.wrong') : t('privatevault.unlock.wrong'))
+      else setError(useRecovery ? t('secrets.recovery.wrong') : t('secrets.unlock.wrong'))
     } else if (r.error === 'wait') setError(null)
-    else if (r.error === 'no_recovery') setError(t('privatevault.recovery.noSlot'))
-    else if (r.error === 'unreadable') setError(t('privatevault.unlock.unreadable'))
+    else if (r.error === 'no_recovery') setError(t('secrets.recovery.noSlot'))
+    else if (r.error === 'unreadable') setError(t('secrets.unlock.unreadable'))
   }
 
   return (
     <form onSubmit={submit} className="panel space-y-4" aria-labelledby="pv-unlock-h">
       <h2 id="pv-unlock-h" className="flex items-center gap-2 text-lg font-semibold text-strong">
         <Lock className="h-5 w-5 text-tertiary" aria-hidden />
-        {t('privatevault.unlock.heading')}
+        {t('secrets.unlock.heading')}
       </h2>
       {lockNote && <p className="text-sm text-secondary">{t(lockNote)}</p>}
       {useRecovery ? (
         <TextField
           autoFocus
-          label={t('privatevault.recovery.field')}
+          label={t('secrets.recovery.field')}
           dir="ltr"
           autoComplete="off"
           value={recoveryInput}
           disabled={wait > 0}
           onChange={(e) => setRecoveryInput(e.target.value)}
-          hint={t('privatevault.recovery.fieldHint')}
+          hint={t('secrets.recovery.fieldHint')}
           error={error ?? undefined}
         />
       ) : (
         <TextField
           autoFocus
-          label={t('privatevault.field.passphrase')}
+          label={t('secrets.field.passphrase')}
           type="password"
           autoComplete="current-password"
           value={pw}
@@ -471,7 +471,7 @@ function UnlockForm({
         />
       )}
       <div aria-live="polite" className="text-sm text-secondary">
-        {wait > 0 ? t('privatevault.unlock.wait', { time: waitText(t, wait) }) : ''}
+        {wait > 0 ? t('secrets.unlock.wait', { time: waitText(t, wait) }) : ''}
       </div>
       <Button
         type="submit"
@@ -480,10 +480,10 @@ function UnlockForm({
         icon={<LockOpen className="h-4 w-4" aria-hidden />}
       >
         {wait > 0
-          ? t('privatevault.unlock.waitShort', { time: waitText(t, wait) })
+          ? t('secrets.unlock.waitShort', { time: waitText(t, wait) })
           : useRecovery
-            ? t('privatevault.recovery.action')
-            : t('privatevault.unlock.action')}
+            ? t('secrets.recovery.action')
+            : t('secrets.unlock.action')}
       </Button>
       {canUseRecovery ? (
         <Button
@@ -494,7 +494,7 @@ function UnlockForm({
             setError(null)
           }}
         >
-          {useRecovery ? t('privatevault.recovery.back') : t('privatevault.recovery.use')}
+          {useRecovery ? t('secrets.recovery.back') : t('secrets.recovery.use')}
         </Button>
       ) : null}
     </form>
@@ -536,13 +536,13 @@ function Unlocked({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span>{notice}</span>
             <Button variant="ghost" onClick={onDismissNotice}>
-              {t('privatevault.editor.cancel')}
+              {t('secrets.editor.cancel')}
             </Button>
           </div>
         </Callout>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold text-strong">{t('privatevault.list.heading')}</h2>
+        <h2 className="text-lg font-semibold text-strong">{t('secrets.list.heading')}</h2>
         <div className="flex gap-2">
           <Button
             variant="ghost"
@@ -551,14 +551,14 @@ function Unlocked({
             aria-expanded={showSettings}
             onClick={() => setShowSettings((s) => !s)}
           >
-            {t('privatevault.toolbar.settings')}
+            {t('secrets.toolbar.settings')}
           </Button>
           <Button
             data-testid="pv-new"
             icon={<Plus className="h-4 w-4" aria-hidden />}
             onClick={() => setEditing('new')}
           >
-            {t('privatevault.toolbar.new')}
+            {t('secrets.toolbar.new')}
           </Button>
         </div>
       </div>
@@ -576,7 +576,7 @@ function Unlocked({
       )}
 
       {damaged > 0 && (
-        <Callout tone="warning">{t('privatevault.list.damaged', { count: damaged })}</Callout>
+        <Callout tone="warning">{t('secrets.list.damaged', { count: damaged })}</Callout>
       )}
 
       {items === null ? (
@@ -584,12 +584,12 @@ function Unlocked({
       ) : items.length === 0 ? (
         <EmptyState
           icon={<ShieldAlert className="h-8 w-8" aria-hidden />}
-          title={t('privatevault.list.emptyTitle')}
+          title={t('secrets.list.emptyTitle')}
           action={
-            <Button onClick={() => setEditing('new')}>{t('privatevault.toolbar.new')}</Button>
+            <Button onClick={() => setEditing('new')}>{t('secrets.toolbar.new')}</Button>
           }
         >
-          {t('privatevault.list.emptyBody')}
+          {t('secrets.list.emptyBody')}
         </EmptyState>
       ) : (
         <ul className="space-y-2">
@@ -602,7 +602,7 @@ function Unlocked({
                 className="panel-inset flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] hover:-translate-y-px focus-visible:outline-2"
               >
                 <span className="min-w-0 truncate font-medium text-strong" dir="auto">
-                  {it.title || t('privatevault.list.untitled')}
+                  {it.title || t('secrets.list.untitled')}
                 </span>
                 <span className="shrink-0 text-xs text-tertiary">
                   {fmt.date(new Date(it.updatedAt), { dateStyle: 'medium' })}
@@ -841,17 +841,17 @@ function Editor({
       return
     }
     const map: Record<string, string> = {
-      title_empty: 'privatevault.error.titleEmpty',
-      too_long: 'privatevault.error.tooLong',
-      too_many: 'privatevault.error.tooMany',
-      not_found: 'privatevault.error.notFound',
-      locked: 'privatevault.error.locked',
+      title_empty: 'secrets.error.titleEmpty',
+      too_long: 'secrets.error.tooLong',
+      too_many: 'secrets.error.tooMany',
+      not_found: 'secrets.error.notFound',
+      locked: 'secrets.error.locked',
     }
     const own: Record<string, string> = {
       expiry_in_past: 'vaultitems.expiry.past',
       expiry_bad_date: 'vaultitems.expiry.badDate',
     }
-    setError(own[r.error] ? vi.t(own[r.error]) : t(map[r.error] ?? 'privatevault.error.locked'))
+    setError(own[r.error] ? vi.t(own[r.error]) : t(map[r.error] ?? 'secrets.error.locked'))
   }
 
   return (
@@ -865,18 +865,18 @@ function Editor({
     >
       <div className="flex items-center justify-between gap-2">
         <h3 id="pv-editor-h" className="text-base font-semibold text-strong">
-          {item ? t('privatevault.editor.heading.edit') : t('privatevault.editor.heading.new')}
+          {item ? t('secrets.editor.heading.edit') : t('secrets.editor.heading.new')}
         </h3>
         {item && (
           <span className="text-xs text-tertiary">
-            {t('privatevault.editor.updated', {
+            {t('secrets.editor.updated', {
               time: fmt.date(new Date(item.updatedAt), { dateStyle: 'medium' }),
             })}
           </span>
         )}
       </div>
       <TextField
-        label={t('privatevault.editor.title')}
+        label={t('secrets.editor.title')}
         data-testid="pv-title"
         value={title}
         maxLength={MAX_TITLE_LENGTH}
@@ -901,7 +901,7 @@ function Editor({
           )}
           <div className="relative z-10">
             <TextArea
-              label={t('privatevault.editor.body')}
+              label={t('secrets.editor.body')}
               data-testid="pv-body"
               data-vault-secret=""
               value={body}
@@ -916,9 +916,9 @@ function Editor({
         </div>
       ) : (
         <div className="space-y-2" data-testid="pv-masked">
-          <span className="label">{t('privatevault.editor.body')}</span>
+          <span className="label">{t('secrets.editor.body')}</span>
           <p className="panel-inset rounded-2xl px-4 py-6 text-center text-sm text-secondary">
-            {t('privatevault.reveal.hidden')}
+            {t('secrets.reveal.hidden')}
           </p>
           <Button
             type="button"
@@ -926,7 +926,7 @@ function Editor({
             data-testid="pv-reveal"
             onClick={() => void reveal()}
           >
-            {t('privatevault.reveal.action')}
+            {t('secrets.reveal.action')}
           </Button>
           {revealError && (
             <p data-testid="pv-reveal-error" className="text-sm text-[var(--danger-text)]">
@@ -1022,15 +1022,15 @@ function Editor({
         />
       )}
       <div aria-live="polite" className="min-h-5 space-y-1 text-sm text-secondary">
-        <div data-testid="pv-saved">{saved ? t('privatevault.editor.saved') : ''}</div>
-        {copyState === 'done' && <div>{t('privatevault.copy.done', { n: 30 })}</div>}
-        {copyState === 'done' && copyNote && <div>{t('privatevault.copy.note')}</div>}
-        {copyState === 'failed' && <div>{t('privatevault.copy.failed')}</div>}
+        <div data-testid="pv-saved">{saved ? t('secrets.editor.saved') : ''}</div>
+        {copyState === 'done' && <div>{t('secrets.copy.done', { n: 30 })}</div>}
+        {copyState === 'done' && copyNote && <div>{t('secrets.copy.note')}</div>}
+        {copyState === 'failed' && <div>{t('secrets.copy.failed')}</div>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex gap-2">
           <Button type="submit" data-testid="pv-save" loading={busy}>
-            {busy ? t('privatevault.editor.saving') : t('privatevault.editor.save')}
+            {busy ? t('secrets.editor.saving') : t('secrets.editor.save')}
           </Button>
           {id && revealed && (
             <Button
@@ -1040,11 +1040,11 @@ function Editor({
               icon={<Copy className="h-4 w-4" aria-hidden />}
               onClick={() => void copy()}
             >
-              {t('privatevault.copy.action')}
+              {t('secrets.copy.action')}
             </Button>
           )}
           <Button type="button" variant="ghost" data-testid="pv-close" onClick={onClose}>
-            {t('privatevault.editor.cancel')}
+            {t('secrets.editor.cancel')}
           </Button>
         </div>
         {id && !confirmDelete && (
@@ -1054,16 +1054,16 @@ function Editor({
             icon={<Trash2 className="h-4 w-4" aria-hidden />}
             onClick={() => setConfirmDelete(true)}
           >
-            {t('privatevault.editor.delete')}
+            {t('secrets.editor.delete')}
           </Button>
         )}
         {id && confirmDelete && (
           <div
             className="flex items-center gap-2"
             role="alertdialog"
-            aria-label={t('privatevault.editor.deleteConfirm')}
+            aria-label={t('secrets.editor.deleteConfirm')}
           >
-            <span className="text-sm text-secondary">{t('privatevault.editor.deleteConfirm')}</span>
+            <span className="text-sm text-secondary">{t('secrets.editor.deleteConfirm')}</span>
             <Button
               type="button"
               variant="danger"
@@ -1072,10 +1072,10 @@ function Editor({
                 onClose()
               }}
             >
-              {t('privatevault.editor.deleteYes')}
+              {t('secrets.editor.deleteYes')}
             </Button>
             <Button type="button" variant="ghost" autoFocus onClick={() => setConfirmDelete(false)}>
-              {t('privatevault.editor.deleteNo')}
+              {t('secrets.editor.deleteNo')}
             </Button>
           </div>
         )}
@@ -1099,10 +1099,10 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
   const label = useMemo(
     () => (ms: number) =>
       ms === 0
-        ? t('privatevault.settings.immediately')
+        ? t('secrets.settings.immediately')
         : ms < 60_000
-          ? t('privatevault.settings.seconds', { n: ms / 1000 })
-          : t('privatevault.settings.minutes', { n: ms / 60_000 }),
+          ? t('secrets.settings.seconds', { n: ms / 1000 })
+          : t('secrets.settings.minutes', { n: ms / 60_000 }),
     [t],
   )
 
@@ -1113,28 +1113,28 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
       setOldPw('')
       setNewPw('')
       setConfirmPw('')
-      setMsg({ tone: 'ok', text: t('privatevault.settings.changed') })
+      setMsg({ tone: 'ok', text: t('secrets.settings.changed') })
       return
     }
     setMsg({
       tone: 'err',
       text:
         r.error === 'passphrase_short'
-          ? t('privatevault.error.short', { n: MIN_PASSPHRASE_LENGTH })
+          ? t('secrets.error.short', { n: MIN_PASSPHRASE_LENGTH })
           : r.error === 'passphrase_mismatch'
-            ? t('privatevault.error.mismatch')
-            : t('privatevault.settings.changeWrong'),
+            ? t('secrets.error.mismatch')
+            : t('secrets.settings.changeWrong'),
     })
   }
 
   return (
     <section className="panel space-y-5" aria-labelledby="pv-settings-h">
       <h3 id="pv-settings-h" className="text-base font-semibold text-strong">
-        {t('privatevault.settings.heading')}
+        {t('secrets.settings.heading')}
       </h3>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="space-y-1">
-          <span className="label block">{t('privatevault.settings.idle')}</span>
+          <span className="label block">{t('secrets.settings.idle')}</span>
           <select
             className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm dark:border-(--hub-border) dark:bg-(--hub-sunken)"
             value={relock.idleMs}
@@ -1151,7 +1151,7 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
           </select>
         </label>
         <label className="space-y-1">
-          <span className="label block">{t('privatevault.settings.background')}</span>
+          <span className="label block">{t('secrets.settings.background')}</span>
           <select
             className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm dark:border-(--hub-border) dark:bg-(--hub-sunken)"
             value={relock.backgroundMs}
@@ -1171,8 +1171,8 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
 
       <Toggle
         checked={wipeEnabled}
-        label={t('privatevault.settings.wipe', { n: 15 })}
-        description={t('privatevault.settings.wipeHint', { n: 15 })}
+        label={t('secrets.settings.wipe', { n: 15 })}
+        description={t('secrets.settings.wipeHint', { n: 15 })}
         onChange={(v: boolean) => {
           ctl.setWipeEnabled(v)
           force((n) => n + 1)
@@ -1180,23 +1180,23 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
       />
 
       <form onSubmit={change} className="space-y-3">
-        <h4 className="label">{t('privatevault.settings.change')}</h4>
+        <h4 className="label">{t('secrets.settings.change')}</h4>
         <TextField
-          label={t('privatevault.settings.current')}
+          label={t('secrets.settings.current')}
           type="password"
           autoComplete="current-password"
           value={oldPw}
           onChange={(e) => setOldPw(e.target.value)}
         />
         <TextField
-          label={t('privatevault.settings.new')}
+          label={t('secrets.settings.new')}
           type="password"
           autoComplete="new-password"
           value={newPw}
           onChange={(e) => setNewPw(e.target.value)}
         />
         <TextField
-          label={t('privatevault.field.confirm')}
+          label={t('secrets.field.confirm')}
           type="password"
           autoComplete="new-password"
           value={confirmPw}
@@ -1206,19 +1206,19 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
           {msg?.text}
         </div>
         <Button type="submit" variant="secondary" disabled={oldPw === '' || newPw === ''}>
-          {t('privatevault.settings.changeAction')}
+          {t('secrets.settings.changeAction')}
         </Button>
       </form>
 
       <div className="space-y-2 border-t border-neutral-200/70 pt-4 dark:border-(--hub-border)">
-        <h4 className="label">{t('privatevault.settings.destroy')}</h4>
-        <p className="text-sm text-tertiary">{t('privatevault.settings.destroyHint')}</p>
+        <h4 className="label">{t('secrets.settings.destroy')}</h4>
+        <p className="text-sm text-tertiary">{t('secrets.settings.destroyHint')}</p>
         <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} />
-          {t('privatevault.settings.destroyAck')}
+          {t('secrets.settings.destroyAck')}
         </label>
         <Button variant="danger" disabled={!ack} onClick={() => setShredOpen(true)}>
-          {t('privatevault.settings.destroyAction')}
+          {t('secrets.settings.destroyAction')}
         </Button>
         <VaultShredDialog
           open={shredOpen}
@@ -1229,10 +1229,10 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
       </div>
       <section className="space-y-2" aria-labelledby="pv-mark-h">
         <h4 id="pv-mark-h" className="text-sm font-semibold text-strong">
-          {t('privatevault.mark.heading')}
+          {t('secrets.mark.heading')}
         </h4>
         <Toggle
-          label={t('privatevault.mark.toggle')}
+          label={t('secrets.mark.toggle')}
           checked={watermarkOn}
           onChange={(on) => {
             ctl.setWatermarkEnabled(on)
@@ -1241,7 +1241,7 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
         />
         {watermarkOn && (
           <TextField
-            label={t('privatevault.mark.handle')}
+            label={t('secrets.mark.handle')}
             value={handle}
             maxLength={40}
             onChange={(e) => {
@@ -1250,7 +1250,7 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
             }}
           />
         )}
-        <p className="text-xs text-tertiary">{t('privatevault.mark.hint')}</p>
+        <p className="text-xs text-tertiary">{t('secrets.mark.hint')}</p>
       </section>
       <VaultCsvImport ctl={ctl} onImported={() => force((n) => n + 1)} />
       <VaultArchivePanel ctl={ctl} onImported={() => force((n) => n + 1)} />
@@ -1268,16 +1268,16 @@ function CaptureNote({ t }: { t: T }) {
       data-testid="pv-capture-note"
     >
       <h2 id="pv-capture-h" className="label">
-        {t('privatevault.capture.action')}
+        {t('secrets.capture.action')}
       </h2>
-      <p className="text-sm text-secondary">{t('privatevault.capture.intro')}</p>
+      <p className="text-sm text-secondary">{t('secrets.capture.intro')}</p>
       <ul className="list-disc space-y-1 ps-5 text-sm text-secondary">
         {captureLimitKeys().map((key) => (
           <li key={key}>{t(key)}</li>
         ))}
       </ul>
-      <p className="text-sm text-secondary">{t('privatevault.capture.clipboard', { n: 30 })}</p>
-      <p className="text-sm text-secondary">{t('privatevault.capture.print')}</p>
+      <p className="text-sm text-secondary">{t('secrets.capture.clipboard', { n: 30 })}</p>
+      <p className="text-sm text-secondary">{t('secrets.capture.print')}</p>
     </section>
   )
 }
@@ -1286,18 +1286,18 @@ function LimitsPanel({ t, onExport }: { t: T; onExport?: () => void }) {
   return (
     <section className="panel-inset rounded-2xl px-4 py-4" aria-labelledby="pv-limits-h">
       <h2 id="pv-limits-h" className="label">
-        {t('privatevault.limits.heading')}
+        {t('secrets.limits.heading')}
       </h2>
       <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-secondary">
         {[1, 2, 3, 4, 5, 6].map((n) => (
-          <li key={n}>{t(`privatevault.limits.${n}`)}</li>
+          <li key={n}>{t(`secrets.limits.${n}`)}</li>
         ))}
       </ul>
       {/* #2383: the one copy that survives clearing site data, offered only while the vault is open
           so the person has just proved they hold the passphrase. */}
       {onExport && (
         <Button variant="secondary" className="mt-3" onClick={onExport}>
-          {t('privatevault.export.action')}
+          {t('secrets.export.action')}
         </Button>
       )}
     </section>

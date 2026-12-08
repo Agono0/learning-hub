@@ -24,7 +24,7 @@ export const en: Record<string, string> = {
   'vaultArchive.export.busy': 'Sealing the file…',
   'vaultArchive.export.ready': 'The file is ready. Save it somewhere you control.',
   'vaultArchive.export.download': 'Download the file',
-  'vaultArchive.export.fileName': 'vault-archive-{date}.json',
+  'vaultArchive.export.fileName': 'secrets-archive-{date}.json',
   'vaultArchive.export.warning':
     'Anyone who has this file and its passphrase can read every item in it. There is no way to take it back.',
 

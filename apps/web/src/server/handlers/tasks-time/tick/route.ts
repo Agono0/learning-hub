@@ -30,7 +30,7 @@ export const POST = withRoute(async (req: Request) => {
     const body = await readJson(req, bodySchema)
     const task = getTaskItem(body.taskId)
     if (!task) return Response.json({ error: 'Task not found' }, { status: 404 })
-    if (task.isDone || task.wonthado) {
+    if (task.isDone || task.wontDo) {
       return Response.json(
         { error: 'Completed and won\u2019t-do tasks are not trackable.' },
         { status: 400 },

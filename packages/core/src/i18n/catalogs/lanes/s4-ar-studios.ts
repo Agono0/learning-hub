@@ -1930,7 +1930,7 @@ export const en: Record<string, string> = {
     'Every target concept has been verified to the required acquisition criterion of {n} correct recalls. Advance to schedule the next distributed relearning session.',
   's4m.successiverelearning.26': 'Advance to Next Relearning Wave',
   's4m.successiverelearning.27': 
-    'Quantifies the reduction in trials required to relearn material across spaced waves: Savings = ((T₁ - Tₙ) / T₁) × 100%.',
+    'Quantifies the reduction in trials required to relearn material across spaced waves: Savings = ((T₁ - Tₙ) / T₁) × {scale}%.',
   's4m.successiverelearning.28': 'Completed',
   's4m.successiverelearning.29': 'Active Now',
   's4m.successiverelearning.30': 'Projected',
@@ -1996,7 +1996,7 @@ export const en: Record<string, string> = {
   's4m.sleepconsolidation.14': 'Disable Red-Shift (Blue Light Filter)',
   's4m.sleepconsolidation.15': 'Enable Melatonin Protection',
   's4m.sleepconsolidation.16': 'SWS Replay Windows ({n}h Sleep Target)',
-  's4m.sleepconsolidation.17': '+22.4% Predicted Synaptic Gain',
+  's4m.sleepconsolidation.17': '+{pct}% Predicted Synaptic Gain',
   's4m.sleepconsolidation.18': '0h (Sleep Onset)',
   's4m.sleepconsolidation.19': 'Queued Earcons for Replay ({n} Cards)',
   's4m.sleepconsolidation.20': 
@@ -2004,14 +2004,14 @@ export const en: Record<string, string> = {
   's4m.sleepconsolidation.21': 'Playing earcon',
   's4m.sleepconsolidation.22': 'Preview earcon',
   's4m.sleepconsolidation.23': 'Brown Noise (Deep 1/f²)',
-  's4m.sleepconsolidation.24': '1.2 Hz Delta Modulation',
+  's4m.sleepconsolidation.24': '{hz} Hz Delta Modulation',
   's4m.sleepconsolidation.25': '{n} dBA target (not measured)',
   's4m.sleepconsolidation.26': 'Night Session Active • Replayed {n} cues safely',
   's4m.sleepconsolidation.27': 
     'No recent cards queued. Review items in the regular review session to mint nocturnal earcons.',
   's4m.sleepconsolidation.28': 'Whisper Volume Ceiling',
   's4m.sleepconsolidation.29':
-    'Target cap under 42 dBA so playback stays in whisper range. Nothing on this device measures the room; the number is a target, not a reading.',
+    'Target cap under {dba} decibels so playback stays in whisper range. Nothing on this device measures the room; the number is a target, not a reading.',
   's4m.mindmap.01': 'Interactive radial concept editor with automated flashcard mining',
   's4m.mindmap.02': 'Save Map',
   's4m.mindmap.03': 'Reset',

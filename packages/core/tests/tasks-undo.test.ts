@@ -72,7 +72,7 @@ describe('reverseUpdateOp (stale-guarded patch reversal)', () => {
     deadline: null,
     isDone: false,
     doneAt: null,
-    wonthado: false,
+    wontDo: false,
     repeatCfgId: null,
     order: 0,
     createdAt: NOW,

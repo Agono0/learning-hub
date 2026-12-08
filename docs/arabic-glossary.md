@@ -49,6 +49,52 @@ and كويس/جيد, and كويس is the target.
 Short imperatives: راجع, قيّم, صحّح. Not قم بـ..., which reads formal even when every noun around it
 is dialect.
 
+## Studio terms
+
+The four recall studios (`successiverelearning`, `memorypalace`, `sleepconsolidation`, `mindmap`)
+name objects the rest of the product does not. A research term keeps its learned Arabic form and the
+sentence around it stays Egyptian: the term is the thing, the sentence is the voice. Each row says
+what the object is and why that word, so the next translator does not relitigate it.
+
+| Concept | Word | Why |
+| ------- | ---- | --- |
+| successive relearning | إعادة التعلّم المتتابعة | The research term (Rawson & Dunlosky): relearning the same material across spaced sessions. «المتتابعة» carries the across-sessions meaning that «المتكررة» loses. |
+| memory palace | قصر الذاكرة | The established Arabic name for the mnemonic; «قصر» is a place you walk through, which is the whole method. |
+| method of loci | طريقة المواقع | Loci are the places you put things in; «المواقع» says place, «الأماكن» reads like a casual location. |
+| sleep consolidation | تثبيت الذاكرة في النوم | Consolidation here is what sleep does to a memory, not «توحيد» (merging) and not «دمج» (integration). |
+| targeted memory reactivation (TMR) | إعادة تنشيط الذاكرة المستهدفة | Reactivation is the mechanism; the acronym TMR stays Latin where the label is a technical badge. |
+| mind map | خريطة ذهنية | The standard Arabic term; «خريطة» keeps the map metaphor the studio is built on. |
+| threshold (concept) | الحدّ | A threshold concept is a gate in understanding. «الحدّ» is the word already used in `s4m.threshold.*`, and the index beside it is «مؤشر دلالة الحدّ». |
+| schema | مخطط | Already the word in `s4m.schemadistillation.*` («مخطط المرساة الجذرية»); one word for the object across both studios. |
+| anchor | مرساة | A mnemonic anchor holds a memory in place; «مرساة» is the object, «مثبّت» is an action. |
+| cue | مفتاح تذكير | A cue is what starts a recall, not a hint about the answer. |
+| streak | سلسلة | The run of correct recalls. «سلسلة» matches the review flow; «تتابع» would collide with إعادة التعلّم المتتابعة. |
+| wave (relearning) | موجة | A spaced pass over the same material. «دورة» is already the sleep-cycle word, so the two do not merge. |
+| cohort (of items) | دفعة | A set of items worked together. Not مجموعة: that is a deck, and the studios show both on one screen. |
+| item | عنصر | One thing being learned; «بطاقة» is the card that carries it, and the studios count both. |
+| trial | محاولة | One attempt at a recall, the unit the criterion counts. |
+| criterion | المعيار | The target the session is measured against («المعيار: {n} استرجاعات صح»). |
+| retrieval | الاسترجاع | Pulling an answer out of memory; «التذكر» is remembering in general and does not name the act. |
+| savings (Ebbinghaus) | التوفير | Ebbinghaus's savings method measures the trials a second learning saves; «التوفير» is the saving itself, and it is what the percentage column shows. |
+| spacing interval | فاصل التباعد | The gap between waves; «الفاصل» is the gap, «التباعد» is what the schedule does. |
+| outlier (item) | عنصر شاذ | An item taking far more trials than its cohort. «شاذ» marks it as off the distribution, not as wrong. |
+| earcon | نغمة تذكير | An earcon is a sound that stands for an object; «نغمة» is what a reader hears, «أيقونة صوتية» is a description of one. |
+| whisper (volume) | الهمس | The ceiling is the loudest a cue may play at night, so the word is the level, not the act of speaking. |
+| white / pink / brown noise | ضوضاء بيضاء / وردية / بنية | The three colour names are the standard Arabic ones and each maps to its spectrum (flat, 1/f, 1/f²). |
+| guided tour | جولة إرشادية | The palace walkthrough; «إرشادية» says someone is leading, which is what makes it a tour and not a walk. |
+| scene | مشهد | A saved palace arrangement; «المشهد» is what you return to. |
+| fullscreen | ملء الشاشة | The standard Arabic UI term; the button label is the state it moves to. |
+| SWS (slow-wave sleep) | موجات النوم البطيئة (SWS) | Named in full once and abbreviated after; the acronym stays Latin. |
+| REM (sleep) | نوم حركة العين السريعة (REM) | Same shape as SWS: full Arabic name, Latin acronym. |
+| synaptic gain | مكسب تشابكي | What replay is predicted to add; «مكسب» is a gain, «زيادة» is any increase. |
+| decay constant (λ) | ثابت التلاشي (λ) | The curve's constant; «التلاشي» is what a memory does, «الاضمحلال» is radioactive. |
+
+Two rules for these studios, both already implied above and both easy to get wrong:
+
+- A label ending in a colon keeps the colon: «المعيار:», «دفعة:». It is a field name, not a sentence.
+- A research citation (Rawson & Dunlosky, Ebbinghaus, Nelson & Leonesio, Rasch & Born, Simonides)
+  and a format token (FSRS, WebXR, Markdown, JSON, dBA, Hz) stay Latin. Nothing else does.
+
 ## Register rules
 
 1. Present tense for what the app does, imperative for what the reader does.

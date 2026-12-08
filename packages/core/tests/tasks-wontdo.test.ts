@@ -24,7 +24,7 @@ function task(overrides: Partial<TaskItem> = {}): TaskItem {
     deadline: null,
     isDone: false,
     doneAt: null,
-    wonthado: false,
+    wontDo: false,
     repeatCfgId: null,
     order: 0,
     createdAt: '2026-11-21T00:00:00.000Z',
@@ -59,9 +59,9 @@ describe('setWontDo / isWontDo', () => {
 describe('count exclusion', () => {
   const list = [
     task({ id: 1 }),
-    task({ id: 2, wonthado: true }),
+    task({ id: 2, wontDo: true }),
     task({ id: 3, isDone: true, doneAt: NOW }),
-    task({ id: 4, wonthado: true, isDone: true, doneAt: NOW }),
+    task({ id: 4, wontDo: true, isDone: true, doneAt: NOW }),
   ]
 
   it('withoutWontDo drops written-off tasks; done optionally', () => {
@@ -79,5 +79,23 @@ describe('count exclusion', () => {
 describe('wont-do hardening (L8, spec 16/112 WDO-001)', () => {
   it('isWontDo is a strict boolean for a row missing the flag', () => {
     expect(isWontDo({} as never)).toBe(false)
+  })
+})
+
+describe('the flag stored under its pre-rename spelling (#3204)', () => {
+  it('reads a row whose flag is still spelled wonthado', () => {
+    const legacy: Record<string, unknown> = { ...task(), wonthado: true }
+    delete legacy.wontDo
+
+    const parsed = taskItemSchema.parse(legacy)
+
+    expect(parsed.wontDo).toBe(true)
+    expect('wonthado' in parsed).toBe(false)
+  })
+
+  it('keeps wontDo when a row carries both spellings', () => {
+    const both = { ...task({ wontDo: false }), wonthado: true } as Record<string, unknown>
+
+    expect(taskItemSchema.parse(both).wontDo).toBe(false)
   })
 })

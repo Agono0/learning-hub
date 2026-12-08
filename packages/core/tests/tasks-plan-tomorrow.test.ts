@@ -26,7 +26,7 @@ function task(over: Partial<TaskItem> = {}): TaskItem {
     deadline: null,
     isDone: false,
     doneAt: null,
-    wonthado: false,
+    wontDo: false,
     repeatCfgId: null,
     order: 0,
     createdAt: '2026-11-22T00:00:00.000Z',
@@ -42,7 +42,7 @@ describe('tomorrowsTasks', () => {
       task({ id: 2, due: TOMORROW }),
       task({ id: 3, due: `${TOMORROW}T14:00:00.000Z`, dueWithTime: true }),
       task({ id: 4, due: TOMORROW, isDone: true }),
-      task({ id: 5, due: TOMORROW, wonthado: true }),
+      task({ id: 5, due: TOMORROW, wontDo: true }),
     ]
     expect(tomorrowsTasks(tasks, TODAY).map((t) => t.id)).toEqual([2, 3])
     // the exclusivity invariant: no overlap with the Today list
@@ -69,7 +69,7 @@ describe('planForTomorrow', () => {
   it('skips done and won-t-do tasks', () => {
     const tasks = [
       task({ id: 1, due: TODAY, isDone: true }),
-      task({ id: 2, due: TODAY, wonthado: true }),
+      task({ id: 2, due: TODAY, wontDo: true }),
     ]
     expect(planForTomorrow(tasks, [1, 2], TODAY)).toEqual([])
   })

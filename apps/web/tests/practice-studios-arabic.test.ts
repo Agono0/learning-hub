@@ -73,6 +73,6 @@ describe('practice studios read their copy from the catalog', () => {
         expect(text, key).toMatch(/[\u0600-\u06ff]/)
       }
     }
-    expect(total).toBe(93)
+    expect(total).toBe(243)
   })
 })

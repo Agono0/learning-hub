@@ -4,110 +4,110 @@
  * catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'privatevault.title': 'Secrets',
-  'privatevault.subtitle':
+  'secrets.title': 'Secrets',
+  'secrets.subtitle':
     'Notes only you can open. They are sealed on this device with your passphrase.',
-  'privatevault.create.heading': 'Set up your secrets',
-  'privatevault.create.intro':
+  'secrets.create.heading': 'Set up your secrets',
+  'secrets.create.intro':
     'Pick a passphrase. It never leaves this device, and nobody can reset it for you.',
-  'privatevault.recovery.limit':
+  'secrets.recovery.limit':
     'This key gets you back into your secrets if you forget your passphrase. It does not bring them back if the device is lost, the browser storage is cleared, or you move to a new phone: they live on this device only.',
-  'privatevault.recovery.use': 'Use a recovery key instead',
-  'privatevault.recovery.back': 'Use the passphrase instead',
-  'privatevault.recovery.field': 'Recovery key',
-  'privatevault.recovery.fieldHint': 'Five groups of characters. Spaces and dashes are ignored.',
-  'privatevault.recovery.action': 'Unlock with this key',
-  'privatevault.recovery.wrong': 'That recovery key does not unlock your secrets.',
-  'privatevault.recovery.noSlot': 'There is no recovery key for your secrets.',
-  'privatevault.field.passphrase': 'Passphrase',
-  'privatevault.field.confirm': 'Type it again',
-  'privatevault.field.passphraseHint':
+  'secrets.recovery.use': 'Use a recovery key instead',
+  'secrets.recovery.back': 'Use the passphrase instead',
+  'secrets.recovery.field': 'Recovery key',
+  'secrets.recovery.fieldHint': 'Five groups of characters. Spaces and dashes are ignored.',
+  'secrets.recovery.action': 'Unlock with this key',
+  'secrets.recovery.wrong': 'That recovery key does not unlock your secrets.',
+  'secrets.recovery.noSlot': 'There is no recovery key for your secrets.',
+  'secrets.field.passphrase': 'Passphrase',
+  'secrets.field.confirm': 'Type it again',
+  'secrets.field.passphraseHint':
     'At least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}. A few words in a row works well.',
-  'privatevault.create.action': 'Set up secrets',
-  'privatevault.error.short':
+  'secrets.create.action': 'Set up secrets',
+  'secrets.error.short':
     'Use at least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}.',
-  'privatevault.error.mismatch': 'The two passphrases do not match.',
-  'privatevault.error.exists': 'Secrets are already set up on this device.',
+  'secrets.error.mismatch': 'The two passphrases do not match.',
+  'secrets.error.exists': 'Secrets are already set up on this device.',
   'settings.vault.historyLimit.label': 'Versions kept per note',
   'settings.vault.historyLimit.description':
     'How many earlier versions of a note this device keeps. It keeps between {min} and {max}, and pins are counted separately.',
-  'privatevault.unlock.heading': 'Secrets are locked',
-  'privatevault.unlock.action': 'Unlock',
-  'privatevault.unlock.wrong': 'That passphrase did not unlock your secrets.',
-  'privatevault.unlock.wait': 'Too many tries. You can try again in {time}.',
-  'privatevault.unlock.waitShort': 'Try again in {time}',
-  'privatevault.unlock.wiped':
+  'secrets.unlock.heading': 'Secrets are locked',
+  'secrets.unlock.action': 'Unlock',
+  'secrets.unlock.wrong': 'That passphrase did not unlock your secrets.',
+  'secrets.unlock.wait': 'Too many tries. You can try again in {time}.',
+  'secrets.unlock.waitShort': 'Try again in {time}',
+  'secrets.unlock.wiped':
     'Your secrets were erased from this device after too many wrong tries, as you chose.',
-  'privatevault.unlock.unreadable':
+  'secrets.unlock.unreadable':
     'The stored secrets could not be read. Nothing was changed. Export a backup before you try anything else.',
-  'privatevault.unlock.notice':
+  'secrets.unlock.notice':
     '{count, plural, zero {no wrong tries} one {# wrong try} two {# wrong tries} few {# wrong tries} many {# wrong tries} other {# wrong tries}} since the last unlock, the latest at {time}.',
-  'privatevault.lock.idle': 'Locked after a while with no input.',
-  'privatevault.lock.background': 'Locked when you left the app.',
-  'privatevault.lock.manual': 'Locked.',
-  'privatevault.toolbar.lock': 'Lock now',
-  'privatevault.toolbar.settings': 'Settings',
-  'privatevault.toolbar.new': 'New note',
-  'privatevault.list.heading': 'Notes',
-  'privatevault.list.emptyTitle': 'Nothing in Secrets yet',
-  'privatevault.list.emptyBody':
+  'secrets.lock.idle': 'Locked after a while with no input.',
+  'secrets.lock.background': 'Locked when you left the app.',
+  'secrets.lock.manual': 'Locked.',
+  'secrets.toolbar.lock': 'Lock now',
+  'secrets.toolbar.settings': 'Settings',
+  'secrets.toolbar.new': 'New note',
+  'secrets.list.heading': 'Notes',
+  'secrets.list.emptyTitle': 'Nothing in Secrets yet',
+  'secrets.list.emptyBody':
     'Add a note for anything private: a code, a recovery phrase, a few honest lines.',
-  'privatevault.list.damaged':
+  'secrets.list.damaged':
     '{count, plural, zero {no sealed notes} one {# sealed note} two {# sealed notes} few {# sealed notes} many {# sealed notes} other {# sealed notes}} could not be opened and are hidden.',
-  'privatevault.list.untitled': 'Untitled',
-  'privatevault.editor.heading.new': 'New note',
-  'privatevault.editor.heading.edit': 'Edit note',
-  'privatevault.editor.title': 'Title',
-  'privatevault.editor.body': 'Note',
-  'privatevault.editor.save': 'Save',
-  'privatevault.editor.saving': 'Saving',
-  'privatevault.editor.saved': 'Saved and sealed.',
-  'privatevault.editor.cancel': 'Close',
-  'privatevault.editor.delete': 'Delete note',
-  'privatevault.editor.deleteConfirm': 'Delete this note for good?',
-  'privatevault.editor.deleteYes': 'Yes, delete',
-  'privatevault.editor.deleteNo': 'Keep it',
-  'privatevault.editor.updated': 'Updated {time}',
-  'privatevault.error.titleEmpty': 'Give the note a title.',
-  'privatevault.error.tooLong': 'That is longer than a note can be.',
-  'privatevault.error.tooMany': 'There is no room left in Secrets. Delete a note to add another.',
-  'privatevault.error.notFound': 'That note is gone.',
-  'privatevault.error.locked': 'Secrets are locked.',
-  'privatevault.settings.heading': 'Secrets settings',
-  'privatevault.settings.idle': 'Lock after no input for',
-  'privatevault.settings.background': 'Lock after leaving the app for',
-  'privatevault.settings.wipe': 'Erase this device copy after {n} wrong tries',
-  'privatevault.settings.wipeHint':
+  'secrets.list.untitled': 'Untitled',
+  'secrets.editor.heading.new': 'New note',
+  'secrets.editor.heading.edit': 'Edit note',
+  'secrets.editor.title': 'Title',
+  'secrets.editor.body': 'Note',
+  'secrets.editor.save': 'Save',
+  'secrets.editor.saving': 'Saving',
+  'secrets.editor.saved': 'Saved and sealed.',
+  'secrets.editor.cancel': 'Close',
+  'secrets.editor.delete': 'Delete note',
+  'secrets.editor.deleteConfirm': 'Delete this note for good?',
+  'secrets.editor.deleteYes': 'Yes, delete',
+  'secrets.editor.deleteNo': 'Keep it',
+  'secrets.editor.updated': 'Updated {time}',
+  'secrets.error.titleEmpty': 'Give the note a title.',
+  'secrets.error.tooLong': 'That is longer than a note can be.',
+  'secrets.error.tooMany': 'There is no room left in Secrets. Delete a note to add another.',
+  'secrets.error.notFound': 'That note is gone.',
+  'secrets.error.locked': 'Secrets are locked.',
+  'secrets.settings.heading': 'Secrets settings',
+  'secrets.settings.idle': 'Lock after no input for',
+  'secrets.settings.background': 'Lock after leaving the app for',
+  'secrets.settings.wipe': 'Erase this device copy after {n} wrong tries',
+  'secrets.settings.wipeHint':
     'Off by default. Anyone who types the wrong passphrase {n} times would erase it, a child included.',
-  'privatevault.settings.seconds':
+  'secrets.settings.seconds':
     '{n, plural, zero {0 seconds} one {# second} two {# seconds} few {# seconds} many {# seconds} other {# seconds}}',
-  'privatevault.settings.minutes':
+  'secrets.settings.minutes':
     '{n, plural, zero {0 minutes} one {# minute} two {# minutes} few {# minutes} many {# minutes} other {# minutes}}',
-  'privatevault.settings.immediately': 'Right away',
-  'privatevault.settings.change': 'Change passphrase',
-  'privatevault.settings.current': 'Current passphrase',
-  'privatevault.settings.new': 'New passphrase',
-  'privatevault.settings.changeAction': 'Change passphrase',
-  'privatevault.settings.changed': 'Passphrase changed. Your notes were not touched.',
-  'privatevault.settings.changeWrong': 'The current passphrase is not right.',
-  'privatevault.settings.destroy': 'Delete your secrets',
-  'privatevault.settings.destroyHint':
+  'secrets.settings.immediately': 'Right away',
+  'secrets.settings.change': 'Change passphrase',
+  'secrets.settings.current': 'Current passphrase',
+  'secrets.settings.new': 'New passphrase',
+  'secrets.settings.changeAction': 'Change passphrase',
+  'secrets.settings.changed': 'Passphrase changed. Your notes were not touched.',
+  'secrets.settings.changeWrong': 'The current passphrase is not right.',
+  'secrets.settings.destroy': 'Delete your secrets',
+  'secrets.settings.destroyHint':
     'Removes every note from this device. There is no way to get them back.',
-  'privatevault.settings.destroyAck': 'I understand the notes cannot be recovered',
-  'privatevault.settings.destroyAction': 'Delete secrets and notes',
-  'privatevault.limits.heading': 'What this cannot promise',
-  'privatevault.limits.1':
+  'secrets.settings.destroyAck': 'I understand the notes cannot be recovered',
+  'secrets.settings.destroyAction': 'Delete secrets and notes',
+  'secrets.limits.heading': 'What this cannot promise',
+  'secrets.limits.1':
     'It protects notes at rest on this device, not a device that is already compromised.',
-  'privatevault.limits.2':
+  'secrets.limits.2':
     'If you forget the passphrase the notes are gone. Nobody can recover them.',
-  'privatevault.limits.3':
+  'secrets.limits.3':
     'The wait after wrong tries lives on this device. A copy of your stored secrets can be guessed at without it, so a short passphrase is weak.',
-  'privatevault.limits.4': 'The number of notes and when they changed are not hidden.',
-  'privatevault.limits.5':
+  'secrets.limits.4': 'The number of notes and when they changed are not hidden.',
+  'secrets.limits.5':
     'While your secrets are open, anything on the device that can see the screen can read them.',
-  'privatevault.limits.6':
+  'secrets.limits.6':
     "These notes live in this browser's site data. Clearing site data, a storage eviction, or opening the app in another browser or profile loses them. The encrypted copy is how you keep one.",
-  'privatevault.export.action': 'Download an encrypted copy',
+  'secrets.export.action': 'Download an encrypted copy',
   'audit.title': 'Audit log',
   'audit.subtitle':
     'Who changed what in this workspace, newest first. Admin and owner read everything; everyone else sees only events about themselves.',
@@ -324,28 +324,28 @@ export const en: Record<string, string> = {
     'Once a session id is in, each of the eleven actions shows whether it is open, needs proof, or is locked.',
   'stepup.scope.note':
     'As built: the window, the lock and the per-action rule are live, and a proof would be recorded here, but nothing in this build can verify a credential, so no proof can be taken. Step-up is out of 0.1 (#3127): the billing routes that settle, reverse, void, correct or change a subscription act on the workspace seat, the owner role and the confirmed yes, and they come back to this gate when a verifier exists. Any other route that needs a proof must call it.',
-  'privatevault.copy.action': 'Copy note',
-  'privatevault.copy.done':
+  'secrets.copy.action': 'Copy note',
+  'secrets.copy.done':
     'Copied. The clipboard is cleared in {n} seconds if it still holds this note.',
-  'privatevault.copy.note': 'Your clipboard history may keep a copy of this note.',
-  'privatevault.copy.failed': 'The note could not be copied.',
-  'privatevault.activity.heading': 'Recent activity',
-  'privatevault.activity.retention':
+  'secrets.copy.note': 'Your clipboard history may keep a copy of this note.',
+  'secrets.copy.failed': 'The note could not be copied.',
+  'secrets.activity.heading': 'Recent activity',
+  'secrets.activity.retention':
     'Kept on this device for {days} days. It is never synced or exported, and it holds no note contents.',
-  'privatevault.activity.empty': 'Nothing yet on this device.',
-  'privatevault.activity.unlock': 'Secrets unlocked',
-  'privatevault.activity.unlockFailed': 'Wrong passphrase',
-  'privatevault.activity.lock': 'Secrets locked',
-  'privatevault.activity.copy': 'Note copied',
-  'privatevault.activity.clipboardClear': 'Clipboard cleared',
-  'privatevault.activity.itemCreated': 'Note added',
-  'privatevault.activity.itemUpdated': 'Note changed',
-  'privatevault.activity.itemDeleted': 'Note deleted',
-  'privatevault.activity.export': 'Exported',
-  'privatevault.activity.import': 'Imported',
-  'privatevault.activity.reveal': 'Note shown',
-  'privatevault.reveal.action': 'Show note',
-  'privatevault.reveal.hidden': 'Hidden. It is only shown when you ask for it.',
+  'secrets.activity.empty': 'Nothing yet on this device.',
+  'secrets.activity.unlock': 'Secrets unlocked',
+  'secrets.activity.unlockFailed': 'Wrong passphrase',
+  'secrets.activity.lock': 'Secrets locked',
+  'secrets.activity.copy': 'Note copied',
+  'secrets.activity.clipboardClear': 'Clipboard cleared',
+  'secrets.activity.itemCreated': 'Note added',
+  'secrets.activity.itemUpdated': 'Note changed',
+  'secrets.activity.itemDeleted': 'Note deleted',
+  'secrets.activity.export': 'Exported',
+  'secrets.activity.import': 'Imported',
+  'secrets.activity.reveal': 'Note shown',
+  'secrets.reveal.action': 'Show note',
+  'secrets.reveal.hidden': 'Hidden. It is only shown when you ask for it.',
   'region.title': 'Where a session runs',
   'region.subtitle':
     'A session keeps the city and country it runs in. A request from somewhere else asks you to confirm instead of ending the session, and so does a jump no aircraft could make.',
@@ -427,23 +427,23 @@ export const en: Record<string, string> = {
   'health.scope.note':
     'As built: the check runs here, the fingerprints live in memory for one run, and the report is cleared when you clear it or leave. Only an accepted group is stored, and it holds item names and no value.',
   'health.nav': 'Secrets health',
-  'privatevault.capture.action': 'What this cannot stop',
-  'privatevault.capture.intro':
+  'secrets.capture.action': 'What this cannot stop',
+  'secrets.capture.intro':
     'Screen capture blocking covers the app window on a normal device. These still get the value out:',
-  'privatevault.capture.limit.1': 'A photograph of the screen, or a second camera pointed at it.',
-  'privatevault.capture.limit.2': 'An accessibility service that reads the screen.',
-  'privatevault.capture.limit.3': 'A rooted or jailbroken device.',
-  'privatevault.capture.limit.4': 'A debugger attached to the app.',
-  'privatevault.capture.limit.5': 'A browser extension that captures the page.',
-  'privatevault.capture.limit.6': 'Anything that can see the screen while your secrets are open.',
-  'privatevault.capture.clipboard':
+  'secrets.capture.limit.1': 'A photograph of the screen, or a second camera pointed at it.',
+  'secrets.capture.limit.2': 'An accessibility service that reads the screen.',
+  'secrets.capture.limit.3': 'A rooted or jailbroken device.',
+  'secrets.capture.limit.4': 'A debugger attached to the app.',
+  'secrets.capture.limit.5': 'A browser extension that captures the page.',
+  'secrets.capture.limit.6': 'Anything that can see the screen while your secrets are open.',
+  'secrets.capture.clipboard':
     'Copying a note is covered by the clipboard rule: it clears after {n} seconds when it still holds the note.',
-  'privatevault.capture.print':
+  'secrets.capture.print':
     'Printing a Secrets page shows dots where a note was. A copy you can keep comes from the reveal and the copy button.',
-  'privatevault.mark.heading': 'Watermark a shown note',
-  'privatevault.mark.toggle': 'Show the handle and time behind a note I reveal',
-  'privatevault.mark.handle': 'Handle to show',
-  'privatevault.mark.hint':
+  'secrets.mark.heading': 'Watermark a shown note',
+  'secrets.mark.toggle': 'Show the handle and time behind a note I reveal',
+  'secrets.mark.handle': 'Handle to show',
+  'secrets.mark.hint':
     'Off by default. This is not protection: a photo of the screen still has the note. It only makes a photo traceable to this device and this minute, and it never appears in a copy.',
   'privacy.title': 'Privacy',
   'privacy.subtitle': 'What leaves this device, what starts it, and how to turn it off.',

@@ -73,7 +73,7 @@ function priorityOf(value: unknown): TaskPriority | null {
 function narrowFilter(value: unknown): BoardChipFilter | null {
   if (!isRecord(value)) return null
   const filter: BoardChipFilter = {}
-  for (const key of ['isDone', 'wonthado', 'hasDue', 'overdue', 'urgent', 'important'] as const) {
+  for (const key of ['isDone', 'wontDo', 'hasDue', 'overdue', 'urgent', 'important'] as const) {
     const raw = value[key]
     if (raw === undefined) continue
     if (typeof raw !== 'boolean') return null

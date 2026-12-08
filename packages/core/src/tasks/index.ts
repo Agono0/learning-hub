@@ -101,7 +101,7 @@ export function createTask(input: CreateTaskInput, now: string): TaskItem {
     deadline: v.deadline ?? null,
     isDone: false,
     doneAt: null,
-    wonthado: false,
+    wontDo: false,
     repeatCfgId: v.repeatCfgId ?? null,
     order: v.order ?? 0,
     createdAt: now,
@@ -135,7 +135,7 @@ export function updateTask(task: TaskItem, patch: UpdateTaskInput, now: string):
  * it). Throws {@link TaskDomainError} (`wontdo-cannot-complete`).
  */
 export function completeTask(task: TaskItem, now: string): TaskItem {
-  if (task.wonthado) {
+  if (task.wontDo) {
     throw new TaskDomainError(
       'wontdo-cannot-complete',
       'This task is marked as "won\u2019t do" — unmark it before completing.',
@@ -150,8 +150,8 @@ export function completeTask(task: TaskItem, now: string): TaskItem {
  * done timestamp. Open tasks pass through unchanged.
  */
 export function reopenTask(task: TaskItem, now: string): TaskItem {
-  if (!task.isDone && !task.wonthado) return task
-  return { ...task, isDone: false, doneAt: null, wonthado: false, updatedAt: now }
+  if (!task.isDone && !task.wontDo) return task
+  return { ...task, isDone: false, doneAt: null, wontDo: false, updatedAt: now }
 }
 
 /**
@@ -173,7 +173,7 @@ export function duplicateTask(
     title: (v.title ?? `${task.title} (copy)`).slice(0, 500),
     isDone: false,
     doneAt: null,
-    wonthado: false,
+    wontDo: false,
     timeSpentOnDay: {},
     order: v.order ?? task.order + 1,
     createdAt: now,
@@ -248,7 +248,7 @@ export function bulkApply(
             })
             break
           }
-          applied.push({ ...task, wonthado: !task.wonthado, updatedAt: now })
+          applied.push({ ...task, wontDo: !task.wontDo, updatedAt: now })
           break
         case 'setPriority':
           applied.push(updateTask(task, { priority: op.priority }, now))
@@ -327,7 +327,7 @@ export function validateTask(task: TaskItem): TaskValidation {
     warnings.push('The deadline is earlier than the due date.')
   }
 
-  if (task.isDone && task.wonthado) {
+  if (task.isDone && task.wontDo) {
     warnings.push('Task is both done and won\u2019t do — reopen it to fix the state.')
   }
 

@@ -22,6 +22,7 @@ import { formatNumber } from '@learning-hub/core/i18n/index'
 import { useConsistencyCopy } from './copy'
 import './consistency-lane-catalogs'
 import { currentNumerals } from '@/lib/format'
+import { useResolvedLocale } from '@/lib/use-resolved-locale'
 
 /** The screen's translate function (the translator's `t`, not the translator). */
 type T = (key: string, params?: Record<string, string | number>) => string
@@ -235,6 +236,7 @@ export function ConsistencyView({
   locale?: string
 }) {
   const { t, dir } = useConsistencyCopy(locale)
+  const resolvedLocale = useResolvedLocale(locale)
 
   // A report the server did not describe is not a report. Every block below reads `combined`,
   // `reconciliation`, `recorded`, `window` and `sources` off it, so an unshaped body shows the same
@@ -261,7 +263,7 @@ export function ConsistencyView({
   const combined = report.combined.ledger
   const empty = combined.days.every((d) => !d.active) && report.combined.activeDays === 0
 
-  const fmt = (n: number) => formatNumber(n, locale ?? 'en', undefined, currentNumerals())
+  const fmt = (n: number) => formatNumber(n, resolvedLocale, undefined, currentNumerals())
 
   const reconcileText =
     report.reconciliation.kind === 'record-ahead'

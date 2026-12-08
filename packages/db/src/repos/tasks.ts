@@ -179,7 +179,7 @@ function taskFromRow(conn: DbOrTx, row: TaskItemRow): TaskItem {
     deadline: row.deadline,
     isDone: row.isDone,
     doneAt: row.doneAt,
-    wonthado: row.wonthado,
+    wontDo: row.wontDo,
     repeatCfgId: row.repeatCfgId,
     order: row.order,
     importBatchId: row.importBatchId ?? null,
@@ -310,7 +310,7 @@ export function listTaskItems(opts: ListTaskItemsOpts = {}): TaskItem[] {
     )
   }
   if (!opts.includeDone) where.push(eq(taskItems.isDone, false))
-  if (!opts.includeWontdo) where.push(eq(taskItems.wonthado, false))
+  if (!opts.includeWontdo) where.push(eq(taskItems.wontDo, false))
 
   const query = conn
     .select()
@@ -410,7 +410,7 @@ export function createTaskItem(input: CreateTaskInput, database?: DbOrTx): TaskI
         deadline: draft.deadline,
         isDone: draft.isDone,
         doneAt: draft.doneAt,
-        wonthado: draft.wonthado,
+        wontDo: draft.wontDo,
         repeatCfgId: draft.repeatCfgId,
         order: draft.order,
         createdAt: draft.createdAt,
@@ -519,7 +519,7 @@ export function updateTaskItem(
         deadline: next.deadline,
         isDone: next.isDone,
         doneAt: next.doneAt,
-        wonthado: next.wonthado,
+        wontDo: next.wontDo,
         repeatCfgId: next.repeatCfgId,
         order: next.order,
         updatedAt: next.updatedAt,
@@ -595,7 +595,7 @@ function persistTaskCore(conn: DbOrTx, task: TaskItem): void {
       deadline: task.deadline,
       isDone: task.isDone,
       doneAt: task.doneAt,
-      wonthado: task.wonthado,
+      wontDo: task.wontDo,
       repeatCfgId: task.repeatCfgId,
       order: task.order,
       updatedAt: task.updatedAt,
@@ -630,7 +630,7 @@ export function duplicateTaskItem(id: number, database?: DbOrTx): TaskItem | nul
         deadline: copy.deadline,
         isDone: copy.isDone,
         doneAt: copy.doneAt,
-        wonthado: copy.wonthado,
+        wontDo: copy.wontDo,
         repeatCfgId: copy.repeatCfgId,
         order: copy.order,
         createdAt: copy.createdAt,
@@ -665,7 +665,7 @@ export function duplicateTaskItem(id: number, database?: DbOrTx): TaskItem | nul
           deadline: subCopy.deadline,
           isDone: subCopy.isDone,
           doneAt: subCopy.doneAt,
-          wonthado: subCopy.wonthado,
+          wontDo: subCopy.wontDo,
           repeatCfgId: subCopy.repeatCfgId,
           order: subCopy.order,
           createdAt: subCopy.createdAt,
@@ -1058,7 +1058,7 @@ export function duplicateTaskProjectRow(id: number, database?: DbOrTx): TaskProj
       .all()[0]!
 
     for (const task of listTaskItems({ projectId: id, parentId: null, database: conn })) {
-      if (task.isDone || task.wonthado) continue
+      if (task.isDone || task.wontDo) continue
       const taskCopy = duplicateTask(task, now, { projectId: copy.id })
       const [row] = conn
         .insert(taskItems)
@@ -1075,7 +1075,7 @@ export function duplicateTaskProjectRow(id: number, database?: DbOrTx): TaskProj
           deadline: taskCopy.deadline,
           isDone: taskCopy.isDone,
           doneAt: taskCopy.doneAt,
-          wonthado: taskCopy.wonthado,
+          wontDo: taskCopy.wontDo,
           repeatCfgId: taskCopy.repeatCfgId,
           order: taskCopy.order,
           createdAt: taskCopy.createdAt,
@@ -1106,7 +1106,7 @@ export function duplicateTaskProjectRow(id: number, database?: DbOrTx): TaskProj
             deadline: subCopy.deadline,
             isDone: subCopy.isDone,
             doneAt: subCopy.doneAt,
-            wonthado: subCopy.wonthado,
+            wontDo: subCopy.wontDo,
             repeatCfgId: subCopy.repeatCfgId,
             order: subCopy.order,
             createdAt: subCopy.createdAt,

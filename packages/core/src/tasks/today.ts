@@ -43,14 +43,14 @@ export function isTodayTask(task: TaskItem, today: string): boolean {
  * written off (S3-66 excludes them everywhere).
  */
 export function isOverdueTask(task: TaskItem, today: string): boolean {
-  if (task.isDone || task.wonthado) return false
+  if (task.isDone || task.wontDo) return false
   const day = dueDayOf(task)
   return day !== null && day < today
 }
 
 /** Open, not-won't-do tasks due exactly today (the Today list body). */
 export function todaysTasks(tasks: TaskItem[], today: string): TaskItem[] {
-  return tasks.filter((t) => isTodayTask(t, today) && !t.isDone && !t.wonthado)
+  return tasks.filter((t) => isTodayTask(t, today) && !t.isDone && !t.wontDo)
 }
 
 /** Open overdue tasks, oldest due first (the "from previous days" row). */
@@ -75,7 +75,7 @@ export function todayCount(tasks: TaskItem[], today: string): number {
  */
 export function tomorrowsTasks(tasks: TaskItem[], today: string): TaskItem[] {
   const tomorrow = tomorrowKey(today)
-  return tasks.filter((t) => isTodayTask(t, tomorrow) && !t.isDone && !t.wonthado)
+  return tasks.filter((t) => isTodayTask(t, tomorrow) && !t.isDone && !t.wontDo)
 }
 
 /**
@@ -91,6 +91,6 @@ export function planForTomorrow(
 ): Array<{ id: number; due: string }> {
   const tomorrow = tomorrowKey(today)
   return tasks
-    .filter((t) => ids.includes(t.id) && !t.isDone && !t.wonthado && dueDayOf(t) !== tomorrow)
+    .filter((t) => ids.includes(t.id) && !t.isDone && !t.wontDo && dueDayOf(t) !== tomorrow)
     .map((t) => ({ id: t.id, due: tomorrow }))
 }

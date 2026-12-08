@@ -134,7 +134,7 @@
   "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts:settings.diagnostics.emptyTitle|apps/web/tests/diagnostics-section.test.ts": "settings.diagnostics.emptyTitle",
   "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts:settings.diagnostics.preview|apps/web/tests/diagnostics-section.test.ts": "settings.diagnostics.preview",
   "packages/core/src/i18n/catalogs/lanes/l8d-platform.ts:platform.intake.clear|apps/web/tests/diagnostics-section.test.ts": "platform.intake.clear",
-  "packages/core/src/i18n/catalogs/lanes/l5-security-vault.ar.ts:privatevault.editor.heading.new|apps/web/tests/dictation.test.ts": "privatevault.editor.heading.new",
+  "packages/core/src/i18n/catalogs/lanes/l5-security-vault.ar.ts:secrets.editor.heading.new|apps/web/tests/dictation.test.ts": "secrets.editor.heading.new",
   "packages/core/src/i18n/catalogs/lanes/l12-device-discovery.ts:devices.discovery.status.idle|apps/web/tests/discovery-panel.test.ts": "devices.discovery.status.idle",
   "packages/core/src/i18n/catalogs/lanes/l12-device-discovery.ts:devices.discovery.status.scanning|apps/web/tests/discovery-panel.test.ts": "devices.discovery.status.scanning",
   "packages/core/src/i18n/catalogs/lanes/l12-device-discovery.ts:devices.discovery.session.start|apps/web/tests/discovery-panel.test.ts": "devices.discovery.session.start",

@@ -282,6 +282,9 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (needsTypedConfirm(body.action.action)) {
+    // The typed word arrives from the reader's client with the locale it is showing; a request that
+    // sends none is answered in English on purpose - there is no stored setting on this side
+    // (#5127 decided this one rather than blanket-changing it).
     const locale = body.locale ?? 'en'
     if (!confirmMatches(body.confirm ?? '', locale))
       throw new ApiError(400, `type ${CONFIRM_WORDS[locale]} to confirm`, {

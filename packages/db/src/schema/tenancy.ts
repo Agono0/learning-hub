@@ -109,7 +109,14 @@ export const PENDING_DECISIONS: Readonly<
   },
 }
 
-/** The counts the check holds the tree to, and the numbers the programme reports in public. */
+/**
+ * The counts the check holds the tree to, and the numbers the programme reports in public.
+ *
+ * Measured 2026-12-08 by the check's own scan (`schemaTables()` in
+ * `packages/db/tests/tenancy-decisions.test.ts`, every `export const X = table(` definition and
+ * `workspaceId` in its body). They were 624/153/471 and the tree had moved under them, so the check
+ * was red on main and gated nothing: a count nobody re-measures is a gate that only looks shut.
+ */
 export const TENANCY_COUNTS = {
   tables: 625,
   withWorkspace: 224,

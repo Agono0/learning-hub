@@ -37,7 +37,7 @@ type Task = {
   deadline: string | null
   isDone: boolean
   doneAt: string | null
-  wonthado: boolean
+  wontDo: boolean
   repeatCfgId: number | null
   order: number
   createdAt: string
@@ -59,7 +59,7 @@ const task = (id: number, title: string, priority: string): Task => ({
   deadline: null,
   isDone: false,
   doneAt: null,
-  wonthado: false,
+  wontDo: false,
   repeatCfgId: null,
   order: id,
   createdAt: '2026-12-01T09:00:00.000Z',
@@ -104,7 +104,7 @@ const SAMPLES: BoardRuleChip[] = [
     filter: { isDone: false, hasDue: false },
     apply: { clearDue: true },
   },
-  { id: 'p:wontdo', label: "Won't do", filter: { isDone: false, wonthado: true }, apply: {} },
+  { id: 'p:wontdo', label: "Won't do", filter: { isDone: false, wontDo: true }, apply: {} },
   { id: 'p:multi', label: 'Low or high', filter: { priority: ['low', 'high'] }, apply: {} },
   { id: 'p:proj', label: 'One project', filter: { projectId: 1 }, apply: { projectId: 1 } },
   { id: 'p:tag', label: 'One tag', filter: { tagId: 2 }, apply: { addTagId: 2 } },
