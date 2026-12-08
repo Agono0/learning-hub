@@ -81,3 +81,58 @@ not a lane, and it is not a gap in this recipe. The changelog screen was that sh
 `changelog-feedback` took its 61 keys; the files that still hold one are the ones
 `/diagnostics/translations` lists as unchecked copy, and migrating one is steps 1-5 with a rename at
 every call site.
+
+## Reserved lanes
+
+These lane modules are named by no surface manifest, no `*-lane-catalogs.ts` and no generated
+subset, and none of their keys is painted anywhere in `apps/web`. They are listed here so the next
+reader knows they are known rather than wondering whether an audit missed them.
+
+They are reserved, not dead: unwired code gets wired and shipped here, and 546 keys across these
+modules is not something to delete because a count came back zero. Removing one is a decision that
+belongs to the owner, not a tidy-up.
+
+| lane | keys |
+| --- | --- |
+| `a16-cognitive` | 1 |
+| `a16-extension-screens` | 93 |
+| `a16-keyfirst` | 31 |
+| `a16-maint` | 23 |
+| `a16-offline-stale` | 4 |
+| `a16-offline-use` | 35 |
+| `a16-site-access` | 44 |
+| `a16-time-limits` | 2 |
+| `a18-footnotes` | 11 |
+| `a18-fragments` | 16 |
+| `a18-outline` | 1 |
+| `a18-quotes` | 1 |
+| `a4-graph-edges` | 4 |
+| `a4-knowledge-links` | 1 |
+| `a4-passage-links` | 5 |
+| `api-scopes` | 20 |
+| `ar` | 0 |
+| `ar-lanes` | 0 |
+| `backup-legacy-scan` | 18 |
+| `backup-safety` | 22 |
+| `cap-i18n-core` | 5 |
+| `editor-mixed-S6-V` | 5 |
+| `en-lanes` | 0 |
+| `index` | 0 |
+| `l11b-unsubscribe` | 16 |
+| `l26-timezone` | 7 |
+| `l4c-search-copy` | 7 |
+| `l6y-shelf` | 4 |
+| `l7a-prompts` | 4 |
+| `l7b-sessions` | 3 |
+| `l7c-chunks-notices` | 9 |
+| `l7f-observed` | 3 |
+| `pages-aliases` | 28 |
+| `quality-checks` | 29 |
+| `s4-studio-labels` | 38 |
+| `settings-pause-precheck` | 3 |
+| `skill-graph` | 53 |
+
+Measured at `59ce61440` by reading the lane modules, the manifests, the catalogs files and the
+subsets as text: a lane whose keys are exactly quoted nowhere in `apps/web` is in this table. The
+one key of these lanes that appears outside them at all is `a16-site-access`'s
+`capture.a11y.access.privateSyncRefused`, and only in `apps/web/tests/capture-private-context-api.test.ts`.
