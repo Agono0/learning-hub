@@ -26,10 +26,17 @@
  * `capability_missing`, which is what the print page treats as "off". It is not a redirect and not an
  * empty body: the page has one sentence to show and this is what tells it to show that sentence. The
  * 403 says nothing a member does not already know - it is their own workspace, and their own seat.
+ *
+ * The two refusals also cost the same. The seat question is asked on every request, with an empty
+ * workspace when no row carries the id, so a missing id and an id the caller may not reach run the
+ * same two reads in the same order rather than one read and two. That read is the app's own seat
+ * rule (`actorOwnsOrBelongs`), not a copy of it written here; it branches once inside itself, so the
+ * two are equal in what this route asks for, which is the part this route controls.
  */
 import { z } from 'zod'
 import { LOCAL_WORKSPACE_ID } from '@learning-hub/db/repos/plans-usage'
 import { printedObjectOwner } from '@learning-hub/db/repos/print-owner'
+import { principalLookup } from '@learning-hub/db/repos/owner-auth'
 import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
 import { loadMemberCapabilities } from '@learning-hub/db/repos/workspace-audit-trail'
 import { hasCapability } from '@learning-hub/core/auth/index'
@@ -62,7 +69,11 @@ type ExportAnswer =
   /** The caller may not reach this workspace, so this row is not theirs to know about: a 404. */
   | 'hidden'
 
-function exportAnswer(principal: ActingPrincipal, workspaceId: string): ExportAnswer {
+function exportAnswer(
+  principal: ActingPrincipal,
+  workspaceId: string,
+  reaches: boolean,
+): ExportAnswer {
   if (principal.isOwner) return 'allow'
   if (workspaceId === LOCAL_WORKSPACE_ID) {
     // The install's own workspace has no `workspaces` row, so there is no seat to read: an unpinned
@@ -71,6 +82,10 @@ function exportAnswer(principal: ActingPrincipal, workspaceId: string): ExportAn
       ? 'allow'
       : 'hidden'
   }
+  // Asked of the app's seat rule rather than by catching `requireWorkspaceMember`, because the
+  // answer has to be known before the row is judged and the same read has to happen when there is
+  // no row at all.
+  if (!reaches) return 'hidden'
   try {
     requireWorkspaceMember(principal, workspaceId)
   } catch {
@@ -92,10 +107,13 @@ export const GET = withRoute(async (req: Request) => {
     throw new ApiError(400, 'Name a page or a deck', undefined, 'bad_request')
 
   const owner = printedObjectOwner({ pageId: q.pageId, deckId: q.deckId })
-  if (owner === null) throw new ApiError(404, 'not found', undefined, 'not_found')
+  const workspaceId = owner === null ? null : (owner.workspaceId ?? LOCAL_WORKSPACE_ID)
+  // One seat read on every request, the empty workspace standing in for the row that is not there.
+  const reaches = principalLookup().actorOwnsOrBelongs(principal.actorId, workspaceId ?? '')
+  if (owner === null || workspaceId === null)
+    throw new ApiError(404, 'not found', undefined, 'not_found')
 
-  const workspaceId = owner.workspaceId ?? LOCAL_WORKSPACE_ID
-  const answer = exportAnswer(principal, workspaceId)
+  const answer = exportAnswer(principal, workspaceId, reaches)
   if (answer === 'hidden') throw new ApiError(404, 'not found', undefined, 'not_found')
   if (answer === 'refuse') throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
 
