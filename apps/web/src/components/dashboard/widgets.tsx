@@ -66,6 +66,7 @@ import { cn } from '@/lib/utils'
 import { DailyLoopWidget } from './DailyLoopWidget'
 import { AnalyticsGlimpseWidget } from './AnalyticsGlimpseWidget'
 import { RecentPinnedWidget } from './RecentPinnedWidget'
+import { isAppRelativePath } from '@learning-hub/core/designer/plugin-data'
 
 export interface WidgetProps {
   data: DashboardData
@@ -936,7 +937,7 @@ function PluginWidget({ def }: { def: PluginWidgetDef }) {
   const { data } = useQuery<{ items?: Array<{ title: string; detail?: string }> }>({
     queryKey: ['plugin-widget', def.id],
     queryFn: () => apiGet(def.dataHref!),
-    enabled: Boolean(def.dataHref),
+    enabled: Boolean(def.dataHref) && isAppRelativePath(def.dataHref!),
     staleTime: 60_000,
   })
   const items = (data?.items ?? []).slice(0, 6)

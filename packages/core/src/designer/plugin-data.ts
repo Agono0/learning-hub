@@ -100,6 +100,18 @@ export function sendsCredentials(url: string, appOrigin: string): boolean {
   }
 }
 
+/**
+ * Rule 4 where the fetch actually happens. A plugin's `dataHref` is an app-relative API path - the
+ * dashboard fetches it through the app's own transport - so a plugin must not be able to point that
+ * transport at an address on another origin. Anything that is not a single-slash path is refused
+ * before a request is made: absolute URLs, protocol-relative `//host` paths, and anything carrying
+ * whitespace or a backslash, which some parsers read as a different address than this one does.
+ */
+export function isAppRelativePath(href: string): boolean {
+  if (!href.startsWith('/') || href.startsWith('//')) return false
+  return !/[\s\\]/.test(href)
+}
+
 /** Rule 3: the host retries at most twice, and never a refusal or an oversized body. */
 export function shouldRetry(code: PluginFailureCode, attemptsSoFar: number): boolean {
   if (attemptsSoFar > PLUGIN_LIMITS.maxRetries) return false
