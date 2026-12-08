@@ -526,8 +526,9 @@ proves order, not syntax, and a green sort over a file that does not parse is th
 exists to stop. The check is run where the toolchain exists; where it does not, the pull request body
 says which checks could not be run, so that no one claims a check they did not do.
 
-Prove it: `node scripts/gen-lane-catalogs.mjs --check` and
-`node scripts/gen-surface-catalogs.mjs --check` both exit 0. Detail:
+Prove it where the toolchain exists and local runs are allowed: `node scripts/gen-lane-catalogs.mjs
+--check` and `node scripts/gen-surface-catalogs.mjs --check` both exit 0; where either condition does
+not hold, the pull request body says they were not run. Detail:
 [docs/lane-catalogs.md](docs/lane-catalogs.md).
 
 ### Add an interface language
