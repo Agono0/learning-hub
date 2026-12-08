@@ -314,17 +314,16 @@ export function SelfRegulatedLearningStudio() {
         <div>
           <h2 className="text-xl font-bold tracking-tight text-strong flex items-center gap-2">
             <Target className="h-6 w-6 text-ac-text dark:text-indigo-400" />
-            Self-Regulated Learning &amp; Metacognitive Matrix Studio
+            {t('studios.srl.title')}
           </h2>
           <p className="text-xs text-secondary mt-0.5">
-            Barry Zimmerman (2000) • Paul Pintrich (2004) • Philip Winne (1998) • Bernard Weiner
-            (1986)
+            {t('studios.srl.citations')}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 max-w-full">
           <label htmlFor="challenge-select" className="text-xs font-medium text-secondary">
-            Challenge Scenario:
+            {t('studios.srl.scenario')}
           </label>
           <select
             id="challenge-select"
@@ -384,7 +383,7 @@ export function SelfRegulatedLearningStudio() {
           }`}
         >
           <Compass className="h-4 w-4" />
-          Phase 1: Forethought &amp; Task Analysis
+          {t('studios.srl.tab.forethought')}
         </button>
 
         <button
@@ -397,8 +396,10 @@ export function SelfRegulatedLearningStudio() {
           }`}
         >
           <Flame className="h-4 w-4" />
-          Phase 2: Performance &amp; Volition ({completedCheckpointIds.size}/
-          {challenge.volitionalCheckpoints.length})
+          {t('studios.srl.tab.performance', {
+            done: completedCheckpointIds.size,
+            total: challenge.volitionalCheckpoints.length,
+          })}
         </button>
 
         <button
@@ -411,7 +412,7 @@ export function SelfRegulatedLearningStudio() {
           }`}
         >
           <Shield className="h-4 w-4" />
-          Phase 3: Self-Reflection &amp; Attribution
+          {t('studios.srl.tab.reflection')}
         </button>
 
         <button
@@ -424,7 +425,7 @@ export function SelfRegulatedLearningStudio() {
           }`}
         >
           <Layers className="h-4 w-4" />
-          FSRS Regulatory Deck ({exportedCards.length})
+          {t('studios.srl.tab.deck', { count: exportedCards.length })}
         </button>
       </div>
 
@@ -435,7 +436,7 @@ export function SelfRegulatedLearningStudio() {
             <div className="flex items-center justify-between border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-3">
               <div className="space-y-0.5">
                 <span className="text-11 font-bold uppercase tracking-wider text-ac-text dark:text-indigo-400">
-                  Zimmerman Phase 1: Forethought &amp; Motivation
+                  {t('studios.srl.phase1.title')}
                 </span>
                 <h3 className="text-base font-bold text-strong">{challenge.title}</h3>
               </div>
@@ -446,7 +447,7 @@ export function SelfRegulatedLearningStudio() {
             <div className="panel-inset p-4 space-y-1.5 text-xs">
               <span className="font-semibold text-strong flex items-center gap-1.5">
                 <Sparkles className="h-4 w-4 text-status-warning-text" />
-                Target Task Scope:
+                {t('studios.srl.phase1.scope')}
               </span>
               <p className="text-secondary leading-relaxed">{challenge.taskDescription}</p>
             </div>
@@ -495,7 +496,7 @@ export function SelfRegulatedLearningStudio() {
                   >
                     <div className="flex items-center justify-between pb-1">
                       <span className="font-bold text-strong">{opt.title}</span>
-                      {goalOrientation === opt.id && <Badge tone="accent">Selected</Badge>}
+                      {goalOrientation === opt.id && <Badge tone="accent">{t('studios.srl.phase1.selected')}</Badge>}
                     </div>
                     <p className="text-secondary text-11">{opt.desc}</p>
                   </button>
@@ -527,28 +528,28 @@ export function SelfRegulatedLearningStudio() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-11">
                 <div className="panel-inset p-3 space-y-1">
-                  <strong className="text-strong block">C — Task Conditions:</strong>
+                  <strong className="text-strong block">{t('studios.srl.copes.conditions')}</strong>
                   <p className="text-secondary leading-relaxed">
                     {challenge.defaultCopes.conditions}
                   </p>
                 </div>
 
                 <div className="panel-inset p-3 space-y-1">
-                  <strong className="text-strong block">O — Cognitive Operations:</strong>
+                  <strong className="text-strong block">{t('studios.srl.copes.operations')}</strong>
                   <p className="text-secondary leading-relaxed">
                     {challenge.defaultCopes.operations}
                   </p>
                 </div>
 
                 <div className="panel-inset p-3 space-y-1">
-                  <strong className="text-strong block">P — Observable Products:</strong>
+                  <strong className="text-strong block">{t('studios.srl.copes.products')}</strong>
                   <p className="text-secondary leading-relaxed">
                     {challenge.defaultCopes.products}
                   </p>
                 </div>
 
                 <div className="panel-inset p-3 space-y-1">
-                  <strong className="text-strong block">S — Evaluation Standards:</strong>
+                  <strong className="text-strong block">{t('studios.srl.copes.standards')}</strong>
                   <p className="text-secondary leading-relaxed">
                     {challenge.defaultCopes.standards}
                   </p>
@@ -560,7 +561,7 @@ export function SelfRegulatedLearningStudio() {
             <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-4 text-xs space-y-1">
               <span className="font-bold text-ac-text dark:text-indigo-400 flex items-center gap-1.5">
                 <Sparkles className="h-4 w-4" />
-                Expert Forethought Heuristic:
+                {t('studios.srl.phase1.expert')}
               </span>
               <p className="text-strong leading-relaxed font-medium">
                 {challenge.expertForethoughtHeuristic}
@@ -578,7 +579,7 @@ export function SelfRegulatedLearningStudio() {
                 }}
                 className="px-3.5 py-1.5 text-xs"
               >
-                Advance to Performance Phase
+                {t('studios.srl.phase1.advance')}
                 <ArrowRight className="ms-1.5 h-3.5 w-3.5 rtl:-scale-x-100" />
               </Button>
             </div>
@@ -593,10 +594,10 @@ export function SelfRegulatedLearningStudio() {
             <div className="flex items-center justify-between border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-3">
               <div>
                 <span className="text-11 font-bold uppercase tracking-wider text-status-warning-text">
-                  Zimmerman Phase 2: Volitional Execution &amp; Control
+                  {t('studios.srl.phase2.title')}
                 </span>
                 <h3 className="text-base font-bold text-strong">
-                  Real-Time Strategy Deployment &amp; Focus Recovery
+                  {t('studios.srl.phase2.subtitle')}
                 </h3>
               </div>
               <Badge tone="warning">
@@ -608,9 +609,7 @@ export function SelfRegulatedLearningStudio() {
             </div>
 
             <p className="text-xs text-secondary leading-relaxed">
-              Lyn Corno (1993) &amp; Barry Zimmerman (2000): Volitional control protects the
-              execution of learning intentions against cognitive distraction, emotional fatigue, and
-              task impasses.
+              {t('studios.srl.phase2.corno')}
             </p>
 
             {/* Volitional Strategy Checkpoint Cards */}
@@ -650,7 +649,7 @@ export function SelfRegulatedLearningStudio() {
                     {/* Targeted Friction Description */}
                     <div className="panel-inset p-3 text-secondary leading-relaxed">
                       <strong className="text-strong block pb-0.5">
-                        Targeted Friction Obstacle:
+                        {t('studios.srl.phase2.friction')}
                       </strong>
                       {cp.targetedObstacle}
                     </div>
@@ -659,14 +658,14 @@ export function SelfRegulatedLearningStudio() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-11">
                       <div className="rounded-lg bg-indigo-500/10 p-3 border border-indigo-500/20 space-y-1">
                         <strong className="text-ac-text dark:text-indigo-400 block">
-                          Volitional Intervention Tactic:
+                          {t('studios.srl.phase2.tactic')}
                         </strong>
                         <p className="text-secondary leading-relaxed">{cp.volitionalTactic}</p>
                       </div>
 
                       <div className="rounded-lg bg-amber-500/10 p-3 border border-amber-500/20 space-y-1">
                         <strong className="text-status-warning-text block">
-                          Metacognitive Self-Instruction Maxim:
+                          {t('studios.srl.phase2.maxim')}
                         </strong>
                         <p className="text-secondary italic leading-relaxed">
                           {cp.selfInstructionMaxim}
@@ -685,7 +684,7 @@ export function SelfRegulatedLearningStudio() {
                 onClick={() => setActiveTab('forethought')}
                 className="px-3 py-1.5 text-xs"
               >
-                Back to Forethought
+                {t('studios.srl.phase2.back')}
               </Button>
               <Button
                 variant="primary"
@@ -696,7 +695,7 @@ export function SelfRegulatedLearningStudio() {
                 }}
                 className="px-3.5 py-1.5 text-xs"
               >
-                Advance to Self-Reflection Phase
+                {t('studios.srl.phase2.advance')}
                 <ArrowRight className="ms-1.5 h-3.5 w-3.5 rtl:-scale-x-100" />
               </Button>
             </div>
@@ -710,10 +709,10 @@ export function SelfRegulatedLearningStudio() {
           <Panel className="p-5 space-y-4">
             <div className="border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-3">
               <span className="text-11 font-bold uppercase tracking-wider text-ac-text">
-                Zimmerman Phase 3: Self-Reflection &amp; Adaptation
+                {t('studios.srl.phase3.title')}
               </span>
               <h3 className="text-base font-bold text-strong">
-                Bernard Weiner Causal Attribution &amp; Standard Evaluation
+                {t('studios.srl.phase3.subtitle')}
               </h3>
               <p className="text-xs text-secondary mt-0.5">{t('studios.srl.weiner')}</p>
             </div>
@@ -777,7 +776,13 @@ export function SelfRegulatedLearningStudio() {
 
                         <div className="flex items-center gap-1.5">
                           <Badge tone={attr.locus === 'internal' ? 'accent' : 'neutral'}>
-                            Locus: {attr.locus}
+                            {t('studios.srl.phase3.locus', {
+                              locus: t(
+                                attr.locus === 'internal'
+                                  ? 'studios.srl.phase3.internal'
+                                  : 'studios.srl.phase3.external',
+                              ),
+                            })}
                           </Badge>
                           <Badge
                             tone={attr.controllability === 'controllable' ? 'success' : 'danger'}
@@ -815,7 +820,7 @@ export function SelfRegulatedLearningStudio() {
             <div className="rounded-xl border border-purple-500/30 bg-purple-500/5 p-4 text-xs space-y-1">
               <span className="font-bold text-ac-text dark:text-ac-text flex items-center gap-1.5">
                 <Brain className="h-4 w-4" />
-                Expert Self-Reflection Guidance:
+                {t('studios.srl.phase3.expert')}
               </span>
               <p className="text-strong leading-relaxed font-medium">
                 {challenge.expertSelfReflectionPrompt}
@@ -832,7 +837,7 @@ export function SelfRegulatedLearningStudio() {
             <div>
               <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
                 <Layers className="h-4 w-4 text-ac-text dark:text-indigo-400" />
-                FSRS-6 Regulatory Flashcards ({exportedCards.length} Cards)
+                {t('studios.srl.deck.title', { count: exportedCards.length })}
               </h3>
               <p className="text-xs text-secondary">{t('studios.srl.prompts')}</p>
             </div>
@@ -843,7 +848,7 @@ export function SelfRegulatedLearningStudio() {
               className="px-2.5 py-1 text-xs"
             >
               <Copy className="me-1.5 h-3.5 w-3.5" />
-              Copy Deck JSON
+              {t('studios.srl.deck.copy')}
             </Button>
           </div>
 
@@ -853,12 +858,14 @@ export function SelfRegulatedLearningStudio() {
                 <div className="flex items-center justify-between text-10 text-tertiary border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-1.5">
                   <span className="font-mono">{card.id}</span>
                   <Badge tone="accent">
-                    S₀ Multiplier: {card.recommendedStabilityMultiplier.toFixed(2)}x
+                    {t('studios.srl.deck.multiplier', {
+                      value: card.recommendedStabilityMultiplier.toFixed(2),
+                    })}
                   </Badge>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="font-semibold text-strong">Regulatory Cycle Prompt:</span>
+                  <span className="font-semibold text-strong">{t('studios.srl.deck.prompt')}</span>
                   <p className="panel-inset text-secondary p-2.5 whitespace-pre-line font-mono text-11">
                     {card.forethoughtPrompt}
                   </p>
@@ -866,7 +873,7 @@ export function SelfRegulatedLearningStudio() {
 
                 <div className="space-y-1">
                   <span className="font-semibold text-ac-text dark:text-indigo-400">
-                    Volitional Tactic Rule:
+                    {t('studios.srl.deck.tactic')}
                   </span>
                   <p className="text-strong italic bg-indigo-500/5 p-2 rounded border border-indigo-500/20">
                     "{card.volitionalTacticRule}"
@@ -875,7 +882,7 @@ export function SelfRegulatedLearningStudio() {
 
                 <div className="space-y-1">
                   <span className="font-semibold text-ac-text dark:text-ac-text">
-                    Attribution Insight:
+                    {t('studios.srl.deck.attribution')}
                   </span>
                   <p className="text-secondary text-11">{card.attributionCalibrationInsight}</p>
                 </div>
