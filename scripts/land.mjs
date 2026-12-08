@@ -930,7 +930,7 @@ export async function land({
  * parent is that same main, and its tree is the tree the verdict recorded. A verdict for a different
  * main is not a verdict, and reusing one is how a rebase quietly overwrites newer content.
  */
-export async function landFromVerdict({ path, token, tokenFile, repo, remote = 'origin', log = console.log }) {
+async function landFromVerdict({ path, token, tokenFile, repo, remote = 'origin', log = console.log }) {
   const verdict = JSON.parse(readFileSync(path, 'utf8'))
   for (const key of ['number', 'headSha', 'mainSha', 'tree', 'commit', 'verdict']) {
     if (!verdict[key]) throw new Error(`the verdict at ${path} has no ${key}`)
