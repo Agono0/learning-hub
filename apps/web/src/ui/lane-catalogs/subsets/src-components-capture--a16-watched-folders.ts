@@ -23,7 +23,7 @@ registerLaneCatalogs({
     "a16.watch.panel.hint": "Point at a folder and see which files it would pick up. Nothing is imported until you say so, and a folder that cannot be read says why.",
     "a16.watch.panel.openOnly": "A watch scans while this page is open. Closing the tab stops it.",
     "a16.watch.panel.title": "Watched folders",
-    "a16.watch.remove.confirm": "Remove the watch",
+    "a16.watch.remove.confirm": "Remove it",
     "a16.watch.remove.keep": "Keep the watch",
     "a16.watch.remove.keeps": "Removing the watch stops the scanning and keeps everything it already imported.",
     "a16.watch.remove.kept": "{count, plural, zero {No imported files} one {# imported file} other {# imported files}} from this folder stay in your library.",
