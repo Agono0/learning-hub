@@ -859,32 +859,46 @@ function commandFor(id) {
  * claim's selectors match, the states, the variants, the shot count and the one command that
  * regenerates them. It reads the tree, so a claim whose route was renamed shows a smaller count.
  */
+// `'use client'` has to be the first statement, but a licence or doc comment may sit above it, and
+// five pages here put theirs below a fifteen-line header. Reading only the first three lines called
+// those server components and dropped them from every shot without a word.
+const USE_CLIENT = /^(?:\s*(?:\/\*[\s\S]*?\*\/|\/\/[^\n]*\n))*\s*['"]use client['"]/
+
 function isClientPage(page) {
   if (clientChildOf(page)) return true
-  const src = fs.readFileSync(page, 'utf8')
-  return /^\s*['"]use client['"]/m.test(src.split('\n').slice(0, 3).join('\n'))
+  return USE_CLIENT.test(fs.readFileSync(page, 'utf8'))
 }
 
 function printPlan() {
   const claims = claim ? [claim] : loadClaims().claims
   let total = 0
+  let unanswerable = 0
   const mountable = all.filter(isClientPage).length
-  console.log('claim  routes  states  variants  shots  command')
+  const gaps = []
+  // `routes` counts everything a claim's selectors match, `mount` only what the harness can render.
+  // The difference is the part of a claim no shot can ever answer, so it is a column, not a note.
+  console.log('claim  routes  mount  server  states  shots  command')
   for (const c of claims) {
     const matched = all.filter((p) => c.routes.some((sel) => matchesRoute(relPage(p), sel)))
+    const servers = matched.filter((p) => !isClientPage(p))
     const ids = c.states.filter((s) => s !== 'default')
     const loaded = ids.map(loadState)
     let shots = 0
+    let blind = 0
     for (const s of c.states) {
       const state = s === 'default' ? null : loaded.find((x) => x.id === s)
       const on = state && state.routes
         ? matched.filter((p) => state.routes.some((sel) => matchesRoute(relPage(p), sel)))
         : matched
-      shots += on.length * variantsOf(state).length
+      const shootable = on.filter(isClientPage)
+      shots += shootable.length * variantsOf(state).length
+      blind += (on.length - shootable.length) * variantsOf(state).length
     }
     total += shots
+    unanswerable += blind
+    if (servers.length) gaps.push({ id: c.id, servers, matched: matched.length })
     console.log(
-      `${c.id}  ${matched.length}  ${c.states.length}  ${variantsOf(null).length}  ${shots}  ${commandFor(c.id)}`,
+      `${c.id}  ${matched.length}  ${matched.length - servers.length}  ${servers.length}  ${c.states.length}  ${shots}  ${commandFor(c.id)}`,
     )
     for (const name of ids) {
       const s = loadState(name)
@@ -898,6 +912,17 @@ function printPlan() {
       `${all.length - mountable} server components it cannot (recorded as server-component, never dropped). ` +
       `${total} shots planned across ${claims.length} claims.`,
   )
+  if (gaps.length) {
+    console.log(
+      `\n${gaps.length} claims cover routes this harness can never shoot: ${unanswerable} shots no run will take. ` +
+        'A server component has no client root to mount, so its route is evidence only from a real server.',
+    )
+    for (const g of gaps) {
+      const share = g.matched === g.servers.length ? 'every route' : `${g.servers.length} of ${g.matched}`
+      console.log(`  ${g.id}  ${share}`)
+      for (const p of g.servers) console.log(`    ${relPage(p)}`)
+    }
+  }
 }
 
 if (args.plan) {
@@ -919,10 +944,8 @@ if (args.plan) {
   const bundles = new Map()
   for (const page of pages) {
     const slug = slugOf(page)
-    const src = fs.readFileSync(page, 'utf8')
     const child = clientChildOf(page)
-    const client =
-      Boolean(child) || /^\s*['"]use client['"]/m.test(src.split('\n').slice(0, 3).join('\n'))
+    const client = isClientPage(page)
     const params = { ...routeParams(page), ...((child && child.params) || {}) }
     // A server component cannot be mounted here at all: one row, no state loop, never dropped.
     if (!client) {
