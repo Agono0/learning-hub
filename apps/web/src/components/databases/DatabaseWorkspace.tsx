@@ -372,6 +372,19 @@ export function DatabaseWorkspace() {
   async function refreshList() {
     const r = await databaseRequest<{ databases: Summary[] }>('databases', scope)
     setCollections(r.databases)
+    // A collection can leave this list while it is the selected one: another seat deleted it, or
+    // this seat lost the read. `setCollections` alone leaves `id` naming the gone one, and the
+    // select draws its placeholder because no option carries that value any more - so the screen
+    // asks for a choice the state has already made, and the next row read is aimed at a collection
+    // that is not in the list. Clear the selection with the list: `loadDatabase` reads `!id` as
+    // nothing chosen and drops the grid, which is what the select is already showing. The three
+    // callers are unaffected - each creates or renames a collection whose id is in the reply.
+    if (id && !r.databases.some((d) => d.id === id)) {
+      setDatabase(null)
+      setId('')
+      setViewId('')
+      setOffset(0)
+    }
   }
   async function viewAction(body: unknown) {
     const action = body as {
