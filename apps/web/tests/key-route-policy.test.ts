@@ -20,7 +20,11 @@
 import { describe, expect, it } from 'vitest'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildKeyRoutePolicy, policyOfBody } from '../../../scripts/gen-key-route-policy.mjs'
+import {
+  buildKeyRoutePolicy,
+  policyOfBody,
+  rowBounds,
+} from '../../../scripts/gen-key-route-policy.mjs'
 import policy from '@/lib/key-route-policy.json'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -56,10 +60,12 @@ describe('the generated key-route policy is current', () => {
     for (const [path, methods] of Object.entries(fresh.routes)) {
       expect(path.startsWith('/'), path).toBe(true)
       expect(Object.keys(methods).length, path).toBeGreaterThan(0)
-      for (const verdict of Object.values(methods)) {
-        expect(['capability', 'scopes', 'seat', 'refuse', 'public', 'unrecognised']).toContain(
-          verdict.split(':')[0],
-        )
+      for (const row of Object.values(methods)) {
+        for (const verdict of rowBounds(row)) {
+          expect(['capability', 'scopes', 'seat', 'refuse', 'public', 'unrecognised']).toContain(
+            verdict.split(':')[0],
+          )
+        }
       }
     }
   })
@@ -131,12 +137,14 @@ describe('the classification matches what the handlers do', () => {
     // A wrapper that reaches `requireKeyHolds` one level down is the same check.
     expect(verdict('/api/admin/restore-points', 'GET')).toBe('capability:audit.read')
     // A route that names its capability at the identity call and then goes through a helper that
-    // names another is recorded with the first. The classroom routes open with
-    // `courseActor(req, 'content.read')` and then ask `courses.staff` through `classroomStaff`, so
-    // the row names `content.read` and the helper's capability is the stronger of the two: a key
-    // holding `content.read` alone is still refused on the roster check, and the row says the
-    // capability the handler writes first rather than every capability the route reads.
-    expect(verdict('/api/curriculum/classroom/overview', 'GET')).toBe('capability:content.read')
+    // names another requires both, so the row names both, in the order the handler asks them. The
+    // classroom routes open with `courseActor(req, 'content.read')` and then hold the caller to
+    // `courses.staff` through `classroomStaff`, whose own body asks `requireKeyHolds` for it: a key
+    // holding `content.read` alone is refused on the roster check, and one string could not say so.
+    expect(verdict('/api/curriculum/classroom/overview', 'GET')).toEqual([
+      'capability:content.read',
+      'capability:courses.staff',
+    ])
     expect(verdict('/api/curriculum/assignments', 'POST')).toBe('capability:courses.staff')
     expect(verdict('/api/chunks', 'PUT')).toBe('capability:study.state')
   })

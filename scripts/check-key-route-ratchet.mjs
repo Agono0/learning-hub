@@ -71,7 +71,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildKeyRoutePolicy } from './gen-key-route-policy.mjs'
+import { buildKeyRoutePolicy, rowBounds } from './gen-key-route-policy.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = dirname(here)
@@ -100,7 +100,8 @@ export function mutatingRefusals(routes) {
       // `refuse` alone is the identity-only bucket. `refuse:key-refused` is the opposite answer -
       // the method throws for every key before it asks anything (#5530) - so a prefix match would
       // count the strongest bound in the table as the hole this ratchet exists to measure.
-      if (policy !== IDENTITY_ONLY) continue
+      // A row is one bound or several; `refuse` is one of them or it is not there at all.
+      if (!rowBounds(policy).includes(IDENTITY_ONLY)) continue
       hits.push({ route, method })
     }
   }
