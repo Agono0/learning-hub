@@ -32,6 +32,7 @@ import { SpendingCapPanel } from '@/components/billing/SpendingCapPanel'
 import { RefundRequestPanel } from '@/components/billing/RefundRequestPanel'
 import { DisputePanel } from '@/components/billing/DisputePanel'
 import { PriceChangePanel } from '@/components/billing/PriceChangePanel'
+import { StandingDiscountPanel } from '@/components/billing/StandingDiscountPanel'
 import { BillingSettlePanel } from '@/components/BillingSettlePanel'
 import '@/ui/lane-catalogs/subsets/src-components--l20-billing'
 import '@/ui/lane-catalogs/subsets/src-components--l5s-billing-settle'
@@ -632,6 +633,7 @@ export function BillingScreen() {
       {workspaceId && summary?.role === 'owner' ? <RefundRequestPanel workspaceId={workspaceId} /> : null}
       {workspaceId && summary?.role === 'owner' ? <DisputePanel workspaceId={workspaceId} /> : null}
       {workspaceId && summary?.role === 'owner' ? <PriceChangePanel workspaceId={workspaceId} /> : null}
+      {workspaceId && summary?.role === 'owner' ? <StandingDiscountPanel workspaceId={workspaceId} /> : null}
     </div>
   )
 }

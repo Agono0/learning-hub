@@ -506,6 +506,7 @@ import { spendingCapMigration } from './799-spending-cap'
 import { refundRequestsMigration } from './800-refund-requests'
 import { chargeDisputesMigration } from './801-charge-disputes'
 import { priceChangeAnnouncementsMigration } from './802-price-changes'
+import { standingDiscountsMigration } from './803-standing-discounts'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { captureMailAddressOwnerMigration } from './789-capture-mail-address-owner'
@@ -1414,6 +1415,13 @@ export const MIGRATIONS: readonly Migration[] = [
   // effective instant and the first affected renewal are computed, not stored. Recorded in
   // docs/migrations/reserved.md.
   priceChangeAnnouncementsMigration,
+
+  // 803: standing discounts (spec 15.69). One table holding the terms of a team grant and never the
+  // resulting price - a discount plus a list price is a price, and PLN-005 keeps prices out. No active
+  // flag (active is `ended_at IS NULL` and not past `ends_at`, read when it matters), and
+  // one-at-a-time is the transaction that ends the previous row and inserts the next. Recorded in
+  // docs/migrations/reserved.md.
+  standingDiscountsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
