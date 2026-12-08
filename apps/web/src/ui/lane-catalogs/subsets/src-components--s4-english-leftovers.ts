@@ -56,6 +56,9 @@ registerLaneCatalogs({
     "s4.el.preview.firstCards": "First cards",
     "s4.el.preview.importing": "importing…",
     "s4.el.preview.newDeck": "A new deck will be created: ⁨{name}⁩",
+    "s4.el.preview.reason.field":
+      "This card does not match its format: the ⁨{field}⁩ field is not what that format expects.",
+    "s4.el.preview.reason.whole": "This card does not match the format it claims.",
     "s4.el.preview.typeCard": "{type} card",
     "s4.el.preview.whyRefused": "Why cards would be refused",
     "s4.el.probe.boot.line": "The line this process prints at boot",

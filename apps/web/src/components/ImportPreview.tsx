@@ -32,7 +32,7 @@ export interface ImportPreviewProps {
   /** The first few cards, in the file's order. */
   samples: PreviewSample[]
   /** Refused cards with their reasons, when the server sent any. */
-  rejections?: { index: number; reason: string }[]
+  rejections?: { index: number; reason: string; codes?: string[]; path?: string }[]
   /** The two buttons' words, translated by the caller. */
   confirmLabel: string
   cancelLabel: string
@@ -103,7 +103,16 @@ export function ImportPreview({
               {rejections.map((row) => (
                 <li key={`${row.index}-${row.reason}`} className="flex gap-2">
                   <span className="shrink-0 tabular-nums text-tertiary">{row.index}</span>
-                  <span className="min-w-0 break-words text-secondary">{row.reason}</span>
+                  <span className="min-w-0 break-words text-secondary">
+                    {/* A refusal that carries issue codes is worded here, in the reader's language.
+                        The validator's English sentence stays the fallback for the refusals that
+                        carry no code - the JSON path parses elsewhere and reports only its words. */}
+                    {row.codes && row.codes.length > 0
+                      ? row.path
+                        ? t('s4.el.preview.reason.field', { field: row.path })
+                        : t('s4.el.preview.reason.whole')
+                      : row.reason}
+                  </span>
                 </li>
               ))}
             </ol>
