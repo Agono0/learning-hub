@@ -32,6 +32,7 @@ export const SHARED_COMPONENT_LANES = [
   'bil-integrity',
   'c1-capture-intake',
   'c6-platform-server',
+  'cmd-palette',
   'cognitive-prefs-S6-U',
   'editor-prefs-S6-C',
   'failure-what',

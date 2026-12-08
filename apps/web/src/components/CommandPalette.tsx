@@ -273,8 +273,8 @@ export function CommandPalette() {
          */}
         <div className="palette-surface rounded-xl">
         <div className="px-4 pb-1 pt-2">
-          <p className="text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">Everything, one search</p>
-          <p className="text-[11px] text-neutral-600 dark:text-neutral-400">Commands, workspaces and notes</p>
+          <p className="text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">{t('palette.headerTitle')}</p>
+          <p className="text-[11px] text-neutral-600 dark:text-neutral-400">{t('palette.headerSubtitle')}</p>
         </div>
         {/*
          * The focus treatment is not a class here. The app's focus standard in globals.css is
@@ -296,11 +296,11 @@ export function CommandPalette() {
         <Command.List ref={listRef} className="max-h-[50dvh] overflow-y-auto p-2" style={listMask}>
           <Command.Empty className="px-3 py-6 text-center text-sm text-tertiary">
             {isFetching
-              ? 'Searching…'
+              ? t('palette.searching')
               : isError
-                ? 'Search is unavailable right now.'
+                ? t('palette.searchUnavailable')
                 : debounced
-                  ? 'No matches — try fewer words.'
+                  ? t('palette.noMatches')
                   : null}
           </Command.Empty>
 
@@ -533,63 +533,63 @@ export function CommandPalette() {
                 onSelect={() => go('/audio-commute')}
                 className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/8 data-[selected=true]:text-neutral-900 dark:data-[selected=true]:bg-indigo-600/10 dark:data-[selected=true]:text-indigo-300"
               >
-                <Headphones className="h-4 w-4 shrink-0 text-faint" /> Start Commute Audio
+                <Headphones className="h-4 w-4 shrink-0 text-faint" /> {t('palette.commuteAudio')}
               </Command.Item>
               <Command.Item
                 value="action start sleep targeted memory reactivation tmr"
                 onSelect={() => go('/sleep-tmr')}
                 className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/8 data-[selected=true]:text-neutral-900 dark:data-[selected=true]:bg-indigo-600/10 dark:data-[selected=true]:text-indigo-300"
               >
-                <Moon className="h-4 w-4 shrink-0 text-faint" /> Start Sleep TMR
+                <Moon className="h-4 w-4 shrink-0 text-faint" /> {t('palette.sleepTmr')}
               </Command.Item>
               <Command.Item
                 value="action enter 3d memory palace loci"
                 onSelect={() => go('/palace-3d')}
                 className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/8 data-[selected=true]:text-neutral-900 dark:data-[selected=true]:bg-indigo-600/10 dark:data-[selected=true]:text-indigo-300"
               >
-                <Box className="h-4 w-4 shrink-0 text-faint" /> Enter 3D Memory Palace
+                <Box className="h-4 w-4 shrink-0 text-faint" /> {t('palette.memoryPalace3d')}
               </Command.Item>
               <Command.Item
                 value="action view knowledge constellation galaxy"
                 onSelect={() => go('/constellation')}
                 className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/8 data-[selected=true]:text-neutral-900 dark:data-[selected=true]:bg-indigo-600/10 dark:data-[selected=true]:text-indigo-300"
               >
-                <Sparkles className="h-4 w-4 shrink-0 text-faint" /> Open Knowledge Constellation
+                <Sparkles className="h-4 w-4 shrink-0 text-faint" /> {t('palette.constellation')}
               </Command.Item>
               <Command.Item
                 value="action start socratic voice tutor oral exam"
                 onSelect={() => go('/voice-tutor')}
                 className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/8 data-[selected=true]:text-neutral-900 dark:data-[selected=true]:bg-indigo-600/10 dark:data-[selected=true]:text-indigo-300"
               >
-                <Mic className="h-4 w-4 shrink-0 text-faint" /> Start Socratic Voice Tutor
+                <Mic className="h-4 w-4 shrink-0 text-faint" /> {t('palette.voiceTutor')}
               </Command.Item>
               <Command.Item
                 value="action take timed mock exam simulator"
                 onSelect={() => go('/exam-sim')}
                 className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/8 data-[selected=true]:text-neutral-900 dark:data-[selected=true]:bg-indigo-600/10 dark:data-[selected=true]:text-indigo-300"
               >
-                <FileCheck className="h-4 w-4 shrink-0 text-faint" /> Take Timed Mock Exam
+                <FileCheck className="h-4 w-4 shrink-0 text-faint" /> {t('palette.mockExam')}
               </Command.Item>
               <Command.Item
                 value="action open weakness radar v2 confusion pairs"
                 onSelect={() => go('/weakness')}
                 className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/8 data-[selected=true]:text-neutral-900 dark:data-[selected=true]:bg-indigo-600/10 dark:data-[selected=true]:text-indigo-300"
               >
-                <Radar className="h-4 w-4 shrink-0 text-faint" /> Open Weakness Radar v2
+                <Radar className="h-4 w-4 shrink-0 text-faint" /> {t('palette.weaknessRadar')}
               </Command.Item>
               <Command.Item
                 value="action open notification center inbox alerts"
                 onSelect={() => go('/notifications')}
                 className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/8 data-[selected=true]:text-neutral-900 dark:data-[selected=true]:bg-indigo-600/10 dark:data-[selected=true]:text-indigo-300"
               >
-                <BellRing className="h-4 w-4 shrink-0 text-faint" /> Open Notification Center
+                <BellRing className="h-4 w-4 shrink-0 text-faint" /> {t('palette.notificationCenter')}
               </Command.Item>
               <Command.Item
                 value="action open permission center access"
                 onSelect={() => go('/permissions')}
                 className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/8 data-[selected=true]:text-neutral-900 dark:data-[selected=true]:bg-indigo-600/10 dark:data-[selected=true]:text-indigo-300"
               >
-                <LockKeyhole className="h-4 w-4 shrink-0 text-faint" /> Open Permission Center
+                <LockKeyhole className="h-4 w-4 shrink-0 text-faint" /> {t('palette.permissionCenter')}
               </Command.Item>
               <Command.Item
                 value="action browse all decks library"
