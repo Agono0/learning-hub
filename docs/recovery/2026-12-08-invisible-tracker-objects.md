@@ -448,7 +448,7 @@ The number space closes to the number: 8588 - 8245 = 343, which is 275 + 68. Two
 
 **The same ref also recovers the content.** `refs/pull/<n>/head` is fetchable, so an invisible pull request's commits can be fetched and compared against main even though no API call will return the pull request itself. That is how the recovery lane decides whether an invisible object represents work main is missing or a record main already has.
 
-**Attribution is separate from counting.** The refs say how many objects are hidden; they say nothing about which account wrote them, and only the creating account's token can read one back. For the objects created by `agono-instinct` the creating token is available. For the Dec 5-7 holes the creating account is not yet identified, so their titles and bodies cannot be recovered by any credential in hand.
+**Attribution is separate from counting, and it has now been answered.** The refs say how many objects are hidden; they say nothing about which account wrote them, and only the creating account's token can read one back. The probe on 2026-12-08 settled which account: four holes from Dec 7 - `#5873`, `#5905`, `#5970`, `#5986` - all answer `200` with their titles to the `agono-instinct` token, and the control `#8572`, known to be that account's own invisible object, answers `200` in the same call. So the invisible class is one account rather than several, and every number in it can be read back with the credential this lane already holds: one authenticated GET per object at 60 requests an hour, or their commits through `refs/pull/<n>/head` without spending API budget at all.
 
 ## How these were created, so recreation is mechanical
 
