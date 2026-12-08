@@ -213,7 +213,7 @@ export function SelfExplanationStudio({
               setActiveTab('derivation_workbench')
             }}
           >
-            <Brain className="me-1.5 h-4 w-4 text-ac-text" /> Derivation Workbench
+            <Brain className="me-1.5 h-4 w-4 text-ac-text" /> {t('s4m.selfexplanation.tab.workbench')}
           </Button>
 
           <Button
@@ -223,7 +223,7 @@ export function SelfExplanationStudio({
               setActiveTab('schema_inversion')
             }}
           >
-            <Zap className="me-1.5 h-4 w-4 text-status-warning-text" /> Boundary Inversion
+            <Zap className="me-1.5 h-4 w-4 text-status-warning-text" /> {t('s4m.selfexplanation.tab.boundary')}
           </Button>
 
           <Button
@@ -233,7 +233,7 @@ export function SelfExplanationStudio({
               setActiveTab('proof_chain')
             }}
           >
-            <Layers className="me-1.5 h-4 w-4 text-status-success-text" /> Proof Chain
+            <Layers className="me-1.5 h-4 w-4 text-status-success-text" /> {t('s4m.selfexplanation.tab.proof')}
           </Button>
 
           <Button
@@ -243,13 +243,13 @@ export function SelfExplanationStudio({
               setActiveTab('fsrs_deck')
             }}
           >
-            <Sparkles className="me-1.5 h-4 w-4 text-ac-text" /> FSRS Deck ({fsrsCards.length})
+            <Sparkles className="me-1.5 h-4 w-4 text-ac-text" /> {t('s4m.selfexplanation.tab.deck', { count: fsrsCards.length })}
           </Button>
         </div>
 
         {/* Problem Selector Dropdown */}
         <div className="flex flex-wrap items-center gap-2 max-w-full">
-          <span className="text-xs text-tertiary font-medium">Derivation:</span>
+          <span className="text-xs text-tertiary font-medium">{t('s4m.selfexplanation.derivation')}</span>
           <select
             className="rounded-lg border border-neutral-200/80 dark:border-(--hub-border)/80 bg-(--glass-bg) px-2.5 py-1 text-xs font-medium text-strong focus:outline-hidden focus:ring-1 focus:ring-(--ac-strong)"
             value={currentProblem.id}
@@ -323,8 +323,7 @@ export function SelfExplanationStudio({
               {/* Aleven & Koedinger (2002) Rule Naming Section */}
               <div className="space-y-2 pt-2 border-t border-neutral-200/40 dark:border-(--hub-border)/40">
                 <label className="text-xs font-semibold text-strong flex items-center gap-1.5">
-                  <Target className="h-3.5 w-3.5 text-ac-text" /> Name the Governing Principle or
-                  Invariant:
+                  <Target className="h-3.5 w-3.5 text-ac-text" /> {t('s4m.selfexplanation.namePrinciple')}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {availableRules.map((rule) => {
@@ -350,13 +349,13 @@ export function SelfExplanationStudio({
               {/* Free-Text Self-Explanation Input */}
               <div className="space-y-2 pt-2 border-t border-neutral-200/40 dark:border-(--hub-border)/40">
                 <label className="text-xs font-semibold text-strong flex items-center justify-between">
-                  <span>Generative Self-Explanation (Why is this step valid?):</span>
+                  <span>{t('s4m.selfexplanation.generative')}</span>
                   <span className="text-10 font-mono text-tertiary">{userText.length} chars</span>
                 </label>
                 <textarea
                   rows={4}
                   className="w-full rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-(--glass-bg) p-3 text-xs leading-relaxed text-strong placeholder:text-faint focus:border-(--ac-strong) focus:outline-hidden focus:ring-1 focus:ring-(--ac-strong)"
-                  placeholder="Explain the causal mechanics: Because [axiom/invariant], this guarantees that [sub-goal consequence]..."
+                  placeholder={t('s4m.selfexplanation.placeholder')}
                   value={userText}
                   onChange={(e) => setUserText(e.target.value)}
                 />
@@ -371,7 +370,7 @@ export function SelfExplanationStudio({
                     setSelectedRule(null)
                   }}
                 >
-                  <RotateCcw className="me-1.5 h-3.5 w-3.5" /> Clear
+                  <RotateCcw className="me-1.5 h-3.5 w-3.5" /> {t('s4m.selfexplanation.clear')}
                 </Button>
 
                 <Button
@@ -379,7 +378,7 @@ export function SelfExplanationStudio({
                   disabled={!userText.trim() || !selectedRule}
                   onClick={handleEvaluateAttempt}
                 >
-                  <Sparkles className="me-1.5 h-4 w-4" /> Evaluate Justification
+                  <Sparkles className="me-1.5 h-4 w-4" /> {t('s4m.selfexplanation.evaluate')}
                 </Button>
               </div>
             </Panel>
@@ -414,7 +413,7 @@ export function SelfExplanationStudio({
                 {/* Canonical Principle Comparison */}
                 <div className="space-y-1.5 pt-2 border-t border-neutral-200/40 dark:border-(--hub-border)/40">
                   <span className="text-10 font-bold uppercase text-tertiary tracking-wider">
-                    Canonical Expert Principle Grounding:
+                    {t('s4m.selfexplanation.canonicalGrounding')}
                   </span>
                   <div className="panel-inset p-3 text-xs text-body leading-relaxed">
                     <Markdown>{currentStep.canonicalPrincipleJustification}</Markdown>
@@ -424,7 +423,7 @@ export function SelfExplanationStudio({
                 {/* Sub-goal Purpose */}
                 <div className="space-y-1 pt-1">
                   <span className="text-10 font-bold uppercase text-tertiary tracking-wider">
-                    Mechanistic Sub-Goal (Catrambone 1998):
+                    {t('s4m.selfexplanation.subGoal')}
                   </span>
                   <p className="text-xs text-tertiary leading-relaxed">
                     {currentStep.goalOperatorPurpose}
@@ -435,7 +434,7 @@ export function SelfExplanationStudio({
                 {currentTelemetry.identifiedDeficiencies.length > 0 && (
                   <div className="space-y-1.5 pt-2 border-t border-neutral-200/30 dark:border-(--hub-border)/30">
                     <span className="text-10 font-bold uppercase text-status-warning-text dark:text-status-warning-text tracking-wider">
-                      Identified Reasoning Gaps:
+                      {t('s4m.selfexplanation.gaps')}
                     </span>
                     <div className="space-y-1">
                       {currentTelemetry.identifiedDeficiencies.map((d, i) => (
@@ -463,11 +462,9 @@ export function SelfExplanationStudio({
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-600/10 text-ac-text">
                   <BookOpen className="h-6 w-6" />
                 </div>
-                <h4 className="text-sm font-semibold text-strong">Self-Explanation Primer</h4>
-                <p className="text-xs text-tertiary max-w-xs">
-                  Select the governing rule and explain why this step holds. Merely rereading the
-                  formula creates an illusion of competence; articulating the underlying axiom
-                  builds durable schemas.
+                <h4 className="text-sm font-semibold text-strong">{t('s4m.selfexplanation.primer.title')}</h4>
+                \1
+                  {t('s4m.selfexplanation.primer.body')}
                 </p>
               </Panel>
             )}
@@ -475,7 +472,7 @@ export function SelfExplanationStudio({
             {/* Theorem Overview Panel */}
             <Panel className="p-4 space-y-2">
               <span className="text-10 font-bold uppercase text-tertiary tracking-wider">
-                Full Theorem Statement
+                {t('s4m.selfexplanation.theorem')}
               </span>
               <p className="text-xs text-body leading-relaxed font-medium">
                 {currentProblem.theoremStatement}
@@ -494,11 +491,10 @@ export function SelfExplanationStudio({
               <div className="flex items-center justify-between border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-3">
                 <div>
                   <h4 className="text-sm font-semibold text-strong">
-                    Alexander Renkl (2002) Schema Inversion Test
+                    {t('s4m.selfexplanation.renkl')}
                   </h4>
-                  <p className="text-xs text-tertiary">
-                    Test the boundary conditions: What breaks if the governing invariant is
-                    violated?
+                  \1
+                    {t('s4m.selfexplanation.boundaryTest')}
                   </p>
                 </div>
                 <Badge tone="warning">
@@ -509,7 +505,7 @@ export function SelfExplanationStudio({
               {/* Counterfactual Premise Box */}
               <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 space-y-2">
                 <span className="text-10 font-bold uppercase text-status-warning-text dark:text-status-warning-text tracking-wider">
-                  Counterfactual Mutation Premise:
+                  {t('s4m.selfexplanation.mutation')}
                 </span>
                 <p className="text-xs font-semibold text-strong leading-relaxed">
                   {currentStep.inversionChallenge.counterfactualPremise}
@@ -585,7 +581,7 @@ export function SelfExplanationStudio({
           <div className="lg:col-span-5 flex flex-col gap-4">
             <Panel className="p-4 space-y-3">
               <span className="text-10 font-bold uppercase text-tertiary tracking-wider">
-                Catastrophic Failure Consequence
+                {t('s4m.selfexplanation.failure')}
               </span>
               <p className="text-xs text-body leading-relaxed font-medium">
                 {currentStep.inversionChallenge.failureConsequence}
@@ -594,7 +590,7 @@ export function SelfExplanationStudio({
 
             <Panel className="p-4 space-y-3">
               <span className="text-10 font-bold uppercase text-tertiary tracking-wider">
-                Required Invariant
+                {t('s4m.selfexplanation.invariant')}
               </span>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-strong">
@@ -602,9 +598,8 @@ export function SelfExplanationStudio({
                 </span>
                 <Badge tone="cyan">{currentStep.ruleCategory.toUpperCase()}</Badge>
               </div>
-              <p className="text-11 text-tertiary">
-                Inversion testing forces recognition of necessary and sufficient conditions,
-                preventing shallow pattern matching.
+              \1
+                {t('s4m.selfexplanation.inversionNote')}
               </p>
             </Panel>
           </div>
@@ -618,10 +613,10 @@ export function SelfExplanationStudio({
             <div className="flex items-center justify-between border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-3">
               <div>
                 <h4 className="text-sm font-semibold text-strong">
-                  Derivation Chain: {currentProblem.title}
+                  {t('s4m.selfexplanation.chain', { title: currentProblem.title })}
                 </h4>
                 <p className="text-xs text-tertiary">
-                  Complete sequential progression from axioms to final theorem proof.
+                  {t('s4m.selfexplanation.chainNote')}
                 </p>
               </div>
               <Badge tone="cyan">{currentProblem.steps.length} Sequential Steps</Badge>
@@ -670,7 +665,7 @@ export function SelfExplanationStudio({
                           {telemetry.justificationDepthScore}/100 JDS
                         </Badge>
                       ) : (
-                        <Badge tone="neutral">Unverified</Badge>
+                        <Badge tone="neutral">{t('s4m.selfexplanation.unverified')}</Badge>
                       )}
                     </div>
 
@@ -694,24 +689,23 @@ export function SelfExplanationStudio({
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-4">
               <div>
                 <h4 className="text-sm font-semibold text-strong">
-                  FSRS Self-Explanation &amp; Schema Inversion Review Deck
+                  {t('s4m.selfexplanation.deck.title')}
                 </h4>
-                <p className="text-xs text-tertiary">
-                  Cards generated with initial stability scaled by the Chi Justification Depth
-                  Index.
+                \1
+                  {t('s4m.selfexplanation.deck.note')}
                 </p>
               </div>
 
               <div className="flex items-center gap-2">
                 <Button variant="ghost" onClick={handleCopyCards} disabled={fsrsCards.length === 0}>
-                  <Copy className="me-1.5 h-3.5 w-3.5" /> Copy JSON
+                  <Copy className="me-1.5 h-3.5 w-3.5" /> {t('s4m.selfexplanation.copyJson')}
                 </Button>
                 <Button
                   variant="primary"
                   onClick={handleExportDeck}
                   disabled={fsrsCards.length === 0}
                 >
-                  <Download className="me-1.5 h-3.5 w-3.5" /> Export to Review Engine
+                  <Download className="me-1.5 h-3.5 w-3.5" /> {t('s4m.selfexplanation.export')}
                 </Button>
               </div>
             </div>
@@ -728,10 +722,9 @@ export function SelfExplanationStudio({
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-100 dark:bg-(--hub-panel-2) text-tertiary">
                   <Brain className="h-6 w-6" />
                 </div>
-                <h5 className="text-sm font-semibold text-strong">No Explanation Cards Yet</h5>
-                <p className="text-xs text-tertiary max-w-sm">
-                  Complete derivation steps and self-explanations in the Derivation Workbench. Each
-                  evaluated step synthesizes both a Rule-Naming and a Boundary Inversion card!
+                <h5 className="text-sm font-semibold text-strong">{t('s4m.selfexplanation.empty.title')}</h5>
+                \1
+                  {t('s4m.selfexplanation.empty.body')}
                 </p>
                 <Button
                   variant="primary"
@@ -755,13 +748,15 @@ export function SelfExplanationStudio({
                       <div className="flex items-center justify-between border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-2">
                         <Badge tone="violet">{card.tags[0]?.replace('-', ' ').toUpperCase()}</Badge>
                         <span className="font-mono text-xs font-bold text-status-success-text dark:text-status-success-text">
-                          Initial S: {card.suggestedInitialStability}d
+                          {t('s4m.selfexplanation.card.initialS', {
+                            days: card.suggestedInitialStability,
+                          })}
                         </span>
                       </div>
 
                       <div className="space-y-1">
                         <div className="text-10 font-bold uppercase text-tertiary tracking-wider">
-                          Front Stimulus
+                          {t('s4m.selfexplanation.card.front')}
                         </div>
                         <div className="text-xs text-body font-medium">
                           <Markdown>{card.front}</Markdown>
@@ -770,7 +765,7 @@ export function SelfExplanationStudio({
 
                       <div className="space-y-1 pt-2 border-t border-neutral-200/30 dark:border-(--hub-border)/30">
                         <div className="text-10 font-bold uppercase text-tertiary tracking-wider">
-                          Back Explanation
+                          {t('s4m.selfexplanation.card.back')}
                         </div>
                         <div className="text-xs text-body">
                           <Markdown>{card.back}</Markdown>

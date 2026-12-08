@@ -73,14 +73,17 @@ function studioFiles(dir, out = []) {
 }
 
 function measure(file) {
-  const src = readFileSync(file, 'utf8')
+  const raw = readFileSync(file, 'utf8')
+  // Comments never render: a docblock arrow (`->`) followed later by a brace reads as an
+  // interpolation, and a commented-out element reads as copy. Measure the code only.
+  const src = raw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
   const calls = (src.match(/\bt\(/g) ?? []).length
   const strings =
     count(TEXT_NODE, src) +
     count(FRAGMENT, src) +
     count(INTERPOLATED, src) +
     count(COPY_ATTRIBUTE, src)
-  return { file: relative(ROOT, file), lines: src.split('\n').length, calls, strings }
+  return { file: relative(ROOT, file), lines: raw.split('\n').length, calls, strings }
 }
 
 function table() {

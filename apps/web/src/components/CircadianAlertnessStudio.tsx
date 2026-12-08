@@ -217,7 +217,9 @@ export function CircadianAlertnessStudio({
                 <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500" />
               </span>
               <span className="text-xs font-semibold tracking-wide uppercase text-indigo-400">
-                Live Circadian Tracking{currentHour !== null ? ` · ${currentHour}:00` : ''}
+                {t('s4m.circadian.liveTracking', {
+                  suffix: currentHour !== null ? ` · ${currentHour}:00` : '',
+                })}
               </span>
             </div>
             <h3 className="text-lg font-bold text-strong flex items-center gap-2">
@@ -234,8 +236,10 @@ export function CircadianAlertnessStudio({
                 <Moon className="h-5 w-5 text-indigo-400" />
               )}
               {currentStatusPoint?.zone === 'sleep' && <Moon className="h-5 w-5 text-blue-400" />}
-              Current State: {currentStatusPoint?.zone.toUpperCase()} Focus (
-              {currentStatusPoint?.alertness}% Alertness)
+              {t('s4m.circadian.currentState', {
+                zone: currentStatusPoint?.zone.toUpperCase(),
+                alertness: currentStatusPoint?.alertness,
+              })}
             </h3>
             <p className="text-xs text-secondary max-w-xl">
               {currentStatusPoint?.recommendedActivity}
@@ -254,7 +258,7 @@ export function CircadianAlertnessStudio({
                 }
               >
                 <Sparkles className="h-4 w-4 me-1.5" />
-                Sync with Study Planner
+                {t('s4m.circadian.planner')}
               </Button>
             )}
           </div>
@@ -266,7 +270,7 @@ export function CircadianAlertnessStudio({
         title={
           <div className="flex items-center gap-2">
             <Sun className="h-4 w-4 text-status-warning-text" />
-            <span>Chronotype Profile & Sleep Architecture</span>
+            <span>{t('s4m.circadian.chronotype.title')}</span>
           </div>
         }
       >
@@ -282,14 +286,13 @@ export function CircadianAlertnessStudio({
               }`}
             >
               <div className="flex items-center justify-between mb-1">
-                <span className="text-sm font-bold flex items-center gap-1.5">🌅 Morning Lark</span>
+                <span className="text-sm font-bold flex items-center gap-1.5">{t('s4m.circadian.chronotype.lark')}</span>
                 {chronotype === 'morning_lark' && (
                   <CheckCircle2 className="h-4 w-4 text-status-warning-text" />
                 )}
               </div>
               <p className="text-xs opacity-80">
-                Early cortisol rise. Peak analytical clarity 08:00–12:00. Evening wind-down by
-                21:30.
+                {t('s4m.circadian.chronotype.larkBody')}
               </p>
             </button>
 
@@ -304,14 +307,14 @@ export function CircadianAlertnessStudio({
             >
               <div className="flex items-center justify-between mb-1">
                 <span className="text-sm font-bold flex items-center gap-1.5">
-                  🕊️ Intermediate (Third Bird)
+                  {t('s4m.circadian.chronotype.intermediate')}
                 </span>
                 {chronotype === 'intermediate' && (
                   <CheckCircle2 className="h-4 w-4 text-indigo-400" />
                 )}
               </div>
               <p className="text-xs opacity-80">
-                Standard circadian phase. Peak focus 10:00–13:30. Post-lunch dip ~14:00–16:00.
+                {t('s4m.circadian.chronotype.intermediateBody')}
               </p>
             </button>
 
@@ -325,11 +328,11 @@ export function CircadianAlertnessStudio({
               }`}
             >
               <div className="flex items-center justify-between mb-1">
-                <span className="text-sm font-bold flex items-center gap-1.5">🦉 Night Owl</span>
+                <span className="text-sm font-bold flex items-center gap-1.5">{t('s4m.circadian.chronotype.owl')}</span>
                 {chronotype === 'night_owl' && <CheckCircle2 className="h-4 w-4 text-indigo-400" />}
               </div>
               <p className="text-xs opacity-80">
-                Delayed phase. Slower morning start; maximum working memory & flow 16:30–22:00.
+                {t('s4m.circadian.chronotype.owlBody')}
               </p>
             </button>
           </div>
@@ -338,7 +341,7 @@ export function CircadianAlertnessStudio({
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-semibold text-secondary flex items-center gap-1">
-                  <Sun className="h-3.5 w-3.5 text-status-warning-text" /> Typical Wake Hour
+                  <Sun className="h-3.5 w-3.5 text-status-warning-text" /> {t('s4m.circadian.wakeHour')}
                 </label>
                 <span className="text-xs font-mono font-bold text-status-warning-text">
                   {wakeHour}:00
@@ -358,7 +361,7 @@ export function CircadianAlertnessStudio({
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-semibold text-secondary flex items-center gap-1">
-                  <Moon className="h-3.5 w-3.5 text-indigo-400" /> Target Bedtime
+                  <Moon className="h-3.5 w-3.5 text-indigo-400" /> {t('s4m.circadian.bedtime')}
                 </label>
                 <span className="text-xs font-mono font-bold text-indigo-400">
                   {bedtimeHour}:00
@@ -457,20 +460,19 @@ export function CircadianAlertnessStudio({
               {/* Legend */}
               <div className="flex flex-wrap items-center gap-4 text-xs text-faint pt-1">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-amber-400" /> Working Memory Peak
+                  <span className="h-2.5 w-2.5 rounded-sm bg-amber-400" /> {t('s4m.circadian.legend.memory')}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400" /> Optimal Flow
+                  <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400" /> {t('s4m.circadian.legend.flow')}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-rose-400" /> Post-Lunch Dip
+                  <span className="h-2.5 w-2.5 rounded-sm bg-rose-400" /> {t('s4m.circadian.legend.dip')}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-indigo-400" /> Wind-Down / Journaling
+                  <span className="h-2.5 w-2.5 rounded-sm bg-indigo-400" /> {t('s4m.circadian.legend.windDown')}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-indigo-900/60" /> Nocturnal Replay
-                  (SWS)
+                  <span className="h-2.5 w-2.5 rounded-sm bg-indigo-900/60" /> {t('s4m.circadian.legend.replay')}
                 </span>
               </div>
             </div>
@@ -481,7 +483,7 @@ export function CircadianAlertnessStudio({
             <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3.5 space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-status-warning-text flex items-center gap-1">
-                  <Zap className="h-3.5 w-3.5 text-status-warning-text" /> Deep Focus
+                  <Zap className="h-3.5 w-3.5 text-status-warning-text" /> {t('s4m.circadian.window.deepFocus')}
                 </span>
                 <Badge tone="warning">
                   {circadianResult.windows.workingMemoryPeak.startHour}:00–
@@ -496,7 +498,7 @@ export function CircadianAlertnessStudio({
             <div className="rounded-xl border border-rose-500/20 bg-rose-500/5 p-3.5 space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-danger-text flex items-center gap-1">
-                  <Coffee className="h-3.5 w-3.5 text-danger-text" /> Circadian Dip
+                  <Coffee className="h-3.5 w-3.5 text-danger-text" /> {t('s4m.circadian.window.dip')}
                 </span>
                 <Badge tone="danger">
                   {circadianResult.windows.postLunchDip.startHour}:00–
@@ -511,7 +513,7 @@ export function CircadianAlertnessStudio({
             <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-3.5 space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-indigo-300 flex items-center gap-1">
-                  <Brain className="h-3.5 w-3.5 text-indigo-400" /> Creative Incubation
+                  <Brain className="h-3.5 w-3.5 text-indigo-400" /> {t('s4m.circadian.window.creative')}
                 </span>
                 <Badge tone="violet">
                   {circadianResult.windows.creativeIncubation.startHour}:00–
@@ -526,7 +528,7 @@ export function CircadianAlertnessStudio({
             <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-3.5 space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-indigo-300 flex items-center gap-1">
-                  <Moon className="h-3.5 w-3.5 text-indigo-400" /> Slow-Wave Sleep
+                  <Moon className="h-3.5 w-3.5 text-indigo-400" /> {t('s4m.circadian.window.sws')}
                 </span>
                 <Badge tone="neutral">
                   {circadianResult.windows.nocturnalConsolidation.startHour}:00–
@@ -546,7 +548,7 @@ export function CircadianAlertnessStudio({
         title={
           <div className="flex items-center gap-2">
             <Coffee className="h-4 w-4 text-status-warning-text" />
-            <span>Caffeine Clearance & Sleep Architecture Simulator</span>
+            <span>{t('s4m.circadian.caffeine.title')}</span>
           </div>
         }
       >
@@ -556,7 +558,7 @@ export function CircadianAlertnessStudio({
             <div className="lg:col-span-2 space-y-3">
               <div className="panel-inset flex flex-wrap items-center justify-between gap-2 p-3">
                 <div>
-                  <span className="text-xs text-faint">Bedtime Remaining Caffeine:</span>
+                  <span className="text-xs text-faint">{t('s4m.circadian.caffeine.remaining')}</span>
                   <div className="flex items-center gap-2 mt-0.5">
                     <span className="text-xl font-bold font-mono text-strong">
                       {caffeineResult.bedtimeRemainingMg} mg
@@ -570,13 +572,20 @@ export function CircadianAlertnessStudio({
                             : 'danger'
                       }
                     >
-                      {caffeineResult.sleepDisruptionRisk.toUpperCase()} DISRUPTION
+                      {t('s4m.circadian.caffeine.risk', {
+                        risk:
+                          caffeineResult.sleepDisruptionRisk === 'minimal'
+                            ? t('s4m.circadian.caffeine.riskMinimal')
+                            : caffeineResult.sleepDisruptionRisk === 'moderate'
+                              ? t('s4m.circadian.caffeine.riskModerate')
+                              : t('s4m.circadian.caffeine.riskHigh'),
+                      })}
                     </Badge>
                   </div>
                 </div>
 
                 <div className="text-end">
-                  <span className="text-xs text-faint">Recommended Cutoff:</span>
+                  <span className="text-xs text-faint">{t('s4m.circadian.caffeine.cutoff')}</span>
                   <div className="text-lg font-bold font-mono text-status-warning-text">
                     {caffeineResult.recommendedCutoffHour}:00
                   </div>
@@ -604,7 +613,7 @@ export function CircadianAlertnessStudio({
               {/* Logged Doses List */}
               <div className="space-y-2">
                 <span className="text-xs font-semibold text-secondary">
-                  Logged Caffeine Doses Today:
+                  {t('s4m.circadian.caffeine.logged')}
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {doses.map((dose, idx) => (
@@ -614,19 +623,19 @@ export function CircadianAlertnessStudio({
                     >
                       <Coffee className="h-3 w-3 text-status-warning-text" />
                       <span className="font-mono font-semibold">{dose.mg}mg</span>
-                      <span className="text-tertiary">at {dose.hour}:00</span>
+                      <span className="text-tertiary">{t('s4m.circadian.caffeine.at', { hour: dose.hour })}</span>
                       <button
                         type="button"
                         onClick={() => removeDose(idx)}
                         className="text-tertiary hover:text-danger-text ms-1 font-bold"
-                        title="Remove dose"
+                        title={t('s4m.circadian.caffeine.remove')}
                       >
                         ×
                       </button>
                     </div>
                   ))}
                   {doses.length === 0 && (
-                    <span className="text-xs text-tertiary italic">No caffeine logged today</span>
+                    <span className="text-xs text-tertiary italic">{t('s4m.circadian.caffeine.empty')}</span>
                   )}
                 </div>
               </div>
@@ -637,7 +646,7 @@ export function CircadianAlertnessStudio({
               {/* neutral-200 is an on-dark step: on this card's light background it measured
                   1.07:1, which is text that is there and cannot be seen. */}
               <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
-                Log Quick Caffeine Dose:
+                {t('s4m.circadian.caffeine.logDose')}
               </span>
 
               <div className="grid grid-cols-2 gap-1.5">
@@ -660,7 +669,7 @@ export function CircadianAlertnessStudio({
                 <div className="flex gap-2">
                   <div className="flex-1">
                     <label htmlFor={customDoseMgId} className="text-10 text-faint block mb-1">
-                      Custom mg
+                      {t('s4m.circadian.caffeine.customMg')}
                     </label>
                     <input
                       id={customDoseMgId}
@@ -674,7 +683,7 @@ export function CircadianAlertnessStudio({
                   </div>
                   <div className="flex-1">
                     <label htmlFor={customDoseHourId} className="text-10 text-faint block mb-1">
-                      Hour (0-23)
+                      {t('s4m.circadian.caffeine.customHour')}
                     </label>
                     <input
                       id={customDoseHourId}
@@ -688,7 +697,7 @@ export function CircadianAlertnessStudio({
                   </div>
                 </div>
                 <Button className="w-full text-xs" onClick={() => addDose(newDoseMg, newDoseHour)}>
-                  Add Custom Dose
+                  {t('s4m.circadian.caffeine.addDose')}
                 </Button>
               </div>
             </div>
@@ -701,15 +710,13 @@ export function CircadianAlertnessStudio({
         title={
           <div className="flex items-center gap-2">
             <Headphones className="h-4 w-4 text-indigo-400" />
-            <span>Procedural Binaural Entrainment Audio Player</span>
+            <span>{t('s4m.circadian.binaural.title')}</span>
           </div>
         }
       >
         <div className="space-y-4">
           <p className="text-xs text-secondary">
-            Synthesizes stereophonic pure sine carriers directly into headphones to elicit
-            frequency-following responses in the auditory cortex (Herrmann 2001). Requires stereo
-            headphones.
+            {t('s4m.circadian.binaural.body')}
           </p>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -724,15 +731,14 @@ export function CircadianAlertnessStudio({
             >
               <div className="flex items-center justify-between mb-1">
                 <span className="text-sm font-bold flex items-center gap-1.5">
-                  ⚡ 40Hz Gamma Focus
+                  {t('s4m.circadian.binaural.gamma')}
                 </span>
                 {binauralMode === 'gamma_40hz' && isPlayingAudio && (
                   <span className="h-2 w-2 rounded-full bg-amber-400 animate-ping" />
                 )}
               </div>
               <p className="text-xs opacity-80">
-                Left 200Hz, Right 240Hz. Enhances active memory binding, arithmetic, and problem
-                solving.
+                {t('s4m.circadian.binaural.gammaBody')}
               </p>
             </button>
 
@@ -747,15 +753,14 @@ export function CircadianAlertnessStudio({
             >
               <div className="flex items-center justify-between mb-1">
                 <span className="text-sm font-bold flex items-center gap-1.5">
-                  🌊 10Hz Alpha Flow
+                  {t('s4m.circadian.binaural.alpha')}
                 </span>
                 {binauralMode === 'alpha_10hz' && isPlayingAudio && (
                   <span className="h-2 w-2 rounded-full bg-indigo-400 animate-ping" />
                 )}
               </div>
               <p className="text-xs opacity-80">
-                Left 210Hz, Right 220Hz. Facilitates relaxed attentional focus, reading, and
-                flashcard review.
+                {t('s4m.circadian.binaural.alphaBody')}
               </p>
             </button>
 
@@ -770,15 +775,14 @@ export function CircadianAlertnessStudio({
             >
               <div className="flex items-center justify-between mb-1">
                 <span className="text-sm font-bold flex items-center gap-1.5">
-                  🌙 2.5Hz Delta Wind-Down
+                  {t('s4m.circadian.binaural.delta')}
                 </span>
                 {binauralMode === 'delta_2hz' && isPlayingAudio && (
                   <span className="h-2 w-2 rounded-full bg-indigo-400 animate-ping" />
                 )}
               </div>
               <p className="text-xs opacity-80">
-                Left 100Hz, Right 102.5Hz. Elicits slow-wave sleep synchronization and nocturnal
-                wind-down.
+                {t('s4m.circadian.binaural.deltaBody')}
               </p>
             </button>
           </div>
@@ -790,16 +794,16 @@ export function CircadianAlertnessStudio({
                     session is one click back. */}
                 <Button variant="secondary" onClick={stopAudio}>
                   <VolumeX className="h-4 w-4 me-1.5" />
-                  Stop Entrainment
+                  {t('s4m.circadian.binaural.stop')}
                 </Button>
                 <span className="text-xs text-faint">
-                  Carrier active: <strong className="text-strong">{binauralMode}</strong>
+                  {t('s4m.circadian.binaural.carrier', { mode: binauralMode })}
                 </span>
               </div>
 
               <div className="flex items-center gap-2">
                 <label htmlFor={binauralVolumeId} className="sr-only">
-                  Binaural audio volume
+                  {t('s4m.circadian.binaural.volume')}
                 </label>
                 <Volume2 className="h-4 w-4 text-faint" />
                 <input
