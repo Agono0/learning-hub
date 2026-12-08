@@ -125,4 +125,21 @@ describe('plural messages (FMT-004, FMT-007)', () => {
       'select pass has no other case',
     ])
   })
+
+  it('accepts a comma between plural cases, and still refuses a case without a block', () => {
+    const spaced = '{n, plural, zero {none} one {one} other {# items}}'
+    const commaed = '{n, plural, =0 {none}, one {one}, other {# items}}'
+    expect(validateMessage('en', spaced)).toEqual([])
+    expect(validateMessage('en', commaed)).toEqual([])
+    expect(formatMessage(commaed, { n: 0 }, 'en')).toBe('none')
+    expect(formatMessage(commaed, { n: 4 }, 'en')).toBe('4 items')
+    const arabic =
+      '{n, plural, zero {لا عناصر}, one {عنصر واحد}, two {عنصران}, few {# عناصر}, many {# عنصرًا}, other {# عنصر}}'
+    expect(validateMessage('ar', arabic)).toEqual([])
+    // The comma is accepted; a case that is not a block is still refused, which is the half of this
+    // that matters - a parser that accepts everything is worse than one that rejects too much.
+    expect(validateMessage('en', '{n, plural, one {one} other}')).toEqual([
+      'plural case without a block',
+    ])
+  })
 })
