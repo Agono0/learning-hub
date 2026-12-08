@@ -12,6 +12,7 @@ registerLaneCatalogs({
   "s4-s50": {
     "physiology.log.arousalValue": "(arousal {value}/10)",
     "physiology.log.arousalZone": "Yerkes-Dodson zone",
+    "physiology.log.caffeineAdvice": "Last caffeine by {cutoff}, which leaves the eight-hour buffer before your {bedtime} bedtime (half-life about five to six hours).",
     "physiology.log.caffeineCutoff": "caffeine cutoff (0-23h) · stored only",
     "physiology.log.card.caffeine": "Caffeine cutoff",
     "physiology.log.card.exercise": "Exercise timing (van Dongen 2016)",
