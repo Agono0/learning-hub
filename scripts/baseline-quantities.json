@@ -78,6 +78,18 @@
       "measured": "2026-12-07",
       "compared": "per-entry"
     },
+    "scripts/api-flows-unreadable-baseline.json": {
+      "quantity": "URL constructions the API-flow guard cannot read, so it never checks them against a route",
+      "unit": "constructions",
+      "shape": "number",
+      "path": "unreadable",
+      "count": 106,
+      "measuredBy": "scripts/check-api-flows.mjs",
+      "command": "node scripts/check-api-flows.mjs",
+      "measured": "2026-12-08",
+      "compared": "aggregate",
+      "note": "The guard fails when the top-level count grows; byFile says where the unreadable calls are, so a lane can see its own share. Regenerate with --write-baseline when the number goes down, or when the pull request says why it went up."
+    },
     "scripts/aria-label-baseline.json": {
       "quantity": "elements with no accessible name",
       "unit": "elements",
@@ -281,7 +293,7 @@
       "quantity": "catalog keys whose plural forms break a CLDR rule",
       "unit": "keys",
       "shape": "map",
-      "count": 164,
+      "count": 163,
       "measuredBy": "scripts/check-plural-forms.mjs",
       "command": "npx tsx scripts/check-plural-forms.mjs",
       "measured": "2026-12-08",
@@ -630,11 +642,11 @@
       "note": "A pair not listed here fails the gate, so a new error cannot hide behind the known ones. Regenerate deliberately, never to make a run green."
     },
     "scripts/plural-unclassified-baseline.json": {
-      "quantity": "unclassified plural placeholders the plural gate still carries",
+      "quantity": "counts the plural noun rule cannot see, read the way the rule reads the value: a word after the placeholder in the same clause",
       "unit": "values",
       "shape": "number",
       "path": "count",
-      "count": 1296,
+      "count": 465,
       "measuredBy": "scripts/check-plural-forms.mjs",
       "command": "node scripts/check-plural-forms.mjs",
       "measured": "2026-12-08",
