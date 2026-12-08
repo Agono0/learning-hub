@@ -57,7 +57,7 @@ function mountCard() {
 function noPairing() {
   stub.get.mockImplementation(async (path: string) => {
     if (path === '/api/focus/pairings') return { ok: true, pairing: null }
-    return { ok: true, members: [{ id: 'member-2', name: 'Sam' }] }
+    return { ok: true, members: [{ actorId: 'actor-2', name: 'Sam' }] }
   })
 }
 
@@ -89,11 +89,11 @@ describe('the pairing card', () => {
     mountCard()
     const picker = (await screen.findByRole('combobox')) as HTMLSelectElement
     await waitFor(() => expect(screen.getByText('Sam')).toBeTruthy())
-    fireEvent.change(picker, { target: { value: 'member-2' } })
+    fireEvent.change(picker, { target: { value: 'actor-2' } })
     fireEvent.click(screen.getByRole('button', { name: 'focPhone.pair.invite' }))
     await waitFor(() =>
       expect(stub.send).toHaveBeenCalledWith('/api/focus/pairings', 'POST', {
-        invitedMemberId: 'member-2',
+        invitedActorId: 'actor-2',
       }),
     )
   })

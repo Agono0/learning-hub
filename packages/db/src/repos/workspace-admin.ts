@@ -552,6 +552,41 @@ export function listWorkspacesForAdmin(
 }
 
 /**
+ * The people a pairing can name: one row per person, keyed by the actor id a pairing stores.
+ *
+ * `listMembers` drops `actorId` on purpose - it is a server-side link, not list content - so the
+ * admin list cannot answer this. And a pairing is between **people**, not seats: an account holding
+ * two seats in one workspace is one person here, which is why this dedupes by actor rather than
+ * returning a row per seat. A seat with no actor id is a seat nobody can act as, so it is not a
+ * person a pairing can reach.
+ */
+export function pairingRoster(
+  workspaceId: string,
+  opts: { db?: LearningHubDB } = {},
+): { actorId: string; displayName: string }[] {
+  const db = opts.db ?? getDb()
+  const rows = db
+    .select({ actorId: workspaceMembers.actorId, displayName: workspaceMembers.displayName })
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.state, 'active'),
+        liveMemberRow(),
+      ),
+    )
+    .all()
+  const byActor = new Map<string, string>()
+  for (const row of rows) {
+    if (row.actorId === null) continue
+    if (!byActor.has(row.actorId)) byActor.set(row.actorId, row.displayName)
+  }
+  return [...byActor.entries()]
+    .map(([actorId, displayName]) => ({ actorId, displayName }))
+    .sort((a, b) => a.displayName.localeCompare(b.displayName))
+}
+
+/**
  * MXP-001's sweep: end the live sessions of every member whose end date has arrived.
  *
  * The gate already refuses a lapsed member on their next request, so this is not what makes the

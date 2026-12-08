@@ -47,7 +47,8 @@ interface PairingResponse {
 }
 
 interface RosterMember {
-  id: string
+  /** The person, by the actor id a pairing stores - one entry per person, not per seat. */
+  actorId: string
   name: string
 }
 
@@ -64,7 +65,7 @@ export function StudyWithSomeone() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
-  const [invitedMemberId, setInvitedMemberId] = useState('')
+  const [invitedActorId, setInvitedActorId] = useState('')
   const [confirmedLocally, setConfirmedLocally] = useState(false)
   const [startsAtMs, setStartsAtMs] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -97,10 +98,10 @@ export function StudyWithSomeone() {
 
   const invite = useMutation({
     mutationFn: () =>
-      apiSend<{ ok: boolean }>('/api/focus/pairings', 'POST', { invitedMemberId }),
+      apiSend<{ ok: boolean }>('/api/focus/pairings', 'POST', { invitedActorId }),
     onSuccess: () => {
       setError(null)
-      setInvitedMemberId('')
+      setInvitedActorId('')
       refresh()
     },
     onError: (err) => {
@@ -219,21 +220,21 @@ export function StudyWithSomeone() {
           className="flex flex-wrap items-end gap-2"
           onSubmit={(event) => {
             event.preventDefault()
-            if (invitedMemberId === '') return
+            if (invitedActorId === '') return
             invite.mutate()
           }}
         >
           <label className="flex min-w-40 flex-1 flex-col gap-1">
             <span className="text-tertiary">{t('focPhone.pair.pick')}</span>
             <select
-              value={invitedMemberId}
-              onChange={(event) => setInvitedMemberId(event.target.value)}
+              value={invitedActorId}
+              onChange={(event) => setInvitedActorId(event.target.value)}
               className="rounded-md border border-neutral-200 bg-black/30 px-2 py-1.5 text-xs text-strong dark:border-white/10"
               aria-label={t('focPhone.pair.pick')}
             >
               <option value="">{t('focPhone.pair.pick')}</option>
               {(roster.data?.members ?? []).map((member) => (
-                <option key={member.id} value={member.id}>
+                <option key={member.actorId} value={member.actorId}>
                   {member.name}
                 </option>
               ))}
@@ -241,7 +242,7 @@ export function StudyWithSomeone() {
           </label>
           <button
             type="submit"
-            disabled={invite.isPending || invitedMemberId === ''}
+            disabled={invite.isPending || invitedActorId === ''}
             className="inline-flex items-center gap-1.5 rounded-md bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
           >
             {t('focPhone.pair.invite')}

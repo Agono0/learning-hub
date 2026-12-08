@@ -1084,6 +1084,9 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
             locale={locale}
             legacyRunning={running}
             enginePhase={timer.state.phase}
+            // F22: a claimed move continues on this device's own clock, positioned where the other
+            // device stopped. No server row: the record for this session is written when it ends.
+            onResumeMoved={(input) => timer.startAt(input)}
             onTask={setTask}
             hideTaskField
             onRequestLegacyStart={(draft) =>
