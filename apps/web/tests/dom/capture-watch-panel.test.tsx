@@ -129,7 +129,11 @@ describe('a watch that outlives the visit', () => {
     // A paused watch still has to be resumable and removable, not just quiet.
     expect(screen.getByRole('button', { name: /Resume the watch/i })).toBeTruthy()
 
+    // WFD-006: the danger control asks first, and the question says what it affects. The confirm
+    // carries its own label, so the two buttons are never the same words for different acts.
     fireEvent.click(screen.getByRole('button', { name: /Remove the watch/i }))
+    expect(await screen.findByText(/Remove this watch\?/i)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /^Remove it$/i }))
     await waitFor(() => expect(window.localStorage.getItem(WATCH_STORAGE_KEY)).toBeNull())
   })
 
