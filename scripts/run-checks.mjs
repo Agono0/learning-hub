@@ -108,6 +108,11 @@ export const MEMBERS = [
   // a report - scripts/i18n-coverage.mjs exits 1 on a malformed manifest, a missing key in a
   // complete locale, an empty value, a stale key or a placeholder set that differs from English.
   'check:i18n-parity',
+  // #8086: the parser above runs on main only, because this whole list does. The plural ratchet
+  // that a pull request does run reads the values that select on a count, so a select with no
+  // `other` or an Arabic plural with no `zero` was invisible on the merge path. Same parser, same
+  // rules, asked here as its own step so main answers it too.
+  'check:catalog-parse',
   // #6243: parity compares key SETS across locales, so a key bound twice inside one file is
   // present once in the set and invisible to it. This step asks the within-file question.
   'check:i18n-duplicate-keys',

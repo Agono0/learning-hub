@@ -230,6 +230,22 @@ jobs:
           set -e
           node "$GITHUB_WORKSPACE/scripts/pr-checks/plural-summary.cjs"
 
+      # The parser's own question, asked before the merge (#8086). `check:i18n-parity` applies the
+      # same rules to every key, but it is a member of check:members, which this workflow does not
+      # run; the plural ratchet above reads the values that select on a count, so a block it does not
+      # select on is invisible to it. Absolute rather than against the merge base: a key that does not
+      # parse is unreadable in both locales wherever it came from, and the line it prints names it.
+      - name: Every catalog key parses
+        if: needs.changes.outputs.workflows_only != 'true'
+        run: |
+          set -euo pipefail
+          set +e
+          ./node_modules/.bin/tsx scripts/check-catalog-parse.mjs > /tmp/catalog.out 2>&1
+          echo $? > /tmp/catalog.exit
+          set -e
+          cat /tmp/catalog.out
+          { echo "### Catalog parse"; echo ""; sed 's/^/    /' /tmp/catalog.out; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Render manifest for the pages this PR changed
         if: needs.changes.outputs.workflows_only != 'true'
         run: |
@@ -298,9 +314,9 @@ jobs:
           # always in the list. The four suite checks are skipped there.
           names="stale-deletions"
           if [ "$SUITES_SKIPPED" = "true" ]; then
-            echo "This PR changes only workflow files: no route bytes, plural form, render manifest or package type can move, so those four checks did not run. The workflow files themselves are checked by the workflow-shape job. The stale-deletion check did run."
+            echo "This PR changes only workflow files: no route bytes, plural form, catalog parse, render manifest or package type can move, so those five checks did not run. The workflow files themselves are checked by the workflow-shape job. The stale-deletion check did run."
           else
-            names="route-bytes plural render identity $names"
+            names="route-bytes plural catalog render identity $names"
           fi
           fail=0
           for name in $names; do
