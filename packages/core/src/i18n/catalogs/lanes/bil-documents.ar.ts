@@ -33,7 +33,7 @@ export const ar: Record<string, string> = {
   'billing.usage.state.over': 'تجاوز الحد',
   'billing.usage.state.unreadable': 'الحد غير مقروء',
   'billing.usage.automation.unreadable':
-    '{used} تشغيلًا مسجلًا. تعذّرت قراءة حد التشغيل في الخطة، لذا تُحتجز التشغيلات ولا يُوقف أي شيء.',
+    '{used, plural, zero {صفر تشغيلات مسجلة} one {تشغيل واحد مسجل} two {تشغيلين مسجلين} few {# تشغيلات مسجلة} many {# تشغيلًا مسجلًا} other {# تشغيل مسجل}}. تعذّرت قراءة حد التشغيل في الخطة، لذا تُحتجز التشغيلات ولا يُوقف أي شيء.',
   'billing.usage.automation.dropped':
     'تم احتجاز {count, plural, zero {لا تشغيلات} one {تشغيل واحد} two {تشغيلان} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} هذا الشهر لأن حد التشغيل قد بلغ.',
   'billing.usage.automation.enabled':

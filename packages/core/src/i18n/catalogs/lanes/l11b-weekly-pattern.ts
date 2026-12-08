@@ -34,6 +34,8 @@ export const en: Record<string, string> = {
     'The pattern was not saved. Deck options are saved separately and were not changed by this.',
   'lwd.refused': 'Keep at least one day normal or lighter, so there is a day to study on.',
   'l11b.consolidation.chronotype.aria': 'Chronotype',
+  'l11b.consolidation.chronotype.label': 'Chronotype (owl {min} … lark {max})',
   'l11b.consolidation.sleepDebt.aria': 'Sleep debt hours',
+  'l11b.consolidation.sleepDebt.label': 'Sleep debt (hours, {min}–{max})',
   'l11b.consolidation.maxDb.aria': 'Maximum acoustic dBa',
 }
