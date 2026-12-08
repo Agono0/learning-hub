@@ -31,4 +31,12 @@ export const en: Record<string, string> = {
   'a16.watch.action.remove': 'Remove the watch',
   'a16.watch.remove.keeps':
     'Removing the watch stops the scanning and keeps everything it already imported.',
+  // The two failure states a person actually reaches, each with the sentence that says what the
+  // state means for their files. The headline above each stays the module's own wording.
+  'a16.watch.failure.permissionRevokedDetail':
+    'Nothing has been read since access lapsed. Allow it again and the watch picks up where it stopped, without importing anything twice.',
+  'a16.watch.failure.folderMissingDetail':
+    'If the folder was moved or renamed, choose it where it is now. If it was deleted, remove the watch. What it already imported stays in your library.',
+  // A lapsed grant is one press on the handle already held, not a trip back through the picker.
+  'a16.watch.action.allowAgain': 'Allow access again',
 }

@@ -16,4 +16,9 @@ export const ar: Record<string, string> = {
   'a16.watch.action.remove': 'إزالة المراقبة',
   'a16.watch.remove.keeps':
     'إزالة المراقبة توقف الفحص وتحتفظ بكل ما سبق استيراده.',
+  'a16.watch.failure.permissionRevokedDetail':
+    'لم يُقرأ شيء منذ انتهاء الصلاحية. اسمح بالوصول مرة أخرى ليكمل الفحص من حيث توقف، دون استيراد أي ملف مرتين.',
+  'a16.watch.failure.folderMissingDetail':
+    'إن نُقل المجلد أو أُعيدت تسميته فاختره حيث هو الآن، وإن حُذف فأزل المراقبة. وما سبق استيراده يبقى في مكتبتك.',
+  'a16.watch.action.allowAgain': 'اسمح بالوصول مرة أخرى',
 }

@@ -116,6 +116,26 @@ const ACTION_KEY: Record<ReturnType<typeof failureLine>['action'], string> = {
   pause: 'a16.watch.action.pause',
 }
 
+/**
+ * The two states a person actually reaches get a second sentence: what the state means for their
+ * files and what the press next to it will do. The other two are one line because there is nothing
+ * more to say about them - a drive that is not mounted is a drive that is not mounted.
+ */
+const FAILURE_DETAIL_KEY: Partial<Record<FailureKind, string>> = {
+  permission_revoked: 'a16.watch.failure.permissionRevokedDetail',
+  folder_missing: 'a16.watch.failure.folderMissingDetail',
+}
+
+/**
+ * A lapsed grant is not the same act as picking a folder again: the panel asks the browser for the
+ * handle it already holds before it offers the picker, so the button says that rather than the
+ * module's more general "choose the folder again".
+ */
+function actionLabelKey(kind: FailureKind): string {
+  if (kind === 'permission_revoked') return 'a16.watch.action.allowAgain'
+  return ACTION_KEY[failureLine(kind).action]
+}
+
 function extensionOf(path: string): string {
   const name = path.split('/').pop() ?? path
   return name.includes('.') ? (name.split('.').pop() ?? '').toLowerCase() : ''
@@ -493,6 +513,9 @@ export function WatchedFolderPanel() {
       {failure !== null && (
         <Callout tone="danger">
           <p>{t(FAILURE_KEY[failure])}</p>
+          {FAILURE_DETAIL_KEY[failure] !== undefined && (
+            <p className="mt-1 text-sm opacity-80">{t(FAILURE_DETAIL_KEY[failure] as string)}</p>
+          )}
           <div className="mt-2">
             <Button
               variant="secondary"
@@ -501,7 +524,7 @@ export function WatchedFolderPanel() {
                 else void pick()
               }}
             >
-              {t(ACTION_KEY[failureLine(failure).action])}
+              {t(actionLabelKey(failure))}
             </Button>
           </div>
         </Callout>
