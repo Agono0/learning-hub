@@ -68,6 +68,10 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     'PUBLIC_BY_DESIGN: a respondent begins a timed attempt on a published form, sent by whoever holds the form link and before they have any session; the publicId is the only credential. The handler reads nothing but that form, records one attempt row (only the hash of the attempt token is stored) and returns the token, deadline and time disclosure, never form content or other respondents data. It answers the same 404 for a draft or unknown form, 400 for an untimed form and 409 for a closed one.',
   'api/f/[publicId]/upload':
     'PUBLIC_BY_DESIGN: an upload attached to a published form submission, by whoever holds the form link',
+  'api/f/[publicId]/draft':
+    "PUBLIC_BY_DESIGN: a respondent saves their answers on a published form, sent by whoever holds the form link and before any session exists; the publicId is the only credential. The handler reads nothing but that form, refuses a timed form (a draft that outlives its clock is a way around the clock) and a form that is not accepting responses, stores one draft row bound to that form with only the sha256 hash of the token, and answers the token once. The answers are never readable from the publicId, and a token that belongs to another form is refused rather than rewritten.",
+  'api/forms/draft':
+    'PUBLIC_BY_DESIGN: a respondent resumes the draft they saved on a published form; the token is the credential - random, stored only as a sha256 hash, bound to the form it saved for, and expired by the retention the write applies. It travels in the body, never in the path, so it reaches no access log or referrer header, and the answer is that form id, those answers and the expiry, never another form and never anything about the workspace.',
   'api/forms/submission/[token]':
     'PUBLIC_BY_DESIGN: the confirmation token is the credential - issued once, stored hashed, and it is the only thing a submitter holds',
   'api/forms/submission/[token]/deletion-request':
@@ -139,8 +143,6 @@ export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
     "own data: theme, haptics and the collapsed sidebar groups of the caller, named by the verified actor rather than by the request, so a member session is admitted (allowMember) and no capability is asked for. An API key is refused (403 session_required) rather than admitted on identity alone: with no capability named, nothing else would bound it, and a key minted for a page scope must not write a person's preferences",
   'api/admin/health':
     'admin-only: the workspace health summary reads meters, retention, webhook deliveries and the last backup across the workspace, so it requires a session and the members.read capability for that workspace',
-  'api/forms/draft':
-    "session-only: resuming a saved draft takes a token that holds a draft id and asks for no capability, so the route requires a session and nothing else; the handler calls requireSessionOnly before it reads the body, which refuses a caller with no principal (401) and an API key (403 session_required), and the token still reads only the draft it was issued for",
   'api/admin/agreements':
     'admin-only: reading the accepted agreement version names who accepted it, so the read requires members.read; accepting one writes the workspace setting, so it requires settings.workspace for that workspace',
   'api/admin/limit-warnings':
