@@ -9,6 +9,7 @@ import { searchAnnotations } from '@learning-hub/core/annotations/search'
 import { listAnnotations } from '@learning-hub/db/repos/annotations'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '@/server/handlers/reading/_workspace'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -18,10 +19,16 @@ const params = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const parsed = params.safeParse(Object.fromEntries(new URL(req.url).searchParams))
   if (!parsed.success) throw new ApiError(400, parsed.error.issues[0]?.message ?? 'invalid query')
+  // Search reads the caller's own highlights (#6433): a highlight's workspace is its source's, so a
+  // query cannot match text from another workspace.
   return Response.json({
-    hits: searchAnnotations(listAnnotations(), parsed.data.q, parsed.data.limit),
+    hits: searchAnnotations(
+      listAnnotations({ workspaceId: sourcesWorkspace(principal) }),
+      parsed.data.q,
+      parsed.data.limit,
+    ),
   })
 })

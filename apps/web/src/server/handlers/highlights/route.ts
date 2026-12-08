@@ -7,14 +7,18 @@ import { countAnnotations, filterAnnotations } from '@learning-hub/core/annotati
 import { listAnnotations } from '@learning-hub/db/repos/annotations'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '@/server/handlers/reading/_workspace'
 import { filterFromUrl } from './query'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const filter = filterFromUrl(new URL(req.url))
-  const all = listAnnotations()
+  // The list is the caller's highlights (#6433): a highlight's workspace is its source's, so the
+  // read is scoped the way the reading family scopes its own, and a workspace's list no longer
+  // carries every other workspace's rows in its counts.
+  const all = listAnnotations({ workspaceId: sourcesWorkspace(principal) })
   return Response.json({
     highlights: filterAnnotations(all, filter),
     counts: countAnnotations(all, filter),
