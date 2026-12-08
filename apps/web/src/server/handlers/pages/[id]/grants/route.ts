@@ -88,7 +88,6 @@ function grantView(pageId: string, nowMs: number) {
 }
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req, 'sharing.invite')
   readQuery(req, querySchema)
@@ -99,7 +98,6 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req, 'sharing.invite')
   const input = await readJson(req, bodySchema)
@@ -153,7 +151,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req, 'sharing.invite')
   const input = await readJson(req, patchSchema)
@@ -207,7 +205,6 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req, 'sharing.invite')
   const query = readQuery(req, querySchema)
