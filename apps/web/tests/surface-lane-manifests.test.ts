@@ -162,6 +162,13 @@ for (const file of manifests) {
   })
 }
 
+/**
+ * Names the tree carries: file names and every identifier that appears in a scanned file. The reason
+ * check below reads them; nothing else does.
+ */
+const treeNames = new Set<string>()
+const treeFiles = new Set<string>()
+
 for (const file of scanned) {
   const surface = surfaces.get(owner(file) ?? '')
   if (!surface) continue
@@ -170,6 +177,8 @@ for (const file of scanned) {
   // A docstring that shows the shape of a key is not a call (#6037); a lane named in a comment is
   // still a lane the surface mentions, so only the call scan reads the stripped text.
   const code = codeWithoutComments(text)
+  treeFiles.add(file.split(sep).pop() ?? '')
+  for (const name of code.matchAll(/[A-Za-z_][A-Za-z0-9_]{2,}/g)) treeNames.add(name[0])
   for (const pattern of CALLS) {
     for (const match of code.matchAll(pattern)) {
       surface.called.set(match[1], [...(surface.called.get(match[1]) ?? []), where])
@@ -183,6 +192,34 @@ for (const file of scanned) {
       }
     }
   }
+}
+
+for (const file of manifests) {
+  treeFiles.add(file.split(sep).pop() ?? '')
+  for (const name of readFileSync(file, 'utf8').matchAll(/[A-Za-z_][A-Za-z0-9_]{2,}/g)) {
+    treeNames.add(name[0])
+  }
+}
+
+/**
+ * Does this reason name anything the tree carries: a file by name, a path that exists, or an
+ * identifier that appears in a file the scan already read. Loose on purpose - it is here to catch a
+ * reason that names nothing at all ("kept pending owner review"), not to judge whether the thing it
+ * names is the reason. A row that passes still needs a reader.
+ */
+function namesSomething(reason: string): boolean {
+  for (const match of reason.matchAll(/([A-Za-z0-9_][A-Za-z0-9_-]*\.(?:tsx?|mjs|cjs|json))/g)) {
+    if (treeFiles.has(match[1])) return true
+  }
+  for (const match of reason.matchAll(/\b((?:src|app|scripts|packages)\/[A-Za-z0-9_./-]+)/g)) {
+    if (existsSync(join(WEB, match[1])) || existsSync(join(WEB, '..', '..', match[1]))) return true
+  }
+  const IDENTIFIER = /`([A-Za-z_][A-Za-z0-9_]*)`|\b([A-Z][A-Za-z0-9_]{3,}|[a-z][A-Za-z0-9_]*[A-Z][A-Za-z0-9_]*)\b/g
+  for (const match of reason.matchAll(IDENTIFIER)) {
+    const name = match[1] ?? match[2]
+    if (treeNames.has(name)) return true
+  }
+  return false
 }
 
 describe('the surface lane manifests', () => {
@@ -363,21 +400,19 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
 const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
   'src/components/tasks': {
     'u1-duration-units':
-      'TaskSummaryTable and humanMs call formatDurationMs from lib/interval-label; the key calls belong to lib-lanes but task rendering needs these units before first paint.',
+      'TaskSummaryTable and TaskIndicators call formatIntervalParts from src/lib/interval-label, whose unit map picks unit.duration.* from the unit on the interval at runtime; the key calls belong to lib-lanes but task rendering needs these units before first paint.',
   },
   'src/components/forms': {
     's4-s50':
-      'registered by forms-lane-catalogs.ts (f8e569e0); no s4-s50 key is painted by a file under src/components/forms - the lane is painted by PrimingHistoryPanel and its neighbours in src/components - so the derivation has nothing to see here. Whether the registration belongs on this surface at all is a separate question, not a manifest one.',
+      'registered by forms-lane-catalogs.ts (f8e569e0); no s4-s50 key is painted by a file under src/components/forms - the lane is painted by PrimingHistoryPanel and its neighbours in src/components - so the derivation has nothing to see here. What would settle it: a render path from src/components/forms into PrimingHistoryPanel, or moving the registration to the surface the panel lives on. Until one of those exists this row holds the question, not an answer.',
   },
   'src/components/billing': {
     'l5-security-vault':
-      'registered by billing-lane-catalogs.ts; no l5 key is visible to the derivation under this surface',
+      'registered by billing-lane-catalogs.ts; no l5 key is visible to the derivation under this surface. The billing lane owns this row and is deleting it with the registration (#7630), so nothing here should touch it.',
   },
   'app/review': {
     'u1-duration-units':
       'the interval badge is built by formatIntervalParts (src/lib/interval-label), which picks unit.duration.* at runtime from the unit on the interval, so this surface holds no literal key the derivation can see (#3222)',
-    'm1-state-messages':
-      'registered by review-lane-catalogs.ts; no m1 key is visible to the derivation under this surface, which is why the registration is named here (#4073)',
   },
   'app/practice': {
     'u1-duration-units':
@@ -389,49 +424,33 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
   },
   app: {
     'wiring-S6-AE':
-      'the render sweep found its keys raw on /srl; several are camelCase and invisible to the derivation',
+      'its keys are l9.ratings.*, qry.scrollToMatch.*, srl.save.*, stale.age.* and vaultkeys.atrest.* - every segment is lowercase, so the earlier camelCase reading was wrong. The lane is painted by components under src/components that the shell renders (TutorSessionsPanel carries it), and no file in app/ paints one, which is why the derivation cannot name it here.',
   },
   'app/print': {
     'l11b-print':
-      'the print sheets are lazy components (src/components/print) that register nothing themselves; this module is the route graph that carries their lane',
-  },
-  'app/reading': {
-    'l6-reading-literals':
-      'l6x.* keys are camelCase (l6x.page.addSource and friends) and invisible to the derivation; the reading library calls them through its idle translator',
+      'the print sheets are lazy components (src/components/print; PrintDeckSheet.tsx and PrintSheetSwitch.tsx paint the lane) that register nothing themselves; this module is the route graph that carries their lane',
   },
   'app/settings': {
     'l15-security-settings':
-      'settings renders SecurityPolicyPanel (src/components/SecurityPolicyPanel.tsx), which paints the l15 security.policy.* keys; no l15 key is visible to the derivation under this surface',
+      'settings/security/page.tsx renders SecurityPolicyPanel (src/components/SecurityPolicyPanel.tsx), which paints the l15 security.policy.* keys; no l15 key is visible to the derivation under this surface',
     'a15-settings-a11y':
-      'painted by a panel settings renders from another directory, the same shape as l15 above: the registration is real and no key of the lane is derivable under app/settings',
+      'settings/page.tsx imports Toggle from the kit, and src/ui/Toggle.tsx paints ui.toggle.on/off as t(toggleStateKey(checked)), so this surface holds no literal key of the lane',
     'a16-capture-scan':
-      'painted by a panel settings renders from another directory, the same shape as l15 above: the registration is real and no key of the lane is derivable under app/settings',
-    'c4-focus-scene':
-      'painted by a panel settings renders from another directory, the same shape as l15 above: the registration is real and no key of the lane is derivable under app/settings',
-    's6am-surgery-prefs':
-      'painted by PageSurgeryPanel and BlockEditor under src/components/pages, which this route renders',
+      'settings/capture/page.tsx renders CaptureSettingsPanel (src/components/capture/CaptureSettingsPanel.tsx), which paints the capture.scan.* keys; no a16 key is visible to the derivation under this surface',
   },
   'app/workspace-admin': {
     'l7-forms-export':
-      'no key is visibly called under app/workspace-admin; kept pending owner review rather than risk a runtime-built key',
+      'page.tsx renders WorkspaceAdminConsole (src/components/workspace-admin), whose panels paint the l7 keys - DangerZonePanel, MembersPanel, DomainPanel, PlanLimitsPanel and OwnershipPanel all call them; no l7 key is visible to the derivation under this surface',
   },
   'src/components': {
     's4-ar-leftovers':
-      'no file under src/components calls a key in this lane, so the derivation cannot name it; the lane is named by app/shell-lanes.ts, and this module carries the registration so a component rendered through the shell does not paint its keys raw; kept pending owner review rather than drop a registration a shell-rendered component may rely on',
+      'no file under src/components calls a key in this lane, so the derivation cannot name it; the lane is named by app/shell-lanes.ts, and this module carries the registration so a component rendered through the shell does not paint its keys raw. What would settle it: a component the shell renders that paints an s4-ar key. There is none today, so the registration is the only thing keeping the lane in the shell graph.',
     't2-plan-sharing':
-      'registered by shared-lane-catalogs.ts from the #4073 union; no t2-plan-sharing key is visible to the derivation under this surface',
-  },
-  'src/components/capture': {
-    'a16-capture-clipper':
-      'the only mentions under this surface are template ids compared for equality in CaptureClipStudio.tsx, not a paint; kept pending owner review rather than risk a runtime-built key',
+      'its keys are planShare.*, painted by src/components/share/PlanSharePanel.tsx, which has its own manifest; this module carries the registration from the #4073 union so a component rendered through the shell does not paint the lane raw',
   },
   'src/components/focus': {
-    'c4c-focus-wiring':
-      'its keys reach the translator through the map in SessionOverlays.tsx ("start-break": "c4c.end.startBreakMinutes"), never a t() call the scan can see',
-    'foc-room':
-      'no file under this surface mentions its key; the call site is app/focus/page.tsx (tShared("focRoom.open")), and that route renders the focus components of this surface',
     'a15-settings-a11y':
-      'ui.toggle.on/off are built at runtime as t(toggleStateKey(checked)) in src/ui/Toggle.tsx, documented in the catalogs file',
+      'ui.toggle.on/off are built at runtime as t(toggleStateKey(checked)) in src/ui/Toggle.tsx, which SessionStartSummary.tsx renders; no literal key of this lane exists under this surface',
     's4-english-leftovers':
       'registered by focus-lane-catalogs.ts; the failure sentence comes from lib/localized-failure through LocalizedLoadFailure (SessionReportPanel), so no file under focus names the key and the derivation cannot see it (#6161)',
   },
@@ -442,8 +461,6 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
   'src/components/reading': {
     'l18-ocr-text-layer':
       'read.ocr.* keys are built at runtime by kindLabelKey/bandLabelKey (DocTextSearch, which also registers the lane itself)',
-    's5-rv5x-importer':
-      's5-rv5x-importer.contents.sectionCount fails the scan key shape (hyphenated first segment); ReaderBook renders it',
   },
   'src/ui': {
     'a15-settings-a11y':
@@ -561,6 +578,31 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
         stale,
         'a CATALOGS_EXTRAS entry for a lane the catalogs file no longer registers',
       ).toEqual([])
+    })
+
+    it('carries no exception the manifest has overtaken', () => {
+      // An exception exists for a registration the derivation cannot see. Once the derivation sees
+      // the lane, the manifest names it and the row stops describing anything: the next reader takes
+      // a dead row for a live exemption, which is how a table of reasons turns into a table of noise.
+      const overtaken = Object.keys(allowed).filter((lane) => lane !== '*' && manifest.has(lane))
+      expect(overtaken, 'a CATALOGS_EXTRAS row for a lane the manifest now names').toEqual([])
+    })
+
+    it('carries no literal-only lane the manifest has overtaken', () => {
+      // `literalOnlyLanes` is a one-way ratchet, and the same rule applies to it: a suppression for a
+      // lane the manifest names is inert, and an inert ratchet entry misreports what is still owed.
+      const overtaken = (literalOnlyLanes[dirRel] ?? []).filter((lane) => manifest.has(lane))
+      expect(overtaken, 'a literalOnlyLanes row for a lane the manifest now names').toEqual([])
+    })
+
+    it('names a mechanism that exists in the tree', () => {
+      // A proxy, not a proof. It fails a reason that names no file and no symbol the tree carries -
+      // "kept pending owner review", "the same shape as l15 above" - and it cannot tell whether the
+      // named mechanism is the real reason, or the only one. A row that passes still needs a reader.
+      const silent = Object.entries(allowed)
+        .filter(([lane, reason]) => lane !== '*' && !namesSomething(reason))
+        .map(([lane]) => lane)
+      expect(silent, 'a CATALOGS_EXTRAS row whose reason names nothing in the tree').toEqual([])
     })
   })
 }
