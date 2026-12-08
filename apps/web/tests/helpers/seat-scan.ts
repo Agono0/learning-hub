@@ -90,8 +90,30 @@ const READS_REQUEST_WORKSPACE = [
   /\b(?:query|body|parsed|input)\.workspaceId\b/,
 ]
 
+/**
+ * A parsed request bound to a name and read through it: `const q = readQuery(req, schema)` and then
+ * `q.workspaceId`.
+ *
+ * Without this the joined test has a hole exactly where the old one had a false positive:
+ * `access/links` DELETE reads `const q = readQuery(req, querySchema)` and acts on `q.workspaceId`,
+ * and `workspaces/invites` GET does the same, so a pattern that only knows `query.workspaceId`
+ * would stop flagging both. A narrowing that trades a false positive for a false negative is not a
+ * fix, so the alias is read from the binding rather than guessed from the name.
+ */
+function requestWorkspaceAliases(block: string): string[] {
+  const names = new Set<string>()
+  for (const m of block.matchAll(/const\s+(\w+)\s*=\s*(?:await\s+)?read(?:Query|Json)\(/g)) {
+    names.add(m[1] as string)
+  }
+  return [...names]
+}
+
 /** True when the handler takes a workspace id from the request rather than using its own. */
-const readsRequestWorkspace = (block: string) => READS_REQUEST_WORKSPACE.some((re) => re.test(block))
+const readsRequestWorkspace = (block: string) =>
+  READS_REQUEST_WORKSPACE.some((re) => re.test(block)) ||
+  requestWorkspaceAliases(block).some((name) =>
+    new RegExp(`\\b${name}\\.workspaceId\\b`).test(block),
+  )
 
 export interface Violation {
   file: string
@@ -118,7 +140,7 @@ export interface ScannedViolation extends Violation {
  * workspace label outlived the member row that made it a seat. Eight deck rows are this shape and
  * they stay reported: accepting it here would delete the only record of that gap.
  */
-export const PIN_ONLY = /requireDeckInWorkspace\(\s*[^,]+,\s*principal\.workspaceId\s*\)/
+export const PIN_ONLY = /(?:requireDeckInWorkspace|deckExists)\(\s*[^,]+,\s*\w+\.workspaceId\s*\)/
 
 /** Local functions in the same file whose body holds a seat check. */
 function guardedHelpers(src: string): string[] {
