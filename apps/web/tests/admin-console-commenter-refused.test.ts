@@ -27,9 +27,14 @@ let importRoute: typeof import('@/server/handlers/admin/members/import/route')
 
 const CSV = 'email,role\nnew.person@example.com,editor\n'
 
-function headersFor(actorId?: string): Record<string, string> {
+function headersFor(workspaceId: string, actorId?: string): Record<string, string> {
   if (!actorId) return ownerHeaders()
-  const session = createVerifiedSession({ actorId, kind: 'browser', deviceLabel: 'test' })
+  const session = createVerifiedSession({
+    actorId,
+    kind: 'browser',
+    deviceLabel: 'test',
+    workspaceId,
+  })
   return { cookie: `lh_session=${encodeURIComponent(session.token)}` }
 }
 
@@ -37,7 +42,7 @@ const post = (workspaceId: string, actorId?: string) =>
   importRoute.POST(
     new Request('http://localhost/api/admin/members/import', {
       method: 'POST',
-      headers: { ...headersFor(actorId), 'content-type': 'application/json' },
+      headers: { ...headersFor(workspaceId, actorId), 'content-type': 'application/json' },
       body: JSON.stringify({ workspaceId, csv: CSV }),
     }),
   )

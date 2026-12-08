@@ -43,8 +43,13 @@ beforeAll(async () => {
 })
 
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
-const asEditor = (): Record<string, string> => {
-  const session = createVerifiedSession({ actorId: EDITOR, kind: 'browser', deviceLabel: 'test' })
+const asEditor = (workspaceId: string): Record<string, string> => {
+  const session = createVerifiedSession({
+    actorId: EDITOR,
+    kind: 'browser',
+    deviceLabel: 'test',
+    workspaceId,
+  })
   return { cookie: `lh_session=${encodeURIComponent(session.token)}` }
 }
 const req = (path: string, method: string, headers: Record<string, string>, body?: unknown) =>
@@ -92,8 +97,8 @@ const appendOps = async (r: { scope: string }, pageId: string, as: Record<string
 
 it('collab/ops: a member reads and appends on a page their access reaches', async () => {
   const r = await room('Ops open')
-  expect((await readOps(r, r.open.id, asEditor())).status).toBe(200)
-  expect((await appendOps(r, r.open.id, asEditor())).status).toBe(201)
+  expect((await readOps(r, r.open.id, asEditor(r.workspaceId))).status).toBe(200)
+  expect((await appendOps(r, r.open.id, asEditor(r.workspaceId))).status).toBe(201)
 })
 
 it('collab/ops: a page a deny row hides answers 404 to the read, and nothing leaks (5722)', async () => {
@@ -107,14 +112,14 @@ it('collab/ops: a page a deny row hides answers 404 to the read, and nothing lea
     }),
   )
   expect(seeded.status).toBe(201)
-  const res = await readOps(r, r.hidden.id, asEditor())
+  const res = await readOps(r, r.hidden.id, asEditor(r.workspaceId))
   expect(res.status).toBe(404)
   expect(JSON.stringify(await res.json())).not.toContain('"ops"')
 })
 
 it('collab/ops: a page a deny row hides answers 404 to an append, and stores nothing (5722)', async () => {
   const r = await room('Ops write')
-  const res = await appendOps(r, r.hidden.id, asEditor())
+  const res = await appendOps(r, r.hidden.id, asEditor(r.workspaceId))
   expect(res.status).toBe(404)
   const log = await (await readOps(r, r.hidden.id, owner())).json()
   expect(log.ops).toHaveLength(0)
@@ -123,8 +128,8 @@ it('collab/ops: a page a deny row hides answers 404 to an append, and stores not
 it('collab/ops: a page the member can read and not edit answers 403, not 404 (5722)', async () => {
   const r = await room('Ops read only')
   setPageGrant({ pageId: r.open.id, principalId: EDITOR, level: 'view' })
-  expect((await readOps(r, r.open.id, asEditor())).status).toBe(200)
-  const res = await appendOps(r, r.open.id, asEditor())
+  expect((await readOps(r, r.open.id, asEditor(r.workspaceId))).status).toBe(200)
+  const res = await appendOps(r, r.open.id, asEditor(r.workspaceId))
   expect(res.status).toBe(403)
   expect((await res.json()).code).toBe('page_read_only')
 })
@@ -140,12 +145,12 @@ it('collab/presence: a hidden page answers 404 to heartbeat, read and close, and
         state: 'viewing',
       }),
     )
-  expect((await beat(r.open.id, asEditor())).status).toBe(200)
-  expect((await beat(r.hidden.id, asEditor())).status).toBe(404)
+  expect((await beat(r.open.id, asEditor(r.workspaceId))).status).toBe(200)
+  expect((await beat(r.hidden.id, asEditor(r.workspaceId))).status).toBe(404)
   expect(
     (
       await H.presence.GET(
-        req(`collab/presence?${r.scope}&pageId=${r.hidden.id}`, 'GET', asEditor()),
+        req(`collab/presence?${r.scope}&pageId=${r.hidden.id}`, 'GET', asEditor(r.workspaceId)),
       )
     ).status,
   ).toBe(404)
@@ -155,7 +160,7 @@ it('collab/presence: a hidden page answers 404 to heartbeat, read and close, and
         req(
           `collab/presence?${r.scope}&pageId=${r.hidden.id}&deviceId=d1&tabId=t1`,
           'DELETE',
-          asEditor(),
+          asEditor(r.workspaceId),
         ),
       )
     ).status,
@@ -201,7 +206,7 @@ it('syntheses: the list leaves out a pair with a page a deny row hides, titles i
   expect(offers((await rowsOf(r, owner())).rows, r.a.id, r.b.id)).toBe(true)
   // Deny the member Alpha: the pair (Alpha, Beta) is not theirs to see.
   setPageGrant({ pageId: r.a.id, principalId: EDITOR, level: 'view', effect: 'deny' })
-  const body = await rowsOf(r, asEditor())
+  const body = await rowsOf(r, asEditor(r.workspaceId))
   expect(offers(body.rows, r.a.id, r.b.id)).toBe(false)
   expect(JSON.stringify(body)).not.toContain(r.a.id)
 })
@@ -210,7 +215,7 @@ it('syntheses: accept and dismiss answer 404 for a page the member cannot reach,
   const r = await pair('Syn write')
   setPageGrant({ pageId: r.a.id, principalId: EDITOR, level: 'view', effect: 'deny' })
   const post = (body: Record<string, unknown>) =>
-    H.syntheses.POST(req(`pages/graph/syntheses?${r.scope}`, 'POST', asEditor(), body))
+    H.syntheses.POST(req(`pages/graph/syntheses?${r.scope}`, 'POST', asEditor(r.workspaceId), body))
   const text = async (id: string) =>
     (await (await H.detail.GET(req(`pages/${id}?${r.scope}`, 'GET', owner()), ctx(id))).json())
       .markdown as string
@@ -228,7 +233,7 @@ it('templates: save-from-page answers 404 for a hidden page, saves nothing, and 
   const r = await room('Save from page')
   const save = (pageId: string) =>
     H.templates.POST(
-      req(`templates?${r.scope}`, 'POST', asEditor(), {
+      req(`templates?${r.scope}`, 'POST', asEditor(r.workspaceId), {
         action: 'save-from-page',
         pageId,
         title: `From ${pageId}`,

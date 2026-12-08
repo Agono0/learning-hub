@@ -13,8 +13,13 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'appr-api-')), 'ap
 
 const MEMBER = 'actor-reviewer-1'
 /** A session for a member, the way the app issues one: a real row and a real token. */
-function memberHeaders(actorId = MEMBER): Record<string, string> {
-  const session = createVerifiedSession({ actorId, kind: 'browser', deviceLabel: 'test' })
+function memberHeaders(workspaceId: string | null, actorId = MEMBER): Record<string, string> {
+  const session = createVerifiedSession({
+    actorId,
+    kind: 'browser',
+    deviceLabel: 'test',
+    workspaceId,
+  })
   return {
     cookie: `lh_session=${encodeURIComponent(session.token)}`,
     host: 'localhost',
@@ -169,7 +174,7 @@ describe('/api/reviews/rules and /api/reviews/approvals', () => {
         `reviews/approvals?${scope}`,
         'POST',
         { pageId: page.id, decision: 'approved' },
-        memberHeaders(),
+        memberHeaders(workspaceOf(scope)),
       ),
     )
     expect(res.status).toBe(201)
@@ -180,7 +185,12 @@ describe('/api/reviews/rules and /api/reviews/approvals', () => {
     expect(body.status).toMatchObject({ satisfied: true, blocksPublish: false })
     const read = await (
       await H.approvals.GET(
-        req(`reviews/approvals?${scope}&pageId=${page.id}`, 'GET', undefined, memberHeaders()),
+        req(
+          `reviews/approvals?${scope}&pageId=${page.id}`,
+          'GET',
+          undefined,
+          memberHeaders(workspaceOf(scope)),
+        ),
       )
     ).json()
     expect(read.me).toBe(MEMBER)
@@ -199,8 +209,9 @@ describe('/api/reviews/rules and /api/reviews/approvals', () => {
           headers,
         ),
       )
-    expect((await post(memberHeaders())).status).toBe(403)
-    expect([403, 404]).toContain((await post(memberHeaders('actor-outsider'))).status)
+    expect((await post(memberHeaders(workspaceOf(scope)))).status).toBe(403)
+    const outsider = memberHeaders(null, 'actor-outsider')
+    expect([403, 404]).toContain((await post(outsider)).status)
   })
 
   it('keeps setting the rule with the owner', async () => {
@@ -211,7 +222,7 @@ describe('/api/reviews/rules and /api/reviews/approvals', () => {
         `reviews/rules?${scope}`,
         'POST',
         { pageId: page.id, requiredApprovals: 1, reviewerIds: [MEMBER], selfApproval: true },
-        memberHeaders(),
+        memberHeaders(workspaceOf(scope)),
       ),
     )
     expect(res.status).toBeGreaterThanOrEqual(401)

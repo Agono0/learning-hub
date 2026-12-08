@@ -48,8 +48,13 @@ const req = (path: string, method = 'GET', body?: unknown, headers: Record<strin
   })
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 
-function memberHeaders(actorId: string): Record<string, string> {
-  const session = createVerifiedSession({ actorId, kind: 'browser', deviceLabel: 'test' })
+function memberHeaders(actorId: string, workspaceId: string): Record<string, string> {
+  const session = createVerifiedSession({
+    actorId,
+    kind: 'browser',
+    deviceLabel: 'test',
+    workspaceId,
+  })
   return { cookie: `lh_session=${encodeURIComponent(session.token)}` }
 }
 
@@ -110,7 +115,7 @@ const writeBlocks = (workspaceId: string, pageId: string, headers: Record<string
 it('stores a member comment under the member, not the local user', async () => {
   const { workspaceId, pageId } = await workspaceWithPage()
   addPageWorkspaceMember({ workspaceId, principalId: COMMENTER, role: 'commenter' })
-  const res = await comment(workspaceId, pageId, memberHeaders(COMMENTER))
+  const res = await comment(workspaceId, pageId, memberHeaders(COMMENTER, workspaceId))
   expect(res.status).toBe(201)
   const { comment: stored } = await res.json()
   expect(stored.authorId).toBe(COMMENTER)
@@ -128,14 +133,14 @@ it('still stores the owner comment under the owner, not the constant', async () 
 it('refuses a viewer the comment', async () => {
   const { workspaceId, pageId } = await workspaceWithPage()
   addPageWorkspaceMember({ workspaceId, principalId: VIEWER, role: 'viewer' })
-  const res = await comment(workspaceId, pageId, memberHeaders(VIEWER))
+  const res = await comment(workspaceId, pageId, memberHeaders(VIEWER, workspaceId))
   expect(res.status).toBe(404)
 })
 
 it('records a member block edit in the page audit log under the member', async () => {
   const { workspaceId, pageId } = await workspaceWithPage()
   addPageWorkspaceMember({ workspaceId, principalId: EDITOR, role: 'editor' })
-  const res = await writeBlocks(workspaceId, pageId, memberHeaders(EDITOR))
+  const res = await writeBlocks(workspaceId, pageId, memberHeaders(EDITOR, workspaceId))
   expect(res.status).toBe(200)
   const newest = listPageAudit(pageId, {}, getDb())[0]
   expect(newest?.actorId).toBe(EDITOR)
@@ -145,7 +150,7 @@ it('records a member block edit in the page audit log under the member', async (
 it('refuses a viewer the block edit and leaves no audit row', async () => {
   const { workspaceId, pageId } = await workspaceWithPage()
   addPageWorkspaceMember({ workspaceId, principalId: VIEWER, role: 'viewer' })
-  const res = await writeBlocks(workspaceId, pageId, memberHeaders(VIEWER))
+  const res = await writeBlocks(workspaceId, pageId, memberHeaders(VIEWER, workspaceId))
   expect(res.status).toBe(404)
   expect(listPageAudit(pageId, {}, getDb())).toHaveLength(0)
 })
@@ -153,7 +158,7 @@ it('refuses a viewer the block edit and leaves no audit row', async () => {
 it('lets an author delete their own comment and says so in the audit', async () => {
   const { workspaceId, pageId } = await workspaceWithPage()
   addPageWorkspaceMember({ workspaceId, principalId: COMMENTER, role: 'commenter' })
-  const headers = memberHeaders(COMMENTER)
+  const headers = memberHeaders(COMMENTER, workspaceId)
   const created = await (await comment(workspaceId, pageId, headers)).json()
   const res = await deleteComment(workspaceId, pageId, created.comment.id, headers)
   expect(res.status).toBe(200)
@@ -166,12 +171,14 @@ it("lets a page admin delete someone else's comment as moderation, and says so",
   const { workspaceId, pageId } = await workspaceWithPage()
   addPageWorkspaceMember({ workspaceId, principalId: COMMENTER, role: 'commenter' })
   addPageWorkspaceMember({ workspaceId, principalId: 'actor-admin-1', role: 'admin' })
-  const created = await (await comment(workspaceId, pageId, memberHeaders(COMMENTER))).json()
+  const created = await (
+    await comment(workspaceId, pageId, memberHeaders(COMMENTER, workspaceId))
+  ).json()
   const res = await deleteComment(
     workspaceId,
     pageId,
     created.comment.id,
-    memberHeaders('actor-admin-1'),
+    memberHeaders('actor-admin-1', workspaceId),
   )
   expect(res.status).toBe(200)
   const newest = listPageAudit(pageId, {}, getDb())[0]
@@ -183,12 +190,14 @@ it("refuses a commenter deleting someone else's comment", async () => {
   const { workspaceId, pageId } = await workspaceWithPage()
   addPageWorkspaceMember({ workspaceId, principalId: COMMENTER, role: 'commenter' })
   addPageWorkspaceMember({ workspaceId, principalId: 'actor-other-1', role: 'commenter' })
-  const created = await (await comment(workspaceId, pageId, memberHeaders(COMMENTER))).json()
+  const created = await (
+    await comment(workspaceId, pageId, memberHeaders(COMMENTER, workspaceId))
+  ).json()
   const res = await deleteComment(
     workspaceId,
     pageId,
     created.comment.id,
-    memberHeaders('actor-other-1'),
+    memberHeaders('actor-other-1', workspaceId),
   )
   expect(res.status).toBe(403)
 })
@@ -208,7 +217,9 @@ it("refuses a commenter hiding someone else's comment", async () => {
   const { workspaceId, pageId } = await workspaceWithPage()
   addPageWorkspaceMember({ workspaceId, principalId: COMMENTER, role: 'commenter' })
   addPageWorkspaceMember({ workspaceId, principalId: 'actor-other-2', role: 'commenter' })
-  const created = await (await comment(workspaceId, pageId, memberHeaders(COMMENTER))).json()
+  const created = await (
+    await comment(workspaceId, pageId, memberHeaders(COMMENTER, workspaceId))
+  ).json()
   const res = await hide(workspaceId, created.comment.id, memberHeaders('actor-other-2'))
   expect(res.status).toBe(403)
 })
@@ -217,7 +228,9 @@ it('lets a page admin hide, and records the admin as hiddenBy', async () => {
   const { workspaceId, pageId } = await workspaceWithPage()
   addPageWorkspaceMember({ workspaceId, principalId: COMMENTER, role: 'commenter' })
   addPageWorkspaceMember({ workspaceId, principalId: 'actor-admin-2', role: 'admin' })
-  const created = await (await comment(workspaceId, pageId, memberHeaders(COMMENTER))).json()
+  const created = await (
+    await comment(workspaceId, pageId, memberHeaders(COMMENTER, workspaceId))
+  ).json()
   const res = await hide(workspaceId, created.comment.id, memberHeaders('actor-admin-2'))
   expect(res.status).toBe(200)
 })
