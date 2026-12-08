@@ -158,7 +158,15 @@ export function regenerateGeneratedFiles({
     // `lib-lanes.ts`, and the subset built from that lane list was stale the moment it was written.
     // Regenerate to a fixed point instead of assuming an order; the pass cap is what keeps a
     // generator that never settles from looping forever.
-    let previous = null
+    //
+    // The fixed point is compared against the tree being landed, not against nothing. Starting from
+    // `null` made the loop run a second write pass even when the first one changed nothing, which is
+    // every landing whose artifacts are already current - the door's own log says "every generated
+    // artifact was already current" after paying for it. A write pass that changes nothing is a
+    // fixed point: the next pass reads the same tree and writes the same nothing. And if that
+    // reasoning were ever wrong, the `--check` pass below still refuses the landing, so the failure
+    // mode is a refusal rather than a stale artifact.
+    let previous = tree
     for (let pass = 1; pass <= 3; pass += 1) {
       const writeErrors = present.map((generator) => run(generator, '--write')).filter(Boolean)
       if (writeErrors.length) {

@@ -604,11 +604,19 @@ function checkTemplateGates() {
   const before = failures.length
   const touched = touchedFiles()
   const touchedWeb = touched.some((file) => file.startsWith('apps/web/'))
+  // What this landing changes, from its fork point. Handed to the gates that can read only the
+  // landing's own files and say so; every one of them falls back to the whole tree when the diff
+  // cannot answer, so a missing merge base costs seconds rather than coverage.
+  const from = diffFrom()
   const gates = [
     { label: 'check:direction', script: 'scripts/check-logical-direction.mjs', when: true },
     { label: 'check:scope-order', script: 'scripts/check-scope-order.mjs', when: touchedWeb },
     { label: 'check:arg-order', script: 'scripts/check-arg-order.mjs', when: true },
-    { label: 'check:hooks', script: 'scripts/check-hooks.mjs', when: true },
+    // The whole tree is 121s of the door, and both rules this gate enforces are per-file, so it
+    // reads the landing's own files and falls back to the whole tree for every case where that
+    // could miss something (the baseline, the rules, biome.json, a deletion, the gate's own
+    // scripts). scripts/hooks-rules.mjs names those cases and `scopeDecision` is the list.
+    { label: 'check:hooks', script: 'scripts/check-hooks.mjs', when: true, args: ['--changed-since', from] },
     // The catalogs. Without these a landing that edits Arabic copy reaches main with no gate
     // reading a catalog at all: check:direction and check:scope-order read markup, not strings.
     // Each one names its own file on failure, which is what lets the inherited-red rule below
@@ -639,7 +647,7 @@ function checkTemplateGates() {
       couldNotRun.push(`${gate.label}: could not run - node_modules/.bin/tsx is missing (${gate.script})`)
       continue
     }
-    const result = run(gate.runner === 'tsx' ? tsx : process.execPath, [script], {
+    const result = run(gate.runner === 'tsx' ? tsx : process.execPath, [script, ...(gate.args ?? [])], {
       env: { ...process.env, NODE_OPTIONS: GATE_NODE_OPTIONS },
     })
     ran += 1

@@ -36,7 +36,7 @@
  * reader from looking.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { basename, dirname, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import './lib/ts-extensionless.mjs'
 const { LANE_FILES } = await import('../packages/core/src/i18n/catalogs/lanes/files.ts')
@@ -267,15 +267,46 @@ const coreModule = (spec) => {
 
 const IMPORT_FROM = /from\s+['"](@learning-hub\/core\/[^'"]+)['"]/g
 
-const wanted = new Map()
+/**
+ * One read per file, for the whole run.
+ *
+ * This generator used to read every surface file twice - once to collect the keys it names, once
+ * again in the pass that attributes the keys of the core modules a surface imports - and that second
+ * pass walked all 4,609 files once per surface to find the ones it owned (541 x 4,609 `owner()`
+ * calls). On a cold worktree the reads are the cost: the door checks a landing out into a worktree
+ * nothing has read, so every read is a miss. The text is 21 MB, the sets are the same sets, and the
+ * output is byte-identical - both passes decide from `owner(file)`, and grouping by it once cannot
+ * change which surface a file belongs to.
+ */
+const textCache = new Map()
+function textOf(file) {
+  let text = textCache.get(file)
+  if (text === undefined) {
+    text = readFileSync(file, 'utf8')
+    textCache.set(file, text)
+  }
+  return text
+}
+
+/** The files each surface owns, decided once: `owner(file)` does not change between the passes. */
+const filesByOwner = new Map()
 for (const file of files) {
   const dir = owner(file)
   if (!dir) continue
-  const text = readFileSync(file, 'utf8')
-  if (!text.includes('t(') && !text.includes('key:') && !text.includes('@learning-hub/core/')) continue
+  const owned = filesByOwner.get(dir)
+  if (owned) owned.push(file)
+  else filesByOwner.set(dir, [file])
+}
+
+const wanted = new Map()
+for (const [dir, owned] of filesByOwner) {
   const lanes = surfaces.get(dir)
   const set = wanted.get(dir) ?? new Map()
-  collectKeys(text, lanes, set)
+  for (const file of owned) {
+    const text = textOf(file)
+    if (!text.includes('t(') && !text.includes('key:') && !text.includes('@learning-hub/core/')) continue
+    collectKeys(text, lanes, set)
+  }
   wanted.set(dir, set)
 }
 
@@ -288,16 +319,15 @@ for (const file of files) {
  */
 for (const [dir, lanes] of surfaces) {
   const set = wanted.get(dir) ?? new Map()
-  for (const file of files) {
-    if (owner(file) !== dir) continue
-    const text = readFileSync(file, 'utf8')
+  for (const file of filesByOwner.get(dir) ?? []) {
+    const text = textOf(file)
     if (!text.includes('@learning-hub/core/')) continue
     IMPORT_FROM.lastIndex = 0
     let m
     while ((m = IMPORT_FROM.exec(text)) !== null) {
       const module = coreModule(m[1])
       if (!module) continue
-      collectKeys(readFileSync(module, 'utf8'), lanes, set)
+      collectKeys(textOf(module), lanes, set)
     }
   }
   wanted.set(dir, set)
