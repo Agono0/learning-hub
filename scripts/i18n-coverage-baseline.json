@@ -73,7 +73,7 @@
   "apps/web/src/components/course-authoring/CourseAuthoringStudio.tsx": 0,
   "apps/web/src/components/course-authoring/HandMarksStudio.tsx": 0,
   "apps/web/src/components/course-path/CoursePathStudio.tsx": 32,
-  "apps/web/src/components/exam-prep/ExamPrepStudio.tsx": 27,
+  "apps/web/src/components/exam-prep/ExamPrepStudio.tsx": 0,
   "apps/web/src/components/exam-profiles/ExamDatesStudio.tsx": 0,
   "apps/web/src/components/exam-profiles/ExamHistoryStudio.tsx": 0,
   "apps/web/src/components/exam-profiles/ExamPacksStudio.tsx": 0,
