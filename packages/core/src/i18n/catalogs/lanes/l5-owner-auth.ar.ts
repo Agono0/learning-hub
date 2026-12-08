@@ -36,5 +36,7 @@ export const ar: Record<string, string> = {
     'احصل على رمز لمرة واحدة يسجّل دخول متصفح آخر باسمك. يعمل مرة واحدة وينتهي خلال عشر دقائق.',
   'l5auth.device.button': 'الحصول على رمز',
   'l5auth.device.expires': 'صالح حتى',
+  'l5auth.device.expiresIn': 'ينتهي خلال',
+  'l5auth.device.expired': 'انتهت صلاحية الرمز',
   'l5auth.device.error': 'تعذر إنشاء الرمز. حاول مرة أخرى.',
 }
