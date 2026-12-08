@@ -304,6 +304,15 @@ export default function MemoryPalacePage() {
                 <span className="ms-auto text-xs text-tertiary">loci are walked in list order</span>
               </div>
 
+              {/* The card list is what each locus's select offers. A failed read left every locus
+                  showing "no attached card", which reads as a palace with no cards to attach. */}
+              {cards.isError ? (
+                <LoadFailure
+                  error={cards.error}
+                  what="failure.what.cards"
+                  onRetry={() => void cards.refetch()}
+                />
+              ) : null}
               <div className="space-y-2">
                 {items.map((item, i) => (
                   <div
