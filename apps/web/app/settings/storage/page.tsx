@@ -288,7 +288,7 @@ export default function StorageSettingsPage() {
         <div
           className={`panel space-y-1 p-4 text-sm ${
             report.ok
-              ? 'border-green-300 dark:border-green-800'
+              ? 'border-status-success-text'
               : 'border-rose-300 dark:border-rose-800'
           }`}
           role="status"
