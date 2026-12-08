@@ -50,7 +50,7 @@ export const ar: Record<string, string> = {
   'settingsUpdates.facts.session.now':
     'يُطبَّق الآن.',
   'settingsUpdates.facts.session.waits':
-    'ينتظر: يُطبَّق عند انتهاء الجلسة دون تنزيل جديد ({second, select, needed {يلزم تنزيل ثانٍ} none {لا يلزم تنزيل ثانٍ}})، ويمكن أن يستمر التنزيل نفسه ({continues, select, yes {نعم} no {لا}}).',
+    'ينتظر: يُطبَّق عند انتهاء الجلسة دون تنزيل جديد ({second, select, needed {يلزم تنزيل ثانٍ} none {لا يلزم تنزيل ثانٍ} other {يلزم تنزيل ثانٍ}})، ويمكن أن يستمر التنزيل نفسه ({continues, select, yes {نعم} no {لا} other {لا}}).',
   'settingsUpdates.facts.metered.labelMetered':
     'اتصال محدود الباقة',
   'settingsUpdates.facts.metered.labelUnmetered':
@@ -82,9 +82,9 @@ export const ar: Record<string, string> = {
   'settingsUpdates.facts.forced.now':
     'يُطبَّق عند {pointLabel} مع شرح بسيط.',
   'settingsUpdates.facts.forced.offered':
-    'لا يُفرض أبدًا، بل يُعرض. التأجيل {deferral, select, allowed {مسموح} refused {مرفوض}}.',
+    'لا يُفرض أبدًا، بل يُعرض. التأجيل {deferral, select, allowed {مسموح} refused {مرفوض} other {مرفوض}}.',
   'settingsUpdates.facts.forced.offeredSecurity':
-    'لا يُفرض أبدًا، بل يُعرض. التأجيل {deferral, select, allowed {مسموح} refused {مرفوض}} (تتصاعد التحديثات الأمنية بعد {days, plural, one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يومًا}}).',
+    'لا يُفرض أبدًا، بل يُعرض. التأجيل {deferral, select, allowed {مسموح} refused {مرفوض} other {مرفوض}} (تتصاعد التحديثات الأمنية بعد {days, plural, zero {# يومًا} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يومًا}}).',
   'settingsUpdates.facts.checkInterval.label':
     'متى يبحث عن تحديث',
   'settingsUpdates.facts.checkInterval.value':
@@ -95,4 +95,43 @@ export const ar: Record<string, string> = {
     'يُرسل مرة واحدة لهذه النسخة، ولا يتكرر.',
   'settingsUpdates.facts.notification.alreadySent':
     'أُرسل من قبل لهذه النسخة.',
+  // سطور مجموعة «install» (#7556)، على الشكل نفسه.
+  'settingsUpdates.facts.dataSafety.label':
+    'تحديث فاشل وبياناتك',
+  'settingsUpdates.facts.dataSafety.lost':
+    'تضيع البيانات.',
+  'settingsUpdates.facts.dataSafety.safe':
+    'لا يضيع شيء: قاعدة البيانات والإعدادات خارج خانتي التحديث.',
+  'settingsUpdates.facts.channels.label':
+    'قناة {channel, select, nightly {الإصدار الليلي} other {الإصدار المستقر}}',
+  'settingsUpdates.facts.channels.value':
+    'جذر البيانات ⁨{root}⁩؛ {share, select, yes {القنوات تتشارك البيانات} no {القنوات لا تتشارك البيانات} other {القنوات لا تتشارك البيانات}}؛ ومحدّثها يعرض {offers, select, own {إصداراته وحدها} every {كل الإصدارات} other {كل الإصدارات}}.',
+  'settingsUpdates.facts.uninstall.label':
+    'إلغاء التثبيت',
+  'settingsUpdates.facts.uninstall.value':
+    'تُحذف بيانات التطبيق والذاكرة المؤقتة والتسجيلات والمهام المجدولة؛ والملفات المُصدَّرة {exports, select, yes {تُحذف أيضًا} no {لا تُمَس أبدًا} other {لا تُمَس أبدًا}}؛ و{survey, select, yes {يُفتح استبيان} no {لا يُفتح أي استبيان من تلقاء نفسه} other {لا يُفتح أي استبيان من تلقاء نفسه}}.',
+  'settingsUpdates.facts.firstRun.label':
+    'التشغيل الأول',
+  'settingsUpdates.facts.firstRun.value':
+    '{ask, select, yes {تُطلب الأذونات} no {لا تُطلب أي أذونات} other {لا تُطلب أي أذونات}}، وتسجيل الدخول {signIn, select, yes {يمكن تخطيه} no {مطلوب} other {مطلوب}}، و{carousel, select, yes {تظهر شاشات تعريفية} no {لا شاشات تعريفية} other {لا شاشات تعريفية}}؛ والهدف أن يبدأ أول تفاعل خلال {seconds, number} ثوانٍ.',
+  'settingsUpdates.facts.size.label':
+    'حجم التثبيت',
+  'settingsUpdates.facts.size.value':
+    'الحدود: {bundle, number} ميغابايت لحزمة الجوال، و{desktop, number} ميغابايت لمثبّت سطح المكتب، و{web, number} كيلوبايت لواجهة الويب المضغوطة. أي إصدار يزيد حجمه على الذي قبله بأكثر من {percent, number}٪ {result, select, fails {يفشل في خط البناء} passes {يمر} other {يفشل في خط البناء}}.',
+  'settingsUpdates.facts.partialInstall.label':
+    'تثبيت انقطع',
+  'settingsUpdates.facts.partialInstall.value':
+    'عند الانقطاع: {onInterruptLabel}؛ وإذا وُجدت حالة ناقصة عند التشغيل التالي فيُعرض: {onLaunchLabel}.',
+  'settingsUpdates.facts.integrity.label':
+    'تثبيت جرى العبث به',
+  'settingsUpdates.facts.integrity.value':
+    '{verdictLabel}: يرفض التشغيل مع سبب محدد النوع بدل رسالة عامة.',
+  'settingsUpdates.facts.goingBack.label':
+    'الرجوع إلى نسخة أقدم',
+  'settingsUpdates.facts.goingBack.value':
+    'يُحذَّر قبل أن يكتمل حيث تسمح البيانات ({allowedLabel})، ويُمنع حيث لا تسمح ({blockedLabel})؛ ولا تتلف البيانات بصمت أبدًا.',
+  'settingsUpdates.facts.reinstall.label':
+    'إعادة التثبيت بعد تنظيف كامل',
+  'settingsUpdates.facts.reinstall.value':
+    '{actionLabel}: {firstRun, select, skip {يجوز للتثبيت المُدار أن يتخطى التشغيل الأول الخاص بالأفراد بحسب السياسة} always {يظهر التشغيل الأول دائمًا} other {يظهر التشغيل الأول دائمًا}}.',
 }

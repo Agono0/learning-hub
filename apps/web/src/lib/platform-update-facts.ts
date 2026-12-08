@@ -190,9 +190,8 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
     input.deferralAgeDays,
     input.enterpriseDisablesDeferral,
   )
-  const nightly = input.channel === 'nightly'
-  // Nightly ships from the beta channel. Narrowed on the channel itself rather than on `nightly`,
-  // so the value stays 'stable' | 'beta' for the helpers below that take that union.
+  // Nightly ships from the beta channel. Narrowed on the channel itself, so the value stays
+  // 'stable' | 'beta' for the helpers below that take that union.
   const coreChannel: 'stable' | 'beta' = input.channel === 'nightly' ? 'beta' : input.channel
   const kindName = ar
     ? { regular: 'عادي', security: 'أمني', 'critical-security': 'أمني حرج' }[input.updateKind]
@@ -338,96 +337,101 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
     {
       key: 'data-safety',
       group: 'install',
-      label: pair('A failed update and your data', 'تحديث فاشل وبياناتك'),
+      label: t('settingsUpdates.facts.dataSafety.label'),
       value: failureLosesUserData()
-        ? pair('Data is lost.', 'تضيع البيانات.')
-        : pair(
-            'Nothing is lost: the database and settings live outside the update slots.',
-            'لا يضيع شيء: قاعدة البيانات والإعدادات خارج خانتي التحديث.',
-          ),
+        ? t('settingsUpdates.facts.dataSafety.lost')
+        : t('settingsUpdates.facts.dataSafety.safe'),
       rule: 'platform-updater: failureLosesUserData, PLAT-128 rule 5',
     },
     {
       key: 'channels',
       group: 'install',
-      label: pair(
-        `The ${input.channel} channel`,
-        `قناة ${nightly ? 'الإصدار الليلي' : 'الإصدار المستقر'}`,
-      ),
-      value: pair(
-        `Data root ${channelDataRoot(coreChannel)}; ${channelsShareDataRoot() ? 'channels share data' : 'channels do not share data'}; its updater offers ${updaterOffersChannel(coreChannel, coreChannel) ? 'only its own builds' : 'every build'}.`,
-        `جذر البيانات ${iso(ar, channelDataRoot(coreChannel))}؛ ${channelsShareDataRoot() ? 'القنوات تتشارك البيانات' : 'القنوات لا تتشارك البيانات'}؛ ومحدّثها يعرض ${updaterOffersChannel(coreChannel, coreChannel) ? 'إصداراته وحدها' : 'كل الإصدارات'}.`,
-      ),
+      label: t('settingsUpdates.facts.channels.label', { channel: input.channel }),
+      value: t('settingsUpdates.facts.channels.value', {
+        root: channelDataRoot(coreChannel),
+        share: channelsShareDataRoot() ? 'yes' : 'no',
+        offers: updaterOffersChannel(coreChannel, coreChannel) ? 'own' : 'every',
+      }),
       rule: 'platform-install: channelDataRoot, PLAT-343',
     },
     {
       key: 'uninstall',
       group: 'install',
-      label: pair('An uninstall', 'إلغاء التثبيت'),
-      value: pair(
-        `App data, caches, registrations and scheduled tasks go; exported files ${uninstallRemoves('user-exports') ? 'go too' : 'are never touched'}; ${uninstallSurveyAllowed() ? 'a survey opens' : 'no survey opens on its own'}.`,
-        `تُحذف بيانات التطبيق والذاكرة المؤقتة والتسجيلات والمهام المجدولة؛ والملفات المُصدَّرة ${uninstallRemoves('user-exports') ? 'تُحذف أيضًا' : 'لا تُمَس أبدًا'}؛ و${uninstallSurveyAllowed() ? 'يُفتح استبيان' : 'لا يُفتح أي استبيان من تلقاء نفسه'}.`,
-      ),
+      label: t('settingsUpdates.facts.uninstall.label'),
+      value: t('settingsUpdates.facts.uninstall.value', {
+        exports: uninstallRemoves('user-exports') ? 'yes' : 'no',
+        survey: uninstallSurveyAllowed() ? 'yes' : 'no',
+      }),
       rule: 'platform-install: uninstallRemoves, PLAT-342',
     },
     {
       key: 'first-run',
       group: 'install',
-      label: pair('A first launch', 'التشغيل الأول'),
-      value: pair(
-        `${firstLaunchPermissionAskAllowed() ? 'Permissions are asked' : 'No permission is asked'}, signing in ${signInSkippable() ? 'can be skipped' : 'is required'}, ${firstRunCarouselAllowed() ? 'a carousel runs' : 'no carousel'}; the target is the first interaction within ${FIRST_INTERACTION_TARGET_MS / 1000} seconds.`,
-        `${firstLaunchPermissionAskAllowed() ? 'تُطلب الأذونات' : 'لا تُطلب أي أذونات'}، وتسجيل الدخول ${signInSkippable() ? 'يمكن تخطيه' : 'مطلوب'}، و${firstRunCarouselAllowed() ? 'تظهر شاشات تعريفية' : 'لا شاشات تعريفية'}؛ والهدف أن يبدأ أول تفاعل خلال ${num(ar, FIRST_INTERACTION_TARGET_MS / 1000)} ثوانٍ.`,
-      ),
+      label: t('settingsUpdates.facts.firstRun.label'),
+      value: t('settingsUpdates.facts.firstRun.value', {
+        ask: firstLaunchPermissionAskAllowed() ? 'yes' : 'no',
+        signIn: signInSkippable() ? 'yes' : 'no',
+        carousel: firstRunCarouselAllowed() ? 'yes' : 'no',
+        seconds: FIRST_INTERACTION_TARGET_MS / 1000,
+      }),
       rule: 'platform-install: PLAT-341',
     },
     {
       key: 'size',
       group: 'install',
-      label: pair('Install size', 'حجم التثبيت'),
-      value: pair(
-        `Budgets: ${BUNDLE_MB} MB mobile bundle, ${DESKTOP_MB} MB desktop installer, ${WEB_KB} KB compressed web shell. A release more than ${REGRESSION_PERCENT}% larger than the one before ${sizeRegressionFails(100, 150) ? 'fails the pipeline' : 'passes'}.`,
-        `الحدود: ${num(ar, BUNDLE_MB)} ميغابايت لحزمة الجوال، و${num(ar, DESKTOP_MB)} ميغابايت لمثبّت سطح المكتب، و${num(ar, WEB_KB)} كيلوبايت لواجهة الويب المضغوطة. أي إصدار يزيد حجمه على الذي قبله بأكثر من ${num(ar, REGRESSION_PERCENT)}٪ ${sizeRegressionFails(100, 150) ? 'يفشل في خط البناء' : 'يمر'}.`,
-      ),
+      label: t('settingsUpdates.facts.size.label'),
+      value: t('settingsUpdates.facts.size.value', {
+        bundle: BUNDLE_MB,
+        desktop: DESKTOP_MB,
+        web: WEB_KB,
+        percent: REGRESSION_PERCENT,
+        result: sizeRegressionFails(100, 150) ? 'fails' : 'passes',
+      }),
       rule: 'platform-install: sizeRegressionFails, PLAT-340',
     },
     {
       key: 'partial-install',
       group: 'install',
-      label: pair('An interrupted install', 'تثبيت انقطع'),
-      value: pair(
-        `${partialInstallAction('interrupted')} on interruption; a partial state found on the next launch offers ${partialInstallAction('detected-on-launch')}.`,
-        `عند الانقطاع: ${word(partialInstallAction('interrupted'))}؛ وإذا وُجدت حالة ناقصة عند التشغيل التالي فيُعرض: ${word(partialInstallAction('detected-on-launch'))}.`,
-      ),
+      label: t('settingsUpdates.facts.partialInstall.label'),
+      value: t('settingsUpdates.facts.partialInstall.value', {
+        onInterrupt: partialInstallAction('interrupted'),
+        onLaunch: partialInstallAction('detected-on-launch'),
+        onInterruptLabel: word(partialInstallAction('interrupted')),
+        onLaunchLabel: word(partialInstallAction('detected-on-launch')),
+      }),
       rule: 'platform-install: partialInstallAction, PLAT-858',
     },
     {
       key: 'integrity',
       group: 'install',
-      label: pair('A tampered install', 'تثبيت جرى العبث به'),
-      value: pair(
-        `${installIntegrityVerdict(false)}: it refuses to run with a typed reason rather than a generic one.`,
-        `${word(installIntegrityVerdict(false))}: يرفض التشغيل مع سبب محدد النوع بدل رسالة عامة.`,
-      ),
+      label: t('settingsUpdates.facts.integrity.label'),
+      value: t('settingsUpdates.facts.integrity.value', {
+        verdict: installIntegrityVerdict(false),
+        verdictLabel: word(installIntegrityVerdict(false)),
+      }),
       rule: 'platform-install: installIntegrityVerdict, PLAT-865 rule 2',
     },
     {
       key: 'going-back',
       group: 'install',
-      label: pair('Going back to an older version', 'الرجوع إلى نسخة أقدم'),
-      value: pair(
-        `Warned before it completes where the data allows it (${downgradeAction(true)}), blocked where it does not (${downgradeAction(false)}); never silently corrupting data.`,
-        `يُحذَّر قبل أن يكتمل حيث تسمح البيانات (${word(downgradeAction(true))})، ويُمنع حيث لا تسمح (${word(downgradeAction(false))})؛ ولا تتلف البيانات بصمت أبدًا.`,
-      ),
+      label: t('settingsUpdates.facts.goingBack.label'),
+      value: t('settingsUpdates.facts.goingBack.value', {
+        allowed: downgradeAction(true),
+        blocked: downgradeAction(false),
+        allowedLabel: word(downgradeAction(true)),
+        blockedLabel: word(downgradeAction(false)),
+      }),
       rule: 'platform-install: downgradeAction, PLAT-863 rule 2',
     },
     {
       key: 'reinstall',
       group: 'install',
-      label: pair('Reinstalling after a full cleanup', 'إعادة التثبيت بعد تنظيف كامل'),
-      value: pair(
-        `${reinstallAfterFullCleanup()}: ${managedInstallSkipsFirstRun(true) ? 'a managed install may skip the consumer first run per policy' : 'first run always shows'}.`,
-        `${word(reinstallAfterFullCleanup())}: ${managedInstallSkipsFirstRun(true) ? 'يجوز للتثبيت المُدار أن يتخطى التشغيل الأول الخاص بالأفراد بحسب السياسة' : 'يظهر التشغيل الأول دائمًا'}.`,
-      ),
+      label: t('settingsUpdates.facts.reinstall.label'),
+      value: t('settingsUpdates.facts.reinstall.value', {
+        action: reinstallAfterFullCleanup(),
+        actionLabel: word(reinstallAfterFullCleanup()),
+        firstRun: managedInstallSkipsFirstRun(true) ? 'skip' : 'always',
+      }),
       rule: 'platform-install: reinstallAfterFullCleanup, PLAT-860, PLAT-864',
     },
     {
