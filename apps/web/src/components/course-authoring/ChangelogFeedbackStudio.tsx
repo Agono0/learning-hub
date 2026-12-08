@@ -21,116 +21,16 @@ import { FeedbackInsightPanel, type InsightResponse } from '@/components/Feedbac
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton, TextField } from '@/ui'
 import { Tabs } from '@/ui/Tabs'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './course-authoring-lane-catalogs'
 const WORKSPACE_KEY = 'pages-active-workspace'
 // The gate asks for two values and explains neither, so the pair the author last read is kept and
 // restored on arrival: a returning author lands on their edition instead of on an empty form.
 const COURSE_KEY = 'course-authoring-course'
 const EDITION_KEY = 'course-authoring-edition'
 
-type Locale = 'en' | 'ar'
 type Tab = 'changelog' | 'inbox' | 'release'
 
-const COPY = {
-  en: {
-    title: 'Course authoring',
-    subtitle: 'What changed in this edition, the note that goes above it, and what learners said.',
-    tabs: { changelog: 'Changelog', inbox: 'Feedback', release: 'Release note' },
-    course: 'Course id',
-    edition: 'Edition',
-    load: 'Read',
-    courseHint: 'The course id and the edition you are writing for, for example 2026-autumn.',
-    gateHint: 'Both are required before anything can be read. Enter the course id and the edition.',
-    loaded: 'Reading',
-    confirmRelease: 'Learners see this note as soon as it is saved. Save it?',
-    confirm: 'Save it',
-    cancel: 'Not yet',
-    counts: 'Counts',
-    changes: 'Changes',
-    document: 'As the learner reads it',
-    empty: 'Nothing has changed in this edition yet.',
-    emptyHint: 'Add one change and it appears here and in the document below it.',
-    error: 'The changelog could not be read.',
-    retry: 'Try again',
-    kind: 'What happened',
-    entity: 'What it happened to',
-    key: 'Its id',
-    label: 'Its name',
-    add: 'Add the change',
-    added: 'Change added.',
-    release: 'Release note',
-    releaseHint:
-      'Up to 500 characters. Editable for ten minutes after you save it; earlier text is kept.',
-    save: 'Save the note',
-    edit: 'Save the edit',
-    saved: 'Note saved.',
-    edited: 'Note edited, the earlier text is kept.',
-    noNote: 'No note on this edition yet.',
-    history: 'Earlier text',
-    inbox: 'Feedback from learners',
-    inboxEmpty: 'No learner has written about this course yet.',
-    unread: 'Unread',
-    read: 'Mark read',
-    reply: 'Reply',
-    replyHint: 'One reply per learner per note.',
-    replied: 'Replied.',
-    withdrawn: 'Withdrawn',
-    issues: 'Issues',
-    issuesEmpty: 'No notes have been merged into an issue.',
-    close: 'Close the issue',
-    reason: 'Why it is closed',
-    closed: 'Issue closed, every note is kept.',
-    counts2: 'notes',
-  },
-  ar: {
-    title: 'تأليف المقرر',
-    subtitle: 'ما تغيّر في هذه الطبعة، والملاحظة التي تُقرأ فوقه، وما قاله المتعلمون.',
-    tabs: { changelog: 'سجل التغييرات', inbox: 'الملاحظات', release: 'ملاحظة الإصدار' },
-    course: 'معرّف المقرر',
-    edition: 'الطبعة',
-    load: 'اقرأ',
-    courseHint: 'معرّف المقرر والطبعة التي تكتب لها، مثل 2026-autumn.',
-    gateHint: 'الاثنان مطلوبان قبل قراءة أي شيء. أدخل معرّف المقرر والطبعة.',
-    loaded: 'قيد القراءة',
-    confirmRelease: 'يرى المتعلمون هذه الملاحظة فور حفظها. أحفظها؟',
-    confirm: 'احفظها',
-    cancel: 'ليس الآن',
-    counts: 'الأعداد',
-    changes: 'التغييرات',
-    document: 'كما يقرأها المتعلم',
-    empty: 'لم يتغيّر شيء في هذه الطبعة بعد.',
-    emptyHint: 'أضف تغييرًا واحدًا فيظهر هنا وفي المستند أدناه.',
-    error: 'تعذّرت قراءة سجل التغييرات.',
-    retry: 'حاول مرة أخرى',
-    kind: 'ما الذي حدث',
-    entity: 'علامَ حدث',
-    key: 'معرّفه',
-    label: 'اسمه',
-    add: 'أضف التغيير',
-    added: 'أُضيف التغيير.',
-    release: 'ملاحظة الإصدار',
-    releaseHint: 'حتى ٥٠٠ حرف. قابلة للتعديل عشر دقائق بعد الحفظ، ويُحفظ النص السابق.',
-    save: 'احفظ الملاحظة',
-    edit: 'احفظ التعديل',
-    saved: 'حُفظت الملاحظة.',
-    edited: 'عُدّلت الملاحظة، والنص السابق محفوظ.',
-    noNote: 'لا ملاحظة على هذه الطبعة بعد.',
-    history: 'النص السابق',
-    inbox: 'ملاحظات المتعلمين',
-    inboxEmpty: 'لم يكتب أحد عن هذا المقرر بعد.',
-    unread: 'غير مقروءة',
-    read: 'اجعلها مقروءة',
-    reply: 'رُدّ',
-    replyHint: 'ردّ واحد لكل متعلم على كل ملاحظة.',
-    replied: 'تم الرد.',
-    withdrawn: 'مسحوبة',
-    issues: 'المسائل',
-    issuesEmpty: 'لم تُدمج أي ملاحظات في مسألة.',
-    close: 'أغلق المسألة',
-    reason: 'سبب الإغلاق',
-    closed: 'أُغلقت المسألة، وكل ملاحظة محفوظة.',
-    counts2: 'ملاحظات',
-  },
-} as const
 
 const KINDS = ['added', 'removed', 'changed', 'moved', 'reordered'] as const
 const ENTITIES = [
@@ -183,7 +83,7 @@ interface AuthorResponse {
 
 export function ChangelogFeedbackStudio() {
   const locale = useStoredSetting<string>('language.locale') === 'ar' ? 'ar' : 'en'
-  const copy = COPY[locale as Locale]
+  const { t } = useAppTranslator(locale)
 
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
   const [courseId, setCourseId] = useState('')
@@ -226,11 +126,11 @@ export function ChangelogFeedbackStudio() {
         }),
       )
     } catch {
-      setError(copy.error)
+      setError(t('changelogFeedback.error'))
     } finally {
       setLoading(false)
     }
-  }, [workspaceId, courseId, edition, copy.error])
+  }, [workspaceId, courseId, edition, t])
 
   useEffect(() => {
     void load()
@@ -247,12 +147,12 @@ export function ChangelogFeedbackStudio() {
         await load()
       } catch {
         setNotice(null)
-        setError(copy.error)
+        setError(t('changelogFeedback.error'))
       } finally {
         setBusy(false)
       }
     },
-    [workspaceId, load, copy.error],
+    [workspaceId, load, t],
   )
 
   const totals = useMemo(() => {
@@ -265,25 +165,36 @@ export function ChangelogFeedbackStudio() {
   }, [data])
 
   const tabs = [
-    { key: 'changelog' as const, label: copy.tabs.changelog, icon: <FileText size={14} /> },
+    {
+      key: 'changelog' as const,
+      label: t('changelogFeedback.tabs.changelog'),
+      icon: <FileText size={14} />,
+    },
     {
       key: 'inbox' as const,
-      label: totals.notes > 0 ? `${copy.tabs.inbox} (${totals.notes})` : copy.tabs.inbox,
+      label:
+        totals.notes > 0
+          ? `${t('changelogFeedback.tabs.inbox')} (${totals.notes})`
+          : t('changelogFeedback.tabs.inbox'),
       icon: <Inbox size={14} />,
     },
-    { key: 'release' as const, label: copy.tabs.release, icon: <MessageSquare size={14} /> },
+    {
+      key: 'release' as const,
+      label: t('changelogFeedback.tabs.release'),
+      icon: <MessageSquare size={14} />,
+    },
   ]
 
   return (
     <div className="space-y-4">
-      <PageHeader title={copy.title} subtitle={copy.subtitle} />
+      <PageHeader title={t('changelogFeedback.title')} subtitle={t('changelogFeedback.subtitle')} />
 
       <Panel className="space-y-3">
-        <p className="text-xs text-tertiary">{copy.courseHint}</p>
+        <p className="text-xs text-tertiary">{t('changelogFeedback.courseHint')}</p>
         <div className="flex flex-wrap items-end gap-2">
           <div className="min-w-48 flex-1">
             <TextField
-              label={copy.course}
+              label={t('changelogFeedback.course')}
               value={courseId}
               onChange={(event) => {
                 setCourseId(event.target.value.trim())
@@ -293,7 +204,7 @@ export function ChangelogFeedbackStudio() {
           </div>
           <div className="min-w-40 flex-1">
             <TextField
-              label={copy.edition}
+              label={t('changelogFeedback.edition')}
               value={edition}
               onChange={(event) => {
                 setEdition(event.target.value.trim())
@@ -306,13 +217,15 @@ export function ChangelogFeedbackStudio() {
             onClick={() => void load()}
             disabled={busy || !courseId || !edition}
           >
-            {copy.load}
+            {t('changelogFeedback.load')}
           </Button>
         </div>
-        {(!courseId || !edition) && <p className="text-xs text-tertiary">{copy.gateHint}</p>}
+        {(!courseId || !edition) && (
+          <p className="text-xs text-tertiary">{t('changelogFeedback.gateHint')}</p>
+        )}
         {data && (
           <p className="text-xs text-tertiary">
-            {copy.loaded}: {data.courseId} · {data.edition}
+            {t('changelogFeedback.loaded')}: {data.courseId} · {data.edition}
           </p>
         )}
       </Panel>
@@ -323,7 +236,7 @@ export function ChangelogFeedbackStudio() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span>{error}</span>
             <Button variant="secondary" onClick={() => void load()} disabled={loading}>
-              <RotateCcw size={14} /> {copy.retry}
+              <RotateCcw size={14} /> {t('changelogFeedback.retry')}
             </Button>
           </div>
         </Callout>
@@ -340,7 +253,7 @@ export function ChangelogFeedbackStudio() {
             items={tabs}
             value={tab}
             onChange={setTab}
-            label={copy.title}
+            label={t('changelogFeedback.title')}
             idPrefix="course-authoring"
           />
 
@@ -349,14 +262,16 @@ export function ChangelogFeedbackStudio() {
               {data && (
                 <Panel className="space-y-2">
                   <p className="text-xs font-semibold tracking-wide text-tertiary uppercase">
-                    {copy.counts}
+                    {t('changelogFeedback.counts')}
                   </p>
                   <p className="text-sm">{data.counts}</p>
                   <p className="text-xs font-semibold tracking-wide text-tertiary uppercase">
-                    {copy.changes}
+                    {t('changelogFeedback.changes')}
                   </p>
                   {data.lines.length === 0 ? (
-                    <EmptyState title={copy.empty}>{copy.emptyHint}</EmptyState>
+                    <EmptyState title={t('changelogFeedback.empty')}>
+                      {t('changelogFeedback.emptyHint')}
+                    </EmptyState>
                   ) : (
                     <ul className="space-y-1 text-sm">
                       {data.lines.map((line, index) => (
@@ -376,7 +291,7 @@ export function ChangelogFeedbackStudio() {
               {data && data.lines.length > 0 && (
                 <Panel className="space-y-2">
                   <p className="text-xs font-semibold tracking-wide text-tertiary uppercase">
-                    {copy.document}
+                    {t('changelogFeedback.document')}
                   </p>
                   <pre className="overflow-x-auto rounded-xl bg-neutral-50 p-3 text-xs whitespace-pre-wrap dark:bg-(--hub-panel)/60">
                     {data.document}
@@ -387,7 +302,9 @@ export function ChangelogFeedbackStudio() {
               <Panel className="space-y-3">
                 <div className="grid gap-2 sm:grid-cols-4">
                   <label className="space-y-1 text-sm">
-                    <span className="block text-xs text-tertiary">{copy.kind}</span>
+                    <span className="block text-xs text-tertiary">
+                      {t('changelogFeedback.kind')}
+                    </span>
                     <select
                       className="w-full rounded-xl border border-neutral-200 bg-white/70 px-2 py-1.5 dark:border-(--hub-border) dark:bg-(--hub-panel)/60"
                       value={draft.kind}
@@ -401,7 +318,9 @@ export function ChangelogFeedbackStudio() {
                     </select>
                   </label>
                   <label className="space-y-1 text-sm">
-                    <span className="block text-xs text-tertiary">{copy.entity}</span>
+                    <span className="block text-xs text-tertiary">
+                      {t('changelogFeedback.entity')}
+                    </span>
                     <select
                       className="w-full rounded-xl border border-neutral-200 bg-white/70 px-2 py-1.5 dark:border-(--hub-border) dark:bg-(--hub-panel)/60"
                       value={draft.entity}
@@ -415,12 +334,12 @@ export function ChangelogFeedbackStudio() {
                     </select>
                   </label>
                   <TextField
-                    label={copy.key}
+                    label={t('changelogFeedback.key')}
                     value={draft.key}
                     onChange={(event) => setDraft({ ...draft, key: event.target.value })}
                   />
                   <TextField
-                    label={copy.label}
+                    label={t('changelogFeedback.label')}
                     value={draft.label}
                     onChange={(event) => setDraft({ ...draft, label: event.target.value })}
                   />
@@ -442,11 +361,11 @@ export function ChangelogFeedbackStudio() {
                           label: draft.label.trim(),
                         },
                       },
-                      copy.added,
+                      t('changelogFeedback.added'),
                     ).then(() => setDraft({ ...draft, key: '', label: '' }))
                   }
                 >
-                  <Plus size={14} /> {copy.add}
+                  <Plus size={14} /> {t('changelogFeedback.add')}
                 </Button>
               </Panel>
             </div>
@@ -454,12 +373,14 @@ export function ChangelogFeedbackStudio() {
 
           {tab === 'release' && (
             <Panel className="space-y-3">
-              <p className="text-xs text-tertiary">{copy.releaseHint}</p>
+              <p className="text-xs text-tertiary">
+                {t('changelogFeedback.releaseHint', { max: 500 })}
+              </p>
               {data?.releaseNote ? (
                 <>
                   <p className="text-sm whitespace-pre-wrap">{data.releaseNote.body}</p>
                   <TextField
-                    label={copy.release}
+                    label={t('changelogFeedback.release')}
                     value={noteBody}
                     onChange={(event) => setNoteBody(event.target.value)}
                   />
@@ -469,12 +390,12 @@ export function ChangelogFeedbackStudio() {
                       setPendingRelease({ action: 'releaseNote.edit', body: noteBody.trim() })
                     }
                   >
-                    {copy.edit}
+                    {t('changelogFeedback.edit')}
                   </Button>
                   {data.releaseNote.history.length > 0 && (
                     <div className="space-y-1">
                       <p className="text-xs font-semibold tracking-wide text-tertiary uppercase">
-                        {copy.history}
+                        {t('changelogFeedback.history')}
                       </p>
                       <ul className="space-y-1 text-sm text-tertiary">
                         {data.releaseNote.history.map((entry, index) => (
@@ -488,9 +409,9 @@ export function ChangelogFeedbackStudio() {
                 </>
               ) : (
                 <>
-                  <p className="text-sm text-tertiary">{copy.noNote}</p>
+                  <p className="text-sm text-tertiary">{t('changelogFeedback.noNote')}</p>
                   <TextField
-                    label={copy.release}
+                    label={t('changelogFeedback.release')}
                     value={noteBody}
                     onChange={(event) => setNoteBody(event.target.value)}
                   />
@@ -500,12 +421,12 @@ export function ChangelogFeedbackStudio() {
                       setPendingRelease({ action: 'releaseNote.save', body: noteBody.trim() })
                     }
                   >
-                    {copy.save}
+                    {t('changelogFeedback.save')}
                   </Button>
                 </>
               )}
               {pendingRelease && (
-                <Callout tone="warning" title={copy.confirmRelease}>
+                <Callout tone="warning" title={t('changelogFeedback.confirmRelease')}>
                   <p className="mt-1 whitespace-pre-wrap">{pendingRelease.body}</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     <Button
@@ -513,7 +434,7 @@ export function ChangelogFeedbackStudio() {
                       disabled={busy}
                       onClick={() => setPendingRelease(null)}
                     >
-                      {copy.cancel}
+                      {t('changelogFeedback.cancel')}
                     </Button>
                     <Button
                       disabled={busy}
@@ -526,14 +447,16 @@ export function ChangelogFeedbackStudio() {
                             body: pendingRelease.body,
                             ...(pendingRelease.action === 'releaseNote.save' ? { locale } : {}),
                           },
-                          pendingRelease.action === 'releaseNote.save' ? copy.saved : copy.edited,
+                          pendingRelease.action === 'releaseNote.save'
+                            ? t('changelogFeedback.saved')
+                            : t('changelogFeedback.edited'),
                         ).then(() => {
                           setPendingRelease(null)
                           setNoteBody('')
                         })
                       }
                     >
-                      {copy.confirm}
+                      {t('changelogFeedback.confirm')}
                     </Button>
                   </div>
                 </Callout>
@@ -547,14 +470,14 @@ export function ChangelogFeedbackStudio() {
                 <FeedbackInsightPanel insight={data.insight} authorId="author" locale={locale} />
               )}
               {data && data.inbox.length === 0 && (
-                <EmptyState icon={<Inbox size={20} />} title={copy.inboxEmpty} />
+                <EmptyState icon={<Inbox size={20} />} title={t('changelogFeedback.inboxEmpty')} />
               )}
               {data?.inbox.map((group) => (
                 <Panel key={group.unitId} className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-sm font-semibold">{group.unitId}</p>
                     <Badge>
-                      {group.notes.length} {copy.counts2}
+                      {group.notes.length} {t('changelogFeedback.counts2')}
                     </Badge>
                   </div>
                   <ul className="space-y-2">
@@ -565,8 +488,10 @@ export function ChangelogFeedbackStudio() {
                       >
                         <div className="flex flex-wrap items-center gap-2">
                           <Badge>{note.kind}</Badge>
-                          {note.state !== 'read' && <Badge>{copy.unread}</Badge>}
-                          {note.state === 'withdrawn' && <Badge>{copy.withdrawn}</Badge>}
+                          {note.state !== 'read' && <Badge>{t('changelogFeedback.unread')}</Badge>}
+                          {note.state === 'withdrawn' && (
+                            <Badge>{t('changelogFeedback.withdrawn')}</Badge>
+                          )}
                         </div>
                         <p className="mt-1 whitespace-pre-wrap">{note.body}</p>
                         <div className="mt-2 flex flex-wrap items-end gap-2">
@@ -577,22 +502,22 @@ export function ChangelogFeedbackStudio() {
                               onClick={() =>
                                 void post(
                                   { action: 'feedback.read', courseId, id: note.id },
-                                  copy.read,
+                                  t('changelogFeedback.read'),
                                 )
                               }
                             >
-                              {copy.read}
+                              {t('changelogFeedback.read')}
                             </Button>
                           ) : null}
                           {data.replies.some((entry) => entry.noteId === note.id) ? (
                             <p className="text-xs text-tertiary">
-                              {copy.replied}:{' '}
+                              {t('changelogFeedback.replied')}:{' '}
                               {data.replies.find((entry) => entry.noteId === note.id)?.reply.body}
                             </p>
                           ) : (
                             <>
                               <TextField
-                                label={copy.reply}
+                                label={t('changelogFeedback.reply')}
                                 value={replies[note.id] ?? ''}
                                 onChange={(event) =>
                                   setReplies({ ...replies, [note.id]: event.target.value })
@@ -608,13 +533,16 @@ export function ChangelogFeedbackStudio() {
                                       noteId: note.id,
                                       body: (replies[note.id] ?? '').trim(),
                                     },
-                                    copy.replied,
+                                    t('changelogFeedback.replied'),
                                   ).then(() => setReplies({ ...replies, [note.id]: '' }))
                                 }
                               >
-                                <ArrowRight size={14} className="rtl:rotate-180" /> {copy.reply}
+                                <ArrowRight size={14} className="rtl:rotate-180" />{' '}
+                                {t('changelogFeedback.reply')}
                               </Button>
-                              <p className="w-full text-xs text-tertiary">{copy.replyHint}</p>
+                              <p className="w-full text-xs text-tertiary">
+                                {t('changelogFeedback.replyHint')}
+                              </p>
                             </>
                           )}
                         </div>
@@ -626,10 +554,10 @@ export function ChangelogFeedbackStudio() {
 
               <Panel className="space-y-2">
                 <p className="text-xs font-semibold tracking-wide text-tertiary uppercase">
-                  {copy.issues}
+                  {t('changelogFeedback.issues')}
                 </p>
                 {!data || data.issues.length === 0 ? (
-                  <p className="text-sm text-tertiary">{copy.issuesEmpty}</p>
+                  <p className="text-sm text-tertiary">{t('changelogFeedback.issuesEmpty')}</p>
                 ) : (
                   <ul className="space-y-2">
                     {data.issues.map((issue) => {
@@ -650,7 +578,7 @@ export function ChangelogFeedbackStudio() {
                           {issue.state === 'open' && (
                             <div className="mt-2 flex flex-wrap items-end gap-2">
                               <TextField
-                                label={copy.reason}
+                                label={t('changelogFeedback.reason')}
                                 value={closeReason[key] ?? ''}
                                 onChange={(event) =>
                                   setCloseReason({ ...closeReason, [key]: event.target.value })
@@ -670,11 +598,11 @@ export function ChangelogFeedbackStudio() {
                                       reason: (closeReason[key] ?? '').trim(),
                                       noteIds: issue.noteIds,
                                     },
-                                    copy.closed,
+                                    t('changelogFeedback.closed'),
                                   )
                                 }
                               >
-                                {copy.close}
+                                {t('changelogFeedback.close')}
                               </Button>
                             </div>
                           )}
@@ -685,7 +613,7 @@ export function ChangelogFeedbackStudio() {
                 )}
                 {data && totals.notes > 0 && (
                   <p className="text-xs text-tertiary">
-                    {totals.notes} {copy.counts2}
+                    {totals.notes} {t('changelogFeedback.counts2')}
                   </p>
                 )}
               </Panel>

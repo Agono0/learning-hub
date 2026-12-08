@@ -94,6 +94,7 @@ import { ar as ar_cap_i18n } from './cap-i18n.ar'
 import { ar as ar_cap_i18n_core } from './cap-i18n-core.ar'
 import { ar as ar_cap_provenance } from './cap-provenance.ar'
 import { ar as ar_cap_settings } from './cap-settings.ar'
+import { ar as ar_changelog_feedback } from './changelog-feedback.ar'
 import { ar as ar_cmd_palette } from './cmd-palette.ar'
 import { ar as ar_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U.ar'
 import { ar as ar_context_variability_page } from './context-variability-page.ar'
@@ -417,6 +418,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_cap_i18n_core,
   ar_cap_provenance,
   ar_cap_settings,
+  ar_changelog_feedback,
   ar_cmd_palette,
   ar_cognitive_prefs_S6_U,
   ar_context_variability_page,
