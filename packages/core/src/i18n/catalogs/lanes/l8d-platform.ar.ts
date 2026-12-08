@@ -527,6 +527,4 @@ export const ar: Record<string, string> = {
   'platform.browser.fact.tooling.value': 'رفع المتجر بييجي من {source}، والـ CLI {cli}.',
   'platform.browser.summary.heading': 'التثبيت والإضافة بيعملوا إيه',
   'platform.browser.summary.line': '{label}: {value} ({rule})',
-  'platform.browser.phrase.size':
-    '{count, plural, zero {#} one {#} two {#} few {#} many {#} other {#}}',
 }
