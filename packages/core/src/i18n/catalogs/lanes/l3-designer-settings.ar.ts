@@ -1783,9 +1783,9 @@ export const ar: Record<string, string> = {
   'settings.world.integration.dedicated.hint': 'عالم ثلاثي الأبعاد بملء الشاشة مع سوق تفاعلي.',
   'settings.world.integration.focusEmbedded.label': 'مضمَّن في /focus',
   'settings.world.integration.focusEmbedded.hint':
-    'غير متوفر في هذا الإصدار. يضمّن المؤقت ثلاثي الأبعاد داخل صفحة مؤقت التركيز.',
+    'غير متاح في هذا الإصدار. يدمج المؤقت ثلاثي الأبعاد في صفحة مؤقت التركيز.',
   'settings.world.integration.hudModal.label': 'مشغّل HUD عام',
-  'settings.world.integration.hudModal.hint': 'غير متوفر في هذا الإصدار. مشغّل منبثق عائم على كل شاشة.',
+  'settings.world.integration.hudModal.hint': 'غير متاح في هذا الإصدار. مشغّل عائم يظهر كنافذة منبثقة على كل شاشة.',
   'settings.world.quality': 'جودة ثلاثية الأبعاد',
   'settings.world.quality.high': 'عالية',
   'settings.world.quality.high.hint': 'تفاصيل كاملة.',
