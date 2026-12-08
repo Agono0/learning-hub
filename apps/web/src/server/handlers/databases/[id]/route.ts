@@ -22,7 +22,7 @@ export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
   })
 })
 export const PATCH = withRoute(async (req: Request, ctx: DatabaseContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const input = await readJson(req, z.object({ title: name }).strict())
   return databaseAction(() =>

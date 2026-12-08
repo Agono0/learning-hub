@@ -132,7 +132,16 @@ function databaseCapability(method: string): 'row.read' | 'row.write' {
  * `audit.read`, because what it reads is the audit log and one id for one thing.
  */
 export function databaseScope(req: Request, capability?: CapabilityId): string {
-  const principal = requirePrincipal(req, { capability: capability ?? databaseCapability(req.method) })
+  // `allowMember` is what makes the seat check below reachable for a member: without it
+  // `requirePrincipal` refuses a non-owner session at the member arm (`actor_not_owner`) before the
+  // workspace id is parsed, so `requireWorkspaceMember` never ran for a member on any route in this
+  // directory (#7567). The order is now the one the ruling asks for: the member arm admits, the
+  // seat check refuses a workspace the caller holds no seat in, and the capability decides what the
+  // seat may do - `row.read` for a read, `row.write` for anything that changes a table.
+  const principal = requirePrincipal(req, {
+    capability: capability ?? databaseCapability(req.method),
+    allowMember: true,
+  })
   const parsed = entityId.safeParse(new URL(req.url).searchParams.get('workspaceId'))
   if (!parsed.success) throw new ApiError(400, 'A valid workspaceId is required')
   requireWorkspaceMember(principal, parsed.data)
