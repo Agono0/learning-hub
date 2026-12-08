@@ -27,7 +27,9 @@ import { join } from 'node:path'
 
 /**
  * Class A: deterministic generators whose output is checked in and whose own `--check` can verify it.
- * `via` is how the generator has to be run - the TypeScript ones need tsx.
+ * `via` records what each one was believed to need when this list was written. It is no longer how
+ * anything is run: every generator goes through the same ladder below, because a generator that needs
+ * a toolchain to start is a generator that never runs on the box the landings happen on (#8402).
  */
 export const GENERATORS = [
   { label: 'surface catalogs', script: 'scripts/gen-surface-catalogs.mjs', via: 'tsx' },
@@ -151,43 +153,120 @@ export function regenerateGeneratedFiles({
     const failed = []
     const skipped = []
     const couldNotRunLabels = new Set()
-    // A generator that cannot start is not a finding about the branch. On a checkout with no
-    // `node_modules` four of these are TypeScript and need tsx, two read a package manifest, and the
-    // landing path used to refuse every landing on the first one - which is how a landing ended up
-    // going around the door. The distinction kept here is the one that matters: a generator that
-    // could not run is named and skipped, a generator that ran and still disagrees with itself, or
-    // whose output would delete a line the branch wrote, still refuses the landing.
-    const MISSING_DEPENDENCY =
-      /ERR_MODULE_NOT_FOUND|MODULE_NOT_FOUND|Cannot find module|Cannot find package|package_json_reader|node_modules\/\.bin\//
-    const couldNotRun = (err, out) =>
-      err?.status === 2 || MISSING_DEPENDENCY.test(`${out.join(' ')} ${err?.message ?? ''}`)
-    const run = (generator, mode) => {
-      const command =
-        generator.via === 'tsx' ? join(scratch, 'node_modules', '.bin', 'tsx') : process.execPath
-      if (generator.via === 'tsx' && !existsSync(command)) {
-        return {
-          message: `${generator.label}: could not run - node_modules/.bin/tsx is missing`,
-          couldNotRun: true,
-        }
-      }
+    // A generator that cannot start is not a finding about the branch. The distinction kept here is
+    // the one that matters: a generator that could not run is named and skipped, a generator that ran
+    // and still disagrees with itself, or whose output would delete a line the branch wrote, still
+    // refuses the landing.
+    //
+    // Four rungs, the same ones the land-ready gate runs (#8441), because the landing box has no bun,
+    // no tsx, no typescript and no node_modules/.bin, and this pass used to hand every TypeScript
+    // generator to `node_modules/.bin/tsx` or skip it: six artefacts were left unregenerated on the
+    // one box the door exists for, and the landing went through with only the one plain-node artefact
+    // in its diff. Node 22 strips types itself, and the repo's own resolver hook loads the
+    // extensionless imports the catalogs use, so tsx is the last rung and only where it exists.
+    const HOOK = join(scratch, 'scripts', 'lib', 'ts-extensionless.mjs')
+    const preload = existsSync(HOOK) ? ['--import', HOOK] : []
+    const tsx = join(scratch, 'node_modules', '.bin', 'tsx')
+    const rungs = [
+      {
+        name: 'strip-types',
+        command: process.execPath,
+        args: ['--experimental-strip-types', ...preload],
+      },
+      {
+        name: 'transform-types',
+        command: process.execPath,
+        args: ['--experimental-transform-types', ...preload],
+      },
+    ]
+    if (existsSync(tsx)) rungs.push({ name: 'tsx', command: tsx, args: [] })
+    const LOAD_FAILURE =
+      /^(?:ERR_[A-Z_]+|Cannot find (?:module|package)|SyntaxError|TypeError|ReferenceError)\b|^node:internal|^\s+at\s/m
+    const attempt = (rung, script, mode) => {
       try {
-        execFileSync(command, [join(scratch, generator.script), mode], {
+        const stdout = execFileSync(rung.command, [...rung.args, script, mode], {
           cwd: scratch,
           encoding: 'utf8',
           maxBuffer: 1 << 28,
           stdio: 'pipe',
         })
-        return { message: '', couldNotRun: false }
+        return { status: 0, stdout, stderr: '', signal: null }
       } catch (err) {
-        const out = `${err.stdout ?? ''}${err.stderr ?? ''}`
-          .split('\n')
-          .map((l) => l.trim())
-          .filter(Boolean)
         return {
-          message: `${generator.label}: ${out[0] ?? `${mode} exited ${err.status}`}`,
-          couldNotRun: couldNotRun(err, out),
+          status: err.status,
+          stdout: err.stdout ?? '',
+          stderr: err.stderr ?? '',
+          signal: err.signal ?? null,
         }
       }
+    }
+    const run = (generator, mode) => {
+      const script = join(scratch, generator.script)
+      let last = null
+      let ranUnder = null
+      const tried = []
+      for (const rung of rungs) {
+        last = attempt(rung, script, mode)
+        ranUnder = rung.name
+        tried.push(rung.name)
+        if (last.status === 0) break
+        const said = `${last.stdout ?? ''}${last.stderr ?? ''}`
+        // Only a syntax limit of strip-only mode promotes to the next rung: that is the one thing
+        // `--experimental-transform-types` answers. Everything else that is not a load failure is a
+        // generator that ran, and trying it again would report the same verdict twice.
+        const stripOnlyLimit = /ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX/.test(said)
+        if (!stripOnlyLimit && !last.signal && !LOAD_FAILURE.test(said)) break
+        if (rung.name === 'tsx') break
+      }
+      // A warning is not a verdict. Node prints an ExperimentalWarning for the type-stripping flag on
+      // some versions, and reading that as the generator's own first line would report the loader as
+      // the finding.
+      const out = `${last.stdout ?? ''}${last.stderr ?? ''}`
+        .split('\n')
+        .map((l) => l.trim())
+        .filter((l) => Boolean(l) && !/^ExperimentalWarning:|^\(Use `node --trace-warnings/.test(l))
+      const base = { label: generator.label, script: generator.script, ranUnder }
+      if (last.status === 0) return { ...base, message: '', couldNotRun: false }
+      // Exit 2 is the repo's could-not-run contract and no loader answers it: the generator ran and
+      // said it could not start, so the ladder stops there rather than paying for it three times.
+      if (last.status === 2)
+        return {
+          ...base,
+          message: `${generator.label}: ${out[0] ?? `${mode} exited 2`}`,
+          couldNotRun: true,
+        }
+      // A stack is an import-time death: the generator's own code never ran, so it cannot have found
+      // anything, and the ladder has already tried every runner there is. Named after the line that
+      // names the error rather than the top of the stack, which on a resolver death is a
+      // `node:internal` path that names nothing a reader can act on.
+      if (last.signal || LOAD_FAILURE.test(out.join('\n')))
+        return {
+          ...base,
+          message: `${generator.label}: could not run - ${
+            out.find((l) => /^(?:Error \[|Cannot find (?:module|package))/.test(l)) ??
+            out.find((l) => /\bERR_[A-Z_]+\b|Cannot find (?:module|package)\b/.test(l)) ??
+            out[0] ??
+            `${mode} did not exit`
+          } (tried ${tried.join(', ')})`,
+          couldNotRun: true,
+        }
+      return {
+        ...base,
+        message: `${generator.label}: ${out[0] ?? `${mode} exited ${last.status}`}`,
+        couldNotRun: false,
+      }
+    }
+    // Which rung a generator needed is a fact about the box the landing ran on, so it is printed and
+    // not just acted on. Prefixed like the gate's own note and never with the generator's label: the
+    // lines carrying that prefix are the verdicts, and a note that shares it reads as one.
+    const rungsUsed = new Map()
+    const noteRung = (result) => {
+      if (!result.ranUnder || rungsUsed.get(result.label) === result.ranUnder) return
+      rungsUsed.set(result.label, result.ranUnder)
+      if (result.ranUnder === 'strip-types') return
+      log(
+        `generators: ${result.label} ran under ${result.ranUnder} - strip-types could not load ${result.script}`,
+      )
     }
     // Generators feed each other, so one pass is not enough. On main on 2026-12-07 a single pass left
     // `src-lib--vault-items.ts` stale: surface catalogs ran, then surface manifests rewrote
@@ -206,6 +285,7 @@ export function regenerateGeneratedFiles({
     for (let pass = 1; pass <= 3; pass += 1) {
       const results = present.map((generator) => run(generator, '--write'))
       for (const result of results) {
+        noteRung(result)
         if (!result.message) continue
         if (result.couldNotRun) {
           couldNotRunLabels.add(result.message.split(':')[0])
@@ -226,6 +306,7 @@ export function regenerateGeneratedFiles({
       for (const generator of present) {
         if (couldNotRunLabels.has(generator.label)) continue
         const result = run(generator, '--check')
+        noteRung(result)
         if (!result.message) continue
         if (result.couldNotRun) {
           couldNotRunLabels.add(generator.label)
@@ -246,7 +327,15 @@ export function regenerateGeneratedFiles({
     git(['add', '-A'], scratch)
     const nextTree = git(['write-tree'], scratch)
     if (nextTree === tree) {
-      log('regenerated: every generated artifact was already current')
+      // The claim line counts what actually ran. "Every artifact was already current" is only true if
+      // every generator was asked: on 2026-12-08 this line said exactly that while six of ten could
+      // not run at all, and it read as a measurement of artefacts that nothing had looked at.
+      const ranCount = present.length - couldNotRunLabels.size
+      log(
+        notRun.length
+          ? `regenerated: ${ranCount} of ${present.length} generator(s) ran and left every artifact they write unchanged; ${notRun.length} could not run, so the artifacts they write were not checked`
+          : 'regenerated: every generated artifact was already current',
+      )
       return { tree, regenerated: [], skipped: notRun }
     }
     const changed = lines(git(['diff', '--name-only', tree, nextTree]))

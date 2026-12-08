@@ -17,6 +17,8 @@
  * against a COPY of the stored vault (the slow key derivation is the only guard there),
  * and it cannot protect against malware on the device while the vault is open.
  */
+import { outageKindFor } from './vault-outage'
+import type { OutageKind } from '@learning-hub/core/private-vault/errors'
 import { ACCESS_LOG_KEY } from '@learning-hub/core/private-vault/clipboard'
 import {
   DEFAULT_RELOCK,
@@ -1035,6 +1037,19 @@ export class PrivateVaultController {
    * after a save, a restore or a pin. Answers true only when the server accepted the batch, so a
    * caller can tell "mirrored" from "still to do" instead of assuming the network worked.
    */
+  /**
+   * The case the last `syncItemHistory` failed on, or null when it reached the server (ENC-433).
+   *
+   * The method keeps answering a boolean, because the mirror is best effort and every existing
+   * caller treats it that way. What it adds is the reason: a save that never left this device and a
+   * save the server refused are different sentences, and a boolean cannot tell them apart.
+   */
+  lastSyncOutage(): OutageKind | null {
+    return this.syncOutage
+  }
+
+  private syncOutage: OutageKind | null = null
+
   async syncItemHistory(id: string, opts: { full?: boolean } = {}): Promise<boolean> {
     const mirror = this.deps.historyMirror
     if (!mirror || !this.key) return false
@@ -1043,8 +1058,10 @@ export class PrivateVaultController {
     let accepted = false
     try {
       accepted = await mirror.upload(batch)
-    } catch {
+      this.syncOutage = null
+    } catch (error) {
       accepted = false
+      this.syncOutage = outageKindFor(error)
     }
     if (!accepted) return false
     const held = this.read()
