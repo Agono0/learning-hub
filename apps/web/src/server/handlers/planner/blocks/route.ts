@@ -24,7 +24,6 @@ import {
 import { getSavedStudyPlan } from '@learning-hub/db/repos/study-plan'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
-import { writeScope } from '@/server/write-scope'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/

@@ -43,7 +43,6 @@ import {
 } from '../schema'
 import { ValidationError } from '../review-service'
 import { withTransaction } from '../transaction'
-import { inCurriculumWorkspace } from './curriculum-scope'
 
 export type ImportJobRow = typeof importJobs.$inferSelect
 export type ImportMappingRow = typeof importMappings.$inferSelect
