@@ -18,6 +18,8 @@ import { z } from 'zod'
 import * as importUndoRepo from '@learning-hub/db/repos/import-undo'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckInWorkspace } from '@/server/deck-scope'
+import { writeScope } from '@/server/write-scope'
 
 const deckIdSchema = z.coerce.number().int().positive()
 const postSchema = z.object({
@@ -35,9 +37,11 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSchema)
-  const result = importUndoRepo.undoImport({ workspaceId: null }, body.deckId, body.mode)
+  // The deck is the caller's, and the rows the undo creates are written in the caller's scope (#2421).
+  requireDeckInWorkspace(body.deckId, principal.workspaceId)
+  const result = importUndoRepo.undoImport(writeScope(principal), body.deckId, body.mode)
   if (result.ok) return Response.json(result)
   if (result.reason === 'not-found')
     return Response.json({ error: 'deck not found' }, { status: 404 })
