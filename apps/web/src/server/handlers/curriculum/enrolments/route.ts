@@ -80,12 +80,21 @@ export const POST = withRoute(async (req: Request) => {
   // Identity first, so a caller with no session (or a bad one) is refused for who it is rather than
   // for what it sent. The action then decides the rest. Enrolling and leaving are the learner's own
   // act on their own row, so they are a session's to make: a key names its owner as the actor and
-  // would act as them silently, which is a surface this route never had. Approving, changing the
-  // mode, publishing and archiving change the course itself and stay on the staff capability.
+  // would act as them silently, which is a surface this route never had.
+  //
+  // No capability is named on that check, and that is the rule rather than an omission (ruled
+  // 2026-12-08). A capability in front of it answers a key by its scope, and a key without the scope
+  // reads `capability_missing`, which tells the caller to mint one that works. There is none:
+  // enrolment is not a key's to make, and the refusal says so in as many words. Approving, changing
+  // the mode, publishing and archiving change the course itself and stay on the staff capability.
   requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, bodySchema)
   if (body.action === 'enrol' || body.action === 'leave')
-    requireSessionOnly(req, { capability: 'content.read', allowMember: true })
+    requireSessionOnly(req, {
+      allowMember: true,
+      message:
+        "An API key cannot change enrolment. Enrolling and leaving are the learner's own row, so they take a signed-in session, and no key scope makes one.",
+    })
   else requirePrincipal(req, { capability: 'study.state' })
   const LEARNER = (await courseActor(req, 'content.read')).actorId
   const now = Date.now()
