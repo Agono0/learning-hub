@@ -18,10 +18,11 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { COMPONENT_ROOMS_LANES } from './rooms-lanes'
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 import { en as en_l9b_tutor_attendance } from '@learning-hub/core/i18n/catalogs/lanes/l9b-tutor-attendance'
 
 registerLaneCatalogs({
   'l3-designer-settings': en_l3_designer_settings,
   'l9b-tutor-attendance': en_l9b_tutor_attendance,
-})
+} satisfies Record<(typeof COMPONENT_ROOMS_LANES)[number], Record<string, string>>)
