@@ -2359,4 +2359,6 @@ export const en: Record<string, string> = {
   'notifications.channel.form_responses.offConsequence': 'You will not hear about new form responses',
   'notifications.channel.idea_resurface.offConsequence': 'Old ideas stay buried until you open them',
   'notifications.channel.streak_saver.offConsequence': 'You will not get a warning before a streak breaks',
+  'freeRecall.retryNote':
+    'Some of these gaps may already be in the bank. Trying again will not add them twice.',
 }
