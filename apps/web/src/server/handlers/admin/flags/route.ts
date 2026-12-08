@@ -45,9 +45,10 @@ export const PATCH = withRoute(async (req: Request) => {
   // with a 400 that describes the schema, which is a refusal every route here has to avoid.
   requirePrincipal(req)
   const body = await readJson(req, patchSchema)
-  // The same capability the admin settings route asks for: a flag flip changes what everyone in
-  // the workspace can reach, so it is a workspace settings write, not a personal preference.
-  requirePrincipal(req, { capability: 'settings.workspace', workspaceId: body.workspaceId })
+  // The store this writes is install-wide by construction, so the capability is the install's
+  // settings write: a workspace-scoped permission cannot be the right gate for it. The workspace in
+  // the body still names whose hosted work the flip changes, which is why the rule below reads it.
+  requirePrincipal(req, { capability: 'settings.write' })
   // Flipping a workspace flag changes what the workspace does: new hosted work (SUS-001 rule 2).
   assertHostedWorkAllowed(body.workspaceId)
   const flipped = flipFlag(body.name, body.rolloutPercent)
