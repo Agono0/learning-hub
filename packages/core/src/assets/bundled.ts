@@ -250,23 +250,7 @@ export function creditGroups(rows: readonly BundledAsset[]): CreditGroup[] {
     })
 }
 
-/**
- * Folders whose files share one licence and author, collapsed for display. Seventy launcher
- * icons are one credit, not seventy lines.
- *
- * Where the fold lands is two rules, not one. A leaf folder - one holding only files - collapses
- * on licence and author when it holds at least `minimum` files, and prints every distinct
- * provenance it holds. A folder that still has subfolders collapses only when every member shares
- * one provenance outright; otherwise it falls through to its children, so a shallow folder can
- * never swallow a whole tree. That is why the row for a launcher set is `res/mipmap-hdpi` and not
- * `res` (#4221, measured on the shipped table in `apps/web/public/credits.json`).
- *
- * Provenance is deliberately not part of that test. One file in a folder can be generated a
- * different way from its siblings - the Android monochrome launcher layer is - and folding on it
- * put the whole folder back to one path per file, which is the wall of paths the fold exists to
- * prevent. The folder row carries every distinct provenance it holds in `sources`, so a reader
- * still sees each one and nothing is hidden.
- */
+/** One credit row standing for a folder of files. */
 export interface CollapsedFolder {
   folder: string
   count: number
@@ -290,27 +274,63 @@ function distinctSources(members: readonly BundledAsset[]): CollapsedFolder['sou
   return [...seen.values()]
 }
 
-export function collapseByFolder(rows: readonly BundledAsset[], minimum = 4): CollapsedFolder[] {
+/**
+ * Folders whose files share one licence and author, collapsed for display. Seventy launcher
+ * icons are one credit, not seventy lines.
+ *
+ * Where the fold lands is decided by size, not by depth (#4221, decided 2026-12-08). A folder
+ * folds when every member shares one licence and one author, it holds at least `minimum` and at
+ * most `ceiling` files, and it holds more than one subfolder. A leaf folder folds at `minimum`
+ * alone. The ceiling stops a shallow folder swallowing a whole tree; the subfolder test stops the
+ * row landing above the set, on a wrapper folder that holds one child and nothing else.
+ *
+ * This replaces the earlier rule, where a folder with subfolders folded only when every member
+ * shared one provenance outright. That rule bounded depth rather than size, so a launcher set
+ * spread over three density directories printed one row per directory with identical author,
+ * licence and provenance - the symptom #4221 reports. Measured on the shipped table in
+ * `apps/web/public/credits.json` (82 assets, one licence, one author): the old rule prints 31 rows
+ * with a largest row of 18 files; this one prints 23 rows with a largest row of 20, and the
+ * launcher set folds once at its asset root, `apps/native/src-tauri/gen/android/app/src/main/res`,
+ * instead of once per density. Folding at the shallowest uniform folder with no ceiling prints one
+ * row of 82, which is the wall the first attempt at this produced and the reason it was reverted.
+ *
+ * Provenance is still deliberately not part of the test. One file in a folder can be generated a
+ * different way from its siblings - the Android monochrome launcher layer is - and the folder row
+ * carries every distinct provenance it holds in `sources`, so a reader sees each one and nothing is
+ * hidden by folding above it.
+ */
+export function collapseByFolder(
+  rows: readonly BundledAsset[],
+  minimum = 4,
+  ceiling = 20,
+): CollapsedFolder[] {
   const out: CollapsedFolder[] = []
   /** The two facts a credit row is grouped by. */
   const sameLicence = (a: BundledAsset, b: BundledAsset) =>
     a.licence === b.licence && a.author === b.author
-  /** Every member would print the same provenance line. */
-  const sameProvenance = (a: BundledAsset, b: BundledAsset) =>
-    sameLicence(a, b) && a.source === b.source && (a.originCommit ?? '') === (b.originCommit ?? '')
 
   const walk = (members: readonly BundledAsset[], depth: number, prefix: string): void => {
     const first = members[0]!
-    // A leaf folder folds on licence and author, and prints every distinct provenance it holds.
-    // A folder that still has subfolders folds only when every member shares one provenance
-    // outright: folding a tree on licence and author alone swallows the page into a single row,
-    // which is what the first attempt at this did - 82 files on one line.
-    const leaf = members.every((row) => row.path.split('/').length <= depth + 1)
+    const files: BundledAsset[] = []
+    const children = new Map<string, BundledAsset[]>()
+    for (const row of members) {
+      const parts = row.path.split('/')
+      if (parts.length <= depth + 1) {
+        files.push(row)
+        continue
+      }
+      const key = parts.slice(0, depth + 1).join('/')
+      children.set(key, [...(children.get(key) ?? []), row])
+    }
+    // A leaf folder folds on licence and author at `minimum`. A folder with subfolders folds on the
+    // same two facts inside the size band, and only when it holds more than one of them: a folder
+    // whose single child holds every file is a wrapper, not the root of the set, so it descends
+    // (#4221).
     if (
       prefix !== '' &&
       members.length >= minimum &&
       members.every((row) => sameLicence(row, first)) &&
-      (leaf || members.every((row) => sameProvenance(row, first)))
+      (children.size === 0 || (members.length <= ceiling && children.size >= 2))
     ) {
       out.push({
         folder: prefix,
@@ -320,16 +340,8 @@ export function collapseByFolder(rows: readonly BundledAsset[], minimum = 4): Co
       })
       return
     }
-    const children = new Map<string, BundledAsset[]>()
-    for (const row of members) {
-      const parts = row.path.split('/')
-      if (parts.length <= depth + 1) {
-        out.push({ folder: row.path, count: 1, row, sources: distinctSources([row]) })
-        continue
-      }
-      const key = parts.slice(0, depth + 1).join('/')
-      children.set(key, [...(children.get(key) ?? []), row])
-    }
+    for (const row of files)
+      out.push({ folder: row.path, count: 1, row, sources: distinctSources([row]) })
     for (const [key, group] of children) walk(group, depth + 1, key)
   }
 
