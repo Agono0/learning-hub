@@ -47,6 +47,9 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
         pageId: id,
         workspaceId,
         principalId: principal.actorId,
+        // A server answer has no reader to ask and no stored setting of its own, so a request that
+        // names no locale is answered in English. The page sends the locale it is showing (#5127
+        // decided this one rather than blanket-changing it).
         locale: locale ?? 'en',
         arabicIndicDigits: arabicIndicDigits === '1',
       }),

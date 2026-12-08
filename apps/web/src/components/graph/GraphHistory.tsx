@@ -15,6 +15,7 @@ import { layoutForceGraph } from '@learning-hub/core/pages/index'
 import { formatDate } from '@learning-hub/core/i18n/index'
 import { EmptyState } from '@/ui/Feedback'
 import { readDeviceStorage } from '@/lib/device-storage'
+import { useResolvedLocale } from '@/lib/use-resolved-locale'
 import { pagesRequest } from '@/lib/pages-api'
 import { resolveWorkspaceId } from '@/lib/notes-actions'
 import { TimeSlider, dayFloor } from './TimeSlider'
@@ -85,6 +86,7 @@ export interface GraphHistoryProps {
 }
 
 export function GraphHistory({ t: tProp, locale, initialRange, initialAt }: GraphHistoryProps) {
+  const resolvedLocale = useResolvedLocale(locale)
   const t =
     tProp ??
     ((key: string, vars?: Record<string, string | number>) => {
@@ -252,7 +254,7 @@ export function GraphHistory({ t: tProp, locale, initialRange, initialAt }: Grap
             }
           >
             {t('graph.history.empty.body', {
-              date: formatDate(new Date(value), locale ?? 'en'),
+              date: formatDate(new Date(value), resolvedLocale),
             })}
           </EmptyState>
         </div>
