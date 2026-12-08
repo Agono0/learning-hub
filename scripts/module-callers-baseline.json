@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-08",
-  "unreachable": 464,
+  "unreachable": 445,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/access/expiry-notice.ts",
@@ -10,14 +10,11 @@
     "packages/core/src/ambient/fallbacks.ts",
     "packages/core/src/ambient/image-provenance.ts",
     "packages/core/src/ambient/image-rules.ts",
-    "packages/core/src/ambient/presets.ts",
-    "packages/core/src/ambient/scene-engine.ts",
     "packages/core/src/ambient/scene-meta.ts",
     "packages/core/src/ambient/storage-budget.ts",
     "packages/core/src/analytics-retention.ts",
     "packages/core/src/announce/index.ts",
     "packages/core/src/assignments/states.ts",
-    "packages/core/src/audio/catalogue.ts",
     "packages/core/src/audio/layering/boundary.ts",
     "packages/core/src/audio/layering/ducking.ts",
     "packages/core/src/audio/layering/layering-statement.ts",
@@ -25,14 +22,7 @@
     "packages/core/src/audio/layering/levels.ts",
     "packages/core/src/audio/pack-rules/harness.ts",
     "packages/core/src/authoring/revisions.ts",
-    "packages/core/src/billing/dispute.ts",
     "packages/core/src/billing/payment-links.ts",
-    "packages/core/src/billing/price-change.ts",
-    "packages/core/src/billing/promo-code.ts",
-    "packages/core/src/billing/quotes.ts",
-    "packages/core/src/billing/refund-request.ts",
-    "packages/core/src/billing/spending-cap.ts",
-    "packages/core/src/billing/standing-discount.ts",
     "packages/core/src/blueprint/directory.ts",
     "packages/core/src/blueprint/plugin.ts",
     "packages/core/src/bridge/routes.ts",
@@ -169,7 +159,6 @@
     "packages/core/src/keyfirst/telemetry.ts",
     "packages/core/src/keyfirst/vim.ts",
     "packages/core/src/knowledge-graph/time-filter.ts",
-    "packages/core/src/knowledge-space/closure.ts",
     "packages/core/src/language.ts",
     "packages/core/src/link-index/access.ts",
     "packages/core/src/link-index/incremental.ts",
@@ -186,7 +175,6 @@
     "packages/core/src/local-sync/first-sync.ts",
     "packages/core/src/local-sync/order-keys.ts",
     "packages/core/src/local-sync/pair-key.ts",
-    "packages/core/src/local-sync/pairing-qr.ts",
     "packages/core/src/local-sync/payload.ts",
     "packages/core/src/local-sync/power.ts",
     "packages/core/src/local-sync/scope.ts",
@@ -237,7 +225,6 @@
     "packages/core/src/penhints/index.ts",
     "packages/core/src/perf/record.ts",
     "packages/core/src/permissions/guard.ts",
-    "packages/core/src/permissions/review.ts",
     "packages/core/src/planner/block-conflicts.ts",
     "packages/core/src/planner/blocks.ts",
     "packages/core/src/planner/ceiling.ts",
@@ -448,17 +435,11 @@
     "packages/core/src/test-support/flake-report.ts",
     "packages/core/src/test-support/flake-signals.ts",
     "packages/core/src/test-support/quarantine.ts",
-    "packages/core/src/time/codes.ts",
     "packages/core/src/time/inventory.ts",
     "packages/core/src/time/session.ts",
     "packages/core/src/time/toasts.ts",
     "packages/core/src/tutor-practice/index.ts",
     "packages/core/src/usage/start-line.ts",
-    "packages/core/src/watch/dedupe.ts",
-    "packages/core/src/watch/folder.ts",
-    "packages/core/src/watch/health.ts",
-    "packages/core/src/watch/index.ts",
-    "packages/core/src/watch/naming.ts",
     "packages/core/src/webhooks/catalog.ts",
     "packages/db/src/driver/sqlite-wasm-drizzle.ts",
     "packages/db/src/migrations/reading-book.ts",
@@ -534,7 +515,10 @@
     },
     {
       "at": "7bbf5573",
-      "prefixes": ["packages/core/src/blocks/text-schema.ts", "packages/core/src/errors/schema.ts"],
+      "prefixes": [
+        "packages/core/src/blocks/text-schema.ts",
+        "packages/core/src/errors/schema.ts"
+      ],
       "why": "the two modules outside the removed domains that also lost their path in the same change: `blocks/text-schema.ts` is imported only by `pages/normalize.ts`, and `errors/schema.ts` by nothing outside its own package, so neither has a name-level path to a route or a page. Wire or delete."
     },
     {
@@ -577,7 +561,9 @@
     },
     {
       "at": "fb7bcccbe",
-      "prefixes": ["packages/db/src/schema/tenancy.ts"],
+      "prefixes": [
+        "packages/db/src/schema/tenancy.ts"
+      ],
       "why": "A decision registry, not a module: one line per table saying whether a row belongs to a workspace or the install (MIG-002, #2421). Its reader is packages/db/tests/tenancy-decisions.test.ts, which fails when a landed table has no decision, so the file has a guard but no app entry and none is wanted - nothing in a request path should be able to consult or change it. Listed rather than deleted: the test is the only thing that reads it, and deleting it would remove the check that every table's tenancy is recorded."
     }
   ]

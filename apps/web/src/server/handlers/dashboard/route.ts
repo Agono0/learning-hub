@@ -10,6 +10,7 @@
 import { and, asc, eq, gte, sql } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
+import { inReadScope } from '@learning-hub/db/repos/content-scope'
 import { getAgendaSkippedKinds } from '@learning-hub/db/repos/agenda-skips'
 import { getOpenFocusSessionFor } from '@learning-hub/db/repos/focus-lock'
 import { getDailyQuest } from '@learning-hub/db/repos/quests'
@@ -196,7 +197,19 @@ export const GET = withRoute(async (req: Request) => {
         .innerJoin(lessons, eq(lessonProgress.lessonId, lessons.id))
         .innerJoin(units, eq(lessons.unitId, units.id))
         .innerJoin(courses, eq(units.courseId, courses.id))
-        .where(eq(lessonProgress.status, 'in_progress'))
+        .where(
+          and(
+            eq(lessonProgress.status, 'in_progress'),
+            // Whose continue card this is (#7089). The row names both the workspace it was written
+            // in and the learner it belongs to, and neither was asked: a card that says "continue"
+            // over another learner's progress is the wrong sentence on the screen, not only a wider
+            // read. `user_id` is the actor the lesson was started as (`startLesson` writes
+            // `principal.actorId`), and a row written before attribution carries null and is never
+            // a learner's own.
+            eq(lessonProgress.userId, principal.actorId),
+            inReadScope(lessonProgress.workspaceId, scope.workspaceId),
+          ),
+        )
         .orderBy(sql`${lessonProgress.startedAt} desc`)
         .limit(3),
     [],
@@ -214,7 +227,12 @@ export const GET = withRoute(async (req: Request) => {
           courseId: examDates.courseId,
         })
         .from(examDates)
-        .where(gte(examDates.date, today))
+        // The same read rule as every other content list (#7089): the install's own dates carry a
+        // null workspace and belong to every workspace on it, and another named workspace's dates
+        // are that workspace's own. The bell on this page counted every workspace's exams.
+        .where(
+          and(gte(examDates.date, today), inReadScope(examDates.workspaceId, scope.workspaceId)),
+        )
         .orderBy(asc(examDates.date))
         // More than the bell shows: the bell applies its own horizon (NTI-123), so a far
         // exam must not take the second slot from a nearer one that was never fetched.

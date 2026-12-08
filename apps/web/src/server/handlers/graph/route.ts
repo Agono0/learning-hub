@@ -24,7 +24,7 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
 import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
-import type { ContentScope } from '@learning-hub/db/repos/content-scope'
+import { inReadScope, type ContentScope } from '@learning-hub/db/repos/content-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -150,10 +150,23 @@ async function courseMindMap(courseId: number, scope: ContentScope) {
 
 /** Whole-library knowledge graph (the default, pre-M5 behavior). */
 async function knowledgeGraph(scope: ContentScope) {
-  const noteRows = await db.select({ id: notes.id, title: notes.title }).from(notes).limit(300)
+  // Whose library this graph is (#7089). `content.read` says the caller may read content somewhere,
+  // never whose: these reads were the whole install's, so one workspace's notes, ideas, cards and
+  // note links were nodes in another workspace's graph. `inReadScope` is the tree's read rule: a
+  // null workspace is the install's own content and matches, and a set workspace matches the
+  // install's rows plus the caller's. Every edge below is already filtered to nodes that survive
+  // this, so scoping the nodes scopes the graph; `noteLinks` is scoped here as well rather than
+  // left to that filter, because an unscoped read of another workspace's links should not happen at
+  // all.
+  const noteRows = await db
+    .select({ id: notes.id, title: notes.title })
+    .from(notes)
+    .where(inReadScope(notes.workspaceId, scope.workspaceId))
+    .limit(300)
   const ideaRows = await db
     .select({ id: ideas.id, title: ideas.title, stage: ideas.stage })
     .from(ideas)
+    .where(inReadScope(ideas.workspaceId, scope.workspaceId))
     .limit(200)
   const skillRows = await db
     .select({ id: skills.id, name: skills.name })
@@ -163,9 +176,17 @@ async function knowledgeGraph(scope: ContentScope) {
   const cardRows = await db
     .select({ id: cards.id, type: cards.type, deckId: cards.deckId, noteId: cards.noteId })
     .from(cards)
+    .where(inReadScope(cards.workspaceId, scope.workspaceId))
     .limit(150) // sampled — full card graph is too dense to render
 
-  const noteLinkRows = await db.select().from(noteLinks).limit(600)
+  const noteLinkRows = await db
+    .select()
+    .from(noteLinks)
+    .where(inReadScope(noteLinks.workspaceId, scope.workspaceId))
+    .limit(600)
+  // `listIdeaLinks` takes no scope, so this reads the install's links and the edge filter below
+  // keeps only the ones whose two ends are nodes this caller may see. A scope parameter on that
+  // repo call is owed, and it is named in the body rather than guessed at here.
   const ideaLinkRows = listIdeaLinks({ limit: 400 })
   const skillEdgeRows = await db
     .select()
