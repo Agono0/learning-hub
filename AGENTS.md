@@ -260,6 +260,10 @@ is absent.
     job on every push from then on, and `main` is not rewritten to fix it. Nothing else that looks like a
     trailer may appear anywhere in the message - no `Co-authored-by`, `Signed-off-by`, `Reviewed-by` or
     `Change-Id`; `scripts/land.mjs` refuses the landing on that shape rather than let one through.
+    The merge itself is the other half of the same rule. If the merge `PUT` answers 405 or "Base branch
+    was modified", re-fetch the pull request, then `PUT /repos/<owner>/<repo>/pulls/<n>/update-branch`,
+    then merge again. Never push a squash onto `main` yourself and close the pull request instead: the
+    commit lands, the pull request reads unmerged, and the record of why the change exists is gone.
 
 ## 5. Recipes
 
