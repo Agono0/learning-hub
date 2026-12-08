@@ -36,7 +36,7 @@ export default function CognitiveApprenticeshipPage() {
               <span>Collins-Brown (1989)</span>
             </div>
             <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1 text-xs text-tertiary">
-              <Users className="h-3.5 w-3.5 text-blue-500" />
+              <Users className="h-3.5 w-3.5 text-status-info-text" />
               <span>LPP Situated Mastery</span>
             </div>
             <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1 text-xs text-tertiary">

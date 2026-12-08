@@ -222,7 +222,7 @@ export function ReciprocalTeachingStudio() {
       mission:
         'Generate thought-provoking causal questions targeting central mechanisms rather than superficial facts (King 1999).',
       icon: <HelpCircle className="h-4 w-4" />,
-      color: 'text-blue-500',
+      color: 'text-status-info-text',
     },
     clarifier: {
       title: 'Clarifier (Debugger)',

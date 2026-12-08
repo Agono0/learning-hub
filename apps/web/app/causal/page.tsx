@@ -36,7 +36,7 @@ export default function CausalCounterfactualPage() {
               <GitFork className="h-3.5 w-3.5" />
               <span>Pearl (2000, 2009) Causality</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-bold text-blue-600 dark:text-blue-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-xs font-bold text-status-info-text">
               <Layers className="h-3.5 w-3.5" />
               <span>Graph Surgery do(X)</span>
             </span>
@@ -64,7 +64,7 @@ export default function CausalCounterfactualPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-secondary leading-relaxed">
           <div className="space-y-1.5">
             <div className="font-semibold text-strong flex items-center gap-1.5">
-              <Compass className="h-3.5 w-3.5 text-blue-500" />
+              <Compass className="h-3.5 w-3.5 text-status-info-text" />
               Level 1: Association (Seeing)
             </div>
             <p>

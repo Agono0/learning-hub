@@ -36,7 +36,7 @@ export default function ThresholdPage() {
               <KeyRound className="h-3.5 w-3.5" />
               <span>{t('s4.el.threshold.badge.gateways')}</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-bold text-blue-600 dark:text-blue-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-xs font-bold text-status-info-text">
               <Compass className="h-3.5 w-3.5" />
               <span>{t('s4.el.threshold.badge.oscillation')}</span>
             </span>
@@ -72,7 +72,7 @@ export default function ThresholdPage() {
           </div>
           <div className="space-y-1.5">
             <div className="font-semibold text-strong flex items-center gap-1.5">
-              <Compass className="h-3.5 w-3.5 text-blue-500" />
+              <Compass className="h-3.5 w-3.5 text-status-info-text" />
               {t('s4.el.threshold.foundations.liminal.title')}
             </div>
             <p>{t('s4.el.threshold.foundations.liminal.body')}</p>
