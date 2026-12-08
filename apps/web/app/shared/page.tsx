@@ -14,10 +14,7 @@ export default function SharedChannelsPage() {
   const { t, dir } = useAppTranslator()
   return (
     <div className="space-y-4" dir={dir}>
-      <PageHeader
-        title={t('sharedChannels.title')}
-        subtitle={t('sharedChannels.subtitle')}
-      />
+      <PageHeader title={t('sharedChannels.title')} subtitle={t('sharedChannels.subtitle')} />
       <p className="text-sm">
         <Link className="underline" href="/share/plan">
           {t('sharedChannels.planLink')}

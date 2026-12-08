@@ -120,7 +120,10 @@ function ParamForm({
             </SelectField>
           )
         return (
-          <label key={key} className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
+          <label
+            key={key}
+            className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11"
+          >
             <input
               type="checkbox"
               checked={Boolean(value)}
@@ -162,11 +165,10 @@ function SessionRunner({
         </p>
         {sum.scoreAverage !== null && (
           <p className="text-sm" data-testid="session-average">
-                        {t('fbStudio.session.average', {
+            {t('fbStudio.session.average', {
               average: sum.scoreAverage,
               count: sum.scoreCount,
             })}
-
           </p>
         )}
         <ol className="list-decimal space-y-1 ps-5 text-sm">
@@ -287,9 +289,7 @@ export function StorageNotice({
         </Callout>
       )}
       {storage.status === 'migrated-v1' && (
-        <Callout tone="success">
-          {t('fbStudio.saved.migrated')}
-        </Callout>
+        <Callout tone="success">{t('fbStudio.saved.migrated')}</Callout>
       )}
       {storage.dropped > 0 && !storage.unreadable && (
         <Callout tone="warning">
@@ -299,11 +299,7 @@ export function StorageNotice({
       )}
       {saveFailed && (
         <Callout tone="danger" title={t('fbStudio.save.failed')}>
-                    {t(
-            saveFailed === 'quota'
-              ? 'fbStudio.save.quota'
-              : 'fbStudio.save.blocked',
-          )}
+          {t(saveFailed === 'quota' ? 'fbStudio.save.quota' : 'fbStudio.save.blocked')}
         </Callout>
       )}
     </>
@@ -321,9 +317,7 @@ export function HistoryPanel({
   if (history.length === 0)
     return (
       <Panel title={t('fbStudio.history.title')} data-testid="history-empty">
-        <p className="text-sm opacity-80">
-          {t('fbStudio.history.empty')}
-        </p>
+        <p className="text-sm opacity-80">{t('fbStudio.history.empty')}</p>
       </Panel>
     )
   return (
@@ -353,10 +347,7 @@ export function HistoryPanel({
         )
       }
     >
-      <p className="text-xs opacity-70">
-                {t('fbStudio.history.note', { count: history.length })}
-
-      </p>
+      <p className="text-xs opacity-70">{t('fbStudio.history.note', { count: history.length })}</p>
       <ul className="space-y-2">
         {history.slice(0, 20).map((h) => (
           <li key={h.id} className="rounded-lg border p-2 text-sm" data-testid="history-entry">
@@ -591,7 +582,11 @@ export function BlueprintStudio() {
         </EmptyState>
       ) : (
         <Panel title={t('fbStudio.library.installed')}>
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label={t('fbStudio.methods.installed')}>
+          <div
+            className="flex flex-wrap gap-2"
+            role="tablist"
+            aria-label={t('fbStudio.methods.installed')}
+          >
             {library.installed.map((b) => (
               <Button
                 key={b.id}

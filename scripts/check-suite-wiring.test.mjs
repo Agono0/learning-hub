@@ -53,22 +53,33 @@ export default defineConfig({
   assert.deepEqual(includeGlobs(config), ['tests/**/*.test.ts'])
 })
 
-test('a config that names no include is counted by vitest\'s default, not by nothing', () => {
-  assert.deepEqual(includeGlobs("export default defineConfig({ test: { environment: 'node' } })"), DEFAULT_INCLUDE)
+test("a config that names no include is counted by vitest's default, not by nothing", () => {
+  assert.deepEqual(
+    includeGlobs("export default defineConfig({ test: { environment: 'node' } })"),
+    DEFAULT_INCLUDE,
+  )
   assert.deepEqual(includeGlobs(''), DEFAULT_INCLUDE)
 })
 
 test('a workspace is wrapped only when its test script goes through the collection wrapper', () => {
   const wrapper = 'node ../../scripts/check-test-collection.mjs --config vitest.config.ts'
   assert.equal(classify({ files: 2, script: wrapper }), 'wrapped')
-  assert.equal(classify({ files: 2, script: 'node ../../scripts/check-test-collection.mjs' }), 'wrapped')
+  assert.equal(
+    classify({ files: 2, script: 'node ../../scripts/check-test-collection.mjs' }),
+    'wrapped',
+  )
   assert.equal(classify({ files: 2, script: 'vitest run' }), 'unwrapped')
   assert.equal(classify({ files: 2, script: null }), 'missing')
   assert.equal(classify({ files: 0, script: 'vitest run' }), 'no-tests')
 })
 
 test('a finding names the workspace, the script it found and the file count', () => {
-  const line = findingLine({ rel: 'apps/cli', name: '@learning-hub/cli', script: 'vitest run', files: 2 })
+  const line = findingLine({
+    rel: 'apps/cli',
+    name: '@learning-hub/cli',
+    script: 'vitest run',
+    files: 2,
+  })
   assert.match(line, /apps\/cli/)
   assert.match(line, /@learning-hub\/cli/)
   assert.match(line, /2 test file/)
@@ -80,7 +91,7 @@ test('a finding names the workspace, the script it found and the file count', ()
   assert.match(missing, /7 test file/)
 })
 
-test('the walk counts the workspace\'s own files and enters no node_modules', () => {
+test("the walk counts the workspace's own files and enters no node_modules", () => {
   const root = mkdtempSync(join(tmpdir(), 'suite-wiring-'))
   try {
     const ws = join(root, 'apps', 'demo')
@@ -90,7 +101,10 @@ test('the walk counts the workspace\'s own files and enters no node_modules', ()
     writeFileSync(join(ws, 'tests', 'deep', 'b.test.ts'), '')
     writeFileSync(join(ws, 'tests', 'c.spec.ts'), '')
     writeFileSync(join(ws, 'node_modules', 'dep', 'vendored.test.ts'), '')
-    writeFileSync(join(ws, 'package.json'), JSON.stringify({ name: '@learning-hub/demo', scripts: { test: 'vitest run' } }))
+    writeFileSync(
+      join(ws, 'package.json'),
+      JSON.stringify({ name: '@learning-hub/demo', scripts: { test: 'vitest run' } }),
+    )
 
     const found = testFilesIn(ws, ['tests/**/*.test.ts'])
     assert.deepEqual(found.sort(), ['tests/a.test.ts', 'tests/deep/b.test.ts'])

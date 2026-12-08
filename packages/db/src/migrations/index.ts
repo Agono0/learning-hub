@@ -491,6 +491,7 @@ import { masteryKeyWorkspaceMigration } from './774-mastery-key-workspace'
 import { promotedProjectWorkspaceBackfillMigration } from './775-promoted-project-workspace-backfill'
 import { billingQuotesMigration } from './776-billing-quotes'
 import { revlogActorAttributionMigration } from './778-revlog-actor-attribution'
+import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 
 import { courseStaffGrantsMigration } from './777-course-staff-grants'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
@@ -1253,9 +1254,15 @@ export const MIGRATIONS: readonly Migration[] = [
   // `revlog` and on `revlog_undos`, never backfilled: a row written before the column is not
   // attributable and stays NULL. Number 778: this first went up as 774, then 776, and each was
   // taken by another lane while the pull request was open - 774 by the mastery key (#7072) and 776
-  // by the written quotes (#7626); 775 is the promoted-project backfill and 777 is the
-  // mastery-learner expand that consumes this column. Recorded in docs/migrations/reserved.md.
+  // by the written quotes (#7626); 775 is the promoted-project backfill and 780 is the
+  // mastery-learner expand that consumes this column, which moved off 777 when the course staff
+  // grants took that number. Recorded in docs/migrations/reserved.md.
   revlogActorAttributionMigration,
+
+  // 781: whose prototype session it is (#7089). One nullable `actor_id` on the session ledger and
+  // one index, no SQL backfill because the install owner's handle is not a row in the database.
+  // Recorded in docs/migrations/reserved.md.
+  prototypeSessionActorMigration,
 
   // 777: a staff seat that names the courses it covers (#7580). One table, no backfill.
   courseStaffGrantsMigration,

@@ -10,4 +10,3 @@ export const access = {
   scope: 'actor',
   capabilities: ['content.read', 'courses.staff'],
 } as const
-

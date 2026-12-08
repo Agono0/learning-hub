@@ -166,7 +166,10 @@ export function AccessOverviewView({
       </MotionSurface>
 
       {failed && (
-        <div className="mt-4 flex flex-wrap items-center gap-2" data-testid="access-overview-failed">
+        <div
+          className="mt-4 flex flex-wrap items-center gap-2"
+          data-testid="access-overview-failed"
+        >
           <Callout tone="danger">{t('access.overview.error.load')}</Callout>
           {onRetry && (
             <Button variant="secondary" onClick={onRetry}>
@@ -206,45 +209,45 @@ export function AccessOverviewView({
       {rows.length > 0 && (
         <section className="mt-8 space-y-4" aria-label={t('access.overview.rows.label')}>
           <MotionSurface id="access.overview" blur={6} durationMs={duration.reveal}>
-          {rows.map((row, index) => {
-            const roleKey = row.role
-            const active = row.workspaceId === shownWorkspaceId
-            return (
-              <MotionItem key={row.workspaceId} index={index}>
-                <GlassPanel
-                  as="article"
-                  radius={24}
-                  className={`p-4 sm:p-5 ${active ? 'ring-2 ring-[var(--color-hub-accent)]' : ''}`}
-                >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <h2 className="truncate text-base font-medium">{row.name}</h2>
-                    <p className="mt-1 text-sm text-faint">
-                      {row.suspended
-                        ? t('access.overview.row.items.hidden')
-                        : t('access.overview.row.items', {
-                            count: row.reachableCount ?? 0,
-                          })}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {roleKey && <Badge>{t(`access.overview.role.${roleKey}`)}</Badge>}
-                    {row.guest && <Badge>{t('access.overview.badge.guest')}</Badge>}
-                    {row.suspended && <Badge>{t('access.overview.badge.suspended')}</Badge>}
-                    {row.archived && <Badge>{t('access.overview.badge.archived')}</Badge>}
-                    <Button
-                      variant="ghost"
-                      aria-pressed={active}
-                      onClick={() => onSelect(active ? null : row.workspaceId)}
-                    >
-                      {active ? t('access.overview.row.close') : t('access.overview.row.open')}
-                    </Button>
-                  </div>
-                </div>
-                </GlassPanel>
-              </MotionItem>
-            )
-          })}
+            {rows.map((row, index) => {
+              const roleKey = row.role
+              const active = row.workspaceId === shownWorkspaceId
+              return (
+                <MotionItem key={row.workspaceId} index={index}>
+                  <GlassPanel
+                    as="article"
+                    radius={24}
+                    className={`p-4 sm:p-5 ${active ? 'ring-2 ring-[var(--color-hub-accent)]' : ''}`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <h2 className="truncate text-base font-medium">{row.name}</h2>
+                        <p className="mt-1 text-sm text-faint">
+                          {row.suspended
+                            ? t('access.overview.row.items.hidden')
+                            : t('access.overview.row.items', {
+                                count: row.reachableCount ?? 0,
+                              })}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {roleKey && <Badge>{t(`access.overview.role.${roleKey}`)}</Badge>}
+                        {row.guest && <Badge>{t('access.overview.badge.guest')}</Badge>}
+                        {row.suspended && <Badge>{t('access.overview.badge.suspended')}</Badge>}
+                        {row.archived && <Badge>{t('access.overview.badge.archived')}</Badge>}
+                        <Button
+                          variant="ghost"
+                          aria-pressed={active}
+                          onClick={() => onSelect(active ? null : row.workspaceId)}
+                        >
+                          {active ? t('access.overview.row.close') : t('access.overview.row.open')}
+                        </Button>
+                      </div>
+                    </div>
+                  </GlassPanel>
+                </MotionItem>
+              )
+            })}
           </MotionSurface>
         </section>
       )}
@@ -318,9 +321,7 @@ export function AccessOverviewView({
                       {group.items.map((item) => (
                         <li key={item.pageId} className="flex flex-wrap items-center gap-2">
                           <span className="min-w-0 truncate">{item.title}</span>
-                          {item.role && (
-                            <Badge>{t(`access.overview.role.${item.role}`)}</Badge>
-                          )}
+                          {item.role && <Badge>{t(`access.overview.role.${item.role}`)}</Badge>}
                           {item.manageable && <Badge>{t('access.overview.items.manage')}</Badge>}
                           {item.linkOnly && <Badge>{t('access.overview.items.link')}</Badge>}
                         </li>

@@ -18,8 +18,7 @@ export interface OpIssue {
 }
 
 export type OpParse<T> =
-  | { success: true; data: T }
-  | { success: false; error: { issues: OpIssue[] } }
+  { success: true; data: T } | { success: false; error: { issues: OpIssue[] } }
 
 export interface OpValidator<T> {
   safeParse(raw: unknown): OpParse<T>
@@ -301,9 +300,7 @@ function parseOps(raw: unknown, path: Path): Answer<Op[]> {
     return no([{ path, message: 'Too small: expected array to have >=1 items' }])
   }
   if (raw.length > MAX_OPS_PER_REQUEST) {
-    return no([
-      { path, message: `Too big: expected array to have <=${MAX_OPS_PER_REQUEST} items` },
-    ])
+    return no([{ path, message: `Too big: expected array to have <=${MAX_OPS_PER_REQUEST} items` }])
   }
   const ops: Op[] = []
   const issues: OpIssue[] = []

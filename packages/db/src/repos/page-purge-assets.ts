@@ -20,12 +20,7 @@ import { eq } from 'drizzle-orm'
 import { BLOB_SCAN_ROW_LIMIT, fileIdsInText } from '@learning-hub/core/integrity'
 import { reclaimableAttachments, type TrashEntry } from '@learning-hub/core/history-rules/trash'
 import { getDb, type LearningHubDB } from '../client'
-import {
-  workspaceBlocks,
-  workspaceCanvases,
-  workspacePageBodies,
-  workspacePages,
-} from '../schema'
+import { workspaceBlocks, workspaceCanvases, workspacePageBodies, workspacePages } from '../schema'
 
 type Raw = LearningHubDB['$client']
 
@@ -54,7 +49,11 @@ function pageReferences(db: LearningHubDB): Map<string, Set<string>> {
     refs.set(pageId, set)
   }
   const bodies = bounded(
-    db.select({ pageId: workspacePageBodies.pageId, blocks: workspacePageBodies.blocks }).from(workspacePageBodies).limit(readLimit).all(),
+    db
+      .select({ pageId: workspacePageBodies.pageId, blocks: workspacePageBodies.blocks })
+      .from(workspacePageBodies)
+      .limit(readLimit)
+      .all(),
   )
   const blocks = bounded(
     db

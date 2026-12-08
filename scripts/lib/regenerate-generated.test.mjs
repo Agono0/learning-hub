@@ -143,7 +143,11 @@ test('a regenerated surface manifest names the lanes that moved, not the line co
     mkdirSync(join(dir, 'scripts'), { recursive: true })
     writeFileSync(
       join(dir, 'scripts', 'generated-paths.json'),
-      JSON.stringify({ files: [{ path: 'lib-lanes.ts', generator: 'scripts/gen-lanes.mjs' }] }, null, 2),
+      JSON.stringify(
+        { files: [{ path: 'lib-lanes.ts', generator: 'scripts/gen-lanes.mjs' }] },
+        null,
+        2,
+      ),
     )
     writeFileSync(
       join(dir, 'scripts', 'gen-lanes.mjs'),
@@ -151,7 +155,7 @@ test('a regenerated surface manifest names the lanes that moved, not the line co
         "import { readFileSync, writeFileSync } from 'node:fs'",
         "const lanes = readFileSync('lanes.txt', 'utf8').split('\\n').filter(Boolean)",
         "const out = `export const LANES = [\\n${lanes.map((l) => `  '${l}',`).join('\\n')}\\n]\\n`",
-        "const mode = process.argv[2]",
+        'const mode = process.argv[2]',
         "const current = (() => { try { return readFileSync('lib-lanes.ts', 'utf8') } catch { return null } })()",
         'if (mode === "--check") {',
         '  if (current !== out) { console.error("lib-lanes.ts is stale"); process.exit(1) }',
@@ -186,7 +190,7 @@ test('a regenerated surface manifest names the lanes that moved, not the line co
   }
 })
 
-test('a generator that reads another generator\'s output is regenerated again, not once', () => {
+test("a generator that reads another generator's output is regenerated again, not once", () => {
   const dir = mkdtempSync(join(tmpdir(), 'regen-chain-'))
   const env = {
     ...process.env,

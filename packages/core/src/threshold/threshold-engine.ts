@@ -615,8 +615,7 @@ export interface LiminalIssue {
 }
 
 export type LiminalParseResult<T> =
-  | { success: true; data: T }
-  | { success: false; error: { issues: LiminalIssue[] } }
+  { success: true; data: T } | { success: false; error: { issues: LiminalIssue[] } }
 
 /** What a host may send to evaluate one liminal transition. */
 export interface LiminalEvaluateInput {

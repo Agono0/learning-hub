@@ -95,7 +95,10 @@ export function AttemptList({
   return (
     <ul className="space-y-2">
       {attempts.map((a) => (
-        <li key={a.id} className="space-y-1 rounded-2xl border border-neutral-200 dark:border-white/10 p-3 text-sm">
+        <li
+          key={a.id}
+          className="space-y-1 rounded-2xl border border-neutral-200 dark:border-white/10 p-3 text-sm"
+        >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="font-semibold">{percent(a.score, t.locale)}</span>
             <time className="text-xs text-faint" dateTime={a.takenAt}>
@@ -156,13 +159,7 @@ export function ReviewList({
   )
 }
 
-export function ExamAttemptsPanel({
-  courseId,
-  locale,
-}: {
-  courseId: number
-  locale?: string
-}) {
+export function ExamAttemptsPanel({ courseId, locale }: { courseId: number; locale?: string }) {
   const t = useAppTranslator(locale)
   const [data, setData] = useState<ExamAttemptsData | null>(null)
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
@@ -314,7 +311,9 @@ export function ExamAttemptsPanel({
       {undo ? (
         <div className="flex flex-wrap items-center gap-2 text-xs" data-testid="exam-delete-undo">
           <span className="text-faint">{t.t('l9.exam.deleteUndoHint')}</span>
-          <span className="font-semibold">{formatNumber(undo.left, t.locale, undefined, currentNumerals())}</span>
+          <span className="font-semibold">
+            {formatNumber(undo.left, t.locale, undefined, currentNumerals())}
+          </span>
           <button
             type="button"
             className="[@media(pointer:coarse)]:min-h-11 underline"

@@ -397,121 +397,121 @@ export function Bookmarks() {
    */
   function addPanel(placeholder: boolean) {
     return (
-    <Panel>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <input
-          className="input flex-1"
-          placeholder={t('bookmarks.add-link.placeholder')}
-          value={linkDraft}
-          onChange={(e) => setLinkDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') void addLink()
-          }}
-          aria-label={t('bookmarks.add-link.placeholder')}
-        />
-        <button
-          type="button"
-          className="btn shrink-0"
-          onClick={() => void addLink()}
-          disabled={!linkDraft.trim()}
-        >
-          <Plus className="h-4 w-4" /> {t('bookmarks.add-link.button')}
-        </button>
-      </div>
-      {linkError && (
-        <p role="alert" className="mt-1.5 text-xs text-danger-text">
-          {linkError}
-        </p>
-      )}
-      <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-        <select
-          className="input flex-1"
-          value={pagePick}
-          onChange={(e) => setPagePick(e.target.value)}
-          aria-label={t('bookmarks.add-page.placeholder')}
-        >
-          <option value="">{t('bookmarks.add-page.placeholder')}</option>
-          {pages
-            .filter((p) => !knownTargets.has(`page:${p.id}`))
-            .map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title || p.id}
-              </option>
-            ))}
-        </select>
-        <button
-          type="button"
-          className="btn-secondary shrink-0"
-          onClick={() => void addPage()}
-          disabled={!pagePick}
-        >
-          <BookmarkIcon className="h-4 w-4" /> {t('bookmarks.add-page.button')}
-        </button>
-      </div>
-      {(tags.length > 0 || placeholder) && (
+      <Panel>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            className="input flex-1"
+            placeholder={t('bookmarks.add-link.placeholder')}
+            value={linkDraft}
+            onChange={(e) => setLinkDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') void addLink()
+            }}
+            aria-label={t('bookmarks.add-link.placeholder')}
+          />
+          <button
+            type="button"
+            className="btn shrink-0"
+            onClick={() => void addLink()}
+            disabled={!linkDraft.trim()}
+          >
+            <Plus className="h-4 w-4" /> {t('bookmarks.add-link.button')}
+          </button>
+        </div>
+        {linkError && (
+          <p role="alert" className="mt-1.5 text-xs text-danger-text">
+            {linkError}
+          </p>
+        )}
         <div className="mt-2 flex flex-col gap-2 sm:flex-row">
           <select
             className="input flex-1"
-            value={tagPick}
-            onChange={(e) => setTagPick(e.target.value)}
-            aria-label={t('bookmarks.add-tag.placeholder')}
+            value={pagePick}
+            onChange={(e) => setPagePick(e.target.value)}
+            aria-label={t('bookmarks.add-page.placeholder')}
           >
-            <option value="">{t('bookmarks.add-tag.placeholder')}</option>
-            {tags
-              .filter((tag) => !knownTargets.has(`tag:${tag.id}`))
-              .map((tag) => (
-                <option key={tag.id} value={tag.id}>
-                  {tag.name}
+            <option value="">{t('bookmarks.add-page.placeholder')}</option>
+            {pages
+              .filter((p) => !knownTargets.has(`page:${p.id}`))
+              .map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.title || p.id}
                 </option>
               ))}
           </select>
           <button
             type="button"
             className="btn-secondary shrink-0"
-            onClick={() => void addTag()}
-            disabled={!tagPick}
+            onClick={() => void addPage()}
+            disabled={!pagePick}
           >
-            <BookmarkIcon className="h-4 w-4" /> {t('bookmarks.add-tag.button')}
+            <BookmarkIcon className="h-4 w-4" /> {t('bookmarks.add-page.button')}
           </button>
         </div>
-      )}
-    </Panel>
+        {(tags.length > 0 || placeholder) && (
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+            <select
+              className="input flex-1"
+              value={tagPick}
+              onChange={(e) => setTagPick(e.target.value)}
+              aria-label={t('bookmarks.add-tag.placeholder')}
+            >
+              <option value="">{t('bookmarks.add-tag.placeholder')}</option>
+              {tags
+                .filter((tag) => !knownTargets.has(`tag:${tag.id}`))
+                .map((tag) => (
+                  <option key={tag.id} value={tag.id}>
+                    {tag.name}
+                  </option>
+                ))}
+            </select>
+            <button
+              type="button"
+              className="btn-secondary shrink-0"
+              onClick={() => void addTag()}
+              disabled={!tagPick}
+            >
+              <BookmarkIcon className="h-4 w-4" /> {t('bookmarks.add-tag.button')}
+            </button>
+          </div>
+        )}
+      </Panel>
     )
   }
 
   /** The new-group form. Like the add panel it needs no data, so both states render it. */
   function newGroupPanel() {
     return (
-    <Panel>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <input
-          className="input flex-1"
-          placeholder={t('bookmarks.group.new.placeholder')}
-          value={groupDraft}
-          onChange={(e) => setGroupDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && groupDraft.trim()) {
+      <Panel>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            className="input flex-1"
+            placeholder={t('bookmarks.group.new.placeholder')}
+            value={groupDraft}
+            onChange={(e) => setGroupDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && groupDraft.trim()) {
+                const name = groupDraft.trim()
+                setGroupDraft('')
+                void api('/api/bookmarks/groups', 'POST', { name })
+              }
+            }}
+            aria-label={t('bookmarks.group.new.placeholder')}
+          />
+          <button
+            type="button"
+            className="btn-secondary shrink-0"
+            disabled={!groupDraft.trim()}
+            onClick={() => {
               const name = groupDraft.trim()
               setGroupDraft('')
               void api('/api/bookmarks/groups', 'POST', { name })
-            }
-          }}
-          aria-label={t('bookmarks.group.new.placeholder')}
-        />
-        <button
-          type="button"
-          className="btn-secondary shrink-0"
-          disabled={!groupDraft.trim()}
-          onClick={() => {
-            const name = groupDraft.trim()
-            setGroupDraft('')
-            void api('/api/bookmarks/groups', 'POST', { name })
-          }}
-        >
-          <FolderPlus className="h-4 w-4" /> {t('bookmarks.group.new.button')}
-        </button>
-      </div>
-    </Panel>
+            }}
+          >
+            <FolderPlus className="h-4 w-4" /> {t('bookmarks.group.new.button')}
+          </button>
+        </div>
+      </Panel>
     )
   }
 
@@ -574,121 +574,121 @@ export function Bookmarks() {
       <div className={LIST_AREA} tabIndex={0} aria-label={t('bookmarks.title')}>
         {empty ? (
           <EmptyState
-          title={t('bookmarks.empty')}
-          icon={<BookmarkIcon className="h-10 w-10 text-faint" />}
-        >
-          <p>{t('bookmarks.empty.hint')}</p>
-        </EmptyState>
-      ) : (
-        <>
-          {data.ungrouped.length > 0 && (
-            <section aria-label={t('bookmarks.ungrouped')}>
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-tertiary">
-                {t('bookmarks.ungrouped')}
-              </h2>
-              {section(null, data.ungrouped)}
-            </section>
-          )}
-          {data.groups.map((group) => (
-            <section key={group.id} aria-label={group.name}>
-              <div
-                className="mb-2 flex items-center gap-2"
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  e.preventDefault()
-                  const dragged = dragId.current
-                  dragId.current = null
-                  if (dragged) void move(dragged, group.id)
-                }}
-              >
-                <Folder className="h-4 w-4 text-tertiary" />
-                {renaming?.id === group.id ? (
-                  <>
-                    <input
-                      className="input h-8 flex-1"
-                      value={renaming.name}
-                      onChange={(e) => setRenaming({ id: group.id, name: e.target.value })}
-                      aria-label={t('bookmarks.group.rename')}
-                    />
-                    <IconButton
-                      label={t('bookmarks.group.rename')}
-                      onClick={() => {
-                        const name = renaming.name.trim()
-                        setRenaming(null)
-                        if (name)
-                          void api(
-                            `/api/bookmarks/groups/${encodeURIComponent(group.id)}`,
-                            'PATCH',
-                            { name },
-                          )
-                      }}
-                    >
-                      <Check className="h-4 w-4" />
-                    </IconButton>
-                    <IconButton
-                      label={t('bookmarks.group.delete.cancel')}
-                      onClick={() => setRenaming(null)}
-                    >
-                      <X className="h-4 w-4" />
-                    </IconButton>
-                  </>
-                ) : (
-                  <>
-                    <h2 className="flex-1 text-sm font-semibold">{group.name}</h2>
-                    <IconButton
-                      label={t('bookmarks.group.rename')}
-                      onClick={() => setRenaming({ id: group.id, name: group.name })}
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </IconButton>
-                    <IconButton
-                      label={t('bookmarks.group.delete')}
-                      onClick={() => {
-                        setGroupDeleteError(null)
-                        setConfirmDeleteGroup(group.id)
-                      }}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </IconButton>
-                  </>
-                )}
-              </div>
-              {confirmDeleteGroup === group.id && (
-                <div className="mb-2">
-                  <Callout tone="neutral">
-                    <p className="text-sm">{t('bookmarks.group.delete.prompt')}</p>
-                    {groupDeleteError && (
-                      <p role="alert" className="mt-1 text-sm text-danger-text">
-                        {groupDeleteError}
-                      </p>
-                    )}
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        className="btn-secondary"
-                        onClick={() => void deleteGroup(group.id, true)}
-                      >
-                        {t('bookmarks.group.delete.keep')}
-                      </button>
-                      <Button variant="danger" onClick={() => void deleteGroup(group.id, false)}>
-                        {t('bookmarks.group.delete.all')}
-                      </Button>
-                      <button
-                        type="button"
-                        className="btn-ghost"
+            title={t('bookmarks.empty')}
+            icon={<BookmarkIcon className="h-10 w-10 text-faint" />}
+          >
+            <p>{t('bookmarks.empty.hint')}</p>
+          </EmptyState>
+        ) : (
+          <>
+            {data.ungrouped.length > 0 && (
+              <section aria-label={t('bookmarks.ungrouped')}>
+                <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-tertiary">
+                  {t('bookmarks.ungrouped')}
+                </h2>
+                {section(null, data.ungrouped)}
+              </section>
+            )}
+            {data.groups.map((group) => (
+              <section key={group.id} aria-label={group.name}>
+                <div
+                  className="mb-2 flex items-center gap-2"
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault()
+                    const dragged = dragId.current
+                    dragId.current = null
+                    if (dragged) void move(dragged, group.id)
+                  }}
+                >
+                  <Folder className="h-4 w-4 text-tertiary" />
+                  {renaming?.id === group.id ? (
+                    <>
+                      <input
+                        className="input h-8 flex-1"
+                        value={renaming.name}
+                        onChange={(e) => setRenaming({ id: group.id, name: e.target.value })}
+                        aria-label={t('bookmarks.group.rename')}
+                      />
+                      <IconButton
+                        label={t('bookmarks.group.rename')}
                         onClick={() => {
-                          setConfirmDeleteGroup(null)
-                          setGroupDeleteError(null)
+                          const name = renaming.name.trim()
+                          setRenaming(null)
+                          if (name)
+                            void api(
+                              `/api/bookmarks/groups/${encodeURIComponent(group.id)}`,
+                              'PATCH',
+                              { name },
+                            )
                         }}
                       >
-                        {t('bookmarks.group.delete.cancel')}
-                      </button>
-                    </div>
-                  </Callout>
+                        <Check className="h-4 w-4" />
+                      </IconButton>
+                      <IconButton
+                        label={t('bookmarks.group.delete.cancel')}
+                        onClick={() => setRenaming(null)}
+                      >
+                        <X className="h-4 w-4" />
+                      </IconButton>
+                    </>
+                  ) : (
+                    <>
+                      <h2 className="flex-1 text-sm font-semibold">{group.name}</h2>
+                      <IconButton
+                        label={t('bookmarks.group.rename')}
+                        onClick={() => setRenaming({ id: group.id, name: group.name })}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </IconButton>
+                      <IconButton
+                        label={t('bookmarks.group.delete')}
+                        onClick={() => {
+                          setGroupDeleteError(null)
+                          setConfirmDeleteGroup(group.id)
+                        }}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </IconButton>
+                    </>
+                  )}
                 </div>
-              )}
-              {section(group.id, group.bookmarks)}
-            </section>
+                {confirmDeleteGroup === group.id && (
+                  <div className="mb-2">
+                    <Callout tone="neutral">
+                      <p className="text-sm">{t('bookmarks.group.delete.prompt')}</p>
+                      {groupDeleteError && (
+                        <p role="alert" className="mt-1 text-sm text-danger-text">
+                          {groupDeleteError}
+                        </p>
+                      )}
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          onClick={() => void deleteGroup(group.id, true)}
+                        >
+                          {t('bookmarks.group.delete.keep')}
+                        </button>
+                        <Button variant="danger" onClick={() => void deleteGroup(group.id, false)}>
+                          {t('bookmarks.group.delete.all')}
+                        </Button>
+                        <button
+                          type="button"
+                          className="btn-ghost"
+                          onClick={() => {
+                            setConfirmDeleteGroup(null)
+                            setGroupDeleteError(null)
+                          }}
+                        >
+                          {t('bookmarks.group.delete.cancel')}
+                        </button>
+                      </div>
+                    </Callout>
+                  </div>
+                )}
+                {section(group.id, group.bookmarks)}
+              </section>
             ))}
           </>
         )}

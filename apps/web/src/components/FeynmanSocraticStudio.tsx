@@ -222,14 +222,10 @@ export function FeynmanSocraticStudio({
                 tone={meetsAudience ? 'success' : 'warning'}
                 pulse={!meetsAudience && report.jargonDensity > 10}
               >
-                {meetsAudience
-                  ? t('s4m.feynman.aligned')
-                  : t('s4m.feynman.needsSimplification')}
+                {meetsAudience ? t('s4m.feynman.aligned') : t('s4m.feynman.needsSimplification')}
               </Badge>
             </div>
-            <p className="text-xs text-tertiary dark:text-faint">
-              {t('s4m.feynman.subtitle')}
-            </p>
+            <p className="text-xs text-tertiary dark:text-faint">{t('s4m.feynman.subtitle')}</p>
           </div>
         </div>
 
@@ -446,9 +442,7 @@ export function FeynmanSocraticStudio({
             <MessageSquare className="h-3.5 w-3.5 text-ac-text" />
             {t('s4m.feynman.socratic.title', { count: report.socraticProbes.length })}
           </h4>
-          <span className="text-11 text-faint">
-            {t('s4m.feynman.socratic.hint')}
-          </span>
+          <span className="text-11 text-faint">{t('s4m.feynman.socratic.hint')}</span>
         </div>
 
         <div className="space-y-2.5">
@@ -494,9 +488,7 @@ export function FeynmanSocraticStudio({
                 <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />
                 {t('s4m.feynman.gaps.title', { count: report.suggestedGapCards.length })}
               </h4>
-              <p className="text-11 text-tertiary">
-                {t('s4m.feynman.gaps.hint')}
-              </p>
+              <p className="text-11 text-tertiary">{t('s4m.feynman.gaps.hint')}</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 max-w-full">

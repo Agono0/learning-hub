@@ -22,7 +22,8 @@ export const en: Record<string, string> = {
     '{count, plural, one {Only # session} other {Only # sessions}} of 15 or more reviews in the last {days, plural, one {# day} other {# days}}. Too few to say anything about fatigue.',
   'sched.fatigue.headline.fatigue':
     'The good-or-better rate falls by about {drop, plural, one {# point} other {# points}} after roughly {at, plural, one {# review} other {# reviews}} in a session.',
-  'sched.fatigue.headline.steady': 'No sign that your good-or-better rate falls inside your review sessions.',
+  'sched.fatigue.headline.steady':
+    'No sign that your good-or-better rate falls inside your review sessions.',
   'sched.fatigue.headline.chance':
     'The good-or-better rate differs by {drop, plural, one {# point} other {# points}} after the best-looking cut-off, but the data cannot separate that from chance yet.',
   'sched.fatigue.advice.minutes':

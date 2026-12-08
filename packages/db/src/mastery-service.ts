@@ -80,7 +80,9 @@ export function applySkillResponse(
   const row = tx
     .select()
     .from(mastery)
-    .where(scope ? and(eq(mastery.skillId, input.skillId), scope) : eq(mastery.skillId, input.skillId))
+    .where(
+      scope ? and(eq(mastery.skillId, input.skillId), scope) : eq(mastery.skillId, input.skillId),
+    )
     .limit(1)
     .get()
 

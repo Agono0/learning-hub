@@ -45,13 +45,7 @@ const MAX_EMBED_DEPTH = 2
  * the page. A click on the box opens the target like the link does. While it loads, or when there
  * is nothing to show, nothing extra is drawn and the link above stays the way in.
  */
-function EmbedView({
-  span,
-  renderers,
-}: {
-  span: RefSpan
-  renderers: BlockRenderers | null
-}) {
+function EmbedView({ span, renderers }: { span: RefSpan; renderers: BlockRenderers | null }) {
   const refs = useContext(RefHandlersContext)
   const depth = useContext(EmbedDepthContext)
   const [excerpt, setExcerpt] = useState<{ markdown: string; truncated: boolean } | null>(null)
@@ -135,7 +129,8 @@ function InlineRuns({ text, renderers }: { text: string; renderers: BlockRendere
         {span.label}
       </a>,
     )
-    if (span.embed && status === 'resolved') out.push(<EmbedView key={`e${i}`} span={span} renderers={renderers} />)
+    if (span.embed && status === 'resolved')
+      out.push(<EmbedView key={`e${i}`} span={span} renderers={renderers} />)
     at = span.end
   })
   if (at < text.length) out.push(<PlainRuns key="tail" text={text.slice(at)} />)

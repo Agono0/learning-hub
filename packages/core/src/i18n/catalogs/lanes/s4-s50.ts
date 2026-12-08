@@ -278,12 +278,14 @@ export const en: Record<string, string> = {
   's4m.circadian.caffeine.customHour': 'Hour (0-23)',
   's4m.circadian.caffeine.addDose': 'Add Custom Dose',
   's4m.circadian.binaural.title': 'Procedural Binaural Entrainment Audio Player',
-  's4m.circadian.binaural.body': 'Synthesizes stereophonic pure sine carriers directly into headphones to elicit frequency-following responses in the auditory cortex (Herrmann 2001). Requires stereo headphones.',
+  's4m.circadian.binaural.body':
+    'Synthesizes stereophonic pure sine carriers directly into headphones to elicit frequency-following responses in the auditory cortex (Herrmann 2001). Requires stereo headphones.',
   's4m.circadian.binaural.gamma': '⚡ 40Hz Gamma Focus',
   's4m.circadian.binaural.gammaBody':
     'Left 200Hz, Right 240Hz. Enhances active memory binding, arithmetic, and problem solving.',
   's4m.circadian.binaural.alpha': '🌊 10Hz Alpha Flow',
-  's4m.circadian.binaural.alphaBody': 'Left 210Hz, Right 220Hz. Facilitates relaxed attentional focus, reading, and flashcard review.',
+  's4m.circadian.binaural.alphaBody':
+    'Left 210Hz, Right 220Hz. Facilitates relaxed attentional focus, reading, and flashcard review.',
   's4m.circadian.binaural.delta': '🌙 2.5Hz Delta Wind-Down',
   's4m.circadian.binaural.deltaBody':
     'Left 100Hz, Right 102.5Hz. Elicits slow-wave sleep synchronization and nocturnal wind-down.',

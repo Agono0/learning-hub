@@ -19,7 +19,6 @@ export function scheduleBlockLabel(block: {
   retrievalOrdinal?: number | undefined
 }): ScheduleBlockLabel {
   if (block.kind === 'frontier') return { key: 's4m.categorization.schedule.frontier' }
-  if (block.retrievalOrdinal === undefined)
-    return { key: 's4m.categorization.schedule.refresh' }
+  if (block.retrievalOrdinal === undefined) return { key: 's4m.categorization.schedule.refresh' }
   return { key: 's4m.categorization.schedule.refreshNumbered', ordinal: block.retrievalOrdinal }
 }

@@ -52,10 +52,7 @@ export function renameWorkspace(
       .where(
         and(
           eq(workspaceMembers.workspaceId, input.workspaceId),
-          or(
-            eq(workspaceMembers.actorId, input.actorId),
-            eq(workspaceMembers.id, input.actorId),
-          ),
+          or(eq(workspaceMembers.actorId, input.actorId), eq(workspaceMembers.id, input.actorId)),
         ),
       )
       .get()

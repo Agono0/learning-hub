@@ -52,7 +52,8 @@ export default function OutboundDiagnosticsPage() {
       Array.isArray(query.data?.addresses) &&
       Array.isArray(query.data?.urls))
 
-  const verdictLabel = (verdict: string) => {    const key = VERDICT_KEYS[verdict]
+  const verdictLabel = (verdict: string) => {
+    const key = VERDICT_KEYS[verdict]
     return key ? t(key) : verdict
   }
 
@@ -107,7 +108,11 @@ export default function OutboundDiagnosticsPage() {
                 <li key={row.url} className="flex items-center justify-between gap-3">
                   <span dir="ltr">{row.url}</span>
                   <span className="text-secondary">
-                    {row.ok ? t('outbound.allowed') : row.reason === null ? '' : reasonLabel(row.reason)}
+                    {row.ok
+                      ? t('outbound.allowed')
+                      : row.reason === null
+                        ? ''
+                        : reasonLabel(row.reason)}
                   </span>
                 </li>
               ))}

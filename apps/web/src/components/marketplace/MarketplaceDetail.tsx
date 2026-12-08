@@ -168,9 +168,7 @@ export function MarketplaceDetail({
   const [reportNote, setReportNote] = useState('')
   // Default the preview to the app's current theme (lh-theme, see ThemeSync); the selector overrides it.
   const [mode, setMode] = useState<'light' | 'dark'>(() =>
-    typeof window !== 'undefined' && readDeviceStorage('lh-theme') === 'dark'
-      ? 'dark'
-      : 'light',
+    typeof window !== 'undefined' && readDeviceStorage('lh-theme') === 'dark' ? 'dark' : 'light',
   )
   const [dir, setDir] = useState<'ltr' | 'rtl'>('ltr')
   const [digits, setDigits] = useState<'latn' | 'arab'>('latn')

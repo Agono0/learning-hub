@@ -95,7 +95,9 @@ export function createPinnedMailTransport(
         signal: AbortSignal.timeout(timeoutMs),
       })
       if (!response.ok) {
-        throw new Error(`the mail provider answered ${response.status}, so the message was not accepted`)
+        throw new Error(
+          `the mail provider answered ${response.status}, so the message was not accepted`,
+        )
       }
       return { status: response.status }
     },

@@ -102,11 +102,7 @@ test('one module reached by a package subpath and by a relative path is one sour
         'en_alpha',
         '@learning-hub/core/i18n/catalogs/lanes/alpha',
       ),
-      'apps/web/tests/alpha.test.ts': register(
-        'alpha',
-        'en_alpha_test',
-        `../../../${LANES}/alpha`,
-      ),
+      'apps/web/tests/alpha.test.ts': register('alpha', 'en_alpha_test', `../../../${LANES}/alpha`),
     },
     (root) => {
       const { status, out } = run(root)

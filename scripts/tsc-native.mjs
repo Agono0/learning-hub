@@ -94,7 +94,8 @@ function resolveCompiler() {
     : []
   for (const dir of dirs) {
     const bin = join(dir, 'lib', 'tsc')
-    if (existsSync(bin)) return { bin, args: [], how: `native ${pkg} (${dir.slice(repoRoot.length + 1)})` }
+    if (existsSync(bin))
+      return { bin, args: [], how: `native ${pkg} (${dir.slice(repoRoot.length + 1)})` }
   }
   // The entry 7.x ships. Its platform package has the lib .d.ts files and no binary, and
   // `typescript7/bin/tsc` imports this file, so node runs the compiler the package means by `tsc`.

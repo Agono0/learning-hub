@@ -135,7 +135,3 @@ export const en: Record<string, string> = {
   'c6.platform.capabilities.typedTime.aria': 'Typed time',
   'c6.platform.capabilities.markup.aria': 'Markup to paste',
 }
-
-
-
-

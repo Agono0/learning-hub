@@ -15,9 +15,6 @@ export type { JudgmentOfLearning, MetacognitiveReport } from './metacognition.sc
  * this engine dynamically adjusts retrieval friction to puncture the fluency illusion.
  */
 
-
-
-
 export function calculateBrierScore(items: JudgmentOfLearning[]): number {
   if (items.length === 0) return 0
   const sumSquaredDiff = items.reduce((acc, item) => {

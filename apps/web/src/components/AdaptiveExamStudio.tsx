@@ -323,9 +323,7 @@ export function AdaptiveExamStudio({
                 {t('s4m.adaptiveexam.01')}
               </span>
             </div>
-            <p className="text-11 text-faint">
-              {t('s4m.adaptiveexam.methodNote')}
-            </p>
+            <p className="text-11 text-faint">{t('s4m.adaptiveexam.methodNote')}</p>
           </div>
         </div>
 

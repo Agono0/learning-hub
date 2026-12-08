@@ -32,6 +32,3 @@ export const ar: Record<string, string> = {
   'l11b.consolidation.sleepDebt.aria': 'ساعات دين النوم',
   'l11b.consolidation.maxDb.aria': 'الحد الأقصى للصوت بالديسيبل',
 }
-
-
-

@@ -28,7 +28,8 @@ export const ar: Record<string, string> = {
   's5.reading-callers.error.code.id_required': 'لازم معرّف.',
   's5.reading-callers.error.code.source_id_required': 'لازم معرّف للمصدر.',
   's5.reading-callers.error.code.file_required': 'اختار ملف الأول.',
-  's5.reading-callers.error.code.unsupported_file_type': 'نوع الملف ده مش مدعوم. استخدم PDF أو EPUB أو Markdown أو ملف نصي.',
+  's5.reading-callers.error.code.unsupported_file_type':
+    'نوع الملف ده مش مدعوم. استخدم PDF أو EPUB أو Markdown أو ملف نصي.',
   's5.reading-callers.error.code.malformed_form': 'مش قادرين نقرا الفورم ده. جرّب تاني.',
   's5.reading-callers.error.code.empty_text_file': 'الملف ده فاضي.',
   's5.reading-callers.error.code.invalid_epub': 'مش قادرين نقرا الـ EPUB ده.',

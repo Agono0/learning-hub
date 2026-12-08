@@ -22,7 +22,7 @@ test('fires on a number formatted for display', () => {
   assert.equal(scan(`t('cards.due', { count: n.toLocaleString() })`).length, 1)
   assert.equal(scan(`t('cards.due', { count: x.toFixed(1) })`).length, 1)
   assert.equal(scan(`t('cards.due', { count: formatNumber(x, 'ar') })`).length, 1)
-  assert.equal(scan('t(\'cards.due\', { count: `${x}` })').length, 1)
+  assert.equal(scan("t('cards.due', { count: `${x}` })").length, 1)
   assert.equal(scan(`t('cards.due', { count: '' })`).length, 1)
 })
 
@@ -50,10 +50,7 @@ test('fires on a key chosen from a same-file map, and not when the mapped keys a
       .length,
     1,
   )
-  assert.equal(
-    scan(`const K = { a: 'plain.label' }\nt.t(K[kind], { count: String(n) })`).length,
-    0,
-  )
+  assert.equal(scan(`const K = { a: 'plain.label' }\nt.t(K[kind], { count: String(n) })`).length, 0)
 })
 
 test('fires on a key held in a variable when the argument name is a plural selector', () => {
@@ -66,7 +63,10 @@ test('does not fire on numbers', () => {
   assert.equal(scan(`t('cards.due', { count: data?.total ?? 0 })`).length, 0)
   assert.equal(scan(`t('cards.due', { count: Math.round(hours / 24) })`).length, 0)
   assert.equal(scan(`t('cards.due', { count: selection.end - selection.start })`).length, 0)
-  assert.equal(scan(`const m = (s: number) => Math.round(s / 60)\nt('cards.due', { count: m(x) })`).length, 0)
+  assert.equal(
+    scan(`const m = (s: number) => Math.round(s / 60)\nt('cards.due', { count: m(x) })`).length,
+    0,
+  )
   assert.equal(scan('t.t(`diff.${kind}`, { count: preview.diff[kind] })').length, 0)
 })
 

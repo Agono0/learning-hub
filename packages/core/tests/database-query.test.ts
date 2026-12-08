@@ -134,10 +134,10 @@ describe('database query baseline', () => {
         ...s.views[0],
         config: { ...s.views[0].config, sorts: [{ propertyId: id(4), direction: 'asc' as const }] },
       }
-      expect(queryDatabase(state, view, { locale: 'ar' }).rows.map((r) => r.id), first).toEqual([
-        id(11),
-        id(12),
-      ])
+      expect(
+        queryDatabase(state, view, { locale: 'ar' }).rows.map((r) => r.id),
+        first,
+      ).toEqual([id(11), id(12)])
     }
   })
 

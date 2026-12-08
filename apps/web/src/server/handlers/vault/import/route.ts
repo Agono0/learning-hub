@@ -112,7 +112,10 @@ export const POST = withRoute(async (req: Request) => {
       throw e
     }
     if (body.fingerprint === undefined)
-      return Response.json({ committed: false, preview: previewOf(plan, purgedPageIds(workspaceId)) })
+      return Response.json({
+        committed: false,
+        preview: previewOf(plan, purgedPageIds(workspaceId)),
+      })
     if (body.fingerprint !== plan.fingerprint)
       throw new ApiError(
         409,

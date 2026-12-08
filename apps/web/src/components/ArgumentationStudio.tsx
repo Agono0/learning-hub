@@ -125,9 +125,9 @@ export function ArgumentationStudio() {
   }, [currentDebate, selectedClaimId])
 
   // Handle Debate Switch
-    // Resolve before moving state: a picker only offers ids from this list, but a stale or
-    // hand-edited one must not leave the selection naming one item while the panel shows the
-    // first. An id that names nothing leaves the selection where it was.
+  // Resolve before moving state: a picker only offers ids from this list, but a stale or
+  // hand-edited one must not leave the selection naming one item while the panel shows the
+  // first. An id that names nothing leaves the selection where it was.
   const handleDebateChange = (newDebateId: string) => {
     const newDebate = debates.find((d) => d.id === newDebateId)
     if (!newDebate) return
@@ -257,8 +257,7 @@ export function ArgumentationStudio() {
                   <h3 className="text-base font-semibold text-strong">{currentDebate.title}</h3>
                   <p className="text-xs text-secondary capitalize">
                     {t('s4m.argumentation.domain')} {currentDebate.domain.replace('_', ' ')} •{' '}
-                    {t('s4m.argumentation.difficulty')}{' '}
-                    {currentDebate.difficulty}
+                    {t('s4m.argumentation.difficulty')} {currentDebate.difficulty}
                   </p>
                 </div>
 
@@ -325,7 +324,9 @@ export function ArgumentationStudio() {
                       >
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-semibold text-strong">{claim.theorist}</span>
-                          {isSelected && <Badge tone="accent">{t('s4m.argumentation.selected')}</Badge>}
+                          {isSelected && (
+                            <Badge tone="accent">{t('s4m.argumentation.selected')}</Badge>
+                          )}
                         </div>
                         <p className="text-xs text-strong leading-snug">"{claim.claim}"</p>
                         <p className="text-11 text-secondary">{claim.summary}</p>
@@ -524,7 +525,9 @@ export function ArgumentationStudio() {
                       </div>
                       <p className="text-xs text-secondary font-mono">{pr.domainAxiom}</p>
                       <p className="text-11 text-secondary">
-                        <span className="font-medium text-strong">{t('s4m.argumentation.mechanism')}{' '}</span>
+                        <span className="font-medium text-strong">
+                          {t('s4m.argumentation.mechanism')}{' '}
+                        </span>
                         {pr.connectsMechanism}
                       </p>
                     </div>

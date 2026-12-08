@@ -155,11 +155,7 @@ const expected = (kind: string, v: unknown): string =>
 const FORMAT_MISMATCH = `Invalid input: expected "${NOTES_ARCHIVE_FORMAT}"`
 const SCOPE_KIND_OPTIONS = 'Invalid option: expected one of "workspace"|"note"'
 
-function readString(
-  raw: unknown,
-  path: ManifestPath,
-  issues: ManifestIssue[],
-): string | undefined {
+function readString(raw: unknown, path: ManifestPath, issues: ManifestIssue[]): string | undefined {
   if (typeof raw !== 'string') {
     issues.push({ path, message: expected('string', raw) })
     return undefined

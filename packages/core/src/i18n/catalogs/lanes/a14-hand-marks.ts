@@ -117,7 +117,8 @@ export const en: Record<string, string> = {
   'a14.authoring.course.loadExample': 'Load example course',
   'a14.authoring.course.clear': 'Clear',
   'a14.authoring.course.clearTitle': 'Clear the course source?',
-  'a14.authoring.course.clearBody': 'This removes the pasted course from this browser. Review, alignment, restructure and export all read it, so what they showed goes with it. It cannot be undone.',
+  'a14.authoring.course.clearBody':
+    'This removes the pasted course from this browser. Review, alignment, restructure and export all read it, so what they showed goes with it. It cannot be undone.',
   'a14.authoring.course.keepIt': 'Keep it',
   'a14.authoring.course.clearSource': 'Clear the source',
   'a14.authoring.course.privacy':
@@ -128,7 +129,8 @@ export const en: Record<string, string> = {
   'a14.authoring.panel.review': 'Review',
   'a14.authoring.review.empty': 'Load a valid course to see the review.',
   'a14.authoring.panel.objectives': 'Objectives and exercises',
-  'a14.authoring.objectives.overlap': 'Overlap is shared words between an objective and an exercise, or a shared skill. It is not a judgment of fit.',
+  'a14.authoring.objectives.overlap':
+    'Overlap is shared words between an objective and an exercise, or a shared skill. It is not a judgment of fit.',
   'a14.authoring.objectives.outcomes': 'Course outcomes',
   'a14.authoring.objectives.verbs': 'Objective verbs by Bloom level',
   'a14.authoring.objectives.time': 'Time',
@@ -140,5 +142,6 @@ export const en: Record<string, string> = {
   'a14.authoring.compare.merge': 'Merge with a base',
   'a14.authoring.compare.base': 'Base version (the copy you both started from)',
   'a14.authoring.compare.theirs': 'The other version',
-  'a14.authoring.compare.note': 'Your course above is the version called "yours". Matching uses slugs and exercise ids. Exercises without ids are matched by wording, which can pair the wrong ones.',
+  'a14.authoring.compare.note':
+    'Your course above is the version called "yours". Matching uses slugs and exercise ids. Exercises without ids are matched by wording, which can pair the wrong ones.',
 }

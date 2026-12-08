@@ -14,6 +14,7 @@ import {
   setCompletionRule,
 } from '@learning-hub/db/repos/completion-audits'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { isCourseStaff } from '@/server/classroom'
 import { courseActor } from '@/server/curriculum-identity'
 import { requireCourseStanding } from '@/server/course-scope'
 
@@ -46,7 +47,7 @@ export const GET = withRoute(async (req: Request) => {
   if (courseId === null)
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   requireCourseStanding(actor, courseId)
-  const staff = actor.role === 'publisher'
+  const staff = isCourseStaff(actor, courseId)
   const auditId = Number(new URL(req.url).searchParams.get('auditId'))
   const audit =
     Number.isInteger(auditId) && auditId > 0 ? getAudit(courseId, auditId) : latestAudit(courseId)
@@ -63,7 +64,8 @@ export const POST = withRoute(async (req: Request) => {
   const actor = await courseActor(req, 'content.read')
   const body = await readJson(req, bodySchema)
   requireCourseStanding(actor, body.courseId)
-  const who = { id: actor.actorId, role: actor.role }
+  const staff = isCourseStaff(actor, body.courseId)
+  const who = { id: actor.actorId, role: staff ? 'publisher' : actor.role }
   const fail = (error: { code: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: error },
@@ -73,7 +75,7 @@ export const POST = withRoute(async (req: Request) => {
     const res = runAudit(body.courseId, who)
     return res.ok ? Response.json({ ok: true, audit: res.audit }) : fail(res.error)
   }
-  if (actor.role !== 'publisher') {
+  if (!staff) {
     throw new ApiError(
       403,
       'Only course staff may set the completion rule',

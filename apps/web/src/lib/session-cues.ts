@@ -6,7 +6,12 @@
  * shared audio graph, so they pass through the same output ceiling and soft
  * limiter as everything else, and there are no audio files to ship.
  */
-import { APP_CUE_DEFS, cuePeak, type AppCueId, type DeviceSound } from '@learning-hub/core/focus/app-sounds'
+import {
+  APP_CUE_DEFS,
+  cuePeak,
+  type AppCueId,
+  type DeviceSound,
+} from '@learning-hub/core/focus/app-sounds'
 import { getMasterGain, getSharedAudioContext } from './audio-graph'
 
 /**

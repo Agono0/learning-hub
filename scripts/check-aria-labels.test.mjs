@@ -298,7 +298,10 @@ test('a path in the exclusion list drops its names, and the drop is printed', ()
     )
     const page = join(dir, 'apps/web/app')
     mkdirSync(page, { recursive: true })
-    writeFileSync(join(page, 'page.tsx'), 'export const B = () => <button aria-label="Close dialog" />\n')
+    writeFileSync(
+      join(page, 'page.tsx'),
+      'export const B = () => <button aria-label="Close dialog" />\n',
+    )
     writeFileSync(join(dir, 'baseline.json'), '[]')
     const result = spawnSync(process.execPath, [join(scripts, 'check-aria-labels.mjs')], {
       env: {

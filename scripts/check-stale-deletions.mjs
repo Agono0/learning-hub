@@ -69,7 +69,12 @@ function generatedMatchers() {
   // and the file it just regenerated would then be judged as a hand-written deletion.
   const fromBase = git(['show', `${base}:scripts/generated-paths.json`])
   const manifest = join(root, 'scripts/generated-paths.json')
-  const text = fromBase.status === 0 ? fromBase.stdout : existsSync(manifest) ? readFileSync(manifest, 'utf8') : ''
+  const text =
+    fromBase.status === 0
+      ? fromBase.stdout
+      : existsSync(manifest)
+        ? readFileSync(manifest, 'utf8')
+        : ''
   let parsed
   try {
     parsed = JSON.parse(text)
@@ -101,7 +106,7 @@ const isGenerated = (() => {
  * the base's own work backwards and every file main touched reads as a deletion here.
  */
 const diff = git(['diff', '--unified=0', '--no-color', '--diff-filter=ACMR', forkSha, head])
-if (diff.status !== 0) cannotRun((diff.stderr.trim() || 'diff failed'))
+if (diff.status !== 0) cannotRun(diff.stderr.trim() || 'diff failed')
 
 const removedByFile = new Map()
 let file = null
@@ -184,7 +189,9 @@ for (const [path, lines] of removedByFile) {
 }
 
 if (asJson) {
-  console.log(JSON.stringify({ base, head, fork: forkSha, hours, checked, rewrites, findings }, null, 2))
+  console.log(
+    JSON.stringify({ base, head, fork: forkSha, hours, checked, rewrites, findings }, null, 2),
+  )
 } else {
   for (const finding of findings) {
     const snippet = finding.line.length > 100 ? `${finding.line.slice(0, 100)}...` : finding.line

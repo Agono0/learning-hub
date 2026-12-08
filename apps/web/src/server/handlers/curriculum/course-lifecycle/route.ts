@@ -23,6 +23,7 @@ import {
   skipCourse,
   trackCourses,
   trackSummary,
+  trackWorkspaceId,
   unretireCourse,
 } from '@learning-hub/db/repos/lifecycle'
 import {
@@ -34,6 +35,7 @@ import {
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { requireCourseStanding } from '@/server/course-scope'
+import { writeScope } from '@/server/write-scope'
 import { callerRefusal } from '@/server/authority'
 import { courseDeleteResponse } from '@/server/course-delete'
 
@@ -108,7 +110,10 @@ export const GET = withRoute(async (req: Request) => {
   const learnerIdFor = (requested: string | null): string => {
     const asked = requested?.trim() ?? ''
     if (asked === '' || asked === actor.actorId) return actor.actorId
-    if (actor.role !== 'publisher') {
+    // Install-level staff, and install-level on purpose (#7580). This read names a learner and no
+    // course - the same learner's record across every course they are on - so there is no course to
+    // scope it to. A course-scoped version would be a read that names the course as well.
+    if (!isCourseStaffForAnyCourse(actor)) {
       throw new ApiError(403, 'not your account', undefined, 'actor_mismatch')
     }
     return asked
@@ -130,6 +135,12 @@ export const GET = withRoute(async (req: Request) => {
   }
   const trackId = Number(params.get('trackId'))
   if (Number.isInteger(trackId) && trackId > 0) {
+    // A track belongs to a workspace the way a course does (#7089): another named workspace's track
+    // is not this caller's to read, and it answers the same not_found as a track that is not there.
+    const trackOwner = trackWorkspaceId(trackId)
+    if (trackOwner !== null && trackOwner !== writeScope(actor.principal).workspaceId) {
+      return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    }
     const userId = learnerIdFor(params.get('userId'))
     return Response.json({
       ok: true,
@@ -170,7 +181,13 @@ export const GET = withRoute(async (req: Request) => {
     if (requested === null) return Response.json(base)
     return Response.json({ ...base, learner: learnerRetirement(courseId, userId) })
   }
-  return Response.json({ ok: true, discovery: discoverableCourses(null) })
+  // `null` is not a scope - `requireContentScope` refuses it - so this branch answered 500 instead of
+  // the catalogue. The caller's own scope is what it meant, resolved the way this family already
+  // resolves it for the catalogue it lists (see listEnrolableCourses in the enrolments route).
+  return Response.json({
+    ok: true,
+    discovery: discoverableCourses(writeScope(actor.principal)),
+  })
 })
 
 export const POST = withRoute(async (req: Request) => {

@@ -89,6 +89,36 @@ export async function classroomStaff(
 type CourseMemberRole = 'teacher' | 'learner'
 
 /**
+ * Is this actor staff of THIS course - the install owner, a teacher on its roster, or an account
+ * holding a live staff grant on it (#7580)?
+ *
+ * The boolean twin of {@link courseRoleOf}'s teacher answer, for a route that wants to keep its own
+ * refusal code instead of the course's `not_on_course`. `actor.role === 'publisher'` was the old
+ * question and it was the wrong one: it asked whether the capability was held anywhere, not whether
+ * this person holds this course.
+ */
+export function isCourseStaff(
+  actor: Pick<CourseActor, 'principal' | 'actorId'>,
+  courseId: number,
+): boolean {
+  if (actor.principal.isOwner) return true
+  if (teacherRoleOf(courseId, actor.actorId) !== null) return true
+  return isCourseStaffOn(courseId, actor.actorId)
+}
+
+/**
+ * Does this actor hold the course-staff capability anywhere in the install?
+ *
+ * Only for an action that names no course at all - a recertification run that covers every course,
+ * deciding a review that carries a review id and no course. Where a course is named, ask
+ * {@link isCourseStaff} with it; a capability that answers for every course is the bug #7580 is
+ * about, not a shortcut.
+ */
+export function isCourseStaffForAnyCourse(actor: Pick<CourseActor, 'principal'>): boolean {
+  return actor.principal.isOwner || hasCapability(actor.principal, COURSE_STAFF_CAPABILITY)
+}
+
+/**
  * The caller's role on one course, resolved from the course rather than from a capability.
  *
  * `courseActor` proves the caller holds the capability somewhere, and capabilities such as

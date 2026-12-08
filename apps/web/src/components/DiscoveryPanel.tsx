@@ -15,8 +15,14 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { type DiscoveredPeer } from '@learning-hub/core/discovery/peers'
-import { type DiscoveryController, type DiscoveryState } from '@learning-hub/core/discovery/controller'
-import { type LanSessionHost, type StartedSession } from '@learning-hub/core/local-sync/lan-session-host'
+import {
+  type DiscoveryController,
+  type DiscoveryState,
+} from '@learning-hub/core/discovery/controller'
+import {
+  type LanSessionHost,
+  type StartedSession,
+} from '@learning-hub/core/local-sync/lan-session-host'
 import { Radar } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, Toggle } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'

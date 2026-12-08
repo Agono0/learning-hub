@@ -2,8 +2,7 @@ export const ar: Record<string, string> = {
   'secrets.title': 'الأسرار',
   'secrets.subtitle': 'ملاحظات لا يفتحها غيرك. تُحكَم على هذا الجهاز بعبارة المرور الخاصة بك.',
   'secrets.create.heading': 'أنشئ خزنتك',
-  'secrets.create.intro':
-    'اختر عبارة مرور. لا تغادر هذا الجهاز، ولا يستطيع أحد إعادة ضبطها لك.',
+  'secrets.create.intro': 'اختر عبارة مرور. لا تغادر هذا الجهاز، ولا يستطيع أحد إعادة ضبطها لك.',
   'secrets.recovery.limit':
     'هذا المفتاح يعيدك إلى هذه الأسرار إذا نسيت عبارة المرور. لكنه لا يعيد الأسرار إذا فُقد الجهاز أو مُسح تخزين المتصفح أو انتقلت إلى هاتف جديد: الأسرار موجودة على هذا الجهاز فقط.',
   'secrets.recovery.use': 'استخدم مفتاح الاستعادة بدلًا من ذلك',
@@ -43,8 +42,7 @@ export const ar: Record<string, string> = {
   'secrets.toolbar.new': 'ملاحظة جديدة',
   'secrets.list.heading': 'الملاحظات',
   'secrets.list.emptyTitle': 'لا شيء في الأسرار بعد',
-  'secrets.list.emptyBody':
-    'أضف ملاحظة لأي شيء خاص: رمز، أو عبارة استرداد، أو بضعة أسطر صادقة.',
+  'secrets.list.emptyBody': 'أضف ملاحظة لأي شيء خاص: رمز، أو عبارة استرداد، أو بضعة أسطر صادقة.',
   'secrets.list.damaged':
     'تعذّر فتح {count, plural, zero {لا ملاحظات محكمة} one {ملاحظة محكمة واحدة} two {ملاحظتين محكمتين} few {# ملاحظات محكمة} many {# ملاحظة محكمة} other {# ملاحظة محكمة}} وهي مخفية.',
   'secrets.list.untitled': 'بلا عنوان',
@@ -118,7 +116,8 @@ export const ar: Record<string, string> = {
   'audit.error.retry': 'أعد المحاولة',
   'audit.count':
     '{n, plural, zero {لا أحداث} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}}',
-  'audit.countMore': '{n, plural, zero {#+ حدث} one {#+ حدث واحد} two {#+ حدثان} few {#+ أحداث} many {#+ حدثًا} other {#+ حدث}}',
+  'audit.countMore':
+    '{n, plural, zero {#+ حدث} one {#+ حدث واحد} two {#+ حدثان} few {#+ أحداث} many {#+ حدثًا} other {#+ حدث}}',
   'audit.clamped': 'انتهت صلاحية الأحداث الأقدم، لذلك يبدأ النطاق من مدة الاحتفاظ.',
   'audit.truncated': 'هذا النطاق أكبر من صفحة واحدة. صدّره لتقرأه كاملًا.',
   'audit.loadMore': 'تحميل الأحداث الأقدم',
@@ -177,7 +176,8 @@ export const ar: Record<string, string> = {
   'roles.capabilities.heading': 'القدرات',
   'roles.capabilities.hint':
     'لا تُعرض إلا القدرات التي يسمح بها الدور المنسوخ. أزل ما تريد، ولا يمكن للدور أن يملك أكثر من نسخته.',
-  'roles.role.caps': '{granted} من {base, plural, zero {# قدرة} one {قدرة واحدة} two {قدرتين} few {# قدرات} many {# قدرة} other {# قدرة}}',
+  'roles.role.caps':
+    '{granted} من {base, plural, zero {# قدرة} one {قدرة واحدة} two {قدرتين} few {# قدرات} many {# قدرة} other {# قدرة}}',
   'roles.role.capCount':
     '{n, plural, zero {لا قدرات} one {قدرة واحدة} two {قدرتان} few {# قدرات} many {# قدرة} other {# قدرة}}',
   'roles.role.removes': 'يستبعد: {list}',

@@ -11,8 +11,6 @@ import { awardXp } from './xp'
 import { withTransaction } from '../transaction'
 import { debateTurnSchema } from '@learning-hub/core/dialectic/dialectic.schema'
 
-
-
 export function recordDialecticDebate(
   data: {
     topic: string

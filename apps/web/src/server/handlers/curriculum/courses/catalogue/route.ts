@@ -33,17 +33,19 @@ export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
   const filters = parseCatalogueQuery(url.search)
 
-  const courses: CatalogueCourse[] = listCourses(writeScope(principal), principal.actorId).map((course) => ({
-    id: course.id,
-    slug: course.slug ?? '',
-    title: course.title,
-    level: (course.level as CatalogueCourse['level']) ?? null,
-    language: course.language,
-    estHours: course.estHours,
-    // Tracks have no order column; the track's id is the order they were created in.
-    trackOrder: course.track.id,
-    order: 0,
-  }))
+  const courses: CatalogueCourse[] = listCourses(writeScope(principal), principal.actorId).map(
+    (course) => ({
+      id: course.id,
+      slug: course.slug ?? '',
+      title: course.title,
+      level: (course.level as CatalogueCourse['level']) ?? null,
+      language: course.language,
+      estHours: course.estHours,
+      // Tracks have no order column; the track's id is the order they were created in.
+      trackOrder: course.track.id,
+      order: 0,
+    }),
+  )
 
   const result = filterCatalogue(courses, filters)
   return Response.json({

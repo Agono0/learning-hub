@@ -106,7 +106,9 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
  */
 function requireBaseline(file, what) {
   if (!existsSync(file)) {
-    console.error(`check-handler-reachability: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    console.error(
+      `check-handler-reachability: no ${what} at ${file} - refusing to report "no findings" against nothing`,
+    )
     process.exit(1)
   }
   return JSON.parse(readFileSync(file, 'utf8'))

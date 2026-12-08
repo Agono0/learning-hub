@@ -69,8 +69,14 @@ describe('two learners on one lesson', () => {
   })
 
   it('each see their own count in the catalog and the course page', () => {
-    expect(L.listCourses({ workspaceId: null }, A, db).find((c) => c.id === courseId)!.progress.completed).toBe(1)
-    expect(L.listCourses({ workspaceId: null }, B, db).find((c) => c.id === courseId)!.progress.completed).toBe(0)
+    expect(
+      L.listCourses({ workspaceId: null }, A, db).find((c) => c.id === courseId)!.progress
+        .completed,
+    ).toBe(1)
+    expect(
+      L.listCourses({ workspaceId: null }, B, db).find((c) => c.id === courseId)!.progress
+        .completed,
+    ).toBe(0)
     const overview = L.getCourseOverview({ workspaceId: null }, courseId, B, db)!
     expect(overview.modules[0]!.lessons[0]!.status).toBe('in_progress')
   })

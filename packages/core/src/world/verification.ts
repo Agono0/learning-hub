@@ -122,7 +122,10 @@ export function verifyFocusSessionForCoins(
       reason: `Actual focus time (${input.actualSeconds}s) is longer than the plan allows`,
     }
   }
-  if (input.heartbeatsCount !== null && input.heartbeatsCount > Math.floor(input.actualSeconds / 60) + 1) {
+  if (
+    input.heartbeatsCount !== null &&
+    input.heartbeatsCount > Math.floor(input.actualSeconds / 60) + 1
+  ) {
     return {
       valid: false,
       coinsAwarded: 0,

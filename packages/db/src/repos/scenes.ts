@@ -228,11 +228,7 @@ export function deleteScene(id: string, workspaceId: string, database?: Learning
  * later insert can land between two scenes without renumbering everything.
  * Unknown ids are ignored, and the whole rewrite is one transaction.
  */
-export function setSceneOrder(
-  ids: string[],
-  workspaceId: string,
-  database?: LearningHubDB,
-): void {
+export function setSceneOrder(ids: string[], workspaceId: string, database?: LearningHubDB): void {
   const conn = database ?? getDb()
   const scope = requireWorkspace(workspaceId, 'setSceneOrder')
   const order = assignSortOrders(ids)

@@ -6,7 +6,16 @@
 // enters a subset, so a map of routes, message ids or flags cannot add anything. This builds a real
 // repo around the real generator and the real catalogs and reads the subset it wrote.
 import assert from 'node:assert/strict'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -42,13 +51,20 @@ export function DemoPanel({ t, kind }: { t: (key: string) => string; kind: strin
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'gen-key-args-'))
   mkdirSync(join(root, 'scripts/lib'), { recursive: true })
-  cpSync(join(repo, 'scripts/gen-surface-catalogs.mjs'), join(root, 'scripts/gen-surface-catalogs.mjs'))
+  cpSync(
+    join(repo, 'scripts/gen-surface-catalogs.mjs'),
+    join(root, 'scripts/gen-surface-catalogs.mjs'),
+  )
   for (const file of ['ts-extensionless.mjs', 'i18n-key-args.mjs']) {
     cpSync(join(repo, 'scripts/lib', file), join(root, 'scripts/lib', file))
   }
-  cpSync(join(repo, 'packages/core/src/i18n/catalogs'), join(root, 'packages/core/src/i18n/catalogs'), {
-    recursive: true,
-  })
+  cpSync(
+    join(repo, 'packages/core/src/i18n/catalogs'),
+    join(root, 'packages/core/src/i18n/catalogs'),
+    {
+      recursive: true,
+    },
+  )
   mkdirSync(join(root, 'apps/web/src/demo'), { recursive: true })
   writeFileSync(
     join(root, 'apps/web/src/demo/demo-lanes.ts'),
@@ -85,7 +101,10 @@ test('the keys a ternary and a literal map name reach the subset, and a non-key 
     for (const key of [TERNARY_A, TERNARY_B, MAP_A, MAP_B]) {
       assert.ok(subset.includes(`"${key}"`), `${key} is missing from the subset`)
     }
-    assert.ok(!subset.includes(NOT_A_KEY), `${NOT_A_KEY} is not a catalog key and must not be added`)
+    assert.ok(
+      !subset.includes(NOT_A_KEY),
+      `${NOT_A_KEY} is not a catalog key and must not be added`,
+    )
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

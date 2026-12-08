@@ -25,7 +25,13 @@ export function TodayBlocksCard() {
   const { t, dir } = useAppTranslator(locale)
 
   return (
-    <GlassPanel as="section" dir={dir} aria-label={t('pln.blocks.title')} radius={16} className="mb-4 p-4">
+    <GlassPanel
+      as="section"
+      dir={dir}
+      aria-label={t('pln.blocks.title')}
+      radius={16}
+      className="mb-4 p-4"
+    >
       <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold text-strong">
         <ListChecks className="h-4 w-4 text-indigo-500" aria-hidden />
         {t('pln.blocks.title')}

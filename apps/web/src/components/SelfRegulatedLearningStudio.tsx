@@ -316,9 +316,7 @@ export function SelfRegulatedLearningStudio() {
             <Target className="h-6 w-6 text-ac-text dark:text-indigo-400" />
             {t('studios.srl.title')}
           </h2>
-          <p className="text-xs text-secondary mt-0.5">
-            {t('studios.srl.citations')}
-          </p>
+          <p className="text-xs text-secondary mt-0.5">{t('studios.srl.citations')}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 max-w-full">
@@ -496,7 +494,9 @@ export function SelfRegulatedLearningStudio() {
                   >
                     <div className="flex items-center justify-between pb-1">
                       <span className="font-bold text-strong">{opt.title}</span>
-                      {goalOrientation === opt.id && <Badge tone="accent">{t('studios.srl.phase1.selected')}</Badge>}
+                      {goalOrientation === opt.id && (
+                        <Badge tone="accent">{t('studios.srl.phase1.selected')}</Badge>
+                      )}
                     </div>
                     <p className="text-secondary text-11">{opt.desc}</p>
                   </button>

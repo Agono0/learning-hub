@@ -62,7 +62,11 @@ const hhmm = (m: number) =>
 
 const minutesOf = (seconds: number) => (seconds > 0 ? Math.max(1, Math.floor(seconds / 60)) : 0)
 
-export function PlannerDayActions({ onDelete }: { onDelete?: (block: PlannerDayBlockRow) => void }) {
+export function PlannerDayActions({
+  onDelete,
+}: {
+  onDelete?: (block: PlannerDayBlockRow) => void
+}) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   const { ledger } = useStudyDays()
@@ -73,7 +77,10 @@ export function PlannerDayActions({ onDelete }: { onDelete?: (block: PlannerDayB
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null)
   const [draftStart, setDraftStart] = useState<number | null>(null)
 
-  const blocks = useQuery<{ blocks: PlannerDayBlockRow[]; unassigned?: { date: string; seconds: number }[] }>({
+  const blocks = useQuery<{
+    blocks: PlannerDayBlockRow[]
+    unassigned?: { date: string; seconds: number }[]
+  }>({
     queryKey: ['planner-blocks', today],
     enabled: Boolean(today),
     queryFn: () =>
@@ -124,7 +131,8 @@ export function PlannerDayActions({ onDelete }: { onDelete?: (block: PlannerDayB
             ? t('pln.blocks.moved', { n: r.moved.length })
             : t('pln.blocks.nothingMoved'),
         ]
-        if (r.unscheduled.length > 0) parts.push(t('pln.blocks.unscheduled', { n: r.unscheduled.length }))
+        if (r.unscheduled.length > 0)
+          parts.push(t('pln.blocks.unscheduled', { n: r.unscheduled.length }))
         setLast({ message: parts.join(' '), undo: r.applied ? r.undo : null })
       }
       refresh()

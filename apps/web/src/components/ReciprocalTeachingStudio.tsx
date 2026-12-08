@@ -94,9 +94,9 @@ export function ReciprocalTeachingStudio() {
   }, [dialogueTurns, currentPassage])
 
   // Handle Passage Switch
-    // Resolve before moving state: a picker only offers ids from this list, but a stale or
-    // hand-edited one must not leave the selection naming one item while the panel shows the
-    // first. An id that names nothing leaves the selection where it was.
+  // Resolve before moving state: a picker only offers ids from this list, but a stale or
+  // hand-edited one must not leave the selection naming one item while the panel shows the
+  // first. An id that names nothing leaves the selection where it was.
   const handlePassageChange = (newPassageId: string) => {
     const newPassage = passages.find((p) => p.id === newPassageId)
     if (!newPassage) return
@@ -489,9 +489,7 @@ export function ReciprocalTeachingStudio() {
                     {m.clarification}
                   </div>
                   <div className="text-11 text-status-success-text dark:text-status-success-text">
-                    <span className="font-medium">
-                      {t('s4m.reciprocal.misc.evidence')}
-                    </span>
+                    <span className="font-medium">{t('s4m.reciprocal.misc.evidence')}</span>
                     {m.evidence}
                   </div>
                   <Button

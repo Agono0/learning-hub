@@ -28,22 +28,16 @@ it('registers the migration list before it opens the database', () => {
   expect(open).toBeGreaterThan(registration)
 })
 
-it(
-  'builds a schema on an empty file instead of dying for a missing registry',
-  () => {
-    const path = join(mkdtempSync(join(tmpdir(), 'lh-push-')), 'db.db')
-    const tsxBin = createRequire(join(testsDir, '../../../package.json')).resolve('tsx/cli')
-    const run = spawnSync(process.execPath, [tsxBin, pushPath], {
-      cwd: join(testsDir, '..'),
-      env: { ...process.env, LEARNING_HUB_DB: path },
-      encoding: 'utf8',
-      timeout: 180_000,
-    })
-    expect(run.stderr ?? '').not.toMatch(/no migration registry is registered/)
-    expect(run.status).toBe(0)
-    expect(run.stdout ?? '').toMatch(
-      /\[db:push\] Schema ready at .+\(\d+ tables, migration v\d+\)/,
-    )
-  },
-  180_000,
-)
+it('builds a schema on an empty file instead of dying for a missing registry', () => {
+  const path = join(mkdtempSync(join(tmpdir(), 'lh-push-')), 'db.db')
+  const tsxBin = createRequire(join(testsDir, '../../../package.json')).resolve('tsx/cli')
+  const run = spawnSync(process.execPath, [tsxBin, pushPath], {
+    cwd: join(testsDir, '..'),
+    env: { ...process.env, LEARNING_HUB_DB: path },
+    encoding: 'utf8',
+    timeout: 180_000,
+  })
+  expect(run.stderr ?? '').not.toMatch(/no migration registry is registered/)
+  expect(run.status).toBe(0)
+  expect(run.stdout ?? '').toMatch(/\[db:push\] Schema ready at .+\(\d+ tables, migration v\d+\)/)
+}, 180_000)

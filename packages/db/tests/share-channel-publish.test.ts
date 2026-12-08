@@ -97,7 +97,8 @@ describe('publishDeckAsChannel', () => {
 describe('publishCourseAsChannel', () => {
   it('turns a curriculum course into a course channel', () => {
     const db = createInMemoryDb()
-    const report = importCurriculum({ workspaceId: null }, 
+    const report = importCurriculum(
+      { workspaceId: null },
       lhcfCourseSchema.parse({
         lhcf: 1,
         slug: 'bio-101',

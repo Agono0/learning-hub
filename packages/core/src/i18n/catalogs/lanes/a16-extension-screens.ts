@@ -17,7 +17,8 @@ export const en: Record<string, string> = {
   // The blocked page (blocked.html, blocked.ts, blocked-view.ts).
 
   // The popup's own chrome (popup.html, popup.ts).
-  'capture.ext.popup.staleMany': '{count} saved clips are over {days} days old and waiting. Send them?',
+  'capture.ext.popup.staleMany':
+    '{count} saved clips are over {days} days old and waiting. Send them?',
 
   // The port rule the popup words itself: the a11y sentence names a fallback port, and the popup
   // has already decided one by the time it shows the message (popup.ts PAIRING_ERROR_KEYS).

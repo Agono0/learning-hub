@@ -83,7 +83,7 @@ describe('i18n core (I18N-001, LAN-002)', () => {
     }
   })
 
-  it('writes a number in the reader\'s digits and keeps a duration\'s separators', () => {
+  it("writes a number in the reader's digits and keeps a duration's separators", () => {
     // 'auto' is the default state: an Arabic reader gets Arabic-Indic digits and the Arabic
     // decimal separator that comes with them (format-options.ts, LAN-006).
     expect(formatNumber(1234.5, 'ar')).toBe('١٬٢٣٤٫٥')

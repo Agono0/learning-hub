@@ -70,10 +70,7 @@ type RangeKey = 'day' | 'week'
  * that - six of them reach an hour earlier in local time once the clock has moved, which lands before
  * midnight and makes the week tab start seven calendar days back instead of six.
  */
-export function localDayKey(
-  offsetDays = 0,
-  zone: string = readerZone(),
-): string {
+export function localDayKey(offsetDays = 0, zone: string = readerZone()): string {
   return addDaysToDayKey(dayKeyInZone(new Date(), zone), offsetDays)
 }
 
@@ -213,7 +210,7 @@ export default function WorklogPage() {
     if (Number.isNaN(at.getTime())) return ''
     return format.time(at, { hour: '2-digit', minute: '2-digit' })
   }
-  const maxDayMs = Math.max(1, ...((data?.perDay ?? []).map((d) => d.totalMs)))
+  const maxDayMs = Math.max(1, ...(data?.perDay ?? []).map((d) => d.totalMs))
   const hasActivity = (data?.totalMs ?? 0) > 0 || (sessions.data?.logs?.length ?? 0) > 0
 
   return (

@@ -52,7 +52,9 @@ test('a callee that takes a scope and never spends it is a finding', () => {
 })
 
 test('the same callee with the scope in a predicate is not a finding', () => {
-  const scan = scanOne('  return db.select().from(rows).where(eq(rows.workspaceId, workspaceId)).all()')
+  const scan = scanOne(
+    '  return db.select().from(rows).where(eq(rows.workspaceId, workspaceId)).all()',
+  )
   assert.deepEqual(scan.findings, [])
 })
 
@@ -97,7 +99,11 @@ test('a callee that reads no table is not a list selector', () => {
 })
 
 test('the comparison is a set, and a baseline may only shrink', () => {
-  const baseline = { count: 1, unspent: ['/things listThing'], reasons: { '/things listThing': '#7089' } }
+  const baseline = {
+    count: 1,
+    unspent: ['/things listThing'],
+    reasons: { '/things listThing': '#7089' },
+  }
   const same = compare([{ route: '/things', callee: 'listThing' }], baseline)
   assert.equal(same.count, 1)
   assert.deepEqual(same.added, [])

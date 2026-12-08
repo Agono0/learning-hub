@@ -229,7 +229,9 @@ export function restoreRemovedCards(
         .map((d) => [d.id, d.workspaceId]),
     )
     db.insert(cards)
-      .values(rows.map((r) => ({ ...r, workspaceId: deckWorkspaces.get(r.deckId as number) ?? null })))
+      .values(
+        rows.map((r) => ({ ...r, workspaceId: deckWorkspaces.get(r.deckId as number) ?? null })),
+      )
       .run()
   }
   db.update(shareChannelSubscriptions)

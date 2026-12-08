@@ -179,6 +179,8 @@
     "check:mounts": "tsx scripts/check-mount-count.mjs --strict",
     "check:scope-order": "node scripts/check-scope-order.mjs",
     "check:arg-order": "node scripts/check-arg-order.mjs",
+    "check:authorize-and-discard": "node scripts/check-authorize-and-discard.mjs",
+    "check:authorize-and-discard:test": "node --test scripts/check-authorize-and-discard.test.mjs",
     "check:direction": "node scripts/check-logical-direction.mjs",
     "check:land-ready": "node scripts/check-land-ready.mjs",
     "check:land-ready:test": "node --test scripts/check-land-ready.test.mjs",

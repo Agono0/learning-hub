@@ -192,15 +192,15 @@ export function QualityChecksPanel() {
             {coverage.missing.length > 0 ? (
               <p className="text-xs text-tertiary">
                 {coverageMissingLabel(lang)}:{' '}
-                <bdi dir="ltr">
-                  {coverage.missing.slice(0, COVERAGE_LIST_LIMIT).join(', ')}
-                </bdi>
+                <bdi dir="ltr">{coverage.missing.slice(0, COVERAGE_LIST_LIMIT).join(', ')}</bdi>
               </p>
             ) : null}
             {coverage.placeholderMismatches.length > 0 ? (
               <p className="text-xs text-tertiary">
                 {t('coverageMismatch')}:{' '}
-                <bdi dir="ltr">{coverage.placeholderMismatches.slice(0, COVERAGE_LIST_LIMIT).join(', ')}</bdi>
+                <bdi dir="ltr">
+                  {coverage.placeholderMismatches.slice(0, COVERAGE_LIST_LIMIT).join(', ')}
+                </bdi>
               </p>
             ) : null}
             {coverage.orphans.length > 0 ? (

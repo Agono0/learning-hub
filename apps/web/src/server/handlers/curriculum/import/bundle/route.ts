@@ -81,4 +81,3 @@ export const access = {
   scope: 'actor',
   capabilities: ['content.create', 'content.read'],
 } as const
-

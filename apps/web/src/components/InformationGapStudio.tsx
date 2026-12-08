@@ -344,9 +344,7 @@ export function InformationGapStudio() {
             <Sparkles className="h-6 w-6 text-ac-text dark:text-indigo-400" />
             {t('studios.igap.header.title')}
           </h2>
-          <p className="text-xs text-secondary mt-0.5">
-            {t('studios.igap.header.citations')}
-          </p>
+          <p className="text-xs text-secondary mt-0.5">{t('studios.igap.header.citations')}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 max-w-full">
@@ -534,7 +532,9 @@ export function InformationGapStudio() {
 
                       <div className="flex items-center gap-2">
                         <Badge tone={isRevealed ? 'success' : 'neutral'}>
-                          {isRevealed ? t('studios.igap.clues.revealed') : t('studios.igap.clues.locked')}
+                          {isRevealed
+                            ? t('studios.igap.clues.revealed')
+                            : t('studios.igap.clues.locked')}
                         </Badge>
                         {!isRevealed && (
                           <Button
@@ -688,7 +688,9 @@ export function InformationGapStudio() {
                       {mystery.deepScientificExplanation}
                     </p>
                     <div className="rounded bg-indigo-500/10 p-2.5 font-mono text-11 text-strong">
-                      {t('studios.igap.crucible.invariant', { insight: mystery.targetResolutionInsight })}
+                      {t('studios.igap.crucible.invariant', {
+                        insight: mystery.targetResolutionInsight,
+                      })}
                     </div>
                   </div>
                 )}
@@ -734,7 +736,9 @@ export function InformationGapStudio() {
               >
                 <div className="flex items-center justify-between font-bold text-strong">
                   <span>{t('studios.igap.berlyne.surprise')}</span>
-                  {mystery.collativeVariable === 'surprise' && <Badge tone="warning">{t('studios.igap.berlyne.active')}</Badge>}
+                  {mystery.collativeVariable === 'surprise' && (
+                    <Badge tone="warning">{t('studios.igap.berlyne.active')}</Badge>
+                  )}
                 </div>
                 <p className="text-secondary mt-1">{t('studios.igap.disconfirmation')}</p>
               </div>
@@ -764,7 +768,9 @@ export function InformationGapStudio() {
               >
                 <div className="flex items-center justify-between font-bold text-strong">
                   <span>{t('studios.igap.berlyne.ambiguity')}</span>
-                  {mystery.collativeVariable === 'ambiguity' && <Badge tone="cyan">{t('studios.igap.berlyne.active')}</Badge>}
+                  {mystery.collativeVariable === 'ambiguity' && (
+                    <Badge tone="cyan">{t('studios.igap.berlyne.active')}</Badge>
+                  )}
                 </div>
                 <p className="text-secondary mt-1">{t('studios.igap.competingHypotheses')}</p>
               </div>
@@ -778,7 +784,9 @@ export function InformationGapStudio() {
               >
                 <div className="flex items-center justify-between font-bold text-strong">
                   <span>{t('studios.igap.berlyne.novelty')}</span>
-                  {mystery.collativeVariable === 'novelty' && <Badge tone="success">{t('studios.igap.berlyne.active')}</Badge>}
+                  {mystery.collativeVariable === 'novelty' && (
+                    <Badge tone="success">{t('studios.igap.berlyne.active')}</Badge>
+                  )}
                 </div>
                 <p className="text-secondary mt-1">{t('studios.igap.unprecedentedStimuli')}</p>
               </div>
@@ -798,16 +806,12 @@ export function InformationGapStudio() {
 
             <div className="panel-inset p-4 space-y-3">
               <div className="space-y-1">
-                <span className="font-bold text-strong block">
-                  {t('studios.igap.kang.phase1')}
-                </span>
+                <span className="font-bold text-strong block">{t('studios.igap.kang.phase1')}</span>
                 <p className="text-secondary leading-relaxed">{t('studios.igap.striatum')}</p>
               </div>
 
               <div className="space-y-1">
-                <span className="font-bold text-strong block">
-                  {t('studios.igap.kang.phase2')}
-                </span>
+                <span className="font-bold text-strong block">{t('studios.igap.kang.phase2')}</span>
                 <p className="text-secondary leading-relaxed">
                   Striatal dopamine projects to the hippocampus and parahippocampal cortex.
                   Information revealed during peak curiosity is retained with up to{' '}
@@ -819,9 +823,7 @@ export function InformationGapStudio() {
               </div>
 
               <div className="space-y-1">
-                <span className="font-bold text-strong block">
-                  {t('studios.igap.kang.phase3')}
-                </span>
+                <span className="font-bold text-strong block">{t('studios.igap.kang.phase3')}</span>
                 <p className="text-secondary leading-relaxed">{t('studios.igap.dopamineWash')}</p>
               </div>
 

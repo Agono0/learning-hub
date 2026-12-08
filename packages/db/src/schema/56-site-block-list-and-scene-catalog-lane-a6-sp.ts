@@ -21,8 +21,8 @@ export const focusBlocklist = table(
   'focus_blocklist',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
-  workspaceId: text('workspace_id'),
-  actorId: text('actor_id'),
+    workspaceId: text('workspace_id'),
+    actorId: text('actor_id'),
     /** Normalized hostname, never a URL (parseBlockEntry). */
     pattern: text('pattern').notNull(),
     /** `suffix` covers subdomains, `host` is the exact hostname. */

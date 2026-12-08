@@ -161,13 +161,10 @@ test('a tree with no lane keys is a broken run, not a clean one', () => {
 })
 
 test('--write-baseline records the current findings, and the next run passes', () => {
-  withTree(
-    { ...lane('alpha'), ...component(paints) },
-    (root) => {
-      assert.equal(run(root, '--write-baseline').status, 0)
-      const { status, out } = run(root)
-      assert.equal(status, 0, out)
-      assert.match(out, /1 recorded/)
-    },
-  )
+  withTree({ ...lane('alpha'), ...component(paints) }, (root) => {
+    assert.equal(run(root, '--write-baseline').status, 0)
+    const { status, out } = run(root)
+    assert.equal(status, 0, out)
+    assert.match(out, /1 recorded/)
+  })
 })

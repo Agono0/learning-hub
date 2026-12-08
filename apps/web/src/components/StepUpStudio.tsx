@@ -104,7 +104,12 @@ export function StepUpStudio() {
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 p-4 sm:p-6">
       <PageHeader title={t('stepup.title')} subtitle={t('stepup.subtitle')} />
 
-      <GlassPanel as="section" radius={24} className="p-4 sm:p-5" aria-label={t('stepup.pick.session')}>
+      <GlassPanel
+        as="section"
+        radius={24}
+        className="p-4 sm:p-5"
+        aria-label={t('stepup.pick.session')}
+      >
         <label className="flex flex-col gap-2 text-sm">
           <span className="font-medium">{t('stepup.pick.session')}</span>
           <input

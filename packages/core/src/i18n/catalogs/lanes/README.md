@@ -69,12 +69,12 @@ Five places, and the fifth is generated:
 
 The check that proves each step happened:
 
-| step | check |
-| --- | --- |
-| 1-3 | `npm run check:i18n-coverage` (the file is at 0), `check:arabic` (the Arabic twin exists and is Arabic), `check:plural` (a count has all six categories) |
-| 2 | `npm run check:surface-lanes` - a `t('key')` on the page whose lane the manifest does not name fails here |
-| 4 | `npm run check:surface-lane-manifests`, `check:lane-registrations` |
-| 5 | `npm run check:surface-catalogs`, `check:surface-subsets` - a subset that does not match its lane fails here |
+| step | check                                                                                                                                                    |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1-3  | `npm run check:i18n-coverage` (the file is at 0), `check:arabic` (the Arabic twin exists and is Arabic), `check:plural` (a count has all six categories) |
+| 2    | `npm run check:surface-lanes` - a `t('key')` on the page whose lane the manifest does not name fails here                                                |
+| 4    | `npm run check:surface-lane-manifests`, `check:lane-registrations`                                                                                       |
+| 5    | `npm run check:surface-catalogs`, `check:surface-subsets` - a subset that does not match its lane fails here                                             |
 
 A component that translates through its own `COPY[locale]` map rather than a lane is a known shape,
 not a lane, and it is not a gap in this recipe. The changelog screen was that shape until lane

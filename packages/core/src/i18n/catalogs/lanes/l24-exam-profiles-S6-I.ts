@@ -23,7 +23,8 @@ export const en: Record<string, string> = {
   'exam.prep.cramMode': 'Cram mode',
   'exam.prep.rankByGain': 'Rank what is left by gain per minute',
   'exam.prep.cramWindow': 'Cram window (days before the exam)',
-  'exam.prep.dateNote': 'A date counts through the end of that day. The schedule is a suggestion from a model. It does not review anything for you.',
+  'exam.prep.dateNote':
+    'A date counts through the end of that day. The schedule is a suggestion from a model. It does not review anything for you.',
   'exam.prep.empty.title': 'Pick an exam date',
   'exam.prep.empty.body':
     'Choose a saved exam or any date to see a day-by-day review schedule toward it.',
@@ -40,5 +41,6 @@ export const en: Record<string, string> = {
     'Some days had more useful reviews than the daily limit. Raising the limit would add them.',
   'exam.prep.cram.title': 'Cram mode',
   'exam.prep.days.title': 'Day by day',
-  'exam.prep.days.note': 'The percentage on each day is the model\'s average exam-day recall after that day\'s reviews, if all of them are made and remembered.',
+  'exam.prep.days.note':
+    "The percentage on each day is the model's average exam-day recall after that day's reviews, if all of them are made and remembered.",
 }

@@ -530,10 +530,7 @@ export function pinCourseBank(
     .select({ id: courses.id })
     .from(courses)
     .where(
-      and(
-        eq(courses.id, input.courseId),
-        inCurriculumWorkspace(courses.workspaceId, workspaceId),
-      ),
+      and(eq(courses.id, input.courseId), inCurriculumWorkspace(courses.workspaceId, workspaceId)),
     )
     .get()
   if (!course) return { ok: false, error: { code: 'unknown_course', courseId: input.courseId } }

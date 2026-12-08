@@ -34,7 +34,9 @@ describe('planSavedSearchRun', () => {
   })
 
   it('keeps a filter on someone who is still a member', () => {
-    const run = planSavedSearchRun({ query: 'q', filters: [{ key: 'owner', value: 'nour' }] }, ['nour'])
+    const run = planSavedSearchRun({ query: 'q', filters: [{ key: 'owner', value: 'nour' }] }, [
+      'nour',
+    ])
     expect(run.filters).toHaveLength(1)
     expect(run.dropped).toEqual([])
     expect(run.droppedMessageKey).toBeNull()

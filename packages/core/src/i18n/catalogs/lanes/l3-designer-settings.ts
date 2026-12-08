@@ -439,7 +439,8 @@ export const en: Record<string, string> = {
     'Relation cells pointing at a row that is gone',
   'diagnostics.integrity.check.brokenRelationCell.body':
     'A relation cell names a row that no longer exists. Reported only here: the repair belongs to the database relation path, which writes a cell the way the grid does, with its validation and history.',
-  'diagnostics.integrity.check.staleLinkIndex.title': 'Link index rows that disagree with their page',
+  'diagnostics.integrity.check.staleLinkIndex.title':
+    'Link index rows that disagree with their page',
   'diagnostics.integrity.check.staleLinkIndex.body':
     'A page names its links and the index carries them. Where the two disagree, a link can exist that the backlinks do not show, or a backlink can point at text the page no longer has. Reported only: the fix is a rebuild of the index, not a row delete.',
   'diagnostics.integrity.reason.noLiveFileRow': 'no live file row names it',
@@ -450,7 +451,8 @@ export const en: Record<string, string> = {
   'diagnostics.integrity.reason.rowGone': 'the row is gone',
   'diagnostics.integrity.reason.noteGone': 'the note is gone',
   'diagnostics.integrity.reason.targetGone': 'the target row is gone',
-  'diagnostics.integrity.reason.missingLinkRow': 'a link the page names that the index does not carry',
+  'diagnostics.integrity.reason.missingLinkRow':
+    'a link the page names that the index does not carry',
   'diagnostics.integrity.reason.staleLinkRow': 'an index row the page no longer names',
   'diagnostics.integrity.reason.pagesNotChecked': 'pages the scan did not reach',
   'diagnostics.integrity.reason.unknown': 'another reason',
@@ -590,19 +592,24 @@ export const en: Record<string, string> = {
   'notif.channel.review_due.title': 'Reviews due',
   'notif.channel.review_due.description': 'Your daily spaced-repetition queue is ready.',
   'notif.channel.streak_saver.title': 'Streak saver',
-  'notif.channel.streak_saver.description': 'A gentle evening warning before your streak is at risk.',
+  'notif.channel.streak_saver.description':
+    'A gentle evening warning before your streak is at risk.',
   'notif.channel.break_reminder.title': 'Break time',
-  'notif.channel.break_reminder.description': 'Suggests a break after a long continuous focus stretch.',
+  'notif.channel.break_reminder.description':
+    'Suggests a break after a long continuous focus stretch.',
   'notif.channel.focus_complete.title': 'Focus timer finished',
-  'notif.channel.focus_complete.description': 'Fires the moment a focus session completes, even when the app is in the background.',
+  'notif.channel.focus_complete.description':
+    'Fires the moment a focus session completes, even when the app is in the background.',
   'notif.channel.break_complete.title': 'Break over',
   'notif.channel.break_complete.description': 'Nudges you back when a scheduled break ends.',
   'notif.channel.max_focus.title': 'Locked session',
-  'notif.channel.max_focus.description': 'Fires when a locked session starts and when it unlocks: timer, PIN exit, battery or tamper.',
+  'notif.channel.max_focus.description':
+    'Fires when a locked session starts and when it unlocks: timer, PIN exit, battery or tamper.',
   'notif.channel.curriculum_nudge.title': 'Curriculum nudge',
   'notif.channel.curriculum_nudge.description': 'A course you have not touched in a while.',
   'notif.channel.idea_resurface.title': 'Idea resurfacing',
-  'notif.channel.idea_resurface.description': 'Resurfaces a decayed idea or note for deliberate reconsideration.',
+  'notif.channel.idea_resurface.description':
+    'Resurfaces a decayed idea or note for deliberate reconsideration.',
   'notif.channel.exam_countdown.title': 'Exam countdown',
   'notif.channel.exam_countdown.description': 'Milestone warnings as an exam approaches.',
   'notif.channel.friction_checkin.title': 'Friction check-in',
@@ -610,23 +617,30 @@ export const en: Record<string, string> = {
   'notif.channel.achievement.title': 'Achievements',
   'notif.channel.achievement.description': 'Celebrate streaks, badges and milestones.',
   'notif.channel.form_responses.title': 'Form responses',
-  'notif.channel.form_responses.description': 'A digest (or one note each, if you choose) when a form of yours gets responses.',
+  'notif.channel.form_responses.description':
+    'A digest (or one note each, if you choose) when a form of yours gets responses.',
   'notif.channel.capture_waiting.title': 'Captures waiting',
-  'notif.channel.capture_waiting.description': 'A count when shared captures are waiting to send, or a share could not be sent.',
+  'notif.channel.capture_waiting.description':
+    'A count when shared captures are waiting to send, or a share could not be sent.',
   'notif.channel.course_announcement.title': 'Course announcements',
-  'notif.channel.course_announcement.description': 'A message from a teacher to everyone enrolled in a course you take.',
+  'notif.channel.course_announcement.description':
+    'A message from a teacher to everyone enrolled in a course you take.',
   'notif.channel.billing_renewal.title': 'Subscription dates',
-  'notif.channel.billing_renewal.description': 'The renewal date before a charge, the two trial reminders, the resume after a pause and the end of a cancelled period.',
+  'notif.channel.billing_renewal.description':
+    'The renewal date before a charge, the two trial reminders, the resume after a pause and the end of a cancelled period.',
   'notif.channel.collab_mention.title': 'Mentions',
-  'notif.channel.collab_mention.description': 'Someone mentions you in a comment on a page you can read.',
+  'notif.channel.collab_mention.description':
+    'Someone mentions you in a comment on a page you can read.',
   'notif.channel.collab_reply.title': 'Comment replies',
   'notif.channel.collab_reply.description': 'Someone replies in a comment thread you are part of.',
   'notif.channel.collab_resolution.title': 'Thread resolutions',
-  'notif.channel.collab_resolution.description': 'A comment thread you are part of is resolved or reopened.',
+  'notif.channel.collab_resolution.description':
+    'A comment thread you are part of is resolved or reopened.',
   'notif.channel.collab_access_granted.title': 'Access granted',
   'notif.channel.collab_access_granted.description': 'You are given access to a page or workspace.',
   'notif.channel.collab_access_removed.title': 'Access removed',
-  'notif.channel.collab_access_removed.description': 'Your access to a page or workspace is removed.',
+  'notif.channel.collab_access_removed.description':
+    'Your access to a page or workspace is removed.',
   'notif.channel.collab_assignment.title': 'Assignments',
   'notif.channel.collab_assignment.description': 'A comment assigns you something to do.',
   'notif.channel.collab_review_request.title': 'Review requests',
@@ -1491,7 +1505,8 @@ export const en: Record<string, string> = {
   'settings.read.blocked.loading': 'Waiting for your stored settings to load.',
   'settings.read.blocked.failed': 'Saving is off: your stored settings could not be loaded.',
   'settings.lock.title': 'Settings are locked during a session',
-  'settings.lock.body': 'A locked session is running. The settings on this device are frozen until it ends. Exit the session from Focus Studio to make changes.',
+  'settings.lock.body':
+    'A locked session is running. The settings on this device are frozen until it ends. Exit the session from Focus Studio to make changes.',
   'settings.lock.unknown.title': "Couldn't check the Max Focus lock",
   'settings.lock.unknown.body':
     'A running Max Focus session refuses settings changes. The check that reports one did not answer, so saving stays off rather than offering a save the session would refuse.',
@@ -2192,8 +2207,7 @@ export const en: Record<string, string> = {
   'dash.action.review.detail': 'Your queue is ready. A short session keeps them fresh.',
   'dash.action.review.cta': 'Start review',
   'dash.action.continue.meta': 'Picked up where you stopped',
-  'dash.action.continue.metaMinutes':
-    '{count, plural, one {# minute in} other {# minutes in}}',
+  'dash.action.continue.metaMinutes': '{count, plural, one {# minute in} other {# minutes in}}',
   'dash.action.continue.cta': 'Continue',
   'dash.rail.also': 'Also on today',
   'dash.mark.chosen': 'Chosen',
@@ -2232,8 +2246,7 @@ export const en: Record<string, string> = {
 
   // Every permission id has a title, so `usePermissionCopy.title` never falls back to the
   // English catalog: the readiness line and the Permission Center both list these by id.
-  'permission.notifications.title':
-    'Notifications',
+  'permission.notifications.title': 'Notifications',
   'permission.notifications.summary':
     'Lets Learning HUB show review reminders, focus-timer completion and streak alerts outside the app.',
   'permission.notifications.denied.0':
@@ -2249,48 +2262,60 @@ export const en: Record<string, string> = {
   'permission.notifications.step.web.2': 'Reload the page',
   'permission.notifications.step.android.0': 'Open Android Settings → Apps → Learning HUB',
   'permission.notifications.step.android.1': 'Tap Notifications and turn them on',
-  'permission.notifications.step.android.2': 'Return to Learning HUB — status updates automatically',
+  'permission.notifications.step.android.2':
+    'Return to Learning HUB — status updates automatically',
   'permission.notifications.step.ios.0': 'Open iOS Settings → Notifications → Learning HUB',
   'permission.notifications.step.ios.1': 'Turn on Allow Notifications',
   'permission.notifications.step.ios.2': 'Return to Learning HUB',
-  'permission.notifications.step.desktop.0': 'Open your OS notification settings (Windows: System → Notifications)',
+  'permission.notifications.step.desktop.0':
+    'Open your OS notification settings (Windows: System → Notifications)',
   'permission.notifications.step.desktop.1': 'Enable notifications for Learning HUB',
   'permission.notifications.step.desktop.2': 'Restart the app',
-  'permission.push.summary': 'Delivers review reminders through the browser even when Learning HUB is not open (web installs only).',
+  'permission.push.summary':
+    'Delivers review reminders through the browser even when Learning HUB is not open (web installs only).',
   'permission.push.denied.0': 'Browser reminders stop when the tab is closed',
   'permission.push.denied.1': 'The in-app scheduler still works whenever you open Learning HUB',
   'permission.push.enable.1': 'Reminders with the tab closed',
   'permission.push.step.web.0': 'Allow the browser permission prompt when it appears',
   'permission.push.step.web.1': 'If previously blocked, open Site settings from the padlock icon',
   'permission.push.step.web.2': 'Set "Notifications" to Allow, then reload',
-  'permission.exact_alarms.summary': 'Schedules break nudges and timer-completion alerts at the exact second, even in Doze mode.',
+  'permission.exact_alarms.summary':
+    'Schedules break nudges and timer-completion alerts at the exact second, even in Doze mode.',
   'permission.exact_alarms.denied.0': 'Timer alerts may arrive minutes late on stock Android',
-  'permission.exact_alarms.denied.1': 'Break nudges fire in approximate windows instead of exact times',
+  'permission.exact_alarms.denied.1':
+    'Break nudges fire in approximate windows instead of exact times',
   'permission.exact_alarms.enable.0': 'Exact focus-timer alerts',
   'permission.exact_alarms.enable.1': 'Exact break nudges',
   'permission.exact_alarms.step.android.0': 'Open Android Settings → Apps → Learning HUB',
   'permission.exact_alarms.step.android.1': 'Tap "Alarms & reminders" (or "Special app access")',
   'permission.exact_alarms.step.android.2': 'Allow "Alarms & reminders"',
-  'permission.battery_optimization.summary': 'Exempts Learning HUB from battery optimization so long focus sessions keep running in the background.',
-  'permission.battery_optimization.denied.0': 'Android may freeze long focus timers when the screen is off',
+  'permission.battery_optimization.summary':
+    'Exempts Learning HUB from battery optimization so long focus sessions keep running in the background.',
+  'permission.battery_optimization.denied.0':
+    'Android may freeze long focus timers when the screen is off',
   'permission.battery_optimization.enable.0': 'Background focus sessions',
   'permission.battery_optimization.enable.1': 'Reliable reminder timing',
   'permission.battery_optimization.step.android.0': 'Open Android Settings → Apps → Learning HUB',
   'permission.battery_optimization.step.android.1': 'Tap Battery (or "App battery usage")',
   'permission.battery_optimization.step.android.2': 'Choose "Unrestricted"',
-  'permission.local_network.summary': 'Lets Learning HUB find your other devices on the same Wi-Fi so local sync can pair them without a cloud round trip.',
-  'permission.local_network.denied.0': 'Nearby device discovery stops; manual pairing codes still work',
+  'permission.local_network.summary':
+    'Lets Learning HUB find your other devices on the same Wi-Fi so local sync can pair them without a cloud round trip.',
+  'permission.local_network.denied.0':
+    'Nearby device discovery stops; manual pairing codes still work',
   'permission.local_network.denied.1': 'Local sync needs both devices to be paired by code instead',
   'permission.local_network.enable.0': 'Nearby device discovery',
   'permission.local_network.enable.1': 'Local sync pairing',
   'permission.local_network.step.ios.0': 'Open iOS Settings → Privacy & Security → Local Network',
   'permission.local_network.step.ios.1': 'Turn on Learning HUB',
   'permission.local_network.step.ios.2': 'Return to Learning HUB and open Nearby',
-  'permission.local_network.step.desktop.0': 'Open System Settings → Privacy & Security → Local Network',
+  'permission.local_network.step.desktop.0':
+    'Open System Settings → Privacy & Security → Local Network',
   'permission.local_network.step.desktop.1': 'Turn on Learning HUB',
   'permission.local_network.step.desktop.2': 'Return to Learning HUB and open Nearby',
-  'permission.nearby_devices.summary': 'Lets Learning HUB scan for and connect to your other devices over Bluetooth and Wi-Fi Direct.',
-  'permission.nearby_devices.denied.0': 'Bluetooth and Wi-Fi Direct discovery are off; sync over the local network still works',
+  'permission.nearby_devices.summary':
+    'Lets Learning HUB scan for and connect to your other devices over Bluetooth and Wi-Fi Direct.',
+  'permission.nearby_devices.denied.0':
+    'Bluetooth and Wi-Fi Direct discovery are off; sync over the local network still works',
   'permission.nearby_devices.denied.1': 'Manual pairing codes still work in every state',
   'permission.nearby_devices.enable.0': 'Bluetooth discovery',
   'permission.nearby_devices.enable.1': 'Wi-Fi Direct discovery',
@@ -2298,16 +2323,11 @@ export const en: Record<string, string> = {
   'permission.nearby_devices.step.android.0': 'Open Android Settings → Apps → Learning HUB',
   'permission.nearby_devices.step.android.1': 'Tap Permissions → Nearby devices and allow it',
   'permission.nearby_devices.step.android.2': 'Return to Learning HUB and open Nearby',
-  'permission.push.title':
-    'Web push (browser, app closed)',
-  'permission.exact_alarms.title':
-    'Exact alarms (Android)',
-  'permission.battery_optimization.title':
-    'Unrestricted battery (Android)',
-  'permission.local_network.title':
-    'Local network (Apple)',
-  'permission.nearby_devices.title':
-    'Nearby devices (Android)',
+  'permission.push.title': 'Web push (browser, app closed)',
+  'permission.exact_alarms.title': 'Exact alarms (Android)',
+  'permission.battery_optimization.title': 'Unrestricted battery (Android)',
+  'permission.local_network.title': 'Local network (Apple)',
+  'permission.nearby_devices.title': 'Nearby devices (Android)',
   'notif.channel.league.title': 'League results',
   'notifications.channel.achievement.description': 'Announces an achievement you earned',
   'notifications.channel.achievement.maxFrequency': 'Once per achievement',
@@ -2352,33 +2372,60 @@ export const en: Record<string, string> = {
   'notifications.channel.review_due.offConsequence': 'You will not be told when reviews are due',
   'notifications.channel.streak_saver.description': 'Warns you before a streak would break',
   'notifications.channel.streak_saver.maxFrequency': 'At most once a day',
-  'notif.channel.league.description': 'Round wins, promotions and relegations in your study leagues.',
-  'notifications.channel.billing_renewal.description': 'The renewal date before a charge, the two trial reminders, the resume after a pause and the end of a cancelled period.',
-  'notifications.channel.billing_renewal.maxFrequency': 'One reminder per renewal, two mails per trial, one notice per pause.',
-  'notifications.channel.billing_renewal.offConsequence': 'You would only learn about a charge from your own records.',
-  'notifications.channel.break_reminder.offConsequence': 'No break suggestions during long sessions',
-  'notifications.channel.capture_waiting.description': 'Tells you how many shared captures are waiting to send, or that one could not be sent',
-  'notifications.channel.capture_waiting.offConsequence': 'You will not be told when a shared capture is waiting or fails to send',
-  'notifications.channel.collab_access_granted.description': 'Tells you when you are given access to a page or workspace',
-  'notifications.channel.collab_access_granted.offConsequence': 'You will not be told when you are given access',
-  'notifications.channel.collab_access_removed.description': 'Tells you when your access to a page or workspace is removed',
-  'notifications.channel.collab_access_removed.offConsequence': 'You will not be told when your access is removed',
-  'notifications.channel.collab_assignment.description': 'Tells you when a comment assigns you something to do',
-  'notifications.channel.collab_assignment.offConsequence': 'You will not be told when a comment assigns you a task',
-  'notifications.channel.collab_mention.description': 'Tells you when someone mentions you in a comment on a page you can read',
-  'notifications.channel.collab_mention.offConsequence': 'You will not be told when someone mentions you',
-  'notifications.channel.collab_reply.description': 'Tells you when someone replies in a comment thread you are part of',
-  'notifications.channel.collab_reply.offConsequence': 'You will not be told about replies in your comment threads',
-  'notifications.channel.collab_resolution.description': 'Tells you when a comment thread you are part of is resolved or reopened',
-  'notifications.channel.collab_resolution.offConsequence': 'You will not be told when your comment threads are resolved or reopened',
-  'notifications.channel.collab_review_request.description': 'Tells you when someone asks you to review a page',
-  'notifications.channel.collab_review_request.offConsequence': 'You will not be told when someone asks you to review a page',
-  'notifications.channel.course_announcement.description': 'Tells you when a teacher posts a message to a course you are enrolled in',
-  'notifications.channel.course_announcement.offConsequence': 'Announcements still appear on the course page, but you will not be notified',
-  'notifications.channel.focus_complete.offConsequence': 'You will not be told when a focus timer ends',
-  'notifications.channel.form_responses.offConsequence': 'You will not hear about new form responses',
-  'notifications.channel.idea_resurface.offConsequence': 'Old ideas stay buried until you open them',
-  'notifications.channel.streak_saver.offConsequence': 'You will not get a warning before a streak breaks',
+  'notif.channel.league.description':
+    'Round wins, promotions and relegations in your study leagues.',
+  'notifications.channel.billing_renewal.description':
+    'The renewal date before a charge, the two trial reminders, the resume after a pause and the end of a cancelled period.',
+  'notifications.channel.billing_renewal.maxFrequency':
+    'One reminder per renewal, two mails per trial, one notice per pause.',
+  'notifications.channel.billing_renewal.offConsequence':
+    'You would only learn about a charge from your own records.',
+  'notifications.channel.break_reminder.offConsequence':
+    'No break suggestions during long sessions',
+  'notifications.channel.capture_waiting.description':
+    'Tells you how many shared captures are waiting to send, or that one could not be sent',
+  'notifications.channel.capture_waiting.offConsequence':
+    'You will not be told when a shared capture is waiting or fails to send',
+  'notifications.channel.collab_access_granted.description':
+    'Tells you when you are given access to a page or workspace',
+  'notifications.channel.collab_access_granted.offConsequence':
+    'You will not be told when you are given access',
+  'notifications.channel.collab_access_removed.description':
+    'Tells you when your access to a page or workspace is removed',
+  'notifications.channel.collab_access_removed.offConsequence':
+    'You will not be told when your access is removed',
+  'notifications.channel.collab_assignment.description':
+    'Tells you when a comment assigns you something to do',
+  'notifications.channel.collab_assignment.offConsequence':
+    'You will not be told when a comment assigns you a task',
+  'notifications.channel.collab_mention.description':
+    'Tells you when someone mentions you in a comment on a page you can read',
+  'notifications.channel.collab_mention.offConsequence':
+    'You will not be told when someone mentions you',
+  'notifications.channel.collab_reply.description':
+    'Tells you when someone replies in a comment thread you are part of',
+  'notifications.channel.collab_reply.offConsequence':
+    'You will not be told about replies in your comment threads',
+  'notifications.channel.collab_resolution.description':
+    'Tells you when a comment thread you are part of is resolved or reopened',
+  'notifications.channel.collab_resolution.offConsequence':
+    'You will not be told when your comment threads are resolved or reopened',
+  'notifications.channel.collab_review_request.description':
+    'Tells you when someone asks you to review a page',
+  'notifications.channel.collab_review_request.offConsequence':
+    'You will not be told when someone asks you to review a page',
+  'notifications.channel.course_announcement.description':
+    'Tells you when a teacher posts a message to a course you are enrolled in',
+  'notifications.channel.course_announcement.offConsequence':
+    'Announcements still appear on the course page, but you will not be notified',
+  'notifications.channel.focus_complete.offConsequence':
+    'You will not be told when a focus timer ends',
+  'notifications.channel.form_responses.offConsequence':
+    'You will not hear about new form responses',
+  'notifications.channel.idea_resurface.offConsequence':
+    'Old ideas stay buried until you open them',
+  'notifications.channel.streak_saver.offConsequence':
+    'You will not get a warning before a streak breaks',
   'freeRecall.retryNote':
     'Some of these gaps may already be in the bank. Trying again will not add them twice.',
 }

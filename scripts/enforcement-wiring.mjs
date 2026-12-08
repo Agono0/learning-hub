@@ -163,7 +163,9 @@ const text = await prettier.format(body, {
 const current = existsSync(target) ? readFileSync(target, 'utf8') : null
 if (args.includes('--check')) {
   if (current === text) {
-    console.log(`enforcement wiring: current (${rows.length} control(s), ${files.length} production file(s) read)`)
+    console.log(
+      `enforcement wiring: current (${rows.length} control(s), ${files.length} production file(s) read)`,
+    )
     process.exit(0)
   }
   console.error(

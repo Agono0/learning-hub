@@ -5,7 +5,11 @@
  * POST → Create a tiered ladder or evaluate a learner's generation trial.
  */
 import { z } from 'zod'
-import { createGenerationLadder, evaluateGenerationTrial, generationTrialInputSchema } from '@learning-hub/core/generation'
+import {
+  createGenerationLadder,
+  evaluateGenerationTrial,
+  generationTrialInputSchema,
+} from '@learning-hub/core/generation'
 import { generationTierEnum } from '@learning-hub/core/generation/shared'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

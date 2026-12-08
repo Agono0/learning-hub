@@ -78,7 +78,9 @@ describe('migration 763, the moved-block marker', () => {
   it('adds the three columns and leaves every existing row as it was', () => {
     const db = oldDatabase()
     run(db)
-    expect(columns(db)).toEqual(expect.arrayContaining(['moved_from_date', 'moved_from_start_minute', 'moved_at']))
+    expect(columns(db)).toEqual(
+      expect.arrayContaining(['moved_from_date', 'moved_from_start_minute', 'moved_at']),
+    )
     expect(db.prepare('SELECT * FROM planned_blocks ORDER BY id').all()).toEqual([
       expect.objectContaining({
         id: 1,
@@ -116,7 +118,9 @@ describe('migration 763, the moved-block marker', () => {
     expect(report.applied.map((m) => m.id)).toEqual([763])
     // The ledger reports the highest id it holds, which is whatever main's newest migration is.
     expect(report.version).toBe(Math.max(...MIGRATIONS.map((m) => m.id)))
-    expect(columns(db)).toEqual(expect.arrayContaining(['moved_from_date', 'moved_from_start_minute', 'moved_at']))
+    expect(columns(db)).toEqual(
+      expect.arrayContaining(['moved_from_date', 'moved_from_start_minute', 'moved_at']),
+    )
     const rows = db.prepare('SELECT moved_from_date, moved_at FROM planned_blocks').all()
     expect(rows).toEqual([
       { moved_from_date: null, moved_at: null },
@@ -128,8 +132,12 @@ describe('migration 763, the moved-block marker', () => {
     const db = new Database(':memory:')
     const raw = db as unknown as RawSqliteHandle
     ensureSchemaTables(raw)
-    expect(columns(db)).toEqual(expect.arrayContaining(['moved_from_date', 'moved_from_start_minute', 'moved_at']))
+    expect(columns(db)).toEqual(
+      expect.arrayContaining(['moved_from_date', 'moved_from_start_minute', 'moved_at']),
+    )
     expect(() => runMigrations(raw, MIGRATIONS)).not.toThrow()
-    expect(columns(db)).toEqual(expect.arrayContaining(['moved_from_date', 'moved_from_start_minute', 'moved_at']))
+    expect(columns(db)).toEqual(
+      expect.arrayContaining(['moved_from_date', 'moved_from_start_minute', 'moved_at']),
+    )
   })
 })

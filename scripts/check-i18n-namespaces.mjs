@@ -35,7 +35,16 @@ const args = process.argv.slice(2)
 const STRICT = args.includes('--strict')
 const ROOT = args.find((a) => !a.startsWith('--')) ?? process.cwd()
 const SCAN_DIRS = ['apps/web/app', 'apps/web/src']
-const SKIP_DIRS = new Set(['node_modules', '.next', '.next-tauri', 'dist', 'build', 'server', '__tests__', 'tests'])
+const SKIP_DIRS = new Set([
+  'node_modules',
+  '.next',
+  '.next-tauri',
+  'dist',
+  'build',
+  'server',
+  '__tests__',
+  'tests',
+])
 const CATALOG_DIR = 'packages/core/src/i18n'
 
 /** Namespaces deliberately not catalog-backed, with the reason they are allowed. */

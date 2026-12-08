@@ -277,7 +277,8 @@ export default function PlannerPage() {
 
   // The week, as the template's seven days and one total.
   const weekMinutes = useMemo(
-    () => Array.from({ length: 7 }, (_, day) => Number(data?.savedPlan?.blocks?.[day]?.minutes ?? 0)),
+    () =>
+      Array.from({ length: 7 }, (_, day) => Number(data?.savedPlan?.blocks?.[day]?.minutes ?? 0)),
     [data],
   )
   const weekTotal = useMemo(
@@ -422,148 +423,181 @@ export default function PlannerPage() {
       </MotionSurface>
 
       {isError && (
-        <LoadFailure error={error} what={t('planner.failure.what')} onRetry={() => void refetch()} />
+        <LoadFailure
+          error={error}
+          what={t('planner.failure.what')}
+          onRetry={() => void refetch()}
+        />
       )}
 
       {/* The day, once: one clock, one action, and the block-level actions behind one line. On a
           desktop the week sits beside it - the two things a learner opens this page for - instead of
           one full-width column of cards. */}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-      <MotionSurface id="planner.page" as="section" className="panel space-y-3" delayS={staggerDelay(1)}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-strong">{t('pln.page.today')}</h2>
-          <PlannerPrimaryAction action={action} />
-        </div>
-
-        {/* A finished study day that is still waiting for its close-out is the one thing on this page
-            with a write due, and it appears exactly when that write can land. */}
-        <CloseOutCard />
-
-        <ConflictBanner
-          blocks={dayListBlocks}
-          events={busyEvents}
-          visibleCalendars={busyCalendars}
-          today={todayKey}
-          calendarFailed={busyFailed}
-        />
-
-        <PlannerDayClock bands={clockBands} busy={busy?.periods ?? []} nowMinute={nowMinute} />
-
-        <div className="flex flex-wrap items-end gap-6">
-          <Measure label={t('pln.page.planned')} value={formatAppNumber(measures.planned)} unit={t('pln.page.min')} />
-          <Measure label={t('pln.page.done')} value={formatAppNumber(measures.done)} unit={t('pln.page.min')} />
-          <Measure label={t('pln.page.left')} value={formatAppNumber(measures.left)} />
-        </div>
-
-        {blocksFailed ? (
-          <LocalizedLoadFailure
-            error={blocksError}
-            what={t('failure.what.taskPlanner')}
-            onRetry={() => void refetchBlocks()}
-          />
-        ) : (
-          <details className="group rounded-lg border border-neutral-200 dark:border-(--hub-border)">
-            <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 px-3 text-sm font-medium text-strong">
-              <span>{t('pln.page.actions')}</span>
-              <span className="flex items-center gap-1 text-xs font-normal text-tertiary">
-                <span className="hidden sm:inline">{t('pln.page.actionsHint')}</span>
-                <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
-              </span>
-            </summary>
-            <div className="px-3 pb-3 pt-1">
-              <PlannerDayActions
-                onDelete={(block) => {
-                  void ask({
-                    title: t('destructive.planner.block.title'),
-                    confirmLabel: t('destructive.confirm.delete'),
-                    cancelLabel: t('destructive.confirm.cancel'),
-                    destructive: true,
-                  }).then((ok) => {
-                    if (!ok) return
-                    setDeletingBlockId(String(block.id))
-                    deleteBlockMutation.mutate(block.id)
-                  })
-                }}
-              />
-            </div>
-          </details>
-        )}
-      </MotionSurface>
-
-      {/* The week: a strip you can read at a glance, and the template behind its own line. */}
-      <MotionSurface id="planner.page" delayS={staggerDelay(2)}>
-        <section className="panel space-y-3" id="planner-week">
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
-            <h2 className="text-sm font-semibold text-strong">{t('pln.page.week')}</h2>
-            <p className="text-xs text-tertiary">
-              {t('pln.page.weekTotal', { minutes: weekTotal })}
-            </p>
+        <MotionSurface
+          id="planner.page"
+          as="section"
+          className="panel space-y-3"
+          delayS={staggerDelay(1)}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-strong">{t('pln.page.today')}</h2>
+            <PlannerPrimaryAction action={action} />
           </div>
 
-          <div className="flex items-end justify-between gap-1" aria-hidden="true" data-week-strip="">
-            {weekMinutes.map((minutes, index) => (
-              <div key={index} className="flex flex-1 flex-col items-center gap-1">
-                <div
-                  className="w-full rounded-t bg-indigo-500/70"
-                  style={{
-                    height: `${Math.round((minutes / Math.max(1, ...weekMinutes)) * 56) + 2}px`,
+          {/* A finished study day that is still waiting for its close-out is the one thing on this page
+            with a write due, and it appears exactly when that write can land. */}
+          <CloseOutCard />
+
+          <ConflictBanner
+            blocks={dayListBlocks}
+            events={busyEvents}
+            visibleCalendars={busyCalendars}
+            today={todayKey}
+            calendarFailed={busyFailed}
+          />
+
+          <PlannerDayClock bands={clockBands} busy={busy?.periods ?? []} nowMinute={nowMinute} />
+
+          <div className="flex flex-wrap items-end gap-6">
+            <Measure
+              label={t('pln.page.planned')}
+              value={formatAppNumber(measures.planned)}
+              unit={t('pln.page.min')}
+            />
+            <Measure
+              label={t('pln.page.done')}
+              value={formatAppNumber(measures.done)}
+              unit={t('pln.page.min')}
+            />
+            <Measure label={t('pln.page.left')} value={formatAppNumber(measures.left)} />
+          </div>
+
+          {blocksFailed ? (
+            <LocalizedLoadFailure
+              error={blocksError}
+              what={t('failure.what.taskPlanner')}
+              onRetry={() => void refetchBlocks()}
+            />
+          ) : (
+            <details className="group rounded-lg border border-neutral-200 dark:border-(--hub-border)">
+              <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 px-3 text-sm font-medium text-strong">
+                <span>{t('pln.page.actions')}</span>
+                <span className="flex items-center gap-1 text-xs font-normal text-tertiary">
+                  <span className="hidden sm:inline">{t('pln.page.actionsHint')}</span>
+                  <ChevronDown
+                    className="h-4 w-4 transition-transform group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </span>
+              </summary>
+              <div className="px-3 pb-3 pt-1">
+                <PlannerDayActions
+                  onDelete={(block) => {
+                    void ask({
+                      title: t('destructive.planner.block.title'),
+                      confirmLabel: t('destructive.confirm.delete'),
+                      cancelLabel: t('destructive.confirm.cancel'),
+                      destructive: true,
+                    }).then((ok) => {
+                      if (!ok) return
+                      setDeletingBlockId(String(block.id))
+                      deleteBlockMutation.mutate(block.id)
+                    })
                   }}
                 />
-                <span className="text-[10px] text-tertiary">{weekdayInitials[index]}</span>
               </div>
-            ))}
-          </div>
+            </details>
+          )}
+        </MotionSurface>
 
-          {examRows.length > 0 ? (
-            <ul className="space-y-1 text-xs text-secondary" data-week-exams="">
-              {examRows.map((exam) => (
-                <li key={exam.id} className="flex items-baseline justify-between gap-2">
-                  <span className="truncate">{exam.title}</span>
-                  <span className="shrink-0 tabular-nums text-tertiary">
-                    {t('pln.page.examIn', { days: exam.days })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-
-          <details className="group rounded-lg border border-neutral-200 dark:border-(--hub-border)">
-            <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 px-3 text-sm font-medium text-strong">
-              <span>{t('pln.page.buildWeek')}</span>
-              <span className="flex items-center gap-1 text-xs font-normal text-tertiary">
-                <span className="hidden sm:inline">{t('pln.page.buildWeekHint')}</span>
-                <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
-              </span>
-            </summary>
-            <div className="px-3 pb-3 pt-1" ref={matrixRevealRef}>
-              <StudyPlannerMatrix
-                plan={savedPlan}
-                courses={data?.courses ?? []}
-                exams={examsForHeader}
-                weeklyMinutes={weeklyMinutes}
-                restDay={restDay}
-                onUpdateWeeklyMinutes={(mins) => {
-                  setTouched(true)
-                  setWeeklyMinutes(mins)
-                }}
-                onUpdateRestDay={(day) => {
-                  setTouched(true)
-                  setRestDay(day)
-                }}
-                onRebuildPlan={() => buildMutation.mutate()}
-                onRemovePlan={() => setConfirmRemove(true)}
-                isRebuilding={buildMutation.isPending}
-              />
+        {/* The week: a strip you can read at a glance, and the template behind its own line. */}
+        <MotionSurface id="planner.page" delayS={staggerDelay(2)}>
+          <section className="panel space-y-3" id="planner-week">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
+              <h2 className="text-sm font-semibold text-strong">{t('pln.page.week')}</h2>
+              <p className="text-xs text-tertiary">
+                {t('pln.page.weekTotal', { minutes: weekTotal })}
+              </p>
             </div>
-          </details>
-        </section>
-      </MotionSurface>
+
+            <div
+              className="flex items-end justify-between gap-1"
+              aria-hidden="true"
+              data-week-strip=""
+            >
+              {weekMinutes.map((minutes, index) => (
+                <div key={index} className="flex flex-1 flex-col items-center gap-1">
+                  <div
+                    className="w-full rounded-t bg-indigo-500/70"
+                    style={{
+                      height: `${Math.round((minutes / Math.max(1, ...weekMinutes)) * 56) + 2}px`,
+                    }}
+                  />
+                  <span className="text-[10px] text-tertiary">{weekdayInitials[index]}</span>
+                </div>
+              ))}
+            </div>
+
+            {examRows.length > 0 ? (
+              <ul className="space-y-1 text-xs text-secondary" data-week-exams="">
+                {examRows.map((exam) => (
+                  <li key={exam.id} className="flex items-baseline justify-between gap-2">
+                    <span className="truncate">{exam.title}</span>
+                    <span className="shrink-0 tabular-nums text-tertiary">
+                      {t('pln.page.examIn', { days: exam.days })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            <details className="group rounded-lg border border-neutral-200 dark:border-(--hub-border)">
+              <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 px-3 text-sm font-medium text-strong">
+                <span>{t('pln.page.buildWeek')}</span>
+                <span className="flex items-center gap-1 text-xs font-normal text-tertiary">
+                  <span className="hidden sm:inline">{t('pln.page.buildWeekHint')}</span>
+                  <ChevronDown
+                    className="h-4 w-4 transition-transform group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </span>
+              </summary>
+              <div className="px-3 pb-3 pt-1" ref={matrixRevealRef}>
+                <StudyPlannerMatrix
+                  plan={savedPlan}
+                  courses={data?.courses ?? []}
+                  exams={examsForHeader}
+                  weeklyMinutes={weeklyMinutes}
+                  restDay={restDay}
+                  onUpdateWeeklyMinutes={(mins) => {
+                    setTouched(true)
+                    setWeeklyMinutes(mins)
+                  }}
+                  onUpdateRestDay={(day) => {
+                    setTouched(true)
+                    setRestDay(day)
+                  }}
+                  onRebuildPlan={() => buildMutation.mutate()}
+                  onRemovePlan={() => setConfirmRemove(true)}
+                  isRebuilding={buildMutation.isPending}
+                />
+              </div>
+            </details>
+          </section>
+        </MotionSurface>
       </div>
 
       {/* Everything else, one tab away. Every card the page carried is mounted in the tab that owns
           it; none of them was dropped to make the top of the page calm. */}
       <section className="space-y-4" aria-label={t('pln.page.tabs.label')}>
-        <Tabs items={tabItems} value={tab} onChange={setTab} label={t('pln.page.tabs.label')} idPrefix="planner" />
+        <Tabs
+          items={tabItems}
+          value={tab}
+          onChange={setTab}
+          label={t('pln.page.tabs.label')}
+          idPrefix="planner"
+        />
         <div {...tabPanelProps('planner', tab)} className="space-y-4">
           {tab === 'plan' ? (
             <>

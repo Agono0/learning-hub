@@ -31,7 +31,11 @@ describe('the count is kept where the body is written', () => {
     const db = await fresh()
     const created = createSource({ kind: 'article', title: 'Edited', content: BODY }, { db })
     const shorter = SENTENCE
-    const updated = updateSource(created.id, { content: shorter }, { db, workspaceId: created.workspaceId })
+    const updated = updateSource(
+      created.id,
+      { content: shorter },
+      { db, workspaceId: created.workspaceId },
+    )
     expect(updated?.wordCount).toBe(countWords(shorter))
   })
 })

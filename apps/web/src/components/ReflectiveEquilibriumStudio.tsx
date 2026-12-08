@@ -356,8 +356,8 @@ export function ReflectiveEquilibriumStudio({
                         &quot;{jNode?.statement}&quot;
                       </p>
                       <span className="text-10 text-faint">
-                          {t('s4m.reflectiveequilibrium.intuition')} {jNode?.rationale}
-                        </span>
+                        {t('s4m.reflectiveequilibrium.intuition')} {jNode?.rationale}
+                      </span>
                     </div>
 
                     {/* Pole 3: Background Theory (B) */}
@@ -370,8 +370,8 @@ export function ReflectiveEquilibriumStudio({
                         &quot;{tNode?.statement}&quot;
                       </p>
                       <span className="text-10 text-faint">
-                          {t('s4m.reflectiveequilibrium.proof')} {tNode?.formalCitation}
-                        </span>
+                        {t('s4m.reflectiveequilibrium.proof')} {tNode?.formalCitation}
+                      </span>
                     </div>
                   </div>
 

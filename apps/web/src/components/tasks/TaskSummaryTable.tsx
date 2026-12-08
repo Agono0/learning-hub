@@ -146,7 +146,7 @@ export function TaskSummaryTable({ tasks, logs, projectNames }: TaskSummaryTable
                 <td className="py-1.5 pe-3 text-neutral-700 dark:text-neutral-200">
                   {p.projectId !== null
                     ? (projectNames.get(p.projectId) ??
-                        t('taskspanels.summary.projectFallback', { id: p.projectId }))
+                      t('taskspanels.summary.projectFallback', { id: p.projectId }))
                     : t('taskspanels.summary.noProject')}
                 </td>
                 <td className="py-1.5 pe-3 text-tertiary">{p.tasks}</td>

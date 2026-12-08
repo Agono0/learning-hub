@@ -53,15 +53,17 @@ export function appendPlanHistoryRow(
   const db = options.database ?? getDb()
   const client = db.$client
   const createdAt = options.now ?? new Date().toISOString()
-  client.transaction(() => {
-    client
-      .prepare(
-        'INSERT INTO plan_history (seq, day, kind, summary, counts, link_day, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      )
-      .run(row.seq, row.day, row.kind, row.summary, row.counts, row.linkDay, createdAt)
-    const keep = new Set(keepSeqs)
-    for (const r of client.prepare('SELECT seq FROM plan_history').all() as { seq: number }[]) {
-      if (!keep.has(r.seq)) client.prepare('DELETE FROM plan_history WHERE seq = ?').run(r.seq)
-    }
-  }).immediate()
+  client
+    .transaction(() => {
+      client
+        .prepare(
+          'INSERT INTO plan_history (seq, day, kind, summary, counts, link_day, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        )
+        .run(row.seq, row.day, row.kind, row.summary, row.counts, row.linkDay, createdAt)
+      const keep = new Set(keepSeqs)
+      for (const r of client.prepare('SELECT seq FROM plan_history').all() as { seq: number }[]) {
+        if (!keep.has(r.seq)) client.prepare('DELETE FROM plan_history WHERE seq = ?').run(r.seq)
+      }
+    })
+    .immediate()
 }

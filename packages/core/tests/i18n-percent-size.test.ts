@@ -51,7 +51,9 @@ describe('TZN-005 numbers and units', () => {
     expect(formatPercent(0.41, 'ar')).not.toContain('\u2068')
     // The isolate is for the other case: a Latin number and a Latin sign dropped into Arabic text.
     expect(formatPercent(0.41, 'en')).toBe('41%')
-    expect(formatPercent(0.41, 'ar', undefined, 'latn')).toMatch(/^\u2068[^\u2069]*%[^\u2069]*\u2069$/)
+    expect(formatPercent(0.41, 'ar', undefined, 'latn')).toMatch(
+      /^\u2068[^\u2069]*%[^\u2069]*\u2069$/,
+    )
   })
 
   it('keeps the locale marks and the numeral preference from the number owner', () => {

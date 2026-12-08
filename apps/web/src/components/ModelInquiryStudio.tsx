@@ -213,13 +213,9 @@ export function ModelInquiryStudio() {
             <Telescope className="h-4 w-4" />
             {t('s4m.modelinquiry.01')}
           </div>
-          <h1 className="text-2xl font-extrabold text-strong mt-1">
-            {t('s4m.modelinquiry.02')}
-          </h1>
           <h1 className="text-2xl font-extrabold text-strong mt-1">{t('s4m.modelinquiry.02')}</h1>
-          <p className="text-sm text-secondary mt-1">
-            {t('s4m.modelinquiry.48')}
-          </p>
+          <h1 className="text-2xl font-extrabold text-strong mt-1">{t('s4m.modelinquiry.02')}</h1>
+          <p className="text-sm text-secondary mt-1">{t('s4m.modelinquiry.48')}</p>
         </div>
 
         {/* Scenario Selector Dropdown */}
@@ -392,9 +388,7 @@ export function ModelInquiryStudio() {
                   <Maximize2 className="h-4 w-4 text-amber-500" />
                   {t('s4m.modelinquiry.11')}
                 </h3>
-                <p className="text-xs text-secondary mt-0.5">
-                  {t('s4m.modelinquiry.51')}
-                </p>
+                <p className="text-xs text-secondary mt-0.5">{t('s4m.modelinquiry.51')}</p>
               </div>
             </div>
 
@@ -425,7 +419,9 @@ export function ModelInquiryStudio() {
                       <span className="text-xs font-bold text-strong">{ec.name}</span>
                       {hasRun && <CheckCircle2 className="h-4 w-4 text-emerald-500" />}
                     </div>
-                    <div className="text-11 text-tertiary mt-1">{t('s4m.modelinquiry.52', { unit: ec.unit })}</div>
+                    <div className="text-11 text-tertiary mt-1">
+                      {t('s4m.modelinquiry.52', { unit: ec.unit })}
+                    </div>
                     <div className="mt-2 text-xs space-y-1">
                       <div className="text-secondary">
                         <span className="text-tertiary">{t('s4m.modelinquiry.12')} </span>
@@ -576,11 +572,15 @@ export function ModelInquiryStudio() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-11 pt-1">
                     <div className="p-2 rounded bg-[var(--bg-subtle)] text-secondary">
-                      <span className="font-semibold text-tertiary">{t('s4m.modelinquiry.23')} </span>
+                      <span className="font-semibold text-tertiary">
+                        {t('s4m.modelinquiry.23')}{' '}
+                      </span>
                       {step.causalMechanism}
                     </div>
                     <div className="p-2 rounded bg-neutral-100 dark:bg-[var(--hub-sunken)] text-secondary">
-                      <span className="font-semibold text-tertiary">{t('s4m.modelinquiry.24')} </span>
+                      <span className="font-semibold text-tertiary">
+                        {t('s4m.modelinquiry.24')}{' '}
+                      </span>
                       <span className="font-semibold text-tertiary">
                         {t('s4m.modelinquiry.23')}{' '}
                       </span>
@@ -670,7 +670,9 @@ export function ModelInquiryStudio() {
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-strong">{t('s4m.modelinquiry.30')}</span>
+                      <span className="text-xs font-bold text-strong">
+                        {t('s4m.modelinquiry.30')}
+                      </span>
                       <span className="text-xs font-bold text-strong">
                         {t('s4m.modelinquiry.30')}
                       </span>
@@ -703,9 +705,7 @@ export function ModelInquiryStudio() {
                     </div>
 
                     <div className="p-2.5 rounded-lg bg-(--glass-bg) border border-neutral-200 dark:border-[var(--hub-border)] text-xs text-secondary">
-                      <span className="font-semibold text-strong">
-                        {t('s4m.modelinquiry.57')}{' '}
-                      </span>
+                      <span className="font-semibold text-strong">{t('s4m.modelinquiry.57')} </span>
                       {bridge.resolvingInsight}
                     </div>
                   </div>

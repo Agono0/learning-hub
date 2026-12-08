@@ -28,7 +28,12 @@ import { pathToFileURL } from 'node:url'
 const require = createRequire(import.meta.url)
 
 function columns(db, table) {
-  return new Set(db.prepare(`PRAGMA table_info("${table}")`).all().map((r) => r.name))
+  return new Set(
+    db
+      .prepare(`PRAGMA table_info("${table}")`)
+      .all()
+      .map((r) => r.name),
+  )
 }
 
 /** Pure over an open better-sqlite3 handle, so a test can hand it an in-memory database. */
@@ -46,16 +51,21 @@ export function measureCertificateRows(db) {
   const groups = new Map()
   for (const r of rows) groups.set(key(r), [...(groups.get(key(r)) ?? []), r])
   const enrolled = has('enrollments')
-    ? db.prepare(`SELECT 1 FROM enrollments WHERE course_id = ? AND user_id = ? AND state <> 'requested'`)
+    ? db.prepare(
+        `SELECT 1 FROM enrollments WHERE course_id = ? AND user_id = ? AND state <> 'requested'`,
+      )
     : null
   const attemptCols = has('course_exam_attempts') ? columns(db, 'course_exam_attempts') : new Set()
   const hasLearner = attemptCols.has('learner_id')
   const attemptsOwn = hasLearner
-    ? db.prepare('SELECT COUNT(*) AS n FROM course_exam_attempts WHERE course_id = ? AND learner_id = ?')
+    ? db.prepare(
+        'SELECT COUNT(*) AS n FROM course_exam_attempts WHERE course_id = ? AND learner_id = ?',
+      )
     : null
-  const attemptsAny = attemptCols.size > 0
-    ? db.prepare('SELECT COUNT(*) AS n FROM course_exam_attempts WHERE course_id = ?')
-    : null
+  const attemptsAny =
+    attemptCols.size > 0
+      ? db.prepare('SELECT COUNT(*) AS n FROM course_exam_attempts WHERE course_id = ?')
+      : null
   const out = {
     certificate_rows: rows.length,
     candidate_rows: 0,
@@ -81,7 +91,15 @@ export function measureCertificateRows(db) {
       else attempts = 'none'
       const k = `${isEnrolled ? 'enrolled' : 'not_enrolled'} / attempts ${attempts}`
       out.by_enrolled_and_attempts[k] = (out.by_enrolled_and_attempts[k] ?? 0) + 1
-      out.candidates.push({ certificate_id: r.id, course_id: r.course_id, holder: r.user_id, state: r.state, enrolled: isEnrolled, attempts, group_size: group.length })
+      out.candidates.push({
+        certificate_id: r.id,
+        course_id: r.course_id,
+        holder: r.user_id,
+        state: r.state,
+        enrolled: isEnrolled,
+        attempts,
+        group_size: group.length,
+      })
     }
   }
   return out
@@ -99,7 +117,12 @@ export function formatReport(r) {
     '',
     'certificate_id  course_id  holder  state  enrolled  attempts  group_size',
   ]
-  for (const c of r.candidates) lines.push([c.certificate_id, c.course_id, c.holder, c.state, c.enrolled, c.attempts, c.group_size].join('  '))
+  for (const c of r.candidates)
+    lines.push(
+      [c.certificate_id, c.course_id, c.holder, c.state, c.enrolled, c.attempts, c.group_size].join(
+        '  ',
+      ),
+    )
   return lines.join('\n')
 }
 

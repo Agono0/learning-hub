@@ -155,7 +155,12 @@ export function FileQuarantineStudio() {
         </Callout>
       ) : null}
 
-      <GlassPanel as="section" radius={24} className="p-4 sm:p-5" aria-label={t('quarantine.pick.workspace')}>
+      <GlassPanel
+        as="section"
+        radius={24}
+        className="p-4 sm:p-5"
+        aria-label={t('quarantine.pick.workspace')}
+      >
         <label className="max-w-sm space-y-1">
           <span className="label block">{t('quarantine.pick.workspace')}</span>
           <select

@@ -65,12 +65,14 @@ export const TENANCY_DECISIONS: Readonly<Record<string, TenancyDecision>> = {
   decks: { owns: 'workspace' },
   saved_selections: {
     owns: 'global',
-    reason: 'A saved query is a filter over the install, not a row of content; it names nothing a workspace owns.',
+    reason:
+      'A saved query is a filter over the install, not a row of content; it names nothing a workspace owns.',
   },
   deck_settings_undos: { owns: 'workspace' },
   deck_presets: {
     owns: 'global',
-    reason: 'A preset is a set of deck options offered to every workspace; it owns no cards and no deck.',
+    reason:
+      'A preset is a set of deck options offered to every workspace; it owns no cards and no deck.',
   },
   card_content_versions: { owns: 'workspace' },
   cards: { owns: 'workspace' },
@@ -79,7 +81,8 @@ export const TENANCY_DECISIONS: Readonly<Record<string, TenancyDecision>> = {
   revlog_undos: { owns: 'workspace' },
   images: {
     owns: 'global',
-    reason: 'The image registry stores bytes referenced by cards in any workspace; the card carries the ownership, not the file.',
+    reason:
+      'The image registry stores bytes referenced by cards in any workspace; the card carries the ownership, not the file.',
   },
   ...CURRICULUM_TENANCY_DECISIONS,
 }

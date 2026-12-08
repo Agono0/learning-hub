@@ -26,8 +26,6 @@ import {
 import { normalizeRuns, type Runs } from './text'
 import { parseStoredRuns } from './runs-validate'
 
-
-
 export interface Block {
   id: string
   pageId: string

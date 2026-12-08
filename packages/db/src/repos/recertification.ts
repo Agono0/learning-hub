@@ -263,21 +263,23 @@ export function runRecertificationBatch(
     counts = addOutcome(counts, outcome)
   }
   const finished = batch.length < RECERT_BATCH
-  const next = db.$client.transaction(() => {
-    db.update(recertificationRuns)
-      .set({
-        countsJson: JSON.stringify(counts),
-        cursorCertificateId: cursor,
-        ...(finished ? { state: 'done' as const, finishedAt: now } : {}),
-      })
-      .where(eq(recertificationRuns.id, runId))
-      .run()
-    const updated = view(
-      db.select().from(recertificationRuns).where(eq(recertificationRuns.id, runId)).all()[0]!,
-    )
-    if (finished) summaryLog(db, updated, actor, 'recertification.run', now)
-    return updated
-  }).immediate()
+  const next = db.$client
+    .transaction(() => {
+      db.update(recertificationRuns)
+        .set({
+          countsJson: JSON.stringify(counts),
+          cursorCertificateId: cursor,
+          ...(finished ? { state: 'done' as const, finishedAt: now } : {}),
+        })
+        .where(eq(recertificationRuns.id, runId))
+        .run()
+      const updated = view(
+        db.select().from(recertificationRuns).where(eq(recertificationRuns.id, runId)).all()[0]!,
+      )
+      if (finished) summaryLog(db, updated, actor, 'recertification.run', now)
+      return updated
+    })
+    .immediate()
   return { ok: true, value: next }
 }
 
@@ -295,16 +297,18 @@ export function stopRecertification(
     .all()[0]
   if (!row) return { ok: false, error: { code: 'unknown_run' } }
   if (row.state !== 'running') return { ok: false, error: { code: 'not_running' } }
-  const next = db.$client.transaction(() => {
-    db.update(recertificationRuns)
-      .set({ state: 'stopped', finishedAt: now })
-      .where(eq(recertificationRuns.id, runId))
-      .run()
-    const updated = view(
-      db.select().from(recertificationRuns).where(eq(recertificationRuns.id, runId)).all()[0]!,
-    )
-    summaryLog(db, updated, actor, 'recertification.stopped', now)
-    return updated
-  }).immediate()
+  const next = db.$client
+    .transaction(() => {
+      db.update(recertificationRuns)
+        .set({ state: 'stopped', finishedAt: now })
+        .where(eq(recertificationRuns.id, runId))
+        .run()
+      const updated = view(
+        db.select().from(recertificationRuns).where(eq(recertificationRuns.id, runId)).all()[0]!,
+      )
+      summaryLog(db, updated, actor, 'recertification.stopped', now)
+      return updated
+    })
+    .immediate()
   return { ok: true, value: next }
 }

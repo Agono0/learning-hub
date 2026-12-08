@@ -618,7 +618,8 @@ export function DualCodingStudio({
                         {isHovered && (
                           <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 z-20 whitespace-nowrap rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2) px-2.5 py-1 text-10 text-tertiary shadow-lg">
                             <span dir="auto">
-                              {t('studios.dual.coords')} ({imagen.x}, {imagen.y}) • {t('studios.dual.shape')} {imagen.shape}
+                              {t('studios.dual.coords')} ({imagen.x}, {imagen.y}) •{' '}
+                              {t('studios.dual.shape')} {imagen.shape}
                             </span>
                           </div>
                         )}

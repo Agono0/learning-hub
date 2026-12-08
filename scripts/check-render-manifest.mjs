@@ -55,7 +55,13 @@ export const SEEN_VERDICTS = new Set(['rendered', 'captured'])
  * how a third vocabulary gets in. "seen" was in the file 37 times and meant nothing to the gate,
  * while reading to a person as though someone had looked.
  */
-export const KNOWN_VERDICTS = new Set([...SEEN_VERDICTS, 'unrun', 'failed', 'not rendered', 'no route'])
+export const KNOWN_VERDICTS = new Set([
+  ...SEEN_VERDICTS,
+  'unrun',
+  'failed',
+  'not rendered',
+  'no route',
+])
 
 /**
  * The rows whose verdict this gate does not know. Exported so the refusal can be tested without a
@@ -96,7 +102,6 @@ export function unrunCounts(rows) {
 export function unknownVerdicts(rows) {
   return rows.filter((row) => !KNOWN_VERDICTS.has(row?.verdict ?? 'missing'))
 }
-
 
 /** A page file the sweep would shoot: a page.(tsx|jsx|js) anywhere under apps/web/app. */
 export function isPageFile(file) {
@@ -182,7 +187,13 @@ export function specSources(root) {
  *   the verdict is waiting for. `mapped` false means no live route maps to the file at all, so there
  *   is no route for a picture to describe.
  */
-export function staleRoutes(rows, routeFiles, changedFiles, canShootRoute = () => true, shaOf = () => undefined) {
+export function staleRoutes(
+  rows,
+  routeFiles,
+  changedFiles,
+  canShootRoute = () => true,
+  shaOf = () => undefined,
+) {
   const byFile = new Map(routeFiles.map((r) => [r.file, r]))
   const byRoute = new Map(rows.map((r) => [r.route === '/' ? '' : r.route, r]))
   const out = []

@@ -56,11 +56,6 @@ export const POST = withRoute(async (req: Request) => {
   const date = examDatesRepo.createExamDate(draft, { workspaceId })
   // A date with no cadence row plans the default cadence's reminders (ARE-426 rules 1, 5).
   const callerZone = new URL(req.url).searchParams.get('zone')
-  reconcileRemindersForDate(
-    date,
-    Date.now(),
-    callerZone ?? date.zoneId ?? 'UTC',
-    workspaceId,
-  )
+  reconcileRemindersForDate(date, Date.now(), callerZone ?? date.zoneId ?? 'UTC', workspaceId)
   return Response.json({ date }, { status: 201 })
 })

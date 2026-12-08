@@ -84,9 +84,19 @@ const CASES: unknown[] = [
   scenario({ options: [option({ misconceptionTag: null }), option({ id: 'o2' })] }),
   scenario({ options: [option({ feedback: {} }), option({ id: 'o2' })] }),
   scenario({ options: [option({ feedback: { task: 't', process: 'p' } }), option({ id: 'o2' })] }),
-  scenario({ options: [option({ feedback: { task: 't', process: 'p', selfRegulation: '' } }), option({ id: 'o2' })] }),
+  scenario({
+    options: [
+      option({ feedback: { task: 't', process: 'p', selfRegulation: '' } }),
+      option({ id: 'o2' }),
+    ],
+  }),
   scenario({ options: [option({ feedback: 'x' }), option({ id: 'o2' })] }),
-  scenario({ options: [option({ feedback: { task: 't', process: 'p', selfRegulation: 's', extra: 1 } }), option({ id: 'o2' })] }),
+  scenario({
+    options: [
+      option({ feedback: { task: 't', process: 'p', selfRegulation: 's', extra: 1 } }),
+      option({ id: 'o2' }),
+    ],
+  }),
 ]
 
 describe('ScenarioSchema conversion', () => {

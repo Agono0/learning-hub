@@ -112,9 +112,7 @@ describe('Arabic cues find ordinary textbook sentences (#5758)', () => {
 
   it('a sentence that reports a finding is a candidate', () => {
     expect(
-      extractHighlightCandidates(
-        'أظهرت الدراسات أن النوم العميق يثبت ما تعلمه الطالب في النهار.',
-      ),
+      extractHighlightCandidates('أظهرت الدراسات أن النوم العميق يثبت ما تعلمه الطالب في النهار.'),
     ).toHaveLength(1)
   })
 
@@ -131,8 +129,6 @@ describe('Arabic cues find ordinary textbook sentences (#5758)', () => {
   })
 
   it('a plain sentence with no cue is still not a candidate', () => {
-    expect(
-      extractHighlightCandidates('جلس الطالب في المقعد الأخير وانتظر بدء الحصة.'),
-    ).toEqual([])
+    expect(extractHighlightCandidates('جلس الطالب في المقعد الأخير وانتظر بدء الحصة.')).toEqual([])
   })
 })

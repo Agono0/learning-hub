@@ -26,9 +26,10 @@ export function listWorkspaceFiles(): Promise<WorkspaceFileView[]> {
 
 /** Store one file and answer it, so a caller appends an id rather than a name. */
 export function storeWorkspaceFile(name: string, dataBase64: string): Promise<WorkspaceFileView> {
-  return apiSend<{ file: WorkspaceFileView }>('/api/vault/files', 'POST', { name, dataBase64 }).then(
-    (answer) => answer.file,
-  )
+  return apiSend<{ file: WorkspaceFileView }>('/api/vault/files', 'POST', {
+    name,
+    dataBase64,
+  }).then((answer) => answer.file)
 }
 
 /**

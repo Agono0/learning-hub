@@ -306,4 +306,3 @@ function numberOf(questions: readonly DisputeQuestion[], cardId: number): string
   const found = questions.find((q) => q.cardId === cardId)
   return found ? String(found.index) : String(cardId)
 }
-

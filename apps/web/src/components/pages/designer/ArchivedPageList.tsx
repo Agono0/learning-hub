@@ -32,7 +32,12 @@ export function ArchivedPageList({
   const [failed, setFailed] = useState(false)
   const visible = archivedPageList(pages, query)
   return (
-    <GlassPanel radius={18} dir={dir} className="space-y-3 p-4" aria-label={t('designer.archive.title')}>
+    <GlassPanel
+      radius={18}
+      dir={dir}
+      className="space-y-3 p-4"
+      aria-label={t('designer.archive.title')}
+    >
       <h2 className="text-sm font-medium text-body">{t('designer.archive.title')}</h2>
       <p className="text-xs text-secondary">{t('designer.archive.help')}</p>
       <input

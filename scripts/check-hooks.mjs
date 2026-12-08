@@ -88,7 +88,13 @@ function lintTree(paths = null) {
   if (paths && paths.length === 0) return []
   const run = spawnSync(
     BIN,
-    ['lint', ...(paths ?? ['.']), '--reporter=json', '--max-diagnostics=100000', '--no-errors-on-unmatched'],
+    [
+      'lint',
+      ...(paths ?? ['.']),
+      '--reporter=json',
+      '--max-diagnostics=100000',
+      '--no-errors-on-unmatched',
+    ],
     { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
   )
   if (run.error) {
@@ -157,7 +163,9 @@ function scopeForRun() {
     exists: (path) => existsSync(join(root, path)),
   })
   if (!decision.scoped) return decision
-  const paths = [...new Set([...changed, ...untracked])].filter((path) => existsSync(join(root, path)))
+  const paths = [...new Set([...changed, ...untracked])].filter((path) =>
+    existsSync(join(root, path)),
+  )
   return { ...decision, paths }
 }
 
@@ -223,7 +231,9 @@ console.log(
  */
 function requireBaseline(file, what) {
   if (!existsSync(file)) {
-    console.error(`check-hooks: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    console.error(
+      `check-hooks: no ${what} at ${file} - refusing to report "no findings" against nothing`,
+    )
     process.exit(1)
   }
   return JSON.parse(readFileSync(file, 'utf8'))

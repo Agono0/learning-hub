@@ -7,8 +7,17 @@
  *        calibrated curriculum, optionally scoring learner attempts into a confusion matrix.
  */
 import { z } from 'zod'
-import { CALIBRATED_INVARIANCE_CATEGORIES, CALIBRATED_INVARIANCE_PROBLEMS } from '@learning-hub/core/interleaving/content'
-import { computeCategoryContrastMatrix, computeDiscriminationTelemetry, computeSequenceMetrics, exportFSRSInterleavingDeck, generateContrastSchedule } from '@learning-hub/core/interleaving/structural-invariance-engine'
+import {
+  CALIBRATED_INVARIANCE_CATEGORIES,
+  CALIBRATED_INVARIANCE_PROBLEMS,
+} from '@learning-hub/core/interleaving/content'
+import {
+  computeCategoryContrastMatrix,
+  computeDiscriminationTelemetry,
+  computeSequenceMetrics,
+  exportFSRSInterleavingDeck,
+  generateContrastSchedule,
+} from '@learning-hub/core/interleaving/structural-invariance-engine'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

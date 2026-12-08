@@ -1,8 +1,16 @@
 import type { TrialMetacognitiveRecord } from './hypercorrection-engine'
 
-import type { CorrectionTrial, RelearnCandidate, RelearnPriorityItem } from './correction-crucible.schema'
+import type {
+  CorrectionTrial,
+  RelearnCandidate,
+  RelearnPriorityItem,
+} from './correction-crucible.schema'
 import { isCorrectGrade } from '../grades'
-export type { CorrectionTrial, RelearnCandidate, RelearnPriorityItem } from './correction-crucible.schema'
+export type {
+  CorrectionTrial,
+  RelearnCandidate,
+  RelearnPriorityItem,
+} from './correction-crucible.schema'
 
 /**
  * @file Correction Crucible — the revlog-facing complement to the epistemic

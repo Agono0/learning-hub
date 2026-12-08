@@ -229,9 +229,7 @@ export function ThresholdStudio() {
                   <KeyRound className="h-4 w-4 text-status-warning-text" />
                   {t('s4m.threshold.36')}
                 </h3>
-                <p className="text-xs text-secondary mt-0.5">
-                  {t('s4m.threshold.41')}
-                </p>
+                <p className="text-xs text-secondary mt-0.5">{t('s4m.threshold.41')}</p>
               </div>
 
               {/* Discipline concept selector */}
@@ -271,9 +269,7 @@ export function ThresholdStudio() {
                     <AlertTriangle className="h-3.5 w-3.5 text-status-warning-text" />
                     {t('s4m.threshold.43', { name: t(currentConcept.troublesomeTypeKey) })}
                   </div>
-                  <p className="text-xs text-secondary italic">
-                    {t(currentConcept.natureKey)}
-                  </p>
+                  <p className="text-xs text-secondary italic">{t(currentConcept.natureKey)}</p>
                 </div>
 
                 {/* 5 Criteria Meyer & Land Breakdown */}
@@ -343,9 +339,7 @@ export function ThresholdStudio() {
                   <Badge tone="success">{t('s4m.threshold.07')}</Badge>
                 </div>
 
-                <p className="text-xs text-secondary">
-                  {t('s4m.threshold.28')}
-                </p>
+                <p className="text-xs text-secondary">{t('s4m.threshold.28')}</p>
 
                 <div className="space-y-2">
                   {currentConcept.downstreamKeys.map((key, idx) => (
@@ -381,9 +375,7 @@ export function ThresholdStudio() {
                 <AlertTriangle className="h-4 w-4 text-status-warning-text" />
                 {t('s4m.threshold.10')}
               </h3>
-              <p className="text-xs text-secondary mt-0.5">
-                {t('s4m.threshold.29')}
-              </p>
+              <p className="text-xs text-secondary mt-0.5">{t('s4m.threshold.29')}</p>
             </div>
 
             {currentProbes.length === 0 ? (
@@ -481,9 +473,7 @@ export function ThresholdStudio() {
                 <Compass className="h-4 w-4 text-blue-500" />
                 {t('s4m.threshold.31')}
               </h3>
-              <p className="text-xs text-secondary mt-0.5">
-                {t('s4m.threshold.32')}
-              </p>
+              <p className="text-xs text-secondary mt-0.5">{t('s4m.threshold.32')}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
@@ -503,9 +493,7 @@ export function ThresholdStudio() {
                     {t('s4m.threshold.14')}
                   </Badge>
                 </div>
-                <p className="text-secondary leading-relaxed">
-                  {t('s4m.threshold.33')}
-                </p>
+                <p className="text-secondary leading-relaxed">{t('s4m.threshold.33')}</p>
               </div>
 
               {/* Stage 2: Liminal */}
@@ -522,9 +510,7 @@ export function ThresholdStudio() {
                     {t('s4m.threshold.15')}
                   </Badge>
                 </div>
-                <p className="text-secondary leading-relaxed">
-                  {t('s4m.threshold.34')}
-                </p>
+                <p className="text-secondary leading-relaxed">{t('s4m.threshold.34')}</p>
               </div>
 
               {/* Stage 3: Post-liminal */}
@@ -543,9 +529,7 @@ export function ThresholdStudio() {
                     {t('s4m.threshold.16')}
                   </Badge>
                 </div>
-                <p className="text-secondary leading-relaxed">
-                  {t('s4m.threshold.35')}
-                </p>
+                <p className="text-secondary leading-relaxed">{t('s4m.threshold.35')}</p>
               </div>
             </div>
 

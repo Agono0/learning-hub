@@ -10,7 +10,10 @@ import { countText, type ClozeCheck } from '../src/resurface/cloze'
  * that could not be counted. This drives the function that produces the params, not a copy of it.
  */
 function check(kept: number, dropped: number): ClozeCheck {
-  const cards = Array.from({ length: kept }, (_, i) => ({ text: `sentence ${i}`, answers: [`a${i}`] }))
+  const cards = Array.from({ length: kept }, (_, i) => ({
+    text: `sentence ${i}`,
+    answers: [`a${i}`],
+  }))
   return { kept: cards, dropped }
 }
 

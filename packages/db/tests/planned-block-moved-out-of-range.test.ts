@@ -30,7 +30,8 @@ const block = (startMinute: number, date = '2026-03-10', source?: string): Plann
 /** What `POST /api/planner/blocks` does: place the saved plan over the week again. */
 const rebuild = (blocks: readonly PlannedBlockInput[]) => replacePlannedBlocks(blocks, RANGE)
 const slots = () => listPlannedBlocks(RANGE).map((r) => `${r.date}:${r.startMinute}`)
-const at = (startMinute: number) => listPlannedBlocks(RANGE).find((r) => r.startMinute === startMinute)!
+const at = (startMinute: number) =>
+  listPlannedBlocks(RANGE).find((r) => r.startMinute === startMinute)!
 
 function open(): LearningHubDB {
   const sqlite = new Database(':memory:')

@@ -55,9 +55,15 @@ describe('parseTelemetryConfig', () => {
   })
 
   it('clamps the sample rate and treats nonsense as zero', () => {
-    const high = parseTelemetryConfig({ GLITCHTIP_DSN: 'https://k@h.example.com/3', GLITCHTIP_TRACES_SAMPLE_RATE: '9' })
+    const high = parseTelemetryConfig({
+      GLITCHTIP_DSN: 'https://k@h.example.com/3',
+      GLITCHTIP_TRACES_SAMPLE_RATE: '9',
+    })
     expect(high.glitchTip?.tracesSampleRate).toBe(1)
-    const junk = parseTelemetryConfig({ GLITCHTIP_DSN: 'https://k@h.example.com/3', GLITCHTIP_TRACES_SAMPLE_RATE: 'half' })
+    const junk = parseTelemetryConfig({
+      GLITCHTIP_DSN: 'https://k@h.example.com/3',
+      GLITCHTIP_TRACES_SAMPLE_RATE: 'half',
+    })
     expect(junk.glitchTip?.tracesSampleRate).toBe(0)
   })
 
@@ -72,7 +78,10 @@ describe('parseTelemetryConfig', () => {
     expect(badHost.umami).toBeNull()
     expect(badHost.problems[0]).toContain('UMAMI_HOST')
 
-    const badId = parseTelemetryConfig({ UMAMI_HOST: 'https://stats.example.com', UMAMI_WEBSITE_ID: 'x' })
+    const badId = parseTelemetryConfig({
+      UMAMI_HOST: 'https://stats.example.com',
+      UMAMI_WEBSITE_ID: 'x',
+    })
     expect(badId.umami).toBeNull()
     expect(badId.problems[0]).toContain('UMAMI_WEBSITE_ID')
   })

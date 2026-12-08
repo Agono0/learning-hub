@@ -3,7 +3,11 @@ import assert from 'node:assert/strict'
 import { brokenImports, relativeImports, resolves } from './check-preview-entries.mjs'
 
 test('a relative import is found with its line, and a package import is not', () => {
-  const source = ["import a from './a'", "import b from '@learning-hub/core'", "export { c } from '../c'"].join('\n')
+  const source = [
+    "import a from './a'",
+    "import b from '@learning-hub/core'",
+    "export { c } from '../c'",
+  ].join('\n')
   assert.deepEqual(relativeImports(source), [
     { specifier: './a', line: 1 },
     { specifier: '../c', line: 3 },
@@ -12,7 +16,8 @@ test('a relative import is found with its line, and a package import is not', ()
 
 test('an extensionless import resolves through the extensions esbuild accepts', () => {
   const from = '/repo/apps/web/render-preview/system-entry.tsx'
-  const exists = (path) => ['/repo/apps/web/app/secrets/page.tsx', '/repo/apps/web/app/secret/index.tsx'].includes(path)
+  const exists = (path) =>
+    ['/repo/apps/web/app/secrets/page.tsx', '/repo/apps/web/app/secret/index.tsx'].includes(path)
   assert.equal(resolves(from, '../app/secrets/page', exists), true)
   assert.equal(resolves(from, '../app/secret', exists), true)
 })

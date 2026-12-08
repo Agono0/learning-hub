@@ -29,7 +29,6 @@ export const TEMPLATE_LIMITS = {
   maxTitleLength: 120,
 } as const
 
-
 /** A node id is 21 characters from [A-Za-z0-9_-] (VTB-100 rule 3). */
 export const NODE_ID_PATTERN = /^[A-Za-z0-9_-]{21}$/
 const nodeId = z.string().regex(NODE_ID_PATTERN, 'node id must be 21 characters of A-Za-z0-9_-')

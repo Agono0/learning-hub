@@ -87,9 +87,9 @@ export function ContrastingCasesStudio() {
   const [transferSubmitted, setTransferSubmitted] = useState<boolean>(false)
   const [fsrsDeck, setFsrsDeck] = useState<CalibratedContrastingDeck | null>(null)
 
-    // Resolve before moving state: a picker only offers ids from this list, but a stale or
-    // hand-edited one must not leave the selection naming one item while the panel shows the
-    // first. An id that names nothing leaves the selection where it was.
+  // Resolve before moving state: a picker only offers ids from this list, but a stale or
+  // hand-edited one must not leave the selection naming one item while the panel shows the
+  // first. An id that names nothing leaves the selection where it was.
   const handleSelectSet = (setId: string) => {
     const nextSet = CANONICAL_CONTRASTING_SETS.find((s) => s.id === setId)
     if (!nextSet) return
@@ -539,7 +539,8 @@ export function ContrastingCasesStudio() {
           <Panel className="space-y-3">
             <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
               <Sparkles className="h-4 w-4 text-ac-text" />
-              {t('s4m.contrastingcases.farTransferChallenge')} {activeSet.transferChallenge.scenarioTitle}
+              {t('s4m.contrastingcases.farTransferChallenge')}{' '}
+              {activeSet.transferChallenge.scenarioTitle}
             </h3>
             <p className="text-xs text-secondary leading-relaxed">
               {activeSet.transferChallenge.description}
@@ -595,7 +596,8 @@ export function ContrastingCasesStudio() {
                 <div className="rounded border border-indigo-200 dark:border-indigo-900/40 bg-indigo-50/40 dark:bg-indigo-950/20 p-3 text-xs space-y-1">
                   <span className="font-semibold text-indigo-900 dark:text-indigo-200 flex items-center gap-1">
                     <CheckCircle2 className="h-4 w-4 text-status-success-text" />
-                    {t('s4m.contrastingcases.targetPrinciple')} {activeSet.transferChallenge.targetConcept}
+                    {t('s4m.contrastingcases.targetPrinciple')}{' '}
+                    {activeSet.transferChallenge.targetConcept}
                   </span>
                   <p className="text-secondary leading-relaxed">
                     {activeSet.transferChallenge.explanation}
@@ -624,7 +626,9 @@ export function ContrastingCasesStudio() {
             {fsrsDeck && (
               <div className="space-y-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
                 <div className="flex items-center justify-between text-xs text-secondary">
-                  <span>{t('s4m.contrastingcases.deck')} {fsrsDeck.setTitle}</span>
+                  <span>
+                    {t('s4m.contrastingcases.deck')} {fsrsDeck.setTitle}
+                  </span>
                   <span>{t('s4q.cc.calibrated', { n: fsrsDeck.cards.length })}</span>
                 </div>
 

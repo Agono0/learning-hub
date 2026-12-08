@@ -90,7 +90,8 @@ export const en: Record<string, string> = {
   'backup.plan.weekly': 'Weekly',
   'backup.plan.monthly': 'Monthly',
   'backup.plan.keep': 'Backups to keep',
-  'backup.plan.keep-range': 'Keep between {min} and {max, plural, one {# backup} other {# backups}}.',
+  'backup.plan.keep-range':
+    'Keep between {min} and {max, plural, one {# backup} other {# backups}}.',
   'backup.plan.destination': 'Where the file goes',
   'backup.plan.destination-problem': 'That destination cannot hold a backup.',
   'backup.plan.next-run': 'Next backup',
@@ -101,13 +102,15 @@ export const en: Record<string, string> = {
   'backup.run.action': 'Back up now',
   'backup.run.running': 'Writing the backup',
   'backup.run.needs-destination': 'Set a destination first.',
-  'backup.run.verified': 'Verified: {files, plural, one {# file} other {# files}}, {pages, plural, one {# page} other {# pages}}.',
+  'backup.run.verified':
+    'Verified: {files, plural, one {# file} other {# files}}, {pages, plural, one {# page} other {# pages}}.',
   'backup.run.failed': 'Verification failed: {missing} missing, {corrupt} corrupt.',
   'backup.run.parts': 'Written in {parts} part(s).',
   'backup.run.error': 'The backup did not run.',
   'backup.restore.title': 'Restore plan',
   'backup.restore.plan': 'Plan a restore',
-  'backup.restore.summary': '{pages, plural, one {# page} other {# pages}}, {renamed} with a new id, {dead, plural, one {# dead link} other {# dead links}}.',
+  'backup.restore.summary':
+    '{pages, plural, one {# page} other {# pages}}, {renamed} with a new id, {dead, plural, one {# dead link} other {# dead links}}.',
   'backup.restore.same': 'The backup matches this app version.',
   'backup.restore.migrate': 'The backup is older: {steps} migration steps.',
   'backup.restore.refuse-newer': 'The backup is newer than this app and cannot be restored.',
@@ -178,7 +181,8 @@ export const en: Record<string, string> = {
   'graph.insights.export-failed': 'The export could not be written.',
   'graph.insights.dismissed': 'Hidden for now',
   'insight.bridge-page': '{title} bridges parts of the graph.',
-  'insight.bridge-page.number': '{in, plural, one {# link} other {# links}} in, {out, plural, one {# link} other {# links}} out',
+  'insight.bridge-page.number':
+    '{in, plural, one {# link} other {# links}} in, {out, plural, one {# link} other {# links}} out',
   'insight.cluster-growth': 'A cluster grew.',
   'insight.cluster-growth.number': '{number, plural, one {# page} other {# pages}}',
   'insight.pair-to-connect': 'Two pages share neighbours without linking.',
@@ -290,7 +294,8 @@ export const en: Record<string, string> = {
   'metrics.title': 'Graph metrics',
   'metrics.pages':
     '{count, plural, zero {no pages} one {# page} two {# pages} few {# pages} many {# pages} other {# pages}}, {linked} with links',
-  'metrics.connections': '{connections, plural, one {# connection} other {# connections}} over {links, plural, one {# link} other {# links}}',
+  'metrics.connections':
+    '{connections, plural, one {# connection} other {# connections}} over {links, plural, one {# link} other {# links}}',
   'metrics.density': 'Density {density}',
   'metrics.clustering': 'Clustering {value}',
   'metrics.components':
@@ -304,7 +309,8 @@ export const en: Record<string, string> = {
   'metrics.bridges': 'Pages that hold the graph together',
   'metrics.bridges-definition':
     'A bridge page is one whose removal splits the graph into more separate groups.',
-  'metrics.bridges-too-small': 'Bridge pages need at least {min, plural, one {# page} other {# pages}} in the graph.',
+  'metrics.bridges-too-small':
+    'Bridge pages need at least {min, plural, one {# page} other {# pages}} in the graph.',
   'metrics.bottlenecks': 'Pages most paths run through',
   'metrics.bottlenecks-definition':
     'Ranked by the share of shortest paths between other pages that run through the page.',
@@ -421,9 +427,11 @@ export const en: Record<string, string> = {
   'identity.invalid-icon': 'That icon is not a single character.',
   'index.build.progress': '{done} of {total} pages',
   'index.build.done': 'Built {done, plural, one {# page} other {# pages}}',
-  'index.build.summary': '{changed} changed, {skipped} skipped, {failed} failed, {rows, plural, one {# row} other {# rows}}',
+  'index.build.summary':
+    '{changed} changed, {skipped} skipped, {failed} failed, {rows, plural, one {# row} other {# rows}}',
   'index.build.stalled': 'The build stopped at {pageId}',
-  'index.build.estimate': 'About {seconds} seconds for {pages, plural, one {# page} other {# pages}} and {rows, plural, one {# row} other {# rows}}',
+  'index.build.estimate':
+    'About {seconds} seconds for {pages, plural, one {# page} other {# pages}} and {rows, plural, one {# row} other {# rows}}',
   'diagnostics.rebuild': 'Rebuild the index',
   'diagnostics.rebuild-progress': '{done} of {total} pages',
   'diagnostics.rebuild-done':
@@ -440,7 +448,8 @@ export const en: Record<string, string> = {
     'A zip with a manifest, one Markdown file per page and the page structure.',
   'backup.workspace.verify': 'Check a backup file',
   'backup.workspace.verifying': 'Checking the file',
-  'backup.workspace.verified': 'Verified: {ok, plural, one {# file matches the manifest} other {# files match the manifest}}.',
+  'backup.workspace.verified':
+    'Verified: {ok, plural, one {# file matches the manifest} other {# files match the manifest}}.',
   'backup.workspace.failed': '{missing} missing, {corrupt} corrupt.',
   'backup.workspace.no-manifest': 'That file has no manifest, so it is not a backup.',
   'backup.workspace.error': 'The file could not be read.',
@@ -514,7 +523,8 @@ export const en: Record<string, string> = {
   'diagnostics.corruption-count-mismatch': '{count} counts disagree with the row table',
   'diagnostics.corruption-foreign-key': '{count} rows fail a foreign key',
   'diagnostics.repair-index': 'Repair the affected pages',
-  'diagnostics.repair-done': 'Repaired {pages, plural, one {# page} other {# pages}}, content untouched.',
+  'diagnostics.repair-done':
+    'Repaired {pages, plural, one {# page} other {# pages}}, content untouched.',
   'diagnostics.repair-full': 'The damage is not localised, so the whole index was rebuilt.',
   'diagnostics.repair-none': 'Nothing to repair.',
   'diagnostics.repair-failed': 'The repair did not finish.',
@@ -681,4 +691,3 @@ export const en: Record<string, string> = {
     'This page is too large to turn in. Split it into smaller pages and try again.',
   'l2.share.dialog.aria': 'Share this page',
 }
-

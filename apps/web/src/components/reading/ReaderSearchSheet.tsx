@@ -9,7 +9,12 @@
  * catalog key; the snippet is the book's text and is laid out by its own direction, not the interface's.
  */
 import React, { useEffect, useRef, useState } from 'react'
-import { BOOK_SEARCH_MAX_QUERY, type BookSearchGroup, type BookSearchHit, type BookSearchResult } from '@learning-hub/core/reading/book-search'
+import {
+  BOOK_SEARCH_MAX_QUERY,
+  type BookSearchGroup,
+  type BookSearchHit,
+  type BookSearchResult,
+} from '@learning-hub/core/reading/book-search'
 import { type BookDirection } from '@learning-hub/core/reading/reader-direction'
 import { apiGet } from '@/lib/transport'
 import { Sheet } from '@/ui'

@@ -105,7 +105,8 @@ export function AboutCredits({ data, t }: AboutCreditsProps): React.ReactElement
         {groups.length === 0 && <p className="text-sm text-tertiary">{t('about.assets.empty')}</p>}
         {groups.map((group) => (
           <GlassPanel
-            key={group.licence} data-licence={group.licence}
+            key={group.licence}
+            data-licence={group.licence}
             radius={18}
             className="space-y-3 p-4"
           >

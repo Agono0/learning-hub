@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { BLUEPRINT_LIMITS } from '../src/blueprint/schema'
-import {
-  readHistory,
-  validateHistoryEntry,
-  validateHistoryStep,
-} from '../src/blueprint/history'
+import { readHistory, validateHistoryEntry, validateHistoryStep } from '../src/blueprint/history'
 
 // Oracles: the two zod definitions this change removed, copied verbatim.
 const pct = z.number().min(0).max(100)

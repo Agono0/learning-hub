@@ -94,7 +94,10 @@ function exportAnswer(
     return 'hidden'
   }
   if (principal.via === 'session') {
-    const seat = loadMemberCapabilities(workspaceId, memberIdForActor(workspaceId, principal.actorId))
+    const seat = loadMemberCapabilities(
+      workspaceId,
+      memberIdForActor(workspaceId, principal.actorId),
+    )
     return seat.active && hasCapability({ capabilities: seat.capabilities }, PRINT_CAPABILITY)
       ? 'allow'
       : 'refuse'
