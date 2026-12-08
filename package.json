@@ -161,6 +161,8 @@
     "check:surface-manifests": "tsx scripts/gen-surface-manifests.mjs --check",
     "check:surface-lane-manifests": "node scripts/web-vitest.mjs tests/surface-lane-manifests.test.ts",
     "check:surface-subsets": "node scripts/check-surface-subsets-against-base.mjs",
+    "check:lane-imports": "node scripts/check-lane-imports.mjs",
+    "check:lane-imports:test": "node --test scripts/check-lane-imports.test.mjs",
     "check:lane-registrations": "node scripts/check-lane-registrations.mjs",
     "check:lane-registrations:test": "node --test scripts/check-lane-registrations.test.mjs",
     "check:copy-literals": "node scripts/check-copy-literals.mjs",

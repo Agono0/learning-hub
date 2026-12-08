@@ -162,6 +162,12 @@ export const MEMBERS = [
   // catalog with Arabic lane maps.
   'check:lane-registrations',
   'check:lane-registrations:test',
+  // check:lane-registrations checks the tags a registerLaneCatalogs call passes; this checks the
+  // import that makes the call happen at all. A component can paint a lane's keys and import
+  // nothing that registers that lane - three studios shipped that way, rendering English until
+  // some other module on the route happened to load the lane, and dotted keys where none did.
+  'check:lane-imports',
+  'check:lane-imports:test',
   'check:route-baseline',
   'check:honest-refusal',
   'check:anonymous-refusal',

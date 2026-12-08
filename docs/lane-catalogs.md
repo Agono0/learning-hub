@@ -38,6 +38,24 @@ Each one then conflicted in files other lanes also edit, and `gen-lane-catalogs`
 "current" with the key absent from the tree, because it never reads those files back. A key that
 only exists in generated output is lost the next time the generator runs.
 
+## The import a key needs
+
+A call site is half the work. The lane the key lives in has to be registered by a module the file
+actually imports, or the component renders English until something else on the route happens to
+load that lane - and dotted key names on a route where nothing does. `CollaborativeScriptsStudio`,
+`ConstellationStudio` and `CognitiveLoadStudio` all shipped that way, each painting `l10c-studios`
+keys and importing nothing.
+
+`node scripts/check-lane-imports.mjs` (in `run-checks` as `check:lane-imports`) reads the lane each
+literal `t('key')` belongs to, resolves the lanes a file registers from its imports and from its
+`registerLaneCatalogs({...})` tags, and fails on a `file|lane` pair that is neither covered nor
+recorded in `scripts/lane-import-baseline.json`. The baseline is a ratchet: 194 pairs predate the
+gate, and a pair that stops needing its entry is reported so the baseline comes down. The eager
+lanes (`a16-nav`, `a15-route-titles`, `a15-announce`) belong to the shell and never need an import.
+
+Register with the narrowest module: `@/ui/lane-catalogs/<lane>` for a single lane, or
+`@/ui/lane-catalogs/subsets/<surface>--<lane>` for that surface's subset of it.
+
 ## Known gap
 
 `gen-surface-catalogs` reads `t('key')` and `t.t('key')` call sites, and not `tr('key')` where `tr`
