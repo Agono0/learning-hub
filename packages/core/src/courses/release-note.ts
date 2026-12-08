@@ -6,7 +6,9 @@
  * see the note above the changes. A note can be edited for ten minutes after
  * release, and a later edit keeps the earlier text in history, so a learner who
  * read it is not shown a different story. A note never promises features, and
- * it is shown in the author's language.
+ * it is shown in the author's language. `checkReleaseNote` refuses one that does,
+ * in either language, so the rule holds at the write path rather than in this
+ * comment.
  *
  * Pure: the caller stores notes and their history.
  */
@@ -24,11 +26,12 @@ export interface ReleaseNote {
   history: { body: string; at: number }[]
 }
 
-export type NoteRefusal = 'too-long' | 'empty'
+export type NoteRefusal = 'too-long' | 'empty' | 'promises'
 
 export function checkReleaseNote(body: string): NoteRefusal | null {
   if (body.trim() === '') return 'empty'
   if (body.length > RELEASE_NOTE_MAX) return 'too-long'
+  if (promisesFeature(body)) return 'promises'
   return null
 }
 
@@ -73,7 +76,20 @@ const PROMISES = [
   'سيتم إضافة',
 ]
 
+/**
+ * Arabic is matched without its marks, because the corpus writes the word with them: the catalog
+ * says «قريبًا» and a substring test for «قريبا» misses it. Alef forms and alef maqsura are folded
+ * for the same reason - an author typing «اضافه» makes the same promise as one typing «إضافة» -
+ * and nothing else is, so a legitimate sentence stays unmatched.
+ */
+const foldArabic = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A')
+
 export function promisesFeature(text: string): boolean {
-  const lower = text.toLowerCase()
-  return PROMISES.some((word) => lower.includes(word))
+  const folded = foldArabic(text)
+  return PROMISES.some((word) => folded.includes(foldArabic(word)))
 }

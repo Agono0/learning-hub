@@ -67,4 +67,24 @@ describe('release notes', () => {
     expect(promisesFeature('سيتم إضافة تمارين جديدة')).toBe(true)
     expect(promisesFeature('Fixed a wrong answer key.')).toBe(false)
   })
+
+  it('reads the Arabic word with the marks the catalog writes it with', () => {
+    expect(promisesFeature('قريبًا: وضع عدم الاتصال')).toBe(true)
+    expect(promisesFeature('قريبا: وضع عدم الاتصال')).toBe(true)
+    expect(promisesFeature('أضفنا مفتاح إجابة جديدًا.')).toBe(false)
+  })
+
+  it('refuses a note that promises a feature, and leaves a report of work done alone', () => {
+    expect(checkReleaseNote('Coming soon: offline mode.')).toBe('promises')
+    expect(checkReleaseNote('قريبًا: وضع عدم الاتصال')).toBe('promises')
+    expect(checkReleaseNote('We added a new answer key.')).toBeNull()
+  })
+
+  it('refuses the promise on the edit path too', () => {
+    const created = note()
+    expect(editNote(created, 'Stay tuned for offline mode.', created.at + 1000)).toEqual({
+      ok: false,
+      refused: 'promises',
+    })
+  })
 })
