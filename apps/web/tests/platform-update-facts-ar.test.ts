@@ -6,6 +6,10 @@ import {
   updateSummary,
   type UpdateCase,
 } from '@/lib/platform-update-facts'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+
+const en = createTranslator('en')
+const ar = createTranslator('ar')
 
 const CASES: UpdateCase[] = [
   defaultUpdateCase(),
@@ -28,18 +32,18 @@ function strayEnglish(text: string): string[] {
 describe('the update facts in Arabic', () => {
   it('say the same things as the English, line for line', () => {
     for (const input of CASES) {
-      expect(updateFacts(input, 'ar').map((f) => f.key)).toEqual(
-        updateFacts(input, 'en').map((f) => f.key),
+      expect(updateFacts(input, ar).map((f) => f.key)).toEqual(
+        updateFacts(input, en).map((f) => f.key),
       )
     }
-    expect(standingUpdateRules('ar').map((f) => f.key)).toEqual(
-      standingUpdateRules('en').map((f) => f.key),
+    expect(standingUpdateRules(ar).map((f) => f.key)).toEqual(
+      standingUpdateRules(en).map((f) => f.key),
     )
   })
 
   it('leave no English sentence or state name behind in a label or a value', () => {
     for (const input of CASES)
-      for (const fact of [...updateFacts(input, 'ar'), ...standingUpdateRules('ar')]) {
+      for (const fact of [...updateFacts(input, ar), ...standingUpdateRules(ar)]) {
         expect(fact.label, fact.key).toMatch(/[\u0600-\u06FF]/)
         expect(fact.value, fact.key).toMatch(/[\u0600-\u06FF]/)
         expect(strayEnglish(fact.label), `label of ${fact.key}`).toEqual([])
@@ -55,7 +59,7 @@ describe('the update facts in Arabic', () => {
 
   it('English output is unchanged when no language is given', () => {
     expect(updateFacts(defaultUpdateCase())).toEqual(updateFacts(defaultUpdateCase(), 'en'))
-    expect(updateSummary(defaultUpdateCase())).toContain(
+    expect(updateSummary(defaultUpdateCase(), ar)).toContain(
       'What the platform layer decides about an update',
     )
   })

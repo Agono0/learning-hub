@@ -22,12 +22,15 @@ import {
   type UpdateCase,
   type UpdateFact,
   type UpdateGroup,
-  type UpdateLang,
 } from '@/lib/platform-update-facts'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { en as laneEn } from '@learning-hub/core/i18n/catalogs/lanes/settings-updates'
 import { ar as laneAr } from '@learning-hub/core/i18n/catalogs/lanes/settings-updates.ar'
 
-type Words = Record<UpdateLang, string>
+/** The two languages this file's own maps hold, until its copy moves to the translator. */
+type Lang = 'en' | 'ar'
+
+type Words = Record<Lang, string>
 
 const PREFIX = 'settingsUpdates.'
 
@@ -129,17 +132,20 @@ const NUMBERS: Array<{ key: keyof UpdateCase; label: Words }> = [
 
 export function PlatformUpdatePanel() {
   const stored = useStoredSetting<string>('language.locale')
-  const lang: UpdateLang = stored === 'ar' ? 'ar' : 'en'
+  const lang: Lang = stored === 'ar' ? 'ar' : 'en'
+  // The facts module speaks through the translator: it reads `locale` off it and nothing else, so
+  // the panel stops handing it a language name and hands it the thing the rest of the app uses.
+  const translator = useAppTranslator(stored)
   const w = (key: string) => COPY[key]![lang]
   const [input, setInput] = useState<UpdateCase>(() => defaultUpdateCase())
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
 
-  const facts = useMemo(() => updateFacts(input, lang), [input, lang])
-  const standing = useMemo(() => standingUpdateRules(lang), [lang])
+  const facts = useMemo(() => updateFacts(input, translator), [input, translator])
+  const standing = useMemo(() => standingUpdateRules(translator), [translator])
 
   const copy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(updateSummary(input, lang))
+      await navigator.clipboard.writeText(updateSummary(input, translator))
       setCopied('copied')
     } catch {
       setCopied('failed')
