@@ -6,7 +6,9 @@
  * stored; the breakdown's own rule checks the parts against the total and says whether they agree.
  *
  * The kinds this build does not meter are named in the response rather than shown as zero, because
- * a zero reads as "nothing there" and the honest answer is "not counted here".
+ * a zero reads as "nothing there" and the honest answer is "not counted here". The same rule covers
+ * a restore-point directory that exists and cannot be read: the read refuses rather than reporting
+ * zero bytes for it (#7983).
  */
 import { z } from 'zod'
 import { getStoredPage, listStoredPages } from '@learning-hub/db/repos/pages'
@@ -17,7 +19,7 @@ import {
   type KindTotal,
   type StoredItem,
 } from '@learning-hub/core/admin/storage-breakdown'
-import { readQuery, withRoute } from '@/lib/api'
+import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { appDataDir, nodeFs, nodePath } from '../../../backup-shared'
 import { pageAction, requireWorkspaceOwner } from '../../pages/route'
@@ -32,6 +34,26 @@ const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
+/**
+ * The code a filesystem error carries, or undefined when the thrown thing is not one (#7983).
+ * `nodeFs()` hands back the module's own functions, so the error is whatever Node threw.
+ */
+function fsErrorCode(err: unknown): string | undefined {
+  if (typeof err !== 'object' || err === null || !('code' in err)) return undefined
+  const code = (err as { code?: unknown }).code
+  return typeof code === 'string' ? code : undefined
+}
+
+/**
+ * The bytes of this workspace's restore points, measured from the files that hold them.
+ *
+ * A missing directory is a workspace with no restore points yet, and `0` is the truth there. Any
+ * other read failure - `EACCES`, `EIO` - means the directory is there and could not be read, and
+ * answering `0` would put a number nobody measured on the panel, where zero bytes is a value a
+ * workspace really can have. That case refuses instead (#7983). A file that disappears between
+ * `readdir` and `stat` is skipped rather than taking the whole panel with it, because the count is
+ * of what is there now.
+ */
 async function restorePointBytes(workspaceId: string): Promise<number> {
   const { readdir, stat } = await nodeFs()
   const path = await nodePath()
@@ -39,13 +61,29 @@ async function restorePointBytes(workspaceId: string): Promise<number> {
   let names: string[]
   try {
     names = await readdir(dir)
-  } catch {
-    return 0
+  } catch (err) {
+    if (fsErrorCode(err) === 'ENOENT') return 0
+    throw new ApiError(
+      500,
+      'The restore points for this workspace could not be read, so their size is unknown.',
+      { cause: fsErrorCode(err) },
+      'restore_points_unreadable',
+    )
   }
   let total = 0
   for (const name of names) {
     if (!name.endsWith('.zip')) continue
-    total += (await stat(path.join(dir, name))).size
+    try {
+      total += (await stat(path.join(dir, name))).size
+    } catch (err) {
+      if (fsErrorCode(err) === 'ENOENT') continue
+      throw new ApiError(
+        500,
+        'A restore point for this workspace could not be read, so the total is unknown.',
+        { cause: fsErrorCode(err) },
+        'restore_points_unreadable',
+      )
+    }
   }
   return total
 }
