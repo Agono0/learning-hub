@@ -143,29 +143,40 @@ export function createQuickCapture(data: {
 }
 
 /**
- * The capture list, scoped to whoever is reading it (#2827).
+ * The capture list, scoped to whoever is reading it (#2827). The viewer is required: an optional
+ * viewer with an unscoped default is how a boundary disappears at a call site that reads correct,
+ * so a caller that has already decided the boundary passes the principal it decided on, and a caller
+ * that genuinely needs every row calls {@link listAllQuickCaptures} and says so in its own name.
  *
  * A row with no owner predates migration 779 and is the install owner's: it is shown to the owner
- * and never to a member. Without a viewer the list is unscoped, which is what an in-process caller
- * that has already decided the boundary wants - a route must pass one.
+ * and never to a member.
  */
 export function listQuickCaptures(
-  limit = 50,
-  includeProcessed = false,
-  viewer?: { actorId: string; isOwner: boolean },
+  limit: number,
+  includeProcessed: boolean,
+  viewer: { actorId: string; isOwner: boolean },
 ): QuickCaptureBasics[] {
   const db = getDb()
-  const owner =
-    viewer === undefined
-      ? undefined
-      : viewer.isOwner
-        ? or(eq(quickCaptures.ownerId, viewer.actorId), isNull(quickCaptures.ownerId))
-        : eq(quickCaptures.ownerId, viewer.actorId)
-  const scope = includeProcessed
-    ? owner
-    : owner === undefined
-      ? eq(quickCaptures.processed, false)
-      : and(eq(quickCaptures.processed, false), owner)
+  const owner = viewer.isOwner
+    ? or(eq(quickCaptures.ownerId, viewer.actorId), isNull(quickCaptures.ownerId))
+    : eq(quickCaptures.ownerId, viewer.actorId)
+  const scope = includeProcessed ? owner : and(eq(quickCaptures.processed, false), owner)
+  return db
+    .select()
+    .from(quickCaptures)
+    .where(scope)
+    .orderBy(desc(quickCaptures.createdAt))
+    .limit(rowLimit(limit))
+    .all() as QuickCaptureBasics[]
+}
+
+/**
+ * Every capture row, unscoped. For tests and in-process tools that assert across the whole table;
+ * no route may call this, because a route always has a principal to scope by.
+ */
+export function listAllQuickCaptures(limit = 50, includeProcessed = false): QuickCaptureBasics[] {
+  const db = getDb()
+  const scope = includeProcessed ? undefined : eq(quickCaptures.processed, false)
   return db
     .select()
     .from(quickCaptures)
