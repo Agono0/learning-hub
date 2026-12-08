@@ -45,6 +45,7 @@ import { DatabaseTrash } from './DatabaseTrash'
 import { DatabaseMergePanel } from './DatabaseMergePanel'
 import { DatabaseLockControl } from './DatabaseLockControl'
 import { DatabasePropertyConvert } from './DatabasePropertyConvert'
+import { EntityPicker } from '@/components/designer/EntityPicker'
 import {
   toggleRowSelection,
   selectVisibleRows,
@@ -605,27 +606,27 @@ export function DatabaseWorkspace() {
         >
           {t('database.workspace.newWorkspace')}
         </button>
-        <label className="grid min-w-0 gap-1">
+        <div className="grid min-w-0 gap-1">
           {t('database.workspace.collection')}
-          <select
-            aria-label={t('database.workspace.collection')}
-            className={control}
-            value={id}
-            onChange={(e) => {
+          {/* DSG-601's picker replaces the select that stood here: searchable, keyboard first, and
+              it says so when the chosen collection is gone instead of drawing a placeholder the
+              state disagrees with. The options are the list this surface already reads, and a
+              collection carries one title, so `nameAr` stays unset rather than repeating it. */}
+          <EntityPicker
+            scope={{ kind: 'database' }}
+            options={collections.map((d) => ({ id: d.id, kind: 'database' as const, name: d.title }))}
+            selectedId={id || undefined}
+            label={t('database.workspace.collection')}
+            onSelect={(option) => {
+              // The same collection chosen again is not a change: keep the grid and its draft.
+              if (option.id === id) return
               setDatabase(null)
               setViewId('')
               setOffset(0)
-              setId(e.target.value)
+              setId(option.id)
             }}
-          >
-            <option value="">{t('database.workspace.chooseCollectionOption')}</option>
-            {collections.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.title}
-              </option>
-            ))}
-          </select>
-        </label>
+          />
+        </div>
         <button
           className={control}
           disabled={!scope}
