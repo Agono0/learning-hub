@@ -205,6 +205,16 @@ describe('changing the row', () => {
     const res = await send({ action: 'pause', periods: 5 })
     expect(res.status).toBe(400)
   })
+
+  it('refuses a cancellation that still carries the free text', async () => {
+    // The free text is not collected, because there is no store for the cancellation event to land
+    // in (owner ruling, 2026-12-08). The field is gone from the body rather than accepted and
+    // dropped: the cancel body is `.strict()`, so a caller that still sends it gets the same 400 an
+    // unknown field gets anywhere else in this route, and nothing is cancelled.
+    const res = await send({ action: 'cancel', reasonChoice: 'price', reasonText: 'too expensive' })
+    expect(res.status).toBe(400)
+    expect(getWorkspaceSubscription(workspaceId)?.cancelAtPeriodEnd).toBe(false)
+  })
 })
 
 describe('the notice run', () => {

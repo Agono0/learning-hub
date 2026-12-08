@@ -35,7 +35,6 @@ import {
 } from './cancellation'
 import {
   CANCELLATION_REASONS,
-  CANCELLATION_TEXT_MAX,
   type Cancellation,
   type CancellationReason,
 } from './cancellation-reason'
@@ -356,13 +355,12 @@ export function periodSwitchRequest(
 export function applyCancel(
   row: SubscriptionRow,
   decision: CancelDecision,
-  o: { at: string; reasonChoice?: string | null; reasonText?: string | null },
+  o: { at: string; reasonChoice?: string | null },
 ): { row: SubscriptionRow; event: Cancellation | null } {
   if (!decision.allowed) return { row, event: null }
   const choice = CANCELLATION_REASONS.includes(o.reasonChoice as CancellationReason)
     ? (o.reasonChoice as CancellationReason)
     : null
-  const text = o.reasonText?.trim() ? o.reasonText.trim().slice(0, CANCELLATION_TEXT_MAX) : null
   return {
     row: {
       ...row,
@@ -372,12 +370,15 @@ export function applyCancel(
       // The paid terms run to the stated end, so the row stays active: only renewal stops.
       state: row.state === 'trialing' ? 'active' : row.state,
     },
-    // XSV-001 rule 4: the answer rides the cancellation event, never the profile.
+    // XSV-001 rule 4: the answer rides the cancellation event, never the profile. The answer here
+    // is the enumerated choice. The free text is not collected (owner ruling, 2026-12-08): there is
+    // no store for the event, so it was dropped at the write. The field stays on `Cancellation`
+    // because `reasonReport` reads it (XSV-002), and every write in this tree leaves it null.
     event: {
       workspaceId: row.workspaceId,
       cancelledAt: o.at,
       reasonChoice: choice,
-      reasonText: text,
+      reasonText: null,
     },
   }
 }
