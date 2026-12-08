@@ -10,7 +10,9 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l4c-search-links": {
+    "collab.search.link.block": "Opened at the matching block.",
     "collab.search.link.gone.search": "Search again",
+    "collab.search.link.page": "Opened from a shared search result.",
     "collab.search.link.revoked.request": "Request access",
   },
 })

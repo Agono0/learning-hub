@@ -82,6 +82,8 @@ registerLaneCatalogs({
     "audioPacks.updates.title": "Updates for installed packs",
     "audioPacks.updates.withdrawn": "This pack was withdrawn. It stays installed and gets no further versions.",
     "audioPacks.withdraw": "Withdraw",
+    "audioPacks.withdraw.confirm": "Withdraw this pack? Devices that installed it keep it and get no further versions.",
+    "audioPacks.withdraw.confirmSafety": "Withdraw this pack for safety? Devices that installed it disable it at the next app start.",
     "audioPacks.withdraw.done": "The pack was withdrawn.",
     "audioPacks.withdraw.failed": "The pack was not withdrawn. Try again.",
     "audioPacks.withdraw.safety": "Withdraw for safety",

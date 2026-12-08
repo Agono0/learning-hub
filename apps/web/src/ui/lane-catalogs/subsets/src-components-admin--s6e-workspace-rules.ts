@@ -25,6 +25,7 @@ registerLaneCatalogs({
     "s6e.limits.uncapped": "no limit",
     "s6e.limits.way.reduce": "Remove what you no longer need",
     "s6e.limits.way.upgrade": "Move to a larger plan",
+    "s6e.limits.way.wait": "Wait for the next period",
     "s6e.mail.action.fix_address": "Correct the address and invite again",
     "s6e.mail.action.resend": "Send it again to the same address",
     "s6e.mail.action.revoke": "Revoke the invitation",

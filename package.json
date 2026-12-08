@@ -150,6 +150,8 @@
     "check:i18n-keys-used:test": "node --test scripts/check-i18n-keys-used.test.mjs",
     "check:i18n-dynamic-keys": "node scripts/check-i18n-dynamic-keys.mjs",
     "check:i18n-dynamic-keys:test": "node --test scripts/check-i18n-dynamic-keys.test.mjs",
+    "test:i18n-key-args": "node --test scripts/i18n-key-args.test.mjs",
+    "test:surface-key-args": "node --test scripts/gen-surface-catalogs-key-args.test.mjs",
     "check:jsx-scope": "node scripts/check-jsx-scope.mjs",
     "check:jsx-entities": "node scripts/check-jsx-entities.mjs",
     "check:prop-names": "node scripts/check-prop-names.mjs",

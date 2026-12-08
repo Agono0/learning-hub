@@ -1933,6 +1933,8 @@ registerLaneCatalogs({
     "s4n.tier.stem_completion.label": "Stem Completion",
     "s4n.tier.upper": "TIER {n}",
     "s4n.workload.avg": "~{n} reviews / day average",
+    "s4n.workload.bar.over": "{day} ({weekday}): {count} cards, over the daily target",
+    "s4n.workload.bar.under": "{day} ({weekday}): {count} cards, under the daily target",
     "s4n.workload.forecastTitle": "{n}-Day Forecast",
     "s4n.workload.none": "None",
     "s4n.workload.on": "on {day}",

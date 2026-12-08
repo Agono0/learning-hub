@@ -27,6 +27,8 @@ registerLaneCatalogs({
     "auditTrail.integrity.heading": "Integrity",
     "auditTrail.integrity.never": "The log has not been checked yet.",
     "auditTrail.integrity.note": "This shows whether events were changed or removed. It does not stop someone with access to the database file from rewriting the whole log.",
+    "auditTrail.integrity.ok": "Checked {n, plural, zero {no events} one {# event} two {# events} few {# events} many {# events} other {# events}} on {when}. No gaps or edits found.",
+    "auditTrail.integrity.okCapped": "Checked the newest {n, plural, zero {no events} one {# event} two {# events} few {# events} many {# events} other {# events}} on {when}. No gaps or edits found. Older events were not checked.",
     "auditTrail.integrity.verify": "Check integrity",
     "auditTrail.integrity.verifying": "Checking",
     "auditTrail.retention.line": "Events are kept for {days} days, then removed in whole blocks.",

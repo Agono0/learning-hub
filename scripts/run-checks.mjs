@@ -115,6 +115,8 @@ export const MEMBERS = [
   // dotted key in English as well as Arabic. It is a ratchet: the ceiling is today's population and
   // only a rise fails, because a gate that refused the whole class would be red on main and ignored.
   'check:i18n-dynamic-keys',
+  'test:i18n-key-args',
+  'test:surface-key-args',
   // The ratchet's own cases: what a template names, and that a call in a comment or a string is not
   // a call.
   'check:i18n-dynamic-keys:test',

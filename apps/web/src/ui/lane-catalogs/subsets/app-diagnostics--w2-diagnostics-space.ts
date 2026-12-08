@@ -11,7 +11,12 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "w2-diagnostics-space": {
     "diagnostics.space.backup.line": "A backup would be about {size}. The limit is {limit}, and {kept} backups are kept.",
+    "diagnostics.space.backup.noDisk": "Free disk space could not be read here, so no verdict is given.",
+    "diagnostics.space.backup.noSpace": "The disk does not have room for it, so the backup would be refused.",
     "diagnostics.space.backup.title": "Backup size",
+    "diagnostics.space.backup.tooLarge": "It is over the limit, so the backup would be refused.",
+    "diagnostics.space.backup.unmeasured": "The size could not be measured, so no verdict is given.",
+    "diagnostics.space.backup.write": "It fits, and there is room on the disk.",
     "diagnostics.space.family.row": "{family}: {size} in {tables} tables",
     "diagnostics.space.file": "Database file: {size}. Free pages inside it: {free}.",
     "diagnostics.space.shrinkNote": "Deleting rows frees pages inside the file but does not shrink it.",
