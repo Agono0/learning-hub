@@ -119,6 +119,7 @@ export function findCapture(id: number, opts: Opts = {}): typeof quickCaptures.$
   return db.select().from(quickCaptures).where(eq(quickCaptures.id, id)).get() ?? null
 }
 
+
 /** Captures at one URL made at or after `since`, newest first, for the merge decision. */
 export function recentCapturesByUrl(
   data: { url: string; since: number },

@@ -38,8 +38,8 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.read' })
-  return Response.json({ tags: tagCounts(captureOrganizeRepo.listWorkingSet()) })
+  const principal = requirePrincipal(req, { capability: 'capture.read' })
+  return Response.json({ tags: tagCounts(captureOrganizeRepo.listWorkingSet(principal)) })
 })
 
 export const POST = withRoute(async (req: Request) => {

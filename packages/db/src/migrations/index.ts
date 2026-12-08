@@ -129,6 +129,7 @@ import { captureMailNotifiedMigration } from './631-capture-mail-notified'
 import { captureAttachmentsMigration } from './632-capture-attachments'
 import { capturePrivateContextMigration } from './640-capture-private-context'
 import { captureProvenanceMigration } from './641-capture-provenance'
+import { captureOwnerAndTitleMigration } from './779-capture-owner-and-title'
 import { dropApiTokensMigration } from './642-drop-api-tokens'
 import { importBatchesMigration } from './705-import-batches'
 import { pageAliasesMigration } from './711-page-aliases'
@@ -1265,6 +1266,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // one index, no SQL backfill because the install owner's handle is not a row in the database.
   // Recorded in docs/migrations/reserved.md.
   prototypeSessionActorMigration,
+
+  // Whose capture it is, and what it should be called. Reserved number 779 (docs/migrations/reserved.md).
+  captureOwnerAndTitleMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

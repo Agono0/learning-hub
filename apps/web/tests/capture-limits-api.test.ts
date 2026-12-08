@@ -36,7 +36,7 @@ describe('CAP-009 rule 3: a burst gets a retry time', () => {
       const res = await post({ text: `note ${i}`, clientId: `c${i}` })
       expect(res.status).toBe(200)
     }
-    const before = db.listQuickCaptures(100, true).length
+    const before = db.listAllQuickCaptures(100, true).length
     const over = await post({ text: 'one too many', clientId: 'over' })
     expect(over.status).toBe(429)
     expect(over.headers.get('retry-after')).toBe('60')
@@ -47,7 +47,7 @@ describe('CAP-009 rule 3: a burst gets a retry time', () => {
       retryAfterMs: 60_000,
       retryable: true,
     })
-    expect(db.listQuickCaptures(100, true)).toHaveLength(before)
+    expect(db.listAllQuickCaptures(100, true)).toHaveLength(before)
   })
 
   it('still answers a repeat of an item that was stored', async () => {

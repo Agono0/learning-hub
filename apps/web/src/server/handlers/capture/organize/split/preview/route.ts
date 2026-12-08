@@ -8,6 +8,7 @@ import { z } from 'zod'
 import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { captureOwnerGuard } from '../owner-guard'
 
 export const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
 
@@ -17,8 +18,10 @@ const postSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.organize' })
+  const principal = requirePrincipal(req, { capability: 'capture.organize' })
   const { id, mode } = await readJson(req, postSchema)
+  const refusal = captureOwnerGuard(principal, id)
+  if (refusal !== null) return refusal
   const result = captureOrganizeRepo.previewSplit(id, mode)
   if (!result.ok) return Response.json({ error: result.error }, { status: result.status })
   return Response.json(result.value)

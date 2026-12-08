@@ -12,9 +12,9 @@ import { requirePrincipal } from '@/lib/auth'
 export const access = { public: false, scope: 'actor', capability: 'capture.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.read' })
+  const principal = requirePrincipal(req, { capability: 'capture.read' })
   const includePrivate = new URL(req.url).searchParams.get('includePrivate') === '1'
-  const built = buildItemsExport(listInbox({}), includePrivate)
+  const built = buildItemsExport(listInbox(principal, {}), includePrivate)
   return Response.json(
     { exportedAt: new Date().toISOString(), ...built },
     { headers: { 'cache-control': 'no-store' } },

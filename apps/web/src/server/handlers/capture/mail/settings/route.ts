@@ -199,7 +199,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.rules' })
+  const principal = requirePrincipal(req, { capability: 'capture.rules' })
   const body = await readJson(req, actionSchema)
   const now = Date.now()
 
@@ -329,6 +329,7 @@ export const POST = withRoute(async (req: Request) => {
       text: held.body,
       sourceUrl: null,
       sourceTitle: held.subject,
+      ownerId: principal.actorId,
       clientId: `mail-release:${held.id}`,
     })
     captureMailRepo.recordMessage({
