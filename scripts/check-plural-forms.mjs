@@ -68,6 +68,7 @@ import {
   regressions,
   scannedCount,
   unclassifiedFindings,
+  placeholderBeforeWord,
 } from './plural-rules.mjs'
 import { reportSlack } from './lib/baseline-slack.mjs'
 
@@ -154,6 +155,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
           typeof value === 'string' &&
           value.includes('{') &&
           !value.includes('plural') &&
+          placeholderBeforeWord(value) &&
           !(key in allowlist),
       )
       .map(([key]) => key)

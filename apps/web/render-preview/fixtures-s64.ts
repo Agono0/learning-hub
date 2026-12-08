@@ -3,11 +3,11 @@
  * (`ToulminArgumentGraph` from @learning-hub/core/dialectic): one claim, two grounds, a warrant, a
  * backing, a qualifier and a rebuttal, with the edges `evaluateToulminGraph` reads (grounds
  * `supports` the claim, the warrant `warrants` it, the backing `backs` the warrant, the qualifier
- * `qualifies` it, the rebuttal `rebuts` it). It is parsed through the engine's own zod schema, so a
+ * `qualifies` it, the rebuttal `rebuts` it). It is parsed through the engine's own validator, so a
  * fixture that drifts from the shape throws at load instead of rendering something the app never would.
  */
 import { type ToulminArgumentGraph } from '@learning-hub/core/dialectic'
-import { toulminArgumentGraphSchema } from '@learning-hub/core/dialectic/toulmin-engine.schema'
+import { parseToulminArgumentGraph } from '@learning-hub/core/dialectic/toulmin-engine.schema'
 
 
 
@@ -56,7 +56,7 @@ export function completeToulminGraph(lang: 'en' | 'ar'): ToulminArgumentGraph {
     confidence: number,
     verified: boolean,
   ) => ({ id, type, text, authorRole: 'learner' as const, confidence, verified })
-  return toulminArgumentGraphSchema.parse({
+  return parseToulminArgumentGraph({
     id: 'toulmin-remote-work',
     topic: T.topic,
     primaryClaimId: 'claim',

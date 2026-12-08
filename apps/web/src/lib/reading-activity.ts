@@ -16,13 +16,13 @@
 import { useEffect, useRef } from 'react'
 
 /** A hidden page counts as idle only after this grace (IDG-002 rule 3). */
-export const VISIBILITY_GRACE_MS = 10_000
+const VISIBILITY_GRACE_MS = 10_000
 
 /**
  * The activity timestamp the session should see. While the page is hidden, activity freezes at
  * `hiddenAt + VISIBILITY_GRACE_MS`; real activity before that stands.
  */
-export function effectiveLastActivity(lastActivity: number, hiddenAt: number | null): number {
+function effectiveLastActivity(lastActivity: number, hiddenAt: number | null): number {
   if (hiddenAt === null) return lastActivity
   return Math.min(lastActivity, hiddenAt + VISIBILITY_GRACE_MS)
 }

@@ -6,7 +6,7 @@ export default defineConfig({
   esbuild,
   resolve: { alias },
   test: {
-    setupFiles: ['./tests/setup/i18n-catalogs.ts'],
+    setupFiles: ['./tests/setup/db-path.ts', './tests/setup/i18n-catalogs.ts'],
     // No passWithNoTests here. An empty run is a failure: a gate that runs one file by path, such as
     // check:honest-refusal, must fail when that path stops matching. A call site that legitimately
     // filters to nothing carries --passWithNoTests itself (ci.yml, the `test:dom --changed` step).
@@ -58,7 +58,7 @@ export default defineConfig({
           // here, `--project dom` reported a file red that `bun run test:dom` passes: an audio graph
           // whose nodes do not exist throws a rejection nothing handles. Two configs for one suite
           // have to agree about setup as well as about aliases.
-          setupFiles: ['./tests/setup/webaudio.ts', './tests/setup/i18n-catalogs.ts'],
+          setupFiles: ['./tests/setup/db-path.ts', './tests/setup/webaudio.ts', './tests/setup/i18n-catalogs.ts'],
         },
       },
     ],

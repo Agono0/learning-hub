@@ -20,7 +20,7 @@ const COMMANDS: ReadonlyArray<readonly [readonly string[], SpeechCommand]> = [
 ]
 
 /** How many leading words may carry a command ("show me the answer" still reveals). */
-export const SPEECH_COMMAND_MAX_WORDS = 4
+const SPEECH_COMMAND_MAX_WORDS = 4
 
 /** Lower-cased word tokens, with punctuation dropped. */
 function words(transcript: string): string[] {

@@ -70,6 +70,7 @@ registerLaneCatalogs({
     "caporg.restore": "Restore",
     "caporg.restored": "Restored {n} captures.",
     "caporg.retry": "Try again",
+    "caporg.retryArchived": "Try the archive again",
     "caporg.selected": "{n} selected",
     "caporg.setFolder": "Set folder for selection",
     "caporg.split": "Split",

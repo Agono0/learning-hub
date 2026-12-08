@@ -249,16 +249,20 @@ export const searchIndexState = table('search_index_state', {
   lastError: text('last_error'),
 })
 export type SearchIndexStateRow = typeof searchIndexState.$inferSelect
-export const pageGrantChanges = table('page_grant_changes', {
-  id: text('id').primaryKey(),
-  pageId: text('page_id').notNull(),
-  principalId: text('principal_id').notNull(),
-  actorId: text('actor_id').notNull(),
-  kind: text('kind').$type<'extended' | 'ended'>().notNull(),
-  oldEnd: integer('old_end'),
-  newEnd: integer('new_end'),
-  at: integer('at').notNull(),
-})
+export const pageGrantChanges = table(
+  'page_grant_changes',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id').notNull(),
+    principalId: text('principal_id').notNull(),
+    actorId: text('actor_id').notNull(),
+    kind: text('kind').$type<'extended' | 'ended'>().notNull(),
+    oldEnd: integer('old_end'),
+    newEnd: integer('new_end'),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('page_grant_changes_page_idx').on(t.pageId, t.at)],
+)
 
 export type PageGrantChangeRow = typeof pageGrantChanges.$inferSelect
 

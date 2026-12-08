@@ -14,6 +14,7 @@ import { SiteError } from '@learning-hub/core/sites'
 import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
+import { requirePageAccess } from '../../../pages/_collab'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 
 /** A language code is a short tag, never a sentence: two to ten letters. */
@@ -39,7 +40,7 @@ const bodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   requireKeyHolds(principal, 'content.read')
   const id = siteIdParam(req)
   const site = sitesRepo.getSite(id)
@@ -49,7 +50,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   requireKeyHolds(principal, 'content.edit')
   const id = siteIdParam(req)
   const site = sitesRepo.getSite(id)
@@ -68,6 +69,9 @@ export const PATCH = withRoute(async (req: Request) => {
       const target = onSite.find((page) => page.pageId === body.page!.pageId)
       // A page that is not on the site has no language to set.
       if (!target) throw new SiteError('page_missing', 'That page is not on this site')
+      // Being on the site proves the page exists in the site's workspace; it does not prove the
+      // caller may change a fact about it. Declaring a page's language writes one.
+      requirePageAccess(principal, site.workspaceId, body.page.pageId, 'content.edit', 'write')
       const language = body.page.language?.trim().toLowerCase()
       if (language !== undefined && language !== '' && !declared.languages.includes(language))
         throw new SiteError('conflict', 'Declare that language on the site first')

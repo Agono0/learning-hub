@@ -20,7 +20,7 @@ import { depthOf } from './block-view'
  */
 
 /** The internal payload travels under its own type next to the three text formats. */
-export const INTERNAL_MIME = 'application/x-learning-hub-blocks'
+const INTERNAL_MIME = 'application/x-learning-hub-blocks'
 
 const SKIPPED_TAGS = new Set(['script', 'style', 'meta', 'head', 'title', 'link'])
 const KEPT_ATTRS = ['dir', 'lang', 'href', 'src', 'alt', 'data-language']

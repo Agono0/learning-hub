@@ -107,7 +107,10 @@ export const communityCopies = table(
     withdrawnNotice: integer('withdrawn_notice').notNull().default(0),
     createdAt: integer('created_at').notNull(),
   },
-  (t) => [index('community_copies_item_idx').on(t.itemId, t.copier)],
+  (t) => [
+    index('community_copies_copier_idx').on(t.copier, t.createdAt),
+    index('community_copies_item_idx').on(t.itemId, t.copier),
+  ],
 )
 export type CommunityCopyRow = typeof communityCopies.$inferSelect
 
@@ -126,7 +129,10 @@ export const communityReports = table(
     decidedAt: integer('decided_at'),
     decidedBy: text('decided_by'),
   },
-  (t) => [index('community_reports_item_idx').on(t.itemId, t.state)],
+  (t) => [
+    index('community_reports_reporter_idx').on(t.reporter, t.state),
+    index('community_reports_item_idx').on(t.itemId, t.state),
+  ],
 )
 export type CommunityReportRow = typeof communityReports.$inferSelect
 
@@ -236,12 +242,16 @@ export const presenceBeats = table(
 export type PresenceBeatRow = typeof presenceBeats.$inferSelect
 
 /** A room's readable code and the moment it was released, for the 24 hour reuse window (SOC-803). */
-export const roomCodes = table('room_codes', {
-  code: text('code').primaryKey(),
-  guildId: integer('guild_id').notNull(),
-  createdAt: integer('created_at').notNull(),
-  releasedAt: integer('released_at'),
-})
+export const roomCodes = table(
+  'room_codes',
+  {
+    code: text('code').primaryKey(),
+    guildId: integer('guild_id').notNull(),
+    createdAt: integer('created_at').notNull(),
+    releasedAt: integer('released_at'),
+  },
+  (t) => [index('room_codes_guild_idx').on(t.guildId)],
+)
 export type RoomCodeRow = typeof roomCodes.$inferSelect
 
 /** Wrong join attempts, kept only for the five-a-minute wait (SOC-803). */
@@ -275,7 +285,10 @@ export const subjectReports = table(
     createdAt: integer('created_at').notNull(),
     closedAt: integer('closed_at'),
   },
-  (t) => [index('subject_reports_subject_idx').on(t.subjectKind, t.subjectId, t.state)],
+  (t) => [
+    index('subject_reports_reporter_idx').on(t.reporter, t.state),
+    index('subject_reports_subject_idx').on(t.subjectKind, t.subjectId, t.state),
+  ],
 )
 export type SubjectReportRow = typeof subjectReports.$inferSelect
 

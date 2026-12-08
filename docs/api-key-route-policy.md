@@ -47,21 +47,48 @@ followed to its name when one import, one `const NAME = ...` and one `OBJ.prop` 
 `COURSE_STAFF_CAPABILITY` reads `capability:courses.staff` - and reads `capability` with no name
 when they do not.
 
-At main `a576c0cbf`:
+A method can require more than one capability, and its row names every one it requires, in the order
+the handler asks them. The classroom reads open with `courseActor(req, 'content.read')` and then hold
+the caller to `courses.staff` through `classroomStaff`, whose own body asks `requireKeyHolds` for it,
+so their row is `["capability:content.read", "capability:courses.staff"]` and not the first of the
+two. A method that requires one bound keeps the plain string it always had, which is every other row
+in the table; `rowBounds` in the generator is how a reader takes either shape without branching.
+
+Read from the regenerated table at the commit that carries this paragraph:
 
 | policy              | method handlers | what it means                                                           |
 | ------------------- | --------------: | ----------------------------------------------------------------------- |
-| `capability:<name>` |             162 | the call names the capability, so the key's scopes are read             |
-| `scopes:<helper>`   |             285 | a helper reads the key's scopes, or refuses a key outright              |
-| `seat:<helper>`     |              78 | a helper checks a seat or the key's workspace pin, and never its scopes |
-| `refuse`            |             989 | a bare `requirePrincipal`: the key is admitted on identity alone        |
-| `none`              |             174 | no identity is resolved at all (public route, or its own credential)    |
-| **total**           |        **1688** | across 1057 app routes                                                  |
+| `capability:<name>` |            1258 | the call names the capability, so the key's scopes are read             |
+| `scopes:<helper>`   |             305 | a helper reads the key's scopes, or refuses a key outright              |
+| `seat:<helper>`     |              71 | a helper checks a seat or the key's workspace pin, and never its scopes |
+| `refuse`            |              92 | a bare `requirePrincipal`: the key is admitted on identity alone        |
+| `refuse:key-refused`|              11 | counted in `refuse`: the method throws for every key, which is a bound  |
+| `public`            |               2 | the credential is in the request, so no identity is needed              |
+| `unrecognised`      |              50 | no identity call was found: a statement about the generator, not a verdict that the route is open |
+| **total**           |        **1749** | across 1097 app routes                                                  |
 
-**1067 of 1688 method handlers - 63% - answer a key on identity alone** (`refuse` plus `seat`). The
-`seat` class is the one to keep distinct: `requireWorkspaceMember` checks that the key is pinned to
-the workspace the request names, which reads the key's _pin_ and not its _scopes_, so a pin check is
-not a scope bound. `databaseScope` no longer belongs to that class: it names a capability now.
+The counts name bounds, not handlers: 29 method handlers require two capabilities, so the rows above
+add up to 29 more than the total.
+
+**163 of 1749 method handlers answer a key on identity alone** (`refuse` plus `seat`), and a further
+50 read `unrecognised`. The `seat` class is the one to keep distinct: `requireWorkspaceMember` checks
+that the key is pinned to the workspace the request names, which reads the key's _pin_ and not its
+_scopes_, so a pin check is not a scope bound. `databaseScope` no longer belongs to that class: it
+names a capability now.
+
+These numbers are not comparable with the reading taken at `a576c0cbf`. The generator recognises more
+helpers now - this change adds several identity doors of its own - and routes were bound in between,
+so the same table measured then and now is a different measurement as well as a different tree.
+
+### `unrecognised` is not `public`
+
+The bucket this table used to call `none` is `unrecognised`: no identity call was found in the
+method. That is a statement about the generator. A handler that authenticates through a door the
+generator's list does not name lands there, and so does a route that genuinely resolves nobody
+because its credential is in the address - the two look the same from the body, so the table refuses
+to guess between them. A row reading `unrecognised` has not been shown to be open, and it has not been
+shown to be closed either. Adding a door moves every row behind it into `refuse` at once, which is
+what this change does for the social, exam and curriculum families.
 
 ### `public`, added after the table above
 

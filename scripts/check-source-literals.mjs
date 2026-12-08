@@ -655,14 +655,22 @@ export function codeLines(src) {
   return out
 }
 
-/** Whether a line is JSX text between a tag and a tag, which is copy wherever it sits. */
+/**
+ * Whether a line is JSX text among JSX children, which is copy wherever it sits.
+ *
+ * A text child is marked by its neighbours: a tag or an expression container above (`>` or `}`),
+ * and another child below. That child below can be a tag or an expression container, because
+ * `Micro: the micro view` followed by `{value}` is the same text as one followed by `</span>`.
+ * Reading only the tag shape is how a sentence that ended in an interpolated value went silent
+ * while the same sentence before a closing tag was read.
+ */
 function isJsxTextLine(lines, index) {
   let above = index - 1
   while (above >= 0 && !lines[above].trim()) above -= 1
   let below = index + 1
   while (below < lines.length && !lines[below].trim()) below += 1
   if (above < 0 || below >= lines.length) return false
-  return /[>}]\s*$/.test(lines[above].trim()) && /^</.test(lines[below].trim())
+  return /[>}]\s*$/.test(lines[above].trim()) && /^[<{]/.test(lines[below].trim())
 }
 
 /** The hardcoded strings on one source line. */

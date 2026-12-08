@@ -91,6 +91,9 @@ describe('cancellation reads the row (CNL-001 to CNL-003)', () => {
     expect(applied.row.cancelAtPeriodEnd).toBe(true)
     expect(applied.row.cancelledAt).toBe(now)
     expect(applied.row.cancelReason).toBe('price')
+    // The enumerated reason is the whole answer: the free text is not collected (owner ruling,
+    // 2026-12-08), so the event carries none and the row never did.
+    expect(applied.event?.reasonText).toBeNull()
     // The paid terms still run: only renewal stopped.
     expect(applied.row.state).toBe('active')
     expect(renewsOn(applied.row)).toBeNull()

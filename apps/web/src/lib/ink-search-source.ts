@@ -26,7 +26,7 @@ import {
 import { searchHandwriting, type HandwrittenNote } from '@learning-hub/core/penhints/search'
 
 /** The source kind this adapter contributes. */
-export const INK_SOURCE_KIND = 'ink' as const
+const INK_SOURCE_KIND = 'ink' as const
 
 /** One page's text, as this device holds it. */
 export interface InkPageText {
@@ -134,7 +134,7 @@ export function searchInk(
 }
 
 /** The shape a search source registry calls. */
-export const inkSourceProvider = {
+const inkSourceProvider = {
   kind: INK_SOURCE_KIND,
   search: (
     index: InkIndex,

@@ -382,6 +382,24 @@ const DRIVEN: Row[] = [
     untouched: () => settingValue(),
   },
   {
+    // The two admin reads are owner-only (#3196 row 2, the maintainer's ruling): the session check
+    // refuses a member before any seat lookup, and this is the line that refuses a key.
+    id: 'admin/settings',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/settings/route')
+      return m.GET(req(c, `/api/admin/settings?workspaceId=${c.workspaceId}`))
+    },
+  },
+  {
+    id: 'admin/roles',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/roles/route')
+      return m.GET(req(c, `/api/admin/roles?workspaceId=${c.workspaceId}`))
+    },
+  },
+  {
     id: 'admin/roles',
     method: 'POST',
     run: async (c) => {
@@ -554,8 +572,6 @@ const NOT_COVERED_METHODS: Readonly<Record<string, string>> = {
   'PATCH admin/flags': 'undriven: the route has a driven GET, its PATCH has no refusal row (#5224)',
   'POST admin/limit-warnings':
     'undriven: the route has a driven GET, its POST has no refusal row (#5224)',
-  'GET admin/roles': 'undriven: the route has a driven POST, its GET has no refusal row (#5224)',
-  'GET admin/settings': 'undriven: the route has a driven PATCH, its GET has no refusal row (#5224)',
   'POST admin/workspace-rules':
     'undriven: the route has a driven GET, its POST has no refusal row (#5224)',
 }

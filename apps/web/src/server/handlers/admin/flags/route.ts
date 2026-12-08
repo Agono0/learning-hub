@@ -25,11 +25,10 @@ export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
   requireSeat(principal, workspaceId)
-  // Which features this workspace is running, and by their absence which are being withheld, is
-  // workspace configuration: the same capability this file's PATCH asks for, and the one every
-  // tenant setting uses. The seat above only says the caller belongs here, so a key minted by the
-  // owner was served the flag list whatever scopes it was issued with (#4977).
-  requirePrincipal(req, { capability: 'settings.workspace', workspaceId })
+  // A flag name and its rollout share describe what this install is running, so the read asks for
+  // the install's settings read rather than a workspace capability. The seat above says the caller
+  // belongs to the workspace the evaluation is for, and the query read holds a key to its pin.
+  requirePrincipal(req, { capability: 'settings.read' })
   const store = readFlagStore()
   const flags = Object.values(store.snapshot).map((flag) => ({
     name: flag.name,
@@ -45,9 +44,10 @@ export const PATCH = withRoute(async (req: Request) => {
   // with a 400 that describes the schema, which is a refusal every route here has to avoid.
   requirePrincipal(req)
   const body = await readJson(req, patchSchema)
-  // The same capability the admin settings route asks for: a flag flip changes what everyone in
-  // the workspace can reach, so it is a workspace settings write, not a personal preference.
-  requirePrincipal(req, { capability: 'settings.workspace', workspaceId: body.workspaceId })
+  // The store this writes is install-wide by construction, so the capability is the install's
+  // settings write: a workspace-scoped permission cannot be the right gate for it. The workspace in
+  // the body still names whose hosted work the flip changes, which is why the rule below reads it.
+  requirePrincipal(req, { capability: 'settings.write' })
   // Flipping a workspace flag changes what the workspace does: new hosted work (SUS-001 rule 2).
   assertHostedWorkAllowed(body.workspaceId)
   const flipped = flipFlag(body.name, body.rolloutPercent)

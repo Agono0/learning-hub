@@ -10,7 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "a15-route-focus": {
-    "focus.history.empty": "No sessions yet",
+    "focus.history.empty": "Finished blocks land here",
     "focus.history.title": "Session history",
   },
 })

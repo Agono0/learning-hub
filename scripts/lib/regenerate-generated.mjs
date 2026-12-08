@@ -92,16 +92,34 @@ export function regenerateGeneratedFiles({
   log = () => {},
   generators = GENERATORS,
 }) {
-  const git = (args, cwd = repo) =>
-    execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28 }).trim()
+  // A `fatal:` from git means the tree this regeneration is standing in no longer matches the base it
+  // was built from - main moved under it. Continuing would write artefacts from a base already proven
+  // inconsistent, which is how a stale file gets committed without anyone seeing it, so it stops here
+  // and the landing's retry rebuilds from the new tip.
+  const git = (args, cwd = repo) => {
+    try {
+      return execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28 }).trim()
+    } catch (err) {
+      const said = `${err.stderr ?? ''}${err.message ?? ''}`
+      if (/fatal:/.test(said)) {
+        const line = said.split('\n').find((l) => /fatal:/.test(l)) ?? said.split('\n')[0]
+        throw new Error(`regen:base-inconsistent - ${line.trim().slice(0, 200)}`)
+      }
+      throw err
+    }
+  }
   // A generated file the branch adds is not in the tree before regeneration, and that is not an
   // error: the guard only cares about lines that existed and are gone.
   const safeShow = (file, at) => {
     try {
+      // A file that does not exist at that revision is the expected case here, so its stderr is
+      // swallowed rather than printed: a `fatal:` on the way to a deliberate empty string reads like a
+      // failure to anyone watching the landing log.
       return execFileSync('git', ['show', `${at}:${file}`], {
         cwd: repo,
         encoding: 'utf8',
         maxBuffer: 1 << 28,
+        stdio: ['ignore', 'pipe', 'ignore'],
       })
     } catch {
       return ''
@@ -158,7 +176,15 @@ export function regenerateGeneratedFiles({
     // `lib-lanes.ts`, and the subset built from that lane list was stale the moment it was written.
     // Regenerate to a fixed point instead of assuming an order; the pass cap is what keeps a
     // generator that never settles from looping forever.
-    let previous = null
+    //
+    // The fixed point is compared against the tree being landed, not against nothing. Starting from
+    // `null` made the loop run a second write pass even when the first one changed nothing, which is
+    // every landing whose artifacts are already current - the door's own log says "every generated
+    // artifact was already current" after paying for it. A write pass that changes nothing is a
+    // fixed point: the next pass reads the same tree and writes the same nothing. And if that
+    // reasoning were ever wrong, the `--check` pass below still refuses the landing, so the failure
+    // mode is a refusal rather than a stale artifact.
+    let previous = tree
     for (let pass = 1; pass <= 3; pass += 1) {
       const writeErrors = present.map((generator) => run(generator, '--write')).filter(Boolean)
       if (writeErrors.length) {

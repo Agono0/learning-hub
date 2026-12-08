@@ -24,7 +24,8 @@
  * Set `process.env.LEARNING_HUB_DB` to a temp file before importing handlers, as the other route
  * suites do. Never import this from application code.
  */
-import { createVerifiedSession, ensureMemberWithHandle, initDb } from '@learning-hub/db'
+import { createVerifiedSession, ensureMemberWithHandle } from '@learning-hub/db'
+import { getDb } from '@learning-hub/db/client'
 import { createWorkspace } from '@learning-hub/db'
 import { loadMemberCapabilities } from '@learning-hub/db/repos/workspace-audit-trail'
 import { makeTestOwner, sessionOwner, type TestOwner } from './principal'
@@ -65,7 +66,10 @@ export async function memberSession(
   actorId: string,
   opts: { origin?: string; workspaceId?: string | null } = {},
 ): Promise<TestOwner> {
-  await initDb({ path: process.env.LEARNING_HUB_DB })
+  // The database the file is already using. `initDb({ path })` here opened a second one and made it
+  // active, so a row the test had just written stayed in the first file and the session it minted
+  // here answered from the second. One database per worker: helpers take the active handle.
+  getDb()
   // The session is pinned to the workspace the seat is in. `requirePrincipal` reads a member's
   // capabilities from the seat they hold *in the workspace the session is pinned to*, so a session
   // pinned to nothing carries no capabilities at all and every capability check refuses it one line
@@ -89,7 +93,7 @@ export async function memberSession(
  * live workspace behind it to be a seat at all.
  */
 export async function makeTestMember(opts: TestMemberOptions = {}): Promise<TestMember> {
-  await initDb({ path: process.env.LEARNING_HUB_DB })
+  getDb()
   made += 1
   const n = made
   const owner = await makeTestOwner({ origin: opts.origin })

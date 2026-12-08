@@ -20,6 +20,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { restoreAnswer } from '@/server/exam-public'
 import { notFound } from '../_shared'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardInWorkspace } from '@/server/deck-scope'
 
 const practiceSchema = z.object({
   cardId: z.number().int().positive(),
@@ -30,8 +31,12 @@ const practiceSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const { actorId } = requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
+  const { actorId } = principal
   const body = await readJson(req, practiceSchema)
+  // The exercise is graded on a card the caller names: a card in another workspace is refused here
+  // rather than read, so the answer to it cannot leak another workspace's prompt (#2421).
+  requireCardInWorkspace(body.cardId, principal.workspaceId)
   const card = db.select().from(cards).where(eq(cards.id, body.cardId)).get()
   const exercise = card?.content.exercise
   if (!card || !exercise) return notFound('exercise card')

@@ -29,8 +29,8 @@ describe('the generated policy', () => {
 
   it('reads a route that is its own handler instead of calling it a refusal', () => {
     const { routes } = buildKeyRoutePolicy()
-    expect(routes['/offline']?.GET).toBe('none')
-    expect(routes['/capture/share-target']?.POST).toBe('none')
+    expect(routes['/offline']?.GET).toBe('unrecognised')
+    expect(routes['/capture/share-target']?.POST).toBe('unrecognised')
   })
 
   it('reports a route whose method it cannot read instead of writing a policy for it', () => {

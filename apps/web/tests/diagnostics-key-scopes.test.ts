@@ -6,13 +6,13 @@
  * capabilities are `intersectCapabilities(capabilitiesForScopes(key.scopes), ownerCaps)`
  * (`packages/core/src/auth/principal.ts:222`). The scopes are the only bound.
  *
- * Every route on this surface asks `settings.workspace`, and no scope in `SCOPE_CAPABILITIES` grants
- * it: the diagnostics read the workspace's own configuration and its stored rows, which is a
- * settings read, and settings are a person's session (`packages/core/src/publicapi/scopes.ts`).
- * So there is no positive key case to write on this surface, and the honest shape is the opposite
- * of the other surfaces' files: every method of every route refuses every key, and the owner's
- * session is the positive control that shows the refusal is the key's scopes rather than a broken
- * route.
+ * No scope in `SCOPE_CAPABILITIES` grants a key anything on this surface, so every method of every
+ * route refuses every key, and the owner's session is the positive control that shows the refusal is
+ * the key's scopes rather than a broken route. The code differs by what the screen discloses: the
+ * seven that report this install's own state answer `session_required` (there is no scope to mint,
+ * and `capability_missing` would send a caller looking for one), while `outbound` and
+ * `platform-edges`, which report the fetch policy and the platform rules rather than the instance,
+ * keep the `settings.workspace` gate and its `capability_missing`.
  *
  * A completeness test walks the directory, so a tenth diagnostics route cannot arrive unguarded.
  */
@@ -33,7 +33,13 @@ type Handler = (req: Request, ctx?: unknown) => Promise<Response>
 type Route = Record<string, Handler>
 type Method = 'GET' | 'POST'
 
-type Row = { id: string; load: () => Promise<Route>; methods: Method[] }
+type Row = {
+  id: string
+  load: () => Promise<Route>
+  methods: Method[]
+  /** The code this route answers a key: the seven that report instance state refuse it outright. */
+  code: 'session_required' | 'capability_missing'
+}
 
 /** Every diagnostics route file and the methods it exports. All of them ask settings.workspace. */
 const ROUTES: Row[] = [
@@ -41,46 +47,55 @@ const ROUTES: Row[] = [
     id: 'diagnostics/capacity',
     load: () => import('@/server/handlers/diagnostics/capacity/route'),
     methods: ['GET'],
+    code: 'session_required',
   },
   {
     id: 'diagnostics/data-integrity',
     load: () => import('@/server/handlers/diagnostics/data-integrity/route'),
     methods: ['GET', 'POST'],
+    code: 'session_required',
   },
   {
     id: 'diagnostics/duplicates',
     load: () => import('@/server/handlers/diagnostics/duplicates/route'),
     methods: ['GET'],
+    code: 'session_required',
   },
   {
     id: 'diagnostics/note-card-links',
     load: () => import('@/server/handlers/diagnostics/note-card-links/route'),
     methods: ['GET', 'POST'],
+    code: 'session_required',
   },
   {
     id: 'diagnostics/outbound',
     load: () => import('@/server/handlers/diagnostics/outbound/route'),
     methods: ['GET'],
+    code: 'capability_missing',
   },
   {
     id: 'diagnostics/platform-edges',
     load: () => import('@/server/handlers/diagnostics/platform-edges/route'),
     methods: ['GET'],
+    code: 'capability_missing',
   },
   {
     id: 'diagnostics/platform-server',
     load: () => import('@/server/handlers/diagnostics/platform-server/route'),
     methods: ['GET'],
+    code: 'session_required',
   },
   {
     id: 'diagnostics/spec-honesty',
     load: () => import('@/server/handlers/diagnostics/spec-honesty/route'),
     methods: ['GET'],
+    code: 'session_required',
   },
   {
     id: 'diagnostics/verify',
     load: () => import('@/server/handlers/diagnostics/verify/route'),
     methods: ['GET'],
+    code: 'session_required',
   },
 ]
 
@@ -101,9 +116,9 @@ const call = (row: Row, method: Method, key: RestrictedKey) => {
   return handler(req)
 }
 
-async function refusal(res: Response): Promise<void> {
+async function refusal(res: Response, code: Row['code']): Promise<void> {
   expect(res.status).toBe(403)
-  expect(await res.json()).toMatchObject({ code: 'capability_missing' })
+  expect(await res.json()).toMatchObject({ code })
 }
 
 beforeAll(async () => {
@@ -150,7 +165,7 @@ for (const [label, key] of [
     for (const row of ROUTES) {
       for (const method of row.methods) {
         it(`is refused by ${method} /api/${row.id}`, async () => {
-          await refusal(await call(row, method, key()))
+          await refusal(await call(row, method, key()), row.code)
         })
       }
     }

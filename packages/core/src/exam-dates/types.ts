@@ -18,8 +18,6 @@ export interface ExamDateDraft {
   zoneId: string | null
   /** The profile this date sits for, when linked (ARE-080 rule 2). */
   profileId: number | null
-  /** Workspace that shared this date; members see it read-only (ARE-080 rule 3). */
-  workspaceId: string | null
   notes: string
   /** Relative weight when one plan splits capacity across exams (ARE-082 rule 3). */
   weight: number
@@ -27,6 +25,14 @@ export interface ExamDateDraft {
 
 export interface ExamDate extends ExamDateDraft {
   id: number
+  /**
+   * Workspace that shared this date; members see it read-only (ARE-080 rule 3).
+   *
+   * It is not on the draft on purpose. The repo writes it from the caller's scope, so a draft that
+   * also carried it was a second source of truth that lost silently: createExamDate overwrote it
+   * with `opts.workspaceId` and a caller that set only the draft got an unshared row.
+   */
+  workspaceId: string | null
   /** Set when the date has passed and the row moved to history (ARE-082 rule 4). */
   archivedAt: string | null
   createdAt: string

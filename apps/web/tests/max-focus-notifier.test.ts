@@ -6,12 +6,18 @@
  * settings/notification suites; these pin the decision rules.
  */
 import { describe, expect, it } from 'vitest'
-import { NOTIFICATION_CHANNEL_IDS, defaultNotificationPrefs, evaluateDelivery } from '@learning-hub/core/notification-center'
+import {
+  NOTIFICATION_CHANNEL_IDS,
+  defaultNotificationPrefs,
+  evaluateDelivery,
+} from '@learning-hub/core/notification-center'
 import { NOTIFICATION_CHANNELS } from '@learning-hub/core'
 import {
   MAX_FOCUS_NOTIFICATION_TAG,
+  maxFocusDecisionFor,
   maxFocusNotificationCopy,
   maxFocusNotificationDecision,
+  maxFocusObservation,
 } from '../src/lib/use-max-focus-notifier'
 
 describe('max focus notification decisions', () => {
@@ -29,6 +35,36 @@ describe('max focus notification decisions', () => {
   it('fires unlocked only on an active → inactive edge', () => {
     expect(maxFocusNotificationDecision({ sessionId: 7, endsAt: 'x' }, null)).toBe('unlocked')
     expect(maxFocusNotificationDecision(null, null)).toBeNull()
+  })
+})
+
+describe('a lock read that failed', () => {
+  const running = { active: true, mode: 'max', sessionId: 7, endsAt: '2026-01-01T00:00:00.000Z' }
+
+  it('is unknown, not "no lock"', () => {
+    expect(maxFocusObservation({ failed: true, lock: null })).toBeUndefined()
+    expect(maxFocusObservation({ failed: true, lock: running })).toBeUndefined()
+  })
+
+  it('only a read that answered can say there is no lock', () => {
+    expect(maxFocusObservation({ failed: false, lock: null })).toBeNull()
+    expect(
+      maxFocusObservation({
+        failed: false,
+        lock: { active: false, mode: 'max', sessionId: null, endsAt: null },
+      }),
+    ).toBeNull()
+    expect(maxFocusObservation({ failed: false, lock: running })).toEqual({
+      sessionId: 7,
+      endsAt: '2026-01-01T00:00:00.000Z',
+    })
+  })
+
+  it('never reports an unlock for a session that may still be running', () => {
+    // The edge that fires the unlock notice stays unreachable while the state is unknown.
+    expect(maxFocusDecisionFor({ sessionId: 7, endsAt: null }, undefined)).toBeNull()
+    // A read that answers still reports it, so the silence is not permanent.
+    expect(maxFocusDecisionFor({ sessionId: 7, endsAt: null }, null)).toBe('unlocked')
   })
 })
 

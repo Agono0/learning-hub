@@ -90,6 +90,8 @@ describe('GET /api/reading?fields=lean (#2378)', () => {
       sources: Record<string, unknown>[]
     }
     expect(plain.sources[0]).toHaveProperty('content', BODY)
-    expect(plain.sources[0]).not.toHaveProperty('wordCount')
+    // `wordCount` is a stored column now (#5806), so a whole row carries it too. What separates the
+    // two answers is the body, not the count.
+    expect(plain.sources[0]).toHaveProperty('wordCount', countWords(BODY))
   })
 })

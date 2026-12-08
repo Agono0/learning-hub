@@ -13,7 +13,7 @@ export const HINT_TIER_COUNT = 5
 export type StudioStep = 'pre_test' | 'mediated' | 'post_test'
 
 /** The order the workbench is worked through. */
-export const STEP_ORDER: readonly StudioStep[] = ['pre_test', 'mediated', 'post_test']
+const STEP_ORDER: readonly StudioStep[] = ['pre_test', 'mediated', 'post_test']
 
 const STEP_NAMES: Readonly<Record<StudioStep, string>> = {
   pre_test: 'independent pre-test',

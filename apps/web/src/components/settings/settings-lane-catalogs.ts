@@ -32,9 +32,12 @@ import { en as en_s39_settings_states } from '@learning-hub/core/i18n/catalogs/l
 import { en as en_s6a_settings } from '@learning-hub/core/i18n/catalogs/lanes/s6a-settings'
 import { en as en_sync_queue } from '@learning-hub/core/i18n/catalogs/lanes/sync-queue'
 
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+
 registerLaneCatalogs({
   'a16-discover': en_a16_discover,
   'a16-settings-state': en_a16_settings_state,
+  'failure-what': en_failure_what,
   'a7-history-settings': en_a7_history_settings,
   'history-cap-S6-X': en_history_cap_S6_X,
   'l11b-calendar-feed': en_l11b_calendar_feed,

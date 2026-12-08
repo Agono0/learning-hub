@@ -631,6 +631,9 @@ export function startMaxFocusSession(
         type: 'deep',
         mode: 'max',
         task: input.task ?? null,
+        // #6251: the ticks the caller sent with the start, in the same column the standard start
+        // writes (#2311). Absent means null, which is what every row written before this carries.
+        protocol: input.protocol ?? null,
         lockedUntil,
         allowlistId: selectedAllowlistId,
         allowSnapshot: snapshot,
@@ -1097,32 +1100,50 @@ export function sumFocusMinutes(
 
 // ─── Allowlist CRUD ────────────────────────────────────────────────────────
 
-export function listFocusAllowlists(
-  database?: LearningHubDB,
-): (typeof focusAllowlists.$inferSelect)[] {
-  const conn = database ?? getDb()
+/**
+ * Who a focus list belongs to (#2421). `actorId` is the person the list is for; `null` is the
+ * install's own list, which is what every row written before this scope existed is. The two are
+ * matched the way the deck family matches a workspace: null matches null rather than matching
+ * nothing, because `eq(column, null)` compiles and never matches.
+ */
+export interface FocusScope {
+  actorId: string | null
+  db?: LearningHubDB
+}
+
+const allowlistScope = (actorId: string | null) =>
+  actorId === null ? isNull(focusAllowlists.actorId) : eq(focusAllowlists.actorId, actorId)
+
+export function listFocusAllowlists(scope: FocusScope): (typeof focusAllowlists.$inferSelect)[] {
+  const conn = scope.db ?? getDb()
   return conn
     .select()
     .from(focusAllowlists)
+    .where(allowlistScope(scope.actorId))
     .orderBy(desc(focusAllowlists.isDefault), focusAllowlists.name)
     .all()
 }
 
 export function createFocusAllowlist(
   input: FocusAllowlistInput,
-  database?: LearningHubDB,
+  scope: FocusScope,
 ): typeof focusAllowlists.$inferSelect {
-  const conn = database ?? getDb()
+  const conn = scope.db ?? getDb()
   const nowIso = new Date().toISOString()
 
   return withTransaction((tx) => {
     if (input.isDefault) {
-      tx.update(focusAllowlists).set({ isDefault: false }).run()
+      // The default is the caller's own default: another person's default is not this list's to clear.
+      tx.update(focusAllowlists)
+        .set({ isDefault: false })
+        .where(allowlistScope(scope.actorId))
+        .run()
     }
 
     const [row] = tx
       .insert(focusAllowlists)
       .values({
+        actorId: scope.actorId,
         name: input.name,
         domains: input.domains.map(normalizeDomain).filter(Boolean),
         apps: input.apps.map(normalizeExeName).filter(Boolean),
@@ -1140,17 +1161,24 @@ export function createFocusAllowlist(
 export function updateFocusAllowlist(
   id: number,
   input: Partial<FocusAllowlistInput>,
-  database?: LearningHubDB,
+  scope: FocusScope,
 ): typeof focusAllowlists.$inferSelect | null {
-  const conn = database ?? getDb()
+  const conn = scope.db ?? getDb()
   const nowIso = new Date().toISOString()
 
   return withTransaction((tx) => {
-    const existing = tx.select().from(focusAllowlists).where(eq(focusAllowlists.id, id)).get()
+    const existing = tx
+      .select()
+      .from(focusAllowlists)
+      .where(and(eq(focusAllowlists.id, id), allowlistScope(scope.actorId)))
+      .get()
     if (!existing) return null
 
     if (input.isDefault) {
-      tx.update(focusAllowlists).set({ isDefault: false }).run()
+      tx.update(focusAllowlists)
+        .set({ isDefault: false })
+        .where(allowlistScope(scope.actorId))
+        .run()
     }
 
     const patch: Partial<typeof focusAllowlists.$inferInsert> = {
@@ -1171,10 +1199,11 @@ export function updateFocusAllowlist(
   }, conn)
 }
 
-export function deleteFocusAllowlist(id: number, database?: LearningHubDB): boolean {
-  const conn = database ?? getDb()
-  const row = conn.select().from(focusAllowlists).where(eq(focusAllowlists.id, id)).get()
+export function deleteFocusAllowlist(id: number, scope: FocusScope): boolean {
+  const conn = scope.db ?? getDb()
+  const where = and(eq(focusAllowlists.id, id), allowlistScope(scope.actorId))
+  const row = conn.select().from(focusAllowlists).where(where).get()
   if (!row) return false
-  conn.delete(focusAllowlists).where(eq(focusAllowlists.id, id)).run()
+  conn.delete(focusAllowlists).where(where).run()
   return true
 }

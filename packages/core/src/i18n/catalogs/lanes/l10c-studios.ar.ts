@@ -232,9 +232,9 @@ export const ar: Record<string, string> = {
   'studios.dual.exportPending': 'جارٍ تصدير البطاقات...',
   'studios.dual.exportSuccess':
     '{count, plural, zero {لم تُصدَّر أي بطاقة مزدوجة الترميز إلى محرك المراجعة.} one {تم تصدير بطاقة واحدة مزدوجة الترميز إلى محرك المراجعة.} two {تم تصدير بطاقتين مزدوجتي الترميز إلى محرك المراجعة.} few {تم تصدير # بطاقات مزدوجة الترميز إلى محرك المراجعة.} many {تم تصدير # بطاقة مزدوجة الترميز إلى محرك المراجعة.} other {تم تصدير # بطاقة مزدوجة الترميز إلى محرك المراجعة.}}',
-    'studios.dual.cardsCount':
+  'studios.dual.cardsCount':
     'بطاقات التكرار المتباعد ({count, plural, zero {لا شيء} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
-    'studios.dual.logogenCount':
+  'studios.dual.logogenCount':
     'الوحدات اللفظية ({count, plural, zero {لا شيء} one {وحدة لفظية واحدة} two {وحدتان لفظيتان} few {# وحدات لفظية} many {# وحدة لفظية} other {# وحدة لفظية}})',
   'studios.dual.tourStep': 'جولة مجزأة (الخطوة {step} من {total})',
   'studios.dual.selectStep': 'انتقل إلى الخطوة {step}',
@@ -584,4 +584,6 @@ export const ar: Record<string, string> = {
   'studios.hosting.noteLabel': 'ملاحظة للمشتركين (اختياري، سطر واحد)',
   'studios.hosting.noteHint': 'حتى ١٤٠ حرفًا، بلا روابط. تظهر في سجل تحديثاتهم فوق الأعداد.',
   'studios.hosting.notePlaceholder': 'أصلحت اثني عشر خطأً مطبعيًا في المجموعة الإسبانية',
+  'studios.dualCoding.text.aria': 'النص المراد تحليله لجدوى الترميز المزدوج',
 }
+

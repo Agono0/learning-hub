@@ -17,10 +17,13 @@ export function CertificateSheet({
   facts,
   t,
   locale,
+  verifyUrl,
 }: {
   facts: SheetFacts
   t: Translator
   locale?: string
+  /** Where this code can be checked, printed on the sheet. Omitted when the caller has no origin. */
+  verifyUrl?: string | null
 }) {
   const stateKey = sheetStateKey(facts.state)
   const date = new Date(facts.issuedAt).toLocaleDateString(t.locale, {
@@ -83,6 +86,15 @@ export function CertificateSheet({
             {facts.code}
           </div>
           <div>{t.t('l9.sheet.code')}</div>
+          {verifyUrl ? (
+            <div
+              dir="ltr"
+              className="mt-1 text-[10px] text-neutral-600"
+              data-testid="sheet-verify-url"
+            >
+              {verifyUrl}
+            </div>
+          ) : null}
         </div>
       </div>
       <p className="mt-8 text-xs text-neutral-600">{t.t('l9.sheet.note')}</p>

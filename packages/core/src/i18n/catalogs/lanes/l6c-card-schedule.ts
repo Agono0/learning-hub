@@ -33,6 +33,7 @@ export const en: Record<string, string> = {
   'l6c.cs.setDue.early': 'This card is not due yet. It will come up before the scheduler planned.',
   'l6c.cs.setDue.confirm': 'Set to {date}',
   'l6c.cs.setDue.done': 'Due date set to {date}.',
+  'l6c.cs.forget.preview': 'Show what forgetting costs',
   'l6c.cs.forget.title': 'Forget this card',
   'l6c.cs.forget.lost':
     'This discards {reps, plural, one {# review} other {# reviews}} and {lapses, plural, one {# lapse} other {# lapses}} of memory. The card goes back to the new queue.',
@@ -41,7 +42,6 @@ export const en: Record<string, string> = {
   'l6c.cs.forget.confirm': 'Forget card',
   'l6c.cs.forget.done': 'Card forgotten. It is back in the new queue.',
   'l6c.cs.undo': 'Undo',
-  'l6c.cs.undone': 'Undone. The card is back as it was.',
   'l6c.cs.cancel': 'Cancel',
   'l6c.cs.close': 'Close',
   'l6c.cs.err.nothing_to_forget': 'This card is new and has nothing to forget.',

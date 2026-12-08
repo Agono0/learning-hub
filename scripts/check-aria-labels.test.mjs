@@ -154,6 +154,17 @@ test('lang="en" on an element with an accessible name is a defect', () => {
   clean(result.dir)
 })
 
+test('lang="en" on visible prose passes: WCAG 3.1.2 asks for it, and a name in an attribute cannot carry markup', () => {
+  const result = run({
+    files: {
+      'page.tsx':
+        'export const A = () => (\n  <p>\n    <span lang="en">Learning Hub</span> هو تطبيق للمراجعة.\n  </p>\n)\n',
+    },
+  })
+  passes(result)
+  clean(result.dir)
+})
+
 test('nine translator shapes all pass', () => {
   const shapes = [
     "aria-label={t('k')}",

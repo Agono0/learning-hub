@@ -9,12 +9,15 @@
 import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { checkRetake, drillMark, publicPaper } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { examProfileId, examRequest, type IdContext } from '../../_shared'
+import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { requireDeckInNamedWorkspace } from '@/server/deck-scope'
+import { examProfileId, examWorkspace, type IdContext } from '../../_shared'
 import { startAttemptSchema } from '../../schema'
 
 /** GET /api/exam-profiles/[id]/attempts. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requirePrincipal(req, { capability: 'exam.read' }))
   const id = await examProfileId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   return Response.json({
@@ -31,12 +34,15 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 
 /** POST /api/exam-profiles/[id]/attempts { deckIds, seed?, smallPool?, minutes? }. */
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requireSessionOnly(req, { capability: 'exam.sit' }))
   const id = await examProfileId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const profile = examProfilesRepo.getExamProfile(id, { workspaceId })
   if (!profile) return Response.json({ error: 'Exam profile not found' }, { status: 404 })
   const body = await readJson(req, startAttemptSchema)
+  // The paper is assembled over these decks, so each is checked against the sitting's workspace
+  // before a single card is drawn (#2421).
+  for (const deckId of body.deckIds) requireDeckInNamedWorkspace(deckId, workspaceId)
   // ARE-033: the limit is enforced here, before a paper is assembled, so a client cannot skip it.
   // A drill is practice on one section, not a sitting of the paper, so it never
   // spends a retake (ARE-033 rule 1, ARE-316).

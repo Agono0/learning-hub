@@ -7,6 +7,7 @@
  */
 export const en: Record<string, string> = {
   'c6.platform.runtime': 'Platform runtime',
+  'c6.platform.runtime.refreshReport': 'Refresh report',
   'c6.digest.title': 'Weekly digest',
   'c6.digest.subtitle':
     'What this week’s summary says, who it goes to, and what happened to last week’s.',
@@ -129,4 +130,12 @@ export const en: Record<string, string> = {
   'c6.direction.numberParse.value':
     'Parses to {value}, and is stored canonically rather than in the format it was typed.',
   'c6.direction.numberParse.none': 'Not a number: it parses to nothing rather than to a guess.',
+  'c6.platform.capabilities.text.aria': 'Text to check',
+  'c6.platform.links.link.aria': 'Link to check',
+  'c6.platform.capabilities.typedTime.aria': 'Typed time',
+  'c6.platform.capabilities.markup.aria': 'Markup to paste',
 }
+
+
+
+

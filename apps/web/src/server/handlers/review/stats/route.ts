@@ -14,13 +14,19 @@ import {
 } from '@learning-hub/db/repos/stats'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 /** GET /api/review/stats — retention, today's tallies, 30-day forecast. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // The caller's workspace, not the install's totals (#7089): every number below is a count of rows
+  // somebody owns, and a route that answers for the whole install tells one workspace about another's
+  // reviews. `getTrueRetention` is the exception and stays install-wide: it reads `v_true_retention`,
+  // a view with no workspace column, so scoping it is a schema change and not a predicate here.
+  const scope = writeScope(principal)
   const retention = getTrueRetention()
-  const today = getTodayReviewTallies()
-  const forecast = getDueForecast()
+  const today = getTodayReviewTallies({ scope })
+  const forecast = getDueForecast({ scope })
 
   return Response.json({
     trueRetention: retention,

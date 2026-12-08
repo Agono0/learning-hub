@@ -196,6 +196,87 @@ export function schemaIndexSql(): string[] {
   return schemaTables().flatMap(createIndexSql)
 }
 
+/** Anything with prepare().all() - the read half of the RawSqliteHandle surface. */
+interface QueryOnly {
+  prepare(sql: string): { all(): unknown[] }
+}
+
+/**
+ * The DDL a migrated database holds that `schema.ts` cannot express: the views, the triggers and
+ * the FTS5 virtual table declarations. They are written by the migrations and by `ensureViews`, not
+ * by the drizzle schema, so nothing rendered from `schema.ts` can see them, and `drizzle-kit push`
+ * cannot create them - it cannot even read a database that has them ("Could not process view").
+ * Rendering them from a migrated database is what lets the snapshot carry them, so a migration that
+ * adds a guard trigger or a view shows up as a fixture diff in the pull request that adds it.
+ *
+ * The shadow tables FTS5 generates (`*_data`, `*_idx`, `*_content`, `*_docsize`, `*_config`) are not
+ * listed separately: they follow from the virtual table declaration and are not written by hand.
+ */
+export interface UnmodelledDdl {
+  views: string[]
+  triggers: string[]
+  virtualTables: string[]
+}
+
+export function unmodelledSchemaSql(raw: QueryOnly): UnmodelledDdl {
+  const rows = raw
+    .prepare(
+      `SELECT type, sql FROM sqlite_master
+        WHERE sql IS NOT NULL
+          AND (type IN ('view', 'trigger') OR (type = 'table' AND sql LIKE 'CREATE VIRTUAL TABLE%'))
+        ORDER BY type, name`,
+    )
+    .all() as { type: string; sql: string }[]
+  const out: UnmodelledDdl = { views: [], triggers: [], virtualTables: [] }
+  for (const row of rows) {
+    if (row.type === 'view') out.views.push(normalizeDdl(row.sql))
+    else if (row.type === 'trigger') out.triggers.push(normalizeDdl(row.sql))
+    else out.virtualTables.push(normalizeDdl(row.sql))
+  }
+  return out
+}
+
+/** One statement, one line: whitespace collapsed, a trailing semicolon dropped. SQLite stores the
+ * DDL text it was handed, so without this a reflowed migration body would read as a change. */
+function normalizeDdl(sql: string): string {
+  return sql.replace(/\s+/g, ' ').replace(/;\s*$/, '').trim()
+}
+
+/** The whole snapshot: what `schema.ts` renders, then what only a migrated database has. */
+export function renderSchemaDdlSnapshot(raw: QueryOnly): {
+  body: string
+  counts: {
+    tables: number
+    indexes: number
+    views: number
+    triggers: number
+    virtualTables: number
+  }
+} {
+  const tables = schemaTableSql()
+  const indexes = schemaIndexSql()
+  const unmodelled = unmodelledSchemaSql(raw)
+  const counts = {
+    tables: tables.length,
+    indexes: indexes.length,
+    views: unmodelled.views.length,
+    triggers: unmodelled.triggers.length,
+    virtualTables: unmodelled.virtualTables.length,
+  }
+  const body = [
+    `-- schema-ddl snapshot: ${counts.tables} CREATE TABLE, ${counts.indexes} CREATE INDEX, ` +
+      `${counts.views} CREATE VIEW, ${counts.triggers} CREATE TRIGGER, ` +
+      `${counts.virtualTables} CREATE VIRTUAL TABLE`,
+    ...tables.map((sql) => sql + ';'),
+    ...indexes.map((sql) => sql + ';'),
+    ...unmodelled.views.map((sql) => sql + ';'),
+    ...unmodelled.triggers.map((sql) => sql + ';'),
+    ...unmodelled.virtualTables.map((sql) => sql + ';'),
+    '',
+  ].join('\n')
+  return { body, counts }
+}
+
 /** Create any missing table (idempotent). Returns statements executed. */
 export function ensureSchemaTables(raw: ExecOnly): number {
   const statements = schemaTableSql()

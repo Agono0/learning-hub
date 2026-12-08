@@ -82,7 +82,7 @@ async function cases(): Promise<[string, () => Promise<Response>][]> {
       () => exportContext.GET(asKey('/api/admin/export-context', 'GET')),
     ],
     [
-      'PATCH /api/admin/flags (settings.workspace)',
+      'PATCH /api/admin/flags (settings.write)',
       () =>
         flags.PATCH(
           asKey('/api/admin/flags', 'PATCH', { workspaceId, name: 'any.flag', rolloutPercent: 10 }),

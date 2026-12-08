@@ -33,6 +33,8 @@ export const POST = withRoute(async (req: Request) => {
   requireKeyHolds(principal, 'automation.write')
   const body = await readJson(req, postSchema)
   requireSeat(principal, body.workspaceId)
+  // Optional claim: the schema lets `actorId` be absent, and the route acts as the verified
+  // principal when it is, so an absent claim is not a mismatch here.
   assertClaim(principal, body.actorId)
   const actorId = principal.actorId
   const rule = l7Guard(() =>

@@ -9,6 +9,10 @@
  * POST /api/exam-packs - download a pack: assemble a paper for the profile
  *      and seal it, answer key included, for the offline run. A profile that
  *      disallows offline runs refuses with the named reason (ARE-089 rule 4).
+ *
+ * Both ask `study.state`, which no scope grants on purpose
+ * (packages/core/src/publicapi/scopes.ts:75-78): a pack carries the answer key, so no
+ * API key reaches these rows at all.
  */
 import { z } from 'zod'
 import * as examPacksRepo from '@learning-hub/db/repos/exam-packs'
@@ -16,7 +20,8 @@ import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { buildPaper } from '@learning-hub/core/exam-profiles'
 import { offlineRefusalReason, packExpiresAtMs } from '@learning-hub/core/exam-packs'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { examRequest } from '../exam-profiles/_shared'
+import { requirePrincipal } from '@/lib/auth'
+import { examWorkspace } from '../exam-profiles/_shared'
 
 const downloadPackSchema = z.object({
   profileId: z.number().int().positive(),
@@ -29,7 +34,7 @@ const downloadPackSchema = z.object({
 
 /** GET /api/exam-packs. */
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requirePrincipal(req, { capability: 'study.state' }))
   const swept = examPacksRepo.sweepExpiredExamPacks({ workspaceId })
   if (swept.length > 0) {
     // A log line, not a prompt (ARE-088 rule 2).
@@ -46,7 +51,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/exam-packs { profileId, deckIds, seed?, smallPool?, deviceNowMs? }. */
 export const POST = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requirePrincipal(req, { capability: 'study.state' }))
   const body = await readJson(req, downloadPackSchema)
   const profile = examProfilesRepo.getExamProfile(body.profileId, { workspaceId })
   if (!profile) return Response.json({ error: 'Exam profile not found' }, { status: 404 })
@@ -64,7 +69,7 @@ export const POST = withRoute(async (req: Request) => {
   }
   const nowMs = Date.now()
   const seed = body.seed ?? Math.floor(Math.random() * 2_147_483_647)
-  const pool = examProfilesRepo.examPoolForDecks(body.deckIds)
+  const pool = examProfilesRepo.examPoolForDecks(body.deckIds, { workspaceId })
   try {
     const paper = buildPaper(profile.config, pool, {
       seed,

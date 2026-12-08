@@ -20,7 +20,7 @@ export const POST = withRoute(async (req: Request) => {
   // A session is what this route acts on, and a key has none: no catalog capability stands for
   // session management, so the gate is the credential itself, the same refusal audit retention uses.
   if (principal.via === 'api_key')
-    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+    throw new ApiError(403, 'Not allowed', undefined, 'session_required')
   const body = await readJson(req, bodySchema)
   // The idle clock belongs to the session's own actor: a caller cannot keep somebody else's
   // session alive by touching its id.

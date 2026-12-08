@@ -27,7 +27,8 @@ import { getAssignment } from '@learning-hub/db/repos/assignments'
 import { courseOfSubmission } from '@learning-hub/db/repos/submissions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { classroomCaller, classroomStaff } from '@/server/classroom'
+import { classroomStaff } from '@/server/classroom'
+import { courseActor } from '@/server/curriculum-identity'
 
 const id = z.number().int().positive()
 const band = z.object({ from: z.number(), to: z.number(), label: z.string().trim().min(1).max(80) })
@@ -88,7 +89,7 @@ const missing = () => Response.json({ ok: false, error: 'not_found' }, { status:
 
 export const GET = withRoute(async (req: Request) => {
   // Identity first, before any parameter is read, so an anonymous caller is refused for who it is.
-  await classroomCaller(req)
+  await courseActor(req, 'content.read')
   const url = new URL(req.url)
   const course = url.searchParams.get('courseId')
   const submission = url.searchParams.get('submissionId')
@@ -154,7 +155,11 @@ export const POST = withRoute(async (req: Request) => {
   )
   // The actor is the verified account. A body that names someone else is refused rather than
   // rewritten, which is what `readCourseJson` did for this route.
-  if (body.actorId !== undefined && body.actorId !== actor.actorId) {
+  // The `rubric` action carries no actor field at all, so the claim is read only where the schema
+  // has one: `body.actorId` on the union was a type error, and one that made the whole route fail to
+  // typecheck rather than a check that never fired.
+  const namedActor = 'actorId' in body ? body.actorId : undefined
+  if (namedActor !== undefined && namedActor !== actor.actorId) {
     throw new ApiError(403, 'not your account', undefined, 'actor_mismatch')
   }
   const actorId = actor.actorId

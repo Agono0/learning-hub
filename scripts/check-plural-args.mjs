@@ -4,10 +4,15 @@
  * `check:plural` guards the message: a count that never selects on it. `check:i18n` guards the
  * blocks that exist. Neither can see the call site, and the failure there is not a wrong word, it
  * is a dead page. The Arabic message for `l7.ov.notice.failing` is a `{n, plural, ...}`, the call
- * passed `String(n.failures)`, `packages/core/src/i18n/plural.ts` throws "needs a finite number,
- * got the string", the throw happens during render, and the route is replaced by the error
- * boundary. That one call site failed 8 Arabic automations shots and 4 focus shots in run
- * 47542182401 while every request returned 2xx, so no loading gate could have found it.
+ * passed `String(n.failures)`, and `packages/core/src/i18n/plural.ts` threw "needs a finite number,
+ * got the string" during render, so the route was replaced by the error boundary. That one call
+ * site failed 8 Arabic automations shots and 4 focus shots in run 47542182401 while every request
+ * returned 2xx, so no loading gate could have found it.
+ *
+ * It does not throw any more. #5891 made `plural.ts:297-303` write nothing for a non-finite
+ * number, and an undefined selector falls to the `other` category, so a bad call site now renders
+ * a sentence with the figure missing and, in Arabic, the wrong category where zero or few was
+ * right. Quieter, and still wrong: the rule and its findings are unchanged.
  *
  * One rule, in scripts/plural-args-rules.mjs:
  *
@@ -117,7 +122,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   })
   if (fresh.length > 0) {
     console.error(
-      `\n${fresh.length} plural argument(s) cannot select a category: hand the block a number, or make a member access finite at the call site (\`total: p.total ?? 0\`). A plural message throws on those at render.`,
+      `\n${fresh.length} plural argument(s) cannot select a category: hand the block a number, or make a member access finite at the call site (\`total: p.total ?? 0\`). A plural message renders those as the \`other\` category with the figure missing.`,
     )
   }
   if (fresh.length > 0 || stale.length > 0 || slackFound) process.exit(1)

@@ -19,6 +19,7 @@ import { nextFreshStart, streakBrokeWithinDays } from '@learning-hub/core/freshS
 import { apiGet } from '@/lib/transport'
 import { BentoGrid, Button, Callout, IconButton, PageHeader, Skeleton } from '@/ui'
 import { TodayHeroTile, TodayStatTiles } from '@/components/dashboard/TodayHero'
+import { QuickReviewWidget } from '@/components/QuickReviewWidget'
 import { DEFAULT_ORDER, useDashboardWidgets } from '@/components/dashboard/widgets'
 import { DashboardGrid, useBreakpoint } from '@/components/dashboard/layout/DashboardGrid'
 import { DashboardCustomizer } from '@/components/dashboard/layout/DashboardCustomizer'
@@ -32,7 +33,6 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { ErrorBoundary } from '@/ui'
 import { InstallAffordance } from '@/ui/InstallAffordance'
 import { classifyRequestError } from '@/lib/use-api-error'
-import { QuickReviewWidget } from '@/components/QuickReviewWidget'
 import { ProfileTunedBanner } from '@/components/dashboard/ProfileTunedBanner'
 import { FirstRunChecklist } from '@/components/FirstRunChecklist'
 import { NextUpCard } from '@/components/dashboard/NextUpCard'
@@ -332,7 +332,7 @@ export default function DashboardPage() {
           subtitle={tr('dashboard.header.subtitle', {
             date: dateLabel,
             level,
-            xp: d.xpToday,
+            xp: d.xpToday ?? 0,
           })}
         />
         {/* The page controls sit on their own row under the title: at phone width the title and
@@ -392,10 +392,12 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* The hero, the stat tiles and the quick-review strip are part of the box grid's own
-          composition, not the page's: the other systems answer "what do I do now" with their own
-          blocks, and rendering this above them repeated the same facts twice on one screen. */}
-      {system.kind === 'grid' && (
+      {/* First-run fallback (#2242): the hero and the quick-review strip are registry placements
+          now, but a placement lives in a saved document and a learner who has never customised has
+          none - and the shipped `rows` composition never carried the hero, so without this the two
+          surfaces disappear for exactly the people who have not opened the customizer. Once a
+          document exists the placements render them and this is false, so nothing renders twice. */}
+      {system.kind === 'grid' && !layout.doc && (
         <Entrance step={ENTRANCE_SLOT.quickReview}>
           <BentoGrid>
             <TodayHeroTile data={d} />

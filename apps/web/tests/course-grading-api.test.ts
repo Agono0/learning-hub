@@ -152,6 +152,34 @@ describe('a corrected grade', () => {
     expect(view.changes[0]).toMatchObject({ previousTotal: 16, newTotal: 18 })
     expect(view.request.state).toBe('open')
   })
+
+  it('records the signed-in caller when the body names no actor, and refuses a body that names another', async () => {
+    // The role is derived and the actor is filled from the session, so a body carrying neither is the
+    // ordinary shape and must still record who did it.
+    const bare = await R.POST(
+      req({ action: 'regrade', submissionId, newTotal: 19, reason: 'body names no actor' }),
+    )
+    expect(bare.status).toBe(200)
+    const named = await R.POST(
+      req({
+        action: 'regrade',
+        submissionId,
+        newTotal: 20,
+        reason: 'someone else',
+        actorId: 'usr_not_me',
+      }),
+    )
+    expect(named.status).toBe(403)
+    const view = (await (
+      await R.GET(new Request(`http://x/api?submissionId=${submissionId}`))
+    ).json()) as { changes: { reason: string; actorId: string }[] }
+    expect(
+      view.changes.some(
+        (change) => change.reason === 'body names no actor' && change.actorId === OWNER,
+      ),
+    ).toBe(true)
+    expect(view.changes.some((change) => change.actorId === 'usr_not_me')).toBe(false)
+  })
 })
 
 describe('the export', () => {

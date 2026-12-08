@@ -7,6 +7,7 @@ import { MAX_REVIEW_NOTE, MAX_REVIEWERS } from '@learning-hub/core/pages/review'
 import { MotionSurface } from '@/motion'
 import { pagesRequest } from '@/lib/pages-api'
 import { HubApiError } from '@/lib/transport'
+import { PageReviewRequests } from './PageReviewRequests'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
 
@@ -456,6 +457,7 @@ export function PageWorkflow({
           </button>
         )}
       </div>
+      <PageReviewRequests workspaceId={workspaceId} pageId={pageId} readOnly={readOnly} t={t} />
       {message ? (
         <p role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">
           {message}

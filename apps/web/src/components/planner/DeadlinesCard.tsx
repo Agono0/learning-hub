@@ -148,7 +148,7 @@ export function DeadlinesCard() {
                   </span>
                   {s && <span className="text-xs text-secondary">{t(`pln.deadlines.${s}`)}</span>}
                   {check.data?.bindingId === d.id && (
-                    <span className="text-xs text-indigo-500">{t('pln.deadlines.binding')}</span>
+                    <span className="text-xs text-indigo-400">{t('pln.deadlines.binding')}</span>
                   )}
                   <Button
                     variant="ghost"

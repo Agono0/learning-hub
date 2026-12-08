@@ -20,7 +20,8 @@ import {
 } from '@learning-hub/db/repos/gradebook'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { classroomCaller, classroomStaff, readCourseId } from '@/server/classroom'
+import { classroomStaff, readCourseId } from '@/server/classroom'
+import { courseActor } from '@/server/curriculum-identity'
 
 const id = z.number().int().positive()
 const category = z.object({
@@ -70,7 +71,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  await classroomCaller(req)
+  await courseActor(req, 'content.read')
   const courseId = readCourseId(req)
   await classroomStaff(req, courseId, 'grade')
   return Response.json({ ok: true, ...gradebookOf(courseId) })

@@ -33,7 +33,6 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { courseActor } from '@/server/curriculum-identity'
-import { requirePrincipal } from '@/lib/auth'
 
 /** This app is single-user: the learner is the local account. */
 const id = z.number().int().positive()
@@ -71,7 +70,7 @@ export const GET = withRoute(async (req: Request) => {
   // - so the hand-in that POST accepts below could not be reached from the page at all (#4922).
   // The rows stay the caller's own: every read here is keyed by the verified actor, and a receipt
   // answers only for the work that actor handed in (`receiptReadableBy` below).
-  requirePrincipal(req, { capability: 'content.read', allowMember: true })
+  // The gate is `courseActor`, not a copy of it written here: one composition, one name (#2848).
   const LEARNER = (await courseActor(req, 'content.read')).actorId
   const url = new URL(req.url)
   const reference = url.searchParams.get('reference')

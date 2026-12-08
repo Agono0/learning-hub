@@ -38,6 +38,7 @@
 import type { Principal } from '@learning-hub/core/auth/index'
 import type { CapabilityId } from '@learning-hub/core/workspace/capabilities'
 import { ApiError } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOnly } from '../api-keys/_session'
 
 /**
@@ -52,11 +53,17 @@ export function requireOwnerPrincipal(
   req: Request,
   opts: { capability?: CapabilityId; workspaceId?: string; allowMember?: boolean } = {},
 ): Principal {
+  // Identity first, then authorization. Passing the capability into the session door answered a key
+  // with `capability_missing`, which named the capability this route wants to a caller that is not a
+  // session at all. A key is refused as a key before anything about the route's requirements is
+  // said; the capability is checked on the principal that survives that door.
+  const { capability, ...sessionOpts } = opts
   const principal = requireSessionOnly(req, {
-    ...opts,
+    ...sessionOpts,
     message:
       "The nearby routes move this install's content between devices. Use the owner's signed-in session.",
   })
+  if (capability) requirePrincipal(req, { ...sessionOpts, capability })
   if (!principal.isOwner) {
     throw new ApiError(
       403,

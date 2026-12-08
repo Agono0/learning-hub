@@ -1188,8 +1188,15 @@ export function setWorkspaceSetting(
  * The rows are read in this file rather than through `workspace-rules.ts`, which imports this file.
  * SUS-002 rule 5 keeps the authority reference out of the message: the operator's view carries it,
  * the owner's does not.
+ *
+ * One of the two states that block a delete cannot happen in this tree yet: nothing writes a hold
+ * row, so the hold half of `canStartDeletion` is unreachable in production and the suspension half
+ * is the only one that can fire. `LEGAL_HOLD_HAS_WRITER` in `core/workspace/suspension` is where
+ * that fact is written down; the guards keep the hold arm because a row seeded by a test must still
+ * be refused with the state it is in.
+ *
+ * The two rows are read in one place so every refusal that needs them asks the same question.
  */
-/** The two rows SUS-001 rule 7 and SUS-002 ask about, read in one place for every refusal that needs them. */
 function readSuspensionState(
   tx: LearningHubDB,
   workspaceId: string,

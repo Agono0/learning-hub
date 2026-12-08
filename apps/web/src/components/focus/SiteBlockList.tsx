@@ -21,6 +21,7 @@ import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 interface BlockRow {
   id: number
@@ -105,7 +106,7 @@ export function SiteBlockList() {
   const atLimit = entries.length >= BLOCKLIST_LIMITS.maxEntries
 
   return (
-    <section className="panel space-y-3 text-xs" aria-labelledby="site-block-title">
+    <GlassPanel as="section" radius={18} className="space-y-3 text-xs p-4" aria-labelledby="site-block-title">
       <header className="flex items-center gap-2">
         <Ban className="h-4 w-4 text-rose-400" aria-hidden="true" />
         <h2 id="site-block-title" className="font-semibold text-strong">
@@ -180,7 +181,7 @@ export function SiteBlockList() {
           <p className="text-tertiary">{t('focus.block.empty.body')}</p>
         </div>
       ) : (
-        <ul className="divide-y divide-white/5">
+        <ul className="divide-y divide-neutral-200 dark:divide-white/5">
           {entries.map((row) => {
             const count = hits.get(row.pattern) ?? 0
             return (
@@ -231,7 +232,7 @@ export function SiteBlockList() {
         }}
         onCancel={() => setPendingRemoval(null)}
       />
-    </section>
+    </GlassPanel>
   )
 }
 

@@ -15,6 +15,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { CAPABILITIES, isCapabilityId } from '@learning-hub/core/workspace/capabilities'
+import { rowBounds } from '../../../scripts/gen-key-route-policy.mjs'
 import policy from '@/lib/key-route-policy.json'
 
 const table = policy as unknown as {
@@ -26,8 +27,10 @@ const table = policy as unknown as {
 function namedCapabilities(): Set<string> {
   const named = new Set<string>()
   for (const methods of Object.values(table.routes)) {
-    for (const verdict of Object.values(methods)) {
-      if (verdict.startsWith('capability:')) named.add(verdict.slice('capability:'.length))
+    for (const row of Object.values(methods)) {
+      for (const verdict of rowBounds(row)) {
+        if (verdict.startsWith('capability:')) named.add(verdict.slice('capability:'.length))
+      }
     }
   }
   for (const bound of Object.values(table.bounds)) {

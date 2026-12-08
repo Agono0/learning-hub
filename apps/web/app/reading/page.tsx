@@ -14,6 +14,7 @@ import React from 'react'
  */
 import Link from 'next/link'
 import { formatAppNumber } from '@/lib/format'
+import { localizedRecovery } from '@/lib/localized-failure'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -308,7 +309,13 @@ export default function ReadingPage() {
   // GSAP reveal ref for the reading-queue sidebar (see the aside below).
   const queueRevealRef = useGsapReveal<HTMLElement>()
 
-  const { data: detail } = useQuery<{
+  const {
+    data: detail,
+    isPending: detailPending,
+    isError: detailFailed,
+    error: detailError,
+    refetch: refetchDetail,
+  } = useQuery<{
     source: Source
     highlights: Highlight[]
     fragment: Fragment
@@ -438,7 +445,7 @@ export default function ReadingPage() {
     onError: (e) =>
       setFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : tIdle('l6rs.fb.cardFailed'),
+        text: `${tIdle('l6rs.fb.cardFailed')} ${localizedRecovery(e, tIdle)}`,
       }),
   })
 
@@ -489,7 +496,7 @@ export default function ReadingPage() {
     onError: (e) =>
       setFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : tIdle('l6rs.fb.uploadFailed'),
+        text: `${tIdle('l6rs.fb.uploadFailed')} ${localizedRecovery(e, tIdle)}`,
       }),
   })
 
@@ -544,7 +551,7 @@ export default function ReadingPage() {
     onError: (e) =>
       setFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : tIdle('l6rs.fb.importFailed'),
+        text: `${tIdle('l6rs.fb.importFailed')} ${localizedRecovery(e, tIdle)}`,
       }),
   })
 
@@ -592,7 +599,7 @@ export default function ReadingPage() {
     onError: (e) =>
       setFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : tIdle('l6rs.fb.extractFailed'),
+        text: `${tIdle('l6rs.fb.extractFailed')} ${localizedRecovery(e, tIdle)}`,
       }),
   })
 
@@ -653,7 +660,7 @@ export default function ReadingPage() {
     onError: (e) =>
       setFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : tIdle('l6rs.fb.cardsFailed'),
+        text: `${tIdle('l6rs.fb.cardsFailed')} ${localizedRecovery(e, tIdle)}`,
       }),
   })
 
@@ -697,7 +704,7 @@ export default function ReadingPage() {
         setGhostResult(null)
       } else {
         setGhostLimit(null)
-        setGhostResult(`⚠ ${e.message}`)
+        setGhostResult(`⚠ ${tIdle('l6rs.ghost.failed')} ${localizedRecovery(e, tIdle)}`)
       }
     },
   })
@@ -843,7 +850,7 @@ export default function ReadingPage() {
           <button
             type="button"
             aria-label={tIdle('l6.rpage.dismiss')}
-            className="rounded-lg p-1.5 opacity-70 hover:opacity-100 [@media(pointer:coarse)]:min-h-11"
+            className="rounded-lg p-1.5 opacity-70 hover:opacity-100 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             onClick={() => setFeedback(null)}
           >
             <X className="h-3.5 w-3.5" aria-hidden />
@@ -1216,7 +1223,7 @@ export default function ReadingPage() {
                                 <button
                                   type="button"
                                   aria-label={tIdle('l6.rpage.deleteQuestion')}
-                                  className="rounded-lg p-2 text-tertiary hover:text-danger-text [@media(pointer:coarse)]:min-h-11"
+                                  className="rounded-lg p-2 text-tertiary hover:text-danger-text [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                                   onClick={() => {
                                     const next = questions.filter((x) => x.id !== q.id)
                                     setQuestions(next)
@@ -1439,8 +1446,16 @@ export default function ReadingPage() {
                       </p>
                     </div>
 
+                    {exposureQuery.isError && !exposureQuery.data && (
+                      <LocalizedLoadFailure
+                        error={exposureQuery.error}
+                        what={tIdle('failure.what.exposure')}
+                        onRetry={() => void exposureQuery.refetch()}
+                      />
+                    )}
+
                     {exposureQuery.data?.coverageAnalysis && (
-                      <div className="rounded-xl border border-(--glass-border) bg-white p-4 space-y-2 dark:bg-(--hub-panel)">
+                      <div className="rounded-xl border border-(--glass-border) bg-(--glass-bg) p-4 space-y-2">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-semibold text-body">
                             {tIdle('l6.rpage.lexicalCoverage')}
@@ -1476,80 +1491,82 @@ export default function ReadingPage() {
                       </div>
                     )}
 
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between text-xs font-semibold text-secondary">
-                        <span>
-                          {tIdle('l6.rpage.wordsYouKeepMeeting', {
-                            count: exposureQuery.data?.words?.length ?? 0,
-                          })}
-                        </span>
-                        <span className="text-xs text-tertiary">
-                          {tIdle('l6.rpage.threshold', {
-                            encounters: PROMOTION_MIN_ENCOUNTERS,
-                            days: PROMOTION_MIN_DAYS,
-                          })}
-                        </span>
-                      </div>
-
-                      {(exposureQuery.data?.words ?? []).length === 0 ? (
-                        <p className="py-6 text-center text-xs text-tertiary">
-                          {tIdle('l6.rpage.noEncounters')}
-                        </p>
-                      ) : (
-                        <div className="divide-y divide-neutral-200 rounded-xl border border-(--glass-border) bg-neutral-50 dark:divide-(--hub-border) dark:bg-(--hub-sunken)">
-                          {(exposureQuery.data?.words ?? []).map((word) => (
-                            <div
-                              key={word.normalized}
-                              className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
-                            >
-                              <div>
-                                <div className="flex items-center gap-2">
-                                  <span className="text-sm font-semibold text-body">
-                                    {word.normalized}
-                                  </span>
-                                  {word.eligibleForPromotion ? (
-                                    <span className="rounded bg-amber-500/20 text-status-warning-text border border-amber-500/40 px-1.5 py-0.5 text-xs font-medium">
-                                      {tIdle('l6rs.ledger.readyForSrs', {
-                                        count: word.encounterCount,
-                                        days: word.distinctDays,
-                                      })}
-                                    </span>
-                                  ) : (
-                                    <span className="text-xs text-tertiary">
-                                      {tIdle('l6rs.ledger.encounters', {
-                                        count: word.encounterCount,
-                                        days: word.distinctDays,
-                                      })}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-
-                              {word.isAlreadyCard ? (
-                                <span className="text-xs text-status-success-text">
-                                  {tIdle('l6.rpage.alreadyCard')}
-                                </span>
-                              ) : (
-                                <Button
-                                  variant="ghost"
-                                  disabled={promoteWord.isPending}
-                                  onClick={() =>
-                                    promoteWord.mutate({
-                                      token: word.normalized,
-                                      snippet: `Encountered ${word.encounterCount} times across reading.`,
-                                    })
-                                  }
-                                  className="text-xs flex items-center gap-1 border border-(--glass-border) hover:border-indigo-500/60"
-                                >
-                                  <Plus className="h-3.5 w-3.5 text-indigo-400" />
-                                  {tIdle('l6.rpage.turnIntoCard')}
-                                </Button>
-                              )}
-                            </div>
-                          ))}
+                    {exposureQuery.data && (
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between text-xs font-semibold text-secondary">
+                          <span>
+                            {tIdle('l6.rpage.wordsYouKeepMeeting', {
+                              count: exposureQuery.data?.words?.length ?? 0,
+                            })}
+                          </span>
+                          <span className="text-xs text-tertiary">
+                            {tIdle('l6.rpage.threshold', {
+                              encounters: PROMOTION_MIN_ENCOUNTERS,
+                              days: PROMOTION_MIN_DAYS,
+                            })}
+                          </span>
                         </div>
-                      )}
-                    </div>
+
+                        {(exposureQuery.data?.words ?? []).length === 0 ? (
+                          <p className="py-6 text-center text-xs text-tertiary">
+                            {tIdle('l6.rpage.noEncounters')}
+                          </p>
+                        ) : (
+                          <div className="divide-y divide-neutral-200 rounded-xl border border-(--glass-border) bg-neutral-50 dark:divide-(--hub-border) dark:bg-(--hub-sunken)">
+                            {(exposureQuery.data?.words ?? []).map((word) => (
+                              <div
+                                key={word.normalized}
+                                className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
+                              >
+                                <div>
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-sm font-semibold text-body">
+                                      {word.normalized}
+                                    </span>
+                                    {word.eligibleForPromotion ? (
+                                      <span className="rounded bg-amber-500/20 text-status-warning-text border border-amber-500/40 px-1.5 py-0.5 text-xs font-medium">
+                                        {tIdle('l6rs.ledger.readyForSrs', {
+                                          count: word.encounterCount,
+                                          days: word.distinctDays,
+                                        })}
+                                      </span>
+                                    ) : (
+                                      <span className="text-xs text-tertiary">
+                                        {tIdle('l6rs.ledger.encounters', {
+                                          count: word.encounterCount,
+                                          days: word.distinctDays,
+                                        })}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {word.isAlreadyCard ? (
+                                  <span className="text-xs text-status-success-text">
+                                    {tIdle('l6.rpage.alreadyCard')}
+                                  </span>
+                                ) : (
+                                  <Button
+                                    variant="ghost"
+                                    disabled={promoteWord.isPending}
+                                    onClick={() =>
+                                      promoteWord.mutate({
+                                        token: word.normalized,
+                                        snippet: `Encountered ${word.encounterCount} times across reading.`,
+                                      })
+                                    }
+                                    className="text-xs flex items-center gap-1 border border-(--glass-border) hover:border-indigo-500/60"
+                                  >
+                                    <Plus className="h-3.5 w-3.5 text-indigo-400" />
+                                    {tIdle('l6.rpage.turnIntoCard')}
+                                  </Button>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -1647,6 +1664,16 @@ export default function ReadingPage() {
                   )}
                 </div>
               </>
+            ) : activeId !== null && detailPending ? (
+              <div className="panel h-24" aria-hidden />
+            ) : activeId !== null && detailFailed ? (
+              /* A source is picked and its read failed. The else below used to catch this case and
+                 tell the reader to pick a source, which is the one thing they had already done. */
+              <LocalizedLoadFailure
+                error={detailError}
+                what={tIdle('failure.what.readingSource')}
+                onRetry={() => void refetchDetail()}
+              />
             ) : (
               <div className="panel text-sm text-tertiary">
                 {tIdle('l6x.page.pickPrefix')} <strong>{tIdle('l6x.page.addSource')}</strong>{' '}

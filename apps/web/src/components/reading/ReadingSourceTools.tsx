@@ -72,7 +72,7 @@ const bytes = (value: string): number =>
   typeof TextEncoder === 'undefined' ? value.length : new TextEncoder().encode(value).length
 
 /** The sizes the map shows, from what this item actually holds. */
-export function sizesFor(
+function sizesFor(
   source: SourceForTools,
   highlights: readonly HighlightForTools[],
 ): Partial<Record<DataCategory, number>> {
@@ -92,7 +92,7 @@ export function sizesFor(
 }
 
 /** The cleanup rows for this item, with anchoring decided by whether the quote is still in the text. */
-export function cleanupRowsFor(
+function cleanupRowsFor(
   source: SourceForTools,
   highlights: readonly HighlightForTools[],
 ): CleanupAnnotation[] {

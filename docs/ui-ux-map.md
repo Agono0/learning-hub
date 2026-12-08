@@ -16,11 +16,12 @@
   model (`src/components/nav.ts`), a design spec (`DESIGN.md`), a token system with 6 palettes +
   dark/light/e-ink modes, honest empty states, a 3-step first-run wizard, and **zero raw-fetch
   violations** in UI code (only react-query `refetch()` matches).
-- **But light mode is systemically broken.** The neutral ramp (`--n-50…--n-950`) is
-  mode-independent while every muted-text convention (`text-neutral-500/400`,
-  `text-indigo-300`, `text-emerald-400`…) was designed against dark surfaces. In light mode
-  `text-neutral-500` = `#b9c3bd` on `#f8f9f9` ≈ **1.7:1** contrast (WCAG requires 4.5:1).
-  ~330 additional unconditioned `text-{indigo,red,emerald,amber}-{300,400}` utilities fail too.
+- **Light mode was systemically broken and no longer is.** The neutral ramp (`--n-50…--n-950`) was
+  mode-independent while every muted-text convention (`text-neutral-500/400`, `text-indigo-300`,
+  `text-emerald-400`…) was designed against dark surfaces, so `text-neutral-500` measured ≈**1.7:1**
+  on light. That is fixed at the token layer, not per file: see the correction note below the
+  light-mode table. The claim not to reuse is "the ramp is mode-independent": surfaces are, text is
+  not.
 - **A second, foreign design language is embedded in the app.** 490 class usages of shadcn-style
   tokens that don't exist here (`bg-card/40`, `text-primary`, `text-foreground`,
   `text-muted-foreground`, `border-border/60`) across ~15 AI-generated "Studio" files — they
@@ -202,8 +203,10 @@ not from the kit.
 - Spacing/radii: Tailwind defaults; `rounded-lg/xl/2xl` dominate; `.panel` = `rounded-xl p-4`
   (`:181-183`) — DESIGN.md §6 specifies `p-4 sm:p-6`, never implemented.
 
-**The light-mode defect (P0, systemic).** The ramp is mode-independent (lightest→darkest), but
-muted-text conventions assume dark surfaces:
+**The light-mode defect (P0, systemic) - as measured when this page was written. The table below is
+historical; the note after it is the current state.**
+
+The ramp was mode-independent (lightest→darkest), and muted-text conventions assumed dark surfaces:
 
 | Token (calm palette)                    | As used                                                 | Light bg        | Ratio              | Verdict                       |
 | --------------------------------------- | ------------------------------------------------------- | --------------- | ------------------ | ----------------------------- |
@@ -213,8 +216,21 @@ muted-text conventions assume dark surfaces:
 | `text-emerald-400/amber-400/red-400`    | **217 unconditional uses**                              | white           | 1.92 / 1.67 / 2.77 | fail                          |
 | `text-neutral-900` body                 | body text                                               | `#f8f9f9`       | 17.5               | pass                          |
 | `text-neutral-600` (`.btn-ghost`)       | ghost buttons                                           | white           | 8.95               | pass                          |
-| white on `--ac-strong` (`#56735f`)      | `.btn`                                                  | —               | 5.23               | pass                          |
-| `text-indigo-600` accent text           | links, selected states                                  | `#f8f9f9`       | 4.96               | pass                          |
+
+**Corrected 2026-12-07.** This page described the neutral ramp as mode-independent with muted text
+chosen against dark surfaces, and quoted `text-neutral-500` at 1.72:1 on light. That was true when it
+was written and is not true now: the ramp's fill steps map to AA inks (`--n-400-ink`, `--n-500-ink`,
+`--n-600-ink`) and the muted text tokens are mode-scoped, so surfaces stay mode-independent and text
+does not. Measured on 2026-12-07 against the real `globals.css`, light mode: `text-neutral-500` 8.97:1
+on white and 8.45:1 on `--n-50`, `text-neutral-400` the same, `text-secondary` 14.5/13.67,
+`text-tertiary` 11.54/10.87, `text-faint` 13.03/12.28. Locked by
+`apps/web/tests/design-token-contrast.test.ts` (107 tests, every palette, both modes). Those numbers
+were taken by painting each pair into a 1x1 canvas and reading the pixels, because the computed values
+come back as `oklab()` and parsing them as `rgb()` yields nothing; the method is in
+`docs/accessibility.md` §3. Do not reuse the mode-independent sentence: it is the one claim here that
+would justify not checking dark mode.
+| white on `--ac-strong` (`#56735f`) | `.btn` | — | 5.23 | pass |
+| `text-indigo-600` accent text | links, selected states | `#f8f9f9` | 4.96 | pass |
 
 In dark mode everything passes (6.8–11.3). Since default = dark, the bug hides; anyone picking
 Light (or `system` on a light OS) gets an app where every hint, subtitle, badge and status text
@@ -254,7 +270,8 @@ hand-typed (`transition-colors` 80×, `transition-all` 233×, durations 150/200/
 
 Severity: **P0** blocks understanding/task · **P1** friction · **P2** polish.
 
-1. **P0 — Light mode is unreadable for all muted text.** Ramp is mode-independent but
+1. **P0 — Light mode is unreadable for all muted text.** _Corrected 2026-12-07: no longer true; see
+   the note under the light-mode table. Kept as the record of what was found._ Ramp is mode-independent but
    `text-neutral-500/400`, `text-indigo-300`, `text-*-400` conventions assume dark surfaces.
    `--n-500 #b9c3bd` on `--n-50 #f8f9f9` = 1.72:1 (needs 4.5). `globals.css:148-160`;
    `PageHeader.tsx:22`; `Feedback.tsx:20`; `Toast.tsx:119`; 112 unconditioned

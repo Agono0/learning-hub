@@ -287,9 +287,17 @@ export function TaskPlannerBoard() {
         className="mt-3 rounded-xl border border-dashed border-neutral-300 px-3 py-2 dark:border-(--hub-border)"
         aria-label={t('pln.board.unscheduled')}
       >
-        <p className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-          Unscheduled ({tray.length}) — drag onto a day
-        </p>
+        {tasksQ.isError ? (
+          <LocalizedLoadFailure
+            error={tasksQ.error}
+            what={t('failure.what.unscheduledTasks')}
+            onRetry={() => void tasksQ.refetch()}
+          />
+        ) : (
+          <p className="text-xs font-semibold uppercase tracking-wide text-tertiary">
+            Unscheduled ({tray.length}) — drag onto a day
+          </p>
+        )}
         <p aria-live="polite" className="mt-1 text-xs text-tertiary">
           {pickHint(t, tray.find((x) => x.id === draggingTaskId)?.title ?? null)}
         </p>

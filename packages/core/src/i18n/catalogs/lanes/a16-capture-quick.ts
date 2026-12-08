@@ -42,7 +42,7 @@ export const en: Record<string, string> = {
   'capture.voice.machineMade': 'Transcript made by machine. Check it before you rely on it.',
   'capture.speech.consentDownload':
     'Dictation on this device needs a one-time download: {model}, about {sizeMb} MB. Nothing is downloaded until you allow it.',
-  'capture.speech.downloading': 'Downloading the model: {percent}%.',
+  'capture.speech.downloading': 'Downloading the model: {percent}.',
   'capture.speech.engineBrowser': 'This browser\u2019s speech service',
   'capture.speech.engineNone': 'No speech engine in this browser',
   'capture.speech.engineNotReady': 'The on-device model did not load. Try again, or type instead.',

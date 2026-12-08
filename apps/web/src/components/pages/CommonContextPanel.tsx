@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
+import { formatMessage } from '@learning-hub/core/i18n/plural'
 
 const FALLBACK: Record<string, string> = {
   'graph.common.title': 'What two pages share',
@@ -22,7 +23,7 @@ const FALLBACK: Record<string, string> = {
   'graph.common.bridges.title': 'Pages that would bridge them',
   'graph.common.bridges.empty': 'No page would bridge them right now.',
   'graph.common.bridges.row':
-    '{title} links to {side} and already reaches {shared} pages of the other side.',
+    '{title} links to {side} and already reaches {shared, plural, one {# page} other {# pages}} of the other side.',
   'graph.common.bridges.accept': 'Add the missing link',
   'graph.common.bridges.accepted': 'Added the link from {title}.',
   'graph.common.bridges.failed': 'The link could not be added.',
@@ -32,11 +33,9 @@ const FALLBACK: Record<string, string> = {
 
 const t0: Translate = (key, params) => {
   const text = FALLBACK[key] ?? key
-  if (!params) return text
-  return Object.entries(params).reduce(
-    (acc, [name, value]) => acc.replace(`{${name}}`, String(value)),
-    text,
-  )
+  // The fallback copy carries the same plural blocks as the catalog, so it renders through the
+  // same formatter: a naive placeholder replace would print the block instead of choosing a form.
+  return params ? formatMessage(text, params, 'en') : text
 }
 
 export interface CommonNeighbourRow {

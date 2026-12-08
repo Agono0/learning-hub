@@ -1,5 +1,6 @@
 export const ar: Record<string, string> = {
   'c6.platform.runtime': 'بيئة تشغيل المنصة',
+  'c6.platform.runtime.refreshReport': 'تحديث التقرير',
   'c6.digest.title': 'الملخّص الأسبوعي',
   'c6.digest.subtitle': 'ما يقوله ملخّص هذا الأسبوع، ولمن يُرسل، وماذا حدث لملخّص الأسبوع الماضي.',
   'c6.digest.plan': 'خطة التشغيل',
@@ -119,4 +120,12 @@ export const ar: Record<string, string> = {
   'c6.direction.numberParse.value':
     'بيتحلّل لـ{value}، وبيتخزّن بصيغة معيارية مش بالصيغة اللي اتكتب بيها.',
   'c6.direction.numberParse.none': 'مش رقم: بيتحلّل لولا حاجة بدل ما يخمّن.',
+  'c6.platform.capabilities.text.aria': 'النص المراد فحصه',
+  'c6.platform.links.link.aria': 'الرابط المراد فحصه',
+  'c6.platform.capabilities.typedTime.aria': 'الوقت المكتوب',
+  'c6.platform.capabilities.markup.aria': 'الترميز المراد لصقه',
 }
+
+
+
+

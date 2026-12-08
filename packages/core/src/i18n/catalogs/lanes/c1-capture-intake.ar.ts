@@ -25,7 +25,7 @@ export const ar: Record<string, string> = {
   'capture.quick.failed': 'لم يُحفظ. نصك ما زال هنا.',
   'capture.quick.attach': 'إرفاق ملف',
   'capture.quick.attached': 'أُرفق {name}.',
-  'capture.quick.warn': 'استُهلك {percent}% من مسموح الالتقاط اليومي. الالتقاط ما زال يعمل.',
+  'capture.quick.warn': 'استُهلك {percent} من مسموح الالتقاط اليومي. الالتقاط ما زال يعمل.',
   'capture.quick.textOnly': 'المساحة منخفضة، لذلك يُحفظ النص وحده حتى تتوفر مساحة.',
   'capture.quick.lockHeading': 'الالتقاط من شاشة القفل',
   'capture.quick.lockHint': 'نص فقط، ولا يظهر شيء سبق التقاطه ما دام الجهاز مقفلًا.',
@@ -62,7 +62,7 @@ export const ar: Record<string, string> = {
   'capture.camera.textHint': 'صحّح ما أخطأ فيه التعرّف. النسخة الآلية محفوظة، فيمكن قياس الفرق.',
   'capture.camera.save': 'احفظ هذه الصفحات',
   'capture.camera.saved': 'حُفظت في صندوق الوارد.',
-  'capture.camera.quality': 'جودة التعرف: {cer}% نسبة خطأ حرفي مقابل تصحيحك.',
+  'capture.camera.quality': 'جودة التعرف: {cer} نسبة خطأ حرفي مقابل تصحيحك.',
   'capture.camera.qualityNote': 'هذا الرقم مقيس من تصحيحك أنت. يُعرض ولا يُشترط: لا يُرفض شيء بسببه.',
   'capture.handwriting.heading': 'الكتابة اليدوية',
   'capture.handwriting.hint':

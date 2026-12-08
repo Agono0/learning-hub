@@ -11,6 +11,7 @@
 import { describe, expect, it } from 'vitest'
 import { LANE_FILES } from '@learning-hub/core/i18n/catalogs/lanes/files'
 import { RECERT_FAILURE_CODES } from '@learning-hub/core/courses'
+import { SITE_DATABASE_WARNING_CODES as PRODUCED_SITE_WARNINGS } from '@learning-hub/core/sites'
 import { SITE_DATABASE_WARNING_CODES } from '../src/lib/sites-warning-codes'
 
 const laneEn: Record<string, string> = Object.assign(
@@ -55,4 +56,14 @@ describe('a named code set and its catalog keys hold each other (#6386)', () => 
       expect(catalogCodes(prefix)).toEqual([...codes].sort())
     })
   }
+})
+
+// The browser keeps its own copy of the publish sheet's warning set so `sites-api.ts` does not pull
+// core's site modules into the client bundle. The copy is only worth having if it is the
+// producer's set: `packages/core/src/sites/databases.ts` named it and now emits it, and this is the
+// case that fails when the two drift (#6132).
+describe('the browser copy of the publish sheet warning set', () => {
+  it('is the set the producer emits, member for member', () => {
+    expect([...SITE_DATABASE_WARNING_CODES].sort()).toEqual([...PRODUCED_SITE_WARNINGS].sort())
+  })
 })

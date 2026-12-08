@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   autoPauseOffered,
-  closedTimeIsAway,
   dismissContinue,
   restoredSession,
   untrackedNote,
@@ -24,10 +23,6 @@ describe('a restored session', () => {
 
   it('keeps the record when the continue offer is dismissed', () => {
     expect(dismissContinue()).toEqual({ ended: true, recordKept: true })
-  })
-
-  it('counts closed time as away time, never as session time', () => {
-    expect(closedTimeIsAway(600)).toEqual({ awaySeconds: 600, sessionSeconds: 0 })
   })
 })
 

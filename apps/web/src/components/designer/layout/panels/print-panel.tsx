@@ -25,6 +25,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../designer-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 const KIND: Record<string, PrintWidgetKind> = {
   'analytics-glimpse': 'chart',
@@ -103,7 +104,7 @@ export function PrintPanel({
 
   return (
     <div dir={dir} className="flex flex-col gap-4">
-      <section className="panel rounded-2xl p-4">
+      <GlassPanel as="section" radius={16} className="p-4">
         <h3 className="text-sm font-medium text-body">{t('designerPanels.print.title')}</h3>
         <p className="mt-1 text-xs text-secondary">
           {t('designerPanels.print.pages', { count: breaks.pages.length })}
@@ -131,9 +132,9 @@ export function PrintPanel({
           {plan.lightBackground ? 'light background forced' : 'theme background kept'} · uploads{' '}
           {String(plan.uploads)}
         </p>
-      </section>
+      </GlassPanel>
 
-      <section className="panel rounded-2xl p-4">
+      <GlassPanel as="section" radius={16} className="p-4">
         <h3 className="text-sm font-medium text-body">{t('designerPanels.print.limitations')}</h3>
         <ul className="mt-2 flex flex-col gap-1">
           {preview.limitations.map((limitation) => (
@@ -152,9 +153,9 @@ export function PrintPanel({
         {preview.oversizedBlocks.length > 0 && (
           <p className="mt-1 text-xs text-secondary">{preview.oversizedBlocks.join(', ')}</p>
         )}
-      </section>
+      </GlassPanel>
 
-      <section className="panel rounded-2xl p-4">
+      <GlassPanel as="section" radius={16} className="p-4">
         <h3 className="text-sm font-medium text-body">{t('designerPanels.print.landmarks')}</h3>
         <ul className="mt-2 flex flex-col gap-1">
           {landmarks.map((node) => (
@@ -163,7 +164,7 @@ export function PrintPanel({
             </li>
           ))}
         </ul>
-      </section>
+      </GlassPanel>
     </div>
   )
 }

@@ -18,10 +18,16 @@ import {
   circadianAudioSessionPayloadSchema,
 } from '@learning-hub/core/circadian'
 import { getDueCardsForAudio } from '@learning-hub/db/repos/audio'
-import { mintTmrCues, recordCircadianAudioSession } from '@learning-hub/db/repos/circadian'
+import {
+  claimCircadianAudioSession,
+  mintTmrCues,
+  recordCircadianAudioSession,
+  settleCircadianAudioSession,
+} from '@learning-hub/db/repos/circadian'
 import { executeReview } from '@learning-hub/db/review-service'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardInWorkspace, requireDeckInWorkspace } from '@/server/deck-scope'
 
 const commuteQuerySchema = z.object({
   deckId: z.coerce.number().int().positive().optional(),
@@ -30,8 +36,10 @@ const commuteQuerySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const query = readQuery(req, commuteQuerySchema)
+  // A deck named by the request is the caller's, or there are no cues (#2421).
+  if (query.deckId !== undefined) requireDeckInWorkspace(query.deckId, principal.workspaceId)
   const cards = getDueCardsForAudio(query.limit, query.deckId)
 
   const cues = cards.map((c) => ({
@@ -52,8 +60,39 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, circadianAudioSessionPayloadSchema)
+
+  // The session is filed against a deck the request names, so the deck is checked before anything
+  // is graded or claimed (#2421).
+  if (body.deckId !== undefined) requireDeckInWorkspace(body.deckId, principal.workspaceId)
+
+  // 0. A resend of a POST that already landed grades nothing. The id is claimed before any card is
+  //    graded, so the answer to a lost response is the stored count, not a second review of every
+  //    card. A request with no id is graded as before.
+  let claimedId: number | null = null
+  if (body.requestId) {
+    const claim = claimCircadianAudioSession({
+      requestId: body.requestId,
+      sessionMode: body.sessionMode,
+      deckId: body.deckId,
+      durationSeconds: body.durationSeconds,
+      binauralMode: body.binauralMode,
+      handsFreeInputs: body.handsFreeInputs,
+    })
+    if (claim.duplicate) {
+      return Response.json({
+        ok: true,
+        session: claim.row,
+        gradedCount: claim.row.cardsReviewed,
+        failed: [],
+        tmrCuesMinted: 0,
+        warnings: [],
+        duplicate: true,
+      })
+    }
+    claimedId = claim.row.id
+  }
 
   // 1. Grade each hands-free input through the single grading path. One bad card
   //    (deleted mid-session, say) must not lose the rest of the commute.
@@ -61,6 +100,10 @@ export const POST = withRoute(async (req: Request) => {
   const failed: Array<{ cardId: number; error: string }> = []
   for (const input of body.handsFreeInputs) {
     try {
+      // A grade is a write against the card it names, so the card is the caller's before a review
+      // row is recorded (#2421). It fails into the same per-card list a deleted card does, so one
+      // refused id still does not lose the rest of the commute.
+      requireCardInWorkspace(input.cardId, principal.workspaceId)
       await executeReview({
         cardId: input.cardId,
         grade: input.grade,
@@ -86,14 +129,17 @@ export const POST = withRoute(async (req: Request) => {
   // 2. Record the session after grading, with the honest graded count.
   let session: ReturnType<typeof recordCircadianAudioSession> | null = null
   try {
-    session = recordCircadianAudioSession({
-      sessionMode: body.sessionMode,
-      deckId: body.deckId,
-      cardsReviewed: graded.length,
-      durationSeconds: body.durationSeconds,
-      binauralMode: body.binauralMode,
-      handsFreeInputs: body.handsFreeInputs,
-    })
+    session =
+      claimedId !== null
+        ? settleCircadianAudioSession(claimedId, graded.length)
+        : recordCircadianAudioSession({
+            sessionMode: body.sessionMode,
+            deckId: body.deckId,
+            cardsReviewed: graded.length,
+            durationSeconds: body.durationSeconds,
+            binauralMode: body.binauralMode,
+            handsFreeInputs: body.handsFreeInputs,
+          })
   } catch (err) {
     console.error('[commute] session log failed after grading:', err)
     warnings.push('session log not saved')

@@ -75,6 +75,15 @@ describe('pairing page controls', () => {
     expect(alert.textContent?.trim().length ?? 0).toBeGreaterThan(0)
   })
 
+  it('stops the phone capitalising a code that is case-sensitive', () => {
+    render(<PairPage />)
+    const [code] = screen.getAllByRole('textbox')
+    // A pairing secret is case-sensitive: iOS capitalises the first character of a typed or pasted
+    // code, and the refusal then says the code is wrong with nothing on screen to see (#2936).
+    expect(code.getAttribute('autocapitalize')).toBe('none')
+    expect(code.getAttribute('autocorrect')).toBe('off')
+  })
+
   it('closes the form and says why when the install already has an owner', async () => {
     apiGet.mockResolvedValue({ ownerInitialized: true })
     render(<PairPage />)

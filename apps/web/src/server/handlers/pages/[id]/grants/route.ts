@@ -37,6 +37,9 @@ import {
   grantState,
   type GrantPreset,
 } from '@learning-hub/core/access/index'
+import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
+import { withTransaction } from '@learning-hub/db/transaction'
+import type { LearningHubDB } from '@learning-hub/db/client'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {
@@ -88,7 +91,6 @@ function grantView(pageId: string, nowMs: number) {
 }
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req, 'sharing.invite')
   readQuery(req, querySchema)
@@ -99,13 +101,14 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req, 'sharing.invite')
   const input = await readJson(req, bodySchema)
+  const actor = requirePrincipal(req, { allowMember: true }).actorId
   return pageAction(() => {
-    scopedPage(pageId, workspaceId)
+    const stored = scopedPage(pageId, workspaceId)
     const people = listPageGrants(pageId)
+    const previous = people.find((grant) => grant.principalId === input.principalId) ?? null
     const full = people.filter((grant) => grant.level === 'full')
     // The same rule DELETE follows: the last person who can manage the page keeps that level.
     if (input.level !== 'full' && full.length === 1 && full[0].principalId === input.principalId) {
@@ -134,7 +137,35 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
           : null
     let grant
     try {
-      grant = setPageGrant({ pageId, principalId: input.principalId, level, expiresAt })
+      // Adding someone to a page, or raising their level on it, is a grant the workspace log
+      // records with the level before and after, in the same transaction as the row.
+      grant = withTransaction((tx) => {
+        const db = tx as unknown as LearningHubDB
+        const written = setPageGrant(
+          { pageId, principalId: input.principalId, level, expiresAt },
+          { db },
+        )
+        appendAuditEvent(db, {
+          workspaceId,
+          actor,
+          action: 'grant.created',
+          target: pageId,
+          targetTitle: stored.page.title,
+          oldValue: previous
+            ? {
+                principalId: previous.principalId,
+                level: previous.level,
+                expiresAt: previous.expiresAt,
+              }
+            : null,
+          newValue: {
+            principalId: written.principalId,
+            level: written.level,
+            expiresAt: written.expiresAt,
+          },
+        })
+        return written
+      })
     } catch (error) {
       // PRM-084: the refusal carries the code the client maps, and the parent so the dialog can
       // point at the page the ceiling came from.
@@ -153,7 +184,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req, 'sharing.invite')
   const input = await readJson(req, patchSchema)
@@ -207,17 +238,40 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req, 'sharing.invite')
   const query = readQuery(req, querySchema)
   const principalId = query.principalId
   if (!principalId) throw new ApiError(400, 'principalId is required')
+  const actor = requirePrincipal(req, { allowMember: true }).actorId
   return pageAction(() => {
-    scopedPage(pageId, workspaceId)
-    const owner = listPageGrants(pageId).find((grant) => grant.level === 'full')
+    const stored = scopedPage(pageId, workspaceId)
+    const people = listPageGrants(pageId)
+    const owner = people.find((grant) => grant.level === 'full')
     if (owner && owner.principalId === principalId) refuse('share.grant.owner-required')
-    if (!removePageGrant({ pageId, principalId })) conflict('share.grant.missing', 404)
+    const removed = people.find((grant) => grant.principalId === principalId) ?? null
+    // Taking someone off a page removes their grant, so the log keeps what they held, in the same
+    // transaction as the removal.
+    const gone = withTransaction((tx) => {
+      const db = tx as unknown as LearningHubDB
+      if (!removePageGrant({ pageId, principalId }, { db })) return false
+      appendAuditEvent(db, {
+        workspaceId,
+        actor,
+        action: 'grant.removed',
+        target: pageId,
+        targetTitle: stored.page.title,
+        oldValue: removed
+          ? {
+              principalId: removed.principalId,
+              level: removed.level,
+              expiresAt: removed.expiresAt,
+            }
+          : { principalId },
+      })
+      return true
+    })
+    if (!gone) conflict('share.grant.missing', 404)
     return Response.json(grantView(pageId, Date.now()))
   })
 })

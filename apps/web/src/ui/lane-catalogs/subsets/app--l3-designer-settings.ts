@@ -64,5 +64,6 @@ registerLaneCatalogs({
     "boards.view.save": "Save view",
     "dashboard.header.subtitle": "{date} · Level {level} · {xp} XP earned today",
     "dashboard.header.title": "Today",
+    "freeRecall.retryNote": "Some of these gaps may already be in the bank. Trying again will not add them twice.",
   },
 })

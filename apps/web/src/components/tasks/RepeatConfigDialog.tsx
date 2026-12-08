@@ -232,7 +232,7 @@ export function RepeatConfigDialog({
               className="input h-9 flex-1"
               value={skipInput}
               onChange={(e) => setSkipInput(e.target.value)}
-              aria-label={t('taskspanels.repeat-skip-add-label')}
+              aria-label={t('taskspanels.skipDate.add.aria')}
             />
             <Button variant="ghost" className="text-xs" onClick={addSkipDate}>
               {t('taskspanels.addbar-add')}

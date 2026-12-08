@@ -11,6 +11,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { EmptyState, PageHeader, Panel } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
+import { formatAppPercent } from '@/lib/format'
 import type {
   CtxAudit,
   CtxGoal,
@@ -31,7 +32,7 @@ interface Response {
 
 type T = ReturnType<typeof useAppTranslator>['t']
 
-const pct = (n: number | null, na: string) => (n === null ? na : `${Math.round(n * 100)}%`)
+const pct = (n: number | null, na: string) => (n === null ? na : formatAppPercent(n))
 
 function RateTable({ t, title, rows }: { t: T; title: string; rows: GroupRate[] }) {
   const na = t('contextVariability.na')
