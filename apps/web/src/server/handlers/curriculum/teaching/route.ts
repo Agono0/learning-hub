@@ -6,10 +6,14 @@
  * and removals. Any signed-in account reads it: a learner is told who teaches their course, and an
  * unstaffed course says so.
  *
- * POST adds or removes a teacher and requires the course staff capability. The actor is always the
- * verified session, never a field: a body that names another account as the actor is refused, and a
- * `teacherId` is a target, not an actor. Removing a teacher deletes nothing, and removing the last
- * one leaves the course unstaffed, listed and readable, with new enrolments paused.
+ * POST adds or removes a teacher. The authority is the COURSE, not the install (#7580): the install
+ * owner, a teacher already on this course's roster, or an account holding a live staff grant on it.
+ * `courses.staff` used to answer here, which made every holder a teacher of every course; the grant
+ * table is what names the courses a staff seat covers, and `/api/curriculum/staff` is where one is
+ * made. The actor is always the verified session, never a field: a body that names another account
+ * as the actor is refused, and a `teacherId` is a target, not an actor. Removing a teacher deletes
+ * nothing, and removing the last one leaves the course unstaffed, listed and readable, with new
+ * enrolments paused.
  */
 import { z } from 'zod'
 import {
@@ -22,12 +26,13 @@ import {
 } from '@learning-hub/db/repos/course-teachers'
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
+import { isCourseStaffOn } from '@learning-hub/db/repos/course-staff-grants'
 import { requireCourseStanding } from '@/server/course-scope'
 
 export const access = {
   public: false,
   scope: 'actor',
-  capabilities: ['content.read', 'courses.staff'],
+  capabilities: ['content.read'],
 } as const
 
 const courseId = z.number().int().positive()
@@ -47,6 +52,21 @@ const bodySchema = z.discriminatedUnion('action', [
     reason: z.string().trim().max(200).optional(),
   }),
 ])
+
+/**
+ * May this actor change who teaches this course? The install owner, a teacher already on the roster,
+ * or a live staff grant on this course - never the capability on its own (#7580). A grantee may
+ * manage the roster because a grant IS the course-scoped version of that power; the owner arm is
+ * what keeps a course with no roster and no grant staffable at all.
+ */
+function canManageRoster(
+  actor: Awaited<ReturnType<typeof courseActor>>,
+  courseId: number,
+): boolean {
+  if (actor.principal.isOwner) return true
+  if (teacherRoleOf(courseId, actor.actorId) !== null) return true
+  return isCourseStaffOn(courseId, actor.actorId)
+}
 
 const STATUS: Record<string, number> = {
   unknown_course: 404,
@@ -71,15 +91,20 @@ export const GET = withRoute(async (req: Request) => {
     roster: listTeachingRoster(id),
     audit: teachingAudit(id),
     // Managing the roster is the course staff capability, derived from the principal.
-    canManage: actor.role === 'publisher',
+    canManage: canManageRoster(actor, id),
   })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema, 'courses.staff')
-  const actor = await courseActor(req, 'courses.staff')
-  if (actor.role !== 'publisher') {
-    throw new ApiError(403, 'Only course staff can change who teaches a course')
+  const body = await readCourseJson(req, bodySchema, 'content.read')
+  const actor = await courseActor(req, 'content.read')
+  if (!canManageRoster(actor, body.courseId)) {
+    throw new ApiError(
+      403,
+      'Only the install owner, a teacher on this course, or its staff can change who teaches it',
+      undefined,
+      'not_on_roster',
+    )
   }
   requireCourseStanding(actor, body.courseId)
   const fail = (code: string) =>
@@ -100,8 +125,8 @@ export const POST = withRoute(async (req: Request) => {
       line: teachingLineFor(body.courseId),
     })
   }
-  // The actor's own role on this course decides what they may remove; staff with no roster row act
-  // as the owner, because holding the capability is what lets them manage the course at all.
+  // The actor's own role on this course decides what they may remove; a staff grant with no roster
+  // row acts as the owner of THIS course, which is what the grant means (#7580).
   const actorRole = teacherRoleOf(body.courseId, actor.actorId) ?? 'owner'
   const res = removeCourseTeacher({
     courseId: body.courseId,
