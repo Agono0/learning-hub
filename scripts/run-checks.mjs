@@ -170,6 +170,7 @@ export const MEMBERS = [
   // because it loads the lane modules themselves, not a fixture.
   'check:arabic:test',
   'check:arabic-plural-guards',
+  'check:preview-entries',
   'check:client-graph',
   'check:shim-exports',
   'check:touch-targets',
