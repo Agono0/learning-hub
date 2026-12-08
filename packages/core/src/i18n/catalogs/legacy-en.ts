@@ -9,7 +9,7 @@
  * spread hides the collision, which is exactly the defect the test exists to catch.
  */
 export const LEGACY_EN: Record<string, string> = {
-  'common.refresh-failed': 'Saved, but the list could not be refreshed.',
+  'common.refresh-failed': 'The list could not be refreshed, so it may be out of date.',
   'database.timeline.title': 'Timeline',
   'database.timeline.property': 'Timeline date property',
   'database.timeline.choose': 'Choose',

@@ -7,7 +7,7 @@
 import { LANE_AR } from './lanes/ar'
 
 export const ar: Record<string, string> = {
-  'common.refresh-failed': 'تم الحفظ، لكن تعذر تحديث القائمة.',
+  'common.refresh-failed': 'تعذّر تحديث القائمة، فقد تكون قديمة.',
   'database.timeline.title': 'المخطط الزمني',
   'database.timeline.property': 'خاصية تاريخ المخطط',
   'database.timeline.choose': 'اختر',
