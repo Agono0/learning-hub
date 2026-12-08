@@ -17,6 +17,19 @@
  *   invoice is unpaid (rule 3).
  * - It never appears on settled, void or credited-to-zero invoices (rule 4): a
  *   payable-looking link on a closed invoice collects money that is not owed.
+ *
+ * Where its wiring is tracked: #8094. The state it names is shared - `pay-state` owns the five
+ * members, so the records list, the settlements view, the invoice document and this module cannot
+ * answer differently about the same invoice, which is what rule 4 needs before an invoice screen
+ * can put a link on one.
+ *
+ * Its three functions run where a payment provider does: `decidePaymentLink` mints a link for an
+ * exact amount, `linkVisibility` decides where that link appears, and `applyLinkPayment` reads the
+ * provider's report of a payment. This tree has no provider, and the `invoices` table says so in
+ * its own words - "Rows only: this tree has no payment provider, so a row is a record of a charge
+ * and never a charge made from the product" - so the wiring point is that integration, and a route
+ * in front of this module before then would have no link to return. It does not ship before the
+ * 30-day price notice is confirmed (#8009 item 3).
  */
 
 import type { InvoicePayState } from './pay-state'
