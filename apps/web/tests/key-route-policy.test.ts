@@ -167,11 +167,12 @@ describe('the classification matches what the handlers do', () => {
     // key's scopes: the key is admitted on identity alone. `refuse:key-refused` is its opposite, the
     // method that throws for every key (#5530), and the two are counted separately below.
     //
-    // 81 methods read `refuse` here, and they are the finding of this change rather than a
+    // 78 methods read `refuse` here, and they are the finding of this change rather than a
     // regression: the doors it adds (bindCaller and its two wrappers, examRequest, courseActor,
     // readCourseJson, callerRefusal) turned them from `unrecognised` - unmeasured - into the answer
     // they always were. Before the doors, the table could not tell them apart from a route that
-    // resolves nobody.
+    // resolves nobody. The three that left this count since are methods that gate through the
+    // authority helper, which the generator now resolves from `AUTHORITY_HELPERS`.
     const identityOnly = Object.entries(committed.routes).flatMap(([path, methods]) =>
       Object.entries(methods)
         .filter(([, row]) => row === 'refuse')
@@ -187,7 +188,7 @@ describe('the classification matches what the handlers do', () => {
         .filter(([, row]) => row === 'none' || row === 'unrecognised')
         .map(([method]) => `${method} ${path}`),
     )
-    expect(identityOnly.length).toBe(81)
+    expect(identityOnly.length).toBe(78)
     expect(refusedEveryKey.length).toBe(11)
     expect(committed.counts.refuse).toBe(identityOnly.length + refusedEveryKey.length)
     expect(unmeasured.length).toBe(50)

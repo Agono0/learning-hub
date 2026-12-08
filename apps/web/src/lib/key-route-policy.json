@@ -3,11 +3,11 @@
   "counts": {
     "routes": 1098,
     "methods": 1750,
-    "refuse": 92,
+    "refuse": 89,
     "public": 2,
     "scopes": 305,
     "seat": 71,
-    "capability": 1259,
+    "capability": 1264,
     "unrecognised": 50
   },
   "bounds": {
@@ -2939,8 +2939,14 @@
       "POST": "capability:content.read"
     },
     "/api/curriculum/course-lifecycle": {
-      "GET": "capability:content.read",
-      "POST": "capability:content.read",
+      "GET": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ],
+      "POST": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ],
       "DELETE": "unrecognised"
     },
     "/api/curriculum/courses/[id]/bank": {
@@ -3092,7 +3098,7 @@
       ]
     },
     "/api/curriculum/moderation": {
-      "GET": "refuse",
+      "GET": "capability:courses.staff",
       "POST": "capability:courses.staff"
     },
     "/api/curriculum/my-certificates": {
@@ -5314,8 +5320,8 @@
       "POST": "refuse"
     },
     "/api/social/moderation-log": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:courses.staff",
+      "POST": "capability:courses.staff"
     },
     "/api/social/presence": {
       "GET": "refuse",

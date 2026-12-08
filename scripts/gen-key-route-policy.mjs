@@ -132,6 +132,23 @@ const CAPABILITY_CALLS = [
 ]
 
 /**
+ * Helpers that enforce one fixed capability and take none as an argument.
+ *
+ * `callerRefusal` in `@/server/authority` resolves the principal itself and requires
+ * `COURSE_STAFF_CAPABILITY` as a constant inside its own body, so a route that gates through it
+ * names no capability at the call site and was read from the read that preceded it instead. The
+ * capability is stated here rather than inferred, and `authority-helpers-are-classified` fails when
+ * an export from that module is missing from this map, so the next helper of the shape cannot be
+ * added invisibly.
+ */
+export const AUTHORITY_HELPERS = {
+  callerRefusal: 'courses.staff',
+  // A refusal builder, not a check: listed so the suite can tell "classified as enforcing nothing"
+  // from "not classified at all".
+  authorityRefusal: null,
+}
+
+/**
  * The capability a method names through one of {@link CAPABILITY_CALLS}, or null.
  *
  * Only a quoted literal in the argument list counts, and the last one wins, because the capability
@@ -145,6 +162,10 @@ function capabilityNamedByCall(body) {
       const quoted = [...call[1].matchAll(/'([a-z][\w]*(?:\.[\w]+)+)'/g)].map((m) => m[1])
       if (quoted.length > 0) return quoted[quoted.length - 1]
     }
+  }
+  for (const [name, capability] of Object.entries(AUTHORITY_HELPERS)) {
+    if (!capability) continue
+    if (new RegExp(`(?:^|[^.\\w])${name}\\(`).test(body)) return capability
   }
   return null
 }
@@ -857,6 +878,15 @@ export function capabilityBoundsInOrder(body, root, handlerFile, depth = 0) {
       if (isDeclaration(call.index)) continue
       const quoted = [...call[1].matchAll(/'([a-z][\w]*(?:\.[\w]+)+)'/g)].map((m) => m[1])
       add(call.index, quoted.length > 0 ? `capability:${quoted[quoted.length - 1]}` : 'capability')
+    }
+  }
+
+  for (const [name, capability] of Object.entries(AUTHORITY_HELPERS)) {
+    if (!capability) continue
+    const re = new RegExp(`(?:^|[^.\\w])${name}\\(`, 'g')
+    for (const call of body.matchAll(re)) {
+      if (isDeclaration(call.index)) continue
+      add(call.index, `capability:${capability}`)
     }
   }
 
