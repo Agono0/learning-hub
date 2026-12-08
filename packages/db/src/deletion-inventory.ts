@@ -15,6 +15,13 @@
  * states that boundary rather than leaving it implicit. The `keep_total` action stays in the type
  * for a total that carries no account column; no table in this tree needs it today.
  *
+ * What the verb follows, when the row is about a person (#7608):
+ *   - a live credential nobody will be left to administer goes, even where it carries history worth
+ *     keeping: a code that still works with no one left to revoke it is worse than a missing count;
+ *   - shared structure or history that other people read is anonymised, because deleting it rewrites
+ *     someone else's view of something they did not ask to change;
+ *   - the person's own private preference or artifact is deleted.
+ *
  * Actions are a rule, not a preference:
  *   delete               the row is the person's own data or state, and no other person's record
  *                        depends on it.
@@ -36,6 +43,13 @@ export const PERSONAL_KEY_COLUMNS = [
   'owner_id',
   'account_id',
   'owner_principal_id',
+  /**
+   * `created_by` names the account that made the row, in the same id space the run binds, and it was
+   * outside this list until #7608: seventeen tables carried it as their only personal column, so the
+   * test below never asked about any of them and no run could reach a row in one. Adding it here is
+   * what makes those seventeen decidable; every one of them now has a line in one of the two lists.
+   */
+  'created_by',
 ] as const
 export type PersonalKeyColumn = (typeof PERSONAL_KEY_COLUMNS)[number]
 
@@ -453,6 +467,111 @@ export const DELETION_INVENTORY: readonly RegistryEntry[] = [
     reason:
       'A page in a shared workspace is a record other members can see, link to and build on, so removing it would rewrite their workspace; the author it names is replaced instead, and the page then stays gone: a restore refuses an anonymised row even inside the window (#3811).',
   },
+  {
+    table: 'question_bank_versions',
+    key: 'created_by',
+    action: 'anonymise',
+    reason:
+      'A version snapshot of a question bank is content other people study from, so the snapshot stays and the account that wrote it is replaced (#7608).',
+  },
+  {
+    table: 'workspace_roles',
+    key: 'created_by',
+    action: 'anonymise',
+    reason:
+      'A role other members are assigned to outlives the account that defined it, so the definition stays and its creator is replaced (#7608).',
+  },
+  {
+    table: 'comment_threads',
+    key: 'created_by',
+    action: 'anonymise',
+    reason:
+      'A comment thread is a conversation other people took part in, so the thread stays and the person who opened it is replaced rather than taking their replies out of the record (#7608).',
+  },
+  {
+    table: 'review_rules',
+    key: 'created_by',
+    action: 'anonymise',
+    reason:
+      "A page's approval rule is something other people act on, so the rule stays and its creator is replaced (#7608).",
+  },
+  {
+    table: 'page_suggestions',
+    key: 'created_by',
+    action: 'anonymise',
+    reason:
+      'A suggestion is what other people decide on, so it stays and the account that made it is replaced (#7608).',
+  },
+  {
+    table: 'page_assignments',
+    key: 'created_by',
+    action: 'anonymise',
+    reason:
+      'An assignment carries who grades it and when the work is due, and people hand work in to it, so it stays and its creator is replaced (#7608).',
+  },
+  {
+    table: 'exam_question_flags',
+    key: 'created_by',
+    action: 'anonymise',
+    reason:
+      "A flag is the learner's own note but a teacher can list it against the sitting, so it stays with the account replaced rather than disappearing from the teacher's view (#7608).",
+  },
+  {
+    table: 'database_templates',
+    key: 'created_by',
+    action: 'anonymise',
+    reason:
+      'A database template is a workspace object other people build from, so it stays and its creator is replaced (#7608).',
+  },
+  {
+    table: 'page_relations',
+    key: 'created_by',
+    action: 'anonymise',
+    reason:
+      'A pinned relation between two pages is structure other members see, so it stays and the person who pinned it is replaced: deleting it would change what they see in order to hide who made it (#7608).',
+  },
+  {
+    table: 'mention_ignores',
+    key: 'created_by',
+    action: 'delete',
+    reason:
+      'Your own hide-this-mention preferences are yours alone and nothing else reads them, so they go with the account (#7608).',
+  },
+  {
+    table: 'export_bundles',
+    key: 'created_by',
+    action: 'delete',
+    reason:
+      'An export bundle is your own artifact and expires on its own, so the row goes with the account (#7608).',
+  },
+  {
+    table: 'export_schedules',
+    key: 'created_by',
+    action: 'delete',
+    reason:
+      'A scheduled export runs for you alone, so the schedule goes with the account (#7608).',
+  },
+  {
+    table: 'share_links',
+    key: 'created_by',
+    action: 'delete',
+    reason:
+      'A share link is a working token with nobody left to revoke it, so it goes with the account even though only its hash is stored (#7608).',
+  },
+  {
+    table: 'access_links',
+    key: 'created_by',
+    action: 'delete',
+    reason:
+      'A page access link is a working token with nobody left to revoke it, so it goes with the account (#7608).',
+  },
+  {
+    table: 'guild_invites',
+    key: 'created_by',
+    action: 'delete',
+    reason:
+      'A guild invite is a working code with nobody left to revoke it, so it goes with the account; the use count it carried is knowingly lost with it (#7608).',
+  },
 ]
 
 /** The tables the run touches, in registry order. */
@@ -471,6 +590,18 @@ export const OPERATIONAL_TABLES: readonly {
   key: PersonalKeyColumn
   reason: string
 }[] = [
+  {
+    table: 'workspaces',
+    key: 'created_by',
+    reason:
+      'The tenant of record itself. What happens to it depends on who is still in it, which no registry line can say, so #6163 decides it in `revokeAccountAccess`: ownership moves to the earliest surviving member, and a workspace whose creator was the last member is kept for the window and marked `read-only-deleting`, with the purge and the restore owed by #8156.',
+  },
+  {
+    table: 'access_grants',
+    key: 'created_by',
+    reason:
+      'Two halves and the registry holds one: the rows that name the deleted person as `principal_id` are deleted, and the rows they created for other people stay with `created_by` replaced. A line cannot say "delete where they are the subject, anonymise where they are the author", so the revocation step owns it (#7608, and #8172 for the same column in ten more tables).',
+  },
   {
     table: 'deletion_requests',
     key: 'account_id',

@@ -65,6 +65,10 @@ export interface AccountRevocation {
   readonly workspacesAnonymised: number
   /** Workspaces the account was the last member of: kept, marked `read-only-deleting`, purged later. */
   readonly workspacesLeftOwnerless: number
+  /** Access grants that named the account as their principal: access nobody is left to assume. */
+  readonly grantsRevoked: number
+  /** Access grants the account created for other people: the row stays, the creator is replaced. */
+  readonly grantsAnonymised: number
   readonly buddyPairingsEnded: number
   readonly presenceRowsRemoved: number
 }
@@ -157,6 +161,37 @@ export function revokeAccountAccess(
       workspacesLeftOwnerless += Number(markOwnerless.run(workspace.id).changes ?? 0)
     }
   }
+
+  // 0b. Access grants (#7608, #8172). Two halves, because the registry can hold only one: a grant
+  // that names this account as its principal is access with nobody left to assume it, so the row
+  // goes; a grant the account created for somebody else stays, with the creator replaced. The
+  // principal column holds an address, not an account id, so it is matched against every identifier
+  // the account is known by - the same set the invite scan below uses.
+  let grantsRevoked = 0
+  let grantsAnonymised = 0
+  const grantNames = [
+    ...new Set([
+      accountId.toLowerCase(),
+      ...emails,
+      ...[...memberIds].map((id) => id.toLowerCase()),
+    ]),
+  ]
+  if (grantNames.length > 0) {
+    const placeholders = grantNames.map(() => '?').join(', ')
+    grantsRevoked += Number(
+      c
+        .prepare(
+          `DELETE FROM access_grants
+            WHERE principal_kind = 'user' AND lower(principal_id) IN (${placeholders})`,
+        )
+        .run(...grantNames).changes ?? 0,
+    )
+  }
+  grantsAnonymised += Number(
+    c
+      .prepare('UPDATE access_grants SET created_by = ? WHERE created_by = ?')
+      .run(accountRef(accountId), accountId).changes ?? 0,
+  )
 
   let invitesVoided = 0
 
@@ -296,6 +331,8 @@ export function revokeAccountAccess(
     workspacesOwnershipTransferred,
     workspacesAnonymised,
     workspacesLeftOwnerless,
+    grantsRevoked,
+    grantsAnonymised,
     buddyPairingsEnded,
     presenceRowsRemoved,
   }
