@@ -21,7 +21,11 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { examWorkspace } from '../_shared'
 
-export const access = { public: false, scope: 'actor', capabilities: ['exam.read', 'exam.sit'] } as const
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['exam.read', 'exam.sit'],
+} as const
 
 const createSchema = z.object({
   profileId: z.number().int().positive(),

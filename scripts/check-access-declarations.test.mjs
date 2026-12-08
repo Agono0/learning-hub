@@ -14,6 +14,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 
 import {
+  carriedByRegistry,
   checkCoverage,
   checkFile,
   checkTree,
@@ -331,7 +332,7 @@ test('declarationSlot leaves a file with no imports at the top', () => {
   assert.equal(declarationSlot(src), 0)
 })
 
-test('a declaration that is exported is named: nothing imports it, so the export is the finding', () => {
+test('a declaration that is exported and nothing carries is the finding', () => {
   const root = mkdtempSync(join(tmpdir(), 'access-export-'))
   mkdirSync(join(root, 'pages'), { recursive: true })
   writeFileSync(
@@ -340,7 +341,35 @@ test('a declaration that is exported is named: nothing imports it, so the export
   )
   const problems = checkTree(root)
   assert.equal(problems.length, 1, problems.join('\n'))
-  assert.match(problems[0], /exports its access declaration, and nothing imports it/)
+  assert.match(problems[0], /exports its access declaration, and nothing carries it/)
+})
+
+test('a declaration the registry carries is not a finding, and an export it does not carry still is', () => {
+  const registrySrc = [
+    "import * as pages from '../server/handlers/pages/route'",
+    "add('pages', pages)",
+  ].join('\n')
+  assert.equal(carriedByRegistry('apps/web/src/server/handlers/pages/route.ts', registrySrc), true)
+  // A read off the namespace is the same consumption, without going through the registrar.
+  assert.equal(
+    carriedByRegistry(
+      'apps/web/src/server/handlers/pages/route.ts',
+      "import * as pages from '../server/handlers/pages/route'\nconst a = pages.access",
+    ),
+    true,
+  )
+  // An import the registry never hands to the registrar is not a consumption.
+  assert.equal(
+    carriedByRegistry(
+      'apps/web/src/server/handlers/pages/route.ts',
+      "import * as pages from '../server/handlers/pages/route'",
+    ),
+    false,
+  )
+  // A module the route table does not import is the case the rule was written for.
+  assert.equal(carriedByRegistry('apps/web/src/server/handlers/orphan/route.ts', registrySrc), false)
+  // A file outside the handler tree has no route to carry it.
+  assert.equal(carriedByRegistry('scripts/thing.ts', registrySrc), false)
 })
 
 test('a resolver is not a gate: a possession route that calls one is public, not gated', () => {

@@ -8,7 +8,11 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'
 import { refusal, type IdContext } from '../../_workflow'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const workspaceId = pageScope(req, 'content.edit')

@@ -4,7 +4,11 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   requirePrincipal(req)

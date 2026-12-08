@@ -9,7 +9,11 @@ import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireRuleWorkspace } from '../../rule-guard'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 const query = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 

@@ -34,7 +34,11 @@ import { pageAction } from '../../pages/_collab'
 import { mapProblem, pageScope } from '../_shared'
 import { requirePrincipal } from '@/lib/auth'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 /** Every value of a repeatable parameter, plus its comma form. */
 const values = (url: URL, name: string): string[] => url.searchParams.getAll(name)

@@ -183,6 +183,47 @@ export function routeOf(file) {
   return p.slice(i + HANDLERS.length + 1).replace(/\/route\.ts$/, '')
 }
 
+/** The registry that imports every handler module and carries its declaration onto the route. */
+const REGISTRY = 'apps/web/src/hub/handlers-registry.ts'
+
+let registrySource = null
+
+/** The registry's source, read once: this is asked per handler, and the file is large. */
+function registry() {
+  if (registrySource === null) {
+    try {
+      registrySource = readFileSync(REGISTRY, 'utf8')
+    } catch {
+      registrySource = ''
+    }
+  }
+  return registrySource
+}
+
+/**
+ * Does the route-access registry consume this module's `access` export?
+ *
+ * It does, for every route the app serves: the registry imports the handler module as a namespace,
+ * hands it to `add`, and `add` reads `mod.access` onto the route entry, which `matchRoute` and
+ * `registeredRoutes` answer with (`apps/web/src/hub/handlers-registry.ts:826`). That is the
+ * consumption an exported declaration exists for, and it is why the export is not an unused export
+ * (#6667, #2817).
+ *
+ * What this can see is that pair, not the type checker: the namespace import for THIS module, and
+ * either a `.access` read off that namespace or the namespace handed to `add`. An export in a module
+ * the registry does not import - a handler outside the route table, or a file that is not a route -
+ * is still a finding, which is the case the rule was written for.
+ */
+export function carriedByRegistry(file, registrySrc = registry()) {
+  const route = routeOf(file)
+  if (route === null) return false
+  const spec = `../server/handlers/${route}/route`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const ns = new RegExp(`import \\* as (\\w+) from '${spec}'`).exec(registrySrc)
+  if (!ns) return false
+  const name = ns[1]
+  return new RegExp(`(?:^|[^\\w.])${name}\\.access\\b|add\\([^)]*,\\s*${name}\\)`, 'm').test(registrySrc)
+}
+
 /** `ROUTE_CAPABILITIES` name -> id, from the catalog that declares them. */
 export function routeCapabilityTable() {
   try {
@@ -467,17 +508,18 @@ export function deriveAccess(file, reason = null) {
  * and breaks every property onto its own line when it does not - so a declaration written in the
  * other form is a change the format gate would rewrite. The two forms below are that rule, applied.
  */
-export function renderDeclaration(access) {
+export function renderDeclaration(access, exported = false) {
+  const kw = exported ? 'export const' : 'const'
   const props = ['public: ' + (access.public ? 'true' : 'false'), `scope: '${access.scope}'`]
   const caps = access.capabilities
   if (!access.public) {
     if (caps.length === 1) props.push(`capability: '${caps[0]}'`)
     else if (caps.length > 1) props.push(`capabilities: [${caps.map((c) => `'${c}'`).join(', ')}]`)
   }
-  const inline = `const access = { ${props.join(', ')} } as const`
+  const inline = `${kw} access = { ${props.join(', ')} } as const`
   if (inline.length <= PRINT_WIDTH) return inline
 
-  const lines = ['const access = {']
+  const lines = [`${kw} access = {`]
   for (const prop of props) {
     const line = `  ${prop},`
     if (line.length <= PRINT_WIDTH) {
@@ -575,12 +617,17 @@ function declarationSpan(src) {
  * The declaration is derived, never hand-written: `deriveAccess` reads the gate calls and this puts
  * the result where a reader looks for it - after the imports, before the first statement, and before
  * any comment attached to that statement, so a `GET` docblock stays on its handler.
+ *
+ * The shape it writes is `export const access`, because that is the shape the registry consumes
+ * (#6667): `apps/web/src/hub/handlers-registry.ts` imports the module and carries `mod.access` onto
+ * the route entry. Writing a bare `const access` here would leave the registry reading undefined on
+ * every route while the file still looked declared.
  */
 export function withDeclaration(file, reason = null) {
   const access = deriveAccess(file, reason)
   if (access.ungated) return { text: null, access }
   const src = readFileSync(file, 'utf8')
-  const rendered = renderDeclaration(access)
+  const rendered = renderDeclaration(access, carriedByRegistry(file))
   const span = declarationSpan(src)
   if (span) {
     const rest = src.slice(span.end).replace(/^\n+/, '')
@@ -645,11 +692,13 @@ export function checkFile(file, reason = null) {
   const rel = relative(process.cwd(), file)
   const where = 'the file'
 
-  // Nothing imports a declaration: the check reads the file, and a reader reads the file. An export
-  // nothing imports is what knip counts, so exporting one per handler would raise the unused-exports
-  // ceiling by a thousand and hide the next real finding under it.
-  if (/^export const access\s*=/m.test(src)) {
-    return `${rel} exports its access declaration, and nothing imports it: make it \`const access\` rather than \`export const access\``
+  // The registry imports every handler module and carries its declaration onto the route, so an
+  // exported declaration is consumed there and is not an unused export (#6667). The finding stays for
+  // an export nothing carries - a handler the route table does not import, or a file that is not a
+  // route - which is the case this rule was written for: an export nobody reads is what raises the
+  // unused-exports ceiling and hides the next real finding under it.
+  if (/^export const access\s*=/m.test(src) && !carriedByRegistry(file)) {
+    return `${rel} exports its access declaration, and nothing carries it: the route-access registry does not import this module and read its access, so make it \`const access\` rather than \`export const access\``
   }
 
   if (want.ungated) {
