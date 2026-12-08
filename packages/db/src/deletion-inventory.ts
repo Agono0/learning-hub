@@ -50,6 +50,17 @@ export const PERSONAL_KEY_COLUMNS = [
    * what makes those seventeen decidable; every one of them now has a line in one of the two lists.
    */
   'created_by',
+  /**
+   * `principal_id` names the person a row is about, and it is the one column in this list whose value
+   * space is not one thing (#8172). At its write sites it holds an actor id in some tables - a key,
+   * a seat, a seen marker - and an address or a workspace member id in others, because those rows are
+   * keyed by whoever the grant names rather than by the account that made it. It belongs here because
+   * a table whose only person column it is must be asked about; a line can only be written for the
+   * tables whose rows the run can match, and the rest carry an `OPERATIONAL_TABLES` reason saying
+   * which id space they hold and what owns them instead. A line for one of those would match no rows
+   * and read as a decision, which is worse than no line at all.
+   */
+  'principal_id',
 ] as const
 export type PersonalKeyColumn = (typeof PERSONAL_KEY_COLUMNS)[number]
 
@@ -572,6 +583,82 @@ export const DELETION_INVENTORY: readonly RegistryEntry[] = [
     reason:
       'A guild invite is a working code with nobody left to revoke it, so it goes with the account; the use count it carried is knowingly lost with it (#7608).',
   },
+  {
+    table: 'api_keys',
+    key: 'principal_id',
+    action: 'delete',
+    reason:
+      'A key names its holder by actor id and carries scopes plus a revocation slot nobody will be left to use, so the key goes with the account (#8172).',
+  },
+  {
+    table: 'site_editors',
+    key: 'principal_id',
+    action: 'delete',
+    reason:
+      'Editor access to a published site, named by actor id; there is nobody left to hold it, so it goes with the account (#8172).',
+  },
+  {
+    table: 'page_seen_state',
+    key: 'principal_id',
+    action: 'delete',
+    reason:
+      'Your own seen marker for a page, named by actor id, and nothing else reads it (#8172).',
+  },
+  {
+    table: 'page_block_edits',
+    key: 'principal_id',
+    action: 'delete',
+    reason:
+      'Your own record of which blocks you edited, named by actor id, and nothing else reads it (#8172).',
+  },
+  {
+    table: 'page_change_dismissals',
+    key: 'principal_id',
+    action: 'delete',
+    reason:
+      'Your own dismissal of a page change notice, named by actor id, and nothing else reads it (#8172).',
+  },
+  {
+    table: 'commitments',
+    key: 'owner_id',
+    action: 'delete',
+    reason:
+      'A commitment is your own goal and its progress, with no other person in the row, so it goes with the account.',
+  },
+  {
+    table: 'journal_entries',
+    key: 'user_id',
+    action: 'delete',
+    reason: 'A journal entry is yours alone and nothing else reads it, so it goes with the account.',
+  },
+  {
+    table: 'study_days',
+    key: 'user_id',
+    action: 'delete',
+    reason:
+      'A study day records your own planned and done minutes, so it goes with the account rather than staying as an ownerless row.',
+  },
+  {
+    table: 'quick_captures',
+    key: 'owner_id',
+    action: 'delete',
+    reason:
+      'A quick capture is something you wrote down for yourself before it was triaged, so it goes with the account.',
+  },
+  {
+    table: 'capture_attachments',
+    key: 'owner_id',
+    action: 'delete',
+    reason:
+      'An attachment on one of your captures belongs to that capture, so it goes with the account.',
+  },
+  {
+    table: 'capture_mail_addresses',
+    key: 'owner_id',
+    action: 'delete',
+    reason:
+      'A capture mail address is an inbox you were issued and can revoke; with the account gone there is nobody to receive at it, so it goes.',
+  },
 ]
 
 /** The tables the run touches, in registry order. */
@@ -601,6 +688,36 @@ export const OPERATIONAL_TABLES: readonly {
     key: 'created_by',
     reason:
       'Two halves and the registry holds one: the rows that name the deleted person as `principal_id` are deleted, and the rows they created for other people stay with `created_by` replaced. A line cannot say "delete where they are the subject, anonymise where they are the author", so the revocation step owns it (#7608, and #8172 for the same column in ten more tables).',
+  },
+  {
+    table: 'page_share_grants',
+    key: 'principal_id',
+    reason:
+      'A page share names the person it is for, and the value at its write site is an address rather than an actor id, so a registry line keyed on `principal_id` would match no row and read as a decision (#8172). `revokeAccountAccess` owns it: a share naming the account is removed by matching every identifier the account is known by.',
+  },
+  {
+    table: 'collection_shares',
+    key: 'principal_id',
+    reason:
+      'A collection share names an address, not an actor id, so no registry line can match it (#8172). `revokeAccountAccess` owns it, the same way it owns a page share.',
+  },
+  {
+    table: 'page_grant_changes',
+    key: 'principal_id',
+    reason:
+      'The change log of a page\'s grants: `principal_id` is who the grant was for and `actor_id` is who changed it, and the first is not always an actor id (#8172). It is history a page\'s admins read, so both columns are replaced rather than the rows removed, which a registry line cannot say; `revokeAccountAccess` owns it.',
+  },
+  {
+    table: 'page_workspace_members',
+    key: 'principal_id',
+    reason:
+      'A seat in a page workspace, named by a workspace member id rather than an actor id, so no line can match it (#8172). The seat is reachable from the account\'s actor with `memberIdForActor`, which is the conversion the audit filter route already uses, so the fix is a match in `revokeAccountAccess` and not a new id space - that step does not do it yet.',
+  },
+  {
+    table: 'audit_saved_filters',
+    key: 'principal_id',
+    reason:
+      'A saved audit filter is the person\'s own, but it is stored under the workspace member id its route resolves from their actor, so a line keyed on `principal_id` matches nothing (#8172). `memberIdForActor` is the existing actor-to-seat path and the same route uses it, so the fix is a match in `revokeAccountAccess` rather than a new id space - that step does not do it yet.',
   },
   {
     table: 'deletion_requests',
