@@ -72,15 +72,34 @@ quietly.
 
 Twenty-seven handlers are on it today. Each carries a written reason, one of: `checked inline` (the
 handler compares the workspace itself), `documented install-level` (the community layer's own string
-id, or a copy that is install-level by a comment naming #2421), `read only` (the id selects rows for
-a count or a plan), `gated` (behind a scoped read that refuses), `open` (a real hole), `unverified`
-(not read yet, and it says so).
+id, or a copy that is install-level by a comment naming #2421), `gated` (behind a scoped read that
+refuses), `open` (a real hole), `unverified` (not read yet, and it says so).
 
-One is `open`: `ai/feynman/grade:45`. It reads a deck named by the body, and writes cards into it
-when the read finds one. The same shape as #7304, on a route that came out of a different slice.
+Every row has now been read, and the count moved in the direction that matters: **eighteen are
+open**. Three are `checked inline`, three are `documented install-level`, three are `gated`, and
+none is left `unverified`.
 
-The `unverified` rows are the next pass. They are not claimed safe here; they are claimed unknown,
-which is a smaller and truer thing to say.
+The eighteen, grouped by what the id reaches:
+
+- **writes through it (six):** `ai/feynman/grade:45` (cards into a body-named deck), `share/import:77`
+  (cards into `targetDeckId`), `share-channels:855` (publishes a body-named deck), `anki/connect:49`
+  (an Anki mapping for any card), `audio/circadian/commute:71` (a session recorded against a deck),
+  `reading/sq3r:74` (cards created into a body-named deck).
+- **reads a card by id (five):** `curriculum/practice:35` (grades an exercise on it),
+  `games:76` (schedules it), `tutor/voice-session:87` (grounds a tutor turn in it),
+  `reading/highlights:228` (links a highlight to it), `exam-attempts/drill:72` and
+  `exam-profiles/[id]/attempts:66` (draw a paper over body deck ids).
+- **reads cards for a number or a plan (seven):** `exam-packs:72`, `exam-prep/plan:86`,
+  `fsrs/optimize:45`, `interference:112`, `retention-planner:49`, `workload:90`. These return a
+  count, a plan or a forecast, not the cards, but the read behind it is not scoped.
+
+The reason the second and third groups are real: `examPoolForDecks` in
+`packages/db/src/repos/exam-profiles.ts:471` filters on `inArray(cards.deckId, deckIds)` and
+`eq(cards.suspended, false)`, with no workspace predicate. A body deck id draws a paper from
+another workspace's cards.
+
+None of the eighteen is fixed here. They are counted, named and pinned by the gate, which is what
+this file is for; each fix is its own small PR with its own failing test.
 
 ## How to re-run the scans
 

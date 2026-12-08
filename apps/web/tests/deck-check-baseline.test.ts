@@ -30,32 +30,32 @@ type Reason = 'checked inline' | 'documented install-level' | 'read only' | 'gat
 
 const BASELINE: Record<string, Reason> = {
   'ai/feynman/grade/route.ts': 'open',
-  'anki/connect/route.ts': 'unverified',
-  'audio/circadian/commute/route.ts': 'unverified',
+  'anki/connect/route.ts': 'open',
+  'audio/circadian/commute/route.ts': 'open',
   'cards/bullet/route.ts': 'checked inline',
   'cards/route.ts': 'checked inline',
-  'curriculum/practice/route.ts': 'unverified',
+  'curriculum/practice/route.ts': 'open',
   'exam-attempts/[id]/oral/route.ts': 'gated',
-  'exam-attempts/disputes/route.ts': 'unverified',
-  'exam-attempts/drill/route.ts': 'unverified',
-  'exam-packs/route.ts': 'read only',
-  'exam-prep/plan/route.ts': 'read only',
-  'exam-profiles/[id]/attempts/route.ts': 'unverified',
-  'fsrs/optimize/route.ts': 'read only',
-  'games/route.ts': 'unverified',
-  'interference/route.ts': 'read only',
+  'exam-attempts/disputes/route.ts': 'gated',
+  'exam-attempts/drill/route.ts': 'open',
+  'exam-packs/route.ts': 'open',
+  'exam-prep/plan/route.ts': 'open',
+  'exam-profiles/[id]/attempts/route.ts': 'open',
+  'fsrs/optimize/route.ts': 'open',
+  'games/route.ts': 'open',
+  'interference/route.ts': 'open',
   'online/library/bundle/route.ts': 'documented install-level',
-  'reading/highlights/route.ts': 'unverified',
-  'reading/sq3r/route.ts': 'unverified',
+  'reading/highlights/route.ts': 'open',
+  'reading/sq3r/route.ts': 'open',
   'reading/exposure/route.ts': 'checked inline',
-  'retention-planner/route.ts': 'read only',
-  'share-channels/route.ts': 'unverified',
-  'share/import/route.ts': 'unverified',
+  'retention-planner/route.ts': 'open',
+  'share-channels/route.ts': 'open',
+  'share/import/route.ts': 'open',
   'social/community-items/route.ts': 'documented install-level',
   'social/shared-decks/route.ts': 'documented install-level',
-  'tutor/voice-session/route.ts': 'unverified',
-  'workload/route.ts': 'read only',
-  'world/verify/review/route.ts': 'unverified',
+  'tutor/voice-session/route.ts': 'open',
+  'workload/route.ts': 'open',
+  'world/verify/review/route.ts': 'gated',
 }
 
 function handlers(dir = HANDLERS, out: string[] = []): string[] {
@@ -92,10 +92,30 @@ describe('a body deck or card id is checked, or it is on the list', () => {
     expect(stale).toEqual([])
   })
 
-  it('counts the open holes, so the number cannot grow quietly', () => {
+  it('names every open hole, so the number cannot grow or hide', () => {
     const open = Object.entries(BASELINE)
       .filter(([, reason]) => reason === 'open')
       .map(([file]) => file)
-    expect(open).toEqual(['ai/feynman/grade/route.ts'])
-  })
+      .sort()
+    expect(open).toEqual([
+      'ai/feynman/grade/route.ts',
+      'anki/connect/route.ts',
+      'audio/circadian/commute/route.ts',
+      'curriculum/practice/route.ts',
+      'exam-attempts/drill/route.ts',
+      'exam-packs/route.ts',
+      'exam-prep/plan/route.ts',
+      'exam-profiles/[id]/attempts/route.ts',
+      'fsrs/optimize/route.ts',
+      'games/route.ts',
+      'interference/route.ts',
+      'reading/highlights/route.ts',
+      'reading/sq3r/route.ts',
+      'retention-planner/route.ts',
+      'share-channels/route.ts',
+      'share/import/route.ts',
+      'tutor/voice-session/route.ts',
+      'workload/route.ts',
+    ])
+})
 })
