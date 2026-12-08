@@ -165,10 +165,10 @@
       "quantity": "components mounted more than once, with the count per component",
       "unit": "components",
       "shape": "components",
-      "count": 18,
+      "count": 10,
       "measuredBy": "scripts/check-mount-count.mjs",
       "command": "node scripts/check-mount-count.mjs",
-      "measured": "2026-12-06",
+      "measured": "2026-12-08",
       "compared": "both"
     },
     "scripts/mounted-copy-baseline.json": {

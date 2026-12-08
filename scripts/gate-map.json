@@ -922,7 +922,7 @@
     },
     {
       "path": "scripts/check-mount-count.mjs",
-      "sha256": "666481816f8a4797d4b4e2fc60d75eedc25559d37abc75ec49bc0300168dca58",
+      "sha256": "cd40e3d8fcf3fadeefc8f66e54421dded6f859b450e3ab82fd63cc3f137b3339",
       "directScriptReferences": [
         "check:mounts"
       ]
