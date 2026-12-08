@@ -29,6 +29,11 @@ export interface InsightSeriesOptions {
   windowDays?: number
   /** "Now", for tests. Defaults to the current time. */
   now?: Date
+  /**
+   * The workspace whose focus records the series may read (#5493). Omitted or null is the install's
+   * own records, which is what the CLI and MCP hosts act for and what a single-device install holds.
+   */
+  workspaceId?: string | null
   db?: LearningHubDB
 }
 
@@ -65,11 +70,16 @@ export function loadInsightInput(options: InsightSeriesOptions = {}): InsightInp
   )
 
   // Study focus time: focused seconds on non-deleted records, by their frozen
-  // local date. No planned-minutes substitution for an abandoned session.
+  // local date. No planned-minutes substitution for an abandoned session. Only the caller's
+  // workspace's records (#5493): a series that added another workspace's study time would correlate
+  // somebody else's work with this person's sleep.
+  const workspaceId = options.workspaceId ?? null
+  const focusScope =
+    workspaceId === null ? sql`workspace_id IS NULL` : sql`workspace_id = ${workspaceId}`
   const focus = db.all<{ day: string; minutes: number }>(
     sql`SELECT local_date AS day, sum(focused_seconds) / 60.0 AS minutes
         FROM focus_session_records
-        WHERE deleted_at IS NULL AND local_date >= ${fromDate} GROUP BY local_date`,
+        WHERE deleted_at IS NULL AND ${focusScope} AND local_date >= ${fromDate} GROUP BY local_date`,
   )
 
   // Reviews by local day. Undone reviews are excluded. Retention uses mature

@@ -28,7 +28,7 @@ import {
 } from '../src/schema-ddl'
 
 const TABLE_COUNT = 624
-const INDEX_COUNT = 684
+const INDEX_COUNT = 688
 const VIEW_COUNT = 3
 const TRIGGER_COUNT = 69
 const VIRTUAL_TABLE_COUNT = 19

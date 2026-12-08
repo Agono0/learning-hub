@@ -5,7 +5,7 @@
  * networked thought graphs with bi-directional wikilinks.
  */
 import { rowLimit } from '../limits'
-import { and, desc, eq, like, or, sql, type SQL } from 'drizzle-orm'
+import { and, desc, eq, isNull, like, or, sql, type SQL } from 'drizzle-orm'
 import {
   bulletSyncPlan,
   extractBacklinks,
@@ -50,8 +50,40 @@ export interface NoteDetail {
   backlinks: ReturnType<typeof extractBacklinks>
 }
 
+/** The filters a note list asks for, before any question about whose notes they are. */
+function listConditions(opts: { query?: string | null; projectId?: number }): SQL[] {
+  // S3-93: notes-project linking rides the typed-supertag fields JSON
+  // (`fields.projectId = String(project.id)`) — no schema change, and the
+  // existing PATCH fields path maintains it.
+  const conditions: SQL[] = []
+  if (opts.projectId !== undefined) {
+    conditions.push(sql`json_extract(${notes.fields}, '$.projectId') = ${String(opts.projectId)}`)
+  }
+  const q = opts.query?.trim()
+  if (q) {
+    conditions.push(or(like(notes.title, `%${q}%`), like(notes.content, `%${q}%`))!)
+  }
+  return conditions
+}
+
+function listRows(db: LearningHubDB, conditions: SQL[], limit: number): NoteRow[] {
+  if (conditions.length > 0) {
+    return db
+      .select()
+      .from(notes)
+      .where(and(...conditions))
+      .orderBy(desc(notes.updatedAt))
+      .limit(rowLimit(limit))
+      .all()
+  }
+  return db.select().from(notes).orderBy(desc(notes.updatedAt)).limit(rowLimit(limit)).all()
+}
+
 /**
  * List notes with optional text query filtering across title and content.
+ *
+ * Every workspace's notes, because it asks nothing about whose they are: a caller that answers a
+ * request has to say which workspace it is listing, which is `listNotesInScope` (#7089).
  */
 export function listNotes(
   opts: {
@@ -63,39 +95,34 @@ export function listNotes(
   } = {},
 ): NoteRow[] {
   const db = opts.db ?? getDb()
-  const q = opts.query?.trim()
-  const limit = opts.limit ?? 100
-
-  // S3-93: notes-project linking rides the typed-supertag fields JSON
-  // (`fields.projectId = String(project.id)`) — no schema change, and the
-  // existing PATCH fields path maintains it.
-  const conditions: SQL[] = []
-  if (opts.projectId !== undefined) {
-    conditions.push(sql`json_extract(${notes.fields}, '$.projectId') = ${String(opts.projectId)}`)
-  }
-
-  if (q) {
-    conditions.push(or(like(notes.title, `%${q}%`), like(notes.content, `%${q}%`))!)
-  }
-
-  if (conditions.length > 0) {
-    return db
-      .select()
-      .from(notes)
-      .where(and(...conditions))
-      .orderBy(desc(notes.updatedAt))
-      .limit(rowLimit(limit))
-      .all()
-  }
-
-  return db.select().from(notes).orderBy(desc(notes.updatedAt)).limit(rowLimit(limit)).all()
+  return listRows(db, listConditions(opts), opts.limit ?? 100)
 }
 
 /**
- * Fetch a full note detail record including its bullets, links, and computed backlinks.
+ * The notes in one workspace, with the same filters (#7089).
+ *
+ * `GET /api/notes` took no scope at all, so the list showed every workspace's notes to anyone
+ * holding `content.read` - the read half of the hole `notes/[id]` had, and the wider half, because
+ * it needs no id. A null scope is the install's own content, and it matches null rather than
+ * matching everything.
  */
-export function getNoteDetail(id: number, opts: { db?: LearningHubDB } = {}): NoteDetail | null {
+export function listNotesInScope(
+  scope: NoteScope,
+  opts: {
+    query?: string | null
+    /** S3-93: only notes whose `fields.projectId` links to this task project. */
+    projectId?: number
+    limit?: number
+    db?: LearningHubDB
+  } = {},
+): NoteRow[] {
   const db = opts.db ?? getDb()
+  const workspaceId = requireScope(scope, 'listNotesInScope')
+  return listRows(db, [...listConditions(opts), sameNoteWorkspace(workspaceId)], opts.limit ?? 100)
+}
+
+/** The row, its bullets, its links and the backlinks into it, with no question about whose it is. */
+function detailOf(db: LearningHubDB, id: number): NoteDetail | null {
   const [note] = db.select().from(notes).where(eq(notes.id, id)).limit(1).all()
   if (!note) return null
 
@@ -119,6 +146,41 @@ export function getNoteDetail(id: number, opts: { db?: LearningHubDB } = {}): No
 }
 
 /**
+ * Fetch a full note detail record including its bullets, links, and computed backlinks.
+ *
+ * By id alone, and that is the whole of its contract: a caller that took the id from an address has
+ * to say which workspace it is asking about, which is what `getNoteDetailInScope` is for (#7089).
+ */
+export function getNoteDetail(id: number, opts: { db?: LearningHubDB } = {}): NoteDetail | null {
+  return detailOf(opts.db ?? getDb(), id)
+}
+
+/**
+ * The note, only when it belongs to the scope (#7089).
+ *
+ * A capability answers "may this principal act in this workspace", not "is this row in it". The
+ * route that takes `[id]` from the address has already checked the capability; this is the second
+ * question, asked where the row is read rather than after it. A note in another workspace answers
+ * `null`, the same as one that does not exist, because the route's 404 is what keeps an id from
+ * being a way to learn that a row exists elsewhere.
+ */
+export function getNoteDetailInScope(
+  scope: NoteScope,
+  id: number,
+  opts: { db?: LearningHubDB } = {},
+): NoteDetail | null {
+  const db = opts.db ?? getDb()
+  const workspaceId = requireScope(scope, 'getNoteDetailInScope')
+  const [row] = db
+    .select({ id: notes.id })
+    .from(notes)
+    .where(and(eq(notes.id, id), sameNoteWorkspace(workspaceId)))
+    .limit(1)
+    .all()
+  return row ? detailOf(db, id) : null
+}
+
+/**
  * The workspace a write belongs to (MIG-002, #2421).
  *
  * Required, and explicitly nullable: `null` means the install's own content, which is what a
@@ -129,6 +191,17 @@ export function getNoteDetail(id: number, opts: { db?: LearningHubDB } = {}): No
  */
 export interface NoteScope {
   readonly workspaceId: string | null
+}
+
+/**
+ * The notes that belong to a scope.
+ *
+ * A null workspace is the install's own content: a single-device install holds no workspace row and
+ * its notes carry null, so null matches null rather than matching nothing - `eq(column, null)`
+ * compiles and never matches, which is the quiet way to lose every row.
+ */
+export function sameNoteWorkspace(workspaceId: string | null) {
+  return workspaceId === null ? isNull(notes.workspaceId) : eq(notes.workspaceId, workspaceId)
 }
 
 function requireScope(scope: NoteScope | undefined, fn: string): string | null {
@@ -169,7 +242,16 @@ export function createNote(
   const targets = wikilinkParse(content)
   const resolved: { target: string; noteId: number }[] = []
   for (const target of targets) {
-    const [hit] = db.select().from(notes).where(eq(notes.title, target)).limit(1).all()
+    // The title is resolved inside the caller's own workspace: a body that says [[a title that
+    // exists in another workspace]] must not link to it, and must not hand this workspace the id of
+    // a note it cannot open. Same scope the row was written under, so an install-level note
+    // (workspaceId null) links only to other install-level notes (#7089).
+    const [hit] = db
+      .select()
+      .from(notes)
+      .where(and(eq(notes.title, target), sameNoteWorkspace(workspaceId)))
+      .limit(1)
+      .all()
     if (hit && hit.id !== note!.id) {
       db.insert(noteLinks)
         .values({ workspaceId, fromNoteId: note!.id, toNoteId: hit.id, type: 'related' })
@@ -261,7 +343,13 @@ export function updateNote(
     const targets = wikilinkParse(content)
     const autoCreated: number[] = []
     for (const target of targets) {
-      const hit = tx.select().from(notes).where(eq(notes.title, target)).limit(1).get()
+      // Resolved in the caller's workspace, for the reason createNote gives above (#7089).
+      const hit = tx
+        .select()
+        .from(notes)
+        .where(and(eq(notes.title, target), sameNoteWorkspace(workspaceId)))
+        .limit(1)
+        .get()
       if (hit && hit.id !== id) {
         const existingLink = tx
           .select()
@@ -299,6 +387,33 @@ export function updateNote(
 }
 
 /**
+ * Patch the note, only when it belongs to the scope (#7089).
+ *
+ * `updateNote` takes a scope and spends it on the rows it creates - the bullets and wikilinks it
+ * stamps with the workspace - but the note it edits is selected by id alone, so a caller in one
+ * workspace could patch a note in another by naming its id. This asks whose row it is first and
+ * answers the same "no note" that a missing row answers, which is what the route's 404 already says.
+ */
+export function updateNoteInScope(
+  scope: NoteScope,
+  id: number,
+  input: PatchNoteInput,
+  opts: { db?: LearningHubDB; nowIso?: string } = {},
+): ReturnType<typeof updateNote> {
+  const db = opts.db ?? getDb()
+  const workspaceId = requireScope(scope, 'updateNoteInScope')
+  const [row] = db
+    .select({ id: notes.id })
+    .from(notes)
+    .where(and(eq(notes.id, id), sameNoteWorkspace(workspaceId)))
+    .limit(1)
+    .all()
+  if (!row)
+    return { note: null, bulletsPlan: { created: 0, updated: 0, removed: 0 }, linksCreated: [] }
+  return updateNote(scope, id, input, opts)
+}
+
+/**
  * Delete a note and cascade-delete its bullets and links atomically, recording a tombstone.
  *
  * The cards made from this note's bullets survive, because a card carries its own content and its
@@ -330,6 +445,32 @@ export function deleteNote(id: number, opts: { db?: LearningHubDB } = {}): boole
   const nk = computeRecordNaturalKey('notes', { title: existing.title })
   if (nk) recordDeletionTombstone('notes', nk)
   return true
+}
+
+/**
+ * Delete the note, only when it belongs to the scope (#7089).
+ *
+ * The check and the delete are two statements, and a note that moved workspace between them would
+ * still be deleted: the move is not a thing this app does - a note's workspace is set when it is
+ * created and never rewritten - and the alternative is a scope argument on `deleteNote` itself,
+ * which every caller in the CLI, the headless server and MCP would have to answer for a question
+ * none of them can ask.
+ */
+export function deleteNoteInScope(
+  scope: NoteScope,
+  id: number,
+  opts: { db?: LearningHubDB } = {},
+): boolean {
+  const db = opts.db ?? getDb()
+  const workspaceId = requireScope(scope, 'deleteNoteInScope')
+  const [row] = db
+    .select({ id: notes.id })
+    .from(notes)
+    .where(and(eq(notes.id, id), sameNoteWorkspace(workspaceId)))
+    .limit(1)
+    .all()
+  if (!row) return false
+  return deleteNote(id, opts)
 }
 
 /**

@@ -72,7 +72,7 @@ function readPaused(): string[] {
   }
 }
 
-export function writePaused(ids: readonly string[]): void {
+function writePaused(ids: readonly string[]): void {
   writeDeviceStorage(PAUSED_KEY, JSON.stringify(ids))
 }
 

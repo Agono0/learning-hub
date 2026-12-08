@@ -21,7 +21,7 @@ curl -s -H "Authorization: token $T" \
 Compare `changed_files`, additions and deletions. Equal is not the end of it: also compare the
 per-file list, because the totals can match while the files do not.
 
-## Four things that look wrong and are not
+## Five things that look wrong and are not
 
 ### 1. A landed diff smaller than the pull request's claim is not a partial landing
 
@@ -66,6 +66,27 @@ Main moves under a branch. If another pull request edited the same file between 
 and its merge, the squash result carries main's newer content, so `git diff S prh/N -- file` is not
 empty even when this branch's change landed intact.
 
+### 5. The compare API's `main...head` measures main, not the branch
+
+`GET /compare/main...head` answers "what does main have that this branch lacks". That is the right
+call for `behind_by` and the wrong call for size, because everything main gained since the merge base
+is counted as a deletion on the branch. A small branch then reads as enormous.
+
+Real case, 2026-12-08: a two-commit branch changing 22 files, `+241 -188` against its merge base,
+reported 7,411 files and 769,892 deletions through this call. Nothing was wrong with the branch. It was
+1,611 commits behind.
+
+Two measurements, two different questions:
+
+- `GET /compare/main...head` -> `behind_by`: how far main has moved since the branch's base. It is a
+  distance, and it decides whether the branch needs a rebase before its files are trusted.
+- `git diff $(git merge-base main <head>) <head> --shortstat`: what the branch itself changes. This is
+  the only number to quote as a branch's size, and the only one to read when deciding whether the
+  branch is worth starting.
+
+Quote the second as a branch's size, always. Quoting the first as a size makes a two-commit branch look
+like a wrecked one and costs whoever reads it the time to find out.
+
 ## The check that actually settles it
 
 Ask whether the pull request's own added lines are present in the landed tree. That answers
@@ -108,3 +129,55 @@ almost never accounting drift.
 Only the mismatches, each with the pull request number, the landed sha, and claimed versus landed
 file count and line totals - plus one count of clean landings. A list of every good landing buries
 the one that went wrong.
+
+## After the push: the ancestry check, whatever the exit message said
+
+`scripts/land.mjs` pushes the squash commit to `main` and only then comments and closes the pull
+request. The commit reaches `main` before either of those steps, so a failure after the push
+(`fetch failed`, a 502 from the API, a killed process) reports a landing that happened as a landing
+that did not. A lane that believes it re-lands work that is already on main, and the pull request
+stays open with its content on main, which is a trap for the next lane that picks it up.
+
+So the exit message is not the result. This is:
+
+```bash
+git fetch origin main
+git merge-base --is-ancestor <sha> origin/main && echo landed
+```
+
+Run it after every `land.mjs` run, whatever it printed, including a run that looks like it failed.
+If the sha is an ancestor of a freshly fetched `origin/main`, the landing succeeded: post
+`ahmed: landed <sha>` on the pull request and close it yourself. Do not run the lander again.
+
+The sha to test is the one the lander printed, never your branch head. The lander squashes, so the
+commit on main is a new object with the same tree: `git merge-base --is-ancestor <branch head>
+origin/main` returns false for every landing that succeeded, and a lane that tests its head reads a
+successful landing as a failure. If the run was killed before it printed anything, find the commit by
+its subject instead: `git log origin/main --oneline --grep='(<pull request number>)'`.
+
+Two landings on 2026-12-07 show both halves. #6276 landed as `a21e67f5d` and its post-merge step
+died with `fetch failed`, so it stayed open with its file byte-identical to main until the ancestry
+check closed it. #6330 landed as `cb3c5d99d` and its own post-merge step died on a `ReferenceError`
+in the patch it was landing, which is the same gap from the other side: the code that reports the
+result was the code under test.
+
+### Fetch before every run, not just after
+
+A lander read before `git fetch` is a lander that does not know main moved. `77791b084` landed red
+that way: the run gated a tree against a stale base, passed, and the post-landing checks it skipped
+were the ones that would have caught the manifest it did not regenerate. `land.mjs` refuses on a
+moved `origin/main` now, but the refusal is only as good as the fetch that preceded it.
+
+### A pull request that is open with its content on main
+
+Before working an open pull request, check whether main already carries it:
+
+```bash
+git fetch origin <branch>
+git diff --quiet origin/<branch> origin/main -- <the files the pull request changes> && echo already-on-main
+```
+
+Empty output means main holds the branch's version of every file it touches. The pull request is
+then either landed (its number appears in a commit subject on main: `git log origin/main --grep='(N)'`)
+or superseded by another lane's copy of the same fix. Close it with the evidence either way; do not
+land a second copy and do not leave it open for someone else to work.

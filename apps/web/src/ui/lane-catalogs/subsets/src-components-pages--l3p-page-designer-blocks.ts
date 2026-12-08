@@ -50,10 +50,7 @@ registerLaneCatalogs({
     "designer.kind.video": "Video",
     "designer.move.blockName": "block",
     "designer.outline.title": "Outline",
-    "designer.pick.body": "The designer draws one page of a workspace. Choose a workspace to open its pages.",
-    "designer.pick.title": "Page designer",
     "designer.pinned.short": "Pin",
     "designer.print.button": "Print this page",
-    "vault.pickWorkspace": "Pick a workspace first",
   },
 })

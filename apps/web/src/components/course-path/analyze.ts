@@ -28,7 +28,7 @@ export interface Analysis {
 
 export type AnalyzeResult = { ok: true; value: Analysis } | { ok: false; errors: Issue[] }
 
-export function learnerFromPrefs(prefs: PathPrefs): LearnerState {
+function learnerFromPrefs(prefs: PathPrefs): LearnerState {
   return {
     mastery: Object.fromEntries(Object.entries(prefs.levels).map(([k, v]) => [k, pKnownFor(v)])),
     status: prefs.status,

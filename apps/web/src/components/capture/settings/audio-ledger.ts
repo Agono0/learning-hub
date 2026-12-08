@@ -27,7 +27,7 @@ import {
 export const AUDIO_LEDGER_KEY = 'lh.capture.audio.v1'
 
 /** Broadcast after a write, so the section and any item row refresh together. */
-export const AUDIO_LEDGER_EVENT = 'lh-capture-audio-changed'
+const AUDIO_LEDGER_EVENT = 'lh-capture-audio-changed'
 
 export interface LedgerEntry {
   id: string

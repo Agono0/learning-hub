@@ -19,7 +19,7 @@ import type { BlockRenderProps } from '../contract'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../pages-lane-catalogs'
 
-export const TOGGLE_VIEW_STORAGE_KEY = 'lh.editor.toggle-view'
+const TOGGLE_VIEW_STORAGE_KEY = 'lh.editor.toggle-view'
 
 function readOverrides(): Record<string, boolean> {
   try {

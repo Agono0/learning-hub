@@ -19,6 +19,7 @@ import {
 import { dayKey } from '@learning-hub/core/streaks'
 import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 const querySchema = z.object({
   minimumMinutes: z.coerce
@@ -39,13 +40,15 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const tz = tzOffsetFromQuery(req)
   const todayKey = dayKey(new Date(), tz)
   const firstDayOfWeek = q.firstDayOfWeek ?? 1
   const restDays = q.restDays ? q.restDays.split(',').map((d) => Number(d)) : []
-  const records = listSessionRecords()
+  // The caller's records only (#5493): a streak or a weekly goal that counted another workspace's
+  // sessions would report a run the person did not have.
+  const records = listSessionRecords(writeScope(principal).workspaceId)
   return Response.json({
     streak: computeDayStreak(records, {
       todayKey,

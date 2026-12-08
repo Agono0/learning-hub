@@ -17,7 +17,7 @@ import {
 import { ApiError, readJson } from '@/lib/api'
 
 /** Largest stored record. A plan is text; a megabyte is far past any real one. */
-export const STUDY_STATE_MAX_BYTES = 1_000_000
+const STUDY_STATE_MAX_BYTES = 1_000_000
 
 const putEnvelope = z.object({
   /** The revision this device last saw. 0 means "I have never saved this to the server". */

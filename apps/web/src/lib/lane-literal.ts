@@ -3,7 +3,7 @@
  * lane entry. Falls back to the English text when no entry exists, so English
  * mode and unkeyed strings render unchanged.
  */
-export function litKey(en: string): string {
+function litKey(en: string): string {
   return (
     's4q.lit.' +
     en

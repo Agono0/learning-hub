@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { getLatestCardAttemptImage, logCardAttemptImage } from '@learning-hub/db/repos/visual'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardInWorkspace } from '@/server/deck-scope'
 
 /**
  * NEW limit, added with the request-size hardening: before it, imageData had no maximum at all
@@ -33,8 +34,10 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, attemptImageSchema, { maxBytes: MAX_ATTEMPT_IMAGE_BODY_BYTES })
+  // An attempt image is filed against a card the caller can reach (#2421).
+  requireCardInWorkspace(body.cardId, principal.workspaceId)
   const logged = logCardAttemptImage({
     cardId: body.cardId,
     reviewId: body.reviewId,

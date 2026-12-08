@@ -21,7 +21,7 @@ interface WorkspaceList {
   workspaces: { id: string; guestSessionsEnabled?: boolean }[]
 }
 
-export const GUEST_MODE_KEYS = {
+const GUEST_MODE_KEYS = {
   workspaces: ['guest-mode', 'workspaces'] as const,
 }
 

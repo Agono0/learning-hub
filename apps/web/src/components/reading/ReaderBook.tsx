@@ -110,6 +110,7 @@ import { ReaderNavigator } from '@/components/reading/ReaderNavigator'
 import { ReaderShareDialog } from '@/components/reading/ReaderShareDialog'
 import { ReaderSelectionBar } from '@/components/reading/ReaderSelectionBar'
 import { ReaderLostMarks, type LostMark } from '@/components/reading/ReaderLostMarks'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { ReaderNotes } from '@/components/reading/ReaderNotes'
 import { ReaderResumeMarker } from '@/components/reading/ReaderResumeMarker'
 import { ReaderPaceLine } from '@/components/reading/ReaderPaceLine'
@@ -1275,22 +1276,33 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
             </div>
           )}
 
-          <ReaderLostMarks
-            marks={anchoredQuery.data?.highlights ?? []}
-            chapters={(book?.chapters ?? []).map((entry) => ({
-              id: entry.id,
-              title: entry.title,
-              markdown: entry.markdown,
-            }))}
-            onJump={jumpTo}
-            labels={{
-              title: t('l6.reader.lostMarks'),
-              find: t('l6.reader.findMark'),
-              found: t('l6.reader.markFound'),
-              missing: t('l6.reader.markMissing'),
-              jump: t('l6.reader.jump'),
-            }}
-          />
+          {/* The panel below reports the marks whose anchor moved or did not survive a re-import.
+              An empty list draws nothing, which is right for a book whose marks all landed, so a
+              failed read drew nothing too and a lost mark went unreported. */}
+          {anchoredQuery.isError ? (
+            <LocalizedLoadFailure
+              error={anchoredQuery.error}
+              what={t('failure.what.readerMarks')}
+              onRetry={() => void anchoredQuery.refetch()}
+            />
+          ) : (
+            <ReaderLostMarks
+              marks={anchoredQuery.data?.highlights ?? []}
+              chapters={(book?.chapters ?? []).map((entry) => ({
+                id: entry.id,
+                title: entry.title,
+                markdown: entry.markdown,
+              }))}
+              onJump={jumpTo}
+              labels={{
+                title: t('l6.reader.lostMarks'),
+                find: t('l6.reader.findMark'),
+                found: t('l6.reader.markFound'),
+                missing: t('l6.reader.markMissing'),
+                jump: t('l6.reader.jump'),
+              }}
+            />
+          )}
 
           <ReaderNotes
             markdown={chapter?.markdown ?? ''}

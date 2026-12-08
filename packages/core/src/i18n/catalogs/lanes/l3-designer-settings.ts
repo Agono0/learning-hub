@@ -1238,7 +1238,7 @@ export const en: Record<string, string> = {
   'pagesWs.snapConfirm': 'Create snapshots',
   'pagesWs.wsName': 'Workspace name',
   'pagesWs.snapCreated':
-    'Created {count, plural, zero {no} one {#} two {#} few {#} many {#} other {#}} note snapshots. Notes remains authoritative.',
+    'Created {count, plural, =0 {no note snapshots} one {# note snapshot} other {# note snapshots}}. Notes remains authoritative.',
   'designer.selection.lockedStayed': 'A locked block stayed.',
   'designer.code.label': 'Code',
   'designer.code.copy': 'Copy this code',
@@ -2359,4 +2359,6 @@ export const en: Record<string, string> = {
   'notifications.channel.form_responses.offConsequence': 'You will not hear about new form responses',
   'notifications.channel.idea_resurface.offConsequence': 'Old ideas stay buried until you open them',
   'notifications.channel.streak_saver.offConsequence': 'You will not get a warning before a streak breaks',
+  'freeRecall.retryNote':
+    'Some of these gaps may already be in the bank. Trying again will not add them twice.',
 }

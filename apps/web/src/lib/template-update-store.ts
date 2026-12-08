@@ -80,7 +80,7 @@ export function saveSnapshots(installId: string, snapshots: InstallSnapshot[]): 
   return write(SNAPSHOTS_KEY, all)
 }
 
-export function readPins(): Record<string, InstallPin> {
+function readPins(): Record<string, InstallPin> {
   return read<Record<string, InstallPin>>(PINS_KEY, {})
 }
 

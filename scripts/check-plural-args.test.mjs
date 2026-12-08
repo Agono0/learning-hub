@@ -61,9 +61,10 @@ test('a member access is a finding, because nothing static proves it finite (#59
   assert.equal(scan("t('l9.catalogue.count', { count: n.failures })").length, 1)
   assert.equal(scan("t('l9.catalogue.count', { count: paused ? n.left : n.right })").length, 1)
   assert.equal(scan("t('l9.catalogue.count', { count: p.total ?? 0 })").length, 0)
-  // The payload may not carry the field, and the Arabic message selects on it, so the throw lands
-  // during render (#5891). The finding names its rule with the suffix, so a baseline entry says
-  // which of the two rules it is - a wrong type or an unproven finiteness.
+  // The payload may not carry the field, and the Arabic message selects on it, so the reader gets
+  // the `other` category with no figure (#5891 made that silent rather than a throw). The finding
+  // names its rule with the suffix, so a baseline entry says which of the two rules it is - a
+  // wrong type or an unproven finiteness.
   const found = scan("t('l9.catalogue.count', { count: n.failures })")
   assert.equal(
     found[0].name,

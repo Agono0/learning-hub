@@ -9,7 +9,8 @@
 import { z } from 'zod'
 import { createProfileFromBlueprint } from '@learning-hub/db/repos/exam-blueprints'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { examRequest } from '../../../_shared'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { examWorkspace } from '../../../_shared'
 
 const startSchema = z.object({
   nameEn: z.string().trim().min(1).max(120),
@@ -26,7 +27,7 @@ type Ctx = { params: Promise<{ id: string }> }
 
 /** POST /api/exam-profiles/templates/[id]/start. */
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requireSessionOnly(req, { capability: 'exam.sit' }))
   const id = Number((await ctx.params).id)
   if (!Number.isInteger(id) || id <= 0)
     return Response.json({ error: 'Invalid id' }, { status: 400 })

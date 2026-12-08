@@ -21,6 +21,9 @@
  * A base that could not run a check (NO-START, NO-TOOL) does not excuse it here: the base has no
  * verdict to inherit, so a red now is NEW.
  *
+ * A check named in NEVER_INHERITED never inherits: its red is a mechanical fix inside the branch
+ * that is already open, so it is NEW even when the base is red too.
+ *
  * Usage:
  *   node scripts/static-check-verdict.mjs --head <json> [--base <json>] [--base-sha <sha>]
  *
@@ -37,6 +40,25 @@ export const RED = new Set(['FAIL', 'NO-START', 'NO-TOOL'])
 
 /** A base state that cannot vouch for a check: the base never ran it to a verdict. */
 export const NO_VERDICT = new Set(['NO-START', 'NO-TOOL'])
+
+/**
+ * A red whose fix is mechanical and inside any author's power is never inherited.
+ *
+ * `check:surface-catalogs` compares the committed subsets with what `scripts/gen-surface-catalogs.mjs`
+ * writes from the same tree, so its red says exactly one thing: a committed subset no longer matches
+ * the generator. Clearing it is a command and a commit in the branch that is already open. Inheriting
+ * that red hands the work to whoever lands next, and because a red that lands becomes the base for
+ * the next push, it becomes a red nobody owns.
+ *
+ * This is not a ruling about the rest of the suite. `check:arabic` and `check:surface-lanes` fail on a
+ * judgement about copy and about a surface's declared keys; an author of an unrelated change has no
+ * mechanical way to clear either, so inheriting those keeps a real new red visible instead of burying
+ * the job under findings nobody can act on. Members are added here one at a time, each with the
+ * command that clears it.
+ */
+export const NEVER_INHERITED = new Map([
+  ['check:surface-catalogs', 'regenerate with `node scripts/gen-surface-catalogs.mjs` and commit the output'],
+])
 
 /**
  * The per-check verdicts from a `run-checks.mjs` JSON file, or null when the file is missing or
@@ -109,7 +131,13 @@ export function compare({ head, base, baseSha, ledger }) {
         verdict = 'added'
       }
     } else if (RED.has(h)) {
-      if (RED.has(b) && !NO_VERDICT.has(b)) {
+      if (NEVER_INHERITED.has(name)) {
+        verdict = 'NEW'
+        problems.push(
+          `${name} is ${h}${b === undefined ? ' and the base has no verdict for it' : ` and was ${b} on the base`}: ` +
+            `this check is never inherited, ${NEVER_INHERITED.get(name)}`,
+        )
+      } else if (RED.has(b) && !NO_VERDICT.has(b)) {
         verdict = 'inherited'
       } else {
         verdict = 'NEW'

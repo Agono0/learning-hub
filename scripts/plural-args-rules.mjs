@@ -203,9 +203,10 @@ export function scanText(text, file, pluralArgs) {
         if (notANumber(value, helpers)) {
           found.push({ name: `${file}|${key}|${arg}`, where, key, arg, value })
         } else if (mayBeUndefined(value)) {
-          // A bare member access is not provably finite: the payload may not carry the field, the
-          // Arabic message selects on it, and the throw lands during render (#5891). The call site
-          // makes it finite (`?? 0`); this rule is the one that keeps the next call site honest.
+          // A bare member access is not provably finite: the payload may not carry the field, and
+          // the Arabic message selects on it, so the reader gets the `other` category with no
+          // figure. #5891 made that silent rather than a throw. The call site makes it finite
+          // (`?? 0`); this rule is the one that keeps the next call site honest.
           found.push({
             name: `${file}|${key}|${arg}|may-be-undefined`,
             where,

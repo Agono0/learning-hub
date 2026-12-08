@@ -138,5 +138,10 @@
     "file": "scripts/check-source-literals.mjs",
     "text": "source-literals: this is not a verdict on the tree, and not a failure: run with --all to read every source file.",
     "reason": "Developer-facing: this is the gate's own CLI output, printed to a developer or a CI log and rendered by no screen. It says which of the gate's rules excluded each file in an empty range, which is the reason the run compared nothing (#6624)."
+  },
+  {
+    "file": "packages/core/src/workspace/capabilities.ts",
+    "text": "Close reports on a share channel",
+    "reason": "Data beside an id, not copy: every capability in this table carries its English label the same way, and the roles screen renders access.overview.power.channel.moderate from the lane catalog. apps/web/tests/report-dismiss-channel-moderate.test.ts asserts the label and the catalog sentence are the same string, so the literal cannot drift into a second copy unnoticed."
   }
 ]

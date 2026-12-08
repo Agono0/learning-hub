@@ -7,6 +7,11 @@
  * and never admitted a member at all, so a member seated in the raid's own workspace could read it
  * and not join it. They now take the same member path, and the seat is checked in the raid's
  * workspace, so a member of A joins while a member of B is refused.
+ *
+ * The same rule now covers the third route on that row: ending a raid is a write in the raid's
+ * workspace and takes the same seat check, and a key is checked even when its owner is the install
+ * owner, because `principal.isOwner` is true for an owner-minted key too and the pin is the whole
+ * of a key's reach.
  */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -14,8 +19,10 @@ import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import {
   addPageWorkspaceMember,
+  apiKeysRepo,
   createPartyRaid,
   endPartyRaid,
+  getOwnerActorId,
   issueMemberSession,
 } from '@learning-hub/db'
 import { ownerHeaders } from './helpers/principal'
@@ -33,6 +40,7 @@ let read: typeof import('@/server/handlers/raids/[id]/route')
 let result: typeof import('@/server/handlers/raids/[id]/result/route')
 let joinRoute: typeof import('@/server/handlers/raids/[id]/join/route')
 let leaveRoute: typeof import('@/server/handlers/raids/[id]/leave/route')
+let ending: typeof import('@/server/handlers/raids/[id]/end/route')
 let workspaces: typeof import('@/server/handlers/workspaces/route')
 
 beforeAll(async () => {
@@ -40,6 +48,7 @@ beforeAll(async () => {
   result = await import('@/server/handlers/raids/[id]/result/route')
   joinRoute = await import('@/server/handlers/raids/[id]/join/route')
   leaveRoute = await import('@/server/handlers/raids/[id]/leave/route')
+  ending = await import('@/server/handlers/raids/[id]/end/route')
   workspaces = await import('@/server/handlers/workspaces/route')
 })
 
@@ -54,6 +63,32 @@ function asMember(token: string, path: string, method = 'GET'): Request {
     },
     ...(method === 'GET' ? {} : { body: '{}' }),
   })
+}
+
+/** A real key pinned to one workspace, minted by the install owner, so `isOwner` is true for it. */
+function keyFor(workspaceId: string): Record<string, string> {
+  const value = apiKeysRepo.createApiKey({
+    workspaceId,
+    principalId: getOwnerActorId(),
+    label: 'raid seat',
+    scopes: ['page:write'],
+  }).value
+  return { authorization: `Bearer ${value}`, host: 'localhost', 'sec-fetch-site': 'same-origin' }
+}
+
+const keyed = (headers: Record<string, string>, method = 'GET') =>
+  new Request('http://localhost/api/raids/x', { method, headers })
+
+/** A workspace the owner created through the real route, so it is live and seated. */
+async function makeWorkspace(name: string): Promise<string> {
+  const res = await workspaces.POST(
+    new Request('http://localhost/api/workspaces', {
+      method: 'POST',
+      headers: { ...ownerHeaders(), 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'create', name }),
+    }),
+  )
+  return ((await res.json()) as { workspace: { id: string } }).workspace.id
 }
 
 describe('raid reads are scoped to the raid workspace', () => {
@@ -141,5 +176,48 @@ describe('raid writes take the same seat as the reads', () => {
       ctx(id),
     )
     expect(outsiderLeave.status).toBe(403)
+  })
+})
+
+describe('a key is held to the workspace the raid lives in', () => {
+  it('refuses a key pinned elsewhere on read, result and end, and admits one pinned here', async () => {
+    const wsA = await makeWorkspace('Raid key A')
+    const wsB = await makeWorkspace('Raid key B')
+    const created = createPartyRaid({ target: 100, workspaceId: wsA })
+    if (!created.ok) throw new Error('raid not created')
+    const id = created.id
+
+    const elsewhere = keyFor(wsB)
+    for (const [what, res] of [
+      ['read', await read.GET(keyed(elsewhere), ctx(id))],
+      ['result', await result.GET(keyed(elsewhere), ctx(id))],
+      ['end', await ending.POST(keyed(elsewhere, 'POST'), ctx(id))],
+    ] as const) {
+      expect(res.status, `${what} with a key pinned elsewhere`).toBe(403)
+      expect(((await res.json()) as { code: string }).code, `${what}`).toBe('wrong_workspace')
+    }
+
+    // A key pinned to the raid's own workspace is refused for its own reason on each of these - the
+    // read names no capability for a key to be bounded by, and ending is the leader's action - so
+    // what this asserts is the pin: the refusal is no longer the workspace one.
+    const here = keyFor(wsA)
+    for (const [what, res] of [
+      ['read', await read.GET(keyed(here), ctx(id))],
+      ['result', await result.GET(keyed(here), ctx(id))],
+    ] as const) {
+      expect(res.status, `${what} with a key pinned here`).toBe(403)
+      expect(((await res.json()) as { code: string }).code, `${what}`).not.toBe('wrong_workspace')
+    }
+    // Ending is a write the key's scopes do bound, so a key pinned to the raid's workspace ends it.
+    expect((await ending.POST(keyed(here, 'POST'), ctx(id))).status).toBe(200)
+  })
+})
+
+describe('an unknown raid is not found', () => {
+  it('answers 404 on all three routes', async () => {
+    const here = keyFor(await makeWorkspace('Raid unknown'))
+    expect((await read.GET(keyed(here), ctx('raid_nope'))).status).toBe(404)
+    expect((await result.GET(keyed(here), ctx('raid_nope'))).status).toBe(404)
+    expect((await ending.POST(keyed(here, 'POST'), ctx('raid_nope'))).status).toBe(404)
   })
 })
