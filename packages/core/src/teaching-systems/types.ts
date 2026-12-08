@@ -29,8 +29,6 @@
  * Pure module: no database, no clock, no randomness — the same input resolves to the same config
  * byte for byte, which is what makes it testable and identical on every device.
  */
-import { z } from 'zod'
-
 // ─── Fields ─────────────────────────────────────────────────────────────────
 
 /**
@@ -106,33 +104,180 @@ export const TEACHING_LIMITS = {
 } as const
 
 /** A partial set of fields, as stored on a course row or sent by a screen. */
-export const teachingConfigPatchSchema = z
-  .object({
-    order: z.enum(TEACHING_ORDER_MODES).optional(),
-    sessionLimit: z
-      .number()
-      .int()
-      .min(TEACHING_LIMITS.minSessionLimit)
-      .max(TEACHING_LIMITS.maxSessionLimit)
-      .optional(),
-    recognitionAllowed: z.boolean().optional(),
-    newItemPolicy: z.enum(NEW_ITEM_POLICIES).optional(),
-    newItemsPerSession: z
-      .number()
-      .int()
-      .min(0)
-      .max(TEACHING_LIMITS.maxNewItemsPerSession)
-      .nullable()
-      .optional(),
-    targetAccuracy: z
-      .number()
-      .min(TEACHING_LIMITS.minTargetAccuracy)
-      .max(TEACHING_LIMITS.maxTargetAccuracy)
-      .optional(),
-  })
-  .strict()
+export interface TeachingConfigPatch {
+  order?: TeachingOrderMode
+  sessionLimit?: number
+  recognitionAllowed?: boolean
+  newItemPolicy?: NewItemPolicy
+  newItemsPerSession?: number | null
+  targetAccuracy?: number
+}
 
-export type TeachingConfigPatch = z.infer<typeof teachingConfigPatchSchema>
+/** One validation problem: the field, what is wrong, and the keys a strict object refused. */
+export interface TeachingPatchIssue {
+  path: readonly PropertyKey[]
+  message: string
+  /**
+   * Unrecognised keys, listed on the issue the way zod lists them. `mergeTeachingConfig` reads this
+   * to name the field a screen got wrong, so it has to stay on the issue.
+   */
+  keys?: string[]
+}
+
+export type TeachingPatchParseResult<T> =
+  | { success: true; data: T }
+  | { success: false; error: { issues: TeachingPatchIssue[] } }
+
+/**
+ * What every caller used on this schema: `parse` returns the value or throws,
+ * `safeParse` returns the issues. A zod schema satisfies this shape
+ * structurally, so a caller can pass either.
+ */
+export interface TeachingPatchValidator<T> {
+  parse(raw: unknown): T
+  safeParse(raw: unknown): TeachingPatchParseResult<T>
+}
+
+const PATCH_FIELDS = [
+  'order',
+  'sessionLimit',
+  'recognitionAllowed',
+  'newItemPolicy',
+  'newItemsPerSession',
+  'targetAccuracy',
+] as const
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+function oneOf<T extends string>(
+  value: unknown,
+  path: readonly PropertyKey[],
+  allowed: readonly T[],
+): TeachingPatchIssue[] {
+  return typeof value === 'string' && (allowed as readonly string[]).includes(value)
+    ? []
+    : [{ path, message: `Invalid enum value. Expected one of ${allowed.join(' | ')}` }]
+}
+
+function integerIn(
+  value: unknown,
+  path: readonly PropertyKey[],
+  min: number,
+  max: number,
+): TeachingPatchIssue[] {
+  if (typeof value !== 'number' || Number.isNaN(value)) {
+    return [{ path, message: 'Expected a number' }]
+  }
+  if (!Number.isInteger(value)) return [{ path, message: 'Expected an integer' }]
+  if (value < min) return [{ path, message: `Number must be greater than or equal to ${min}` }]
+  if (value > max) return [{ path, message: `Number must be less than or equal to ${max}` }]
+  return []
+}
+
+function numberIn(
+  value: unknown,
+  path: readonly PropertyKey[],
+  min: number,
+  max: number,
+): TeachingPatchIssue[] {
+  if (typeof value !== 'number' || Number.isNaN(value)) {
+    return [{ path, message: 'Expected a number' }]
+  }
+  if (value < min) return [{ path, message: `Number must be greater than or equal to ${min}` }]
+  if (value > max) return [{ path, message: `Number must be less than or equal to ${max}` }]
+  return []
+}
+
+/**
+ * The patch schema, written out: every field optional, every bound kept, and an
+ * unknown key refused rather than dropped - a screen that sends `sesionLimit`
+ * has to hear about the typo.
+ */
+function checkTeachingPatch(raw: unknown): TeachingPatchParseResult<TeachingConfigPatch> {
+  if (!isPlainObject(raw)) {
+    return { success: false, error: { issues: [{ path: [], message: 'Expected an object' }] } }
+  }
+  const issues: TeachingPatchIssue[] = []
+  const data: TeachingConfigPatch = {}
+  if (raw.order !== undefined) {
+    const found = oneOf(raw.order, ['order'], TEACHING_ORDER_MODES)
+    if (found.length > 0) issues.push(...found)
+    else data.order = raw.order as TeachingOrderMode
+  }
+  if (raw.sessionLimit !== undefined) {
+    const found = integerIn(
+      raw.sessionLimit,
+      ['sessionLimit'],
+      TEACHING_LIMITS.minSessionLimit,
+      TEACHING_LIMITS.maxSessionLimit,
+    )
+    if (found.length > 0) issues.push(...found)
+    else data.sessionLimit = raw.sessionLimit as number
+  }
+  if (raw.recognitionAllowed !== undefined) {
+    if (typeof raw.recognitionAllowed !== 'boolean') {
+      issues.push({ path: ['recognitionAllowed'], message: 'Expected a boolean' })
+    } else {
+      data.recognitionAllowed = raw.recognitionAllowed
+    }
+  }
+  if (raw.newItemPolicy !== undefined) {
+    const found = oneOf(raw.newItemPolicy, ['newItemPolicy'], NEW_ITEM_POLICIES)
+    if (found.length > 0) issues.push(...found)
+    else data.newItemPolicy = raw.newItemPolicy as NewItemPolicy
+  }
+  if (raw.newItemsPerSession !== undefined) {
+    if (raw.newItemsPerSession === null) {
+      data.newItemsPerSession = null
+    } else {
+      const found = integerIn(
+        raw.newItemsPerSession,
+        ['newItemsPerSession'],
+        0,
+        TEACHING_LIMITS.maxNewItemsPerSession,
+      )
+      if (found.length > 0) issues.push(...found)
+      else data.newItemsPerSession = raw.newItemsPerSession as number
+    }
+  }
+  if (raw.targetAccuracy !== undefined) {
+    const found = numberIn(
+      raw.targetAccuracy,
+      ['targetAccuracy'],
+      TEACHING_LIMITS.minTargetAccuracy,
+      TEACHING_LIMITS.maxTargetAccuracy,
+    )
+    if (found.length > 0) issues.push(...found)
+    else data.targetAccuracy = raw.targetAccuracy as number
+  }
+  const unknown = Object.keys(raw).filter(
+    (key) => !(PATCH_FIELDS as readonly string[]).includes(key),
+  )
+  if (unknown.length > 0) {
+    issues.push({
+      path: [],
+      message: `Unrecognized key(s) in object: ${unknown.map((key) => `'${key}'`).join(', ')}`,
+      keys: unknown,
+    })
+  }
+  return issues.length > 0 ? { success: false, error: { issues } } : { success: true, data }
+}
+
+export const teachingConfigPatchSchema: TeachingPatchValidator<TeachingConfigPatch> = {
+  parse(raw: unknown): TeachingConfigPatch {
+    const result = checkTeachingPatch(raw)
+    if (!result.success) {
+      const detail = result.error.issues
+        .map((issue) => `${issue.path.map(String).join('.') || '(root)'}: ${issue.message}`)
+        .join('; ')
+      throw new Error(detail)
+    }
+    return result.data
+  },
+  safeParse: checkTeachingPatch,
+}
 
 // ─── Provenance ─────────────────────────────────────────────────────────────
 
