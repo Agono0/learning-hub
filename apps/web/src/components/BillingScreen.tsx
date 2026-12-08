@@ -27,6 +27,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 import { BillingTaxPanel } from '@/components/BillingTaxPanel'
 import { BillingRecordsPanel } from '@/components/billing/BillingRecordsPanel'
+import { PromoCodePanel } from '@/components/billing/PromoCodePanel'
 import { BillingSettlePanel } from '@/components/BillingSettlePanel'
 import '@/ui/lane-catalogs/subsets/src-components--l20-billing'
 import '@/ui/lane-catalogs/subsets/src-components--l5s-billing-settle'
@@ -621,6 +622,8 @@ export function BillingScreen() {
       {workspaceId ? (
         <BillingRecordsPanel workspaceId={workspaceId} onReadState={setRecordsFailed} />
       ) : null}
+
+      {workspaceId && summary?.role === 'owner' ? <PromoCodePanel workspaceId={workspaceId} /> : null}
     </div>
   )
 }
