@@ -17,6 +17,29 @@
  * no per-method answer - a module that reads with `content.read` and writes with `content.edit` says
  * so in one list - so a dispatcher enforcing that list would refuse the read half of every such
  * route. The gate is the gate call; this file keeps the declaration honest about it.
+ *
+ * ## The key policy the declaration decides (#4995)
+ *
+ * A route that asks a capability is reachable by an API key holding that capability. A route that
+ * asks none refuses every key. Both halves are enforced already, and neither reads this file at
+ * request time:
+ *
+ *   - `requirePrincipal(req, { capability })` asks the key's own capabilities, translated from its
+ *     scopes through `SCOPE_CAPABILITIES` (`packages/core/src/publicapi/scopes.ts`), and marks the
+ *     principal as bounded (`apps/web/src/lib/auth.ts:181`). A capability the route asks of its own
+ *     seat is held to the same rule by `requireKeyHolds` (`:207`).
+ *   - A handler that comes back with nothing marked is refused by `withRoute`
+ *     (`apps/web/src/lib/api.ts:400-408`, 403 `key_route_ungated`). That is the conservative default:
+ *     a route nobody argued a capability for is a route no standing credential reaches, and a
+ *     membership or seat check is not a capability, so a seat-only read is closed to keys and open
+ *     to a session, whose reach IS the seat.
+ *
+ * Because the census keeps the declaration and the gate naming the same thing, the declaration is
+ * the single statement of which of the two a route is. Two consequences follow, and they are why
+ * this policy adds no scope. A route that names no capability needs none added to be bounded - it is
+ * already closed to keys. A route whose capability no scope carries is one no key can hold, which is
+ * a deliberate absence in `SCOPE_CAPABILITIES` rather than a gap to fill; a scope that carried it
+ * would be a new grant of authority, taken on its own, not a cleanup of this one.
  */
 import { isCapabilityId, type CapabilityId } from '@learning-hub/core/workspace/capabilities'
 
