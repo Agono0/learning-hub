@@ -196,6 +196,31 @@ conversion fail loudly with a message that points at the fix.
 The seat PR then flips it to the target assertions (B sees only their own, owner unchanged) and
 renames it. The record carries both lists so the flip is mechanical.
 
+## How a baseline row says a member is served
+
+`scripts/seat-surface-baseline.json` records one row per member-serving route in `routeRows`, and the
+row says which mechanism lets a member in:
+
+- `builtinMember` - every capability the guard names is held by a built-in member role (`editor`,
+  `commenter` or `viewer`), so a member whose role carries it reaches the route. **A two-member case
+  is required for these, and only these**: the row is the claim, the case is the proof.
+- `customRoleOnly` - the guard names a capability no built-in member role holds (`billing.view`,
+  `members.read`, `audit.read`, `study.state`). A member passes the member arm and is refused
+  `capability_missing` on the next line, so the arm serves nobody until a custom role is granted the
+  capability. The row names that capability, which is what such a role would have to hold. **Do not
+  delete the arm to tidy the built-in role**: the arm is live for that custom role today, and
+  removing it would break the role to make the built-in set look smaller.
+- `handlerChecked` - the guard names no capability and the handler decides for itself: `pageScope`,
+  `databaseScope`, `courseActor`, `seatActor`, `requireRaidSeat`, `requireWorkspaceMember`,
+  `memberActions`, `hasCapability`, `seatRead`, or `self` for a route that only ever reaches rows
+  keyed on `principal.actorId`. The row names the mechanism so a reader can go and read it.
+
+The rule this replaces said "member-serving routes need a two-member case before they are added
+here". That is right for the first kind and wrong for the other two: a two-member case for a route a
+built-in role cannot reach proves nothing, and refusing the row would have deleted the record of a
+route that serves a custom role today. `--write` marks a route nobody has classified `unreviewed`,
+and the check fails on that, so a new member route still cannot land without a person reading it.
+
 ## What this means for part 1
 
 `#6795` (ten gated destinations, an honest nav) is the right thing to have landed either way. It

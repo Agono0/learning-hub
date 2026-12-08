@@ -466,6 +466,14 @@ export const MEMBERS = [
   // check:copy-literals resolves its own), and a generator that dies without naming a stale subset
   // is exit 2 rather than the 'every subset is current' it used to print.
   'check:surface-subsets',
+  // A member seat is one line from the guard (`allowMember: true`), and nothing in the suite noticed
+  // when a route took it: this check existed, its cases were in check:tooling, and no npm step and no
+  // workflow ran the check itself. It stayed dark through `3c7a1f7e3`, which converted 71 handlers
+  // and left 60 routes member-serving that no row described - including one baseline row for a route
+  // that had stopped serving members, which certifies the opposite of the truth. It reads the tree
+  // and the committed baseline, needs node and nothing else, and every member route now carries a row
+  // saying how it serves a member.
+  'check:seat-surface',
   // The tree has to build. This runs the same in-memory esbuild bundle as the landing gate
   // (check-land-ready.mjs section 1b): the hub worker's whole import graph, every handler module,
   // writing nothing, about eight seconds, no cache and no network. It is a member so the tree's

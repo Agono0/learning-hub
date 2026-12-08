@@ -87,7 +87,11 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'billing.manage', allowMember: true })
+  // No `allowMember` here, deliberately. `billing.manage` is held by no built-in member role, so the
+  // member arm was a no-op that read as done; and it would have been wrong if it had been reachable:
+  // issuing or accepting a quote records a commitment in the install's name, and a member seat is
+  // for studying. Reading a quote is the GET below; writing one is the owner's.
+  const principal = requirePrincipal(req, { capability: 'billing.manage' })
   const body = await readJson(req, bodySchema)
   const { workspaceId, memberId, role } = resolveBillingWorkspace(
     principal,
