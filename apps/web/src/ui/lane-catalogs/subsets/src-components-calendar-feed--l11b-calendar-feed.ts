@@ -29,6 +29,7 @@ registerLaneCatalogs({
     "l11b.feed.loading": "Loading addresses…",
     "l11b.feed.made": "Made {when}",
     "l11b.feed.never": "never",
+    "l11b.feed.reminderNote": "Reminders for these dates follow your calendar app settings, not this app.",
     "l11b.feed.rotate": "New address",
     "l11b.feed.scope.due": "Cards due",
     "l11b.feed.scope.exams": "Exam dates",
