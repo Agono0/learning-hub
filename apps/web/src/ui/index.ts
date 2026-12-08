@@ -16,12 +16,12 @@ export { TextField, TextArea, SelectField } from './Field'
 export { Toggle } from './Toggle'
 export { Slider } from './Slider'
 // Three components are deliberately NOT re-exported here, for the reason Markdown is not: each
-// one reaches a dependency no screen asking for a Button should pay for.
-//   - `Tabs` and `LeitnerProgression` import `@/motion`, which is framer-motion.
-//   - `FeynmanExplanationCard` imports `@learning-hub/core/feynman`, which imports zod.
-// A barrel import from any of the ~750 files that use this kit then carries that dependency into
-// the route, so import them from their own modules: `@/ui/Tabs`, `@/ui/LeitnerBox`,
-// `@/ui/FeynmanExplanationCard`. (#6682, #3017)
+// one imports `@/motion`, which is framer-motion, and a barrel import from any of the ~750 files
+// that use this kit then carries framer-motion into the route. `LeitnerBox` also imports a lane
+// catalog for its side effect (`./lane-catalogs/l7-review-flow`), which lands on every importer.
+// Import them from their own modules: `@/ui/Tabs`, `@/ui/LeitnerBox`, `@/ui/FeynmanExplanationCard`.
+// `FeynmanExplanationCard`'s `@learning-hub/core/feynman` import is `type`-only, so zod was never
+// a runtime door here; it is a type-graph door and is not a reason for this cut. (#6682)
 export { ScrollFade, type ScrollFadeProps } from './ScrollFade'
 export { Scroller } from './Scroller'
 export { Sheet, type SheetProps } from './Sheet'
