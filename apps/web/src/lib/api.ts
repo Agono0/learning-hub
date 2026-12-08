@@ -33,6 +33,7 @@ import {
   MergeRefusedError,
 } from '@learning-hub/db/repos/principal-errors'
 import { CardNotFoundError, ValidationError } from '@learning-hub/db/review-errors'
+import { RepoError, repoErrorStatus } from '@learning-hub/db/repo-error'
 import { recordRouteTiming } from '@/server/route-timing'
 import { principalOf } from './request-principal'
 import {
@@ -420,6 +421,15 @@ export function withRoute<C = unknown>(
     } catch (err) {
       if (err instanceof ApiError)
         return finish(jsonError(err.status, err.message, err.detail, err.code))
+      // A repo that names its cause carries the status with it (#6601). The headless server has
+      // answered these from the code since #7886, but this boundary only ever knew classes, so the
+      // same refusal was a 404 there and a 500 in the app and a converted family landed on one
+      // surface. A code the table does not name is a bug in the repo rather than the caller's
+      // mistake, so it falls through to the 500 path below and is logged with everything else.
+      if (err instanceof RepoError) {
+        const status = repoErrorStatus(err.code)
+        if (status !== null) return finish(jsonError(status, err.message, undefined, err.code))
+      }
       if (err instanceof CardNotFoundError) return finish(jsonError(404, err.message))
       // The code is additive (#2901 follow-up): a ValidationError without one answers exactly as it
       // always did, and the two refusals a members screen has to explain now carry one.
