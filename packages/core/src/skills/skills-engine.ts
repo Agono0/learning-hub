@@ -96,8 +96,20 @@ export interface TicketItem {
   testRecipe: string
 }
 
+/**
+ * The AGENTS.md rule numbers this auditor can report, and the whole set a reader has to word.
+ *
+ * Exported because a reader cannot derive it. `SkillsStudio` words a violation from its id and keeps
+ * the engine's English for an id it does not know, which is right for a rule that postdates the build
+ * and wrong for one this build added and never worded. Two tests hold the ends to this list: the
+ * auditor emits only these ids, and the reader has a case for each of them. Without it, a fifth rule
+ * arrives as English on an Arabic screen and nothing fails.
+ */
+export const RULE_IDS = [1, 2, 7, 11] as const
+export type RuleId = (typeof RULE_IDS)[number]
+
 export interface RuleViolation {
-  ruleId: number
+  ruleId: RuleId
   ruleName: string
   severity: 'error' | 'warning'
   line?: number
