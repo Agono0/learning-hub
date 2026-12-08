@@ -75,6 +75,8 @@ export interface AccountRevocation {
   readonly collectionSharesRevoked: number
   /** Grant-change rows whose subject or actor was the account: both columns replaced, row kept. */
   readonly grantChangesAnonymised: number
+  /** Saved audit filters stored under the account's workspace member rows. */
+  readonly savedFiltersRemoved: number
   readonly buddyPairingsEnded: number
   readonly presenceRowsRemoved: number
 }
@@ -240,6 +242,22 @@ export function revokeAccountAccess(
       .run(accountRef(accountId), accountId).changes ?? 0,
   )
 
+  // 0d. Saved audit filters (#8172). Stored under the workspace member row id, which is the same
+  // value `memberIdForActor` returns and the same set this step already holds: the member rows read
+  // at the top are keyed by actor, so their ids are exactly the seats this account holds. The filter
+  // is the person's own saved query, so it goes with the account.
+  let savedFiltersRemoved = 0
+  if (memberIds.size > 0) {
+    savedFiltersRemoved += Number(
+      c
+        .prepare(
+          `DELETE FROM audit_saved_filters
+            WHERE principal_id IN (${[...memberIds].map(() => '?').join(', ')})`,
+        )
+        .run(...memberIds).changes ?? 0,
+    )
+  }
+
   let invitesVoided = 0
 
   // 1. Workspace invites: ones the account accepted or was sent, and ones it issued and nobody used.
@@ -383,6 +401,7 @@ export function revokeAccountAccess(
     shareGrantsRevoked,
     collectionSharesRevoked,
     grantChangesAnonymised,
+    savedFiltersRemoved,
     buddyPairingsEnded,
     presenceRowsRemoved,
   }

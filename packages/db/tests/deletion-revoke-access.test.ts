@@ -195,6 +195,7 @@ describe("revoking what a deleted account holds on other people's objects", () =
       shareGrantsRevoked: 0,
       collectionSharesRevoked: 0,
       grantChangesAnonymised: 0,
+      savedFiltersRemoved: 0,
       buddyPairingsEnded: 0,
       presenceRowsRemoved: 0,
     })

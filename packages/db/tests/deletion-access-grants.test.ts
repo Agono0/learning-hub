@@ -68,6 +68,13 @@ beforeAll(async () => {
   )
   change.run('chg-subject', 'gone@example.com', 'u-stay')
   change.run('chg-actor', 'friend@example.test', 'u-gone')
+  // A saved audit filter is stored under the member row id, not the actor id (#8172).
+  const filter = c.prepare(
+    `INSERT INTO audit_saved_filters (id, workspace_id, principal_id, name, filter_json, created_at)
+     VALUES (?, 'ws-1', ?, 'mine', '{}', '2026-10-01T00:00:00.000Z')`,
+  )
+  filter.run('f-gone', 'm-gone')
+  filter.run('f-other', 'm-other')
   c.prepare('PRAGMA foreign_keys = ON').run()
 })
 
@@ -95,6 +102,11 @@ describe('access grants when the account is deleted', () => {
     expect(actor.actor_id).toBe(accountRef('u-gone'))
     // The row a page's admins read stays: only the person columns are replaced.
     expect(subject.actor_id).toBe('u-stay')
+  })
+
+  it('removes a saved filter under the account member row and keeps another', () => {
+    expect(q("SELECT id FROM audit_saved_filters WHERE id = 'f-gone'")).toEqual([])
+    expect(q("SELECT id FROM audit_saved_filters WHERE id = 'f-other'").length).toBe(1)
   })
 
   it('does not treat a group grant as the person, even with the same id', () => {

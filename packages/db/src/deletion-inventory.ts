@@ -718,7 +718,7 @@ export const OPERATIONAL_TABLES: readonly {
     table: 'audit_saved_filters',
     key: 'principal_id',
     reason:
-      'A saved audit filter is the person\'s own, but it is stored under the workspace member id its route resolves from their actor, so a line keyed on `principal_id` matches nothing (#8172). `memberIdForActor` is the existing actor-to-seat path and the same route uses it, so the fix is a match in `revokeAccountAccess` rather than a new id space - that step does not do it yet.',
+      'A saved audit filter is the person\'s own, but it is stored under the workspace member row id its route resolves from their actor, not under the actor id, so a line keyed on `principal_id` would match no row (#8172). `revokeAccountAccess` removes it by the member rows it already holds, which are the same ids `memberIdForActor` returns.',
   },
   {
     table: 'deletion_requests',
