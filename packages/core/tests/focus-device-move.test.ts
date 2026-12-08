@@ -9,6 +9,7 @@ import {
   movedSession,
   notesFollowSession,
   reconcileBreaks,
+  recordMove,
 } from '../src/focus/resume/device-move'
 import { en as focPhoneEn } from '../src/i18n/catalogs/lanes/foc-phone'
 import { ar as focPhoneAr } from '../src/i18n/catalogs/lanes/foc-phone.ar'
@@ -84,6 +85,24 @@ describe('the tab that was resumed (F22)', () => {
     expect(MOVE_NOTICE_KEY).toBe('focus.session.moved.v1')
     expect(moveNotice('1')).toBe(afterMove().note)
     expect(moveNotice(null)).toBeNull()
+  })
+
+  it('records the move once, and the reader says the line for what it wrote', () => {
+    const held = new Map<string, string>()
+    const store = {
+      getItem: (key: string) => held.get(key) ?? null,
+      setItem: (key: string, value: string) => void held.set(key, value),
+      removeItem: (key: string) => void held.delete(key),
+    }
+    // The writer is what was missing: the surface had a reader and no producer, so nothing in
+    // production could ever write this key. Reading first proves the silence is the store's, not
+    // the reader's.
+    expect(moveNotice(store.getItem(MOVE_NOTICE_KEY))).toBeNull()
+    expect(recordMove(store)).toBe('recorded')
+    expect(moveNotice(store.getItem(MOVE_NOTICE_KEY))).toBe(afterMove().note)
+    // A second move recorded before the tab was looked at is the same one fact.
+    expect(recordMove(store)).toBe('already-recorded')
+    expect(held.get(MOVE_NOTICE_KEY)).toBe('1')
   })
 
   it('carries that one line in the catalog, in both locales', () => {

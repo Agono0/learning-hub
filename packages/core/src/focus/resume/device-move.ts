@@ -57,16 +57,40 @@ export function afterMove(): { firstDevice: 'stopped'; note: string; runningDevi
 
 /**
  * Rule 5: where the device that lost the session records it, so the next time that tab is looked at
- * it says only that the session moved, once. A move is completed by a transport that is not in the
- * tree yet (F22's prerequisite); this key is what such a transport sets.
+ * it says only that the session moved, once. `recordMove` below is the writer; `moveNotice` is the
+ * reader, and `MovedSessionNotice` is the one surface that renders it.
  */
 export const MOVE_NOTICE_KEY = 'focus.session.moved.v1'
+
+/** Rule 5: the value the losing device records. Its presence is the whole fact. */
+export const MOVE_NOTICE_FLAG = '1'
+
+/** The smallest store the writer needs: `localStorage` in the app, a `Map` in a test. */
+export interface MoveStore {
+  getItem(key: string): string | null
+  setItem(key: string, value: string): void
+  removeItem(key: string): void
+}
+
+/**
+ * Rule 5's writer, and the reason it exists: `MovedSessionNotice` was a surface with no producer -
+ * it read a key nothing in production wrote, so the line could never appear. This is the thing a
+ * transport calls on the device that lost the session when the move completes; the transport itself
+ * is F22's prerequisite and is not in the tree.
+ *
+ * Idempotent on purpose: a second move recorded before the tab was looked at is the same one fact,
+ * not two, and the reader clears it exactly once.
+ */
+export function recordMove(store: MoveStore): 'recorded' | 'already-recorded' {
+  if (store.getItem(MOVE_NOTICE_KEY) !== null) return 'already-recorded'
+  store.setItem(MOVE_NOTICE_KEY, MOVE_NOTICE_FLAG)
+  return 'recorded'
+}
 
 /** Rule 5: the line the tab that was resumed reads, or null when nothing moved. */
 export function moveNotice(flag: string | null): string | null {
   return flag === null ? null : afterMove().note
 }
-
 /** Rule 7: notes stay with the device that wrote them. */
 export function notesFollowSession(): false {
   return false
