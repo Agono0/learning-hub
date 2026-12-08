@@ -251,7 +251,9 @@
     "check:i18n-key-families:test": "node --test scripts/check-i18n-key-families.test.mjs",
     "typecheck:bounded": "node scripts/typecheck-bounded.mjs",
     "typecheck:bounded:changed": "node scripts/typecheck-bounded.mjs --changed-from origin/main",
-    "typecheck:bounded:self-test": "node scripts/typecheck-bounded.mjs --self-test"
+    "typecheck:bounded:self-test": "node scripts/typecheck-bounded.mjs --self-test",
+    "check:binding-errors": "node scripts/check-binding-errors.mjs",
+    "check:binding-errors:test": "node --test scripts/check-binding-errors.test.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [
