@@ -362,6 +362,11 @@ async function shootOne(browser, job, preset, state, size, theme) {
   }
   const shotPath = (template) => path.join(job.out, fill(template, nameValues))
 
+  // A preset that photographs a state the clock produces declares `clock: '<ISO local time>'` and
+  // the page runs on a fake clock from its first script: timers and `Date.now()` move only when the
+  // preset's own `interact` moves them, so "twenty minutes into the block" is a state a shot can be
+  // taken in instead of a state only a person who waited twenty minutes can see.
+  if (job.clock) await page.clock.install({ time: new Date(job.clock) })
   await page.goto(url, { waitUntil: 'load' })
   await applyTheme(page, theme, job.themeMode, job.palette)
   if (job.rtl) {
