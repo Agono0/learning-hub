@@ -33,7 +33,6 @@ import {
   type CalendarSubscription,
 } from '@/lib/calendar-feeds'
 import type { CalendarFeedEvent, CalendarFeedTodo } from '@learning-hub/core/ics'
-import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** One import result as /api/calendar/import replies. */
 interface ImportResult {

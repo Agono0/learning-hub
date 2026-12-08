@@ -25,7 +25,6 @@ import type {
   EiSummary,
   FactIssue,
 } from '@learning-hub/core/elaborative-interrogation'
-import { useAppTranslator } from '@/lib/use-app-translator'
 
 const KEY = 'lh.ei.v1'
 const API = '/api/elaborative-interrogation'
