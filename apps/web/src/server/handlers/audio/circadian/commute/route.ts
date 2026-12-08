@@ -27,6 +27,7 @@ import {
 import { executeReview } from '@learning-hub/db/review-service'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { requireCardInWorkspace, requireDeckInWorkspace } from '@/server/deck-scope'
 
 const commuteQuerySchema = z.object({
@@ -40,7 +41,7 @@ export const GET = withRoute(async (req: Request) => {
   const query = readQuery(req, commuteQuerySchema)
   // A deck named by the request is the caller's, or there are no cues (#2421).
   if (query.deckId !== undefined) requireDeckInWorkspace(query.deckId, principal.workspaceId)
-  const cards = getDueCardsForAudio(query.limit, query.deckId)
+  const cards = getDueCardsForAudio(query.limit, query.deckId, undefined, writeScope(principal))
 
   const cues = cards.map((c) => ({
     cardId: c.id,

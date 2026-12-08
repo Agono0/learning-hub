@@ -26,6 +26,7 @@ import {
 } from '@learning-hub/core/widgets/snapshot'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 const query = z.object({
   surface: z.enum(['home', 'lock']).default('home'),
@@ -38,7 +39,7 @@ const query = z.object({
 const COUNT_LIMIT = 500
 
 export const GET = withRoute(async (req: Request) => {
-  await requirePrincipal(req, { capability: 'content.read' })
+  const principal = await requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, query)
   const now = new Date()
   const nowMs = now.getTime()
@@ -49,7 +50,7 @@ export const GET = withRoute(async (req: Request) => {
     backgrounded: q.backgrounded === '1',
   })
 
-  const queue = dueQueue({ limit: COUNT_LIMIT, now })
+  const queue = dueQueue({ limit: COUNT_LIMIT, now, scope: writeScope(principal) })
   const dueTimes = queue.map((card) => Date.parse(card.due)).filter((t) => Number.isFinite(t))
   const dueNow = dueTimes.filter((t) => t <= nowMs).length
   const upcoming = dueTimes.filter((t) => t > nowMs)
