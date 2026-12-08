@@ -642,6 +642,23 @@
   "permission.nudge.stop": "a name, id or label substituted into the sentence; no counted noun",
   "permission.nudge.without": "free text or an error message substituted into the sentence; no counted noun",
   "placement.item": "position in a sequence: Question {n} of {total}",
+  "platform.browser.fact.background-sync.value": "a flag phrase ({periodic}) and a fallback name ({fallback}); no counted noun",
+  "platform.browser.fact.enhancement.value": "two required/optional flags ({fsa}, {overlay}); neither is a count",
+  "platform.browser.fact.extension-blocking.value.paired": "a mechanism name ({mechanism}) and a flag phrase ({shames}); no counted noun",
+  "platform.browser.fact.extension-blocking.value.unpaired": "a state name ({state}), a mechanism name ({mechanism}) and a flag phrase ({shames}); no counted noun",
+  "platform.browser.fact.extension-history.value": "two flag phrases ({records}, {stale}); no counted noun",
+  "platform.browser.fact.extension-unreachable.value": "a mode phrase ({mode}) and a flag phrase ({update}); no counted noun",
+  "platform.browser.fact.focus.value": "two flag phrases ({blocks}, {wakeLock}); no counted noun",
+  "platform.browser.fact.install-prompt.value": "a verdict word, a clause ({reason}) and two flag phrases; the counts in the line carry their own plural blocks and no counted noun follows a bare placeholder",
+  "platform.browser.fact.manifest.value": "a manifest name, a display mode and a list of icon sizes substituted as text; no counted noun",
+  "platform.browser.fact.offline.value": "two token phrases ({outcome}, {feature}) and a flag ({page}); no counted noun",
+  "platform.browser.fact.push.value": "a flag phrase ({syncs}) and a list of what unsubscribing removes ({removes}); no counted noun",
+  "platform.browser.fact.scope.value": "a target name ({target}) and a flag phrase ({uninstall}); no counted noun",
+  "platform.browser.fact.session-only.value": "a banner sentence ({banner}), a recovery list ({recovery}) and a flag phrase ({pretends}); no counted noun",
+  "platform.browser.fact.tooling.value": "a source name ({source}) and a flag phrase ({cli}); no counted noun",
+  "platform.browser.fact.worker-activation.value": "a flag phrase ({forced}) and a surface name ({surface}); no counted noun",
+  "platform.browser.fact.worker.value": "two flag phrases ({registers}, {caches}) and a surface name ({surface}); no counted noun",
+  "platform.browser.summary.line": "a label, a whole sentence and a rule id substituted into one line; no counted noun",
   "pln.mx.block": "an ordinal identifier (\"Block #3\"): the number names which block, it does not count blocks, so no Arabic noun agrees with it",
   "pln.mx.blockMeta": "an ordinal identifier (\"Block #3\") beside a counted duration; the duration is pluralised, the block number names which block",
   "region.jump": "a distance and a duration (\"{km} كم في {minutes} دقيقة\"); the distance is an abbreviation and the duration stays a fixed form",
@@ -1040,4 +1057,6 @@
   "vault.shred.proof.keyStep": "a count that follows a colon after a label; no counted noun after the number",
   "vaultitems.csv.column": "an index label (\"Column {n}: name\"); no noun agrees with it",
   "vaultitems.history.restored": "an ordinal label (\"Restored version {n}\"); it names which version, not how many"
+
+
 }
