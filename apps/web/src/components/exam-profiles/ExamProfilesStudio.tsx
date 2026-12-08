@@ -56,6 +56,7 @@ import {
   TextField,
   Toggle,
 } from '@/ui'
+import { formatNumber } from '@learning-hub/core/i18n/index'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { ExamSelfCheck } from './ExamSelfCheck'
@@ -350,11 +351,16 @@ export function ExamProfilesStudio() {
                     </p>
                     <p className="text-xs text-tertiary" dir="auto">
                       {t('exam.profiles.sections', { count: sections })} ·{' '}
-                      {/* The plural selects on the high end and the low end rides along beside the
-                          message, so a range reads "3-5 أسئلة" and a single count "5 أسئلة". The
-                          count must stay a number: a string count selects no plural form. */}
-                      {range.min === range.max ? null : <span dir="ltr">{`${range.min}-`}</span>}
-                      {t('exam.profiles.questions', { count: range.max })} ·{' '}
+                      {/* A range is not a count, so it does not select a plural form: the noun
+                          stays singular after a range ("1-2 سؤال") and only a single count goes
+                          through the plural message ("5 أسئلة", "سؤالان"). Owner's ruling on #3838. */}
+                      {range.min === range.max
+                        ? t('exam.profiles.questions', { count: range.max })
+                        : t('exam.profiles.questionsRange', {
+                            min: formatNumber(range.min, locale),
+                            max: formatNumber(range.max, locale),
+                          })}{' '}
+                      ·{' '}
                       {t('exam.profiles.minutes', { minutes: profile.config.timing.totalMinutes })}
                       {profile.regionTag && profile.regionTag !== 'any'
                         ? ` · ${profile.regionTag.toUpperCase()}`
