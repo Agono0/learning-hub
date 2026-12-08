@@ -42,7 +42,10 @@ function view(row: ReturnType<typeof weaknessSnapshotsRepo.recordSnapshot>) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // `allowMember` is the member door (#5163): without it a member session is refused as an
+  // owner-only route before `content.read` is read. There is no course in this request to scope to -
+  // the rows are the caller's own by `principal.actorId` - so the door is the whole change.
+  const principal = requirePrincipal(req, { capability: 'content.read', allowMember: true })
   const { limit } = readQuery(req, getQuerySchema)
   const rows = weaknessSnapshotsRepo.listSnapshots(principal.actorId, limit)
   return Response.json(
