@@ -9,6 +9,12 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { guardSiteError } from './guard'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.create', 'content.read'],
+} as const
+
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200).optional() })
 
 const createSchema = z.object({

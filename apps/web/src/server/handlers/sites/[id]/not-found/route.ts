@@ -11,6 +11,12 @@ import { withRoute, readJson } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, notFound, siteIdParam } from '../../guard'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   requireKeyHolds(principal, 'content.read')

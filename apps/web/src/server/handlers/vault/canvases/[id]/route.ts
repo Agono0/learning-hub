@@ -12,6 +12,12 @@ import { withTransaction } from '@learning-hub/db/transaction'
 import type { LearningHubDB } from '@learning-hub/db/client'
 import { pageAction, pageScope } from '../../../pages/route'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const patchSchema = z
   .object({ title: z.string().max(200).optional(), doc: z.unknown().optional() })
   .strict()

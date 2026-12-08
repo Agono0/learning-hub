@@ -5,6 +5,12 @@ import { eventBus } from '@learning-hub/core/events'
 import { readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** GET /api/quests?tzOffset=N — today's quests with live progress from real data. */
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })

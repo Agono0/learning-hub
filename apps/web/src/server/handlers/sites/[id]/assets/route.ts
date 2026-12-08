@@ -16,6 +16,12 @@ import { getImageStore } from '@/server/storage'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 import { emitSiteEvent } from '../../events'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const jsonSchema = z.object({
   imageId: z.number().int().positive(),
   licence: z.string().max(SITE_ASSET_LIMITS.licenceChars).optional(),

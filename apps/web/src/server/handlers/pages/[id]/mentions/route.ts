@@ -4,6 +4,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 type Context = { params: Promise<{ id: string }> }
 
 /** GET /api/pages/:id/mentions?workspaceId=  text in other pages that names this page without linking it. */

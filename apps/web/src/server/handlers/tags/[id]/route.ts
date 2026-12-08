@@ -20,6 +20,12 @@ import * as tagsRepo from '@learning-hub/db/repos/tags'
 import { readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 /** Why a key is refused here, in the caller's words. The code is always `session_required`. */
 const INSTALL_WIDE =
   'The tag registry belongs to this install, not to a workspace. Use a signed-in session.'

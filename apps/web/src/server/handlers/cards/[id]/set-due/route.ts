@@ -16,6 +16,8 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { readScheduleCard, writeScheduleIf } from '@/server/card-schedule-store'
 
+const access = { public: false, scope: 'actor', capability: 'study.state' } as const
+
 const bodySchema = z
   .object({
     day: z.string().min(1).max(10),

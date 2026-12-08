@@ -15,6 +15,8 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.create' } as const
+
 const pauseSchema = z
   .object({
     /** The day the deck comes back, `YYYY-MM-DD` in the caller's own calendar. */

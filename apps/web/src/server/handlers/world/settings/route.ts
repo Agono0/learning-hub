@@ -8,6 +8,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { worldUserId } from '@/server/handlers/world/owner'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const settingsPatchSchema = z.object({
   viewMode: z.enum(['diorama', 'third_person', 'hybrid']).optional(),
   timerTheme: z.enum(['tree', 'hourglass', 'campfire', 'clockwork', 'crystal']).optional(),

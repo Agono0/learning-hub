@@ -57,6 +57,8 @@ import {
   rateTracker,
 } from '../../../forms/guard'
 
+const access = { public: false, scope: 'actor' } as const
+
 const bodySchema = z.object({
   answers: z.record(z.string(), z.unknown()),
   idempotencyKey: z.string().trim().min(8).max(200).optional(),

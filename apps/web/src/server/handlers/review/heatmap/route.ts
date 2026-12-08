@@ -26,6 +26,8 @@ import { dailyReviewsBetween, reviewHistoryDepth } from '@learning-hub/db/repos/
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const querySchema = z.object({
   range: reviewHeatmapRangeSchema.default('year'),
 })

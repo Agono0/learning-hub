@@ -17,6 +17,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { sourceFor } from '../../../../reading/guard'
 import { noteLayerChange, seedNativeLayers } from '@/server/page-text-layers'
 
+const access = { public: false, scope: 'actor' } as const
+
 const noStore = { 'cache-control': 'no-store' }
 const wordSchema = z.object({
   text: z.string().max(2000),

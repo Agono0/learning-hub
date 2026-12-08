@@ -34,6 +34,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourceFor } from '../../reading/guard'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const noStore = { 'cache-control': 'no-store' }
 const keySchema = z.string().min(1).max(64)
 const sourceSchema = z.number().int().positive()

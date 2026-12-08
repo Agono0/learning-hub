@@ -21,6 +21,8 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor' } as const
+
 /** Held by the owner's session (`*`); a scoped API key holds it only if its scopes name it. */
 const PAIR_CAPABILITY = 'devices.pair'
 

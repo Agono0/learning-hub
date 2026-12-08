@@ -16,6 +16,8 @@ import {
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const fraction = z.number().min(0).max(1)
 const bodySchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('run'), courseId: z.number().int().positive() }),

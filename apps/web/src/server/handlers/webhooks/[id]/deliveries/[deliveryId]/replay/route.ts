@@ -11,6 +11,8 @@ import { requireEndpointWorkspace } from '../../../../_seat'
 import { l7Guard } from '../../../../../l7-errors'
 import { emitWebhookManageEvent } from '../../../../manage-events'
 
+const access = { public: false, scope: 'workspace-member', capability: 'webhooks.deliver' } as const
+
 const schema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 export const POST = withRoute(

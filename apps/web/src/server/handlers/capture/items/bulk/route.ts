@@ -17,6 +17,8 @@ import { planBulkTriage } from '@learning-hub/core/capture/bulk'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
+const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
+
 const bodySchema = z.object({
   ids: z.array(z.number().int()).max(500),
   action: z.string(),

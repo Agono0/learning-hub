@@ -10,6 +10,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { mapProblem, pageScope } from '../_shared'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+
 const bodySchema = z
   .object({
     name: z.string().max(200),

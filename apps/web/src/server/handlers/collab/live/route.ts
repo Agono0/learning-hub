@@ -21,6 +21,12 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../pages/route'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.read', 'settings.workspace'],
+} as const
+
 const noStore = { 'cache-control': 'no-store' }
 const query = z.object({ workspaceId: z.string() }).strict()
 const putBody = z.object({ live: z.boolean() }).strict()

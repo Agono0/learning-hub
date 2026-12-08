@@ -19,6 +19,8 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const bodySchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('post'),

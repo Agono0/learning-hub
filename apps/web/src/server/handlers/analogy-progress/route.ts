@@ -16,6 +16,12 @@ import * as analogyProgressRepo from '@learning-hub/db/repos/analogy-progress'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const suiteId = z.string().trim().min(1).max(200)
 
 const querySchema = z.object({ suiteId })

@@ -35,6 +35,8 @@ import {
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 /** Named in every archive's manifest; bump with the release. */
 /**
  * Copies a `Uint8Array` into a fresh `ArrayBuffer`-backed view. `fflate` returns

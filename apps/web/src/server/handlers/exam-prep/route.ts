@@ -19,6 +19,8 @@ import { db } from '@/lib/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const csvInts = (min: number, max: number, items: number) =>
   z
     .string()

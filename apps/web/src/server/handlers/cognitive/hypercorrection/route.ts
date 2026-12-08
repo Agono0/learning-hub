@@ -30,6 +30,12 @@ import {
   relearnPrioritySchema,
 } from '@learning-hub/core/metacognition/correction-crucible.schema'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 const hypercorrectionInputSchema = z.object({
   corrections: z.array(correctionTrialSchema),
   candidates: z.array(

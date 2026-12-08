@@ -9,6 +9,8 @@ import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../pages/route'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+
 /**
  * /api/note-search?q=...  (workspace scoped)
  * One query line: words, "phrases", #tag (nested tags included), tag:x, title:x,

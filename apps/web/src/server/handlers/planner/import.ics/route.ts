@@ -22,6 +22,8 @@ import { applyPlanImport, listPlanImportExisting } from '@learning-hub/db/repos/
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const bodySchema = z.object({
   ics: z.string().min(1),
   zone: z.string().min(1).max(64),

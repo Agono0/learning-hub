@@ -10,6 +10,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+
 const createRaidSchema = z.object({
   bossKey: z.string().min(1).max(40).optional().default('chronos'),
 })

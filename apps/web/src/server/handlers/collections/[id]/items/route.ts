@@ -18,6 +18,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../pages/route'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+
 type IdContext = { params: Promise<{ id: string }> }
 
 const postSchema = z.object({ noteId: z.string().min(1).max(80) })

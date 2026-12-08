@@ -14,6 +14,12 @@ import * as captureAutoTagsRepo from '@learning-hub/db/repos/capture-auto-tags'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['capture.read', 'capture.rules'],
+} as const
+
 const postSchema = z.object({
   tag: z.string().max(200),
   matches: z.array(z.union([z.string().max(200), z.number().finite()])).max(100),

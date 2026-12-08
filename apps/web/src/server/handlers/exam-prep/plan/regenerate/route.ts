@@ -15,6 +15,8 @@ import { saveExamPlan } from '@learning-hub/db/repos/saved-exam-plans'
 import { requirePrincipal } from '@/lib/auth'
 import { readJson, withRoute } from '@/lib/api'
 
+const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const bodySchema = z.object({
   examId: z.number().int().positive(),
   perDay: z.number().int().min(0).max(100).optional(),

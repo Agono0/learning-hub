@@ -26,6 +26,8 @@ import { SHARE_HEADERS, shareNotFound as shareRefusal } from '@/server/share-hea
 // The headers and the one refusal live in `@/server/share-headers`, so the page share and the plan
 // share cannot drift apart on what a public read may be cached or indexed as.
 
+const access = { public: true, scope: 'possession' } as const
+
 type Context = { params: Promise<{ token: string }> }
 
 export const GET = withRoute(async (_req: Request, ctx: Context) => {

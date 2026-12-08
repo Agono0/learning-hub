@@ -10,6 +10,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { requirePageAccess } from '../../pages/_collab'
 import { guard, pageIdParam, pageScope } from '../_shared'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+
 const types = z.array(z.enum(['link', 'embed', 'mention']))
 
 export const GET = withRoute(async (req: Request) => {

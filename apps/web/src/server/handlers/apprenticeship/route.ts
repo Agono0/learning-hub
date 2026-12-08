@@ -44,6 +44,12 @@ import {
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** The six Collins-Brown (1989) stages — mirrors the core engine's union. */
 const apprenticeshipStageSchema = z.enum([
   'modeling',

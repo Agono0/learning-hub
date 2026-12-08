@@ -7,6 +7,8 @@ import { deleteBlockEntry, updateBlockEntry } from '@learning-hub/db/repos/focus
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'study.state' } as const
+
 const patchSchema = z.object({
   pattern: z.string().trim().min(1).max(BLOCKLIST_LIMITS.entryMaxLength).optional(),
   scope: z.enum(['host', 'suffix']).optional(),

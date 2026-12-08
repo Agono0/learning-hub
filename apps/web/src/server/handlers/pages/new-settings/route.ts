@@ -16,6 +16,12 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/route'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.read', 'settings.workspace'],
+} as const
+
 const querySchema = z.object({ workspaceId: z.string().optional() }).strict()
 
 export const GET = withRoute(async (req: Request) => {

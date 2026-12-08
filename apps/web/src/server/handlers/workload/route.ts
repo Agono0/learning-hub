@@ -21,6 +21,12 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const getQuerySchema = z.object({
   deckId: z.coerce.number().int().positive().optional(),
   days: z.coerce.number().int().min(7).max(90).default(30),

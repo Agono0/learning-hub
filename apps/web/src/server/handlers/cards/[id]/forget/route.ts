@@ -14,6 +14,8 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { readScheduleCard, writeScheduleIf } from '@/server/card-schedule-store'
 
+const access = { public: false, scope: 'actor', capability: 'study.state' } as const
+
 const bodySchema = z.object({ confirm: z.boolean().optional() }).strict()
 
 function parseId(id: string): number {

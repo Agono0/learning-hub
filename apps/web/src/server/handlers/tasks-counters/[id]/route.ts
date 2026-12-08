@@ -18,6 +18,12 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, type IdContext } from '../../tasks/_shared'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 /** GET /api/tasks-counters/[id] — counter + daily logs. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req, { capability: 'content.read' })

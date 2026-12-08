@@ -8,6 +8,8 @@ import { pageScope } from '../../../../route'
 import { pageCompany } from '../../../../_history-company'
 import { historyAction, parseVersion } from '../../route'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+
 /** No body restores the whole page; `blockIds` restores only those blocks and their descendants. */
 const body = z
   .object({

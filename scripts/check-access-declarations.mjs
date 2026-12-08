@@ -27,8 +27,37 @@
  *
  * A failure names the pair, not a count: "courses/x declares capability courses.staff but no gate
  * call in the file names it" is a sentence someone can act on.
+ *
+ * ## Coverage (#6667)
+ *
+ * The pair check only saw handlers that already declared. A handler that declared nothing was
+ * invisible, which is how 1,070 of 1,094 came to say nothing about who may call them. Every handler
+ * now declares, and a handler without a declaration is the failure: the message carries the
+ * declaration to add, derived from the gate call already in the file, so the fix is a paste rather
+ * than a decision.
+ *
+ * ## What a declaration says, and how this derives it
+ *
+ *   public   false when the file (or its re-export target, or a helper one hop down) calls a gate
+ *            that resolves a caller; true only for a handler this check cannot see gating, which
+ *            then needs a reason in scripts/access-exemptions.json.
+ *   scope    what the gate call PROVES, not what the handler later reads. Four values:
+ *              workspace-member  a gate proves membership of, or a seat in, a named workspace
+ *                                (requireWorkspaceMember, requireSeat, pageScope, databaseAction,
+ *                                requirePageAccess, assertMemberClaim, formInScopeWithActor, ...)
+ *              possession        the credential is a token or hash in the address
+ *                                (readShareLink, getSubmissionByToken, claimOneTimeReadById, ...)
+ *              actor             a gate proves a verified caller and nothing more
+ *                                (requirePrincipal, courseActor, examRequest, callerRefusal, ...)
+ *              public            no gate at all; the route answers before anyone has a session
+ *            A handler whose data lives in a workspace but whose gate resolves only the caller says
+ *            `actor`, and that gap is the thing a reader should see rather than have smoothed over.
+ *   capability / capabilities
+ *            the capability ids the gate calls name, read from the quoted literals in their
+ *            arguments. One id is `capability: '<id>'`; several are `capabilities: ['a', 'b']`. The
+ *            check runs both ways: an id the gate names and the declaration omits is drift too.
  */
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -50,19 +79,100 @@ import { fileURLToPath } from 'node:url'
  * and refuses nothing, so counting it as a gate would be the false pass this list is for.
  */
 const GATE =
-  /\b(require\w+|assert\w+|pageAccess\w*|\w*Actor|\w*Principal|examRequest|pageScope|pageAction|databaseScope|databaseAction|bindCaller|withSessionAlias|callerAlias|callerOf|callerRefusal|claimOneTimeReadById|readShareLink|resolveShareLink|readSharedPlan|getSubmissionByToken|isValidPublishToken|isValidFeedToken)\s*\(([^)]*)\)/g
+  /\b(require\w+|assert\w+|pageAccess\w*|\w*Actor|\w*Principal|examRequest|pageScope|pageAction|databaseScope|databaseAction|bindCaller|withSessionAlias|callerAlias|callerOf|callerRefusal|formInScope|formScopeFor|claimOneTimeReadById|readShareLink|resolveShareLink|readSharedPlan|getSubmissionByToken|isValidPublishToken|isValidFeedToken)\s*\(([^)]*)\)/g
+
+/**
+ * What each gate helper proves about scope. A name missing from this table proves `actor`: it
+ * resolved a caller and this file does not say what the caller may reach. Adding a helper here is
+ * how its routes start declaring the stronger scope, so the table is the one place to change.
+ */
+export const SCOPE_BY_HELPER = {
+  'workspace-member': [
+    'requireWorkspaceMember',
+    'requireSeat',
+    'requirePageSeat',
+    'requireRaidSeat',
+    'requireWorkspaceOwner',
+    'requireDeckInWorkspace',
+    'requireCardInWorkspace',
+    'requireEndpointWorkspace',
+    'requireRuleWorkspace',
+    'requireDeckRowInCallerWorkspace',
+    'requirePageAccess',
+    'pageAccessFor',
+    'pageScope',
+    'pageAction',
+    'databaseScope',
+    'databaseAction',
+    'assertSiteWorkspace',
+    'assertMemberClaim',
+    'requireVaultHistoryScope',
+    'memberIdForActor',
+    'memberRowForActor',
+    'formInScope',
+    'formInScopeWithActor',
+  ],
+  possession: [
+    'claimOneTimeReadById',
+    'readShareLink',
+    'resolveShareLink',
+    'readSharedPlan',
+    'getSubmissionByToken',
+    'isValidPublishToken',
+    'isValidFeedToken',
+  ],
+}
+
+/**
+ * Gates that refuse on policy rather than identity: they read a workspace and can answer 423 or 400,
+ * but they resolve no caller, so a file whose only gate is one of these still says nothing about who
+ * may call it.
+ */
+const NON_CALLER_GATES = new Set(['assertHostedWorkAllowed'])
+
+/** Strongest first: a file that proves membership and possession is a member route. */
+const SCOPE_ORDER = ['workspace-member', 'possession', 'actor']
+
+/** Every value `scope` may take. */
+export const SCOPES = [...SCOPE_ORDER, 'public']
+
+/** A capability id in a gate call: `content.read`, `study.state`, `ai:invoke`. */
+const CAPABILITY_LITERAL = /'([a-z][a-z0-9-]*(?:[.:][a-z][a-z0-9-]*)+)'/g
+
+const PRINT_WIDTH = 100
 
 export function declarationOf(src) {
-  const m = /export const access\s*=\s*\{([\s\S]*?)\}\s*(?:as const)?/.exec(src)
+  const m = /(?:export )?const access\s*=\s*\{([\s\S]*?)\}\s*(?:as const)?/.exec(src)
   if (!m) return null
   const body = m[1]
   const cap = /capability:\s*'([^']+)'/.exec(body)
+  const caps = /capabilities:\s*\[([^\]]*)\]/.exec(body)
+  const scope = /scope:\s*'([^']+)'/.exec(body)
   const pub = /public:\s*(true|false)/.exec(body)
   return {
     capability: cap ? cap[1] : null,
+    capabilities: caps ? [...caps[1].matchAll(/'([^']+)'/g)].map((x) => x[1]) : [],
+    scope: scope ? scope[1] : null,
     public: pub ? pub[1] : null,
     body: body.replace(/\s+/g, ' ').trim(),
   }
+}
+
+/** The capability ids every one of these calls names in its arguments. */
+export function capabilitiesOf(gates) {
+  const out = new Set()
+  for (const g of gates) for (const m of g.matchAll(CAPABILITY_LITERAL)) out.add(m[1])
+  return [...out].sort()
+}
+
+/** The strongest scope these calls prove, or null when they prove none. */
+export function scopeOf(gates) {
+  const names = new Set(gates.map((g) => g.slice(0, g.indexOf('('))))
+  for (const scope of SCOPE_ORDER) {
+    const family = SCOPE_BY_HELPER[scope] ?? []
+    if (family.some((name) => names.has(name))) return scope
+  }
+  return null
 }
 
 export function gatesOf(src) {
@@ -93,13 +203,37 @@ function moduleFile(base) {
 }
 
 /**
- * The server helpers this file imports and calls, one level down.
+ * The body of an exported function or const in a module, by the name it exports.
+ *
+ * Scoped to the helper the route actually calls, not to the module: a route that imports `notFound`
+ * from the forms guard was reading every gate in that guard as its own, which made a public form
+ * route look gated by a member helper it never calls.
+ */
+function exportedBody(src, name) {
+  const decl = new RegExp(`export\\s+(?:async\\s+)?(?:function|const|let)\\s+${name}\\b`).exec(src)
+  if (!decl) return null
+  const open = src.indexOf('{', decl.index)
+  if (open < 0) return null
+  let depth = 0
+  for (let i = open; i < src.length; i++) {
+    if (src[i] === '{') depth++
+    else if (src[i] === '}') {
+      depth--
+      if (depth === 0) return src.slice(decl.index, i + 1)
+    }
+  }
+  return null
+}
+
+/**
+ * The gates inside the server helpers this file imports and calls, one level down.
  *
  * Only `@/server/...` and relative imports are followed: a route's gate is a server helper it calls,
  * and following `@/lib/...` as well would pull every utility's own guard into every route that
- * imports it. A name imported but never called is not a gate.
+ * imports it. A name imported but never called is not a gate, and only the called helper's own body
+ * is read, never the rest of its module.
  */
-export function importedGates(src, file) {
+export function helperGates(src, file) {
   const out = []
   for (const m of src.matchAll(/import\s*\{([^}]+)\}\s*from\s*'([^']+)'/g)) {
     const spec = m[2]
@@ -109,63 +243,320 @@ export function importedGates(src, file) {
       : resolve(dirname(file), spec)
     const target = moduleFile(base)
     if (!target) continue
+    const text = readFileSync(target, 'utf8')
     for (const raw of m[1].split(',')) {
       const name = raw
         .trim()
         .split(/\s+as\s+/)
         .pop()
       if (!name || !new RegExp(`\\b${name}\\s*\\(`).test(src)) continue
-      out.push(...gatesOf(readFileSync(target, 'utf8')))
+      const body = exportedBody(text, name)
+      if (body) out.push(...gatesOf(body))
     }
   }
   return out
 }
 
-export function checkFile(file) {
+/**
+ * Every gate call this file enforces.
+ *
+ * Its own, plus its re-export target's when it is a shim. A file that gates nothing itself may gate
+ * through a helper it calls, one hop down (#7017) - and only then is the helper read, because a
+ * helper imported for something else says nothing about who may call this route.
+ */
+export function gatesFor(file) {
   const src = readFileSync(file, 'utf8')
-  const decl = declarationOf(src)
-  if (!decl) return null
-  const own = gatesOf(src)
   const target = shimTarget(src, file)
-  const inherited = target ? gatesOf(readFileSync(target, 'utf8')) : []
-  const all = [...own, ...inherited, ...importedGates(src, file)]
-  const where = target
-    ? `the file or its re-export target ${relative(process.cwd(), target)}`
-    : 'the file'
+  const own = [...gatesOf(src), ...(target ? gatesOf(readFileSync(target, 'utf8')) : [])]
+  return own.length > 0 ? own : helperGates(src, file)
+}
 
-  // `courseActor(req, capability)` names the capability at the call site, so a handler that declares
-  // `content.read` and calls it names the same capability one layer down. The alias that used to hide
-  // that (`classroomCaller(req)`, which passed `content.read` itself and took no argument to read) is
-  // gone, so this reads the call's arguments rather than trusting a name.
-  const capabilityGated =
-    all.some((g) => g.includes(`'${decl.capability}'`)) ||
-    all.some((g) => g.startsWith('courseActor('))
-  if (decl.capability && !capabilityGated) {
-    return `${relative(process.cwd(), file)} declares capability '${decl.capability}' but no gate call in ${where} names it`
+/**
+ * What this handler's own gate calls say its access is.
+ *
+ * `reason` is the entry from scripts/access-exemptions.json when the route has one. A handler that
+ * calls no gate this check knows has nothing to derive from: with a reason it is public by design
+ * or by possession, and without one it is a handler nothing says who may call, which the caller
+ * reports rather than papers over.
+ */
+export function deriveAccess(file, reason = null) {
+  const gates = gatesFor(file)
+  const possession = gates.some((g) => scopeOf([g]) === 'possession')
+  const caller = gates.some(
+    (g) => scopeOf([g]) !== 'possession' && !NON_CALLER_GATES.has(g.slice(0, g.indexOf('('))),
+  )
+  if (!caller) {
+    // With no gate, the only evidence of scope is the reason the route is public: a token or hash
+    // in the address is a possession, and a surface that exists before anyone has a session is
+    // public. A route with neither is ungated, and the caller reports it rather than declaring it.
+    const byReason =
+      reason === 'possession-credential' ? 'possession' : reason === 'public-by-design' ? 'public' : null
+    return {
+      public: true,
+      scope: possession ? 'possession' : (byReason ?? 'public'),
+      capabilities: [],
+      ungated: gates.length === 0 && reason === null,
+    }
   }
-  if (decl.public === 'false' && all.length === 0) {
-    return `${relative(process.cwd(), file)} declares public: false but no gate call appears in ${where}`
+  return {
+    public: false,
+    scope: scopeOf(gates) ?? 'actor',
+    capabilities: capabilitiesOf(gates),
+    ungated: false,
+  }
+}
+
+/**
+ * The declaration source for a derived access, formatted the way prettier would print it.
+ *
+ * prettier keeps the object on one line when the whole statement fits `.prettierrc`'s 100 columns,
+ * and breaks every property onto its own line when it does not - so a declaration written in the
+ * other form is a change the format gate would rewrite. The two forms below are that rule, applied.
+ */
+export function renderDeclaration(access) {
+  const props = ['public: ' + (access.public ? 'true' : 'false'), `scope: '${access.scope}'`]
+  const caps = access.capabilities
+  if (!access.public) {
+    if (caps.length === 1) props.push(`capability: '${caps[0]}'`)
+    else if (caps.length > 1) props.push(`capabilities: [${caps.map((c) => `'${c}'`).join(', ')}]`)
+  }
+  const inline = `const access = { ${props.join(', ')} } as const`
+  if (inline.length <= PRINT_WIDTH) return inline
+
+  const lines = ['const access = {']
+  for (const prop of props) {
+    const line = `  ${prop},`
+    if (line.length <= PRINT_WIDTH) {
+      lines.push(line)
+      continue
+    }
+    const array = /^capabilities: \[(.*)\]$/.exec(prop)
+    if (!array) {
+      lines.push(line)
+      continue
+    }
+    lines.push('  capabilities: [')
+    for (const id of array[1].split(', ')) lines.push(`    ${id},`)
+    lines.push('  ],')
+  }
+  lines.push('} as const')
+  return lines.join('\n')
+}
+
+/** The same declaration on one line, for a message someone pastes. */
+export function inlineDeclaration(access) {
+  return renderDeclaration(access)
+    .replace(/\n\s*/g, ' ')
+    .replace(/,\s*\} as const$/, ' } as const')
+}
+
+const quoted = (value) => `'${value}'`
+
+/**
+ * Where in a handler a declaration belongs: after the imports, before the first statement - and
+ * before any comment attached to that statement, so a `/** GET /api/x *\/` block stays on its
+ * handler instead of drifting onto the declaration.
+ */
+export function declarationSlot(src) {
+  const lines = src.split('\n')
+  const isComment = (line) => /^\s*(\/\/|\/\*|\*)/.test(line)
+  let lastImport = -1
+  let inBlock = false
+  let i = 0
+  for (; i < lines.length; i++) {
+    const trimmed = lines[i].trim()
+    if (inBlock) {
+      if (trimmed.includes('*/')) inBlock = false
+      continue
+    }
+    if (trimmed === '' || trimmed.startsWith('//')) continue
+    if (trimmed.startsWith('/*')) {
+      if (!trimmed.includes('*/')) inBlock = true
+      continue
+    }
+    if (/^import\b/.test(trimmed)) {
+      let j = i
+      while (
+        j < lines.length &&
+        !/from\s+'[^']+'\s*;?$/.test(lines[j]) &&
+        !/^import\s+'[^']+'\s*;?$/.test(lines[j].trim())
+      ) {
+        j++
+      }
+      lastImport = j
+      i = j
+      continue
+    }
+    break
+  }
+  if (lastImport < 0) return i
+  let at = i
+  while (at - 1 > lastImport && isComment(lines[at - 1])) at--
+  return at
+}
+
+/** The span of the existing declaration, or null when the file has none. */
+function declarationSpan(src) {
+  const start = src.search(/^(?:export )?const access\s*=\s*\{/m)
+  if (start < 0) return null
+  const open = src.indexOf('{', start)
+  let depth = 0
+  for (let i = open; i < src.length; i++) {
+    if (src[i] === '{') depth++
+    else if (src[i] === '}') {
+      depth--
+      if (depth === 0) {
+        const tail = /^\s*(?:as const)?\s*\n?/.exec(src.slice(i + 1))
+        return { start, end: i + 1 + (tail ? tail[0].length : 0) }
+      }
+    }
   }
   return null
 }
 
 /**
- * Reasons a handler may carry neither a declaration nor a gate call. Closed, and each one is
- * checkable from outside the row: `possession-credential` means the token or hash in the address is
- * the whole credential, `public-by-design` means the surface exists before anyone has a session.
+ * The handler's source with its declaration written to match its gate, or null when there is no
+ * gate to write one from.
+ *
+ * The declaration is derived, never hand-written: `deriveAccess` reads the gate calls and this puts
+ * the result where a reader looks for it - after the imports, before the first statement, and before
+ * any comment attached to that statement, so a `GET` docblock stays on its handler.
+ */
+export function withDeclaration(file, reason = null) {
+  const access = deriveAccess(file, reason)
+  if (access.ungated) return { text: null, access }
+  const src = readFileSync(file, 'utf8')
+  const rendered = renderDeclaration(access)
+  const span = declarationSpan(src)
+  if (span) {
+    const rest = src.slice(span.end).replace(/^\n+/, '')
+    const text = `${src.slice(0, span.start)}${rendered}\n\n${rest}`
+    return { text, access, replaced: true }
+  }
+  const lines = src.split('\n')
+  const slot = declarationSlot(src)
+  const before = lines.slice(0, slot)
+  while (before.length > 0 && before[before.length - 1].trim() === '') before.pop()
+  const after = lines.slice(slot)
+  const text = [
+    ...before,
+    ...(before.length > 0 ? [''] : []),
+    ...rendered.split('\n'),
+    '',
+    ...after,
+  ].join('\n')
+  return { text, access, replaced: false }
+}
+
+/**
+ * Write every handler's declaration from its gate, and return what changed.
+ *
+ * `ungated` is the list this cannot write: a handler that calls no gate the check knows has nothing
+ * to derive from, and a declaration invented for it would state an access nobody proved.
+ */
+export function writeDeclarations(root = 'apps/web/src/server/handlers', exemptions = []) {
+  const written = []
+  const ungated = []
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name)
+      const st = statSync(p)
+      if (st.isDirectory()) walk(p)
+      else if (name === 'route.ts') {
+        const route = relative(root, dirname(p)).split('\\').join('/')
+        const reason = exemptions.find((e) => e.route === route)?.reason ?? null
+        const { text } = withDeclaration(p, reason)
+        if (text === null) {
+          ungated.push(route)
+          continue
+        }
+        if (text === readFileSync(p, 'utf8')) continue
+        writeFileSync(p, text)
+        written.push(route)
+      }
+    }
+  }
+  walk(root)
+  return { written, ungated }
+}
+
+/**
+ * The problem with one handler's declaration, or null. `reason` is its exemption entry when it has
+ * one, which is what makes a public declaration explicable.
+ */
+export function checkFile(file, reason = null) {
+  const src = readFileSync(file, 'utf8')
+  const decl = declarationOf(src)
+  const want = deriveAccess(file, reason)
+  const rel = relative(process.cwd(), file)
+  const where = 'the file'
+
+  // Nothing imports a declaration: the check reads the file, and a reader reads the file. An export
+  // nothing imports is what knip counts, so exporting one per handler would raise the unused-exports
+  // ceiling by a thousand and hide the next real finding under it.
+  if (/^export const access\s*=/m.test(src)) {
+    return `${rel} exports its access declaration, and nothing imports it: make it \`const access\` rather than \`export const access\``
+  }
+
+  if (want.ungated) {
+    if (decl) {
+      return `${rel} declares access but calls no gate this check knows, so nothing proves the declaration`
+    }
+    return `${rel} declares no access and calls no gate this check knows, so nothing says who may call it: add the gate, or declare it public with a reason in scripts/access-exemptions.json`
+  }
+
+  if (!decl) {
+    return `${rel} declares no access: add \`${inlineDeclaration(want)}\`, which is what its gate asks for`
+  }
+
+  if (decl.public === null) {
+    return `${rel} declares no public flag: add \`public: ${want.public}\``
+  }
+  if (decl.public !== String(want.public)) {
+    return want.public
+      ? `${rel} declares public: false but calls no gate in ${where}`
+      : `${rel} declares public: true but calls a gate in ${where}, which refuses a caller with no principal`
+  }
+
+  if (decl.scope === null) {
+    return `${rel} declares no scope: its gate proves ${quoted(want.scope)}, so add \`scope: ${quoted(want.scope)}\``
+  }
+  if (decl.scope !== want.scope) {
+    return `${rel} declares scope ${quoted(decl.scope)} but its gate proves ${quoted(want.scope)}`
+  }
+
+  const declared = decl.capability ? [decl.capability] : decl.capabilities
+  const extra = declared.filter((c) => !want.capabilities.includes(c))
+  if (extra.length > 0) {
+    return `${rel} declares capability ${extra.map(quoted).join(', ')} but no gate call in ${where} names it`
+  }
+  const missing = want.capabilities.filter((c) => !declared.includes(c))
+  if (missing.length > 0) {
+    return `${rel} leaves out ${missing.map(quoted).join(', ')}, which its gate asks for`
+  }
+  if (declared.length > 1 && decl.capability) {
+    return `${rel} declares capability ${quoted(decl.capability)} as one id and its gate asks for ${want.capabilities.length}`
+  }
+  return null
+}
+
+/**
+ * Reasons a handler may call no gate at all. Closed, and each one is checkable from outside the
+ * row: `possession-credential` means the token or hash in the address is the whole credential,
+ * `public-by-design` means the surface exists before anyone has a session.
  */
 export const EXEMPT_REASONS = new Set(['possession-credential', 'public-by-design'])
 
 /**
  * Every handler, not only the ones that declare `access` (#6667). A route file with no declaration
- * and no gate call this check knows is a handler nothing says who may call: that is the count the
- * issue asked for, and it is the one a widening has to bring down.
+ * fails here even when it gates: the gate is the enforcement and the declaration is the record, and
+ * a handler that keeps only the first is one a reader has to open to understand.
  *
  * An exemption is a statement of fact with a reason from the closed set, and it goes stale the same
- * way the declaration check does: an entry naming a handler that now gates is a problem, not a
- * leftover, because the next reader would trust it.
+ * way a declaration does: an entry naming a handler that now gates is a problem, not a leftover,
+ * because the next reader would trust it.
  */
-export function checkCoverage(root, exemptions) {
+export function checkCoverage(root, exemptions = []) {
   const problems = []
   const used = new Set()
   const walk = (dir) => {
@@ -174,22 +565,30 @@ export function checkCoverage(root, exemptions) {
       const st = statSync(p)
       if (st.isDirectory()) walk(p)
       else if (name === 'route.ts') {
-        const src = readFileSync(p, 'utf8')
-        if (declarationOf(src)) continue
-        if (gatesOf(src).length > 0) continue
         const route = relative(root, dirname(p)).split('\\').join('/')
         const exemption = exemptions.find((e) => e.route === route)
         if (exemption) {
-          used.add(route)
-          if (!EXEMPT_REASONS.has(exemption.reason))
+          if (!EXEMPT_REASONS.has(exemption.reason)) {
             problems.push(
               `${relative(process.cwd(), p)} is exempt with the reason "${exemption.reason}", which is not one of ${[...EXEMPT_REASONS].join(', ')}`,
             )
-          continue
+          }
+          const derived = deriveAccess(p, exemption.reason)
+          if (derived.public) {
+            used.add(route)
+            const want = exemption.reason === 'possession-credential' ? 'possession' : 'public'
+            if (derived.scope !== want) {
+              problems.push(
+                `scripts/access-exemptions.json gives "${route}" the reason "${exemption.reason}", but its gate proves scope '${derived.scope}': the reason and the declaration disagree`,
+              )
+            }
+          } else
+            problems.push(
+              `scripts/access-exemptions.json exempts "${route}", but that handler calls a gate that resolves a caller and is not public: remove the entry`,
+            )
         }
-        problems.push(
-          `${relative(process.cwd(), p)} declares no access and calls no gate this check knows, so nothing says who may call it`,
-        )
+        const problem = checkFile(p, exemption?.reason ?? null)
+        if (problem) problems.push(problem)
       }
     }
   }
@@ -202,7 +601,7 @@ export function checkCoverage(root, exemptions) {
   return { problems, exempted: used.size }
 }
 
-export function checkTree(root = 'apps/web/src/server/handlers') {
+export function checkTree(root = 'apps/web/src/server/handlers', exemptions = []) {
   const out = []
   const walk = (dir) => {
     for (const name of readdirSync(dir)) {
@@ -210,7 +609,8 @@ export function checkTree(root = 'apps/web/src/server/handlers') {
       const st = statSync(p)
       if (st.isDirectory()) walk(p)
       else if (name === 'route.ts') {
-        const problem = checkFile(p)
+        const route = relative(root, dirname(p)).split('\\').join('/')
+        const problem = checkFile(p, exemptions.find((e) => e.route === route)?.reason ?? null)
         if (problem) out.push(problem)
       }
     }
@@ -220,7 +620,8 @@ export function checkTree(root = 'apps/web/src/server/handlers') {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = process.argv[2] ?? 'apps/web/src/server/handlers'
+  const args = process.argv.slice(2)
+  const root = args.find((a) => !a.startsWith('--') && !a.startsWith('/')) ?? 'apps/web/src/server/handlers'
   if (!existsSync(root)) {
     console.error(`access declarations: ${root} is not in this tree, so no handler was read`)
     process.exit(2)
@@ -228,12 +629,32 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const exemptions = JSON.parse(
     readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'access-exemptions.json'), 'utf8'),
   )
-  const declared = checkTree(root)
+  if (args.includes('--write')) {
+    const { written, ungated } = writeDeclarations(root, exemptions)
+    console.log(
+      `access declarations: wrote ${written.length} declaration(s); ${ungated.length} handler(s) call no gate this check knows and were left for a decision`,
+    )
+    for (const route of ungated) console.log(`  no gate: ${route}`)
+    process.exit(ungated.length === 0 ? 0 : 1)
+  }
+  const printIndex = args.indexOf('--print')
+  if (printIndex >= 0) {
+    const file = join(root, args[printIndex + 1], 'route.ts')
+    const route = args[printIndex + 1]
+    const access = deriveAccess(file, exemptions.find((e) => e.route === route)?.reason ?? null)
+    console.log(
+      access.ungated
+        ? `${route}: no gate this check knows, so there is no declaration to derive`
+        : renderDeclaration(access),
+    )
+    process.exit(0)
+  }
+  const declared = checkTree(root, exemptions)
   const coverage = checkCoverage(root, exemptions)
-  const problems = [...declared, ...coverage.problems]
+  const problems = [...new Set([...declared, ...coverage.problems])]
   for (const p of problems) console.error(p)
   console.log(
-    `access declarations: ${declared.length === 0 ? 'every declaration names what its handler enforces' : `${declared.length} declaration(s) drifted from the gate beside them`}; ${coverage.exempted} handler(s) carry neither a declaration nor a gate and are exempt with a reason`,
+    `access declarations: ${problems.length === 0 ? 'every handler declares what its gate enforces' : `${problems.length} handler(s) do not declare what their gate enforces`}; ${coverage.exempted} handler(s) call no gate and are public with a reason`,
   )
   process.exit(problems.length === 0 ? 0 : 1)
 }

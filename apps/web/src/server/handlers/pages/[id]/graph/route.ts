@@ -3,6 +3,8 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+
 type Context = { params: Promise<{ id: string }> }
 
 /** GET /api/pages/:id/graph?workspaceId=&depth=1..5  the neighbourhood of one page, links followed both ways. */

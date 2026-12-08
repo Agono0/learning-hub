@@ -7,6 +7,12 @@ import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { requireEndpointWorkspace } from '../_seat'
 import { l7Guard } from '../../l7-errors'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['webhooks.read', 'webhooks.write'],
+} as const
+
 type Ctx = { params: Promise<{ id: string }> }
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 const patchSchema = z.object({

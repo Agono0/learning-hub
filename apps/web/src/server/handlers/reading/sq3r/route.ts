@@ -15,6 +15,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../_workspace'
 import { requireDeckInReadingWorkspace } from '@/server/deck-scope'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.create', 'content.edit', 'content.read'],
+} as const
+
 const questionItemSchema = z.object({
   id: z.string().trim().min(1).max(80),
   question: z.string().trim().min(1).max(1000),

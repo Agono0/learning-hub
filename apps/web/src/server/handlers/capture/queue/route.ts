@@ -16,6 +16,12 @@ import * as captureQueueRepo from '@learning-hub/db/repos/capture-queue'
 import { readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['capture.organize', 'capture.read'],
+} as const
+
 /** Only the capture write paths a drain sends to; anything else is not a queueable capture. */
 const CAPTURE_PATH = /^\/api\/(hud\/capture|capture\/[a-z0-9][a-z0-9/-]*)$/
 

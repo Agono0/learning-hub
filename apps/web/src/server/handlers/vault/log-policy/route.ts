@@ -16,6 +16,8 @@ import { logPolicy } from '@learning-hub/core/vault/logs'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'vault.read' } as const
+
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'vault.read' })
   return Response.json(logPolicy())

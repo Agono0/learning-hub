@@ -23,6 +23,8 @@ import {
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'capture.rules' } as const
+
 const bodySchema = z.object({
   mode: z.string().max(16),
   file: z.union([z.string().max(400_000), z.record(z.string(), z.unknown())]),

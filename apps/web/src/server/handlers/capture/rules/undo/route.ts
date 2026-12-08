@@ -11,6 +11,8 @@ import * as captureRulesRepo from '@learning-hub/db/repos/capture-rules'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'capture.rules' } as const
+
 const undoSchema = z.object({ ruleKey: z.string().min(1).max(64) })
 
 export const POST = withRoute(async (req: Request) => {

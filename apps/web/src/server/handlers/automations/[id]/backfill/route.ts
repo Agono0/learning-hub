@@ -23,7 +23,11 @@ import type { Principal } from '@learning-hub/core/auth/index'
 import { requireRuleWorkspace } from '../../rule-guard'
 import { l7Guard } from '../../../l7-errors'
 
-export const access = { public: false, scope: 'workspace-member' } as const
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['automation.read', 'automation.write'],
+} as const
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 const postSchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })

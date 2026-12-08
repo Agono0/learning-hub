@@ -30,6 +30,8 @@ import { withRoute } from '@/lib/api'
 import { clientHashOf, notFound, publicIdParam, rateTracker } from '../../../forms/guard'
 import { publicPhaseOf } from '../plain/questions'
 
+const access = { public: true, scope: 'possession' } as const
+
 /**
  * An unguessable attempt token. `globalThis.crypto` rather than `node:crypto`:
  * this handler also runs in the native webview, where a node import is refused

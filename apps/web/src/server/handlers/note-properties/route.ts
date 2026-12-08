@@ -10,6 +10,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../pages/route'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 /**
  * /api/note-properties (workspace scoped)
  * GET                      the declared property types and how the live notes use each name

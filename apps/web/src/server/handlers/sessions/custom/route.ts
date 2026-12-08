@@ -20,6 +20,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace, sameDeckWorkspace } from '@/server/deck-scope'
 
+const access = { public: false, scope: 'workspace-member', capability: 'session.manage' } as const
+
 const requestSchema = z.object({
   deckIds: z.array(z.number().int().positive()).max(50).optional(),
   tags: z.array(z.string().min(1)).max(20).optional(),

@@ -17,6 +17,12 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireCardInWorkspace } from '@/server/deck-scope'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 const telemetryInputSchema = z.object({
   cardId: z.number().int().positive().optional(),
   responseLatencyMs: z.number().nonnegative().max(3_600_000),

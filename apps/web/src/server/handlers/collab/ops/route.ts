@@ -26,6 +26,12 @@ import {
 } from '../../pages/route'
 import { scopedPage } from '../../pages/_collab'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const noStore = { 'cache-control': 'no-store' }
 const PAGE_LIMIT = 500
 

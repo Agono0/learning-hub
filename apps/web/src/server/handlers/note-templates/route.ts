@@ -6,6 +6,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../pages/route'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /**
  * /api/note-templates (workspace scoped): the template picker.
  * GET [?q=]                         template pages, filtered by title, with the variables each uses

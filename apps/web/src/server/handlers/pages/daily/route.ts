@@ -6,6 +6,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../route'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+
 /**
  * /api/pages/daily (workspace scoped like every page route)
  * GET ?month=YYYY-MM  the live daily notes of that month, oldest first

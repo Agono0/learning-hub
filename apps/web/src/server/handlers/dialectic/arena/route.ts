@@ -48,6 +48,12 @@ import {
   logicalFallacySchema,
 } from '@learning-hub/core/dialectic/dialectic.schema'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** Minimum verdict score (0–100) that earns XP — rewards a real synthesis, not "ok". */
 const VERDICT_XP_THRESHOLD = 40
 

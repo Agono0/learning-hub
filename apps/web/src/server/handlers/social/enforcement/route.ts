@@ -17,6 +17,8 @@ import { ENFORCEMENT_KINDS } from '@learning-hub/core/moderation'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 
+const access = { public: false, scope: 'actor' } as const
+
 const alias = z.string().trim().min(1).max(60)
 const guildId = z.number().int().positive()
 

@@ -31,6 +31,8 @@ import { POST as submitJson, signPartialProof } from '../submit/route'
 import { withEmbedClient } from '../embed/route'
 import { formHasFileUpload } from '../plain/questions'
 
+const access = { public: true, scope: 'possession' } as const
+
 /**
  * The pages this route renders. By default the result page may not be framed
  * (same stance as the plain form). A post that came from an embed — the

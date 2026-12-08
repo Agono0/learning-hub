@@ -23,6 +23,12 @@ import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { requireOwnerPrincipal } from '../access'
 import { storePairKey } from '@/server/nearby/pair-keys'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /**
  * Live sessions for this process. Cleared on restart by design: a restart invalidates every
  * open code rather than resuming one from storage.

@@ -8,6 +8,8 @@ import { listFormFields, reorderFormFields } from '@learning-hub/db/repos/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { formInScope, notFound } from '../../../guard'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+
 const bodySchema = z.object({ ids: z.array(z.string().trim().min(1).max(100)).max(200) })
 
 export const POST = withRoute(async (req: Request) => {

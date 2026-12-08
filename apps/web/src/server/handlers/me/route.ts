@@ -22,6 +22,8 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
+const access = { public: false, scope: 'workspace-member' } as const
+
 const bodySchema = z
   .object({
     workspaceId: z.string().trim().min(1).max(200),

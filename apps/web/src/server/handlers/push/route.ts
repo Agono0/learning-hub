@@ -11,6 +11,8 @@ import { deletePushSubscription, savePushSubscription } from '@learning-hub/db/r
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'push.manage' } as const
+
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'push.manage' })
   return Response.json({

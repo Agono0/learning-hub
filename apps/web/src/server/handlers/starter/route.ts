@@ -7,6 +7,12 @@ import { getStarterCatalogStatus, installStarterPack } from '@learning-hub/db/st
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const installSchema = z.object({
   seedCore: z.boolean().optional().default(true),
   courseSlugs: z.array(z.string().trim().min(1).max(80)).max(20).optional(),

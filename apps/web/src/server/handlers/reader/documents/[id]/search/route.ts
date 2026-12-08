@@ -16,6 +16,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { sourceFor } from '../../../../reading/guard'
 import { searchDocument } from '@/server/page-text-layers'
 
+const access = { public: false, scope: 'actor' } as const
+
 const noStore = { 'cache-control': 'no-store' }
 
 type Ctx = { params: Promise<{ id: string }> }

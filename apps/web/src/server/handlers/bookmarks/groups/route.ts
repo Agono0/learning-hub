@@ -10,6 +10,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/route'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+
 const postSchema = z.object({ name: z.string().min(1).max(200) })
 
 export const POST = withRoute(async (req: Request) => {

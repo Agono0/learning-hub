@@ -8,6 +8,12 @@ import * as automationHealthRepo from '@learning-hub/db/repos/automation-health'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertClaim, requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const getSchema = z.object({ ownerId: z.string().trim().min(1).max(200).optional() })
 const postSchema = z.object({
   id: z.string().trim().min(1).max(200),

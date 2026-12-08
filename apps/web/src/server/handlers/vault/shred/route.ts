@@ -33,6 +33,12 @@ import {
   type ShredRecordFields,
 } from '@/lib/vault-shred-proof'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['vault.read', 'vault.write'],
+} as const
+
 const bodySchema = z
   .object({
     scope: z.enum(['vault_reset', 'device_wipe', 'account_delete']),

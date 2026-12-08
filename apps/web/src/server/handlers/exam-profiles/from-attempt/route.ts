@@ -19,6 +19,8 @@ import { createAppTranslator } from '@/lib/app-translator'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { examWorkspace } from '../_shared'
 
+const access = { public: false, scope: 'actor', capability: 'exam.sit' } as const
+
 const fromAttemptSchema = z.object({ attemptId: z.number().int().positive() })
 
 /** The language the caller asked for, from the header the browser and the client already send. */

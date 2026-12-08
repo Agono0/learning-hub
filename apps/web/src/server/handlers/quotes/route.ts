@@ -21,6 +21,12 @@ import {
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const createQuoteSchema = z.object({
   text: z.string().trim().min(3, 'Quote text and author are required.'),
   author: z.string().trim().min(2, 'Quote text and author are required.'),

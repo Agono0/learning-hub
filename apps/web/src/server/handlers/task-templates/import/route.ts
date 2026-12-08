@@ -18,6 +18,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { errorJson } from '../../errors'
 import { templateErrorResponse } from '../_shared'
 
+const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 /** The import body: one `file` key holding the object the export route produced. */
 const importBodySchema = z.strictObject({ file: z.unknown() })
 

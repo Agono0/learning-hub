@@ -42,6 +42,8 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { getPinnedSender, type PinnedSender } from '@/server/pinned-sender'
 
+const access = { public: false, scope: 'actor', capability: 'leagues.remote' } as const
+
 /**
  * The address-pinned transport, or a refusal (#2752).
  *

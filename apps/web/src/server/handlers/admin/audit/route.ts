@@ -22,6 +22,8 @@ import { queryWorkspaceAudit } from '@learning-hub/db/repos/workspace-audit-read
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'workspace-member' } as const
+
 const csv = (v: string | undefined) =>
   v
     ? v

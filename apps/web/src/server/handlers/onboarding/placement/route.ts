@@ -16,6 +16,12 @@ import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { placementOffer, recordPlacement } from '@learning-hub/db/repos/placement'
 import { PLACEMENT_RESULT_NOTES, placementCompletedEvent } from '@learning-hub/core/courses'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const querySchema = z.object({ courseId: z.coerce.number().int().positive() })
 
 const bodySchema = z.union([

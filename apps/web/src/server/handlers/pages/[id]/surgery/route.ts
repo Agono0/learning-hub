@@ -40,6 +40,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope, routeId, scopedPage, type IdContext } from '../../_collab'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const postSchema = z.discriminatedUnion('action', [
   z
     .object({

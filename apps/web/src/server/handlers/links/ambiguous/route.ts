@@ -7,6 +7,8 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope, requirePageAccess } from '../../pages/_collab'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const workspaceId = pageScope(req, 'content.read')

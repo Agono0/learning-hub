@@ -25,6 +25,8 @@ import {
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const FRONT_MAX = 140
 
 function frontOf(content: unknown): string {

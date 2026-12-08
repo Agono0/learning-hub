@@ -21,6 +21,8 @@ import { withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 import { courseRoleOf } from '@/server/classroom'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const querySchema = z.object({
   courseId: z.coerce.number().int().positive(),
   today: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'today must be YYYY-MM-DD'),

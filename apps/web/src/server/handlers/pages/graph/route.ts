@@ -5,6 +5,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { readablePageIds } from '@learning-hub/db/repos/page-access'
 import { pageAction, pageScope } from '../route'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+
 /**
  * GET /api/pages/graph?workspaceId=  every live page as a node, resolved links as collapsed edges.
  * Nodes carry the facts the graph controls filter and group on (KNW-360/KNW-361): kind, the stored

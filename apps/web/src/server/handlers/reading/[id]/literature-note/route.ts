@@ -17,6 +17,8 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourceFor } from '../../guard'
 
+const access = { public: false, scope: 'actor' } as const
+
 const createSchema = z.object({
   insertHighlights: z.boolean().optional().default(true),
   format: z.enum(['plain', 'apa', 'mla']).optional().default('plain'),

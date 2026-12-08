@@ -26,6 +26,12 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { examDatesWorkspace } from '../../_workspace'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** The due rows with their exam titles, for the preview and the delivery loop. */
 function dueRows(nowMs: number, workspaceId: string) {
   return examRemindersRepo.listDueExamReminders(nowMs, { workspaceId }).map((row) => ({

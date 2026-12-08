@@ -14,6 +14,8 @@ import { listArchivedTasks } from '@learning-hub/db/repos/tasks'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const querySchema = z.object({ tier: z.enum(['young', 'old', 'all']).default('all') })
 
 export const GET = withRoute(async (req: Request) => {

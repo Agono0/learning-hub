@@ -35,6 +35,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { sameDeckWorkspace } from '@/server/deck-scope'
 import { sourceFor } from '../guard'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** Cap analysed text so a pasted book can't stall the request. */
 const MAX_ANALYZE_CHARS = 200_000
 

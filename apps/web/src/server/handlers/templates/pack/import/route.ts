@@ -30,6 +30,12 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { decodeBase64 } from '../../../notes/import/base64'
 import { pageScope } from '../../../pages/_collab'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.create', 'content.delete'],
+} as const
+
 /** 70 MiB of JSON: a 50 MiB pack as base64 plus the envelope. */
 const MAX_PACK_BODY_BYTES = 70 * 1024 * 1024
 

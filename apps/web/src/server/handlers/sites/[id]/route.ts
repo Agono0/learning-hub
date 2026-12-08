@@ -13,6 +13,12 @@ import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../guard'
 import { changeSiteMode } from '../mode-change'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const patchSchema = z.object({
   title: z.string().trim().min(1).max(200).optional(),
   description: z.string().max(300).optional(),

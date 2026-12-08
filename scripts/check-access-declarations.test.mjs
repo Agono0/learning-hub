@@ -3,17 +3,29 @@
  * calls no gate, written into the directory the checker actually walks - not into /tmp, and not
  * relying on a character the compiler would decode, which are the two ways a plant this week
  * proved nothing.
+ *
+ * The second red worth proving is the one #6667 is about: a handler that declares nothing at all.
+ * Its failure has to carry the declaration to add, because the fix is a paste and not a decision.
  */
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-import { checkCoverage, checkFile, checkTree, EXEMPT_REASONS } from './check-access-declarations.mjs'
+import {
+  checkCoverage,
+  checkFile,
+  checkTree,
+  declarationSlot,
+  EXEMPT_REASONS,
+  renderDeclaration,
+  withDeclaration,
+  writeDeclarations,
+} from './check-access-declarations.mjs'
 
 const handler = (access, body = 'export const GET = withRoute(async () => Response.json({}))') =>
-  `${body}\n\nexport const access = ${access}\n`
+  `${body}\n\nconst access = ${access}\n`
 
 test('a handler that declares public: false and gates nothing is named, not counted', () => {
   const root = mkdtempSync(join(tmpdir(), 'access-decl-'))
@@ -25,7 +37,7 @@ test('a handler that declares public: false and gates nothing is named, not coun
 
   const problems = checkTree(root)
   assert.equal(problems.length, 1, problems.join('\n'))
-  assert.match(problems[0], /open\/route\.ts declares public: false but no gate call appears/)
+  assert.match(problems[0], /open\/route\.ts declares access but calls no gate this check knows/)
 })
 
 test('a handler that declares a capability its gate does not name is named', () => {
@@ -34,7 +46,7 @@ test('a handler that declares a capability its gate does not name is named', () 
   writeFileSync(
     join(root, 'staff', 'route.ts'),
     handler(
-      "{ visibility: 'workspace' as const, capability: 'courses.staff' }",
+      "{ public: false, scope: 'actor', capability: 'courses.staff' }",
       "import { requirePrincipal } from '@/lib/auth'\nexport const GET = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.read' })\n  return Response.json({})\n})",
     ),
   )
@@ -56,7 +68,7 @@ test('a route gated through a helper it imports is judged by the helper, not rep
   writeFileSync(
     join(root, 'staff', 'route.ts'),
     handler(
-      "{ visibility: 'workspace' as const, capability: 'content.read' }",
+      "{ public: false, scope: 'actor', capability: 'content.read' }",
       "import { staffGate } from '../staff-helper'\nexport const GET = withRoute(async (req: Request) => {\n  await staffGate(req)\n  return Response.json({})\n})",
     ),
   )
@@ -77,7 +89,7 @@ test('an imported helper that does not name the capability does not excuse the d
   writeFileSync(
     join(root, 'staff', 'route.ts'),
     handler(
-      "{ visibility: 'workspace' as const, capability: 'courses.staff' }",
+      "{ public: false, scope: 'actor', capability: 'courses.staff' }",
       "import { staffGate } from '../staff-helper'\nexport const GET = withRoute(async (req: Request) => {\n  await staffGate(req)\n  return Response.json({})\n})",
     ),
   )
@@ -94,16 +106,31 @@ test('a shim is judged by the handler it re-exports, so a correct target is not 
   writeFileSync(
     join(root, 'real', 'route.ts'),
     handler(
-      "{ visibility: 'workspace' as const, capability: 'courses.staff' }",
+      "{ public: false, scope: 'actor', capability: 'courses.staff' }",
       "export const DELETE = withRoute(async (req: Request) => {\n  await courseActor(req, 'courses.staff')\n  return Response.json({})\n})",
     ),
   )
   writeFileSync(
     join(root, 'shim', 'route.ts'),
-    "export { DELETE } from '../real/route'\n\nexport const access = { visibility: 'workspace' as const, capability: 'courses.staff' }\n",
+    "export { DELETE } from '../real/route'\n\nconst access = { public: false, scope: 'actor', capability: 'courses.staff' } as const\n",
   )
 
   assert.deepEqual(checkTree(root), [])
+})
+
+test('a handler that declares nothing is named, and the failure carries the declaration to add', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-cov-'))
+  mkdirSync(join(root, 'pages'), { recursive: true })
+  writeFileSync(
+    join(root, 'pages', 'route.ts'),
+    "export const GET = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.read' })\n  return Response.json({})\n})\n",
+  )
+  const { problems } = checkCoverage(root, [])
+  assert.equal(problems.length, 1, problems.join('\n'))
+  assert.match(
+    problems[0],
+    /declares no access: add `const access = \{ public: false, scope: 'actor', capability: 'content\.read' \} as const`/,
+  )
 })
 
 test('coverage names a handler with no declaration and no gate it knows', () => {
@@ -116,51 +143,200 @@ test('coverage names a handler with no declaration and no gate it knows', () => 
   assert.match(problems[0], /open\/route\.ts declares no access and calls no gate/)
 })
 
-test('coverage accepts a handler gated through a wrapper the list carries', () => {
-  const root = mkdtempSync(join(tmpdir(), 'access-wrap-'))
-  mkdirSync(join(root, 'exam'), { recursive: true })
+test('a scope the gate does not prove is named', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-scope-'))
+  mkdirSync(join(root, 'own'), { recursive: true })
   writeFileSync(
-    join(root, 'exam', 'route.ts'),
-    'export const GET = withRoute(async (req) => { await examRequest(req); return Response.json({}) })\n',
+    join(root, 'own', 'route.ts'),
+    handler(
+      "{ public: false, scope: 'workspace-member', capability: 'content.read' }",
+      "export const GET = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.read' })\n  return Response.json({})\n})",
+    ),
   )
-  const { problems, exempted } = checkCoverage(root, [])
-  assert.deepEqual(problems, [])
-  assert.equal(exempted, 0)
+  const problems = checkTree(root)
+  assert.equal(problems.length, 1, problems.join('\n'))
+  assert.match(problems[0], /declares scope 'workspace-member' but its gate proves 'actor'/)
+})
+
+test('a declaration that leaves out a capability its gate asks for is named', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-caps-'))
+  mkdirSync(join(root, 'both'), { recursive: true })
+  writeFileSync(
+    join(root, 'both', 'route.ts'),
+    handler(
+      "{ public: false, scope: 'actor', capability: 'content.read' }",
+      "export const GET = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.read' })\n  return Response.json({})\n})\nexport const POST = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.edit' })\n  return Response.json({})\n})",
+    ),
+  )
+  const problems = checkTree(root)
+  assert.equal(problems.length, 1, problems.join('\n'))
+  assert.match(problems[0], /leaves out 'content\.edit', which its gate asks for/)
+})
+
+test('a module imported for a helper the route never calls is not a gate', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-hop-'))
+  mkdirSync(join(root, 'public'), { recursive: true })
+  // The real shape: a public form route imports `notFound` from the forms guard, and the guard also
+  // exports `formInScope`, which requires a principal. Reading the module instead of the helper made
+  // every public form route look gated by a member helper it never calls.
+  writeFileSync(
+    join(root, 'guard.ts'),
+    "export function formInScope(req: Request) {\n  return requirePrincipal(req, { capability: 'content.read' })\n}\nexport function notFound() {\n  return Response.json({ error: 'Not found' }, { status: 404 })\n}\n",
+  )
+  writeFileSync(
+    join(root, 'public', 'route.ts'),
+    handler(
+      "{ public: true, scope: 'public' }",
+      "import { notFound } from '../guard'\nexport const GET = withRoute(async () => notFound())",
+    ),
+  )
+  assert.deepEqual(checkTree(root, [{ route: 'public', reason: 'public-by-design' }]), [])
 })
 
 test('coverage accepts an exemption with a reason, and refuses one that is no longer true', () => {
   const root = mkdtempSync(join(tmpdir(), 'access-exempt-'))
   mkdirSync(join(root, 'share'), { recursive: true })
-  writeFileSync(join(root, 'share', 'route.ts'), 'export const GET = withRoute(async () => Response.json({}))\n')
+  writeFileSync(
+    join(root, 'share', 'route.ts'),
+    handler("{ public: true, scope: 'possession' }", 'export const GET = withRoute(async () => Response.json({}))'),
+  )
   const ok = checkCoverage(root, [{ route: 'share', reason: 'possession-credential' }])
   assert.deepEqual(ok.problems, [])
   assert.equal(ok.exempted, 1)
   // The same exemption on a handler that now gates is a leftover, not a fact: it would be believed.
   writeFileSync(
     join(root, 'share', 'route.ts'),
-    'export const GET = withRoute(async (req) => { await requirePrincipal(req); return Response.json({}) })\n',
+    handler(
+      "{ public: false, scope: 'actor' }",
+      'export const GET = withRoute(async (req) => { await requirePrincipal(req); return Response.json({}) })',
+    ),
   )
   const stale = checkCoverage(root, [{ route: 'share', reason: 'possession-credential' }])
-  assert.equal(stale.problems.length, 1, stale.problems.join('\n'))
-  assert.match(stale.problems[0], /exempts "share", which is not a handler without a gate/)
+  assert.ok(
+    stale.problems.some((p) => /exempts "share", but that handler calls a gate that resolves a caller/.test(p)),
+    stale.problems.join('\n'),
+  )
 })
 
 test('coverage refuses a reason outside the closed set', () => {
   const root = mkdtempSync(join(tmpdir(), 'access-reason-'))
   mkdirSync(join(root, 'open'), { recursive: true })
-  writeFileSync(join(root, 'open', 'route.ts'), 'export const GET = withRoute(async () => Response.json({}))\n')
+  writeFileSync(
+    join(root, 'open', 'route.ts'),
+    handler("{ public: true, scope: 'public' }", 'export const GET = withRoute(async () => Response.json({}))'),
+  )
   const { problems } = checkCoverage(root, [{ route: 'open', reason: 'because' }])
   assert.equal(problems.length, 1, problems.join('\n'))
   assert.match(problems[0], new RegExp(`not one of ${[...EXEMPT_REASONS].join(', ')}`))
 })
 
-test('a content.read declaration is satisfied by courseActor naming the capability at the call', () => {
-  const root = mkdtempSync(join(tmpdir(), 'access-caller-'))
-  mkdirSync(join(root, 'ext'), { recursive: true })
-  const file = join(root, 'ext', 'route.ts')
+test('the declaration a failure asks for is the one the writer would write', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-write-'))
+  mkdirSync(join(root, 'pages'), { recursive: true })
+  const gated = join(root, 'pages', 'route.ts')
+  writeFileSync(
+    gated,
+    "import { requirePrincipal } from '@/lib/auth'\n\nexport const GET = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.read' })\n  return Response.json({})\n})\n",
+  )
+  mkdirSync(join(root, 'open'), { recursive: true })
+  writeFileSync(join(root, 'open', 'route.ts'), 'export const GET = withRoute(async () => Response.json({}))\n')
+
+  const { written, ungated } = writeDeclarations(root, [])
+  assert.deepEqual(written, ['pages'])
+  assert.deepEqual(ungated, ['open'])
+  assert.match(
+    readFileSync(gated, 'utf8'),
+    /const access = \{ public: false, scope: 'actor', capability: 'content\.read' \} as const/,
+  )
+  // The ungated handler is still named: a declaration written for it would be a claim nobody proved.
+  const left = checkTree(root)
+  assert.equal(left.length, 1, left.join('\n'))
+  assert.match(left[0], /open\/route\.ts declares no access and calls no gate/)
+})
+
+test('a declaration goes above the doc comment of the statement it precedes', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-slot-'))
+  mkdirSync(join(root, 'pages'), { recursive: true })
+  const file = join(root, 'pages', 'route.ts')
   writeFileSync(
     file,
-    `${handler("{ visibility: 'workspace', capability: 'content.read' }", "export const GET = withRoute(async (req) => { await courseActor(req, 'content.read'); return Response.json({}) })")}`,
+    "import { requirePrincipal } from '@/lib/auth'\n\n/** GET /api/pages. */\nexport const GET = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.read' })\n  return Response.json({})\n})\n",
   )
-  assert.equal(checkFile(file), null)
+  const { text } = withDeclaration(file)
+  assert.match(text ?? '', /\} as const\n\n\/\*\* GET \/api\/pages\. \*\/\nexport const GET/)
+})
+
+test('the rendered declaration is what prettier prints, at any capability count', () => {
+  assert.equal(
+    renderDeclaration({ public: true, scope: 'public', capabilities: [] }),
+    "const access = { public: true, scope: 'public' } as const",
+  )
+  // 84 columns: prettier keeps it on one line, so the writer has to as well.
+  assert.equal(
+    renderDeclaration({ public: false, scope: 'actor', capabilities: ['content.read'] }),
+    "const access = { public: false, scope: 'actor', capability: 'content.read' } as const",
+  )
+  // 95 columns is still inside the width; a longer scope and capability are not.
+  assert.equal(
+    renderDeclaration({ public: false, scope: 'workspace-member', capabilities: ['content.read'] }),
+    "const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const",
+  )
+  assert.equal(
+    renderDeclaration({
+      public: false,
+      scope: 'workspace-member',
+      capabilities: ['curriculum.authorization'],
+    }),
+    "const access = {\n  public: false,\n  scope: 'workspace-member',\n  capability: 'curriculum.authorization',\n} as const",
+  )
+  // Four ids still fit inside the property line; six do not, and the array breaks element by element.
+  const four = renderDeclaration({
+    public: false,
+    scope: 'workspace-member',
+    capabilities: ['content.read', 'content.edit', 'content.delete', 'sharing.invite'],
+  })
+  assert.match(four, / {2}capabilities: \['content\.read', 'content\.edit', 'content\.delete', 'sharing\.invite'\],/)
+  const six = renderDeclaration({
+    public: false,
+    scope: 'workspace-member',
+    capabilities: [
+      'content.read',
+      'content.edit',
+      'content.delete',
+      'sharing.invite',
+      'settings.workspace',
+      'members.invite',
+    ],
+  })
+  for (const line of six.split('\n')) assert.ok(line.length <= 100, line)
+  assert.match(six, /capabilities: \[\n {4}'content\.read',/)
+})
+
+test('a declaration above a handler that calls no gate is not believed either', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-belief-'))
+  mkdirSync(join(root, 'open'), { recursive: true })
+  writeFileSync(
+    join(root, 'open', 'route.ts'),
+    handler("{ public: true, scope: 'public' }", 'export const GET = withRoute(async () => Response.json({}))'),
+  )
+  const problems = checkTree(root)
+  assert.equal(problems.length, 1, problems.join('\n'))
+  assert.match(problems[0], /declares access but calls no gate this check knows/)
+})
+
+test('declarationSlot leaves a file with no imports at the top', () => {
+  const src = 'export const GET = withRoute(async () => Response.json({}))\n'
+  assert.equal(declarationSlot(src), 0)
+})
+
+test('a declaration that is exported is named: nothing imports it, so the export is the finding', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-export-'))
+  mkdirSync(join(root, 'pages'), { recursive: true })
+  writeFileSync(
+    join(root, 'pages', 'route.ts'),
+    "export const GET = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.read' })\n  return Response.json({})\n})\n\nexport const access = { public: false, scope: 'actor', capability: 'content.read' } as const\n",
+  )
+  const problems = checkTree(root)
+  assert.equal(problems.length, 1, problems.join('\n'))
+  assert.match(problems[0], /exports its access declaration, and nothing imports it/)
 })

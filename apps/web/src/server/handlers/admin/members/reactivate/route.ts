@@ -10,6 +10,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
+const access = { public: false, scope: 'actor', capability: 'members.role' } as const
+
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
   memberId: z.string().trim().min(1).max(200),

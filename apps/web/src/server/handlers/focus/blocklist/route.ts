@@ -21,6 +21,12 @@ import { getActiveFocusLock } from '@learning-hub/db/repos/focus-lock'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 const entrySchema = z.object({
   pattern: z.string().trim().min(1).max(BLOCKLIST_LIMITS.entryMaxLength),
   scope: z.enum(['host', 'suffix']).optional(),

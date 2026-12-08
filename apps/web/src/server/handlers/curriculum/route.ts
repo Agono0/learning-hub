@@ -25,6 +25,12 @@ import { insertGeneratedCourse } from '@/lib/curriculum-server'
 import { requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../reading/_workspace'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.create', 'content.edit', 'content.read'],
+} as const
+
 const generateSchema = z.object({
   topic: z.string().trim().max(500).optional(),
   pdfId: z.number().int().positive().optional(),

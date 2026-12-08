@@ -16,6 +16,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { requireOwnerPrincipal } from '../access'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const bodySchema = z.object({ action: z.enum(['prune', 'clear']) })
 
 export const GET = withRoute(async (req: Request) => {

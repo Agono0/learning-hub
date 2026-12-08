@@ -22,6 +22,8 @@ import { exportableBackup } from './export-filter'
 import { restoreKeepingAuth } from './keep-auth'
 import { SafetyRefusal, takeSafety } from './safety-store'
 
+const access = { public: false, scope: 'actor' } as const
+
 /** Restore body cap — a full backup envelope for this app stays well below this. */
 const MAX_BACKUP_BODY_BYTES = 64 * 1024 * 1024
 

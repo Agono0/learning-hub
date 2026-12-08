@@ -20,6 +20,12 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const layerSchema = z.object({
   file: z.string().min(1).max(256),
   loopStart: z.number().min(0).optional(),

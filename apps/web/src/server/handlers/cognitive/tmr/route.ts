@@ -30,6 +30,12 @@ import { cards } from '@learning-hub/db/schema/01-content'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 const consolidationCandidateInputSchema = z.object({
   cardId: z.number().int().positive(),
   stability: z.number().min(0).default(1),

@@ -6,6 +6,12 @@ import { createCanvas, listCanvases } from '@learning-hub/db/repos/canvas'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const createCanvasSchema = z.object({
   title: z.string().optional(),
   scope: z.string().optional(),

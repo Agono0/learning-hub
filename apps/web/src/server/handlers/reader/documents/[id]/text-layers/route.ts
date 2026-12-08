@@ -22,6 +22,8 @@ import {
   storeRecognizedLayers,
 } from '@/server/page-text-layers'
 
+const access = { public: false, scope: 'actor' } as const
+
 const noStore = { 'cache-control': 'no-store' }
 
 const unit = z.number().min(0).max(1)

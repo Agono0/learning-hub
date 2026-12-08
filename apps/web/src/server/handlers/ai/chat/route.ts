@@ -35,6 +35,12 @@ import { requireAI } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['ai:invoke', 'content.edit'],
+} as const
+
 const HINT_ASK = /\b(hint|clue|stuck|don'?t know|no idea|just tell|give up|answer)\b/i
 
 const chatSchema = z.object({

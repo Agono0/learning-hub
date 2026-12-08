@@ -21,6 +21,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { sameDeckWorkspace } from '@/server/deck-scope'
 import { buildFeynmanTranscript } from './transcript'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['ai:invoke', 'content.edit'],
+} as const
+
 const feynmanPostSchema = z.object({
   sessionId: z.number().int().positive('sessionId required'),
   deckId: z.number().int().positive().optional(),

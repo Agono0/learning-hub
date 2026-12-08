@@ -4,6 +4,8 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { notFound, requirePageAccess, routeId, type IdContext } from '../../../pages/_collab'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.comment' } as const
+
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req, { allowMember: true, capability: 'content.comment' })
   const id = await routeId(ctx)

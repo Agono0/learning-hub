@@ -36,6 +36,12 @@ import { evaluateMetacognitiveCalibrationProfile } from '@learning-hub/core/meta
 import { judgmentOfLearningSchema } from '@learning-hub/core/metacognition/metacognition.schema'
 import { isCorrectGrade } from '@learning-hub/core/grades'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 const metacognitionInputSchema = z.object({
   trials: z.array(judgmentOfLearningSchema),
 })

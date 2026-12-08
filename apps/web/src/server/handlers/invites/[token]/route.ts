@@ -8,6 +8,8 @@
 import { getInviteLinkView } from '@learning-hub/db/repos/invites'
 import { ApiError, withRoute } from '@/lib/api'
 
+const access = { public: true, scope: 'possession' } as const
+
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ token: string }> }) => {
   const { token } = await ctx.params
   const view = getInviteLinkView({ token })

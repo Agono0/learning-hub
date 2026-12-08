@@ -123,7 +123,9 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/no-unused-vars': [
         'warn',
-        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none' },
+        // `access` is the handler's declaration, read from the file by scripts/check-access-declarations.mjs
+        // and by whoever opens the handler: it is a record, not a local the module forgot to use.
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_|^access$', caughtErrors: 'none' },
       ],
     },
   },

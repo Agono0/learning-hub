@@ -21,6 +21,8 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import type { Principal } from '@learning-hub/core/auth/index'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'workspace-member' } as const
+
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
 })

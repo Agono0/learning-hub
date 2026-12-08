@@ -21,6 +21,12 @@ import { sourceFor } from '../guard'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const patchSourceSchema = z.object({
   position: z.number().min(0).max(100).optional(),
   // Character offset into the source content; the column is nullable, so `null` clears a stale

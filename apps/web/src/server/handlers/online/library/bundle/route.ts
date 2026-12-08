@@ -25,6 +25,8 @@ import { getOnlineIdentity } from '@learning-hub/db/repos/online'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const entrySchema = z.object({
   originId: z.string().min(1).max(120),
   originWorkspace: z.string().min(1).max(120),

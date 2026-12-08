@@ -18,6 +18,8 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const ids = z.array(z.number().int().positive()).min(1).max(MAX_BULK_IDS)
 const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('keep'), ids }).strict(),

@@ -27,6 +27,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { safeMessage } from '../errors'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 export const GET = withRoute(async (request: Request) => {
   requirePrincipal(request, { capability: 'content.read' })
   const url = new URL(request.url)

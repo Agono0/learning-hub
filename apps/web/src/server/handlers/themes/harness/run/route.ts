@@ -11,6 +11,8 @@ import { runHarness, type ThemeTokens } from '@learning-hub/core/design-tokens/h
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const tokens = z.record(z.string().min(1).max(80), z.string().min(1).max(80))
 const themeSchema = z.object({ light: tokens, dark: tokens })
 const bodySchema = z.object({

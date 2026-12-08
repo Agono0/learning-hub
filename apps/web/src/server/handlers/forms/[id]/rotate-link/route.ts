@@ -10,6 +10,8 @@ import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
 import { withTransaction } from '@learning-hub/db/transaction'
 import type { LearningHubDB } from '@learning-hub/db/client'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+
 export const POST = withRoute(async (req: Request) => {
   const scoped = formInScopeWithActor(req, 'content.edit')
   if (!scoped) return notFound()

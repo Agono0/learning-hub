@@ -16,7 +16,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { assertClaim, requireKeyHolds, requirePrincipal, requireSeat } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
 
-export const access = { public: false, scope: 'workspace-member' } as const
+const access = { public: false, scope: 'workspace-member', capability: 'automation.write' } as const
 
 const postSchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),

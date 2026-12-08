@@ -33,6 +33,8 @@ import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourceFor } from '../../../../reading/guard'
 
+const access = { public: false, scope: 'actor' } as const
+
 const noStore = { 'cache-control': 'no-store' }
 
 /** The size past which an export is refused, in bytes (RAX-007 rule 5). */

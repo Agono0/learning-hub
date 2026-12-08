@@ -23,6 +23,12 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckRowInCallerWorkspace } from '@/server/deck-scope'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.create', 'content.read'],
+} as const
+
 const UNDO_WINDOW_MS = 10 * 60 * 1000
 
 const parseId = (raw: string) => {

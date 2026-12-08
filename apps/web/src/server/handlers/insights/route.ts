@@ -18,6 +18,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { writeScope } from '@/server/write-scope'
 
+const access = { public: false, scope: 'actor', capability: 'insights.read' } as const
+
 /**
  * A day's retention is only reported when at least this many mature reviews
  * (revlog state >= 2) happened that day. The floor lives with the series in

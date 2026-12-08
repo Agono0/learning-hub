@@ -14,6 +14,12 @@ import { getCardNote, setCardNote } from '@learning-hub/db/repos/card-note'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const noteSchema = z
   .object({
     /** The note text, or null/blank to clear it. The cap is checked by the core rule, not here. */

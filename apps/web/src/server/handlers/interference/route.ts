@@ -20,6 +20,12 @@ import {
   setPairStatus,
 } from '@learning-hub/db/repos/interference'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const querySchema = z.object({
   deckId: z.coerce.number().int().positive().optional(),
   windowDays: z.coerce.number().int().min(7).max(365).default(90),

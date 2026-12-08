@@ -10,6 +10,12 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 const bridgeActionSchema = z.object({
   action: z.enum(['rotate', 'heartbeat']),
   extensionId: z.string().optional(),

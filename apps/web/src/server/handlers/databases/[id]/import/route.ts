@@ -3,6 +3,9 @@ import { importStoredDatabase } from '@learning-hub/db/repos/database-transfer'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../route'
+
+const access = { public: false, scope: 'workspace-member' } as const
+
 const schema = z
   .object({
     source: z.string().max(512 * 1024),

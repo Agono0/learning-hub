@@ -10,6 +10,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const body = z.object({ slug: z.string().max(80).nullable().optional() }).strict()
 type Context = { params: Promise<{ id: string }> }
 

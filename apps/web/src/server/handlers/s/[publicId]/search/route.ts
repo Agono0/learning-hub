@@ -27,6 +27,8 @@ import { guardSiteError, notFound, publicSiteIdParam } from '@/server/handlers/s
 import { clientHashOf } from '@/server/handlers/forms/guard'
 import { allowSearch } from '@/server/public-limits'
 
+const access = { public: true, scope: 'possession' } as const
+
 function publicHeaders(indexable: boolean): Record<string, string> {
   return {
     'referrer-policy': 'no-referrer',

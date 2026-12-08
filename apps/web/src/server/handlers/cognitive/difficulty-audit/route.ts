@@ -26,6 +26,12 @@ import { deriveMeasuredBehavior, AUDIT_WINDOW_DAYS } from '@learning-hub/db/repo
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 const auditInputSchema = selfReportedBehaviorSchema.extend({
   /** Optional timezone offset (minutes) for day bucketing, as elsewhere */
   tzOffset: tzOffsetValueSchema.optional(),

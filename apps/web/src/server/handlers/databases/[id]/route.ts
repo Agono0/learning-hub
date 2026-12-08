@@ -3,6 +3,9 @@ import { getStoredDatabase, mutateStoredDatabase } from '@learning-hub/db/repos/
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, name, type DatabaseContext } from '../route'
+
+const access = { public: false, scope: 'workspace-member' } as const
+
 export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
   const { id } = await ctx.params
   return databaseAction(() => {

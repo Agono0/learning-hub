@@ -11,6 +11,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../../route'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+
 type Context = { params: Promise<{ id: string }> }
 
 /** The list a person sees is capped, so one confirmation cannot become an unbounded write. */

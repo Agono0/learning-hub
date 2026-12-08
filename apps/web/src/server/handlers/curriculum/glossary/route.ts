@@ -12,6 +12,8 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { courseRoleOf } from '@/server/classroom'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 export interface GlossaryEntry {
   term: string
   definition: string

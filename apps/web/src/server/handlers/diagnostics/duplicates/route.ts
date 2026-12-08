@@ -15,6 +15,8 @@ import { findDuplicates } from '@learning-hub/db/repos/duplicates'
 import { withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
+const access = { public: false, scope: 'actor' } as const
+
 export const GET = withRoute(async (req: Request) => {
   requireSessionOnly(req, { message: "The diagnostics screens report this install's own state. Use a signed-in session." })
   const scan = findDuplicates(db)

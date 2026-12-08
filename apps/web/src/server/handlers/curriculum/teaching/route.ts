@@ -23,6 +23,12 @@ import {
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'courses.staff'],
+} as const
+
 const courseId = z.number().int().positive()
 
 const bodySchema = z.discriminatedUnion('action', [
