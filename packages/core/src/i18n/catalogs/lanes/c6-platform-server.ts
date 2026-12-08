@@ -151,6 +151,9 @@ export const en: Record<string, string> = {
     'locale',
   'c6.platform.runtime.unknown':
     'not reported',
+  'c6.platform.runtime.connection.online': 'online',
+  'c6.platform.runtime.connection.offline': 'offline',
+  'c6.platform.runtime.connection.serverDown': 'server down',
 }
 
 

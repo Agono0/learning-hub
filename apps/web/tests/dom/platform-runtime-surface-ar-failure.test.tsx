@@ -16,6 +16,8 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
+import { apiGet } from '@/lib/transport'
+
 import { PlatformRuntimeSurfacePanel } from '../../src/components/PlatformRuntimeSurfacePanel'
 import { ar as c6Ar } from '@learning-hub/core/i18n/catalogs/lanes/c6-platform-server.ar'
 import { en as c6En } from '@learning-hub/core/i18n/catalogs/lanes/c6-platform-server'
@@ -25,17 +27,31 @@ import { ar as s4Ar } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-le
 const isolate = (text: string) => '\u2068' + text + '\u2069'
 
 vi.mock('@/lib/transport', () => ({
-  apiGet: vi.fn(async () => {
-    throw new Error('boom')
-  }),
+  apiGet: vi.fn(),
   apiSend: vi.fn(async () => {
     throw new Error('boom')
   }),
 }))
 
+const envelope = {
+  ok: true,
+  connection: 'online',
+  sections: [],
+  input: {
+    locale: 'ar',
+    batteryLevel: 62,
+    batteryCharging: false,
+    thermal: 'nominal',
+    platformOnline: true,
+    probeReachable: true,
+    apiReachable: true,
+  },
+}
+
 beforeEach(() => {
   window.localStorage.clear()
   window.localStorage.setItem('language.locale', JSON.stringify('ar'))
+  vi.mocked(apiGet).mockRejectedValue(new Error('boom'))
 })
 
 afterEach(() => {
@@ -75,4 +91,16 @@ it('leaves no raw key or English heading on the page', async () => {
     expect(text).not.toContain(c6En[key])
   }
   expect(screen.queryByLabelText('Refresh report')).toBeNull()
+})
+
+it('words the connection badge in Arabic when the report loads', async () => {
+  vi.mocked(apiGet).mockResolvedValue(envelope)
+
+  render(<PlatformRuntimeSurfacePanel />)
+
+  // The badge printed the server's enum raw, which read "online" on an Arabic screen.
+  expect(await screen.findByText(c6Ar['c6.platform.runtime.connection.online'])).toBeTruthy()
+  const text = document.body.textContent ?? ''
+  expect(text).not.toContain(c6En['c6.platform.runtime.connection.online'])
+  expect(text).toContain(c6Ar['c6.platform.runtime.battery'])
 })

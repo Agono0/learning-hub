@@ -141,6 +141,9 @@ export const ar: Record<string, string> = {
     'اللغة',
   'c6.platform.runtime.unknown':
     'غير مُبلَّغ عنه',
+  'c6.platform.runtime.connection.online': 'متصل',
+  'c6.platform.runtime.connection.offline': 'غير متصل',
+  'c6.platform.runtime.connection.serverDown': 'الخادم لا يستجيب',
 }
 
 

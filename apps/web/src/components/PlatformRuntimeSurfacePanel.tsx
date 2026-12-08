@@ -31,6 +31,13 @@ const PlatformOutboxSection = dynamic(
   { ssr: false, loading: () => <Skeleton className="h-40" /> },
 )
 
+/** The report's connection state, which the badge prints: an enum from the server, worded here. */
+const CONNECTION_KEY: Record<RuntimeEnvelope['connection'], string> = {
+  online: 'c6.platform.runtime.connection.online',
+  offline: 'c6.platform.runtime.connection.offline',
+  server_down: 'c6.platform.runtime.connection.serverDown',
+}
+
 interface RuntimeItem {
   id: string
   title: string
@@ -217,7 +224,7 @@ export function PlatformRuntimeSurfacePanel() {
       {report ? (
         <p className="flex items-center gap-2 text-xs text-tertiary">
           <Badge tone={report.connection === 'online' ? 'success' : 'neutral'}>
-            {report.connection}
+            {t(CONNECTION_KEY[report.connection])}
           </Badge>
           {t('c6.platform.runtime.battery')}{' '}
           {report.input.batteryLevel === null
