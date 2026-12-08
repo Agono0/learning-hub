@@ -8,9 +8,9 @@
  * absolute 4h hard cap and, when the platform layer already knows it, the
  * enforcement tier (M2-03).
  */
-import { z } from 'zod'
 import {
   FOCUS_TIERS,
+  type FocusSessionTier,
   isValidNonce,
   maxFocusStartSchema,
   normalizeProofDomains,
@@ -31,10 +31,30 @@ export const access = {
   capabilities: ['content.read', 'study.state'],
 } as const
 
-/** Start boundary — the core schema plus the optional enforcement tier. */
-const startSchema = maxFocusStartSchema.extend({
-  tier: z.enum(FOCUS_TIERS).optional(),
-})
+/**
+ * Start boundary — the core validator plus the optional enforcement tier.
+ *
+ * The tier is read off the raw object after the core check rather than composed into a schema:
+ * `maxFocusStartSchema` is a plain validator now (#6933), so the extra field is a second step here
+ * instead of an `.extend`, and the two errors keep their own field paths.
+ */
+const startSchema = {
+  safeParse(raw: unknown) {
+    const base = maxFocusStartSchema.safeParse(raw)
+    if (!base.success) return base
+    const tier = typeof raw === 'object' && raw !== null ? (raw as { tier?: unknown }).tier : undefined
+    if (tier === undefined) return { success: true as const, data: base.data }
+    if (typeof tier !== 'string' || !(FOCUS_TIERS as readonly string[]).includes(tier)) {
+      return {
+        success: false as const,
+        error: {
+          issues: [{ path: ['tier'], message: `Expected one of ${FOCUS_TIERS.join(', ')}` }],
+        },
+      }
+    }
+    return { success: true as const, data: { ...base.data, tier: tier as FocusSessionTier } }
+  },
+}
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })

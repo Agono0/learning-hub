@@ -12,7 +12,7 @@
  *   the hash is the only thing standing between a thief and the session gate).
  * - **Storage:** a `PinRecord` (see {@link pinVaultSchema}) embedded in the
  *   userSettings JSON — fresh 16-byte CSPRNG salt per record, hex-encoded
- *   fields, zod-validated on every read so a corrupted record falls back to
+ *   fields, validated on every read so a corrupted record falls back to
  *   "no vault" instead of poisoning the exit flow.
  * - **Recovery:** a security question whose ANSWER (normalized) is hashed with
  *   its OWN salt — answering it re-enables setting a new PIN; it never reveals
@@ -23,7 +23,7 @@
  * WebView2 and Android webview workers — zero dependencies, no node builtins
  * (core rule).
  */
-import { z } from 'zod'
+import { asFocusLockSchema, type FocusLockIssue } from './session'
 
 /**
  * PBKDF2-HMAC-SHA256 iterations for PIN/answer hashing (OWASP 2023+: 600k for
@@ -32,43 +32,114 @@ import { z } from 'zod'
 export const PIN_PBKDF2_ITERATIONS = 600_000
 
 /** PIN policy: 4–12 digits — long enough to resist guessing, short to type under pressure. */
-export const pinSchema = z.string().regex(/^\d{4,12}$/, 'PIN must be 4–12 digits')
+const PIN_TEXT = /^\d{4,12}$/
+
+type Validated<T> = { data: T } | { issues: FocusLockIssue[] }
+
+function issue(path: (string | number)[], message: string): Validated<never> {
+  return { issues: [{ path, message }] }
+}
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+export function validatePin(raw: unknown): Validated<string> {
+  if (typeof raw !== 'string') return issue([], 'Expected a string')
+  if (!PIN_TEXT.test(raw)) return issue([], 'PIN must be 4–12 digits')
+  return { data: raw }
+}
 
 /** The normalized security answer we actually hash (case/whitespace-insensitive). */
-export const securityAnswerSchema = z
-  .string()
-  .transform((s) => s.trim().toLowerCase())
-  .pipe(z.string().min(1, 'Security answer cannot be empty').max(200))
+export function validateSecurityAnswer(raw: unknown): Validated<string> {
+  if (typeof raw !== 'string') return issue([], 'Expected a string')
+  const normalized = raw.trim().toLowerCase()
+  if (normalized.length === 0) return issue([], 'Security answer cannot be empty')
+  if (normalized.length > 200) return issue([], 'Too long: expected at most 200 characters')
+  return { data: normalized }
+}
+
+export function validateSecurityQuestion(raw: unknown): Validated<string> {
+  if (typeof raw !== 'string') return issue([], 'Expected a string')
+  if (raw.length < 1) return issue([], 'Too small: expected at least 1 character')
+  if (raw.length > 200) return issue([], 'Too long: expected at most 200 characters')
+  return { data: raw }
+}
+
+export const pinSchema = asFocusLockSchema(validatePin)
+
+/** Throwing forms, for the places that built a value from code rather than from input. */
+function securityQuestionOf(raw: string | undefined): string {
+  const parsed = validateSecurityQuestion(raw)
+  if ('issues' in parsed) throw new Error(parsed.issues[0]?.message ?? 'Invalid security question')
+  return parsed.data
+}
+
+function securityAnswerOf(raw: string | undefined): string {
+  const parsed = validateSecurityAnswer(raw)
+  if ('issues' in parsed) throw new Error(parsed.issues[0]?.message ?? 'Invalid security answer')
+  return parsed.data
+}
+
+export const securityAnswerSchema = asFocusLockSchema(validateSecurityAnswer)
 
 /**
  * A stored PIN vault record — embed this object in userSettings JSON
  * (`pin` column-free design: the record IS the vault; there is no plaintext
  * anywhere, and `pinSet === false` means "not configured yet").
  */
-export const pinVaultSchema = z.object({
-  /** Vault format version — bump only with a re-hash migration. */
-  version: z.literal(1),
-  /** PBKDF2 iteration count used for THIS record (stored per-record for rotation). */
-  iterations: z.number().int().positive(),
-  /** 16-byte CSPRNG salt, hex (32 chars). */
-  salt: z.string().regex(/^[0-9a-f]{32}$/, 'salt must be 32 hex chars'),
-  /** 32-byte PBKDF2 output, hex (64 chars). */
-  hash: z.string().regex(/^[0-9a-f]{64}$/, 'hash must be 64 hex chars'),
-  /** Security question shown at recovery (optional until both parts provided). */
-  question: z.string().min(1).max(200).optional(),
-  /** Hash of the normalized answer, hex — its own salt, never the PIN's. */
-  answerHash: z
-    .string()
-    .regex(/^[0-9a-f]{64}$/)
-    .optional(),
-  answerSalt: z
-    .string()
-    .regex(/^[0-9a-f]{32}$/)
-    .optional(),
-})
+export interface PinVault {
+  version: 1
+  iterations: number
+  salt: string
+  hash: string
+  question?: string
+  answerHash?: string
+  answerSalt?: string
+}
 
-/** The parsed {@link pinVaultSchema} shape. */
-export type PinVault = z.infer<typeof pinVaultSchema>
+const SALT_HEX = /^[0-9a-f]{32}$/
+const HASH_HEX = /^[0-9a-f]{64}$/
+
+/**
+ * A stored vault record, checked field by field. A record that fails is the same as no vault: the
+ * exit flow falls back to "not configured" rather than reading half a record.
+ */
+export function validatePinVault(raw: unknown): Validated<PinVault> {
+  if (!isPlainObject(raw)) return issue([], 'Expected an object')
+  if (raw.version !== 1) return issue(['version'], 'Expected the literal 1')
+  const iterations = raw.iterations
+  if (typeof iterations !== 'number' || !Number.isInteger(iterations) || iterations <= 0) {
+    return issue(['iterations'], 'Expected a positive integer')
+  }
+  if (typeof raw.salt !== 'string' || !SALT_HEX.test(raw.salt)) {
+    return issue(['salt'], 'salt must be 32 hex chars')
+  }
+  if (typeof raw.hash !== 'string' || !HASH_HEX.test(raw.hash)) {
+    return issue(['hash'], 'hash must be 64 hex chars')
+  }
+  const out: PinVault = { version: 1, iterations, salt: raw.salt, hash: raw.hash }
+  if (raw.question !== undefined) {
+    const question = validateSecurityQuestion(raw.question)
+    if ('issues' in question) return { issues: question.issues.map((i) => ({ ...i, path: ['question', ...i.path] })) }
+    out.question = question.data
+  }
+  if (raw.answerHash !== undefined) {
+    if (typeof raw.answerHash !== 'string' || !HASH_HEX.test(raw.answerHash)) {
+      return issue(['answerHash'], 'answerHash must be 64 hex chars')
+    }
+    out.answerHash = raw.answerHash
+  }
+  if (raw.answerSalt !== undefined) {
+    if (typeof raw.answerSalt !== 'string' || !SALT_HEX.test(raw.answerSalt)) {
+      return issue(['answerSalt'], 'answerSalt must be 32 hex chars')
+    }
+    out.answerSalt = raw.answerSalt
+  }
+  return { data: out }
+}
+
+export const pinVaultSchema = asFocusLockSchema(validatePinVault)
 
 /** Input for {@link createPinVault}. */
 export interface CreatePinInput {
@@ -163,8 +234,8 @@ export async function createPinVault(
   let answerHash: string | undefined
   let answerSalt: string | undefined
   if (hasQuestion) {
-    const question = z.string().min(1).max(200).parse(input.question)
-    const answer = securityAnswerSchema.parse(input.answer)
+    const question = securityQuestionOf(input.question)
+    const answer = securityAnswerOf(input.answer)
     answerSalt = randomHex(16)
     const answerBits = await pbkdf2Sha256(answer, hexToBytes(answerSalt), iterations)
     answerHash = bytesToHex(answerBits)
