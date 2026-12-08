@@ -83,7 +83,7 @@
   "apps/web/src/components/focus/LongSessionStudio.tsx": 0,
   "apps/web/src/components/notes/NotePathsStudio.tsx": 0,
   "apps/web/src/components/practice-studio/PracticeStudio.tsx": 0,
-  "apps/web/src/components/readiness/ReadinessStudio.tsx": 20,
+  "apps/web/src/components/readiness/ReadinessStudio.tsx": 0,
   "apps/web/src/components/reading/studio/ReadingStudio.tsx": 0,
   "apps/web/src/components/retention-planner/RetentionPlannerStudio.tsx": 17,
   "apps/web/src/components/settings/ReadingTypographyStudio.tsx": 0,

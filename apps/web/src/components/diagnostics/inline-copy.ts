@@ -176,7 +176,6 @@ export const INLINE_COPY_SOURCES: readonly InlineCopySource[] = [
   { path: 'src/components/QuickHudModal.tsx', count: 6 },
   { path: 'src/components/quotes/GoalQuotePins.tsx', count: 1 },
   { path: 'src/components/readiness/AssumptionsBlock.tsx', count: 1 },
-  { path: 'src/components/readiness/ReadinessStudio.tsx', count: 16 },
   { path: 'src/components/RemoteLeaguesPanel.tsx', count: 18 },
   { path: 'src/components/retention-planner/AssumptionsBlock.tsx', count: 3 },
   { path: 'src/components/retention-planner/RetentionCurve.tsx', count: 1 },
