@@ -326,7 +326,6 @@ registerLaneCatalogs({
     "diagnostics.verify.limits.title": "What a pass here does not mean",
     "diagnostics.verify.notVerified": "Not verified",
     "diagnostics.verify.notVerifiedHint": "At least one run did not finish, so nothing is known about those files. A run the box killed is not a pass, and it is not a failure of the code either.",
-    "diagnostics.verify.peak": "{megabytes} MB",
     "diagnostics.verify.skipped.row": "{file} - {why}",
     "diagnostics.verify.skipped.title": "Skipped",
     "diagnostics.verify.subtitle": "The typecheck and the tests that cover the files a branch changed, run in one go.",
