@@ -11,6 +11,7 @@ import { SiteError } from '@learning-hub/core/sites'
 import { WebhookError } from '@learning-hub/core/webhooks'
 import { DatabaseError } from '@learning-hub/core/databases/index'
 import { BlockOpError } from '@learning-hub/core/blocks/tree'
+import { PresetError } from '@learning-hub/db/repos/graph-presets'
 import {
   ApiError,
   aiErrorResponse,
@@ -229,6 +230,19 @@ describe('withRoute', () => {
       throw new BlockOpError('exists', 'two classes disagree about this one')
     })
     expect((await ambiguous(new Request('http://localhost/api/test'), undefined)).status).toBe(500)
+  })
+
+  it('answers a preset refusal from its `problem`, which is not called `code` (#6601)', async () => {
+    const missing = withRoute(async () => {
+      throw new PresetError('not-found', 'Preset not found')
+    })
+    expect((await missing(new Request('http://localhost/api/test'), undefined)).status).toBe(404)
+    const taken = withRoute(async () => {
+      throw new PresetError('name-taken', 'You already have a preset with that name.')
+    })
+    const res = await taken(new Request('http://localhost/api/test'), undefined)
+    expect(res.status).toBe(409)
+    expect(((await res.json()) as { code?: string }).code).toBe('name-taken')
   })
 
   it('jsonError omits the detail key when absent', () => {
