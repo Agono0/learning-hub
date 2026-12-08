@@ -1,6 +1,9 @@
 /** Split from schema.ts — // ─── Template builder (spec 49, migration 136) ────────────────────────────── */
 
-import { sqliteTable as table, index, integer, sql, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import { sqliteTable as table, index, integer, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+// `sql` is the template tag from `drizzle-orm`, not the namespace `drizzle-orm/sqlite-core` exports
+// under the same name (see 05-human-systems.ts).
+import { sql } from 'drizzle-orm'
 
 // ─── Template builder (spec 49, migration 136) ──────────────────────────────
 
