@@ -77,4 +77,56 @@ export const en: Record<string, string> = {
   'c6.server.policy':
     'Managed policy: {keys, plural, one {# key} other {# keys}}, update channel {channel}, install allowed {install}',
   'c6.server.db': 'Database: {path}',
+  'c6.direction.title': 'A right-to-left interface',
+  'c6.direction.subtitle':
+    'What the platform layer does with direction, digits and a language change, and the rule behind each answer. Nothing here is stored, sent, or changed.',
+  'c6.direction.copy': 'Copy summary',
+  'c6.direction.copied': 'Summary copied.',
+  'c6.direction.copyFailed': 'The clipboard is unavailable here; select the lines above instead.',
+  'c6.direction.field.context': 'Digits for',
+  'c6.direction.field.numerals': 'Interface numerals',
+  'c6.direction.field.number': 'A number, as typed',
+  'c6.direction.summary.title': 'How a right-to-left locale is handled',
+  'c6.direction.context.user-content': 'Text the person typed',
+  'c6.direction.context.ui-counter': 'An interface counter',
+  'c6.direction.context.code-or-id': 'A code, an ID or a pairing string',
+  'c6.direction.digits.label': 'Digits for {context}',
+  'c6.direction.digits.user-content':
+    'As entered: the digits the person typed are the digits stored.',
+  'c6.direction.digits.ui-counter': 'The interface language’s own numerals.',
+  'c6.direction.digits.code-or-id':
+    'Latin digits, always: a code, an ID or a pairing string never changes shape.',
+  'c6.direction.digits.value': '{sentence} ({digits})',
+  'c6.direction.mirroring.label': 'What mirrors',
+  'c6.direction.mirroring.value':
+    'Chrome {chrome}; media content {media}. The audit runs per release with {locale} as the reference locale.',
+  'c6.direction.mirrors': 'mirrors',
+  'c6.direction.staysPut': 'stays put',
+  'c6.direction.mediaMirrors': 'mirrors too',
+  'c6.direction.mediaKeeps': 'keeps its own direction',
+  'c6.direction.missing.label': 'A string that is missing',
+  'c6.direction.missing.value':
+    'It falls back to {fallback}; a raw key {rawKey}, and a partial translation {partial}.',
+  'c6.direction.rawKeyShips': 'can ship',
+  'c6.direction.rawKeyNever': 'never ships',
+  'c6.direction.partialBlocks': 'blocks the release',
+  'c6.direction.partialDoesNotBlock': 'does not block it',
+  'c6.direction.localeChange.label': 'Changing the language',
+  'c6.direction.localeChange.value':
+    'Applies live: a restart is {restart}, and navigation state is {navigation}.',
+  'c6.direction.restartRequired': 'required',
+  'c6.direction.restartNotRequired': 'not required',
+  'c6.direction.navigationLost': 'lost',
+  'c6.direction.navigationKept': 'kept',
+  'c6.direction.dates.label': 'Dates and the week',
+  'c6.direction.dates.value':
+    'Dates are stored as {format}, and the calendar system is display only; the week starts by {weekStart}, including in pickers.',
+  'c6.direction.normalization.label': 'Arabic search normalization',
+  'c6.direction.normalization.value': 'Covers {covers}, at index and query time only; it {stored}.',
+  'c6.direction.normalization.alters': 'alters stored content',
+  'c6.direction.normalization.never': 'never alters stored content',
+  'c6.direction.numberParse.label': 'Parsing "{input}"',
+  'c6.direction.numberParse.value':
+    'Parses to {value}, and is stored canonically rather than in the format it was typed.',
+  'c6.direction.numberParse.none': 'Not a number: it parses to nothing rather than to a guess.',
 }
