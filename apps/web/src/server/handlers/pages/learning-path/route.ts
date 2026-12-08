@@ -18,6 +18,7 @@
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
+import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
 import { storedOutgoingLinks } from '@learning-hub/db/repos/page-graph'
 import {
   acceptLearningPath,

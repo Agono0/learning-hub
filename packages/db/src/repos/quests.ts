@@ -36,6 +36,7 @@ import {
   xpEvents,
 } from '../schema'
 import { withTransaction, type Transaction } from '../transaction'
+import { inCurriculumWorkspace } from './curriculum-scope'
 import { awardXp } from './xp'
 
 export type QuestRow = typeof quests.$inferSelect
