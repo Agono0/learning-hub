@@ -124,7 +124,7 @@ export function countForestPlots(userId = 'default'): number {
 }
 
 export function addForestPlot(data: {
-  userId?: string
+  userId: string
   treeType: string
   growthStage?: string
   posX?: number
@@ -137,7 +137,7 @@ export function addForestPlot(data: {
   const [plot] = db
     .insert(forestPlots)
     .values({
-      userId: data.userId ?? 'default',
+      userId: data.userId,
       treeType: data.treeType,
       growthStage: data.growthStage ?? 'mature',
       posX: data.posX ?? 0,
@@ -665,9 +665,11 @@ export interface RefundMarketPurchaseResult {
 
 export function refundMarketPurchase(
   itemId: string,
-  options: { idempotencyKey: string; userId?: string },
+  // Required, not defaulted. A refund posts a ledger row, and `?? 'default'` meant a caller that
+  // forgot the argument refunded the install owner's purchase instead of failing to compile.
+  options: { idempotencyKey: string; userId: string },
 ): RefundMarketPurchaseResult {
-  const userId = options.userId ?? 'default'
+  const userId = options.userId
   const key = (options.idempotencyKey ?? '').trim()
   if (!key) throw new Error('A refund needs an idempotency key')
   const referenceId = refundReferenceId(itemId, key)

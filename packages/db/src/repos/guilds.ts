@@ -183,25 +183,6 @@ export function getSeasonalProgress(seasonId = 'season-1') {
   return row
 }
 
-export function addSeasonXp(xp: number, seasonId = 'season-1') {
-  const current = getSeasonalProgress(seasonId)
-  if (!Number.isFinite(xp) || xp <= 0) return current
-  const newXp = current.seasonXp + Math.floor(xp)
-  const { currentTier } = calculateSeasonProgress(newXp, SEASON_TIERS)
-
-  const db = getDb()
-  db.update(seasonalProgress)
-    .set({
-      seasonXp: newXp,
-      tier: currentTier,
-      updatedAt: new Date().toISOString(),
-    })
-    .where(eq(seasonalProgress.id, current.id))
-    .run()
-
-  return getSeasonalProgress(seasonId)
-}
-
 export function claimSeasonReward(tier: number, seasonId = 'season-1'): boolean {
   if (!Number.isInteger(tier) || tier < 1 || tier > SEASON_TIERS) return false
   const current = getSeasonalProgress(seasonId)

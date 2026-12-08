@@ -2059,7 +2059,7 @@
       "GET": "capability:members.read"
     },
     "/api/admin/members/deactivate": {
-      "POST": "capability:members.invite"
+      "POST": "capability:members.remove"
     },
     "/api/admin/members/import/commit": {
       "POST": "capability:members.read"
@@ -2071,7 +2071,7 @@
       "POST": "capability:members.role"
     },
     "/api/admin/members/remove": {
-      "POST": "capability:members.invite"
+      "POST": "capability:members.remove"
     },
     "/api/admin/members/role": {
       "POST": "capability:members.role"
