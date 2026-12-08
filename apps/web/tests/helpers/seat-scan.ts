@@ -18,6 +18,17 @@
  * lookup that takes no principal at all. A handler may still call either one, but it only discharges
  * the rule when the same method also reaches a workspace-pinned check from this list (#3461).
  */
+/**
+ * One name is deliberately absent, and the reason is worth keeping here rather than in a review
+ * thread: `requireRowInCallerScope(rowWorkspaceId, principal)` (apps/web/src/server/row-workspace.ts,
+ * #7623) is a real seat check - it compares the row's workspace against `writeScope(principal)` and
+ * so asks for a seat rather than trusting the caller's label. It is not in this list because the
+ * joined request-workspace rule cannot see the handlers that call it: a route that addresses a row
+ * by its path id reads no workspace id from the request, so it is not flagged with or without the
+ * name. If path-id rows are ever brought back into this ratchet, that name becomes mandatory here
+ * first, or every handler guarded by it reads as unguarded. Until then the same ground is
+ * `check:row-scope`'s (#7560), not this file's.
+ */
 export const SEAT_CHECKS = [
   'requireSeat(',
   'requireWorkspaceMember(',
