@@ -98,7 +98,7 @@ export const ar: Record<string, string> = {
   'backup.run.needs-destination': 'حدد مكان الحفظ أولًا.',
   'backup.run.verified':
     'تم التحقق: {files, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}، {pages, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}.',
-  'backup.run.failed': 'فشل التحقق: {missing} مفقود، {corrupt} تالف.',
+  'backup.run.failed': 'فشل التحقق: فُقد {missing}، وتلف {corrupt}.',
   'backup.run.parts': 'كُتبت في {parts} جزء.',
   'backup.run.error': 'لم تُنشأ النسخة.',
   'backup.restore.title': 'خطة الاستعادة',
@@ -218,7 +218,7 @@ export const ar: Record<string, string> = {
   'path.bottlenecks': 'الاختناقات',
   'path.bottleneck-row':
     '{title} يعيق {blocked, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}',
-  'path.bottleneck-split': '{mastered} متقن، {unmastered} مفتوح، {unknown} غير معروف قبله',
+  'path.bottleneck-split': 'المتقن {mastered}، المفتوح {unmastered}، غير المعروف قبله {unknown}',
   'path.bottleneck-depth': 'عمق السلسلة {depth}',
   'path.bottleneck-none': 'لا صفحة تعيق أكثر من {threshold} غيرها.',
   'path.bottleneck-threshold': 'تظهر فوق {threshold} صفحة معاقة',
@@ -262,7 +262,7 @@ export const ar: Record<string, string> = {
   'history.restore-yes': 'نعم، استعد',
   'history.restore-no': 'إلغاء',
   'history.restored': 'استُعيد كإصدار {version}.',
-  'history.diff': '{added} مضاف، {removed} محذوف، {changed} معدل، {moved} منقول',
+  'history.diff': 'أُضيف {added}، حُذف {removed}، تغيّر {changed}، نُقل {moved}',
   'history.diff-none': 'لا فروق عن الحالي.',
   'history.failed': 'تعذر قراءة السجل.',
   'history.retry': 'حاول مرة أخرى',
@@ -465,7 +465,7 @@ export const ar: Record<string, string> = {
   'backup.workspace.verifying': 'جارٍ فحص الملف',
   'backup.workspace.verified':
     'تم التحقق: {ok, plural, zero {لا ملفات تطابق البيان} one {ملف واحد يطابق البيان} two {ملفان يطابقان البيان} few {# ملفات تطابق البيان} many {# ملفًا يطابق البيان} other {# ملف يطابق البيان}}.',
-  'backup.workspace.failed': '{missing} مفقود، {corrupt} تالف.',
+  'backup.workspace.failed': 'فُقد {missing}، وتلف {corrupt}.',
   'backup.workspace.no-manifest': 'هذا الملف بلا بيان، فليس نسخة احتياطية.',
   'backup.workspace.error': 'تعذر قراءة الملف.',
   'backup.workspace.restore': 'استعد الصفحات من ملف نسخة احتياطية',
