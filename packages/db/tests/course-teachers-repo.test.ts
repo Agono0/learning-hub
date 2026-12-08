@@ -127,7 +127,7 @@ describe('the only teacher leaves', () => {
     expect(view.availability).toEqual({ kind: 'closed', reason: 'unstaffed' })
 
     // The catalogue keeps the course and marks it unstaffed.
-    const listed = E.listEnrolableCourses(db).find((c) => c.courseId === courseId)!
+    const listed = E.listEnrolableCourses({ workspaceId: null }, db).find((c) => c.courseId === courseId)!
     expect(listed.unstaffed).toBe(true)
     expect(listed.availability).toEqual({ kind: 'closed', reason: 'unstaffed' })
     expect(L.listCourses({ workspaceId: null }, 'me', db).find((c) => c.id === courseId)!.unstaffed).toBe(true)
