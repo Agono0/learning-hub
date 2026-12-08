@@ -12,5 +12,6 @@ registerLaneCatalogs({
   "failure-what": {
     "failure.what.deckList": "your decks",
     "failure.what.folders": "your folders",
+    "failure.what.staleItems": "the items that went stale",
   },
 })
