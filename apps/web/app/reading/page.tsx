@@ -843,7 +843,7 @@ export default function ReadingPage() {
           <button
             type="button"
             aria-label={tIdle('l6.rpage.dismiss')}
-            className="rounded-lg p-1.5 opacity-70 hover:opacity-100 [@media(pointer:coarse)]:min-h-11"
+            className="rounded-lg p-1.5 opacity-70 hover:opacity-100 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             onClick={() => setFeedback(null)}
           >
             <X className="h-3.5 w-3.5" aria-hidden />
@@ -1216,7 +1216,7 @@ export default function ReadingPage() {
                                 <button
                                   type="button"
                                   aria-label={tIdle('l6.rpage.deleteQuestion')}
-                                  className="rounded-lg p-2 text-tertiary hover:text-danger-text [@media(pointer:coarse)]:min-h-11"
+                                  className="rounded-lg p-2 text-tertiary hover:text-danger-text [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                                   onClick={() => {
                                     const next = questions.filter((x) => x.id !== q.id)
                                     setQuestions(next)

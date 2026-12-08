@@ -74,3 +74,46 @@ test('IconButton is credited for its own coarse sizing only when the call site l
     ['lg.tsx', 'pinned.tsx'],
   )
 })
+
+test('a padding box that grows on one axis only is still below the coarse target', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'touch-targets-one-axis-'))
+  // 30 tall and 30 wide on a fine pointer. The coarse override lifts the height to 44 and leaves the
+  // width at 30, which is a 30px target on the device this rule is about (#3931).
+  writeFileSync(
+    join(dir, 'tall-only.tsx'),
+    'export const A = () => <button className="rounded-lg p-2 [@media(pointer:coarse)]:min-h-11"><X className="h-3.5 w-3.5" /></button>\n',
+  )
+  writeFileSync(
+    join(dir, 'both-axes.tsx'),
+    'export const B = () => <button className="rounded-lg p-2 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"><X className="h-3.5 w-3.5" /></button>\n',
+  )
+  const found = scan(dir)
+  assert.deepEqual(
+    Object.keys(found).map((path) => path.split('/').pop()),
+    ['tall-only.tsx'],
+  )
+})
+
+test('a control that also renders words is as wide as its words, not as its glyph', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'touch-targets-words-'))
+  // The dot is 8px, so reading it as the control's content would call this a 16px-wide target and
+  // put a baseline row on a chip whose label makes it 80px wide (#3931).
+  writeFileSync(
+    join(dir, 'chip.tsx'),
+    'export const A = ({ label }) => <button className="flex items-center gap-1.5 px-2.5 py-1 [@media(pointer:coarse)]:min-h-11"><span className="h-2 w-2" />{label}</button>\n',
+  )
+  assert.deepEqual(scan(dir), {})
+})
+
+test('an icon sized by a prop is measured, not skipped', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'touch-targets-prop-size-'))
+  // No size class anywhere: the box is `p-1` plus the 16px the prop asks for, 24x24 (#3931).
+  writeFileSync(
+    join(dir, 'grip.tsx'),
+    'export const A = () => <button className="rounded-md p-1"><GripVertical size={16} /></button>\n',
+  )
+  assert.deepEqual(
+    Object.keys(scan(dir)).map((path) => path.split('/').pop()),
+    ['grip.tsx'],
+  )
+})
