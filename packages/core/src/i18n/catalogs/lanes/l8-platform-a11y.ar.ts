@@ -225,6 +225,7 @@ export const ar: Record<string, string> = {
   'exam.packs.total':
     '{count, plural, zero {لا حزم} one {حزمة واحدة} two {حزمتان} few {# حزم} many {# حزمة} other {# حزمة}}، {kb} كيلوبايت إجمالا',
   'exam.packs.offlineNote': 'التشغيل دون اتصال تدريب ذاتي التقييم، وليس جلسة موثقة.',
+  'exam.packs.languageEnglish': 'الإنجليزية',
   'exam.error.name_missing': 'الاسم بالإنجليزية والعربية مطلوبان.',
   'exam.error.no_sections': 'تحتاج الورقة إلى قسم واحد على الأقل.',
   'exam.error.section_id_missing': 'هذا القسم بلا معرّف.',

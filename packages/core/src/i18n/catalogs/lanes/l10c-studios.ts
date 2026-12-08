@@ -67,6 +67,10 @@ export const en: Record<string, string> = {
   'studios.spatial.uttal_et_al_2013':
     'Uttal et al. (2013): Spatial visualization skills transfer powerfully across STEM fields (d ≈ 0.47).',
   'studios.spatial.interactive_orbit_yaw': 'Interactive Orbit (Yaw):',
+  'studios.spatial.interactiveModel': 'Interactive model',
+  'studios.spatial.of': 'of',
+  'studios.spatial.referenceFrame': 'Reference frame',
+  'studios.spatial.step': 'Step',
   'studios.spatial.spatial_verification_questions': 'Spatial Verification Questions:',
   'studios.spatial.rationale': 'Rationale:',
   'studios.spatial.spatial_spaced_repetition_fsrs':
@@ -255,6 +259,8 @@ export const en: Record<string, string> = {
     'Verbal Logogens ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
   'studios.dual.tourStep': 'Segmented Process Tour (Step {step} of {total})',
   'studios.dual.selectStep': 'Go to step {step}',
+  'studios.dual.coords': 'Coords:',
+  'studios.dual.shape': 'Shape:',
   'studios.repr.saveFailed': 'Could not add the cards. Your practice is unchanged. Try again.',
   'studios.repr.tier.unimodal_novice': 'UNIMODAL NOVICE',
   'studios.repr.tier.bimodal_translator': 'BIMODAL TRANSLATOR',
@@ -545,6 +551,7 @@ export const en: Record<string, string> = {
   'studios.ingest.savedTo':
     '{count, plural, one {Saved # card to {deck}.} other {Saved # cards to {deck}.}}',
   'studios.ingest.selectedDeck': 'the selected deck',
+  'studios.ingest.cardLabel': 'Card',
   'studios.share.intro':
     'Pick the deck to share. Subscribers get a copy they can study, and your later updates reach them without touching their notes, progress or schedule.',
   'studios.share.whoCanJoin': 'Who can join',

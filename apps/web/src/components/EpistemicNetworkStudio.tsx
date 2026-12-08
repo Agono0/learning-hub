@@ -795,7 +795,7 @@ export function EpistemicNetworkStudio() {
                         {pt.y})
                       </span>
                       <span className="text-11 italic">
-                        Density: {formatAppPercent(pt.networkDensity)}
+                        {t('s4m.epistemicnetwork.density')} {formatAppPercent(pt.networkDensity)}
                       </span>
                     </div>
                   </div>
@@ -828,10 +828,10 @@ export function EpistemicNetworkStudio() {
                         <div className="flex items-center gap-2">
                           <AlertTriangle className="h-4 w-4 text-status-warning-text shrink-0" />
                           <span className="font-bold text-strong">
-                            Missing Connection: {gap.codeA} ↔ {gap.codeB}
+                            {t('s4m.epistemicnetwork.missingConnection')} {gap.codeA} ↔ {gap.codeB}
                           </span>
                         </div>
-                        <Badge tone="warning">Gap: +{formatAppPercent(gap.gapMagnitude)}</Badge>
+                        <Badge tone="warning">{t('s4m.epistemicnetwork.gap')} +{formatAppPercent(gap.gapMagnitude)}</Badge>
                       </div>
 
                       <div className="panel-inset grid grid-cols-2 gap-4 text-11 p-2.5">

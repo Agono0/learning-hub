@@ -321,7 +321,8 @@ export function ReflectiveEquilibriumStudio({
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-bold text-neutral-900 dark:text-slate-100">
-                      Dissonant Triad: {triad.conflictDescription.split('.')[0]}
+                      {t('s4m.reflectiveequilibrium.dissonantTriad')}{' '}
+                      {triad.conflictDescription.split('.')[0]}
                     </span>
                     <Badge tone={currentStrategy ? 'success' : 'warning'}>
                       {currentStrategy ? t('s4q.refle.001') : t('s4q.refle.002')}
@@ -340,7 +341,8 @@ export function ReflectiveEquilibriumStudio({
                         &quot;{pNode?.statement}&quot;
                       </p>
                       <span className="text-10 text-faint">
-                        Citation: {pNode?.formalCitation || 'Domain Axiom'}
+                        {t('s4m.reflectiveequilibrium.citation')}{' '}
+                        {pNode?.formalCitation || t('s4m.reflectiveequilibrium.domainAxiom')}
                       </span>
                     </div>
 
@@ -353,7 +355,9 @@ export function ReflectiveEquilibriumStudio({
                       <p className="text-xs text-neutral-900 dark:text-slate-200 leading-relaxed font-medium">
                         &quot;{jNode?.statement}&quot;
                       </p>
-                      <span className="text-10 text-faint">Intuition: {jNode?.rationale}</span>
+                      <span className="text-10 text-faint">
+                          {t('s4m.reflectiveequilibrium.intuition')} {jNode?.rationale}
+                        </span>
                     </div>
 
                     {/* Pole 3: Background Theory (B) */}
@@ -365,7 +369,9 @@ export function ReflectiveEquilibriumStudio({
                       <p className="text-xs text-neutral-900 dark:text-slate-200 leading-relaxed font-medium">
                         &quot;{tNode?.statement}&quot;
                       </p>
-                      <span className="text-10 text-faint">Proof: {tNode?.formalCitation}</span>
+                      <span className="text-10 text-faint">
+                          {t('s4m.reflectiveequilibrium.proof')} {tNode?.formalCitation}
+                        </span>
                     </div>
                   </div>
 
@@ -436,7 +442,7 @@ export function ReflectiveEquilibriumStudio({
           <Panel className="border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-5">
             <div className="flex flex-col gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-faint">
-                Epistemic Coherence Graph ({activeTier.replace('_', ' ')})
+                {t('s4m.reflectiveequilibrium.coherenceGraph')} ({activeTier.replace('_', ' ')})
               </span>
               <p className="text-xs leading-relaxed text-secondary">
                 {t('s4m.reflectiveequilibrium.12')}
@@ -515,7 +521,8 @@ export function ReflectiveEquilibriumStudio({
                   {t('s4m.reflectiveequilibrium.15')}
                 </span>
                 <Badge tone="accent">
-                  Brier Score: {evaluation.brierMetrics.brierScore.toFixed(3)}
+                  {t('s4m.reflectiveequilibrium.brierScore')}{' '}
+                  {evaluation.brierMetrics.brierScore.toFixed(3)}
                 </Badge>
               </div>
               <p className="text-xs leading-relaxed text-secondary">
@@ -552,7 +559,7 @@ export function ReflectiveEquilibriumStudio({
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-faint font-mono">
-                      Context: {pred.domainContext}
+                      {t('s4m.reflectiveequilibrium.context')} {pred.domainContext}
                     </span>
                     {recorded && (
                       <Badge

@@ -521,7 +521,7 @@ export function UniversalIngestStudio() {
                           />
                         </label>
                         <span className="font-semibold text-neutral-600 dark:text-faint">
-                          Card #{idx + 1}
+                          {t('studios.ingest.cardLabel')} #{idx + 1}
                         </span>
                         <Badge tone={card.format === 'cloze' ? 'accent' : 'neutral'}>
                           {card.format.toUpperCase()}

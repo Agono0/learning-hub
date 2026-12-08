@@ -559,7 +559,8 @@ export function SpatialCognitionStudio() {
             <div className="pt-3 border-t border-neutral-200 dark:border-(--hub-border) space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span dir="auto" className="font-medium text-strong">
-                  Piecemeal Prediction Step {kinematicStepIndex + 1} of{' '}
+                  {t('studios.spatial.step')} {kinematicStepIndex + 1}{' '}
+                  {t('studios.spatial.of')}{' '}
                   {kinematicChain.stepEvaluationSequence.length}:
                 </span>
                 <span dir="auto" className="text-secondary">
@@ -751,7 +752,7 @@ export function SpatialCognitionStudio() {
               </p>
               <div className="flex items-center gap-2 pt-1 text-11 text-secondary">
                 <Compass className="w-3 h-3 text-ac-text dark:text-indigo-400" />
-                <span dir="auto">Reference Frame: {activeScenario.canonicalReferenceFrame}</span>
+                <span dir="auto">{t('studios.spatial.referenceFrame')} {activeScenario.canonicalReferenceFrame}</span>
               </div>
             </div>
 
@@ -760,7 +761,7 @@ export function SpatialCognitionStudio() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs border-b border-neutral-200 dark:border-(--hub-border) pb-1">
                   <span dir="auto" className="font-medium text-strong">
-                    Interactive 3D Spatial Model: {activeScenario.primaryPolycube.name}
+                    {t('studios.spatial.interactiveModel')} {activeScenario.primaryPolycube.name}
                   </span>
                   <span dir="auto" className="text-secondary font-mono text-11">
                     Yaw: {scenarioEuler.yaw}°, Pitch: {scenarioEuler.pitch}°
@@ -920,7 +921,7 @@ export function SpatialCognitionStudio() {
                       {cards[currentCardIdx].prompt}
                     </span>
                     <span dir="auto" className="text-secondary font-mono text-11">
-                      Disparity: {cards[currentCardIdx].disparityDeg}°
+                      {t('studios.spatial.disparity')} {cards[currentCardIdx].disparityDeg}°
                     </span>
                   </div>
 
