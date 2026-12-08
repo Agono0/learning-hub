@@ -35,6 +35,7 @@ import { useQuery } from '@tanstack/react-query'
 import { frecencyBonus, topCommands } from '@learning-hub/core/commands/frecency'
 import type { UsageMap } from '@learning-hub/core/commands/frecency'
 import { effectiveKeymap } from '@learning-hub/core/commands/keymap'
+import { navGroupLabel, navItemLabel } from './nav'
 import { useVisibleNav } from './nav/use-visible-nav'
 import { Highlight } from './notes/Highlight'
 import { TagChip } from './TagChip'
@@ -372,7 +373,9 @@ export function CommandPalette() {
           {debounced && !parsed.commandsOnly && (
             <Command.Group
               heading={
-                <span className="px-2 text-10 uppercase tracking-widest text-faint">Search</span>
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">
+                  {t('palette.groupSearch')}
+                </span>
               }
             >
               <Command.Item
@@ -384,7 +387,7 @@ export function CommandPalette() {
                 className="cursor-pointer rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/8 data-[selected=true]:text-neutral-900 dark:data-[selected=true]:bg-indigo-600/10 dark:data-[selected=true]:text-indigo-300"
               >
                 <SearchIcon className="h-4 w-4 shrink-0 text-faint" />
-                Search everything for “{cut.query}”
+                {t('palette.searchAllFor', { query: cut.query })}
               </Command.Item>
             </Command.Group>
           )}
@@ -393,7 +396,9 @@ export function CommandPalette() {
             <Command.Group
               heading={
                 <span className="px-2 text-10 uppercase tracking-widest text-faint">
-                  Results · {data!.mode === 'fts5' ? 'full-text' : 'substring'}
+                  {data!.mode === 'fts5'
+                    ? t('palette.resultsFullText')
+                    : t('palette.resultsSubstring')}
                 </span>
               }
             >
@@ -468,7 +473,9 @@ export function CommandPalette() {
           {debounced.length === 0 && !parsed.commandsOnly && recents.length > 0 && (
             <Command.Group
               heading={
-                <span className="px-2 text-10 uppercase tracking-widest text-faint">Recent</span>
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">
+                  {t('palette.groupRecent')}
+                </span>
               }
             >
               {recents.map((q, i) => (
@@ -501,7 +508,9 @@ export function CommandPalette() {
           {debounced.length === 0 && !parsed.commandsOnly && (
             <Command.Group
               heading={
-                <span className="px-2 text-10 uppercase tracking-widest text-faint">Actions</span>
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">
+                  {t('palette.groupActions')}
+                </span>
               }
             >
               <Command.Item
@@ -618,31 +627,39 @@ export function CommandPalette() {
           )}
 
           {!parsed.commandsOnly &&
-            sections.map((section) => (
-              <Command.Group
-                key={section.group}
-                heading={
-                  <span className="px-2 text-10 uppercase tracking-widest text-faint">
-                    {section.group}
-                  </span>
-                }
-              >
-                {section.items.map((item) => {
-                  const Icon = item.icon
-                  return (
-                    <Command.Item
-                      key={item.href}
-                      value={`${item.label} ${section.group}`}
-                      onSelect={() => go(item.href)}
-                      className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/8 data-[selected=true]:text-neutral-900 dark:data-[selected=true]:bg-indigo-600/10 dark:data-[selected=true]:text-indigo-300"
-                    >
-                      <Icon className="h-4 w-4 shrink-0 text-faint" />
-                      {item.label}
-                    </Command.Item>
-                  )
-                })}
-              </Command.Group>
-            ))}
+            sections.map((section) => {
+              // The nav list is data, not copy: `group` and `label` in it are stable ids, and the
+              // words come from the catalog through the same two helpers every other nav surface
+              // reads (sidebar, tablet rail, phone bar). The cmdk filter string carries the
+              // reader's words as well, so typing an Arabic page name finds it.
+              const groupLabel = navGroupLabel(section.group, t)
+              return (
+                <Command.Group
+                  key={section.group}
+                  heading={
+                    <span className="px-2 text-10 uppercase tracking-widest text-faint">
+                      {groupLabel}
+                    </span>
+                  }
+                >
+                  {section.items.map((item) => {
+                    const Icon = item.icon
+                    const itemLabel = navItemLabel(item, t)
+                    return (
+                      <Command.Item
+                        key={item.href}
+                        value={`${itemLabel} ${groupLabel}`}
+                        onSelect={() => go(item.href)}
+                        className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/8 data-[selected=true]:text-neutral-900 dark:data-[selected=true]:bg-indigo-600/10 dark:data-[selected=true]:text-indigo-300"
+                      >
+                        <Icon className="h-4 w-4 shrink-0 text-faint" />
+                        {itemLabel}
+                      </Command.Item>
+                    )
+                  })}
+                </Command.Group>
+              )
+            })}
         </Command.List>
         </div>
         </div>

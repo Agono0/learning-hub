@@ -28,6 +28,8 @@ import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MathText } from '@/ui/MathText'
 import { MotionSurface } from '@/motion'
 import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
+import '../shell-lane-catalogs'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 
 interface Msg {
@@ -69,6 +71,7 @@ export default function FeynmanPage() {
   // with a capped stagger on scroll into view (rows carry no framer animation
   // of their own — the page beats are ClayIn's).
   const rubricRevealRef = useGsapReveal<HTMLDivElement>()
+  const { t } = useAppTranslator()
   const { data: aiStatus } = useAiStatus()
   const manual = aiStatus?.configured === false
   const { data: studentManual } = useManualMode('feynman-student', manual)
@@ -346,13 +349,13 @@ export default function FeynmanPage() {
             when motionOK() allows (reduced-motion / e-ink never see it). */}
         <MotionSurface id="feynman.page">
           <PageHeader
-            title="Feynman Teach-back"
+            title={t('feynman.page.title')}
             subtitle={
               viewMode === 'studio'
-                ? 'Self-explanation & Socratic reflection: simplify concepts for children or novices, detect jargon, and bridge gaps.'
+                ? t('feynman.page.subtitleStudio')
                 : manual
-                  ? 'Manual mode: no AI configured — explain to a real person (or a rubber duck), then grade yourself with the rubric below.'
-                  : 'Explain a concept as if to a 12-year-old. A confused student will ask follow-ups, then you get graded on coverage, misconceptions, and gaps.'
+                  ? t('feynman.page.subtitleManual')
+                  : t('feynman.page.subtitleDefault')
             }
             actions={
               <div className="flex rounded-lg bg-neutral-200/70 p-1 dark:bg-neutral-800">
@@ -365,7 +368,7 @@ export default function FeynmanPage() {
                       : 'text-secondary hover:text-strong dark:text-faint dark:hover:text-neutral-200'
                   }`}
                 >
-                  Socratic Studio
+                  {t('feynman.page.tabStudio')}
                 </button>
                 <button
                   type="button"
@@ -376,7 +379,7 @@ export default function FeynmanPage() {
                       : 'text-secondary hover:text-strong dark:text-faint dark:hover:text-neutral-200'
                   }`}
                 >
-                  AI Dialogue
+                  {t('feynman.page.tabDialogue')}
                 </button>
               </div>
             }
@@ -394,36 +397,32 @@ export default function FeynmanPage() {
           <MotionSurface id="feynman.page" delayS={staggerDelay(1)}>
             <div className="panel space-y-3">
               <div>
-                <label className="label mb-1 block">Concept you're teaching</label>
+                <label className="label mb-1 block">{t('feynman.page.conceptLabel')}</label>
                 <input
                   className="input"
                   value={concept}
                   onChange={(e) => setConcept(e.target.value)}
-                  placeholder="e.g. Bayesian updating"
+                  placeholder={t('feynman.page.conceptPlaceholder')}
                 />
               </div>
               <div>
-                <label className="label mb-1 block">
-                  Your explanation (start here — the student will interrupt)
-                </label>
+                <label className="label mb-1 block">{t('feynman.page.explanationLabel')}</label>
                 <textarea
                   className="input min-h-40"
                   value={explanation}
                   onChange={(e) => setExplanation(e.target.value)}
-                  placeholder="Explain it plainly. Jargon will be questioned…"
+                  placeholder={t('feynman.page.explanationPlaceholder')}
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="label mb-1 block">
-                  Pre-Explanation Confidence (Rozenblit & Keil Calibration)
-                </label>
+                <label className="label mb-1 block">{t('feynman.page.confidenceLabel')}</label>
                 <div className="grid grid-cols-5 gap-1.5 text-xs">
                   {[
-                    { val: 1, label: '1 - Clueless' },
-                    { val: 2, label: '2 - Novice' },
-                    { val: 3, label: '3 - Familiar' },
-                    { val: 4, label: '4 - Confident' },
-                    { val: 5, label: '5 - Expert' },
+                    { val: 1, label: t('feynman.page.confidence1') },
+                    { val: 2, label: t('feynman.page.confidence2') },
+                    { val: 3, label: t('feynman.page.confidence3') },
+                    { val: 4, label: t('feynman.page.confidence4') },
+                    { val: 5, label: t('feynman.page.confidence5') },
                   ].map(({ val, label }) => (
                     <button
                       key={val}
@@ -435,7 +434,7 @@ export default function FeynmanPage() {
                           : 'border-neutral-200 bg-neutral-50 text-neutral-600 hover:bg-neutral-100 dark:border-(--hub-border) dark:bg-(--hub-panel-2) dark:text-faint'
                       }`}
                     >
-                      {label}
+                      {val} - {label}
                     </button>
                   ))}
                 </div>
@@ -446,7 +445,7 @@ export default function FeynmanPage() {
                   onClick={start}
                   disabled={!concept.trim() || !explanation.trim()}
                 >
-                  <GraduationCap className="h-4 w-4" /> Start teaching
+                  <GraduationCap className="h-4 w-4" /> {t('feynman.page.startTeaching')}
                 </button>
                 <button
                   type="button"
@@ -454,7 +453,7 @@ export default function FeynmanPage() {
                   onClick={() => void runEvaluation(concept, explanation, initialConfidence)}
                   disabled={!concept.trim() || !explanation.trim()}
                 >
-                  <Sparkles className="h-3.5 w-3.5" /> Analyze Readability & Jargon
+                  <Sparkles className="h-3.5 w-3.5" /> {t('feynman.page.analyze')}
                 </button>
               </div>
             </div>
@@ -477,11 +476,11 @@ export default function FeynmanPage() {
           transcript are never animated (chat UX). SSR-safe via the foundation. */}
       <MotionSurface id="feynman.page">
         <PageHeader
-          title={`Teaching: ${concept}`}
+          title={t('feynman.page.teachingTitle', { concept })}
           subtitle={
             manual
-              ? 'Answer your listener from memory. Every stumble is rubric data.'
-              : "Answer the student's questions. One question at a time — just like they'd ask."
+              ? t('feynman.page.teachingSubtitleManual')
+              : t('feynman.page.teachingSubtitleDefault')
           }
           actions={
             !manual && (
@@ -490,7 +489,8 @@ export default function FeynmanPage() {
                 onClick={doGrade}
                 disabled={grading || streaming || !sessionId}
               >
-                <Sparkles className="h-4 w-4" /> {grading ? 'Grading…' : 'Grade my teach-back'}
+                <Sparkles className="h-4 w-4" />{' '}
+                {grading ? t('feynman.page.grading') : t('feynman.page.gradeButton')}
               </button>
             )
           }
@@ -502,7 +502,7 @@ export default function FeynmanPage() {
           <div className="flex-1 space-y-3 overflow-y-auto pe-1">
             {manual && (
               <div className="rounded-lg border border-indigo-500/40 bg-indigo-500/10 p-3 text-xs text-ac-text">
-                {studentManual?.manual?.title ?? 'Teach a real 12-year-old'}:{' '}
+                {studentManual?.manual?.title ?? t('feynman.page.manualListenerFallback')}:{' '}
                 {(studentManual?.manual?.steps ?? []).map((s, i) => (
                   <div key={i}>{s}</div>
                 ))}
@@ -532,7 +532,9 @@ export default function FeynmanPage() {
           ) : null}
           {feynmanReport && feynmanReport.socraticProbes.length > 0 && !grade && (
             <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-neutral-100 pt-2 dark:border-(--hub-border)">
-              <span className="text-xs font-medium text-faint">Socratic probes:</span>
+              <span className="text-xs font-medium text-faint">
+                {t('feynman.page.probesLabel')}
+              </span>
               {feynmanReport.socraticProbes.slice(0, 2).map((p) => (
                 <button
                   key={p.id}
@@ -558,12 +560,14 @@ export default function FeynmanPage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={
-                manual ? 'Log your answers + the questions you got asked…' : 'Explain further…'
+                manual
+                  ? t('feynman.page.answerPlaceholderManual')
+                  : t('feynman.page.answerPlaceholder')
               }
               disabled={streaming || Boolean(grade)}
             />
             <IconButton
-              label="Send teach-back"
+              label={t('feynman.page.sendLabel')}
               type="submit"
               variant="primary"
               disabled={streaming || !input.trim() || Boolean(grade)}
@@ -577,9 +581,7 @@ export default function FeynmanPage() {
       {manual && !grade && graderManual?.manual && (
         <MotionSurface id="feynman.page">
           <div className="panel space-y-3">
-            <h2 className="text-sm font-semibold">
-              Self-assessment rubric — grade substance, not style
-            </h2>
+            <h2 className="text-sm font-semibold">{t('feynman.page.rubricHeading')}</h2>
             <p className="text-xs text-tertiary">{graderManual.manual.summary}</p>
             <div ref={rubricRevealRef} className="space-y-3">
               {graderManual.manual.rubric?.map((r) => (
@@ -619,8 +621,8 @@ export default function FeynmanPage() {
                       }}
                       placeholder={
                         r.key === 'suggestedCards'
-                          ? 'What is ____? :: A single-idea answer'
-                          : 'One per line…'
+                          ? t('feynman.page.cardsPlaceholderExample')
+                          : t('feynman.page.onePerLine')
                       }
                     />
                   )}
@@ -628,7 +630,7 @@ export default function FeynmanPage() {
               ))}
             </div>
             <button className="btn text-sm" disabled={selfCoverage === ''} onClick={applySelfGrade}>
-              Apply my self-grade
+              {t('feynman.page.applySelfGrade')}
             </button>
           </div>
         </MotionSurface>
@@ -649,12 +651,12 @@ export default function FeynmanPage() {
                 <CountUp value={grade.coverage} />%
               </div>
               <div className="text-sm text-tertiary">
-                {manual ? 'concept coverage (self-graded)' : 'concept coverage'}
+                {manual ? t('feynman.page.coverageSelfGraded') : t('feynman.page.coverage')}
               </div>
             </div>
             {grade.misconceptions.length > 0 && (
               <div>
-                <div className="label mb-1">Misconceptions</div>
+                <div className="label mb-1">{t('feynman.page.misconceptions')}</div>
                 <ul className="list-disc space-y-1 ps-5 text-sm text-danger-text">
                   {/* fixed list from one grade response — never reordered, index keys are safe */}
                   {grade.misconceptions.map((m, i) => (
@@ -665,7 +667,7 @@ export default function FeynmanPage() {
             )}
             {grade.gaps.length > 0 && (
               <div>
-                <div className="label mb-1">Gaps</div>
+                <div className="label mb-1">{t('feynman.page.gaps')}</div>
                 <ul className="list-disc space-y-1 ps-5 text-sm text-status-warning-text">
                   {/* fixed list from one grade response — never reordered, index keys are safe */}
                   {grade.gaps.map((g, i) => (
@@ -677,14 +679,16 @@ export default function FeynmanPage() {
 
             {manual ? (
               <div className="space-y-2">
-                <div className="label">Save gap-cards ({followUps} answer(s) logged)</div>
+                <div className="label">
+                  {t('feynman.page.saveGapCardsCount', { count: followUps })}
+                </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <select
                     className="input w-52"
                     value={deckId}
                     onChange={(e) => setDeckId(Number(e.target.value) || '')}
                   >
-                    <option value="">Pick a deck…</option>
+                    <option value="">{t('feynman.page.pickDeck')}</option>
                     {(decksData?.decks ?? []).map((d) => (
                       <option key={d.id} value={d.id}>
                         {d.name}
@@ -693,7 +697,7 @@ export default function FeynmanPage() {
                   </select>
                   <textarea
                     className="input min-h-16 flex-1 text-xs"
-                    placeholder={'One card per line: front :: back'}
+                    placeholder={t('feynman.page.cardLinePlaceholder')}
                     value={selfCards}
                     onChange={(e) => setSelfCards(e.target.value)}
                   />
@@ -702,19 +706,21 @@ export default function FeynmanPage() {
                     disabled={!deckId || saveGapCards.isPending || !selfCards.trim()}
                     onClick={() => saveGapCards.mutate()}
                   >
-                    {saveGapCards.isPending ? 'Saving…' : 'Save gap-cards'}
+                    {saveGapCards.isPending
+                      ? t('feynman.page.saving')
+                      : t('feynman.page.saveGapCards')}
                   </button>
                 </div>
                 {savedCards !== null && (
                   <p className="celebrate text-xs text-status-success-text">
-                    {savedCards} card(s) created — scheduled for review.
+                    {t('feynman.page.savedCards', { count: savedCards })}
                   </p>
                 )}
               </div>
             ) : (
               gapCards.length > 0 && (
                 <div>
-                  <div className="label mb-2">Gap-cards created (scheduled for review)</div>
+                  <div className="label mb-2">{t('feynman.page.gapCardsCreated')}</div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {/* fixed list from one grade response — never reordered, index keys are safe */}
                     {gapCards.map((c, i) => (
@@ -735,7 +741,7 @@ export default function FeynmanPage() {
               )
             )}
             <button className="btn-ghost" onClick={resetAll}>
-              Teach another concept
+              {t('feynman.page.teachAnother')}
             </button>
           </div>
         </MotionSurface>
