@@ -154,6 +154,15 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     and closing the PR rather than merging never fires the line at all: close
     that issue by hand, naming the landed sha.
 
+24. **A merge payload is a file, not a shell expression.** Build every merge
+    payload into a file and validate it with `jq -e` before sending. An empty
+    body is not an error to the API, it is a silent default to
+    `merge_method: merge` - which is how #7837 landed as a merge commit instead
+    of a squash: a `jq -n` whose program was built with shell interpolation
+    failed to parse, the redirect left an empty file behind, and `curl -d @file`
+    sent nothing at all. The merge succeeded, so nothing failed loudly; the only
+    trace was the shape of the commit on `main`.
+
 ### Rule enforcement table
 
 | Rule | Statement                           | Enforcement mechanism                                                                                                                           |
@@ -179,6 +188,7 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
 | 19   | Delete merged branches locally      | Post-merge local cleanup (`git branch -d`) after PR is merged on GitHub; never delete remote branch on GitHub                                   |
 | 20   | A filter can distinguish            | Code review: count what the filter matched before reading it as cleared                                                                         |
 | 21   | A folded close lands once           | Read the file, not the diff: exactly one of each returning block. A parse check proves it compiles, not that it runs                            |
+| 24   | Merge payload is a file, validated  | `jq -e` on the payload file before every `PUT /pulls/<n>/merge`; a squash merge's commit subject ends `(#<n>)`, a merge commit's starts `Merge pull request` |
 
 ## 4. Workflow
 
