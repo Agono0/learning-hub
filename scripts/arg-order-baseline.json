@@ -1,5 +1,5 @@
 {
-  "note": "21 entries, after #8320 removed the blind spot 126 of the previous 147 entries were workarounds for. The scan reads plain identifiers only, so a member chain like `inReadScope(ideas.workspaceId, scope.workspaceId)` is no longer a candidate: its last segment names a field, not the value the call passes. Every entry here is a plain variable named after a different parameter than the slot it fills, read at its call site and in the right order. The four keys that appear twice (12 entries) are left as they are: deduplicating them is a separate claim from this rule. An entry that no longer matches a call fails the check, so delete it when the call changes.",
+  "note": "13 entries, one per key. Each names every call it excuses, because the key is file|function|argument|slot and a file that calls the same function with the same argument name several times produces one key and several calls: recording it once with the calls written down is the record, recording it once per call is the same fact twice or three times (#8320). Before this, 21 entries covered 13 keys and four keys were duplicated, so a reader could not tell which entry excused which call. The 126 entries removed before that were workarounds for the checker's member-chain blind spot, not findings. Every entry here is a plain variable named after a different parameter than the slot it fills, read at its call site and in the right order. An entry that no longer matches a call fails the check, so delete it when the call changes.",
   "rule": "An entry may only record a call whose arguments are in the right order and whose variable is named after a different parameter than the slot it fills. Say, in the call site's own words, what the value is and why it belongs there. An entry is not a way to silence a swap: if the order is in doubt, the answer is a test on the function, not a line here. An entry that no longer matches a call fails the check, so delete it when the call changes.",
   "entries": [
     {
@@ -16,23 +16,7 @@
       "fn": "inCurriculumWorkspace",
       "arg": "workspaceId",
       "slot": "column",
-      "why": "inCurriculumWorkspace(examDates.workspaceId, examScope(req)): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags it only because the column's own name ends in workspaceId and the second parameter carries that name."
-    },
-    {
-      "key": "apps/web/src/server/handlers/curriculum/exam/route.ts|inCurriculumWorkspace|workspaceId|column",
-      "file": "apps/web/src/server/handlers/curriculum/exam/route.ts",
-      "fn": "inCurriculumWorkspace",
-      "arg": "workspaceId",
-      "slot": "column",
-      "why": "inCurriculumWorkspace(skills.workspaceId, workspaceId): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags it only because the column's own name ends in workspaceId and the second parameter carries that name."
-    },
-    {
-      "key": "apps/web/src/server/handlers/curriculum/exam/route.ts|inCurriculumWorkspace|workspaceId|column",
-      "file": "apps/web/src/server/handlers/curriculum/exam/route.ts",
-      "fn": "inCurriculumWorkspace",
-      "arg": "workspaceId",
-      "slot": "column",
-      "why": "inCurriculumWorkspace(examDates.workspaceId, examScope(req)): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags it only because the column's own name ends in workspaceId and the second parameter carries that name."
+      "why": "3 calls in this file over 2 call shapes, inCurriculumWorkspace(examDates.workspaceId, examScope(req)), inCurriculumWorkspace(skills.workspaceId, workspaceId): in each, the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags them because the column's own name ends in workspaceId and the second parameter carries that name."
     },
     {
       "key": "apps/web/src/server/handlers/curriculum/graph/remedial/route.ts|inCurriculumWorkspace|workspaceId|column",
@@ -56,23 +40,7 @@
       "fn": "inCurriculumWorkspace",
       "arg": "workspaceId",
       "slot": "column",
-      "why": "inCurriculumWorkspace(skills.workspaceId, workspaceId): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags it only because the column's own name ends in workspaceId and the second parameter carries that name."
-    },
-    {
-      "key": "apps/web/src/server/handlers/curriculum/skills/route.ts|inCurriculumWorkspace|workspaceId|column",
-      "file": "apps/web/src/server/handlers/curriculum/skills/route.ts",
-      "fn": "inCurriculumWorkspace",
-      "arg": "workspaceId",
-      "slot": "column",
-      "why": "inCurriculumWorkspace(skillEdges.workspaceId, workspaceId): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags it only because the column's own name ends in workspaceId and the second parameter carries that name."
-    },
-    {
-      "key": "apps/web/src/server/handlers/curriculum/skills/route.ts|inCurriculumWorkspace|workspaceId|column",
-      "file": "apps/web/src/server/handlers/curriculum/skills/route.ts",
-      "fn": "inCurriculumWorkspace",
-      "arg": "workspaceId",
-      "slot": "column",
-      "why": "inCurriculumWorkspace(mastery.workspaceId, workspaceId): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags it only because the column's own name ends in workspaceId and the second parameter carries that name."
+      "why": "3 calls in this file, inCurriculumWorkspace(skills.workspaceId, workspaceId), inCurriculumWorkspace(skillEdges.workspaceId, workspaceId), inCurriculumWorkspace(mastery.workspaceId, workspaceId): in each, the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags them because the column's own name ends in workspaceId and the second parameter carries that name."
     },
     {
       "key": "apps/web/src/server/handlers/databases/[id]/row-templates/[templateId]/route.ts|deleteStoredRowTemplate|id|databaseId",
@@ -96,31 +64,7 @@
       "fn": "inCurriculumWorkspace",
       "arg": "workspaceId",
       "slot": "column",
-      "why": "inCurriculumWorkspace(skills.workspaceId, scope.workspaceId): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags it only because the column's own name ends in workspaceId and the second parameter carries that name."
-    },
-    {
-      "key": "apps/web/src/server/handlers/graph/route.ts|inCurriculumWorkspace|workspaceId|column",
-      "file": "apps/web/src/server/handlers/graph/route.ts",
-      "fn": "inCurriculumWorkspace",
-      "arg": "workspaceId",
-      "slot": "column",
-      "why": "inCurriculumWorkspace(skillEdges.workspaceId, scope.workspaceId): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags it only because the column's own name ends in workspaceId and the second parameter carries that name."
-    },
-    {
-      "key": "apps/web/src/server/handlers/graph/route.ts|inCurriculumWorkspace|workspaceId|column",
-      "file": "apps/web/src/server/handlers/graph/route.ts",
-      "fn": "inCurriculumWorkspace",
-      "arg": "workspaceId",
-      "slot": "column",
-      "why": "inCurriculumWorkspace(skills.workspaceId, scope.workspaceId): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags it only because the column's own name ends in workspaceId and the second parameter carries that name."
-    },
-    {
-      "key": "apps/web/src/server/handlers/graph/route.ts|inCurriculumWorkspace|workspaceId|column",
-      "file": "apps/web/src/server/handlers/graph/route.ts",
-      "fn": "inCurriculumWorkspace",
-      "arg": "workspaceId",
-      "slot": "column",
-      "why": "inCurriculumWorkspace(skillEdges.workspaceId, scope.workspaceId): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags it only because the column's own name ends in workspaceId and the second parameter carries that name."
+      "why": "4 calls in this file over 2 call shapes, inCurriculumWorkspace(skills.workspaceId, scope.workspaceId), inCurriculumWorkspace(skillEdges.workspaceId, scope.workspaceId): in each, the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags them because the column's own name ends in workspaceId and the second parameter carries that name."
     },
     {
       "key": "apps/web/src/server/handlers/pages/learning-path/route.ts|inCurriculumWorkspace|workspaceId|column",
@@ -144,15 +88,7 @@
       "fn": "inCurriculumWorkspace",
       "arg": "workspaceId",
       "slot": "column",
-      "why": "inCurriculumWorkspace(cards.workspaceId, scope.workspaceId): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags it only because the column's own name ends in workspaceId and the second parameter carries that name."
-    },
-    {
-      "key": "apps/web/src/server/review-ahead-store.ts|inCurriculumWorkspace|workspaceId|column",
-      "file": "apps/web/src/server/review-ahead-store.ts",
-      "fn": "inCurriculumWorkspace",
-      "arg": "workspaceId",
-      "slot": "column",
-      "why": "inCurriculumWorkspace(cards.workspaceId, scope.workspaceId): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags it only because the column's own name ends in workspaceId and the second parameter carries that name."
+      "why": "2 calls in this file over 1 call shapes, inCurriculumWorkspace(cards.workspaceId, scope.workspaceId): in each, the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags them because the column's own name ends in workspaceId and the second parameter carries that name."
     },
     {
       "key": "packages/core/src/curriculum/authoring/merge.ts|deepEqual|b|a",
