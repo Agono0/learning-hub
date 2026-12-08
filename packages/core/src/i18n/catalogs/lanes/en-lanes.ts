@@ -300,6 +300,7 @@ import { en as en_s6al_pause_notes } from './s6al-pause-notes'
 import { en as en_s6am_surgery_prefs } from './s6am-surgery-prefs'
 import { en as en_s6an_placement } from './s6an-placement'
 import { en as en_s6b_search_library } from './s6b-search-library'
+import { en as en_s6b_search_page } from './s6b-search-page'
 import { en as en_s6d_page_shell } from './s6d-page-shell'
 import { en as en_s6e_workspace_rules } from './s6e-workspace-rules'
 import { en as en_s6f_operator_console } from './s6f-operator-console'
@@ -628,6 +629,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_s6am_surgery_prefs,
   en_s6an_placement,
   en_s6b_search_library,
+  en_s6b_search_page,
   en_s6d_page_shell,
   en_s6e_workspace_rules,
   en_s6f_operator_console,

@@ -299,6 +299,7 @@ import { ar as ar_s6al_pause_notes } from './s6al-pause-notes.ar'
 import { ar as ar_s6am_surgery_prefs } from './s6am-surgery-prefs.ar'
 import { ar as ar_s6an_placement } from './s6an-placement.ar'
 import { ar as ar_s6b_search_library } from './s6b-search-library.ar'
+import { ar as ar_s6b_search_page } from './s6b-search-page.ar'
 import { ar as ar_s6d_page_shell } from './s6d-page-shell.ar'
 import { ar as ar_s6e_workspace_rules } from './s6e-workspace-rules.ar'
 import { ar as ar_s6f_operator_console } from './s6f-operator-console.ar'
@@ -627,6 +628,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_s6am_surgery_prefs,
   ar_s6an_placement,
   ar_s6b_search_library,
+  ar_s6b_search_page,
   ar_s6d_page_shell,
   ar_s6e_workspace_rules,
   ar_s6f_operator_console,
