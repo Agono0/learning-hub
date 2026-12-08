@@ -68,7 +68,24 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   // Course export
-  const course = exportCurriculum({ workspaceId: courseWorkspaceId(body.id) }, body.id)
+  //
+  // The course id comes from the body too, so the same rule answers for it: this route answers
+  // "may this caller take a copy of this content out", and that answer is membership in the
+  // workspace that owns the course, exactly as the deck branch above resolves it. The teaching
+  // roster (`classroomStaff`, which curriculum/courses/[id]/export asks) describes a relationship
+  // to students, and reusing it here would quietly turn a roster into an export permission. A
+  // teacher who needs to export from a workspace they teach in but do not belong to is a separate
+  // feature with its own decision. Install content (a null workspace) belongs to every workspace
+  // on the install.
+  const courseWorkspace = courseWorkspaceId(body.id)
+  if (courseWorkspace !== null && courseWorkspace !== sourcesWorkspace(principal))
+    throw new ApiError(
+      403,
+      'That course is not in this workspace',
+      undefined,
+      'course_not_in_workspace',
+    )
+  const course = exportCurriculum({ workspaceId: courseWorkspace }, body.id)
   if (!course) throw new ApiError(404, 'Course not found')
 
   const envelope = createShareEnvelope({
