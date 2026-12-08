@@ -30,6 +30,7 @@ export const APP_SHELL_LANES = [
   'l3-designer-settings',
   'l3-page-designer-layout',
   'l6-learning-capture',
+  'mindmap-page',
   's4-ar-leftovers',
   's4-ar-studios',
   's4-english-leftovers',

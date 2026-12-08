@@ -18,6 +18,7 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_mindmap_page } from '@learning-hub/core/i18n/catalogs/lanes/mindmap-page'
 import { en as en_a16_destructive } from '@learning-hub/core/i18n/catalogs/lanes/a16-destructive'
 import { en as en_interference_page } from '@learning-hub/core/i18n/catalogs/lanes/interference-page'
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
@@ -66,6 +67,7 @@ registerLaneCatalogs({
   'l3-designer-settings': en_l3_designer_settings,
   'l3-page-designer-layout': en_l3_page_designer_layout,
   'l6-learning-capture': en_l6_learning_capture,
+  'mindmap-page': en_mindmap_page,
   's4-ar-leftovers': en_s4_ar_leftovers,
   's4-ar-studios': en_s4_ar_studios,
   's4-english-leftovers': en_s4_english_leftovers,
