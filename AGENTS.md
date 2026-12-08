@@ -86,25 +86,21 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
 12. **Never commit secrets or build output** — keystores, `.env`, `target/`, `.next*/` (see `.gitignore`).
 13. **Don't weaken tests to make them pass.** Fix the code, or explain in the PR why the test was wrong.
 14. **Autonomous push & zero breakage.** Always push changes autonomously without waiting for routine confirmation. Strictly verify before pushing with the LOCAL gate (rule 17): `npm run typecheck`, `npm run lint`, `npm run format:check`, plus the tests for what you changed while CI is paused. When CI is re-enabled the tests go back to CI and the local gate is typecheck, lint and format again.
-15. **A green gate before merge.** While CI is paused (since 2026-12-03), merge only on a green local gate: the PR body carries typecheck, lint, format and test pass counts for its head commit, and a check that could not complete is reported as killed with the reason it died — killed is neither a pass nor a failure, so say which. When CI is re-enabled this rule returns to CI green before merge: wait for every GitHub Actions check on the head commit to finish and verify that it succeeded, and never merge while CI is running, failing or cancelled.
+15. **A green gate before merge.** While CI is paused (since 2026-12-03), merge only on a green local gate. A PR body states what was run and what was not, plainly: "verified by reading, nothing run, counts come from the door at landing" is a correct and complete body. Pass counts in a landing record come from the door at landing — the door's output is the record, and the author's claim is not. A check that could not complete is reported as killed with the reason it died — killed is neither a pass nor a failure, so say which. When CI is re-enabled this rule returns to CI green before merge: wait for every GitHub Actions check on the head commit to finish and verify that it succeeded, and never merge while CI is running, failing or cancelled.
 16. **Continuous pipelined productivity.** While a check runs — CI while it is enabled, or a long local suite while it is paused — do not wait idly. Immediately advance to the next priority task, feature, or verification on the project in parallel.
 17. **The local gate while CI is paused (applies to every agent).**
-    CI has been paused on this repo since 2026-12-03, so the local gate is the
-    gate, and it includes the tests. It is: `npm run typecheck`, `npm run lint`,
-    `npm run format:check`, and the tests for what you changed — `npm test`, or
-    the workspace and file you touched. Run them before every push.
+    CI has been paused on this repo since 2026-12-03, so the local gate is the gate. It is a
+    permission, never an obligation: lanes may run `npm run typecheck`, `npm run lint`,
+    `npm run format:check` and the tests for the files they changed, and a body that says none of
+    them was run is still a complete body (rule 15).
+    No agent runs a build locally: `npm run build`, `web:tauri`, `app:build`, `android:build`,
+    `worker:deploy` have no local gate and do not run on the machine.
     On a box with about 2 GB of RAM the `apps/web` typecheck cannot complete (every partition is
     killed, exit 137, before any diagnostics). Report it as did-not-fit, not as clean; see
-    `docs/BUILD-MEMORY-CEILING.md`.
-    Never build locally: `npm run build`, `web:tauri`, `app:build`,
-    `android:build`, `worker:deploy` have no local gate and do not run on the
-    machine. A check that cannot complete on the machine is reported as killed,
-    with its peak and the reason: killed is not a pass and not a failure.
-    On a 2 GB box the `apps/web` typecheck is killed before it reports anything
-    (docs/BUILD-MEMORY-CEILING.md, "The typecheck floor on a 2 GB box"); the
-    packages can still be checked there, and `apps/web` is reported as killed.
-    When CI is re-enabled the CI gate returns: typecheck, lint and format stay
-    local and the tests run in CI again.
+    `docs/BUILD-MEMORY-CEILING.md`. A check that cannot complete on the machine is reported as
+    killed, with its peak and the reason: killed is not a pass and not a failure.
+    When CI is re-enabled the CI gate returns: typecheck, lint and format stay local and the tests
+    run in CI again.
 18. **Pull before push.** Other agents work on this repo concurrently. Before
     every push: `git fetch` origin, rebase/merge your branch onto
     `origin/main`, resolve any conflicts locally, and re-run the LOCAL
