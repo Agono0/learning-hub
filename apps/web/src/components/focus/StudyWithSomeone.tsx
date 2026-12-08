@@ -26,6 +26,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { formatMoment } from '@/lib/app-locale'
+import { showsOtherName } from '@learning-hub/core/focus/partner/shared-device'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { GlassPanel } from '@/components/ui/glass-panel'
@@ -62,6 +63,12 @@ interface PairingRecord {
   startsAtMs: number | null
 }
 
+interface EndResponse {
+  ok: boolean
+  /** The one neutral line, from `early-end.ts` through the route. Absent when the end was refused. */
+  notice?: string
+}
+
 interface ConfirmResponse {
   ok: boolean
   status?: string
@@ -73,6 +80,12 @@ const POLL_MS = 4000
 
 export function StudyWithSomeone() {
   const locale = useStoredSetting<string>('language.locale')
+  // The same flag the session panel reads for a shared device (AMB-3406): on one, the state shows and
+  // no name does.
+  const sharedDevice = useStoredSetting<boolean>('focus.shared.enabled') === true
+  // No public-space setting exists in the app yet, so that half of the rule is read as false here
+  // rather than the condition being written out by hand a second time.
+  const namesAllowed = showsOtherName({ sharedDisplay: sharedDevice, publicSpaceMode: false })
   const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
   const [invitedActorId, setInvitedActorId] = useState('')
@@ -151,7 +164,7 @@ export function StudyWithSomeone() {
 
   const end = useMutation({
     mutationFn: () =>
-      apiSend<{ ok: boolean }>(`/api/focus/pairings/${pairing.data?.pairingId ?? ''}/end`, 'POST'),
+      apiSend<EndResponse>(`/api/focus/pairings/${pairing.data?.pairingId ?? ''}/end`, 'POST'),
     onSuccess: () => {
       setConfirmedLocally(false)
       setStartsAtMs(null)
@@ -163,10 +176,11 @@ export function StudyWithSomeone() {
     },
   })
 
-  const peerName =
-    (roster.data?.members ?? []).find(
-      (member) => member.actorId === invitation.data?.pairing.peerActorId,
-    )?.name ?? null
+  const peerName = namesAllowed
+    ? ((roster.data?.members ?? []).find(
+        (member) => member.actorId === invitation.data?.pairing.peerActorId,
+      )?.name ?? null)
+    : null
   const status = pairing.data?.status
   const frame = pairing.data?.frame
   const plannedEnd = frame !== undefined && frame.plannedEndMs > 0 ? frame.plannedEndMs : null
@@ -190,6 +204,10 @@ export function StudyWithSomeone() {
         </h2>
       </header>
       <p className="text-tertiary leading-relaxed">{t('focPhone.pair.hint')}</p>
+      {(status === 'invited' || status === 'running') && (
+        // `claims.ts`'s own sentence: what crosses, and what never exists between the two.
+        <p className="text-tertiary leading-relaxed">{t('focPhone.pair.scope')}</p>
+      )}
 
       {error !== null && (
         <p role="alert" className="text-status-danger-text">
@@ -241,11 +259,18 @@ export function StudyWithSomeone() {
           </button>
         </div>
       ) : status === 'ended' || status === 'expired' ? (
-        <p className="text-tertiary">{t('focPhone.pair.ended')}</p>
+        // The line the route answered with, which is `early-end.ts`'s own sentence, rather than a
+        // second copy of it in this card. A tab that learned of the end by polling has no answer to
+        // read, so it falls back to the same sentence through the catalog.
+        <p className="text-tertiary">{end.data?.notice ?? t('focPhone.pair.ended')}</p>
       ) : roster.isError ? (
         <LoadFailure error={roster.error} what={t('focPhone.pair.pick')} onRetry={() => void roster.refetch()} />
       ) : (roster.data?.members.length ?? 0) === 0 ? (
         <p className="text-tertiary">{t('focPhone.pair.empty')}</p>
+      ) : !namesAllowed ? (
+        // Rule 2 of AMB-3406: a shared display never shows another person's name, and a picker is
+        // nothing but names. The card says why and leaves the invite to the person's own device.
+        <p className="text-tertiary">{t('focPhone.pair.sharedNoPick')}</p>
       ) : (
         <form
           className="flex flex-wrap items-end gap-2"
