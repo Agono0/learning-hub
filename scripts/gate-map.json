@@ -202,7 +202,7 @@
     },
     {
       "path": ".github/workflows/landing-stamp.yml",
-      "sha256": "315ae8572cf308469057560e184826ffeda3fd841247afb0d19287a926a23b42",
+      "sha256": "14b1ed2d27892296ff8feeae0d257b93e2c4eca1545028263df904c783b4d84f",
       "directScripts": [],
       "directScriptPaths": [],
       "scriptClosure": []
@@ -808,7 +808,7 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "c944319b7466d8cc9c56d99fa3fb378cb9c70981c3269b3f0618556db2c4d83c",
+      "sha256": "4abd08df9f835be63ed7a02021bfab33c5d7eb87353d1ba6fec70bf59f5cf2f8",
       "directScriptReferences": [
         "check:land-ready"
       ]
@@ -979,7 +979,7 @@
     },
     {
       "path": "scripts/check-route-bytes.mjs",
-      "sha256": "b6bf05b24ab4e9e683ba5af5b18b7357b8fd9fc5c60d719e46e45933b1645bf7",
+      "sha256": "4ae0f80b00ab0449cefa18e185ed6553ffb85739f1cc0617f8c95d970b26d90d",
       "directScriptReferences": [
         "check:route-bytes"
       ]
