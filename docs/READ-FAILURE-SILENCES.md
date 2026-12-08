@@ -67,6 +67,8 @@ The last four rows were converted after this document landed, in their own pull 
 - `apps/web/src/components/journal/StudyLogPanel.tsx`:71 `sessionsQ` (severity: claim) - `ReadOutcome` over `readResultOf(sessionsQ)`.
 - `apps/web/app/journal/page.tsx`:148 `reflections` (severity: claim) - `reflections.isError` draws `LocalizedLoadFailure` at 665.
 - `apps/web/src/components/search/LibrarySearch.tsx`:132 `owners` (severity: claim) - the empty line is gated on `owners.isSuccess && list.length === 0` at 155, so a failed read cannot reach it.
+- `apps/web/src/components/UniversalIngestStudio.tsx`:147 `decks` (severity: claim) - `decks.isError` draws `LocalizedLoadFailure` at 462, and the "no decks" option is gated on `decks.data !== undefined` at 479, so a failed read no longer reads as an empty deck list. Converted in #7629; test `tests/dom/ingest-deck-read-failure.test.tsx`. The row still sat under "Kept visible" and is stale.
+- `apps/web/src/components/quotes/GoalQuotePins.tsx`:35 `library` (severity: -) - `library.isError` draws `LocalizedLoadFailure` at 104, so the quote picker is no longer drawn from a read that did not answer. Converted in #7629; test `tests/dom/goal-quote-picker-read-failure.test.tsx`. The row still sat under "Kept visible" and is stale.
 - `apps/web/src/components/exam-profiles/ExamContentPanel.tsx`:121 `templatesQ` (severity: absent) - the empty line is gated on `templatesQ.data &&` at 410.
 - `apps/web/app/games/page.tsx`:185 `game` and `:259` `data`, `apps/web/app/planner/page.tsx`:264 `engagement`, `apps/web/app/focus/page.tsx`:808 `detox`, `apps/web/app/voice-tutor/page.tsx`:56 `cardsData` (severity: absent) - each block is gated on the answer (`data?.x &&`, `data &&`), so a failed read draws nothing rather than a claim.
 
@@ -147,8 +149,6 @@ The two shapes the sweep found outside this class are noted rather than fixed he
 | borderline | `apps/web/app/courses/course/page.tsx`:761              | data         | -        |
 | borderline | `apps/web/app/search/page.tsx`:111                      | data         | -        |
 | borderline | `apps/web/app/focus/page.tsx`:614                       | planQuery    | absent   |
-| borderline | `apps/web/src/components/quotes/GoalQuotePins.tsx`:35   | library      | -        |
-| claim      | `apps/web/src/components/UniversalIngestStudio.tsx`:147 | decks        | claim    |
 
 ## Not a defect on reading
 
