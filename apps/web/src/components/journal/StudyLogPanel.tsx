@@ -17,7 +17,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { secondsToDisplayMinutes } from '@learning-hub/core/focus/stats-rules'
 import { apiGet, apiSend } from '@/lib/transport'
-import { ReadGate } from '@/components/ReadGate'
+import { ReadOutcome } from '@/components/ReadOutcome'
+import { readResultOf } from '@/lib/read-state'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useConfirm } from '@/components/ui/use-confirm'
@@ -199,10 +200,11 @@ export function StudyLogPanel() {
         </p>
       )}
 
-      <ReadGate
-        query={sessionsQ}
+      <ReadOutcome
+        state={readResultOf(sessionsQ)}
+        onRetry={() => void sessionsQ.refetch()}
         what={t('failure.what.studySessions')}
-        skeleton={<p className="text-sm text-tertiary">Loading…</p>}
+        loading={<p className="text-sm text-tertiary">Loading…</p>}
         isEmpty={(answer) => answer.sessions.length === 0}
         empty={
           <p className="text-sm text-tertiary">{t('worklog.sessions.empty')}</p>
@@ -273,7 +275,7 @@ export function StudyLogPanel() {
                       <button
                         type="button"
                         className="btn-ghost p-1 text-status-warning-text h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
-                        aria-label="delete session"
+                        aria-label={t('worklog.session.delete.aria')}
                         onClick={() => {
                           void ask({
                             title: t('destructive.journal.session.title'),
@@ -284,8 +286,6 @@ export function StudyLogPanel() {
                             if (ok) remove.mutate(s.id)
                           })
                         }}
-                        aria-label={t('worklog.session.delete.aria')}
-                        onClick={() => remove.mutate(s.id)}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -296,7 +296,7 @@ export function StudyLogPanel() {
             </table>
           </div>
         )}
-      </ReadGate>
+      </ReadOutcome>
       {confirmDialog}
     </div>
   )

@@ -58,7 +58,8 @@ import { EmptyState, Skeleton } from '@/ui'
 import { motion, useAmbientPause, MotionSurface } from '@/motion'
 import { motionOK } from '@/lib/motion'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
-import { ReadGate } from '@/components/ReadGate'
+import { ReadOutcome } from '@/components/ReadOutcome'
+import { readResultOf } from '@/lib/read-state'
 import { FocusModePicker } from '@/components/tasks/FocusModePicker'
 import { SectionHeader } from '@/components/ui/section-header'
 import { IconTile } from '@/components/ui/icon-tile'
@@ -338,8 +339,9 @@ export function DistractionAppsPanel() {
           <Plus className="h-3.5 w-3.5" /> {t('focusRoute.distraction.add')}
         </Button>
       </div>
-      <ReadGate
-        query={list}
+      <ReadOutcome
+        state={readResultOf(list)}
+        onRetry={() => void list.refetch()}
         what={t('failure.what.distractions')}
         isEmpty={(answer) => answer.distractions.length === 0}
         empty={<p className="text-xs text-tertiary">{t('focusRoute.distraction.empty')}</p>}
@@ -366,7 +368,7 @@ export function DistractionAppsPanel() {
             ))}
           </ul>
         )}
-      </ReadGate>
+      </ReadOutcome>
     </div>
   )
 }
@@ -1546,7 +1548,11 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                   {/* Allowlist Preset Picker. The list is the read: with it failed, the select
                       used to render with no options, which reads as "you have no presets" rather
                       than as a read that did not land. */}
-                  <ReadGate query={allowlists} what={tShared('failure.what.allowlistPresets')}>
+                  <ReadOutcome
+                    state={readResultOf(allowlists)}
+                    onRetry={() => void allowlists.refetch()}
+                    what={tShared('failure.what.allowlistPresets')}
+                  >
                     {(answer) => (
                       <SelectField
                         label={tShared('focus.max.preset')}
@@ -1563,7 +1569,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                         ))}
                       </SelectField>
                     )}
-                  </ReadGate>
+                  </ReadOutcome>
 
 
                   {/* Extra Domains */}

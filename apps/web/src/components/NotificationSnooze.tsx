@@ -17,7 +17,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { DND_PRESETS, type DndPreset, type NotificationChannelId } from '@learning-hub/core/notification-center'
 import { canSnooze } from '@learning-hub/core/notification-center/gate'
 import { detectDeviceZone } from '@learning-hub/core/time-prefs/zone'
-import { ReadGate } from '@/components/ReadGate'
+import { ReadOutcome } from '@/components/ReadOutcome'
+import { readResultOf } from '@/lib/read-state'
 import { Button } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { deliverLocalNotification } from '@/platform/permissions'
@@ -111,8 +112,9 @@ export function SnoozedPanel() {
       <h3 id="nc-snoozed" className="text-sm font-semibold">
         {t('notifications.snooze.title')}
       </h3>
-      <ReadGate
-        query={list}
+      <ReadOutcome
+        state={readResultOf(list)}
+        onRetry={() => void list.refetch()}
         what={t('failure.what.snoozes')}
         isEmpty={(answer) => answer.snoozes.length === 0}
         empty={<p className="text-sm text-tertiary">{t('notifications.snooze.empty')}</p>}
@@ -146,7 +148,7 @@ export function SnoozedPanel() {
           ))}
         </ul>
         )}
-      </ReadGate>
+      </ReadOutcome>
     </section>
   )
 }
