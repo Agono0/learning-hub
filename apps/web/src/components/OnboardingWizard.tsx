@@ -185,7 +185,7 @@ export function OnboardingWizard() {
     deckName: string
     wouldImport: number
     wouldReject: number
-    rejections?: { index: number; reason: string }[]
+    rejections?: { index: number; reason: string; codes?: string[]; path?: string }[]
     rejectionsTruncated?: boolean
     duplicateCards?: number
     samples: { type: string; front: string }[]
@@ -200,7 +200,7 @@ export function OnboardingWizard() {
         deckName: string
         wouldImport: number
         wouldReject: number
-        rejections?: { index: number; reason: string }[]
+        rejections?: { index: number; reason: string; codes?: string[]; path?: string }[]
         rejectionsTruncated?: boolean
         duplicateCards?: number
         samples: { type: string; front: string }[]
