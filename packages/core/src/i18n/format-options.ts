@@ -100,3 +100,31 @@ export function formatNumber(
   if (!Number.isFinite(value)) return INVALID_NUMBER_DASH
   return new Intl.NumberFormat(withNumberingSystem(locale, numerals), options).format(value)
 }
+
+/**
+ * A byte count with its unit: `512 B`, `1.5 KB`, `3 MB`.
+ *
+ * A size is a quantity on screen, so its digits and decimal separator follow the numeral
+ * preference: an Arabic-Indic reader gets `٣ MB`, not `3 MB`. The unit steps stay (GB, MB, KB, B)
+ * in Latin letters because two files in one list must be comparable, and `MB` is an abbreviation
+ * rather than a word to translate. A size is not an identifier like a version string or a file
+ * name, which stay Latin in every locale.
+ */
+export function formatSize(
+  bytes: number,
+  locale: string,
+  numerals?: NumeralPreference | string | null,
+): string {
+  const n = Number.isFinite(bytes) ? Math.max(0, bytes) : 0
+  const steps: [string, number][] = [
+    ['GB', 1024 * 1024 * 1024],
+    ['MB', 1024 * 1024],
+    ['KB', 1024],
+  ]
+  for (const [unit, size] of steps) {
+    if (n >= size) {
+      return `${formatNumber(n / size, locale, { maximumFractionDigits: 1 }, numerals)} ${unit}`
+    }
+  }
+  return `${formatNumber(n, locale, { maximumFractionDigits: 0 }, numerals)} B`
+}

@@ -8,7 +8,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { formatFileSize, formatNumber, formatPercent } from '../src/i18n'
+import { formatFileSize, formatNumber, formatPercent, formatSize } from '../src/i18n'
 
 const MB = 1024 * 1024
 
@@ -26,6 +26,16 @@ describe('TZN-005 numbers and units', () => {
 
   it('survives a broken number instead of printing NaN', () => {
     expect(formatPercent(Number.NaN, 'en')).toBe('0%')
+  })
+
+  it('formats a size with stepping units in the reader digits', () => {
+    expect(formatSize(512, 'en')).toBe('512 B')
+    expect(formatSize(1536, 'en')).toBe('1.5 KB')
+    expect(formatSize(3 * MB, 'en')).toBe('3 MB')
+    expect(formatSize(1536, 'ar')).toBe('١٫٥ KB')
+    expect(formatSize(1536, 'ar')).not.toMatch(/[0-9]/)
+    expect(formatSize(1536, 'ar', 'latn')).toBe('1.5 KB')
+    expect(formatSize(Number.NaN, 'en')).toBe('0 B')
   })
 
   it('formats a size in megabytes with one decimal', () => {

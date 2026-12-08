@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   allowHost,
   fileTooLarge,
-  formatFileSize,
   hostAllowed,
   imagesMissingAlt,
   mediaLineCount,
@@ -119,13 +118,10 @@ describe('host consent and file helpers', () => {
     expect(allowHost(list, 'cdn.example.com')).toEqual(list)
     expect(hostAllowed([], '')).toBe(true)
   })
-  it('caps files at 50 MB by default and formats sizes', () => {
+  it('caps files at 50 MB by default', () => {
     expect(fileTooLarge(50 * 1024 * 1024)).toBe(false)
     expect(fileTooLarge(50 * 1024 * 1024 + 1)).toBe(true)
     expect(fileTooLarge(11, 10)).toBe(true)
-    expect(formatFileSize(512)).toBe('512 B')
-    expect(formatFileSize(1536)).toBe('1.5 KB')
-    expect(formatFileSize(3 * 1024 * 1024)).toBe('3.0 MB')
   })
 })
 
