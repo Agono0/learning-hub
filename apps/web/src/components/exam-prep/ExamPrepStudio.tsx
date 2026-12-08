@@ -201,6 +201,7 @@ function AdvancedPrepStudio() {
 }
 
 function PrepPreview({ result }: { result: ExamPrepResponse }) {
+  const { t } = useAppTranslator()
   const plan = result?.plan
   // The read's own guard. `/api/exam-prep` answers `{ plan, title }`, and the body reaches the
   // schedule renderer directly. A 200 carrying `{}` (a proxy, a partial deploy) would otherwise
