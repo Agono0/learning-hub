@@ -64,9 +64,38 @@ export interface LessonDraft {
   texts: readonly string[]
 }
 
+/**
+ * Why a checklist item passed or failed, as a code the reader's own catalog can word (#7903).
+ *
+ * `reason` stays beside it: the API body and the log line are English, and a client with no
+ * catalog for the code keeps the sentence rather than showing a dotted key.
+ */
+export type ChecklistOutcome =
+  | 'titleMissing'
+  | 'titleSet'
+  | 'objectiveMissing'
+  | 'objectives'
+  | 'itemMissing'
+  | 'items'
+  | 'durationOutOfRange'
+  | 'duration'
+  | 'languageMissing'
+  | 'languageMixed'
+  | 'languageTag'
+  | 'placeholders'
+  | 'placeholdersNone'
+  | 'answersMissing'
+  | 'answersNotNeeded'
+  | 'answersComplete'
+
 export interface CheckResult {
   item: ChecklistItem
   pass: boolean
+  outcome: ChecklistOutcome
+  /** The number the outcome is about, when it has one: objectives, items, minutes, placeholders. */
+  count?: number
+  /** The language tag the outcome is about, for `languageTag`. */
+  tag?: string
   reason: string
 }
 
@@ -86,11 +115,23 @@ function checkAnswers(exercises: readonly Exercise[]): CheckResult {
     return {
       item: 'answers',
       pass: false,
+      outcome: 'answersMissing',
+      count: missing.length,
       reason: `no correct answer on ${missing.length} exercise(s)`,
     }
   if (needing.length === 0 && exercises.length > 0)
-    return { item: 'answers', pass: true, reason: 'free text only, no answer key needed' }
-  return { item: 'answers', pass: true, reason: 'every exercise has an answer' }
+    return {
+      item: 'answers',
+      pass: true,
+      outcome: 'answersNotNeeded',
+      reason: 'free text only, no answer key needed',
+    }
+  return {
+    item: 'answers',
+    pass: true,
+    outcome: 'answersComplete',
+    reason: 'every exercise has an answer',
+  }
 }
 
 /** Runs the whole checklist in its fixed order. */
@@ -98,18 +139,50 @@ export function runChecklist(lesson: LessonDraft): CheckResult[] {
   const results: CheckResult[] = []
   results.push(
     lesson.title.trim() === ''
-      ? { item: 'title', pass: false, reason: 'no title' }
-      : { item: 'title', pass: true, reason: 'title set' },
+      ? {
+          item: 'title',
+          pass: false,
+          outcome: 'titleMissing',
+          reason: 'no title',
+        }
+      : {
+          item: 'title',
+          pass: true,
+          outcome: 'titleSet',
+          reason: 'title set',
+        },
   )
   results.push(
     lesson.objectives.filter((o) => o.trim() !== '').length === 0
-      ? { item: 'objective', pass: false, reason: 'no learning objective' }
-      : { item: 'objective', pass: true, reason: `${lesson.objectives.length} objective(s)` },
+      ? {
+          item: 'objective',
+          pass: false,
+          outcome: 'objectiveMissing',
+          reason: 'no learning objective',
+        }
+      : {
+          item: 'objective',
+          pass: true,
+          outcome: 'objectives',
+          count: lesson.objectives.length,
+          reason: `${lesson.objectives.length} objective(s)`,
+        },
   )
   results.push(
     lesson.exercises.length === 0
-      ? { item: 'item', pass: false, reason: 'no item or exercise' }
-      : { item: 'item', pass: true, reason: `${lesson.exercises.length} item(s)` },
+      ? {
+          item: 'item',
+          pass: false,
+          outcome: 'itemMissing',
+          reason: 'no item or exercise',
+        }
+      : {
+          item: 'item',
+          pass: true,
+          outcome: 'items',
+          count: lesson.exercises.length,
+          reason: `${lesson.exercises.length} item(s)`,
+        },
   )
   const d = lesson.durationMinutes
   results.push(
@@ -117,24 +190,49 @@ export function runChecklist(lesson: LessonDraft): CheckResult[] {
       ? {
           item: 'duration',
           pass: false,
+          outcome: 'durationOutOfRange',
           reason: `duration must be ${DURATION_MIN_MINUTES} to ${DURATION_MAX_MINUTES} minutes`,
         }
-      : { item: 'duration', pass: true, reason: `${d} minutes` },
+      : {
+          item: 'duration',
+          pass: true,
+          outcome: 'duration',
+          count: d,
+          reason: `${d} minutes`,
+        },
   )
   results.push(
     languageSupported(lesson.language)
       ? {
           item: 'language',
           pass: true,
+          outcome: lesson.language === 'mixed' ? 'languageMixed' : 'languageTag',
+          tag: lesson.language ?? undefined,
           reason: lesson.language === 'mixed' ? 'declared mixed' : `tag ${lesson.language}`,
         }
-      : { item: 'language', pass: false, reason: 'unsupported or missing language tag' },
+      : {
+          item: 'language',
+          pass: false,
+          outcome: 'languageMissing',
+          reason: 'unsupported or missing language tag',
+        },
   )
   const placeholders = lesson.texts.filter((t) => t.includes(PLACEHOLDER_MARKER)).length
   results.push(
     placeholders > 0
-      ? { item: 'placeholder', pass: false, reason: `${placeholders} unresolved placeholder(s)` }
-      : { item: 'placeholder', pass: true, reason: 'no placeholder text' },
+      ? {
+          item: 'placeholder',
+          pass: false,
+          outcome: 'placeholders',
+          count: placeholders,
+          reason: `${placeholders} unresolved placeholder(s)`,
+        }
+      : {
+          item: 'placeholder',
+          pass: true,
+          outcome: 'placeholdersNone',
+          reason: 'no placeholder text',
+        },
   )
   results.push(checkAnswers(lesson.exercises))
   return results

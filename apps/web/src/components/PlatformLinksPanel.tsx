@@ -114,6 +114,55 @@ export function PlatformLinksPanel() {
     }
   }, [kind, mime, size, sample])
 
+  // The intake layer answers with its own rule codes (`packages/core/src/platform-intake`), not
+  // sentences: the parser's twelve rejections and the classifier's three. Each code is a literal
+  // `t()` call: a key built from the code at render is invisible to
+  // `scripts/gen-surface-catalogs.mjs` and paints as a dotted key in both languages.
+  function linkReasonText(code: string | undefined): string {
+    switch (code) {
+      case 'not_a_string':
+        return t('c6.platform.link.reason.not_a_string')
+      case 'too_long':
+        return t('c6.platform.link.reason.too_long')
+      case 'empty':
+        return t('c6.platform.link.reason.empty')
+      case 'control_characters':
+        return t('c6.platform.link.reason.control_characters')
+      case 'unparseable':
+        return t('c6.platform.link.reason.unparseable')
+      case 'wrong_scheme':
+        return t('c6.platform.link.reason.wrong_scheme')
+      case 'credentials_in_url':
+        return t('c6.platform.link.reason.credentials_in_url')
+      case 'fragment_not_allowed':
+        return t('c6.platform.link.reason.fragment_not_allowed')
+      case 'unknown_action':
+        return t('c6.platform.link.reason.unknown_action')
+      case 'duplicate_parameter':
+        return t('c6.platform.link.reason.duplicate_parameter')
+      case 'invalid_parameter':
+        return t('c6.platform.link.reason.invalid_parameter')
+      case 'secret_parameter':
+        return t('c6.platform.link.reason.secret_parameter')
+      // A code this map does not know shows as itself, which is what every code did before.
+      default:
+        return code ?? ''
+    }
+  }
+
+  function shareReasonText(code: string | undefined): string {
+    switch (code) {
+      case 'empty':
+        return t('c6.platform.share.reason.empty')
+      case 'unsupported_type':
+        return t('c6.platform.share.reason.unsupported_type')
+      case 'too_large':
+        return t('c6.platform.share.reason.too_large')
+      default:
+        return code ?? ''
+    }
+  }
+
   return (
     <section className="space-y-4" aria-labelledby="platform-links-heading">
       <div>
@@ -214,7 +263,7 @@ export function PlatformLinksPanel() {
             ) : (
               <>
                 <p>The app refuses this link.</p>
-                <p className="mt-1 font-mono text-xs text-tertiary">{inspection.reason}</p>
+                <p className="mt-1 text-xs text-tertiary">{linkReasonText(inspection.reason)}</p>
               </>
             )}
           </div>
@@ -279,8 +328,15 @@ export function PlatformLinksPanel() {
           <div className="rounded-lg border border-(--ac-soft)/70 p-3 text-sm">
             <p>
               {share.decision.accept
-                ? `Accepted as ${share.decision.kind}.`
-                : `Refused: ${share.decision.reason}${share.decision.limitBytes ? ` (limit ${share.decision.limitBytes} bytes)` : ''}.`}
+                ? t('c6.platform.share.accepted', { kind: share.decision.kind ?? '' })
+                : share.decision.limitBytes
+                  ? t('c6.platform.share.refusedLimit', {
+                      reason: shareReasonText(share.decision.reason),
+                      limit: share.decision.limitBytes,
+                    })
+                  : t('c6.platform.share.refused', {
+                      reason: shareReasonText(share.decision.reason),
+                    })}
             </p>
             {share.preview ? (
               <>

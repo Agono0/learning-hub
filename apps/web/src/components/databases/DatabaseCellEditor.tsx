@@ -10,6 +10,7 @@ import {
 import type { Translator } from '@learning-hub/core/i18n/index'
 import './databases-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
+import { databaseRefusalText } from '@/lib/database-refusal'
 import { storeWorkspaceFile, toBase64, type WorkspaceFileView } from '@/lib/database-files'
 import { rememberWorkspaceFile, useWorkspaceFiles } from './useWorkspaceFiles'
 const control =
@@ -62,7 +63,7 @@ export function DatabaseCellEditor({
     try {
       await commit(next)
     } catch (e) {
-      setError(writeFailureText(e, 'failure.what.change'))
+      setError(databaseRefusalText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }

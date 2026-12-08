@@ -97,7 +97,12 @@ export const SCOPE_BY_HELPER = {
     'requirePageSeat',
     'requireRaidSeat',
     'requireWorkspaceOwner',
-    'requireDeckInWorkspace',
+    // `requireDeckInCallerScope` belongs in this list: it proves the deck is in the caller's
+    // workspace, which is what this table records. It is not added yet because the check requires
+    // the declaration and the proof to match exactly, and three routes that call it declare
+    // `scope: 'actor'` - they refuse a member at the door today (`requirePrincipal` without
+    // `allowMember`), so their declaration is true and the table entry is what waits for the
+    // member-seat work (#8316).
     'requireCardInWorkspace',
     'requireEndpointWorkspace',
     'requireRuleWorkspace',

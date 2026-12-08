@@ -510,6 +510,8 @@ import { standingDiscountsMigration } from './803-standing-discounts'
 import { plannerDayStoreLearnerMigration } from './804-planner-day-store-learner'
 import { savedExamPlanLearnerMigration } from './805-saved-exam-plan-learner'
 import { examPlanAcceptLearnerMigration } from './806-exam-plan-accept-learner'
+import { plannedBlockLearnerMigration } from './807-planned-block-learner'
+import { personalActivityOwnerMigration } from './808-personal-activity-owner'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { captureMailAddressOwnerMigration } from './789-capture-mail-address-owner'
@@ -1428,6 +1430,8 @@ export const MIGRATIONS: readonly Migration[] = [
   plannerDayStoreLearnerMigration,
   savedExamPlanLearnerMigration,
   examPlanAcceptLearnerMigration,
+  plannedBlockLearnerMigration,
+  personalActivityOwnerMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

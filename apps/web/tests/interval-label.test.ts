@@ -107,29 +107,22 @@ describe('the plural block beyond what the existing tests reach', () => {
 describe('mergeGradedCard', () => {
   // The requeue defect: the grade response carries the next intervals, and the page took only the
   // next previews, so a requeued card kept the labels it had before the grade.
-  const before = { id: 7, previews: { 1: '1m', 2: '10m', 3: '1d', 4: '4d' } as never }
+  const before = { id: 7 }
   const nextIntervals = {
     1: { count: 1, unit: 'minute' as const, lessThanOne: false },
     2: { count: 10, unit: 'minute' as const, lessThanOne: false },
   }
 
-  it('takes the next intervals beside the next previews', () => {
-    const merged = mergeGradedCard(before, {
-      nextPreviews: { 1: '1m', 2: '10m', 3: '2d', 4: '8d' } as never,
-      nextIntervals,
-    })
+  it('takes the next intervals', () => {
+    const merged = mergeGradedCard(before, { nextIntervals })
     expect(merged.refused).toBe(false)
-    expect(merged.card).toEqual({
-      ...before,
-      previews: { 1: '1m', 2: '10m', 3: '2d', 4: '8d' },
-      intervals: nextIntervals,
-    })
+    expect(merged.card).toEqual({ ...before, intervals: nextIntervals })
   })
 
   it('keeps the intervals it had when the response carries none', () => {
     const withIntervals = { ...before, intervals: nextIntervals }
-    const merged = mergeGradedCard(withIntervals, { nextPreviews: { 1: '1m' } as never })
-    expect(merged.card).toEqual({ ...withIntervals, previews: { 1: '1m' } })
+    const merged = mergeGradedCard(withIntervals, {})
+    expect(merged.card).toEqual({ ...withIntervals })
   })
 
   // #5677. This case used to read "lets the response card row win over the card it replaces" and
@@ -152,9 +145,9 @@ describe('mergeGradedCard', () => {
   })
 
   it('merges a response that carries no card id, since there is nothing to compare', () => {
-    const merged = mergeGradedCard(before, { nextPreviews: { 1: '1m' } as never })
+    const merged = mergeGradedCard(before, { nextIntervals })
     expect(merged.refused).toBe(false)
-    expect(merged.card.previews).toEqual({ 1: '1m' })
+    expect(merged.card.intervals).toEqual(nextIntervals)
   })
 })
 

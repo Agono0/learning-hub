@@ -11,12 +11,48 @@
 import React, { Suspense, useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { outlineHealthToCsv, type OutlineHealth } from '@learning-hub/core/courses'
+import {
+  outlineHealthToCsv,
+  type OutlineFinding,
+  type OutlineHealth,
+} from '@learning-hub/core/courses'
 import { apiGet } from '@/lib/transport'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
 import '../../courses-lane-catalogs'
+
+type OutlineTranslator = ReturnType<typeof useAppTranslator>
+
+/**
+ * Words an outline finding from its code (#7903). The producer's `message` is English and stays
+ * the fallback: a finding that arrives without `params` reads as the sentence rather than a dotted
+ * key. Each `t()` call here is literal so the surface subset records the keys.
+ */
+function findingText(finding: OutlineFinding, t: OutlineTranslator): string {
+  const { params } = finding
+  switch (finding.code) {
+    case 'no_modules':
+      return t.t('l9.outline.finding.no_modules')
+    case 'untitled_module':
+      return t.t('l9.outline.finding.untitled_module', {
+        position: String(params?.position ?? 0),
+      })
+    case 'empty_module':
+      return t.t('l9.outline.finding.empty_module', { title: params?.title ?? '' })
+    case 'lesson_without_cards':
+      return t.t('l9.outline.finding.lesson_without_cards', { title: params?.title ?? '' })
+    case 'lesson_without_objective':
+      return t.t('l9.outline.finding.lesson_without_objective', { title: params?.title ?? '' })
+    case 'duplicate_lesson_title':
+      return t.t('l9.outline.finding.duplicate_lesson_title', {
+        title: params?.title ?? '',
+        first: String(params?.first ?? 0),
+      })
+    default:
+      return finding.message
+  }
+}
 
 interface HealthResponse {
   health: OutlineHealth
@@ -143,7 +179,7 @@ function AuthoringOutlines() {
                           <span className="text-xs uppercase text-tertiary">
                             {t.t(`l9.outline.severity.${finding.severity}`)}
                           </span>{' '}
-                          {finding.message}
+                          {findingText(finding, t)}
                         </li>
                       ))}
                     </ul>

@@ -25,9 +25,14 @@ import {
   storedToRows,
   type PlanStoredBlock,
 } from '@learning-hub/core/planner/block-rows'
-import { listPlannedBlocks, replacePlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
+import {
+  listPlannedBlocks,
+  replacePlannedBlocks,
+  type PlannedBlockSeat,
+} from '@learning-hub/db/repos/planned-blocks'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
+import { blockSeat } from '@/server/seat-scope'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
@@ -93,8 +98,12 @@ const bodySchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('undo'), date, undo: undoSchema }),
 ])
 
-function dayBlocks(day: string, scope: { workspaceId: string | null }): PlanStoredBlock[] {
-  return listPlannedBlocks({ from: day, to: day }, { scope }).map((b) => ({
+function dayBlocks(
+  day: string,
+  scope: { workspaceId: string | null },
+  seat: PlannedBlockSeat,
+): PlanStoredBlock[] {
+  return listPlannedBlocks({ from: day, to: day }, { scope, seat }).map((b) => ({
     date: b.date,
     startMinute: b.startMinute,
     endMinute: b.endMinute,
@@ -111,15 +120,16 @@ const same = (
   b: { startMinute: number; endMinute: number },
 ) => a.startMinute === b.startMinute && a.endMinute === b.endMinute
 
-function store(day: string, blocks: PlanStoredBlock[]) {
-  return replacePlannedBlocks(blocks, { from: day, to: day })
+function store(day: string, blocks: PlanStoredBlock[], seat: PlannedBlockSeat) {
+  return replacePlannedBlocks(blocks, { from: day, to: day }, { seat })
 }
 
 /** POST /api/planner/reschedule */
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
-  const stored = dayBlocks(body.date, writeScope(principal))
+  const seat = blockSeat(principal)
+  const stored = dayBlocks(body.date, writeScope(principal), seat)
 
   if (body.action === 'undo') {
     const { rows, meta } = storedToRows(stored)
@@ -146,7 +156,7 @@ export const POST = withRoute(async (req: Request) => {
       ok: true,
       action: 'undo',
       date: body.date,
-      stored: store(body.date, blocks),
+      stored: store(body.date, blocks, seat),
       blocks,
     })
   }
@@ -197,7 +207,7 @@ export const POST = withRoute(async (req: Request) => {
     throw new ApiError(409, 'The day changed while it was being read; try again')
 
   const changed = result.skippedReason === null
-  if (changed && !body.dryRun) store(body.date, blocks)
+  if (changed && !body.dryRun) store(body.date, blocks, seat)
   return Response.json({
     ok: true,
     action: body.action,

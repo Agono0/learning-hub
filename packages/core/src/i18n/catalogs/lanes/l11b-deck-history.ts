@@ -24,6 +24,18 @@ export const en: Record<string, string> = {
     '{n, plural, one {# card edited in the browser} other {# cards edited in the browser}}',
   'l11b.history.rename': 'Renamed from {from} to {to}',
   'l11b.history.settings': 'Scheduling setting changed: {field}',
+  // A row written before the log carried its own words stores the key instead of the sentence, and
+  // the facts that filled it were never persisted (#3332). These say what kind of change it was,
+  // from the kind the row does carry, and claim nothing about the detail that was lost.
+  'l11b.history.recorded.import': 'An import was recorded',
+  'l11b.history.recorded.source-update': 'A source update was recorded',
+  'l11b.history.recorded.move-in': 'Cards were moved into this deck',
+  'l11b.history.recorded.move-out': 'Cards were moved out of this deck',
+  'l11b.history.recorded.copy': 'The deck was duplicated',
+  'l11b.history.recorded.reset': 'Cards were reset',
+  'l11b.history.recorded.bulk-edit': 'A bulk edit was recorded',
+  'l11b.history.recorded.rename': 'The deck was renamed',
+  'l11b.history.recorded.settings': 'A scheduling setting was changed',
   'l11b.history.originImport': 'Created by importing {source}',
   'l11b.history.originCopy': 'Duplicated from {source}',
   'l11b.history.originFresh': 'Created empty',

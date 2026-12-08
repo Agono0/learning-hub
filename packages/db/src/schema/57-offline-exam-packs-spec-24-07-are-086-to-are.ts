@@ -346,10 +346,31 @@ export const plannedBlocks = table(
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
+    /**
+     * The seat whose focus time this is (#8209). NULL is the install's own seat, not a missing value.
+     *
+     * A NULL means "written before 807, so the row cannot say whose it is": on a one-seat install that
+     * is the owner's, on a multi-seat install it is whoever planned it, which the row does not record.
+     * Nothing reads a NULL as a wildcard; it is the install's own week and no member's.
+     */
+    learnerId: text('learner_id'),
   },
   (t) => [
-    uniqueIndex('planned_blocks_date_start_idx').on(t.date, t.startMinute),
-    uniqueIndex('planned_blocks_source_uid_idx').on(t.sourceUid),
+    // One block per slot and one block per imported UID, per seat. Two indexes per rule rather than
+    // one over all three columns, because SQLite treats every NULL as distinct - the split 780, 782,
+    // 783, 787, 804, 805 and 806 use.
+    uniqueIndex('planned_blocks_date_start_idx')
+      .on(t.date, t.startMinute)
+      .where(sql`"learner_id" IS NULL AND "workspace_id" IS NULL`),
+    uniqueIndex('planned_blocks_learner_date_start_uq')
+      .on(t.workspaceId, t.learnerId, t.date, t.startMinute)
+      .where(sql`"learner_id" IS NOT NULL`),
+    uniqueIndex('planned_blocks_source_uid_idx')
+      .on(t.sourceUid)
+      .where(sql`"learner_id" IS NULL AND "workspace_id" IS NULL`),
+    uniqueIndex('planned_blocks_learner_source_uid_uq')
+      .on(t.workspaceId, t.learnerId, t.sourceUid)
+      .where(sql`"learner_id" IS NOT NULL`),
   ],
 )
 export type PlannedBlockRow = typeof plannedBlocks.$inferSelect
@@ -375,6 +396,10 @@ export const examPlanAccepts = table(
     /**
      * The seat that accepted (#8212). NULL is the install's own seat, not a missing value: it is the
      * row every install already has and the only row a one-seat install writes.
+     *
+     * A NULL means "written before 806, so the row cannot say who accepted": on a one-seat install
+     * that is the owner's, on a multi-seat install it is whoever accepted first, which the row does
+     * not record. It is never read as a wildcard, and it does not refuse a member's own accept.
      */
     learnerId: text('learner_id'),
   },

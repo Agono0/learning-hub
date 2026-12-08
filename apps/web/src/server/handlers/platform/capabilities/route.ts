@@ -45,6 +45,7 @@ import {
 } from '@learning-hub/core/platform-links'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'settings.workspace' } as const
 
@@ -102,7 +103,7 @@ function oneOf<T extends string>(value: string | null, allowed: readonly T[], fa
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'settings.workspace' })
+  const principal = requirePrincipal(req, { capability: 'settings.workspace' })
   const url = new URL(req.url)
   // The links panel's mount read: which actions it can offer. It carries no payload, so it is a GET
   // and the screen never posts a read (#5186).
@@ -122,7 +123,10 @@ export const GET = withRoute(async (req: Request) => {
     ['full', 'sender-only', 'hidden'] as const,
     'sender-only',
   )
-  const dueCount = await getDueCardCount({ now: new Date() })
+  // Whose due count (#7089). The probe answers for the seat reading it, the way the dashboard's own
+  // number already does; it counted every workspace on the install, so a report could promise a
+  // member reminders for cards they will never be shown.
+  const dueCount = await getDueCardCount({ now: new Date(), scope: writeScope(principal) })
 
   const input: CapabilityInput = {
     formFactor: device.formFactor,

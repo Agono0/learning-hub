@@ -111,9 +111,8 @@ export type AcceptExamPlanResult =
  * A second accept by the same seat returns that seat's acceptance date with `created: false` instead of
  * creating the blocks twice (PLN-321 rule 4); another seat's accept is a separate act (#8212). Blocks
  * carry `source = 'exam-prep'` and the exam id, so the exam they serve stays visible after the
- * acceptance row is read (rule 3). **They carry no seat yet** - `planned_blocks` gets its column in
- * #8209, and until that lands these rows cannot say whose focus time they are, which is stated here
- * rather than assumed fixed.
+ * acceptance row is read (rule 3). They carry the accepting seat (#8209), so a discard can remove the
+ * caller's blocks and leave another member's alone.
  */
 export function acceptExamPlan(
   input: AcceptExamPlanInput,
@@ -137,6 +136,10 @@ export function acceptExamPlan(
             examId: input.examId,
             label: b.label,
             source: 'exam-prep',
+            // The blocks are the accepting seat's focus time (#8209), so they carry the same seat the
+            // acceptance does - which is also what lets a discard remove the caller's blocks only.
+            learnerId: seat.learnerId,
+            workspaceId: seat.workspaceId ?? null,
           })),
         )
         .run()

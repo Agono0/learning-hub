@@ -58,12 +58,18 @@ export const POST = withRoute(async (req: Request) => {
   const result = removeMember({ ...body, actorId })
   // PRM-355 rule 2: a removal ends that person's sessions in this workspace at once, and the
   // sign-out line names the workspace. Sessions bound to other workspaces stay (rule 3).
-  const sessions = applyMembershipChangeToSessions({
-    actorId: body.memberId,
-    workspaceId: body.workspaceId,
-    workspaceName: workspaceLabel(body.workspaceId) ?? body.workspaceId,
-    change: 'removal',
-  })
+  // The actor here is the removed member's ACCOUNT id, which the removal transaction hands back.
+  // It used to be `body.memberId`, a member ROW id, while sessions are keyed by the account actor:
+  // the pass matched nothing, so it ended no workspace-less session and the screen reported
+  // `sessionsRevoked: 0` for removals that had just ended sessions (#8312).
+  const sessions = result.removedActorId
+    ? applyMembershipChangeToSessions({
+        actorId: result.removedActorId,
+        workspaceId: body.workspaceId,
+        workspaceName: workspaceLabel(body.workspaceId) ?? body.workspaceId,
+        change: 'removal',
+      })
+    : { revoked: [], noticeKey: null }
   // PRM-102 rules 3 and 4: the removal already bumped the revision and revoked the sessions;
   // the event is what makes an open tab re-read and land on the refused state.
   void emitAccessChanged(
@@ -78,7 +84,10 @@ export const POST = withRoute(async (req: Request) => {
   )
   return Response.json({
     ...result,
-    sessionsRevoked: sessions.revoked.length,
+    // The transaction's count plus this pass's: the transaction ended the sessions bound to this
+    // workspace, this pass ended the ones that name none. They cannot overlap, because
+    // `sessionsEndedByRemoval` only sees sessions that are still live.
+    sessionsRevoked: result.sessionsRevoked + sessions.revoked.length,
     noticeKey: sessions.noticeKey,
   })
 })

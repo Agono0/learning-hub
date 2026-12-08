@@ -34,6 +34,27 @@
  * stale subsets accumulated behind a gate that was described in this header and never applied. A
  * comment describing a guard that does not run is worse than no comment, because it stops the next
  * reader from looking.
+ *
+ * A subset may be written by hand when this generator cannot be run. The transform is deterministic
+ * and order-stable - keys sort with `[...set].sort()` (default code-unit order), values pass through
+ * `JSON.stringify` untouched, and nothing derived reaches the file: no hash, count, version or
+ * timestamp - so a hand-written entry is byte-identical to this script's output if it follows the
+ * rule, which is four steps:
+ *
+ *   1. add the key to the lane catalog and to its `.ar.ts` twin;
+ *   2. call it as `t('<lane>.<key>')` from a file in a surface whose manifest declares that lane: a
+ *      key no file calls is a key this script omits, and a lane declared in the wrong manifest is
+ *      dropped in silence;
+ *   3. insert `    "<key>": "<value>",` in sorted position in every `<slug>--<lane>.ts` whose
+ *      surface calls it;
+ *   4. change nothing else: the banner, the lane name and the closing `})` are fixed text.
+ *
+ * Nobody has to take that on trust. `--check` compares exact string equality. `check:surface-catalogs`
+ * is a member of scripts/run-checks.mjs, so a stale subset fails the build on every branch, and
+ * scripts/check-surface-subsets-against-base.mjs runs the same check at the door for a branch that
+ * moved a manifest or edited a subset, naming the stale files. The runner is the complete one and
+ * the door is the fast one: when they disagree, the runner is right. A hand-written subset is a
+ * claim the door checks, not one it accepts.
  */
 import {
   existsSync,

@@ -1,4 +1,4 @@
-import { and, eq, gte, lte, sql } from 'drizzle-orm'
+import { and, eq, gte, isNull, lte, or, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { habitLogs, journalEntries } from '@learning-hub/db/schema/05-human-systems'
 import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
@@ -7,6 +7,7 @@ import { aggregateWeek, type DailyReviewsRow, type XpDailyRow } from '@learning-
 import { mondayOf, resolveWeekStart } from '@learning-hub/core/journal/week-start'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { ownerSeat } from '@/server/seat-scope'
 import { worldUserId } from '@/server/handlers/world/owner'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
@@ -44,10 +45,21 @@ export const GET = withRoute(async (req: Request) => {
       ),
     )
     .all()
+  // The caller's own ticks (#8244). Before 808 this counted every habit tick in the install, so the
+  // weekly review reported other people's habits as this person's streak.
+  const seat = ownerSeat(principal)
   const habitLogRows = db
     .select({ date: habitLogs.date })
     .from(habitLogs)
-    .where(and(gte(habitLogs.date, weekStart), lte(habitLogs.date, weekEnd)))
+    .where(
+      and(
+        gte(habitLogs.date, weekStart),
+        lte(habitLogs.date, weekEnd),
+        seat.includeUnowned
+          ? or(eq(habitLogs.actorId, seat.actorId), isNull(habitLogs.actorId))
+          : eq(habitLogs.actorId, seat.actorId),
+      ),
+    )
     .all()
   // The week's entries for the caller only (#7736). Before the owner column this read every person's
   // journal for the week, which is the hole the issue records.
