@@ -59,6 +59,8 @@ export const ar: Record<string, string> = {
   'cls.mock.tracks': 'المسارات',
   'cls.mock.noCourses': 'لسه مفيش دورات. أنشئ واحدة.',
   'cls.mock.studyNext': 'ادرس تاليًا',
+  'cls.mock.recUnlocks': '{count, plural, one {مهارة واحدة تُفتح بعد إتقان هذه} other {# مهارات تُفتح بعد إتقان هذه}}',
+  'cls.mock.recUnlocked': 'مفتوحة، ولم تُتقن بعد',
   'cls.mock.weakness': 'رادار الضعف',
   'cls.mock.radar.none': 'لسه مفيش ضعف واضح — واصل المراجعة والرادار هيمتلي.',
   'cls.mock.radar.skillAndLeech':
