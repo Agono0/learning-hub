@@ -878,6 +878,8 @@ add('embed/client.js', embedClientJsRoute)
 import * as formsIdEmbed from '../server/handlers/forms/[id]/embed/route'
 add('forms/[id]/embed', formsIdEmbed)
 add('f/[publicId]/upload', fPublicUpload)
+import * as fPublicDraft from '../server/handlers/f/[publicId]/draft/route'
+add('f/[publicId]/draft', fPublicDraft)
 add('achievements', achievements)
 add('ai/chat', aiChat)
 add('ai/chat/sessions', aiChatSessions)

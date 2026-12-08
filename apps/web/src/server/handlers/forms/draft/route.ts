@@ -15,17 +15,17 @@
 import { z } from 'zod'
 import { getFormDraft } from '@learning-hub/db/repos/forms'
 import { readJson, withRoute } from '@/lib/api'
-import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { notFound } from '../guard'
 
 /**
- * Not public since #3518 item 1. The read takes a token and needs no principal, and the only writer
- * (`POST /api/forms/:id/draft`) is owner-only, so the token could only ever have been issued to the
- * owner - a public read that no respondent can reach is a surface with no caller and one more way in.
- * It comes back to the public list when a save keyed by the form's public id exists, so a respondent
- * can be given a token at all; until then a session is the way to resume a draft.
+ * Public since the respondent's save exists (#7700). It was taken off the public list under #3518
+ * item 1 because the only writer was owner-only, so the token could only ever have been issued to
+ * the owner: a public read no respondent could reach. `POST /api/f/:publicId/draft` issues a token
+ * to a respondent now, and this is the read that token is for. The token is the whole credential -
+ * random, stored only as a hash, bound to the form it saved for, and expired by the same retention
+ * the write applies - so a request that holds it reads those answers and nothing else.
  */
-export const access = { public: false, scope: 'actor' } as const
+export const access = { public: true, scope: 'possession' } as const
 
 /** The same bounds the save route accepts, so a token that saved can resume. */
 const bodySchema = z.object({
@@ -33,8 +33,6 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  // A session and nothing else: the draft row is the owner's, and a key may not read it.
-  requireSessionOnly(req)
   const { token } = await readJson(req, bodySchema)
   const draft = getFormDraft(token, new Date().toISOString())
   if (!draft) return notFound()
