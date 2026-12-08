@@ -54,7 +54,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read', allowMember: true })
+  const principal = requirePrincipal(req, { capability: 'content.read', allowMember: true })
   const LEARNER = (await courseActor(req, 'content.read')).actorId
   const url = new URL(req.url)
   const raw = url.searchParams.get('courseId')
@@ -78,7 +78,13 @@ export const GET = withRoute(async (req: Request) => {
     }
     return Response.json({ ok: true, learners: listCourseEnrolments(id) })
   }
-  const view = courseEnrolmentView(id, LEARNER, now)
+  // This view is what the enrol page shows before anyone is on the course, so it is the catalogue
+  // rule rather than course standing: the caller's own course, or a published one in their
+  // workspace (#7089). Another named workspace's course answers unknown_course.
+  const view = courseEnrolmentView(id, LEARNER, now, undefined, {
+    workspaceId: writeScope(principal).workspaceId,
+    actorId: LEARNER,
+  })
   if (!view) return Response.json({ ok: false, error: 'unknown_course' }, { status: 404 })
   return Response.json({ ok: true, view })
 })

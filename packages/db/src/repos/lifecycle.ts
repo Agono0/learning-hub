@@ -394,6 +394,16 @@ export function trackExists(trackId: number, db: LearningHubDB = getDb()): boole
   return db.select().from(tracks).where(eq(tracks.id, trackId)).all().length > 0
 }
 
+/** The workspace a track belongs to, or null for the install's own (#7089). */
+export function trackWorkspaceId(trackId: number, db: LearningHubDB = getDb()): string | null {
+  const row = db
+    .select({ workspaceId: tracks.workspaceId })
+    .from(tracks)
+    .where(eq(tracks.id, trackId))
+    .all()[0]
+  return row?.workspaceId ?? null
+}
+
 /**
  * Every course that holds a slug, live or retired, so a collision can name the holder.
  *
