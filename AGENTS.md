@@ -229,6 +229,12 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
        `Landed-Side: instinct`, `Landed-PR: #<n>` and `Landed-Head: <the full 40-character head sha>` as
        the last paragraph, and nothing else trailer-shaped anywhere - no `Co-authored-by`, `Signed-off-by`,
        `Reviewed-by`, `Change-Id`, and no `Closes #<the pull request itself>`.
+    4. **Split the message the way the API takes it.** `commit_title` is the title and nothing else;
+       `commit_message` is the paragraph and the four `Landed-*` lines and does **not** begin with the
+       title. Passing the title in both places is the natural misreading of "write the whole message",
+       and GitHub then keeps both: the landed commit opens with the title twice before the paragraph.
+       `763a907d4` and the share lane's landing both did it that way. A message already on main with the
+       title twice stays - history is not rewritten for it - and the next landing is right.
     Do not audit these by author: every lane commits under that same address, so `git log --author=`
     selects the whole repository. Count by merge path, meaning the absence of the trailers. 26 of the
     80 landings in the first window were like that, naming 5 different commit identities between
