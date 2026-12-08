@@ -12,7 +12,6 @@
  * `shift` (e.g. `ctrl+shift+j`). Single letters/symbols only as the final
  * key. Pure: no event objects cross the boundary (a plain shape does).
  */
-import { z } from 'zod'
 
 /** One binding: a stable id, its default combo and its human label. */
 export interface ShortcutBinding {
@@ -105,14 +104,47 @@ export const DEFAULT_SHORTCUTS: readonly ShortcutBinding[] = [
   },
 ]
 
-/** Overrides: binding id → combo. zod-validated at every boundary. */
-export const shortcutOverridesSchema = z.record(
-  z.string().min(1).max(80),
-  // An empty string means "unassigned" (the learner turned the shortcut off).
-  z.string().max(40),
-)
+/** Overrides: binding id → combo. */
+export type ShortcutOverrides = Record<string, string>
 
-export type ShortcutOverrides = z.infer<typeof shortcutOverridesSchema>
+/**
+ * Validate a stored overrides record. Was `shortcutOverridesSchema`: binding ids
+ * are 1-80 characters, and a combo is a string of at most 40 - empty means
+ * "unassigned", which the learner sets by turning a shortcut off.
+ */
+export function parseShortcutOverridesValue(raw: unknown): ShortcutOverrides | null {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null
+  const out: ShortcutOverrides = {}
+  for (const [id, combo] of Object.entries(raw as Record<string, unknown>)) {
+    if (id.length < 1 || id.length > 80) return null
+    if (typeof combo !== 'string' || combo.length > 40) return null
+    out[id] = combo
+  }
+  return out
+}
+
+/**
+ * Compatibility shim for the two call sites that used the zod schema:
+ * `parseShortcutOverrides` in `platform-shortcut-overrides`, which reads only
+ * `.success` and `.data`, and `tests/tasks-shortcuts.test.ts`.
+ * `tests/shortcut-overrides-differential.test.ts` pins it against the schema.
+ */
+export const shortcutOverridesSchema = {
+  parse(raw: unknown): ShortcutOverrides {
+    const value = parseShortcutOverridesValue(raw)
+    if (!value) throw new Error('invalid shortcut overrides')
+    return value
+  },
+  safeParse(raw: unknown) {
+    const value = parseShortcutOverridesValue(raw)
+    return value
+      ? { success: true as const, data: value }
+      : {
+          success: false as const,
+          error: { issues: [{ path: [] as string[], message: 'invalid shortcut overrides' }] },
+        }
+  },
+}
 
 const MODIFIER_ORDER = ['ctrl', 'alt', 'shift'] as const
 /** Keys the grammar accepts as the final press (letters, digits, symbols). */
