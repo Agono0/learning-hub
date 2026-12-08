@@ -10,19 +10,13 @@
  * and the install's own content is `local`, so a deck that predates workspaces (null) is admitted
  * as install-level rather than refused.
  *
- * The reason on each baseline row is one of:
- *
- * - `checked inline`: the handler reads the row and compares its workspace without the helper.
- * - `documented install-level`: the id is the community layer's own string id, or the copy is
- *   install-level by a comment that names #2421.
- * - `read only`: the id selects rows for a count or a plan and nothing is written through it.
- * - `gated`: the id is used behind a read that is already scoped and refuses.
- * - `open`: a real hole, counted here so the number is honest and cannot grow.
- * - `unverified`: not read yet, and it says so rather than guessing.
+ * The rows and their reasons are in `deck-check-baseline.ts`, so the registry that records how many
+ * there are can import them.
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { DECK_CHECK_BASELINE } from './deck-check-baseline'
 
 const HANDLERS = join(process.cwd(), 'src/server/handlers')
 
@@ -30,27 +24,6 @@ const TAKES = /body\.\w*([Dd]eckId|[Cc]ardId)|body as \{[^}]*([Dd]eckId|[Cc]ardI
 const CHECKS =
   /requireDeckIn\w*Workspace|requireCardIn\w*Workspace|requireWorkspaceMember/
 const COMPARES = /workspaceId\s*!==|!==\s*\w+\.workspaceId/
-
-type Reason = 'checked inline' | 'documented install-level' | 'read only' | 'gated' | 'open' | 'unverified'
-
-const BASELINE: Record<string, Reason> = {
-  'ai/feynman/grade/route.ts': 'open',
-  'cards/bullet/route.ts': 'checked inline',
-  'cards/route.ts': 'checked inline',
-  'exam-attempts/[id]/oral/route.ts': 'gated',
-  'exam-attempts/disputes/route.ts': 'gated',
-  'exam-packs/route.ts': 'open',
-  'exam-prep/plan/route.ts': 'open',
-  'fsrs/optimize/route.ts': 'open',
-  'interference/route.ts': 'open',
-  'online/library/bundle/route.ts': 'documented install-level',
-  'reading/exposure/route.ts': 'checked inline',
-  'retention-planner/route.ts': 'open',
-  'social/community-items/route.ts': 'documented install-level',
-  'social/shared-decks/route.ts': 'documented install-level',
-  'workload/route.ts': 'open',
-  'world/verify/review/route.ts': 'gated',
-}
 
 function handlers(dir = HANDLERS, out: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
@@ -76,18 +49,18 @@ function offenders(): string[] {
 
 describe('a body deck or card id is checked, or it is on the list', () => {
   it('has no offender that is not on the list', () => {
-    const unknown = offenders().filter((file) => !(file in BASELINE))
+    const unknown = offenders().filter((file) => !(file in DECK_CHECK_BASELINE))
     expect(unknown).toEqual([])
   })
 
   it('keeps the list honest: every row still names a handler that skips the check', () => {
     const live = new Set(offenders())
-    const stale = Object.keys(BASELINE).filter((file) => !live.has(file))
+    const stale = Object.keys(DECK_CHECK_BASELINE).filter((file) => !live.has(file))
     expect(stale).toEqual([])
   })
 
   it('names every open hole, so the number cannot grow or hide', () => {
-    const open = Object.entries(BASELINE)
+    const open = Object.entries(DECK_CHECK_BASELINE)
       .filter(([, reason]) => reason === 'open')
       .map(([file]) => file)
       .sort()
