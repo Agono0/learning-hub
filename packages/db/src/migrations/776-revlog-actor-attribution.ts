@@ -1,9 +1,11 @@
 import type { Migration } from './runner'
 
 /**
- * 774, who graded a card (#6794). Number allocated in `docs/migrations/reserved.md`: main's highest
- * landed migration is 773 (`focus-session-note-workspace-scope`), and 775 is the per-learner card
- * state that this column is the first half of.
+ * 776, who graded a card (#6794). Number allocated in `docs/migrations/reserved.md`: this first went
+ * up as 774, which landed on main as the mastery key's (`774-mastery-key-workspace`, #7072) while
+ * this pull request was open. 775 is the curriculum lane's and 777 is the mastery-learner expand that
+ * will consume this column, so the per-learner card state row this one is the first half of takes the
+ * next free number above 777 when it is built. A gap at 775 is fine; a duplicate id is not.
  *
  * A member seat answers `403 not_owner` on every study route unless the route opts in
  * (`apps/web/src/lib/auth.ts:172`), and #6794 is the list of the 136 pages a member is offered whose
@@ -21,15 +23,15 @@ import type { Migration } from './runner'
  * guess, which is 766's rule for the two focus tables it gave an `actor_id`.
  *
  * This is attribution, not isolation. `cards` still holds `due`, `state` and `reps`, so a review by
- * any seat still moves the queue for every seat in the workspace. The per-learner card state row is
- * 775 and is what makes the queue per seat; until it lands this column answers "who reviewed" and
- * nothing more.
+ * any seat still moves the queue for every seat in the workspace. The per-learner card state row
+ * (next free number above 777) is what makes the queue per seat; until it lands this column answers
+ * "who reviewed" and nothing more.
  *
  * Additive and idempotent: `addColumn` and `createIndex` check before they act, so a fresh database
  * (which gets the columns from the schema) runs this as a no-op.
  */
 export const revlogActorAttributionMigration: Migration = {
-  id: 774,
+  id: 776,
   name: 'revlog-actor-attribution',
   up(ctx) {
     ctx.addColumn('revlog', 'actor_id', 'TEXT')
