@@ -192,7 +192,12 @@ export const captureMailMessages = table(
   ],
 )
 
-/** Mail held over a limit (migration 619). Kept apart from `quick_captures` so it is never counted as one. */
+/**
+ * Mail held over a limit (migration 619). Kept apart from `quick_captures` so it is never counted as one.
+ *
+ * A resolved row keeps the record and not the message: release and delete both clear `body` and
+ * `subject`, because after a release the content lives in the capture it made (#7958).
+ */
 export const captureMailHeld = table(
   'capture_mail_held',
   {

@@ -319,6 +319,15 @@ export const POST = withRoute(async (req: Request) => {
     const held = captureMailRepo.heldItem(body.id)
     if (held === null || held.deletedAt !== null)
       return Response.json({ ok: false, code: 'not_found' }, { status: 404 })
+    // A row that is already released answers with the capture its release made, and it answers
+    // before the body check: a release clears the stored body by design (#7958), so without this a
+    // second press on a message that was kept successfully would come back as a refusal. A row
+    // released before the body was cleared has no recorded capture, and the body check below is
+    // then the honest answer for it.
+    if (held.releasedAt !== null) {
+      const prior = captureMailRepo.captureIdForMessage(held.addressId, held.messageId)
+      if (prior !== null) return Response.json({ ok: true, captureId: prior })
+    }
     // An old row with no stored body cannot become a capture: refuse with a code and leave the
     // row in place rather than marking it resolved.
     if (held.body.trim() === '')
@@ -346,6 +355,9 @@ export const POST = withRoute(async (req: Request) => {
       outcome: 'captured',
       captureId: capture.id,
     })
+    // The receiver's `held` row already owns the primary key, so the insert above is a no-op for a
+    // message that was held; this is the write that records the capture on the row that exists.
+    captureMailRepo.setMessageCaptureId(held.addressId, held.messageId, capture.id)
     // An earlier press already marked the row: the capture above is the one that press made, so
     // the answer is the same either way.
     captureMailRepo.markHeldReleased(body.id, now)
