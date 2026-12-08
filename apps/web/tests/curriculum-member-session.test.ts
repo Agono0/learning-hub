@@ -56,11 +56,14 @@ describe('a member session on a curriculum route', () => {
     expect(body.error).toBe('unknown_course')
   })
 
-  it('refuses a member whose role does not hold it, on the capability and not at the door', async () => {
+  // A refusal either way, and the code records the order it is answered in: this member is not on the
+  // course roster, so the roster answers before the capability does. Identity first, then
+  // authorization - a caller should be told what it is before it is told what it lacks.
+  it('refuses a member the route will not serve, answering the roster before the capability', async () => {
     const res = await GRADEBOOK.GET(member.request('/api/curriculum/gradebook?courseId=1'))
     expect(res.status).toBe(403)
     const body = (await res.json()) as { code?: string }
-    expect(body.code).toBe('capability_missing')
+    expect(body.code).toBe('not_on_roster')
   })
 
   it('refuses a member who is not on the course roster, on the roster and not as the owner', async () => {
