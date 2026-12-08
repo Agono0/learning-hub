@@ -10,8 +10,6 @@ export const ar: Record<string, string> = {
   'capture.ext.popup.staleMany':
     '{count, plural, zero {لا مقتطفات محفوظة أقدم من {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}. أرسلها؟} one {مقتطف محفوظ واحد أقدم من {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} وينتظر. أرسله؟} two {مقتطفان محفوظان أقدم من {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} وينتظران. أرسلهما؟} few {# مقتطفات محفوظة أقدم من {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} وتنتظر. أرسلها؟} many {# مقتطفًا محفوظًا أقدم من {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} وينتظر. أرسله؟} other {# مقتطف محفوظ أقدم من {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} وينتظر. أرسله؟}}',
 
-  'capture.ext.popup.portRange': 'يجب أن يكون المنفذ رقمًا من {min} إلى {max}.',
-
   // The first run block, the Save page access ask and the capability table.
 
   // The options page.
@@ -91,6 +89,8 @@ export const ar: Record<string, string> = {
   'capture.ext.popup.frictionOff': 'الاحتكاك متوقف',
   'capture.ext.popup.notSaved': 'لم يُحفظ',
   'capture.ext.popup.notSavedFix': 'لم يُحفظ. صحّح الحقل المميّز وحاول مرة أخرى.',
+  // قاعدة المنفذ التي يصوغها المنبثق بنفسه: جملة إمكانية الوصول تسمّي منفذًا بديلًا، والمنبثق
+  // اختار واحدًا بالفعل حين يعرض الرسالة (popup.ts PAIRING_ERROR_KEYS).
   'capture.ext.popup.portRange': 'يجب أن يكون المنفذ رقمًا بين {min} و{max}.',
   'capture.ext.popup.portReplaced': 'المنفذ {typed} غير صالح لهذا الإصدار، لذا يُستخدم {used}.',
   'capture.ext.popup.staleOne':
