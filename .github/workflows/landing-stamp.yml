@@ -11,7 +11,7 @@ name: landing-stamp
 # door that pushed it and is not ours to restamp; the constant moves forward only to a commit that
 # carries the four trailers, never ahead of one.
 #
-# The first cutover was 9b6ae40fc at 13:22 EET on 2026-12-08. Between it and this one, 75 landings reached
+# The first cutover was 9b6ae40fc at 13:22 EET on 2026-12-08. Between it and this one, 77 landings reached
 # main and 25 of them carry no `Landed-*` line at all, 8 of those with a `Co-authored-by` at the start
 # of a line: the door was not used for them. Each is a squash whose message the API composed - GitHub
 # writes the title, the `(#<n>)` and a co-author naming the branch's commit identity when no
@@ -43,7 +43,7 @@ env:
   # reached the door that pushed it and is not ours to restamp; the constant moves forward only to a
   # commit that carries the four trailers, never ahead of one. The line's value is that a reader can
   # name the moment the rule began and check the commit that named it.
-  CUTOVER_SHA: 1c9bd3e2185e93c579e7c9d1b8923c8b623784e9
+  CUTOVER_SHA: 8da8d90a0d59548e43e3c6aa6c11f4cf32b2f49e
 
 jobs:
   stamp:

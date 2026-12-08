@@ -195,7 +195,7 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     today. The procedure is the enforcement, and it is three steps, done every time:
     1. **Send an explicit `commit_message` on every merge.** Never let GitHub compose it. When no message
        is given it writes the title, the `(#<n>)` and a `Co-authored-by` naming the branch's commit
-       author, which is how 25 of the 75 landings in the first window came to be missing the trailer
+       author, which is how 25 of the 77 landings in the first window came to be missing the trailer
        set and carrying an extra trailer at the same time.
     2. **Author branch commits as `100796146+Agono0@users.noreply.github.com`**, the account-linked address
        `scripts/land.mjs:112` uses. An unlinked bot identity is the second author GitHub credits:
@@ -207,7 +207,7 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
        `Reviewed-by`, `Change-Id`, and no `Closes #<the pull request itself>`.
     Do not audit these by author: every lane commits under that same address, so `git log --author=`
     selects the whole repository. Count by merge path, meaning the absence of the trailers. 25 of the
-    75 landings in the first window were like that, naming 5 different commit identities between
+    77 landings in the first window were like that, naming 5 different commit identities between
     them, so this is not one person's habit.
 
 ### A grep hit is a mention, not a fact
