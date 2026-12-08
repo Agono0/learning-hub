@@ -27,7 +27,7 @@ import {
 import { requirePrincipal } from '@/lib/auth'
 import { readJson, withRoute } from '@/lib/api'
 import { writeScope } from '@/server/write-scope'
-import { examInWorkspace, examScope } from '../_shared'
+import { examInWorkspace, examScope, planSeat } from '../_shared'
 
 export const access = {
   public: false,
@@ -79,7 +79,9 @@ export const GET = withRoute(async (req: Request) => {
   if (!Number.isInteger(examId) || examId <= 0) return fail(400, { error: 'examId is required' })
   // A plan is read only for an exam in the caller's workspace (#2421).
   if (!examInWorkspace(examId, principal)) return fail(404, { error: 'exam not found' })
-  const saved = getSavedExamPlan(examId, { scope: examScope(principal) })
+  // The plan is the caller's own (#8213): the seat comes from the principal, so a member reads
+  // their own saved plan and never the install's.
+  const saved = getSavedExamPlan(examId, { scope: examScope(principal), seat: planSeat(principal) })
   if (!saved) return Response.json({ ok: true, saved: null, marks: null })
   return Response.json({ ok: true, saved, marks: marksFor(examId, saved, principal) })
 })
@@ -125,12 +127,16 @@ export const POST = withRoute(async (req: Request) => {
     from: run.value.plan.from,
     assumptions: run.value.plan.assumptions,
   }
-  const saved = saveExamPlan({
-    examId: body.examId,
-    computedAt: new Date().toISOString(),
-    assumptions,
-    acceptedAt: getPlanAcceptance(body.examId, { scope: examScope(principal) })?.acceptedAt ?? null,
-  })
+  const saved = saveExamPlan(
+    {
+      examId: body.examId,
+      computedAt: new Date().toISOString(),
+      assumptions,
+      acceptedAt: getPlanAcceptance(body.examId, { scope: examScope(principal) })?.acceptedAt ?? null,
+    },
+    // Saved into the caller's own seat (#8213), so computing a plan cannot replace another member's.
+    { ...planSeat(principal), workspaceId: writeScope(principal).workspaceId },
+  )
   return Response.json({ ok: true, saved, marks: marksFor(body.examId, saved, principal) })
 })
 
@@ -140,7 +146,9 @@ export const DELETE = withRoute(async (req: Request) => {
   if (!Number.isInteger(examId) || examId <= 0) return fail(400, { error: 'examId is required' })
   // Discarding removes blocks and an acceptance, so the exam has to be the caller's (#2421).
   if (!examInWorkspace(examId, principal)) return fail(404, { error: 'exam not found' })
-  const result = discardSavedPlan(examId)
+  // Discards the caller's own saved plan (#8213); the acceptance and blocks it also removes are
+  // still keyed on the exam alone until #8212 and #8209 give those tables a seat.
+  const result = discardSavedPlan(examId, { seat: planSeat(principal) })
   if (!result.discarded) return fail(404, { error: 'no saved plan for this exam' })
   return Response.json({ ok: true, ...result })
 })

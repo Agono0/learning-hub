@@ -14,7 +14,7 @@ import { saveExamPlan } from '@learning-hub/db/repos/saved-exam-plans'
 import { requirePrincipal } from '@/lib/auth'
 import { readJson, withRoute } from '@/lib/api'
 import { writeScope } from '@/server/write-scope'
-import { examInWorkspace } from '../../_shared'
+import { examInWorkspace, planSeat } from '../../_shared'
 
 export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
@@ -70,20 +70,25 @@ export const POST = withRoute(async (req: Request) => {
       summary: run.value.plan.summary,
     },
   })
-  const saved = saveExamPlan({
-    examId: body.examId,
-    computedAt: createdAt,
-    assumptions: {
-      inputs,
-      perDay: inputs.perDay,
-      plannedReviews: run.value.plan.summary.plannedReviews,
-      studyDays: run.value.plan.summary.studyDays,
-      restDays: run.value.plan.summary.restDays,
-      exam: run.value.plan.exam,
-      from: run.value.plan.from,
-      assumptions: run.value.plan.assumptions,
+  const saved = saveExamPlan(
+    {
+      examId: body.examId,
+      computedAt: createdAt,
+      assumptions: {
+        inputs,
+        perDay: inputs.perDay,
+        plannedReviews: run.value.plan.summary.plannedReviews,
+        studyDays: run.value.plan.summary.studyDays,
+        restDays: run.value.plan.summary.restDays,
+        exam: run.value.plan.exam,
+        from: run.value.plan.from,
+        assumptions: run.value.plan.assumptions,
+      },
     },
-  })
+    // Replaced in the caller's own seat (#8213): on a shared exam date this used to replace the plan
+    // whichever member computed it last, acceptance included.
+    { ...planSeat(principal), workspaceId: writeScope(principal).workspaceId },
+  )
   return Response.json({
     ok: true,
     version: { id: version.id, createdAt: version.createdAt, inputsHash: version.inputsHash },

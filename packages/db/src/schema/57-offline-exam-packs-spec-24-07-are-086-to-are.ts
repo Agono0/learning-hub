@@ -378,8 +378,8 @@ export type ExamPlanAcceptRow = typeof examPlanAccepts.$inferSelect
 
 /**
  * Saved exam plans (migration 352, spec 19.24 PLN-325): the plan a learner comes back to, with the
- * date it was computed and the assumptions it used. One row per exam, replaced on recompute, so a
- * saved plan is never duplicated. Acceptance lives in `exam_plan_accepts`; the blocks live in
+ * date it was computed and the assumptions it used. One row per exam per seat (805), replaced on
+ * recompute, so a saved plan is never duplicated and one member's regenerate cannot replace another's. Acceptance lives in `exam_plan_accepts`; the blocks live in
  * `planned_blocks` with `source = 'exam-prep'`.
  */
 export const savedExamPlans = table(
@@ -394,8 +394,20 @@ export const savedExamPlans = table(
     assumptionsJson: text('assumptions_json').notNull(),
     /** Set when this saved plan's blocks were accepted (PLN-321). */
     acceptedAt: text('accepted_at'),
+    /**
+     * The seat whose computed answer this is (#8213). NULL is the install's own seat, not a missing
+     * value: it is the row every install already has and the only row a one-seat install writes.
+     */
+    learnerId: text('learner_id'),
   },
-  (t) => [uniqueIndex('saved_exam_plans_exam_uq').on(t.examId)],
+  (t) => [
+    // Two shapes, two indexes: SQLite treats every NULL as distinct, so an index over the pair would
+    // stop constraining the install's own rows - the split 780, 782, 783, 787 and 804 use.
+    uniqueIndex('saved_exam_plans_exam_uq').on(t.examId).where(sql`"learner_id" IS NULL`),
+    uniqueIndex('saved_exam_plans_learner_uq')
+      .on(t.examId, t.learnerId)
+      .where(sql`"learner_id" IS NOT NULL`),
+  ],
 )
 export type SavedExamPlanRow = typeof savedExamPlans.$inferSelect
 
