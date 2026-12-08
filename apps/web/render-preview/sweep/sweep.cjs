@@ -1438,13 +1438,13 @@ function printPlan() {
   const gaps = []
   // `routes` counts everything a claim's selectors match, `mount` only what the harness can render.
   // The difference is the part of a claim no shot can ever answer, so it is a column, not a note.
-  console.log('claim  routes  mount  server  states  shots  command')
+  console.log('claim  routes  mount  server  states  frames  command')
   for (const c of claims) {
     const matched = all.filter((p) => c.routes.some((sel) => matchesRoute(relPage(p), sel)))
     const servers = matched.filter((p) => !isClientPage(p))
     const ids = c.states.filter((s) => s !== 'default')
     const loaded = ids.map(loadState)
-    let shots = 0
+    let frames = 0
     let blind = 0
     for (const s of c.states) {
       const state = s === 'default' ? null : loaded.find((x) => x.id === s)
@@ -1452,14 +1452,14 @@ function printPlan() {
         ? matched.filter((p) => state.routes.some((sel) => matchesRoute(relPage(p), sel)))
         : matched
       const shootable = on.filter(isClientPage)
-      shots += shootable.length * variantsOf(state).length
+      frames += shootable.length * variantsOf(state).length
       blind += (on.length - shootable.length) * variantsOf(state).length
     }
-    total += shots
+    total += frames
     unanswerable += blind
     if (servers.length) gaps.push({ id: c.id, servers, matched: matched.length })
     console.log(
-      `${c.id}  ${matched.length}  ${matched.length - servers.length}  ${servers.length}  ${c.states.length}  ${shots}  ${commandFor(c.id)}`,
+      `${c.id}  ${matched.length}  ${matched.length - servers.length}  ${servers.length}  ${c.states.length}  ${frames}  ${commandFor(c.id)}`,
     )
     for (const name of ids) {
       const s = loadState(name)
@@ -1471,11 +1471,11 @@ function printPlan() {
   console.log(
     `\n${all.length} pages in the tree, ${mountable} of them a client component the harness can mount, ` +
       `${all.length - mountable} server components it cannot (recorded as server-component, never dropped). ` +
-      `${total} shots planned across ${claims.length} claims.`,
+      `${total} frames planned across ${claims.length} claims.`,
   )
   if (gaps.length) {
     console.log(
-      `\n${gaps.length} claims cover routes this harness can never shoot: ${unanswerable} shots no run will take. ` +
+      `\n${gaps.length} claims cover routes this harness can never shoot: ${unanswerable} frames no run will take. ` +
         'A server component has no client root to mount, so its route is evidence only from a real server.',
     )
     for (const g of gaps) {
@@ -1488,6 +1488,11 @@ function printPlan() {
 
 /**
  * `--manifest[=<file>]`: the settled coverage requirement, one row per route, as JSON.
+ *
+ * The count on each row is `frames`, not `shots`, and the distinction is load bearing: a frame is
+ * planned here from the tree (states times variants), and a shot is what a run actually captured -
+ * the live path below keeps those as an array on the same row. Calling the plan a shot count is how
+ * a merged PR body came to claim 4,251 photographs existed when nothing had been run (#7557).
  *
  * A lab that photographs the built app needs to know which routes must be covered and which states
  * each one owes, not which pictures happen to exist. This is generated from the tree and the claim
@@ -1573,7 +1578,7 @@ function writeManifest(file) {
     }
     if (reaches(page, ANIMATES)) add('reduced-motion', 'tier:animates', true)
     const states = ['default', ...[...why.keys()].sort()]
-    const shots =
+    const frames =
       variantsOf(null).length + states.filter((s) => s !== 'default').reduce((n, s) => n + variantsOf(loadState(s)).length, 0)
     return {
       route: urlOf(page),
@@ -1583,7 +1588,7 @@ function writeManifest(file) {
       states,
       why: Object.fromEntries([...why.entries()].sort()),
       batch: Object.fromEntries(states.map((name) => [name, batchOf(name, isClientPage(page))])),
-      shots,
+      frames,
     }
   })
   const batches = [1, 2, 3, 4, 5, 6].map((n) => ({
@@ -1603,7 +1608,7 @@ function writeManifest(file) {
     mountable: rows.filter((r) => r.mountable).length,
     serverComponents: rows.filter((r) => !r.mountable).map((r) => r.route),
     states: [...new Set(rows.flatMap((r) => r.states))].sort(),
-    shots: rows.reduce((n, r) => n + r.shots, 0),
+    frames: rows.reduce((n, r) => n + r.frames, 0),
     batches,
     entries: rows,
   }
@@ -1613,14 +1618,14 @@ function writeManifest(file) {
   const serversJson = out.serverComponents.map((r) => '    ' + JSON.stringify(r)).join(',\n')
   fs.writeFileSync(
     file,
-    `{\n  "routes": ${out.routes},\n  "mountable": ${out.mountable},\n  "shots": ${out.shots},\n` +
+    `{\n  "routes": ${out.routes},\n  "mountable": ${out.mountable},\n  "frames": ${out.frames},\n` +
       `  "states": ${JSON.stringify(out.states)},\n  "batches": ${JSON.stringify(out.batches)},\n` +
       `  "serverComponents": [\n${serversJson}\n  ],\n` +
       `  "entries": [\n${rowsJson}\n  ]\n}\n`,
   )
   console.log(
     `manifest ${out.routes} routes, ${out.mountable} mountable here, ${out.serverComponents.length} server components, ` +
-      `${out.shots} shots required -> ${file}`,
+      `${out.frames} frames planned -> ${file}`,
   )
 }
 
