@@ -126,6 +126,12 @@ const AR: Record<SkillGraphCopyKey, string> = {
   'refused.edge-not-found': 'هذا الرابط لم يعد موجودًا.',
 }
 
+/** Both locales, in the shape `scripts/check-arabic-quality.mjs` reads a copy module in. */
+export const SKILL_GRAPH_COPY: Record<SkillGraphLocale, Record<SkillGraphCopyKey, string>> = {
+  en: EN,
+  ar: AR,
+}
+
 /** The arrow for a prerequisite link: it has to point from the needed skill to the one it unlocks. */
 export function linkArrow(locale: SkillGraphLocale): string {
   return locale === 'ar' ? '\u2190' : '\u2192'

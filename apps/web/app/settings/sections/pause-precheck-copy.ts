@@ -1,7 +1,7 @@
 /** Words for the pause pre-check (CAL-005), English and Arabic. Own file, not the shared catalog. */
 export type PauseRejectionKey = 'invalid-day' | 'end-before-start' | 'overlaps-existing'
 
-const COPY: Record<'en' | 'ar', Record<PauseRejectionKey, string>> = {
+export const PAUSE_PRECHECK_COPY: Record<'en' | 'ar', Record<PauseRejectionKey, string>> = {
   en: {
     'invalid-day': 'Pick real calendar days for the start and the end.',
     'end-before-start': 'The last day cannot come before the first day.',
@@ -15,5 +15,5 @@ const COPY: Record<'en' | 'ar', Record<PauseRejectionKey, string>> = {
 }
 
 export function pauseRejectionText(key: PauseRejectionKey, locale: string): string {
-  return COPY[locale === 'ar' ? 'ar' : 'en'][key]
+  return PAUSE_PRECHECK_COPY[locale === 'ar' ? 'ar' : 'en'][key]
 }
