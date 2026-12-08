@@ -51,7 +51,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireCardInNamedWorkspace } from '@/server/deck-scope'
 import { sourcesWorkspace } from '../_workspace'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.delete', 'content.edit', 'content.read'],

@@ -9,7 +9,7 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['webhooks.read', 'webhooks.write'],

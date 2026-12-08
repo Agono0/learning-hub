@@ -17,7 +17,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

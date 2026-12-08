@@ -15,7 +15,7 @@ import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { artifactPath, readJsonArtifact } from '@/server/artifact-file'
 import { spaceView } from './space-view'
 
-const access = { public: false, scope: 'actor', capability: 'settings.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'settings.read' } as const
 
 export const ARTIFACT_PATH = artifactPath(
   '..',

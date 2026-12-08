@@ -43,7 +43,7 @@ import { workspaceNameOf } from '@/server/admin-console'
 import { appDataDir, nodeFs, nodePath } from '../../../backup-shared'
 import { pageAction, requireWorkspaceOwner } from '../../pages/route'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['backup.read', 'backup.restore'],

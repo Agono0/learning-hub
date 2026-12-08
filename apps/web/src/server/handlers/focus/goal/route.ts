@@ -31,7 +31,7 @@ import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const querySchema = z.object({
   dailyMinutes: z.coerce.number().int().min(0).max(FOCUS_GOAL_MINUTES_RANGE.max).optional(),

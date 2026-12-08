@@ -14,7 +14,7 @@ import * as trustedPeersRepo from '@learning-hub/db/repos/trusted-peers'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireOwnerPrincipal } from '../access'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.delete', 'content.edit', 'content.read'],

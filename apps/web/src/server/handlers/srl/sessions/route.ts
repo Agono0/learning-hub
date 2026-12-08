@@ -27,7 +27,7 @@ import * as srlSessionsRepo from '@learning-hub/db/repos/srl-sessions'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

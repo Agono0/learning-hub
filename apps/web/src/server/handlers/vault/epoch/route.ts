@@ -45,7 +45,7 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import type { Principal } from '@learning-hub/core/auth/principal'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['vault.read', 'vault.write'],

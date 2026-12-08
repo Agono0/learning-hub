@@ -18,7 +18,7 @@ import { mayMatchWithMinor, TUTOR_CHECKS } from '@learning-hub/core/safeguarding
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 
-const access = { public: false, scope: 'actor', capability: 'channel.moderate' } as const
+export const access = { public: false, scope: 'actor', capability: 'channel.moderate' } as const
 
 const alias = z.string().trim().min(1).max(60)
 

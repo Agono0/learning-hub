@@ -27,7 +27,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope, requirePageAccess } from '../../pages/route'
 import { scopedPage } from '../../pages/_collab'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.edit', 'content.read'],

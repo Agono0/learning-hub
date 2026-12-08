@@ -13,7 +13,7 @@ import { isSkippableAgendaKind } from '@learning-hub/core/agenda'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.delete', 'content.edit'],

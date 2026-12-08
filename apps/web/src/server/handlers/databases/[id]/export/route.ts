@@ -4,7 +4,7 @@ import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../route'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.export', 'row.read'],

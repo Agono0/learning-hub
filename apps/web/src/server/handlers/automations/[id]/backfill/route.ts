@@ -23,7 +23,7 @@ import type { Principal } from '@learning-hub/core/auth/index'
 import { requireRuleWorkspace } from '../../rule-guard'
 import { l7Guard } from '../../../l7-errors'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['automation.read', 'automation.write'],

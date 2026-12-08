@@ -32,7 +32,7 @@ import { ApiError, readBoundedBodyText, withRoute } from '@/lib/api'
 import { clientAddress } from '@/server/public-limits'
 import { getPinnedSender } from '@/server/pinned-sender'
 
-const access = { public: true, scope: 'possession' } as const
+export const access = { public: true, scope: 'possession' } as const
 
 /** The delivery sender uses the registered address-pinned transport and fails closed when absent. */
 export const inboundWebhookSender: Sender = async (req) => {

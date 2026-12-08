@@ -17,7 +17,7 @@ import { personalBests } from '@learning-hub/core/arena/share'
 import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const querySchema = z.object({
   days: z.coerce.number().int().min(7).max(180).default(84),

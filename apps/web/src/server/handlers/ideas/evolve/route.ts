@@ -11,7 +11,7 @@ import { getActiveAIClientFromDb } from '@/lib/ai'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 const hybridSchema = z.object({ title: z.string().min(1), content: z.string().min(1) })
 

@@ -22,7 +22,7 @@ import {
   type TemplateIdContext,
 } from '../_shared'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.delete', 'content.edit', 'content.read'],

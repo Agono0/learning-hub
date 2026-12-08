@@ -46,7 +46,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { discussionViewer, inCourse } from '@/server/curriculum-discussion'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.comment', 'content.read'],

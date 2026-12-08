@@ -24,7 +24,7 @@ import { type WeeklyPlan } from '@learning-hub/core/study-plan'
 import { readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.delete', 'content.edit', 'content.read'],

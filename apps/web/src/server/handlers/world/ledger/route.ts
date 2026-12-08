@@ -25,7 +25,7 @@ import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { worldUserId } from '@/server/handlers/world/owner'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 // getCoinTransactions caps its limit at the repository's MAX_ROW_LIMIT (10 000).
 const EXPORT_LIMIT = 10_000

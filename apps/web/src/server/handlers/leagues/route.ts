@@ -43,7 +43,7 @@ import { DIVISION_ORDER } from '@learning-hub/core/leagues/engine'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.edit', 'content.read'],

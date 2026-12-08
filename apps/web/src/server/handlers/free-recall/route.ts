@@ -15,7 +15,7 @@ import {
   suggestedDelayMinutes,
 } from '@learning-hub/core/free-recall'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

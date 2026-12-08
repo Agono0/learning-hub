@@ -14,7 +14,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireCardInWorkspace } from '@/server/deck-scope'
 
-const access = { public: false, scope: 'workspace-member', capability: 'study.state' } as const
+export const access = { public: false, scope: 'workspace-member', capability: 'study.state' } as const
 
 /** ISO-8601 timestamp as produced by Date.toISOString() (any parseable ISO is accepted). */
 const isoTimestamp = z

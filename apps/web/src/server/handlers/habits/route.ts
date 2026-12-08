@@ -5,7 +5,7 @@ import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['habits.read', 'habits.write'],

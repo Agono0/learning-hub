@@ -23,7 +23,7 @@ import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { requireOwnerPrincipal } from '../access'
 import { storePairKey } from '@/server/nearby/pair-keys'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

@@ -26,7 +26,7 @@ import {
   promptStyleSchema,
 } from '@learning-hub/core/elaborative-interrogation'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

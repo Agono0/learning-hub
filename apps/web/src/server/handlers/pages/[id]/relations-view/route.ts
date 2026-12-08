@@ -14,7 +14,7 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   requirePrincipal(req, { allowMember: true })

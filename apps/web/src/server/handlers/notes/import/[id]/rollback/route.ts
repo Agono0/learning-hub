@@ -9,7 +9,7 @@ import { rollbackImportJobInScope } from '@learning-hub/db/repos/notes-import'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.delete' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.delete' } as const
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const principal = requirePrincipal(req, { capability: 'content.delete' })

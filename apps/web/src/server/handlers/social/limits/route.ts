@@ -8,7 +8,7 @@ import { countersFor, liftLimit } from '@learning-hub/db/repos/social-limits'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 
-const access = { public: false, scope: 'actor' } as const
+export const access = { public: false, scope: 'actor' } as const
 
 const alias = z.string().trim().min(1).max(60)
 

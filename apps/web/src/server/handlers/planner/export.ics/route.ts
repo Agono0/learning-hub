@@ -31,7 +31,7 @@ import { examDates } from '@learning-hub/db/schema/04-curriculum'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'a day key (YYYY-MM-DD)')
 const querySchema = z.object({

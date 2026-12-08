@@ -29,7 +29,7 @@ import { MAX_ANSWER_LENGTH } from '@learning-hub/core/planner/close-out'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

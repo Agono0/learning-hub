@@ -16,7 +16,7 @@ import { remoteFetch } from '@/server/net'
 import { identityChallenge, identitySigningPayload } from '@learning-hub/core/identity-crypto'
 import { generateIdentityKeyPair, signIdentityPayload } from '@learning-hub/core/identity-crypto'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

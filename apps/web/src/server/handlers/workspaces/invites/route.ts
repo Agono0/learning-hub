@@ -18,7 +18,7 @@ import { assertMemberClaim, requireKeyHolds, requirePrincipal } from '@/lib/auth
 import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 import { seatLimit } from '@/server/admin-console'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['members.invite', 'members.read'],

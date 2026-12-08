@@ -12,7 +12,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { restoreKeepingAuth } from '../keep-auth'
 import { SafetyRefusal, listSafety, readSafety, takeSafety } from '../safety-store'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['backup.read', 'backup.restore'],

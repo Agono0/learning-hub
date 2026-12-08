@@ -17,7 +17,7 @@ import {
 } from '@learning-hub/db/repos/onboarding-tips'
 import { isKnownTip, tipSummary } from '@learning-hub/core/onboarding-tips/tips'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

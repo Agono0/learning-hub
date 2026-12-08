@@ -21,7 +21,7 @@ import { withRoute } from '@/lib/api'
 import { publicIdParam } from '../../../forms/guard'
 import { plainQuestionsOf, publicPhaseOf } from './questions'
 
-const access = { public: true, scope: 'possession' } as const
+export const access = { public: true, scope: 'possession' } as const
 
 /** The plain pages are documents, not data, and they are never cached. */
 const pageHeaders = {

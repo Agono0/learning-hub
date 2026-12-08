@@ -17,7 +17,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { sourceFor } from '../../../../reading/guard'
 import { noteLayerChange, seedNativeLayers } from '@/server/page-text-layers'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['reading.read', 'reading.write'],

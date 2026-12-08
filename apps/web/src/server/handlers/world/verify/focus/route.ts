@@ -39,7 +39,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { worldUserId } from '@/server/handlers/world/owner'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 const verifyFocusSchema = z.object({
   /** The only input: which recorded block to pay for. Its numbers are read from the row, not the body. */

@@ -9,7 +9,7 @@ import { withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capabilities: ['exam.read', 'exam.sit'] } as const
+export const access = { public: false, scope: 'actor', capabilities: ['exam.read', 'exam.sit'] } as const
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const { actorId } = requirePrincipal(req, { capability: 'exam.read' })

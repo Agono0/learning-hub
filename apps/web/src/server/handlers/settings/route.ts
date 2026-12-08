@@ -26,7 +26,7 @@ import {
   type ActorPreferenceKey,
 } from '@learning-hub/db/repos/actor-preferences'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['settings.read', 'settings.write'],

@@ -11,7 +11,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 /** GET /api/scenes — installed scenes (not deleted), oldest first. */
 export const GET = withRoute(async (req: Request) => {

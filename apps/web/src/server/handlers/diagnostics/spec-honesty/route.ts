@@ -19,7 +19,7 @@ import { withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { artifactPath, readJsonArtifact } from '@/server/artifact-file'
 
-const access = { public: false, scope: 'actor', capability: 'settings.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'settings.read' } as const
 
 /**
  * Written by packages/core/tests/spec-honesty-ratchet.test.ts with UPDATE_SPEC_HONESTY=1, until that

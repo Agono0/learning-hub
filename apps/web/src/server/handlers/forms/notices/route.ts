@@ -10,7 +10,7 @@ import { listNewResponsesSince } from '@learning-hub/db/repos/forms'
 import { readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal, requireSeat } from '@/lib/auth'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
 
 const querySchema = z.object({
   since: z.string().datetime(),

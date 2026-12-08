@@ -20,7 +20,7 @@ import { planSyncWrites, writesSince, SYNC_WRITE_LIMIT } from '@learning-hub/cor
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['settings.read', 'settings.write'],

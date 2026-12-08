@@ -23,7 +23,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import type { Principal } from '@learning-hub/core/auth/index'
 
-const access = { public: false, scope: 'actor', capability: 'marketplace.moderate' } as const
+export const access = { public: false, scope: 'actor', capability: 'marketplace.moderate' } as const
 
 export const OWNER_REQUIRED_CODE = 'owner_required'
 

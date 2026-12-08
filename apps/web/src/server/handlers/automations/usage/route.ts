@@ -27,7 +27,7 @@ import * as automationsRepo from '@learning-hub/db/repos/automations'
 import { readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal, requireSeat } from '@/lib/auth'
 
-const access = { public: false, scope: 'workspace-member', capability: 'automation.read' } as const
+export const access = { public: false, scope: 'workspace-member', capability: 'automation.read' } as const
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 

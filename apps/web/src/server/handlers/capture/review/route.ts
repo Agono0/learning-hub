@@ -9,7 +9,7 @@ import { buildReviewPrompt, REVIEW_LIST_MAX } from '@learning-hub/core/capture/w
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'capture.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'capture.read' } as const
 
 // Reading the review list is part of the rules workflow (spec 17.25 asks the same principal to act on
 // what rules surfaced), so it takes the rules grant. No capture.review capability exists; see the note

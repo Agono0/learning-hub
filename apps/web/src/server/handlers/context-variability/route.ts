@@ -23,7 +23,7 @@ import {
   startContextSession,
 } from '@learning-hub/db/repos/context-variability'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

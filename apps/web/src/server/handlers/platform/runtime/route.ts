@@ -25,7 +25,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { createAppTranslator, numeralsPreference } from '@/lib/app-translator'
 
-const access = { public: false, scope: 'actor', capability: 'settings.workspace' } as const
+export const access = { public: false, scope: 'actor', capability: 'settings.workspace' } as const
 
 const noStore = { 'cache-control': 'no-store' }
 

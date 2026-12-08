@@ -9,7 +9,7 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 import { l7Guard } from '../l7-errors'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['webhooks.read', 'webhooks.write'],

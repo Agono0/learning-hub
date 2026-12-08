@@ -7,7 +7,7 @@ import { listExportAudit } from '@learning-hub/db/repos/database-import-runs'
 import { withRoute } from '@/lib/api'
 import { databaseAction, databaseScope, type DatabaseContext } from '../../route'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['audit.read', 'row.read'],

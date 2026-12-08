@@ -29,7 +29,7 @@ import {
 import { withRoute } from '@/lib/api'
 import { notFound, publicIdParam } from '../../forms/guard'
 
-const access = { public: true, scope: 'possession' } as const
+export const access = { public: true, scope: 'possession' } as const
 
 const publicHeaders = {
   'referrer-policy': 'no-referrer',

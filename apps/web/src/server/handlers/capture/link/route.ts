@@ -32,7 +32,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { BoundedFetchError, boundedFetchText } from '@/server/bounded-fetch'
 
-const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
+export const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
 
 const schema = z.object({
   url: z

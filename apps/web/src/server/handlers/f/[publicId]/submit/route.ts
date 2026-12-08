@@ -57,7 +57,7 @@ import {
   rateTracker,
 } from '../../../forms/guard'
 
-const access = { public: true, scope: 'possession' } as const
+export const access = { public: true, scope: 'possession' } as const
 
 const bodySchema = z.object({
   answers: z.record(z.string(), z.unknown()),

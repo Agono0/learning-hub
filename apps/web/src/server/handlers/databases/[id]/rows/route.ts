@@ -4,7 +4,7 @@ import { createStoredRowFromTemplate } from '@learning-hub/db/repos/database-tem
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { databaseAction, databaseScope, entityId, cell, type DatabaseContext } from '../../route'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['row.read', 'row.write'],

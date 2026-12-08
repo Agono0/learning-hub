@@ -12,7 +12,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { decodeBase64 } from '../../notes/import/base64'
 import { pageAction, pageScope } from '../../pages/route'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.edit', 'content.read'],

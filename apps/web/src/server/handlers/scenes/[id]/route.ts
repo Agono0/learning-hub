@@ -13,7 +13,7 @@ import { sceneWorkspaceId, setSceneHidden } from '@learning-hub/db/repos/scenes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 type Params = { params: Promise<{ id: string }> }
 

@@ -20,7 +20,7 @@ import { DELETION_INVENTORY } from '@learning-hub/db/deletion-inventory'
 import { withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 function download(body: string, filename: string): Response {
   return new Response(body, {

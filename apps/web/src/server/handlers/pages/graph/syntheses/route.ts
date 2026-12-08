@@ -30,7 +30,7 @@ import { linkTypeMap, typeOfStep } from '../../_link-types'
  * `pageScope` resolves and every read below is scoped to. No anonymous path, no public list entry.
  * Both verbs need the member to write a page, so they are declared the same way.
  */
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.edit', 'content.read'],

@@ -15,7 +15,7 @@ import { findDuplicates } from '@learning-hub/db/repos/duplicates'
 import { withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
-const access = { public: false, scope: 'actor', capability: 'settings.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'settings.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
   requireSessionOnly(req, {

@@ -15,7 +15,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { readInviteMail } from '@/server/invite-mail'
 import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['members.invite', 'members.read'],

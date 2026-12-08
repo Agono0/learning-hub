@@ -10,7 +10,7 @@ import { getUploadBlob } from '@learning-hub/db/repos/forms'
 import { withRoute } from '@/lib/api'
 import { notFound, segmentAfter } from '../../guard'
 
-const access = { public: true, scope: 'possession' } as const
+export const access = { public: true, scope: 'possession' } as const
 
 export const GET = withRoute(async (req: Request) => {
   const hash = segmentAfter(req, 'uploads')

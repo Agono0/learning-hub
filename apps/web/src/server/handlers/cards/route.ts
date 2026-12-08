@@ -18,7 +18,7 @@ import { sortCardsByText } from '@learning-hub/core/cards/collation'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.create', 'content.delete', 'content.edit', 'content.read'],

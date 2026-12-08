@@ -11,7 +11,7 @@ import {
   type DatabaseContext,
 } from '../../route'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['row.read', 'row.write'],

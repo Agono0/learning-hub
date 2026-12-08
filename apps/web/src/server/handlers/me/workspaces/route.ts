@@ -23,7 +23,7 @@ import { listAuditableWorkspaces } from '@learning-hub/db/repos/workspace-audit-
 import { ApiError, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
   // A member holds a session and these are their own settings, so the seat is the check here.

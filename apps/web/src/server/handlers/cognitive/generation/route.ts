@@ -11,7 +11,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { INVALID_BODY_MESSAGE } from '@learning-hub/core/platform-server/http'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.read', 'study.state'],

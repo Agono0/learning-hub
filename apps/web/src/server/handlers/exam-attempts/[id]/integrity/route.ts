@@ -37,7 +37,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { examWorkspace, type IdContext } from '../../../exam-profiles/_shared'
 
-const access = { public: false, scope: 'actor', capabilities: ['exam.read', 'exam.sit'] } as const
+export const access = { public: false, scope: 'actor', capabilities: ['exam.read', 'exam.sit'] } as const
 
 const bodySchema = z.object({
   consent: z

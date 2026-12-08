@@ -11,7 +11,7 @@ import { withRoute, readJson } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, notFound, siteIdParam } from '../../guard'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.edit', 'content.read'],

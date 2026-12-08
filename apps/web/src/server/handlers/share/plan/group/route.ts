@@ -10,7 +10,7 @@ import { jsonError, withRoute } from '@/lib/api'
 import { requireKeyHolds, requireOwnerHandle, requirePrincipal } from '@/lib/auth'
 import { groupPlanShares } from '@learning-hub/db/repos/plan-shares'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)

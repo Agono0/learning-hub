@@ -21,7 +21,7 @@ import {
   type FirstRunPlan,
 } from '@learning-hub/core/first-run/start-here'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 export interface FirstRunResponse {
   facts: FirstRunFacts | null

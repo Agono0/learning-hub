@@ -24,7 +24,7 @@ import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
 import { withTransaction } from '@learning-hub/db/transaction'
 import type { LearningHubDB } from '@learning-hub/db/client'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.delete', 'content.edit'],

@@ -9,7 +9,7 @@ import { withdrawAudioPack } from '@learning-hub/db/repos/audio-pack-marketplace
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 const schema = z.object({ packId: z.string().min(1).max(128), safety: z.boolean().default(false) })
 

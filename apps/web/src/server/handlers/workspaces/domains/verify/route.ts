@@ -9,7 +9,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
-const access = { public: false, scope: 'workspace-member', capability: 'settings.domains' } as const
+export const access = { public: false, scope: 'workspace-member', capability: 'settings.domains' } as const
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),

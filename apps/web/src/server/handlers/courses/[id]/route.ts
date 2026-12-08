@@ -5,7 +5,7 @@
 export { DELETE } from '../../curriculum/courses/[id]/route'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.read', 'courses.staff'],

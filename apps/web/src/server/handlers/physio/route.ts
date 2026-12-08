@@ -11,7 +11,7 @@ import { deletePhysioLog, getPhysioInsights, upsertPhysioLog } from '@learning-h
 import { jsonError, readJson, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.delete', 'content.edit', 'content.read'],

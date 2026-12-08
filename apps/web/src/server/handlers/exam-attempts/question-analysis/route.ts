@@ -20,7 +20,7 @@ import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { examWorkspace } from '../../exam-profiles/_shared'
 
-const access = { public: false, scope: 'actor', capability: 'exam.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'exam.read' } as const
 
 const query = z.object({ profileId: z.coerce.number().int().positive() })
 

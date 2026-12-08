@@ -20,7 +20,7 @@ import { findLiveFeedByToken, touchFeedLastUsed } from '@learning-hub/db/repos/c
 import { withRoute } from '@/lib/api'
 import { FEED_CALENDAR_NAME, buildCalendarEvents } from '@/server/calendar-feed-events'
 
-const access = { public: true, scope: 'possession' } as const
+export const access = { public: true, scope: 'possession' } as const
 
 const FEED_HEADERS = {
   'x-robots-tag': FEED_ROBOTS,

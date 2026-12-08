@@ -28,7 +28,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { COURSE_STAFF_CAPABILITY } from '../../../curriculum-identity'
 import { examWorkspace } from '../../exam-profiles/_shared'
 
-const access = { public: false, scope: 'actor', capability: 'courses.staff' } as const
+export const access = { public: false, scope: 'actor', capability: 'courses.staff' } as const
 
 const boardQuery = z.object({
   workspaceId: z.string().max(120).optional(),

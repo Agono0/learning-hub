@@ -7,7 +7,7 @@ import { discardCapture } from '@learning-hub/db/repos/capture-inbox'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
+export const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
 
 type Ctx = { params: Promise<{ id: string }> }
 

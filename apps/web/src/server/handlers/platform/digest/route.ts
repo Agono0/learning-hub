@@ -18,7 +18,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { digestStatus, recentDigestNotifications, runDigest } from '@/server/platform/digest-run'
 
-const access = { public: false, scope: 'actor', capability: 'settings.workspace' } as const
+export const access = { public: false, scope: 'actor', capability: 'settings.workspace' } as const
 
 const runSchema = z
   .object({

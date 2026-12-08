@@ -26,7 +26,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sameDeckWorkspace } from '@/server/deck-scope'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 /** The .apkg payload is base64 — capped at 50MB per the import contract. */
 const MAX_APKG_BASE64_CHARS = 50 * 1024 * 1024

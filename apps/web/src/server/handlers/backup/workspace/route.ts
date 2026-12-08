@@ -24,7 +24,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { readablePageIds } from '@learning-hub/db/repos/page-access'
 import { requireWorkspaceOwner } from '../../pages/route'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.read', 'settings.workspace'],

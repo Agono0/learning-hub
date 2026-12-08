@@ -12,7 +12,7 @@ import { updateRows } from '@learning-hub/core/audio/marketplace/index'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 const schema = z.object({
   trigger: z.string().min(1).max(40),

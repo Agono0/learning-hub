@@ -11,7 +11,7 @@ import { BoundedFetchError, boundedFetchText } from '@/server/bounded-fetch'
 import { parseFriendStats } from '@/server/friend-stats'
 import { gistSource } from '@/server/gist-source'
 
-const access = { public: false, scope: 'actor', capability: 'social.leaderboard' } as const
+export const access = { public: false, scope: 'actor', capability: 'social.leaderboard' } as const
 
 interface GistFile {
   content?: string

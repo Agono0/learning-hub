@@ -40,7 +40,7 @@ import { requirePrincipal } from '@/lib/auth'
 // Boundary schemas (zod at every boundary)
 // -----------------------------------------------------------------------------
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

@@ -18,7 +18,7 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../../reading/_workspace'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 /** GET /api/insights/untested — the zod-validated untested-material list. */
 export const GET = withRoute(async (req: Request) => {

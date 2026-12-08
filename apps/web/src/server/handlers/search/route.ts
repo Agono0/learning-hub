@@ -39,7 +39,7 @@ import { liveTagRegistry } from '@/lib/tag-registry'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 /** GET /api/search?q=… — top hits across every knowledge surface + tasks. */
 function tagChips(parsed: ReturnType<typeof parseOperatorQuery>) {

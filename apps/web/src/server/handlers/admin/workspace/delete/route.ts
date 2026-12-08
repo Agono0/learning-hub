@@ -14,7 +14,7 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capability: 'danger.delete-workspace',

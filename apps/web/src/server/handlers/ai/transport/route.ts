@@ -39,7 +39,7 @@ import { jsonError, readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../../reading/_workspace'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 /** Prompt builders per feature. Query/body params only — DB lookups happen here. */
 async function buildPrompt(

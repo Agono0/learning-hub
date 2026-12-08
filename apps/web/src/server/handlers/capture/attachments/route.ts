@@ -18,7 +18,7 @@ import { rejectionMessage, typeAccepted } from '@learning-hub/core/capture/polic
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['capture.organize', 'capture.read'],

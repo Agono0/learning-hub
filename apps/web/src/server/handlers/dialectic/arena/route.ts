@@ -48,7 +48,7 @@ import {
   logicalFallacySchema,
 } from '@learning-hub/core/dialectic/dialectic.schema'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

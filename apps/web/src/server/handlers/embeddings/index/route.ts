@@ -17,7 +17,7 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'embeddings.manage' } as const
+export const access = { public: false, scope: 'actor', capability: 'embeddings.manage' } as const
 
 /** GET /api/embeddings/index — per-kind coverage + model info. */
 export const GET = withRoute(async (req: Request) => {

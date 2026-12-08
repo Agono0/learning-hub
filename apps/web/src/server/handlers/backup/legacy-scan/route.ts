@@ -13,7 +13,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { readBoundedJson } from '../bounded-json'
 import { RESTORE_KEEPS_TABLES } from '../keep-auth'
 
-const access = { public: false, scope: 'actor', capability: 'backup.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'backup.read' } as const
 
 const MAX_SCAN_BODY_BYTES = 64 * 1024 * 1024
 const NO_STORE = { 'cache-control': 'no-store' }

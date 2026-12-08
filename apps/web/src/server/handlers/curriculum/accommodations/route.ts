@@ -26,7 +26,7 @@ import { authorityRefusal } from '@/server/authority'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const factor = z.union([
   z.object({ kind: z.literal('percent'), percent: z.number().int().positive() }),

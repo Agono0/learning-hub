@@ -18,7 +18,7 @@ import {
   recordFlag,
 } from '@/server/online-status'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],
