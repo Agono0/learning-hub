@@ -17,6 +17,7 @@ import {
 } from '@learning-hub/db/repos/annotations'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '@/server/handlers/reading/_workspace'
 
 export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
@@ -40,15 +41,24 @@ const schema = z.discriminatedUnion('action', [
 ])
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  // Every id in this body is the caller's highlight or it is nobody's (#6433). A highlight's
+  // workspace is its source's, so the scope is the one the reading family reads in.
+  const workspaceId = sourcesWorkspace(principal)
   const body = await readJson(req, schema)
   if (body.action === 'undo') {
-    return Response.json({ ok: true, restored: undoBulkTriage(body.changed, body.undoOf) })
+    return Response.json({
+      ok: true,
+      restored: undoBulkTriage(body.changed, body.undoOf, { workspaceId }),
+    })
   }
   if (body.action === 'cards') {
     const wanted = new Set(body.ids)
-    const rows = listAnnotations().filter((a) => wanted.has(a.id))
+    const rows = listAnnotations({ workspaceId }).filter((a) => wanted.has(a.id))
     return Response.json({ ok: true, ...draftCardsFromAnnotations(rows) })
   }
-  return Response.json({ ok: true, ...bulkTriageAnnotations(body.ids, body.action) })
+  return Response.json({
+    ok: true,
+    ...bulkTriageAnnotations(body.ids, body.action, { workspaceId }),
+  })
 })
