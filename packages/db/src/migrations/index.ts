@@ -502,6 +502,7 @@ import { cardLearnerStateMigration } from './795-card-learner-state'
 import { cardAttemptImageActorMigration } from './796-card-attempt-image-actor'
 import { invoiceCreditAppliedMigration } from './797-invoice-credit-applied'
 import { promoCodesMigration } from './798-promo-codes'
+import { spendingCapMigration } from './799-spending-cap'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { captureMailAddressOwnerMigration } from './789-capture-mail-address-owner'
@@ -1380,6 +1381,13 @@ export const MIGRATIONS: readonly Migration[] = [
   // decides what a user may do from them, and a redemption stores the day a free run ends rather
   // than a duration that drifts. Recorded in docs/migrations/reserved.md.
   promoCodesMigration,
+
+  // 799: a spending cap per workspace with its per-period alert state (spec 15.51). The cap is its
+  // own row because it covers variable charges and never the plan's renewal; the alert state carries
+  // its period so it invalidates itself without a write on the read path; nothing stores "paused",
+  // because `pausedByCap` derives it and a stored flag would need a second write to undo. Recorded in
+  // docs/migrations/reserved.md.
+  spendingCapMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

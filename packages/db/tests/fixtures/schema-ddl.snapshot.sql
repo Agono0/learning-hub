@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 627 CREATE TABLE, 694 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
+-- schema-ddl snapshot: 628 CREATE TABLE, 695 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -5507,6 +5507,17 @@ CREATE TABLE IF NOT EXISTS `spatial_attempts` (
   `angular_disparity_deg` integer NOT NULL,
   `created_at` text NOT NULL
 );
+CREATE TABLE IF NOT EXISTS `spending_caps` (
+  `workspace_id` text PRIMARY KEY NOT NULL,
+  `cap_minor` integer,
+  `currency` text NOT NULL,
+  `period_start` text NOT NULL,
+  `period_end` text NOT NULL,
+  `told_thresholds` text NOT NULL,
+  `ceiling_told` integer NOT NULL DEFAULT false,
+  `updated_at` text NOT NULL,
+  `updated_by` text NOT NULL
+);
 CREATE TABLE IF NOT EXISTS `sq3r_sessions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `source_id` integer NOT NULL,
@@ -7382,6 +7393,7 @@ CREATE INDEX IF NOT EXISTS `source_trash_source_idx` ON `source_trash` (`source_
 CREATE INDEX IF NOT EXISTS `source_trash_workspace_idx` ON `source_trash` (`workspace_id`);
 CREATE INDEX IF NOT EXISTS `sources_priority_idx` ON `sources` (`priority`);
 CREATE INDEX IF NOT EXISTS `spatial_attempts_created_idx` ON `spatial_attempts` (`created_at`);
+CREATE INDEX IF NOT EXISTS `spending_caps_period_idx` ON `spending_caps` (`period_start`);
 CREATE UNIQUE INDEX IF NOT EXISTS `sq3r_sessions_source_idx` ON `sq3r_sessions` (`source_id`);
 CREATE INDEX IF NOT EXISTS `srl_sessions_owner_started_idx` ON `srl_sessions` (`owner_id`, `started_at`);
 CREATE INDEX IF NOT EXISTS `step_up_failures_session_idx` ON `step_up_failures` (`session_id`, `action`, `at`);
