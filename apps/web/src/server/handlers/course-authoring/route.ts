@@ -100,7 +100,7 @@ import {
   checkLesson,
   type ExternalResult,
 } from '@learning-hub/core/authoring/link-check'
-import { hasCapability, type Principal } from '@learning-hub/core/auth/index'
+import type { Principal } from '@learning-hub/core/auth/index'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { BoundedFetchError, boundedFetchText } from '@/server/bounded-fetch'
@@ -406,10 +406,9 @@ export const GET = withRoute(async (req: Request) => {
   // raw parameter is read before the schema so an anonymous caller is still refused for its
   // identity (401) before its parameters are judged (400).
   const learnerView = new URL(req.url).searchParams.get('view') === 'learner'
-  // Both sides admit a member, and the capability is what tells them apart (#6115): the learner
-  // reads their own rows, which is the baseline and needs no capability, and the author's side
-  // asks `courses.staff` below before a course is even named.
-  const { principal, workspaceId, actorId, isOwner } = requestScope(req, { allowMember: true })
+  // Both sides admit a member (#6115): the learner reads their own rows, and the author's side
+  // lists and reads only courses this account authored, which `assertAuthor` decides below.
+  const { workspaceId, actorId, isOwner } = requestScope(req, { allowMember: true })
   const query = readQuery(req, querySchema)
   const locale = localeOf(req)
 
@@ -422,11 +421,11 @@ export const GET = withRoute(async (req: Request) => {
     return Response.json({ notes, outcomes })
   }
 
-  // The author's side. `assertAuthor` below answers "is this your course"; this answers "may you
-  // author at all", and a member whose role carries no `courses.staff` is refused here.
-  if (!isOwner && !hasCapability(principal, 'courses.staff'))
-    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
-
+  // The author's side. `assertAuthor` below is the whole question: the list is the caller's own
+  // authored courses, and a named course is checked against them before anything is read.
+  // #7803: the install-wide `courses.staff` gate that stood here refused a course's own author
+  // before `assertAuthor` ran, whenever their seat did not carry the capability somewhere in the
+  // install, and it refused nothing `assertAuthor` did not refuse first.
   if (!query.courseId || !query.edition) {
     return Response.json({ courses: authoredCourses(actorId) })
   }
