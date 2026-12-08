@@ -18,6 +18,10 @@ export interface ImportRejectionRow {
   /** 1-based position of the card in the file the learner imported. */
   index: number
   reason: string
+  /** The issue codes behind the refusal, when the validator supplied them. */
+  codes?: string[]
+  /** The field path of the first issue that named one, so a coded label can point at the field. */
+  path?: string
 }
 
 export function ImportRejections({
@@ -26,6 +30,8 @@ export function ImportRejections({
   total,
   title,
   moreLabel,
+  reasonFieldLabel,
+  reasonWholeLabel,
   className,
 }: {
   rejections: ImportRejectionRow[]
@@ -36,6 +42,13 @@ export function ImportRejections({
   title: string
   /** Label for the trailing "and N more" line, already translated. */
   moreLabel: string
+  /**
+   * Wording for a refusal that carries issue codes, in the reader's language, with the field named.
+   * Absent means the row keeps the validator's own words - a caller that has no catalog passes none.
+   */
+  reasonFieldLabel?: (field: string) => string
+  /** Wording for a coded refusal whose issue named no field. */
+  reasonWholeLabel?: string
   className?: string
 }) {
   if (rejections.length === 0) return null
@@ -51,7 +64,15 @@ export function ImportRejections({
           {rejections.map((row) => (
             <li key={`${row.index}-${row.reason}`} className="flex gap-2">
               <span className="shrink-0 tabular-nums text-tertiary">{row.index}</span>
-              <span className="min-w-0 break-words text-secondary">{row.reason}</span>
+              <span className="min-w-0 break-words text-secondary">
+                {/* A coded refusal is worded by the caller in the reader's language; the
+                    validator's English sentence is the fallback for refusals that carry no code. */}
+                {row.codes && row.codes.length > 0 && reasonWholeLabel
+                  ? row.path && reasonFieldLabel
+                    ? reasonFieldLabel(row.path)
+                    : reasonWholeLabel
+                  : row.reason}
+              </span>
             </li>
           ))}
         </ol>
