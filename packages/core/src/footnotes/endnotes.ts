@@ -100,10 +100,7 @@ export function displayLabel(label: string, numerals: 'latn' | 'arab'): string {
   return label.replace(/[0-9]/g, (digit) => ARABIC_INDIC[Number(digit)]!)
 }
 
-export function endnotes(
-  doc: FootnoteDocument,
-  numerals: 'latn' | 'arab' = 'latn',
-): EndnoteEntry[] {
+export function endnotes(doc: FootnoteDocument, numerals: 'latn' | 'arab'): EndnoteEntry[] {
   const markerAt = new Map<string, number>()
   for (const marker of doc.markers)
     if (!markerAt.has(marker.label)) markerAt.set(marker.label, marker.at)

@@ -29,7 +29,10 @@ export interface FootnoteExport {
  * which is the order a reference list is read in.
  */
 export function exportNotes(doc: FootnoteDocument, placement: FootnotePlacement): FootnoteExport {
-  const entries: EndnoteEntry[] = endnotes(doc)
+  // The export prints the document's own numbering (FTR-007), so the numeral set is the document's:
+  // Latin labels as written. It says so here rather than inheriting a default, which is the whole
+  // reason `endnotes` requires the argument.
+  const entries: EndnoteEntry[] = endnotes(doc, 'latn')
   const ordered =
     placement === 'end'
       ? [...entries].sort((a, b) => {
