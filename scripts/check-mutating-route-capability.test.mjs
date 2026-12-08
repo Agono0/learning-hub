@@ -1,0 +1,117 @@
+/**
+ * The verdicts `scripts/check-mutating-route-capability.mjs` gives, on planted modules.
+ *
+ * Each case is a small tree in memory and the row the scan should reach for it, so a change to the
+ * bound, the write tokens or the gate tokens shows up here as a verdict that moved rather than as a
+ * number in a report. The trees are read through the same `read`/`has` pair the command uses on the
+ * repository, so nothing here spawns a process or depends on the tree being clean.
+ */
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { analyse, judge, MAX_HOPS } from './check-mutating-route-capability.mjs'
+
+function tree(files) {
+  return { read: (path) => (path in files ? files[path] : null), has: (path) => path in files }
+}
+
+const policy = { routes: { '/api/things': { POST: ['capability:content.edit'] } } }
+
+/** The route entry plus a handler that names `handlerModule` and runs `body`. */
+function planted(handlerModule, body, extra = {}) {
+  return tree({
+    'apps/web/app/api/things/route.ts': "export { POST } from '@/server/handlers/things/route'\n",
+    [handlerModule]: body,
+    ...extra,
+  })
+}
+
+const repo = (fnName) =>
+  `export function ${fnName}(body: unknown) {\n  return db.insert(things).values(body).run()\n}\n`
+
+test('a check on the handler and a write in the repo it calls is gated at hop 2', () => {
+  const t = planted(
+    'apps/web/src/server/handlers/things/route.ts',
+    "import { requirePrincipal } from '@/lib/auth'\nimport { createThing } from '@learning-hub/db/repos/things'\nexport const POST = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.edit' })\n  return createThing(req)\n})\n",
+    { 'packages/db/src/repos/things.ts': repo('createThing') },
+  )
+  const [row] = analyse({ policy, ...t })
+  assert.equal(row.verdict, 'gated')
+  assert.equal(row.hop, 2)
+})
+
+test('a write with no capability check on the path is a finding', () => {
+  const t = planted(
+    'apps/web/src/server/handlers/things/route.ts',
+    "import { createThing } from '@learning-hub/db/repos/things'\nexport const POST = withRoute(async (req: Request) => {\n  return createThing(req)\n})\n",
+    { 'packages/db/src/repos/things.ts': repo('createThing') },
+  )
+  const rows = analyse({ policy, ...t })
+  const verdict = judge(rows, { rows: [] })
+  assert.equal(rows[0].verdict, 'ungated')
+  assert.equal(verdict.findings.length, 1)
+  assert.equal(verdict.unresolved.length, 0)
+})
+
+test(`a write past hop ${MAX_HOPS} is unresolved rather than a pass, and an exception carries it`, () => {
+  const t = planted(
+    'apps/web/src/server/handlers/things/route.ts',
+    "import { first } from '@/server/chain'\nexport const POST = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.edit' })\n  return first(req)\n})\n",
+    {
+      'apps/web/src/server/chain.ts':
+        "import { second } from '@/server/chain2'\nexport function first(req: Request) {\n  return second(req)\n}\n",
+      'apps/web/src/server/chain2.ts':
+        "import { createThing } from '@learning-hub/db/repos/things'\nexport function second(req: Request) {\n  return createThing(req)\n}\n",
+      'packages/db/src/repos/things.ts': repo('createThing'),
+    },
+  )
+  const rows = analyse({ policy, ...t })
+  assert.equal(rows[0].verdict, 'no-write')
+  const bare = judge(rows, { rows: [] })
+  assert.equal(bare.unresolved.length, 1)
+  const carried = judge(rows, {
+    rows: [{ method: 'POST', route: '/api/things', verdict: 'no-write', reason: 'planted' }],
+  })
+  assert.equal(carried.unresolved.length, 0)
+  assert.equal(carried.excepted.length, 1)
+})
+
+test('an exception the scan no longer agrees with is reported, and one for a gone row is stale', () => {
+  const t = planted(
+    'apps/web/src/server/handlers/things/route.ts',
+    "import { requirePrincipal } from '@/lib/auth'\nexport const POST = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.edit' })\n  return Response.json({ ok: true })\n})\n",
+  )
+  const rows = analyse({ policy, ...t })
+  assert.equal(rows[0].verdict, 'no-write')
+  const verdict = judge(rows, {
+    rows: [
+      { method: 'POST', route: '/api/things', verdict: 'no-body', reason: 'planted' },
+      { method: 'POST', route: '/api/gone', verdict: 'no-write', reason: 'planted' },
+    ],
+  })
+  assert.equal(verdict.unresolved.length, 1)
+  assert.equal(verdict.unresolved[0].expected, 'no-body')
+  assert.equal(verdict.stale.length, 1)
+  assert.equal(verdict.stale[0].route, '/api/gone')
+})
+
+test('a handler that re-exports its method is followed to the module that declares it', () => {
+  const t = tree({
+    'apps/web/app/api/things/route.ts': "export { POST } from '@/server/handlers/things/route'\n",
+    'apps/web/src/server/handlers/things/route.ts':
+      "export { POST } from '@/server/handlers/things/impl'\n",
+    'apps/web/src/server/handlers/things/impl.ts':
+      "import { requirePrincipal } from '@/lib/auth'\nexport const POST = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.edit' })\n  return db.insert(things).values({}).run()\n})\n",
+  })
+  const [row] = analyse({ policy, ...t })
+  assert.equal(row.verdict, 'gated')
+  assert.equal(row.hop, 1)
+})
+
+test('a route whose entry names no handler module is unresolved, not a pass', () => {
+  const t = tree({
+    'apps/web/app/api/things/route.ts': 'export const POST = async () => new Response(null)\n',
+  })
+  const [row] = analyse({ policy, ...t })
+  assert.equal(row.verdict, 'no-body')
+  assert.equal(judge([row], { rows: [] }).unresolved.length, 1)
+})

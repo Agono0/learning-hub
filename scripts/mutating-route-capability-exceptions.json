@@ -1,0 +1,17 @@
+{
+  "$comment": "Rows scripts/check-mutating-route-capability.mjs cannot decide inside three hops. One entry per row, with the reason it is not a finding. The check fails on an unresolved row that is missing here, and on a row here that the scan no longer reports the same way.",
+  "rows": [
+    {
+      "method": "POST",
+      "route": "/api/curriculum/learner-export",
+      "verdict": "no-write",
+      "reason": "exportLearnerRecord in packages/db/src/repos/learner-export.ts reads a learner's record and returns it; the module holds no insert, update, delete or set, so the route writes nothing. The capability it binds, content.delete, is the id the export is filed under rather than a write the route performs."
+    },
+    {
+      "method": "POST",
+      "route": "/api/social/moderation-log",
+      "verdict": "no-write",
+      "reason": "The write is one hop past the bound: readSnapshot calls appendLog, which appends the log entry. The path checks authority before it writes, callerRefusal then guildCan(role, 'remove_message'), so it is not a finding."
+    }
+  ]
+}
