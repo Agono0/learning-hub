@@ -209,12 +209,34 @@ const GATES = [
     // 2026-12-07), so a baseline entry the tree no longer reaches is a report, not a failure.
     stale: null,
   },
+  {
+    name: 'check-ink-on-fill',
+    script: 'check-ink-on-fill.mjs',
+    // No baseline file: this gate decides on a measured ratio rather than on a list of allowances,
+    // so there is nothing to encode and nothing that can go stale.
+    baseline: null,
+    // White on amber-700 measures 5.03:1, over AA for body text.
+    clean: {
+      'apps/web/src/Card.tsx':
+        'export const Card = () => <div className="bg-amber-700 text-white">ok</div>\n',
+    },
+    // White on amber-600 measures 3.20:1 - the exact site the shade-based proxy this gate replaced
+    // waved through, and the reason the gate exists.
+    planted: {
+      'apps/web/src/Card.tsx':
+        'export const Card = () => <div className="bg-amber-600 text-white">no</div>\n',
+    },
+    stale: null,
+  },
 ]
 
 for (const gate of GATES) {
-  const [baselinePath, encode] = gate.baseline
+  // A gate that decides on a measurement rather than a baseline has no file to write; the clean and
+  // planted halves are what it needs.
+  const [baselinePath, encode] = gate.baseline ?? []
   const args = gate.args ?? []
-  const build = (files, entries = []) => scratch({ ...files, [baselinePath]: encode(entries) })
+  const build = (files, entries = []) =>
+    scratch(baselinePath ? { ...files, [baselinePath]: encode(entries) } : files)
 
   test(`${gate.name}: a clean tree passes (the control)`, () => {
     const root = build(gate.clean)
@@ -310,4 +332,21 @@ test('check-load-failure-adoption: a baseline entry whose file renders the compo
   rmSync(root, { recursive: true })
   assert.notEqual(status, 0, `a baseline entry with no finding passed:\n${out}`)
   assert.match(out, /Ok\.tsx/)
+})
+
+test('check-ink-on-fill: a fill the table does not name exits non-zero rather than passing', () => {
+  const gate = GATES.find((g) => g.name === 'check-ink-on-fill')
+  assert.ok(gate, 'the ink-on-fill gate is in GATES')
+  // The `unmeasured` kind: a fill nobody has measured is a finding, not a pass. The planted case
+  // above exercises a fill with a ratio; a regression that let an unmeasured fill through would
+  // still read green without this one.
+  const root = scratch({
+    ...gate.clean,
+    'apps/web/src/Card.tsx':
+      'export const Card = () => <div className="bg-fuchsia-600 text-white">no</div>\n',
+  })
+  const { status, out } = run(gate.script, root)
+  rmSync(root, { recursive: true })
+  assert.equal(status, 1, out)
+  assert.match(out, /not in WHITE_ON_FILL/)
 })
