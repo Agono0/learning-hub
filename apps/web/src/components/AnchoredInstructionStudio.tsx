@@ -26,7 +26,8 @@ import {
   type CalibratedAnchoredDeck,
 } from '@learning-hub/core/anchored'
 import { apiSend } from '@/lib/transport'
-import { Badge, Button, Panel, Tabs } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { AnchoredInstructionHUD } from '@/ui/AnchoredInstructionHUD'
 import {
   Activity,

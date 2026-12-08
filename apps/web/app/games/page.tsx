@@ -52,9 +52,9 @@ import {
   Panel,
   ProgressBar,
   Skeleton,
-  Tabs,
   TextField,
 } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { GenerationMatrixHUD } from '@/ui/GenerationMatrixHUD'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'

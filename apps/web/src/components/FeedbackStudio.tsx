@@ -30,7 +30,8 @@ import {
   type FLMetrics,
 } from '@learning-hub/core/feedback-studio'
 import { FeedbackStudioHUD } from '@/ui/FeedbackStudioHUD'
-import { Badge, Button, Callout, Panel, StatCard, Tabs, TextArea } from '@/ui'
+import { Badge, Button, Callout, Panel, StatCard, TextArea } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import {
   AlertTriangle,
   BookOpen,

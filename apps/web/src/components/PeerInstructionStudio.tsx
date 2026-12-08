@@ -16,7 +16,8 @@ import {
   type ConcepTestSuite,
   type PIMetrics,
 } from '@learning-hub/core/peer-instruction'
-import { Badge, Button, Panel, ProgressBar, Tabs } from '@/ui'
+import { Badge, Button, Panel, ProgressBar } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { PeerInstructionHUD } from '@/ui/PeerInstructionHUD'
 import {
   ArrowRight,

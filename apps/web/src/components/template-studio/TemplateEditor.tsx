@@ -74,17 +74,8 @@ import {
   type WidgetGroup,
   type WidgetProp,
 } from '@learning-hub/core/template-runtime'
-import {
-  Badge,
-  Button,
-  Callout,
-  IconButton,
-  Panel,
-  SelectField,
-  Tabs,
-  TextArea,
-  TextField,
-} from '@/ui'
+import { Badge, Button, Callout, IconButton, Panel, SelectField, TextArea, TextField } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { ReleasePanel } from './ReleasePanel'
 import { StyleSection } from './StyleSection'

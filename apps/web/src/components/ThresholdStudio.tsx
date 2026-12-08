@@ -12,7 +12,8 @@ import {
   Layers,
   Unlock,
 } from 'lucide-react'
-import { Panel, Badge, Tabs } from '@/ui'
+import { Panel, Badge } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { ThresholdLiminalHUD } from '@/ui/ThresholdLiminalHUD'
 import {
   getStandardThresholdConcepts,

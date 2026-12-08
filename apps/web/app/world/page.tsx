@@ -36,9 +36,9 @@ import {
   PageHeader,
   Panel,
   Skeleton,
-  Tabs,
   useToast,
 } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { plainFailureReason } from '@/lib/plain-error'
 import { isEquippableCategory, ownedItemNote, slotOf } from '@learning-hub/core/world'
 import { ChipPicker } from '@/components/ui/chip-picker'

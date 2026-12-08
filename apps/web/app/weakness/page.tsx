@@ -27,9 +27,9 @@ import {
   Panel,
   ProgressBar,
   Skeleton,
-  Tabs,
   useToast,
 } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import Link from 'next/link'
 import { GenerationPracticeModal } from '@/components/GenerationPracticeModal'
 import { DualCodingCanvasStudio } from '@/components/DualCodingCanvasStudio'

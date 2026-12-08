@@ -19,18 +19,8 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { FeedbackInsightPanel, type InsightResponse } from '@/components/FeedbackInsightPanel'
 import { useStoredSetting } from '@/lib/settings-store'
-import {
-  Badge,
-  Button,
-  Callout,
-  EmptyState,
-  PageHeader,
-  Panel,
-  Skeleton,
-  Tabs,
-  TextField,
-} from '@/ui'
-
+import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton, TextField } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 const WORKSPACE_KEY = 'pages-active-workspace'
 // The gate asks for two values and explains neither, so the pair the author last read is kept and
 // restored on arrival: a returning author lands on their edition instead of on an empty form.

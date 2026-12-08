@@ -34,10 +34,10 @@ import {
   Panel,
   SelectField,
   Skeleton,
-  Tabs,
   TextArea,
   TextField,
 } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'

@@ -23,7 +23,8 @@ import {
   type PromptAttemptEvent,
   type ZpdMetrics,
 } from '@learning-hub/core/dynamic-assessment'
-import { Badge, Button, Panel, Tabs, useAnnounce } from '@/ui'
+import { Badge, Button, Panel, useAnnounce } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { DynamicAssessmentHUD } from '@/ui/DynamicAssessmentHUD'
 import {
   answerAnnouncement,

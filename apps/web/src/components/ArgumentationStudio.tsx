@@ -25,7 +25,8 @@ import {
   generateCERFSRSDeck,
 } from '@learning-hub/core/argumentation'
 import { apiSend } from '@/lib/transport'
-import { Badge, Button, Panel, Tabs } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { ArgumentationHUD } from '@/ui/ArgumentationHUD'
 import { FileCheck, Flame, Layers, RotateCcw, Scale, Sparkles, Swords, Target } from 'lucide-react'
 import { MotionSurface } from '@/motion'

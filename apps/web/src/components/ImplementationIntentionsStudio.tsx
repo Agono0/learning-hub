@@ -29,7 +29,8 @@ import {
   type AutomaticityProjection,
   type PlanQuality,
 } from '@learning-hub/core/implementation-intentions'
-import { Badge, Button, Callout, Panel, StatCard, Tabs, TextField } from '@/ui'
+import { Badge, Button, Callout, Panel, StatCard, TextField } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import {
   CalendarClock,
   ClipboardList,

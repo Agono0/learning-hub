@@ -15,11 +15,11 @@ import {
   EmptyState,
   PageHeader,
   Panel,
-  Tabs,
   TextArea,
   TextField,
   Bidi,
 } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
