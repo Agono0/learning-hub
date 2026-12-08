@@ -50,6 +50,8 @@ registerLaneCatalogs({
     "s4m.adaptiveexam.36": "Pending Items: {pending} | Consecutive Streaks: {done}/{target}",
     "s4m.adaptiveexam.37": "Difficulty b = {b}",
     "s4m.adaptiveexam.38": "Exported {n} targeted remediation cards to your deck!",
+    "s4m.adaptiveexam.correctRecall": "Correct Recall (+1 Streak)",
+    "s4m.adaptiveexam.methodNote": "Computerized Adaptive Testing & Successive Relearning Remediation (Rawson & Dunlosky 2011)",
     "s4m.analogy.05": "Analogical Problem Suite:",
     "s4m.analogy.06": "Articulate the Domain-Invariant Convergence Schema:",
     "s4m.analogy.base.badge": "Source Base: {domain}",

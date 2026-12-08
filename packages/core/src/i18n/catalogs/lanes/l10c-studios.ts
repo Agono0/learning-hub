@@ -255,6 +255,8 @@ export const en: Record<string, string> = {
     'Verbal Logogens ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
   'studios.dual.tourStep': 'Segmented Process Tour (Step {step} of {total})',
   'studios.dual.selectStep': 'Go to step {step}',
+  'studios.dual.coords': 'Coords:',
+  'studios.dual.shape': 'Shape:',
   'studios.repr.saveFailed': 'Could not add the cards. Your practice is unchanged. Try again.',
   'studios.repr.tier.unimodal_novice': 'UNIMODAL NOVICE',
   'studios.repr.tier.bimodal_translator': 'BIMODAL TRANSLATOR',

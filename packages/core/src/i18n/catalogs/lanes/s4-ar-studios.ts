@@ -1432,6 +1432,8 @@ export const en: Record<string, string> = {
   's4m.adaptiveexam.36': 'Pending Items: {pending} | Consecutive Streaks: {done}/{target}',
   's4m.adaptiveexam.37': 'Difficulty b = {b}',
   's4m.adaptiveexam.38': 'Exported {n} targeted remediation cards to your deck!',
+  's4m.adaptiveexam.methodNote': 'Computerized Adaptive Testing & Successive Relearning Remediation (Rawson & Dunlosky 2011)',
+  's4m.adaptiveexam.correctRecall': 'Correct Recall (+1 Streak)',
   's4m.schemadistillation.01': 'Schema Domain:',
   's4m.schemadistillation.02': 'Reset Schema to Default',
   's4m.schemadistillation.03': 'Reset',

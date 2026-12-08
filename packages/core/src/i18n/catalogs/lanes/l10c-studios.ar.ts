@@ -238,6 +238,8 @@ export const ar: Record<string, string> = {
     'الوحدات اللفظية ({count, plural, zero {لا شيء} one {وحدة لفظية واحدة} two {وحدتان لفظيتان} few {# وحدات لفظية} many {# وحدة لفظية} other {# وحدة لفظية}})',
   'studios.dual.tourStep': 'جولة مجزأة (الخطوة {step} من {total})',
   'studios.dual.selectStep': 'انتقل إلى الخطوة {step}',
+  'studios.dual.coords': 'الإحداثيات:',
+  'studios.dual.shape': 'الشكل:',
   'studios.repr.saveFailed': 'تعذرت إضافة البطاقات. لم يتغير تدريبك. حاول مرة أخرى.',
   'studios.repr.tier.unimodal_novice': 'مبتدئ في نمط واحد',
   'studios.repr.tier.bimodal_translator': 'متمرس في التحويل بين نمطين',

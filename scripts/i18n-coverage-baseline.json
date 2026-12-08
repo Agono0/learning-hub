@@ -1,5 +1,5 @@
 {
-  "apps/web/src/components/AdaptiveExamStudio.tsx": 2,
+  "apps/web/src/components/AdaptiveExamStudio.tsx": 0,
   "apps/web/src/components/AnalogicalTransferStudio.tsx": 0,
   "apps/web/src/components/AnchoredInstructionStudio.tsx": 0,
   "apps/web/src/components/ArgumentationStudio.tsx": 0,
@@ -18,7 +18,7 @@
   "apps/web/src/components/DesirableDifficultyStudio.tsx": 0,
   "apps/web/src/components/DifficultyAuditStudio.tsx": 1,
   "apps/web/src/components/DualCodingCanvasStudio.tsx": 1,
-  "apps/web/src/components/DualCodingStudio.tsx": 2,
+  "apps/web/src/components/DualCodingStudio.tsx": 1,
   "apps/web/src/components/DualProcessStudio.tsx": 0,
   "apps/web/src/components/DynamicAssessmentStudio.tsx": 0,
   "apps/web/src/components/ElementInteractivityStudio.tsx": 1,

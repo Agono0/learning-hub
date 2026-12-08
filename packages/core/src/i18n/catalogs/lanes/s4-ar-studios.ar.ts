@@ -1431,6 +1431,8 @@ export const ar: Record<string, string> = {
   's4m.adaptiveexam.36': 'الفقرات المعلّقة ({pending, plural, zero {لا فقرات} one {فقرة واحدة} two {فقرتين} few {# فقرات} many {# فقرة} other {# فقرة}}) | السلاسل المتتالية ({done} من {target, plural, zero {لا سلاسل} one {سلسلة واحدة} two {سلسلتين} few {# سلاسل} many {# سلسلة} other {# سلسلة}})',
   's4m.adaptiveexam.37': 'الصعوبة b = {b}',
   's4m.adaptiveexam.38': 'تم تصدير {n, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} معالجة موجّهة إلى مجموعتك!',
+  's4m.adaptiveexam.methodNote': 'الاختبار التكيفي المحوسب وإصلاح التعلّم المتتالي (راويسون ودونلوسكي ٢٠١١)',
+  's4m.adaptiveexam.correctRecall': 'استرجاع صحيح (+١ متتالية)',
   's4m.schemadistillation.01': 'نطاق المخطط:',
   's4m.schemadistillation.02': 'إعادة المخطط إلى الافتراضي',
   's4m.schemadistillation.03': 'إعادة الضبط',
