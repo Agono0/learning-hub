@@ -15,6 +15,10 @@
  * at boot it is one sentence an operator can act on. Unset stays legal: the route answers 503 and
  * says mail events are not configured.
  *
+ * It also says once, at startup, when the coin mint's signing key is absent, and that one is a
+ * warning rather than a refusal to boot: an unset key refuses every mint and records the refusal,
+ * so the install still works and a server that would not start is the worse outcome of the two.
+ *
  * It also starts the backup schedule's runner, inside the nodejs gate below (see the comment
  * there). The web server is the process that holds the database and the destination folder, so it
  * is where a stored `nextRunAt` has to be honoured;
