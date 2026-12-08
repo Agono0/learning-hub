@@ -1,0 +1,82 @@
+{
+  "/api/tasks-schedule": {
+    "today": "2026-12-08",
+    "zone": "Africa/Cairo",
+    "dayStartHour": 6,
+    "nowMinute": 600,
+    "totals": {
+      "dueToday": 1,
+      "dueInRange": 2,
+      "sessions": 1,
+      "missed": 0,
+      "overlaps": 0,
+      "plannedMinutes": 45
+    },
+    "days": [
+      {
+        "day": "2026-12-08",
+        "trackedMs": 0,
+        "blocks": [
+          {
+            "id": 1,
+            "title": "Read algebra chapter 4",
+            "estimateMs": 2700000,
+            "trackedMs": 0,
+            "priority": "normal",
+            "deadline": null,
+            "deadlinePassed": false,
+            "due": "2026-12-08",
+            "dueWithTime": false
+          }
+        ],
+        "dueCount": 1,
+        "sessions": [],
+        "overlaps": [],
+        "missedCount": 0,
+        "plannedMinutes": 45,
+        "past": false,
+        "states": {}
+      },
+      {
+        "day": "2026-12-09",
+        "trackedMs": 0,
+        "blocks": [],
+        "dueCount": 0,
+        "sessions": [],
+        "overlaps": [],
+        "missedCount": 0,
+        "plannedMinutes": 0,
+        "past": false,
+        "states": {}
+      },
+      {
+        "day": "2026-12-10",
+        "trackedMs": 0,
+        "blocks": [],
+        "dueCount": 0,
+        "sessions": [],
+        "overlaps": [],
+        "missedCount": 0,
+        "plannedMinutes": 0,
+        "past": false,
+        "states": {}
+      }
+    ],
+    "backlog": {
+      "message": "",
+      "hitHorizon": false,
+      "moves": [],
+      "leftOver": []
+    },
+    "overdue": []
+  },
+  "/api/tasks": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "Read algebra chapter 4",
+        "due": "2026-12-08"
+      }
+    ]
+  }
+}

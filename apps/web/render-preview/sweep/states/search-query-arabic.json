@@ -1,0 +1,7 @@
+{
+  "id": "search-query-arabic",
+  "type": "#search-query-input|algebra",
+  "storage": {
+    "language.locale": "\"ar\""
+  }
+}
