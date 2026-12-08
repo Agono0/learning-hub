@@ -374,6 +374,8 @@ export const MEMBERS = [
   'check:key-routes:test',
   'check:row-scope',
   'check:row-scope:test',
+  'check:body-row-scope',
+  'check:body-row-scope:test',
   // Ten px font sizes sat in four files and nothing failed, because this gate existed and nothing
   // ran it: no npm script, no member, no CI step. It refuses a font size in apps/web that ignores
   // the reader's text-size setting, which works by changing <html>'s font-size, so a `text-[11px]`
