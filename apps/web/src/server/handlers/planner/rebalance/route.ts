@@ -33,6 +33,7 @@ import { appendPlanHistoryRow, listPlanHistory } from '@learning-hub/db/repos/pl
 import { listPlannedBlocks, replacePlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
+import { blockSeat } from '@/server/seat-scope'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -62,9 +63,10 @@ export const POST = withRoute(async (req: Request) => {
   if (body.action === 'refuse') return Response.json({ ok: true, action: 'refuse', changed: false })
 
   const readTo = planDayAdd(body.lastDay, READ_PAST_DAYS)
+  const seat = blockSeat(principal)
   const stored: PlanStoredBlock[] = listPlannedBlocks(
     { from: body.today, to: readTo },
-    { scope: writeScope(principal) },
+    { scope: writeScope(principal), seat },
   ).map(
     (r) => ({
       date: r.date,
@@ -118,7 +120,7 @@ export const POST = withRoute(async (req: Request) => {
   }
   const placed = placeMoves(stored, preview.moves, WINDOW)
   if (placed.applied.length > 0) {
-    replacePlannedBlocks(placed.blocks, { from: body.today, to: readTo })
+    replacePlannedBlocks(placed.blocks, { from: body.today, to: readTo }, { seat })
     const history = historyFromRows(listPlanHistory())
     const days = new Set<string>()
     for (const m of placed.applied) {

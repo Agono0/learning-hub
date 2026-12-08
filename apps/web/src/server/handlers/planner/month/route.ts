@@ -11,6 +11,7 @@ import { listPlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { listTimeLogs } from '@learning-hub/db/repos/tasks'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
+import { blockSeat } from '@/server/seat-scope'
 import { readQuery, withRoute } from '@/lib/api'
 
 const querySchema = z.object({
@@ -24,7 +25,10 @@ export const GET = withRoute(async (req: Request) => {
   const workspaceId = writeScope(principal).workspaceId
   const q = readQuery(req, querySchema)
   const { from, to } = monthBounds(q.month)
-  const blocks = listPlannedBlocks({ from, to }, { scope: writeScope(principal) })
+  const blocks = listPlannedBlocks(
+    { from, to },
+    { scope: writeScope(principal), seat: blockSeat(principal) },
+  )
   const logs = listTimeLogs({ from, to, workspaceId })
   const byDay = new Map<string, PeriodDay>()
   const at = (date: string): PeriodDay => {

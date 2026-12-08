@@ -18,9 +18,10 @@
  * second read, and an id that is already gone answers null rather than throwing: two tabs showing
  * the same day is a normal way to reach this.
  */
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
 import { plannedBlocks } from '../schema'
+import { blockSeatOf, type PlannedBlockSeat } from './planned-blocks'
 
 /** The block that went, as much of it as a caller needs to refresh the day it belonged to. */
 export interface RemovedPlannedBlock {
@@ -35,15 +36,20 @@ export interface RemovedPlannedBlock {
  */
 export function removePlannedBlock(
   id: number,
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; seat?: PlannedBlockSeat } = {},
 ): RemovedPlannedBlock | null {
   const db = opts.db ?? getDb()
+  const seat = opts.seat ?? { learnerId: null }
+  // The id is the client's; the seat is what makes the row theirs (#8209). A block that belongs to
+  // another seat answers null, the same answer an id that never existed gets.
   const row = db
     .select({ id: plannedBlocks.id, date: plannedBlocks.date })
     .from(plannedBlocks)
-    .where(eq(plannedBlocks.id, id))
+    .where(and(eq(plannedBlocks.id, id), blockSeatOf(seat)))
     .get()
   if (!row) return null
-  db.delete(plannedBlocks).where(eq(plannedBlocks.id, id)).run()
+  db.delete(plannedBlocks)
+    .where(and(eq(plannedBlocks.id, id), blockSeatOf(seat)))
+    .run()
   return { id: row.id, date: row.date }
 }

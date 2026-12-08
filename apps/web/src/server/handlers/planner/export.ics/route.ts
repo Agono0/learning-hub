@@ -31,6 +31,7 @@ import { examDates } from '@learning-hub/db/schema/04-curriculum'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
+import { blockSeat } from '@/server/seat-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -53,7 +54,10 @@ export const GET = withRoute(async (req: Request) => {
   const from = q.from ?? dayKeyInZone(now, q.zone)
   const to = q.to ?? planDayAdd(from, DEFAULT_DAYS)
 
-  const items: PlanIcsItem[] = listPlannedBlocks({ from, to }, { scope: writeScope(principal) }).map((b) => ({
+  const items: PlanIcsItem[] = listPlannedBlocks(
+    { from, to },
+    { scope: writeScope(principal), seat: blockSeat(principal) },
+  ).map((b) => ({
     id: b.id,
     kind: 'block',
     title: b.label,
