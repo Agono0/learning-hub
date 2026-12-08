@@ -399,6 +399,37 @@ It carries no tests - it was written under the no-local-runs order - and the fiv
 - **A possible second comment on #8121.** `comment-8121b.md` was written as a correction to the #8121 comment above; whether it was posted as a second comment or folded into an edit was never confirmed. Text is at `docs/recovery/comment-8121b.md`. The counter reads 2 and cannot answer it.
 - **A possible comment on #8027** from 13:16, whose URL in that lane's report was a placeholder rather than a returned link. Whether it exists is unknown; read the thread with the creating token before recreating it blind.
 
+## How to find a number you cannot read: the pull-request refs
+
+`refs/pull/<n>/head` is a git ref, not an API object, and it survives the object being hidden. One `git ls-remote` against the repository therefore returns the complete set of pull-request numbers that have ever been allocated, whether or not any of them resolves:
+
+```
+git ls-remote https://github.com/Agono0/learning-hub 'refs/pull/*/head' | wc -l
+```
+
+That is the instrument that turns this from a count of reports into a count of objects. Snapshot taken 2026-12-08T13:57:05Z (the numbers move, because lanes are still writing - re-measure both sides together before quoting any of them):
+
+| quantity | value | how it was measured |
+| --- | --- | --- |
+| pull-request refs | 6920 | `git ls-remote ... 'refs/pull/*/head'`, highest ref `refs/pull/8586/head` |
+| visible pull requests | 6645 | search `is:pr`, both states |
+| **invisible pull requests** | **275** | 6920 - 6645 |
+| visible issues | 1600 | search `is:issue`, both states |
+| numbers held by pull requests | 6920 | the ref set |
+| numbers held by issues | 1668 | 8588 highest number in use minus 6920 |
+| **invisible issues** | **68** | 1668 - 1600 |
+| **invisible objects** | **343** | 275 + 68 |
+
+The number space closes to the number: 8588 - 8245 = 343, which is 275 + 68. Two independent measurements of the same quantity, one from git refs and one from search counts, agreeing exactly.
+
+**A 404 hole is an invisible object, not a transferred or deleted one.** A transferred object answers `301` at its old URL and a deleted one answers `410`; a number whose object is hidden answers `404` with `{"message":"Not Found"}` while its neighbours answer `200` with real titles. So the response code alone classifies the hole.
+
+**A number with no pull-request ref is not nothing.** It is either an issue or a number that was never allocated, and the refs cannot separate those two - `5880` has no ref and is an issue, cited as `Refs #5880` in main's own commit messages.
+
+**The same ref also recovers the content.** `refs/pull/<n>/head` is fetchable, so an invisible pull request's commits can be fetched and compared against main even though no API call will return the pull request itself. That is how the recovery lane decides whether an invisible object represents work main is missing or a record main already has.
+
+**Attribution is separate from counting.** The refs say how many objects are hidden; they say nothing about which account wrote them, and only the creating account's token can read one back. For the objects created by `agono-instinct` the creating token is available. For the Dec 5-7 holes the creating account is not yet identified, so their titles and bodies cannot be recovered by any credential in hand.
+
 ## How these were created, so recreation is mechanical
 
 Every object was created with a POST from the `agono-instinct` token and every one returned `201` with a real `html_url` and a real `id`. Nothing here is a fabricated link: the objects exist and are simply invisible to every other reader. The bodies above are the exact request bodies minus the JSON envelope.
