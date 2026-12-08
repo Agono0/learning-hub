@@ -289,6 +289,15 @@ surface makes by `node scripts/gen-surface-catalogs.mjs`. Adding a key needs no 
 adding a lane file does, and adding a call site needs the surface run. A key written into either
 generated file is lost on the next run and conflicts with every other lane editing that file.
 
+**A slice that moves copy moves two records, and nothing links them.** Copy leaving a component
+changes the per-file string ratchet in `scripts/i18n-coverage-baseline.json`, rewritten with
+`node scripts/check-i18n-coverage.mjs --write` (an entry may fall and never rise), and the inline-copy
+inventory in `INLINE_COPY_SOURCES` (`apps/web/src/components/diagnostics/inline-copy.ts`), which
+`apps/web/tests/inline-copy-inventory.test.ts` holds to the tree in both directions: it fails on a
+file that drifts and on one whose count reaches zero. Re-run the inventory's own scanner
+(`inlineCopyInSource` in that module, whose disagreements the test prints as a diff), update the rows
+it reports, and say in the PR body that both records moved.
+
 Prove it: `node scripts/gen-lane-catalogs.mjs --check` and
 `node scripts/gen-surface-catalogs.mjs --check` both exit 0. Detail:
 [docs/lane-catalogs.md](docs/lane-catalogs.md).
