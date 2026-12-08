@@ -19,7 +19,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../../route'
 
-const access = { public: false, scope: 'workspace-member' } as const
+const access = { public: false, scope: 'workspace-member', capability: 'row.write' } as const
 
 const schema = z.discriminatedUnion('action', [
   z

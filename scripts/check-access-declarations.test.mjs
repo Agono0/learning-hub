@@ -19,7 +19,9 @@ import {
   checkTree,
   declarationSlot,
   EXEMPT_REASONS,
+  isPublicPath,
   renderDeclaration,
+  routeOf,
   withDeclaration,
   writeDeclarations,
 } from './check-access-declarations.mjs'
@@ -364,4 +366,92 @@ test('a resolver is not a gate: a possession route that calls one is public, not
   const problems = checkTree(root, exemptions)
   assert.equal(problems.length, 1, problems.join('\n'))
   assert.match(problems[0], /declares public: false but calls no gate/)
+})
+
+test('a capability passed as a constant is declared as the id it names', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-constant-'))
+  mkdirSync(join(root, 'habits'), { recursive: true })
+  const file = join(root, 'habits', 'route.ts')
+  const gate = (capability) =>
+    `export const GET = withRoute(async (req) => {\n  const p = requirePrincipal(req, { capability: ${capability} })\n  return Response.json({ ok: p.actorId })\n})`
+
+  writeFileSync(
+    file,
+    handler("{ public: false, scope: 'actor', capability: 'habits.read' }", gate('ROUTE_CAPABILITIES.habitsRead')),
+  )
+  assert.deepEqual(checkTree(root), [])
+
+  // A route that asks for one capability and records another is the failure the constants were
+  // hidden behind: the gate was there, the declaration named nothing, and nothing could tell.
+  writeFileSync(
+    file,
+    handler("{ public: false, scope: 'actor', capability: 'habits.write' }", gate('ROUTE_CAPABILITIES.habitsRead')),
+  )
+  const problems = checkTree(root)
+  assert.equal(problems.length, 1, problems.join('\n'))
+  assert.match(problems[0], /declares capability 'habits\.write' but no gate call/)
+})
+
+test('a capability passed through a file-local constant is declared as the id it names', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-local-'))
+  mkdirSync(join(root, 'devices', 'pairing'), { recursive: true })
+  const file = join(root, 'devices', 'pairing', 'route.ts')
+  const body = [
+    "const PAIR_CAPABILITY = 'devices.pair'",
+    'export const POST = withRoute(async (req) => {',
+    '  requirePrincipal(req, { capability: PAIR_CAPABILITY })',
+    '  return Response.json({})',
+    '})',
+  ].join('\n')
+
+  writeFileSync(file, handler("{ public: false, scope: 'actor', capability: 'devices.pair' }", body))
+  assert.deepEqual(checkTree(root), [])
+
+  writeFileSync(file, handler("{ public: false, scope: 'actor' }", body))
+  assert.match(checkTree(root)[0] ?? '', /leaves out 'devices\.pair'/)
+})
+
+test('a database handler declares the row capability its method asks for', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-database-'))
+  mkdirSync(join(root, 'databases', '[id]'), { recursive: true })
+  const file = join(root, 'databases', '[id]', 'route.ts')
+  const methods = (...names) =>
+    names
+      .map((m) => `export const ${m} = withRoute(async (req) => {\n  databaseScope(req)\n  return Response.json({})\n})`)
+      .join('\n')
+
+  writeFileSync(file, handler("{ public: false, scope: 'workspace-member', capability: 'row.read' }", methods('GET')))
+  assert.deepEqual(checkTree(root), [])
+
+  writeFileSync(
+    file,
+    handler("{ public: false, scope: 'workspace-member', capabilities: ['row.read', 'row.write'] }", methods('GET', 'POST')),
+  )
+  assert.deepEqual(checkTree(root), [])
+
+  // The method decides, so a POST that only reads needs a write key until the route says otherwise.
+  writeFileSync(file, handler("{ public: false, scope: 'workspace-member', capability: 'row.write' }", methods('POST')))
+  assert.deepEqual(checkTree(root), [])
+
+  // A call that names the capability is the route's own decision, and it wins over the method.
+  writeFileSync(
+    file,
+    handler(
+      "{ public: false, scope: 'workspace-member', capability: 'audit.read' }",
+      "export const GET = withRoute(async (req) => {\n  databaseScope(req, 'audit.read')\n  return Response.json({})\n})",
+    ),
+  )
+  assert.deepEqual(checkTree(root), [])
+})
+
+test('a path in PUBLIC_ROUTES cannot be declared as one a member reaches', () => {
+  const pages = 'apps/web/src/server/handlers/public/pages/[token]/route.ts'
+  assert.equal(routeOf(pages), 'public/pages/[token]')
+  assert.equal(isPublicPath('public/pages/[token]'), true)
+  assert.equal(isPublicPath('preferences'), false)
+  assert.equal(checkFile(pages, 'possession-credential'), null)
+  assert.equal(
+    checkFile('apps/web/src/server/handlers/f/[publicId]/submit/route.ts', 'possession-credential'),
+    null,
+  )
 })

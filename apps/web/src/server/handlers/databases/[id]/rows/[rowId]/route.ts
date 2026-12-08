@@ -7,7 +7,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, cell } from '../../../route'
 
-const access = { public: false, scope: 'workspace-member' } as const
+const access = { public: false, scope: 'workspace-member', capability: 'row.write' } as const
 
 type Context = { params: Promise<{ id: string; rowId: string }> }
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {

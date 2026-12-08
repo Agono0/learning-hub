@@ -11,7 +11,7 @@ import {
   type DatabaseContext,
 } from '../../route'
 
-const access = { public: false, scope: 'workspace-member' } as const
+const access = { public: false, scope: 'workspace-member', capability: 'row.read' } as const
 
 const schema = z
   .object({
@@ -32,7 +32,9 @@ export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
     Response.json(
       queryStoredDatabaseDraft(
         id,
-        databaseScope(req),
+        // A query that arrives as a POST is still a read, so the capability is named here rather
+        // than taken from the method: a key that may read rows can run it.
+        databaseScope(req, 'row.read'),
         input.viewId,
         input.config as ViewConfig,
         input,
