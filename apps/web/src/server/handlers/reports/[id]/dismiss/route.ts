@@ -25,7 +25,13 @@ const asReport = (row: typeof cardReports.$inferSelect): CardReport => ({
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   // The principal comes first: a lookup before it answers 404 to a stranger and tells them nothing
   // true about the report, and an ungated POST closes anyone's report.
-  requirePrincipal(req, { capability: 'content.edit' })
+  // Closing a report decides someone else's report about someone else's card, which is moderation
+  // of the channel the card was shared into and not the authority `content.edit` names. No scope
+  // grants `channel.moderate`, so a key is refused here however it was minted; a person's session is
+  // judged by their role, and the editor, admin and owner roles hold it - the same set
+  // `content.edit` admitted, so no session loses the route. The capability is install-wide today;
+  // the report's own `channelId` is the channel it is about, not a per-channel grant.
+  requirePrincipal(req, { capability: 'channel.moderate' })
   const { id } = await ctx.params
   const row = db.select().from(cardReports).where(eq(cardReports.id, id)).get()
   if (!row) return Response.json({ error: 'not found' }, { status: 404 })
