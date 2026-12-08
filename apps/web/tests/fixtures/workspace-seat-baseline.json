@@ -1,9 +1,9 @@
 {
   "measuredAt": {
-    "sha": "aecc9ac32",
-    "date": "2026-12-07",
+    "sha": "50cd55ef0",
+    "date": "2026-12-08",
     "command": "cd apps/web && npx vitest run tests/workspace-seat-ratchet.test.ts, with the entries emptied so the failure diff prints the whole flagged set",
-    "note": "Every entry is a handler the scanner reads as reading a workspace id and checking no seat on this sha. A count measured on a branch or on a tree behind main is not this count."
+    "note": "Every entry is a handler the scanner reads as reading a workspace id and checking no seat on this sha. Measured here by a port of scanSeatViolations (apps/web/tests/helpers/seat-scan.ts) because nothing runs in this environment; the port is calibrated against 1024d37cd, where it gives 54 flagged, 54 entries, 0 fresh, 0 stale, exactly what that commit records. This tree is not green: 98 flagged handlers are not in this baseline and the ratchet test fails on them. security/quarantine/queue POST was deleted from the list because it now calls requireSeat."
   },
   "entries": [
     {
@@ -183,11 +183,6 @@
     },
     {
       "file": "representations/translation-deck/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "security/quarantine/queue/route.ts",
       "method": "POST",
       "removedBy": "no PR yet - carried from the previous baseline, read and classify"
     },

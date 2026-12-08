@@ -50,13 +50,15 @@ export const GET = withRoute(async (req: Request) => {
 export const PATCH = withRoute(async (req: Request) => {
   // The caller is settled before the body is read. Parsing first would answer an anonymous request
   // with a 400 that describes the schema, which is a refusal every route here has to avoid.
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, patchSchema)
   // The row this writes belongs to the workspace in the body, and the capability is the install's
   // settings write: what a flag says is part of what this install is running, so a workspace-scoped
   // permission cannot be the right gate for flipping it. The workspace in the body names the row
-  // that changes, which is why the rule below reads it.
-  requirePrincipal(req, { capability: 'settings.write' })
+  // that changes, so the pin and the seat are both asked for here: the capability alone is the
+  // install's, and a key minted in one workspace would otherwise flip another workspace's flag.
+  requirePrincipal(req, { capability: 'settings.write', workspaceId: body.workspaceId })
+  requireSeat(principal, body.workspaceId)
   // Flipping a workspace flag changes what the workspace does: new hosted work (SUS-001 rule 2).
   assertHostedWorkAllowed(body.workspaceId)
   const flipped = flipFlag(body.name, body.rolloutPercent, body.workspaceId)
