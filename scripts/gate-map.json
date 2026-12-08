@@ -59,6 +59,8 @@
         "check:asset-paths:test",
         "check:assets",
         "check:assets-fresh",
+        "check:authorize-and-discard",
+        "check:authorize-and-discard:test",
         "check:backfill-verification",
         "check:barrel-imports",
         "check:baseline-quantity",
@@ -116,12 +118,15 @@
         "check:i18n-keys:test",
         "check:i18n-namespaces",
         "check:i18n-parity",
+        "check:i18n-studio-strings",
         "check:ink-on-fill",
         "check:jsx-entities",
         "check:jsx-scope",
         "check:key-routes",
         "check:key-routes:test",
         "check:land-ready:test",
+        "check:lane-imports",
+        "check:lane-imports:test",
         "check:lane-registrations",
         "check:lane-registrations:test",
         "check:list-scope",
@@ -169,6 +174,7 @@
         "check:schema-drift",
         "check:scope-order",
         "check:scripts",
+        "check:seat-surface",
         "check:server-barrel-imports",
         "check:shim-exports",
         "check:source-literals",
@@ -192,6 +198,7 @@
         "check:transactions-immediate",
         "check:translators",
         "check:translators:test",
+        "check:ui-lane-reach",
         "check:ui-strings",
         "check:uncollected-tests",
         "check:unrun-tests",
@@ -215,10 +222,12 @@
         "test:dom",
         "test:hardcoded-white",
         "test:hub-registry",
+        "test:i18n-key-args",
         "test:ink-on-fill",
         "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
+        "test:surface-key-args",
         "test:surface-subsets",
         "typecheck",
         "typecheck:changed",
@@ -236,7 +245,7 @@
     },
     {
       "path": ".github/workflows/landing-stamp.yml",
-      "sha256": "29238519c002b9d4b72cfe54039e304416846e11866ab367676a717306f1ee45",
+      "sha256": "858ed08d82af7b9f22a7b60ec6d7616bb8abc0519493e75e61e2eb32bf304dff",
       "directScripts": [],
       "directScriptPaths": [],
       "scriptClosure": []
@@ -286,7 +295,7 @@
     },
     {
       "path": ".github/workflows/pr-checks.yml",
-      "sha256": "47a361619a074bf6ea1dd222d4efb7d2d99eea9854f9f0758c8b2f1a6ce36ede",
+      "sha256": "317edcb5feec9194455baf69d27173288975b4d88967afc01833dfb2ce953cdb",
       "directScripts": [
         "--filter"
       ],
@@ -294,6 +303,7 @@
         "scripts/check-commit-identity.mjs",
         "scripts/check-render-manifest.mjs",
         "scripts/check-route-bytes.mjs",
+        "scripts/check-stale-deletions.mjs",
         "scripts/check-workflow-routing.mjs",
         "scripts/check-workflow-shape.mjs"
       ],
@@ -366,6 +376,8 @@
         "check:asset-paths:test",
         "check:assets",
         "check:assets-fresh",
+        "check:authorize-and-discard",
+        "check:authorize-and-discard:test",
         "check:backfill-verification",
         "check:barrel-imports",
         "check:baseline-quantity",
@@ -424,12 +436,15 @@
         "check:i18n-keys:test",
         "check:i18n-namespaces",
         "check:i18n-parity",
+        "check:i18n-studio-strings",
         "check:ink-on-fill",
         "check:jsx-entities",
         "check:jsx-scope",
         "check:key-routes",
         "check:key-routes:test",
         "check:land-ready:test",
+        "check:lane-imports",
+        "check:lane-imports:test",
         "check:lane-registrations",
         "check:lane-registrations:test",
         "check:list-scope",
@@ -477,6 +492,7 @@
         "check:schema-drift",
         "check:scope-order",
         "check:scripts",
+        "check:seat-surface",
         "check:server-barrel-imports",
         "check:shim-exports",
         "check:source-literals",
@@ -500,6 +516,7 @@
         "check:transactions-immediate",
         "check:translators",
         "check:translators:test",
+        "check:ui-lane-reach",
         "check:ui-strings",
         "check:uncollected-tests",
         "check:unrun-tests",
@@ -523,10 +540,12 @@
         "test:dom",
         "test:hardcoded-white",
         "test:hub-registry",
+        "test:i18n-key-args",
         "test:ink-on-fill",
         "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
+        "test:surface-key-args",
         "test:surface-subsets",
         "typecheck",
         "typecheck:changed",
@@ -612,35 +631,35 @@
   "gateSources": [
     {
       "path": "scripts/check-access-declarations.mjs",
-      "sha256": "ecb82be000c28420540c7dd7fb0f4fbbe9f939d34f6f29539ee1a8649c0a9e80",
+      "sha256": "036b69b16c02cf5c46646205dedc27f5ea5231b0073811f1294a774a79a8e38d",
       "directScriptReferences": [
         "check:access-declarations"
       ]
     },
     {
       "path": "scripts/check-api-flows.mjs",
-      "sha256": "42f486b961afb512f731d2b8e4b23f7e583b0381c8f0e5abd9c25571edf5b432",
+      "sha256": "be9ceb7c9289dfbfe181ceb90bdcf66bfc6d64dd152369475cca44334280e471",
       "directScriptReferences": [
         "check:api"
       ]
     },
     {
       "path": "scripts/check-arabic-quality.mjs",
-      "sha256": "0e7444961e95b75a860e16c1b9d8a0e2ab8b3018cd123113ab342cca6dfebe94",
+      "sha256": "ea5b63465cbcf3525140f4c7d4de8159c5a62525e9a4287373db4f9c60d5d3c9",
       "directScriptReferences": [
         "check:arabic"
       ]
     },
     {
       "path": "scripts/check-arg-order.mjs",
-      "sha256": "7e0cf114804481fc789dc2907c7296bc9dff56a255e33b46f3ac79bed7e9155a",
+      "sha256": "45e839b7da58a93e7af8e2df89a366deacbe5e5e64df2d69fd0d7bc058cc084b",
       "directScriptReferences": [
         "check:arg-order"
       ]
     },
     {
       "path": "scripts/check-aria-labels.mjs",
-      "sha256": "e757d6d2d1e3d4ee2bd00319451bba8adcd6143ee173ce33b792e37efdf458d2",
+      "sha256": "1113a174ba0a76c396813819bf648cfa6eb287c4e6effc94e48395086f61b001",
       "directScriptReferences": [
         "check:a11y-labels"
       ]
@@ -661,6 +680,13 @@
       ]
     },
     {
+      "path": "scripts/check-authorize-and-discard.mjs",
+      "sha256": "4517fce0c872bb6a0bceec757406ece8af4abbb2283ea16bcb1b6667a3c602b4",
+      "directScriptReferences": [
+        "check:authorize-and-discard"
+      ]
+    },
+    {
       "path": "scripts/check-backfill-verification.mjs",
       "sha256": "507ad383813ee8fc38abbbd4751928ce9fb02fc8b876d8290b629cff5197d9d1",
       "directScriptReferences": [
@@ -676,89 +702,91 @@
     },
     {
       "path": "scripts/check-baseline-quantity.mjs",
-      "sha256": "204e321b8477bc3f3826612c26ef7cf141b0c6bb21130c783f8115dc065a4dca",
+      "sha256": "fb9412eb3cc4ba2fa0451a831aa586038bd38767aa98ad7551acb3bae70060d5",
       "directScriptReferences": [
         "check:baseline-quantity"
       ]
     },
     {
       "path": "scripts/check-body-row-scope.mjs",
-      "sha256": "51966d36e5e7b912c7b8fc9bc52b6ad3912bab3a665c9ff00ccfdb8fa3f20d82",
+      "sha256": "73f34fbd73680205f3e85c9ed18faef0ffca92ba8311c4c43ee4176673b8cb7c",
       "directScriptReferences": [
         "check:body-row-scope"
       ]
     },
     {
       "path": "scripts/check-branch-base.mjs",
-      "sha256": "3d13bfb559332ef892821240fe497c995b7612875454f4a8fa9847a550f58ed2",
-      "directScriptReferences": []
+      "sha256": "d606941d53a50c0099e3ed24dd17a2afa6438ec756e1c80d4c3f05f7d1b55b4e",
+      "directScriptReferences": [
+        "check:branch-base"
+      ]
     },
     {
       "path": "scripts/check-bundle-budget.mjs",
-      "sha256": "254faa32214b7c81fbbf278cea38a68d6b389bd746b0e4d5dcf4d1a85cea048c",
+      "sha256": "8be08281512e68b4696a39cb75881a23424a4f82aa40386997097a70224dde4e",
       "directScriptReferences": [
         "check:bundle-budget"
       ]
     },
     {
       "path": "scripts/check-client-graph.mjs",
-      "sha256": "250141a59f3c50b2744d170bc6738a3a482e6d0082a415e2bedd85ced5fa0edf",
+      "sha256": "5b3ca5ef77bd9aef50f41cd980dc94613d66494c1259710541edb282e2933f64",
       "directScriptReferences": [
         "check:client-graph"
       ]
     },
     {
       "path": "scripts/check-close-proof.mjs",
-      "sha256": "9ba3e606fb04aac2b18083693d64a4132c9d6186f234209857948a467804748b",
+      "sha256": "28bd7920a399e92d0f60a348e889f0e9743a733800a5e376593bc1d8f880699e",
       "directScriptReferences": [
         "check:close-proof"
       ]
     },
     {
       "path": "scripts/check-commit-identity.mjs",
-      "sha256": "ce4bdd187b6c1b52a1b776aed79c78298031c49260a4f8863ef37cdac813322e",
+      "sha256": "9c5741908554546a5f16bb6badde3b1f9aa9938f6d16970872cede40b6bc0485",
       "directScriptReferences": [
         "check:identity"
       ]
     },
     {
       "path": "scripts/check-component-mocks.mjs",
-      "sha256": "64bfd8b31c2b345334d2567d520191b149dc775e1ec3a45b45a0bcd3a901b919",
+      "sha256": "dde8d9957f9c60fca2886888b91c002b13abceb26f89a885f28aef7e87d0b699",
       "directScriptReferences": [
         "check:component-mocks"
       ]
     },
     {
       "path": "scripts/check-conflict-markers.mjs",
-      "sha256": "76662b9b66517c2c6d898c1046ff58663faef49babbf4214d798793acae7fd41",
+      "sha256": "874c3cc1eb625e9faea1e6d04c0008ce3aa23ef5f3b9699df213ce06ec84585d",
       "directScriptReferences": [
         "check:conflict-markers"
       ]
     },
     {
       "path": "scripts/check-copy-literals.mjs",
-      "sha256": "b4b737b75f801b13109b3afce4a6737979b5a7fe814c5a7eeb27d1af8965590f",
+      "sha256": "390a4f764b8c355c29c8044d36d4dd6639e643143ddff9622e20daa1ec0ae9ed",
       "directScriptReferences": [
         "check:copy-literals"
       ]
     },
     {
       "path": "scripts/check-copy-objects.mjs",
-      "sha256": "61d7276de2ef912eaea83c078b62120ec1598d294337b4cacf65dd26ce315c8d",
+      "sha256": "4442e86ba5c01093ff1fbc5e375fefed6b1b2ef6b3b2dbd7c1578bc834643a0a",
       "directScriptReferences": [
         "check:copy-objects"
       ]
     },
     {
       "path": "scripts/check-core-barrel-imports.mjs",
-      "sha256": "259cd5b5c5425db639366ae2405ef8cdd4a80be5e5ffaba755c9ed1c5b792165",
+      "sha256": "7022854922131c43eed563cb92ec5d05dc1bd3000c909631dd947f270467534a",
       "directScriptReferences": [
         "check:core-barrel-imports"
       ]
     },
     {
       "path": "scripts/check-cross-gate-contradictions.mjs",
-      "sha256": "9d9110fb10337d8510df9ffe4d851df58f60615630a5caee232d75ed3e7ac4d4",
+      "sha256": "c7bf05a54c51c4ae876a62182d04d0fa48d819e34673468c80ff928f4fdcba6d",
       "directScriptReferences": [
         "check:cross-gate-pairs"
       ]
@@ -786,7 +814,7 @@
     },
     {
       "path": "scripts/check-esbuild-parses.mjs",
-      "sha256": "4717bfe00e41fffab93890403459972eeee3e35fb20dfc1f90132e43433ff204",
+      "sha256": "f95aa54679a81d661297b665cda0b0dfb13f231b76f380e89e34ec0e7783597c",
       "directScriptReferences": [
         "check:parses"
       ]
@@ -800,7 +828,7 @@
     },
     {
       "path": "scripts/check-extensionless-imports.mjs",
-      "sha256": "8a34b2b3996cb0130e703b46484a8a3911f1a7652d007e58e392757ed5671bbd",
+      "sha256": "cd409c90beaeb1dbc9f9e48d93d373e98ddba3191ac9702f1fa8a4913f44cb35",
       "directScriptReferences": [
         "check:extensionless-imports"
       ]
@@ -814,7 +842,7 @@
     },
     {
       "path": "scripts/check-handler-reachability.mjs",
-      "sha256": "0faf625c6b29801fcb4427db2c6901546735a9702eddb00f49e489dc8154a527",
+      "sha256": "c97133c2358d25de8d76852ccc5ce701334e8e1cdf24ca5bfdeef5a41542c8e3",
       "directScriptReferences": [
         "check:handler-reachability"
       ]
@@ -828,29 +856,31 @@
     },
     {
       "path": "scripts/check-hardcoded-white.mjs",
-      "sha256": "0cfc59ea47a6442f2bd94ae36b696948637f806590b15bba94f9fa5d28712071",
+      "sha256": "6aa33cbdef963e85f2262b18d20f29f6208643c1f715792d3074e760e968cd3b",
       "directScriptReferences": [
         "check:hardcoded-white"
       ]
     },
     {
       "path": "scripts/check-hooks.mjs",
-      "sha256": "25008c03855fb4ab20c23277f701f714102c0d3515910ecd41332ea9cd28a19f",
+      "sha256": "6ae5d6b4dabaeb46926c3bf1f4ae01e44127f503aa3b9962e7dbce36084c5158",
       "directScriptReferences": [
         "check:hooks"
       ]
     },
     {
       "path": "scripts/check-hub-registry.mjs",
-      "sha256": "8b0c3109c593f3743af3484f49ee91b23dfc5df181158bbd6dbf3b0950f60c8d",
+      "sha256": "5b169443950e0ec4d28a79520dd17c462b8b7c1b96e557a796bbe4e310216569",
       "directScriptReferences": [
         "check:hub-registry"
       ]
     },
     {
       "path": "scripts/check-i18n-coverage.mjs",
-      "sha256": "8e2884fbafab93bca9c872c13bd50c861bd5d043b1cecceddfbcccf321fcfb67",
-      "directScriptReferences": []
+      "sha256": "3da441bf267bc7da690fcd221f9cbe58bd1a05d58761618e1d1d68d9f3dfca4b",
+      "directScriptReferences": [
+        "check:i18n-studio-strings"
+      ]
     },
     {
       "path": "scripts/check-i18n-duplicate-keys.mjs",
@@ -861,7 +891,7 @@
     },
     {
       "path": "scripts/check-i18n-dynamic-keys.mjs",
-      "sha256": "61ab48231c874cddcfe967c82cd56b9f28dfe0731a37b935d9050d0acff0952a",
+      "sha256": "572d2505ff0ae6495266bb3b8cfbb141ff47b7d33ffcbe9349a94f26f02d49c1",
       "directScriptReferences": [
         "check:i18n-dynamic-keys"
       ]
@@ -882,28 +912,28 @@
     },
     {
       "path": "scripts/check-i18n-keys.mjs",
-      "sha256": "9b1f2ff46a99e110edaf92473d9889ba1b3fb1a365ee011414c9c491669fe963",
+      "sha256": "61a6b9b650640c3a71c576e45935fa6e8e2fe6b4ff0d64be80333388c9c33075",
       "directScriptReferences": [
         "check:i18n-keys"
       ]
     },
     {
       "path": "scripts/check-i18n-namespaces.mjs",
-      "sha256": "7aaa9fea46a7f9d6c19a035ed484b5dfbcebb4cca587e9e873250203c17766d0",
+      "sha256": "0aa2b743bc3aa51fbd730e23d6f55ab74ff66813d4f45a50486a7f44b3a20705",
       "directScriptReferences": [
         "check:i18n-namespaces"
       ]
     },
     {
       "path": "scripts/check-i18n-parity.mjs",
-      "sha256": "1a2a8e505fc99ade36ec016a92a768b017d53eed96edec8b8f4074d31ea1ad8a",
+      "sha256": "f5a5494d970bb832946c45eefdd2e9f7d024582216519e1c464890a37b8660fe",
       "directScriptReferences": [
         "check:i18n-parity"
       ]
     },
     {
       "path": "scripts/check-ink-on-fill.mjs",
-      "sha256": "43a5add0683ec564cd3040bf293990d490afeea06e7d260081db20bb0c6b4155",
+      "sha256": "5a32a71f7a4e2071b554b854650272b25dc408aa14c12a27e6011d5787af54dd",
       "directScriptReferences": [
         "check:ink-on-fill"
       ]
@@ -931,21 +961,28 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "d947bbb438e24d7629b965aef21cf2afac30f6878f63daa3ec1336eb85c43306",
+      "sha256": "604c8ec85adc2b4e395c136d51d1fc3122afbc0cd946c8a022c471edaa8104f8",
       "directScriptReferences": [
         "check:land-ready"
       ]
     },
     {
+      "path": "scripts/check-lane-imports.mjs",
+      "sha256": "7f0c8faf7f5e3ec6103f8bab3265039cb8b0c6f285f129aaf183ae78750fc235",
+      "directScriptReferences": [
+        "check:lane-imports"
+      ]
+    },
+    {
       "path": "scripts/check-lane-registrations.mjs",
-      "sha256": "22c864aca15262a53f9e5d984ea439aed02ce5147bcfb7cc3ca5512ee2dd4957",
+      "sha256": "47fbe192dd3e400b4aae7035081f268b6969eadc4c663d3f9dceeb2ab6065a67",
       "directScriptReferences": [
         "check:lane-registrations"
       ]
     },
     {
       "path": "scripts/check-list-scope.mjs",
-      "sha256": "6781385bca82abe5bd963a76b7e9b88766d5233d3ed0d1e185412f35b4f69d0f",
+      "sha256": "8f6c06a2e2e5e63c8f2462245ad6ce80f060ebdf61bf52c1a05d90f07d54c9a9",
       "directScriptReferences": [
         "check:list-scope"
       ]
@@ -959,7 +996,7 @@
     },
     {
       "path": "scripts/check-logical-direction.mjs",
-      "sha256": "aba2e843066975438923a9409f86179415ae6f4cb1e9f6bc83c44fb54b9dd4f1",
+      "sha256": "202741281020e0bfa702a7e168732a45e7fb4a2f4e9c6b94b3c213c3d7bcd124",
       "directScriptReferences": [
         "check:direction"
       ]
@@ -973,8 +1010,10 @@
     },
     {
       "path": "scripts/check-merged-content.mjs",
-      "sha256": "192c633f5777b64fe3cfe9fb8fda4327c5b01599424dd6485fee847e0ecaa80b",
-      "directScriptReferences": []
+      "sha256": "1f144545f9dd20610c51572565ffbadbb5f7ffeff34a9ca9c72c78ab0249e254",
+      "directScriptReferences": [
+        "check:merged-content"
+      ]
     },
     {
       "path": "scripts/check-migration-collisions.mjs",
@@ -985,49 +1024,49 @@
     },
     {
       "path": "scripts/check-migration-order.mjs",
-      "sha256": "051d1a2b3cc98e32754f04ebfa3872b7d6dce04e0db0020feb5a4789df160179",
+      "sha256": "deb6c65c45d76a2eba60da3f6839979a099312c6bdb5a7ac90ae6a64b74572a0",
       "directScriptReferences": [
         "check:migration-order"
       ]
     },
     {
       "path": "scripts/check-migration-registry-ids.mjs",
-      "sha256": "fb8d7ad08fd2b032279c7223f847445aa5dcc59e20dcb1fb0e965f3048cf2294",
+      "sha256": "a8fbd885a5b38a441828181e7c53473a34372d80f6bb4aecf036654eace666c3",
       "directScriptReferences": [
         "check:migration-ids"
       ]
     },
     {
       "path": "scripts/check-motion-adoption.mjs",
-      "sha256": "f9da467fffe82ac6f95e38ab89fd9cf42d55e5462c4b248c1b64523f76626842",
+      "sha256": "c90b07e5313ccd14f691743de538fdf00899631a60f8a6c680be07e0eef6aece",
       "directScriptReferences": [
         "check:motion"
       ]
     },
     {
       "path": "scripts/check-motion-numbers.mjs",
-      "sha256": "4fdeccdd85a8bb86296a1c052d051846f5178e9d23239b3a4aae8057fe4a4401",
+      "sha256": "fd79dc03158ee315c63745b49ad0dcd0546808b02747fca3490b7e2e094ab3c3",
       "directScriptReferences": [
         "check:motion-numbers"
       ]
     },
     {
       "path": "scripts/check-mount-count.mjs",
-      "sha256": "cd40e3d8fcf3fadeefc8f66e54421dded6f859b450e3ab82fd63cc3f137b3339",
+      "sha256": "1bfaf03f521f9cd383170814c0b661c32a995ce27a95ae53d82eade5fc45409d",
       "directScriptReferences": [
         "check:mounts"
       ]
     },
     {
       "path": "scripts/check-mutating-route-capability.mjs",
-      "sha256": "36d63707b247460863b08490ca13090d4f6c43cb7a397536a3bf8d95a0b5624b",
+      "sha256": "75c3df0c85235bb0abffa40cbcd34270e1721605941bc4ad481224ee762507a2",
       "directScriptReferences": [
         "check:mutating-route-capability"
       ]
     },
     {
       "path": "scripts/check-number-formatting.mjs",
-      "sha256": "8fe9895fc1685e6eb78b39007f57c1d2dd91d663cfffa84098d73ba48f4de57e",
+      "sha256": "fc81ecf09b4f27ecceae2dc8d0e9508d2ba72175554fbe3acf42208a8bda4767",
       "directScriptReferences": [
         "check:numbers"
       ]
@@ -1041,14 +1080,14 @@
     },
     {
       "path": "scripts/check-percent-signs.mjs",
-      "sha256": "fcd95ca2e1765cbd85c29f69f39275c94021253a8eac1deb7eaff61bda054989",
+      "sha256": "2faed7336e410f3977775cbdff909f4421c2ad4fa2652830f0ec9cc643c20f97",
       "directScriptReferences": [
         "check:percent-signs"
       ]
     },
     {
       "path": "scripts/check-perf-budget.mjs",
-      "sha256": "820c9e66e676dd38053dacf8b677928cd5e1f6932bbea527bd01db13c221b0ee",
+      "sha256": "3ff819a2c72f0dcd0a8e102f70905292e06c92c62c2f997ef7f253e7d590e0d9",
       "directScriptReferences": [
         "check:perf"
       ]
@@ -1069,7 +1108,7 @@
     },
     {
       "path": "scripts/check-plural-calls.mjs",
-      "sha256": "50f269e5cf5c13c592745fb923258285607b14a00b9b75d9f8001d09028f13ff",
+      "sha256": "8313d7b2268d5138d4e78fa4c46745f299e3a226a83d2b1f70e5758297babf4e",
       "directScriptReferences": [
         "check:plural-calls"
       ]
@@ -1083,31 +1122,31 @@
     },
     {
       "path": "scripts/check-plural-forms.mjs",
-      "sha256": "5015a2e00d8a4c06dda8df27778837658df6d66409f150de9d7c14be04077a61",
+      "sha256": "60acf254c9a9fbf809348100a5c1da80f0b7567a69be68da9052d8f4e854324d",
       "directScriptReferences": [
         "check:plural"
       ]
     },
     {
       "path": "scripts/check-pr-doors.mjs",
-      "sha256": "5e8b737faad34f29e8387436581467404a37badfc4834c2c8b58fd57460329d7",
+      "sha256": "c0719a32dd2979fad18271f0862dcef5dde5294d086dba0351be43fbd68a02ee",
       "directScriptReferences": []
     },
     {
       "path": "scripts/check-prerender-raw-keys.mjs",
-      "sha256": "0c4900f1f503bc1ea75196b0ac54d38960458802fde67b950f73378b4221df70",
+      "sha256": "0c7ac12d4bd0fdf9d3da5aa46a62e44cfd79d517b0dd08b1e76d1a16798ac631",
       "directScriptReferences": []
     },
     {
       "path": "scripts/check-preview-entries.mjs",
-      "sha256": "de8cbac601ccdfcc31f2dec3d89046aed0e5fa3d5d7f308c25068c48f2d27fba",
+      "sha256": "8c980c4cb26f6c4080dce22125b83aa29b5c042fc9fde181037e59f907d241e9",
       "directScriptReferences": [
         "check:preview-entries"
       ]
     },
     {
       "path": "scripts/check-prop-names.mjs",
-      "sha256": "08f411b60468f9ac0bb21aafab0b68b6ca3326f006c5e18d73aef63483fc9738",
+      "sha256": "232f0a8c72234609e0950d330f3eb4a523a8396a7ecd95e28e25fd233a2638ac",
       "directScriptReferences": [
         "check:prop-names"
       ]
@@ -1121,14 +1160,14 @@
     },
     {
       "path": "scripts/check-render-manifest.mjs",
-      "sha256": "816d08825ebf514b186054de320f3363473b51e34a6b9fb3ad6df2f7150c15ac",
+      "sha256": "3f40b5c3bda96dd0b60c17bfc4af4c18ba4c81620e8c227ffdd007d517c91b01",
       "directScriptReferences": [
         "check:render-manifest"
       ]
     },
     {
       "path": "scripts/check-route-bytes.mjs",
-      "sha256": "1dabd0f8d43e3c560ccb6c9114c58814c2fdf9fba0d127314175f51d31e491ec",
+      "sha256": "9f32fe5efe901acaca6c11c9d03f1e5d84739c6947f553e16a2823ccb14f436d",
       "directScriptReferences": [
         "check:route-bytes"
       ]
@@ -1142,14 +1181,14 @@
     },
     {
       "path": "scripts/check-route-wiring.mjs",
-      "sha256": "cf3798f84fcf108c48665d4a952f14e5c3f9b792a19740322cb706e5e173446d",
+      "sha256": "548605c6c99efb5a561413f8cabecb91a1de0869e14453717e1f5e14cab69142",
       "directScriptReferences": [
         "check:route-wiring"
       ]
     },
     {
       "path": "scripts/check-row-scope.mjs",
-      "sha256": "dc8fab9a5c1abe0041643f88e56b0ac2f3016d1cf5f8abf6e45c4163514ad756",
+      "sha256": "90f152185adb90486e371cc17a7888389b4730d01cb114dbb8caf06ceebff872",
       "directScriptReferences": [
         "check:row-scope"
       ]
@@ -1177,19 +1216,21 @@
     },
     {
       "path": "scripts/check-seat-surface.mjs",
-      "sha256": "00526fed3c1dfa3dd3f9bd97370de060ac37b12254b91004132c6864e85feb9b",
-      "directScriptReferences": []
+      "sha256": "3b142368a4f94dce2e0d970c1a04286846c7bbea7ba40007bd247efcb89186f7",
+      "directScriptReferences": [
+        "check:seat-surface"
+      ]
     },
     {
       "path": "scripts/check-server-barrel-imports.mjs",
-      "sha256": "13a648eb3e45e40042827e9eb1730ba58894fe6970a37f0659ba371ad6163d03",
+      "sha256": "b0cb4727aad9f4aa92897d7e766dc9136bd999aab23bba6ddb41f06b89f69bba",
       "directScriptReferences": [
         "check:server-barrel-imports"
       ]
     },
     {
       "path": "scripts/check-shim-exports.mjs",
-      "sha256": "121d7e679a7b4542d11c6608a96f6b1bb94a2ff15e5be231aa3c20228747025a",
+      "sha256": "18717851c77d0d7905ee264384d545d0d451f7b9ea52caad6c266c316b6d4658",
       "directScriptReferences": [
         "check:shim-exports"
       ]
@@ -1201,26 +1242,26 @@
     },
     {
       "path": "scripts/check-source-literals.mjs",
-      "sha256": "3890809eae034040a0b903949245103a30ca0e16d58ab8aed93483443a7482de",
+      "sha256": "49f63893e543255ef09d4bc2b1a1f9953ef01d5e5ec43e475f68259a66301913",
       "directScriptReferences": [
         "check:source-literals"
       ]
     },
     {
       "path": "scripts/check-stale-deletions.mjs",
-      "sha256": "a8be8ae944233f958d19c6712bcc3bcf699c7b0a7afd5271796fd7ce73a278e2",
+      "sha256": "6216219604eff392deb63629ae1c4af645f5ad961e9a37fcdc544bed189a4c21",
       "directScriptReferences": []
     },
     {
       "path": "scripts/check-stray-python.mjs",
-      "sha256": "1f19ddcd09c571a8c7f0a1b19aa79bb08fa16912e807aab2044561b0ecac82d8",
+      "sha256": "b5234bdf2604663fd96c61b5b24ac935343e3bd8f8c3e9fcc310a0d788efeabe",
       "directScriptReferences": [
         "check:stray-python"
       ]
     },
     {
       "path": "scripts/check-suite-wiring.mjs",
-      "sha256": "54f86de9c0a4ef451c1b98b5cae3b5794eb80e436af15ba2c4913a8d5fb2d5fa",
+      "sha256": "6426414a7b1c5e06860ef3247f92f626f3a6f8418872bd189de193f8099f5468",
       "directScriptReferences": [
         "check:suite-wiring"
       ]
@@ -1234,14 +1275,14 @@
     },
     {
       "path": "scripts/check-surface-lanes.mjs",
-      "sha256": "7933c511fbd459acddcd3ed012a81e00699f4bec48c710f2ed1decbcae49f954",
+      "sha256": "8fae9b4dca73d917fa2b9be9a926829792d56d256a508b167b5a5484f73997b7",
       "directScriptReferences": [
         "check:surface-lanes"
       ]
     },
     {
       "path": "scripts/check-surface-subsets-against-base.mjs",
-      "sha256": "4c63d5f8651c25f64ce25d0c5a9b399fa6ec8021dc98be992d2548484a3fbf87",
+      "sha256": "4c9eaa3d45b8878c68d1b9cc7ca9c90fcd3f860323d168647ba3a432400cc4ba",
       "directScriptReferences": [
         "check:surface-subsets"
       ]
@@ -1255,14 +1296,14 @@
     },
     {
       "path": "scripts/check-test-hygiene.mjs",
-      "sha256": "ca117e3ee4777ae7bbf91553f832cac54454cadb274d81500f0e53d922da9c4d",
+      "sha256": "62453e81ee30a7d35ee3465a60d696f0532e2b4cfe81e613fa116f99d2ee3682",
       "directScriptReferences": [
         "check:tests"
       ]
     },
     {
       "path": "scripts/check-text-scale.mjs",
-      "sha256": "70e5ea83d7e3e3cb04274daa634284835a513a7b2605276bfc025de10b715a99",
+      "sha256": "c73342d7a676b3d5c11838900fb2ded426de51dc75d091f6a87b614f69338509",
       "directScriptReferences": [
         "check:text-scale",
         "check:text-scale:test"
@@ -1270,7 +1311,7 @@
     },
     {
       "path": "scripts/check-tooling-shards.mjs",
-      "sha256": "1355465408f818008b32da94f9685ac61af6e06e787e39c0967bc7ce6779fa37",
+      "sha256": "3328afcbc7f7b9ac0172e397a98586bdc8a361473ef25aee3467a7504cc12dae",
       "directScriptReferences": [
         "check:tooling:sharded"
       ]
@@ -1284,7 +1325,7 @@
     },
     {
       "path": "scripts/check-transactions-immediate.mjs",
-      "sha256": "5015a97c8e6388bcb3544f152f378aa094b0d6eb54fe575201adf27d13aabd19",
+      "sha256": "36087502610a479e9e075d7ffc5213879e4cfd780bca61707eca638b9aff349c",
       "directScriptReferences": [
         "check:transactions-immediate"
       ]
@@ -1304,8 +1345,15 @@
       ]
     },
     {
+      "path": "scripts/check-ui-lane-reach.mjs",
+      "sha256": "91969135006422f719dfb2f1d18b3904709606f6a85ec0e796259634ccacd38d",
+      "directScriptReferences": [
+        "check:ui-lane-reach"
+      ]
+    },
+    {
       "path": "scripts/check-uncollected-tests.mjs",
-      "sha256": "07c9f520805ada43ca18a91e444b42f419dbf6fa70904ef017d151b676034309",
+      "sha256": "3c7ea5048f47e46b803bb9797b77d26a1103de856c18c549ebc4aac1ca136df5",
       "directScriptReferences": [
         "check:uncollected-tests"
       ]
@@ -1319,7 +1367,7 @@
     },
     {
       "path": "scripts/check-unused-ratchet.mjs",
-      "sha256": "53f574b65fc778c928c916773303b1307fc075b0daeae2b5d91554bb40d6f60d",
+      "sha256": "2bd0ddc1424096c5114ab1149a0194640764b0d5311ead7f8ef5712248459a48",
       "directScriptReferences": [
         "check:unused"
       ]
@@ -1361,7 +1409,7 @@
     },
     {
       "path": "scripts/check-zod-doors.mjs",
-      "sha256": "6b3766bd8ef8181a9502e00f6c1b4c4ce1b4ac7acf4c50a8e47d4ab0fdbbc847",
+      "sha256": "73da8fcf5fc1e49680ed04b7d351de288d3221dba043971ce529439d0732d9f5",
       "directScriptReferences": [
         "check:zod-doors"
       ]
@@ -1532,6 +1580,30 @@
       ]
     },
     {
+      "name": "check:authorize-and-discard",
+      "command": "node scripts/check-authorize-and-discard.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:authorize-and-discard:test",
+      "command": "node --test scripts/check-authorize-and-discard.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "check:backfill-verification",
       "command": "node scripts/check-backfill-verification.mjs",
       "groups": [
@@ -1592,6 +1664,13 @@
       ]
     },
     {
+      "name": "check:branch-base",
+      "command": "node scripts/check-branch-base.mjs",
+      "groups": [],
+      "exclusionReason": null,
+      "workflowReferences": []
+    },
+    {
       "name": "check:branch-base:test",
       "command": "node --test scripts/check-branch-base.test.mjs",
       "groups": [
@@ -1650,7 +1729,7 @@
     },
     {
       "name": "check:client-graph",
-      "command": "node scripts/check-client-graph.mjs",
+      "command": "node scripts/check-client-graph.mjs --strict",
       "groups": [
         "members"
       ],
@@ -2242,6 +2321,18 @@
       ]
     },
     {
+      "name": "check:i18n-studio-strings",
+      "command": "node scripts/check-i18n-coverage.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "check:identity",
       "command": "node scripts/check-commit-identity.mjs",
       "groups": [],
@@ -2321,6 +2412,30 @@
     {
       "name": "check:land-ready:test",
       "command": "node --test scripts/check-land-ready.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:lane-imports",
+      "command": "node scripts/check-lane-imports.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:lane-imports:test",
+      "command": "node --test scripts/check-lane-imports.test.mjs",
       "groups": [
         "members"
       ],
@@ -2423,6 +2538,13 @@
         ".github/workflows/ci.yml",
         ".github/workflows/release-ci.yml"
       ]
+    },
+    {
+      "name": "check:merged-content",
+      "command": "node scripts/check-merged-content.mjs",
+      "groups": [],
+      "exclusionReason": null,
+      "workflowReferences": []
     },
     {
       "name": "check:migration-collisions",
@@ -2902,6 +3024,18 @@
       ]
     },
     {
+      "name": "check:seat-surface",
+      "command": "node scripts/check-seat-surface.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "check:server-barrel-imports",
       "command": "node scripts/check-server-barrel-imports.mjs",
       "groups": [
@@ -3185,6 +3319,18 @@
       ]
     },
     {
+      "name": "check:ui-lane-reach",
+      "command": "node scripts/check-ui-lane-reach.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "check:ui-strings",
       "command": "node scripts/check-ui-hardcoded-strings.mjs",
       "groups": [
@@ -3403,6 +3549,18 @@
       ]
     },
     {
+      "name": "test:i18n-key-args",
+      "command": "node --test scripts/i18n-key-args.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "test:ink-on-fill",
       "command": "node --test scripts/check-ink-on-fill.test.mjs",
       "groups": [
@@ -3441,6 +3599,18 @@
     {
       "name": "test:shot-manifest",
       "command": "node --test scripts/check-shot-manifest.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "test:surface-key-args",
+      "command": "node --test scripts/gen-surface-catalogs-key-args.test.mjs",
       "groups": [
         "members"
       ],

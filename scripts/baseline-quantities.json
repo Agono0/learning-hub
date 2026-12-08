@@ -64,12 +64,12 @@
       "unit": "routes",
       "shape": "routes",
       "path": "memberServingRoutes",
-      "count": 130,
+      "count": 189,
       "measuredBy": "scripts/check-seat-surface.mjs",
       "command": "node scripts/check-seat-surface.mjs",
       "measured": "2026-12-08",
       "compared": "per-entry",
-      "note": "The file also records the known nav mismatches with their reasons and the unverified endpoints; the check compares those per entry too, and the count here is the route list it walks."
+      "note": "The file also records how each member route serves a member in routeRows (builtinMember, customRoleOnly or handlerChecked), the known nav mismatches with their reasons, and the unverified endpoints; the check compares those per entry too, and the count here is the route list it walks."
     },
     "scripts/arabic-quality-baseline.json": {
       "quantity": "catalog keys whose Arabic string breaks a quality rule",

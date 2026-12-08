@@ -15,8 +15,17 @@
  *   1. Route guards. Every `apps/web/src/server/handlers/**\/route.ts` is classified by the guard it
  *      asks for: `allowMember: true` or `requireLearner(` means a member may call it, anything else
  *      means owner-only. The member-serving set must equal the baseline's, in both directions: a
- *      route that becomes member-serving fails until someone writes its entry (with the two-member
- *      case that proves it), and an entry whose route no longer serves members fails as stale.
+ *      route that becomes member-serving fails until someone writes its entry, and an entry whose
+ *      route no longer serves members fails as stale.
+ *      Each entry has a row in `routeRows` saying HOW it serves a member - `builtinMember` (every
+ *      capability its guard names is held by a built-in member role), `customRoleOnly` (its guard
+ *      names a capability no built-in member role holds, so only a custom role reaches it) or
+ *      `handlerChecked` (its guard names no capability and the handler checks a seat itself, or
+ *      reaches only the caller's own rows). A row is not paperwork: a route whose member arm no
+ *      built-in role can pass, and which nobody has said so about, reads as member-serving and
+ *      serves nobody. `--write` marks a new route `unreviewed`, which fails until a person reads
+ *      it, and a two-member case is required for `builtinMember` only - see
+ *      docs/design/member-seats.md.
  *   2. Nav agreement. For each destination in `apps/web/src/components/nav.ts`, the `/api/...`
  *      literals reachable from its page module are collected. A destination whose endpoints are all
  *      owner-only must be `ownerOnly: true`, or be listed in the baseline as a known mismatch with
@@ -42,6 +51,10 @@
  *
  * Usage:
  *   node scripts/check-seat-surface.mjs            # check, exit 1 on a new mismatch
+ *   node scripts/check-seat-surface.mjs --strict   # also fail on a builtinMember row whose two-member
+ *                                                  # case is still `pending`. The switch is off in the
+ *                                                  # runner until the cases land; turning it on is one
+ *                                                  # flag in package.json and is the point of the field.
  *   node scripts/check-seat-surface.mjs --write    # rewrite the baseline from the tree (never in CI)
  */
 import { readFileSync, existsSync, readdirSync, statSync, writeFileSync } from 'node:fs'
@@ -184,17 +197,20 @@ export function endpointsForHref(root, href) {
   return [...endpoints].sort()
 }
 
-export function evaluate({ routes, items, endpointsOf, baseline }) {
+export const SERVES = ['builtinMember', 'customRoleOnly', 'handlerChecked']
+
+export function evaluate({ routes, items, endpointsOf, baseline, strict = false }) {
   const failures = []
   const memberRoutes = Object.entries(routes)
     .filter(([, k]) => k === 'member')
     .map(([api]) => api)
     .sort()
   const baselineMembers = [...(baseline.memberServingRoutes ?? [])].sort()
+  const rows = baseline.routeRows ?? {}
   for (const api of memberRoutes) {
     if (!baselineMembers.includes(api)) {
       failures.push(
-        `${api} now serves members but is not in the baseline. A converted route needs the two-member case in docs/design/member-seats.md: two members in one workspace, each asserting their own data, and the owner's counts unchanged.`,
+        `${api} now serves members but is not in the baseline. A converted route needs a row saying how it serves a member (${SERVES.join(', ')}), and a two-member case if a built-in member role reaches it: see docs/design/member-seats.md.`,
       )
     }
   }
@@ -202,6 +218,48 @@ export function evaluate({ routes, items, endpointsOf, baseline }) {
     if (!memberRoutes.includes(api)) {
       failures.push(
         `${api} is in the baseline as member-serving but its guard no longer says so. Update the baseline.`,
+      )
+      continue
+    }
+    const row = rows[api]
+    if (!row) {
+      failures.push(
+        `${api} is member-serving with no row in routeRows. The row says how it serves a member: ${SERVES.join(', ')}.`,
+      )
+      continue
+    }
+    if (!SERVES.includes(row.serves)) {
+      failures.push(
+        `${api} has a row whose serves is ${JSON.stringify(row.serves)}. It must be one of ${SERVES.join(', ')}; --write writes unreviewed for a route nobody has read yet, and that is not one of them.`,
+      )
+    } else if (row.serves === 'customRoleOnly' && (row.capability ?? []).length === 0) {
+      failures.push(
+        `${api} says customRoleOnly and names no capability. The capability is the whole content of that row: it is what a custom role would have to hold.`,
+      )
+    } else if (row.serves === 'handlerChecked' && !row.check) {
+      failures.push(
+        `${api} says handlerChecked and names no check. Name the mechanism (pageScope, databaseScope, courseActor, seatActor, requireRaidSeat, requireWorkspaceMember, memberActions, hasCapability, seatRead) or self for a route keyed on principal.actorId.`,
+      )
+    } else if (row.serves === 'builtinMember') {
+      // A builtinMember row is a claim that a member reaches the route, and the two-member case is the
+      // proof. The row carries the case's id, or `pending` while it is owed, so the debt is in the
+      // artefact instead of in a paragraph: a rule that lives in a note survives only until the next
+      // --write. `pending` passes the default run and fails under --strict.
+      if (typeof row.case !== 'string' || row.case.length === 0) {
+        failures.push(
+          `${api} is builtinMember with no case. The row carries the id of the two-member case that proves it, or "pending" while it is owed.`,
+        )
+      } else if (row.case === 'pending' && strict) {
+        failures.push(
+          `${api} is builtinMember and its two-member case is still pending. --strict is the run that refuses to let a claim stand without its test.`,
+        )
+      }
+    }
+  }
+  for (const api of Object.keys(rows)) {
+    if (!memberRoutes.includes(api) && !baselineMembers.includes(api)) {
+      failures.push(
+        `${api} has a row in routeRows but does not serve members. Remove the row.`,
       )
     }
   }
@@ -251,6 +309,7 @@ function main() {
     items,
     endpointsOf: (href) => endpointsForHref(root, href),
     baseline,
+    strict: process.argv.includes('--strict'),
   })
 
   if (process.argv.includes('--write')) {
@@ -279,17 +338,27 @@ function main() {
       )
       return 2
     }
+    // A row survives only while its route is still member-serving, and a route nobody has read
+    // gets `unreviewed`: the writer can see the guard, it cannot see how the route serves a member,
+    // and guessing that is how a baseline certifies the opposite of the truth.
+    const rows = {}
+    for (const api of memberRoutes) rows[api] = (baseline.routeRows ?? {})[api] ?? { serves: 'unreviewed' }
+    const unreviewed = memberRoutes.filter((api) => rows[api].serves === 'unreviewed')
     writeFileSync(
       join(root, BASELINE),
       JSON.stringify(
-        { ...baseline, memberServingRoutes: memberRoutes, navMismatches: known },
+        { ...baseline, memberServingRoutes: memberRoutes, routeRows: rows, navMismatches: known },
         null,
         2,
       ) + '\n',
     )
     console.log(
-      `seat surface: baseline written (${memberRoutes.length} member-serving routes, ${Object.keys(known).length} known nav mismatches)`,
+      `seat surface: baseline written (${memberRoutes.length} member-serving routes, ${memberRoutes.length - unreviewed.length} with a reviewed row, ${unreviewed.length} unreviewed, ${Object.keys(known).length} known nav mismatches)`,
     )
+    if (unreviewed.length)
+      console.log(
+        `seat surface: ${unreviewed.length} route(s) need a row before the check passes: ${unreviewed.join(', ')}`,
+      )
     return 0
   }
 
@@ -305,6 +374,15 @@ function main() {
   console.log(
     `seat surface: ${items.length} destinations (${withApi} with endpoints, ${Object.keys(uncovered).length} without), ` +
       `${Object.keys(routes).length} routes (${memberRoutes.length} member-serving, ${partialCount} partial, ${Object.keys(routes).length - memberRoutes.length - partialCount} owner-only)`,
+  )
+  const rows = baseline.routeRows ?? {}
+  const byServes = SERVES.map((s) => `${Object.values(rows).filter((r) => r.serves === s).length} ${s}`).join(', ')
+  console.log(`seat surface: member routes by how they serve a member - ${byServes}`)
+  const pending = Object.values(rows).filter(
+    (r) => r.serves === 'builtinMember' && r.case === 'pending',
+  ).length
+  console.log(
+    `seat surface: ${pending} builtinMember row(s) whose two-member case is still pending${process.argv.includes('--strict') ? ' (--strict: each one fails)' : ' (--strict fails on them; the runner does not pass it yet)'}`,
   )
   console.log(
     `seat surface: not covered — ${Object.keys(uncovered).length} destinations with no /api/ literal, ` +

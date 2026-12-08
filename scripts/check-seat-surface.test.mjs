@@ -75,7 +75,11 @@ const items = [
   { href: '/me', ownerOnly: false, capability: null },
 ]
 const endpointsOf = (href) => (href === '/review' ? ['/api/review'] : ['/api/me'])
-const base = { memberServingRoutes: ['/api/me'], navMismatches: {} }
+const base = {
+  memberServingRoutes: ['/api/me'],
+  routeRows: { '/api/me': { serves: 'handlerChecked', check: 'pageScope' } },
+  navMismatches: {},
+}
 
 test('a newly converted route fails until it is in the baseline', () => {
   const { failures } = evaluate({
@@ -94,7 +98,7 @@ test('a stale baseline entry fails rather than passing quietly', () => {
     routes,
     items,
     endpointsOf,
-    baseline: { memberServingRoutes: ['/api/me', '/api/chunks'], navMismatches: {} },
+    baseline: { memberServingRoutes: ['/api/me', '/api/chunks'], routeRows: base.routeRows, navMismatches: {} },
   })
   assert.ok(failures.some((f) => /\/api\/chunks is in the baseline/.test(f)))
 })
@@ -106,7 +110,11 @@ test('a destination whose reads are owner-only fails when it is offered to membe
 })
 
 test('a listed mismatch passes, and fails again once it is fixed', () => {
-  const listed = { memberServingRoutes: ['/api/me'], navMismatches: { '/review': 'known' } }
+  const listed = {
+    memberServingRoutes: ['/api/me'],
+    routeRows: base.routeRows,
+    navMismatches: { '/review': 'known' },
+  }
   assert.deepEqual(evaluate({ routes, items, endpointsOf, baseline: listed }).failures, [])
   const fixedRoutes = { ...routes, '/api/review': 'member' }
   const { failures } = evaluate({ routes: fixedRoutes, items, endpointsOf, baseline: listed })
@@ -124,4 +132,88 @@ test('a destination with no page module is reported, not judged', () => {
   })
   assert.equal(uncovered['/ghost'], 'no page module at this href')
   assert.equal(failures.length, 1)
+})
+
+const noNav = { items: [], endpointsOf }
+const oneMember = { '/api/me': 'member' }
+
+/** A row is what says how the route serves a member; a route without one has not been read. */
+test('a member route with no row in routeRows fails', () => {
+  const { failures } = evaluate({
+    ...noNav,
+    routes: oneMember,
+    baseline: { memberServingRoutes: ['/api/me'], navMismatches: {} },
+  })
+  assert.equal(failures.length, 1)
+  assert.match(failures[0], /no row in routeRows/)
+})
+
+test('a row the writer could not classify fails until someone reads the route', () => {
+  const { failures } = evaluate({
+    ...noNav,
+    routes: oneMember,
+    baseline: {
+      memberServingRoutes: ['/api/me'],
+      routeRows: { '/api/me': { serves: 'unreviewed' } },
+      navMismatches: {},
+    },
+  })
+  assert.equal(failures.length, 1)
+  assert.match(failures[0], /unreviewed/)
+})
+
+test('customRoleOnly without the capability names nothing, so it fails', () => {
+  const { failures } = evaluate({
+    ...noNav,
+    routes: oneMember,
+    baseline: {
+      memberServingRoutes: ['/api/me'],
+      routeRows: { '/api/me': { serves: 'customRoleOnly' } },
+      navMismatches: {},
+    },
+  })
+  assert.equal(failures.length, 1)
+  assert.match(failures[0], /names no capability/)
+})
+
+test('a builtinMember row must carry its case id, or say pending', () => {
+  const { failures } = evaluate({
+    ...noNav,
+    routes: oneMember,
+    baseline: {
+      memberServingRoutes: ['/api/me'],
+      routeRows: { '/api/me': { serves: 'builtinMember', capability: ['content.read'] } },
+      navMismatches: {},
+    },
+  })
+  assert.equal(failures.length, 1)
+  assert.match(failures[0], /builtinMember with no case/)
+})
+
+test('a pending case passes the default run and fails under --strict', () => {
+  const baseline = {
+    memberServingRoutes: ['/api/me'],
+    routeRows: {
+      '/api/me': { serves: 'builtinMember', capability: ['content.read'], case: 'pending' },
+    },
+    navMismatches: {},
+  }
+  assert.deepEqual(evaluate({ ...noNav, routes: oneMember, baseline }).failures, [])
+  const strict = evaluate({ ...noNav, routes: oneMember, baseline, strict: true })
+  assert.equal(strict.failures.length, 1)
+  assert.match(strict.failures[0], /case is still pending/)
+})
+
+test('a row left behind for a route that stopped serving members fails', () => {
+  const { failures } = evaluate({
+    ...noNav,
+    routes: oneMember,
+    baseline: {
+      memberServingRoutes: ['/api/me'],
+      routeRows: { ...base.routeRows, '/api/chunks': { serves: 'builtinMember' } },
+      navMismatches: {},
+    },
+  })
+  assert.equal(failures.length, 1)
+  assert.match(failures[0], /does not serve members/)
 })
