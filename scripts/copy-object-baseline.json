@@ -1,10 +1,9 @@
 {
-  "ceiling": 16,
+  "ceiling": 15,
   "entries": [
     "apps/web/app/diagnostics/duplicates/page.tsx:SET_COPY",
     "apps/web/app/diagnostics/duplicates/page.tsx:UNCHECKED_COPY",
     "apps/web/src/components/PlatformUpdatePanel.tsx:COPY",
-    "apps/web/src/components/course-authoring/ChangelogFeedbackStudio.tsx:COPY",
     "apps/web/src/components/course-authoring/PublishCheckPanel.tsx:COPY",
     "apps/web/src/components/course-authoring/ReportWrongAnswer.tsx:COPY",
     "apps/web/src/components/databases/DatabaseLockControl.tsx:COPY",

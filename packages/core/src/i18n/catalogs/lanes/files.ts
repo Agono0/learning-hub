@@ -96,6 +96,7 @@ import { en as en_cap_i18n } from './cap-i18n'
 import { en as en_cap_i18n_core } from './cap-i18n-core'
 import { en as en_cap_provenance } from './cap-provenance'
 import { en as en_cap_settings } from './cap-settings'
+import { en as en_changelog_feedback } from './changelog-feedback'
 import { en as en_cmd_palette } from './cmd-palette'
 import { en as en_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U'
 import { en as en_context_variability_page } from './context-variability-page'
@@ -417,6 +418,7 @@ import { ar as ar_cap_i18n } from './cap-i18n.ar'
 import { ar as ar_cap_i18n_core } from './cap-i18n-core.ar'
 import { ar as ar_cap_provenance } from './cap-provenance.ar'
 import { ar as ar_cap_settings } from './cap-settings.ar'
+import { ar as ar_changelog_feedback } from './changelog-feedback.ar'
 import { ar as ar_cmd_palette } from './cmd-palette.ar'
 import { ar as ar_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U.ar'
 import { ar as ar_context_variability_page } from './context-variability-page.ar'
@@ -749,6 +751,7 @@ export const LANE_FILES: Record<
   'cap-i18n-core': { en: en_cap_i18n_core, ar: ar_cap_i18n_core },
   'cap-provenance': { en: en_cap_provenance, ar: ar_cap_provenance },
   'cap-settings': { en: en_cap_settings, ar: ar_cap_settings },
+  'changelog-feedback': { en: en_changelog_feedback, ar: ar_changelog_feedback },
   'cmd-palette': { en: en_cmd_palette, ar: ar_cmd_palette },
   'cognitive-prefs-S6-U': { en: en_cognitive_prefs_S6_U, ar: ar_cognitive_prefs_S6_U },
   'context-variability-page': { en: en_context_variability_page, ar: ar_context_variability_page },

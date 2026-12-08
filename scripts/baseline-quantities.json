@@ -16,11 +16,11 @@
       "note": "Sixteen rows: seven open holes, three checked inline, three gated behind a scoped read, three documented install-level. The open seven are also pinned by the test's third case, so the number cannot grow quietly. The rows sat inside the test file, so this entry registered them with shape \"map\" over a TypeScript module and the check could not parse them: the number was recorded and never measured. The rows now live in apps/web/tests/deck-check-baseline.ts, which this entry reads as an export."
     },
     "scripts/copy-object-baseline.json": {
-      "quantity": "copy objects (string literals in JSX) allowed to stay, against a ceiling of 16",
+      "quantity": "copy objects (string literals in JSX) allowed to stay, against a ceiling of 15",
       "unit": "entries",
       "shape": "entries",
       "path": "entries",
-      "count": 16,
+      "count": 15,
       "measuredBy": "scripts/check-copy-objects.mjs",
       "command": "node scripts/check-copy-objects.mjs",
       "measured": "2026-12-08",
