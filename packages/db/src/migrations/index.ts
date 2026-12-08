@@ -487,6 +487,7 @@ import { savedSearchRunsMigration } from './765-saved-search-runs'
 import { focusSessionWorkspaceScopeMigration } from './768-focus-session-workspace-scope'
 import { focusSessionNoteWorkspaceScopeMigration } from './773-focus-session-note-workspace-scope'
 import { masteryKeyWorkspaceMigration } from './774-mastery-key-workspace'
+import { masteryLearnerExpandMigration } from './780-mastery-learner-expand'
 import { promotedProjectWorkspaceBackfillMigration } from './775-promoted-project-workspace-backfill'
 import { billingQuotesMigration } from './776-billing-quotes'
 import { revlogActorAttributionMigration } from './778-revlog-actor-attribution'
@@ -1258,6 +1259,14 @@ export const MIGRATIONS: readonly Migration[] = [
 
   // 777: a staff seat that names the courses it covers (#7580). One table, no backfill.
   courseStaffGrantsMigration,
+  // The mastery row gains a learner, and its keys grow to name one (#7072). Expand only: the column
+  // is nullable, the rows that exist keep a NULL learner and keep exactly the meaning they have
+  // today, and the contract step follows the data owner's decision about the blended rows. Number
+  // 780: 774 is the mastery key's, 775 the promoted-project backfill's (#7636), 776 the billing
+  // quotes table's (#7626), 777 the course staff grants table's (#7580), 778 the revlog actor
+  // attribution's (#6794) and 779 the capture owner columns' (#2827), all landed or reserved.
+  // Recorded in docs/migrations/reserved.md.
+  masteryLearnerExpandMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

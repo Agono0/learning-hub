@@ -34,7 +34,6 @@ import {
   courses,
   decks,
   lessons,
-  mastery,
   skillEdges,
   skills,
   tracks,
@@ -337,10 +336,6 @@ export function importCurriculum(
         skillIdBySlug.set(s.slug, row!.id)
         report.skills.added++
       }
-      tx.insert(mastery)
-        .values({ skillId: skillIdBySlug.get(s.slug)!, workspaceId })
-        .onConflictDoNothing()
-        .run()
     }
     for (const s of course.skills) {
       const to = skillIdBySlug.get(s.slug)!

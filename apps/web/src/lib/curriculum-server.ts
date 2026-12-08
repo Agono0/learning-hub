@@ -6,7 +6,6 @@ import { and, eq, inArray } from 'drizzle-orm'
 import {
   courses,
   lessons,
-  mastery,
   skillEdges,
   skills,
   tracks,
@@ -31,8 +30,10 @@ export interface InsertedCourseIds {
 
 /**
  * Persist a validated GeneratedCourse: track → course → units → lessons +
- * skill DAG + mastery seeds. One atomic transaction — a partially-inserted
- * course (track without lessons, skills without edges) can never be committed.
+ * skill DAG. One atomic transaction — a partially-inserted course (track without
+ * lessons, skills without edges) can never be committed. No mastery rows are
+ * seeded: a row is one learner's now (#7072) and a learner who has answered
+ * nothing has none, which the readers treat as the default.
  */
 export function insertGeneratedCourse(
   /**
@@ -160,18 +161,9 @@ export function insertGeneratedCourse(
         }
       }
     }
-    // seed mastery rows (BKT pKnown default 0.1) for fresh skills
-    const existingMastery = tx
-      .select({ skillId: mastery.skillId })
-      .from(mastery)
-      .where(skillIds.length ? inArray(mastery.skillId, skillIds) : eq(mastery.skillId, -1))
-      .all()
-    const have = new Set(existingMastery.map((m) => m.skillId))
-    for (const id of skillIds) {
-      if (!have.has(id)) {
-        tx.insert(mastery).values({ workspaceId, skillId: id }).onConflictDoNothing().run()
-      }
-    }
+    // No mastery rows are seeded: a row is one learner's now (#7072), and a learner who has answered
+    // nothing has no row. The readers treat a missing row as the default, which
+    // packages/core/tests/mastery-default.test.ts holds.
 
     return { trackId: track!.id, courseId: course!.id, unitIds, lessonIds, skillIds, edgeCount }
   })
