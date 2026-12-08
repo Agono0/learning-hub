@@ -12,6 +12,7 @@
  * it straight into the line, so an Arabic reader was shown the token.
  */
 import { browserFacts, type BrowserCase, type BrowserFact } from '@/lib/platform-browser-facts'
+import { formatCount } from '@/lib/count-format'
 
 /** The translator the sentence builder takes: a catalog key and its params, out come the words. */
 export type BrowserTranslate = (key: string, params?: Record<string, string | number>) => string
@@ -55,11 +56,11 @@ function factLines(fact: BrowserFact, t: BrowserTranslate): { label: string; val
       }
     }
     case 'manifest': {
-      // Each size goes through the translator so it is written in the reader's numerals, the same
-      // way the counts are: the manifest line and the visit line sit on one surface.
+      // Each size goes through the app's count formatter, so it is written in the reader's numerals -
+      // the chosen numbering system, not just the locale - the same way every other count is.
       const sizes = String(d.sizes)
         .split('|')
-        .map((size) => t('platform.browser.phrase.size', { count: Number(size) }))
+        .map((size) => formatCount(undefined, Number(size)))
         .join(t('platform.browser.phrase.and'))
       return {
         label: t('platform.browser.fact.manifest.label'),
