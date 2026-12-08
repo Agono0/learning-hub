@@ -124,13 +124,22 @@ function extractAnswerDetails(c: { id: number; type: string; content: unknown })
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'exam.read' })
+  const principal = requirePrincipal(req, { capability: 'exam.read' })
+  // A mock exam is built from the caller's own pool. `exam.read` says the caller may sit an exam
+  // somewhere, never on whose cards, so the pool and the deck list are the caller's: both reads
+  // below were the whole install's, and a `?deckId=` named another workspace's deck directly (#8225).
+  // The predicate is the deck family's, not `sourcesWorkspace`'s: a card's workspace is its deck's
+  // and a null one is the install's own content, which only an unpinned owner may reach.
+  const workspaceId = principal.workspaceId
   const query = readQuery(req, examSimQuerySchema)
 
-  const deckRows = await db.select({ id: decks.id, name: decks.name }).from(decks)
+  const deckRows = await db
+    .select({ id: decks.id, name: decks.name })
+    .from(decks)
+    .where(inCallerWorkspace(decks.workspaceId, workspaceId))
 
   // Fetch candidate cards
-  const conditions = [eq(cards.suspended, false)]
+  const conditions = [eq(cards.suspended, false), inCallerWorkspace(cards.workspaceId, workspaceId)]
   if (query.deckId) {
     conditions.push(eq(cards.deckId, query.deckId))
   }
@@ -303,6 +312,11 @@ async function resolveRemediationDeck(
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'exam.sit' })
+  // One value for the read this handler grades (#8225), taken the way the deck family takes it: the
+  // pin, with null meaning the install's own content. `sourcesWorkspace` answers 'local' for an
+  // unpinned owner, and every card written before cards carried a workspace is null, so using it
+  // here would make those cards ungradeable for the owner who wrote them.
+  const workspaceId = principal.workspaceId
   const body = await readJson(req, gradePostSchema)
 
   if (body.action === 'create_cards_from_misses') {
@@ -368,6 +382,9 @@ export const POST = withRoute(async (req: Request) => {
     })
   }
 
+  // The ids come from the body and the response carries each card's prompt and correct answer, so
+  // the read is the caller's own: a card in another workspace is skipped here exactly as an id that
+  // names no card is, which is what keeps the two indistinguishable (#8225).
   const cardRows = await db
     .select({
       id: cards.id,
@@ -377,7 +394,7 @@ export const POST = withRoute(async (req: Request) => {
       buryUntil: cards.buryUntil,
     })
     .from(cards)
-    .where(inArray(cards.id, cardIds))
+    .where(and(inArray(cards.id, cardIds), inCallerWorkspace(cards.workspaceId, workspaceId)))
 
   const cardMap = new Map(cardRows.map((c) => [c.id, c]))
 
