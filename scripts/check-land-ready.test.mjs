@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { outputNamesFinding } from './lib/finding-location.mjs'
+import { findingRows, inheritRows, outputNamesFinding } from './lib/finding-location.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 
@@ -436,6 +436,54 @@ test('a rule message naming the baseline is not a finding on the baseline', () =
 test('a finding line that does name the baseline is a finding on the baseline', () => {
   const output = '  scripts/arg-order-baseline.json:12  duplicate key'
   assert.equal(outputNamesFinding(output, 'scripts/arg-order-baseline.json'), true)
+})
+
+/**
+ * The state this tests: a gate that is red on the base for one row, and a landing that introduces a
+ * second row. The door compared one verdict per gate, so the base's non-zero exit inherited every row
+ * the gate printed on the landing tree - the landing's own row went through behind the base's, and
+ * nothing at the row level was ever compared. Both directions are asserted here.
+ */
+test('a row the base is red for is inherited, and a row it does not print is this landing\'s', () => {
+  const rowA =
+    'apps/web/src/server/handlers/curriculum/moderation/route.ts:28 declares no capability, and its gate asks for content.read'
+  const rowB =
+    'apps/web/src/server/handlers/curriculum/courses/[id]/slug/route.ts:26 declares capability courses.staff, and its gate asks for content.read'
+  const split = inheritRows(`${rowA}\n${rowB}`, rowA)
+  assert.deepEqual(split.inherited, [
+    'apps/web/src/server/handlers/curriculum/moderation/route.ts declares no capability, and its gate asks for content.read',
+  ])
+  assert.deepEqual(split.introduced, [
+    'apps/web/src/server/handlers/curriculum/courses/[id]/slug/route.ts declares capability courses.staff, and its gate asks for content.read',
+  ])
+})
+
+test('a landing that only re-touches the base\'s red row is inherited, not refused', () => {
+  const row = 'apps/web/src/server/handlers/curriculum/moderation/route.ts:28 declares no capability'
+  const split = inheritRows(row, row)
+  assert.deepEqual(split.inherited, [
+    'apps/web/src/server/handlers/curriculum/moderation/route.ts declares no capability',
+  ])
+  assert.deepEqual(split.introduced, [])
+})
+
+test('a finding keeps its identity when lines move above it', () => {
+  const split = inheritRows(
+    'apps/web/src/x.ts:22 bg-amber-600 text-white',
+    'apps/web/src/x.ts:12 bg-amber-600 text-white',
+  )
+  assert.deepEqual(split, {
+    inherited: ['apps/web/src/x.ts bg-amber-600 text-white'],
+    introduced: [],
+  })
+})
+
+test('a gate that prints no location yields no rows, so the door compares the run and says so', () => {
+  assert.deepEqual(findingRows('check:thing: 3 problems, none of them located\n'), [])
+  assert.deepEqual(inheritRows('check:thing: 3 problems', 'check:thing: 3 problems'), {
+    inherited: [],
+    introduced: [],
+  })
 })
 
 /**
