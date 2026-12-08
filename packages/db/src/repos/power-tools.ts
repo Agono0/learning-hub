@@ -5,7 +5,7 @@
  */
 import { isJournalSearchEnabled } from './journal-privacy'
 import { rowLimit } from '../limits'
-import { and, desc, eq, not, sql } from 'drizzle-orm'
+import { and, desc, eq, isNull, not, or, sql } from 'drizzle-orm'
 import { cosineSimilarity } from '@learning-hub/core/embeddings'
 import { pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../client'
@@ -68,6 +68,10 @@ export function createQuickCaptureOnce(
     conversion?: CaptureConversion | null
     /** CAP-27: the clip came from a private window. */
     privateContext?: boolean
+    /** Whose capture this is (#2827, migration 779). Null on a row written before the column existed. */
+    ownerId?: string | null
+    /** The name the item should carry (#7589, migration 779), distinct from `sourceTitle`, which is provenance. */
+    title?: string | null
     /** CAP-35: where it came from, written here once and never by any update path. */
     provenance?: {
       surface: string
@@ -96,6 +100,8 @@ export function createQuickCaptureOnce(
       tags: data.tags ?? [],
       processed: false,
       clientId: data.clientId ?? null,
+      ownerId: data.ownerId ?? null,
+      title: data.title ?? null,
       privateContext: data.privateContext === true,
       ...(data.provenance
         ? {
@@ -136,20 +142,34 @@ export function createQuickCapture(data: {
   return created as QuickCaptureBasics
 }
 
-export function listQuickCaptures(limit = 50, includeProcessed = false): QuickCaptureBasics[] {
+/**
+ * The capture list, scoped to whoever is reading it (#2827).
+ *
+ * A row with no owner predates migration 779 and is the install owner's: it is shown to the owner
+ * and never to a member. Without a viewer the list is unscoped, which is what an in-process caller
+ * that has already decided the boundary wants - a route must pass one.
+ */
+export function listQuickCaptures(
+  limit = 50,
+  includeProcessed = false,
+  viewer?: { actorId: string; isOwner: boolean },
+): QuickCaptureBasics[] {
   const db = getDb()
-  if (includeProcessed) {
-    return db
-      .select()
-      .from(quickCaptures)
-      .orderBy(desc(quickCaptures.createdAt))
-      .limit(rowLimit(limit))
-      .all() as QuickCaptureBasics[]
-  }
+  const owner =
+    viewer === undefined
+      ? undefined
+      : viewer.isOwner
+        ? or(eq(quickCaptures.ownerId, viewer.actorId), isNull(quickCaptures.ownerId))
+        : eq(quickCaptures.ownerId, viewer.actorId)
+  const scope = includeProcessed
+    ? owner
+    : owner === undefined
+      ? eq(quickCaptures.processed, false)
+      : and(eq(quickCaptures.processed, false), owner)
   return db
     .select()
     .from(quickCaptures)
-    .where(eq(quickCaptures.processed, false))
+    .where(scope)
     .orderBy(desc(quickCaptures.createdAt))
     .limit(rowLimit(limit))
     .all() as QuickCaptureBasics[]
