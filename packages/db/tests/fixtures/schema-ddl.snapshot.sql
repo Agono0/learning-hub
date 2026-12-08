@@ -5001,20 +5001,22 @@ CREATE TABLE IF NOT EXISTS `saved_selections` (
   `updated_at` text NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `scene_prefs` (
-  `scene_id` text PRIMARY KEY NOT NULL,
-  `workspace_id` text,
+  `scene_id` text NOT NULL,
+  `workspace_id` text NOT NULL,
   `hidden` integer NOT NULL DEFAULT false,
-  `updated_at` text NOT NULL
+  `updated_at` text NOT NULL,
+  PRIMARY KEY (`workspace_id`, `scene_id`)
 );
 CREATE TABLE IF NOT EXISTS `scene_slots` (
-  `slot` text PRIMARY KEY NOT NULL,
-  `workspace_id` text,
+  `slot` text NOT NULL,
+  `workspace_id` text NOT NULL,
   `scene_id` text,
   `start_minute` integer NOT NULL DEFAULT 360,
-  `updated_at` text NOT NULL
+  `updated_at` text NOT NULL,
+  PRIMARY KEY (`workspace_id`, `slot`)
 );
 CREATE TABLE IF NOT EXISTS `scenes` (
-  `id` text PRIMARY KEY NOT NULL,
+  `id` text NOT NULL,
   `name` text NOT NULL,
   `document` text NOT NULL,
   `built_in` integer NOT NULL DEFAULT false,
@@ -5023,7 +5025,8 @@ CREATE TABLE IF NOT EXISTS `scenes` (
   `deleted_at` text,
   `workspace_id` text NOT NULL,
   `sort_order` integer NOT NULL DEFAULT 0,
-  `last_used_at` text
+  `last_used_at` text,
+  PRIMARY KEY (`workspace_id`, `id`)
 );
 CREATE TABLE IF NOT EXISTS `schema_migrations` (
   `id` integer PRIMARY KEY NOT NULL,
