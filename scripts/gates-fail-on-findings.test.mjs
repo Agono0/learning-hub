@@ -20,6 +20,11 @@
 // live one level down, in `literalOnlyLanes`). A gate whose baseline is a dict of per-file counts is
 // the case where "0 rows" and "20 allowances" are the same file.
 //
+// check-baseline-quantity is deliberately not registered here: its own test observes the failure path
+// at check-baseline-quantity.test.mjs:151, :162 and :170, where the real script is spawned through
+// LH_BASELINE_ROOT and its exit code is asserted. A case here would be a second copy of an observed
+// fact, and a short list is not an incomplete one.
+//
 // `stale` is optional. A gate that documents "fewer than the baseline is a pass" has no stale half to
 // test, and asserting one would invent a contract the gate never claimed: `check-logical-direction`
 // and `check-mount-count` are both like that, and both print the slack instead.
