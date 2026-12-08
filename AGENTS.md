@@ -234,6 +234,7 @@ layers.
 9. **Green gate before merge:** While CI is paused, verify the local gate on the head commit and put its counts in the PR body, with any killed check named as killed. Once CI is re-enabled, verify remote GitHub Actions completion (`gh pr checks`) instead, and never merge while CI is running or failing.
 10. **Pipelined productivity:** While the pending PR's check runs — remote CI, or a long local suite while CI is paused — immediately begin the next task or feature in parallel.
 11. **Post-merge local cleanup:** After any branch is successfully merged on GitHub, switch to `main`, pull latest, and delete the branch locally (`git branch -d <branch>`) to conserve disk space (rule 19). Do not delete the branch on GitHub.
+12. **A draft PR is marked ready with GraphQL, not REST.** `POST /repos/{owner}/{repo}/pulls/{n}/ready_for_review` does not exist and answers 404; the `markPullRequestReadyForReview` mutation is the only path, so a 404 there is a missing endpoint rather than a permission problem.
 
 ## 5. Recipes
 

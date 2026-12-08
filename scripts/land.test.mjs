@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import {
   assertBaseIsCurrent,
   assertCommitIsOwner,
+  assertOnlyClaimedFiles,
   assertMainUnmoved,
   assertNoTrailer,
   assertNotDraft,
@@ -842,4 +843,58 @@ test('a release that never connects names the DELETE, the URL and the cause', as
     line,
     /DELETE \/repos\/\S+\/git\/refs\/heads\/landing-lock failed: fetch failed \(ECONNRESET\) after 3 attempts/,
   )
+})
+
+test('a merge result that touches a file the branch never did is refused, by name', () => {
+  const { dir, run, commit } = tempRepo()
+  try {
+    writeFileSync(join(dir, 'panel.ts'), 'one\n')
+    writeFileSync(join(dir, 'auth.ts'), 'export const a = 1\n')
+    commit('base')
+    run(['checkout', '-q', '-b', 'feature'])
+    writeFileSync(join(dir, 'panel.ts'), 'one\ntwo\n')
+    commit('the branch changes the panel')
+    // A tree that carries the branch's change and also an older copy of a file the branch never
+    // touched: the shape a rebase or a merge strategy produces when it resolves something wrong.
+    run(['checkout', '-q', '-b', 'bad-merge', 'main'])
+    writeFileSync(join(dir, 'panel.ts'), 'one\ntwo\n')
+    writeFileSync(join(dir, 'auth.ts'), 'export const a = 0\n')
+    commit('a merge that also reverted auth.ts')
+
+    assert.throws(
+      () =>
+        assertOnlyClaimedFiles({
+          repo: dir,
+          mainSha: 'main',
+          headSha: 'feature',
+          commit: 'bad-merge',
+        }),
+      /the landing changes 1 file\(s\) the pull request does not: auth\.ts/,
+    )
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('a merge result that only touches the branch own files passes', () => {
+  const { dir, run, commit } = tempRepo()
+  try {
+    writeFileSync(join(dir, 'panel.ts'), 'one\n')
+    commit('base')
+    run(['checkout', '-q', '-b', 'feature'])
+    writeFileSync(join(dir, 'panel.ts'), 'one\ntwo\n')
+    commit('the branch changes the panel')
+
+    const claim = assertOnlyClaimedFiles({
+      repo: dir,
+      mainSha: 'main',
+      headSha: 'feature',
+      commit: 'feature',
+    })
+    assert.equal(claim.claimed, 1)
+    assert.equal(claim.landed, 1)
+    assert.deepEqual(claim.unclaimed, [])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })
