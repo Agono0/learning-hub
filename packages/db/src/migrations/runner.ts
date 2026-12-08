@@ -164,6 +164,30 @@ export function assertMigrationOrder(migrations: readonly Migration[]): void {
  * recorded. A deferred BEGIN would do the opposite — read a snapshot, then
  * fail its first write with SQLITE_BUSY once the winner commits mid-flight.
  */
+/**
+ * The ids of the steps that are still to run and declare `foreignKeysOff`.
+ *
+ * A caller that wraps the whole pass in one transaction has to know this *before* it opens that
+ * transaction: SQLite ignores `PRAGMA foreign_keys` inside one, so the toggle below - correct for a
+ * caller running outside a transaction - is a no-op for it. `client.ts`'s create pass is such a
+ * caller, and it is the only path the app boots through.
+ */
+export function pendingForeignKeysOff(
+  raw: RawSqliteHandle,
+  migrations: readonly Migration[],
+): number[] {
+  let done: Set<number>
+  try {
+    done = new Set(
+      (raw.prepare('SELECT id FROM schema_migrations').all() as { id: number }[]).map((r) => r.id),
+    )
+  } catch {
+    // No schema_migrations yet: a fresh database, so every step is pending.
+    done = new Set()
+  }
+  return migrations.filter((m) => m.foreignKeysOff === true && !done.has(m.id)).map((m) => m.id)
+}
+
 export function runMigrations(
   raw: RawSqliteHandle,
   migrations: readonly Migration[],
