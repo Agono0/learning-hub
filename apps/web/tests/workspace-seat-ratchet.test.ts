@@ -18,22 +18,25 @@
  *
  * What the number is not. It counts one thing: handlers the scanner reads as taking a workspace id
  * and asking for no seat in it. It is not a count of exploits, and reading it as one is the mistake
- * this comment exists to prevent. Three kinds of entry sit in the list and they are worth different
- * amounts:
+ * this comment exists to prevent. At 45e7c688 the list holds 32 entries, in three kinds worth
+ * different amounts:
  *
- * - Fixed, and proved live. A real key, pinned to another workspace, drove the route and read the
- *   other workspace's row before the fix: `cards/[id]` PATCH (200, and it rewrote the content),
- *   `capture/items/[id]/accept` POST (200), `decks/[id]/reset-settings` GET and POST (200). Each
- *   carries a PR with the before and the after.
- * - Pin-only. `requireDeckInWorkspace(deckId, principal.workspaceId)` compares the row's workspace
- *   against the caller's pin. That refuses a key pinned elsewhere, but it never asks for a seat, so
- *   it does not cover a session whose workspace label and seat disagree. Eight entries, all in the
- *   deck family.
- * - Unclassified. The other forty-one. No probe has been run on any of them. They may be reachable
- *   cross-tenant, or guarded by a shape the scanner does not recognise - it has learned
- *   `requireVaultHistoryScope` by name, and that is the only helper it recognises for this rule - or
- *   they may name a workspace in the request and check membership by some other means. Until each one
- *   is read, the count says only that that many handlers look alike to a regex.
+ * - Proved live (2). A real key, pinned to another workspace, drove the route and read the other
+ *   workspace's row before the fix. Each carries the PR in its `removedBy`.
+ * - Pin-only (15). `requireDeckInWorkspace(deckId, principal.workspaceId)` - or `deckExists`, the
+ *   same comparison under another name - compares the row's workspace against the caller's **label**.
+ *   That refuses a key pinned elsewhere, but it never asks for a seat, so it does not cover a
+ *   session whose workspace label outlived the member row that made it a seat. `writeScope` re-reads
+ *   the seat; `principal.workspaceId` is what the session was minted with.
+ * - Unread (15). No probe has been run on any of them. They may be reachable cross-tenant, or guarded
+ *   by a shape the scanner does not recognise, or they may name a workspace in the request and check
+ *   membership by some other means. Until each one is read, the count says only that that many
+ *   handlers look alike to a regex.
+ *
+ * A fourth group is deliberately not in this file: 22 handlers on main are the pin-only shape and
+ * were not in the aecc9ac32 baseline, so they are fresh and the ratchet is red on them. They stay
+ * fresh until they are fixed - putting them in the baseline would take the ratchet from red to green
+ * by renaming the gap. #7625 carries the list and the fix shape.
  *
  *   This paragraph used to say the scanner had also learned `getOwnedForm` and
  *   `requireInstallRowSessionOnly` that way. Neither is recognised: the names are in neither
