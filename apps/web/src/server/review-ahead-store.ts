@@ -15,6 +15,7 @@ import { db } from '@learning-hub/db/client'
 import { cards } from '@learning-hub/db/schema/01-content'
 import type { ContentScope } from '@learning-hub/db/repos/content-scope'
 import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
+import { cardFrontText } from '@learning-hub/core/cards-text'
 import {
   isAheadWindowValid,
   planAheadSession,
@@ -45,9 +46,7 @@ export interface AheadView {
 const DAY_MS = 24 * 60 * 60 * 1000
 
 function frontOf(content: unknown): string {
-  if (!content || typeof content !== 'object') return ''
-  const front = (content as Record<string, unknown>).front
-  return typeof front === 'string' ? front : ''
+  return cardFrontText(content) ?? ''
 }
 
 /**
