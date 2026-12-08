@@ -297,8 +297,21 @@ export const readingOffsets = table(
  * The reader's own settings (18/30 RDM-005): font, size level, line height and direction preference, as one JSON
  * column so an older build can ignore fields it does not know instead of failing to read the row.
  */
+/**
+ * The bucket a single-device install's reader settings live in (#7771). The same literal
+ * `feature_flags` uses for an install that holds no workspace row (migration 761). It is the
+ * install's own row and not an install-wide escape hatch: no read path treats it as every workspace.
+ */
+export const INSTALL_READING_PREFS_WORKSPACE = 'local'
+
 export const readingPrefs = table('reading_prefs', {
-  id: text('id').primaryKey().default('default'),
+  /**
+   * Whose settings these are: the workspace id, or `'local'` for a single-device install that holds no
+   * workspace row (#7771). The key used to be the literal `'default'`, one row for the whole install,
+   * so a member's font and direction choice changed the owner's reading screen and the other way
+   * round. Migration 785 moves the existing row onto this key.
+   */
+  workspaceId: text('workspace_id').primaryKey(),
   settings: text('settings').notNull().default('{}'),
   updatedAt: text('updated_at')
     .notNull()

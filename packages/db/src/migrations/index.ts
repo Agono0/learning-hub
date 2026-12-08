@@ -495,6 +495,7 @@ import { revlogActorAttributionMigration } from './778-revlog-actor-attribution'
 import { skillsCatalogKeysMigration } from './782-skills-catalog-keys'
 
 import { courseStaffGrantsMigration } from './777-course-staff-grants'
+import { readingPrefsPerWorkspaceMigration } from './785-reading-prefs-per-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { revlogWorkspaceBackfillMigration } from './786-revlog-workspace-backfill'
 import { journalEntryOwnerMigration } from './783-journal-entry-owner'
@@ -1299,6 +1300,13 @@ export const MIGRATIONS: readonly Migration[] = [
   // card's deck's - the same COALESCE the review service resolves when it inserts), and stays NULL
   // when neither names one. Recorded in docs/migrations/reserved.md.
   revlogWorkspaceBackfillMigration,
+
+  // 785: the reader's settings belong to a workspace (#7771). `reading_prefs` was keyed on the literal
+  // `'default'`, one row for the install, so one seat's font changed the other seat's screen. The key
+  // becomes the workspace id, `'local'` for an install with no workspace row, and the existing row
+  // moves to the install's one workspace where there is exactly one. Table rebuild: SQLite cannot
+  // alter a primary key. Recorded in docs/migrations/reserved.md.
+  readingPrefsPerWorkspaceMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
