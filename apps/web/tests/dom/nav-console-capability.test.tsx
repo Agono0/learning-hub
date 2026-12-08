@@ -327,6 +327,16 @@ describe('the console says what it cannot show (#nav-capability)', () => {
       '/sessions',
       '/settings/security',
       '/file-quarantine',
+      // The six settings screens and the hand-marks studio whose own routes admit no member session
+      // (a read of `requirePrincipal` in `handlers/workspaces`, `sync`, `telemetry/policy`,
+      // `vault/log-policy`, `vault/metadata-policy`). They are gated on ownership rather than on a
+      // capability row because the refusal is `not_owner` for every non-owner seat, admin included.
+      '/course-authoring/hand-marks',
+      '/settings/developer',
+      '/settings/compliance',
+      '/settings/log-redaction',
+      '/settings/vault-metadata',
+      '/settings/telemetry',
     ]) {
       expect(gated.has(href), href).toBe(true)
     }
