@@ -3,11 +3,11 @@
   "counts": {
     "routes": 1098,
     "methods": 1750,
-    "refuse": 53,
+    "refuse": 52,
     "public": 45,
     "scopes": 346,
     "seat": 54,
-    "capability": 1302,
+    "capability": 1303,
     "unrecognised": 1
   },
   "bounds": {
@@ -2406,7 +2406,7 @@
       "POST": "capability:billing.manage"
     },
     "/api/billing/settings": {
-      "GET": "refuse",
+      "GET": "capability:billing.view",
       "POST": "capability:billing.manage"
     },
     "/api/billing/settlements": {
