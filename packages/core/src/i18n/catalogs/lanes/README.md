@@ -3,6 +3,19 @@
 One file per lane, `name.ts` for English and `name.ar.ts` for Arabic, both keyed by the same strings.
 English is the source: the Arabic file carries a value for every key.
 
+## Emphasis inside a translated string
+
+A translated value cannot carry a marked span. `{term}` interpolates text into a sentence, and
+whatever styling the term had is lost: `A <strong>stock</strong> is an accumulation` becomes
+`A {term} is an accumulation` with the bold gone. That is the right trade when the alternative is
+leaving the sentence in English, and it has now been made twice for the same reason - the retention
+planner's recommendation and the system-dynamics definitions.
+
+What it is not is a licence to drop emphasis quietly. When a sentence loses bold, say so in the PR
+body and name the renderer that would fix it: one that splits a translated value on a marker and
+renders the marked part as an element. Two cases are a pattern, not two decisions. The third time a
+lane needs a marked span inside a sentence, that renderer is the work, not another `{term}`.
+
 ## A key that takes a count
 
 If a value interpolates a number that counts something, it takes a plural block, not a bare
