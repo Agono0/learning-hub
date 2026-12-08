@@ -12,6 +12,8 @@ import {
 } from '@learning-hub/core/readiness/gap'
 import { type ReadinessReport, type ReviewPlan } from '@learning-hub/core/readiness/model'
 import { getDb, type LearningHubDB } from '../client'
+import { requireContentScope, type ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
 import { cards, decks, examDates, skills } from '../schema'
 
 /** The columns of `cards` the forecast reads, shaped like core's ReadinessCard. */
@@ -50,7 +52,10 @@ export interface ReadinessScope {
 }
 
 /** Upcoming and past exam anchors, soonest first. */
-export function listReadinessExams(db: LearningHubDB = getDb()): ReadinessExamRow[] {
+export function listReadinessExams(
+  scope: ContentScope,
+  db: LearningHubDB = getDb(),
+): ReadinessExamRow[] {
   return db
     .select({
       id: examDates.id,
@@ -59,6 +64,12 @@ export function listReadinessExams(db: LearningHubDB = getDb()): ReadinessExamRo
       date: examDates.date,
     })
     .from(examDates)
+    .where(
+      inCurriculumWorkspace(
+        examDates.workspaceId,
+        requireContentScope(scope, 'listReadinessExams'),
+      ),
+    )
     .orderBy(asc(examDates.date), asc(examDates.id))
     .all()
 }

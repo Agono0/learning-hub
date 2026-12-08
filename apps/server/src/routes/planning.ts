@@ -91,7 +91,7 @@ async function getReadiness(_req: IncomingMessage, res: ServerResponse, url: URL
   if (!parsed.success) return fail(res, 400, 'invalid query')
   const q = parsed.data
   if (q.examId === undefined && q.date === undefined) {
-    return sendJson(res, 200, { ok: true, exams: listReadinessExams() })
+    return sendJson(res, 200, { ok: true, exams: listReadinessExams({ workspaceId: null }) })
   }
   const run = await runReadiness(q, { maxGainRows: MAX_GAIN_ROWS })
   if (!run.ok) return fail(res, run.status, run.error)

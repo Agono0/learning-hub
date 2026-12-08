@@ -19,6 +19,7 @@ import { PREP_DEFAULTS } from '@learning-hub/core/exam-prep'
 import { db } from '@/lib/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -51,14 +52,14 @@ function fail(status: number, error: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const parsed = querySchema.safeParse(Object.fromEntries(url.searchParams))
   if (!parsed.success) return fail(400, 'invalid query')
   const q = parsed.data
 
   if (q.examId === undefined && q.date === undefined) {
-    return Response.json({ ok: true, exams: listReadinessExams(db) })
+    return Response.json({ ok: true, exams: listReadinessExams(writeScope(principal), db) })
   }
 
   const run = await runReadiness(q, { db, maxGainRows: MAX_GAIN_ROWS })
