@@ -85,7 +85,7 @@ export const ar: Record<string, string> = {
   'focPhone.pair.sharedNoPick': 'هذا جهاز مشترك، لذا تبقى الأسماء مخفية. ادعُ شخصا من جهازك الخاص.',
   'focPhone.pair.confirmedWaiting': 'تم التأكيد. بانتظار الشخص الآخر',
   'focPhone.pair.running': 'كلاكما في الجلسة',
-  'focPhone.pair.ended': 'انتهت المشاركة',
+  'focPhone.pair.ended': 'انتهت المشاركة.',
   'focPhone.pair.end': 'أنه للطرفين',
   'focPhone.pair.empty': 'لا يوجد أحد آخر في مساحة العمل بعد.',
   'focPhone.pair.failed': 'لم يتم الأمر.',
