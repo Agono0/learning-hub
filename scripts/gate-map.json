@@ -961,7 +961,7 @@
     },
     {
       "path": "scripts/check-mutating-route-capability.mjs",
-      "sha256": "58878e257ad937335939da37e29824780e39903707a8c4f514d5fbaf196d7d1e",
+      "sha256": "36d63707b247460863b08490ca13090d4f6c43cb7a397536a3bf8d95a0b5624b",
       "directScriptReferences": [
         "check:mutating-route-capability"
       ]
