@@ -24,6 +24,7 @@ import { CertificateSheet, SheetControls } from '@/components/CertificateSheet'
 import { CertificatePrintControls } from '@/components/CertificatePrintControls'
 import { planCertificateExport, printSetFromDesignsRoute } from '@/lib/certificate-export'
 import { apiGet } from '@/lib/transport'
+import { appOrigin } from '@/lib/share-links'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
@@ -38,6 +39,8 @@ export function Certificate() {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
   const t = useAppTranslator(locale)
+  // #2753: the printed sheet carried a code and no address to check it at.
+  const origin = appOrigin()
   const [includeScore, setIncludeScore] = useState(false)
   // Rule 7 of the print check: the acknowledgement belongs to this copy, so it is
   // component state and never a stored setting.
@@ -166,7 +169,16 @@ export function Certificate() {
       {issued && (
         <>
           <MotionSurface id="courses.certificate.page" delayS={staggerDelay(1)} y={10}>
-            {facts ? <CertificateSheet facts={facts} t={t} locale={locale} /> : null}
+            {facts ? (
+              <CertificateSheet
+                facts={facts}
+                t={t}
+                locale={locale}
+                verifyUrl={
+                  origin ? `${origin}/verify?code=${encodeURIComponent(facts.code)}` : null
+                }
+              />
+            ) : null}
           </MotionSurface>
           <SheetControls
             includeScore={includeScore}
