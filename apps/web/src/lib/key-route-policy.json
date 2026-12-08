@@ -6,8 +6,8 @@
     "refuse": 89,
     "public": 2,
     "scopes": 321,
-    "seat": 71,
-    "capability": 1248,
+    "seat": 69,
+    "capability": 1250,
     "unrecognised": 50
   },
   "bounds": {
@@ -5757,8 +5757,8 @@
       "POST": "scopes:pageScope"
     },
     "/api/vault/health/marks": {
-      "GET": "seat:requireSeat",
-      "POST": "seat:requireSeat"
+      "GET": "capability:vault.read",
+      "POST": "capability:vault.write"
     },
     "/api/vault/history/body": {
       "GET": "capability:vault.read"
