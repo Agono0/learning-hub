@@ -29,7 +29,12 @@ export type SocraticProbe = z.infer<typeof socraticProbeSchema>
 export const gapCardCandidateSchema = z.object({
   front: z.string(),
   back: z.string(),
-  reason: z.string(),
+  /**
+   * Why this card was suggested, as a code. It was an English sentence built here and printed by both
+   * readers of the report, on a page translated around it; the code crosses the wire and each surface
+   * words it. Nothing persists this field: the save path sends `front`, `back` and `tags` only.
+   */
+  reason: z.enum(['jargonBust', 'causalDepth']),
   tags: z.array(z.string()),
 })
 
@@ -414,7 +419,7 @@ export function evaluateFeynmanExplanation(input: FeynmanEvaluationInput): Feynm
     suggestedGapCards.push({
       front: `In simple terms, what does "${term}" mean in the context of ${concept}?`,
       back: `Plain definition of ${term} without technical jargon.`,
-      reason: `Eliminate jargon barrier identified in Feynman teach-back.`,
+      reason: 'jargonBust',
       tags: ['feynman', 'jargon-bust', concept.toLowerCase().replace(/\s+/g, '-')],
     })
   }
@@ -423,7 +428,7 @@ export function evaluateFeynmanExplanation(input: FeynmanEvaluationInput): Feynm
   suggestedGapCards.push({
     front: `What is the core physical/causal mechanism behind ${concept}?`,
     back: `Step-by-step causal chain explaining how and why ${concept} functions.`,
-    reason: `Deepen mechanistic grasp to resolve the illusion of explanatory depth.`,
+    reason: 'causalDepth',
     tags: ['feynman', 'causal-depth', concept.toLowerCase().replace(/\s+/g, '-')],
   })
 

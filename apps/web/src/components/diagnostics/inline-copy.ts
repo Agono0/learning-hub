@@ -215,7 +215,6 @@ export const INLINE_COPY_SOURCES: readonly InlineCopySource[] = [
   { path: 'src/ui/exercises/inputs.tsx', count: 8 },
   { path: 'src/ui/FadedScaffoldingHUD.tsx', count: 11 },
   { path: 'src/ui/FeedbackStudioHUD.tsx', count: 5 },
-  { path: 'src/ui/FeynmanExplanationCard.tsx', count: 10 },
   { path: 'src/ui/InfoHint.tsx', count: 1 },
   { path: 'src/ui/InformationGapHUD.tsx', count: 1 },
   { path: 'src/ui/InkPad.tsx', count: 4 },

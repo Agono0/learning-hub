@@ -11,7 +11,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 vi.mock('@/lib/use-app-translator', () => ({
-  useAppTranslator: () => ({ t: (key: string) => key, locale: 'en', dir: 'ltr' }),
+  // The two keys this row paints resolve to the words the person sees, so the assertions below pin
+  // the catalog key and the sentence together; every other key falls through as itself.
+  useAppTranslator: () => ({
+    t: (key: string) =>
+      ({
+        's4m.feynman.card.add': 'Add Card',
+        's4m.feynman.card.added': 'Added!',
+      })[key] ?? key,
+    locale: 'en',
+    dir: 'ltr',
+  }),
 }))
 vi.mock('@/motion', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>()
@@ -40,7 +50,7 @@ const report = {
   ioedGap: 20,
   socraticProbes: [],
   suggestedGapCards: [
-    { front: 'What moves when evidence arrives?', back: 'The prior.', reason: 'gap', tags: [] },
+    { front: 'What moves when evidence arrives?', back: 'The prior.', reason: 'jargonBust', tags: [] },
   ],
   summaryVerdict: 'jargon_heavy' as const,
 }
