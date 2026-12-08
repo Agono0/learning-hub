@@ -10,6 +10,10 @@
  * this course's roster may grant or revoke. A grantee can teach the course; it cannot hand the seat
  * on to somebody else, because a seat that can reproduce itself is the capability again with extra
  * steps.
+ *
+ * #7803: identity is settled on `content.read` and a key is held to `courses.staff`, so the gate that
+ * decides a grant is `requireGrantAuthority` and not the capability. The capability stood in front of
+ * it and refused the rostered teacher this route names.
  */
 import { z } from 'zod'
 import { teacherRoleOf } from '@learning-hub/db/repos/course-teachers'
@@ -19,7 +23,8 @@ import {
   revokeCourseStaff,
 } from '@learning-hub/db/repos/course-staff-grants'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { courseActor } from '@/server/curriculum-identity'
+import { requireKeyHolds } from '@/lib/auth'
+import { COURSE_STAFF_CAPABILITY, courseActor } from '@/server/curriculum-identity'
 import { requireCourseStanding } from '@/server/course-scope'
 
 export const access = {
@@ -62,7 +67,14 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const actor = await courseActor(req, 'courses.staff')
+  // #7803, the same shape as the routes that issue lists: the seat for THIS course is granted by the
+  // install owner or a teacher already on its roster, and `requireGrantAuthority` below decides that.
+  // Asking `courses.staff` here refused the rostered teacher this route exists for, before the course
+  // was read. Identity is settled on `content.read` and the key is still held to `courses.staff`, the
+  // way `classroomStaff` does it (#2816): a key minted by a rostered teacher must not inherit the
+  // seat it was minted to read.
+  const actor = await courseActor(req, 'content.read')
+  requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)
   const body = await readJson(req, bodySchema)
   requireGrantAuthority(actor, body.courseId)
   requireCourseStanding(actor, body.courseId)
@@ -75,7 +87,8 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  const actor = await courseActor(req, 'courses.staff')
+  const actor = await courseActor(req, 'content.read')
+  requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)
   const body = await readJson(req, bodySchema)
   requireGrantAuthority(actor, body.courseId)
   requireCourseStanding(actor, body.courseId)
