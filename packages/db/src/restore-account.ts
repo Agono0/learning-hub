@@ -232,6 +232,19 @@ export function planAccountRestore(input: {
     }
   }
 
+  // A workspace the deletion kept for the window has no registry line, so the plan names it itself
+  // (#8156). The marker check belongs to the apply, where the live row can be read; this counts the
+  // candidates the backup holds, and the report says so.
+  const keptWorkspaces = keptWorkspaceRows(tables, ref)
+  if (keptWorkspaces.length > 0)
+    restored.push({
+      table: 'workspaces',
+      key: 'created_by',
+      rows: keptWorkspaces.length,
+      skipped: 0,
+      failed: 0,
+    })
+
   const rows = restored.reduce((total, line) => total + line.rows, 0)
   const notes: string[] = []
   if (rows === 0) {
@@ -248,6 +261,11 @@ export function planAccountRestore(input: {
   notes.push(
     `The backup was taken ${bundle.exportedAt}, before the deletion at ${audit.at}, so it holds the rows the deletion removed.`,
   )
+  if (keptWorkspaces.length > 0) {
+    notes.push(
+      `${keptWorkspaces.length} workspace(s) this account created were kept for the window and marked read-only-deleting; a restore hands back the ones that still carry that marker and the ref, and leaves one marked for any other reason alone (#8156).`,
+    )
+  }
   if (audit.backupGeneration !== 'none') {
     notes.push(
       `The deletion recorded backup generation ${audit.backupGeneration}; the restored data comes from the backup you passed, so check it is that generation or older.`,
@@ -267,6 +285,59 @@ export function planAccountRestore(input: {
     'A restore removes the deletion record, because the deletion no longer stands. A later restore of a backup taken before the deletion brings that record back with the data, and the deletion is re-applied then (#6092 owns that policy).',
   )
   return { ...base, restored, cannotRestore, notInBackup, rows, notes }
+}
+
+/**
+ * The kept workspaces a restore can hand back (#8156).
+ *
+ * #6163 keeps a workspace whose creator was the last member for the window, marks it
+ * `read-only-deleting` and replaces `created_by` with the ref the deletion writes. Neither half is
+ * reverted by a registry line, because the row is not in `DELETION_INVENTORY` at all: what happens
+ * to it depends on who is still in it.
+ *
+ * The backup holds the row as it was before the deletion, so a workspace whose `created_by` hashes to
+ * this ref and whose state was not `read-only-deleting` is a candidate. The live row must still be
+ * exactly what the deletion left - the ref, and that marker - so a workspace marked for any other
+ * reason keeps its marker and is reported rather than cleared.
+ */
+function keptWorkspaceRows(tables: Record<string, Row[]>, ref: string): Row[] {
+  return (tables['workspaces'] ?? []).filter((row) => {
+    const created = row['created_by']
+    if (typeof created !== 'string' || created === ref) return false
+    if (row['state'] === 'read-only-deleting') return false
+    return accountRef(created) === ref
+  })
+}
+
+/** Revert the deletion's own marker and ref, and only those, on a workspace it kept. */
+function handBackKeptWorkspaces(
+  tables: Record<string, Row[]>,
+  ref: string,
+  raw: RawSqliteHandle,
+): { handedBack: number; leftAlone: number } {
+  const candidates = keptWorkspaceRows(tables, ref)
+  if (candidates.length === 0) return { handedBack: 0, leftAlone: 0 }
+  const read = raw.prepare(
+    'SELECT created_by AS createdBy, state AS state FROM workspaces WHERE id = ?',
+  )
+  const clear = raw.prepare(
+    `UPDATE workspaces SET created_by = ?, state = ?
+      WHERE id = ? AND created_by = ? AND state = 'read-only-deleting'`,
+  )
+  let handedBack = 0
+  let leftAlone = 0
+  for (const row of candidates) {
+    const id = row['id']
+    if (typeof id !== 'string') continue
+    const live = read.get(id) as { createdBy: string | null; state: string } | undefined
+    if (!live || live.createdBy !== ref || live.state !== 'read-only-deleting') {
+      leftAlone += 1
+      continue
+    }
+    const state = typeof row['state'] === 'string' && row['state'] !== '' ? row['state'] : 'active'
+    handedBack += Number(clear.run(String(row['created_by']), state, id, ref).changes ?? 0)
+  }
+  return { handedBack, leftAlone }
 }
 
 /**
@@ -293,6 +364,7 @@ export function restoreAccountFromBackup(input: {
   const restored: RestoredTableLine[] = []
   let firstFailure: string | null = null
   let ledger: 'kept' | 'removed' = 'kept'
+  let workspacesLeftAlone = 0
   raw
     .transaction(() => {
       raw.pragma('defer_foreign_keys = ON')
@@ -341,6 +413,18 @@ export function restoreAccountFromBackup(input: {
           failed,
         })
       }
+      // The kept workspace the deletion left behind (#8156): the row is not in the registry, so the
+      // restore reverts the two columns the deletion wrote rather than inserting a row.
+      const kept = handBackKeptWorkspaces(tables, input.ref, raw)
+      workspacesLeftAlone = kept.leftAlone
+      if (kept.handedBack + kept.leftAlone > 0)
+        restored.push({
+          table: 'workspaces',
+          key: 'created_by',
+          rows: kept.handedBack,
+          skipped: kept.leftAlone,
+          failed: 0,
+        })
       // The ledger row says "this deletion stands". After a restore it does not, and a row that
       // stayed would make the next backup restore delete the account again.
       raw.prepare('DELETE FROM deletion_audit WHERE account_ref = ?').run(input.ref)
@@ -355,6 +439,11 @@ export function restoreAccountFromBackup(input: {
     notes.push(
       `${failed} row(s) the backup holds were refused by the database and did not come back` +
         (firstFailure ? ` (first: ${firstFailure}).` : '.'),
+    )
+  }
+  if (workspacesLeftAlone > 0) {
+    notes.push(
+      `${workspacesLeftAlone} kept workspace(s) still carry a marker the deletion did not write, so the restore left them exactly as they were.`,
     )
   }
   return {

@@ -688,7 +688,7 @@ export const OPERATIONAL_TABLES: readonly {
     table: 'workspaces',
     key: 'created_by',
     reason:
-      'The tenant of record itself. What happens to it depends on who is still in it, which no registry line can say, so #6163 decides it in `revokeAccountAccess`: ownership moves to the earliest surviving member, and a workspace whose creator was the last member is kept for the window and marked `read-only-deleting`, with the purge and the restore owed by #8156.',
+      'The tenant of record itself. What happens to it depends on who is still in it, which no registry line can say, so #6163 decides it in `revokeAccountAccess`: ownership moves to the earliest surviving member, and a workspace whose creator was the last member is kept for the window and marked `read-only-deleting`. The restore half of #8156 is in `restore-account.ts`, which hands that workspace back by reverting the ref and the marker the deletion wrote; the purge is still owed.',
   },
   {
     table: 'access_grants',
