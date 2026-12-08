@@ -10,7 +10,6 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l6-learning-capture": {
-    "l6.cardHistory.err": "Could not load the history.",
     "l6.cardHistory.grade.again": "Again",
     "l6.cardHistory.grade.easy": "Easy",
     "l6.cardHistory.grade.good": "Good",

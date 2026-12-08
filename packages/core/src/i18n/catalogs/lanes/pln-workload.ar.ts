@@ -23,8 +23,6 @@ export const ar: Record<string, string> = {
   'pln.blocks.loading': 'جارٍ تحميل حصص اليوم',
   'pln.blocks.error': 'تعذّر تحميل حصص اليوم.',
   'pln.blocks.retry': 'حاول مرة أخرى',
-  'pln.blocks.moveTo': 'ابدأ {label} في',
-  'pln.blocks.startAt': 'ابدأ عند',
   'pln.blocks.finishedEarly': 'أنهيتها مبكرًا',
   'pln.blocks.finishedEarlyFor': 'أنهيت {label} مبكرًا',
   'pln.blocks.moveFailed': 'تعذّر نقل الحصة. اليوم لم يتغير.',

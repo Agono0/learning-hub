@@ -167,7 +167,7 @@ export const WORLD_MOODS: Record<string, WorldMoodPreset> = {
   },
 }
 
-export const DEFAULT_WORLD_MOOD = 'calm'
+const DEFAULT_WORLD_MOOD = 'calm'
 
 export function resolveWorldMood(id?: string | null): WorldMoodPreset {
   return (id && WORLD_MOODS[id]) || WORLD_MOODS[DEFAULT_WORLD_MOOD]

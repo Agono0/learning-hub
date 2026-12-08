@@ -25,11 +25,12 @@ import {
   toExamProfileDocument,
 } from '@learning-hub/core/exam-profiles'
 import { withRoute } from '@/lib/api'
-import { examProfileId, examRequest, type IdContext } from '../../_shared'
+import { requirePrincipal } from '@/lib/auth'
+import { examProfileId, examWorkspace, type IdContext } from '../../_shared'
 
 /** GET /api/exam-profiles/[id]/export. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requirePrincipal(req, { capability: 'exam.read' }))
   const id = await examProfileId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const profile = examProfilesRepo.getExamProfile(id, { workspaceId })

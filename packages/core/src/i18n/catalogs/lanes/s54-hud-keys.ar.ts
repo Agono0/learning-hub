@@ -53,7 +53,8 @@ export const ar: Record<string, string> = {
   's54.anchored.cpr': 'صرامة القيود (CPR)',
   's54.anchored.cpr-desc': 'الالتزام بشروط الحدود والاحتياطيات الآمنة وحساب المقايضات.',
   's54.anchored.subgoal-status': 'حالة تنفيذ الأهداف الفرعية والتحقق من الاعتماد:',
-  's54.anchored.subgoal-optimal-count': '{done} / {total} مُحقق',
+  's54.anchored.subgoal-optimal-count':
+    '{done} / {total, plural, zero {لا أهداف محققة} one {هدف واحد محقق} two {هدفين محققين} few {# أهداف محققة} many {# هدفًا محققًا} other {# هدف محقق}}',
   's54.anchored.strengths': 'مواطن قوة موقفية',
   's54.anchored.vulnerabilities': 'مواضع ضعف المعرفة الجامدة',
   's54.anchored.pedagogy': 'تركيب تربوي من مجموعة فاندربيلت للإدراك والتقنية:',
@@ -145,7 +146,8 @@ export const ar: Record<string, string> = {
   's54.apprenticeship.progression': 'تدرّج كولينز-براون التربوي',
   's54.apprenticeship.readiness': 'جاهزية المراحل: {count}/6 مفتوحة',
   's54.apprenticeship.tacit-mastery': 'تمكّن الاستدلال الضمني',
-  's54.apprenticeship.maxims': '{done} من {total} حكمة',
+  's54.apprenticeship.maxims':
+    '{done} من {total, plural, zero {لا حِكم} one {حكمة واحدة} two {حكمتين} few {# حِكم} many {# حكمة} other {# حكمة}}',
   's54.apprenticeship.fading': 'التلاشي التربوي (إزالة السقالات)',
   's54.apprenticeship.autonomy': 'استقلالية {n}%',
 
@@ -334,9 +336,11 @@ export const ar: Record<string, string> = {
   's54.flowstate.recommend.rest-due':
     'قعدت على الشغل ده كفاية والذاكرة العاملة بتمتلي. راحة ربع ساعة دلوقتي هتعمل للجلسة الجاية أكتر من إنك تكمّل بالعافية.',
   's54.flowstate.recommend.ease-off':
-    'الشغل بيطلب أكتر من اللي تقدر تسترجعه دلوقتي. هدّي سرعة التدريبات، أو ارجع راجع الكروت اللي عارفها.',
+    'الشغل بيطلب أكتر من اللي تقدر تسترجعه دلوقتي. هدّي سرعة التدريبات، أو ارجع راجع البطاقات اللي عارفها.',
   's54.flowstate.recommend.ramp-up':
     'بتجاوب بسرعة وصح، ومعنى ده إن الشغل ده بطّل يعلّمك. زوّد الصعوبة، أو اختبر نفسك في إنك تجمّع اللي اتعلمته.',
   's54.flowstate.recommend.hold-flow':
     'الصعوبة ومهارتك متساويين: دي الحالة اللي الحاجة بتثبت فيها. خليك عليها.',
+  's54.feedback.quality.aria': 'مقاييس جودة الملاحظات',
 }
+

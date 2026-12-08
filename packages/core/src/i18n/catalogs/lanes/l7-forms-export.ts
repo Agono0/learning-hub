@@ -679,7 +679,6 @@ export const en: Record<string, string> = {
   'l7.forms.publish.done': 'Published. The link now accepts responses.',
   'l7.forms.publish.closed': 'The form is closed. The link answers the closed page.',
   'l7.forms.publish.reopened': 'The form is open again, on the same link.',
-  'l7.forms.publish.error': 'That action could not be completed.',
   'l7.forms.publish.fix': 'This form has broken fields. Fix them before publishing.',
   'l7.forms.publish.ask.title': 'Publish without an opening moment?',
   'l7.forms.publish.ask.body':
@@ -699,7 +698,6 @@ export const en: Record<string, string> = {
   'l7.forms.opening.clear': 'Open on publish instead',
   'l7.forms.opening.cleared': 'The opening moment is cleared. The form opens when you publish it.',
   'l7.forms.opening.saved': 'Saved. The form opens at that moment.',
-  'l7.forms.opening.error': 'The opening moment could not be saved.',
   'l7.forms.opening.none':
     'No opening moment: the form accepts responses as soon as it is published.',
   'l7.forms.opening.independent':
@@ -722,7 +720,6 @@ export const en: Record<string, string> = {
   'l7.admin.policy.failed': 'That change was not saved.',
   'l7.admin.policy.session': 'Signed-in session lasts',
   'l7.admin.policy.sessionOff': 'Until the browser closes',
-  'l7.admin.policy.ownerOnly': 'Only the owner can change these.',
   'l7.admin.common.workspace': 'Workspace',
   'l7.admin.common.loading': 'Loading...',
   'l7.admin.common.error': 'That did not load. Try again.',
@@ -912,7 +909,6 @@ export const en: Record<string, string> = {
   'l7.forms.welcome.button.hint': 'Leave it empty for the plain word for start.',
   'l7.forms.welcome.save': 'Save the welcome screen',
   'l7.forms.welcome.saved': 'Welcome screen saved.',
-  'l7.forms.welcome.failed': 'The welcome screen could not be saved',
   'l7.forms.estimate.label': 'How long it takes',
   'l7.forms.estimate.hint':
     'A stated phrase, never a guess from the question count. It shows on the welcome screen only.',

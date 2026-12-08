@@ -19,7 +19,10 @@ import { decks } from '@learning-hub/db/schema/01-content'
 import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { drillMark, pickWeakestSection } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { examRequest } from '../../exam-profiles/_shared'
+import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { requireDeckInNamedWorkspace } from '@/server/deck-scope'
+import { examWorkspace } from '../../exam-profiles/_shared'
 import { drillRequestSchema } from '../../exam-profiles/schema'
 
 /**
@@ -29,7 +32,7 @@ import { drillRequestSchema } from '../../exam-profiles/schema'
  * closed, scored sitting, and the hub then shows no button rather than guessing.
  */
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requirePrincipal(req, { capability: 'exam.read' }))
   const latest = examProfilesRepo
     .listExamAttempts({ workspaceId })
     .find((a) => a.status !== 'running' && a.score !== null && drillMark(a.configSnapshot) === null)
@@ -60,7 +63,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requireSessionOnly(req, { capability: 'exam.sit' }))
   const body = await readJson(req, drillRequestSchema)
   const source = examProfilesRepo.getExamAttempt(body.fromAttemptId, { workspaceId })
   if (!source) {
@@ -84,6 +87,10 @@ export const POST = withRoute(async (req: Request) => {
       'decks_required',
     )
   }
+
+  // A drill draws its questions from these decks, so each is checked against the sitting's
+  // workspace before the paper is assembled (#2421).
+  for (const deckId of deckIds) requireDeckInNamedWorkspace(deckId, workspaceId)
 
   const seed = body.seed ?? Math.floor(Math.random() * 2_147_483_647)
   const result = examProfilesRepo.startDrillAttempt(

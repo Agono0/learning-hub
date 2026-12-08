@@ -87,6 +87,7 @@ export const ar: Record<string, string> = {
   'access.overview.power.danger.transfer-ownership': 'نقل ملكية مساحة العمل',
   'access.overview.power.danger.delete-workspace': 'حذف مساحة العمل',
   'access.overview.power.marketplace.moderate': 'إخفاء عناصر السوق أو إزالتها أو تعليقها',
+  'access.overview.power.channel.moderate': 'إغلاق البلاغات على قناة مشاركة',
   'access.overview.power.backup.read': 'قراءة نسخ هذا التثبيت الاحتياطية',
   'access.overview.power.backup.restore': 'استعادة هذا التثبيت من نسخة احتياطية',
   'access.overview.power.calendar.feeds': 'إدارة خلاصات التقويم لهذا التثبيت',

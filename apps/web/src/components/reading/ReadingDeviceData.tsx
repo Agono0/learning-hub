@@ -51,7 +51,7 @@ export function ReadingDeviceData({ className }: { className?: string }) {
 
   return (
     <section
-      className={`rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-3 py-2 text-xs ${className ?? ''}`}
+      className={`rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-2 text-xs ${className ?? ''}`}
       data-testid="reading-device-data"
     >
       <p className="font-medium text-secondary">{t('l6.device.title')}</p>

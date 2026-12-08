@@ -53,7 +53,7 @@ export function CodeBlock({
         {children}
       </pre>
       {failed && (
-        <span role="status" className="mt-1 block text-11 text-rose-700 dark:text-rose-400">
+        <span role="status" className="mt-1 block text-11 text-danger-text">
           {t('common.copy.failed')}
         </span>
       )}

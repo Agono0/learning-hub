@@ -4,6 +4,7 @@
  */
 export const ar: Record<string, string> = {
   'focPhone.page.title': 'التركيز',
+  'focPhone.page.titleMax': 'جلسة مقفلة',
   'focPhone.draft.immersive': 'مشهد غامر',
   'focPhone.draft.pacer': 'منظّم التنفس',
   'focPhone.draft.taskPlaceholder': 'مهمة واحدة فقط (وضع مشغّل المهمة): ما الذي ستُنجزه؟',
@@ -25,8 +26,6 @@ export const ar: Record<string, string> = {
   'focPhone.running.sanctuary': 'الملاذ ثلاثي الأبعاد ←',
   // الاتجاه الأول: بلوك واحد.
   'focPhone.block.title': 'التركيز',
-  'focPhone.block.subtitle':
-    'بلوك واحد في المرة: اكتب ما ستعمل عليه، اختر المدة، وبعدها تتحول الصفحة إلى ساعة.',
   'focPhone.block.task': 'على ماذا ستعمل (اختياري)',
   'focPhone.block.taskPlaceholder': 'مثال: تمارين الفصل الرابع',
   'focPhone.block.lengths': 'المدة',
@@ -35,13 +34,24 @@ export const ar: Record<string, string> = {
   'focPhone.block.start':
     'ابدأ {minutes, plural, zero {دقيقة} one {دقيقة واحدة} two {دقيقتين} few {{minutes} دقائق} many {{minutes} دقيقة} other {{minutes} دقيقة}}',
   'focPhone.block.afterStart':
-    'بعدها تتحول الصفحة إلى ساعة وتُحسب مرات تبديل التبويب. الخروج المبكر يسألك عن السبب قبل أن يسمح لك بالخروج.',
+    'تُحسب مرات تبديل التبويب، والخروج المبكر يسألك عن السبب قبل أن يسمح لك بالخروج.',
+  'focPhone.block.endsAt': 'ينتهي {time}',
   'focPhone.block.more': 'كل ما تبقى في هذه الصفحة',
   'focPhone.page.tabStandard': 'التركيز العادي',
-  'focPhone.page.tabMax': 'وضع التركيز الأقصى',
+  'focPhone.page.tabMax': 'جلسة مقفلة',
   'focPhone.page.hintStandard':
-    'العادي: بلوك واحد بوقت محدد. بعد أن يبدأ تتحول هذه الصفحة إلى ساعة.',
+    'بلوك واحد بوقت محدد. بعد أن يبدأ تتحول هذه الصفحة إلى ساعة.',
   'focPhone.page.hintMax':
-    'الأقصى: وقت محدد لا تبقى مفتوحة فيه إلا المواقع والتطبيقات التي تسمح بها. الخروج المبكر يحتاج دقيقة انتظار وسببا مكتوبا ورمز PIN.',
+    'لا تبقى مفتوحة إلا المواقع والتطبيقات التي تسمح بها. الخروج المبكر يحتاج انتظار ٦٠ ثانية وسببا مكتوبا ورمز PIN.',
+  'focPhone.max.heading': 'مقفل حتى ينتهي المؤقت',
+  'focPhone.max.body':
+    'كروم يفتح فقط المواقع التي تسمح بها. ويندوز يغلق كل تطبيق سطح مكتب آخر. الخروج المبكر يحتاج دقيقة وسببا ورمز PIN.',
+  'focPhone.max.duration': 'كم المدة',
+  'focPhone.max.engage': 'اقفل لمدة {minutes, plural, zero {دقيقة} one {دقيقة واحدة} two {دقيقتين} few {{minutes} دقائق} many {{minutes} دقيقة} other {{minutes} دقيقة}}',
+  'focPhone.max.engaged': 'مقفل الآن',
+  'focPhone.max.engagedBody': 'مقفل لمدة {minutes, plural, zero {دقيقة} one {دقيقة واحدة} two {دقيقتين} few {{minutes} دقائق} many {{minutes} دقيقة} other {{minutes} دقيقة}}',
+  'focPhone.max.active': 'الجلسة مقفلة',
   'focPhone.history.emptyBody': 'ستظهر هنا بلوكاتك المكتملة، مع عدد مرات تبديلك للتبويب.',
+  'focPhone.dialer.open.aria': 'افتح لوحة الاتصال بالطوارئ',
 }
+

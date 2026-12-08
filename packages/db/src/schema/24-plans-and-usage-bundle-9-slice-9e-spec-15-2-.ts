@@ -299,7 +299,10 @@ export const workspacePages = table(
     deletedAt: integer('deleted_at'),
     deletedRootId: text('deleted_root_id'),
   },
-  (t) => [index('workspace_pages_tree_idx').on(t.workspaceId, t.parentId, t.position)],
+  (t) => [
+    index('workspace_pages_owner_idx').on(t.workspaceId, t.ownerPrincipalId),
+    index('workspace_pages_tree_idx').on(t.workspaceId, t.parentId, t.position),
+  ],
 )
 /**
  * Share links (spec 11 PRM-010, PRM-100). The token itself is never stored: only its
@@ -448,15 +451,19 @@ export const historyRestores = table('history_restores', {
   createdAt: integer('created_at').notNull(),
 })
 /** One row per history purge sweep (migration 307): what went and how many bytes it freed. */
-export const historyPurges = table('history_purges', {
-  id: text('id').primaryKey(),
-  workspaceId: text('workspace_id').notNull(),
-  pageId: text('page_id'),
-  removedCount: integer('removed_count').notNull(),
-  bytesFreed: integer('bytes_freed').notNull(),
-  cause: text('cause').$type<'sweep' | 'settings'>().notNull(),
-  createdAt: integer('created_at').notNull(),
-})
+export const historyPurges = table(
+  'history_purges',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    pageId: text('page_id'),
+    removedCount: integer('removed_count').notNull(),
+    bytesFreed: integer('bytes_freed').notNull(),
+    cause: text('cause').$type<'sweep' | 'settings'>().notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('history_purges_workspace_idx').on(t.workspaceId, t.createdAt)],
+)
 export const workspacePageAliases = table(
   'workspace_page_aliases',
   {

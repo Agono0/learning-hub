@@ -12,6 +12,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ownerHeaders } from './helpers/principal'
+import { LOCAL_LEARNER } from '@learning-hub/db/learner'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-world-market-route-')), 'market.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -85,17 +86,17 @@ describe('POST /api/world/market refusals', () => {
 
   it('answers 409 with code already_owned on a second purchase, and charges once', async () => {
     const item = paidItem()
-    const before = M.db.getCoinBalance()
+    const before = M.db.getCoinBalance(LOCAL_LEARNER)
 
     const first = await post({ itemId: item.id })
     expect(first.status).toBe(200)
-    const afterFirst = M.db.getCoinBalance()
+    const afterFirst = M.db.getCoinBalance(LOCAL_LEARNER)
     expect(afterFirst).toBe(before - item.priceCoins)
 
     const second = await post({ itemId: item.id })
     expect(second.status).toBe(409)
     expect(second.body.code).toBe('already_owned')
     expect(second.body.balance).toBe(afterFirst)
-    expect(M.db.getCoinBalance()).toBe(afterFirst)
+    expect(M.db.getCoinBalance(LOCAL_LEARNER)).toBe(afterFirst)
   })
 })

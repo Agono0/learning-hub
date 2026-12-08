@@ -66,6 +66,11 @@ describe('plural messages (FMT-004, FMT-007)', () => {
     expect(validateMessage('ar', select)).toEqual([])
     expect(validateMessage('en', '{need, select, none {} other { — {need}% needed}}')).toEqual([])
     expect(validateMessage('en', '{kind, select, full {a} partial {b} other {c}}')).toEqual([])
+    // A case name has to be a bare word. A dotted name is not a selector, so it is refused even
+    // though the block itself is a select and its `other` case is present.
+    expect(validateMessage('en', '{pass, select, no.way {x} other {y}}')).toEqual([
+      'select pass has unknown case no.way',
+    ])
   })
 
   it('still checks a plural and a selectordinal against the categories', () => {
@@ -107,5 +112,17 @@ describe('plural messages (FMT-004, FMT-007)', () => {
     expect(t('b', { name: 'Sam' })).toBe('Hello Sam')
     expect(t('c', {})).toBe('{x}')
     expect(t('a')).toBe('{n, plural, one {# item} other {# items}}')
+  })
+  it('a select case is a bare word, and the rest of the select rule still holds', () => {
+    // `select` resolves its case by string with `other` as the fallback, so a bare word is a
+    // legitimate case (#7016); anything that is not a bare word is still refused, and `other` is
+    // still required.
+    expect(validateMessage('ar', '{pass, select, none {بلا علامة} other {علامة}}')).toEqual([])
+    expect(validateMessage('en', '{pass, select, no.way {x} other {y}}')).toEqual([
+      'select pass has unknown case no.way',
+    ])
+    expect(validateMessage('en', '{pass, select, none {x}}')).toEqual([
+      'select pass has no other case',
+    ])
   })
 })

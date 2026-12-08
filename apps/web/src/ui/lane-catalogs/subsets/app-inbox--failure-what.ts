@@ -10,7 +10,9 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "failure-what": {
+    "failure.what.archive": "your archive",
     "failure.what.deckList": "your decks",
     "failure.what.folders": "your folders",
+    "failure.what.staleItems": "the items that went stale",
   },
 })

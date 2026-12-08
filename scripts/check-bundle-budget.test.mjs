@@ -1,13 +1,23 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_BUDGET_KB, overBudget, summarizeRouteSizes } from './check-bundle-budget.mjs'
 
-const here = dirname(fileURLToPath(import.meta.url))
+const script = join(dirname(fileURLToPath(import.meta.url)), 'check-bundle-budget.mjs')
+
+/** Runs the real script in a scratch tree, the way CI runs it after a build. */
+function runIn(root, args = []) {
+  const result = spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8' })
+  return { status: result.status, out: `${result.stdout}${result.stderr}` }
+}
+
+function scratch() {
+  return mkdtempSync(join(tmpdir(), 'lh-budget-'))
+}
 
 const sizes = { 'chunks/a.js': 1000, 'chunks/b.js': 500, 'chunks/big.js': 2_000_000 }
 
@@ -67,19 +77,41 @@ describe('overBudget', () => {
   })
 })
 
-describe('when the build produced no manifest', () => {
-  it('exits 2, not 0: a skip is not a pass', () => {
-    const empty = mkdtempSync(join(tmpdir(), 'bundle-budget-'))
-    try {
-      const run = spawnSync(process.execPath, [join(here, 'check-bundle-budget.mjs')], {
-        cwd: empty,
-        encoding: 'utf8',
-      })
-      assert.equal(run.status, 2, run.stdout + run.stderr)
-      assert.match(run.stdout, /could not run/)
-      assert.match(run.stdout, /app-build-manifest\.json/)
-    } finally {
-      rmSync(empty, { recursive: true, force: true })
-    }
+describe('with no build, "cannot measure" is not "measured zero"', () => {
+  it('reports could-not-run, names the manifest, and never reads as a pass', () => {
+    const root = scratch()
+    const { status, out } = runIn(root)
+    rmSync(root, { recursive: true })
+    assert.equal(status, 2, out)
+    assert.match(out, /could not run/)
+    assert.match(out, /app-build-manifest\.json/)
+  })
+
+  it('refuses under --require-build, naming the path and the step that writes it', () => {
+    const root = scratch()
+    const { status, out } = runIn(root, ['--require-build'])
+    rmSync(root, { recursive: true })
+    assert.equal(status, 1, out)
+    assert.match(out, /NOT MEASURED/)
+    assert.match(out, /app-build-manifest\.json/)
+    assert.match(out, /next build/)
+  })
+})
+
+describe('with a build, the verdict says it measured', () => {
+  it('reports the route count instead of a skip', () => {
+    const root = scratch()
+    const next = join(root, 'apps', 'web', '.next')
+    mkdirSync(join(next, 'chunks'), { recursive: true })
+    writeFileSync(join(next, 'chunks', 'a.js'), 'x'.repeat(100))
+    writeFileSync(
+      join(next, 'app-build-manifest.json'),
+      JSON.stringify({ pages: { '/a': ['chunks/a.js'] } }),
+    )
+    const { status, out } = runIn(root, ['--require-build'])
+    rmSync(root, { recursive: true })
+    assert.equal(status, 0, out)
+    assert.match(out, /measured 1 route/)
+    assert.doesNotMatch(out, /NOT MEASURED/)
   })
 })

@@ -14,10 +14,10 @@
 export type StripScrollMode = 'ltr' | 'rtl-negative' | 'rtl-positive'
 
 /** Sub-pixel slack: a scroll position within this many px of a stop counts as at that stop. */
-export const STRIP_SLOP_PX = 1
+const STRIP_SLOP_PX = 1
 
 /** How far the edge fade reaches into the strip, in px. */
-export const STRIP_FADE_PX = 24
+const STRIP_FADE_PX = 24
 
 export interface StripEdges {
   /** Columns are hidden past the oldest end (the start edge). */
@@ -29,7 +29,7 @@ export interface StripEdges {
 }
 
 /** Distance from the oldest end: 0 at the oldest column, `max` at the newest. */
-export function offsetFromOldest(mode: StripScrollMode, scrollLeft: number, max: number): number {
+function offsetFromOldest(mode: StripScrollMode, scrollLeft: number, max: number): number {
   if (mode === 'ltr') return scrollLeft
   if (mode === 'rtl-negative') return -scrollLeft
   return max - scrollLeft

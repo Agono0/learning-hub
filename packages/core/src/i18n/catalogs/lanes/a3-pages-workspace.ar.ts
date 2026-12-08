@@ -82,4 +82,5 @@ export const ar: Record<string, string> = {
   'pagesWs.index.noMatch': 'لا توجد صفحة تطابق هذا البحث',
   'pagesWs.index.noMatchBody': 'جرّب كلمة أقصر، أو امسح البحث.',
   'a3.pages.printNothing': 'مفيش صفحة مختارة، فمفيش حاجة تتطبع.',
+  'a3.pages.openPagesToChoose': 'افتح صفحاتك عشان تختار مساحة عمل، أو تعمل واحدة.',
 }

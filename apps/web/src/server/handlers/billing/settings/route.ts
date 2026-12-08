@@ -33,6 +33,7 @@ function settingValue(rows: { key: string; value: unknown }[], key: string): unk
   return row ? row.value : workspaceSettingDef(key)?.default
 }
 
+/** The workspace this request may read. The write names its own capability at its call site. */
 function workspaceOf(req: Request) {
   const principal = requirePrincipal(req)
   const query = readQuery(req, querySchema)
@@ -56,7 +57,16 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const { workspaceId, actorId } = workspaceOf(req)
+  // The capability is named here rather than passed through `workspaceOf`, so the generated
+  // key-route table can name it: the write is `billing.manage`, and the read above stays
+  // `billing.view`.
+  const principal = requirePrincipal(req)
+  const query = readQuery(req, querySchema)
+  const { workspaceId, memberId: actorId } = resolveBillingWorkspace(
+    principal,
+    query.workspaceId ?? null,
+    'billing.manage',
+  )
   const input = await readJson(req, bodySchema)
   if (input.key === 'billingCurrency') {
     const invoiceCount = listInvoicesForWorkspace(workspaceId).length

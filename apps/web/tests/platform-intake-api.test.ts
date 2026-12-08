@@ -173,12 +173,20 @@ describe("a key cannot reach another principal's intake rows", () => {
       scopes: ['page:read'],
     }).value
 
+    // The owner this test just paired, not the module-level helper: `makeTestOwner()` opens the
+    // database this file named, while `post`/`read` carry owner headers cached against the one the
+    // harness opened before the file ran. Using them here asked as an owner from the other database
+    // and read 401 as a route refusal. Same requests, same owner, one database.
+    const asOwner = (body: unknown) =>
+      H.post(owner.request(URL_, { method: 'POST', json: body }))
+    const readAsOwner = async () => (await H.get(owner.request(URL_))).json()
+
     const batch = createManifest('batch-key-1', '2026-12-02T10:00:00Z', [
       { name: 'k.md', sizeBytes: 2 },
     ])
-    expect((await post({ action: 'manifest', manifest: batch })).status).toBe(200)
-    await post({ action: 'log', kind: 'share', outcome: 'rejected', reason: 'too_large' })
-    const before = (await read()).events.length
+    expect((await asOwner({ action: 'manifest', manifest: batch })).status).toBe(200)
+    await asOwner({ action: 'log', kind: 'share', outcome: 'rejected', reason: 'too_large' })
+    const before = (await readAsOwner()).events.length
 
     const asKey = (body: unknown) =>
       H.post(
@@ -191,7 +199,8 @@ describe("a key cannot reach another principal's intake rows", () => {
 
     expect((await asKey({ action: 'discard', batchId: 'batch-key-1' })).status).toBe(403)
     expect((await asKey({ action: 'clear-log' })).status).toBe(403)
-    expect((await read()).unfinishedImport?.batchId).toBe('batch-key-1')
-    expect((await read()).events.length).toBe(before)
+    const after = await readAsOwner()
+    expect(after.unfinishedImport?.batchId).toBe('batch-key-1')
+    expect(after.events.length).toBe(before)
   })
 })

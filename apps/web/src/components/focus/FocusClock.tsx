@@ -28,7 +28,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
 
 /** `mm:ss` for a remaining time; negative or fractional input never reaches the display. */
-export function formatClockTime(secondsLeft: number): string {
+function formatClockTime(secondsLeft: number): string {
   const safe = Math.max(0, Math.floor(secondsLeft))
   return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`
 }

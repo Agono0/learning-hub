@@ -21,6 +21,7 @@ import { restoreAnswer } from '@/server/exam-public'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { courseRoleForWrite } from '@/server/classroom'
 import { notFound } from '../_shared'
+import { requireCardInWorkspace } from '@/server/deck-scope'
 
 const practiceSchema = z.object({
   cardId: z.number().int().positive(),
@@ -39,6 +40,9 @@ export const POST = withRoute(async (req: Request) => {
   // here like anyone else.
   const principal = requireSessionOnly(req, { allowMember: true })
   const body = await readJson(req, practiceSchema)
+  // The exercise is graded on a card the caller names: a card in another workspace is refused here
+  // rather than read, so the answer to it cannot leak another workspace's prompt (#2421).
+  requireCardInWorkspace(body.cardId, principal.workspaceId)
   const card = db.select().from(cards).where(eq(cards.id, body.cardId)).get()
   const exercise = card?.content.exercise
   if (!card || !exercise) return notFound('exercise card')

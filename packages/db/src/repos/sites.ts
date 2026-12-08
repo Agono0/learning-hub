@@ -925,7 +925,7 @@ function siteDatabaseSheets(site: SiteRow, db: LearningHubDB): SiteDatabaseSheet
           maxRows: publishedRow.maxRows,
         })
     } catch {
-      warnings = [{ code: 'view_missing' }]
+      warnings = [{ code: 'view' }]
     }
     out.push({
       databaseId: stored.id,

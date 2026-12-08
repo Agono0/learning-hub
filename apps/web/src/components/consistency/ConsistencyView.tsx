@@ -205,7 +205,6 @@ function StandingLine({
         <>
           {t('consistency.standing.counted', {
             n: ledger.current,
-            digits: fmt(ledger.current),
           })}
         </>
       )
@@ -269,13 +268,11 @@ export function ConsistencyView({
       ? t('consistency.reconcile.recordAhead', {
           recorded: fmt(report.reconciliation.recorded),
           history: report.reconciliation.fromHistory,
-          historyDigits: fmt(report.reconciliation.fromHistory),
         })
       : report.reconciliation.kind === 'history-ahead'
         ? t('consistency.reconcile.historyAhead', {
             recorded: fmt(report.reconciliation.recorded),
             history: report.reconciliation.fromHistory,
-            historyDigits: fmt(report.reconciliation.fromHistory),
           })
         : t('consistency.reconcile.agrees', { recorded: fmt(report.reconciliation.recorded) })
 
@@ -332,7 +329,6 @@ export function ConsistencyView({
           <p className="text-xs text-tertiary">
             {t('consistency.window', {
               days: report.window.days,
-              digits: fmt(report.window.days),
               from: report.window.from,
               to: report.window.to,
             })}
@@ -365,7 +361,6 @@ export function ConsistencyView({
                 <p className="text-xs text-tertiary">
                   {t('consistency.source.days', {
                     n: source.activeDays,
-                    digits: fmt(source.activeDays),
                   })}
                 </p>
               </div>

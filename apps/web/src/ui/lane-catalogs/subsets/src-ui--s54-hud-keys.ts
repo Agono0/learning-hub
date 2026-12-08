@@ -158,6 +158,7 @@ registerLaneCatalogs({
     "s54.cps.seai-desc": "2nd-order cascade mitigation",
     "s54.cps.tfs": "Thematic Focus (TFS)",
     "s54.cps.tfs-desc": "Polytelic consistency",
+    "s54.feedback.quality.aria": "Feedback quality metrics",
     "s54.flexibility.coverage": "{hats}/6 Hats · {lenses}/4 Lenses",
     "s54.flexibility.rigidity-body": "You are analyzing this ill-structured problem primarily through a single mode. Activate opposing hats (Yellow/Green or Black/Red) to break out of this cognitive rut.",
     "s54.loadflow.capacity": "/ {n} ch",

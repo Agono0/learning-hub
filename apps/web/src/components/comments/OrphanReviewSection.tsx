@@ -16,9 +16,8 @@ import type {
 } from '@learning-hub/core/comments/index'
 import { pagesRequest } from '@/lib/pages-api'
 import { apiGet, apiSend } from '@/lib/transport'
-import { localizedFailureText } from '@/lib/localized-failure'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { Button } from '@/ui'
 import { OrphanReviewPanel, type OrphanPanelRow } from './OrphanReviewPanel'
 
 interface ApiOrphan {
@@ -135,21 +134,14 @@ export function OrphanReviewSection() {
         </p>
       ) : null}
       {loadError ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <p role="alert" className="text-sm text-danger-text">
-            {localizedFailureText('load', loadError.err, t('s4.failure.what.orphans'), t)}
-          </p>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => {
-              setLoadError(null)
-              setAttempt((n) => n + 1)
-            }}
-          >
-            {t('s4.failure.retry')}
-          </Button>
-        </div>
+        <LocalizedLoadFailure
+          error={loadError.err}
+          what={t('s4.failure.what.orphans')}
+          onRetry={() => {
+            setLoadError(null)
+            setAttempt((n) => n + 1)
+          }}
+        />
       ) : null}
       {loadError && rows.length === 0 ? null : (
         <OrphanReviewPanel

@@ -36,7 +36,7 @@ export interface FocusSettlementInput {
 }
 
 /** The body every focus session write sends, whether it goes now or from the queue. */
-export function focusSettlementBody(input: {
+function focusSettlementBody(input: {
   actualMinutes: number
   completed: boolean
   leaks?: number

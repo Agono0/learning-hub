@@ -56,7 +56,7 @@ export const POST = withRoute(async (req: Request) => {
   )
   if (body.action === 'create-tenant') {
     // The creator is the verified owner; a client-supplied creatorId is only a claim that must match.
-    assertClaim(principal, body.creatorId)
+    assertClaim(principal, body.creatorId, { required: true })
     const { action: _action, ...input } = { ...body, creatorId: principal.actorId }
     return Response.json(createWorkspace(input), { status: 201 })
   }

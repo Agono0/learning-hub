@@ -16,6 +16,7 @@ import { and, asc, eq, gte, isNotNull, isNull, lte, sql } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
 import { focusSessionRecords, plannedBlocks, type PlannedBlockRow } from '../schema'
+import { sessionScope } from './sessions'
 
 interface BlockState {
   status: string | null
@@ -61,6 +62,11 @@ export interface PlannedBlockInput {
  * another date, keeps its time but loses its state and reads as planned again, on purpose: the
  * minutes that were focused belong to the slot they were focused in. State is never carried
  * across dates.
+ *
+ * A block a person moved is the exception to "a week is replaced": the row carries the day and the
+ * slot the template put it on (`movedFromDate`, `movedFromStartMinute`), so a rebuild leaves it
+ * where it was moved to and does not place the template's copy back. Without that the move was
+ * undone by the next rebuild, which is what the confirmation in the move dialog had to warn about.
  */
 export function replacePlannedBlocks(
   blocks: readonly PlannedBlockInput[],
@@ -70,7 +76,37 @@ export function replacePlannedBlocks(
   return withTransaction((tx) => {
     const inRange = and(gte(plannedBlocks.date, range.from), lte(plannedBlocks.date, range.to))
     const kept = new Map<string, BlockState>()
+    // A row a person moved is not the template's to delete. It stays where it was moved to, and the
+    // rebuild fills the rest of that day around it rather than putting the block back.
+    const movedSlots = new Set<string>()
+    // A block moved out of this range is not in `inRange`, so nothing below would keep the template
+    // out of the slot it left (#5598): a block moved to another week comes back here as a second
+    // copy. Its origin is honoured wherever the row now sits.
+    const origins = tx
+      .select()
+      .from(plannedBlocks)
+      .where(
+        and(
+          isNotNull(plannedBlocks.movedFromDate),
+          gte(plannedBlocks.movedFromDate, range.from),
+          lte(plannedBlocks.movedFromDate, range.to),
+        ),
+      )
+      .all()
+    for (const row of origins) {
+      const origin = row.movedFromDate
+      if (origin !== null && row.movedFromStartMinute !== null)
+        movedSlots.add(stateKey(origin, row.movedFromStartMinute))
+    }
     for (const row of tx.select().from(plannedBlocks).where(inRange).all()) {
+      if (row.movedFromDate !== null) {
+        // Both slots matter: the one the row now occupies (the template must not place a second
+        // block on top of it) and the one the template put it on (a rebuild must not put the block
+        // back there, or the learner gets the same block twice).
+        movedSlots.add(stateKey(row.date, row.startMinute))
+        if (row.movedFromStartMinute !== null)
+          movedSlots.add(stateKey(row.movedFromDate, row.movedFromStartMinute))
+      }
       if (row.status == null && row.partialSeconds == null && row.actualSeconds == null) continue
       kept.set(stateKey(row.date, row.startMinute), {
         status: row.status,
@@ -80,23 +116,34 @@ export function replacePlannedBlocks(
     }
     const deleted = tx
       .delete(plannedBlocks)
-      .where(and(gte(plannedBlocks.date, range.from), lte(plannedBlocks.date, range.to)))
+      .where(
+        and(
+          gte(plannedBlocks.date, range.from),
+          lte(plannedBlocks.date, range.to),
+          isNull(plannedBlocks.movedFromDate),
+        ),
+      )
       .run()
     const removed = deleted?.changes ?? 0
     if (!blocks.length) return { deleted: removed, created: 0 }
-    const rows = blocks.map((b) => ({
-      ...(kept.get(stateKey(b.date, b.startMinute)) ?? NO_STATE),
-      date: b.date,
-      planningZone: b.planningZone ?? null,
-      deviceOffsetMinutes: b.deviceOffsetMinutes ?? null,
-      startMinute: b.startMinute,
-      endMinute: b.endMinute,
-      minutes: b.minutes,
-      courseId: b.courseId,
-      examId: b.examId ?? null,
-      label: b.label,
-      source: b.source ?? 'study-plan',
-    }))
+    const rows = blocks
+      .filter((b) => !movedSlots.has(stateKey(b.date, b.startMinute)))
+      .map((b) => ({
+        ...(kept.get(stateKey(b.date, b.startMinute)) ?? NO_STATE),
+        date: b.date,
+        planningZone: b.planningZone ?? null,
+        deviceOffsetMinutes: b.deviceOffsetMinutes ?? null,
+        startMinute: b.startMinute,
+        endMinute: b.endMinute,
+        minutes: b.minutes,
+        courseId: b.courseId,
+        examId: b.examId ?? null,
+        label: b.label,
+        source: b.source ?? 'study-plan',
+      }))
+    // Nothing left to place: every slot the template would fill is one a moved row already holds, so
+    // the rebuild keeps the rows where the person put them and inserts nothing.
+    if (!rows.length) return { deleted: removed, created: 0 }
     tx.insert(plannedBlocks).values(rows).run()
     return { deleted: removed, created: rows.length }
   }, opts.db ?? getDb())
@@ -185,6 +232,12 @@ export function movePlannedBlock(
       date: to.date,
       startMinute: to.startMinute,
       endMinute: to.endMinute,
+      // The day the template placed it on, kept from the first move: a second move does not make the
+      // block look like the template's again. `replacePlannedBlocks` reads this to know the row is
+      // not its own to delete.
+      movedFromDate: before.movedFromDate ?? before.date,
+      movedFromStartMinute: before.movedFromStartMinute ?? before.startMinute,
+      movedAt: new Date().toISOString(),
     }
     tx.update(plannedBlocks).set(set).where(eq(plannedBlocks.id, id)).run()
     return { ...before, ...set }
@@ -198,7 +251,7 @@ export function movePlannedBlock(
  */
 export function blockSessionTotals(
   blockId: number,
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; workspaceId?: string | null } = {},
 ): { seconds: number; anyFullLength: boolean } {
   const db = opts.db ?? getDb()
   const rows = db
@@ -208,7 +261,13 @@ export function blockSessionTotals(
     })
     .from(focusSessionRecords)
     .where(
-      and(eq(focusSessionRecords.blockId, String(blockId)), isNull(focusSessionRecords.deletedAt)),
+      and(
+        eq(focusSessionRecords.blockId, String(blockId)),
+        isNull(focusSessionRecords.deletedAt),
+        // A block's totals are the caller's records on it (#5493). `planned_blocks` carries no
+        // workspace column yet, so the block itself is not scoped here; the records it sums are.
+        sessionScope(opts.workspaceId ?? null),
+      ),
     )
     .all()
   return {
@@ -224,7 +283,7 @@ export function blockSessionTotals(
  */
 export function unassignedSecondsByDay(
   range: { from: string; to: string },
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; workspaceId?: string | null } = {},
 ): { date: string; seconds: number }[] {
   const db = opts.db ?? getDb()
   return db
@@ -239,6 +298,7 @@ export function unassignedSecondsByDay(
         isNull(focusSessionRecords.deletedAt),
         gte(focusSessionRecords.localDate, range.from),
         lte(focusSessionRecords.localDate, range.to),
+        sessionScope(opts.workspaceId ?? null),
         sql`not exists (select 1 from ${plannedBlocks} where cast(${plannedBlocks.id} as text) = ${focusSessionRecords.blockId})`,
       ),
     )

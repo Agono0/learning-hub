@@ -32,7 +32,8 @@ const strip = (v: string) => v.replace(/[\u2066-\u2069]/g, '')
 
 const expectedWarning = strip(
   createAppTranslator('en', '', { catalogs: { en: c1En } }).t('capture.quick.warn', {
-    percent: 80,
+    // The call site hands the template a formatted percentage, not a bare number (#6951).
+    percent: '80%',
   }),
 )
 

@@ -416,8 +416,12 @@ export async function readLandingLock({ api, token }) {
 }
 
 export async function releaseLandingLock({ api, token, log = () => {} }) {
+  const path = `/repos/${REPO}/git/refs/heads/${LOCK_BRANCH}`
   try {
-    await api(token, `/repos/${REPO}/git/refs/heads/${LOCK_BRANCH}`, { method: 'DELETE' })
+    // The one write that is safe to repeat: deleting a ref twice either deletes nothing the second
+    // time or answers that it is already gone. Retried the same way the reads are, because a release
+    // lost to a dead socket leaves the lock behind and refuses every later run inside the window.
+    await retryTransport(() => api(token, path, { method: 'DELETE' }), { method: 'DELETE', url: path })
     log(`landing lock: released ${LOCK_BRANCH}`)
   } catch (err) {
     // Already gone is the state we wanted; anything else is worth a line but must not mask the
@@ -634,8 +638,84 @@ function credentialArgs(tokenFile) {
   return ['-c', `credential.helper=${helper}`]
 }
 
+/**
+ * A fetch that survives a socket the server has already closed, and that says what went wrong.
+ *
+ * The door regenerates artefacts for a minute and a half before it touches the API again. A
+ * keep-alive socket that sat idle through that window can be dead when it is reused, and undici
+ * reports it as `TypeError: fetch failed` with no URL, no status and no cause - which reads exactly
+ * like a refusal and killed five consecutive runs on 8 Dec. So a transport failure is retried with
+ * a short backoff, and when it still fails the error carries the method, the URL and the cause.
+ *
+ * Only GET and HEAD are retried. A POST or a PATCH may have created a comment, a ref or a lock
+ * before the socket died, and repeating it could create a second one.
+ */
+async function apiFetch(url, init) {
+  const method = String(init.method || 'GET').toUpperCase()
+  const retryable = method === 'GET' || method === 'HEAD'
+  const attempts = retryable ? 3 : 1
+  let lastError
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      return await fetch(url, init)
+    } catch (err) {
+      lastError = err
+      if (attempt === attempts) break
+      await new Promise((resolve) => setTimeout(resolve, 250 * attempt))
+    }
+  }
+  const cause = lastError && lastError.cause
+  const detail = cause ? ` (${cause.code || cause.message || String(cause)})` : ''
+  const tries = retryable ? ` after ${attempts} attempts` : ''
+  throw new Error(
+    `${method} ${url} failed: ${(lastError && lastError.message) || lastError}${detail}${tries}`,
+  )
+}
+
+/** Whether an error is a dead socket rather than an answer from the API. */
+function isTransportError(err) {
+  if (!err) return false
+  if (typeof err.status === 'number') return false
+  return (
+    err instanceof TypeError ||
+    /fetch failed|socket hang up|ECONNRESET|EPIPE|ETIMEDOUT|other side closed/i.test(
+      String(err.message),
+    )
+  )
+}
+
+/**
+ * Run a call up to `attempts` times, but only when the failure was the socket rather than the API,
+ * and name the method, the URL, the cause and the attempt count when it finally fails.
+ *
+ * This exists for the one write that is safe to repeat: deleting the lock ref. A release lost to a
+ * closed socket keeps the lock, and a kept lock refuses every later run for the rest of the window
+ * and forces a stale-lock break.
+ */
+export async function retryTransport(fn, { method, url, attempts = 3, backoffMs = 250 }) {
+  let lastError
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      return await fn()
+    } catch (err) {
+      if (!isTransportError(err)) throw err
+      lastError = err
+      if (attempt === attempts) break
+      await new Promise((resolve) => setTimeout(resolve, backoffMs * attempt))
+    }
+  }
+  const prefix = `${method} ${url} failed: `
+  const raw = String((lastError && lastError.message) || lastError)
+  // A call that already named itself keeps its own wording; wrapping it again would read as two
+  // failures and lose the cause the inner message carries.
+  const inner = raw.startsWith(prefix) ? raw.slice(prefix.length) : raw
+  const cause = lastError && lastError.cause
+  const detail = cause ? ` (${cause.code || cause.message || String(cause)})` : ''
+  throw new Error(`${prefix}${inner}${detail} after ${attempts} attempts`)
+}
+
 async function call(token, path, { method = 'GET', body } = {}) {
-  const res = await fetch(`${API}${path}`, {
+  const res = await apiFetch(`${API}${path}`, {
     method,
     headers: {
       authorization: `bearer ${token}`,
@@ -748,7 +828,20 @@ export function regeneratedNote(lines) {
  */
 export const VERDICT_INPUTS = {
   manifests: ['package.json', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock'],
-  buildInputs: [/^tsconfig[^/]*\.json$/, /^next\.config\.[a-z]+$/, /^\.github\/workflows\//],
+  buildInputs: [
+    /^tsconfig[^/]*\.json$/,
+    /^next\.config\.[a-z]+$/,
+    /^\.github\/workflows\//,
+    // A lint, format or test config decides what those checks say, and it can sit anywhere: the root,
+    // a package, an app. Left out, a change to eslint.config.mjs or apps/web/vitest.config.ts landing
+    // inside a reuse window changed the verdict without moving a gate source, so the reused verdict
+    // described a tree that no longer existed. The set is matched by name at any depth for the same
+    // reason the gate sources are read out of the repository rather than listed: a new app brings its
+    // own config and nobody remembers this list.
+    /(^|\/)(eslint\.config\.[a-z]+|\.eslintrc(\.[a-z]+)?|eslintignore)$/,
+    /(^|\/)(\.prettierrc(\.[a-z]+)?|prettier\.config\.[a-z]+|\.prettierignore)$/,
+    /(^|\/)(vitest(\.[a-z0-9]+)?\.config\.[a-z]+|playwright\.config\.[a-z]+|jest\.config\.[a-z]+|knip\.json)$/,
+  ],
 }
 
 /** A listed generated path is a directory (trailing `/`), a glob (`*`), or one file. */
@@ -1295,7 +1388,13 @@ if (isMain) {
   const verdictOut = verdictOutIndex >= 0 ? (argv[verdictOutIndex + 1] ?? '') : ''
   const gateOnly = argv.includes('--gate-only')
   const sideIndex = argv.indexOf('--side')
-  const side = sideIndex >= 0 ? (argv[sideIndex + 1] ?? '') : 'instinct'
+  const side = sideIndex >= 0 ? (argv[sideIndex + 1] ?? '') : ''
+  if (!side) {
+    console.error(
+      'land: --side is required (instinct or bro). It is not defaulted: a landing that omits it stamps the wrong side on main, and nobody notices for a week.',
+    )
+    process.exit(2)
+  }
   const expectIndex = argv.indexOf('--expect-head')
   const expectHead = expectIndex >= 0 ? (argv[expectIndex + 1] ?? '') : ''
   if (!number && !fromVerdict) {

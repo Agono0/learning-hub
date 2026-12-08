@@ -438,13 +438,13 @@ export function CircadianAlertnessStudio({
                         style={{ height: `${heightPct}%` }}
                         className={`w-full rounded-t transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${barColor} ${
                           isCurrent
-                            ? 'ring-2 ring-white ring-offset-1 ring-offset-black'
+                            ? 'ring-2 ring-neutral-400 ring-offset-1 ring-offset-white dark:ring-white dark:ring-offset-black'
                             : 'opacity-85'
                         }`}
                       />
                       <span
                         className={`text-9 mt-1 font-mono ${
-                          isCurrent ? 'font-bold text-white' : 'text-tertiary'
+                          isCurrent ? 'font-bold text-strong' : 'text-tertiary'
                         }`}
                       >
                         {point.hour}
@@ -646,7 +646,7 @@ export function CircadianAlertnessStudio({
                     key={p.label}
                     type="button"
                     onClick={() => addDose(p.mg, currentHour ?? new Date().getHours())}
-                    className="flex items-center justify-between rounded-lg border border-neutral-200 bg-white dark:border-white/10 dark:bg-white/5 p-2 text-start hover:bg-neutral-50 dark:hover:bg-white/10 transition text-xs"
+                    className="flex items-center justify-between rounded-lg border border-neutral-200 bg-(--glass-bg) dark:border-white/10 dark:bg-white/5 p-2 text-start hover:bg-neutral-50 dark:hover:bg-white/10 transition text-xs"
                   >
                     <span>
                       {p.icon} {p.label}

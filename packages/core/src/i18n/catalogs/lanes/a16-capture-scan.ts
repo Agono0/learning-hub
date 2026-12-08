@@ -107,6 +107,8 @@ export const en: Record<string, string> = {
     '{n, plural, one {One candidate left on this page. The rejection lasts for this page only.} other {# left on this page. The rejection lasts for this page only.}}',
   'capture.scan.cards.ready': '{n, plural, one {# card ready} other {# cards ready}}',
   'capture.scan.cards.back': 'Back',
+  'capture.scan.cards.type.basic': 'Basic',
+  'capture.scan.cards.type.cloze': 'Cloze',
   'capture.scan.cards.remove': 'Remove',
   'capture.scan.cards.save': 'Save to deck',
   'capture.scan.cards.deckFirst': 'Choose a deck first.',

@@ -1,0 +1,21 @@
+{
+  "ceiling": 16,
+  "entries": [
+    "apps/web/app/diagnostics/duplicates/page.tsx:SET_COPY",
+    "apps/web/app/diagnostics/duplicates/page.tsx:UNCHECKED_COPY",
+    "apps/web/src/components/PlatformUpdatePanel.tsx:COPY",
+    "apps/web/src/components/course-authoring/ChangelogFeedbackStudio.tsx:COPY",
+    "apps/web/src/components/course-authoring/PublishCheckPanel.tsx:COPY",
+    "apps/web/src/components/course-authoring/ReportWrongAnswer.tsx:COPY",
+    "apps/web/src/components/databases/DatabaseLockControl.tsx:COPY",
+    "apps/web/src/components/databases/DatabasePropertyConvert.tsx:COPY",
+    "apps/web/src/components/diagnostics/DirectionAuditPanel.tsx:COPY",
+    "apps/web/src/components/diagnostics/FeatureFlagsPanel.tsx:COPY",
+    "apps/web/src/components/diagnostics/TranslationLintReport.tsx:COPY",
+    "apps/web/src/components/pages/EmbedTreePanel.tsx:COPY",
+    "apps/web/src/components/pages/blocks/CardEmbedBlock.tsx:COPY",
+    "apps/web/src/components/planner/ReminderReconcileCard.tsx:COPY",
+    "apps/web/src/components/settings/EmbedHostsPanel.tsx:COPY",
+    "apps/web/src/components/settings/StorageSizePanel.tsx:COPY"
+  ]
+}

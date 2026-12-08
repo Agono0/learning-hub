@@ -31,6 +31,7 @@ import {
   land, trailingNumberIsIssue,
   lockBreakReason,
   readLandingLock,
+  releaseLandingLock,
   LOCK_MAX_AGE_MS,
   landingTrailers,
   assertOnlyDoorTrailers,
@@ -469,6 +470,29 @@ test('the manifests and the build inputs are reasons, because a gate can read th
   }
 })
 
+test('a lint, format or test config is a build input wherever it sits', () => {
+  // A change to one of these landing inside a reuse window changes what the lint, format or test
+  // check would say about this tree, and none of them is a gate source, a manifest or a generated
+  // artefact, so before this they were the one class of verdict input nothing blocked.
+  for (const path of [
+    'eslint.config.mjs',
+    '.eslintrc.json',
+    '.prettierrc',
+    '.prettierignore',
+    'vitest.config.ts',
+    'vitest.e2e.config.mjs',
+    'apps/web/vitest.config.ts',
+    'apps/web/playwright.config.ts',
+    'knip.json',
+  ]) {
+    assert.equal(verdictReuseBlockers({ moved: [path], prFiles: [], ...INPUTS }).length, 1, path)
+  }
+  // A source file whose name merely ends in one of them is not a config.
+  for (const path of ['apps/web/src/lib/eslint.config.mjs.example.ts', 'docs/knip.json.md']) {
+    assert.equal(verdictReuseBlockers({ moved: [path], prFiles: [], ...INPUTS }).length, 0, path)
+  }
+})
+
 test('a listed path matches as a directory, a glob, or one file, and nothing else', () => {
   assert.ok(generatedPathMatches('apps/web/src/ui/lane-catalogs/subsets/deep/file.ts', 'apps/web/src/ui/lane-catalogs/subsets/'))
   assert.ok(generatedPathMatches('apps/web/src/a/b/c-lanes.ts', 'apps/web/src/**/*-lanes.ts'))
@@ -653,4 +677,37 @@ test('a branch may carry only the four trailers the door writes', () => {
   )
   // A colon in prose is not a trailer, and refusing it would refuse most real commit messages.
   assert.doesNotThrow(() => assertOnlyDoorTrailers({ commits: [commit('a subject\n\nNote: this is prose')] }))
+})
+
+test('a dead socket on the lock release is retried, so the lock ref does not stay behind', async () => {
+  let deletes = 0
+  const api = async (_token, path, init = {}) => {
+    assert.equal(path.endsWith(`/git/refs/heads/landing-lock`), true)
+    assert.equal(init.method, 'DELETE')
+    deletes += 1
+    // The first release dies on a socket the server had already closed, which is the shape that
+    // killed the reads before this was fixed.
+    if (deletes === 1) throw new TypeError('fetch failed')
+    return {}
+  }
+  const log = []
+  await releaseLandingLock({ api, token: 't', log: (line) => log.push(line) })
+  // The release happened, on the second attempt, without anyone breaking a stale lock afterwards.
+  assert.equal(deletes, 2)
+  assert.match(log.join('\n'), /released landing-lock/)
+})
+
+test('a release that never connects names the DELETE, the URL and the cause', async () => {
+  const api = async () => {
+    const err = new TypeError('fetch failed')
+    err.cause = { code: 'ECONNRESET' }
+    throw err
+  }
+  const log = []
+  await releaseLandingLock({ api, token: 't', log: (line) => log.push(line) })
+  const line = log.join('\n')
+  // The lock may stay behind, but the line says which call died and why, and it does not mask the
+  // landing that just happened by throwing.
+  assert.match(line, /could not release landing-lock/)
+  assert.match(line, /DELETE \/repos\/\S+\/git\/refs\/heads\/landing-lock failed: fetch failed \(ECONNRESET\) after 3 attempts/)
 })

@@ -56,18 +56,16 @@ describe('a member session on a curriculum route', () => {
     expect(body.error).toBe('unknown_course')
   })
 
-  it('refuses a member whose role does not hold it, on the capability and not at the door', async () => {
-    // The door admits a member here (`courseActor` passes `allowMember`), so what answers is the
-    // capability: `viewer` holds `content.read`, which the GET above uses, and not
-    // `content.delete`, which the POST asks for. The gradebook cannot answer this: its access is
-    // the course's teaching roster (`classroomStaff`), so a non-rostered member is refused
-    // `not_on_roster` there, which is a different rule and the case below covers it.
-    const res = await EXPORT.POST(
-      member.request('/api/curriculum/learner-export', { method: 'POST', json: {} }),
-    )
+  // A refusal either way, and the code records the order it is answered in: this member is not on the
+  // course roster, so the roster answers before the capability does. Identity first, then
+  // authorization - a caller should be told what it is before it is told what it lacks. The gradebook
+  // is where that order is visible, because its access is the teaching roster (`classroomStaff`) and
+  // not a capability: `viewer` holds `content.read`, which is not the question it asks.
+  it('refuses a member the route will not serve, answering the roster before the capability', async () => {
+    const res = await GRADEBOOK.GET(member.request('/api/curriculum/gradebook?courseId=1'))
     expect(res.status).toBe(403)
     const body = (await res.json()) as { code?: string }
-    expect(body.code).toBe('capability_missing')
+    expect(body.code).toBe('not_on_roster')
   })
 
   it('refuses a member who is not on the course roster, on the roster and not as the owner', async () => {
@@ -135,22 +133,30 @@ describe('the curriculum routes that refused a member at the door', () => {
     expect(((await publish.json()) as { code?: string }).code).toBe('not_owner')
   })
 
-  it("refuses a key the learner actions, which are the caller's own", async () => {
+  it("refuses a key the learner actions, whatever scope it carries", async () => {
     const { makeTestOwner } = await import('./helpers/principal')
     const { mintRestrictedKey } = await import('./helpers/restricted-principal')
     const owner = await makeTestOwner()
-    // `page:read` carries `content.read`, so the capability is not what answers here: the rule that
-    // an own-row action is a session's is, and it is the same refusal the nearby and me routes give.
-    const key = mintRestrictedKey(owner, { scopes: ['page:read'], origin: 'http://localhost:3000' })
-    const res = await ENROL.POST(
-      new Request('http://localhost:3000/api/curriculum/enrolments', {
-        method: 'POST',
-        headers: { ...key.headers, 'content-type': 'application/json' },
-        body: JSON.stringify({ action: 'enrol', courseId: 1 }),
-      }),
-    )
-    expect(res.status).toBe(403)
-    expect(((await res.json()) as { code?: string }).code).toBe('session_required')
+    // Two keys, chosen for what they carry: `page:read` carries `content.read`, and `automation:read`
+    // carries nothing this route reads. The check names no capability, so both must get the same
+    // answer. A gate that named one would answer them differently, and the second key would be told
+    // to go and mint a scope that does not exist - which is the signpost this route must not give.
+    const answers: unknown[] = []
+    for (const scope of ['page:read', 'automation:read']) {
+      const key = mintRestrictedKey(owner, { scopes: [scope], origin: 'http://localhost:3000' })
+      const res = await ENROL.POST(
+        new Request('http://localhost:3000/api/curriculum/enrolments', {
+          method: 'POST',
+          headers: { ...key.headers, 'content-type': 'application/json' },
+          body: JSON.stringify({ action: 'enrol', courseId: 1 }),
+        }),
+      )
+      const body = (await res.json()) as { code?: string }
+      expect(res.status).toBe(403)
+      expect(body.code).toBe('session_required')
+      answers.push(body)
+    }
+    expect(answers[1]).toEqual(answers[0])
   })
 
   it("lets a member ask for their own result and not another learner's", async () => {

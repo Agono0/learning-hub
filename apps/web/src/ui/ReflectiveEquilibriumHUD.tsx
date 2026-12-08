@@ -82,7 +82,7 @@ export function ReflectiveEquilibriumHUD({
       {/* Top Epistemic Metrics Grid */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {/* Metric 1: Coherence Index */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-(--glass-bg) dark:bg-slate-950/50 p-3">
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <Network className="h-3.5 w-3.5 text-status-info-text" />
@@ -97,7 +97,7 @@ export function ReflectiveEquilibriumHUD({
         </div>
 
         {/* Metric 2: Brier Calibration Index (BCI) */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-(--glass-bg) dark:bg-slate-950/50 p-3">
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <Target className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
@@ -112,7 +112,7 @@ export function ReflectiveEquilibriumHUD({
         </div>
 
         {/* Metric 3: Calibration Gap & Overconfidence */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-(--glass-bg) dark:bg-slate-950/50 p-3">
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <ShieldAlert className="h-3.5 w-3.5 text-status-warning-text" />
@@ -133,7 +133,7 @@ export function ReflectiveEquilibriumHUD({
         </div>
 
         {/* Metric 4: Composite Epistemic Mastery */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-(--glass-bg) dark:bg-slate-950/50 p-3">
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-status-success-text" />

@@ -25,13 +25,13 @@ import {
   tzOffsetQueryValueSchema,
   tzOffsetValueSchema,
 } from '@learning-hub/core/platform-api-envelope'
-import { NoSeatError, RateLimitedError } from '@learning-hub/db/repos/invites'
+import { NoSeatError, RateLimitedError } from '@learning-hub/db/repos/invite-errors'
 import {
   EmailTakenError,
   HandleTakenError,
   MergeRefusedError,
-} from '@learning-hub/db/repos/principals'
-import { CardNotFoundError, ValidationError } from '@learning-hub/db/review-service'
+} from '@learning-hub/db/repos/principal-errors'
+import { CardNotFoundError, ValidationError } from '@learning-hub/db/review-errors'
 import { recordRouteTiming } from '@/server/route-timing'
 import { principalOf } from './request-principal'
 import {
@@ -41,6 +41,7 @@ import {
   INVALID_JSON_MESSAGE,
   INVALID_QUERY_CODE,
   INVALID_QUERY_MESSAGE,
+  JsonBodySchema,
 } from '@learning-hub/core/platform-server/http'
 import { wasCapabilityChecked } from './key-scope-mark'
 
@@ -183,19 +184,7 @@ function holdKeyToItsWorkspace(req: Request, input: unknown): void {
  * Throws ApiError(400) with flattened issues as `detail` on a malformed or invalid body, and
  * ApiError(413) when the body is over `maxBytes` (default {@link DEFAULT_JSON_BODY_BYTES}).
  */
-/**
- * The only part of a schema `readJson` uses. A zod schema satisfies it structurally, and so does a
- * hand-written validator that returns `{ data }` or `{ issues }` - so a body schema can stop being
- * zod without the caller changing.
- */
-export interface JsonBodySchema<T> {
-  safeParse(raw: unknown):
-    | { success: true; data: T }
-    | {
-        success: false
-        error: { issues: readonly { path: readonly PropertyKey[]; message: string }[] }
-      }
-}
+export type { JsonBodySchema }
 
 export async function readJson<T>(
   req: Request,

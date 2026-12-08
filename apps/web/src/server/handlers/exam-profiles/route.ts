@@ -24,11 +24,13 @@ import {
 } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { createExamProfileSchema } from './schema'
-import { examRequest } from './_shared'
+import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { examWorkspace } from './_shared'
 
 /** GET /api/exam-profiles. */
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requirePrincipal(req, { capability: 'exam.read' }))
   const archived = new URL(req.url).searchParams.get('archived') === '1'
   const profiles = examProfilesRepo
     .listExamProfiles({ workspaceId, archivedOnly: archived })
@@ -59,7 +61,7 @@ function draftFromPreset(presetId: string): ExamProfileDraft {
 
 /** POST /api/exam-profiles { presetId } | { draft } | { duplicateId }. */
 export const POST = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requireSessionOnly(req, { capability: 'exam.sit' }))
   const body = await readJson(req, createExamProfileSchema)
   if ('duplicateId' in body) {
     const copy = examProfilesRepo.duplicateExamProfile(body.duplicateId, { workspaceId })

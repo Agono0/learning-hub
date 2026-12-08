@@ -8,7 +8,7 @@
 import { lintDeck, type LintCardInput, type LintResult } from './linter'
 import type { CardContent, CardFormat } from './types'
 import { createGenerationLadder, type GenerationLadder, type GenerationTier } from './generation'
-import { cardPreviewText, findClozeMarkers, replaceClozeMarkers } from './cards'
+import { cardPreviewText, findClozeMarkers, replaceClozeMarkers } from './cards-text'
 
 /** A single mechanical or guided remediation action emitted by Deck Doctor. */
 export type DoctorAction =

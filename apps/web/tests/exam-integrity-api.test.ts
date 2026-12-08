@@ -11,7 +11,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { makeTestOwner, type TestOwner } from './helpers/principal'
+import { makeTestOwner, sessionOwner, type TestOwner } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-exam-integrity-')), 'r.db')
 
@@ -64,8 +64,12 @@ const config = (mode: 'allow' | 'warn' | 'end') => ({
 })
 
 let owner: TestOwner
+/** The owner at the keyboard in HOME: the caller the write route admits. */
+let learner: TestOwner
 let homeKey: string
 let otherKey: string
+/** A key minted with the sitting scope: it still may not write, because the route is a session's. */
+let writeKey: string
 let runningWarn = 0
 let runningAllow = 0
 let closed = 0
@@ -75,7 +79,12 @@ const get = (key: string, id: number) =>
   new Request(`http://localhost:3000/api/exam-attempts/${id}/integrity`, {
     headers: owner.bearer(key),
   })
-const post = (key: string, id: number, body: unknown) =>
+/** A write as the owner at the keyboard: the integrity route is a session's, never a key's. */
+const postAsSession = (id: number, body: unknown) =>
+  learner.request(`/api/exam-attempts/${id}/integrity`, { method: 'POST', json: body })
+
+/** A write carrying a key, which the route refuses whatever the key holds. */
+const postAsKey = (key: string, id: number, body: unknown) =>
   new Request(`http://localhost:3000/api/exam-attempts/${id}/integrity`, {
     method: 'POST',
     headers: { ...owner.bearer(key), 'content-type': 'application/json' },
@@ -101,14 +110,33 @@ beforeAll(async () => {
     workspaceId: HOME,
     principalId: owner.actorId,
     label: 'home',
-    scopes: ['deck:read'],
+    scopes: ['exam:read'],
   }).value
   otherKey = db.apiKeysRepo.createApiKey({
     workspaceId: OTHER,
     principalId: owner.actorId,
     label: 'other',
-    scopes: ['deck:read'],
+    scopes: ['exam:read'],
   }).value
+
+  writeKey = db.apiKeysRepo.createApiKey({
+    workspaceId: HOME,
+    principalId: owner.actorId,
+    label: 'home-write',
+    scopes: ['exam:write'],
+  }).value
+
+  // The owner's session, pinned to HOME, for the writes a key may not make.
+  const { createVerifiedSession } = await import('@learning-hub/db/repos/owner-auth')
+  learner = sessionOwner(
+    owner.actorId,
+    createVerifiedSession({
+      actorId: owner.actorId,
+      kind: 'browser',
+      deviceLabel: 'integrity suite',
+      workspaceId: HOME,
+    }).token,
+  )
 
   const profile = (mode: 'allow' | 'warn' | 'end', name: string) =>
     db.examProfilesRepo.createExamProfile(
@@ -185,14 +213,14 @@ describe('the disclosure a sitting shows', () => {
 describe('a sitting without consent (ARE-540, ARE-541)', () => {
   it('records the decline, refuses the signal, and says why', async () => {
     const declined = await R.POST(
-      post(homeKey, runningWarn, { consent: { granted: false } }),
+      postAsSession(runningWarn, { consent: { granted: false } }),
       ctx(runningWarn),
     )
     expect(declined.status).toBe(200)
     expect(await declined.json()).toMatchObject({ consent: 'declined', recorded: 0 })
 
     const signal = await R.POST(
-      post(homeKey, runningWarn, { events: [{ kind: 'leave', durationMs: 30_000 }] }),
+      postAsSession(runningWarn, { events: [{ kind: 'leave', durationMs: 30_000 }] }),
       ctx(runningWarn),
     )
     const body = (await signal.json()) as {
@@ -218,19 +246,19 @@ describe('a sitting without consent (ARE-540, ARE-541)', () => {
 describe('a consented sitting (ARE-196, ARE-347)', () => {
   it('records a leave with its duration and keeps the short ones out', async () => {
     const granted = await R.POST(
-      post(homeKey, runningWarn, { consent: { granted: true } }),
+      postAsSession(runningWarn, { consent: { granted: true } }),
       ctx(runningWarn),
     )
     expect(await granted.json()).toMatchObject({ consent: 'granted' })
 
     const long = await R.POST(
-      post(homeKey, runningWarn, { events: [{ kind: 'leave', durationMs: 8_000 }] }),
+      postAsSession(runningWarn, { events: [{ kind: 'leave', durationMs: 8_000 }] }),
       ctx(runningWarn),
     )
     expect(await long.json()).toMatchObject({ recorded: 1, refused: [] })
 
     const short = await R.POST(
-      post(homeKey, runningWarn, { events: [{ kind: 'leave', durationMs: 1_200 }] }),
+      postAsSession(runningWarn, { events: [{ kind: 'leave', durationMs: 1_200 }] }),
       ctx(runningWarn),
     )
     expect(await short.json()).toMatchObject({
@@ -241,7 +269,7 @@ describe('a consented sitting (ARE-196, ARE-347)', () => {
 
   it('refuses every kind the spec says is never collected', async () => {
     const res = await R.POST(
-      post(homeKey, runningWarn, {
+      postAsSession(runningWarn, {
         events: [
           { kind: 'screenshot' },
           { kind: 'keystroke' },
@@ -293,7 +321,7 @@ describe('a consented sitting (ARE-196, ARE-347)', () => {
 
   it('records the honesty statement as its own kind (ARE-202)', async () => {
     const res = await R.POST(
-      post(homeKey, runningWarn, { statement: { acknowledged: true } }),
+      postAsSession(runningWarn, { statement: { acknowledged: true } }),
       ctx(runningWarn),
     )
     expect(await res.json()).toMatchObject({ recorded: 1 })
@@ -304,7 +332,7 @@ describe('a consented sitting (ARE-196, ARE-347)', () => {
 
   it('records nothing at all on an exam that collects nothing, even with consent', async () => {
     const res = await R.POST(
-      post(homeKey, runningAllow, {
+      postAsSession(runningAllow, {
         consent: { granted: true },
         events: [{ kind: 'leave', durationMs: 60_000 }],
       }),
@@ -322,7 +350,7 @@ describe('a consented sitting (ARE-196, ARE-347)', () => {
 describe('the boundaries of the route', () => {
   it('refuses a write to a closed sitting', async () => {
     const res = await R.POST(
-      post(homeKey, closed, { events: [{ kind: 'leave', durationMs: 9_000 }] }),
+      postAsSession(closed, { events: [{ kind: 'leave', durationMs: 9_000 }] }),
       ctx(closed),
     )
     expect(res.status).toBe(409)
@@ -333,13 +361,17 @@ describe('the boundaries of the route', () => {
     expect(res.status).toBe(200)
   })
 
-  it('is not reachable from another workspace', async () => {
+  it('is not reachable from another workspace, and a key may not write it at all', async () => {
     expect((await R.GET(get(otherKey, runningWarn), ctx(runningWarn))).status).toBe(404)
-    const write = await R.POST(
-      post(otherKey, runningWarn, { events: [{ kind: 'leave', durationMs: 9_000 }] }),
-      ctx(runningWarn),
-    )
-    expect(write.status).toBe(404)
+    const events = { events: [{ kind: 'leave', durationMs: 9_000 }] }
+    // A key that holds the sitting scope is still refused: this route is a session's.
+    const write = await R.POST(postAsKey(writeKey, runningWarn, events), ctx(runningWarn))
+    expect(write.status).toBe(403)
+    expect(await write.json()).toMatchObject({ detail: { code: 'session_required' } })
+    // A key from another workspace is refused one step earlier, for the capability it lacks.
+    const stranger = await R.POST(postAsKey(otherKey, runningWarn, events), ctx(runningWarn))
+    expect(stranger.status).toBe(403)
+    expect(await stranger.json()).toMatchObject({ code: 'capability_missing' })
   })
 
   it('refuses an id that is not one', async () => {

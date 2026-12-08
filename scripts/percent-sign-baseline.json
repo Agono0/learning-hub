@@ -24,22 +24,6 @@
     "key": "a14.hand.matches.overlap"
   },
   {
-    "path": "packages/core/src/i18n/catalogs/lanes/a16-capture-quick.ar.ts",
-    "key": "capture.speech.downloading"
-  },
-  {
-    "path": "packages/core/src/i18n/catalogs/lanes/a16-capture-quick.ts",
-    "key": "capture.speech.downloading"
-  },
-  {
-    "path": "packages/core/src/i18n/catalogs/lanes/a16-capture-storage.ar.ts",
-    "key": "capture.storage.warnConsequence"
-  },
-  {
-    "path": "packages/core/src/i18n/catalogs/lanes/a16-capture-storage.ts",
-    "key": "capture.storage.warnConsequence"
-  },
-  {
     "path": "packages/core/src/i18n/catalogs/lanes/are-disputes.ar.ts",
     "key": "exam.dispute.decision"
   },
@@ -62,22 +46,6 @@
   {
     "path": "packages/core/src/i18n/catalogs/lanes/bil-documents.ts",
     "key": "billing.usage.warning"
-  },
-  {
-    "path": "packages/core/src/i18n/catalogs/lanes/c1-capture-intake.ar.ts",
-    "key": "capture.camera.quality"
-  },
-  {
-    "path": "packages/core/src/i18n/catalogs/lanes/c1-capture-intake.ar.ts",
-    "key": "capture.quick.warn"
-  },
-  {
-    "path": "packages/core/src/i18n/catalogs/lanes/c1-capture-intake.ts",
-    "key": "capture.camera.quality"
-  },
-  {
-    "path": "packages/core/src/i18n/catalogs/lanes/c1-capture-intake.ts",
-    "key": "capture.quick.warn"
   },
   {
     "path": "packages/core/src/i18n/catalogs/lanes/context-variability-page.ar.ts",
@@ -462,22 +430,6 @@
   {
     "path": "packages/core/src/i18n/catalogs/lanes/l6m-multidoc.ts",
     "key": "l6m.split.offset"
-  },
-  {
-    "path": "packages/core/src/i18n/catalogs/lanes/l6v-ambient-prefs.ar.ts",
-    "key": "ambient.prefs.volumeAnnounce"
-  },
-  {
-    "path": "packages/core/src/i18n/catalogs/lanes/l6v-ambient-prefs.ar.ts",
-    "key": "ambient.prefs.volumeStart"
-  },
-  {
-    "path": "packages/core/src/i18n/catalogs/lanes/l6v-ambient-prefs.ts",
-    "key": "ambient.prefs.volumeAnnounce"
-  },
-  {
-    "path": "packages/core/src/i18n/catalogs/lanes/l6v-ambient-prefs.ts",
-    "key": "ambient.prefs.volumeStart"
   },
   {
     "path": "packages/core/src/i18n/catalogs/lanes/l6y-shelf.ar.ts",

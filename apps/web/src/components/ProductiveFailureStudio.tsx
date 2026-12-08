@@ -1241,7 +1241,7 @@ export function ProductiveFailureStudio() {
                     }}
                     key={idx}
                     onClick={() => setFlippedCardIdx(isFlipped ? null : idx)}
-                    className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2)/50 hover:border-neutral-300 dark:hover:border-neutral-700 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] space-y-2 min-h-[140px] flex flex-col justify-between"
+                    className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) dark:bg-(--hub-panel-2)/50 hover:border-neutral-300 dark:hover:border-neutral-700 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] space-y-2 min-h-[140px] flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-center justify-between text-10 text-tertiary mb-1">

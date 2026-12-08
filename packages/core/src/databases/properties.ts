@@ -1,6 +1,7 @@
 import { formatDate, formatTime } from '../i18n/index'
 import { withNumberingSystem, type NumeralPreference } from '../i18n/format-options'
 import { operatorsFor } from './operators'
+import { DATABASE_REFUSAL_KEYS } from './refusals'
 import {
   formatAutoNumber,
   isIdProperty,
@@ -41,8 +42,13 @@ const textOps: FilterOperator[] = [
   'not_empty',
 ]
 const orderOps: FilterOperator[] = ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'empty', 'not_empty']
-function invalid(message: string): never {
-  throw new DatabaseError('invalid_value', message)
+/**
+ * Refuses a value. `messageKey` is the catalog key for the same sentence when this refusal is one a
+ * person reads rather than one only a developer sees; most of these have no key yet, and a caller
+ * that shows the message falls back to the English it already has (#3391).
+ */
+function invalid(message: string, messageKey?: string): never {
+  throw new DatabaseError('invalid_value', message, messageKey)
 }
 function text(value: unknown) {
   if (
@@ -90,7 +96,7 @@ function date(value: unknown) {
     invalid('Invalid date shape')
   const start = datePart(d.start, d.hasTime)
   if (d.end !== undefined && datePart(d.end, d.hasTime) < start)
-    invalid('Date range ends before it starts')
+    invalid('Date range ends before it starts', DATABASE_REFUSAL_KEYS.dateRangeEndsBeforeStart)
   if (d.tz !== undefined) {
     if (typeof d.tz !== 'string') invalid('Timezone must be an IANA name')
     try {
@@ -424,6 +430,11 @@ export function cellText(
     // Titles come from the caller's resolver; the data path keeps the stored ids.
     const ids = Array.isArray(value) ? value : []
     return ids.join(', ')
+  }
+  if (p.type === 'files') {
+    // A files cell holds `workspace_files.id` values. The data path (copy, CSV, search) keeps the
+    // ids, the way relation does; only the screens resolve them to names.
+    return (Array.isArray(value) ? value : []).map(String).join(', ')
   }
   if (isIdProperty(p.type))
     return typeof value === 'number' ? formatAutoNumber(value, p.config) : ''

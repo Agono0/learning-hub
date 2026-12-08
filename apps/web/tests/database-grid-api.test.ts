@@ -182,3 +182,53 @@ it('needs the cell count confirmed above 1000 cells and caps appended rows', asy
     400,
   )
 })
+
+it('refuses a paste that would duplicate a unique value, and writes nothing', async () => {
+  const { workspace: w } = await (
+    await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Unique grid' }))
+  ).json()
+  const scope = `workspaceId=${w.id}`
+  const { database: d } = await (
+    await H.root.POST(req(`databases?${scope}`, 'POST', { title: 'Unique' }))
+  ).json()
+  await H.props.POST(
+    req(`databases/${d.id}/properties?${scope}`, 'POST', {
+      action: 'add',
+      name: 'Code',
+      type: 'text',
+      config: { unique: true },
+    }),
+    ctx(d.id),
+  )
+  for (const t of ['A', 'B', 'C'])
+    await H.rows.POST(req(`databases/${d.id}/rows?${scope}`, 'POST', { title: t }), ctx(d.id))
+  const state = () => dbm.getStoredDatabase(d.id, w.id)
+  const code = state().properties.find((p) => p.name === 'Code')!
+  const ids = rowIds(state())
+  const post = async (body: unknown, expectStatus = 200) => {
+    const res = await H.cells.POST(req(`databases/${d.id}/cells?${scope}`, 'POST', body), ctx(d.id))
+    expect(res.status).toBe(expectStatus)
+    return res.json()
+  }
+  // Distinct codes first, so the column is populated through the same preview-and-commit flow.
+  const seed = { op: 'paste', text: 'A1\nB1\nC1', rowIds: ids, propertyIds: [code.id] }
+  const seedPreview = await post(seed)
+  expect(seedPreview.committed).toBe(false)
+  expect((await post({ ...seed, fingerprint: seedPreview.plan.fingerprint })).committed).toBe(true)
+  expect(valueOf(state(), ids[1], code.id)).toBe('B1')
+
+  // A paste onto the last two rows that repeats the first row's code plans cleanly...
+  const clash = { op: 'paste', text: 'A1\nA1', rowIds: ids.slice(1), propertyIds: [code.id] }
+  const preview = await post(clash)
+  expect(preview.committed).toBe(false)
+  expect(preview.plan.issues).toEqual([])
+  // ...and the commit is refused on the constraint, naming the row that already holds the value.
+  const refused = await post({ ...clash, fingerprint: preview.plan.fingerprint }, 400)
+  expect(refused.code ?? refused.detail?.code).toBe('duplicate_value')
+  expect(JSON.stringify(refused)).toContain(ids[0])
+  // Nothing of the refused plan landed: both cells still hold what they held.
+  const after = state()
+  expect(valueOf(after, ids[1], code.id)).toBe('B1')
+  expect(valueOf(after, ids[2], code.id)).toBe('C1')
+  expect(after.rows.filter((r) => r.deletedAt === null)).toHaveLength(3)
+})

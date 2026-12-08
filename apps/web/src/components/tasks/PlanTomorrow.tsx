@@ -25,6 +25,7 @@ import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './tasks-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 const PRIORITY_KEYS = {
   low: 'tomorrowplan.priority-low',
@@ -117,7 +118,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
   })
 
   return (
-    <div className="panel space-y-3">
+    <GlassPanel radius={18} className="space-y-3 p-4">
       <p className="label flex items-center gap-2">
         <CalendarPlus className="h-4 w-4 text-indigo-400" /> {t('tomorrowplan.heading')}
         {tomorrow !== null && <span className="text-tertiary">· {tomorrow}</span>}
@@ -191,7 +192,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
           ))}
         </ul>
       )}
-    </div>
+    </GlassPanel>
   )
 }
 

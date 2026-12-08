@@ -28,7 +28,7 @@ import {
 } from '@/platform/permissions'
 
 /** react-query key for the device permission snapshot. */
-export const PERMISSION_SNAPSHOT_KEY = ['permissions', 'snapshot'] as const
+const PERMISSION_SNAPSHOT_KEY = ['permissions', 'snapshot'] as const
 
 /**
  * Live device permission snapshot. Re-detects automatically when the window

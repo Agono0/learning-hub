@@ -107,6 +107,20 @@ describe('revoke is permanent and its reason stays internal', () => {
     expect(R.revoke(courseId, { reason: 'integrity_finding', note: 'copied work' }, staff).ok).toBe(
       true,
     )
+    // The certificate is the learner's record, not a workspace's, so the audit row is keyed to the
+    // learner and names who revoked it. The refused second revoke above wrote nothing.
+    const trail = db
+      .select()
+      .from(S.workspaceAuditLog)
+      .where(eq(S.workspaceAuditLog.action, 'certificate.revoked'))
+      .all()
+    expect(trail).toHaveLength(1)
+    expect(trail[0]!.scope).toBe('principal')
+    expect(trail[0]!.scopeKey).toBe('staff')
+    expect(trail[0]!.workspaceId).toBeNull()
+    expect(trail[0]!.actor).toBe('staff')
+    expect(trail[0]!.newValue).toMatchObject({ state: 'revoked', reason: 'integrity_finding' })
+
     const check = R.checkCode(cert.code)
     expect(check).toEqual({ found: true, state: 'revoked', courseTitle: 'Revoke', legacy: true })
     expect(JSON.stringify(check)).not.toContain('integrity')

@@ -116,7 +116,7 @@ export async function signOutGuest(
 }
 
 /** The capture artifacts a sign-out removes with the reading ones (spec 17.06 CAP-007). */
-export const CAPTURE_ARTIFACTS: readonly string[] = [
+const CAPTURE_ARTIFACTS: readonly string[] = [
   ...CAPTURE_SIGNOUT_KEYS,
   'captureOutboxRows',
   'guestCaptures',

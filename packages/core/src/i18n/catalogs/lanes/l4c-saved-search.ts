@@ -12,4 +12,10 @@ export const en: Record<string, string> = {
   'collab.search.saved.scope.all': 'Everything',
   'collab.search.saved.scope.shared': 'Shared with me',
   'collab.search.saved.scope.mine': 'My library',
+  'collab.search.saved.runsCap':
+    'This workspace has used its saved-search runs for this month. It runs again next month.',
+  'collab.search.saved.runsUnreadable':
+    'This workspace\'s saved-search runs could not be read for this month, so the search was not run.',
+  'collab.search.saved.filter.dropped':
+    'A filter named someone who is no longer in this workspace, so it was left out and the results are wider.',
 }

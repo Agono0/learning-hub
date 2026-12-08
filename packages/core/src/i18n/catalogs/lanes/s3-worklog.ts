@@ -42,4 +42,14 @@ export const en: Record<string, string> = {
   'worklog.delete.retry': 'Try again',
   'worklog.sessions.empty': 'No focus sessions yet. Start one from a scene, or log one above.',
   'worklog.sessions.editedAfterWindow': 'Edited after the 7-day window',
+  'worklog.session.date.aria': 'Session date',
+  'worklog.session.startTime.aria': 'Start time',
+  'worklog.session.minutes.aria': 'Minutes focused',
+  'worklog.session.editRating.aria': 'Edit rating',
+  'worklog.session.delete.aria': 'Delete session',
 }
+
+
+
+
+

@@ -18,9 +18,11 @@ import {
   FORM_LIMITS,
 } from '@learning-hub/core/forms'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import type { PropertyType } from '@learning-hub/core/databases/types'
-import { formParams, getOwnedForm, guardFormError, notFound } from '../../guard'
+import { formInScopeWithActor, guardFormError, notFound } from '../../guard'
+import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
+import { withTransaction } from '@learning-hub/db/transaction'
+import type { LearningHubDB } from '@learning-hub/db/client'
 
 const addSchema = z.object({
   propertyId: z.string().trim().min(1).max(100),
@@ -35,10 +37,10 @@ const addSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.edit' })
-  const { id } = formParams(req)
-  const form = getOwnedForm(principal, id)
-  if (!form) return notFound()
+  const scoped = formInScopeWithActor(req, 'content.edit')
+  if (!scoped) return notFound()
+  const { form, actor } = scoped
+  const id = form.id
   const body = await readJson(req, addSchema)
   return guardFormError(() => {
     const fields = listFormFields(id)
@@ -56,33 +58,65 @@ export const POST = withRoute(async (req: Request) => {
         body.rules.visibleWhen as never,
         fields.map((f) => ({ id: f.id, rules: f.rules as never })),
       )
-    const field = addFormField(
-      id,
-      {
-        propertyId: body.propertyId,
-        propertyType: body.propertyType,
-        label: body.label,
-        help: body.help,
-        required: body.required,
-        readOnly: body.readOnly,
-        position: fields.length,
-        sectionId: body.sectionId,
-        defaultValue: body.defaultValue ?? null,
-        rules: body.rules,
-      },
-      undefined,
-    )
+    const field = withTransaction((tx) => {
+      const db = tx as unknown as LearningHubDB
+      const created = addFormField(
+        id,
+        {
+          propertyId: body.propertyId,
+          propertyType: body.propertyType,
+          label: body.label,
+          help: body.help,
+          required: body.required,
+          readOnly: body.readOnly,
+          position: fields.length,
+          sectionId: body.sectionId,
+          defaultValue: body.defaultValue ?? null,
+          rules: body.rules,
+        },
+        db,
+      )
+      appendAuditEvent(db, {
+        workspaceId: form.workspaceId,
+        actor,
+        action: 'form.field.added',
+        target: created.id,
+        targetTitle: form.title,
+        oldValue: null,
+        newValue: {
+          formId: id,
+          label: created.label,
+          propertyType: created.propertyType,
+          position: created.position,
+        },
+      })
+      return created
+    })
     return Response.json(field, { status: 201 })
   })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.delete' })
-  const { id } = formParams(req)
-  if (!getOwnedForm(principal, id)) return notFound()
+  const scoped = formInScopeWithActor(req, 'content.delete')
+  if (!scoped) return notFound()
+  const { form, actor } = scoped
   const { fieldId } = readQuery(req, z.object({ fieldId: z.string().trim().min(1).max(100) }))
+  // The field id travels in the query and the repo takes it alone, so it is proved to belong to the
+  // form the request named before the delete runs.
   const field = getFormField(fieldId)
-  if (!field || field.formId !== id) return notFound()
-  deleteFormField(fieldId)
+  if (!field || field.formId !== form.id) return notFound()
+  withTransaction((tx) => {
+    const db = tx as unknown as LearningHubDB
+    deleteFormField(fieldId, db)
+    appendAuditEvent(db, {
+      workspaceId: form.workspaceId,
+      actor,
+      action: 'form.field.deleted',
+      target: fieldId,
+      targetTitle: form.title,
+      oldValue: { formId: form.id, label: field.label, propertyType: field.propertyType },
+      newValue: null,
+    })
+  })
   return Response.json({ deleted: true })
 })

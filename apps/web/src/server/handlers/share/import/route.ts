@@ -23,7 +23,7 @@ import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { withTransaction } from '@learning-hub/db/transaction'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { sameDeckWorkspace } from '@/server/deck-scope'
+import { requireDeckInWorkspace, sameDeckWorkspace } from '@/server/deck-scope'
 
 /** A shared deck is text; 16 MiB is far above any real share and well below the .apkg path. */
 const MAX_SHARE_IMPORT_BODY_BYTES = 16 * 1024 * 1024
@@ -70,6 +70,10 @@ export const POST = withRoute(async (req: Request) => {
       return Response.json({ ok: false, error: 'Invalid cards in share', errors }, { status: 422 })
     }
 
+    // A deck the share names is the caller's, or the import is refused (#2421).
+    if (body.targetDeckId !== undefined)
+      requireDeckInWorkspace(body.targetDeckId, principal.workspaceId)
+
     // Filled inside the transaction, read after it commits: a rolled-back import leaves no line
     // claiming it happened. A holder object, so the binding is never reassigned.
     const landed: { deckId?: number; count?: number; source?: string } = {}
@@ -109,11 +113,19 @@ export const POST = withRoute(async (req: Request) => {
         targetDeckId = newDeck!.id
       }
 
+      // The card's workspace is its deck's, whether the body named an existing deck or one was
+      // created above (#2421).
+      const targetDeck = tx
+        .select({ workspaceId: decks.workspaceId })
+        .from(decks)
+        .where(eq(decks.id, targetDeckId!))
+        .get()
       let count = 0
       for (const c of validCards) {
         tx.insert(cards)
           .values({
             deckId: targetDeckId,
+            workspaceId: targetDeck?.workspaceId ?? null,
             type: c.type,
             content: c.content,
             tags: c.tags,

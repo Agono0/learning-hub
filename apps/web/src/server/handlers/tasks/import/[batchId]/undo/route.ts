@@ -6,11 +6,15 @@
  * call reports that it changed nothing.
  */
 import { undoImportBatch } from '@learning-hub/core/import/tasks'
-import { getImportBatch, markImportBatchUndone } from '@learning-hub/db/repos/import-batches'
+import {
+  getImportBatch,
+  importBatchOwnerId,
+  markImportBatchUndone,
+} from '@learning-hub/db/repos/import-batches'
 import { deleteTaskItem, listTaskItems, updateTaskItem } from '@learning-hub/db/repos/tasks'
 import { withTransaction } from '@learning-hub/db/transaction'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireOwnedRow, requirePrincipal } from '@/lib/auth'
 import { errorJson } from '@/server/handlers/errors'
 import { existingFromTasks } from '@/server/handlers/tasks/import/_shared'
 
@@ -20,8 +24,12 @@ const EXISTING_LIMIT = 5000
 
 /** POST /api/tasks/import/:batchId/undo */
 export const POST = withRoute(async (req: Request, ctx: BatchContext) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const { batchId } = await ctx.params
+  // A batch belongs to the actor who made it (`import_batches.user_id` is NOT NULL). Undo deletes the
+  // tasks it created and empties the minutes it filled, so the row's own actor column decides, and a
+  // caller who is not that actor gets the same 404 as a batch that does not exist.
+  requireOwnedRow(principal, importBatchOwnerId(batchId))
   const batch = getImportBatch(batchId)
   if (!batch) return errorJson({ error: 'not-found', code: 'not-found' }, 404)
 

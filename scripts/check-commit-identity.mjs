@@ -3,11 +3,12 @@
  * The commit identity a clone must carry before it commits, and the one every commit in a range
  * must already carry.
  *
- * Every lane commits as the repository owner, whose commits carry one of the two addresses GitHub
+ * Every lane commits as the repository owner, `Abdelrhman Mohamed
+ * <100796146+Agono0@users.noreply.github.com>`, whose commits carry one of the two addresses GitHub
  * writes for his account: `100796146+Agono0@users.noreply.github.com` (the numeric form) and
- * `Agono0@users.noreply.github.com` (the legacy form). The address is the identity, so the display
- * name is free: `Agono-TOKENMAXXING <Agono0@users.noreply.github.com>` credits the owner's account
- * exactly as `Abdelrhman Mohamed <100796146+Agono0@users.noreply.github.com>` does, and both pass.
+ * `Agono0@users.noreply.github.com` (the legacy form). The address is the identity, so acceptance
+ * does not depend on the display name: any name on an owner address passes, and the canonical one
+ * above is the one a lane writes.
  * Any other address, including the sandbox ones such as `agent@instinct.local`, is refused. The one exception is a dependabot commit: {@link DEPENDABOT} may
  * be the author when GitHub is the committer, because a dependency bump is not a claim about who
  * wrote the code and nobody can rewrite it. Two different things
@@ -74,9 +75,9 @@ export const REQUIRED = {
  * commit carrying either is the owner's commit.
  *
  * The address is the identity, and the display name is free. A name does not decide which account a
- * commit credits - GitHub maps the address to the account - so a local display name such as
- * `Agono-TOKENMAXXING` on the owner's address is the owner's commit, not a second person. What is
- * refused is any other address, under any name.
+ * commit credits - GitHub maps the address to the account - so a different display name on the
+ * owner's address is the owner's commit, not a second person. What is refused is any other address,
+ * under any name.
  */
 export const OWNER_EMAILS = [REQUIRED.email, 'Agono0@users.noreply.github.com']
 
@@ -85,7 +86,11 @@ const OWNER_ADDRESSES = OWNER_EMAILS.map((email) => email.toLowerCase())
 
 /** True for either address GitHub writes for the owner's account, in any letter case. */
 export function isOwnerAddress(email) {
-  return OWNER_ADDRESSES.includes(String(email ?? '').trim().toLowerCase())
+  return OWNER_ADDRESSES.includes(
+    String(email ?? '')
+      .trim()
+      .toLowerCase(),
+  )
 }
 
 /**

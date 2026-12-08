@@ -85,7 +85,7 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
 11. **Untrusted content never renders as HTML.** Use `<Markdown>` from `@/ui` (no raw HTML).
 12. **Never commit secrets or build output** â€” keystores, `.env`, `target/`, `.next*/` (see `.gitignore`).
 13. **Don't weaken tests to make them pass.** Fix the code, or explain in the PR why the test was wrong.
-14. **Autonomous push & zero breakage.** Always push changes autonomously without waiting for routine confirmation. Strictly verify before pushing with the LOCAL gate (rule 17): `npm run typecheck`, `npm run lint`, `npm run format:check`, plus the tests for what you changed while CI is paused. When CI is re-enabled the tests go back to CI and the local gate is typecheck, lint and format again.
+14. **Autonomous push & zero breakage.** Always push changes autonomously without waiting for routine confirmation. Strictly verify before pushing with the LOCAL gate (rule 17): `npm run typecheck`, `npm run lint`, `npm run format:check` (advisory today - see rule 17), plus the tests for what you changed while CI is paused. When CI is re-enabled the tests go back to CI and the local gate is typecheck, lint and format again.
 15. **A green gate before merge.** While CI is paused (since 2026-12-03), merge only on a green local gate. A PR body states what was run and what was not, plainly: "verified by reading, nothing run, counts come from the door at landing" is a correct and complete body. Pass counts in a landing record come from the door at landing â€” the door's output is the record, and the author's claim is not. A check that could not complete is reported as killed with the reason it died â€” killed is neither a pass nor a failure, so say which. When CI is re-enabled this rule returns to CI green before merge: wait for every GitHub Actions check on the head commit to finish and verify that it succeeded, and never merge while CI is running, failing or cancelled.
 16. **Continuous pipelined productivity.** While a check runs â€” CI while it is enabled, or a long local suite while it is paused â€” do not wait idly. Immediately advance to the next priority task, feature, or verification on the project in parallel.
 17. **The local gate while CI is paused (applies to every agent).**
@@ -93,8 +93,14 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     permission, never an obligation: lanes may run `npm run typecheck`, `npm run lint`,
     `npm run format:check` and the tests for the files they changed, and a body that says none of
     them was run is still a complete body (rule 15).
-    No agent runs a build locally: `npm run build`, `web:tauri`, `app:build`, `android:build`,
-    `worker:deploy` have no local gate and do not run on the machine.
+    **`npm run format:check` is advisory today, not part of the gate.** The tree
+    fails it, so no push is failed by it, and `scripts/run-checks.mjs` does not
+    run it. Run it if you like, and say what it reported rather than leaving it
+    out; the whitespace-only pass that makes the tree pass is tracked on #3419,
+    and it adds `format:check` to the gate in the same change. Remove this
+    paragraph there.
+    No agent runs a build locally: `npm run build`, `web:tauri`, `app:build`,
+    `android:build`, `worker:deploy` have no local gate and do not run on the machine.
     On a box with about 2 GB of RAM the `apps/web` typecheck cannot complete (every partition is
     killed, exit 137, before any diagnostics). Report it as did-not-fit, not as clean; see
     `docs/BUILD-MEMORY-CEILING.md`. A check that cannot complete on the machine is reported as
@@ -106,6 +112,11 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     `origin/main`, resolve any conflicts locally, and re-run the LOCAL
     verification gate (rule 17: typecheck + lint + format:check) â€” then push.
     Never force-push shared branches.
+    **Before opening or updating a PR, run `node scripts/check-branch-base.mjs`.**
+    It prints how far the branch is ahead of and behind `origin/main`, and
+    refuses a branch that is behind at all or ahead by more than the commits
+    meant for it. A worktree at an old base is clean, so `git status` says ready
+    while the diff a reviewer sees is not the change that was written.
 19. **Delete merged branches locally.** After any branch is successfully
     merged on GitHub, delete the branch locally (`git branch -d <branch>` or
     `git branch -D <branch>`) to save space and keep the repository clean.
@@ -164,7 +175,7 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
 | 15   | A green gate before merge           | Local gate green on the head commit while CI is paused; `gh pr checks` green once CI is re-enabled                                              |
 | 16   | Continuous pipelined productivity   | Overlap active development cycles while the pending PR's check runs, local or remote                                                            |
 | 17   | Local gate while CI is paused       | Pre-push gate = typecheck + lint + format:check + the tests for what changed; builds never run locally; CI takes the tests back when re-enabled |
-| 18   | Pull before push                    | `git fetch` + rebase onto `origin/main` + re-verify before every push; no force-pushes                                                          |
+| 18   | Pull before push                    | no force-pushes; `node scripts/check-branch-base.mjs` refuses a branch behind the base or ahead by more than its own commits |
 | 19   | Delete merged branches locally      | Post-merge local cleanup (`git branch -d`) after PR is merged on GitHub; never delete remote branch on GitHub                                   |
 | 20   | A filter can distinguish            | Code review: count what the filter matched before reading it as cleared                                                                         |
 | 21   | A folded close lands once           | Read the file, not the diff: exactly one of each returning block. A parse check proves it compiles, not that it runs                            |

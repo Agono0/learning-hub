@@ -432,7 +432,7 @@ export function BreathingCoherenceStudio({
                   <bdi dir="ltr">{t(`s61.coherence.protocol.${key}`)}</bdi>
                 </span>
                 <span className="text-10 opacity-75">
-                  {t('s61.coherence.breaths-per-minute', { n: p.breathsPerMinute })}
+                  {t('s61.coherence.breaths-per-minute', { n: p.breathsPerMinute ?? 0 })}
                 </span>
               </button>
             )

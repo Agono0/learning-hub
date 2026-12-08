@@ -39,12 +39,13 @@ describe('PATCH /api/sessions/:id', () => {
       plannedMinutes: 25,
       breaks: 0,
       localDate: '2026-11-20',
+      workspaceId: null,
     })!
     const bad = await patch(sess, rec.id, { endedAt: '2026-11-20T09:00:00Z' })
     expect(bad.status).toBe(400)
-    expect(db.getSessionRecord(rec.id)!.endedAt).toBe(rec.endedAt)
+    expect(db.getSessionRecord(rec.id, null)!.endedAt).toBe(rec.endedAt)
     expect((await patch(sess, rec.id, { endedAt: '2026-11-20T10:30:00Z' })).status).toBe(200)
-    db.deleteSessionRecord(rec.id)
+    db.deleteSessionRecord(rec.id, null)
     expect((await patch(sess, rec.id, { rating: 3 })).status).toBe(404)
   })
 })

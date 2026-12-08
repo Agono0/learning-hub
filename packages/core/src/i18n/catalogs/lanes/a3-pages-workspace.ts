@@ -85,4 +85,5 @@ export const en: Record<string, string> = {
   'pagesWs.index.noMatch': 'No page matches that search',
   'pagesWs.index.noMatchBody': 'Try a shorter word, or clear the search.',
   'a3.pages.printNothing': 'No page is selected, so there is nothing to print.',
+  'a3.pages.openPagesToChoose': 'Open your pages to choose a workspace, or to make one.',
 }

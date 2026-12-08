@@ -24,7 +24,7 @@ const CHOICES: readonly Choice[] = ['never', 'd1', 'd7', 'd30', 'afterOpen']
 const DAYS: Partial<Record<Choice, number>> = { d7: 7, d30: 30 }
 
 /** The choice a stored expiry reads as. A timed expiry that was set by another path reads as the closest day count. */
-export function choiceOf(expiry: Expiry | null | undefined, nowMs: number): Choice {
+function choiceOf(expiry: Expiry | null | undefined, nowMs: number): Choice {
   if (!expiry) return 'never'
   if (expiry.kind === 'after-first-open') return 'afterOpen'
   const days = (expiry.at - nowMs) / DAY_MS

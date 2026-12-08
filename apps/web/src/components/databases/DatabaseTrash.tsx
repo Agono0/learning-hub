@@ -6,7 +6,7 @@ import { databaseRequest } from '@/lib/databases-api'
 import { DatabaseBulkActions } from './DatabaseBulkActions'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './databases-lane-catalogs'
-import { writeFailureText } from '@/lib/write-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 export function DatabaseTrash({
   database,
   revision,
@@ -20,7 +20,9 @@ export function DatabaseTrash({
     { t } = useAppTranslator(locale)
   const [rows, setRows] = useState<{ id: string; title: string; deletedAt: number }[]>([]),
     [selected, setSelected] = useState<string[]>([]),
-    [error, setError] = useState(''),
+    // The read's own error, kept as it arrived: a failed read of the trash used to be flattened
+    // into a write's sentence with no way to try again (#3953).
+    [error, setError] = useState<unknown>(null),
     [refresh, setRefresh] = useState(0)
   useEffect(() => {
     // Two triggers, neither an input: the `revision` prop and the local retry counter both re-run
@@ -33,11 +35,11 @@ export function DatabaseTrash({
         if (alive) {
           setRows(r.rows)
           setSelected((ids) => ids.filter((id) => r.rows.some((row) => row.id === id)))
-          setError('')
+          setError(null)
         }
       })
       .catch((e) => {
-        if (alive) setError(writeFailureText(e, 'failure.what.change'))
+        if (alive) setError(e)
       })
     return () => {
       alive = false
@@ -55,11 +57,13 @@ export function DatabaseTrash({
       >
         {t('database.bulk.refresh')}
       </button>
-      {error && (
-        <p dir="auto" role="alert" className="break-words text-sm">
-          {error}
-        </p>
-      )}
+      {error !== null ? (
+        <LoadFailure
+          error={error}
+          what="failure.what.databases"
+          onRetry={() => setRefresh((n) => n + 1)}
+        />
+      ) : null}
       {!rows.length && <p className="py-3 text-sm">{t('database.bulk.noTrash')}</p>}
       <ul className="max-h-64 overflow-auto">
         {rows.map((row) => (

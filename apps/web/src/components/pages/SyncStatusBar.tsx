@@ -124,11 +124,7 @@ export function SyncStatusView({
             </p>
           )}
           {Boolean(snapshot.unreadable) && (
-            <p
-              role="alert"
-              className="mt-2 text-rose-700 dark:text-rose-400"
-              data-testid="sync-unreadable"
-            >
+            <p role="alert" className="mt-2 text-danger-text" data-testid="sync-unreadable">
               {t('sync.unreadable')}
             </p>
           )}
@@ -160,7 +156,7 @@ export function SyncStatusView({
                       {t('sync.rejected-copy')}
                     </button>
                     {copyFailedSeq === change.seq && (
-                      <span role="status" className="ms-2 text-rose-700 dark:text-rose-400">
+                      <span role="status" className="ms-2 text-danger-text">
                         {t('sync.rejected-copy-failed')}
                       </span>
                     )}

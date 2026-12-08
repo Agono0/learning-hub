@@ -1,0 +1,4 @@
+{
+  "$comment": "Rows scripts/check-mutating-route-capability.mjs cannot decide, one entry per row with the reason it is not a finding. A handler the scan cannot read fails unless it is here, and a row here the scan no longer reports the same way fails as stale. Rows that reach no write are not listed here: they carry a written reason in scripts/mutating-route-capability-no-write.json instead.",
+  "rows": []
+}

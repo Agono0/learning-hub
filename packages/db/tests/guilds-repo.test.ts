@@ -3,7 +3,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import {
-  addSeasonXp,
   claimSeasonReward,
   contributeGuildXp,
   createGuild,
@@ -116,24 +115,30 @@ describe('guilds', () => {
 })
 
 describe('seasonal pass', () => {
-  it('creates progress lazily and accrues XP into tiers', () => {
+  // Season XP is written by the server's own record, not by a caller: the request-driven writer was
+  // removed with the action that exposed it, so a test that needs a tier seeds the row it reads.
+  function seedSeasonXp(xp: number, seasonId: string, tier: number) {
+    getSeasonalProgress(seasonId)
+    db.update(seasonalProgress).set({ seasonXp: xp, tier }).run()
+  }
+
+  it('creates progress lazily at zero', () => {
     expect(getSeasonalProgress('s')).toMatchObject({ seasonXp: 0, tier: 0 })
-    const p = addSeasonXp(10_000, 's')
-    expect(p.seasonXp).toBe(10_000)
-    expect(p.tier).toBeGreaterThan(0)
-    expect(addSeasonXp(-5, 's').seasonXp).toBe(10_000)
-    expect(addSeasonXp(Number.NaN, 's').seasonXp).toBe(10_000)
+    seedSeasonXp(10_000, 's', 3)
+    expect(getSeasonalProgress('s').seasonXp).toBe(10_000)
+    expect(getSeasonalProgress('s').tier).toBeGreaterThan(0)
   })
 
   it('claims reached tiers once and rejects out-of-range tiers', () => {
-    const { tier } = addSeasonXp(10_000, 's')
+    seedSeasonXp(10_000, 's', 1)
     expect(claimSeasonReward(1, 's')).toBe(true)
     expect(claimSeasonReward(1, 's')).toBe(true) // idempotent
     expect(getSeasonalProgress('s').claimedRewards).toEqual([1])
     expect(claimSeasonReward(0, 's')).toBe(false)
     expect(claimSeasonReward(31, 's')).toBe(false)
     expect(claimSeasonReward(1.5, 's')).toBe(false)
-    if (tier < 30) expect(claimSeasonReward(tier + 1, 's')).toBe(false)
+    // Seeded at tier 1: the next tier is not reached yet.
+    expect(claimSeasonReward(2, 's')).toBe(false)
   })
 })
 

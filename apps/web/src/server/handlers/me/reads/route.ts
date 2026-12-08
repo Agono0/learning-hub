@@ -14,7 +14,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   requireKeyHolds(principal, 'content.read')
   const q = readQuery(req, querySchema)
   // The self view is the caller's own line. The member comes from the principal, so a request

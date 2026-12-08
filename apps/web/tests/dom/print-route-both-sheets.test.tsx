@@ -72,6 +72,10 @@ const at = (url: string) => window.history.replaceState({}, '', url)
 
 beforeEach(() => {
   get.mockImplementation(async (path: string) => {
+    // The page asks whether this reader may take the object out of the app before either sheet
+    // mounts, because the sheet is what assembles the file. Allowed here; the refusal is its own
+    // case below.
+    if (path.startsWith('/api/print/capability')) return { allowed: true }
     if (path === '/api/cards') return { cards: Array.from({ length: 4 }, (_, i) => card(i + 1)) }
     if (path === '/api/decks') return { decks: [{ id: 7, name: 'Biology' }] }
     return {}
@@ -126,6 +130,20 @@ const switchLinks = () =>
   ) as HTMLAnchorElement[]
 
 describe('the print route draws both sheets', () => {
+  it('draws the page’s own sentence instead of a sheet when the answer is no', async () => {
+    // The reader may open the deck but may not take a file of it out: the page has one sentence to
+    // show, and a sheet that mounted first would have built the file the refusal exists to stop.
+    get.mockImplementation(async (path: string) => {
+      if (path.startsWith('/api/print/capability')) return { allowed: false }
+      return {}
+    })
+    at('/print?deckId=7')
+    render(<Print />)
+    await waitFor(() => expect(screen.getByText(t.t('print.refusal.notAllowed'))).toBeTruthy())
+    expect(deckPages()).toHaveLength(0)
+    expect(get).not.toHaveBeenCalledWith('/api/cards', expect.anything())
+  })
+
   it('draws the deck sheet for a deck address, and for an address with no parameters', async () => {
     at('/print?deckId=7')
     render(<Print />)

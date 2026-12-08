@@ -123,12 +123,9 @@ export function MaxFocusAllowlistEditor() {
   return (
     <div className="panel space-y-3">
       <p className="label flex items-center gap-2">
-        <ListPlus className="h-4 w-4 text-indigo-400" /> Allowlist presets
+        <ListPlus className="h-4 w-4 text-indigo-400" /> {t('focus.allowlist.title')}
       </p>
-      <p className="text-xs text-tertiary">
-        A preset is frozen into the session when it starts — edits here apply to future sessions
-        only.
-      </p>
+      <p className="text-xs text-tertiary">{t('focus.allowlist.subtitle')}</p>
 
       {error && (
         <p dir="auto" className="text-xs text-danger-text" role="alert">
@@ -151,11 +148,11 @@ export function MaxFocusAllowlistEditor() {
                   {p.name}
                   {p.isDefault && (
                     <span className="ms-2 text-xs uppercase tracking-wide text-tertiary">
-                      default
+                      {t('focus.allowlist.defaultBadge')}
                     </span>
                   )}
                   <span className="ms-2 text-xs text-tertiary">
-                    {p.domains.length} domains · {p.apps.length} apps
+                    {t('focus.allowlist.counts', { domains: p.domains.length, apps: p.apps.length })}
                   </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-1">
@@ -163,12 +160,12 @@ export function MaxFocusAllowlistEditor() {
                     variant="ghost"
                     className="px-2 py-1 text-xs"
                     onClick={() => beginEdit(p)}
-                    aria-label={`Edit preset ${p.name}`}
+                    aria-label={t('focus.allowlist.editLabel', { name: p.name })}
                   >
-                    Edit
+                    {t('focus.allowlist.edit')}
                   </Button>
                   <IconButton
-                    label={`Delete preset ${p.name}`}
+                    label={t('focus.allowlist.delete', { name: p.name })}
                     className="text-tertiary hover:text-danger-text"
                     onClick={() => remove.mutate(p.id)}
                   >
@@ -185,7 +182,7 @@ export function MaxFocusAllowlistEditor() {
       <div className="flex gap-2">
         <input
           className="input h-9 flex-1 text-sm"
-          placeholder="New preset name…"
+          placeholder={t('focus.allowlist.namePlaceholder')}
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           aria-label={t('focus.allowlist.nameLabel')}
@@ -196,7 +193,7 @@ export function MaxFocusAllowlistEditor() {
           disabled={newName.trim().length === 0 || create.isPending}
           onClick={() => create.mutate(newName.trim())}
         >
-          <Plus className="h-3.5 w-3.5" /> Create
+          <Plus className="h-3.5 w-3.5" /> {t('focus.allowlist.create')}
         </Button>
       </div>
 
@@ -204,24 +201,24 @@ export function MaxFocusAllowlistEditor() {
       {editing && draft && (
         <div className="space-y-3 rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)">
           <TextField
-            label="Preset name"
+            label={t('focus.allowlist.presetName')}
             value={draft.name}
             onChange={(e) => setDraft({ ...draft, name: e.target.value })}
           />
 
           <div className="space-y-1.5">
-            <p className="label">Allowed domains</p>
+            <p className="label">{t('focus.allowlist.domains')}</p>
             <div className="flex gap-2">
               <input
                 className="input h-9 flex-1 text-xs"
-                placeholder="e.g. github.com"
+                placeholder={t('focus.allowlist.domainExample')}
                 value={domainInput}
                 onChange={(e) => setDomainInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addDomain())}
                 aria-label={t('focus.allowlist.addDomainLabel')}
               />
               <Button variant="ghost" className="text-xs" onClick={addDomain}>
-                <Plus className="h-3.5 w-3.5" /> Add
+                <Plus className="h-3.5 w-3.5" /> {t('focus.allowlist.add')}
               </Button>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -232,7 +229,7 @@ export function MaxFocusAllowlistEditor() {
                 >
                   {d}
                   <IconButton
-                    label={`Remove domain ${d}`}
+                    label={t('focus.allowlist.removeDomain', { name: d })}
                     onClick={() =>
                       setDraft({ ...draft, domains: draft.domains.filter((x) => x !== d) })
                     }
@@ -243,24 +240,24 @@ export function MaxFocusAllowlistEditor() {
                 </span>
               ))}
               {draft.domains.length === 0 && (
-                <span className="text-xs text-tertiary">No domains yet.</span>
+                <span className="text-xs text-tertiary">{t('focus.allowlist.noDomains')}</span>
               )}
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <p className="label">Allowed desktop apps</p>
+            <p className="label">{t('focus.allowlist.apps')}</p>
             <div className="flex gap-2">
               <input
                 className="input h-9 flex-1 text-xs"
-                placeholder="e.g. Code.exe"
+                placeholder={t('focus.allowlist.appExample')}
                 value={appInput}
                 onChange={(e) => setAppInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addApp())}
                 aria-label={t('focus.allowlist.addAppLabel')}
               />
               <Button variant="ghost" className="text-xs" onClick={addApp}>
-                <Plus className="h-3.5 w-3.5" /> Add
+                <Plus className="h-3.5 w-3.5" /> {t('focus.allowlist.add')}
               </Button>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -271,7 +268,7 @@ export function MaxFocusAllowlistEditor() {
                 >
                   {a}
                   <IconButton
-                    label={`Remove app ${a}`}
+                    label={t('focus.allowlist.removeApp', { name: a })}
                     onClick={() => setDraft({ ...draft, apps: draft.apps.filter((x) => x !== a) })}
                     className="hover:text-danger-text"
                   >
@@ -280,13 +277,13 @@ export function MaxFocusAllowlistEditor() {
                 </span>
               ))}
               {draft.apps.length === 0 && (
-                <span className="text-xs text-tertiary">No apps yet.</span>
+                <span className="text-xs text-tertiary">{t('focus.allowlist.noApps')}</span>
               )}
             </div>
           </div>
 
           <Toggle
-            label="Use as the default preset"
+            label={t('focus.allowlist.defaultPreset')}
             checked={draft.isDefault}
             onChange={(next) => setDraft({ ...draft, isDefault: next })}
           />
@@ -308,7 +305,7 @@ export function MaxFocusAllowlistEditor() {
                 })
               }
             >
-              Save preset
+              {t('focus.allowlist.save')}
             </Button>
             <Button
               variant="ghost"
@@ -318,7 +315,7 @@ export function MaxFocusAllowlistEditor() {
                 setDraft(null)
               }}
             >
-              Done
+              {t('focus.allowlist.done')}
             </Button>
           </div>
         </div>

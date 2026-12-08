@@ -10,6 +10,7 @@
  * (DSG-300). This file resolves the slots and hands it one item per widget.
  */
 import React, { useEffect, useState } from 'react'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import {
   BREAKPOINT_MIN,
   layoutFor,
@@ -18,7 +19,6 @@ import {
 } from '@learning-hub/core/layout-engine'
 import type { SurfaceDirection } from '@learning-hub/core/a11y/focus-order'
 import { FocusManager, type FocusManagerItem } from '@/components/designer/FocusManager'
-import { GlassPanel } from '@/components/ui/glass-panel'
 
 export function useBreakpoint(): Breakpoint {
   const [bp, setBp] = useState<Breakpoint>('lg')

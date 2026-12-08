@@ -108,7 +108,7 @@ export function ComplexProblemSolvingHUD({
         {/* 4 Quantitative Dimensions */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
           {/* 1. Dynamic Control Efficiency */}
-          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-white dark:bg-[var(--hub-panel)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-(--glass-bg) space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <Activity className="h-3.5 w-3.5 text-emerald-500" />
@@ -121,7 +121,7 @@ export function ComplexProblemSolvingHUD({
           </div>
 
           {/* 2. Side-Effect Anticipation Index */}
-          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-white dark:bg-[var(--hub-panel)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-(--glass-bg) space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <GitPullRequest className="h-3.5 w-3.5 text-ac-text" />
@@ -134,7 +134,7 @@ export function ComplexProblemSolvingHUD({
           </div>
 
           {/* 3. Thematic Focus Score */}
-          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-white dark:bg-[var(--hub-panel)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-(--glass-bg) space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <Compass className="h-3.5 w-3.5 text-purple-500" />
@@ -147,7 +147,7 @@ export function ComplexProblemSolvingHUD({
           </div>
 
           {/* 4. Feedback Monitoring Ratio */}
-          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-white dark:bg-[var(--hub-panel)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-(--glass-bg) space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <Eye className="h-3.5 w-3.5 text-sky-500" />

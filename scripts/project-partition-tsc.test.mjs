@@ -37,7 +37,7 @@ test('the three outcomes are named apart, and none of them is reported as anothe
   assert.equal(result.status, 1, out)
 
   assert.match(out, /partition=clean .*outcome=completed/, out)
-  assert.match(out, /partition=typed .*outcome=diagnostic-failure/, out)
+  assert.match(out, /partition=typed .*outcome=diagnostic-failure own=1 other=0/, out)
   assert.match(out, /partition=syntax .*outcome=syntax-aborted/, out)
 
   // The aborted program must say it checked nothing, in words, rather than print error_lines=1 and
@@ -216,4 +216,46 @@ exit 1
   )
   assert.match(out, /union: .*config_aborted=1 .*files_checked=0 of 3/, out)
   assert.match(out, /never compiled anything because the compiler refused its own configuration/, out)
+})
+
+test('a partition that failed only on files it did not list is named apart, and the file is printed', () => {
+  // #6257: a `mine=` partition's exit code is about the whole program closure, so one broken file
+  // anywhere in it turns the partition red and the name reads as the caller's failure. The path in
+  // the diagnostic is the one-step way to tell, so the script counts it: `own=` against the files
+  // the partition listed, `other=` against everything else. A partition whose diagnostics are all
+  // `other` is named `elsewhere-failure`, and the file is printed, so a reader gets the file that
+  // does not compile instead of an exit code that looks like their own change.
+  const dir = mkdtempSync(join(tmpdir(), 'partition-tsc-elsewhere-'))
+  const stub = join(dir, 'elsewhere-tsc.sh')
+  writeFileSync(
+    stub,
+    `#!/bin/bash
+# A stand-in compiler that reports one diagnostic, in a file the partition did not list: the
+# closure, not the partition, is what failed.
+case " $* " in
+  *" --showConfig "*) printf '{"compilerOptions":{},"files":["%s/clean.ts","%s/typed.ts","%s/syntax.ts"]}\\n' "$PWD" "$PWD" "$PWD"; exit 0 ;;
+esac
+printf '%s/typed.ts(1,1): error TS2322: Type string is not assignable to type number.\\n' "$PWD"
+exit 1
+`,
+    { mode: 0o755 },
+  )
+
+  const result = spawnSync('bash', [script, project, 'clean=clean\\.ts$'], {
+    cwd: root,
+    encoding: 'utf8',
+    env: { ...process.env, PARTITION_TSC_BIN: stub },
+  })
+  const out = result.stdout + result.stderr
+  // Still exit 1: the program was not checked, so the run is not green. What changes is the name.
+  assert.equal(result.status, 1, out)
+  assert.match(out, /partition=clean .*outcome=elsewhere-failure own=0 other=1/, out)
+  assert.match(
+    out,
+    /not-yours: all 1 diagnostic\(s\) name files outside this partition's 1 file\(s\)/,
+    out,
+  )
+  assert.match(out, /elsewhere \(files this partition did not list\):\n\S*typed\.ts/, out)
+  assert.match(out, /union: .*elsewhere_failure=1/, out)
+  assert.match(out, /union: 1 partition\(s\) failed only on files outside themselves/, out)
 })

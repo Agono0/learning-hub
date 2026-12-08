@@ -18,6 +18,12 @@
  * - Unknown values degrade to the default rather than throwing (SET-003).
  */
 
+/**
+ * The platform string the toggle resolver reads for its "cannot work here" reasons. This module runs
+ * in the browser and in tests, and none of the toggles it delegates is unsupported on the web today.
+ */
+const PLATFORM = 'web'
+
 export const FONT_SCALES = ['small', 'default', 'large', 'xlarge'] as const
 export type FontScale = (typeof FONT_SCALES)[number]
 
@@ -121,6 +127,7 @@ export function normalizeLandingChoice(v: unknown): LandingChoice {
 }
 
 import { resolveTypography } from './typography'
+import { TOGGLE_SPECS, resolveToggle, type Toggle } from '../a11y/settings'
 
 /** What the operating system says right now. All three come from media queries. */
 export interface OsPreferences {
@@ -142,9 +149,36 @@ export interface MotionState {
   suppressLargeMotion: boolean
 }
 
+/**
+ * The two vocabularies, mapped once.
+ *
+ * `a11y/settings.ts` (spec 16.01 A11-002, A11-004) owns the resolution order this module used to
+ * implement a second time: the explicit value, then the OS signal, then the product default. Its
+ * toggles speak booleans; this module's stored choices are words ("reduce"/"allow", "on"/"off", or
+ * "system" for "nobody said"). The words are what sits on people's devices, so they stay exactly as
+ * they are and the translation happens here rather than in a migration.
+ */
+function toggleSpec(id: Toggle, fallback: boolean) {
+  const spec = TOGGLE_SPECS.find((s) => s.id === id)
+  if (spec === undefined) throw new Error(`no toggle spec for ${id}`)
+  // The product default stays this module's. The two engines were written for different screens,
+  // and sharing the order must not quietly move a default from one screen to the other.
+  return { ...spec, fallback }
+}
+
+/** `true`/`false` from a word choice, or `null` for "the OS decides". */
+function stated(choice: unknown, on: string, off: string): boolean | null {
+  return choice === on ? true : choice === off ? false : null
+}
+
 export function resolveMotion(choice: unknown, os: OsPreferences): MotionState {
   const c = normalizeMotionChoice(choice)
-  const reduce = c === 'reduce' ? true : c === 'allow' ? false : os.prefersReducedMotion
+  const reduce = resolveToggle({
+    spec: toggleSpec('motion', false),
+    stored: stated(c, 'reduce', 'allow'),
+    signal: os.prefersReducedMotion,
+    platform: PLATFORM,
+  }).value
   return { reduce, suppressLargeMotion: reduce || os.prefersReducedMotion }
 }
 
@@ -157,7 +191,12 @@ export function resolveReducedTransparency(choice: unknown, os: OsPreferences): 
 /** True when the high-contrast token variants apply. */
 export function resolveIncreasedContrast(choice: unknown, os: OsPreferences): boolean {
   const c = normalizeToggleChoice(choice)
-  return c === 'on' ? true : c === 'off' ? false : os.prefersMoreContrast
+  return resolveToggle({
+    spec: toggleSpec('contrast', false),
+    stored: stated(c, 'on', 'off'),
+    signal: os.prefersMoreContrast,
+    platform: PLATFORM,
+  }).value
 }
 
 /**
@@ -166,12 +205,30 @@ export function resolveIncreasedContrast(choice: unknown, os: OsPreferences): bo
  * user's own word. That is why the settings row disables `system` and says so (#5906).
  */
 export function resolveCaptions(choice: unknown): boolean {
-  return normalizeToggleChoice(choice) === 'on'
+  // No browser this app runs in has a caption media query, so there is no signal to pass: the
+  // resolver falls through to the default, which is this module's `false`.
+  return resolveToggle({
+    spec: toggleSpec('captions', false),
+    stored: stated(normalizeToggleChoice(choice), 'on', 'off'),
+    signal: null,
+    platform: PLATFORM,
+  }).value
 }
 
 /** Screen-reader hints are a stored preference with no OS signal: on unless the reader turns it off. */
 export function resolveSrHints(value: unknown): boolean {
-  return value === undefined || value === null ? true : value === true || value === 'true' || value === 'on'
+  // No OS signal exists for this one: the reader's own word, else the default.
+  return resolveToggle({
+    spec: toggleSpec('srHints', true),
+    stored:
+      value === true || value === 'true' || value === 'on'
+        ? true
+        : value === false || value === 'false' || value === 'off'
+          ? false
+          : null,
+    signal: null,
+    platform: PLATFORM,
+  }).value
 }
 
 /** The raw stored values, any of which may be missing or wrong. */
