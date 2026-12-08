@@ -238,6 +238,23 @@ const GATES = [
     stale: null,
   },
   {
+    name: 'check-t-scope',
+    script: 'check-t-scope.mjs',
+    // No baseline: this gate decides on the scopes it reads, one call at a time.
+    baseline: null,
+    // A component that takes the translator and calls it.
+    clean: {
+      'apps/web/src/components/FooStudio.tsx':
+        "import { useAppTranslator } from '@/lib/use-app-translator'\n\nexport function FooStudio() {\n  const { t } = useAppTranslator()\n  return <p>{t('foo.title')}</p>\n}\n",
+    },
+    // The same call with no translator in scope: the ReferenceError shape the two studios shipped.
+    planted: {
+      'apps/web/src/components/FooStudio.tsx':
+        "export function FooStudio() {\n  return <p>{t('foo.title')}</p>\n}\n",
+    },
+    stale: null,
+  },
+  {
     name: 'check-list-scope',
     script: 'check-list-scope.mjs',
     baseline: [
@@ -376,6 +393,18 @@ test('check-i18n-coverage: a studio that prints more English than the baseline e
   rmSync(root, { recursive: true })
   assert.equal(status, 1, out)
   assert.match(out, /print more untranslated English than the baseline/)
+test('check-t-scope: a tree with no source file exits 2 rather than passing', () => {
+  const gate = GATES.find((g) => g.name === 'check-t-scope')
+  assert.ok(gate, 'the t-scope gate is in GATES')
+  // Nothing under the web roots: the scan compared nothing, which the gate calls "could not run"
+  // rather than a pass. An empty scan that exits 0 is the shape this whole file exists to catch.
+  const root = scratch({})
+  const { status, out } = run(gate.script, root)
+  rmSync(root, { recursive: true })
+  assert.equal(status, 2, out)
+  assert.match(out, /nothing was compared: an empty scan is not a pass/)
+})
+
 test('check-list-scope: a tree with no list route exits 2 rather than passing', () => {
   const gate = GATES.find((g) => g.name === 'check-list-scope')
   assert.ok(gate, 'the list-scope gate is in GATES')
