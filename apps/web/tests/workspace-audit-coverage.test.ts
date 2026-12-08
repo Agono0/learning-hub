@@ -22,8 +22,9 @@
  *
  * The exemption list is deliberately empty. The first run of this test is what fills it: the
  * failure output is the list of mutating handlers with no audit call site, and each one then needs
- * a reason or an `appendAuditEvent` call. It is empty rather than pre-populated with guesses,
- * because a guessed exemption is worse than a red test.
+ * a reason or an `appendAuditEvent` call. It started empty rather than pre-populated with guesses,
+ * because a guessed exemption is worse than a red test, and it was filled family by family: each
+ * handler in it now carries the reason its write is not a decision the chain records.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -73,42 +74,229 @@ const WRITE_VERBS = [
 /**
  * Mutating handlers that reach no audit call site, each with the reason it does not.
  *
- * Empty on purpose: see the header. A handler belongs here only when the reason is a property of
- * the handler (a device-local write, a personal-library row with no workspace to audit against),
- * never because filling it made the test pass.
+ * A handler belongs here only when the reason is a property of the handler or of what it writes:
+ * the caller's own content with no second party, a state that lives in memory and expires, a row
+ * that already names its actor and time, or a record whose confidentiality is the point. Never
+ * because filling the list made the test pass, and never "later": a reason that means "we will get
+ * to it" is the thing this list exists to prevent.
+ *
+ * This list is not a coverage claim. The detector behind it works at module granularity - a handler
+ * counts as covered once it, or a module one hop away, contains an `appendAuditEvent(` call - so a
+ * handler can be absent from this list and still write nothing to the chain. What the count below
+ * holds is the number of handlers that are BOTH un-audited and unexplained, and it is therefore an
+ * upper bound on coverage and a lower bound on gaps rather than a measurement of either.
  */
-export const NOT_AUDITED: readonly { readonly path: string; readonly reason: string }[] = []
+export const NOT_AUDITED: readonly { readonly path: string; readonly reason: string }[] = [
+  {
+    path: 'capture/mail/inbound',
+    reason:
+      "The owner's own mail arriving at their capture address: the row is the message, it names no second party, and the provider's message id and receipt time are on it.",
+  },
+  {
+    path: 'courses/teaching',
+    reason:
+      "A study preference, not a decision about a person: the course's teaching system changes how material is presented, and the adaptation is the learner's own choice about their own study. No access, standing or record of another person changes.",
+  },
+  {
+    path: 'curriculum/accommodations',
+    reason:
+      "A grant, a withdrawal and a review decision are stored on the accommodation row itself with `grantedBy`, the term it runs to and its review state, so a chain row would duplicate a record that already names who and when. The learner's own two actions change only their own view of their own line.",
+  },
+  {
+    path: 'curriculum/assignments',
+    reason:
+      "Course material: an assignment is a teacher's document and a submission is the learner's own work. The grade a submission earns is recorded by moderation, which keeps its own actor and time; nothing here grants access or changes standing.",
+  },
+  {
+    path: 'curriculum/banks',
+    reason:
+      "An author's own working document. A bank keeps its own version and reach list, and no learner's record changes until a course pins a version.",
+  },
+  {
+    path: 'curriculum/banks/[id]',
+    reason:
+      "Edits to an author's own bank: the version moves on the bank itself and `preview` writes nothing at all. A course taking a version is a pin on the course, which is where that decision lives.",
+  },
+  {
+    path: 'curriculum/course-lifecycle',
+    reason:
+      "A retirement is stored on the course's own lifecycle row with its reason, its note and who asked; an un-retirement and a copy write the acting account into the course's change log (LMS-167), and the delete refuses a course that has records rather than cascading.",
+  },
+  {
+    path: 'curriculum/moderation',
+    reason:
+      'Second marking, adjudication, release and correction each write a moderation record with `actorId`, the value before and after, and the time, and nothing here shows a held value to a learner. The row that decides a mark already names who decided it.',
+  },
+  {
+    path: 'curriculum/submissions',
+    reason:
+      "A learner handing in their own work. An extension is recorded on the extension row with `grantedBy`; the submission itself is the learner's own record of their own work and grants nothing.",
+  },
+  {
+    path: 'curriculum/teaching',
+    reason:
+      'Adding or removing a teacher is written to `course_teacher_audit` with the teacher, the action and the time, which is the roster every reader of the course already shows.',
+  },
+  {
+    path: 'databases/[id]/relations',
+    reason:
+      "A workspace's own database content: repairing one relation cell that points at a row that no longer exists. The chain records decisions about access to the workspace's data, not the data.",
+  },
+  {
+    path: 'databases/[id]/row-templates',
+    reason:
+      "A workspace's own database content: saving a shape for a new row. It is the same data the people who own the workspace fill in, and it decides nothing about who may read it.",
+  },
+  {
+    path: 'databases/[id]/row-templates/[templateId]',
+    reason:
+      "A workspace's own database content: editing or deleting one of its saved row shapes, which no other workspace reads.",
+  },
+  {
+    path: 'databases/[id]/rows',
+    reason:
+      "A workspace's own database content: adding a row, or one from a saved shape. The row is the workspace's data, not a decision about access to it.",
+  },
+  {
+    path: 'designs',
+    reason:
+      "The user's own design systems: create, edit, archive and set-active. `setActiveDesign` is already excluded as UI state, and the rest is the same person's own documents.",
+  },
+  {
+    path: 'exam-profiles/templates/[id]/start',
+    reason:
+      "Starting a profile from a template copies a structure into the caller's own profile. It records no result and decides nothing about a learner.",
+  },
+  {
+    path: 'f/[publicId]/start',
+    reason:
+      "Beginning a timed attempt: the start instant is server state for that respondent's own clock, and the row written is the attempt's own start time rather than a decision about anyone.",
+  },
+  {
+    path: 'forms/[id]/draft',
+    reason:
+      "A responder's own draft answers, saved so they can resume. `saveFormDraft` is already excluded as the responder's own UI state, and it decides nothing about the form or another person.",
+  },
+  {
+    path: 'hooks/[pathToken]',
+    reason:
+      'A call from another service: the address is the capability and there is no principal, so a row would have no actor to name. The call lands on the workspace stream as `webhook.received`, which is the record of it.',
+  },
+  {
+    path: 'nearby/pairing',
+    reason:
+      "Pairing state lives in this process's memory only, is never logged and never persisted, and expires in 120 seconds. There is nothing left to audit after the fact.",
+  },
+  {
+    path: 'nearby/session',
+    reason:
+      'One bounded exchange with a paired device. The session lifecycle is in memory, and the merge it performs writes a backup before it runs, which is the recoverable record of the change.',
+  },
+  {
+    path: 'public/pages/[token]/report',
+    reason:
+      "A visitor's report about a published page: unauthenticated by design, capped three ways, and the reporter stored as a non-reversible key. There is no principal to name, and naming an address would defeat the reason it is hashed.",
+  },
+  {
+    path: 'social/buddies',
+    reason:
+      "A learner's own pairing and visibility switches. A buddy is named by alias only and sees no card text, grades or notes, and `setShareSettings` is already excluded as UI state.",
+  },
+  {
+    path: 'social/community-items',
+    reason:
+      'The shared library: share, copy, unshare, review and report on an item. A review records its decision, its path and its reason on the item, and `setCreditVisible` is already excluded as UI state.',
+  },
+  {
+    path: 'social/copyright',
+    reason:
+      'A licence statement and a copyright report. A takedown and a restore are recorded on the item with `decidedBy` and `decidedAt`, and a report waits for a person rather than being decided automatically.',
+  },
+  {
+    path: 'social/group-messages',
+    reason:
+      "Messages in a room, with their mentions, replies and the reader's own unread position. `markGroupRead` and `removePreview` are already excluded as UI state; posting is the room's own content.",
+  },
+  {
+    path: 'social/guild-invites',
+    reason:
+      "Guild membership: an invite, a join by code, a checked leave. A join request's decision is recorded with `decidedBy` on the request row, and a code is returned once and never stored.",
+  },
+  {
+    path: 'social/guild-requests',
+    reason:
+      "Asking to join a guild that approves joins, and deciding that request: the decision is written on the request row with `decidedBy`, and an undecided request expires on the core rule's window.",
+  },
+  {
+    path: 'social/guild-waitlist',
+    reason:
+      "A place in line, taking an offered place, and a leader's member limit. The offer and its window are on the waitlist row (`offeredAt`); the limit is guild configuration.",
+  },
+  {
+    path: 'social/guilds',
+    reason:
+      "Creating a guild and contributing pooled XP. A guild is its members' own group, and its roster and XP are the group's own state; nothing here grants access outside it.",
+  },
+  {
+    path: 'social/presence',
+    reason:
+      "A connection beat that goes stale in sixty seconds and is deleted, never a last-seen time. `setHidden` is already excluded as UI state, and the surface is a room's current occupants.",
+  },
+  {
+    path: 'social/safeguarding',
+    reason:
+      "A tutor's checks, a report filed from a session, and a guardian link. A report never names its reporter to the other side and the session shows only that a report exists; a second, readable copy on a chain would defeat exactly the confidentiality the record exists for.",
+  },
+  {
+    path: 'social/shared-decks',
+    reason:
+      'Sharing a deck to a guild and studying it from your own copy: the group sees counts only, never who studied what, and an update is pushed to the copies rather than rewriting them.',
+  },
+  {
+    path: 'social/tutor-sessions',
+    reason:
+      'A session between two people: scheduling, confirming, marking missed, notes and ending it. Only the two can act on it, a note reaches the other side only when shared, and there is no price or rating anywhere.',
+  },
+  {
+    path: 'social/tutors',
+    reason:
+      "A tutor's own availability, windows, declines and blocks: their own standing with the learners they choose to take. Nothing here stores a rating, a price or a rank.",
+  },
+  {
+    path: 'templates/installs/[id]/rollback',
+    reason:
+      'Restoring a copy from its own snapshot inside thirty days: the snapshot is the record, and the update is marked `rolled_back` so the next check does not re-apply what was just undone. `setInstallPreferences` is already excluded as UI state.',
+  },
+  {
+    path: 'templates/pack/import',
+    reason:
+      'Importing a template pack into a workspace: the pack is validated and written in one step with an import id for Undo, and a stale fingerprint is refused with 409. The import id is the record of what landed.',
+  },
+  {
+    path: 'v1/telemetry/crash',
+    reason:
+      'A browser crash report forwarded to the error service. It answers 204 for every outcome and carries no principal; the error service holds the report itself.',
+  },
+]
 
 /**
- * How many mutating handlers reach no audit call site today, and where they are.
+ * How many mutating handlers are both un-audited and unexplained, and where they are.
  *
- * Why a number and not fifty-two exemption reasons: adding `appendAuditEvent` to fifty-two handlers
- * at once is a security change made without knowing which of those writes matter, and an audit trail
- * that logs everything is one nobody reads - the same failure as logging nothing. Writing fifty-two
- * reasons in one sitting is inventing policy at speed, and the first one wrong becomes precedent.
+ * Every handler that reaches no audit call site is now either converted or reasoned in
+ * `NOT_AUDITED`, so this number is zero and it is the one number that must not grow: a handler that
+ * gains a write and neither calls `appendAuditEvent` nor states its reason comes back here, in
+ * whichever family it lands in.
  *
- * The count is the one thing that is unambiguous today: it cannot grow. Each family below is a
- * decision to be taken deliberately, largest first - social and curriculum, because those are the
- * biggest and the most likely to be genuinely auditable - and this number comes down as each
- * conversion lands. The same shape as the failed-read census: the count does not move until a row is
- * actually converted.
+ * It was 52 when this test first ran. It came down family by family: forms and vault canvases, then
+ * the integrity subset (the pass mark, the completion rules, the certificate revoke and the exam
+ * attempts), and the rest as reasons rather than conversions - a decision taken deliberately per
+ * family rather than one blanket exemption.
  */
-const UNAUDITED_TODAY = 38
+const UNAUDITED_TODAY = 0
 const UNAUDITED_BY_FAMILY: Record<string, number> = {
-  social: 13,
-  curriculum: 8,
-  forms: 1,
-  databases: 4,
-  templates: 2,
-  nearby: 2,
-  'exam-profiles': 1,
-  v1: 1,
-  public: 1,
-  hooks: 1,
-  f: 1,
-  designs: 1,
-  courses: 1,
-  capture: 1,
+  // Empty because every family is either converted or reasoned in `NOT_AUDITED`. A family that gains
+  // an unreasoned handler comes back here with its count, and the total above catches it whichever
+  // family it lands in.
 }
 
 /**
