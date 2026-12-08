@@ -286,7 +286,7 @@ export const ar: Record<string, string> = {
   'focus.wrapup.task': 'المهمة',
   'focus.wrapup.scene': 'المشهد',
   'focus.wrapup.breaksLine':
-    '{count, plural, zero {لا استراحات} one {استراحة واحدة، {minutes} دقيقة} two {استراحتان، {minutes} دقيقة} few {# استراحات، {minutes} دقيقة} many {# استراحة، {minutes} دقيقة} other {# استراحة، {minutes} دقيقة}}',
+    '{count, plural, zero {لا استراحات} one {استراحة واحدة، {minutes, plural, one {دقيقة} two {دقيقتين} few {دقائق} many {دقيقة} other {دقيقة}}} two {استراحتان، {minutes, plural, one {دقيقة} two {دقيقتين} few {دقائق} many {دقيقة} other {دقيقة}}} few {# استراحات، {minutes, plural, one {دقيقة} two {دقيقتين} few {دقائق} many {دقيقة} other {دقيقة}}} many {# استراحة، {minutes, plural, one {دقيقة} two {دقيقتين} few {دقائق} many {دقيقة} other {دقيقة}}} other {# استراحة، {minutes, plural, one {دقيقة} two {دقيقتين} few {دقائق} many {دقيقة} other {دقيقة}}}}',
   'focus.wrapup.notePrompt': 'سطر واحد عن الجلسة (اختياري)',
   'focus.wrapup.saveNote': 'احفظ الملاحظة',
   'focus.wrapup.noteSaved': 'حُفظت الملاحظة',

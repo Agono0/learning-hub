@@ -290,7 +290,9 @@ export const LEGACY_EN: Record<string, string> = {
   'focus.wrapup.todayTotal': 'Today',
   'focus.wrapup.task': 'Task',
   'focus.wrapup.scene': 'Scene',
-  'focus.wrapup.breaksLine': '{count} breaks, {minutes} min',
+  // A count and a duration in one line, so both go through a plural block: "1 breaks" was what a
+  // single break printed. The call site already withholds the line when there were no breaks.
+  'focus.wrapup.breaksLine': '{count, plural, one {# break} other {# breaks}}, {minutes} min',
   'focus.wrapup.notePrompt': 'One line about the session (optional)',
   'focus.wrapup.saveNote': 'Save note',
   'focus.wrapup.noteSaved': 'Note saved',
