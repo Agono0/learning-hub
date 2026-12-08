@@ -11,9 +11,7 @@ import { findDynamicKeyCalls, findStaticKeyCalls, staticKeyValues } from './lib/
 
 const MAP = "const LABELS = { alpha: 'demo.alpha', beta: 'demo.beta' }\n"
 const READ = `${MAP}const f = (kind) => t(LABELS[kind])\n`
-const DOTTED = `${MAP}const f = (kind) => t(LABELS.alpha)\n`
 const TERNARY = "const f = (kind) => t(kind === 'a' ? 'demo.alpha' : 'demo.beta')\n"
-const NESTED = "const f = (a, b) => t(a ? (b ? 'demo.a' : 'demo.b') : 'demo.c')\n"
 
 test('a ternary with two literal branches names both keys', () => {
   assert.deepEqual(staticKeyValues("kind === 'a' ? 'demo.alpha' : 'demo.beta'", ''), [

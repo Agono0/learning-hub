@@ -46,7 +46,6 @@ const ROOT = resolve(process.env.LH_GATE_ROOT ?? join(import.meta.dirname, '..')
 const WEB = join(ROOT, 'apps/web')
 const SRC = join(WEB, 'src')
 const APP = join(WEB, 'app')
-const CORE = join(ROOT, 'packages/core/src')
 const BASELINE = join(ROOT, 'scripts/perf-eager-baseline.json')
 // The accepted route sets, one list per baseline entry. Kept beside the baseline rather than in it
 // so the file a human reads for the reasons stays readable.
@@ -167,7 +166,6 @@ function sourceOf(file) {
 // 'gsap'` and so reported gsap as a static import of the file that exists to load it lazily.
 const FROM_RE = /\b(import|export)\b\s*(?!\()([\s\S]{0,300}?)\bfrom\s*['"]([^'"]+)['"]/g
 const BARE_RE = /\bimport\s*['"]([^'"]+)['"]/g
-const DYNAMIC_RE = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g
 
 /**
  * True when an import/export clause binds no runtime value, so nothing of it survives compilation.
@@ -222,16 +220,6 @@ function specifiersInSource(source) {
 /** Static specifiers a file names. */
 function staticSpecifiers(file) {
   return specifiersInSource(sourceOf(file))
-}
-
-/** Specifiers loaded on demand. They break the eager chain, which is the whole point of the rule. */
-function dynamicSpecifiers(file) {
-  const source = sourceOf(file)
-  const out = []
-  DYNAMIC_RE.lastIndex = 0
-  let match
-  while ((match = DYNAMIC_RE.exec(source))) out.push(match[1])
-  return out
 }
 
 const EXTENSIONS = ['', '.tsx', '.ts', '/index.tsx', '/index.ts']

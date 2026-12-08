@@ -735,7 +735,7 @@ for (const d of report.errors) {
 }
 
 const allChecked = new Set()
-for (const [configPath, group] of groups)
+for (const [, group] of groups)
   for (const s of group.seeds) for (const f of s.files) allChecked.add(f)
 report.checkedFiles = [...allChecked].sort()
 

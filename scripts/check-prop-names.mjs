@@ -35,7 +35,7 @@
  * the wrong type is a typecheck's job, not this one's. A hit here is a candidate until a typecheck
  * or a reading of the call site confirms it - which is what the allow list below records.
  */
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, dirname, resolve as resolvePath } from 'node:path'
 
 import { loadTypeScript } from './lib/typescript-tool.mjs'
@@ -207,6 +207,11 @@ function resolveMembers(name, seen = new Set(), fromFile = '') {
   }
   const members = new Set(t.members)
   let dom = t.dom || genericDom
+  // Dead: this branch never computes `complete` and returns no such key, while callers read
+  // `r.complete` (see the `r.known && r.complete` guard below), so that guard can never pass.
+  // Left in place rather than deleted: the missing assignment is a real gap in this check, not
+  // lint noise, and it needs its own issue and a run to prove the fix.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   let complete = true
   for (const base of t.bases) {
     // `Omit<X, 'k'>` / `Pick<...>` / `Partial<X>`: the permissiveness of X survives the wrapper.

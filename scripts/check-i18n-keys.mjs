@@ -82,7 +82,6 @@ const files = [
 const EMIT_CALL = /\b(?:t|translate|tr|tPlural|tCount|message|msg)\s*\(\s*$/
 const EMIT_LIST = /(?:([A-Za-z_$][\w$]*)\s*[:=]\s*\[?\s*)$/
 const KEYISH_NAME = /(?:^|_)(?:KEY|KEYS)$/
-const STORAGE_USE = /(?:localStorage|sessionStorage|indexedDB|document\.cookie)/
 const TEMPLATE_KEY = /`[a-z][a-z0-9]*(\.[a-z0-9-]*)*\.\$\{/
 
 const missing = [] // {file, line, key, emission:boolean}
@@ -149,8 +148,6 @@ const localOnly = emittedAll.filter((x) => x.localDef)
 // not in it: the list may be consumed through indexed tuples that no static test can follow.
 const emitted = emittedAll.filter((x) => !x.localDef && x.emission === 'call')
 const listSourced = emittedAll.filter((x) => !x.localDef && x.emission === 'list')
-const callSites = emitted.filter((x) => x.emission === 'call')
-const listSites = emitted.filter((x) => x.emission === 'list')
 const other = missing.filter((x) => !x.emission && !x.test)
 const inTests = missing.filter((x) => x.test)
 const arOnly = emitted.filter((x) => arCatalog.has(x.key))

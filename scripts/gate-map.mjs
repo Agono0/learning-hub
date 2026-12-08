@@ -124,7 +124,7 @@ export function serialize(map) {
  * the recorded source hashes differ, which says a file was edited and nothing about the structure.
  */
 export function structuralView(map) {
-  const drop = (rows) => (rows ?? []).map(({ sha256, ...rest }) => rest)
+  const drop = (rows) => (rows ?? []).map(({ sha256: _sha256, ...rest }) => rest)
   return { ...map, workflows: drop(map.workflows), gateSources: drop(map.gateSources) }
 }
 

@@ -84,7 +84,7 @@ test('a sha256 that does not match the file exits non-zero', () => {
 })
 
 test('a row claiming byte identity with no upstreamSha256 exits non-zero', () => {
-  const { upstreamSha256, ...noUpstream } = row()
+  const { upstreamSha256: _upstreamSha256, ...noUpstream } = row()
   const root = scratch({ demo: [noUpstream] })
   const { status, out } = run(root)
   rmSync(root, { recursive: true })
