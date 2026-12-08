@@ -592,7 +592,7 @@ export function ThresholdStudio() {
                   <span className="text-secondary">{t('s4m.threshold.24')}</span>
                   <span className="font-bold text-strong">
                     {t('s4m.threshold.competencies', {
-                      count: `${curriculumBridge.unlockedConceptsCount}`,
+                      count: curriculumBridge.unlockedConceptsCount,
                     })}
                   </span>
                 </div>

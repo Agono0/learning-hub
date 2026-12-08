@@ -38,6 +38,7 @@ import {
   type LocaleEntry,
 } from './locales'
 import { isolate, isolateNumberRuns } from './isolate'
+import { PARAM_KINDS, type MessageParamsByKey, type ParamKind } from './param-kinds'
 
 export * from './format-options'
 export * from './format-dates'
@@ -101,18 +102,35 @@ export function baseLanguage(locale: string): string {
 /** Interpolation params for {@link Translator.t}. */
 export type MessageParams = Record<string, string | number>
 
+/**
+ * The arguments a key declares, when {@link PARAM_KINDS} names it, and {@link MessageParams} when it
+ * does not.
+ *
+ * Intersected with `MessageParams` on purpose: a mapped key still takes the arguments the map does
+ * not name (a sentence often names something beside its count), and the map decides the type only of
+ * the arguments it does name. A key the map does not name is `MessageParams` unchanged, so a call
+ * site outside the seed compiles and behaves exactly as it did.
+ */
+export type ParamsForKey<K extends string> = K extends keyof MessageParamsByKey
+  ? MessageParamsByKey[K] & MessageParams
+  : MessageParams
+
 export interface Translator {
   locale: SupportedLocale
   dir: 'ltr' | 'rtl'
   /**
    * Resolves a key with params; falls back to English, then to the key.
    *
+   * The params are typed from {@link ParamsForKey}, so a key in {@link PARAM_KINDS} takes the
+   * arguments that key declares: a number argument is a number, and `String(n)` is a type error
+   * rather than a silent opt-out of the reader's numeral preference.
+   *
    * `isolate: false` turns off the bidi isolation of interpolated values, for a
    * call site whose result is not text on screen - a URL, a path, an attribute
    * that code reads back, a clipboard string. The isolates are invisible, so
    * one inside an href is a link that looks byte-identical and 404s.
    */
-  t(key: string, params?: MessageParams, options?: { isolate?: boolean }): string
+  t<K extends string>(key: K, params?: ParamsForKey<K>, options?: { isolate?: boolean }): string
   /** True when the key exists in the active locale or English. */
   has(key: string): boolean
 }
@@ -175,20 +193,30 @@ export function createTranslator(
   // string is never touched, so a name that happens to hold a digit stays exactly as written. A
   // reader with no numerals preference still gets the grouping the options ask for: leaving the
   // preference out decides the digits, not whether a quantity is written as a quantity.
-  const write = (value: string | number): string =>
-    typeof value !== 'number' || (numerals === undefined && options.grouping !== true)
-      ? String(value)
-      : formatNumber(value, resolved, numberOptions, numerals)
-  return {
+  const write = (value: string | number, kind?: ParamKind): string => {
+    if (typeof value !== 'number' || (numerals === undefined && options.grouping !== true)) {
+      return String(value)
+    }
+    // An identifier is written in the reader's digits and never grouped: a year of 2026 reads ٢٠٢٦
+    // under Arabic-Indic and 2026 under Western, never ٢٬٠٢٦ and never 2,026. A quantity keeps the
+    // grouping the options ask for, which is what a count of 1024 tasks should look like.
+    const grouping = kind === 'identifier' ? { useGrouping: false } : numberOptions
+    return formatNumber(value, resolved, grouping, numerals)
+  }
+  const translator = {
     locale: resolved,
     dir: directionFor(resolved),
-    t(key, params, options) {
+    t(key: string, params?: MessageParams, options?: { isolate?: boolean }): string {
       const found = lookupWithTag(key)
       const template = found?.text ?? key
       // A value that came from a locale running the other way is one run, isolated at the edge, so
       // the paragraph's direction cannot reorder it. A value in the reader's own language is left
       // exactly as the catalog wrote it: it already belongs to the paragraph.
       const keepOrder = fallbackRunsTheOtherWay(found?.tag) ? isolate : (value: string) => value
+      // The kinds this key declares, so a number argument is written as the kind of number it is
+      // rather than as whatever the call site passed. An unmapped key has none and is written as before.
+      const declared = (PARAM_KINDS as Record<string, Record<string, ParamKind>>)[key]
+      const kindOf = (name: string): ParamKind | undefined => declared?.[name]
       if (!params) return keepOrder(template)
       // Bidi isolation of the values is on by default in an RTL locale: in Arabic a Latin name,
       // a `50%` or a `3` is a run of the opposite direction and the bidi algorithm may move it
@@ -211,19 +239,22 @@ export function createTranslator(
       // A number with its sign, percent sign or ratio is one isolated run, so the mark stays on it.
       const folded = isolateValues
         ? isolateNumberRuns(template, (name) =>
-            params[name] === undefined ? undefined : write(params[name]),
+            params[name] === undefined ? undefined : write(params[name], kindOf(name)),
           )
         : template
       return keepOrder(
         folded.replace(/\{(\w+)\}/g, (m, name: string) => {
           if (params[name] === undefined) return m
-          const written = write(params[name])
+          const written = write(params[name], kindOf(name))
           return isolateValues ? isolate(written) : written
         }),
       )
     },
     has: (key) => lookup(key) !== undefined,
   }
+  // The call signature is generic so a mapped key's arguments are typed (see ParamsForKey); this
+  // implementation reads them as MessageParams, which is what every branch above does with them.
+  return translator as Translator
 }
 
 /**

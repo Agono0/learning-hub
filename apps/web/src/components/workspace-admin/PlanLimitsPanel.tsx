@@ -308,9 +308,9 @@ export function PlanLimitsPanel({ t }: PanelProps) {
                   <li key={area.limitKey}>
                     {t('billing.plans.downgrade.area', {
                       name: area.limitKey,
-                      used: String(area.usage),
-                      limit: String(area.newLimit),
-                      over: String(area.difference),
+                      used: area.usage,
+                      limit: area.newLimit,
+                      over: area.difference,
                     })}
                   </li>
                 ))}

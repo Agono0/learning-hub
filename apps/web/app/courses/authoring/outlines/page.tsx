@@ -36,7 +36,7 @@ function findingText(finding: OutlineFinding, t: OutlineTranslator): string {
       return t.t('l9.outline.finding.no_modules')
     case 'untitled_module':
       return t.t('l9.outline.finding.untitled_module', {
-        position: String(params?.position ?? 0),
+        position: params?.position ?? 0,
       })
     case 'empty_module':
       return t.t('l9.outline.finding.empty_module', { title: params?.title ?? '' })
@@ -47,7 +47,7 @@ function findingText(finding: OutlineFinding, t: OutlineTranslator): string {
     case 'duplicate_lesson_title':
       return t.t('l9.outline.finding.duplicate_lesson_title', {
         title: params?.title ?? '',
-        first: String(params?.first ?? 0),
+        first: params?.first ?? 0,
       })
     default:
       return finding.message
