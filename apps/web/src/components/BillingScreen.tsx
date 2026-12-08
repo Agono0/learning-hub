@@ -243,7 +243,7 @@ export function BillingScreen() {
   // its totals cannot format an amount two ways: it carries the reader's locale and numeral
   // preference, and the amount comes back isolated so a Latin currency code keeps its side of the
   // number.
-  const { money } = useBillingFormat()
+  const { money, day } = useBillingFormat()
   const amount = useCallback(
     (minor: number, currency: string | null) =>
       money(minor, currency ?? summary?.currency ?? 'USD'),
@@ -369,7 +369,9 @@ export function BillingScreen() {
           </div>
           <div>
             <dt className="text-secondary">{t('billing.next-due')}</dt>
-            <dd className="font-medium">{summary?.nextDueOn ?? t('billing.next-due.none')}</dd>
+            <dd className="font-medium">
+              {summary?.nextDueOn ? day(summary.nextDueOn) : t('billing.next-due.none')}
+            </dd>
           </div>
           <div>
             <dt className="text-secondary">{t('billing.filter.status')}</dt>
@@ -547,7 +549,7 @@ export function BillingScreen() {
                         {row.number}
                       </td>
                       <td role="cell" data-label={t('billing.col.issued')} className={CELL}>
-                        {row.issuedOn}
+                        {day(row.issuedOn)}
                       </td>
                       <td role="cell" data-label={t('billing.col.status')} className={CELL}>
                         {row.paymentState
@@ -557,13 +559,13 @@ export function BillingScreen() {
                               })
                             : row.paymentState.state === 'paid'
                               ? row.handSettledOn
-                                ? t('billing.settle.badge', { date: row.handSettledOn })
+                                ? t('billing.settle.badge', { date: day(row.handSettledOn) })
                                 : t('billing.payment.paid')
                               : t('billing.payment.due')
                           : t(`billing.status.${row.status}`)}
                       </td>
                       <td role="cell" data-label={t('billing.col.due')} className={CELL}>
-                        {row.dueOn ?? '—'}
+                        {row.dueOn ? day(row.dueOn) : '—'}
                       </td>
                       <td
                         role="cell"
