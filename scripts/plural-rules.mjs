@@ -149,6 +149,27 @@ function pluralNounAfter(en, arg, words = 4) {
 }
 
 /**
+ * Whether a word follows a placeholder inside the same clause.
+ *
+ * The unclassified list used to count every Arabic value with a placeholder and no plural block,
+ * so a value whose placeholders are followed by a full stop, a comma or nothing at all was counted
+ * as an unclassified count. That list exists for the counts the noun rule cannot see; a value the
+ * rule has already decided is not a count is not one of them. This is the same clause boundary the
+ * rule respects, read on the Arabic side, where the rule reads English.
+ */
+export function placeholderBeforeWord(value) {
+  if (typeof value !== 'string') return false
+  const re = /\{[^{}]+\}/g
+  let m
+  while ((m = re.exec(value))) {
+    const after = value.slice(m.index + m[0].length)
+    const clause = after.split(/[.,;:!?\u060C\u061B\u061F\n]/)[0]
+    if (/^\s*[\u0600-\u06FF]{2,}/.test(clause)) return true
+  }
+  return false
+}
+
+/**
  * Counts this rule can see the shape of but cannot classify.
  *
  * The rule finds a count by shape, and the shape it reads is one word wide. A value whose counted
