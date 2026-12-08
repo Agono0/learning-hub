@@ -44,6 +44,12 @@ interface Props {
   onChange(next: SessionDraft): void
   /** Keeps the page's own task state in step with the field, so the legacy start carries it. */
   onTask?(task: string): void
+  /**
+   * The task field is off when the page's block card above already owns it: two inputs writing one
+   * value, one of them showing the other's text, is the kind of thing that makes a screen read as
+   * complicated. The card's field mirrors into the draft, so the summary does not need its own.
+   */
+  showTask?: boolean
   locale: string
 }
 
@@ -53,6 +59,7 @@ export function SessionStartSummary({
   soundSummary,
   onChange,
   onTask,
+  showTask = true,
   locale,
 }: Props) {
   const { t } = useAppTranslator(locale)
@@ -174,16 +181,18 @@ export function SessionStartSummary({
         {/* The one thing the block is for (#2256). Start is the block card's button now, so the
             field takes the slot the button used to hold: last in DOM order and last on screen,
             with the lines it belongs to above it. */}
-        <input
-          className="input order-[9998] w-full"
-          placeholder={t('focPhone.draft.taskPlaceholder')}
-          aria-label={t('focPhone.draft.taskPlaceholder')}
-          value={draft.taskLabel ?? ''}
-          onChange={(e) => {
-            onChange({ ...draft, taskLabel: e.target.value || undefined })
-            onTask?.(e.target.value)
-          }}
-        />
+        {showTask && (
+          <input
+            className="input order-[9998] w-full"
+            placeholder={t('focPhone.draft.taskPlaceholder')}
+            aria-label={t('focPhone.draft.taskPlaceholder')}
+            value={draft.taskLabel ?? ''}
+            onChange={(e) => {
+              onChange({ ...draft, taskLabel: e.target.value || undefined })
+              onTask?.(e.target.value)
+            }}
+          />
+        )}
 
         <ul className="order-first mb-3 space-y-2 text-sm">
           {SUMMARY_LINE_ORDER.map((id) => (

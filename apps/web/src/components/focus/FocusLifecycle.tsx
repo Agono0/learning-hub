@@ -146,6 +146,8 @@ interface Props {
   onStartingChange?(starting: boolean): void
   /** The page's own task state follows the summary's task field (#2256). */
   onTask?(task: string): void
+  /** Set when the page's block card already holds the task field, so the summary does not repeat it. */
+  hideTaskField?: boolean
   /** Current legacy timer length/task inputs; mirrored into the draft. */
   minutes: number
   task: string
@@ -280,6 +282,7 @@ export function FocusLifecycle({
   minutes,
   task,
   onTask,
+  hideTaskField,
   habitId,
   locale,
   legacyRunning,
@@ -1237,7 +1240,12 @@ export function FocusLifecycle({
     // AMB-2900 rule 2/6: continue offer with the gap named; dismissible.
     const away = Math.max(0, (Date.now() - restoreOffer.snapshot.savedAtMs) / 1000)
     return (
-      <GlassPanel as="section" radius={18} className="space-y-3 p-4" aria-label={t('focus.restore.title')}>
+      <GlassPanel
+        as="section"
+        radius={18}
+        className="space-y-3 p-4"
+        aria-label={t('focus.restore.title')}
+      >
         <p className="text-sm" role="status">
           {t('focus.restore.offer', { time: minutesLabel(away) })}
         </p>
@@ -1492,6 +1500,7 @@ export function FocusLifecycle({
         draft={draft}
         onChange={setDraft}
         onTask={onTask}
+        showTask={hideTaskField !== true}
         locale={locale}
       />
       {!sharedDeviceOn && (

@@ -374,15 +374,16 @@ test.describe('the empty and broken states, 390', () => {
 })
 
 /**
- * The session panel lives behind the page's own disclosure, so a state inside it is one click away.
- * A shot of a state nobody opened is a shot of a closed box, which is how these states stayed
- * unrendered in the first place.
+ * The page's settings drawer ("More tools"), by test id.
+ *
+ * It used to be the first `<details>` on the page and the session panel itself lived behind it, so
+ * every state inside a session needed this click first. The session states are on the page now; the
+ * drawer holds the settings groups, and the tests that assert something inside it open it here.
  */
 async function openMore(page: Page) {
-  const alreadyOpen = await page.evaluate(() => document.querySelector('details')?.open === true)
-  if (alreadyOpen) return
-  await page.locator('details > summary').first().click()
-  await expect
-    .poll(() => page.evaluate(() => document.querySelector('details')?.open === true))
-    .toBe(true)
+  const drawer = page.getByTestId('focus-more')
+  const isOpen = () => drawer.evaluate((el) => (el as HTMLDetailsElement).open)
+  if (await isOpen()) return
+  await drawer.locator('summary').click()
+  await expect.poll(isOpen).toBe(true)
 }
