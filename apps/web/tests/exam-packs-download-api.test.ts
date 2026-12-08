@@ -9,11 +9,12 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest'
 import { EXAM_PROFILE_PRESETS } from '@learning-hub/core/exam-profiles'
-import { makeTestOwner, type TestOwner } from './helpers/principal'
+import { makeTestOwner, sessionOwner, type TestOwner } from './helpers/principal'
 
 let owner: TestOwner
+/** The owner acting in the workspace this suite creates, the way the packs page does. */
+let learner: TestOwner
 let workspaceId: string
-let key: string
 let deckId: number
 let PACKS: typeof import('../src/server/handlers/exam-packs/route')
 let dbModule: typeof import('@learning-hub/db')
@@ -28,12 +29,19 @@ beforeAll(async () => {
     creatorEmail: 'owner@example.test',
     creatorLanguage: 'en',
   }).workspaceId
-  key = dbModule.apiKeysRepo.createApiKey({
-    workspaceId,
-    principalId: owner.actorId,
-    label: 'packs',
-    scopes: ['deck:read'],
-  }).value
+  // A pack carries the answer key, so the route asks `study.state`, a capability no API key scope
+  // translates to: a key is refused before the paper is built. This suite drives assembly, so it
+  // acts as the owner in the workspace it just created, through a session pinned to that workspace.
+  const { createVerifiedSession } = await import('@learning-hub/db/repos/owner-auth')
+  learner = sessionOwner(
+    owner.actorId,
+    createVerifiedSession({
+      actorId: owner.actorId,
+      kind: 'browser',
+      deviceLabel: 'exam packs suite',
+      workspaceId,
+    }).token,
+  )
   const db = dbModule.getDb()
   deckId = db
     .insert(dbModule.decks)
@@ -70,11 +78,7 @@ function profileFrom(config: unknown, name: string): number {
 
 async function download(profileId: number): Promise<{ status: number; body: unknown }> {
   const res = await PACKS.POST(
-    new Request('http://localhost:3000/api/exam-packs', {
-      method: 'POST',
-      headers: { ...owner.bearer(key), 'content-type': 'application/json' },
-      body: JSON.stringify({ profileId, deckIds: [deckId] }),
-    }),
+    learner.request('/api/exam-packs', { method: 'POST', json: { profileId, deckIds: [deckId] } }),
   )
   return { status: res.status, body: await res.json() }
 }

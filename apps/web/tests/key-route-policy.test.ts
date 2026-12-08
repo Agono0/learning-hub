@@ -188,7 +188,7 @@ describe('the classification matches what the handlers do', () => {
         .filter(([, row]) => row === 'none' || row === 'unrecognised')
         .map(([method]) => `${method} ${path}`),
     )
-    expect(identityOnly.length).toBe(78)
+    expect(identityOnly.length).toBe(74)
     expect(refusedEveryKey.length).toBe(11)
     expect(committed.counts.refuse).toBe(identityOnly.length + refusedEveryKey.length)
     expect(unmeasured.length).toBe(49)
