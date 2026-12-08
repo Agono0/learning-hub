@@ -63,6 +63,7 @@ import { spawnSync } from 'node:child_process'
 import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { outputNamesFinding } from './lib/finding-location.mjs'
 
 
 const here = dirname(dirname(fileURLToPath(import.meta.url)))
@@ -761,7 +762,7 @@ function checkTemplateGates() {
     // A red the gate names in a file this landing does not touch belongs to the base. A landing is
     // answerable for its own files, not for main: the same rule section 3 already keeps for a
     // duplicate that was there before.
-    if (!touched.some((file) => output.includes(file))) {
+    if (!touched.some((file) => outputNamesFinding(output, file))) {
       inherited.push(`${gate.label}: ${first || `exited ${result.status}`}`)
       continue
     }
