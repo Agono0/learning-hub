@@ -18,10 +18,10 @@ import { createRoot } from 'react-dom/client'
 import { splitSegments } from '@learning-hub/core/blocks/index'
 import { SegmentView } from '../src/components/pages/editor/SegmentView'
 import { editorRenderers } from '../src/components/pages/editor/renderers'
+import { applyHarnessLocale } from './harness-locale'
 
 document.body.className = 'bg-white p-4 text-neutral-900 antialiased'
-document.documentElement.lang = 'en'
-document.documentElement.dir = 'ltr'
+applyHarnessLocale()
 
 const noop = () => {}
 

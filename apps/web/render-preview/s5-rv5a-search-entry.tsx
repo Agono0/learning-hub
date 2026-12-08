@@ -17,13 +17,14 @@ import { registerCatalog } from '@learning-hub/core/i18n/catalogs/registry'
 import { ar as arTextSearch } from '@learning-hub/core/i18n/catalogs/lanes/s5-rv5a-textsearch.ar'
 import { ar as arOcrLayer } from '@learning-hub/core/i18n/catalogs/lanes/l18-ocr-text-layer.ar'
 import {
+import { harnessLocale } from './harness-locale'
   DocTextSearch,
   type TextSearchJump,
   type TextSearchResponse,
 } from '@/components/reading/DocTextSearch'
 
 const params = new URLSearchParams(window.location.search)
-const locale = params.get('locale') ?? 'en'
+const locale = harnessLocale()
 const state = params.get('state') ?? 'mixed'
 registerCatalog('ar', { ...ar, ...arTextSearch, ...arOcrLayer })
 document.documentElement.classList.toggle('dark', params.get('theme') === 'dark')

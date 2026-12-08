@@ -27,6 +27,7 @@ import { ThresholdLiminalHUD } from '@/ui/ThresholdLiminalHUD'
 import { ToulminArgumentHUD } from '@/ui/ToulminArgumentHUD'
 import { CANONICAL_SKILLS } from '@learning-hub/core/skills/skills-engine'
 import { auditDesirableDifficulty } from '@learning-hub/core/difficulty-audit'
+import { applyHarnessLocale } from './harness-locale'
 
 const q = new URLSearchParams(window.location.search)
 const hud = q.get('hud') ?? 'Skills'
@@ -647,8 +648,7 @@ const F: Record<string, () => React.ReactNode> = {
   ),
 }
 
-document.documentElement.lang = 'en'
-document.documentElement.dir = 'ltr'
+applyHarnessLocale()
 createRoot(document.getElementById('root') as HTMLElement).render(
   <main className="min-h-screen bg-neutral-50 text-neutral-900 dark:bg-(--hub-bg) dark:text-neutral-100">
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 space-y-6">

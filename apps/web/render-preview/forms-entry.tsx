@@ -5,9 +5,9 @@ import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ToastProvider } from '@/ui/Toast'
 import FormsPage from '../app/forms/page'
+import { applyHarnessLocale } from './harness-locale'
 
-document.documentElement.lang = 'en'
-document.documentElement.dir = 'ltr'
+applyHarnessLocale()
 // AppShell's content box (docs/render-verification.md): the page is judged inside it.
 // The route this entry stands in for, so the shell highlights it (#8002).
 setHarnessPathname('/forms')
