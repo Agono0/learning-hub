@@ -112,7 +112,7 @@ export function EpistemicNetworkHUD({
               <Layers className="h-3.5 w-3.5 text-ac-text" />
               {t('s4h.epistemicnetworkhud.08')}
             </span>
-            <span className="text-xs font-semibold text-ac-text dark:text-ac-text truncate max-w-[120px]">
+            <span className="text-xs font-semibold text-ac-text truncate max-w-[120px]">
               {centralHubCode}
             </span>
           </div>

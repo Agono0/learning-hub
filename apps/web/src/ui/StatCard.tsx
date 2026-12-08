@@ -51,10 +51,10 @@ export interface StatCardProps {
 const ACCENT_STYLES = {
   indigo: 'bg-indigo-500/10 text-ac-text dark:text-indigo-400 border-indigo-500/20',
   emerald:
-    'bg-emerald-500/10 text-status-success-text dark:text-status-success-text border-emerald-500/20',
+    'bg-emerald-500/10 text-status-success-text border-emerald-500/20',
   amber:
-    'bg-amber-500/10 text-status-warning-text dark:text-status-warning-text border-amber-500/20',
-  rose: 'bg-rose-500/10 text-danger-text dark:text-danger-text border-rose-500/20',
+    'bg-amber-500/10 text-status-warning-text border-amber-500/20',
+  rose: 'bg-rose-500/10 text-danger-text border-rose-500/20',
   neutral: 'bg-neutral-500/10 text-neutral-600 dark:text-faint border-neutral-500/20',
 } as const
 
@@ -121,8 +121,8 @@ export function StatCard({
     trendDirection === 'neutral'
       ? 'bg-neutral-500/10 text-neutral-600 dark:text-faint'
       : trendDirection === goodDirection
-        ? 'bg-emerald-500/10 text-status-success-text dark:text-status-success-text'
-        : 'bg-rose-500/10 text-danger-text dark:text-danger-text'
+        ? 'bg-emerald-500/10 text-status-success-text'
+        : 'bg-rose-500/10 text-danger-text'
   // The bar has no text of its own, so its accessible name comes from the label, then the tile.
   const barName =
     progress?.label ?? (typeof label === 'string' && label.length > 0 ? label : 'Progress')

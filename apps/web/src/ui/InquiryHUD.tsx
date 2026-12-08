@@ -71,7 +71,7 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
       {/* Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-teal-500/10 text-status-success-text dark:text-status-success-text">
+          <div className="p-2 rounded-lg bg-teal-500/10 text-status-success-text">
             <Microscope className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -152,10 +152,10 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
         <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>{t('s57.inquiryhud.18')}</span>
-            <FlaskConical className="w-3.5 h-3.5 text-status-success-text dark:text-status-success-text" />
+            <FlaskConical className="w-3.5 h-3.5 text-status-success-text" />
           </div>
           <div className="flex items-baseline gap-1">
-            <span className="text-xl font-bold font-mono text-status-success-text dark:text-status-success-text">
+            <span className="text-xl font-bold font-mono text-status-success-text">
               {metrics.scientificDiscoveryIndex}
             </span>
             <span className="text-11 text-secondary">/ 100 SDI</span>

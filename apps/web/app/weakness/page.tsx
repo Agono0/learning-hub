@@ -275,7 +275,7 @@ export default function WeaknessRadarPage() {
                           {tr('a11.weakness.pairs.lapses', { count: pair.failCoOccurrenceCount })}
                         </span>
                       </div>
-                      <span className="text-xs font-medium text-status-warning-text dark:text-status-warning-text">
+                      <span className="text-xs font-medium text-status-warning-text">
                         {tr('a11.weakness.pairs.probability', {
                           percent: Math.round(pair.interferenceProbability * 100),
                         })}
@@ -347,7 +347,7 @@ export default function WeaknessRadarPage() {
                           </span>
                         </div>
                         {topic.urgentCardsCount > 0 && (
-                          <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-danger-text dark:bg-rose-950/60 dark:text-danger-text">
+                          <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-danger-text dark:bg-rose-950/60">
                             {tr('a11.weakness.forecast.dueNow', { count: topic.urgentCardsCount })}
                           </span>
                         )}
@@ -440,7 +440,7 @@ export default function WeaknessRadarPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 pb-2 dark:border-(--hub-border)">
                         <div className="flex items-center gap-2">
                           <Split className="h-4 w-4 text-danger-text" />
-                          <span className="text-xs font-semibold text-danger-text dark:text-danger-text">
+                          <span className="text-xs font-semibold text-danger-text">
                             {tr('a11.weakness.leeches.card', {
                               id: leech.cardId,
                               lapses: leech.lapses,
@@ -479,7 +479,7 @@ export default function WeaknessRadarPage() {
                             {tr('a11.weakness.leeches.dualCode')}
                           </button>
                           {isDone ? (
-                            <span className="flex items-center gap-1 text-xs text-status-success-text dark:text-status-success-text font-medium">
+                            <span className="flex items-center gap-1 text-xs text-status-success-text font-medium">
                               <CheckCircle2 className="h-3.5 w-3.5" />{' '}
                               {tr('a11.weakness.leeches.decomposed')}
                             </span>

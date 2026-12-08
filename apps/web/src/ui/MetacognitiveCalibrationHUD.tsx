@@ -123,7 +123,7 @@ export function MetacognitiveCalibrationHUD({
 
       {/* Epistemic Shock Alert Banner (Triggered on High-Confidence Error) */}
       {isHypercorrectionTriggered && (
-        <div className="mt-3 animate-fade-in rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-status-warning-text dark:text-status-warning-text">
+        <div className="mt-3 animate-fade-in rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-status-warning-text">
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-text" />
             <div className="text-xs">
@@ -134,7 +134,7 @@ export function MetacognitiveCalibrationHUD({
               </span>{' '}
               {t('s57.metacalibrationhud.22')}
               {currentIllusion && (
-                <div className="mt-1 font-medium text-status-warning-text dark:text-status-warning-text">
+                <div className="mt-1 font-medium text-status-warning-text">
                   {t('s57.metacalibrationhud.23', {
                     name: t(ILLUSION_NAMES[currentIllusion] ?? currentIllusion),
                   })}

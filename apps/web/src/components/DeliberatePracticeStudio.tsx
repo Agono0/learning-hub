@@ -536,10 +536,10 @@ export function DeliberatePracticeStudio() {
                           if (isAnswered) {
                             if (opt.isCorrect) {
                               optionStyle =
-                                'bg-emerald-500/15 border-emerald-500/40 text-status-success-text dark:text-status-success-text font-medium'
+                                'bg-emerald-500/15 border-emerald-500/40 text-status-success-text font-medium'
                             } else if (isSelected && !opt.isCorrect) {
                               optionStyle =
-                                'bg-rose-500/15 border-rose-500/40 text-danger-text dark:text-danger-text'
+                                'bg-rose-500/15 border-rose-500/40 text-danger-text'
                             }
                           }
 
@@ -561,8 +561,8 @@ export function DeliberatePracticeStudio() {
                         <div
                           className={`rounded-md p-3 text-xs border ${
                             answer.isCorrect
-                              ? 'bg-emerald-500/10 border-emerald-500/20 text-status-success-text dark:text-status-success-text'
-                              : 'bg-rose-500/10 border-rose-500/20 text-danger-text dark:text-danger-text'
+                              ? 'bg-emerald-500/10 border-emerald-500/20 text-status-success-text'
+                              : 'bg-rose-500/10 border-rose-500/20 text-danger-text'
                           }`}
                         >
                           <div className="flex items-center justify-between font-semibold pb-1">
@@ -860,7 +860,7 @@ export function DeliberatePracticeStudio() {
                     <div className="rounded bg-rose-500/10 p-2 text-danger-text text-11">
                       {card.erroneousImpasse}
                     </div>
-                    <div className="rounded bg-emerald-500/10 p-2 text-status-success-text dark:text-status-success-text text-11">
+                    <div className="rounded bg-emerald-500/10 p-2 text-status-success-text text-11">
                       <span className="font-semibold block">{t('s4m.deliberatepractice.34')}</span>
                       {card.schemaRepairSolution}
                     </div>

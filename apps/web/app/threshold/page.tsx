@@ -32,7 +32,7 @@ export default function ThresholdPage() {
         subtitle={t('s4.page.threshold.subtitle')}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-bold text-status-warning-text dark:text-status-warning-text">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-bold text-status-warning-text">
               <KeyRound className="h-3.5 w-3.5" />
               <span>{t('s4.el.threshold.badge.gateways')}</span>
             </span>
@@ -40,7 +40,7 @@ export default function ThresholdPage() {
               <Compass className="h-3.5 w-3.5" />
               <span>{t('s4.el.threshold.badge.oscillation')}</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-status-success-text dark:text-status-success-text">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-status-success-text">
               <Layers className="h-3.5 w-3.5" />
               <span>{t('s4.el.threshold.badge.mimicry')}</span>
             </span>
@@ -54,7 +54,7 @@ export default function ThresholdPage() {
       {/* Learning Science Foundations Card */}
       <div className="panel-inset p-6">
         <div className="flex items-center gap-2.5 mb-3">
-          <Sparkles className="h-5 w-5 text-status-warning-text dark:text-status-warning-text" />
+          <Sparkles className="h-5 w-5 text-status-warning-text" />
           <h2 className="text-base font-bold text-strong">
             {t('s4.el.threshold.foundations.title')}
           </h2>

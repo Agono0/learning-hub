@@ -404,7 +404,7 @@ export function ThresholdStudio() {
                         </div>
 
                         <div className="p-3 rounded-lg bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 space-y-1.5">
-                          <div className="text-11 font-bold uppercase tracking-wider text-status-warning-text dark:text-status-warning-text">
+                          <div className="text-11 font-bold uppercase tracking-wider text-status-warning-text">
                             {t('s4m.threshold.12')}
                           </div>
                           <p className="text-xs text-strong">{probe.perturbedProblem}</p>

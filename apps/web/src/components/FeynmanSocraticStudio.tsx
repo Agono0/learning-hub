@@ -224,7 +224,7 @@ export function FeynmanSocraticStudio({
       {/* Studio Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-100 dark:border-neutral-800">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-status-warning-text dark:text-status-warning-text border border-amber-500/20">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-status-warning-text border border-amber-500/20">
             <GraduationCap className="h-5 w-5" />
           </div>
           <div>
@@ -429,7 +429,7 @@ export function FeynmanSocraticStudio({
               <AlertCircle className="h-4 w-4 text-status-warning-text" />
               {t('s4m.feynman.jargon.title', { count: report.jargonTerms.length })}
             </span>
-            <span className="text-11 font-mono text-status-warning-text dark:text-status-warning-text">
+            <span className="text-11 font-mono text-status-warning-text">
               {t('s4m.feynman.jargon.density', { percent: report.jargonDensity })}
             </span>
           </div>

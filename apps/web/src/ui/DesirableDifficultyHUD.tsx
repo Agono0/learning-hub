@@ -144,7 +144,7 @@ export function DesirableDifficultyHUD({
               <div className="absolute inset-y-0 start-1/2 border-s border-dashed border-neutral-200/50 dark:border-(--hub-border)/50" />
 
               {/* Quadrant Labels */}
-              <div className="absolute top-2 start-2 text-8 font-semibold text-status-success-text/80 dark:text-status-success-text/80">
+              <div className="absolute top-2 start-2 text-8 font-semibold text-status-success-text/80">
                 {t('s4h.desirabledifficultyhud.06')}
                 <br />
                 {t('s4q.dd.q1')}
@@ -159,7 +159,7 @@ export function DesirableDifficultyHUD({
                 <br />
                 {t('s4q.dd.q3')}
               </div>
-              <div className="absolute bottom-3 end-2 text-end text-8 font-semibold text-status-warning-text/80 dark:text-status-warning-text/80">
+              <div className="absolute bottom-3 end-2 text-end text-8 font-semibold text-status-warning-text/80">
                 {t('s4h.desirabledifficultyhud.09')}
                 <br />
                 {t('s4q.dd.q4')}
@@ -264,7 +264,7 @@ export function DesirableDifficultyHUD({
                     <Zap className="h-3.5 w-3.5 text-status-success-text" />{' '}
                     {t('s4h.desirabledifficultyhud.16')}
                   </span>
-                  <span className="font-mono font-bold text-status-success-text dark:text-status-success-text">
+                  <span className="font-mono font-bold text-status-success-text">
                     +{projectedStorageDelta} SS
                   </span>
                 </div>

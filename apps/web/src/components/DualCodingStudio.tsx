@@ -634,7 +634,7 @@ export function DualCodingStudio({
                 <span dir="auto">{t('studios.dual.spatial_contiguity_principle_integrated')}</span>
                 <span
                   dir="auto"
-                  className="font-mono text-status-success-text dark:text-status-success-text font-semibold"
+                  className="font-mono text-status-success-text font-semibold"
                 >
                   {t('studios.dual.action_4')}
                 </span>
@@ -749,7 +749,7 @@ export function DualCodingStudio({
               </h4>
 
               {audit.identifiedViolations.length === 0 ? (
-                <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-xs text-status-success-text dark:text-status-success-text flex items-center gap-2">
+                <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-xs text-status-success-text flex items-center gap-2">
                   <Check className="h-4 w-4 shrink-0 text-status-success-text" />
                   <span dir="auto">{t('studios.dual.no_ctml_principle_violations')}</span>
                 </div>
@@ -758,7 +758,7 @@ export function DualCodingStudio({
                   {audit.identifiedViolations.map((v, i) => (
                     <div
                       key={i}
-                      className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-2.5 text-xs text-status-warning-text dark:text-status-warning-text"
+                      className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-2.5 text-xs text-status-warning-text"
                     >
                       {v}
                     </div>
@@ -959,7 +959,7 @@ export function DualCodingStudio({
                       <Badge tone="cyan">{card.tags[1] ?? 'Dual-Coded'}</Badge>
                       <span
                         dir="auto"
-                        className="font-mono text-xs font-bold text-status-success-text dark:text-status-success-text"
+                        className="font-mono text-xs font-bold text-status-success-text"
                       >
                         {t('s4q.initS', { n: card.suggestedInitialStability })}
                       </span>

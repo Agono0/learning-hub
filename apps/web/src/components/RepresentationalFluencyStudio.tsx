@@ -312,7 +312,7 @@ export function RepresentationalFluencyStudio() {
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
             <span dir="auto">{t('studios.repr.2_translation_crucible')}</span>
-            <span dir="auto" className="text-10 text-ac-text dark:text-ac-text">
+            <span dir="auto" className="text-10 text-ac-text">
               <bdi dir="ltr">
                 {correctChallengeIds.length}/{problem.translationChallenges.length}
               </bdi>{' '}

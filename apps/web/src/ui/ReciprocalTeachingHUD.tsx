@@ -187,7 +187,7 @@ export function ReciprocalTeachingHUD({
         <div className="text-11 font-medium text-secondary mb-2 flex items-center justify-between">
           <span>{t('s57.reciprocalhud.24')}</span>
           {evaluation.strategy.neglectedRoles.length > 0 && (
-            <span className="text-status-warning-text dark:text-status-warning-text">
+            <span className="text-status-warning-text">
               {t('s57.reciprocalhud.25', { roles: evaluation.strategy.neglectedRoles.join(', ') })}
             </span>
           )}

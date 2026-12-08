@@ -253,7 +253,7 @@ export function PermissionCenter() {
               </div>
             </div>
 
-            <div className="panel-inset mt-3 px-3 py-2 text-xs text-secondary dark:text-secondary">
+            <div className="panel-inset mt-3 px-3 py-2 text-xs text-secondary">
               <span className="font-medium">{t('permission.center.without')}</span>{' '}
               {pc.denied(id).join(' · ')}
             </div>

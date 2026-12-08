@@ -672,7 +672,7 @@ export default function AudioCommutePage() {
                   </div>
                   <p className="max-w-md text-sm font-medium">{current?.promptText}</p>
                   {phase === 'answer' || phase === 'grading' ? (
-                    <p className="max-w-md rounded-lg bg-emerald-600/10 px-3 py-1.5 text-sm text-status-success-text dark:text-status-success-text">
+                    <p className="max-w-md rounded-lg bg-emerald-600/10 px-3 py-1.5 text-sm text-status-success-text">
                       {current?.answerText}
                     </p>
                   ) : null}

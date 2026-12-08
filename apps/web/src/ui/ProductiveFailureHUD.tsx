@@ -87,7 +87,7 @@ export function ProductiveFailureHUD({
       {/* Header telemetry bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-amber-500/10 text-status-warning-text dark:text-status-warning-text">
+          <div className="p-2 rounded-lg bg-amber-500/10 text-status-warning-text">
             <Lightbulb className="w-5 h-5" />
           </div>
           <div className="min-w-0">

@@ -523,7 +523,7 @@ export function ProductiveFailureStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text">
                   {t('s4.pf.phase1.kicker')}
                 </span>
                 <h2 className="text-base font-bold text-strong">{scenario.title}</h2>
@@ -1360,7 +1360,7 @@ export function ProductiveFailureStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text">
                   {t('s4.pf.cards.kicker')}
                 </span>
                 <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">

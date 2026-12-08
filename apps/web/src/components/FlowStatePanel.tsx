@@ -32,10 +32,10 @@ export interface FlowStatePanelProps {
 }
 
 const ZONE_TONE: Record<string, string> = {
-  flow: 'text-status-success-text dark:text-status-success-text',
+  flow: 'text-status-success-text',
   boredom: 'text-status-info-text',
-  anxiety: 'text-danger-text dark:text-danger-text',
-  fatigue: 'text-status-warning-text dark:text-status-warning-text',
+  anxiety: 'text-danger-text',
+  fatigue: 'text-status-warning-text',
 }
 
 /**
@@ -217,7 +217,7 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
             </div>
           </>
         ) : current.isError ? (
-          <p role="alert" className="text-xs text-danger-text dark:text-danger-text">
+          <p role="alert" className="text-xs text-danger-text">
             {t('s54.flowstate.failed')}
           </p>
         ) : null}

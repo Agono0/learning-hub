@@ -89,7 +89,7 @@ const STAGE_LABELS: Record<HypnogramSegment['stage'], string> = {
 }
 
 const TIER_TONE: Record<'optimal' | 'moderate' | 'marginal', string> = {
-  optimal: 'text-status-success-text dark:text-status-success-text',
+  optimal: 'text-status-success-text',
   moderate: 'text-ac-text dark:text-indigo-400',
   marginal: 'text-tertiary',
 }
@@ -325,7 +325,7 @@ export function TonightConsolidationPanel({
                     </strong>
                   </span>
                   {plan.unscheduledCardIds.length > 0 && (
-                    <span className="text-status-warning-text dark:text-status-warning-text">
+                    <span className="text-status-warning-text">
                       {plan.unscheduledCardIds.length} cards didn't fit the slow-wave windows
                     </span>
                   )}

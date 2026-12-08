@@ -87,7 +87,7 @@ export function OntologicalShiftHUD({
       {/* Header telemetry summary */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-violet-500/10 dark:bg-violet-500/20 text-ac-text dark:text-ac-text flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-violet-500/10 dark:bg-violet-500/20 text-ac-text flex items-center justify-center shrink-0">
             <GitBranch className="w-4 h-4" />
           </div>
           <div className="min-w-0">
