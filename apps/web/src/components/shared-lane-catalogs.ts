@@ -133,6 +133,7 @@ import { en as en_foc_phone } from '@learning-hub/core/i18n/catalogs/lanes/foc-p
 import { en as en_l11b_calendar_feed } from '@learning-hub/core/i18n/catalogs/lanes/l11b-calendar-feed'
 import { en as en_l11b_weekly_pattern } from '@learning-hub/core/i18n/catalogs/lanes/l11b-weekly-pattern'
 import { en as en_l7_review_flow } from '@learning-hub/core/i18n/catalogs/lanes/l7-review-flow'
+import { en as en_settings_updates } from '@learning-hub/core/i18n/catalogs/lanes/settings-updates'
 
 registerLaneCatalogs({
   'a11-calibration-panel': en_a11_calibration_panel,
@@ -233,4 +234,5 @@ registerLaneCatalogs({
   'l11b-calendar-feed': en_l11b_calendar_feed,
   'l11b-weekly-pattern': en_l11b_weekly_pattern,
   'l7-review-flow': en_l7_review_flow,
+  'settings-updates': en_settings_updates,
 })

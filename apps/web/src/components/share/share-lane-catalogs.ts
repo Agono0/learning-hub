@@ -19,6 +19,7 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_a16_destructive } from '@learning-hub/core/i18n/catalogs/lanes/a16-destructive'
+import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social'
 import { en as en_l10c_studios } from '@learning-hub/core/i18n/catalogs/lanes/l10c-studios'
 import { en as en_l11b_card_reports } from '@learning-hub/core/i18n/catalogs/lanes/l11b-card-reports'
 import { en as en_l11b_channel_close } from '@learning-hub/core/i18n/catalogs/lanes/l11b-channel-close'
@@ -36,6 +37,7 @@ registerLaneCatalogs({
   'bulk-share-S6-U': en_bulk_share_S6_U,
   'failure-what': en_failure_what,
   'l10c-studios': en_l10c_studios,
+  'l9-courses-social': en_l9_courses_social,
   'l11b-card-reports': en_l11b_card_reports,
   'l11b-channel-close': en_l11b_channel_close,
   'l11b-share-reach': en_l11b_share_reach,

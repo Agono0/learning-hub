@@ -22,6 +22,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 // declares that lane and carries it like the rest.
 import { en as en_a14_hand_marks } from '@learning-hub/core/i18n/catalogs/lanes/a14-hand-marks'
 import { en as en_pln_export } from '@learning-hub/core/i18n/catalogs/lanes/pln-export'
+import { en as en_pln_page } from '@learning-hub/core/i18n/catalogs/lanes/pln-page'
 import { en as en_pln_import } from '@learning-hub/core/i18n/catalogs/lanes/pln-import'
 import { en as en_pln_workload } from '@learning-hub/core/i18n/catalogs/lanes/pln-workload'
 import { en as en_l11b_planner_day } from '@learning-hub/core/i18n/catalogs/lanes/l11b-planner-day'
@@ -40,6 +41,7 @@ registerLaneCatalogs({
   'axs-planner-keyboard': en_axs_planner_keyboard,
   'foc-block-start': en_foc_block_start,
   'pln-export': en_pln_export,
+  'pln-page': en_pln_page,
   'pln-import': en_pln_import,
   'pln-workload': en_pln_workload,
   'l11b-planner-day': en_l11b_planner_day,
