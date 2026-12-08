@@ -608,9 +608,13 @@ function checkGenerators() {
     // Which rung ran is printed, not just the outcome: "ran under strip-types" is the difference
     // between working on the landing box and working on a box with a toolchain.
     const HOOK = join(root, 'scripts', 'lib', 'ts-extensionless.mjs')
+    // The workspace-package hook is the second half: a generator that imports `@learning-hub/core` dies on
+    // the package itself, which no relative-import retry answers.
+    const PACKAGES = join(root, 'scripts', 'lib', 'workspace-packages.mjs')
+    const packages = existsSync(PACKAGES) ? ['--import', PACKAGES] : []
     const rungs = [
-      { name: 'strip-types', command: process.execPath, args: ['--experimental-strip-types', '--import', HOOK] },
-      { name: 'transform-types', command: process.execPath, args: ['--experimental-transform-types', '--import', HOOK] },
+      { name: 'strip-types', command: process.execPath, args: ['--experimental-strip-types', '--import', HOOK, ...packages] },
+      { name: 'transform-types', command: process.execPath, args: ['--experimental-transform-types', '--import', HOOK, ...packages] },
     ]
     if (existsSync(tsxBinary)) rungs.push({ name: 'tsx', command: tsxBinary, args: [] })
     let result = null
@@ -804,7 +808,13 @@ function checkTemplateGates() {
     // limit or a load failure promotes, so a gate that ran and found something is never retried and a
     // finding cannot become a skip. A gate that genuinely cannot run still says so by name.
     const HOOK = join(root, 'scripts', 'lib', 'ts-extensionless.mjs')
-    const preload = existsSync(HOOK) ? ['--import', HOOK] : []
+    // The workspace-package hook is the second half: a gate that imports `@learning-hub/core` used to die
+    // on the package, not on an extensionless import, and no relative-import retry answers that.
+    const PACKAGES = join(root, 'scripts', 'lib', 'workspace-packages.mjs')
+    const preload = [
+      ...(existsSync(HOOK) ? ['--import', HOOK] : []),
+      ...(existsSync(PACKAGES) ? ['--import', PACKAGES] : []),
+    ]
     const rungs = [
       {
         name: 'strip-types',
