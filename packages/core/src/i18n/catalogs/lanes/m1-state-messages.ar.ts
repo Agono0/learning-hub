@@ -38,7 +38,7 @@ export const ar: Record<string, string> = {
   'm1.interactivity.tab.scaffold': 'بوتقة العناصر المعزولة',
   'm1.interactivity.tab.efficiency': 'تشخيص كفاءة باس',
   'm1.interactivity.tab.deck':
-    '{count, plural, zero {بطاقات FSRS المفكّكة} one {بطاقات FSRS المفكّكة (# بطاقة)} two {بطاقات FSRS المفكّكة (# بطاقتين)} few {بطاقات FSRS المفكّكة (# بطاقات)} many {بطاقات FSRS المفكّكة (# بطاقة)} other {بطاقات FSRS المفكّكة (# بطاقة)}}',
+    '{count, plural, zero {مجموعة FSRS المفكّكة} one {مجموعة FSRS المفكّكة (# بطاقة)} two {مجموعة FSRS المفكّكة (# بطاقتين)} few {مجموعة FSRS المفكّكة (# بطاقات)} many {مجموعة FSRS المفكّكة (# بطاقة)} other {مجموعة FSRS المفكّكة (# بطاقة)}}',
   'm1.interactivity.graph.title': 'رسم التفاعل البنيوي',
   'm1.interactivity.graph.body':
     'العناصر مترابطة بحواف سببية وتغذيرية وتقييدية. انقر أي عنصر أو حافة لفحصه.',

@@ -734,7 +734,7 @@ export const ar: Record<string, string> = {
   'l9.community.loading': 'جارٍ تحميل المكتبة',
   'l9.community.error': 'لم تُحمّل المكتبة. حاول بعد قليل.',
   'l9.community.kind': 'ما تشاركه',
-  'l9.community.kind.deck': 'عرض',
+  'l9.community.kind.deck': 'مجموعة',
   'l9.community.kind.card_set': 'مجموعة بطاقات',
   'l9.community.kind.quiz': 'اختبار',
   'l9.community.language': 'اللغة',

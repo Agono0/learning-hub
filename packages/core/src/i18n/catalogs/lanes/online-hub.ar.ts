@@ -1,7 +1,7 @@
 /** The /online hub's own words, in Arabic. Keys that already exist elsewhere are not repeated here. */
 export const ar: Record<string, string> = {
   'online.hub.subtitle':
-    'غرف مذاكرة مباشرة، وغزوات جماعية للزعماء، ومكتبة مجتمعية للبطاقات والمسارات، ورفقاء مساءلة.',
+    'غرف مذاكرة مباشرة، وغزوات جماعية للزعماء، ومكتبة مجتمعية للمجموعات والمسارات، ورفقاء مساءلة.',
   'online.hub.tabs.label': 'أقسام المركز',
   'online.hub.tab.rooms': 'غرف المذاكرة',
   'online.hub.tab.raids': 'غزوات الفريق',
