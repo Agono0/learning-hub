@@ -2579,4 +2579,13 @@ export const ar: Record<string, string> = {
   's4m.cognitiveload.grade.hard': 'صعب (٢)',
   's4m.cognitiveload.grade.good': 'جيد (٣)',
   's4m.cognitiveload.grade.easy': 'سهل (٤)',
+  's4m.reciprocal.passage.meta': 'التخصص: {discipline} • الصعوبة: {difficulty} • {count, plural, zero {لا كلمات} one {كلمة واحدة} two {كلمتان} few {# كلمات} many {# كلمة} other {# كلمة}}',
+  's4m.reciprocal.badge.active': 'نشط',
+  's4m.reciprocal.stem.target': 'الهدف: {target}',
+  's4m.reciprocal.misc.misconception': 'فهم خاطئ: «{text}»',
+  's4m.reciprocal.misc.clarification': 'التوضيح: ',
+  's4m.reciprocal.misc.evidence': 'الدليل: ',
+  's4m.reciprocal.misc.draft': 'بخصوص الفهم الخاطئ «{text}»، يوضح النص أن {clarification} لأن {evidence}.',
+  's4m.reciprocal.turn.icap': 'ICAP: {level}',
+  's4m.reciprocal.turn.score': 'النتيجة: {score}',
 }

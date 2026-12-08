@@ -2591,4 +2591,13 @@ export const en: Record<string, string> = {
   's4m.cognitiveload.grade.hard': 'Hard (2)',
   's4m.cognitiveload.grade.good': 'Good (3)',
   's4m.cognitiveload.grade.easy': 'Easy (4)',
+  's4m.reciprocal.passage.meta': 'Discipline: {discipline} • Difficulty: {difficulty} • {count, plural, one {# word} other {# words}}',
+  's4m.reciprocal.badge.active': 'Active',
+  's4m.reciprocal.stem.target': 'Target: {target}',
+  's4m.reciprocal.misc.misconception': 'Misconception: "{text}"',
+  's4m.reciprocal.misc.clarification': 'Clarification: ',
+  's4m.reciprocal.misc.evidence': 'Evidence: ',
+  's4m.reciprocal.misc.draft': 'Regarding the misconception that "{text}", the text clarifies that {clarification} because {evidence}.',
+  's4m.reciprocal.turn.icap': 'ICAP: {level}',
+  's4m.reciprocal.turn.score': 'Score: {score}',
 }
