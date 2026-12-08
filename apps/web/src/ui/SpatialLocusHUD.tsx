@@ -24,6 +24,16 @@ export interface SpatialLocusHUDProps {
   className?: string
 }
 
+/**
+ * The asset words as keys the surface generator can see: it cannot resolve
+ * `t(assetBadge.label)`, which is why these three painted as keys.
+ */
+const ASSET_LABEL_KEYS: Record<string, string> = {
+  holographic_orb: 's57.spatiallocushud.01',
+  wall_canvas: 's57.spatiallocushud.02',
+  default: 's57.spatiallocushud.03',
+}
+
 export function SpatialLocusHUD({
   locus,
   distanceMeters,
@@ -50,16 +60,13 @@ export function SpatialLocusHUD({
   const assetBadge =
     locus.assetType === 'holographic_orb'
       ? {
-          label: 's57.spatiallocushud.01',
           color: 'border-sky-500/30 bg-sky-500/10 text-status-info-text',
         }
       : locus.assetType === 'wall_canvas'
         ? {
-            label: 's57.spatiallocushud.02',
             color: 'border-emerald-500/30 bg-emerald-500/10 text-status-success-text',
           }
         : {
-            label: 's57.spatiallocushud.03',
             color: 'border-amber-500/30 bg-amber-500/10 text-status-warning-text',
           }
 
@@ -82,7 +89,7 @@ export function SpatialLocusHUD({
               )}
             >
               <Box className="h-3 w-3" />
-              {t(assetBadge.label)}
+              {t(ASSET_LABEL_KEYS[locus.assetType] ?? ASSET_LABEL_KEYS.default)}
             </span>
             <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-11 font-bold text-indigo-700 dark:text-indigo-300">
               <Sparkles className="h-3 w-3 text-status-warning-text" />

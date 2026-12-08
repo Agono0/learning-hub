@@ -34,51 +34,62 @@ export interface ToulminArgumentHUDProps {
   className?: string
 }
 
+/**
+ * The node words as keys the surface generator can see: it resolves a literal map
+ * bound to a name containing `KEY` and cannot resolve `t(meta.label)`, which is why
+ * these twelve painted as keys. The meta object keeps the colour, badge and icon.
+ */
+const NODE_LABEL_KEYS: Record<ToulminNodeType, string> = {
+  claim: 's57.toulminhud.01',
+  ground: 's57.toulminhud.03',
+  warrant: 's57.toulminhud.05',
+  backing: 's57.toulminhud.07',
+  qualifier: 's57.toulminhud.09',
+  rebuttal: 's57.toulminhud.11',
+}
+
+const NODE_HINT_KEYS: Record<ToulminNodeType, string> = {
+  claim: 's57.toulminhud.02',
+  ground: 's57.toulminhud.04',
+  warrant: 's57.toulminhud.06',
+  backing: 's57.toulminhud.08',
+  qualifier: 's57.toulminhud.10',
+  rebuttal: 's57.toulminhud.12',
+}
+
 const NODE_TYPE_META: Record<
   ToulminNodeType,
-  { label: string; color: string; badge: string; icon: React.ReactNode; hint: string }
+  { color: string; badge: string; icon: React.ReactNode }
 > = {
   claim: {
-    label: 's57.toulminhud.01',
     color: 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
     badge: 'bg-indigo-500/20 text-indigo-700 dark:text-indigo-300',
     icon: <Sparkles className="h-3 w-3" />,
-    hint: 's57.toulminhud.02',
   },
   ground: {
-    label: 's57.toulminhud.03',
     color: 'border-emerald-500/40 bg-emerald-500/10 text-status-success-text',
     badge: 'bg-emerald-500/20 text-status-success-text',
     icon: <CheckCircle2 className="h-3 w-3" />,
-    hint: 's57.toulminhud.04',
   },
   warrant: {
-    label: 's57.toulminhud.05',
     color: 'border-amber-500/40 bg-amber-500/10 text-status-warning-text',
     badge: 'bg-amber-500/20 text-status-warning-text',
     icon: <Scale className="h-3 w-3" />,
-    hint: 's57.toulminhud.06',
   },
   backing: {
-    label: 's57.toulminhud.07',
     color: 'border-sky-500/40 bg-sky-500/10 text-status-info-text',
     badge: 'bg-sky-500/20 dark:bg-transparent text-status-info-text',
     icon: <Shield className="h-3 w-3" />,
-    hint: 's57.toulminhud.08',
   },
   qualifier: {
-    label: 's57.toulminhud.09',
     color: 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
     badge: 'bg-indigo-500/20 text-indigo-700 dark:text-indigo-300',
     icon: <Lightbulb className="h-3 w-3" />,
-    hint: 's57.toulminhud.10',
   },
   rebuttal: {
-    label: 's57.toulminhud.11',
     color: 'border-rose-500/40 bg-rose-500/10 text-danger-text',
     badge: 'bg-rose-500/20 dark:bg-transparent text-danger-text',
     icon: <AlertTriangle className="h-3 w-3" />,
-    hint: 's57.toulminhud.12',
   },
 }
 
@@ -258,7 +269,7 @@ export function ToulminArgumentHUD({
                     )}
                   >
                     {meta.icon}
-                    {t(meta.label)}
+                    {t(NODE_LABEL_KEYS[node.type])}
                   </span>
                   <div className="flex items-center gap-1.5">
                     {node.verified && (
@@ -278,7 +289,7 @@ export function ToulminArgumentHUD({
 
                 {isSelected && (
                   <div className="mt-3 border-t border-neutral-200 dark:border-white/10 pt-2 flex items-center justify-between gap-2 animate-fade-in text-11">
-                    <span className="text-faint italic">{t(meta.hint)}</span>
+                    <span className="text-faint italic">{t(NODE_HINT_KEYS[node.type])}</span>
                     {onChallengeNode && (
                       <button
                         type="button"

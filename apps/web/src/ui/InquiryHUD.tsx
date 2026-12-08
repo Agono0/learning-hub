@@ -37,39 +37,32 @@ export interface InquiryHUDProps {
   className?: string
 }
 
+/**
+ * The band words as keys the surface generator can see. It resolves a literal
+ * map bound to a name containing `KEY` and cannot resolve `t(bandMeta[x].label)`,
+ * which is why these four painted as keys. The four `desc` keys in the lane are
+ * not rendered by this component, so they are not moved here.
+ */
+const BAND_TONE: Record<
+  InquiryMetrics['inquiryMasteryBand'],
+  'neutral' | 'warning' | 'accent' | 'success'
+> = {
+  'Master Empirical Scientist': 'success',
+  'Methodical Investigator': 'accent',
+  'Emerging Experimenter': 'neutral',
+  'Unsystematic Explorer': 'warning',
+}
+
+const BAND_LABEL_KEYS: Record<InquiryMetrics['inquiryMasteryBand'], string> = {
+  'Master Empirical Scientist': 's57.inquiryhud.01',
+  'Methodical Investigator': 's57.inquiryhud.03',
+  'Emerging Experimenter': 's57.inquiryhud.05',
+  'Unsystematic Explorer': 's57.inquiryhud.07',
+}
+
 export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryHUDProps) {
   const { t } = useAppTranslator()
-  const bandMeta: Record<
-    InquiryMetrics['inquiryMasteryBand'],
-    {
-      label: string
-      tone: 'neutral' | 'warning' | 'accent' | 'success'
-      desc: string
-    }
-  > = {
-    'Master Empirical Scientist': {
-      label: 's57.inquiryhud.01',
-      tone: 'success',
-      desc: 's57.inquiryhud.02',
-    },
-    'Methodical Investigator': {
-      label: 's57.inquiryhud.03',
-      tone: 'accent',
-      desc: 's57.inquiryhud.04',
-    },
-    'Emerging Experimenter': {
-      label: 's57.inquiryhud.05',
-      tone: 'neutral',
-      desc: 's57.inquiryhud.06',
-    },
-    'Unsystematic Explorer': {
-      label: 's57.inquiryhud.07',
-      tone: 'warning',
-      desc: 's57.inquiryhud.08',
-    },
-  }
-
-  const currentBand = bandMeta[metrics.inquiryMasteryBand]
+  const band = metrics.inquiryMasteryBand
 
   return (
     <Panel
@@ -97,9 +90,9 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={currentBand.tone} className="text-xs font-medium">
+          <Badge tone={BAND_TONE[band]} className="text-xs font-medium">
             <Award className="w-3.5 h-3.5 me-1" />
-            {t(currentBand.label)}
+            {t(BAND_LABEL_KEYS[band])}
           </Badge>
         </div>
       </div>

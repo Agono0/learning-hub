@@ -39,27 +39,38 @@ export interface SkillsHUDProps {
   className?: string
 }
 
+/**
+ * The category words as keys the surface generator can see: it resolves a literal
+ * map bound to a name containing `KEY` and cannot resolve `t(cat.label)`, which is
+ * why these five painted as keys. The config keeps the tone and the icon, and the
+ * category name from the skill itself is still the fallback for an unknown one.
+ */
+const CATEGORY_LABEL_KEYS: Record<string, string> = {
+  engineering: 's57.skillshud.01',
+  pedagogy: 's57.skillshud.02',
+  metacognition: 's57.skillshud.03',
+  review: 's57.skillshud.04',
+  architecture: 's57.skillshud.05',
+}
+
 const CATEGORY_CONFIG: Record<
   string,
   {
-    label: string
     tone: 'violet' | 'accent' | 'neutral' | 'success' | 'warning' | 'danger'
     icon: React.ReactNode
   }
 > = {
   engineering: {
-    label: 's57.skillshud.01',
     tone: 'accent',
     icon: <Terminal className="h-3 w-3" />,
   },
-  pedagogy: { label: 's57.skillshud.02', tone: 'success', icon: <Brain className="h-3 w-3" /> },
+  pedagogy: { tone: 'success', icon: <Brain className="h-3 w-3" /> },
   metacognition: {
-    label: 's57.skillshud.03',
     tone: 'violet',
     icon: <Sparkles className="h-3 w-3" />,
   },
-  review: { label: 's57.skillshud.04', tone: 'warning', icon: <ShieldCheck className="h-3 w-3" /> },
-  architecture: { label: 's57.skillshud.05', tone: 'accent', icon: <Code2 className="h-3 w-3" /> },
+  review: { tone: 'warning', icon: <ShieldCheck className="h-3 w-3" /> },
+  architecture: { tone: 'accent', icon: <Code2 className="h-3 w-3" /> },
 }
 
 export function SkillsHUD({
@@ -71,7 +82,6 @@ export function SkillsHUD({
 }: SkillsHUDProps) {
   const { t } = useAppTranslator()
   const cat = CATEGORY_CONFIG[skill.meta.category] ?? {
-    label: skill.meta.category,
     tone: 'neutral' as const,
     icon: <Cpu className="h-3 w-3" />,
   }
@@ -98,7 +108,7 @@ export function SkillsHUD({
               <Badge tone={cat.tone}>
                 <span className="flex items-center gap-1">
                   {cat.icon}
-                  {t(cat.label)}
+                  {t(CATEGORY_LABEL_KEYS[skill.meta.category] ?? skill.meta.category)}
                 </span>
               </Badge>
             </div>

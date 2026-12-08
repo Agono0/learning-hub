@@ -39,29 +39,39 @@ export interface SelfExplanationHUDProps {
   className?: string
 }
 
+/**
+ * The justification words as keys the surface generator can see: it cannot resolve
+ * `t(config.label)`, which is why these eight painted as keys.
+ */
+const JUSTIFICATION_LABEL_KEYS: Record<JustificationType, string> = {
+  principle_based: 's57.selfexplanationhud.01',
+  goal_operator: 's57.selfexplanationhud.03',
+  coherence_building: 's57.selfexplanationhud.05',
+  superficial_paraphrase: 's57.selfexplanationhud.07',
+}
+
+const JUSTIFICATION_DESC_KEYS: Record<JustificationType, string> = {
+  principle_based: 's57.selfexplanationhud.02',
+  goal_operator: 's57.selfexplanationhud.04',
+  coherence_building: 's57.selfexplanationhud.06',
+  superficial_paraphrase: 's57.selfexplanationhud.08',
+}
+
 const JUSTIFICATION_CONFIG: Record<
   JustificationType,
-  { label: string; tone: 'success' | 'cyan' | 'violet' | 'warning'; description: string }
+  { tone: 'success' | 'cyan' | 'violet' | 'warning' }
 > = {
   principle_based: {
-    label: 's57.selfexplanationhud.01',
     tone: 'success',
-    description: 's57.selfexplanationhud.02',
   },
   goal_operator: {
-    label: 's57.selfexplanationhud.03',
     tone: 'cyan',
-    description: 's57.selfexplanationhud.04',
   },
   coherence_building: {
-    label: 's57.selfexplanationhud.05',
     tone: 'violet',
-    description: 's57.selfexplanationhud.06',
   },
   superficial_paraphrase: {
-    label: 's57.selfexplanationhud.07',
     tone: 'warning',
-    description: 's57.selfexplanationhud.08',
   },
 }
 
@@ -96,7 +106,7 @@ export function SelfExplanationHUD({
         </div>
 
         <div className="flex items-center gap-2">
-          <Badge tone={config.tone}>{t(config.label)}</Badge>
+          <Badge tone={config.tone}>{t(JUSTIFICATION_LABEL_KEYS[justType])}</Badge>
           <span className="font-mono text-xs font-semibold text-tertiary">
             {t('s57.selfexplanationhud.10', { step: currentStepNumber, total: totalSteps })}
           </span>
@@ -129,7 +139,9 @@ export function SelfExplanationHUD({
             </span>
           </div>
 
-          <p className="text-11 text-tertiary leading-tight">{t(config.description)}</p>
+          <p className="text-11 text-tertiary leading-tight">
+            {t(JUSTIFICATION_DESC_KEYS[justType])}
+          </p>
         </div>
 
         {/* Right Column: Rule-Naming & Schema Inversion Verification (7 cols) */}

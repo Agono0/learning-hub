@@ -27,29 +27,37 @@ export interface ComplexProblemSolvingHUDProps {
   currentCycle?: number
 }
 
-const CONTROL_TIER_CONFIG: Record<
-  CognitiveControlTier,
-  { label: string; tone: string; description: string }
-> = {
+/**
+ * The tier words as keys the surface generator can see: it resolves a literal map
+ * bound to a name containing `KEY` and cannot resolve `t(tierConfig.label)`, which
+ * is why these eight painted as keys. The config keeps the tone class.
+ */
+const TIER_LABEL_KEYS: Record<CognitiveControlTier, string> = {
+  ballistic_reactive: 's54.cps.tier-ballistic',
+  symptom_firefighter: 's54.cps.tier-firefighter',
+  strategic_coordinator: 's54.cps.tier-coordinator',
+  systems_governor: 's54.cps.tier-governor',
+}
+
+const TIER_DESC_KEYS: Record<CognitiveControlTier, string> = {
+  ballistic_reactive: 's54.cps.tier-ballistic-desc',
+  symptom_firefighter: 's54.cps.tier-firefighter-desc',
+  strategic_coordinator: 's54.cps.tier-coordinator-desc',
+  systems_governor: 's54.cps.tier-governor-desc',
+}
+
+const CONTROL_TIER_CONFIG: Record<CognitiveControlTier, { tone: string }> = {
   ballistic_reactive: {
-    label: 's54.cps.tier-ballistic',
     tone: 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30',
-    description: 's54.cps.tier-ballistic-desc',
   },
   symptom_firefighter: {
-    label: 's54.cps.tier-firefighter',
     tone: 'bg-amber-500/10 text-status-warning-text dark:text-amber-400 border-amber-500/30',
-    description: 's54.cps.tier-firefighter-desc',
   },
   strategic_coordinator: {
-    label: 's54.cps.tier-coordinator',
     tone: 'bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/30',
-    description: 's54.cps.tier-coordinator-desc',
   },
   systems_governor: {
-    label: 's54.cps.tier-governor',
     tone: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30',
-    description: 's54.cps.tier-governor-desc',
   },
 }
 
@@ -67,8 +75,6 @@ export function ComplexProblemSolvingHUD({
   currentCycle,
 }: ComplexProblemSolvingHUDProps) {
   const { t } = useAppTranslator()
-  const tierConfig = CONTROL_TIER_CONFIG[evaluation.tier]
-
   return (
     <div className="space-y-4">
       {/* Top Banner: Composite Index & Cognitive Control Tier */}
@@ -98,9 +104,9 @@ export function ComplexProblemSolvingHUD({
               <div className="text-xs text-tertiary">{t('s54.cps.dorner-score')}</div>
             </div>
             <div
-              className={`px-3 py-1.5 rounded-full border text-xs font-semibold ${tierConfig.tone}`}
+              className={`px-3 py-1.5 rounded-full border text-xs font-semibold ${CONTROL_TIER_CONFIG[evaluation.tier].tone}`}
             >
-              {t(tierConfig.label)}
+              {t(TIER_LABEL_KEYS[evaluation.tier])}
             </div>
           </div>
         </div>
@@ -163,7 +169,7 @@ export function ComplexProblemSolvingHUD({
         {/* Qualitative Maturity Summary */}
         <div className="p-3 rounded-lg bg-neutral-50 dark:bg-[var(--hub-sunken)] border border-neutral-200 dark:border-[var(--hub-border)] text-xs text-secondary leading-relaxed">
           <span className="font-semibold text-strong">{t('s54.cps.profile')}</span>{' '}
-          {t(tierConfig.description)}
+          {t(TIER_DESC_KEYS[evaluation.tier])}
         </div>
 
         {/* Detected Dörner Pathologies */}
