@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 env:
-  BASELINE_SHA: 6d9764ad3890087367048b9dd92615d410cef539
+  BASELINE_SHA: 9f89e137ef
 
 jobs:
   stamp:
