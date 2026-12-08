@@ -89,3 +89,24 @@ describe('input', () => {
     expect((await get('?limit=1000')).status).toBe(400)
   })
 })
+
+describe('the install own cards, in both of their spellings', () => {
+  it('counts a card written with the local sentinel as well as one carrying null', async () => {
+    const before = (await json(await post())).snapshot.totalCards as number
+    const store = await import('@learning-hub/db')
+    const { db, decks, cards } = store
+    const deck = db.insert(decks).values({ name: 'Install deck' }).returning().all()[0].id
+    const row = (workspaceId: string | null, front: string) => ({
+      workspaceId,
+      deckId: deck,
+      type: 'basic' as const,
+      due: '2020-01-01T00:00:00.000Z',
+      content: { basic: { front, back: 'x' } },
+    })
+    db.insert(cards)
+      .values([row(null, 'install card'), row('local', 'local-spelled card')])
+      .run()
+    const after = (await json(await post())).snapshot.totalCards as number
+    expect(after - before).toBe(2)
+  })
+})

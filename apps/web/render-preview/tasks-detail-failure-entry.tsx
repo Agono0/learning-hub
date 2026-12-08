@@ -8,6 +8,9 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { LayoutTree, setHarnessPathname } from './layout-tree'
 import TagDetailPage from '../app/tasks/tags/detail/page'
+import { applyHarnessLocale } from './harness-locale'
+
+applyHarnessLocale()
 
 const params = new URLSearchParams(window.location.search)
 const state = params.get('state') ?? 'error'

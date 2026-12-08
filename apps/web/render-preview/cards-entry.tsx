@@ -17,14 +17,14 @@ import { createRoot } from 'react-dom/client'
 import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import CardsPage from '../app/cards/page'
+import { applyHarnessLocale } from './harness-locale'
 
 const params = new URLSearchParams(window.location.search)
 const state = params.get('state') ?? 'empty'
 
 document.body.className =
   'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
-document.documentElement.lang = 'en'
-document.documentElement.dir = 'ltr'
+applyHarnessLocale()
 
 const decks = [
   { id: 1, name: 'Biology' },

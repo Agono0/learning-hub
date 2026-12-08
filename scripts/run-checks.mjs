@@ -113,6 +113,13 @@ export const MEMBERS = [
   // `other` or an Arabic plural with no `zero` was invisible on the merge path. Same parser, same
   // rules, asked here as its own step so main answers it too.
   'check:catalog-parse',
+  // A binding error inside a select, a template or a shadowed `t` was invisible to every gate that
+  // ran: the check was in package.json and named by no runner step and no workflow, so the runner's
+  // own completeness test was red on it and `scripts/gate-map.json` did not list its source. It reads
+  // the tree with node and nothing else, so it costs a second on the list that runs every push.
+  'check:binding-errors',
+  // Its own cases, on fixtures.
+  'check:binding-errors:test',
   // #6243: parity compares key SETS across locales, so a key bound twice inside one file is
   // present once in the set and invisible to it. This step asks the within-file question.
   'check:i18n-duplicate-keys',
@@ -476,8 +483,17 @@ export const MEMBERS = [
   // workflow ran the check itself. It stayed dark through `3c7a1f7e3`, which converted 71 handlers
   // and left 60 routes member-serving that no row described - including one baseline row for a route
   // that had stopped serving members, which certifies the opposite of the truth. It reads the tree
-  // and the committed baseline, needs node and nothing else, and every member route now carries a row
-  // saying how it serves a member.
+  // and the committed baseline, needs node and nothing else.
+  //
+  // Current state, measured at d277f6565: the gate exits 1 with 22 problems, and all 22 are the
+  // baseline disagreeing with the tree rather than the tree being wrong. Four routes carrying
+  // `allowMember: true` landed after the baseline was written and have no row -
+  // `billing/standing-discount` (`d75b10eca`, 13:43) and `cards/[id]/forget`, `cards/[id]/schedule-undo`,
+  // `cards/[id]/set-due` (`2118cb040`, 13:47). One row says member-serving about a route whose guard no
+  // longer does (`/api/billing/quotes`). Seventeen rows are nav mismatches the tree has since fixed.
+  // A `--write` regeneration covers all 22; a hand edit would be undone by the next `--write`, and the
+  // four new rows need the two-member case docs/design/member-seats.md asks for. All 22 are listed
+  // in #8288.
   'check:seat-surface',
   // The tree has to build. This runs the same in-memory esbuild bundle as the landing gate
   // (check-land-ready.mjs section 1b): the hub worker's whole import graph, every handler module,
@@ -542,8 +558,6 @@ export const NOT_IN_RUNNER = {
     'reports and baselines, deliberately not a runner member: it compares the nullability the schema declares with the nullability an ALTER TABLE ADD COLUMN gives the same column, and the class is empty at the sha it landed at (49 added columns, all 49 agreeing, no baseline file needed). It exits 1 only on a disagreement, so wiring it into MEMBERS is one line here and one there whenever the merger wants it gating a landing',
   'test:vendor-sqlite-wasm': 'native build tooling test, not a repo guard',
   'test:update-manifest': 'native build tooling test, not a repo guard',
-  'check:seat-surface':
-    'not a member until its baseline is regenerated: the baseline was written at 456d94016 (2026-12-08 03:48) and two member-serving routes were added after it - apps/web/src/server/handlers/auth/seat/route.ts and billing/quotes/route.ts, both allowMember: true - which the 130-entry baseline does not carry, so the gate exits 1 on main today. Wiring it first turns check:members red on the first run. The decision it needs is the two-member case each converted route is meant to carry (docs/design/member-seats.md). Tracked in #8054',
   'check:merged-content':
     'needs a GitHub token and a schedule: it reads the newest merged pull requests over the API (--token-file) and asks whether the lines they added are on main. No automated workflow in this tree has both - nightly.yml is manual-only on purpose ("releases are built on request") and ci.yml runs per push on one commit, not an audit of what already merged. Its home is a scheduled audit workflow, which is an owner decision rather than a workflow edit. Tracked in #8054',
 }

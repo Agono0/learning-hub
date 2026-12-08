@@ -21,6 +21,7 @@ import {
   recordDeletionTombstone,
 } from '../sync'
 import { withTransaction } from '../transaction'
+import { installScopeMatches } from './install-scope'
 
 export type NoteRow = typeof notes.$inferSelect
 export type NoteBulletRow = typeof noteBullets.$inferSelect
@@ -201,7 +202,7 @@ export interface NoteScope {
  * compiles and never matches, which is the quiet way to lose every row.
  */
 export function sameNoteWorkspace(workspaceId: string | null) {
-  return workspaceId === null ? isNull(notes.workspaceId) : eq(notes.workspaceId, workspaceId)
+  return workspaceId === null ? isNull(notes.workspaceId) : installScopeMatches(notes.workspaceId, workspaceId)
 }
 
 function requireScope(scope: NoteScope | undefined, fn: string): string | null {
@@ -513,7 +514,7 @@ export function linkNoteBulletCard(
             eq(noteBullets.id, bulletId),
             workspaceId === null || workspaceId === undefined
               ? isNull(noteBullets.workspaceId)
-              : eq(noteBullets.workspaceId, workspaceId),
+              : installScopeMatches(noteBullets.workspaceId, workspaceId),
           ),
     )
     .run()

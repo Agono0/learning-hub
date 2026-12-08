@@ -34,6 +34,27 @@
  *   - A file the run named on the command line has to collect something. Naming a path the config
  *     does not collect is the failure above, and it is named in the words that say so.
  *
+ * The run happens in the config's own directory. Vitest takes its `root` from the process's working
+ * directory and reads a config's `include` against that root, so `--config packages/core/vitest.config.ts`
+ * typed at the repo root resolves `include: ['tests/**\/*.test.ts']` to the repo's `tests/` and
+ * collects a different file entirely. The config is right and the run is somewhere else. A
+ * package's own `test` script never meets this because it runs from the package directory; a lane
+ * that reaches for a package config from the root does, and gets a green line about files it never
+ * meant. So the config file's directory is the run's directory, and a path named on the command
+ * line is resolved against the directory it was typed in and handed to the runner as that absolute
+ * path, which matches wherever the run happens.
+ *
+ * A config that matches no test file at all is the same defect one step earlier: the run is green,
+ * the line reads `collection: 0 files selected by this run`, and nothing was tested. A run whose
+ * config selects nothing is red and names the config, unless the config says so itself, in one line
+ * of its own:
+ *
+ *   // check-test-collection: no tests - this package is types only, its behaviour is in apps/web
+ *
+ * The reason is required: a declaration without one is the silent skip this gate exists to catch.
+ * A declaration on a config that does select files is red as well, so it cannot outlive the truth
+ * it records.
+ *
  * Usage:
  *   node scripts/check-test-collection.mjs --config apps/web/vitest.dom.config.ts [vitest args...]
  *   node scripts/check-test-collection.mjs --report <json>     # read a report, run nothing
@@ -43,14 +64,14 @@
  * meaning.
  *
  * Exit codes: 1 when any selected file did not collect or collected and ran no test, when the
- * config selects a file the run never reached, or when a named file collected nothing, naming each
- * one; otherwise the runner's own exit code, so a genuine test failure is still a failure with its
- * own output.
+ * config selects a file the run never reached, when a named file collected nothing, or when the
+ * config selects no file at all and does not declare itself empty, naming each one; otherwise the
+ * runner's own exit code, so a genuine test failure is still a failure with its own output.
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve, sep } from 'node:path'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 
 /** Statuses a file can hold when its contents ran. Anything else with no assertion is a collection failure. */
 const RAN = new Set(['passed', 'pending', 'skipped', 'todo'])
@@ -164,6 +185,9 @@ export function scanArgs(argv) {
       index += 1
       continue
     }
+    // `vitest run` is the subcommand this wrapper passes itself, so a caller who writes it is
+    // naming the subcommand and not a file filter.
+    if (arg === 'run') continue
     if (!arg.startsWith('-')) {
       filters.push(arg)
       continue
@@ -178,6 +202,74 @@ export function scanArgs(argv) {
     }
   }
   return { filters, flags, values }
+}
+
+/**
+ * Where the run happens and what reaches the runner.
+ *
+ * `runCwd` is the config file's directory when the run names one, so a package config collects that
+ * package's files whatever directory the command was typed in. `runFilters` are the paths the caller
+ * named, resolved against the caller's directory: vitest matches a file filter against the file's
+ * absolute path, so an absolute filter finds the file from any root, and a name that is not a path
+ * (a substring, a directory that does not exist) is passed through untouched.
+ */
+export function runPlan(argv, cwd = process.cwd()) {
+  const { filters, flags, values } = scanArgs(argv)
+  const configArg = values.get('--config') ?? values.get('-c') ?? null
+  const config = configArg ? resolve(cwd, configArg) : null
+  const configDir = config !== null && existsSync(config) ? dirname(config) : null
+  return {
+    filters,
+    flags,
+    values,
+    config,
+    // A caller who names a root has said where the run belongs; the config's directory is only the
+    // answer when nobody said.
+    root: values.get('--root') ? resolve(cwd, values.get('--root')) : null,
+    runCwd: configDir ?? cwd,
+    runFilters: filters.map((filter) => {
+      const path = resolve(cwd, filter)
+      return existsSync(path) ? path : filter
+    }),
+  }
+}
+
+/**
+ * The run's own arguments as the runner needs them: the config as an absolute path, because the run
+ * happens in the config's directory and a path typed from somewhere else no longer means the same
+ * file; named paths as absolute paths; every other flag and its value untouched.
+ */
+export function childArgs(argv, plan) {
+  const out = []
+  let next = 0
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index]
+    if (arg === '--report') {
+      index += 1
+      continue
+    }
+    if (arg === 'run') continue
+    if (!arg.startsWith('-')) {
+      out.push(plan.runFilters[next] ?? arg)
+      next += 1
+      continue
+    }
+    const equals = arg.indexOf('=')
+    const name = equals === -1 ? arg : arg.slice(0, equals)
+    const isConfig = name === '--config' || name === '-c'
+    const absolute = isConfig ? plan.config : name === '--root' ? plan.root : null
+    if (equals !== -1) {
+      out.push(absolute ? `${name}=${absolute}` : arg)
+      continue
+    }
+    out.push(arg)
+    if (VALUE_OPTIONS.has(name)) {
+      const value = argv[index + 1] ?? ''
+      index += 1
+      out.push(absolute ?? value)
+    }
+  }
+  return out
 }
 
 /** A named path that exists and is a file, so a directory filter is not held to this rule. */
@@ -218,7 +310,7 @@ export function suiteLine(verdict) {
   const lines = []
   if (namedNothing.length > 0) {
     lines.push(
-      `collection: this run named ${namedNothing.length} file(s) that collected nothing, so the config does not collect them:\n${namedNothing
+      `collection: this run failed: it named ${namedNothing.length} file(s) that collected nothing, so nothing in them was tested:\n${namedNothing
         .map((name) => `  ${name}`)
         .join('\n')}`,
     )
@@ -229,10 +321,63 @@ export function suiteLine(verdict) {
         .map((name) => `  ${name}`)
         .join('\n')}`,
     )
-  } else if (lines.length === 0) {
+  } else if (lines.length === 0 && suite > 0) {
     lines.push(`suite: ${suite} of ${suite} files this config selects collected`)
   }
   return lines.join('\n')
+}
+
+/**
+ * The config's own declaration that it has no tests to collect.
+ *
+ * `// check-test-collection: no tests - <reason>`, on a line of its own. The reason is required: an
+ * entry without one is the silent skip this gate exists for, so a declaration without a reason is
+ * not an opt-out and the run stays red.
+ */
+export function emptyDeclaration(text) {
+  const match = /^[ \t]*\/\/[ \t]*check-test-collection:[ \t]*no tests\b[ \t]*(?:[-:][ \t]*)?(.*)$/m.exec(
+    text ?? '',
+  )
+  if (!match) return { declared: false, reason: '' }
+  return { declared: true, reason: match[1].trim() }
+}
+
+/** The config file the run used, and its text: the one named, or the one vitest discovers there. */
+export function configFile(plan) {
+  const candidates = plan.config
+    ? [plan.config]
+    : ['vitest.config.ts', 'vitest.config.mts', 'vitest.config.mjs', 'vitest.config.js'].map(
+        (name) => join(plan.runCwd, name),
+      )
+  for (const path of candidates) {
+    try {
+      return { path, text: readFileSync(path, 'utf8') }
+    } catch {
+      continue
+    }
+  }
+  return { path: plan.config, text: '' }
+}
+
+/** How a config is named in a line a person reads: as they typed it, or absolute from elsewhere. */
+export function configLabel(path) {
+  if (!path) return 'vitest resolved for this run'
+  const short = relative(process.cwd(), path)
+  return short && !short.startsWith('..') ? short : path
+}
+
+/** The line for a run whose config selected no file at all, or declares that it has none. */
+export function emptySuiteLine(label, declaration, selected) {
+  if (selected > 0) {
+    return `suite: the config ${label} declares no tests and selected ${selected} file(s), so the declaration is stale and needs removing`
+  }
+  if (declaration.declared && declaration.reason) {
+    return `suite: the config ${label} declares no tests (${declaration.reason}), so this run was allowed to select nothing`
+  }
+  if (declaration.declared) {
+    return `suite: the config ${label} declares itself empty without a reason, and the reason is the record; say why on the same line`
+  }
+  return `suite: the config ${label} matches no test file, and a run that selects nothing is not a pass; if the package has none, say so in the config with "// check-test-collection: no tests - <reason>"`
 }
 
 /**
@@ -240,11 +385,18 @@ export function suiteLine(verdict) {
  * runner's and not a second copy of the glob. Null when it cannot be read: a count this script
  * cannot take is said out loud, and the run keeps its own exit code.
  */
-async function suiteFiles(config, filters, project) {
+async function suiteFiles(config, filters, project, root) {
   let ctx
   try {
     const { createVitest } = await import('vitest/node')
-    ctx = await createVitest('test', { config: config ?? undefined, watch: false, run: true })
+    // The same root the run itself used, so this answers for the config the run ran, not for a
+    // config read from wherever this process happens to be standing.
+    ctx = await createVitest('test', {
+      config: config ?? undefined,
+      root: root ?? undefined,
+      watch: false,
+      run: true,
+    })
     const projects = (ctx.projects ?? []).filter((entry) => {
       if (!project) return true
       const name = typeof entry.getName === 'function' ? entry.getName() : entry.name
@@ -283,19 +435,26 @@ async function main(argv) {
     return verdict.uncollected.length === 0 && verdict.zeroExecuted.length === 0 ? 0 : 1
   }
 
-  const { filters, flags, values } = scanArgs(argv)
+  const plan = runPlan(argv)
+  const { filters, flags, values } = plan
+  const config = configFile(plan)
+  const declaration = emptyDeclaration(config.text)
+  const declaresEmpty = declaration.declared && declaration.reason !== ''
   const output = reportPath()
   const run = spawnSync(
     process.execPath,
     [
       join(import.meta.dirname, '..', 'node_modules', 'vitest', 'vitest.mjs'),
       'run',
-      ...argv,
+      ...childArgs(argv, plan),
+      // A config that says it has no tests is the one case where the runner's "No test files found"
+      // is the answer rather than the failure.
+      ...(declaresEmpty && !flags.has('--passWithNoTests') ? ['--passWithNoTests'] : []),
       '--reporter=default',
       '--reporter=json',
       `--outputFile.json=${output}`,
     ],
-    { stdio: 'inherit' },
+    { stdio: 'inherit', cwd: plan.runCwd },
   )
 
   let report = null
@@ -320,15 +479,28 @@ async function main(argv) {
   const namedNothing = suiteVerdict([], report.testResults?.map((file) => file.name) ?? [], filters)
   const suite = subsetRun
     ? null
-    : await suiteFiles(values.get('--config'), filters, values.get('--project'))
+    : await suiteFiles(
+        plan.config,
+        plan.runFilters,
+        values.get('--project'),
+        plan.root ?? plan.runCwd,
+      )
   if (suite !== null) {
     const comparison = suiteVerdict(
       suite,
       report.testResults?.map((file) => file.name) ?? [],
       filters,
     )
-    console.log(suiteLine(comparison))
+    const line = suiteLine(comparison)
+    if (line) console.log(line)
     if (comparison.neverReached.length > 0 || comparison.namedNothing.length > 0) red = true
+    // A config that selects nothing observed nothing, whatever the runner's exit code says. A run
+    // that named files is the named-file rule's business: its filters can empty the suite without
+    // the config having nothing to collect.
+    if (filters.length === 0 && (suite.length === 0 || declaration.declared)) {
+      console.log(emptySuiteLine(configLabel(config.path), declaration, suite.length))
+      if (!(suite.length === 0 && declaresEmpty)) red = true
+    }
   } else if (namedNothing.namedNothing.length > 0) {
     console.log(suiteLine(namedNothing))
     red = true

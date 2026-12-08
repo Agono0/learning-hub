@@ -197,7 +197,7 @@ export function editCourseReleaseNote(
   db: LearningHubDB = getDb(),
 ):
   | { ok: true; note: ReleaseNote }
-  | { ok: false; refused: 'too-long' | 'empty' | 'window-closed' | 'missing' } {
+  | { ok: false; refused: 'too-long' | 'empty' | 'promises' | 'window-closed' | 'missing' } {
   const existing = getCourseReleaseNote(input.workspaceId, input.courseId, input.edition, db)
   if (!existing) return { ok: false, refused: 'missing' }
   const edited = coreEditNote(existing, input.body, input.at)

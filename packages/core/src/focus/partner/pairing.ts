@@ -2,6 +2,7 @@
  * A pairing for two people (spec 08 file 36, AMB-3400). Two devices confirm,
  * three facts are shared, and the pairing ends with the session.
  */
+import { earlyEndNotice } from './early-end'
 
 /** Rule 3: everything a pairing shares. */
 export interface PairingState {
@@ -61,7 +62,10 @@ export function startsWhenBothConfirmed(pairing: Pairing): boolean {
 
 /** Rule 5: ending ends it for both, and the other person is told once. */
 export function endPairing(): { running: false; ended: true; notice: string } {
-  return { running: false, ended: true, notice: 'The pairing ended.' }
+  // One spelling of the line: `early-end.ts` owns what an early end says, and a second copy here is
+  // how the two drift apart. The card paints whatever this answers, so there is nothing to keep in
+  // step by hand.
+  return { running: false, ended: true, notice: earlyEndNotice().text }
 }
 
 /** Rule 6: no room, no channel, no group, and no record beyond each person's own session. */

@@ -379,7 +379,7 @@ export function assertTreeChanges(tree, mainTree, number) {
  * A deletion counts: a file the branch deletes is in its own diff, so a file this landing deletes
  * that the branch did not is the same finding.
  */
-export function assertOnlyClaimedFiles({ repo, mainSha, headSha, commit }) {
+export function assertOnlyClaimedFiles({ repo, mainSha, headSha, commit, generated = [] }) {
   const mergeBase = git(['merge-base', mainSha, headSha], { cwd: repo })
   const claimed = new Set(
     git(['diff', '--name-only', mergeBase, headSha], { cwd: repo }).split('\n').filter(Boolean),
@@ -387,7 +387,18 @@ export function assertOnlyClaimedFiles({ repo, mainSha, headSha, commit }) {
   const landed = git(['diff', '--name-only', mainSha, commit], { cwd: repo })
     .split('\n')
     .filter(Boolean)
-  const unclaimed = landed.filter((file) => !claimed.has(file))
+  // The door regenerates artefacts into this same tree a few steps before the commit is written, so a
+  // file it wrote itself is in the landing's diff without being in the pull request's. Accepting those
+  // is not a loosening: `generated` is the set the landing's own regeneration reported writing, so a
+  // branch cannot put a path in it, and every other unclaimed path is still refused by name. The
+  // refusal below used to fire on the door's own output, which cost one landing attempt every time a
+  // generated file moved (#8373, #8364, #8380 all paid it).
+  const regenerated = new Set(generated)
+  const excused = landed.filter((file) => !claimed.has(file) && regenerated.has(file))
+  const unclaimed = landed.filter((file) => !claimed.has(file) && !regenerated.has(file))
+  // The files in the landing's diff that the pull request itself changes. A landing with none of them
+  // carries none of the pull request, whatever its message says.
+  const claimedLanded = landed.filter((file) => claimed.has(file))
   if (unclaimed.length > 0) {
     throw new Error(
       `the landing changes ${unclaimed.length} file(s) the pull request does not: ${unclaimed.slice(0, 10).join(', ')}${
@@ -395,7 +406,30 @@ export function assertOnlyClaimedFiles({ repo, mainSha, headSha, commit }) {
       }. A file the branch never touched is in the merge result because the merge resolved it, and pushing it overwrites what main has. Re-cut the branch from main, or merge main into it and resolve those files by hand, then land.`,
     )
   }
-  return { claimed: claimed.size, landed: landed.length, unclaimed }
+  return { claimed: claimed.size, landed: landed.length, unclaimed, excused, claimedLanded }
+}
+
+/**
+ * The landing has to carry the change it says it lands.
+ *
+ * `assertTreeChanges` refuses a squash whose tree is main's tree, and the door's own regeneration is
+ * enough to make the tree differ: on 2026-12-08 a landing committed one file, `scripts/gate-map.json`,
+ * which the door had just written itself, and none of the pull request's. Its message described the
+ * pull request and its diff contained none of it, which is the commit that guard exists to refuse,
+ * arriving by the one route the guard cannot see. So it is refused here, by name.
+ *
+ * A pull request that only regenerates an artefact is not this case: those paths are the pull
+ * request's own, so `claimedLanded` is not empty and the landing goes ahead.
+ */
+export function assertLandingCarriesThePullRequest({ claim, number }) {
+  if (claim.claimedLanded.length > 0) return
+  // An empty landing is `assertTreeChanges`' refusal, not this one, and it fires earlier.
+  if (claim.excused.length === 0) return
+  throw new Error(
+    `refusing to land #${number}: the landing's whole diff is the door's own regeneration (${claim.excused
+      .slice(0, 10)
+      .join(', ')}${claim.excused.length > 10 ? ` (+${claim.excused.length - 10} more)` : ''}) and none of it is a file the pull request changes. A commit from it would describe #${number}'s change and contain none of it. Nothing has been pushed or commented. If the pull request's change is already on main, close it; if a generated artefact is stale, carry the regenerated file in the pull request's own commit.`,
+  )
 }
 
 /**
@@ -420,10 +454,15 @@ export function assertLandedOnMain({ repo, remote = 'origin', creds = [], commit
       `the push reported success but ${commit.slice(0, 10)} is not an ancestor of ${remote}/main after a fetch; the commit is not on main, whatever the ref advertisement said`,
     )
   }
+  // A landing here is a squash, so it has one parent. What a two-parent commit on main means is
+  // narrower than the sentence used to say: measured over 2026-12-08, 114 of the 125 two-parent
+  // commits carrying a Landed-Side trailer were GitHub's own merge-commit strategy - a reviewed
+  // branch merged by the owner, which skipped this door's squash and with it the door's gate, not
+  // a bypass by a person. The check can only say what it observes.
   const parents = git(['rev-list', '--parents', '-n', '1', commit], { cwd: repo }).split(' ').length - 1
   if (parents !== 1) {
     throw new Error(
-      `the landed commit ${commit.slice(0, 10)} has ${parents} parents. A landing is a squash with one; a two-parent commit on main is a landing that skipped this door`,
+      `the landed commit ${commit.slice(0, 10)} has ${parents} parents. A landing here is a squash with one; a two-parent commit on main did not come from this door, so the door's gate did not run on it`,
     )
   }
   return { commit, parents }
@@ -1170,6 +1209,7 @@ export async function land({
   let commit = ''
   let pushed = ''
   let regenerated = []
+  let regeneratedDetail = []
   let regenerationSkipped = []
   // The verdict the gate returns, and the skip line it prints. Declared here rather than inside the
   // attempt loop: the landing comment reads it after the loop, and a `let` scoped to the loop body
@@ -1230,7 +1270,7 @@ export async function land({
       // commit or below `assertLandReady` because it looks tidier there.
       regenerated = []
       if (!cheapNext) {
-        ;({ tree, skipped: regenerationSkipped = [] } = regenerate({
+        ;({ tree, regenerated: regeneratedDetail = [], skipped: regenerationSkipped = [] } = regenerate({
           repo,
           tree,
           mainSha,
@@ -1276,8 +1316,23 @@ export async function land({
 
       // The tree is the merge of this branch onto this main, so a file the pull request never touched
       // can only be in it because the merge got something wrong. Last cheap look before the lock.
-      const claim = assertOnlyClaimedFiles({ repo, mainSha, headSha, commit })
-      log(`claim: ${claim.landed} file(s) change, all of them the pull request's own`)
+      const claim = assertOnlyClaimedFiles({
+        repo,
+        mainSha,
+        headSha,
+        commit,
+        generated: regeneratedDetail.map((entry) => entry.file),
+      })
+      log(
+        `claim: ${claim.landed} file(s) change, ${claim.claimedLanded.length} the pull request's own${
+          claim.excused.length
+            ? `, ${claim.excused.length} the door's own regeneration (${claim.excused.join(', ')})`
+            : ''
+        }`,
+      )
+      // And a landing whose diff is only that regeneration carries nothing of the pull request: the
+      // door cannot manufacture a diff, pass the no-diff guard with it, and report success.
+      assertLandingCarriesThePullRequest({ claim, number })
 
       // And the last content gate before main moves: the tree that is about to be pushed, checked out
       // and checked, so a red stops the landing rather than reporting on one that already happened.

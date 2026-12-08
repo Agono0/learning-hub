@@ -64,7 +64,7 @@ export function ExamPaceLines({
               <p dir="auto" className={line.tone === 'warn' ? 'text-danger-text' : undefined}>
                 {line.text}{' '}
                 <Link href={`/courses/course?id=${p.courseId}`} className="underline">
-                  Course
+                  {t('a14.authoring.panel.course')}
                 </Link>
               </p>
               {line.detail && <p className="text-xs text-tertiary">{line.detail}</p>}

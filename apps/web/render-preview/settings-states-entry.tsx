@@ -77,7 +77,7 @@ document.documentElement.dir = ar ? 'rtl' : 'ltr'
 // The app loads the Arabic chunk on demand (LocaleBootstrap); do the same before the first paint.
 void (ar ? ensureCatalog('ar') : Promise.resolve(true)).then(() =>
   // The route this entry stands in for, so the shell highlights it (#8002).
-  setHarnessPathname('/settings/about')
+  setHarnessPathname('/settings/about') &&
   createRoot(document.getElementById('root') as HTMLElement).render(
     <LayoutTree>
       <ToastProvider>

@@ -14,7 +14,7 @@ import { and, asc, eq, gt, isNull, lt, lte, or, sql } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { cards } from '@learning-hub/db/schema/01-content'
 import type { ContentScope } from '@learning-hub/db/repos/content-scope'
-import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
+import { inCallerWorkspace } from '@/server/deck-scope'
 import { cardFormatLabel, cardFrontText } from '@learning-hub/core/cards-text'
 import {
   isAheadWindowValid,
@@ -84,7 +84,7 @@ export function readAhead(now: Date, windowDays: number, scope: ContentScope): A
           eq(cards.suspended, false),
           lte(cards.due, nowIso),
           or(isNull(cards.buryUntil), lte(cards.buryUntil, nowIso)),
-          inCurriculumWorkspace(cards.workspaceId, scope.workspaceId),
+          inCallerWorkspace(cards.workspaceId, scope.workspaceId),
         ),
       )
       .get()?.n ?? 0
@@ -105,7 +105,7 @@ export function readAhead(now: Date, windowDays: number, scope: ContentScope): A
     lt(cards.due, windowEnd(now, windowDays)),
     eq(cards.suspended, false),
     or(isNull(cards.buryUntil), lte(cards.buryUntil, nowIso)),
-    inCurriculumWorkspace(cards.workspaceId, scope.workspaceId),
+    inCallerWorkspace(cards.workspaceId, scope.workspaceId),
     eq(cards.learningStep, 0),
   )
 

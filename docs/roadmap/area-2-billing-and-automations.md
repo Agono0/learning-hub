@@ -34,7 +34,7 @@ an exam screen (`C1`). Two of the three
 
 #### A1. The monthly run quota is built and never lands, and its one hole makes the cap fail open
 
-**Why it exists.** AUE-009 rules 5 to 8 (`docs/product-spec/14-forms-sites-automations/05-automation-engine.md`,
+**Why it exists.** AUE-009 rules 5 to 8 (`spec:05-automation-engine.md@97ddee95b^`,
 lines 261 to 292) say a workspace's plan meters automation runs, runs are dropped at the limit with a
 stated reason, and the rule stays enabled. None of that is on `main`. A workspace on the free plan can
 run unlimited automations today, which is both a cost leak and the reason the plan screen cannot tell
@@ -303,22 +303,24 @@ for the phone width).
 invoices exist must not change what an issued invoice says, and the screen must not imply that it
 does. Do not add a "regenerate past invoices" action here.
 
-#### B2. Invoices are rows, not documents, and there is no mail path at all
+#### B2. Invoices have a document now, and there is still no mail path at all
 
-**Why it exists.** `invoice-delivery.ts`, `invoice-archive.ts` and `replies.ts` are all wired into
+**Why it exists, and what has already been built.** The document half is done: `packages/core/src/billing/invoice-document.ts`
+renders it (`decideDocument` at `:136`, `renderDocumentHtml` at `:216`, `documentFileName` at `:295`)
+and `apps/web/src/server/handlers/billing/invoices/[id]/document/route.ts` serves it, with the archive
+route beside it. Do not re-derive that; the row below is about the message, not the file. What is still
+missing is the mail path: `invoice-delivery.ts`, `invoice-archive.ts` and `replies.ts` are wired into
 `core/billing/records.ts` and shown on `/billing` (`BillingRecordsPanel.tsx` shows a delivery line and
-archive presets). But nothing in the tree produces a document: there is no PDF writer in
-`packages/core/src/billing` and no mail sender anywhere (`grep -rln "sendMail|nodemailer|smtp"` over
-`packages apps` returns two files, both about limit warnings, neither a transport). So "delivered",
-"resent" and "download all invoices" are labels on rows that have no file and no message behind them.
-A person who needs an invoice to give to an accountant cannot get one.
+archive presets), but `records.ts:693` words delivery from a `MAIL_TRANSPORT_CONNECTED` flag and there
+is no sender anywhere in the tree (`grep -rln "sendMail|nodemailer|smtp"` over `packages apps` returns
+two files, both about limit warnings, neither a transport). So "delivered" and "resent" are still
+labels on rows with no message behind them.
 
 **What to change.**
 
-- Decide the document question first, in the PR description, because everything else depends on it:
-  a server-rendered PDF from the stored record (the fields are all there: `records.ts` already builds
-  the document view with seller block, buyer block, lines, tax, language), or an HTML document the
-  browser prints. Do not build a second invoice model; render the existing view.
+- The document question is settled and shipped: an HTML document rendered from the stored record. Do
+  not build a second renderer, and do not add a PDF writer to replace one that works; if a PDF is
+  needed on top of it, say why in the PR description rather than starting a second model.
 - Numbering, language (`invoice-language.ts`), tax lines (`sales-tax.ts`) and the buyer reference
   (`buyer-reference.ts`) are already in that view. The document adds a layout and a page size, not
   rules.

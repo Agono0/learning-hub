@@ -10,4 +10,4 @@
  * instead of all 331. `check:surface-lanes` reads this file, so a key the page or the panels paint
  * from any other lane fails the gate rather than rendering as a dotted key.
  */
-export const UPDATES_LANES = ['settings-updates', 'release-readiness'] as const
+export const UPDATES_LANES = [] as const

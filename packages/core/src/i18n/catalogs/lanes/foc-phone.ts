@@ -78,9 +78,14 @@ export const en: Record<string, string> = {
   'focPhone.pair.pick': 'Choose someone from your workspace',
   'focPhone.pair.invite': 'Invite',
   'focPhone.pair.confirm': 'Start together',
+  'focPhone.pair.invitedBy': 'Invited by {name}',
+  'focPhone.pair.scope':
+    'Only whether you are running, whether you ended, and when you planned to stop cross between you. No shared goal, no streak, no history of the other person.',
+  'focPhone.pair.sharedNoPick':
+    'This is a shared device, so names stay hidden. Invite someone from your own device.',
   'focPhone.pair.confirmedWaiting': 'Confirmed. Waiting for the other person',
   'focPhone.pair.running': 'You are both in it',
-  'focPhone.pair.ended': 'The pairing ended',
+  'focPhone.pair.ended': 'The pairing ended.',
   'focPhone.pair.end': 'End for both',
   'focPhone.pair.empty': 'Nobody else is in this workspace yet.',
   'focPhone.pair.failed': 'That did not go through.',

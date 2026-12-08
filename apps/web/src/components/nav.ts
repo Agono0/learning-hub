@@ -17,6 +17,7 @@ import {
   CalendarCheck,
   CalendarClock,
   CalendarRange,
+  ClipboardCheck,
   Columns3,
   Command,
   Compass,
@@ -730,6 +731,16 @@ export const NAV: NavGroup[] = [
         capability: 'audit.read',
       },
       { href: '/access', label: 'What I can reach', icon: ShieldCheck },
+      // The access review screen had a route and a page and no entry, so it was reachable only by
+      // typing the path (#7628). Both of its reads ask `members.read` - the review snapshot and the
+      // workspace picker's `GET /api/workspaces` - so the table row in core gates the entry on the
+      // same capability the route asks.
+      {
+        href: '/access/review',
+        label: 'Access review',
+        icon: ClipboardCheck,
+        capability: 'members.read',
+      },
       {
         href: '/access/grants',
         label: 'Access grants',

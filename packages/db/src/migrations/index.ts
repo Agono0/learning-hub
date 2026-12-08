@@ -11,7 +11,7 @@
  * See AGENTS.md → "Change the database".
  */
 import { registerMigrations } from '../client'
-import { runMigrations } from './runner'
+import { pendingForeignKeysOff, runMigrations } from './runner'
 import { examAttemptDiacriticsPolicyMigration } from './528-exam-attempt-diacritics-policy'
 import { planShareSnapshotMigration } from './730-plan-share-snapshot'
 import { learnerStudyStateMigration } from './607-learner-study-state'
@@ -513,8 +513,13 @@ import { examPlanAcceptLearnerMigration } from './806-exam-plan-accept-learner'
 import { plannedBlockLearnerMigration } from './807-planned-block-learner'
 import { personalActivityOwnerMigration } from './808-personal-activity-owner'
 import { focusPairingsMigration } from './809-focus-pairings'
+import { localWorkspaceBackfillMigration } from './810-local-workspace-backfill'
+import { workspaceNullableRebuildMigration } from './816-workspace-nullable-rebuild'
+import { examWorkspaceNullableRebuildMigration } from './817-exam-workspace-nullable-rebuild'
 import { focusSessionMovesMigration } from './812-focus-session-moves'
 import { xpEventsOwnerMigration } from './813-xp-events-owner'
+import { streaksLearnerMigration } from './814-streaks-learner'
+import { focusSessionMovesPlannedMinutesMigration } from './815-focus-session-moves-planned-minutes'
 import { courseProjectStageProgressMigration } from './811-course-project-stage-progress'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
@@ -1443,6 +1448,12 @@ export const MIGRATIONS: readonly Migration[] = [
   // and an end leaves nothing behind. Recorded in docs/migrations/reserved.md.
   focusPairingsMigration,
 
+  // 810: the install's own rows stop being spelled 'local' (#8304). One spelling, `null`, so a
+  // filter no longer has to know two and a miss stops being invisible. Only the 126 nullable
+  // `workspace_id` columns are rewritten here; the 112 NOT NULL ones need a table rebuild and are
+  // the contract step's work (816). Recorded in docs/migrations/reserved.md.
+  localWorkspaceBackfillMigration,
+
   // 811: a project stage's tick state belongs to one learner (#7072). One table keyed on the stage
   // and the learner, because the stage row is course content rewritten from the course file on every
   // import, and a learner column there would have the reconcile Map keep one learner's row and the
@@ -1462,6 +1473,30 @@ export const MIGRATIONS: readonly Migration[] = [
   // written before the column is the install's own, and guessing from `meta` would put one person's
   // points on another's profile. Recorded in docs/migrations/reserved.md.
   xpEventsOwnerMigration,
+
+  // 814: a streak belongs to a person (#8276's sibling). One nullable `learner_id` on the single-row
+  // `streaks` table and a unique index over the seats, so one member's review day stops advancing
+  // another member's current count and spending their freezes. No backfill: the one existing row is a
+  // blend and nothing on it says whose day advanced it. Recorded in docs/migrations/reserved.md.
+  streaksLearnerMigration,
+
+  // 815: the session's own length travels with a move (F22). One nullable `planned_minutes`, because
+  // the receiving device's draft length made a 25-minute block come back as a 50-minute one. Null only
+  // on a row published before the column; nothing writes null. Recorded in docs/migrations/reserved.md.
+  focusSessionMovesPlannedMinutesMigration,
+
+  // 816: the seven reading and exam tables accept NULL for the install's own rows (#8304). SQLite
+  // has no DROP NOT NULL, so each is rebuilt from its own CREATE TABLE with the constraint and the
+  // default gone, its rows copied with 'local' rewritten to NULL in the same statement, and its
+  // indexes, triggers and views recreated verbatim. Guarded on `workspace_id` still being NOT NULL,
+  // so it is a no-op on a database already through it. Recorded in docs/migrations/reserved.md.
+  workspaceNullableRebuildMigration,
+
+  // 817: the five exam tables the exam writers still write accept NULL too (#8304) - certificates,
+  // disputes, integrity events, oral answers and question flags. Same rebuild as 816 through
+  // `rebuild-nullable.ts`, because 816's inline copy stays untouched: a shipped migration must mean
+  // the same thing on every machine that has run it. Recorded in docs/migrations/reserved.md.
+  examWorkspaceNullableRebuildMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
@@ -1487,4 +1522,7 @@ export const LATEST_MIGRATION_ID: number = Math.max(...MIGRATIONS.map((m) => m.i
  * `@learning-hub/db/client` alone and opens a database that needs migrating gets the client's
  * specific error naming this module, not a schema-less database.
  */
-registerMigrations({ apply: (sqlite) => runMigrations(sqlite, MIGRATIONS) })
+registerMigrations({
+  apply: (sqlite) => runMigrations(sqlite, MIGRATIONS),
+  pendingForeignKeysOff: (sqlite) => pendingForeignKeysOff(sqlite, MIGRATIONS),
+})

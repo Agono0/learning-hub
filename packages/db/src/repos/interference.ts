@@ -19,6 +19,7 @@ import {
   type InfReview,
   type PairDecision,
 } from '@learning-hub/core/interference'
+import { inReadScope } from './content-scope'
 import { getDb, type LearningHubDB } from '../client'
 import { cards, interferenceDrills, interferencePairs, revlog, revlogUndos } from '../schema'
 import type { Transaction } from '../transaction'
@@ -53,6 +54,11 @@ export interface InterferenceQuery {
   deckId?: number
   windowDays?: number
   now?: Date
+  /**
+   * The workspace the audit answers for. Required by every route: without it the audit loaded every
+   * card in the install, which is a cross-tenant read when the install holds more than one workspace.
+   */
+  workspaceId?: string
 }
 
 export interface InterferenceRun {
@@ -60,16 +66,26 @@ export interface InterferenceRun {
   report: InfReport
 }
 
-/** Cards that can be compared: not suspended, with a usable cue and target. Ordered by id and cut at maxCards + 1 so the audit can say it truncated. */
-export function loadInfCards(deckId?: number, database?: Db): InfCard[] {
+/**
+ * Cards that can be compared: not suspended, with a usable cue and target. Ordered by id and cut at
+ * maxCards + 1 so the audit can say it truncated.
+ *
+ * The workspace filter is the read half of the scope (`inReadScope`), not an equality (#8494). Every
+ * card on a single-device install carries a null workspace and `sourcesWorkspace` answers 'local' for
+ * its owner, so an equality filter matched none of the person's own cards and the audit answered
+ * empty on the commonest install there is.
+ */
+export function loadInfCards(deckId?: number, database?: Db, workspaceId?: string): InfCard[] {
   const db = database ?? getDb()
   const rows = db
     .select()
     .from(cards)
     .where(
-      deckId === undefined
-        ? eq(cards.suspended, false)
-        : and(eq(cards.suspended, false), eq(cards.deckId, deckId)),
+      and(
+        eq(cards.suspended, false),
+        deckId === undefined ? undefined : eq(cards.deckId, deckId),
+        workspaceId === undefined ? undefined : inReadScope(cards.workspaceId, workspaceId),
+      ),
     )
     .orderBy(asc(cards.id))
     .limit(INF_DEFAULTS.maxCards + 1)
@@ -96,12 +112,29 @@ export function loadInfReviews(windowDays: number, now: Date, database?: Db): In
     .all()
 }
 
-export function listPairDecisions(database?: Db): PairDecision[] {
+/**
+ * The cards a read in one workspace can see: the caller's own plus the install's own, which is the
+ * read half of the scope. Used as a subquery, so a pair or a drill is scoped by the cards it names
+ * rather than by a workspace copied onto the pair (#8466).
+ */
+function cardsVisibleIn(db: Db, workspaceId: string) {
+  return db.select({ id: cards.id }).from(cards).where(inReadScope(cards.workspaceId, workspaceId))
+}
+
+/** The pair decisions whose two cards are visible in `workspaceId` (#8466). */
+export function listPairDecisions(database?: Db, workspaceId?: string): PairDecision[] {
   const db = database ?? getDb()
+  const scope =
+    workspaceId === undefined
+      ? undefined
+      : and(
+          inArray(interferencePairs.cardAId, cardsVisibleIn(db, workspaceId)),
+          inArray(interferencePairs.cardBId, cardsVisibleIn(db, workspaceId)),
+        )
   return db
     .select()
     .from(interferencePairs)
-    .where(ne(interferencePairs.status, 'cleared'))
+    .where(and(ne(interferencePairs.status, 'cleared'), scope))
     .all()
     .map((r) => ({ a: r.cardAId, b: r.cardBId, status: r.status as 'confirmed' | 'dismissed' }))
 }
@@ -111,19 +144,24 @@ export function runInterferenceAuditDb(q: InterferenceQuery = {}, database?: Db)
   const now = q.now ?? new Date()
   const windowDays = q.windowDays ?? INF_DEFAULTS.windowDays
   const audit = runInterferenceAudit(
-    loadInfCards(q.deckId, database),
+    loadInfCards(q.deckId, database, q.workspaceId),
     loadInfReviews(windowDays, now, database),
-    { now, windowDays, decisions: listPairDecisions(database) },
+    { now, windowDays, decisions: listPairDecisions(database, q.workspaceId) },
   )
   return { audit, report: summarizeInterference(audit) }
 }
 
-function cardsExist(a: number, b: number, db: Db): boolean {
+function cardsExist(a: number, b: number, db: Db, workspaceId?: string): boolean {
   return (
     db
       .select({ id: cards.id })
       .from(cards)
-      .where(inArray(cards.id, [a, b]))
+      .where(
+        and(
+          inArray(cards.id, [a, b]),
+          workspaceId === undefined ? undefined : inReadScope(cards.workspaceId, workspaceId),
+        ),
+      )
       .all().length === 2
   )
 }
@@ -147,6 +185,7 @@ export function setPairStatus(
   note?: string | null,
   now = new Date(),
   database?: Db,
+  workspaceId?: string,
 ): boolean {
   const db = database ?? getDb()
   const [a, b] = checkPair(cardA, cardB)
@@ -157,8 +196,8 @@ export function setPairStatus(
     .where(and(eq(interferencePairs.cardAId, a), eq(interferencePairs.cardBId, b)))
     .get()
   if (!row) {
-    if (status === null) return cardsExist(a, b, db)
-    if (!cardsExist(a, b, db)) return false
+    if (status === null) return cardsExist(a, b, db, workspaceId)
+    if (!cardsExist(a, b, db, workspaceId)) return false
     const total = db.select({ n: count() }).from(interferencePairs).get()?.n ?? 0
     if (total >= INF_MAX_DECISIONS)
       throw new InterferenceLimitError('pair decisions', INF_MAX_DECISIONS)
@@ -186,13 +225,23 @@ export function setPairStatus(
 }
 
 /** The discrimination drill for a pair, or null when a card is missing or has no usable cue and target. */
-export function getPairDrill(cardA: number, cardB: number, database?: Db): Drill | null {
+export function getPairDrill(
+  cardA: number,
+  cardB: number,
+  database?: Db,
+  workspaceId?: string,
+): Drill | null {
   const db = database ?? getDb()
   const [a, b] = checkPair(cardA, cardB)
   const rows = db
     .select()
     .from(cards)
-    .where(inArray(cards.id, [a, b]))
+    .where(
+      and(
+        inArray(cards.id, [a, b]),
+        workspaceId === undefined ? undefined : inReadScope(cards.workspaceId, workspaceId),
+      ),
+    )
     .all()
   const out: InfCard[] = []
   for (const r of rows) {
@@ -208,6 +257,8 @@ export interface DrillLogInput {
   correct: number
   total: number
   now?: Date
+  /** The workspace both cards must be visible in, when the caller has one (#8466). */
+  workspaceId?: string
 }
 
 /** Add drill answers to today's row for the pair. Returns the day's totals, or null when a card does not exist. */
@@ -222,7 +273,7 @@ export function logPairDrill(
     throw new InterferenceValidationError('Total must be a whole number from 1 to 50.')
   if (!Number.isInteger(correct) || correct < 0 || correct > total)
     throw new InterferenceValidationError('Correct must be a whole number from 0 to total.')
-  if (!cardsExist(a, b, db)) return null
+  if (!cardsExist(a, b, db, input.workspaceId)) return null
   const now = input.now ?? new Date()
   const stamp = now.toISOString()
   const day = stamp.slice(0, 10)
@@ -265,10 +316,26 @@ export interface DrillSummary {
 }
 
 /** Drill totals per pair over the last `days` days, most practised first. */
-export function listDrillSummaries(days = 30, now = new Date(), database?: Db): DrillSummary[] {
+export function listDrillSummaries(
+  days = 30,
+  now = new Date(),
+  database?: Db,
+  workspaceId?: string,
+): DrillSummary[] {
   const db = database ?? getDb()
   const since = new Date(now.getTime() - days * 86_400_000).toISOString().slice(0, 10)
-  const rows = db.select().from(interferenceDrills).where(gte(interferenceDrills.day, since)).all()
+  const scope =
+    workspaceId === undefined
+      ? undefined
+      : and(
+          inArray(interferenceDrills.cardAId, cardsVisibleIn(db, workspaceId)),
+          inArray(interferenceDrills.cardBId, cardsVisibleIn(db, workspaceId)),
+        )
+  const rows = db
+    .select()
+    .from(interferenceDrills)
+    .where(and(gte(interferenceDrills.day, since), scope))
+    .all()
   const m = new Map<string, DrillSummary>()
   for (const r of rows) {
     const k = `${r.cardAId}:${r.cardBId}`

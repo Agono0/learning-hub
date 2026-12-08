@@ -339,7 +339,7 @@ export function isCopyShaped(text) {
 }
 
 /** String literals in a test file, with the line they start on. */
-e/**
+/**
  * Syntax errors in a source file, as `{ line, message }`.
  *
  * The scanner below is per line, so it cannot tell a closed string from one a bare apostrophe ended
@@ -356,7 +356,7 @@ export async function syntaxErrors(src, file = 'input.ts') {
   })
 }
 
-xport function literalsIn(src) {
+export function literalsIn(src) {
   const out = []
   const stripped = stripComments(src)
   stripped.split('\n').forEach((line, i) => {
@@ -668,6 +668,36 @@ export async function motionCopyFindings(catalogs = catalogStrings(), root = REP
   return findings
 }
 
+/**
+ * The reader for `packages/core/src/shells/unavailable.ts`'s `wordingCheck` (AMB-3605 rule 2, AMB-2).
+ * A shell that cannot do something is disabled with the shell named and never promised a date, so
+ * this runs over every catalog string rather than one key family: the first two it found were
+ * `settings.world.integration.*.hint`, and nothing about that key shape made them special.
+ *
+ * `planned` is left out here, and enforced only where the caller knows the copy is about a feature's
+ * availability. Sixty-four catalog lines say it about a block of time ("Planned now: 25 min", "past
+ * the planned end"), so a substring match over the catalog would accuse the schedule and bury the
+ * promise. The list is filtered rather than restated, so a phrase added to the module later is
+ * enforced here by default.
+ */
+export const PROMISE_WORDING_EXCLUDED = ['planned']
+
+export async function wordingCopyFindings(catalogs = catalogStrings(), root = REPO) {
+  const shells = await import(
+    pathToFileURL(join(root, 'packages/core/src/shells/unavailable.ts')).href
+  )
+  const phrases = shells.PROHIBITED_WORDING.filter(
+    (phrase) => !PROMISE_WORDING_EXCLUDED.includes(phrase),
+  )
+  const findings = []
+  for (const [text, key] of catalogs) {
+    const review = shells.wordingCheck(text, phrases)
+    if (!review.clean)
+      findings.push(`${key}: shell copy promises a feature's arrival: "${review.found.join('", "')}"`)
+  }
+  return findings
+}
+
 /** One line naming the commits a run compared, so a pass can be checked against them (#3944). */
 function describeRange({ base, baseSha, mergeBase, head, worktree }) {
   const short = (sha) => sha.slice(0, 12)
@@ -767,6 +797,8 @@ async function main(argv) {
   }
   const motion = await motionCopyFindings(catalogs)
   for (const line of motion) console.log(line)
+  const wording = await wordingCopyFindings(catalogs)
+  for (const line of wording) console.log(line)
   const stale = staleEntries(baseline, entries, REPO, rendered)
 
   const total = Object.keys(baseline).length
@@ -854,7 +886,7 @@ async function main(argv) {
     console.log(`copy-literals: dropped ${stale.length} stale baseline entries`)
     return 0
   }
-  if (findings.length > 0 || motion.length > 0) {
+  if (findings.length > 0 || motion.length > 0 || wording.length > 0) {
     if (findings.length > 0)
       console.log(
         `\n${findings.length} new copy literal(s). If the test asserts the app's sentence, import the string from the catalog. If it is a fixture label that happens to equal a catalog string ('Live', 'Revoked' used as a name), renaming the fixture is an accepted fix; importing an unrelated key just to satisfy this check is not.`,

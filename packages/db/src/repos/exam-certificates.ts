@@ -28,11 +28,12 @@ import {
   workspaces,
   type ExamCertificateRow,
 } from '../schema'
+import { installScopeMatches } from './install-scope'
 
 export interface ExamCertificateOptions {
   db?: LearningHubDB
   now?: Date
-  workspaceId?: string
+  workspaceId?: string | null
 }
 
 const nowIso = (opts: ExamCertificateOptions) => (opts.now ?? new Date()).toISOString()
@@ -65,7 +66,7 @@ function toCertificate(row: ExamCertificateRow): ExamCertificate {
 }
 
 /** The issuer's public name, or a neutral one when the workspace has no identity row (ARE-486 rule 2). */
-export function issuerNameFor(workspaceId: string, opts: ExamCertificateOptions = {}): string {
+export function issuerNameFor(workspaceId: string | null, opts: ExamCertificateOptions = {}): string {
   const row = dbOf(opts).select().from(workspaces).where(eq(workspaces.id, workspaceId)).get()
   return row?.name?.trim() || 'Learning HUB'
 }
@@ -84,7 +85,7 @@ export function listCertificatesForAttempt(
       opts.workspaceId
         ? and(
             eq(examCertificates.attemptId, attemptId),
-            eq(examCertificates.workspaceId, opts.workspaceId),
+            installScopeMatches(examCertificates.workspaceId, opts.workspaceId),
           )
         : eq(examCertificates.attemptId, attemptId),
     )
@@ -123,7 +124,7 @@ export type IssueCertificateResult =
 export function issueCertificateForAttempt(
   attemptId: number,
   input: {
-    workspaceId: string
+    workspaceId: string | null
     rule: CertificateRule
     requirePassed: boolean
     random: Uint8Array

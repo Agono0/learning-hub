@@ -27,6 +27,13 @@ export interface RejectionReason {
   index: number
   /** The validator's own words, joined and shortened. Never empty, never invented. */
   reason: string
+  /**
+   * The issue codes behind this refusal, when the validator supplied them. A reader's catalog words
+   * these; `reason` stays the English sentence for logs and for refusals that carry no code at all.
+   */
+  codes?: string[]
+  /** The field path of the first issue that named one, so a coded sentence can point at the field. */
+  path?: string
 }
 
 /** What the importer knows about one refused card before it is shaped for the response. */
@@ -35,6 +42,8 @@ export interface RejectedCardInput {
   index: number
   /** The validator's errors for this card; empty when the validator gave none. */
   errors: readonly string[]
+  /** The same errors keyed by code, when the caller has them; absent for refusals parsed elsewhere. */
+  issues?: readonly { code?: string; path?: string }[]
 }
 
 export interface RejectionReport {
@@ -66,10 +75,23 @@ export function collectRejections(
 ): RejectionReport {
   const capped = Math.max(0, Math.min(MAX_REJECTION_REASONS, Math.floor(limit)))
   return {
-    reasons: rejected.slice(0, capped).map((card) => ({
-      index: card.index,
-      reason: reasonText(card.errors),
-    })),
+    reasons: rejected.slice(0, capped).map((card) => {
+      const issues = card.issues ?? []
+      const codes = [
+        ...new Set(
+          issues
+            .map((issue) => issue.code)
+            .filter((code): code is string => typeof code === 'string' && code !== ''),
+        ),
+      ]
+      const path = issues.find((issue) => typeof issue.path === 'string' && issue.path !== '')?.path
+      return {
+        index: card.index,
+        reason: reasonText(card.errors),
+        ...(codes.length > 0 ? { codes } : {}),
+        ...(path ? { path } : {}),
+      }
+    }),
     truncated: rejected.length > capped,
     total: rejected.length,
   }

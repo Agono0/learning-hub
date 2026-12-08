@@ -10,6 +10,6 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "failure-what": {
-    "failure.what.reminders": "your reminders",
+    "failure.what.reminders": "failure.what.reminders",
   },
 })

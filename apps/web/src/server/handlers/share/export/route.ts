@@ -7,6 +7,7 @@ import { createShareEnvelope, encodeShareString } from '@learning-hub/core/share
 import { DECK_EXPORT_REFUSED, mayExportDeck } from '@learning-hub/core/decks/export-policy'
 import { db } from '@learning-hub/db/client'
 import { courseWorkspaceId, exportCurriculum } from '@learning-hub/db/repos/curriculum'
+import { installScopeValueMatches } from '@learning-hub/db/repos/install-scope'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
@@ -78,7 +79,7 @@ export const POST = withRoute(async (req: Request) => {
   // feature with its own decision. Install content (a null workspace) belongs to every workspace
   // on the install.
   const courseWorkspace = courseWorkspaceId(body.id)
-  if (courseWorkspace !== null && courseWorkspace !== sourcesWorkspace(principal))
+  if (courseWorkspace !== null && !installScopeValueMatches(sourcesWorkspace(principal), courseWorkspace))
     throw new ApiError(
       403,
       'That course is not in this workspace',

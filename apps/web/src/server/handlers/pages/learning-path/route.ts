@@ -18,7 +18,7 @@
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
-import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
+import { inCallerWorkspace } from '@/server/deck-scope'
 import { storedOutgoingLinks } from '@learning-hub/db/repos/page-graph'
 import {
   acceptLearningPath,
@@ -56,7 +56,7 @@ function skillMasteryByName(workspaceId: string): Map<string, number> {
     .select({ name: skills.name, pKnown: mastery.pKnown })
     .from(skills)
     .innerJoin(mastery, eq(mastery.skillId, skills.id))
-    .where(inCurriculumWorkspace(skills.workspaceId, workspaceId))
+    .where(inCallerWorkspace(skills.workspaceId, workspaceId))
     .all()
   const byName = new Map<string, number>()
   for (const row of rows) {

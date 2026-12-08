@@ -17,7 +17,7 @@
  *   node scripts/check-land-ready.mjs --base HEAD~1      # a different landing base
  *   node scripts/check-land-ready.mjs --root /tmp/other  # another checkout (a worktree at an old commit)
  *
- * Six sections, reported separately so a failure names its own artifact:
+ * Seven sections, reported separately so a failure names its own artifact:
  *   1. generated artifacts - every generator's own `--check`, one line each.
  *   2. registry symbols - in a file this landing touches, a top-level array of bare identifiers (a
  *      registry) must have every element bound: imported, declared, or an enum member. The 750
@@ -55,6 +55,19 @@
  *      was the merger reading it by eye. The identities are named in the message, because "the
  *      owner" is not obvious to a lane: author on the owner's address, committer the owner's or
  *      `GitHub <noreply@github.com>`, any display name.
+ *   7. types - the TypeScript files this landing touches, through their import closure. Sections 2
+ *      and 3 read a touched file as text and section 4's gates do not typecheck, so a landing could
+ *      change a prop's type and break its caller with nothing at the door noticing: #7482 passed
+ *      `input.type` (an `HTMLInputTypeAttribute`, which ends in `(string & {})`) to a prop typed as
+ *      five literals, and the only thing that could see it was a typecheck nothing runs.
+ *      `scripts/chunked-typecheck.mjs` resolves each seed's closure and runs tsc in chunks that fit
+ *      this box, and reports a chunk killed at the memory wall as did-not-fit rather than green - so
+ *      this section can refuse a run that did not check everything, which is the property no other
+ *      checker here has. It refuses on a chunk that did not fit, a chunk that exited non-zero with
+ *      no diagnostic, a seed the checker did not place, and an error whose file and code are not in
+ *      `scripts/typecheck-errors-baseline.json`. The baseline may shrink and may never grow: this
+ *      door does not write it, and an entry this run did not reproduce is left alone, because a
+ *      landing checks the closure of its own files and not the tree.
  *
  * Exit 0 when every section passes, 1 when any fails, 2 when it could not run (a base git cannot
  * resolve). 2 is the repo's could-not-run, and a landing must not read it as a pass.
@@ -582,19 +595,76 @@ function checkGenerators() {
       args: ['--ratchet', '--strict'],
     },
   ]
+  // What each generator would have caught, for the case where neither runner can load it. A skip
+  // that names the hole is a decision; a skip that names a binary is a shrug.
+  const CAUGHT_BY_GENERATOR = {
+    'surface catalogs': 'a lane catalog that does not parse',
+    'surface manifests': 'a manifest that disagrees with its catalog',
+    'schema ddl snapshot': 'a schema change with no regenerated snapshot',
+    'curriculum docs': 'curriculum docs that no longer match their source',
+    'undeclared routes': 'a route with no declared access',
+    'module callers': 'a module whose callers were not re-ratcheted',
+    'lane catalogs': 'a lane catalog that does not parse',
+    'enforcement wiring': 'an enforcement rule with no wiring',
+  }
   let ran = 0
   for (const generator of generators) {
     const script = join(root, generator.script)
     if (!existsSync(script)) continue
-    const command =
-      generator.via === 'tsx' ? join(root, 'node_modules', '.bin', 'tsx') : process.execPath
-    if (generator.via === 'tsx' && !existsSync(command)) {
-      failures.push(`${generator.label}: could not run - node_modules/.bin/tsx is missing`)
-      continue
-    }
     const argv = generator.args ?? ['--check']
-    const result = run(command, [script, ...argv])
+    const tsxBinary = join(root, 'node_modules', '.bin', 'tsx')
+    // Four rungs, because the landing box has no bun, no tsx, no typescript and no node_modules/.bin,
+    // and 304 of 328 landings today went through the API rather than through a door that could not
+    // run (#8402). Node 22 strips types itself, and the repo's own resolver hook loads the
+    // extensionless imports the catalogs use, so tsx was never required for five of the six.
+    //
+    // Which rung ran is printed, not just the outcome: "ran under strip-types" is the difference
+    // between working on the landing box and working on a box with a toolchain.
+    const HOOK = join(root, 'scripts', 'lib', 'ts-extensionless.mjs')
+    // The workspace-package hook is the second half: a generator that imports `@learning-hub/core` dies on
+    // the package itself, which no relative-import retry answers.
+    const PACKAGES = join(root, 'scripts', 'lib', 'workspace-packages.mjs')
+    // Loud when the sibling resolver hook is there and this one is not: see the note in the gate loop.
+    if (existsSync(HOOK) && !existsSync(PACKAGES))
+      throw new Error(`the workspace-package hook is missing: ${PACKAGES}`)
+    const packages = existsSync(PACKAGES) ? ['--import', PACKAGES] : []
+    const rungs = [
+      { name: 'strip-types', command: process.execPath, args: ['--experimental-strip-types', '--import', HOOK, ...packages] },
+      { name: 'transform-types', command: process.execPath, args: ['--experimental-transform-types', '--import', HOOK, ...packages] },
+    ]
+    if (existsSync(tsxBinary)) rungs.push({ name: 'tsx', command: tsxBinary, args: [] })
+    let result = null
+    let ranUnder = null
+    let first = null
+    for (const rung of rungs) {
+      const attempt = run(rung.command, [...rung.args, script, ...argv])
+      if (result === null) first = attempt
+      result = attempt
+      ranUnder = rung.name
+      if (attempt.status === 0) break
+      const output = `${attempt.stdout ?? ''}${attempt.stderr ?? ''}`
+      // Only a syntax limit of strip-only mode promotes the run to the next rung: that is what
+      // `--experimental-transform-types` answers. Everything else that is not a load failure is a
+      // generator that ran, and retrying it would report the same verdict twice.
+      const stripOnlyLimit = /ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX/.test(output)
+      const loadFailure =
+        attempt.status === 2 ||
+        Boolean(attempt.signal) ||
+        /^(?:ERR_[A-Z_]+|Cannot find (?:module|package)|SyntaxError|TypeError|ReferenceError)\b|^node:internal|^\s+at\s/m.test(
+          output,
+        )
+      if (!stripOnlyLimit && !loadFailure) break
+      // tsx is the last rung and only helps a load failure; a syntax limit it cannot fix either.
+      if (rung.name === 'tsx') break
+    }
+    // The transform-types rung exists for a parameter property, not for a generator that needs a
+    // database: when it fails for any other reason the door says could-not-run and quotes the line,
+    // rather than letting the loader take the blame for the generator's own state.
     ran += 1
+    // Not prefixed with the generator's own label: the lines that carry that prefix are the verdicts,
+    // and a note that shares it becomes the line a reader (and the tests) picks up as the verdict.
+    if (ranUnder && ranUnder !== 'strip-types')
+      console.log(`generators: ${generator.label} ran under ${ranUnder} - strip-types could not load ${generator.script}`)
     if (result.status === 0) continue
     // Two things can exit non-zero here and they are not the same message. Exit 2 is the repo's
     // could-not-run contract (`gen-surface-manifests` takes it, #6507): nothing was compared, so the
@@ -639,7 +709,7 @@ function checkGenerators() {
         lines[0] ??
         `--check ${how}`
       failures.push(
-        `${generator.label}: could not run: ${first} (${generator.script} ${argv.join(' ')}, ${how}) - this is not a verdict on the tree`,
+        `${generator.label}: could not run: ${first} (${generator.script} ${argv.join(' ')}, ${how}) - this is not a verdict on the tree, so ${CAUGHT_BY_GENERATOR[generator.label] ?? 'the artifact it writes goes unchecked'}`,
       )
       continue
     }
@@ -648,7 +718,13 @@ function checkGenerators() {
     )
   }
   lines.push(
-    `generated artifacts: ${failures.length > before ? 'FAIL' : 'ok'} (${ran} generator(s) checked)`,
+    // A skip and a pass must not share a sentence. A landing where six of the generators never ran
+    // printed `ok (0 generator(s) checked)` and read as a measurement of every artefact (#8402).
+    `generated artifacts: ${
+      failures.length > before ? 'FAIL' : generators.length > ran ? 'INCOMPLETE' : 'ok'
+    } (${ran} of ${generators.length} generator(s) ran${
+      generators.length > ran ? `, ${generators.length - ran} could not run` : ''
+    })`,
   )
 }
 
@@ -735,28 +811,92 @@ function checkTemplateGates() {
       failures.push(`${gate.label}: could not run - ${gate.script} is missing`)
       continue
     }
-    if (gate.runner === 'tsx' && !existsSync(tsx)) {
+    if (gate.runner === 'tsx' && !existsSync(tsx) && !existsSync(join(root, 'scripts', 'lib', 'ts-extensionless.mjs'))) {
       couldNotRun.push(
-        `${gate.label}: could not run - node_modules/.bin/tsx is missing (${gate.script})`,
+        `${gate.label}: could not run - node_modules/.bin/tsx is missing and so is the resolver hook (${gate.script})`,
       )
       continue
     }
-    const result = run(
-      gate.runner === 'tsx' ? tsx : process.execPath,
-      [script, ...(gate.args ?? [])],
+    // Four rungs, the same ones the generator loop above runs (#8451). The landing box has no tsx and
+    // no node_modules/.bin, and these gates were skipped for want of a loader: they import the lane
+    // modules themselves, and the repo's hook retries an extensionless import with `.ts`, which is the
+    // whole of what was missing. Same promotion rule as the generators - only a strip-only syntax
+    // limit or a load failure promotes, so a gate that ran and found something is never retried and a
+    // finding cannot become a skip. A gate that genuinely cannot run still says so by name.
+    const HOOK = join(root, 'scripts', 'lib', 'ts-extensionless.mjs')
+    // The workspace-package hook is the second half: a gate that imports `@learning-hub/core` used to die
+    // on the package, not on an extensionless import, and no relative-import retry answers that.
+    const PACKAGES = join(root, 'scripts', 'lib', 'workspace-packages.mjs')
+    // A hook that belongs in this tree and is not there fails loudly, and the test is its sibling: a tree
+    // that carries `ts-extensionless.mjs` is this repo, so a missing `workspace-packages.mjs` beside it is
+    // a defect. #8531 is why - an existsSync guard made the absence indistinguishable from success, so
+    // every gate behaved as before the fix while the commit message said the hook worked. A planted tree
+    // with neither file is not this repo, and stays quiet.
+    const hooks = existsSync(HOOK) ? ['--import', HOOK] : []
+    if (hooks.length && !existsSync(PACKAGES))
+      throw new Error(`the workspace-package hook is missing: ${PACKAGES}`)
+    const preload = [...hooks, ...(existsSync(PACKAGES) ? ['--import', PACKAGES] : [])]
+    const rungs = [
       {
-        env: { ...process.env, NODE_OPTIONS: GATE_NODE_OPTIONS },
+        name: 'strip-types',
+        command: process.execPath,
+        args: ['--experimental-strip-types', ...preload],
       },
-    )
+      {
+        name: 'transform-types',
+        command: process.execPath,
+        args: ['--experimental-transform-types', ...preload],
+      },
+    ]
+    if (existsSync(tsx)) rungs.push({ name: 'tsx', command: tsx, args: [] })
+    let result = null
+    let ranUnder = null
+    for (const rung of rungs) {
+      result = run(rung.command, [...rung.args, script, ...(gate.args ?? [])], {
+        env: { ...process.env, NODE_OPTIONS: GATE_NODE_OPTIONS },
+      })
+      ranUnder = rung.name
+      if (result.status === 0) break
+      const said = `${result.stdout ?? ''}${result.stderr ?? ''}`
+      const stripOnlyLimit = /ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX/.test(said)
+      const loadFailure =
+        result.status === 2 ||
+        Boolean(result.signal) ||
+        /^(?:ERR_[A-Z_]+|Cannot find (?:module|package)|SyntaxError|TypeError|ReferenceError)\b|^node:internal|^\s+at\s/m.test(
+          said,
+        )
+      if (!stripOnlyLimit && !loadFailure) break
+      if (rung.name === 'tsx') break
+    }
     ran += 1
+    // Which rung ran is printed when it was not the first, because "ran under transform-types" is the
+    // difference between working on a landing box and working on a box with a toolchain.
+    if (ranUnder && ranUnder !== 'strip-types')
+      lines.push(
+        `template gates: ${gate.label} ran under ${ranUnder} - strip-types could not load ${gate.script}`,
+      )
     if (result.status === 0) continue
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
     const first = output
       .split('\n')
       .map((line) => line.trim())
       .find(Boolean)
-    if (result.status === 2) {
-      couldNotRun.push(`${gate.label}: ${first || 'exited 2'} (${gate.script})`)
+    // A stack is an import-time death: the gate's own code never ran, so it cannot have found anything,
+    // and reading it as a finding puts a dead gate in the "found something" column. It is also the
+    // shape a gate takes when it imports a workspace package the landing box has no node_modules for,
+    // which no loader answers - so it stays a could-not-run and names the package.
+    const stack =
+      Boolean(result.signal) ||
+      /^(?:ERR_[A-Z_]+|Cannot find (?:module|package)|SyntaxError|TypeError|ReferenceError)\b|^node:internal|^\s+at\s/m.test(
+        output,
+      )
+    if (result.status === 2 || stack) {
+      const named =
+        output
+          .split('\n')
+          .map((line) => line.trim())
+          .find((line) => /^(?:Error \[|Cannot find (?:module|package))/.test(line)) ?? first
+      couldNotRun.push(`${gate.label}: could not run - ${named || 'exited 2'} (${gate.script})`)
       continue
     }
     // A red the gate names in a file this landing does not touch belongs to the base. A landing is
@@ -1035,6 +1175,126 @@ if (args.includes('--deletions-only')) {
   process.exit(failures.length ? 1 : 0)
 }
 
+/**
+ * 7. Types, over the closure of the files this landing touches.
+ *
+ * The baseline is `scripts/typecheck-errors-baseline.json`, the same file `typecheck-bounded.mjs`
+ * ratchets against, so an error recorded by a bounded run is quiet here and an error it has never
+ * seen refuses the landing. Nothing in this section writes: a baseline that a landing can append to
+ * is a baseline that certifies whatever the landing did.
+ */
+const TYPES_TIMEOUT_MS = 15 * 60 * 1000
+
+function checkTypes(touched) {
+  const seeds = touched.filter((file) => /\.(ts|tsx|mts|cts)$/.test(file) && !/\.d\.ts$/.test(file))
+  if (!seeds.length) {
+    lines.push('types: no TypeScript file in this landing, so there is no closure to check')
+    return
+  }
+  const checker = join(root, 'scripts/chunked-typecheck.mjs')
+  if (!existsSync(checker)) {
+    couldNotRun.push(
+      'types: scripts/chunked-typecheck.mjs is missing, so the TypeScript files this landing touches were not checked (a changed prop type or a narrowed union that no caller can satisfy)',
+    )
+    return
+  }
+  const result = spawnSync(process.execPath, [checker, '--json', '--no-list', ...seeds], {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+    timeout: TYPES_TIMEOUT_MS,
+  })
+  const raw = result.stdout ?? ''
+  const start = raw.indexOf('{')
+  let report = null
+  if (start >= 0) {
+    try {
+      report = JSON.parse(raw.slice(start))
+    } catch {
+      report = null
+    }
+  }
+  if (!report || !Array.isArray(report.errors) || !Array.isArray(report.didNotFit)) {
+    // A checker that could not start is the bare box, not a red landing: named, and named as not
+    // having checked anything, which is what the skip line carries onto the pull request.
+    const why = result.error?.code === 'ETIMEDOUT'
+      ? `did not finish within ${TYPES_TIMEOUT_MS / 60000} minutes`
+      : `printed no report (exit ${result.status ?? result.signal})`
+    couldNotRun.push(
+      `types: the checker ${why}, so the TypeScript files this landing touches were not checked`,
+    )
+    return
+  }
+  const rel = (file) => (file.startsWith(`${root}/`) ? file.slice(root.length + 1) : file)
+  const baselinePath = join(root, 'scripts/typecheck-errors-baseline.json')
+  let baseline = null
+  try {
+    baseline = JSON.parse(readFileSync(baselinePath, 'utf8'))
+  } catch {
+    baseline = null
+  }
+  if (!baseline || !Array.isArray(baseline.errors)) {
+    couldNotRun.push(
+      `types: ${rel(baselinePath)} is missing or unreadable, so a type error this landing adds could not be told from the recorded ones`,
+    )
+    return
+  }
+  const known = new Set(baseline.errors)
+  const byPair = new Map()
+  for (const diagnostic of report.errors) {
+    const pair = `${rel(diagnostic.file)}\t${diagnostic.code}`
+    if (!byPair.has(pair)) byPair.set(pair, [])
+    byPair.get(pair).push(diagnostic)
+  }
+  const outside = new Map()
+  for (const diagnostic of report.outOfClosure ?? []) {
+    const pair = `${rel(diagnostic.file)}\t${diagnostic.code}`
+    if (!outside.has(pair)) outside.set(pair, [])
+    outside.get(pair).push(diagnostic)
+  }
+  const checked = new Set(report.checkedFiles ?? [])
+  const unplaced = seeds.filter((file) => !checked.has(join(root, file)))
+  const peak = Math.max(0, ...(report.chunks ?? []).map((chunk) => chunk.peakMb ?? 0))
+
+  if (report.didNotFit.length) {
+    failures.push(
+      `types: ${report.didNotFit.length} chunk(s) did not fit this box and were NOT checked: ` +
+        report.didNotFit
+          .map((chunk) => `${chunk.label}(exit ${chunk.exit}, peak ${chunk.peakMb}MB, ${chunk.files} files)`)
+          .join(', ') +
+        ' - a chunk killed at the wall is not a pass; land from a box with more memory or lower --max-files',
+    )
+  }
+  for (const note of report.notes ?? []) {
+    failures.push(`types: a chunk exited without a diagnostic and nothing was read from it - ${note}`)
+  }
+  if (unplaced.length) {
+    failures.push(
+      `types: ${unplaced.length} touched file(s) the checker did not place in any program, so they were NOT checked: ${unplaced.join(', ')}`,
+    )
+  }
+  for (const pair of [...byPair.keys()].filter((pair) => !known.has(pair)).sort()) {
+    const [file, code] = pair.split('\t')
+    const list = byPair.get(pair)
+    const first = list[0]
+    failures.push(
+      `types: ${file}:${first.line}:${first.col} ${code} ${first.message}` +
+        (list.length > 1 ? ` (and ${list.length - 1} more of ${code} in that file)` : ''),
+    )
+  }
+  for (const pair of [...outside.keys()].filter((pair) => !known.has(pair)).sort()) {
+    const [file, code] = pair.split('\t')
+    const first = outside.get(pair)[0]
+    failures.push(
+      `types: ${file}:${first.line}:${first.col} ${code} ${first.message} (reported outside the resolved closure, which is not a program this landing checked)`,
+    )
+  }
+  const fresh = [...byPair.keys()].filter((pair) => !known.has(pair)).length
+  lines.push(
+    `types: ${seeds.length} seed(s), ${(report.chunks ?? []).length} chunk(s), ${checked.size} file(s) checked, peak ${peak}MB, ${report.errors.length} error(s), ${fresh} not in the baseline`,
+  )
+}
+
 // A diagnostic mode for the touched list alone: no generator, no lint, no toolchain. It is what
 // shows that a branch behind main is judged on its own commits rather than on main's.
 if (args.includes('--touched-only')) {
@@ -1060,6 +1320,20 @@ if (args.includes('--template-only')) {
   console.log(
     `land-ready: template-only pass took ${((Date.now() - startedAt) / 1000).toFixed(1)}s`,
   )
+  reportTiming()
+  process.exit(failures.length ? 1 : couldNotRun.length ? 2 : 0)
+}
+
+// A diagnostic mode for the types section alone: the closure of what this landing touches, and
+// nothing else. It is what measures what the typecheck costs a landing, which is the number that
+// decides whether it can stay in the landing path at all.
+if (args.includes('--types-only')) {
+  const startedAt = Date.now()
+  checkTypes(touchedFiles())
+  for (const line of lines) console.log(`land-ready: ${line}`)
+  for (const failure of failures) console.error(`land-ready: FAIL ${failure}`)
+  for (const blocked of couldNotRun) console.error(`land-ready: COULD-NOT-RUN ${blocked}`)
+  console.log(`land-ready: types-only pass took ${((Date.now() - startedAt) / 1000).toFixed(1)}s`)
   reportTiming()
   process.exit(failures.length ? 1 : couldNotRun.length ? 2 : 0)
 }
@@ -1160,6 +1434,9 @@ mark('commit identity', sectionStart)
 sectionStart = Date.now()
 await checkTouchedFiles()
 mark('touched files', sectionStart)
+sectionStart = Date.now()
+checkTypes(touchedFiles())
+mark('types', sectionStart)
 if (withToolchain) {
   sectionStart = Date.now()
   checkLint(touchedFiles())

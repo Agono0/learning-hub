@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import {
   assertBaseIsCurrent,
   assertCommitIsOwner,
+  assertLandingCarriesThePullRequest,
   assertOnlyClaimedFiles,
   assertMainUnmoved,
   assertNoTrailer,
@@ -894,6 +895,87 @@ test('a merge result that touches a file the branch never did is refused, by nam
           commit: 'bad-merge',
         }),
       /the landing changes 1 file\(s\) the pull request does not: auth\.ts/,
+    )
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('a file the landing regenerated itself is accepted, and still refused without it', () => {
+  const { dir, run, commit } = tempRepo()
+  try {
+    writeFileSync(join(dir, 'panel.ts'), 'one\n')
+    writeFileSync(join(dir, 'gate-map.json'), '{}\n')
+    commit('base')
+    run(['checkout', '-q', '-b', 'feature'])
+    writeFileSync(join(dir, 'panel.ts'), 'one\ntwo\n')
+    commit('the branch changes the panel')
+    // The landing's own regeneration writes a file the branch never touched: the shape that cost a
+    // landing attempt on #8373, #8364 and #8380 before the door accepted its own output.
+    run(['checkout', '-q', '-b', 'landing', 'main'])
+    writeFileSync(join(dir, 'panel.ts'), 'one\ntwo\n')
+    writeFileSync(join(dir, 'gate-map.json'), '{"rows":1}\n')
+    commit('a landing that regenerated the gate map')
+
+    const claim = assertOnlyClaimedFiles({
+      repo: dir,
+      mainSha: 'main',
+      headSha: 'feature',
+      commit: 'landing',
+      generated: ['gate-map.json'],
+    })
+    assert.deepEqual(claim.excused, ['gate-map.json'])
+    assert.equal(claim.unclaimed.length, 0)
+    // The pull request's own file is in the diff, so the landing carries its change and the door's
+    // regeneration is the addition to it rather than the whole of it.
+    assert.deepEqual(claim.claimedLanded, ['panel.ts'])
+    assertLandingCarriesThePullRequest({ claim, number: 12 })
+
+    // Without the regeneration's own report the same tree is still refused by name: the excuse is
+    // the list the door wrote, not a property of the file.
+    assert.throws(
+      () =>
+        assertOnlyClaimedFiles({
+          repo: dir,
+          mainSha: 'main',
+          headSha: 'feature',
+          commit: 'landing',
+        }),
+      /the landing changes 1 file\(s\) the pull request does not: gate-map\.json/,
+    )
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('a landing whose whole diff is its own regeneration is refused, by name', () => {
+  const { dir, run, commit } = tempRepo()
+  try {
+    writeFileSync(join(dir, 'panel.ts'), 'one\n')
+    writeFileSync(join(dir, 'gate-map.json'), '{}\n')
+    commit('base')
+    run(['checkout', '-q', '-b', 'feature'])
+    writeFileSync(join(dir, 'panel.ts'), 'one\ntwo\n')
+    commit('the branch changes the panel')
+    // The merge kept none of the branch's change and the door's own regeneration is the only file in
+    // the landing's diff. That tree passes the no-diff guard, so nothing else would have noticed a
+    // landing that carries none of the pull request (#8402's landing, 2026-12-08).
+    run(['checkout', '-q', '-b', 'landing', 'main'])
+    writeFileSync(join(dir, 'gate-map.json'), '{"rows":1}\n')
+    commit('a landing that regenerated the gate map and nothing else')
+
+    const claim = assertOnlyClaimedFiles({
+      repo: dir,
+      mainSha: 'main',
+      headSha: 'feature',
+      commit: 'landing',
+      generated: ['gate-map.json'],
+    })
+    assert.deepEqual(claim.claimedLanded, [])
+    assert.deepEqual(claim.excused, ['gate-map.json'])
+    assert.throws(
+      () => assertLandingCarriesThePullRequest({ claim, number: 12 }),
+      /refusing to land #12: the landing's whole diff is the door's own regeneration \(gate-map\.json\) and none of it is a file the pull request changes/,
     )
   } finally {
     rmSync(dir, { recursive: true, force: true })

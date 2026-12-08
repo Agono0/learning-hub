@@ -32,6 +32,8 @@ registerLaneCatalogs({
     "rfg.probe.show": "Reverse probe",
     "rfg.rescue.empty.body": "No card looks crowded out by its siblings.",
     "rfg.rescue.empty.title": "Nothing to rescue",
+    "rfg.rescue.moved": "Moved {count} cards. {kept} were already due sooner.",
+    "rfg.rescue.schedule": "Rescue these cards",
     "rfg.rescue.title": "Rescue queue",
     "rfg.restore": "Restore",
     "rfg.save": "Save this audit",

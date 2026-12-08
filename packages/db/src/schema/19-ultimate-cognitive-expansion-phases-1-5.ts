@@ -308,8 +308,14 @@ export const taskItems = table(
     priority: text('priority').notNull().default('none'), // 'none' | 'low' | 'medium' | 'high'
     estimateMs: integer('estimate_ms'),
     /**
-     * The workspace that owns this task (#7805). Null is a task written before the column existed, or
-     * one with no project to inherit it from: the install's own, which no member's read matches.
+     * The workspace that owns this task (#7805). **Null on every row, and nothing reads it.** The only
+     * writer of `task_items` is `repos/tasks.ts` and it does not set this column, so there is nothing
+     * here to filter on yet: a read that filters on it returns no tasks at all (#8330).
+     *
+     * The order is the one #8327 spells out - writer, then backfill, then filter - and a filter added
+     * before the first two is how a person's own tasks disappear. When a writer lands, null keeps
+     * meaning the install's own row, and the read half of the scope is `inReadScope`
+     * (`repos/content-scope.ts`), which admits null alongside the caller's workspace.
      */
     workspaceId: text('workspace_id'),
     /** The import batch that made this task (19.8); null on every task not made by an import. */

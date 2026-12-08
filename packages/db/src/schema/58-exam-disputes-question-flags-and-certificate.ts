@@ -30,7 +30,9 @@ export const examQuestionFlags = table(
     attemptId: integer('attempt_id')
       .notNull()
       .references(() => examAttempts.id, { onDelete: 'cascade' }),
-    workspaceId: text('workspace_id').notNull().default('local'),
+    // Nullable since 816/817: the install's own rows answer null (#8304). A fresh database is
+    // built from this file, so the constraint and the default have to be absent here too.
+    workspaceId: text('workspace_id'),
     /** The question's id inside the paper (ARE-166 rule 2). */
     cardId: integer('card_id').notNull(),
     /** unclear, suspected_key or check_later. */
@@ -59,7 +61,9 @@ export const examDisputes = table(
     attemptId: integer('attempt_id')
       .notNull()
       .references(() => examAttempts.id, { onDelete: 'cascade' }),
-    workspaceId: text('workspace_id').notNull().default('local'),
+    // Nullable since 816/817: the install's own rows answer null (#8304). A fresh database is
+    // built from this file, so the constraint and the default have to be absent here too.
+    workspaceId: text('workspace_id'),
     cardId: integer('card_id').notNull(),
     /** The question's stable id, so a dispute survives a re-edit of the paper. */
     stableId: text('stable_id'),
@@ -126,7 +130,9 @@ export const examCertificates = table(
       .notNull()
       .references(() => examAttempts.id, { onDelete: 'cascade' }),
     /** The workspace that issued it. Never part of a public answer. */
-    workspaceId: text('workspace_id').notNull().default('local'),
+    // Nullable since 816/817: the install's own rows answer null (#8304). A fresh database is
+    // built from this file, so the constraint and the default have to be absent here too.
+    workspaceId: text('workspace_id'),
     /** The random verification code, normalised (ARE-486 rule 1). */
     code: text('code').notNull(),
     examNameEn: text('exam_name_en').notNull(),

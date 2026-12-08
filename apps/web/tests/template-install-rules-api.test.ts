@@ -140,6 +140,25 @@ describe('/api/templates/installs install rules (VTB-435, VTB-440)', () => {
     expect(res.status).toBe(200)
   })
 
+  it('refuses a copy id that already belongs to another template, and leaves that copy alone', async () => {
+    const before = await (await call('GET', '/api/templates/installs')).json()
+    expect(before.installs.find((r: { id: string }) => r.id === 'copy-one').install.templateId).toBe(
+      't-one',
+    )
+    const res = await call('POST', '/api/templates/installs', {
+      id: 'copy-one',
+      install: install('t-other'),
+    })
+    expect(res.status).toBe(409)
+    const body = await res.json()
+    expect(body.code).toBe('id-taken')
+    expect(body.detail).toEqual({ existingTemplateId: 't-one' })
+    const after = await (await call('GET', '/api/templates/installs')).json()
+    expect(after.installs.find((r: { id: string }) => r.id === 'copy-one').install.templateId).toBe(
+      't-one',
+    )
+  })
+
   it('saves a device copy sent without a recipient as before', async () => {
     const res = await call('POST', '/api/templates/installs', {
       id: 'copy-device',

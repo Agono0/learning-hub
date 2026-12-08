@@ -41,6 +41,19 @@ describe('ImportRejections', () => {
     expect(html).toContain(copy('l6.importRejections.more', { n: 24 }))
   })
 
+  it('words a coded refusal from the labels the caller supplies', () => {
+    const html = view({
+      rejections: [{ index: 1, reason: 'front: Required', codes: ['too_small'], path: 'front' }],
+      title: 'Why cards were not imported',
+      moreLabel: 'm',
+      reasonFieldLabel: (field) => `field ${field} is wrong`,
+      reasonWholeLabel: 'wrong shape',
+    })
+    // The reader gets the caller's wording, not the validator's English sentence.
+    expect(html).toContain('field front is wrong')
+    expect(html).not.toContain('front: Required')
+  })
+
   it('renders nothing when no card was refused', () => {
     expect(view({ rejections: [], title: 't', moreLabel: 'm' })).toBe('')
   })

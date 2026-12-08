@@ -13,5 +13,6 @@ registerLaneCatalogs({
     "failure.what.courseList": "your courses",
     "failure.what.exam": "your exam",
     "failure.what.progress": "your progress",
+    "failure.what.readingSource": "your reading source",
   },
 })

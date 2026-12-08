@@ -35,6 +35,7 @@ function stored(row: Row): StoredMove {
     subject: row.subject ?? null,
     breakIntervalMin: row.breakIntervalMin,
     breakLengthMin: row.breakLengthMin ?? null,
+    plannedMinutes: row.plannedMinutes ?? null,
     publishedAtMs: row.publishedAtMs,
   }
 }

@@ -5,10 +5,10 @@
  *
  * A move is not a copy: the device that held the session stops, and the next time its owner looks
  * at it, it says only that the session moved to another device - no reason, no second timer, and
- * nothing about the other person. The flag is written by `recordMove`, which is the function a
- * transport calls on the device that lost the session. Nothing here decides that a move happened and
- * nothing here carries a session between two devices: the transport that would is not in the tree
- * yet, which is F22's prerequisite.
+ * nothing about the other person. The flag is written by `recordMove`, which the running bar calls
+ * on the device that lost the session, once the move route has accepted the frame. Nothing here
+ * decides that a move happened and nothing here carries a session between two devices: the
+ * transport is F22's, `POST /api/focus/moves` and its claim route.
  *
  * The line is read once and removed once, so a tab that was moved says it exactly once however
  * often the page renders.

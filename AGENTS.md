@@ -10,6 +10,14 @@ applies equally to humans.
 > `android:build`, `web:tauri`, `worker:deploy`): builds have no local gate.
 > **CI has been paused on this repo since 2026-12-03**, so the local gate is the
 > gate until it comes back; when CI is re-enabled, CI green is the gate again.
+>
+> **Where local runs are not allowed, every instruction to run something in this file reads as
+> conditional.** The owner's standing order can close the box: no gate, generator, typecheck, test,
+> scanner, door, build or script. Then reading, editing, git and the GitHub API are the whole of the
+> work, and the pull request body says which checks could not be run and what was checked instead -
+> "verified by reading, nothing run" is a complete body (rules 15 and 17). The command in any rule
+> below is the proof where the toolchain may be run and local runs are allowed, and this paragraph is
+> the other half of every one of them.
 
 This file tells you what this project is, the rules that
 keep it from breaking, and the exact recipes for common changes. When this file
@@ -85,7 +93,7 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
 11. **Untrusted content never renders as HTML.** Use `<Markdown>` from `@/ui` (no raw HTML).
 12. **Never commit secrets or build output** — keystores, `.env`, `target/`, `.next*/` (see `.gitignore`).
 13. **Don't weaken tests to make them pass.** Fix the code, or explain in the PR why the test was wrong.
-14. **Autonomous push & zero breakage.** Always push changes autonomously without waiting for routine confirmation. Strictly verify before pushing with the LOCAL gate (rule 17): `npm run typecheck`, `npm run lint`, `npm run format:check` (advisory today - see rule 17), plus the tests for what you changed while CI is paused. When CI is re-enabled the tests go back to CI and the local gate is typecheck, lint and format again.
+14. **Autonomous push & zero breakage.** Always push changes autonomously without waiting for routine confirmation. Strictly verify before pushing with the LOCAL gate (rule 17): `npm run typecheck`, `npm run lint`, `npm run format:check` (advisory today - see rule 17), plus the tests for what you changed while CI is paused. **Where local runs are not allowed (the owner rule at the top of this file), the gate is what you read and the PR body says which of those four could not be run and what was checked instead** - the push is not held for a command the box may not run. When CI is re-enabled the tests go back to CI and the local gate is typecheck, lint and format again.
 15. **A green gate before merge.** While CI is paused (since 2026-12-03), merge only on a green local gate. A PR body states what was run and what was not, plainly: "verified by reading, nothing run, counts come from the door at landing" is a correct and complete body. Pass counts in a landing record come from the door at landing — the door's output is the record, and the author's claim is not. A check that could not complete is reported as killed with the reason it died — killed is neither a pass nor a failure, so say which. When CI is re-enabled this rule returns to CI green before merge: wait for every GitHub Actions check on the head commit to finish and verify that it succeeded, and never merge while CI is running, failing or cancelled. While CI is paused a PR's head commit has zero check-runs - `GET /repos/<owner>/<repo>/commits/<sha>/check-runs` returns `total_count: 0` - which is the paused state and not a pass, so a lane that says it is waiting on checks is waiting on nothing.
 16. **Continuous pipelined productivity.** While a check runs — CI while it is enabled, or a long local suite while it is paused — do not wait idly. Immediately advance to the next priority task, feature, or verification on the project in parallel.
 17. **The local gate while CI is paused (applies to every agent).**
@@ -109,14 +117,19 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
     run in CI again.
 18. **Pull before push.** Other agents work on this repo concurrently. Before
     every push: `git fetch` origin, rebase/merge your branch onto
-    `origin/main`, resolve any conflicts locally, and re-run the LOCAL
-    verification gate (rule 17: typecheck + lint + format:check) — then push.
+    `origin/main`, and resolve any conflicts locally. Where local runs are
+    allowed, re-run the LOCAL verification gate (rule 17: typecheck + lint +
+    format:check) first; where they are not, the fetch-and-rebase is still
+    required and the PR body says the gate was not run. Then push.
     Never force-push shared branches.
     **Before opening or updating a PR, run `node scripts/check-branch-base.mjs`.**
     It prints how far the branch is ahead of and behind `origin/main`, and
     refuses a branch that is behind at all or ahead by more than the commits
     meant for it. A worktree at an old base is clean, so `git status` says ready
-    while the diff a reviewer sees is not the change that was written.
+    while the diff a reviewer sees is not the change that was written. Where a
+    local script may not run, ask the same question with git - `git rev-list
+    --left-right --count origin/main...HEAD` - and put the two numbers in the PR
+    body.
 19. **Delete merged branches locally.** After any branch is successfully
     merged on GitHub, delete the branch locally (`git branch -d <branch>` or
     `git branch -D <branch>`) to save space and keep the repository clean.
@@ -240,6 +253,43 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
     80 landings in the first window were like that, naming 5 different commit identities between
     them, so this is not one person's habit.
 
+27. **A ship script stages explicit paths, never `git add -A`.** A dirty worktree plus a sweep is a commit
+    nobody described: the script stages work that is deliberately being held back, reports success, and the
+    reviewer reads a diff wider than the change the pull request names. So the script names its files, and
+    before it commits it asserts that `git status --porcelain` equals exactly that list. Three lanes hit this
+    on 2026-12-08; one landed five held-back edits inside a migration pull request, which put a writer
+    answering `null` against a `NOT NULL` column on `main` until it was reverted two minutes later.
+
+28. **A table rebuild turns foreign keys off before `BEGIN`, and verifies they came back.** SQLite runs
+    an implicit `DELETE FROM` before a `DROP TABLE` when foreign keys are on, so a rebuild of a parent
+    cascades into its children - and it raises nothing. Measured on a scratch database with `sources`
+    and the six tables that reference it, rows in every one, `PRAGMA foreign_keys = ON` and
+    `defer_foreign_keys` inside the transaction:
+
+    ```
+    BEFORE (fk on, pragma inside): no error; counts
+      {'sources': 3, 'highlights': 0, 'reading_books': 0, 'reading_book_chapters': 0,
+       'reading_book_pages': 0, 'reading_positions': 0, 'sq3r_sessions': 0}
+    ```
+
+    Every child row gone, exit status zero. `PRAGMA foreign_keys` is ignored inside a transaction, so
+    it goes off **before** the transaction and back on in a `finally` - a migration that throws must
+    not leave the connection running without FK checks for its lifetime - and the restore is verified
+    rather than assumed. `Migration.foreignKeysOff` and `packages/db/src/migrations/rebuild-nullable.ts`
+    are the shapes; `client.ts` does the same around its own rebuild. **The one case where the default
+    is wrong:** a rebuild that relies on cascade behaviour to clean up rows does nothing with the pragma
+    off, so such a step must not declare `foreignKeysOff` and has to clean up explicitly.
+
+29. **A baseline may shrink at land time, never grow.** `scripts/lib/regenerate-generated.mjs` regenerates
+    the class A artefacts before a landing commits, and a baseline is not an artefact. An artefact is a
+    function of the tree, so rewriting it loses nothing. A baseline is a record of accepted debt, so
+    rewriting it at land time erases a decision nobody made and calls it maintenance: the route baseline
+    would have been rewritten with 1029 undeclared routes that way, and the landing would have reported
+    it as upkeep (#8438). Shrinking is progress and the generator's own `--check` proves it; growth
+    refuses the landing with the field, the counts and the entries that would be added, and leaves the
+    decision to whoever reads it. **A baseline added to `scripts/generated-paths.json` must be registered
+    in `BASELINES` in that module**, or the pass will treat it as an artefact and rewrite it.
+
 ### A grep hit is a mention, not a fact
 
 **Open the file and find the line that acts.** A string appearing where the answer was is not the
@@ -285,6 +335,8 @@ is absent.
 | 24   | Merge payload is a file, validated  | `test -s` and `jq -e` on the payload file before every `PUT /pulls/<n>/merge`; a squash merge's commit subject ends `(#<n>)`, a merge commit's starts `Merge pull request`. Two merge commits in one day (`5b644f572`, `3883c5621`) from a payload that was empty or missing |
 | 25   | Commit identity is the owner's      | `git -c user.email=100796146+Agono0@users.noreply.github.com` on every commit; `check-commit-identity` refuses the `Instinct Agent <agent@instinct.com>` default that `/etc/gitconfig` supplies, and the hooks that would run it are disabled by `GIT_CONFIG_PARAMETERS` |
 | 26   | Every landing carries the four trailers | `landing-stamp.yml` refuses a missing `Landed-*` set and any foreign trailer on every push to main; `scripts/land.mjs` refuses both at the door |
+| 27   | A ship script stages explicit paths | The script names its files and asserts that `git status --porcelain` equals exactly that list before it commits; no CI check catches a sweep, so the procedure is the enforcement |
+| 28   | A rebuild turns foreign keys off outside the transaction | `Migration.foreignKeysOff` makes `runMigrations` toggle `PRAGMA foreign_keys` around the step and restore it in a `finally`, verified; 816 and 817 run `PRAGMA foreign_key_check` in `verify` and throw naming the first broken table |
 
 ## 4. Workflow
 
@@ -346,6 +398,13 @@ is absent.
     in one afternoon before anyone saw it. A landing that bypasses `scripts/land.mjs` skips every guard the
     door has, not only the trailers - so the rule is not "do not self-merge", it is "every landing goes through
     the door".
+    When the door's artefact line names a **package** rather than a loader - `prettier`, `drizzle-orm` - the
+    generators that import it did not run, and the landing is **unverified** for what they write: the surface
+    manifests, the lane catalogs, the enforcement wiring and the schema snapshot. Unverified is not the same as
+    skipped by absence, and it is not a pass. A pull request touching one of those artefacts either lands from a
+    box that has the package, or its author runs the check and quotes the rc in the body. Measured on
+    2026-12-08 at 15:18, after the door learned the loader rungs: four of the ten generators name a package on a
+    bare box, with two loaders tried and named first.
     Build the merge payload as a file and check it before the call: the billing lane's payload is assembled in
     Python and refuses a message carrying any of those three trailers, which is why its eleven landings are
     clean. A check that fails at send time beats discipline at compose time - the same fix as the zero-byte
@@ -469,8 +528,20 @@ file that drifts and on one whose count reaches zero. Re-run the inventory's own
 (`inlineCopyInSource` in that module, whose disagreements the test prints as a diff), update the rows
 it reports, and say in the PR body that both records moved.
 
-Prove it: `node scripts/gen-lane-catalogs.mjs --check` and
-`node scripts/gen-surface-catalogs.mjs --check` both exit 0. Detail:
+**A line you generated is not proved by its key text.** When a key is added by a script rather than
+by hand, the key can be right while the file does not parse: a format string that forgets the
+trailing comma, or a `strip("'")` that removes the quotes from a subset value, both produce a green
+`sort -c` over a file no parser accepts, and on 2026-12-08 that reached `main` (#8351, fixed in
+#8403). Where the toolchain may be run, parse what you wrote before you push: import the lane module
+(`node --experimental-strip-types -e "import('./packages/core/src/i18n/catalogs/lanes/<lane>.ts')"`),
+and for a subset extract its object body and JSON-parse it with the trailing commas removed. `sort -c`
+proves order, not syntax, and a green sort over a file that does not parse is the failure this rule
+exists to stop. Where the toolchain may not be run, the pull request body says the file was not parsed
+and what was checked instead, so that no one claims a check they did not do.
+
+Prove it where the toolchain exists and local runs are allowed: `node scripts/gen-lane-catalogs.mjs
+--check` and `node scripts/gen-surface-catalogs.mjs --check` both exit 0; where either condition does
+not hold, the pull request body says they were not run. Detail:
 [docs/lane-catalogs.md](docs/lane-catalogs.md).
 
 ### Add an interface language

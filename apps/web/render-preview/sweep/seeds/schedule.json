@@ -1,0 +1,4 @@
+{
+  "lh-calendar-subscriptions": "[{\"id\": \"sub1\", \"name\": \"Study calendar\", \"url\": \"https://example.com/study.ics\", \"kind\": \"ical\", \"color\": \"indigo\", \"visible\": true}]",
+  "lh-calendar-feed-cache": "[{\"subscriptionId\": \"sub1\", \"fetchedAt\": \"2026-12-08T06:00:00.000Z\", \"events\": [{\"uid\": \"e1\", \"title\": \"Algebra seminar\", \"start\": \"2026-12-08T10:00:00\", \"end\": \"2026-12-08T11:00:00\", \"allDay\": false, \"description\": null, \"status\": null}, {\"uid\": \"e2\", \"title\": \"Problem set review\", \"start\": \"2026-12-09T14:30:00\", \"end\": \"2026-12-09T15:30:00\", \"allDay\": false, \"description\": null, \"status\": null}], \"todos\": []}]"
+}

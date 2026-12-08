@@ -8,7 +8,10 @@
  *                      recipient, 409 when the template is already installed on this device
  *                      (the body names the existing copy), 400 for a malformed choice. Updates to
  *                      an existing copy id, and device copies synced without a recipient, skip
- *                      these checks (VTB-435, VTB-440). A new copy whose release needs a newer
+ *                      these checks (VTB-435, VTB-440). A POST whose id already belongs to a
+ *                      different template answers 409 `id-taken` and leaves that copy untouched
+ *                      (#8319); the same id with the same template is the update path and is not
+ *                      refused. A new copy whose release needs a newer
  *                      app answers 422 `update-the-app` (VTB-420). `contentMapping` is cut to the
  *                      references the release declares.
  * DELETE `?id=`        removes the copy and its update history, 404 when it is gone.
@@ -61,6 +64,20 @@ export const POST = withRoute(async (req: Request) => {
   const install = body.install as InstalledTemplate
   const existing = listTemplateInstalls()
   const isNewCopy = !existing.some((r) => r.id === body.id)
+
+  // A copy id that already exists is the update path the studio relies on, and it stays one only for
+  // the same template: a POST reusing an id that belongs to another template rewrote that row's
+  // template_id, version and install_json (#8319). Refuse it and name the template that owns the id,
+  // so the caller can choose another id instead of clobbering a copy it never meant to touch.
+  const stored = existing.find((r) => r.id === body.id)
+  if (stored && stored.install.templateId !== install.templateId) {
+    throw new ApiError(
+      409,
+      'copy id already used by another template',
+      { existingTemplateId: stored.install.templateId },
+      'id-taken',
+    )
+  }
 
   let toSave: InstalledTemplate = install
   // A new copy sent with a recipient choice goes through the install rules. A new copy without one

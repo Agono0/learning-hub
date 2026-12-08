@@ -40,5 +40,6 @@ export const APP_SHELL_LANES = [
   's6j-product-areas',
   'share-recipient-pages-S52',
   't2-plan-sharing',
+  'tasks-panels',
   'tutor-page',
 ] as const

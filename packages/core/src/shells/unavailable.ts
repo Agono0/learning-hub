@@ -25,14 +25,26 @@ export function shown(
   return { state: entry.mode, help }
 }
 
-/** Rule 2: never says coming soon or planned. */
+/**
+ * Rule 2: never says coming soon or planned.
+ *
+ * `planned` is here in the promise sense - a feature announced for a release that does not have one -
+ * and not in the schedule sense, which is the product's ordinary word: "Planned now: 25 min", "past
+ * the planned end", "that planned block". A caller that knows its copy is about a feature's
+ * availability can pass all four; a caller holding only the sentence must leave `planned` out,
+ * because 64 catalog lines say it about a block of time and a substring match cannot tell the two
+ * apart.
+ */
 export const PROHIBITED_WORDING = ['coming soon', 'planned', 'not yet available', 'stay tuned']
 
-export function wordingCheck(copy: string): { clean: boolean; found: string[] } {
+export function wordingCheck(
+  copy: string,
+  phrases: readonly string[] = PROHIBITED_WORDING,
+): { clean: boolean; found: string[] } {
   const lowered = copy.toLowerCase()
   return {
-    clean: !PROHIBITED_WORDING.some((phrase) => lowered.includes(phrase)),
-    found: PROHIBITED_WORDING.filter((phrase) => lowered.includes(phrase)),
+    clean: !phrases.some((phrase) => lowered.includes(phrase)),
+    found: phrases.filter((phrase) => lowered.includes(phrase)),
   }
 }
 

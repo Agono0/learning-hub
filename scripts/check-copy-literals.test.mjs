@@ -15,6 +15,7 @@ import {
   isCopyShaped,
   literalsIn,
   motionCopyFindings,
+  wordingCopyFindings,
   newFindings,
   siteKey,
   staleEntries,
@@ -69,6 +70,17 @@ test('scene copy that claims an effect on the person is a finding, and the shipp
   const found = await motionCopyFindings(planted)
   assert.equal(found.length, 1)
   assert.match(found[0], /ambient\.preset\.test\.body/)
+})
+
+test('shell copy that promises a date is a finding, and the shipped copy is clean', async () => {
+  assert.deepEqual(await wordingCopyFindings(), [])
+  const planted = new Map([
+    ['Coming soon. Embeds the 3D timer.', 'settings.world.integration.focusEmbedded.hint'],
+    ['Planned now: 25 min', 'c4.scene.extend.planned'],
+  ])
+  const found = await wordingCopyFindings(planted)
+  assert.equal(found.length, 1)
+  assert.match(found[0], /settings\.world\.integration\.focusEmbedded\.hint/)
 })
 
 test('a catalog string inside a block comment is not an assertion', () => {
@@ -207,7 +219,6 @@ test('a finding is keyed on the catalog pair, not on the rendered text', () => {
 
 // A test asserts what the user reads, so a rendering of a template is a copy literal too (#3941).
 import { execFileSync } from 'node:child_process'
-import { mkdirSync } from 'node:fs'
 import { buildRenderedIndex, isTestTitle, renderedHit } from './lib/copy-templates.mjs'
 import { GateError, changedTestLines, diffRange } from './check-copy-literals.mjs'
 

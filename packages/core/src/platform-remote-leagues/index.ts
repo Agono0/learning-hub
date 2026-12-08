@@ -9,8 +9,7 @@
  * mutation schema (rule 3), and only an invite digest crosses the wire (rule 4).
  */
 import { MAX_MOD_ROWS, MAX_ROSTER_ROWS, cleanName } from '../leagues/remote-roster'
-import { LeagueMutationSchema } from '../leagues/signed-schemas'
-import type { z } from 'zod'
+import { LeagueMutationSchema, type LeagueMutation } from '../leagues/signed-schemas'
 
 /** The caps the panel renders with, taken from core rather than guessed (PLAT-979 rule 4). */
 export const ROSTER_CAPS = { mods: MAX_MOD_ROWS, roster: MAX_ROSTER_ROWS } as const
@@ -30,7 +29,8 @@ export function rosterParserLocation(): 'core' {
   return 'core'
 }
 
-export type LeagueMutation = z.infer<typeof LeagueMutationSchema>
+/** The mutation the league schema accepts, taken from the schema module, not restated here. */
+export type { LeagueMutation }
 
 export type BuilderResult = { ok: true; body: LeagueMutation } | { ok: false; error: string }
 

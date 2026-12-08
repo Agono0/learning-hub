@@ -70,7 +70,7 @@ function attemptId(req: Request): number | null {
 }
 
 /** History across sittings, on the reader's day. */
-function history(req: Request, workspaceId: string): Response {
+function history(req: Request, workspaceId: string | null): Response {
   const params = new URL(req.url).searchParams
   const offsetMinutes = tzOffsetFromQuery(req)
   const rawProfile = params.get('profileId')

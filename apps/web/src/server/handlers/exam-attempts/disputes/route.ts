@@ -42,7 +42,7 @@ const bodySchema = z.object({
 })
 
 /** The sitting, or the 404 the screen shows. */
-function attemptOr404(attemptId: number, workspaceId: string) {
+function attemptOr404(attemptId: number, workspaceId: string | null) {
   const attempt = examDisputesRepo.attemptInWorkspace(attemptId, workspaceId)
   if (!attempt) throw new ApiError(404, 'Sitting not found')
   return attempt

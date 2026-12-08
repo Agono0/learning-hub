@@ -38,8 +38,11 @@ vi.mock('@/lib/use-app-translator', () => ({
     t: (key: string) => key,
   }),
 }))
+const device = vi.hoisted(() => ({ shared: false }))
 vi.mock('@/lib/settings-store', () => ({
-  useStoredSetting: () => 'en',
+  // The card reads two settings: the locale, and the shared-device flag that decides whether a name
+  // may be painted at all (AMB-3406 rule 2).
+  useStoredSetting: (key: string) => (key === 'focus.shared.enabled' ? device.shared : 'en'),
 }))
 
 import { StudyWithSomeone } from '@/components/focus/StudyWithSomeone'
@@ -61,9 +64,27 @@ function noPairing() {
   })
 }
 
-/** A live pairing in one of its three states. */
+/**
+ * A live pairing in one of its three states, with one other person in the workspace.
+ *
+ * The record route answers too: the card names the other side by joining that record to the roster,
+ * so a stub that answered only the poll would leave the name unreachable and the join untested.
+ */
 function pairingIn(status: 'invited' | 'running' | 'ended', plannedEndMs = 0) {
   stub.get.mockImplementation(async (path: string) => {
+    if (path === '/api/focus/pairings/members')
+      return { ok: true, members: [{ actorId: 'actor-9', name: 'Nour' }] }
+    if (path === '/api/focus/pairings/pairing-1')
+      return {
+        ok: true,
+        pairing: {
+          pairingId: 'pairing-1',
+          status,
+          invitedBy: 'actor-9',
+          peerActorId: 'actor-9',
+          startsAtMs: null,
+        },
+      }
     if (path !== '/api/focus/pairings') return { ok: true, members: [] }
     return {
       ok: true,
@@ -76,6 +97,7 @@ function pairingIn(status: 'invited' | 'running' | 'ended', plannedEndMs = 0) {
 }
 
 beforeEach(() => {
+  device.shared = false
   stub.get.mockReset()
   stub.send.mockReset()
   stub.send.mockResolvedValue({ ok: true })
@@ -105,6 +127,76 @@ describe('the pairing card', () => {
     await waitFor(() =>
       expect(stub.send).toHaveBeenCalledWith('/api/focus/pairings/pairing-1/confirm', 'POST'),
     )
+  })
+
+  it('names the person who asked, from the invite record joined to the roster', async () => {
+    pairingIn('invited')
+    mountCard()
+    // The record is the invite's own, not a fourth fact on the poll frame, and the name comes from
+    // the roster - so the line only appears when both reads land and the ids match.
+    await waitFor(() =>
+      expect(stub.get).toHaveBeenCalledWith('/api/focus/pairings/pairing-1'),
+    )
+    expect(await screen.findByText('focPhone.pair.invitedBy')).toBeTruthy()
+  })
+
+  it('says the line the end route answered with, not a second copy of it', async () => {
+    let status: 'invited' | 'running' | 'ended' = 'running'
+    stub.get.mockImplementation(async (path: string) => {
+      if (path === '/api/focus/pairings/members') return { ok: true, members: [] }
+      if (path === '/api/focus/pairings/pairing-1')
+        return {
+          ok: true,
+          pairing: {
+            pairingId: 'pairing-1',
+            status,
+            invitedBy: 'actor-9',
+            peerActorId: 'actor-9',
+            startsAtMs: null,
+          },
+        }
+      return {
+        ok: true,
+        pairingId: 'pairing-1',
+        status,
+        inviteExpiresAtMs: null,
+        frame: { running: status === 'running', ended: status === 'ended', plannedEndMs: 0 },
+      }
+    })
+    stub.send.mockImplementation(async () => {
+      status = 'ended'
+      return { ok: true, notice: 'The pairing ended.' }
+    })
+    mountCard()
+    fireEvent.click(await screen.findByRole('button', { name: 'focPhone.pair.end' }))
+    // The sentence comes from `early-end.ts` through the route: a card carrying its own copy would
+    // show the catalog key here instead, because that is all its own copy is.
+    await waitFor(() => expect(screen.getByText('The pairing ended.')).toBeTruthy())
+  })
+
+  it('states what never exists between the two while a pairing is live', async () => {
+    pairingIn('invited')
+    mountCard()
+    await waitFor(() => expect(screen.getByText('focPhone.pair.scope')).toBeTruthy())
+  })
+
+  it('hides every name on a shared device and says where the invite belongs', async () => {
+    device.shared = true
+    noPairing()
+    mountCard()
+    await waitFor(() => expect(stub.get).toHaveBeenCalledWith('/api/focus/pairings/members'))
+    expect(await screen.findByText('focPhone.pair.sharedNoPick')).toBeTruthy()
+    // A picker is nothing but names, so on a shared display there is none.
+    expect(screen.queryByRole('combobox')).toBeNull()
+    expect(screen.queryByText('Sam')).toBeNull()
+  })
+
+  it('does not name the inviter on a shared device', async () => {
+    device.shared = true
+    pairingIn('invited')
+    mountCard()
+    await waitFor(() => expect(screen.getByText('focPhone.pair.confirm')).toBeTruthy())
+    expect(screen.queryByText('focPhone.pair.invitedBy')).toBeNull()
   })
 
   it('ends the pairing for both', async () => {

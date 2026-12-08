@@ -15,6 +15,7 @@
  */
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
   Archive,
@@ -405,6 +406,14 @@ export function ExamProfilesStudio() {
                           <Archive className="size-4" aria-hidden />
                         )}
                       </IconButton>
+                      <Link
+                        prefetch={false}
+                        href={`/exam-sim/statistics?profileId=${profile.id}`}
+                        className="rounded-md px-2 py-1 text-sm font-medium text-ac-text underline"
+                        data-testid={`exam-profile-statistics-${profile.id}`}
+                      >
+                        {t('exam.profiles.statistics')}
+                      </Link>
                       <Button
                         variant="secondary"
                         onClick={() => {

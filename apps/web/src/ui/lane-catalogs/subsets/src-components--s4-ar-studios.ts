@@ -700,7 +700,7 @@ registerLaneCatalogs({
     "s4m.desirabledifficulty.54": "Generative Retrieval Practice (Study-Test)",
     "s4m.desirabledifficulty.55": "Key Empirical Findings",
     "s4m.desirabledifficulty.56": "1. The Fluency Paradox:",
-    "s4m.desirabledifficulty.57": "Students who restudy predict they will remember far more than students who test themselves, yet at 1 week the testing group outperforms restudying by",
+    "s4m.desirabledifficulty.57": "Students who restudy predict they will remember far more than students who test themselves, yet at 1 week the testing group outperforms restudying.",
     "s4m.desirabledifficulty.58": "2. Desirable Difficulty Invariant:",
     "s4m.desirabledifficulty.59": "Conditions that make learning feel easy in the short term often produce superficial encoding. Conditions that introduce difficulty and friction (generation, spacing, interleaving) enhance long-term retention.",
     "s4m.desirabledifficulty.60": "3. Potentiation of Errors:",
@@ -933,9 +933,6 @@ registerLaneCatalogs({
     "s4m.embodiedlearning.33": "Explain the concept aloud while gesturing, then record what you said and what your hands showed, one pair per line, separated by a pipe: said | showed.",
     "s4m.embodiedlearning.34": "Say: {anchor}",
     "s4m.embodiedlearning.35": "Bridge: {prompt}",
-    "s4m.embodiedlearning.36": "that scenario",
-    "s4m.embodiedlearning.37": "that plan check",
-    "s4m.embodiedlearning.38": "that mismatch check",
     "s4m.embodiedlearning.39": "Scenarios",
     "s4m.embodiedlearning.40": "Ground",
     "s4m.embodiedlearning.41": "Gesture",
@@ -1653,11 +1650,32 @@ registerLaneCatalogs({
     "s4m.skills.36": "Saving...",
     "s4m.skills.37": "Add All to Review Deck",
     "s4m.skills.38": "Copy SKILL.md",
-    "s4m.skills.39": "your skill",
     "s4m.skills.40": "Successfully saved {n} deliberate practice cards to your review deck!",
     "s4m.skills.46": "{n} Deliberate Practice Flashcards Synthesized",
     "s4m.skills.47": "Zero violations detected. Code satisfies all 18 hard engineering rules of AGENTS.md (no raw fetch, runtime neutrality, Rule 7 grading invariants, and untrusted markdown sanitization).",
     "s4m.skills.48": "{n} Hard Invariant Violation(s) Found:",
+    "s4m.skills.rule.header": "Rule {id}: {name}",
+    "s4m.skills.rule.line": "Line {line}",
+    "s4m.skills.rule1.message":
+      "Raw `fetch(...)` detected in UI component. Silently breaks native apps.",
+    "s4m.skills.rule1.name": "No raw fetch in UI code",
+    "s4m.skills.rule1.remedy":
+      "Import and use `apiGet`, `apiSend`, `apiUpload`, or `apiStream` from `@/lib/transport`.",
+    "s4m.skills.rule11.message":
+      "`dangerouslySetInnerHTML` detected. Breaches untrusted content sanitization invariant.",
+    "s4m.skills.rule11.name": "Untrusted content never raw HTML",
+    "s4m.skills.rule11.remedy":
+      "Use `<Markdown>` sanitizer from `@/ui` (ReactMarkdown with no dangerous HTML).",
+    "s4m.skills.rule2.message":
+      "Static Node.js built-in import (`node:*` or `better-sqlite3`) in runtime-neutral handler.",
+    "s4m.skills.rule2.name": "Handlers are runtime-neutral",
+    "s4m.skills.rule2.remedy":
+      "Use injected dependencies, dynamic import() behind a runtime check, or core abstraction.",
+    "s4m.skills.rule7.message":
+      "Direct update of card FSRS stability or difficulty detected outside review-service.",
+    "s4m.skills.rule7.name": "One grading path",
+    "s4m.skills.rule7.remedy":
+      "Grade cards exclusively via `executeReview` / `executeBatchReview` in `@learning-hub/db`.",
     "s4m.sleepconsolidation.01": "Targeted Memory Reactivation (TMR) Night Lab",
     "s4m.sleepconsolidation.02": "SWS Slow-Wave Replay",
     "s4m.sleepconsolidation.03": "Melatonin Shield",

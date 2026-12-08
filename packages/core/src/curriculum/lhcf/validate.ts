@@ -6,7 +6,6 @@
  * it stick"). Every issue has a path like `modules[0].lessons[2].objective`
  * and, where we can, a concrete hint.
  */
-import type { z } from 'zod'
 import { isBloomVerb } from '../pedagogy'
 import { normalizeLhcfInput, type Fix } from './normalize'
 import { lhcfCourseSchema, type LhcfCourse } from './schema'
@@ -34,7 +33,19 @@ export function formatPath(path: readonly PropertyKey[]): string {
   )
 }
 
-function hintFor(issue: z.core.$ZodIssue): string | undefined {
+/**
+ * The parts of a schema issue this file reads. Structural on purpose: the
+ * validation issue comes from the course schema, and this file only needs its
+ * path, its code and the input that failed.
+ */
+export interface SchemaIssue {
+  readonly path: readonly PropertyKey[]
+  /** The zod issue code the hints below read, when the issue carries one. */
+  readonly code?: string
+  readonly input?: unknown
+}
+
+function hintFor(issue: SchemaIssue): string | undefined {
   const last = issue.path[issue.path.length - 1]
   if (last === 'slug') return 'Use lowercase words joined by dashes, e.g. "variables-and-types".'
   if (last === 'type' && issue.code === 'invalid_union')

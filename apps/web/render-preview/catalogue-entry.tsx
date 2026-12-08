@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client'
 import { LayoutTree, setHarnessPathname } from './layout-tree'
 import CataloguePage from '../app/courses/catalogue/page'
 import {
+import { applyHarnessLocale } from './harness-locale'
+
+applyHarnessLocale()
   COURSE_LEVELS,
   HOURS_BANDS,
   filterCatalogue,

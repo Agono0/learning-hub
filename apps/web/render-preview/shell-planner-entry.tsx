@@ -24,11 +24,12 @@ import PlannerPage from '../app/planner/page'
 import { AppShell } from '@/components/AppShell'
 import { AmbientAura } from '@/components/ui/card-aura'
 import { plannerFixtures } from './planner-fixtures'
+import { harnessLocale } from './harness-locale'
 
 registerCatalog('ar', ar)
 
 const params = new URLSearchParams(window.location.search)
-const locale = params.get('locale') === 'ar' ? 'ar' : 'en'
+const locale = harnessLocale()
 const variant = params.get('variant') ?? 'baseline'
 
 // The stored settings the page reads through `useStoredSetting`. Written before the first render so

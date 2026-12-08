@@ -10,7 +10,7 @@ import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
 import { completeLesson, reopenLesson } from '@learning-hub/db/repos/learning'
 import { listCurriculumTree } from '@learning-hub/db/repos/curriculum'
-import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
+import { inCallerWorkspace } from '@/server/deck-scope'
 import { getSource } from '@learning-hub/db/repos/reading'
 import { awardXp } from '@learning-hub/db/repos/xp'
 import { lessons } from '@learning-hub/db/schema/04-curriculum'
@@ -183,7 +183,7 @@ export const PATCH = withRoute(async (req: Request) => {
     .where(
       and(
         eq(lessons.id, body.lessonId),
-        inCurriculumWorkspace(lessons.workspaceId, writeScope(principal).workspaceId),
+        inCallerWorkspace(lessons.workspaceId, writeScope(principal).workspaceId),
       ),
     )
     .limit(1)

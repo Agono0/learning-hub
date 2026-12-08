@@ -48,6 +48,7 @@ import {
 import { withTransaction } from '../transaction'
 import { countWords } from '@learning-hub/core/word-count'
 import { LOCAL_WORKSPACE_ID } from './plans-usage'
+import { installScopeMatches, installScopeValueMatches } from './install-scope'
 import { trashSource } from './source-trash'
 
 export type SourceRow = typeof sources.$inferSelect
@@ -67,7 +68,7 @@ export type { HighlightTriage, SourceKind }
  * is the workspace their rows are written to.
  */
 export interface SourceWorkspaceOptions {
-  workspaceId: string
+  workspaceId: string | null
   db?: LearningHubDB
 }
 
@@ -82,7 +83,7 @@ export interface CreateSourceInput {
   addedAt?: string
   lastReadAt?: string | null
   /** The workspace the source belongs to. Omitted means the install's own, 'local'. */
-  workspaceId?: string
+  workspaceId?: string | null
 }
 
 export interface PatchSourceInput {
@@ -126,7 +127,7 @@ export function listSources(
 ): SourceRow[] {
   const db = opts.db ?? getDb()
   const limit = opts.limit ?? 200
-  const filters: SQL[] = [eq(sources.workspaceId, opts.workspaceId)]
+  const filters: SQL[] = [installScopeMatches(sources.workspaceId, opts.workspaceId)]
   if (opts.status) filters.push(eq(sources.status, opts.status))
   return db
     .select()
@@ -156,7 +157,7 @@ export function listSourceLibrary(opts: SourceLibraryScope) {
   const limit = Math.max(1, rowLimit(opts.limit ?? 24, 24, 100))
   const offset = rowLimit(opts.offset ?? 0, 0, 100000)
   const query = (opts.query ?? '').trim().slice(0, 200)
-  const filters: SQL[] = [eq(sources.workspaceId, opts.workspaceId)]
+  const filters: SQL[] = [installScopeMatches(sources.workspaceId, opts.workspaceId)]
   if (opts.kind && opts.kind !== 'all') filters.push(eq(sources.kind, opts.kind as SourceKind))
   if (opts.status && opts.status !== 'all') filters.push(eq(sources.status, opts.status))
   if (query) {
@@ -239,7 +240,7 @@ export function listSourceShelf(opts: SourceLibraryScope): {
   const limit = Math.max(1, rowLimit(opts.limit ?? 24, 24, 100))
   const offset = rowLimit(opts.offset ?? 0, 0, 100000)
   const query = (opts.query ?? '').trim().slice(0, 200)
-  const filters: SQL[] = [eq(sources.workspaceId, opts.workspaceId)]
+  const filters: SQL[] = [installScopeMatches(sources.workspaceId, opts.workspaceId)]
   if (opts.kind && opts.kind !== 'all') filters.push(eq(sources.kind, opts.kind as SourceKind))
   if (opts.status && opts.status !== 'all') filters.push(eq(sources.status, opts.status))
 
@@ -323,7 +324,7 @@ export function getSource(id: number, opts: SourceWorkspaceOptions): SourceRow |
   const [row] = db
     .select()
     .from(sources)
-    .where(and(eq(sources.id, id), eq(sources.workspaceId, opts.workspaceId)))
+    .where(and(eq(sources.id, id), installScopeMatches(sources.workspaceId, opts.workspaceId)))
     .limit(1)
     .all()
   return row ?? null
@@ -452,7 +453,7 @@ export function updateSource(
   const [updated] = db
     .update(sources)
     .set(values)
-    .where(and(eq(sources.id, id), eq(sources.workspaceId, opts.workspaceId)))
+    .where(and(eq(sources.id, id), installScopeMatches(sources.workspaceId, opts.workspaceId)))
     .returning()
     .all()
   if (updated) commitKeyChange()
@@ -475,13 +476,16 @@ export function listHighlights(
   opts: {
     sourceId?: number
     /** The caller's workspace (#8164): the rows are filtered through their source, in SQL. */
-    workspaceId?: string
+    workspaceId?: string | null
     db?: LearningHubDB
   } = {},
 ): HighlightRow[] {
   const db = opts.db ?? getDb()
-  if (opts.workspaceId) {
-    const filters: SQL[] = [eq(sources.workspaceId, opts.workspaceId)]
+  // A present scope is enforced, `null` included: `null` is the install's own rows, which
+  // `installScopeMatches` already matches under either spelling. A truthiness test here would have
+  // turned the install scope into no filter at all once the writers answer `null` (#8304).
+  if (opts.workspaceId !== undefined) {
+    const filters: SQL[] = [installScopeMatches(sources.workspaceId, opts.workspaceId)]
     if (opts.sourceId) filters.push(eq(highlights.sourceId, opts.sourceId))
     return db
       .select({ row: highlights })
@@ -511,7 +515,7 @@ export function resurfaceHighlightsQuery(
     .select({ highlight: highlights })
     .from(highlights)
     .innerJoin(sources, eq(sources.id, highlights.sourceId))
-    .where(eq(sources.workspaceId, opts.workspaceId))
+    .where(installScopeMatches(sources.workspaceId, opts.workspaceId))
     .all()
     .map((row) => row.highlight)
   const limit = opts.limit ?? 10
@@ -522,7 +526,7 @@ export function resurfaceHighlightsQuery(
     const [src] = db
       .select({ title: sources.title })
       .from(sources)
-      .where(and(eq(sources.id, h.sourceId), eq(sources.workspaceId, opts.workspaceId)))
+      .where(and(eq(sources.id, h.sourceId), installScopeMatches(sources.workspaceId, opts.workspaceId)))
       .limit(1)
       .all()
     return {
@@ -656,7 +660,7 @@ export function createManualHighlight(
   const [source] = db
     .select()
     .from(sources)
-    .where(and(eq(sources.id, input.sourceId), eq(sources.workspaceId, opts.workspaceId)))
+    .where(and(eq(sources.id, input.sourceId), installScopeMatches(sources.workspaceId, opts.workspaceId)))
     .limit(1)
     .all()
   if (!source) return null
@@ -813,12 +817,18 @@ const toLine = (r: AnnotationLogRow) => ({
 /** The change log of one highlight, oldest first. */
 export function listAnnotationLog(
   highlightId: number,
-  opts: { workspaceId?: string; db?: LearningHubDB } = {},
+  opts: { workspaceId?: string | null; db?: LearningHubDB } = {},
 ): AnnotationLogRow[] {
   const db = opts.db ?? getDb()
   // A change log is about one highlight, so its scope is that highlight's source (#8164): a
   // highlight in another workspace answers nothing rather than its history.
-  if (opts.workspaceId && highlightSourceWorkspace(highlightId, { db }) !== opts.workspaceId) {
+  // A scope that is present is a scope that is enforced, `null` included: `null` is the install's
+  // own rows, so a highlight in a tenant workspace answers nothing to it. Asking the value predicate
+  // rather than `!==` is what keeps that true once the writers answer `null` (#8304).
+  if (
+    opts.workspaceId !== undefined &&
+    !installScopeValueMatches(highlightSourceWorkspace(highlightId, { db }), opts.workspaceId)
+  ) {
     return []
   }
   return db
@@ -863,19 +873,22 @@ export function deleteHighlight(
 
 /** The trash, newest first. Expired rows are not listed. */
 export function listHighlightTrash(
-  opts: { now?: Date; workspaceId?: string; db?: LearningHubDB } = {},
+  opts: { now?: Date; workspaceId?: string | null; db?: LearningHubDB } = {},
 ): HighlightTrashRow[] {
   const db = opts.db ?? getDb()
   const now = (opts.now ?? new Date()).toISOString()
   const window = sql`${highlightTrash.expiresAt} > ${now}`
   // The trash keeps the whole row, notes included, so an unscoped listing is a read across
   // workspaces (#8164). The row's source is its scope, the same as a live highlight's.
-  if (opts.workspaceId) {
+  // A present scope is enforced, `null` included: `null` is the install's own rows, which
+  // `installScopeMatches` already matches under either spelling. A truthiness test here would have
+  // turned the install scope into no filter at all once the writers answer `null` (#8304).
+  if (opts.workspaceId !== undefined) {
     return db
       .select({ row: highlightTrash })
       .from(highlightTrash)
       .innerJoin(sources, eq(sources.id, highlightTrash.sourceId))
-      .where(and(window, eq(sources.workspaceId, opts.workspaceId)))
+      .where(and(window, installScopeMatches(sources.workspaceId, opts.workspaceId)))
       .orderBy(desc(highlightTrash.id))
       .all()
       .map((joined) => joined.row)
@@ -901,7 +914,7 @@ export function listHighlightTrash(
  */
 export function restoreHighlightInWorkspace(
   trashId: number,
-  workspaceId: string,
+  workspaceId: string | null,
   opts: { now?: Date; db?: LearningHubDB } = {},
 ): { ok: true; highlight: HighlightRow } | { ok: false; reason: RestoreRefusal } {
   const db = opts.db ?? getDb()
@@ -1079,7 +1092,7 @@ export function convertSq3rToCards(
     const source = tx
       .select()
       .from(sources)
-      .where(and(eq(sources.id, input.sourceId), eq(sources.workspaceId, opts.workspaceId)))
+      .where(and(eq(sources.id, input.sourceId), installScopeMatches(sources.workspaceId, opts.workspaceId)))
       .get()
     if (!source) return { success: false, error: 'source_not_found' }
 

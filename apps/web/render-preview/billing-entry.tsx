@@ -2,9 +2,9 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { BillingSettings } from '@/components/BillingSettings'
+import { applyHarnessLocale } from './harness-locale'
 
-document.documentElement.lang = 'en'
-document.documentElement.dir = 'ltr'
+applyHarnessLocale()
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <div className="min-h-screen bg-surface text-strong">

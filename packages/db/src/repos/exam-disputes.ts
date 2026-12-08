@@ -44,11 +44,12 @@ import {
   type ExamDisputeRow,
 } from '../schema'
 import { withTransaction } from '../transaction'
+import { installScopeMatches } from './install-scope'
 
 export interface ExamDisputeOptions {
   db?: LearningHubDB
   now?: Date
-  workspaceId?: string
+  workspaceId?: string | null
 }
 
 const nowIso = (opts: ExamDisputeOptions) => (opts.now ?? new Date()).toISOString()
@@ -60,7 +61,7 @@ function dbOf(opts: ExamDisputeOptions): LearningHubDB {
 /** The sitting, only when it belongs to the workspace the request acts in. */
 export function attemptInWorkspace(
   attemptId: number,
-  workspaceId: string,
+  workspaceId: string | null,
   opts: ExamDisputeOptions = {},
 ): ExamAttemptRow | null {
   const row = dbOf(opts).select().from(examAttempts).where(eq(examAttempts.id, attemptId)).get()
@@ -148,7 +149,7 @@ export function listQuestionFlags(
       opts.workspaceId
         ? and(
             eq(examQuestionFlags.attemptId, attemptId),
-            eq(examQuestionFlags.workspaceId, opts.workspaceId),
+            installScopeMatches(examQuestionFlags.workspaceId, opts.workspaceId),
           )
         : eq(examQuestionFlags.attemptId, attemptId),
     )
@@ -166,7 +167,7 @@ export type FlagWriteResult = { ok: true; flag: QuestionFlag } | { ok: false; co
 export function recordQuestionFlag(
   attemptId: number,
   input: { cardId: number; kind: unknown; note?: string; actor: DisputeActor },
-  workspaceId: string,
+  workspaceId: string | null,
   opts: ExamDisputeOptions = {},
 ): FlagWriteResult {
   const db = dbOf(opts)
@@ -206,7 +207,7 @@ export function listAttemptDisputes(attemptId: number, opts: ExamDisputeOptions 
     .from(examDisputes)
     .where(
       opts.workspaceId
-        ? and(eq(examDisputes.attemptId, attemptId), eq(examDisputes.workspaceId, opts.workspaceId))
+        ? and(eq(examDisputes.attemptId, attemptId), installScopeMatches(examDisputes.workspaceId, opts.workspaceId))
         : eq(examDisputes.attemptId, attemptId),
     )
     .orderBy(asc(examDisputes.id))
@@ -216,7 +217,7 @@ export function listAttemptDisputes(attemptId: number, opts: ExamDisputeOptions 
 
 /** Disputes waiting on someone in a workspace, oldest first: the grader's queue (ARE-470). */
 export function listDisputeQueue(
-  workspaceId: string,
+  workspaceId: string | null,
   opts: ExamDisputeOptions = {},
 ): Array<{ dispute: Dispute; attemptId: number; cardId: number }> {
   const db = dbOf(opts)
@@ -225,7 +226,7 @@ export function listDisputeQueue(
     .from(examDisputes)
     .where(
       and(
-        eq(examDisputes.workspaceId, workspaceId),
+        installScopeMatches(examDisputes.workspaceId, workspaceId),
         inArray(examDisputes.state, ['open', 'in_review', 'escalated']),
       ),
     )
@@ -241,7 +242,7 @@ export function listDisputeQueue(
 /** One dispute, only when it belongs to the workspace the request acts in. */
 export function getDispute(
   id: number,
-  workspaceId: string,
+  workspaceId: string | null,
   opts: ExamDisputeOptions = {},
 ): Dispute | null {
   const db = dbOf(opts)
@@ -260,7 +261,7 @@ export type OpenDisputeWriteResult =
 export function openDisputeOnAttempt(
   attemptId: number,
   input: { cardId: number; reason: string; evidence?: readonly string[]; actor: DisputeActor },
-  workspaceId: string,
+  workspaceId: string | null,
   opts: ExamDisputeOptions = {},
 ): OpenDisputeWriteResult {
   const db = dbOf(opts)
@@ -331,7 +332,7 @@ export function actOnDispute(
   disputeId: number,
   action: DisputeAction,
   input: DisputeActionInput,
-  workspaceId: string,
+  workspaceId: string | null,
   opts: ExamDisputeOptions = {},
 ): DisputeActionResult {
   const db = dbOf(opts)

@@ -1787,10 +1787,10 @@ export const en: Record<string, string> = {
   'settings.world.integration.dedicated.hint': 'Full-screen 3D world with interactive marketplace.',
   'settings.world.integration.focusEmbedded.label': 'Embedded in /focus',
   'settings.world.integration.focusEmbedded.hint':
-    'Coming soon. Embeds the 3D timer inside the focus timer page.',
+    'Not available in this build. Embeds the 3D timer inside the focus timer page.',
   'settings.world.integration.hudModal.label': 'Global HUD Launcher',
   'settings.world.integration.hudModal.hint':
-    'Coming soon. A floating popup launcher on every screen.',
+    'Not available in this build. A floating popup launcher on every screen.',
   'settings.world.quality': '3D Quality',
   'settings.world.quality.high': 'High',
   'settings.world.quality.high.hint': 'Full detail.',

@@ -62,6 +62,16 @@ export interface Migration {
    * surviving the rollback because the runner writes it after the transaction has ended.
    */
   verify?(ctx: MigrationContext): BackfillRun
+  /**
+   * True when the step rebuilds a table other tables reference.
+   *
+   * SQLite performs an implicit `DELETE FROM` before a `DROP TABLE` when foreign keys are on, so a
+   * rebuild of a parent cascades into its children. `PRAGMA foreign_keys` is ignored inside a
+   * transaction, and the runner owns the transaction, so the runner turns it off around the step and
+   * restores it in a `finally`, the same way `client.ts` does around its own rebuild: a connection
+   * must never be left running without FK checks because a migration threw.
+   */
+  foreignKeysOff?: boolean
 }
 
 /** Result of a run — which migrations were applied just now. */
@@ -154,6 +164,30 @@ export function assertMigrationOrder(migrations: readonly Migration[]): void {
  * recorded. A deferred BEGIN would do the opposite — read a snapshot, then
  * fail its first write with SQLITE_BUSY once the winner commits mid-flight.
  */
+/**
+ * The ids of the steps that are still to run and declare `foreignKeysOff`.
+ *
+ * A caller that wraps the whole pass in one transaction has to know this *before* it opens that
+ * transaction: SQLite ignores `PRAGMA foreign_keys` inside one, so the toggle below - correct for a
+ * caller running outside a transaction - is a no-op for it. `client.ts`'s create pass is such a
+ * caller, and it is the only path the app boots through.
+ */
+export function pendingForeignKeysOff(
+  raw: RawSqliteHandle,
+  migrations: readonly Migration[],
+): number[] {
+  let done: Set<number>
+  try {
+    done = new Set(
+      (raw.prepare('SELECT id FROM schema_migrations').all() as { id: number }[]).map((r) => r.id),
+    )
+  } catch {
+    // No schema_migrations yet: a fresh database, so every step is pending.
+    done = new Set()
+  }
+  return migrations.filter((m) => m.foreignKeysOff === true && !done.has(m.id)).map((m) => m.id)
+}
+
 export function runMigrations(
   raw: RawSqliteHandle,
   migrations: readonly Migration[],
@@ -180,6 +214,8 @@ export function runMigrations(
 
   for (const migration of migrations) {
     if (done.has(migration.id)) continue
+    const fkBefore = (raw.pragma('foreign_keys') as { foreign_keys: number }[])[0]?.foreign_keys === 1
+    if (migration.foreignKeysOff && fkBefore) raw.pragma('foreign_keys = OFF')
     try {
       const appliedNow = raw
         .transaction((): boolean => {
@@ -206,6 +242,14 @@ export function runMigrations(
         recordBackfillResult(raw, err.run)
       }
       throw err
+    } finally {
+      if (migration.foreignKeysOff && fkBefore) {
+        raw.pragma('foreign_keys = ON')
+        const restored = (raw.pragma('foreign_keys') as { foreign_keys: number }[])[0]?.foreign_keys
+        if (restored !== 1) {
+          throw new Error(`foreign_keys pragma failed to restore after migration ${migration.id}`)
+        }
+      }
     }
   }
 

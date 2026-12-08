@@ -23,6 +23,7 @@ import { withTransaction } from '../transaction'
 import { getDb, type LearningHubDB } from '../client'
 import { LOCAL_WORKSPACE_ID } from './plans-usage'
 import type { SourceWorkspaceOptions } from './reading'
+import { installScopeMatches } from './install-scope'
 
 const DAY_MS = 86_400_000
 export const SOURCE_TRASH_DAYS = 30
@@ -206,7 +207,7 @@ export function listSourceTrash(
     })
     .from(sourceTrash)
     .where(
-      and(sql`${sourceTrash.expiresAt} > ${now}`, eq(sourceTrash.workspaceId, opts.workspaceId)),
+      and(sql`${sourceTrash.expiresAt} > ${now}`, installScopeMatches(sourceTrash.workspaceId, opts.workspaceId)),
     )
     .orderBy(desc(sourceTrash.id))
     .all()

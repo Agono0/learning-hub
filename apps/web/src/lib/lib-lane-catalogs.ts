@@ -61,6 +61,8 @@ import { en as en_u1_duration_units } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_vault_items } from '@learning-hub/core/i18n/catalogs/lanes/vault-items'
 
 import { en as en_t4_reachability } from '@learning-hub/core/i18n/catalogs/lanes/t4-reachability'
+import { en as en_l11b_planner_day } from '@learning-hub/core/i18n/catalogs/lanes/l11b-planner-day'
+import { en as en_settings_updates } from '@learning-hub/core/i18n/catalogs/lanes/settings-updates'
 
 registerLaneCatalogs({
   'u1-duration-units': en_u1_duration_units,
@@ -105,4 +107,6 @@ registerLaneCatalogs({
   'vlt-epoch': en_vlt_epoch,
   'wgt-home-widgets': en_wgt_home_widgets,
   'vault-items': en_vault_items,
+  'l11b-planner-day': en_l11b_planner_day,
+  'settings-updates': en_settings_updates,
 })

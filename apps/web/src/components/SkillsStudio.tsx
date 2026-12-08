@@ -592,6 +592,39 @@ export function SkillsStudio() {
                   {(() => {
                     const violations =
                       currentResult.ruleViolations ?? auditCodeAgainstAgentsRules(context, filepath)
+                    // A violation carries the engine's English words. Word it here from its rule id,
+                    // in the reader's language, and keep the engine's text as the fallback for a
+                    // rule this build does not know - the same shape the import refusals use.
+                    const ruleCopy = (id: number) => {
+                      switch (id) {
+                        case 1:
+                          return {
+                            name: t('s4m.skills.rule1.name'),
+                            message: t('s4m.skills.rule1.message'),
+                            remedy: t('s4m.skills.rule1.remedy'),
+                          }
+                        case 2:
+                          return {
+                            name: t('s4m.skills.rule2.name'),
+                            message: t('s4m.skills.rule2.message'),
+                            remedy: t('s4m.skills.rule2.remedy'),
+                          }
+                        case 7:
+                          return {
+                            name: t('s4m.skills.rule7.name'),
+                            message: t('s4m.skills.rule7.message'),
+                            remedy: t('s4m.skills.rule7.remedy'),
+                          }
+                        case 11:
+                          return {
+                            name: t('s4m.skills.rule11.name'),
+                            message: t('s4m.skills.rule11.message'),
+                            remedy: t('s4m.skills.rule11.remedy'),
+                          }
+                        default:
+                          return null
+                      }
+                    }
                     return violations.length === 0 ? (
                       <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center space-y-2">
                         <ShieldCheck className="h-8 w-8 text-status-success-text mx-auto" />
@@ -606,23 +639,32 @@ export function SkillsStudio() {
                           <AlertTriangle className="h-4 w-4" />
                           <span>{t('s4m.skills.48', { n: violations.length ?? 0 })}</span>
                         </div>
-                        {violations.map((v, i) => (
-                          <div
-                            key={i}
-                            className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 space-y-1.5 text-xs"
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className="font-bold text-danger-text">
-                                Rule {v.ruleId}: {v.ruleName}
-                              </span>
-                              <Badge tone="danger">Line {v.line ?? '?'}</Badge>
+                        {violations.map((v, i) => {
+                          const copy = ruleCopy(v.ruleId)
+                          return (
+                            <div
+                              key={i}
+                              className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 space-y-1.5 text-xs"
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="font-bold text-danger-text">
+                                  {t('s4m.skills.rule.header', {
+                                    id: v.ruleId,
+                                    name: copy ? copy.name : v.ruleName,
+                                  })}
+                                </span>
+                                <Badge tone="danger">
+                                  {t('s4m.skills.rule.line', { line: v.line ?? '?' })}
+                                </Badge>
+                              </div>
+                              <p className="text-secondary">{copy ? copy.message : v.message}</p>
+                              <div className="rounded bg-neutral-100 dark:bg-black/40 p-2 text-11 font-mono text-status-success-text border border-neutral-200 dark:border-white/5">
+                                <strong>{t('s4m.skills.16')}</strong>{' '}
+                                {copy ? copy.remedy : v.remedy}
+                              </div>
                             </div>
-                            <p className="text-secondary">{v.message}</p>
-                            <div className="rounded bg-neutral-100 dark:bg-black/40 p-2 text-11 font-mono text-status-success-text border border-neutral-200 dark:border-white/5">
-                              <strong>{t('s4m.skills.16')}</strong> {v.remedy}
-                            </div>
-                          </div>
-                        ))}
+                          )
+                        })}
                       </div>
                     )
                   })()}

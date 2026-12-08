@@ -16,7 +16,7 @@ import { weaknessRadar } from '@learning-hub/core/weakness'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
-import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
+import { inCallerWorkspace } from '@/server/deck-scope'
 import { masteryForLearner } from '@learning-hub/db/repos/mastery-scope'
 import { notUndoneReview } from '@learning-hub/db/repos/cards'
 
@@ -41,11 +41,11 @@ export const GET = withRoute(async (req: Request) => {
         trackId: skills.trackId,
       })
       .from(skills)
-      .where(inCurriculumWorkspace(skills.workspaceId, workspaceId)),
+      .where(inCallerWorkspace(skills.workspaceId, workspaceId)),
     db
       .select({ fromSkillId: skillEdges.fromSkillId, toSkillId: skillEdges.toSkillId })
       .from(skillEdges)
-      .where(inCurriculumWorkspace(skillEdges.workspaceId, workspaceId)),
+      .where(inCallerWorkspace(skillEdges.workspaceId, workspaceId)),
   ])
   // The mastery on this page is the caller's own (#7072): a row that names nobody is the blended one
   // written before the column existed, and it is read only on an install that holds one seat, where
@@ -91,7 +91,7 @@ export const GET = withRoute(async (req: Request) => {
     .where(
       and(
         gte(cards.lapses, LEECH_LAPSE_THRESHOLD),
-        inCurriculumWorkspace(cards.workspaceId, workspaceId),
+        inCallerWorkspace(cards.workspaceId, workspaceId),
       ),
     )
     .limit(10)
@@ -103,7 +103,7 @@ export const GET = withRoute(async (req: Request) => {
         eq(revlog.confidence, 1),
         eq(revlog.rating, 1),
         eq(revlog.actorId, principal.actorId),
-        inCurriculumWorkspace(revlog.workspaceId, workspaceId),
+        inCallerWorkspace(revlog.workspaceId, workspaceId),
         gte(revlog.reviewedAt, new Date(Date.now() - 4 * WEEK_MS).toISOString()),
         notUndoneReview(revlog.id),
       ),

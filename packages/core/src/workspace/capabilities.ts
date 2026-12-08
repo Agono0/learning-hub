@@ -346,6 +346,11 @@ export const NAV_DESTINATION_CAPABILITIES: Readonly<Record<string, CapabilityId>
   '/workspace-roles': 'settings.roles',
   '/workspace-audit': 'audit.read',
   '/workspace-admin': 'audit.read',
+  // The access review (#7628): its screen reads `GET /api/access/review`, which asks
+  // `members.read`, and its workspace picker reads `GET /api/workspaces`, which asks the same
+  // capability, so one exact row covers the entry and the screen behind it. `/access` itself stays
+  // public and is not a prefix row.
+  '/access/review': 'members.read',
   // The admin-shaped settings screens (#6794), each on the one capability that says "change this
   // workspace's settings". A `/settings` prefix row would be wrong: `/settings` also holds the
   // personal screens a member uses, and `/settings/account` answers an editor seat 200 in the sweep
@@ -396,6 +401,20 @@ export function capabilityForDestination(path: string): CapabilityId | null {
  *
  * `held` is null when the viewer's powers are not known yet (or there is no workspace in scope):
  * an unknown answer is not a yes, so a gated destination stays out until the powers arrive.
+ *
+ * A destination with no row and no prefix asks for nothing and is offered to every seat. That is
+ * the one place absence answers yes, and it is deliberate: the nav offers 196 destinations and 9 of
+ * them resolve to a capability, so the other 187 are the personal study and settings screens whose
+ * routes refuse a member session at the gate. Failing closed here would need a second table naming
+ * all 187, and a new screen missing from that table would disappear from its own seats - a worse
+ * failure than the one it prevents. A gated destination that nobody registers therefore still
+ * appears, with its route as the backstop; the console panels above are the closed set, and they
+ * fail closed.
+ *
+ * The one tightening that would fail closed without a second table is `held === null` itself:
+ * unknown powers hide every destination, registered or not. It is deliberately unspent. It blanks
+ * the nav on every cold load for every seat, which is a real cost paid against a hypothetical
+ * gated destination that nobody registered - and the route guard already answers that case.
  */
 export function destinationVisible(held: readonly string[] | null, href: string): boolean {
   const needed = capabilityForDestination(href)
@@ -435,7 +454,12 @@ export const CONSOLE_PANEL_CAPABILITIES: Readonly<Record<string, readonly Capabi
  */
 export function consolePanelVisible(held: readonly string[] | null, panel: string): boolean {
   const needed = CONSOLE_PANEL_CAPABILITIES[panel]
-  if (!needed) return true
+  // A panel with no row is not a yes. The console's tabs are a CLOSED set (`ADMIN_TABS`), and every
+  // key it draws has a row here, so a key with no row is a tab someone added without saying who may
+  // open it - and answering yes showed that panel to every seat, with its own route as the only
+  // refusal. The destinations table below cannot answer this way: it is open-ended by design, and
+  // the note on `destinationVisible` says why.
+  if (needed === undefined) return false
   return held !== null && needed.every((id) => held.includes(id))
 }
 
