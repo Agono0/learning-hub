@@ -93,4 +93,40 @@ export const en: Record<string, string> = {
   'pln.board.capacity': 'Daily capacity in minutes',
   'pln.board.unscheduled': 'Unscheduled tasks — drag onto a day',
   'pln.board.days': 'Planner days',
+  'pln.page.subs.title': 'Calendar subscriptions',
+  'pln.page.subs.hint':
+    'Show events from an iCal feed (Google or Outlook secret address) in your planner. It stays on this device.',
+  'pln.page.subs.emptyTitle': 'No calendars yet',
+  'pln.page.subs.emptyBody':
+    'Subscribe to your first feed below — its events appear here and in the planner.',
+  'pln.page.subs.cached': '{count, plural, one {# event cached} other {# events cached}}',
+  'pln.page.subs.notImported': 'not imported yet — refresh',
+  'pln.page.subs.refresh': 'Refresh',
+  'pln.page.subs.remove': 'Remove {name}',
+  'pln.page.subs.show': 'Show',
+  'pln.page.subs.nameLabel': 'Name',
+  'pln.page.subs.namePlaceholder': 'Course schedule',
+  'pln.page.subs.urlLabel': 'Feed URL (https)',
+  'pln.page.subs.kindLabel': 'Feed type',
+  'pln.page.subs.kind.ical': 'iCal feed',
+  'pln.page.subs.kind.caldav': 'CalDAV feed',
+  'pln.page.subs.subscribe': 'Subscribe',
+  'pln.page.subs.unreachable':
+    'Could not reach the feed for “{name}”. Check the URL and try again.',
+  'pln.page.subs.nextEvents': 'Next events',
+  'pln.page.subs.todosImported':
+    '{count, plural, one {# task (VTODO) also imported.} other {# tasks (VTODO) also imported.}}',
+  'pln.page.subs.report.imported':
+    'Imported {events, plural, one {# event} other {# events}} and {todos, plural, one {# task} other {# tasks}}.',
+  'pln.page.subs.report.cancelled':
+    'Skipped {count, plural, one {# cancelled event} other {# cancelled events}}.',
+  'pln.page.subs.report.unsupported': 'Not supported: {list}.',
+  'pln.page.subs.report.truncated': 'The feed was larger than the import limit and was cut.',
+  'pln.page.subs.report.listSeparator': ', ',
+  'pln.page.subs.feature.attendees': 'attendees',
+  'pln.page.subs.feature.attachments': 'attachments',
+  'pln.page.subs.feature.alarms': 'alarms',
+  'pln.page.subs.feature.repeats': 'repeats',
+  'pln.page.subs.feature.freeBusy': 'free/busy blocks',
+  'pln.page.subs.feature.journal': 'journal entries',
 }

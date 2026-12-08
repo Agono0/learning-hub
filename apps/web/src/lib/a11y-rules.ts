@@ -267,10 +267,8 @@ export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>
   // gate and made `english-name-needs-lang` fire on the same element, which is how this list grew
   // from two entries to twenty in one landing. Recording them here is the measurement, not the fix:
   // the fix is to translate these names, and it is tracked in #6778.
-  'src/components/CalendarSubscriptions.tsx': { 'english-name-needs-lang': 1 },
   'src/components/DualCodingAnalyzer.tsx': { 'english-name-needs-lang': 1 },
   'src/components/EmergencyDialerTile.tsx': { 'english-name-needs-lang': 1 },
-  'src/components/MaxFocusReportCard.tsx': { 'english-name-needs-lang': 2 },
   'src/components/PlatformCapabilitiesPanel.tsx': { 'english-name-needs-lang': 4 },
   'src/components/PlatformLinksPanel.tsx': { 'english-name-needs-lang': 1 },
   'src/components/PretestingLab.tsx': { 'english-name-needs-lang': 2 },
