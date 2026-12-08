@@ -1,6 +1,7 @@
 'use client'
 import React, { useCallback, useEffect, useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
+import { HubApiError } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
 
@@ -27,6 +28,7 @@ const FALLBACK: Record<string, string> = {
   'reviewreq.panel.assignee': 'Who should review this page?',
   'reviewreq.panel.send': 'Ask for review',
   'reviewreq.panel.send-failed': 'The request was not created.',
+  'reviewreq.panel.self': 'You cannot ask yourself for a review. Name somebody else.',
   'reviewreq.panel.need-assignee': 'Name the person who should review this page.',
   'reviewreq.state.requested': 'Waiting',
   'reviewreq.state.accepted': 'Accepted',
@@ -35,6 +37,21 @@ const FALLBACK: Record<string, string> = {
 }
 
 const t0: Translate = (key) => FALLBACK[key] ?? key
+
+/**
+ * The one refusal the surface itself invited: the member typed their own name into the field it
+ * offered. The route answers it as a 403 whose detail carries the core catalog id, so the sentence
+ * is read from there rather than from a status code. Every other refusal stays on the generic line:
+ * a mapping table for the rest would be guesses about reasons this surface cannot cause.
+ */
+function askedThemselves(err: unknown): boolean {
+  const detail = err instanceof HubApiError ? err.detail : undefined
+  return (
+    typeof detail === 'object' &&
+    detail !== null &&
+    (detail as { messageId?: unknown }).messageId === 'reviews.assignee.self'
+  )
+}
 
 /**
  * Review requests on a page (spec 09 COL-036): who has been asked to review it and where each
@@ -98,8 +115,8 @@ export function PageReviewRequests({
       })
       setAssignee('')
       await load()
-    } catch {
-      setError(t('reviewreq.panel.send-failed'))
+    } catch (err) {
+      setError(askedThemselves(err) ? t('reviewreq.panel.self') : t('reviewreq.panel.send-failed'))
     } finally {
       setBusy(false)
     }

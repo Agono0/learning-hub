@@ -17,6 +17,7 @@ export const ar: Record<string, string> = {
   'reviewreq.panel.assignee': 'من يراجع هذه الصفحة؟',
   'reviewreq.panel.send': 'اطلب مراجعة',
   'reviewreq.panel.send-failed': 'لم يُنشأ الطلب.',
+  'reviewreq.panel.self': 'لا يمكنك أن تطلب من نفسك مراجعة. اذكر شخصًا آخر.',
   'reviewreq.panel.need-assignee': 'اذكر من يراجع هذه الصفحة.',
   'reviewreq.state.requested': 'قيد الانتظار',
   'reviewreq.state.accepted': 'مقبول',

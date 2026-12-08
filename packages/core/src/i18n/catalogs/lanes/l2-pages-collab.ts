@@ -24,6 +24,7 @@ export const en: Record<string, string> = {
   'reviewreq.panel.assignee': 'Who should review this page?',
   'reviewreq.panel.send': 'Ask for review',
   'reviewreq.panel.send-failed': 'The request was not created.',
+  'reviewreq.panel.self': 'You cannot ask yourself for a review. Name somebody else.',
   'reviewreq.panel.need-assignee': 'Name the person who should review this page.',
   'reviewreq.state.requested': 'Waiting',
   'reviewreq.state.accepted': 'Accepted',
