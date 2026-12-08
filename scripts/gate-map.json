@@ -52,6 +52,7 @@
         "check:anonymous-refusal",
         "check:api",
         "check:arabic",
+        "check:arabic-plural-guards",
         "check:arabic:test",
         "check:arg-order",
         "check:asset-paths",
@@ -314,6 +315,7 @@
         "check:anonymous-refusal",
         "check:api",
         "check:arabic",
+        "check:arabic-plural-guards",
         "check:arabic:test",
         "check:arg-order",
         "check:asset-paths",
@@ -1222,6 +1224,18 @@
     {
       "name": "check:arabic",
       "command": "tsx scripts/check-arabic-quality.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:arabic-plural-guards",
+      "command": "node scripts/web-vitest.mjs tests/arabic-plural-guards.test.ts",
       "groups": [
         "members"
       ],

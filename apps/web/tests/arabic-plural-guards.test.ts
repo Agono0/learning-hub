@@ -14,12 +14,22 @@
 import React from 'react'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { createAppTranslator } from '../src/lib/app-translator'
 import type { WrapUpSummary } from '@learning-hub/core'
 import { DayBlockList, type DayBlock } from '../src/components/planner/DayBlockList'
 import { WrapUpPanel } from '../src/components/focus/SessionOverlays'
 import { renderInLocale } from './support/render-in-locale'
 
 const ar = createTranslator('ar')
+
+/**
+ * The translator the component actually reads. `createTranslator('ar')` leaves numbers as Latin
+ * digits; the app factory resolves the reader's numerals preference the way every other formatter
+ * does, which for an Arabic reader with no preference is Arabic-Indic. An expectation built with
+ * the bare translator therefore compares a formatted render against an unformatted string, and the
+ * two differ in the digits while agreeing on the plural.
+ */
+const arReader = createAppTranslator('ar', undefined)
 
 // Server rendering escapes the characters a person reads as characters; decode the three this copy uses.
 const plain = (markup: string) =>
@@ -71,7 +81,10 @@ describe('Arabic plural guards', () => {
         }),
       ),
     )
-    expect(out).toContain(ar.t('planner.day.blocksCount', { count: 2, minutes: '60' }))
+    expect(out).toContain(arReader.t('planner.day.blocksCount', { count: 2, minutes: 60 }))
+    // The category, not only the digits: a regression to `few` or `other` changes the word, and a
+    // digit-only comparison would still fail but for a reason nobody reads.
+    expect(out).toContain('كتلتان')
   })
 
   it('renders the wrap-up minutes in Arabic, where that message is a plural', () => {
@@ -88,6 +101,26 @@ describe('Arabic plural guards', () => {
         }),
       ),
     )
-    expect(out).toContain(ar.t('focus.wrapup.minutesValue', { n: 25 }))
+    expect(out).toContain(arReader.t('focus.wrapup.minutesValue', { n: 25 }))
+    expect(out).toContain('٢٥')
+  })
+
+  it('renders the same plural when the reader chose Latin digits', () => {
+    // The guard must not be pinned to one numbering system: the expectation is derived from the
+    // same preference the component reads, so both sides move together.
+    const out = plain(
+      renderInLocale(
+        'ar',
+        React.createElement(DayBlockList, {
+          blocks: [block('a', 540, 570), block('b', 600, 630)],
+          events: [],
+          visibleCalendars: [],
+          today: '2026-12-05',
+        }),
+        { numerals: 'latn' },
+      ),
+    )
+    expect(out).toContain(createAppTranslator('ar', 'latn').t('planner.day.blocksCount', { count: 2, minutes: 60 }))
+    expect(out).toContain('كتلتان')
   })
 })

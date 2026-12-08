@@ -173,6 +173,7 @@
     "check:component-mocks:test": "node --test scripts/check-component-mocks.test.mjs",
     "check:arabic": "tsx scripts/check-arabic-quality.mjs",
     "check:arabic:test": "node --test scripts/check-arabic-quality.test.mjs",
+    "check:arabic-plural-guards": "node scripts/web-vitest.mjs tests/arabic-plural-guards.test.ts",
     "measure:tanwin": "tsx scripts/measure-arabic-tanwin.mjs",
     "test:vendor-sqlite-wasm": "node --test scripts/vendor-sqlite-wasm.test.mjs",
     "test:update-manifest": "node --test scripts/update-manifest.test.mjs",
