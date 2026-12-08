@@ -11,8 +11,21 @@
  *
  *   nothing the branch touched feeds a subset          pass, and say so
  *   it touched a surface and the check is current      pass
+ *   it edited a subset and the check is current        pass
  *   it touched a surface and the check is stale        fail, naming the subsets and the surfaces
+ *   it edited a subset and the check is stale          fail, naming the subset it edited
  *   the generator could not run                        exit 2, nothing compared
+ *
+ * A changed subset is a trigger in its own right. A subset may be written by hand (the rule is in
+ * gen-surface-catalogs.mjs's header), and a hand-write that drops a key the surface still calls
+ * leaves a raw key on screen without moving a manifest. The first version of this gate ran the
+ * check only when a `*-lanes.ts` moved, so the branch that followed the hand-writing rule was the
+ * one branch it never looked at.
+ *
+ * This is the fast, branch-scoped half of the question. `check:surface-catalogs` in
+ * scripts/run-checks.mjs runs the same `--check` over the whole tree on every branch, so the two
+ * differ in reach rather than in judgement: when they disagree, the runner is authoritative and
+ * this gate is the one to fix.
  *
  * Usage: node scripts/check-surface-subsets-against-base.mjs [--base <sha>]
  *        Without --base it uses the merge base with origin/main, then main.
@@ -131,9 +144,12 @@ const stale = output
   .filter((line) => SUBSET.test(line.replace(/ \(.*$/, '')))
   .map((line) => line.replace(/ \(.*$/, '').replace(/^surface catalogs: /, ''))
 
-if (surfaces.length === 0) {
+// No changed surface and no changed subset is the only pass this early return may take. A hand-write
+// that drops a key moves no manifest, and exiting 0 on it would wave through the exact branch the
+// hand-writing rule recommends.
+if (surfaces.length === 0 && subsets.length === 0) {
   console.log(
-    `surface subsets: ok - this branch changes no surface, so no subset is its to regenerate (${changed.length} file(s) touched against ${base.slice(0, 9)})`,
+    `surface subsets: ok - this branch changes no surface and edits no subset, so no subset is its to regenerate (${changed.length} file(s) touched against ${base.slice(0, 9)})`,
   )
   process.exit(0)
 }
@@ -156,10 +172,15 @@ if (stale.length === 0) {
   process.exit(0)
 }
 
+const moved =
+  surfaces.length > 0
+    ? `changes ${surfaces.length} surface file(s)`
+    : `edits ${subsets.length} subset(s)`
 console.error(
-  `surface subsets: FAIL - this branch changes ${surfaces.length} surface file(s) and leaves ${stale.length} subset(s) stale. Regenerate them in this PR: node scripts/gen-surface-catalogs.mjs`,
+  `surface subsets: FAIL - this branch ${moved} and leaves ${stale.length} subset(s) stale. Regenerate them in this PR: node scripts/gen-surface-catalogs.mjs`,
 )
 for (const file of surfaces.slice(0, 8)) console.error(`  changed: ${file}`)
+for (const file of subsets.slice(0, 8)) console.error(`  edited:  ${file}`)
 for (const file of stale.slice(0, 8)) console.error(`  stale:   ${file}`)
 if (subsets.length === 0) {
   console.error('  no subset is in this diff, which is how the drift arrived')

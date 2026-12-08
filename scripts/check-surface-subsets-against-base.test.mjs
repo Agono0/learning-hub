@@ -59,7 +59,9 @@ test('a manifest module under apps/web is a surface', () => {
  * two lanes, the generator's own catalogs, and a subset directory the generator itself wrote.
  *
  * A manifest change is the only thing that moves a surface list without moving a key, so it is what
- * a refusal has to be built out of.
+ * the first refusal is built out of. A hand-written subset is the other way a stale subset arrives,
+ * and it moves no manifest at all, so the manifest fixture cannot produce it either: the subset-only
+ * case builds that state directly, by dropping a key from the file the generator itself wrote.
  */
 const repo = dirname(here)
 
@@ -161,6 +163,44 @@ test('a manifest change with the regenerated subset passes', () => {
   assert.match(
     output,
     /surface subsets: ok - 1 surface file\(s\) touched against [0-9a-f]{9}, and every subset is current/,
+  )
+})
+
+test('a branch that edits a subset and nothing else is refused, not waved through', () => {
+  const { root, base, git } = plantedSurfaceRepo()
+  // The shape a hand-write leaves behind when it drops a key: one line gone from the subset the
+  // generator wrote, and no manifest touched. This is the diff the old early return exited 0 on,
+  // because `surfaces` was empty and the generator was never spawned.
+  const subset = join(
+    root,
+    'apps/web/src/ui/lane-catalogs/subsets/src-demo--ui-kit-telemetry.ts',
+  )
+  const before = readFileSync(subset, 'utf8')
+  const after = before
+    .split('\n')
+    .filter((line) => !line.includes(`"${KEY_A}"`))
+    .join('\n')
+  assert.notEqual(after, before, 'the fixture has to actually drop the key it calls')
+  writeFileSync(subset, after)
+  git('add', '-A')
+  git('commit', '-qm', 'drop a key from the subset by hand')
+
+  const { status, output } = runGate(root, base)
+  assert.equal(status, 1, `a subset-only edit has to be a refusal, got ${status}:\n${output}`)
+  assert.match(
+    output,
+    /surface subsets: FAIL - this branch edits 1 subset\(s\) and leaves 1 subset\(s\) stale/,
+    'the refusal names the subset as the trigger rather than reporting zero surfaces',
+  )
+  assert.match(
+    output,
+    /edited: {2}apps\/web\/src\/ui\/lane-catalogs\/subsets\/src-demo--ui-kit-telemetry\.ts/,
+    'the edited subset is named',
+  )
+  assert.match(
+    output,
+    /stale: {3}apps\/web\/src\/ui\/lane-catalogs\/subsets\/src-demo--ui-kit-telemetry\.ts/,
+    'the stale subset is named',
   )
 })
 

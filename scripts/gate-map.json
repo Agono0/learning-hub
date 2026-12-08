@@ -633,7 +633,7 @@
   "gateSources": [
     {
       "path": "scripts/check-access-declarations.mjs",
-      "sha256": "036b69b16c02cf5c46646205dedc27f5ea5231b0073811f1294a774a79a8e38d",
+      "sha256": "e98eba37978914e1faef180c1796dcca38094217127aea9a0ef7110a527386b9",
       "directScriptReferences": [
         "check:access-declarations"
       ]
@@ -1305,7 +1305,7 @@
     },
     {
       "path": "scripts/check-surface-subsets-against-base.mjs",
-      "sha256": "4c9eaa3d45b8878c68d1b9cc7ca9c90fcd3f860323d168647ba3a432400cc4ba",
+      "sha256": "020cad2d0f9be5820c6c5a1b237666dc1ee0cd997a12dfd29629e229214ab449",
       "directScriptReferences": [
         "check:surface-subsets"
       ]
