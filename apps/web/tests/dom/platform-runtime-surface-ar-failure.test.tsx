@@ -21,6 +21,9 @@ import { ar as c6Ar } from '@learning-hub/core/i18n/catalogs/lanes/c6-platform-s
 import { en as c6En } from '@learning-hub/core/i18n/catalogs/lanes/c6-platform-server'
 import { ar as s4Ar } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers.ar'
 
+/** The translator isolates a substituted value in an RTL sentence: U+2068 ... U+2069. */
+const isolate = (text: string) => '\u2068' + text + '\u2069'
+
 vi.mock('@/lib/transport', () => ({
   apiGet: vi.fn(async () => {
     throw new Error('boom')
@@ -48,7 +51,7 @@ it('says the report failure in Arabic, naming the thing in Arabic', async () => 
 
   const said = failures.map((node) => node.textContent ?? '').join(' ')
   // The catalog's line, with this panel's own Arabic name for what failed.
-  const expected = s4Ar['s4.el.failure.loadTitle'].replace('{what}', c6Ar['c6.platform.runtime.reportWhat'])
+  const expected = s4Ar['s4.el.failure.loadTitle'].replace('{what}', isolate(c6Ar['c6.platform.runtime.reportWhat']))
   expect(said).toContain(expected)
   expect(said).not.toContain(c6En['c6.platform.runtime.reportWhat'])
   expect(said).not.toContain('failure.what.this')

@@ -19,8 +19,13 @@ import { AdvancedPanel } from '../../src/components/share/AdvancedPanel'
 import { ar as shareAr } from '@learning-hub/core/i18n/catalogs/lanes/l12-share-advanced.ar'
 import { en as shareEn } from '@learning-hub/core/i18n/catalogs/lanes/l12-share-advanced'
 import { ar as s4Ar } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers.ar'
-import { ar as lbsharAr } from '@learning-hub/core/i18n/catalogs/lanes/l11b-share-reach.ar'
-import { en as lbsharEn } from '@learning-hub/core/i18n/catalogs/lanes/l11b-share-reach'
+import { ar as whatAr } from '@learning-hub/core/i18n/catalogs/lanes/failure-what.ar'
+import { en as whatEn } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+import { ar as reachAr } from '@learning-hub/core/i18n/catalogs/lanes/l11b-share-reach.ar'
+import { en as reachEn } from '@learning-hub/core/i18n/catalogs/lanes/l11b-share-reach'
+
+/** The translator isolates a substituted value in an RTL sentence: U+2068 ... U+2069. */
+const isolate = (text: string) => '\u2068' + text + '\u2069'
 
 vi.mock('../../src/components/share/api', () => ({
   shareAction: vi.fn(async () => ({ ok: true, manifest: { channelId: 'ch-1' } })),
@@ -47,8 +52,8 @@ it('names both panels, the fields and the buttons in Arabic', () => {
     'l11b.share.title.aria',
     'l11b.share.handle.aria',
   ] as const) {
-    expect(screen.getByLabelText(shareAr[key])).toBeTruthy()
-    expect(screen.queryByLabelText(shareEn[key])).toBeNull()
+    expect(screen.getByLabelText(reachAr[key])).toBeTruthy()
+    expect(screen.queryByLabelText(reachEn[key])).toBeNull()
   }
 
   const text = document.body.textContent ?? ''
@@ -64,12 +69,14 @@ it('says a failed manifest in Arabic, naming the change in Arabic', () => {
   // An empty textarea is not JSON, which is the failure a person hits by pressing the button early.
   fireEvent.click(screen.getByText(shareAr['share.advanced.host']))
 
+  // `writeFailureText` substitutes through the catalog directly, not through `t()`, so this
+  // sentence carries no bidi isolates: the frame and the noun are both Arabic already.
   const expected = s4Ar['s4.el.failure.writeTitle'].replace(
     '{what}',
-    shareAr['share.advanced.what'],
+    whatAr['failure.what.change'],
   )
   expect(screen.getByText(new RegExp(expected.replace('.', '\\.')))).toBeTruthy()
   const text = document.body.textContent ?? ''
-  expect(text).not.toContain(shareEn['share.advanced.what'])
+  expect(text).not.toContain(whatEn['failure.what.change'])
   expect(text).not.toContain('s4.el.failure')
 })

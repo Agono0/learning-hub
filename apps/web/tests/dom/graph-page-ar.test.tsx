@@ -22,8 +22,9 @@ import GraphPage from '../../app/graph/page'
 import { ar as s4Ar } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers.ar'
 import { en as s4En } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 
-/** The failure line wraps a substituted value in bidi isolates; the words are the same. */
-const stripIsolates = (text: string) => text.replace(/[\u2066-\u2069]/g, '')
+/** The translator isolates a substituted value in an RTL sentence: U+2068 ... U+2069. */
+const isolate = (text: string) => '\u2068' + text + '\u2069'
+
 
 const transport = vi.hoisted(() => ({
   apiGet: vi.fn(async (url: string) => {
@@ -84,10 +85,12 @@ it('leaves no raw key or English empty state on the page', async () => {
   render(<GraphPage />, { wrapper })
   await screen.findByText(s4Ar['s4.graph.title'])
 
+  // The empty state lands when the query resolves, not on the first paint: wait for it rather than
+  // reading the header's frame.
+  expect(await screen.findByText(s4Ar['s4.graph.empty.nodes.title'])).toBeTruthy()
   const text = document.body.textContent ?? ''
   expect(text).not.toContain('s4.graph.')
   expect(text).not.toContain('failure.what')
-  expect(text).toContain(s4Ar['s4.graph.empty.nodes.title'])
   expect(text).toContain(s4Ar['s4.graph.empty.nodes.body'])
   expect(text).not.toContain(s4En['s4.graph.empty.nodes.title'])
 })
@@ -100,9 +103,10 @@ it('says the graph failure in Arabic, naming the graph in Arabic', async () => {
   render(<GraphPage />, { wrapper })
 
   const failures = await screen.findAllByTestId('localized-load-failure')
-  const said = stripIsolates(failures.map((node) => node.textContent ?? '').join(' '))
-  const expected = stripIsolates(
-    s4Ar['s4.el.failure.loadTitle'].replace('{what}', s4Ar['s4.graph.what.graph']),
+  const said = failures.map((node) => node.textContent ?? '').join(' ')
+  const expected = s4Ar['s4.el.failure.loadTitle'].replace(
+    '{what}',
+    isolate(s4Ar['s4.graph.what.graph']),
   )
   expect(said).toContain(expected)
   expect(said).not.toContain('failure.what')

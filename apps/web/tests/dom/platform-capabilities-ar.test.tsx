@@ -14,8 +14,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { PlatformCapabilitiesPanel } from '../../src/components/PlatformCapabilitiesPanel'
 import { ar as platformAr } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform.ar'
 import { en as platformEn } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform'
-import { ar as cplatfAr } from '@learning-hub/core/i18n/catalogs/lanes/c6-platform-server.ar'
-import { en as cplatfEn } from '@learning-hub/core/i18n/catalogs/lanes/c6-platform-server'
+import { ar as capsAr } from '@learning-hub/core/i18n/catalogs/lanes/c6-platform-server.ar'
+import { en as capsEn } from '@learning-hub/core/i18n/catalogs/lanes/c6-platform-server'
 
 const envelope = {
   ok: true,
@@ -88,7 +88,7 @@ it('names every bench and field in Arabic', async () => {
     'c6.platform.capabilities.typedTime.aria',
     'c6.platform.capabilities.markup.aria',
   ] as const) {
-    expect(screen.getByLabelText(platformAr[key])).toBeTruthy()
-    expect(screen.queryByLabelText(platformEn[key])).toBeNull()
+    expect(screen.getByLabelText(capsAr[key])).toBeTruthy()
+    expect(screen.queryByLabelText(capsEn[key])).toBeNull()
   }
 })

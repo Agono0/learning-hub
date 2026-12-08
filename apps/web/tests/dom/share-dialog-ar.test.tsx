@@ -31,7 +31,9 @@ const state: ShareState = {
     { state: 'workspace', enabled: true, reasonKey: null },
     { state: 'anyone', enabled: true, reasonKey: null },
   ],
-  people: [{ id: 'p1', displayName: 'Sam', level: 'edit', isOwner: false } as never],
+  // One of the people is the page's owner: the owner label prints only on that row, so a fixture
+  // with no owner would never exercise it.
+  people: [{ id: 'p1', displayName: 'Sam', level: 'edit', isOwner: true } as never],
 }
 
 const noop = () => undefined

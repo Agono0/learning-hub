@@ -19,8 +19,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { TonightConsolidationPanel } from '../../src/components/TonightConsolidationPanel'
 import { ar as sleepAr } from '@learning-hub/core/i18n/catalogs/lanes/l12-sleep-consolidation.ar'
 import { en as sleepEn } from '@learning-hub/core/i18n/catalogs/lanes/l12-sleep-consolidation'
-import { ar as lbweekAr } from '@learning-hub/core/i18n/catalogs/lanes/l11b-weekly-pattern.ar'
-import { en as lbweekEn } from '@learning-hub/core/i18n/catalogs/lanes/l11b-weekly-pattern'
+import { ar as weekAr } from '@learning-hub/core/i18n/catalogs/lanes/l11b-weekly-pattern.ar'
+import { en as weekEn } from '@learning-hub/core/i18n/catalogs/lanes/l11b-weekly-pattern'
 
 vi.mock('@/lib/transport', () => ({
   apiSend: vi.fn(async () => ({ plan: null })),
@@ -78,9 +78,9 @@ it('names every sleep-profile field in Arabic, on screen and to a screen reader'
     'l11b.consolidation.sleepDebt.aria',
     'l11b.consolidation.maxDb.aria',
   ] as const) {
-    expect(screen.getByLabelText(sleepAr[key])).toBeTruthy()
+    expect(screen.getByLabelText(weekAr[key])).toBeTruthy()
     // An English accessible name on an Arabic control is the defect this test exists to catch.
-    expect(screen.queryByLabelText(sleepEn[key])).toBeNull()
+    expect(screen.queryByLabelText(weekEn[key])).toBeNull()
   }
 })
 

@@ -25,7 +25,7 @@ export function AdvancedPanel() {
   const [busy, setBusy] = useState(false)
 
   function fail(err: unknown) {
-    setError(localizedFailureText('write', err, t('share.advanced.what'), t))
+    setError(writeFailureText(err, 'failure.what.change'))
   }
 
   async function createChannel() {

@@ -65,7 +65,7 @@ function Bench({
   onRun: () => void
   result: string | null
 }) {
-  const t = useAppTranslator()
+  const t = useAppTranslator().t
   return (
     <div className="mt-3 rounded-lg border border-(--ac-soft)/70 p-3">
       <p className="text-xs font-medium uppercase tracking-wider text-tertiary">{label}</p>

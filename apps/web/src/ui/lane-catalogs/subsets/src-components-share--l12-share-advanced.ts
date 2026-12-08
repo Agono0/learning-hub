@@ -28,6 +28,5 @@ registerLaneCatalogs({
     "share.advanced.panel.create": "Create a channel from item JSON",
     "share.advanced.subscribe": "Subscribe by manifest",
     "share.advanced.update": "Updated manifest JSON",
-    "share.advanced.what": "the channel change",
   },
 })
