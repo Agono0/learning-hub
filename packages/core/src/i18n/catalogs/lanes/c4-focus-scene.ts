@@ -32,6 +32,7 @@ export const en: Record<string, string> = {
   'c4.scene.name.refused':
     'This name is not shown: a scene name cannot claim a benefit, and the time rules do not allow advice about when to work or sleep.',
   'c4.scene.name.prohibited': 'This name is not shown: {phrases}.',
+  'c4.scene.window.label': 'Time of day display setting',
   'c4.scene.window.now': 'Now: {window}',
   'c4.scene.window.morning': 'Morning',
   'c4.scene.window.afternoon': 'Afternoon',
