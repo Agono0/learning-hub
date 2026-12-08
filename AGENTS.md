@@ -191,23 +191,23 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
 26. **Every landing carries the four `Landed-*` trailers and nothing else trailer-shaped.** The owner
     banned co-authors on 2026-12-01; in his words, never credit a placeholder co-author again, whatever
     name follows it. Nothing in this repository stops a breach: every workflow here is disabled, so the
-    refusal in `landing-stamp.yml` will reject a bad push the day Actions is turned on and rejects nothing
+    refusal in `landing-stamp.yml` rejects a bad push the day Actions is turned on and rejects nothing
     today. The procedure is the enforcement, and it is three steps, done every time:
     1. **Send an explicit `commit_message` on every merge.** Never let GitHub compose it. When no message
-       is given it writes the title, the `(#<n>)` and a `Co-authored-by` naming the branch's commit author,
-       which is how 25 of the 75 landings in the first window came to be missing the trailer set
-       and carrying an extra trailer at the same time.
+       is given it writes the title, the `(#<n>)` and a `Co-authored-by` naming the branch's commit
+       author, which is how 25 of the 75 landings in the first window came to be missing the trailer
+       set and carrying an extra trailer at the same time.
     2. **Author branch commits as `100796146+Agono0@users.noreply.github.com`**, the account-linked address
        `scripts/land.mjs:112` uses. An unlinked bot identity is the second author GitHub credits:
-       `d855e4569` (#4641) carries `Co-authored-by: Instinct Agent <agent@instinct.local>` for exactly that
-       reason.
+       `d855e4569` (#4641) carries `Co-authored-by: Instinct Agent <agent@instinct.local>` for exactly
+       that reason.
     3. **Write the message as** the title, one short paragraph saying why, then `Landed-By: Agono0`,
-       `Landed-Side: instinct`, `Landed-PR: #<n>` and `Landed-Head: <the full 40-character head sha>` as the
-       last paragraph, and nothing else trailer-shaped anywhere - no `Co-authored-by`, `Signed-off-by`,
+       `Landed-Side: instinct`, `Landed-PR: #<n>` and `Landed-Head: <the full 40-character head sha>` as
+       the last paragraph, and nothing else trailer-shaped anywhere - no `Co-authored-by`, `Signed-off-by`,
        `Reviewed-by`, `Change-Id`, and no `Closes #<the pull request itself>`.
     Do not audit these by author: every lane commits under that same address, so `git log --author=`
     selects the whole repository. Count by merge path, meaning the absence of the trailers. 25 of the
-    75 landings in the first window were like that, naming 3 different commit identities between
+    75 landings in the first window were like that, naming 5 different commit identities between
     them, so this is not one person's habit.
 
 ### A grep hit is a mention, not a fact
