@@ -33,6 +33,7 @@ export type IntegrityCheckId =
   | 'orphan-bullets'
   | 'dangling-note-links'
   | 'broken-relation-cell'
+  | 'stale-link-index'
 
 /** A repair deletes or rewrites rows; a report says what is wrong and leaves it alone. */
 export type IntegrityCheckMode = 'repair' | 'report'
@@ -68,6 +69,10 @@ export const INTEGRITY_CHECKS: readonly IntegrityCheckDefinition[] = [
   // other targets in order, and writes through the same cell path the grid uses. This screen counts
   // them and names the ids that call takes; it writes no relation cell.
   { id: 'broken-relation-cell', mode: 'report' },
+  // Reported only. A stale index row is not deleted from here: the repair is `rebuildLinkIndex` in the
+  // link-index lane, which re-parses a page and replaces that page's rows together, so a row this
+  // check calls stale and a row a rebuild would drop cannot disagree. This screen counts them (#4859).
+  { id: 'stale-link-index', mode: 'report' },
 ]
 
 export function integrityCheckDefinition(id: IntegrityCheckId): IntegrityCheckDefinition {

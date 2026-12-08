@@ -50,7 +50,7 @@ const checkOf = (ctx: Ctx, id: string) => {
 }
 
 describe('data integrity checks', () => {
-  it('reports every check in a stable order, and names the two that are never repaired', async () => {
+  it('reports every check in a stable order, all clean on an empty install', async () => {
     const ctx = await setup()
     const report = ctx.findDataIntegrityProblems(ctx.db)
     expect(report.checks.map((check) => check.id)).toEqual([
@@ -61,9 +61,62 @@ describe('data integrity checks', () => {
       'orphan-bullets',
       'dangling-note-links',
       'broken-relation-cell',
+      'stale-link-index',
     ])
     expect(report.checks.every((check) => check.count === 0)).toBe(true)
     expect(report.scanIncomplete).toBe(false)
+  })
+
+  it('reports a link the index does not carry, and a row the page does not name (#4859)', async () => {
+    const ctx = await setup()
+    const { eq } = await import('drizzle-orm')
+    const page = ctx.createStoredPage(
+      {
+        workspaceId: ctx.workspaceId,
+        title: 'Cells',
+        markdown: 'the powerhouse is [[Mitochondria]]',
+      },
+      ctx.db,
+    )
+    // Rule 6: a page edited in the last minute is skipped, so the page has to be older than that for
+    // the check to read it at all.
+    ctx.db
+      .update(ctx.schema.workspacePages)
+      .set({ updatedAt: Date.now() - 10 * 60_000 })
+      .where(eq(ctx.schema.workspacePages.id, page.id))
+      .run()
+
+    // Nothing indexed the link the page names.
+    const missing = checkOf(ctx, 'stale-link-index')
+    expect(missing.count).toBe(1)
+    expect(missing.reasons).toEqual([{ reason: 'missing-link-row', count: 1 }])
+    expect(missing.ids).toEqual([`${page.id}:Mitochondria`])
+
+    // A row for a link the page does not name, beside the one it does.
+    ctx.db
+      .insert(ctx.schema.linkIndexRows)
+      .values({
+        id: 'row-1',
+        workspaceId: ctx.workspaceId,
+        pageId: page.id,
+        targetKind: 'page',
+        targetId: 'gone',
+        linkType: 'link',
+        context: 'b1',
+        displayText: 'Gone',
+        line: 0,
+        contentHash: 'hash',
+        resolvedKind: 'none',
+        typedTarget: 'Gone',
+        createdAt: Date.now(),
+      })
+      .run()
+    const both = checkOf(ctx, 'stale-link-index')
+    expect(both.count).toBe(2)
+    expect(both.reasons).toEqual([
+      { reason: 'missing-link-row', count: 1 },
+      { reason: 'stale-link-row', count: 1 },
+    ])
   })
 
   it('takes a trashed page out of search in the same operation that trashes it', async () => {

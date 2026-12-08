@@ -439,6 +439,9 @@ export const en: Record<string, string> = {
     'Relation cells pointing at a row that is gone',
   'diagnostics.integrity.check.brokenRelationCell.body':
     'A relation cell names a row that no longer exists. Reported only here: the repair belongs to the database relation path, which writes a cell the way the grid does, with its validation and history.',
+  'diagnostics.integrity.check.staleLinkIndex.title': 'Link index rows that disagree with their page',
+  'diagnostics.integrity.check.staleLinkIndex.body':
+    'A page names its links and the index carries them. Where the two disagree, a link can exist that the backlinks do not show, or a backlink can point at text the page no longer has. Reported only: the fix is a rebuild of the index, not a row delete.',
   'diagnostics.integrity.reason.noLiveFileRow': 'no live file row names it',
   'diagnostics.integrity.reason.noFileRow': 'no file with this id',
   'diagnostics.integrity.reason.fileDeleted': 'the file was deleted from Secrets',
@@ -447,6 +450,9 @@ export const en: Record<string, string> = {
   'diagnostics.integrity.reason.rowGone': 'the row is gone',
   'diagnostics.integrity.reason.noteGone': 'the note is gone',
   'diagnostics.integrity.reason.targetGone': 'the target row is gone',
+  'diagnostics.integrity.reason.missingLinkRow': 'a link the page names that the index does not carry',
+  'diagnostics.integrity.reason.staleLinkRow': 'an index row the page no longer names',
+  'diagnostics.integrity.reason.pagesNotChecked': 'pages the scan did not reach',
   'diagnostics.integrity.reason.unknown': 'another reason',
   'diagnostics.integrity.outcome.cleared':
     '{count, plural, zero {nothing changed} one {# row changed} other {# rows changed}}',
