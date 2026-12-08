@@ -1,11 +1,16 @@
 /**
  * Route id plumbing and workspace scope for the exam handlers. Same shape as the tasks
  * handlers: `[id]` segments arrive as a promise of params.
+ *
+ * What a caller may do on this surface is decided at each method, not here: a read that returns
+ * profiles, sittings or scores asks `exam.read` at the guard, and anything that writes a sitting, or
+ * reads answer content, is a session's alone. The rule, one sentence: a workspace key may read what
+ * a workspace owns, but not answer content, because the same reasoning that put `study.state` in
+ * front of an offline pack applies to a sitting's review.
  */
 import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import type { Principal } from '@learning-hub/core/auth/index'
 import { ApiError } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 export type IdContext = { params: Promise<{ id: string }> }
 
@@ -27,17 +32,4 @@ export function examWorkspace(principal: Principal): string {
   if (principal.workspaceId) return principal.workspaceId
   if (principal.isOwner) return examProfilesRepo.EXAM_WORKSPACE_DEFAULT
   throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
-}
-
-/**
- * The verified caller and the workspace its exam rows live in.
- *
- * The guard is synchronous in `@/lib/auth`; `await` keeps this correct for a suite that wraps it
- * with an async function and still returns the same principal.
- */
-export async function examRequest(
-  req: Request,
-): Promise<{ principal: Principal; workspaceId: string }> {
-  const principal = await requirePrincipal(req)
-  return { principal, workspaceId: examWorkspace(principal) }
 }

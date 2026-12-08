@@ -3,11 +3,11 @@
   "counts": {
     "routes": 1098,
     "methods": 1750,
-    "refuse": 85,
+    "refuse": 53,
     "public": 2,
-    "scopes": 322,
+    "scopes": 341,
     "seat": 69,
-    "capability": 1254,
+    "capability": 1267,
     "unrecognised": 49
   },
   "bounds": {
@@ -3415,39 +3415,39 @@
       "POST": "capability:content.edit"
     },
     "/api/exam-attempts/[id]/integrity": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:exam.read",
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/exam-attempts/[id]/oral": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:exam.read",
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/exam-attempts/certificates": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:exam.read",
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/exam-attempts/disputes/[id]": {
-      "POST": "refuse"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/exam-attempts/disputes": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:exam.read",
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/exam-attempts/drill": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:exam.read",
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/exam-attempts/question-analysis": {
-      "GET": "refuse"
+      "GET": "capability:exam.read"
     },
     "/api/exam-attempts": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:exam.read",
+      "POST": "scopes:requireSessionOnly",
+      "PATCH": "scopes:requireSessionOnly",
+      "DELETE": "scopes:requireSessionOnly"
     },
     "/api/exam-attempts/statistics": {
-      "GET": "refuse"
+      "GET": "capability:exam.read"
     },
     "/api/exam-dates/[id]/reminders": {
       "GET": "capability:content.read",
@@ -3492,39 +3492,39 @@
       "GET": "capability:content.read"
     },
     "/api/exam-profiles/[id]/attempts": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:exam.read",
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/exam-profiles/[id]/delete": {
-      "POST": "refuse"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/exam-profiles/[id]/export": {
-      "GET": "refuse"
+      "GET": "capability:exam.read"
     },
     "/api/exam-profiles/[id]/restore": {
-      "POST": "refuse"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/exam-profiles/[id]": {
-      "GET": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:exam.read",
+      "PATCH": "scopes:requireSessionOnly",
+      "DELETE": "scopes:requireSessionOnly"
     },
     "/api/exam-profiles/from-attempt": {
-      "POST": "refuse"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/exam-profiles/import": {
-      "POST": "refuse"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/exam-profiles": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:exam.read",
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/exam-profiles/templates/[id]/start": {
-      "POST": "refuse"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/exam-profiles/templates": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:exam.read",
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/exams/board": {
       "GET": "capability"
