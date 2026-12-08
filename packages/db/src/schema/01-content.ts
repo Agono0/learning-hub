@@ -320,6 +320,13 @@ export const cardLearnerState = table(
     state: integer('state').notNull().default(0), // 0 New 1 Learning 2 Review 3 Relearning
     lastReview: text('last_review'),
     learningStep: integer('learning_step').notNull().default(0),
+    /**
+     * Sibling bury, per learner (#6794). Burying is about what one person saw in one sitting, so a
+     * member's bury must not hide the card from another seat - the same false claim as handing them
+     * someone else's memory state. `cards.bury_until` keeps its present meaning for every reader
+     * that has not been converted.
+     */
+    buryUntil: text('bury_until'),
   },
   (t) => [
     uniqueIndex('card_learner_state_uq').on(t.cardId, t.learnerId),
