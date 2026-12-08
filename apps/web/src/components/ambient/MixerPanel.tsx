@@ -61,13 +61,11 @@ import { apiSend } from '@/lib/transport'
 import { writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { SavedMixes } from './SavedMixes'
+import { soundFamilyOrder } from './sound-family-order'
 import { accepted } from '@learning-hub/core/audio/layering/layer-switch'
 import './ambient-lane-catalogs'
 
 const STORAGE_KEY = 'ambient.mixer.v1'
-
-/** Families render as picker groups in this order. */
-const FAMILY_ORDER: SoundFamily[] = ['noise', 'weather', 'place', 'tonal']
 
 /** Restores the saved mixer, tolerating corrupt or stale payloads. */
 function loadMixer(): MixerState {
@@ -221,9 +219,11 @@ export function MixerPanel({ className = '' }: { className?: string }) {
   const volumePercent = (v: number) =>
     `${formatNumber(Math.round(v * 100), locale, undefined, currentNumerals())}%`
 
+  const familyOrder = useMemo(() => soundFamilyOrder(SOUND_GENERATORS), [])
+
   const generatorsByFamily = useMemo(() => {
     const grouped = new Map<SoundFamily, typeof SOUND_GENERATORS>()
-    for (const family of FAMILY_ORDER) {
+    for (const family of familyOrder) {
       grouped.set(
         family,
         SOUND_GENERATORS.filter((g) => g.family === family),
@@ -493,7 +493,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
           {t('audio.mixer.addSound')}
         </summary>
         <div className="mt-2 space-y-2">
-          {FAMILY_ORDER.map((family) => (
+          {familyOrder.map((family) => (
             <div key={family}>
               <p className="mb-1 text-10 font-semibold uppercase tracking-wider text-faint">
                 {t(`audio.family.${family}`)}
