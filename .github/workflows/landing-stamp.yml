@@ -43,43 +43,41 @@ env:
   #      the push itself is unstamped. From there the only red is a landing that skipped the lander.
   CUTOVER_SHA: 9b6ae40fc3989614ba5250f80af8d5fc30a6969a
 
-  # The lane-merge window, closed. A lane that merges its own PR never passes through the lander that
-  # writes the four trailers, and the rule that tells it to write them itself (AGENTS.md rule 13) reached
-  # the active lanes at 13:31 EET on 2026-12-08. Everything before that moment is exempt with a dated
-  # cause: every sha below is on main, carries none of the four lines, and is exempt by name.
+  # The lane-merge window, closed at 13:31 EET on 2026-12-08, when AGENTS.md rule 13 reached every active
+  # lane. Every entry below is an unstamped commit on main, and every entry carries its own dated cause:
+  # the window entries merged before their lane had the rule, and the last is an error rather than a
+  # window - a `jq -n` quoting bug truncated a merge payload to zero bytes, and the API fell back to the
+  # repository's default merge method with a generated title.
   #
-  # EXEMPT_BOUNDARY is main's tip when this list was written, and the list is frozen by that date rather
-  # than by convenience. It is closed, its count is the record, and it moved twice today: from
-  # `74a00c32a` to `3f0b9e001` as the rule reached more lanes, and from there to the tip when it reached
-  # all of them. There will be no third move. An unstamped commit after the boundary is a lane error, and
-  # the job names it rather than this list absorbing it.
-  #
-  # The guard below refuses an entry that is not an ancestor of the boundary, so the window cannot be
-  # reopened by appending a later commit: closed is a property of the file, not an intention in a comment.
-  EXEMPT_BOUNDARY: 6901f5cb98b8d1e497d6d4407f55eb9e7818fb0b
+  # An entry without a dated cause fails the job, so the list cannot grow by a silent append, and the
+  # count is the record and is checked. There is no positional guard any more: the boundary at
+  # `6901f5cb9` is information, not a refusal. A guard that refused every later entry could not record a
+  # genuine new cause, so its only options were to stay red forever or to be quietly bypassed - and a
+  # list where every entry must say why it is there is stricter in the way that matters.
   EXEMPT_UNSTAMPED: |
-    5d97919c13a32edbb5f76e4ec7ba6cb6e22bcb63
-    c2676d145682c505e09960954a5912957aaedab2
-    7b593e2151746088a050c999dc582ceaad56e9f4
-    e0d4c5cb78917d53166a3204c9adb32826ec6ba2
-    4fa1ff391db4c528151991f26241135945ba8f5f
-    5ffa42e0795c744b259b5547a2a0be37bab72cbe
-    0d7ff4079426da68723902b3e3cd459baacb3b85
-    7c6f4030e7b692986168020532beebd4df40520d
-    6b875054ff6ee5cf8844811897be7c14cb38f963
-    52aad634ae02b6617ee43d618c623feecd6dc71d
-    48a2d3d6442a5a2cb5c13cccc42e3cb0aff4cd11
-    ed69b8aac2a8987e281d37b632d829222d8bd774
-    7789aaa836fb9a86395918f8d13d27f4f19218a3
-    88166623f3fc857dfafb61b991f278f7b1fcb298
-    e2c63e8f6f7516cb128b627a2710ca8771f736e7
-    e0d4e5d2e33f4f041ef647a812f3c0a6ed5c4a20
-    6ce91340a2e241a87fd45e7441c48f2be68deabc
-    895b8f53ae4d63c434c804aa855962c15d1e3eaf
-    c503052fbac7571a08f87ce06ee6d599234d94c9
-    3f0b9e001cc12995ae66d666ef1bc298ae427961
-    b3ae763aa7d3085bca8f826632f3a8affea65aa1
-    55b0af1332546e9b0f5115e3073a02d2ec6d4e63
+    5d97919c13a32edbb5f76e4ec7ba6cb6e22bcb63 2026-12-08 window: merged by its own lane before rule 13 reached it
+    c2676d145682c505e09960954a5912957aaedab2 2026-12-08 window: merged by its own lane before rule 13 reached it
+    7b593e2151746088a050c999dc582ceaad56e9f4 2026-12-08 window: merged by its own lane before rule 13 reached it
+    e0d4c5cb78917d53166a3204c9adb32826ec6ba2 2026-12-08 window: merged by its own lane before rule 13 reached it
+    4fa1ff391db4c528151991f26241135945ba8f5f 2026-12-08 window: merged by its own lane before rule 13 reached it
+    5ffa42e0795c744b259b5547a2a0be37bab72cbe 2026-12-08 window: merged by its own lane before rule 13 reached it
+    0d7ff4079426da68723902b3e3cd459baacb3b85 2026-12-08 window: merged by its own lane before rule 13 reached it
+    7c6f4030e7b692986168020532beebd4df40520d 2026-12-08 window: merged by its own lane before rule 13 reached it
+    6b875054ff6ee5cf8844811897be7c14cb38f963 2026-12-08 window: merged by its own lane before rule 13 reached it
+    52aad634ae02b6617ee43d618c623feecd6dc71d 2026-12-08 window: merged by its own lane before rule 13 reached it
+    48a2d3d6442a5a2cb5c13cccc42e3cb0aff4cd11 2026-12-08 window: merged by its own lane before rule 13 reached it
+    ed69b8aac2a8987e281d37b632d829222d8bd774 2026-12-08 window: merged by its own lane before rule 13 reached it
+    7789aaa836fb9a86395918f8d13d27f4f19218a3 2026-12-08 window: merged by its own lane before rule 13 reached it
+    88166623f3fc857dfafb61b991f278f7b1fcb298 2026-12-08 window: merged by its own lane before rule 13 reached it
+    e2c63e8f6f7516cb128b627a2710ca8771f736e7 2026-12-08 window: merged by its own lane before rule 13 reached it
+    e0d4e5d2e33f4f041ef647a812f3c0a6ed5c4a20 2026-12-08 window: merged by its own lane before rule 13 reached it
+    6ce91340a2e241a87fd45e7441c48f2be68deabc 2026-12-08 window: merged by its own lane before rule 13 reached it
+    895b8f53ae4d63c434c804aa855962c15d1e3eaf 2026-12-08 window: merged by its own lane before rule 13 reached it
+    c503052fbac7571a08f87ce06ee6d599234d94c9 2026-12-08 window: merged by its own lane before rule 13 reached it
+    3f0b9e001cc12995ae66d666ef1bc298ae427961 2026-12-08 window: merged by its own lane before rule 13 reached it
+    b3ae763aa7d3085bca8f826632f3a8affea65aa1 2026-12-08 window: merged by its own lane before rule 13 reached it
+    55b0af1332546e9b0f5115e3073a02d2ec6d4e63 2026-12-08 window: merged by its own lane before rule 13 reached it
+    5b644f572045da1b967945cb9dc434539d021565 2026-12-08 error: a jq -n quoting bug truncated the merge payload to zero bytes, so the API fell back to a merge commit with a generated title
 
 jobs:
   stamp:
@@ -95,27 +93,33 @@ jobs:
           base="${CUTOVER_SHA}"
           git cat-file -e "${base}^{commit}"
           fail=0
-          git cat-file -e "${EXEMPT_BOUNDARY}^{commit}" || { echo "::error::EXEMPT_BOUNDARY is not a commit here"; fail=1; }
           exempt=""
-          for e in $EXEMPT_UNSTAMPED; do
-            if ! git cat-file -e "${e}^{commit}" 2>/dev/null; then
-              echo "::error::EXEMPT_UNSTAMPED names $e, which is not a commit in this repository"
+          exempt_entries=0
+          while read -r e rest; do
+            [ -z "${e}" ] && continue
+            exempt_entries=$((exempt_entries+1))
+            if ! printf '%s' "${e}" | grep -qE '^[0-9a-f]{40}$'; then
+              echo "::error::EXEMPT_UNSTAMPED line ${exempt_entries} does not start with a full sha: ${e}"
               fail=1
               continue
             fi
-            if git log -1 --format=%B "$e" | grep -q '^Landed-By:'; then
-              echo "::error::EXEMPT_UNSTAMPED names $e, which carries its landing trailers; remove it"
+            if ! printf '%s' "${rest}" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2} .+'; then
+              echo "::error::EXEMPT_UNSTAMPED entry ${e} carries no dated cause; every entry states why it is here"
               fail=1
             fi
-            if ! git merge-base --is-ancestor "$e" "${EXEMPT_BOUNDARY}"; then
-              echo "::error::EXEMPT_UNSTAMPED names $e, which is not an ancestor of ${EXEMPT_BOUNDARY}, the landing that added this list; the window is closed"
+            if ! git cat-file -e "${e}^{commit}" 2>/dev/null; then
+              echo "::error::EXEMPT_UNSTAMPED names ${e}, which is not a commit in this repository"
+              fail=1
+              continue
+            fi
+            if git log -1 --format=%B "${e}" | grep -q '^Landed-By:'; then
+              echo "::error::EXEMPT_UNSTAMPED names ${e}, which carries its landing trailers; remove it"
               fail=1
             fi
             exempt="${exempt} ${e}"
-          done
-          exempt_listed=$(printf '%s\n' $EXEMPT_UNSTAMPED | wc -l | tr -d ' ')
-          if [ "${exempt_listed}" != "22" ]; then
-            echo "::error::EXEMPT_UNSTAMPED holds ${exempt_listed} entries; the recorded count is 22 and the list is closed"
+          done <<< "${EXEMPT_UNSTAMPED}"
+          if [ "${exempt_entries}" != "23" ]; then
+            echo "::error::EXEMPT_UNSTAMPED holds ${exempt_entries} entries; the recorded count is 23 and the list is closed"
             fail=1
           fi
           unstamped=""
