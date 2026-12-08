@@ -9,6 +9,8 @@ import { RepoError } from '@learning-hub/db/repo-error'
 import { PageError } from '@learning-hub/core/pages/index'
 import { SiteError } from '@learning-hub/core/sites'
 import { WebhookError } from '@learning-hub/core/webhooks'
+import { DatabaseError } from '@learning-hub/core/databases/index'
+import { BlockOpError } from '@learning-hub/core/blocks/tree'
 import {
   ApiError,
   aiErrorResponse,
@@ -206,6 +208,27 @@ describe('withRoute', () => {
     })
     const res = await handler(new Request('http://localhost/api/test'), undefined)
     expect(res.status).toBe(500)
+  })
+
+  it('answers a database refusal with the 400 its own action gives it (#6601)', async () => {
+    const handler = withRoute(async () => {
+      throw new DatabaseError('bad_number', 'That column holds numbers')
+    })
+    const res = await handler(new Request('http://localhost/api/test'), undefined)
+    expect(res.status).toBe(400)
+    expect(((await res.json()) as { code?: string }).code).toBe('bad_number')
+  })
+
+  it('answers a missing block target as absent, and leaves `exists` alone (#6601)', async () => {
+    const missing = withRoute(async () => {
+      throw new BlockOpError('not-found', 'No such block')
+    })
+    expect((await missing(new Request('http://localhost/api/test'), undefined)).status).toBe(404)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const ambiguous = withRoute(async () => {
+      throw new BlockOpError('exists', 'two classes disagree about this one')
+    })
+    expect((await ambiguous(new Request('http://localhost/api/test'), undefined)).status).toBe(500)
   })
 
   it('jsonError omits the detail key when absent', () => {

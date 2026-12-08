@@ -41,6 +41,12 @@ import { WebhookError } from '@learning-hub/core/webhooks'
 import { ApiKeyError } from '@learning-hub/core/publicapi'
 import { AdminExportError } from '@learning-hub/core/admin-export'
 import { MindmapImportError } from '@learning-hub/db/repos/visual'
+import { DatabaseError } from '@learning-hub/core/databases/index'
+import { TaskDomainError } from '@learning-hub/core/tasks/shared'
+import { BlockOpError } from '@learning-hub/core/blocks/tree'
+import { BlockLimitError } from '@learning-hub/db/repos/blocks'
+import { TemplateStoreError } from '@learning-hub/db/repos/template-builder'
+import { TemplateUpdateError } from '@learning-hub/db/repos/template-updates'
 import { recordRouteTiming } from '@/server/route-timing'
 import { principalOf } from './request-principal'
 import {
@@ -115,7 +121,13 @@ function codedRefusal(err: unknown): { status: number; code: string } | null {
       err instanceof WebhookError ||
       err instanceof ApiKeyError ||
       err instanceof AdminExportError ||
-      err instanceof MindmapImportError
+      err instanceof MindmapImportError ||
+      err instanceof DatabaseError ||
+      err instanceof TaskDomainError ||
+      err instanceof BlockOpError ||
+      err instanceof BlockLimitError ||
+      err instanceof TemplateStoreError ||
+      err instanceof TemplateUpdateError
     )
   )
     return null

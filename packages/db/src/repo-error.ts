@@ -185,6 +185,63 @@ export const REPO_ERROR_STATUS: Readonly<Record<string, number>> = {
   mindmap_not_found: 404,
   deck_not_found: 404,
   invalid_mindmap: 422,
+  // Batch two of the coded families (#6601). The database refusals follow `databaseAction` in
+  // `apps/web/src/server/handlers/databases/route.ts`: `locked` is a conflict, `not_found` is absent,
+  // and every other code it names is the caller's value. `exists` is left out for the same reason
+  // `invalid` is: `TemplateStoreError` answers 409 for it and a block operation answers 400.
+  bad_checkbox: 400,
+  bad_date: 400,
+  bad_notion: 400,
+  bad_number: 400,
+  bad_xlsx: 400,
+  button_blocked: 400,
+  computed_property: 400,
+  confirmation_required: 400,
+  duplicate_value: 400,
+  duplicate_values: 400,
+  formula_cycle: 400,
+  invalid_config: 400,
+  invalid_counter: 400,
+  invalid_filter: 400,
+  invalid_formula: 400,
+  invalid_operator: 400,
+  invalid_property: 400,
+  invalid_relation: 400,
+  invalid_rollup: 400,
+  invalid_sort: 400,
+  invalid_template: 400,
+  invalid_value: 400,
+  property_config: 400,
+  required_missing: 400,
+  rule_too_large: 400,
+  rule_violation: 400,
+  too_long: 400,
+  unknown_option_policy: 400,
+  unknown_type: 400,
+  unsafe_url: 400,
+  // A task domain refusal is the caller's transition, and both the web helper and the server route
+  // answer it 400 with its code.
+  'estimate-nonpositive': 400,
+  'project-archived': 400,
+  'subtask-attached': 400,
+  'subtask-depth': 400,
+  'subtask-self': 400,
+  'wontdo-cannot-complete': 400,
+  // Template store and updates: a missing release is absent, a bad version or a missing note is the
+  // caller's value.
+  'not-found': 404,
+  'bad-version': 400,
+  'bad-status': 400,
+  'note-required': 400,
+  // Block operations: a locked page is a conflict, everything else is the caller's operation.
+  'nest-denied': 400,
+  'too-deep': 400,
+  'unknown-type': 400,
+  'wrong-page': 400,
+  // The page-level caps are the caller's request being too big, not a conflict.
+  'page-full': 400,
+  'props-too-large': 400,
+  'text-too-long': 400,
 }
 
 /** The status a code answers with, or null when the code is not one a route may map. */
