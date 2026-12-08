@@ -55,11 +55,14 @@ function text(value: unknown) {
     typeof value !== 'string' ||
     new TextEncoder().encode(value).byteLength > DATABASE_LIMITS.textBytes
   )
-    invalid('Text must fit within 100 KB')
+    invalid('Text must fit within 100 KB', DATABASE_REFUSAL_KEYS.textTooLong)
 }
 function option(value: unknown, config: PropertyConfig) {
   if (typeof value !== 'string' || !config.options?.some((o) => o.id === value))
-    invalid('Select value must reference a defined option')
+    invalid(
+      'Select value must reference a defined option',
+      DATABASE_REFUSAL_KEYS.selectValueNotAnOption,
+    )
 }
 function datePart(value: unknown, timed: boolean): number {
   if (typeof value !== 'string') invalid('Date must be text')
@@ -71,7 +74,8 @@ function datePart(value: unknown, timed: boolean): number {
     const hour = Number(value.slice(11, 13)),
       minute = Number(value.slice(14, 16)),
       second = Number(value.slice(17, 19))
-    if (hour > 23 || minute > 59 || second > 59) invalid('Invalid clock time')
+    if (hour > 23 || minute > 59 || second > 59)
+      invalid('Invalid clock time', DATABASE_REFUSAL_KEYS.clockTimeNotATime)
     if (!value.endsWith('Z')) {
       const offset = value.slice(-6)
       if (Number(offset.slice(1, 3)) > 23 || Number(offset.slice(4, 6)) > 59)
@@ -81,7 +85,7 @@ function datePart(value: unknown, timed: boolean): number {
   const day = value.slice(0, 10)
   const stamp = Date.parse(day + 'T00:00:00Z')
   if (!Number.isFinite(stamp) || new Date(stamp).toISOString().slice(0, 10) !== day)
-    invalid('Date is not a calendar day')
+    invalid('Date is not a calendar day', DATABASE_REFUSAL_KEYS.dateNotACalendarDay)
   const n = timed ? Date.parse(value) : stamp
   if (!Number.isFinite(n)) invalid('Invalid timestamp')
   return n
@@ -98,7 +102,8 @@ function date(value: unknown) {
   if (d.end !== undefined && datePart(d.end, d.hasTime) < start)
     invalid('Date range ends before it starts', DATABASE_REFUSAL_KEYS.dateRangeEndsBeforeStart)
   if (d.tz !== undefined) {
-    if (typeof d.tz !== 'string') invalid('Timezone must be an IANA name')
+    if (typeof d.tz !== 'string')
+      invalid('Timezone must be an IANA name', DATABASE_REFUSAL_KEYS.timezoneNotKnown)
     try {
       new Intl.DateTimeFormat('en', { timeZone: d.tz })
     } catch {
@@ -120,7 +125,8 @@ const specs: PropertySpec[] = [
     computed: false,
     operators: orderOps,
     validate(value) {
-      if (typeof value !== 'number' || !Number.isFinite(value)) invalid('Number must be finite')
+      if (typeof value !== 'number' || !Number.isFinite(value))
+        invalid('Number must be finite', DATABASE_REFUSAL_KEYS.numberNotFinite)
     },
   },
   {
@@ -157,7 +163,10 @@ const specs: PropertySpec[] = [
     computed: true,
     operators: operatorsFor('formula'),
     validate() {
-      invalid('A formula is computed and cannot be written as a cell')
+      invalid(
+        'A formula is computed and cannot be written as a cell',
+        DATABASE_REFUSAL_KEYS.formulaCellNotWritable,
+      )
     },
   },
   {
@@ -167,7 +176,7 @@ const specs: PropertySpec[] = [
     validate(value, config) {
       validateRelationValue(value)
       if (config.cardinality === 'one' && (value as string[]).length > 1)
-        invalid('This relation holds one row')
+        invalid('This relation holds one row', DATABASE_REFUSAL_KEYS.relationHoldsOneRow)
     },
   },
   {
@@ -175,7 +184,10 @@ const specs: PropertySpec[] = [
     computed: true,
     operators: operatorsFor('rollup'),
     validate() {
-      invalid('A rollup is computed and cannot be written as a cell')
+      invalid(
+        'A rollup is computed and cannot be written as a cell',
+        DATABASE_REFUSAL_KEYS.rollupCellNotWritable,
+      )
     },
   },
   ...(['unique_id', 'auto_number'] as const).map((type) => ({
@@ -196,7 +208,7 @@ const specs: PropertySpec[] = [
     readOnly: true,
     operators: [],
     validate() {
-      invalid('A button holds no value')
+      invalid('A button holds no value', DATABASE_REFUSAL_KEYS.buttonCellNotWritable)
     },
   },
   ...(['created_time', 'edited_time'] as const).map((type) => ({
@@ -255,7 +267,10 @@ export function validatePropertyConfig(
     invalid('Config is not valid for this property type')
   if (type === 'select' || type === 'multi_select') {
     if (!Array.isArray(config.options) || config.options.length > DATABASE_LIMITS.options)
-      invalid('Select config needs at most 1000 options')
+      invalid(
+        'Select config needs at most 1000 options',
+        DATABASE_REFUSAL_KEYS.selectOptionCapReached,
+      )
     const ids = new Set<string>()
     for (const o of config.options) {
       if (
@@ -270,23 +285,29 @@ export function validatePropertyConfig(
         typeof o.color !== 'string' ||
         !/^[a-z][a-z0-9-]{0,31}$/.test(o.color)
       )
-        invalid('Invalid or duplicate select option')
+        invalid('Invalid or duplicate select option', DATABASE_REFUSAL_KEYS.selectOptionNotValid)
       ids.add(o.id)
     }
   }
   if (type === 'formula') {
     if (typeof config.formula !== 'string' || config.formula.length > 100_000)
-      invalid('Formula config needs formula text of at most 100000 characters')
+      invalid(
+        'Formula config needs formula text of at most 100000 characters',
+        DATABASE_REFUSAL_KEYS.formulaTextTooLong,
+      )
   }
   if (type === 'relation') validateRelationConfig(config)
   if (type === 'rollup') {
     if (typeof config.relationId !== 'string' || !config.relationId)
-      invalid('A rollup needs a relation property')
+      invalid('A rollup needs a relation property', DATABASE_REFUSAL_KEYS.rollupNeedsRelation)
     if (config.aggregation === undefined) invalid('Unknown aggregation')
     if (!ROLLUP_AGGREGATIONS.includes(config.aggregation)) {
       if (!options.tolerateUnknownAggregation) invalid('Unknown aggregation')
     } else if (config.aggregation !== 'count_all' && typeof config.targetPropertyId !== 'string')
-      invalid('This aggregation needs a target property')
+      invalid(
+        'This aggregation needs a target property',
+        DATABASE_REFUSAL_KEYS.aggregationNeedsTarget,
+      )
   }
   if (type === 'number') {
     if (config.format !== undefined && !['plain', 'percent', 'currency'].includes(config.format))
@@ -295,10 +316,11 @@ export function validatePropertyConfig(
       config.decimals !== undefined &&
       (!Number.isInteger(config.decimals) || config.decimals < 0 || config.decimals > 20)
     )
-      invalid('Decimals must be from 0 to 20')
+      invalid('Decimals must be from 0 to 20', DATABASE_REFUSAL_KEYS.decimalsOutOfRange)
     if (config.currency !== undefined && !/^[A-Z]{3}$/.test(config.currency))
-      invalid('Currency must be a three-letter ISO code')
-    if (config.format === 'currency' && !config.currency) invalid('Currency format requires a code')
+      invalid('Currency must be a three-letter ISO code', DATABASE_REFUSAL_KEYS.currencyCodeShape)
+    if (config.format === 'currency' && !config.currency)
+      invalid('Currency format requires a code', DATABASE_REFUSAL_KEYS.currencyCodeMissing)
   }
   if (type === 'button') validateButtonConfig(config)
 }
@@ -306,36 +328,47 @@ export function validatePropertyConfig(
 /** A button's config is its action (DBS-190 rule 1): every action needs its own target. */
 function validateButtonConfig(config: PropertyConfig): void {
   if (typeof config.label !== 'string' || !config.label.trim() || config.label.length > 100)
-    invalid('A button needs a label of at most 100 characters')
+    invalid(
+      'A button needs a label of at most 100 characters',
+      DATABASE_REFUSAL_KEYS.buttonLabelTooLong,
+    )
   if (config.action === undefined || !BUTTON_ACTIONS.includes(config.action))
-    invalid('A button needs a known action')
+    invalid('A button needs a known action', DATABASE_REFUSAL_KEYS.buttonActionUnknown)
   if (config.action === 'open_url') {
     if (typeof config.urlTemplate !== 'string' || !config.urlTemplate.trim())
-      invalid('An open-url button needs a URL template')
-    if (config.urlTemplate.length > 2000) invalid('URL template is too long')
+      invalid(
+        'An open-url button needs a URL template',
+        DATABASE_REFUSAL_KEYS.buttonNeedsUrlTemplate,
+      )
+    if (config.urlTemplate.length > 2000)
+      invalid('URL template is too long', DATABASE_REFUSAL_KEYS.urlTemplateTooLong)
   }
   if (
     config.action === 'run_automation' &&
     (typeof config.automationId !== 'string' || !config.automationId)
   )
-    invalid('A run-automation button needs an automation')
+    invalid(
+      'A run-automation button needs an automation',
+      DATABASE_REFUSAL_KEYS.buttonNeedsAutomation,
+    )
   if (
     config.action === 'create_row' &&
     (typeof config.templateId !== 'string' || !config.templateId)
   )
-    invalid('A create-row button needs a template')
+    invalid('A create-row button needs a template', DATABASE_REFUSAL_KEYS.buttonNeedsTemplate)
   if (
     config.confirm !== undefined &&
     (typeof config.confirm !== 'string' || config.confirm.length > 300)
   )
-    invalid('Confirm text must be at most 300 characters')
+    invalid('Confirm text must be at most 300 characters', DATABASE_REFUSAL_KEYS.confirmTextTooLong)
 }
 export function validateCell(
   property: DatabaseProperty,
   value: unknown,
 ): asserts value is CellValue {
   if (value === null) {
-    if (property.type === 'title') invalid('Title cannot be null')
+    if (property.type === 'title')
+      invalid('Title cannot be null', DATABASE_REFUSAL_KEYS.titleCannotBeEmpty)
     return
   }
   propertySpec(property.type).validate(value, property.config)
