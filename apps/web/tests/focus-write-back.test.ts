@@ -76,6 +76,7 @@ describe('write back over the block route', () => {
       plannedMinutes: 30,
       breaks: 0,
       localDate: DAY,
+      workspaceId: null,
       blockId: String(blockId),
     })
     return made!.id

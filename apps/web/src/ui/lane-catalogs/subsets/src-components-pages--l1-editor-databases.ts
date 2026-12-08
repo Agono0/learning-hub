@@ -18,5 +18,10 @@ registerLaneCatalogs({
     "blocks.section": "Page blocks",
     "blocks.start": "Start writing. Enter makes it the first block.",
     "editor.autocomplete.create": "Create {title}",
+    "pages.workspace.none": "No workspace chosen",
+    "pages.workspace.noneHint": "Pages live inside a workspace. Choose one to open its pages.",
+    "pages.workspace.noneYet": "There is no workspace yet. Create one to keep pages in.",
+    "pages.workspace.open": "Open",
+    "pages.workspace.pick": "Workspace",
   },
 })

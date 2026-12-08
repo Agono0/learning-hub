@@ -16,7 +16,7 @@ import { inspectBackup } from '@learning-hub/db/backup'
 import { getSyncConfig } from '@learning-hub/db/sync'
 import { mergeBackupLogged } from '@learning-hub/db/sync-report'
 import { ApiError, markRouteHandler, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { readBoundedJson } from './bounded-json'
 import { exportableBackup } from './export-filter'
 import { restoreKeepingAuth } from './keep-auth'
@@ -35,7 +35,9 @@ export const BACKUP_PASSPHRASE_REQUIRED = 'backup_passphrase_required'
 export const BACKUP_DECRYPT_FAILED = 'backup_decrypt_failed'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'backup.read' })
+  requireSessionOnly(req, {
+    message: 'A key cannot export or restore the database. Use a signed-in session.',
+  })
   const backup = exportableBackup()
   return new Response(JSON.stringify(backup), {
     headers: {
@@ -53,7 +55,9 @@ export const GET = withRoute(async (req: Request) => {
  */
 export function createBackupPost(maxBytes: number) {
   const handler = withRoute(async (req: Request) => {
-    requirePrincipal(req, { capability: 'backup.restore' })
+    requireSessionOnly(req, {
+      message: 'A key cannot export or restore the database. Use a signed-in session.',
+    })
     const contentLength = Number(req.headers.get('content-length') ?? 0)
     if (contentLength > maxBytes) {
       throw new ApiError(413, 'backup payload exceeds the 64MB limit')

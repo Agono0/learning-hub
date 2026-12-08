@@ -22,6 +22,7 @@
  * 194 the catalog holds.
  */
 export const READING_LANES = [
+  'failure-what',
   'l18-reading-inbox',
   'l18-review-mode',
   'l3-designer-settings',

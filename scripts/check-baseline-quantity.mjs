@@ -26,15 +26,21 @@
  *                 fixture, the program that writes a baseline. Listed with the reason so the next
  *                 reader does not have to work it out again.
  *
- * The check enforces six things, each of which can fail:
+ * `count` is the one thing this check does not enforce. It records the number the file held when the
+ * entry was last looked at, and a difference from the file today is printed as a reading - "465
+ * values now, 1296 when last looked at on 2026-12-08" - not as a finding (#7263). The file already
+ * holds its own count, and the ratchet that matters, that a baseline may only shrink, lives in the
+ * gate that owns the file, where it fails on a real regression instead of on a refresh. A number
+ * that has to be hand-updated every time a lane legitimately changes a file is a chore, and a chore
+ * teaches people to run --write without reading, which is how a gate goes green without looking.
+ *
+ * The check enforces five things, each of which can fail:
  *
  *   1. every baseline file in the tree is registered, unstated, or named as not a ratchet, and every
  *      one of those entries still names a file that exists
  *   2. the entry names a quantity and a unit, both non-empty, and a `compared` this check knows
- *   3. `count` equals the number of units actually in the file, so an edited baseline that did not
- *      update its registry entry fails here rather than quietly moving a gate
- *   4. `measuredBy` is a path that exists
- *   5. `measured` is the date the number was measured and `command` is the exact invocation that
+ *   3. `measuredBy` is a path that exists
+ *   4. `measured` is the date the number was measured and `command` is the exact invocation that
  *      measured it, so a reader can re-run the command and a rebase cannot invalidate the record.
  *      A commit sha cannot do this job: it stops existing the moment a branch is rebased, which made
  *      a correct baseline unlandable (#5859) and, from the other side, let an unverifiable one
@@ -42,7 +48,7 @@
  *      The age in days is printed, because a number nobody re-measured is not wrong, it is
  *      unverified, and that is a different and faster diagnosis than "this baseline is wrong"
  *      (#5213).
- *   6. where an entry names an `aggregate` - the total a map of rows adds up to - the sum of the rows
+ *   5. where an entry names an `aggregate` - the total a map of rows adds up to - the sum of the rows
  *      in the file is that number, and it is DERIVED here rather than recorded. A recorded copy was
  *      the defect #5213 kept finding: it can only ever go stale against the rows it duplicates, and
  *      the route-bytes one sat 4,781,598 B over its own 294 rows while the rows were the truth. The
@@ -55,7 +61,8 @@
  *
  *   node scripts/check-baseline-quantity.mjs           # report and exit 1 on a finding
  *   node scripts/check-baseline-quantity.mjs --list    # every entry, for a reader
- *   node scripts/check-baseline-quantity.mjs --write   # take the count from each baseline file
+ *   node scripts/check-baseline-quantity.mjs --write   # record each file's count as the number
+ *                                                      # last looked at, dated today
  *   node scripts/check-baseline-quantity.mjs --restamp=scripts/x-baseline.json
  *                                                      # I ran this entry's command today
  *
@@ -306,6 +313,8 @@ const known = new Set([
 ])
 
 const findings = []
+/** Counts that moved since the entry was last looked at. Printed, never a finding (#7263). */
+const readings = []
 /** Rules that could not look: named, counted, and never a pass. */
 const unrunnable = []
 
@@ -371,7 +380,13 @@ for (const [file, entry] of Object.entries(registry)) {
       `${file}: shape "${entry.shape}" does not read this file - fix the registry entry`,
     )
   else if (actual !== entry.count)
-    findings.push(`${file}: registry says ${entry.count} ${entry.unit}, the file holds ${actual}`)
+    // The file holds its own count and the owning gate owns the ratchet (#7263). What is left here
+    // is the distance since the entry was last looked at, which a reader should see and a gate
+    // should not fail on: a lane that legitimately changes a baseline cannot be asked to hand-edit
+    // this file before its own change can land.
+    readings.push(
+      `${file}: ${actual} ${entry.unit} now, ${entry.count} when last looked at on ${entry.measured}`,
+    )
   if (entry.aggregate) {
     const total = aggregateOf(data, entry)
     if (total === null)
@@ -504,6 +519,7 @@ for (const [file, entry] of Object.entries(registry))
   if (entry.compared === 'recorded-only')
     console.log(`not compared: ${file} - ${entry.whyUncompared ?? 'no reason recorded'}`)
 for (const f of findings) console.log(f)
+for (const r of readings) console.log(`reading: ${r}`)
 for (const u of unrunnable) console.log(u)
 const dated = ages.filter((a) => a.age !== null).sort((a, b) => b.age - a.age)
 if (dated.length)
@@ -511,6 +527,6 @@ if (dated.length)
     `baseline age: oldest ${dated[0].age} day(s) since measurement (${dated[0].file}), median ${dated[Math.floor(dated.length / 2)].age} of ${dated.length} known`,
   )
 console.log(
-  `baseline quantities: ${onDisk.length} baseline file(s) in the tree, ${Object.keys(registry).length} registered, ${Object.keys(unstated).length} unstated, ${Object.keys(notARatchet).length} not a ratchet, ${findings.length} finding(s), ${unrunnable.length} could-not-run`,
+  `baseline quantities: ${onDisk.length} baseline file(s) in the tree, ${Object.keys(registry).length} registered, ${Object.keys(unstated).length} unstated, ${Object.keys(notARatchet).length} not a ratchet, ${readings.length} count(s) moved since last looked at, ${findings.length} finding(s), ${unrunnable.length} could-not-run`,
 )
 process.exit(findings.length || unrunnable.length ? 1 : 0)

@@ -1465,7 +1465,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                         key={a}
                         className="rounded bg-emerald-500/10 px-2 py-0.5 text-status-success-text border border-emerald-500/30"
                       >
-                        app: {a}
+                        {tShared('focus.max.appPrefix', { name: a })}
                       </span>
                     ))}
                   </div>
@@ -1486,20 +1486,22 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                     <IconTile icon={Shield} tone="accent" />
                     <div>
                       <h2 className="text-base font-bold text-strong">
-                        {tShared('focPhone.max.heading')}
+                        {tShared('focus.max.sessionTitle')}
                       </h2>
-                      <p className="text-xs text-tertiary mt-0.5">{tShared('focPhone.max.body')}</p>
+                      <p className="text-xs text-tertiary mt-0.5">
+                        {tShared('focus.max.sessionBody')}
+                      </p>
                     </div>
                   </div>
 
                   {/* Duration Picker */}
                   <div>
-                    <label className="label mb-1.5 block">{tShared('focPhone.max.duration')}</label>
+                    <label className="label mb-1.5 block">{tShared('focus.max.duration')}</label>
                     <ChipPicker
-                      label={tShared('focPhone.max.duration')}
+                      label={tShared('focus.max.duration')}
                       items={MAX_MINUTE_OPTIONS.map((m) => ({
                         value: String(m),
-                        label: `${m} min`,
+                        label: tShared('focus.max.minutes', { minutes: m }),
                       }))}
                       value={String(maxMinutes)}
                       onChange={(v) => setMaxMinutes(Number(v))}
@@ -1508,44 +1510,51 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
 
                   {/* Task Input */}
                   <div>
-                    <label className="label mb-1.5 block">Dedicated Study Task</label>
+                    <label className="label mb-1.5 block">{tShared('focus.max.task')}</label>
                     <input
                       className="input"
-                      placeholder="e.g. Master Neural Network Backprop & Math Exercises"
+                      placeholder={tShared('focus.max.taskPlaceholder')}
                       value={maxTask}
                       onChange={(e) => setMaxTask(e.target.value)}
                     />
                   </div>
 
-                  {/* Allowlist Preset Picker */}
-                  <SelectField
-                    label="Allowlist preset"
-                    value={selectedPresetId ?? ''}
-                    onChange={(e) =>
-                      setSelectedPresetId(e.target.value ? Number(e.target.value) : undefined)
-                    }
-                  >
-                    {allowlists.data?.allowlists.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name} ({p.domains.length} domains, {p.apps.length} apps)
-                        {p.isDefault ? ' — Default' : ''}
-                      </option>
-                    ))}
-                  </SelectField>
+                  {/* Allowlist Preset Picker. The list is the read: with it failed, the select
+                      used to render with no options, which reads as "you have no presets" rather
+                      than as a read that did not land. */}
+                  <ReadGate query={allowlists} what={tShared('failure.what.allowlistPresets')}>
+                    {(answer) => (
+                      <SelectField
+                        label={tShared('focus.max.preset')}
+                        value={selectedPresetId ?? ''}
+                        onChange={(e) =>
+                          setSelectedPresetId(e.target.value ? Number(e.target.value) : undefined)
+                        }
+                      >
+                        {answer.allowlists.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {tShared('focus.max.presetOption', { name: p.name, domains: p.domains.length, apps: p.apps.length })}
+                            {p.isDefault ? tShared('focus.max.presetDefault') : ''}
+                          </option>
+                        ))}
+                      </SelectField>
+                    )}
+                  </ReadGate>
+
 
                   {/* Extra Domains */}
                   <div>
-                    <label className="label mb-1.5 block">Extra Allowed Websites</label>
+                    <label className="label mb-1.5 block">{tShared('focus.max.extraSites')}</label>
                     <div className="flex gap-2">
                       <input
                         className="input text-xs"
-                        placeholder="e.g. github.com, stackoverflow.com"
+                        placeholder={tShared('focus.max.extraSitesPlaceholder')}
                         value={newDomain}
                         onChange={(e) => setNewDomain(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addDomain())}
                       />
                       <Button variant="ghost" className="text-xs" onClick={addDomain}>
-                        <Plus className="h-3.5 w-3.5" /> Add
+                        <Plus className="h-3.5 w-3.5" /> {tShared('focus.max.add')}
                       </Button>
                     </div>
                     {extraDomains.length > 0 && (
@@ -1572,18 +1581,18 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                   {/* Extra Apps */}
                   <div>
                     <label className="label mb-1.5 block">
-                      Extra Allowed Desktop Apps (Windows only)
+                      {tShared('focus.max.extraApps')}
                     </label>
                     <div className="flex gap-2">
                       <input
                         className="input text-xs"
-                        placeholder="e.g. Code.exe, Anki.exe"
+                        placeholder={tShared('focus.max.extraAppsPlaceholder')}
                         value={newApp}
                         onChange={(e) => setNewApp(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addApp())}
                       />
                       <Button variant="ghost" className="text-xs" onClick={addApp}>
-                        <Plus className="h-3.5 w-3.5" /> Add
+                        <Plus className="h-3.5 w-3.5" /> {tShared('focus.max.add')}
                       </Button>
                     </div>
                     {extraApps.length > 0 && (
@@ -1639,11 +1648,19 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                     </div>
                   </div>
 
-                  {/* Start Button — gated on the explicit confirm */}
+                  {/* Start Button — gated on the explicit confirm, and on the allowlist read.
+                      A Max session freezes an allowlist for hours, so starting one while that read
+                      has failed would lock a person behind a list they were never shown: the
+                      presets cannot be picked and the precheck above can only draw the defaults.
+                      The read's own failure, with its retry, is the reason on screen. */}
                   <Button
                     variant="primary"
                     className="w-full py-2.5 text-sm font-bold shadow-lg"
-                    disabled={startMaxSessionMutation.isPending || !precheckConfirmed}
+                    disabled={
+                      startMaxSessionMutation.isPending ||
+                      !precheckConfirmed ||
+                      allowlists.isError
+                    }
                     onClick={() => startMaxSessionMutation.mutate()}
                   >
                     <Shield className="h-4 w-4 me-1.5" />
@@ -1672,34 +1689,34 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                   <div className="flex items-center justify-between">
                     <div className="font-semibold text-strong flex items-center gap-2">
                       <Monitor className="h-4 w-4 text-indigo-400" />
-                      Chrome Extension Companion Status
+                      {tShared('focus.extension.title')}
                     </div>
                     {bridge.data?.lastHeartbeatAt ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs text-status-success-text border border-emerald-500/30">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        Extension Connected
+                        {tShared('focus.extension.connected')}
                       </span>
                     ) : (
-                      <span className="text-tertiary text-xs">Awaiting Extension Heartbeat</span>
+                      <span className="text-tertiary text-xs">{tShared('focus.extension.awaiting')}</span>
                     )}
                   </div>
                   <p className="text-tertiary text-xs leading-relaxed">
-                    Install the Learning HUB companion extension in Chrome from{' '}
+                    {tShared('focus.extension.installA')}{' '}
                     <code className="text-secondary bg-neutral-100 dark:bg-(--hub-panel-2) px-1 py-0.5 rounded">
                       apps/extension/dist
-                    </code>
-                    . Paste this pairing token into the extension popup:
+                    </code>{' '}
+                    {tShared('focus.extension.installB')}
                   </p>
                   <div className="flex items-center gap-2">
                     <input
                       type="password"
                       readOnly
                       className="input text-xs font-mono"
-                      value={bridge.data?.pairingToken ?? 'Loading token…'}
+                      value={bridge.data?.pairingToken ?? tShared('focus.extension.loadingToken')}
                     />
                     <Button variant="ghost" className="shrink-0 text-xs" onClick={copyToken}>
                       <Copy className="h-3.5 w-3.5 me-1" />
-                      {copiedToken ? 'Copied' : 'Copy'}
+                      {copiedToken ? tShared('focus.extension.copied') : tShared('focus.extension.copy')}
                     </Button>
                   </div>
                 </div>

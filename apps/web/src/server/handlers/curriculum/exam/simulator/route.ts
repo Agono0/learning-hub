@@ -15,6 +15,7 @@ import { capPracticeCards, partitionPracticeCards } from '@learning-hub/core/exa
 import { matchText } from '@learning-hub/core/practice'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckInWorkspace } from '@/server/deck-scope'
 
 const examSimQuerySchema = z.object({
   deckId: z.coerce.number().int().positive().optional(),
@@ -290,7 +291,7 @@ async function resolveRemediationDeck(
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'exam.sit' })
+  const principal = requirePrincipal(req, { capability: 'exam.sit' })
   const body = await readJson(req, gradePostSchema)
 
   if (body.action === 'create_cards_from_misses') {
@@ -301,14 +302,24 @@ export const POST = withRoute(async (req: Request) => {
         { status: target.status },
       )
     }
+    // A deck the body names is the caller's, or the remediation cards are refused (#2421). The
+    // lookup above keeps its own answer for a deck that is not there at all.
+    if (body.deckId !== undefined) requireDeckInWorkspace(target.deckId, principal.workspaceId)
 
     const now = new Date().toISOString()
     // Multi-row transactional insert complying with Rule #6
     withTransaction((tx) => {
+      // The card's workspace is its deck's, read in the same transaction as the write (#2421).
+      const deck = tx
+        .select({ workspaceId: decks.workspaceId })
+        .from(decks)
+        .where(eq(decks.id, target.deckId))
+        .get()
       for (const miss of body.misses) {
         tx.insert(cards)
           .values({
             deckId: target.deckId,
+            workspaceId: deck?.workspaceId ?? null,
             type: 'basic',
             content: { basic: { front: miss.front, back: miss.back } },
             due: now,

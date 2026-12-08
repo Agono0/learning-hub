@@ -32,7 +32,8 @@ export const en: Record<string, string> = {
   's5.reading-callers.error.code.invalid_id': 'That id is not valid.',
   's5.reading-callers.error.code.invalid_page': 'That page number is not valid.',
   's5.reading-callers.error.code.invalid_query': 'That search is not valid.',
-  's5.reading-callers.error.code.invalid_snooze': 'Pick {days} days.',
+  's5.reading-callers.error.code.invalid_snooze':
+    'Pick {days, plural, one {# day} other {# days}}.',
   's5.reading-callers.error.code.id_required': 'An id is required.',
   's5.reading-callers.error.code.source_id_required': 'A source id is required.',
   's5.reading-callers.error.code.file_required': 'Pick a file first.',

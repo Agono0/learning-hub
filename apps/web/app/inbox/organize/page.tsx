@@ -361,9 +361,7 @@ export default function InboxOrganizePage() {
   const folderRoot = Array.isArray(foldersQuery.data?.root) ? foldersQuery.data.root : []
 
   const textOf = (id: number) =>
-    items.find((c) => c.id === id)?.text ??
-    archived.find((c) => c.id === id)?.text ??
-    ''
+    items.find((c) => c.id === id)?.text ?? archived.find((c) => c.id === id)?.text ?? ''
 
   // ─── links (PWR-001) ────────────────────────────────────────────────────────────────────────
   const [linksText, setLinksText] = useState('')
@@ -668,9 +666,7 @@ export default function InboxOrganizePage() {
         {pendingTag &&
           (() => {
             const name = pendingTag.kind === 'rename' ? pendingTag.from : pendingTag.tag
-            const known = tags.find(
-              (entry) => tagKey(entry.tag) === tagKey(name),
-            )
+            const known = tags.find((entry) => tagKey(entry.tag) === tagKey(name))
             const count = known?.count ?? 0
             const label = known?.tag ?? name
             const plan =
@@ -835,9 +831,18 @@ export default function InboxOrganizePage() {
             </Button>
           )}
         </div>
-        {staleQuery.data && stale.length === 0 && (
+        {/* The heading and the days control above draw whatever happens, so a failed read used to
+            leave a section titled stale items with an empty body: the reader concludes nothing is
+            stale, which is a statement about their data that was never read. */}
+        {staleQuery.isError ? (
+          <LocalizedLoadFailure
+            error={staleQuery.error}
+            what={t('failure.what.staleItems')}
+            onRetry={() => void staleQuery.refetch()}
+          />
+        ) : staleQuery.data && stale.length === 0 ? (
           <p className="text-xs text-tertiary">{t('caporg.staleEmpty')}</p>
-        )}
+        ) : null}
         {stale.map((s) => (
           <p key={s.id} className="truncate text-xs" dir="auto">
             #{s.id} · {t('caporg.ageDays', { n: s.ageDays })} · {textOf(s.id)}

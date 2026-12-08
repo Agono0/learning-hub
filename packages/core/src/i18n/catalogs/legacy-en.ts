@@ -9,7 +9,8 @@
  * spread hides the collision, which is exactly the defect the test exists to catch.
  */
 export const LEGACY_EN: Record<string, string> = {
-  'common.refresh-failed': 'Saved, but the list could not be refreshed.',
+  'common.refresh-failed':
+    'The list could not be refreshed, so it may be out of date.',
   'database.timeline.title': 'Timeline',
   'database.timeline.property': 'Timeline date property',
   'database.timeline.choose': 'Choose',
@@ -994,7 +995,7 @@ export const LEGACY_EN: Record<string, string> = {
   'vault.canvas.type.unresolved': 'unresolved',
   'vault.canvas.unsaved': 'Unsaved changes',
   'vault.canvases.link': 'Canvases',
-  'vault.export.download': 'Download vault (.zip)',
+  'vault.export.download': 'Download pages (.zip)',
   'vault.file.deleteConfirm': 'Delete file',
   'vault.file.deleteTitle': 'Delete {name}?',
   'vault.files.add': 'Add files',
@@ -1010,14 +1011,14 @@ export const LEGACY_EN: Record<string, string> = {
   'vault.import.copy': 'Import a copy',
   'vault.import.done': 'Imported {pages} pages, {files} files, {canvases} canvases.',
   'vault.import.existing': 'When a page already exists',
-  'vault.import.file': 'Import vault (.zip)',
+  'vault.import.file': 'Import pages (.zip)',
   'vault.import.overwrite': 'Overwrite it (keeps a history version)',
   'vault.import.preview': '{pages} pages, {files} files, {canvases} canvases.',
   'vault.import.skip': 'Skip it',
   'vault.import.topLevel': 'Top level',
   'vault.import.under': 'Import under',
   'vault.import.unresolved': '{count} links have no target.',
-  'vault.panel.title': 'Vault, files and canvases',
+  'vault.panel.title': 'Pages, files and canvases',
   'vault.undo.body': 'Pages it created go to the trash. Files and canvases it added are removed.',
   'vault.undo.confirm': 'Undo import',
   'vault.undo.editedBody': '{reason} Undo anyway and trash them?',
@@ -1337,6 +1338,8 @@ export const LEGACY_EN: Record<string, string> = {
   'notes.tags.renameTo': 'New tag name',
   'notes.tags.renameGo': 'Rename tag',
   'notes.tags.renamed': 'Tag renamed in your notes.',
+  'notes.tags.renamedMerged':
+    'Tag renamed in your notes, and the two tags are now one.',
   'notes.tags.renameLocked': 'Locked notes were left as they are.',
   'notes.search.save': 'Save this search',
   'notes.search.saveName': 'Name for this search',

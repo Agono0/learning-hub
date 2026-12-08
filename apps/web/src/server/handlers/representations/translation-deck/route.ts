@@ -56,13 +56,15 @@ export const POST = withRoute(async (req: Request) => {
       .from(decks)
       .where(and(eq(decks.name, DECK_NAME), sameDeckWorkspace(principal.workspaceId)))
       .get()
-    deckId = found
-      ? found.id
+    // The card's workspace is its deck's, whichever branch supplied the deck (#2421).
+    const deck = found
+      ? found
       : tx
           .insert(decks)
           .values({ workspaceId: principal.workspaceId, name: DECK_NAME, emoji: '🔀' })
           .returning()
-          .get().id
+          .get()
+    deckId = deck.id
     for (const c of fresh) {
       const validated = validateCardContent('basic', {
         basic: { front: c.prompt, back: `${c.answer}\n\n${c.isomorphismRule}` },
@@ -72,6 +74,7 @@ export const POST = withRoute(async (req: Request) => {
         .insert(cards)
         .values({
           deckId,
+          workspaceId: deck.workspaceId,
           type: 'basic',
           content: validated.data,
           tags: ['representation', problem.id, c.sourceModality, c.targetModality],

@@ -4,6 +4,7 @@ import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
+import { formatMessage } from '@learning-hub/core/i18n/plural'
 
 const FALLBACK: Record<string, string> = {
   'backup.workspace.title': 'Workspace backup',
@@ -12,7 +13,7 @@ const FALLBACK: Record<string, string> = {
     'A zip with a manifest, one Markdown file per page and the page structure.',
   'backup.workspace.verify': 'Check a backup file',
   'backup.workspace.verifying': 'Checking the file',
-  'backup.workspace.verified': 'Verified: {ok} files match the manifest.',
+  'backup.workspace.verified': 'Verified: {ok, plural, one {# file matches the manifest} other {# files match the manifest}}.',
   'backup.workspace.failed': '{missing} missing, {corrupt} corrupt.',
   'backup.workspace.no-manifest': 'That file has no manifest, so it is not a backup.',
   'backup.workspace.error': 'The file could not be read.',
@@ -43,11 +44,9 @@ const FALLBACK: Record<string, string> = {
 
 const t0: Translate = (key, params) => {
   const text = FALLBACK[key] ?? key
-  if (!params) return text
-  return Object.entries(params).reduce(
-    (acc, [name, value]) => acc.replace(`{${name}}`, String(value)),
-    text,
-  )
+  // The fallback copy carries the same plural blocks as the catalog, so it renders through the
+  // same formatter: a naive placeholder replace would print the block instead of choosing a form.
+  return params ? formatMessage(text, params, 'en') : text
 }
 
 export interface VerifyReportRow {

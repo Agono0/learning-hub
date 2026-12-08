@@ -1,0 +1,4 @@
+{
+  "why": "The seed for the ratchet in scripts/check-cross-gate-contradictions.mjs: the contradictions that exist in the tree today, recorded with the issue that owns each one. The count may only fall. A new file in a collision fails, and so does a seeded entry that no longer reproduces - fixing one without lowering the count is how a baseline stops describing the tree.",
+  "seeds": []
+}
