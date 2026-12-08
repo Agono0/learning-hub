@@ -114,6 +114,7 @@ export const SHARED_COMPONENT_LANES = [
   'transport-panel',
   'vault-archive-S27',
   'vault-items',
+  'vlt-epoch',
   'wgt-home-widgets',
   'wiring-S6-AE',
 ] as const
