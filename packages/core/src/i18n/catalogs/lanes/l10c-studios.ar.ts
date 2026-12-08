@@ -1,4 +1,9 @@
 export const ar: Record<string, string> = {
+  's4m.spatialcognition.piecemealStep': 'الخطوة',
+  's4m.spatialcognition.of': 'من',
+  's4m.spatialcognition.referenceFrame': 'الإطار المرجعي',
+  's4m.spatialcognition.interactiveModel': 'النموذج التفاعلي',
+  's4m.spatialcognition.disparity': 'التباين',
   'studios.notes.count': '{count} / {max}',
   'studios.notes.left': 'متبقي {left} حرفًا',
   'studios.notes.atLimit': 'بلغت الحد. تتسع الملاحظة لـ {max} حرف، وما زاد عنه يُقتطع.',
