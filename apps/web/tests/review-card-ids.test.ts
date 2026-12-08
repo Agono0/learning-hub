@@ -90,7 +90,7 @@ describe('GET /api/review explicit card list', () => {
     expect(status).toBe(200)
     expect(body.explicit).toBe(true)
     expect(body.cards.map((c: { id: number }) => c.id)).toEqual([idsOf.far2, idsOf.far1])
-    expect(body.cards[0].previews[3]).toBeTruthy()
+    expect(body.cards[0].intervals[3]).toBeTruthy()
     expect(body.earlyCount).toBe(2) // both far cards are not due yet
     const mixed = await get(`?cardIds=${idsOf.due},${idsOf.far1}`)
     expect(mixed.body.earlyCount).toBe(1)

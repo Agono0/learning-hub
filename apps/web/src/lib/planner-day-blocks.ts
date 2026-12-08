@@ -66,19 +66,3 @@ export function blocksInTimeOrder<T extends Pick<PlannerBlock, 'id' | 'startMinu
 export function blockMinutes(block: Pick<PlannerBlock, 'startMinute' | 'endMinute'>): number {
   return Math.max(0, block.endMinute - block.startMinute)
 }
-
-/**
- * A minute of the day as a 24-hour clock: 555 -> "09:15", 1440 -> "24:00".
- *
- * The surfaces used to hand a minute count to a seconds clock, which read correctly only because
- * minutes-to-hours and seconds-to-minutes are the same division; at the end of the day it would
- * have said "24:00" for the timer but "1440:00" was never a risk, the intent was. This says what
- * it means.
- */
-export function formatMinuteOfDay(minute: number): string {
-  if (!Number.isFinite(minute)) return '00:00'
-  const clamped = Math.min(24 * 60, Math.max(0, Math.floor(minute)))
-  const hours = Math.floor(clamped / 60)
-  const minutes = clamped % 60
-  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
-}

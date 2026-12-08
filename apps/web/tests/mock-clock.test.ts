@@ -1,24 +1,30 @@
 import { describe, expect, it } from 'vitest'
 import {
   WORRY_DUMP_MIN_CHARS,
-  formatMockClock,
   mockClock,
   worryDumpShortfall,
 } from '../src/lib/mock-clock'
 
 const T0 = 1_700_000_000_000
 
+/**
+ * The clock's two fields, in order. The formatter that used to turn them into `m:ss` here was a
+ * second copy of `formatAppElapsed`, which `MockClock.tsx` already renders; these tests are about
+ * the arithmetic, so they read the fields.
+ */
+const fields = (c: ReturnType<typeof mockClock>) => [c.minutes, c.seconds]
+
 describe('mock exam clock', () => {
   it('starts at the full limit, never at m:60', () => {
-    expect(formatMockClock(mockClock(20, T0, T0))).toBe('20:00')
-    expect(formatMockClock(mockClock(20, T0, T0 + 400))).toBe('20:00')
+    expect(fields(mockClock(20, T0, T0))).toEqual([20, 0])
+    expect(fields(mockClock(20, T0, T0 + 400))).toEqual([20, 0])
   })
 
   it('counts down one second at a time and borrows from the minute', () => {
-    expect(formatMockClock(mockClock(20, T0, T0 + 1_000))).toBe('19:59')
-    expect(formatMockClock(mockClock(20, T0, T0 + 59_000))).toBe('19:01')
-    expect(formatMockClock(mockClock(20, T0, T0 + 60_000))).toBe('19:00')
-    expect(formatMockClock(mockClock(20, T0, T0 + 61_000))).toBe('18:59')
+    expect(fields(mockClock(20, T0, T0 + 1_000))).toEqual([19, 59])
+    expect(fields(mockClock(20, T0, T0 + 59_000))).toEqual([19, 1])
+    expect(fields(mockClock(20, T0, T0 + 60_000))).toEqual([19, 0])
+    expect(fields(mockClock(20, T0, T0 + 61_000))).toEqual([18, 59])
   })
 
   it('never shows a seconds field outside 0-59, at any second of the limit', () => {
@@ -31,7 +37,7 @@ describe('mock exam clock', () => {
   })
 
   it('stops at 0:00, flags the end and the last two minutes', () => {
-    expect(formatMockClock(mockClock(20, T0, T0 + 20 * 60_000))).toBe('0:00')
+    expect(fields(mockClock(20, T0, T0 + 20 * 60_000))).toEqual([0, 0])
     expect(mockClock(20, T0, T0 + 20 * 60_000).over).toBe(true)
     expect(mockClock(20, T0, T0 + 25 * 60_000).over).toBe(true)
     expect(mockClock(20, T0, T0 + 17 * 60_000).low).toBe(false)
@@ -39,7 +45,7 @@ describe('mock exam clock', () => {
   })
 
   it('a clock that reads before the start is the start, not a negative time', () => {
-    expect(formatMockClock(mockClock(20, T0, T0 - 5_000))).toBe('20:00')
+    expect(fields(mockClock(20, T0, T0 - 5_000))).toEqual([20, 0])
   })
 })
 

@@ -104,14 +104,6 @@ const reviewBodySchema = z.object({
     .default(0),
 })
 
-function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade, string> {
-  const out = { 1: '', 2: '', 3: '', 4: '' } as Record<Grade, string>
-  for (const item of items) {
-    out[item.grade] = item.label
-  }
-  return out
-}
-
 export const GET = withRoute(async (req: Request) => {
   // A member seat reads its own queue (#6794). The seat arm is what admits the session; whose rows
   // the session shows is decided below by `seatActor`, so a member gets their own due dates and
@@ -430,13 +422,13 @@ export const GET = withRoute(async (req: Request) => {
         globalCfg,
       )
       const gradePreviews = await previewGrades(c, retention, { now, weights })
-      const previews = toPreviewRecord(gradePreviews)
-      // The same intervals as data, so a surface can format them in the reader's locale (#3222).
-      // The finished strings stay: they are the fallback until the surfaces all read the parts.
+      // The intervals as data, so a surface formats them in the reader's locale (#3222). The finished
+      // strings that used to travel beside them are gone: every surface reads the parts now, and a
+      // second copy of the same words is a fallback that outlives its reason.
       const intervals = intervalRecord(gradePreviews)
       // Delayed feedback (Butler & Roediger 2008): the answer stays hidden and
       // the grade is committed blind, so per-card `blind` travels with the card.
-      return { ...c, previews, intervals, blind: deckById.get(c.deckId)?.delayedFeedback ?? false }
+      return { ...c, intervals, blind: deckById.get(c.deckId)?.delayedFeedback ?? false }
     }),
   )
 
@@ -525,7 +517,6 @@ export const POST = withRoute(async (req: Request) => {
     now,
     weights: nextConfig.fsrsWeights,
   })
-  const nextPreviews = toPreviewRecord(nextGradePreviews)
   const nextIntervals = intervalRecord(nextGradePreviews)
 
   const cardContent =
@@ -550,7 +541,6 @@ export const POST = withRoute(async (req: Request) => {
     card: result.card,
     preReview: result.preReview, // full pre-review snapshot for the client undo buffer
     revlogId: result.revlog.id,
-    nextPreviews,
     nextIntervals,
     due: result.card.due,
     intervalDays: result.card.scheduledDays,

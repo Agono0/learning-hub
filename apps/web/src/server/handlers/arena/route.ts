@@ -128,14 +128,6 @@ function normalizeGradeLog(exchanges: ArenaGradeEvent[]): ArenaGradeEvent[] {
   }))
 }
 
-function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade, string> {
-  const out = { 1: '', 2: '', 3: '', 4: '' } as Record<Grade, string>
-  for (const item of items) {
-    out[item.grade] = item.label
-  }
-  return out
-}
-
 function toIntervalRecord(
   items: { grade: Grade; interval: IntervalParts }[],
 ): Partial<Record<Grade, IntervalParts>> {
@@ -297,9 +289,8 @@ export const GET = withRoute(async function GET(req: Request) {
         now,
         weights: cfg.fsrsWeights,
       })
-      const previews = toPreviewRecord(gradePreviews)
       const intervals = toIntervalRecord(gradePreviews)
-      return { ...c, previews, intervals }
+      return { ...c, intervals }
     }),
   )
 

@@ -2,6 +2,8 @@
  * A clock on the ambient screen (spec 08 file 30, AMB-3000). Off by default,
  * read from the device, and never a second timer.
  */
+import { formatClockMinute } from '../../i18n/format-dates'
+import type { NumeralPreference } from '../../i18n/format-options'
 
 export type ClockFormat = 'off' | 'analogue' | 'digital-24' | 'digital-12'
 
@@ -30,17 +32,39 @@ export function clockSource(): 'device' {
   return 'device'
 }
 
-/** Rule 5: no device time means no clock, never a guessed one. */
-export function clockText(deviceTime: Date | null, format: ClockFormat): string | null {
+/**
+ * The scene says `arabic` and `latin`; the formatters say `arab`, `latn` or `locale`. Either
+ * vocabulary is accepted here and anything else is passed through, so a caller that already holds
+ * the stored preference does not have to translate it.
+ */
+function numeralTag(numerals?: NumeralPreference | string | null): string | null | undefined {
+  if (numerals === 'arabic') return 'arab'
+  if (numerals === 'latin') return 'latn'
+  return numerals
+}
+
+/**
+ * Rule 5: no device time means no clock, never a guessed one.
+ *
+ * The digits are the reader's, so the text comes from `formatClockMinute`: this used to build its
+ * own `hh:mm` and wrote Latin digits on an Arabic screen whatever the numeral preference said.
+ * `digital-12` keeps its unpadded hour, which is the shape a 12-hour clock has always had here.
+ */
+export function clockText(
+  deviceTime: Date | null,
+  format: ClockFormat,
+  locale: string,
+  numerals?: NumeralPreference | string | null,
+): string | null {
   if (deviceTime === null || format === 'off') return null
+  const minutes = deviceTime.getMinutes()
   const hours = deviceTime.getHours()
-  const minutes = deviceTime.getMinutes().toString().padStart(2, '0')
-  if (format === 'digital-24') return `${hours.toString().padStart(2, '0')}:${minutes}`
+  const tag = numeralTag(numerals)
   if (format === 'digital-12') {
     const hour12 = hours % 12 === 0 ? 12 : hours % 12
-    return `${hour12}:${minutes}`
+    return formatClockMinute(hour12 * 60 + minutes, locale, tag, { padHours: false })
   }
-  return `${hours.toString().padStart(2, '0')}:${minutes}`
+  return formatClockMinute(hours * 60 + minutes, locale, tag)
 }
 
 /** Rule 6: the clock is not the timer and never shows remaining time. */

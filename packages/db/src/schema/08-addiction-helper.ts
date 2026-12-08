@@ -110,6 +110,12 @@ export const frictionEvents = table('friction_events', {
   reflection: text('reflection'), // "what will you do in the app?"
   proceeded: integer('proceeded', { mode: 'boolean' }).notNull().default(false),
   sessionId: integer('session_id'),
+  /**
+   * Who wrote the reflection (#8244). NULL means the row predates 808 and could not be attributed:
+   * 808 fills it from the focus session the gate fired inside, and a row with no session - or whose
+   * session carries no actor - stays NULL rather than being given to whoever is nearest.
+   */
+  actorId: text('actor_id'),
   createdAt: text('created_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),

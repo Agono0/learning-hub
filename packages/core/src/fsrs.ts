@@ -296,7 +296,6 @@ export async function previewGrades(
     grade: Grade
     dueAt: string
     scheduledDays: number
-    label: string
     /** The same interval as data, so a surface can format it in the reader's locale. */
     interval: IntervalParts
   }[]
@@ -317,7 +316,6 @@ export async function previewGrades(
       grade: preview.grade as Grade,
       dueAt,
       scheduledDays: preview.card.scheduledDays,
-      label: formatInterval(dueAt, now),
       interval: intervalParts(dueAt, now),
     })
   }

@@ -179,8 +179,7 @@ interface CardRow {
   reps: number
   stability: number
   due: string
-  previews?: Record<Grade, string>
-  /** The same intervals as data, so the badge follows the reader's locale (#3222). */
+  /** The intervals as data, so the badge follows the reader's locale (#3222). */
   intervals?: Partial<Record<Grade, IntervalParts>>
   /** Deck runs delayed feedback (Butler & Roediger 2008): grade blind, no reveal. */
   blind?: boolean
@@ -218,7 +217,6 @@ interface ReviewResponse {
   card: Partial<CardRow>
   preReview: PreReview
   revlogId: number
-  nextPreviews?: Record<Grade, string>
   /** The next intervals as data, so a requeued card's badge follows the reader's locale (#3222). */
   nextIntervals?: Partial<Record<Grade, IntervalParts>>
   intervalDays: number
@@ -2140,9 +2138,7 @@ function ReviewPageInner() {
                     <MotionSurface id="review.grades" className="grid grid-cols-4 gap-2">
                       {GRADES.map((g, gradeIdx) => {
                         const nextInterval = current.intervals?.[g.grade]
-                        const nextLabel = nextInterval
-                          ? formatIntervalParts(nextInterval, t)
-                          : current.previews?.[g.grade]
+                        const nextLabel = nextInterval ? formatIntervalParts(nextInterval, t) : ''
                         const isSuggested = suggestedOralGrade?.grade === g.grade
                         return (
                           <MotionItem key={g.grade} index={gradeIdx} className="min-w-0">
