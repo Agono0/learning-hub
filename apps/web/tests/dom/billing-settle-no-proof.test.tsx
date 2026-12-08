@@ -1,10 +1,11 @@
 /**
- * The hand settlement panel without a proof step (B3, #3127).
+ * The hand settlement panel has no proof step of its own (B3, #3127).
  *
- * Step-up came out of 0.1: nothing in this tree can verify a credential, so a gate in front of a
- * money write could only ever refuse it. This test holds the consequence on the screen: the panel
- * reads nothing on mount, offers no proof field and no "prove it is you" block, and the mark is one
- * click away once the owner ticks the explicit yes the route requires.
+ * The route now asks the step-up gate before the mark, and nothing in this tree can verify a
+ * credential, so the route refuses that mark with `stepup.required`. The panel still sends the same
+ * request and prints the route's sentence in its danger line; what it does not do is collect a proof
+ * itself, because a proof cannot be produced yet. This test holds that shape on the screen: no read
+ * on mount, no proof field, no call to the proof route, and the mark one explicit yes away.
  */
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
