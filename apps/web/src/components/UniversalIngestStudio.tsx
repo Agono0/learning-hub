@@ -73,6 +73,10 @@ const KIND_MAP: Record<
   notes: 'markdown_notes',
 }
 
+/** A refusal from the bulk write carries no error object of its own; this stands in for one so the
+ *  shared write-failure wording can name the card that did not save, as every other write does. */
+const REFUSED_CARD = new Error('a card the bulk write refused')
+
 const SAMPLE_DATA: Record<IngestMediaType, { title: string; content: string; urlOrFile?: string }> =
   {
     youtube: {
@@ -142,6 +146,10 @@ export function UniversalIngestStudio() {
   const [customTags, setCustomTags] = useState('ingest')
 
   const [cards, setCards] = useState<EditableIngestedCard[]>([])
+  // #2813: the bulk write already answers with the index of every card it refused, and the screen
+  // threw that away, so a save that lost one card of twenty said one sentence for the whole run.
+  // The ids are kept so the card that did not land can say so on itself.
+  const [refusedCardIds, setRefusedCardIds] = useState<string[]>([])
   const [editingCardId, setEditingCardId] = useState<string | null>(null)
 
   const decks = useQuery<{ decks: Array<{ id: number; name: string }> }>({
@@ -223,7 +231,17 @@ export function UniversalIngestStudio() {
         },
       )
     },
-    onSuccess: (data) => {
+    onMutate: () => setRefusedCardIds([]),
+    onSuccess: (data, cardsToSave) => {
+      // #2813: `rejected` names the index of each card the bulk write refused, in the order it was
+      // sent, so the card it belongs to can be marked instead of the whole save being reported as
+      // one failure. The index is read against the cards this call sent, not the current list.
+      const refused = (data.rejected ?? []) as Array<{ index?: number }>
+      setRefusedCardIds(
+        refused
+          .map((entry) => cardsToSave[entry.index ?? -1]?.id)
+          .filter((id): id is string => typeof id === 'string'),
+      )
       // The ingest kind is the one the request already carried, not a second vocabulary invented
       // for the event; the card count is a band because the exact number is one person's session.
       void trackEvent('ingest.completed', '/capture/ingest', {
@@ -259,6 +277,8 @@ export function UniversalIngestStudio() {
   // holds until then, which is what stops a double write.
   const startNewSave = () => {
     if (saveMutation.isSuccess) saveMutation.reset()
+    // An edit starts a new save, so a card the last one refused stops being marked here.
+    if (refusedCardIds.length > 0) setRefusedCardIds([])
   }
 
   const toggleSelectCard = (id: string) => {
@@ -497,7 +517,13 @@ export function UniversalIngestStudio() {
               <Button
                 icon={<Save className="h-4 w-4" />}
                 loading={saveMutation.isPending}
-                disabled={deckId === '' || selectedCount === 0 || saveMutation.isSuccess}
+                disabled={
+                  deckId === '' ||
+                  selectedCount === 0 ||
+                  // #2813: a save that refused cards keeps the button live. The refused cards are
+                  // still selected, so pressing it again is the retry rather than a second write.
+                  (saveMutation.isSuccess && refusedCardIds.length === 0)
+                }
                 onClick={() => saveMutation.mutate(cards.filter((c) => c.selected))}
               >
                 {t('studios.ingest.save', { count: selectedCount })}
@@ -527,13 +553,16 @@ export function UniversalIngestStudio() {
             <div className="space-y-3">
               {cards.map((card, idx) => {
                 const isEditing = editingCardId === card.id
+                const isRefused = refusedCardIds.includes(card.id)
                 return (
                   <div
                     key={card.id}
                     className={`rounded-xl border p-4 transition text-xs space-y-2.5 ${
-                      card.selected
-                        ? 'border-indigo-300 dark:border-indigo-800/80 bg-(--glass-bg) dark:bg-neutral-900 shadow-xs'
-                        : 'border-neutral-200 dark:border-neutral-800 opacity-60 bg-neutral-50 dark:bg-neutral-900/40'
+                      isRefused
+                        ? 'border-danger-text'
+                        : card.selected
+                          ? 'border-indigo-300 dark:border-indigo-800/80 bg-(--glass-bg) dark:bg-neutral-900 shadow-xs'
+                          : 'border-neutral-200 dark:border-neutral-800 opacity-60 bg-neutral-50 dark:bg-neutral-900/40'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -580,6 +609,14 @@ export function UniversalIngestStudio() {
                         </IconButton>
                       </div>
                     </div>
+
+                    {isRefused ? (
+                      // #2813: the shared write-failure wording for one card, not the server's own
+                      // refusal text, so the sentence reads the same in every locale.
+                      <p className="text-xs text-danger-text" role="status">
+                        {writeFailureText(REFUSED_CARD, 'failure.what.card')}
+                      </p>
+                    ) : null}
 
                     {isEditing ? (
                       <div className="space-y-2 pt-1 border-t border-neutral-100 dark:border-neutral-800">
