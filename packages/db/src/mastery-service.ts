@@ -19,9 +19,10 @@
  *   These two conventions differ today; unifying them is a deliberate,
  *   separately-tested behavior change — never a side effect of refactoring.
  */
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { applyReviewToMastery } from '@learning-hub/core/curriculum/pedagogy'
 import { eloUpdate } from '@learning-hub/core/elo'
+import { inCurriculumWorkspace } from './repos/curriculum-scope'
 import { mastery, eloEvents } from './schema'
 import type { Transaction } from './transaction'
 
@@ -40,6 +41,15 @@ export interface SkillResponseInput {
   learnerAttempts?: number
   /** Wall-clock ms for the elo_events row; defaults to schema now(). */
   atMs?: number
+  /**
+   * The workspace the mastery row belongs to (#7072, #7073).
+   *
+   * Omitted, the row keeps the install's own scope: `mastery.workspace_id` stays null, which is what
+   * every row written before the column existed carries, and what `inCurriculumWorkspace` reads as
+   * the install's curriculum. A caller that knows the workspace has to say so, or the row it grades
+   * is invisible to every scoped read of the same table.
+   */
+  workspaceId?: string | null
 }
 
 export interface SkillResponseResult {
@@ -60,7 +70,19 @@ export function applySkillResponse(
   tx: Transaction,
   input: SkillResponseInput,
 ): SkillResponseResult {
-  const row = tx.select().from(mastery).where(eq(mastery.skillId, input.skillId)).limit(1).get()
+  // One row per skill is the index's promise (`mastery_skill_idx`), not the workspace's: a select on
+  // `skill_id` alone finds whichever workspace wrote first and then updates that row (#7072). When
+  // the caller names a workspace the row is that workspace's row.
+  const scope =
+    input.workspaceId === undefined
+      ? undefined
+      : inCurriculumWorkspace(mastery.workspaceId, input.workspaceId)
+  const row = tx
+    .select()
+    .from(mastery)
+    .where(scope ? and(eq(mastery.skillId, input.skillId), scope) : eq(mastery.skillId, input.skillId))
+    .limit(1)
+    .get()
 
   const before = row ?? { pKnown: 0.1, attempts: 0, correct: 0 }
   const after = applyReviewToMastery(before, input.correct)
@@ -98,6 +120,7 @@ export function applySkillResponse(
         correct: after.correct,
         elo: eloCalc.ratingAfter,
         ...(nowIso !== undefined ? { updatedAt: nowIso } : {}),
+        ...(input.workspaceId !== undefined ? { workspaceId: input.workspaceId } : {}),
       })
       .onConflictDoNothing()
       .run()

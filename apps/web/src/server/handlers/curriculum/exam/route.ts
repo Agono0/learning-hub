@@ -172,6 +172,10 @@ export const POST = withRoute(async (req: Request) => {
     // A card an author suspended while the learner was sitting the paper is withdrawn: it does not
     // move mastery and it is named in `skipped`, so the page leaves it out of the average (#3420).
     const skipped: { cardId: number; reason: 'suspended' }[] = []
+    // The mastery rows this paper grades belong to the workspace the paper was sat in (#7072): a row
+    // written with no workspace is invisible to every scoped read of the same table, the quest count
+    // included.
+    const examWorkspaceId = examScope(req)
     const graded = withTransaction((tx) => {
       const out: {
         cardId: number
@@ -198,7 +202,12 @@ export const POST = withRoute(async (req: Request) => {
             : (r.outcome ?? (r.grade ? outcomeFrom(r.grade, r.confidence ?? 1) : 0))
         const correct = outcome >= 0.5
         if (card.skillId) {
-          const applied = applySkillResponse(tx, { skillId: card.skillId, outcome, correct })
+          const applied = applySkillResponse(tx, {
+            skillId: card.skillId,
+            outcome,
+            correct,
+            workspaceId: examWorkspaceId,
+          })
           out.push({
             cardId: card.id,
             skillId: card.skillId,

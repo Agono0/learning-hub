@@ -324,7 +324,15 @@ export function getAchievementStats(
   const [mastered] = db
     .select({ n: sql<number>`count(*)` })
     .from(mastery)
-    .where(sql`${mastery.pKnown} >= 0.95 AND ${mastery.attempts} >= 5`)
+    .where(
+      and(
+        sql`${mastery.pKnown} >= 0.95 AND ${mastery.attempts} >= 5`,
+        // The mastery table is per workspace since #7074, so an unscoped count adds every
+        // workspace's rows together and reports another workspace's study as this one's (#7072).
+        // The same predicate the curriculum reads use, and null is the install's own rows.
+        inCurriculumWorkspace(mastery.workspaceId, opts.workspaceId ?? null),
+      ),
+    )
     .all()
 
   const [ideasCount] = db
