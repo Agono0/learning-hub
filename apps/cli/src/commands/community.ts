@@ -27,6 +27,7 @@ import {
   getUserAvatar,
   purchaseMarketItem,
 } from '@learning-hub/db/repos/world'
+import { INSTALL_CONTENT_SCOPE } from '@learning-hub/db/repos/content-scope'
 
 function parseFlag(args: string[], flag: string): string | undefined {
   const idx = args.indexOf(flag)
@@ -168,7 +169,7 @@ export function palaceCommand(args: string[]): void {
       process.exitCode = 1
       return
     }
-    const created = createPalace({ name })
+    const created = createPalace(INSTALL_CONTENT_SCOPE, { name })
     console.log(`✔ Created palace #${created.palace.id}: "${created.palace.name}".`)
     return
   }

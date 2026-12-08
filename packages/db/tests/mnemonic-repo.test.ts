@@ -19,6 +19,7 @@ import {
   updatePalace,
   upsertMnemonicEntry,
   type LearningHubDB,
+  INSTALL_CONTENT_SCOPE,
 } from '../src/index'
 
 let testDb: LearningHubDB
@@ -96,7 +97,7 @@ describe('memory repository — mnemonic tables', () => {
 
 describe('memory repository — palaces and loci', () => {
   it('manages palaces and loci walk ordering', () => {
-    const created = createPalace({
+    const created = createPalace(INSTALL_CONTENT_SCOPE, {
       name: 'Roman Villa',
       description: 'Ancient atrium layout',
       rooms: [

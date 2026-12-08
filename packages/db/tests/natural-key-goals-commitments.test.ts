@@ -25,6 +25,7 @@ import { recordDeletionTombstone } from '../src/repos/sync-meta'
 import { backupAll } from '../src/backup'
 import { createMergeBackupExecutor } from '../src/local-sync-merge'
 import { computeRecordNaturalKey } from '../src/sync'
+import { INSTALL_CONTENT_SCOPE } from '../src/repos/content-scope'
 
 type Device = { sqlite: Database.Database; raw: RawSqliteHandle; db: LearningHubDB }
 
@@ -66,8 +67,8 @@ const SAME_MS = '2026-12-01T10:00:00.000Z'
 describe('goals natural key', () => {
   it('gives two goals created in the same millisecond different keys', () => {
     const d = device()
-    const first = createGoal({ wish: 'Run a half marathon', createdAt: SAME_MS }, { db: d.db })
-    const second = createGoal({ wish: 'Learn the oud', createdAt: SAME_MS }, { db: d.db })
+    const first = createGoal(INSTALL_CONTENT_SCOPE, { wish: 'Run a half marathon', createdAt: SAME_MS }, { db: d.db })
+    const second = createGoal(INSTALL_CONTENT_SCOPE, { wish: 'Learn the oud', createdAt: SAME_MS }, { db: d.db })
 
     expect(storedKey(d.db, 'goals', first.id)).toBeTruthy()
     expect(storedKey(d.db, 'goals', first.id)).not.toBe(storedKey(d.db, 'goals', second.id))
@@ -75,7 +76,7 @@ describe('goals natural key', () => {
 
   it('tombstones the abandoned key when the wish is rewritten', () => {
     const d = device()
-    const goal = createGoal({ wish: 'Run a half marathon', createdAt: SAME_MS }, { db: d.db })
+    const goal = createGoal(INSTALL_CONTENT_SCOPE, { wish: 'Run a half marathon', createdAt: SAME_MS }, { db: d.db })
     const oldKey = storedKey(d.db, 'goals', goal.id)
 
     updateGoal(goal.id, { wish: 'Run a full marathon' }, { db: d.db })
@@ -87,7 +88,7 @@ describe('goals natural key', () => {
 
   it('leaves no tombstone when an edit does not touch the wish', () => {
     const d = device()
-    const goal = createGoal({ wish: 'Run a half marathon', createdAt: SAME_MS }, { db: d.db })
+    const goal = createGoal(INSTALL_CONTENT_SCOPE, { wish: 'Run a half marathon', createdAt: SAME_MS }, { db: d.db })
 
     updateGoal(goal.id, { progressPct: 40 }, { db: d.db })
 
@@ -133,7 +134,7 @@ describe('tombstones written by a device still on the old key formula', () => {
   it('keeps a deleted goal deleted', async () => {
     const a = device()
     const b = device()
-    const goal = createGoal({ wish: 'Run a half marathon', createdAt: SAME_MS }, { db: a.db })
+    const goal = createGoal(INSTALL_CONTENT_SCOPE, { wish: 'Run a half marathon', createdAt: SAME_MS }, { db: a.db })
 
     // What a pre-upgrade device wrote for this goal: `title::created:<created_at>`, because the
     // goals table has no `title` column.

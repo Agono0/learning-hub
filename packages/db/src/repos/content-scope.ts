@@ -45,3 +45,13 @@ export function requireContentScope(scope: ContentScope | undefined, fn: string)
     )
   return id
 }
+
+/**
+ * The scope a host writes the install's own content with (#7089).
+ *
+ * `null` is a workspace here, not a missing one: a single-device install holds no workspace row, so
+ * its goals, ideas and palaces belong to the install itself. Naming it at the call site is what makes
+ * a grep for this constant the complete list of hosts that write install-wide on purpose, instead of
+ * a bare literal that reads like a forgotten argument.
+ */
+export const INSTALL_CONTENT_SCOPE: ContentScope = { workspaceId: null }

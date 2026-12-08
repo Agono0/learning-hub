@@ -7,7 +7,7 @@
  * it replaced so `theme-lifecycle.ts` can offer a rollback inside its window.
  */
 import { desc, eq } from 'drizzle-orm'
-import { inReadScope, type ContentScope } from './content-scope'
+import { inReadScope, requireContentScope, type ContentScope } from './content-scope'
 import { getDb, type LearningHubDB } from '../client'
 import { onlineThemes, type OnlineThemeRow } from '../schema'
 import type { Transaction } from '../transaction'
@@ -50,7 +50,12 @@ export interface InstallThemeInput {
  * An update keeps the version and manifest it replaced, which is what a rollback restores; a first
  * install leaves both null. Returns the row as stored.
  */
-export function installTheme(input: InstallThemeInput, database?: Db): OnlineThemeRow {
+export function installTheme(
+  scope: ContentScope,
+  input: InstallThemeInput,
+  database?: Db,
+): OnlineThemeRow {
+  const workspaceId = requireContentScope(scope, 'installTheme')
   const conn = database ?? getDb()
   const now = new Date().toISOString()
   const existing = getInstalledTheme(input.themeId, conn)
@@ -79,6 +84,7 @@ export function installTheme(input: InstallThemeInput, database?: Db): OnlineThe
   conn
     .insert(onlineThemes)
     .values({
+      workspaceId,
       themeId: input.themeId,
       name: input.name,
       version: input.version,

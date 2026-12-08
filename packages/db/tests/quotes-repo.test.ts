@@ -4,7 +4,7 @@ import { drizzle } from 'drizzle-orm/better-sqlite3'
 import * as schema from '../src/schema'
 import { ensureSchemaIndexes, ensureSchemaTables } from '../src/schema-ddl'
 import { MIGRATIONS, runMigrations } from '../src/migrations'
-import { setDb, type RawSqliteHandle } from '../src/index'
+import { setDb, type RawSqliteHandle, INSTALL_CONTENT_SCOPE } from '../src/index'
 import {
   createGoal,
   createQuote,
@@ -39,8 +39,8 @@ describe('deleteQuote cleanup', () => {
     setDb(d.db)
     const q1 = createQuote({ text: 'First quote', author: 'Author One' })
     const q2 = createQuote({ text: 'Second quote', author: 'Author Two' })
-    const g1 = createGoal({ wish: 'Goal one', quoteId: q1.id })
-    const g2 = createGoal({ wish: 'Goal two', quoteId: q2.id })
+    const g1 = createGoal(INSTALL_CONTENT_SCOPE, { wish: 'Goal one', quoteId: q1.id })
+    const g2 = createGoal(INSTALL_CONTENT_SCOPE, { wish: 'Goal two', quoteId: q2.id })
     linkGoalQuote(g1.id, q1.id)
     linkGoalQuote(g2.id, q1.id)
     linkGoalQuote(g2.id, q2.id)
@@ -182,7 +182,7 @@ describe('hidden quotes, language and duplicates', () => {
     const d = device()
     setDb(d.db)
     const q1 = createQuote({ text: 'Pinned one', author: 'A One' })
-    const g = createGoal({ wish: 'Goal' })
+    const g = createGoal(INSTALL_CONTENT_SCOPE, { wish: 'Goal' })
     linkGoalQuote(g.id, q1.id)
     linkGoalQuote(g.id, 4242)
     expect(listQuotesForGoal(g.id).map((q) => q.id)).toEqual([q1.id])

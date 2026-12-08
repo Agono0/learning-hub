@@ -197,11 +197,17 @@ export function getIdeaDetail(
 /**
  * Create a new idea with optional immediately wired link.
  */
-export function createIdea(input: CreateIdeaInput, opts: { db?: LearningHubDB } = {}): IdeaRow {
+export function createIdea(
+  scope: ContentScope,
+  input: CreateIdeaInput,
+  opts: { db?: LearningHubDB } = {},
+): IdeaRow {
+  const workspaceId = requireContentScope(scope, 'createIdea')
   return withTransaction((tx) => {
     const [idea] = tx
       .insert(ideas)
       .values({
+        workspaceId,
         title: input.title.trim(),
         content: input.content ?? '',
         tags: input.tags ?? [],

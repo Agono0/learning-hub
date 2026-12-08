@@ -22,6 +22,7 @@ import {
 import { IDEA_LIMITS, incubatorScore } from '@learning-hub/core/ideas'
 import { ApiError, sendJson, readJson, readQuery } from '../http'
 import type { Route } from './shared'
+import { INSTALL_CONTENT_SCOPE } from '@learning-hub/db/repos/content-scope'
 
 // ── Schemas ─────────────────────────────────────────────────────────────────
 
@@ -97,7 +98,7 @@ const createIdeaLinkSchema = z.object({
 async function postIdea(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, createIdeaSchema)
   // Transactional repo path: the idea and its optional incoming link land together.
-  const idea = createIdea({
+  const idea = createIdea(INSTALL_CONTENT_SCOPE, {
     title: body.title,
     content: body.content,
     tags: body.tags,
