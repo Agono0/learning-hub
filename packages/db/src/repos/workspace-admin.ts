@@ -2241,7 +2241,7 @@ export function setDomainJoinEnabled(
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
   return withTransaction((tx) => {
-    requireCapability(
+    const actor = requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
       input.actorId,
@@ -2264,6 +2264,37 @@ export function setDomainJoinEnabled(
       defaultRole: input.defaultRole,
     })
     if (!decision.ok) throw new ValidationError(decision.reason)
+    // PRM-107: the role this switch hands every verified-domain joiner is a grant, so the
+    // ceiling bounds it like any other. decideJoinSwitch refuses owner and stops there, which
+    // left the rest of the ladder open: an actor holding settings.domains could park the join
+    // role at admin while sitting at editor, and every joiner would land above the setter.
+    // Checked only when the role actually changes, so re-saving the switch is not a new grant.
+    if (input.defaultRole && input.defaultRole !== row.defaultRole) {
+      const ceiling = checkGrantCeiling({
+        actorRole: actor.role as never,
+        actorCapabilities: resolveRoleCapabilities({ baseRole: actor.role as never }) as string[],
+        actorIsServiceToken: false,
+        targetRole: input.defaultRole as never,
+        existingRole: (row.defaultRole as never) ?? null,
+      })
+      if (!ceiling.ok) {
+        writeAudit(tx as unknown as LearningHubDB, {
+          workspaceId: input.workspaceId,
+          actor: input.actorId,
+          action: 'grant.refused',
+          target: input.domainId,
+          newValue: { reason: ceiling.reason, role: input.defaultRole },
+          at: now,
+        })
+        throw new ValidationError(
+          ceiling.reason === 'grant_ceiling'
+            ? `you can grant up to ${actor.role}, not ${input.defaultRole}`
+            : ceiling.reason === 'owner_not_grantable'
+              ? 'ownership moves by transfer, not by a domain join'
+              : 'your role cannot set the join role',
+        )
+      }
+    }
     tx.update(workspaceDomains)
       .set({ joinEnabled: input.enable, defaultRole: input.defaultRole ?? row.defaultRole })
       .where(eq(workspaceDomains.id, input.domainId))
