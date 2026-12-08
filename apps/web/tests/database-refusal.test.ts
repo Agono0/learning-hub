@@ -120,3 +120,13 @@ describe('bulkRefusalText', () => {
     expect(bulkRefusalText({ message: REASON, messageKey: KEY }, 'fr')).toBe(REASON)
   })
 })
+
+describe('DATABASE_REFUSAL_KEYS', () => {
+  it('has a sentence in both catalogs for every refusal a person can reach', () => {
+    for (const key of Object.values(DATABASE_REFUSAL_KEYS)) {
+      expect(wholeEn[key], key).toBeTruthy()
+      expect(ar[key], key).toMatch(/[\u0600-\u06FF]/)
+      expect(ar[key], key).not.toBe(wholeEn[key])
+    }
+  })
+})
