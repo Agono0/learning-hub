@@ -503,6 +503,7 @@ import { cardAttemptImageActorMigration } from './796-card-attempt-image-actor'
 import { invoiceCreditAppliedMigration } from './797-invoice-credit-applied'
 import { promoCodesMigration } from './798-promo-codes'
 import { spendingCapMigration } from './799-spending-cap'
+import { refundRequestsMigration } from './800-refund-requests'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { captureMailAddressOwnerMigration } from './789-capture-mail-address-owner'
@@ -1388,6 +1389,14 @@ export const MIGRATIONS: readonly Migration[] = [
   // because `pausedByCap` derives it and a stored flag would need a second write to undo. Recorded in
   // docs/migrations/reserved.md.
   spendingCapMigration,
+
+  // 800: refund requests and their decisions (spec 15.66). One table: the reasons live on the rows
+  // (so "a new reason after a refusal" is read from every reason the invoice carried, not from a
+  // copied array), the idempotency key is unique (so a provider retry cannot refund twice), and
+  // nothing writes `invoices.status` - the refunded state is arithmetic, and that column feeds
+  // `recordPayState`, so a new word there would change two other surfaces. Recorded in
+  // docs/migrations/reserved.md.
+  refundRequestsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

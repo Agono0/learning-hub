@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 628 CREATE TABLE, 695 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
+-- schema-ddl snapshot: 629 CREATE TABLE, 697 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -4844,6 +4844,21 @@ CREATE TABLE IF NOT EXISTS `recertification_runs` (
   `cursor_certificate_id` integer NOT NULL DEFAULT 0,
   FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
 );
+CREATE TABLE IF NOT EXISTS `refund_requests` (
+  `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text NOT NULL,
+  `invoice_id` text NOT NULL,
+  `state` text NOT NULL,
+  `reason` text NOT NULL,
+  `requested_minor` integer,
+  `approved_minor` integer,
+  `refusal_reason` text,
+  `idempotency_key` text,
+  `filed_by` text NOT NULL,
+  `decided_by` text,
+  `decided_at` text,
+  `created_at` text NOT NULL
+);
 CREATE TABLE IF NOT EXISTS `regrade_requests` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `submission_id` integer NOT NULL,
@@ -7327,6 +7342,8 @@ CREATE INDEX IF NOT EXISTS `reading_positions_actor_updated_idx` ON `reading_pos
 CREATE INDEX IF NOT EXISTS `reading_queue_reason_idx` ON `reading_queue` (`reason`);
 CREATE UNIQUE INDEX IF NOT EXISTS `reading_queue_workspace_url_key_idx` ON `reading_queue` (`workspace_id`, `url_key`);
 CREATE INDEX IF NOT EXISTS `recertification_runs_state_idx` ON `recertification_runs` (`state`, `started_at`);
+CREATE INDEX IF NOT EXISTS `refund_requests_invoice_idx` ON `refund_requests` (`workspace_id`, `invoice_id`);
+CREATE UNIQUE INDEX IF NOT EXISTS `refund_requests_key_idx` ON `refund_requests` (`idempotency_key`);
 CREATE UNIQUE INDEX IF NOT EXISTS `regrade_requests_submission_idx` ON `regrade_requests` (`submission_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `reminder_catchup_acks_key_idx` ON `reminder_catchup_acks` (`reminder_key`, `due_at`);
 CREATE INDEX IF NOT EXISTS `reminder_catchup_acks_ack_idx` ON `reminder_catchup_acks` (`acknowledged_at`);
