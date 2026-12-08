@@ -181,17 +181,13 @@ export function SystemDynamicsStudio() {
 
           <div className="flex items-center gap-2">
             <Button onClick={handleEvaluateModel} disabled={evaluating} variant="secondary">
-              {evaluating ? 'Simulating Model...' : 'Evaluate Systems Model'}
+              {evaluating ? t('s4m.systemdynamics.47') : t('s4m.systemdynamics.48')}
             </Button>
           </div>
         </div>
 
         <p className="text-xs text-secondary leading-relaxed">
-          Human intuition systematically fails in dynamic non-linear systems: people confuse
-          accumulations (stocks) with rates (flows), ignore material and informational delays, and
-          attribute systemic collapse to linear external shocks rather than internal feedback
-          archetypes. This studio develops structural systems literacy through explicit stock-flow
-          mapping, causal loop diagramming, and Euler numerical simulation.
+          {t('s4m.systemdynamics.49')}
         </p>
       </Panel>
 
@@ -340,7 +336,7 @@ export function SystemDynamicsStudio() {
                     </div>
                     <p className="text-xs text-secondary">{stock.description}</p>
                     <div className="text-11 font-medium text-cyan-700 dark:text-cyan-400">
-                      Unit: {stock.unit} · Baseline Initial Value: {stock.initialValue}
+                      {t('s4m.systemdynamics.50', { unit: stock.unit, value: stock.initialValue })}
                     </div>
                   </div>
                 ))}
@@ -375,7 +371,7 @@ export function SystemDynamicsStudio() {
                     </div>
                     <p className="text-xs text-secondary">{flow.formulaDescription}</p>
                     <div className="text-11 font-medium text-emerald-700 dark:text-emerald-400">
-                      Rate: {flow.defaultRate} {flow.unit}
+                      {t('s4m.systemdynamics.51', { rate: flow.defaultRate, unit: flow.unit })}
                     </div>
                   </div>
                 ))}
@@ -384,7 +380,7 @@ export function SystemDynamicsStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('loops')} variant="primary">
-                Next: Causal Loops &amp; Delays{' '}
+                {t('s4m.systemdynamics.52')}{' '}
                 <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
@@ -451,7 +447,7 @@ export function SystemDynamicsStudio() {
                   <p className="text-xs text-secondary">{loop.explanation}</p>
                   {loop.delayDescription && (
                     <div className="text-11 text-status-warning-text dark:text-amber-400 font-medium">
-                      Latent Lag: {loop.delayDescription} ({loop.delaySteps} steps)
+                      {t('s4m.systemdynamics.53', { desc: loop.delayDescription, steps: loop.delaySteps })}
                     </div>
                   )}
                 </div>
@@ -519,7 +515,7 @@ export function SystemDynamicsStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('simulation')} variant="primary">
-                Next: Run Euler Dynamic Simulation{' '}
+                {t('s4m.systemdynamics.54')}{' '}
                 <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
@@ -535,10 +531,10 @@ export function SystemDynamicsStudio() {
               <div>
                 <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
                   <Activity className="h-4 w-4 text-cyan-500" />
-                  Deterministic Euler Numerical Integration (dt = {activeScenario.defaultDt})
+                  {t('s4m.systemdynamics.55', { dt: activeScenario.defaultDt })}
                 </h3>
                 <span className="text-xs text-tertiary">
-                  Stock(t + dt) = Stock(t) + dt × (Inflows - Outflows)
+                  {t('s4m.systemdynamics.56')}
                 </span>
               </div>
 
@@ -555,7 +551,7 @@ export function SystemDynamicsStudio() {
               <div>
                 <label className="text-xs font-semibold text-strong flex items-center gap-1 mb-1">
                   <Sliders className="h-3.5 w-3.5 text-cyan-500" />
-                  Primary Flow Multiplier Policy: {policyMultiplier}×
+                  {t('s4m.systemdynamics.57', { mult: policyMultiplier })}
                 </label>
                 <input
                   type="range"
@@ -567,14 +563,14 @@ export function SystemDynamicsStudio() {
                   className="w-full"
                 />
                 <span className="text-11 text-tertiary">
-                  Scale rate of primary driver flow ({activeScenario.flows[0]?.name})
+                  {t('s4m.systemdynamics.58', { name: activeScenario.flows[0]?.name ?? '' })}
                 </span>
               </div>
 
               <div>
                 <label className="text-xs font-semibold text-strong flex items-center gap-1 mb-1">
                   <Clock className="h-3.5 w-3.5 text-cyan-500" />
-                  Simulation Duration: {simulationSteps} Steps
+                  {t('s4m.systemdynamics.59', { n: simulationSteps })}
                 </label>
                 <input
                   type="range"
@@ -640,7 +636,7 @@ export function SystemDynamicsStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('consolidation')} variant="primary">
-                Next: Consolidate Leverage Points &amp; FSRS Deck{' '}
+                {t('s4m.systemdynamics.60')}{' '}
                 <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
@@ -674,7 +670,7 @@ export function SystemDynamicsStudio() {
             <div className="flex justify-end pt-2">
               <Button onClick={handleEvaluateModel} disabled={evaluating} variant="primary">
                 <RefreshCw className="h-3.5 w-3.5 me-1" />
-                {evaluating ? 'Evaluating Telemetry...' : 'Compute Full Systemic Evaluation'}
+                {evaluating ? t('s4m.systemdynamics.61') : t('s4m.systemdynamics.62')}
               </Button>
             </div>
           </Panel>

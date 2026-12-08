@@ -154,7 +154,7 @@ export function EmbodiedLearningStudio() {
         id,
       })
     } catch (err) {
-      reportWriteFailure(err, 'that scenario')
+      reportWriteFailure(err, t('s4m.embodiedlearning.36'))
       return
     }
     setScenario(res.scenario)
@@ -176,7 +176,7 @@ export function EmbodiedLearningStudio() {
         coreElements,
       })
     } catch (err) {
-      reportWriteFailure(err, 'that plan check')
+      reportWriteFailure(err, t('s4m.embodiedlearning.37'))
       return
     }
     setPlanReport(report)
@@ -199,7 +199,7 @@ export function EmbodiedLearningStudio() {
         samples,
       })
     } catch (err) {
-      reportWriteFailure(err, 'that mismatch check')
+      reportWriteFailure(err, t('s4m.embodiedlearning.38'))
       return
     }
     setMismatchReport(report)
@@ -245,12 +245,12 @@ export function EmbodiedLearningStudio() {
         onChange={setTab}
         items={(
           [
-            { key: 'scenarios', label: 'Scenarios' },
-            { key: 'ground', label: 'Ground' },
-            { key: 'gesture', label: 'Gesture' },
-            { key: 'mismatch', label: 'Mismatch' },
-            { key: 'fade', label: 'Fade' },
-            { key: 'enact', label: 'Enact' },
+            { key: 'scenarios', label: t('s4m.embodiedlearning.39') },
+            { key: 'ground', label: t('s4m.embodiedlearning.40') },
+            { key: 'gesture', label: t('s4m.embodiedlearning.41') },
+            { key: 'mismatch', label: t('s4m.embodiedlearning.42') },
+            { key: 'fade', label: t('s4m.embodiedlearning.43') },
+            { key: 'enact', label: t('s4m.embodiedlearning.44') },
           ] as const
         ).filter((item) => item.key === 'scenarios' || scenario !== null)}
       />
@@ -258,10 +258,7 @@ export function EmbodiedLearningStudio() {
       {tab === 'scenarios' && (
         <Panel>
           <div className="space-y-3">
-            <p className="text-sm text-neutral-600">
-              Pick a canonical scenario. Each one pairs a concept with a gesture plan, a
-              concreteness-fading ladder, a tracing exercise and an enactment task.
-            </p>
+            <p className="text-sm text-neutral-600">{t('s4m.embodiedlearning.32')}</p>
             <ul className="space-y-2">
               {(data?.scenarios ?? []).map((s) => (
                 <li
@@ -321,7 +318,9 @@ export function EmbodiedLearningStudio() {
                     <Badge tone="accent">{g.channel}</Badge>
                   </div>
                   <p className="mt-1 text-sm text-neutral-700">{g.gestureDescription}</p>
-                  <p className="mt-1 text-xs text-neutral-500">Say: {g.verbalAnchor}</p>
+                  <p className="mt-1 text-xs text-neutral-500">
+                    {t('s4m.embodiedlearning.34', { anchor: g.verbalAnchor })}
+                  </p>
                 </li>
               ))}
             </ul>
@@ -417,7 +416,9 @@ export function EmbodiedLearningStudio() {
                     <p className="text-sm font-medium">Rung {i + 1}</p>
                   </div>
                   <p className="mt-1 text-sm text-neutral-700">{rung.activity}</p>
-                  <p className="mt-1 text-xs text-neutral-500">Bridge: {rung.bridgePrompt}</p>
+                  <p className="mt-1 text-xs text-neutral-500">
+                    {t('s4m.embodiedlearning.35', { prompt: rung.bridgePrompt })}
+                  </p>
                 </li>
               ))}
             </ol>
