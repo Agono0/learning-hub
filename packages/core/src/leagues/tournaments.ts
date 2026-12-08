@@ -2,27 +2,190 @@
  * Single-elimination tournaments over league players. Brackets are generated
  * deterministically from seed order; each match is a duel.
  */
-import { z } from 'zod'
+/** One validation problem: the field, and what is wrong with it. */
+export interface TournamentIssue {
+  path: readonly PropertyKey[]
+  message: string
+}
 
-export const TournamentMatchSchema = z.object({
-  round: z.number().int().positive(),
-  position: z.number().int().nonnegative(),
-  playerA: z.string().min(1).optional(),
-  playerB: z.string().min(1).optional(),
-  winner: z.string().min(1).optional(),
-  duelId: z.string().min(1).optional(),
-})
-export type TournamentMatch = z.infer<typeof TournamentMatchSchema>
+export type TournamentParseResult<T> =
+  | { success: true; data: T }
+  | { success: false; error: { issues: TournamentIssue[] } }
 
-export const TournamentSchema = z.object({
-  id: z.string().min(1),
-  title: z.string().min(1).max(200),
-  seeds: z.array(z.string().min(1)).min(2),
-  matches: z.array(TournamentMatchSchema),
-  champion: z.string().min(1).optional(),
-  createdAt: z.string().min(1),
-})
-export type Tournament = z.infer<typeof TournamentSchema>
+/**
+ * What every caller used on this module's schemas: `parse` returns the value or
+ * throws, `safeParse` returns the issues. A zod schema satisfies this shape
+ * structurally, so a caller can pass either.
+ */
+export interface TournamentValidator<T> {
+  parse(raw: unknown): T
+  safeParse(raw: unknown): TournamentParseResult<T>
+}
+
+export interface TournamentMatch {
+  round: number
+  position: number
+  playerA?: string
+  playerB?: string
+  winner?: string
+  duelId?: string
+}
+
+export interface Tournament {
+  id: string
+  title: string
+  seeds: string[]
+  matches: TournamentMatch[]
+  champion?: string
+  createdAt: string
+}
+
+type Checked<T> = { ok: true; data: T } | { ok: false; issues: TournamentIssue[] }
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+function text(
+  value: unknown,
+  path: readonly PropertyKey[],
+  min = 0,
+  max?: number,
+): TournamentIssue[] {
+  if (typeof value !== 'string') return [{ path, message: 'Expected a string' }]
+  if (value.length < min) {
+    return [{ path, message: `String must contain at least ${min} character(s)` }]
+  }
+  if (max !== undefined && value.length > max) {
+    return [{ path, message: `String must contain at most ${max} character(s)` }]
+  }
+  return []
+}
+
+function integer(
+  value: unknown,
+  path: readonly PropertyKey[],
+  rule: { atLeast?: number } = {},
+): TournamentIssue[] {
+  if (typeof value !== 'number' || Number.isNaN(value)) {
+    return [{ path, message: 'Expected a number' }]
+  }
+  if (!Number.isInteger(value)) return [{ path, message: 'Expected an integer' }]
+  if (rule.atLeast !== undefined && value < rule.atLeast) {
+    return [{ path, message: `Number must be greater than or equal to ${rule.atLeast}` }]
+  }
+  return []
+}
+
+/** Every element checked, every issue kept, the length window enforced. */
+function listOf<T>(
+  value: unknown,
+  path: readonly PropertyKey[],
+  item: (raw: unknown, path: readonly PropertyKey[]) => Checked<T>,
+  rule: { atLeast?: number } = {},
+): Checked<T[]> {
+  if (!Array.isArray(value)) return { ok: false, issues: [{ path, message: 'Expected an array' }] }
+  const issues: TournamentIssue[] = []
+  const data: T[] = []
+  value.forEach((raw, index) => {
+    const result = item(raw, [...path, index])
+    if (result.ok) data.push(result.data)
+    else issues.push(...result.issues)
+  })
+  if (rule.atLeast !== undefined && value.length < rule.atLeast) {
+    issues.push({ path, message: `Array must contain at least ${rule.atLeast} element(s)` })
+  }
+  return issues.length > 0 ? { ok: false, issues } : { ok: true, data }
+}
+
+function optionalText(
+  raw: Record<string, unknown>,
+  key: string,
+  path: readonly PropertyKey[],
+): TournamentIssue[] {
+  return raw[key] === undefined ? [] : text(raw[key], [...path, key], 1)
+}
+
+function checkMatch(raw: unknown, path: readonly PropertyKey[]): Checked<TournamentMatch> {
+  if (!isPlainObject(raw)) return { ok: false, issues: [{ path, message: 'Expected an object' }] }
+  const issues: TournamentIssue[] = []
+  issues.push(...integer(raw.round, [...path, 'round'], { atLeast: 1 }))
+  issues.push(...integer(raw.position, [...path, 'position'], { atLeast: 0 }))
+  issues.push(...optionalText(raw, 'playerA', path))
+  issues.push(...optionalText(raw, 'playerB', path))
+  issues.push(...optionalText(raw, 'winner', path))
+  issues.push(...optionalText(raw, 'duelId', path))
+  if (issues.length > 0) return { ok: false, issues }
+  const data: TournamentMatch = {
+    round: raw.round as number,
+    position: raw.position as number,
+  }
+  if (raw.playerA !== undefined) data.playerA = raw.playerA as string
+  if (raw.playerB !== undefined) data.playerB = raw.playerB as string
+  if (raw.winner !== undefined) data.winner = raw.winner as string
+  if (raw.duelId !== undefined) data.duelId = raw.duelId as string
+  return { ok: true, data }
+}
+
+function checkTournament(raw: unknown, path: readonly PropertyKey[]): Checked<Tournament> {
+  if (!isPlainObject(raw)) return { ok: false, issues: [{ path, message: 'Expected an object' }] }
+  const issues: TournamentIssue[] = []
+  issues.push(...text(raw.id, [...path, 'id'], 1))
+  issues.push(...text(raw.title, [...path, 'title'], 1, 200))
+  const seeds = listOf(
+    raw.seeds,
+    [...path, 'seeds'],
+    (value, at) => {
+      const found = text(value, at, 1)
+      return found.length > 0 ? { ok: false, issues: found } : { ok: true, data: value as string }
+    },
+    { atLeast: 2 },
+  )
+  if (!seeds.ok) issues.push(...seeds.issues)
+  const matches = listOf(raw.matches, [...path, 'matches'], checkMatch)
+  if (!matches.ok) issues.push(...matches.issues)
+  issues.push(...optionalText(raw, 'champion', path))
+  issues.push(...text(raw.createdAt, [...path, 'createdAt'], 1))
+  if (issues.length > 0 || !seeds.ok || !matches.ok) return { ok: false, issues }
+  const data: Tournament = {
+    id: raw.id as string,
+    title: raw.title as string,
+    seeds: seeds.data,
+    matches: matches.data,
+    createdAt: raw.createdAt as string,
+  }
+  if (raw.champion !== undefined) data.champion = raw.champion as string
+  return { ok: true, data }
+}
+
+function describe(issues: readonly TournamentIssue[]): string {
+  return issues
+    .map((issue) => `${issue.path.map(String).join('.') || '(root)'}: ${issue.message}`)
+    .join('; ')
+}
+
+/** Wrap a check into the parse/safeParse pair the module's callers use. */
+function schemaOf<T>(
+  check: (raw: unknown, path: readonly PropertyKey[]) => Checked<T>,
+): TournamentValidator<T> {
+  return {
+    parse(raw: unknown): T {
+      const result = check(raw, [])
+      if (!result.ok) throw new Error(describe(result.issues))
+      return result.data
+    },
+    safeParse(raw: unknown): TournamentParseResult<T> {
+      const result = check(raw, [])
+      return result.ok
+        ? { success: true, data: result.data }
+        : { success: false, error: { issues: result.issues } }
+    },
+  }
+}
+
+export const TournamentMatchSchema = schemaOf(checkMatch)
+
+export const TournamentSchema = schemaOf(checkTournament)
 
 function nextPowerOfTwo(n: number): number {
   let p = 1
