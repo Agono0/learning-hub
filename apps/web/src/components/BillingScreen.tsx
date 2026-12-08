@@ -20,7 +20,7 @@ import { useRouter } from 'next/navigation'
 import { Search, X } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { readDeviceStorage } from '@/lib/device-storage'
-import { formatAppNumber } from '@/lib/format'
+import { useBillingFormat } from '@/components/billing/billing-format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, SelectField, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -239,18 +239,15 @@ export function BillingScreen() {
     void load()
   }, [load])
 
-  // Through the app's number formatter, so the amount carries the reader's locale and their
-  // numeral preference instead of whatever this component constructs for itself.
-  const money = useCallback(
-    (minor: number, currency: string | null) => {
-      const code = currency ?? summary?.currency ?? 'USD'
-      try {
-        return formatAppNumber(minor / 100, { style: 'currency', currency: code })
-      } catch {
-        return `${(minor / 100).toFixed(2)} ${code}`
-      }
-    },
-    [summary?.currency],
+  // The billing formatter the records and settle panels already share, so this screen's rows and
+  // its totals cannot format an amount two ways: it carries the reader's locale and numeral
+  // preference, and the amount comes back isolated so a Latin currency code keeps its side of the
+  // number.
+  const { money } = useBillingFormat()
+  const amount = useCallback(
+    (minor: number, currency: string | null) =>
+      money(minor, currency ?? summary?.currency ?? 'USD'),
+    [money, summary?.currency],
   )
 
   // From this year down to the oldest invoice the workspace has, so a long-standing workspace can
@@ -459,16 +456,13 @@ export function BillingScreen() {
               {totals.subtotals.map((subtotal) => (
                 <li key={subtotal.currency} className="flex flex-wrap gap-4">
                   <span>
-                    {t('billing.totals.net')}:{' '}
-                    <bdi dir="auto">{money(subtotal.netMinor, subtotal.currency)}</bdi>
+                    {t('billing.totals.net')}: {amount(subtotal.netMinor, subtotal.currency)}
                   </span>
                   <span>
-                    {t('billing.totals.tax')}:{' '}
-                    <bdi dir="auto">{money(subtotal.taxMinor, subtotal.currency)}</bdi>
+                    {t('billing.totals.tax')}: {amount(subtotal.taxMinor, subtotal.currency)}
                   </span>
                   <span className="font-medium">
-                    {t('billing.totals.gross')}:{' '}
-                    <bdi dir="auto">{money(subtotal.grossMinor, subtotal.currency)}</bdi>
+                    {t('billing.totals.gross')}: {amount(subtotal.grossMinor, subtotal.currency)}
                   </span>
                 </li>
               ))}
@@ -576,7 +570,7 @@ export function BillingScreen() {
                         data-label={t('billing.col.amount')}
                         className={`${CELL} sm:text-end`}
                       >
-                        {money(row.amountMinor, row.currency)}
+                        {amount(row.amountMinor, row.currency)}
                       </td>
                     </tr>
                   ))}

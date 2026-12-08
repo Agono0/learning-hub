@@ -3,13 +3,14 @@
  *
  * In an Arabic page a Latin run that sits next to terminal punctuation (a currency amount, a
  * correction line the core wrote in English, an error from the transport) is moved by the bidi
- * algorithm: the full stop or colon lands on the wrong side of it. The translator isolates the
- * values it interpolates; text that reaches the page outside `t()` has to carry its own isolate.
- * The three totals do, as a `<bdi dir="auto">` wrapper, and this test is the guard.
+ * algorithm: the full stop or colon lands on the wrong side of it, and a Latin currency code
+ * beside Arabic-Indic digits takes its side from the paragraph rather than from the number. The
+ * translator isolates the values it interpolates; an amount is isolated by the billing formatter
+ * itself, once, so the totals and the rows beside them cannot disagree. This test is the guard.
  */
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, waitFor } from '@testing-library/react'
 
 const apiGet = vi.fn(async (_path: string, _query?: unknown) => ({}) as Record<string, unknown>)
 
@@ -77,7 +78,7 @@ afterEach(() => {
 })
 
 describe('the billing screen in Arabic', () => {
-  it('wraps the three totals in a direction-auto isolate and keys the correction line', async () => {
+  it('gives every amount its own isolate and keys the correction line', async () => {
     // The route sends minor units and the screen formats them the way it formats an invoice row, so
     // the totals read in the reader's digits rather than in a string the server wrote. This test
     // guards the isolate, not the glyphs: the expected strings come from the same formatter.
@@ -88,10 +89,11 @@ describe('the billing screen in Arabic', () => {
     const { container } = render(<BillingScreen />)
     await waitFor(() => expect(container.textContent).toContain(net))
 
-    const wrapped = [...container.querySelectorAll('bdi[dir="auto"]')].map((el) => el.textContent)
-    expect(wrapped).toContain(net)
-    expect(wrapped).toContain(tax)
-    expect(wrapped).toContain(gross)
+    // FSI ... PDI around the whole amount, so the currency code's side of the number is decided by
+    // the amount and never by the right-to-left paragraph it sits in.
+    for (const amount of [net, tax, gross]) {
+      expect(container.textContent).toContain(`\u2068${amount}\u2069`)
+    }
     // The correction is keyed Arabic, so it is page-direction text with the number isolated by
     // the translator, not an auto-direction island (which would take its direction from the
     // Latin number and read the Arabic sentence left to right).
@@ -101,7 +103,5 @@ describe('the billing screen in Arabic', () => {
     expect(li).toBeTruthy()
     expect(li?.textContent).toContain('\u2068CN-2026-0002\u2069')
     expect(li?.querySelector('bdi')).toBeNull()
-    // Nothing is left as a bare text node beside its label.
-    expect(screen.queryByText(net, { selector: 'span' })).toBeNull()
   })
 })
