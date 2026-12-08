@@ -196,26 +196,25 @@ const cellTone = (score: number, matched: boolean) =>
   matched ? (score >= 0.6 ? 'bg-emerald-500/30' : 'bg-violet-500/40') : 'bg-amber-500/30'
 
 export function AlignmentTable({ matrix }: { matrix: AlignmentMatrix }) {
-  if (matrix.rows.length === 0) return <EmptyState title="No lessons" />
+  const { t } = useAppTranslator()
+  if (matrix.rows.length === 0) return <EmptyState title={t('a14.report.noLessons')} />
   return (
     <div className="overflow-x-auto" data-testid="alignment-table">
       <table className="w-full min-w-[480px] text-start text-xs">
-        <caption className="sr-only">
-          Lesson objectives and how much each exercise overlaps them
-        </caption>
+        <caption className="sr-only">{t('a14.report.alignment.caption')}</caption>
         <thead>
           <tr>
             <th scope="col" className="p-1">
-              Lesson objective
+              {t('a14.report.col.objective')}
             </th>
             <th scope="col" className="p-1">
-              Level
+              {t('a14.report.col.level')}
             </th>
             <th scope="col" className="p-1">
-              Exercises (overlap)
+              {t('a14.report.col.exercises')}
             </th>
             <th scope="col" className="p-1">
-              Exam
+              {t('a14.report.col.exam')}
             </th>
           </tr>
         </thead>
@@ -226,22 +225,31 @@ export function AlignmentTable({ matrix }: { matrix: AlignmentMatrix }) {
                 <span className="block font-medium">{r.lessonSlug}</span>
                 <span className="opacity-80">{r.objective}</span>
               </th>
-              <td className="p-1">{r.level ?? 'no verb'}</td>
+              <td className="p-1">{r.level ?? t('a14.report.noVerb')}</td>
               <td className="p-1">
                 {r.cells.length === 0 ? (
-                  <span className="opacity-80">none</span>
+                  <span className="opacity-80">{t('a14.report.none')}</span>
                 ) : (
                   <span className="flex flex-wrap gap-1">
-                    {r.cells.map((c, i) => (
-                      <span
-                        key={c.exercisePath}
-                        className={`rounded px-1 ${cellTone(c.score, c.matched)}`}
-                        title={c.matched ? `matched by ${c.basis}` : 'no match'}
-                        data-testid={c.matched ? 'cell-matched' : 'cell-unmatched'}
-                      >
-                        {`#${i + 1} ${formatAppPercent(c.score)}${c.matched ? '' : ' no match'}`}
-                      </span>
-                    ))}
+                    {r.cells.map((c, i) => {
+                      const score = formatAppPercent(c.score)
+                      const cellTitle = c.matched
+                        ? t('a14.report.matchedBy', { basis: c.basis })
+                        : t('a14.report.noMatch')
+                      const cellText = c.matched
+                        ? t('a14.report.cell', { index: i + 1, score })
+                        : t('a14.report.cellNoMatch', { index: i + 1, score })
+                      return (
+                        <span
+                          key={c.exercisePath}
+                          className={`rounded px-1 ${cellTone(c.score, c.matched)}`}
+                          title={cellTitle}
+                          data-testid={c.matched ? 'cell-matched' : 'cell-unmatched'}
+                        >
+                          {cellText}
+                        </span>
+                      )
+                    })}
                   </span>
                 )}
               </td>
@@ -302,28 +310,26 @@ export function LevelBars({ matrix }: { matrix: AlignmentMatrix }) {
 }
 
 export function TimeTable({ report }: { report: CourseReport }) {
+  const { t } = useAppTranslator()
   const { lessons, summary } = report.time
   return (
     <div data-testid="time-table">
-      <p className="text-xs opacity-80">
-        Minutes are numbers the author typed. The reference is a content-size budget (reading speed
-        plus answering time). It is not measured learner time.
-      </p>
+      <p className="text-xs opacity-80">{t('a14.report.time.note')}</p>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full min-w-[360px] text-start text-xs">
           <thead>
             <tr>
               <th scope="col" className="p-1">
-                Lesson
+                {t('a14.report.col.lesson')}
               </th>
               <th scope="col" className="p-1">
-                Author
+                {t('a14.report.col.author')}
               </th>
               <th scope="col" className="p-1">
-                Reference
+                {t('a14.report.col.reference')}
               </th>
               <th scope="col" className="p-1">
-                Ratio
+                {t('a14.report.col.ratio')}
               </th>
             </tr>
           </thead>
@@ -334,17 +340,24 @@ export function TimeTable({ report }: { report: CourseReport }) {
                   {l.lessonSlug}
                 </th>
                 <td className="p-1">
-                  {l.authorMinutes === undefined ? 'not set' : `${l.authorMinutes} min`}
+                  {l.authorMinutes === undefined
+                    ? t('a14.report.notSet')
+                    : t('a14.report.minutes', { count: l.authorMinutes })}
                 </td>
-                <td className="p-1">{`${Math.round(l.referenceMinutes)} min`}</td>
-                <td className="p-1">{l.ratio === undefined ? '' : `${l.ratio}x`}</td>
+                <td className="p-1">{t('a14.report.minutes', { count: Math.round(l.referenceMinutes) })}</td>
+                <td className="p-1">{l.ratio === undefined ? '' : t('a14.report.ratioValue', { ratio: l.ratio })}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <p className="mt-2 text-xs">
-        {`Author total ${summary.authorMinutesTotal} min across ${summary.lessonsWithAuthorMinutes} of ${summary.lessonCount} lessons, reference total ${summary.referenceMinutesTotal} min.`}
+        {t('a14.report.time.total', {
+          author: summary.authorMinutesTotal,
+          withAuthor: summary.lessonsWithAuthorMinutes,
+          lessons: summary.lessonCount,
+          reference: summary.referenceMinutesTotal,
+        })}
       </p>
     </div>
   )
