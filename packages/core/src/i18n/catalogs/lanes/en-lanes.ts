@@ -231,6 +231,7 @@ import { en as en_l7b_sessions } from './l7b-sessions'
 import { en as en_l7c_chunks_notices } from './l7c-chunks-notices'
 import { en as en_l7c_site_nav } from './l7c-site-nav'
 import { en as en_l7d_resurface } from './l7d-resurface'
+import { en as en_l7e_readiness } from './l7e-readiness'
 import { en as en_l7f_observed } from './l7f-observed'
 import { en as en_l8_platform_a11y } from './l8-platform-a11y'
 import { en as en_l8d_platform } from './l8d-platform'
@@ -551,6 +552,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l7c_chunks_notices,
   en_l7c_site_nav,
   en_l7d_resurface,
+  en_l7e_readiness,
   en_l7f_observed,
   en_l8_platform_a11y,
   en_l8d_platform,

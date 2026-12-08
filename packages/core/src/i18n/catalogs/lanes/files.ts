@@ -232,6 +232,7 @@ import { en as en_l7b_sessions } from './l7b-sessions'
 import { en as en_l7c_chunks_notices } from './l7c-chunks-notices'
 import { en as en_l7c_site_nav } from './l7c-site-nav'
 import { en as en_l7d_resurface } from './l7d-resurface'
+import { en as en_l7e_readiness } from './l7e-readiness'
 import { en as en_l7f_observed } from './l7f-observed'
 import { en as en_l8_platform_a11y } from './l8-platform-a11y'
 import { en as en_l8d_platform } from './l8d-platform'
@@ -550,6 +551,7 @@ import { ar as ar_l7b_sessions } from './l7b-sessions.ar'
 import { ar as ar_l7c_chunks_notices } from './l7c-chunks-notices.ar'
 import { ar as ar_l7c_site_nav } from './l7c-site-nav.ar'
 import { ar as ar_l7d_resurface } from './l7d-resurface.ar'
+import { ar as ar_l7e_readiness } from './l7e-readiness.ar'
 import { ar as ar_l7f_observed } from './l7f-observed.ar'
 import { ar as ar_l8_platform_a11y } from './l8-platform-a11y.ar'
 import { ar as ar_l8d_platform } from './l8d-platform.ar'
@@ -879,6 +881,7 @@ export const LANE_FILES: Record<
   'l7c-chunks-notices': { en: en_l7c_chunks_notices, ar: ar_l7c_chunks_notices },
   'l7c-site-nav': { en: en_l7c_site_nav, ar: ar_l7c_site_nav },
   'l7d-resurface': { en: en_l7d_resurface, ar: ar_l7d_resurface },
+  'l7e-readiness': { en: en_l7e_readiness, ar: ar_l7e_readiness },
   'l7f-observed': { en: en_l7f_observed, ar: ar_l7f_observed },
   'l8-platform-a11y': { en: en_l8_platform_a11y, ar: ar_l8_platform_a11y },
   'l8d-platform': { en: en_l8d_platform, ar: ar_l8d_platform },

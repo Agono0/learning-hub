@@ -234,6 +234,7 @@ export const LANE_LOADERS = {
   'l7c-chunks-notices': () => import('./l7c-chunks-notices'),
   'l7c-site-nav': () => import('./l7c-site-nav'),
   'l7d-resurface': () => import('./l7d-resurface'),
+  'l7e-readiness': () => import('./l7e-readiness'),
   'l7f-observed': () => import('./l7f-observed'),
   'l8-platform-a11y': () => import('./l8-platform-a11y'),
   'l8d-platform': () => import('./l8d-platform'),

@@ -14,6 +14,7 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const SHARED_COMPONENT_LANES = [
+  'l7e-readiness',
   'a11-calibration-panel',
   'a11-metacognition',
   'a11-weakness-history',

@@ -1,4 +1,6 @@
 import React from 'react'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { pct } from './types'
 
 interface Props {
@@ -15,6 +17,8 @@ interface Props {
  * so the bars are never the only signal.
  */
 export function ReadinessGauge({ baseline, planned, target, unseen, cards }: Props) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
   const row = (label: string, value: number, tone: string, testid: string) => (
     <div className="space-y-1">
       <div className="flex items-baseline justify-between gap-2 text-sm">
@@ -42,8 +46,8 @@ export function ReadinessGauge({ baseline, planned, target, unseen, cards }: Pro
   )
   return (
     <div className="space-y-3" data-testid="readiness-gauge">
-      {row('If you stop reviewing today', baseline, 'bg-amber-500', 'readiness-baseline')}
-      {row('With the review scenario', planned, 'bg-emerald-500', 'readiness-planned')}
+      {row(t('readiness.gauge.baseline'), baseline, 'bg-amber-500', 'readiness-baseline')}
+      {row(t('readiness.gauge.planned'), planned, 'bg-emerald-500', 'readiness-planned')}
       <p className="text-xs opacity-70">
         Marker is your target of {pct(target)}. Averages cover the {cards - unseen} cards you have
         studied. {unseen > 0 ? `${unseen} new cards are not counted as forgotten.` : ''}

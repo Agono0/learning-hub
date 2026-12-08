@@ -13,6 +13,7 @@
  */
 
 import { formatAppPercent } from '@/lib/format'
+import '@/ui/lane-catalogs/subsets/src-components--l7e-readiness'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CALIBRATED_INVARIANCE_CATEGORIES,
@@ -208,9 +209,9 @@ export function InterleavingStudio({
       .join('\n\n---\n\n')
     try {
       await navigator.clipboard.writeText(markdown)
-      setCopyStatus(`Copied ${deckCards.length} cards`)
+      setCopyStatus(t('interleaving.copied', { count: deckCards.length }))
     } catch {
-      setCopyStatus('Clipboard unavailable')
+      setCopyStatus(t('interleaving.copyUnavailable'))
     }
     window.setTimeout(() => setCopyStatus(null), 2500)
   }
