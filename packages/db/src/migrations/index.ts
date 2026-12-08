@@ -481,6 +481,7 @@ import { scenesWorkspaceDimensionMigration } from './760-scenes-workspace-dimens
 import { sourcesWordCountMigration } from './762-sources-word-count'
 import { plannedBlockMovedMarkerMigration } from './763-planned-block-moved-marker'
 import { savedSearchRunsMigration } from './765-saved-search-runs'
+import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1185,6 +1186,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // focus tables, which follow focus_sessions (#2421, MIG-002 expand step). Number 766, the ledger's
   // next free number above 765.
   actorContentExpandMigration,
+  auditChainScopeMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
