@@ -481,6 +481,7 @@ import { scenesWorkspaceDimensionMigration } from './760-scenes-workspace-dimens
 import { sourcesWordCountMigration } from './762-sources-word-count'
 import { plannedBlockMovedMarkerMigration } from './763-planned-block-moved-marker'
 import { savedSearchRunsMigration } from './765-saved-search-runs'
+import { focusSessionWorkspaceScopeMigration } from './768-focus-session-workspace-scope'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { taskTemplatesMigration } from './736-task-templates'
 
@@ -1187,6 +1188,11 @@ export const MIGRATIONS: readonly Migration[] = [
   // next free number above 765.
   actorContentExpandMigration,
   auditChainScopeMigration,
+  // The focus-session record's workspace dimension, so the session routes can say whose record they
+  // read or delete (#5493). One nullable column and one index, no backfill: an old record belongs to
+  // the install and stays readable exactly as it was. Number 768: 766 is the content expand
+  // (#7337) and 767 the audit chain's, both ahead of this one. Recorded in docs/migrations/reserved.md.
+  focusSessionWorkspaceScopeMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

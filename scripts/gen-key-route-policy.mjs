@@ -305,6 +305,13 @@ export const KEY_CHECKS = [
   // the capability its call site names. Read from the body alone it says `capability:` with no name,
   // because the name is the helper's parameter.
   { name: 'formInScope', capability: 1 },
+  // `formInScopeWithActor(req, need)` - handlers/forms/guard.ts:96, the write side of the same door:
+  // `formInScope` answers which form and whether the caller may touch it, and a write also needs the
+  // actor the audit row names, so this returns both. `need` is the same trailing capability, handed
+  // to `requirePrincipal`, and it is the helper's parameter rather than a literal in the route body,
+  // which is why the eight write methods that call it read as `refuse` - a key admitted on identity
+  // alone - until this entry existed.
+  { name: 'formInScopeWithActor', capability: 1 },
   // `pageScope(req, need)` - pages/route.ts:83 - does read the key's capabilities, through
   // `requirePageAccess` -> `requireKeyCapability`, but the bound is two things at once: the page need
   // the call site names, and a `content.edit` floor the method decides, so a POST needs a key that

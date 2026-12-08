@@ -20,6 +20,17 @@ export const focusSessionRecords = table(
   'focus_session_records',
   {
     id: text('id').primaryKey(),
+    /**
+     * The workspace that owns this record (MIG-002 expand step, #5493). Null is the install's own
+     * record, which is the meaning every row written before this column already had.
+     *
+     * A focus session is one person's study log, and until this column existed the routes that read
+     * and delete records had no way to say whose they were, so `session.manage` could only be held
+     * by a role allowed to touch everyone's records (`@learning-hub/core/workspace/capabilities`,
+     * the note on the `viewer` row). 766 adds the column to an existing database; the repo layer in
+     * `repos/sessions.ts` takes the scope as a required argument, so a caller cannot forget it.
+     */
+    workspaceId: text('workspace_id'),
     startedAt: text('started_at').notNull(),
     endedAt: text('ended_at').notNull(),
     localDate: text('local_date').notNull(),
@@ -56,6 +67,7 @@ export const focusSessionRecords = table(
     createdAt: text('created_at').notNull(),
   },
   (t) => [
+    index('focus_session_records_workspace_idx').on(t.workspaceId, t.localDate),
     index('focus_session_records_block_idx').on(t.blockId),
     index('focus_session_records_local_date_idx').on(t.localDate),
     index('focus_session_records_scene_idx').on(t.sceneName),
@@ -119,9 +131,9 @@ export const databaseProperties = table(
       .notNull()
       .references(() => databases.id),
     name: text('name').notNull(),
-    type: text('type').$type<import('@learning-hub/core/databases/index').PropertyType>().notNull(),
+    type: text('type').$type<import('@learning-hub/core/databases/types').PropertyType>().notNull(),
     config: text('config', { mode: 'json' })
-      .$type<import('@learning-hub/core/databases/index').PropertyConfig>()
+      .$type<import('@learning-hub/core/databases/types').PropertyConfig>()
       .notNull(),
     position: text('position').notNull(),
     deletedAt: integer('deleted_at'),
@@ -153,7 +165,7 @@ export const databaseValues = table(
       .notNull()
       .references(() => databaseProperties.id),
     value: text('value', { mode: 'json' })
-      .$type<import('@learning-hub/core/databases/index').CellValue>()
+      .$type<import('@learning-hub/core/databases/types').CellValue>()
       .notNull(),
   },
   (t) => [primaryKey({ columns: [t.rowId, t.propertyId] })],
@@ -178,10 +190,10 @@ export const databaseViews = table(
       .references(() => databases.id),
     name: text('name').notNull(),
     layout: text('layout')
-      .$type<import('@learning-hub/core/databases/index').ViewLayout>()
+      .$type<import('@learning-hub/core/databases/types').ViewLayout>()
       .notNull(),
     config: text('config', { mode: 'json' })
-      .$type<import('@learning-hub/core/databases/index').ViewConfig>()
+      .$type<import('@learning-hub/core/databases/types').ViewConfig>()
       .notNull(),
     position: text('position').notNull(),
   },

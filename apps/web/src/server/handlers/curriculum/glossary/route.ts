@@ -10,6 +10,7 @@ import { cards } from '@learning-hub/db/schema/01-content'
 import { courses, lessons, units } from '@learning-hub/db/schema/04-curriculum'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { courseRoleOf } from '@/server/classroom'
 
 export interface GlossaryEntry {
   term: string
@@ -22,7 +23,7 @@ export interface GlossaryEntry {
 
 /** GET — the glossary for one course, alphabetical. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const courseId = queryId(url.searchParams, 'courseId')
   if (courseId === null) {
@@ -32,6 +33,10 @@ export const GET = withRoute(async (req: Request) => {
   if (!course) {
     return Response.json({ ok: false, error: 'course not found' }, { status: 404 })
   }
+  // A glossary is the course's own content, and `content.read` is not course-scoped: it says the
+  // caller may read content somewhere, never on which course. Without this line any account that
+  // could read content at all read every course's glossary by asking for its id.
+  courseRoleOf({ principal, actorId: principal.actorId }, courseId)
 
   const rows = await db
     .select({ id: lessons.id, title: lessons.title, content: lessons.content })

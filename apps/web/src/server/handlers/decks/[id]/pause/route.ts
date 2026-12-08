@@ -13,6 +13,7 @@ import { isPausedOn, parsePauseDate, planPause, planUnpause } from '@learning-hu
 import { pauseDeck, unpauseDeck } from '@learning-hub/db/repos/deck-pause'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckInWorkspace } from '@/server/deck-scope'
 
 const pauseSchema = z
   .object({
@@ -43,8 +44,11 @@ function todayFrom(req: Request, given?: string): string {
 }
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req, { capability: 'content.create' })
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const deckId = deckIdOf((await ctx.params).id)
+  // The id in the path names a deck, and the capability proves only that the caller holds it
+  // somewhere: without this a caller in one workspace pauses another's deck (#6433).
+  requireDeckInWorkspace(deckId, principal.workspaceId)
   const body = await readJson(req, pauseSchema)
   const today = todayFrom(req, body.today)
   const plan = planPause({ pausedUntil: body.until, today })
@@ -61,8 +65,9 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req, { capability: 'content.create' })
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const deckId = deckIdOf((await ctx.params).id)
+  requireDeckInWorkspace(deckId, principal.workspaceId)
   const ended = unpauseDeck(deckId)
   if (!ended) throw new ApiError(404, 'No such deck', undefined, 'deck_not_found')
   const plan = planUnpause({ pausedUntil: ended.hadUntil, today: todayFrom(req) })

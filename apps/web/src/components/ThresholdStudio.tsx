@@ -197,10 +197,10 @@ export function ThresholdStudio() {
             }
           >
             {oscillationIndex >= 0.5
-              ? 'Turbulent'
+              ? t('s4m.threshold.oscillation.turbulent')
               : oscillationIndex >= 0.2
-                ? 'Drifting'
-                : 'Settled'}
+                ? t('s4m.threshold.oscillation.drifting')
+                : t('s4m.threshold.oscillation.settled')}
           </Badge>
         </div>
       </div>
@@ -606,7 +606,9 @@ export function ThresholdStudio() {
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-secondary">{t('s4m.threshold.24')}</span>
                   <span className="font-bold text-strong">
-                    {`${curriculumBridge.unlockedConceptsCount} Competencies`}
+                    {t('s4m.threshold.competencies', {
+                      count: `${curriculumBridge.unlockedConceptsCount}`,
+                    })}
                   </span>
                 </div>
               </div>

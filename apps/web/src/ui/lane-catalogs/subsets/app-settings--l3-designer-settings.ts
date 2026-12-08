@@ -143,6 +143,8 @@ registerLaneCatalogs({
     "settings.jump.aria": "Jump to a settings section",
     "settings.lock.body": "A locked session is running. The settings on this device are frozen until it ends. Exit the session from Focus Studio to make changes.",
     "settings.lock.title": "Settings are locked during a session",
+    "settings.lock.unknown.body": "A running Max Focus session refuses settings changes. The check that reports one did not answer, so saving stays off rather than offering a save the session would refuse.",
+    "settings.lock.unknown.title": "Couldn't check the Max Focus lock",
     "settings.online.alias.label": "Display Alias",
     "settings.online.alias.placeholder": "e.g. Marie Curie",
     "settings.online.badge.deviceKey": "Anonymous Device Key",

@@ -51,6 +51,7 @@ import {
 } from '@/lib/session-notes-client'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 type Tr = (key: string, params?: Record<string, string | number>) => string
 
@@ -413,7 +414,7 @@ export function SessionNotePanel({
   }
 
   return (
-    <section className="panel w-full max-w-xl p-3" aria-label={t('focus.notes.panel')}>
+    <GlassPanel as="section" radius={18} className="w-full max-w-xl p-3" aria-label={t('focus.notes.panel')}>
       {sharedOn && (
         <p className="mb-2 text-xs text-tertiary">{t('focus.notesList.sharedNotice')}</p>
       )}
@@ -491,7 +492,7 @@ export function SessionNotePanel({
           {t('focus.notes.done')}
         </button>
       </div>
-    </section>
+    </GlassPanel>
   )
 }
 

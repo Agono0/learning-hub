@@ -10,11 +10,12 @@
  * `NOT EXISTS revlog_undos` exclusion inside the tallies is THE undo
  * semantics (ADR 0004) — never hand-write that clause again.
  */
-import { and, asc, eq, lte, sql } from 'drizzle-orm'
+import { and, asc, eq, isNull, lte, sql } from 'drizzle-orm'
 import { notUndoneReview } from './cards'
 import { dayKey } from '@learning-hub/core/streaks'
 import { forecastNext30Days } from '@learning-hub/core/fsrs'
 import { getDb, type LearningHubDB } from '../client'
+import type { ContentScope } from './content-scope'
 import { cards, decks, streaks, xpEvents } from '../schema'
 
 /** Options every function here accepts (tests may inject a database handle). */
@@ -25,7 +26,23 @@ export interface StatsQueryOptions {
   offsetMinutes?: number
   /** Override the database handle (tests). */
   database?: LearningHubDB
+  /**
+   * Whose rows to count (#7089). Omitted means every workspace, which is what the CLI, the headless
+   * server and MCP ask for because they have no request to take a workspace from; a route passes the
+   * caller's scope and gets that workspace's rows, with null meaning the install's own content.
+   */
+  scope?: ContentScope
 }
+
+/**
+ * The cards that belong to a scope.
+ *
+ * A null workspace is the install's own content: a single-device install holds no workspace row and
+ * its cards carry null, so null matches null rather than matching nothing - `eq(column, null)`
+ * compiles and never matches, which is the quiet way to lose every row.
+ */
+const sameCardWorkspace = (workspaceId: string | null) =>
+  workspaceId === null ? isNull(cards.workspaceId) : eq(cards.workspaceId, workspaceId)
 
 /** Count of unsuspended cards due at `now` (the due-queue size). */
 export function getDueCardCount(options: StatsQueryOptions = {}): number {
@@ -34,7 +51,13 @@ export function getDueCardCount(options: StatsQueryOptions = {}): number {
   const [row] = db
     .select({ count: sql<number>`count(*)` })
     .from(cards)
-    .where(and(lte(cards.due, now), eq(cards.suspended, false)))
+    .where(
+      and(
+        lte(cards.due, now),
+        eq(cards.suspended, false),
+        options.scope ? sameCardWorkspace(options.scope.workspaceId) : undefined,
+      ),
+    )
     .all()
   return Number(row?.count ?? 0)
 }
@@ -45,7 +68,13 @@ export function getNewCardCount(options: StatsQueryOptions = {}): number {
   const [row] = db
     .select({ count: sql<number>`count(*)` })
     .from(cards)
-    .where(and(eq(cards.state, 0), eq(cards.suspended, false)))
+    .where(
+      and(
+        eq(cards.state, 0),
+        eq(cards.suspended, false),
+        options.scope ? sameCardWorkspace(options.scope.workspaceId) : undefined,
+      ),
+    )
     .all()
   return Number(row?.count ?? 0)
 }
@@ -75,6 +104,13 @@ export function getTodayReviewTallies(options: StatsQueryOptions = {}): TodayRev
     FROM revlog
     WHERE substr(reviewed_at, 1, 10) = ${day}
       AND ${notUndoneReview(sql`revlog.id`)}
+      AND ${
+        options.scope
+          ? options.scope.workspaceId === null
+            ? sql`revlog.workspace_id IS NULL`
+            : sql`revlog.workspace_id = ${options.scope.workspaceId}`
+          : sql`1 = 1`
+      }
   `)
   return {
     day,
@@ -108,6 +144,7 @@ export function getDueForecast(
   const dueRows = db
     .select({ due: cards.due, suspended: cards.suspended })
     .from(cards)
+    .where(options.scope ? sameCardWorkspace(options.scope.workspaceId) : undefined)
     .limit(5000)
     .all()
   return forecastNext30Days(dueRows.filter((r) => !r.suspended).map((r) => ({ due: r.due })))

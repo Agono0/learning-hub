@@ -10,6 +10,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { ArrowRight, ChevronDown } from 'lucide-react'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import { useDashCopy } from '@/lib/dashboard-copy'
 import {
   Editable,
@@ -21,7 +22,6 @@ import {
   widgetTitle,
 } from './blocks'
 import type { DashboardSystem, SystemRenderProps } from './types'
-import { GlassPanel } from '@/components/ui/glass-panel'
 
 function DeckView({ data, order, hidden, edit, move, toggleHidden, pinned }: SystemRenderProps) {
   const cp = useDashCopy()
