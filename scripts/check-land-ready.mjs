@@ -60,7 +60,7 @@
  * resolve). 2 is the repo's could-not-run, and a landing must not read it as a pass.
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -79,8 +79,35 @@ const failures = []
 const couldNotRun = []
 const lines = []
 
+/**
+ * Where the time goes. A landing pass costs eleven minutes and nobody could say which part, so the
+ * number that decided the door's shape was a guess. `--timing` prints the sections and the ten
+ * slowest child processes; without the flag this records and prints nothing.
+ */
+const timingOn = args.includes('--timing')
+const timings = []
+const sections = []
+function mark(label, startedAt) {
+  sections.push({ label, ms: Date.now() - startedAt })
+}
+function reportTiming() {
+  if (!timingOn) return
+  const total = sections.reduce((sum, entry) => sum + entry.ms, 0)
+  console.log(`land-ready: timing: ${(total / 1000).toFixed(1)}s across ${sections.length} section(s)`)
+  for (const entry of sections) console.log(`land-ready: timing: section ${(entry.ms / 1000).toFixed(1)}s ${entry.label}`)
+  for (const entry of timings.sort((a, b) => b.ms - a.ms).slice(0, 10)) {
+    console.log(`land-ready: timing: child ${(entry.ms / 1000).toFixed(1)}s ${entry.label}`)
+  }
+}
+
 function run(command, commandArgs, options = {}) {
-  return spawnSync(command, commandArgs, { cwd: root, encoding: 'utf8', ...options })
+  const startedAt = Date.now()
+  const result = spawnSync(command, commandArgs, { cwd: root, encoding: 'utf8', ...options })
+  timings.push({
+    label: `${command.split('/').pop()} ${commandArgs.map((arg) => (arg.startsWith('/') ? arg.split('/').pop() : arg)).join(' ').slice(0, 90)}`,
+    ms: Date.now() - startedAt,
+  })
+  return result
 }
 
 /**
@@ -577,12 +604,32 @@ function checkTemplateGates() {
   const before = failures.length
   const touched = touchedFiles()
   const touchedWeb = touched.some((file) => file.startsWith('apps/web/'))
+  // What this landing changes, from its fork point. Handed to the gates that can read only the
+  // landing's own files and say so; every one of them falls back to the whole tree when the diff
+  // cannot answer, so a missing merge base costs seconds rather than coverage.
+  const from = diffFrom()
   const gates = [
     { label: 'check:direction', script: 'scripts/check-logical-direction.mjs', when: true },
     { label: 'check:scope-order', script: 'scripts/check-scope-order.mjs', when: touchedWeb },
     { label: 'check:arg-order', script: 'scripts/check-arg-order.mjs', when: true },
-    { label: 'check:hooks', script: 'scripts/check-hooks.mjs', when: true },
+    // The whole tree is 121s of the door, and both rules this gate enforces are per-file, so it
+    // reads the landing's own files and falls back to the whole tree for every case where that
+    // could miss something (the baseline, the rules, biome.json, a deletion, the gate's own
+    // scripts). scripts/hooks-rules.mjs names those cases and `scopeDecision` is the list.
+    { label: 'check:hooks', script: 'scripts/check-hooks.mjs', when: true, args: ['--changed-since', from] },
+    // The catalogs. Without these a landing that edits Arabic copy reaches main with no gate
+    // reading a catalog at all: check:direction and check:scope-order read markup, not strings.
+    // Each one names its own file on failure, which is what lets the inherited-red rule below
+    // tell a red this landing caused from one it merely arrived on top of.
+    { label: 'check:arabic', script: 'scripts/check-arabic-quality.mjs', runner: 'tsx', when: true },
+    { label: 'check:i18n-keys-used', script: 'scripts/check-i18n-keys-used.mjs', runner: 'tsx', when: true },
+    { label: 'check:copy-literals', script: 'scripts/check-copy-literals.mjs', when: true },
+    { label: 'check:i18n-parity', script: 'scripts/check-i18n-parity.mjs', runner: 'tsx', when: true },
   ]
+  // tsx is a dev dependency the repo already has; the two TypeScript gates need it because they
+  // import the lane modules themselves rather than a built copy. A missing binary is a
+  // could-not-run, never a pass.
+  const tsx = join(root, 'node_modules', '.bin', 'tsx')
   let ran = 0
   const skipped = []
   const inherited = []
@@ -596,7 +643,13 @@ function checkTemplateGates() {
       failures.push(`${gate.label}: could not run - ${gate.script} is missing`)
       continue
     }
-    const result = run(process.execPath, [script], { env: { ...process.env, NODE_OPTIONS: GATE_NODE_OPTIONS } })
+    if (gate.runner === 'tsx' && !existsSync(tsx)) {
+      couldNotRun.push(`${gate.label}: could not run - node_modules/.bin/tsx is missing (${gate.script})`)
+      continue
+    }
+    const result = run(gate.runner === 'tsx' ? tsx : process.execPath, [script, ...(gate.args ?? [])], {
+      env: { ...process.env, NODE_OPTIONS: GATE_NODE_OPTIONS },
+    })
     ran += 1
     if (result.status === 0) continue
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
@@ -678,7 +731,8 @@ async function checkTouchedFiles() {
     console.error(
       `land-ready: could not diff against ${from} (${(diff.stderr ?? '').trim() || `exit ${diff.status}`}), so no touched file was checked`,
     )
-    process.exit(2)
+    reportTiming()
+  process.exit(2)
   }
   const touched = diff.stdout
     .split('\n')
@@ -860,6 +914,7 @@ for (const warning of testCaseDelta()) lines.push(warning)
 if (args.includes('--deletions-only')) {
   for (const line of lines) console.log(`land-ready: ${line}`)
   for (const failure of failures) console.error(`land-ready: FAIL ${failure}`)
+  reportTiming()
   process.exit(failures.length ? 1 : 0)
 }
 
@@ -872,21 +927,114 @@ if (args.includes('--touched-only')) {
     `land-ready: ${touched.length} touched file(s), diffed from ${from}${from === base ? ' (the base; no merge base)' : ` (the merge base with ${base})`}`,
   )
   for (const file of touched) console.log(`land-ready:   ${file}`)
+  reportTiming()
   process.exit(0)
 }
 
+// A diagnostic mode for the template gates alone: no generator, no build, no lint. It is what
+// measures what the catalog gates cost the door, which is the number that decides whether they can
+// stay in the landing path at all.
+if (args.includes('--template-only')) {
+  const startedAt = Date.now()
+  checkTemplateGates()
+  for (const line of lines) console.log(`land-ready: ${line}`)
+  for (const failure of failures) console.error(`land-ready: FAIL ${failure}`)
+  for (const blocked of couldNotRun) console.error(`land-ready: COULD-NOT-RUN ${blocked}`)
+  console.log(`land-ready: template-only pass took ${((Date.now() - startedAt) / 1000).toFixed(1)}s`)
+  reportTiming()
+  process.exit(failures.length ? 1 : couldNotRun.length ? 2 : 0)
+}
+
+/**
+ * 0c. Warm the tree, once, before the gates read it.
+ *
+ * Every section below reads the same checkout: the generators walk `apps/web`, Biome parses every
+ * source file in the repo, eslint and tsc open the files this landing touches. On a worktree nothing
+ * has read - which is what `assertLandReady` hands this script, a fresh checkout of the commit about
+ * to be pushed - each of those is the first reader of those pages, so each one pays for its own
+ * misses. Reading every tracked file here, discarding the bytes, costs one pass and makes the reads
+ * that follow hits.
+ *
+ * Measured on a 2 GB box with the tree half-fitted in page cache, on the same diff: 0.1s to warm,
+ * storage reads across the pass 459 MB -> 236 MB, the whole gate 30.3s -> 26.1s; on a cache filled
+ * with a 1.2 GB file first, 28.9s -> 26.1s. Total storage reads rise in the second case, because the
+ * warm pass reads the tree itself and the gates still miss on some of it - sequential reads are
+ * cheaper than the scattered ones, which is where the seconds come from. A box with less cache per
+ * lane should get more out of it. It cannot change what any gate reads or concludes - it opens files
+ * and throws the bytes away - which is why it is here rather than behind a flag.
+ *
+ * `git ls-files` is the list, so the read is of tracked files only and never of `node_modules`, a
+ * build output or `.git`. A file git lists and the worktree does not have is skipped: that is the
+ * landing's own business and section 0b reports it.
+ */
+/** The extensions the gates read: source, catalogs, stylesheets and the data files a gate parses.
+ * Everything else a landing carries - images, fonts, wasm, archives - is bytes no gate opens, and
+ * reading it here would be disk traffic bought for nothing. */
+const WARM_EXTENSIONS = new Set([
+  'ts', 'tsx', 'mts', 'cts', 'js', 'jsx', 'mjs', 'cjs',
+  'json', 'css', 'scss', 'sql', 'md', 'yml', 'yaml', 'toml',
+])
+
+function warmTree() {
+  const listing = run('git', ['ls-files', '-z'])
+  if (listing.status !== 0) return null
+  const buffer = Buffer.allocUnsafe(1 << 20)
+  let files = 0
+  for (const name of listing.stdout.split('\0')) {
+    if (!name) continue
+    const extension = name.slice(name.lastIndexOf('.') + 1)
+    if (!WARM_EXTENSIONS.has(extension)) continue
+    let fd
+    try {
+      fd = openSync(join(root, name), 'r')
+      while (readSync(fd, buffer, 0, buffer.length, null) > 0) {
+        // The bytes are the point; nothing reads them.
+      }
+      files += 1
+    } catch {
+      // A path git lists but the worktree cannot open is not this step's finding.
+    } finally {
+      if (fd !== undefined) {
+        try {
+          closeSync(fd)
+        } catch {}
+      }
+    }
+  }
+  return files
+}
+
+let sectionStart = Date.now()
+const warmed = warmTree()
+mark('prewarm', sectionStart)
+if (timingOn && warmed !== null) {
+  console.log(`land-ready: timing: warmed ${warmed} tracked file(s) before the gates read them`)
+}
+sectionStart = Date.now()
 checkGenerators()
+mark('generators', sectionStart)
+sectionStart = Date.now()
 checkBuild()
+mark('build', sectionStart)
+sectionStart = Date.now()
 checkTemplateGates()
+mark('template gates', sectionStart)
+sectionStart = Date.now()
 checkCommitIdentity()
+mark('commit identity', sectionStart)
+sectionStart = Date.now()
 await checkTouchedFiles()
+mark('touched files', sectionStart)
+sectionStart = Date.now()
 checkLint(touchedFiles())
+mark('lint', sectionStart)
 
 for (const line of lines) console.log(`land-ready: ${line}`)
 if (!failures.length && !couldNotRun.length) {
   console.log(
     `land-ready: ok - nothing this landing would push is stale, unbound, duplicated or unlinted (base ${base})`,
   )
+  reportTiming()
   process.exit(0)
 }
 for (const failure of failures) console.error(`land-ready: FAIL ${failure}`)
@@ -895,7 +1043,9 @@ if (!failures.length) {
   console.error(
     `land-ready: could not run - ${couldNotRun.length} check(s) did not fit, so this landing is unverified rather than clean`,
   )
+  reportTiming()
   process.exit(2)
 }
 console.error(`land-ready: ${failures.length} failure(s)`)
-process.exit(1)
+reportTiming()
+  process.exit(1)

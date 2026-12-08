@@ -42,5 +42,6 @@ registerLaneCatalogs({
     "vaultkeys.recovery.title": "Your recovery key",
     "vaultkeys.recovery.warning.body": "You closed the key dialog without saying you saved the key. It is shown once and never stored, so if it is lost this vault opens only with the passphrase.",
     "vaultkeys.recovery.warning.title": "Recovery key not confirmed",
+    "vaultkeys.search.aria": "Search the vault",
   },
 })

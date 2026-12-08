@@ -324,7 +324,7 @@ export const LEGACY_EN: Record<string, string> = {
   'focus.notesList.privacy':
     'Your notes stay in your account and are shown only to you. They are never analysed or used for anything else.',
   'focus.notesList.search': 'Search notes',
-  'focus.notesList.empty': 'No notes yet.',
+  'focus.notesList.empty': 'Notes you write during a block land here.',
   'focus.notesList.deleted': 'Note deleted.',
   'focus.notesList.undo': 'Undo',
   'focus.notesList.edit': 'Edit',
@@ -910,6 +910,7 @@ export const LEGACY_EN: Record<string, string> = {
   'focus.plan.cap': '{count, plural, one {Showing one block} other {Showing up to # blocks}}',
   'focus.plan.now': 'Now',
   'focus.plan.length': '{minutes} min',
+  'focus.max.allowlistSites': 'Presets and blocked sites',
   'focus.plan.start': 'Start this',
   'focus.plan.more': '{count, plural, one {One more in your plan} other {# more in your plan}}',
   'focus.plan.changed': 'Your plan changed during this session.',
@@ -1366,6 +1367,7 @@ export const LEGACY_EN: Record<string, string> = {
   'editor.render.embed.plainTitle': 'Link (not an allowed embed)',
   'editor.render.embed.plain':
     'This site is not on the embed list, so it opens as a link instead of a frame.',
+  'editor.render.embed.failed': 'The embed did not load, so it opens as a link instead.',
   'editor.render.embed.frame': 'Embedded {provider}',
   'editor.render.embed.open': 'Open {provider} in a new tab',
   'editor.render.tabs.group': '{count, plural, one {# tab} other {# tabs}}',

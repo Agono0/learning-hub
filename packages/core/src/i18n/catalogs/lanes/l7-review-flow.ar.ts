@@ -47,7 +47,8 @@ export const ar: Record<string, string> = {
   'l7.review.announce.failed': 'التقييم ما اتحفظش. البطاقة ما اتقيّمتش.',
   'l7.review.deckSelection': 'اختيار المجموعة',
   'l7.review.allDecks': 'كل المجموعات',
-  'l7.review.dueCount': '{count} مستحق',
+  'l7.review.dueCount':
+    '{count, plural, zero {لا بنود مستحقة} one {بند واحد مستحق} two {بندين مستحقين} few {# بنود مستحقة} many {# بندًا مستحقًا} other {# بند مستحق}}',
   'l7.review.interleave.on': '⇄ اخلط كذا مجموعة',
   'l7.review.interleave.off': '← رجوع لمجموعة واحدة',
   'l7.review.interleave.many':
@@ -373,4 +374,10 @@ export const ar: Record<string, string> = {
   'l7.decks.error.save': 'البطاقة ما اتحفظش. جرب تاني.',
   'l7.review.insights': 'ما قاسته هذه الجلسة',
   'l7.review.insights.hint': 'الحمل والمعايرة والثقة، محسوبة من إجاباتك',
+  'l7.pretest.guess.aria': 'تخمينك قبل الاختبار',
+  'l7.leitner.boxes.aria': 'صناديق Leitner',
+  'l7.pretest.retest.aria': 'إجابة الاختبار المُعاد',
 }
+
+
+

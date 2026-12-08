@@ -13,6 +13,7 @@
  * not implemented here: they need sync and room infrastructure.
  */
 
+import { openDecision } from './end/closed-recovery'
 import { STALE_BREAK_MINUTES } from './resume/break-away'
 import {
   addInterruption,
@@ -24,9 +25,6 @@ import {
 /** State is written at least this often (AMB-2900 rule 1). */
 export const STATE_WRITE_INTERVAL_SECONDS = 15
 
-/** Within this window a closed session may be continued (rule 2). */
-export const RESTORE_WINDOW_HOURS = 12
-
 /** Shorter than this, an interruption resumes by itself with no prompt (2901 rule 7). */
 export const AUTO_RESUME_THRESHOLD_SECONDS = 3
 
@@ -36,23 +34,32 @@ export { STALE_BREAK_MINUTES }
 /** Local diagnostics keep the interruption type this long, never synced (2905 rule 2). */
 export const DIAGNOSTICS_RETENTION_HOURS = DIAGNOSTIC_TYPE_RETENTION_HOURS
 
-/** What a reopen offers (AMB-2900 rules 2-3). */
+/** What a reopen offers (AMB-2900 rules 2-3, AMB-1604 rules 1-3). */
 export type RestoreDecision =
   | { kind: 'continue'; awaySeconds: number }
-  | { kind: 'close'; endedAtMs: number; reason: 'closed-over-12h' }
+  | { kind: 'ended'; endedAtMs: number; mode: 'wrap-up' | 'journal-only' }
 
 /**
- * Decides what reopening does with a persisted session. Inside 12
- * hours: offer to continue from the last recorded moment with the gap
- * named. Past it: the session closed at the last recorded moment,
- * recorded as ended by closing.
+ * Decides what reopening does with a persisted session. While the session's own
+ * duration still has time left, the person is offered to continue from the last
+ * recorded moment with the gap named. Once that duration has run out the session
+ * ended at that moment, not at the last save, and the wrap up is offered inside
+ * the window that follows it (AMB-1604 rules 1 to 3).
  */
-export function decideRestore(savedAtMs: number, nowMs: number): RestoreDecision {
-  const awaySeconds = Math.max(0, Math.floor((nowMs - savedAtMs) / 1000))
-  if (awaySeconds <= RESTORE_WINDOW_HOURS * 3600) {
+export function decideRestore(input: {
+  endedAtMs: number
+  savedAtMs: number
+  nowMs: number
+}): RestoreDecision {
+  if (input.nowMs < input.endedAtMs) {
+    const awaySeconds = Math.max(0, Math.floor((input.nowMs - input.savedAtMs) / 1000))
     return { kind: 'continue', awaySeconds }
   }
-  return { kind: 'close', endedAtMs: savedAtMs, reason: 'closed-over-12h' }
+  return {
+    kind: 'ended',
+    endedAtMs: input.endedAtMs,
+    mode: openDecision(input.endedAtMs, input.nowMs),
+  }
 }
 
 /** A glance away resumes without a dialogue (2901 rule 7). */

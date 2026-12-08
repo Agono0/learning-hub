@@ -17,12 +17,13 @@ import {
   teacherSentence,
 } from '@learning-hub/core/teaching/guardian-report'
 import { ApiError, withRoute } from '@/lib/api'
-import { classroomCaller, classroomStaff, cohortSnapshot, readCourseId } from '@/server/classroom'
+import { classroomStaff, cohortSnapshot, readCourseId } from '@/server/classroom'
+import { courseActor } from '@/server/curriculum-identity'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
 export const GET = withRoute(async (req: Request) => {
-  await classroomCaller(req)
+  await courseActor(req, 'content.read')
   const courseId = readCourseId(req)
   await classroomStaff(req, courseId, 'post')
   const params = new URL(req.url).searchParams

@@ -27,9 +27,12 @@ const WEB = resolve(here, '..')
 const src = (rel: string) => readFileSync(join(WEB, rel), 'utf8')
 
 describe('IconButton kit component', () => {
-  it('exists and exports the component (default ghost variant, md size)', () => {
-    expect(typeof IconButton).toBe('function')
-    expect(typeof ui.IconButton).toBe('function')
+  it('renders a real button whose accessible name is its label (default ghost variant, md size)', () => {
+    const html = renderToStaticMarkup(createElement(IconButton, { label: 'Close' }, 'x'))
+    expect(html).toContain('<button')
+    expect(html).toContain('aria-label="Close"')
+    // The kit barrel hands out this component, not a second one beside it.
+    expect(ui.IconButton).toBe(IconButton)
   })
 
   it('renders the accessible name as aria-label (label is the name, icon is decorative)', () => {

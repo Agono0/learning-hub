@@ -40,4 +40,11 @@ export const ar: Record<string, string> = {
   'security.password.minLength': 'أدنى طول',
   'security.password.breachCheck': 'ارفض كلمات المرور المسرّبة المعروفة',
   'security.password.reuse': 'عدد كلمات المرور المحفوظة',
+  'security.policy.refusal.ownerOnly': 'مالك مساحة العمل وحده يستطيع تغيير هذه الإعدادات.',
+  'security.twoFactor.refusal.ownFactorFirst':
+    'فعّل العامل الثاني لحسابك أولًا؛ لا يمكنك أن تطلبه من المساحة وأنت لا تملكه.',
+  'security.twoFactor.refusal.graceDays': 'اختر مهلة سماح من {days} يومًا.',
+  'security.ipAllowlist.refusal.invalidCidr': 'تُكتب الشبكة بصيغة CIDR، مثل 203.0.113.0/24.',
+  'security.ipAllowlist.refusal.labelRequired': 'أضف اسمًا للشبكة حتى يبقى واضحًا لمن هي لاحقًا.',
+  'security.ipAllowlist.refusal.alreadyListed': 'هذه الشبكة موجودة في القائمة بالفعل.',
 }

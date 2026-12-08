@@ -28,6 +28,19 @@
  * quote it as "esbuild static eager-reach, an upper bound". The real budget stays
  * `check-bundle-budget.mjs`, on a box where the build fits.
  *
+ * What a per-route number is not. All 295 pages are bundled in one build, so esbuild decides what
+ * shares a chunk with what, and a route's figure includes every chunk its entry imports - including
+ * one it shares with an unrelated page. Measured on 62f6e97f: /elaborative-interrogation is 1088925 B
+ * with 95 zod modules in one of its 54 chunks, while the same page bundled alone is 3405 modules
+ * with no zod importer at all. The bytes are real; the attribution to that page is not. A route can
+ * jump because another page changed how the chunks grouped.
+ *
+ * So read a jump as a question, not a verdict: bundle that route alone (the same `bundleOptions`,
+ * one entry) and check whether the module that grew is in its own graph. If it is not, the row is
+ * grouping and it does not belong in a baseline refresh. What this gate is honestly good at is
+ * catching a route that moves relative to itself; what it has never been is a description of a
+ * visitor's download.
+ *
  * Which number is enforced. The budget and the ratchet are per-route first-load: the route's entry
  * chunk plus every chunk it imports, the quantity a person waits on when they open that route. The
  * shell entry (`app/layout.tsx` -> `AppShell`) is measured the same way when this script is pointed

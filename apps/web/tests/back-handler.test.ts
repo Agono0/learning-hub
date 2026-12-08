@@ -47,8 +47,10 @@ describe('web back handling (PLAT-008)', () => {
   })
 
   it('installs nothing when there is no target (server render)', () => {
+    // Nothing to attach to, so nothing is attached, and the uninstall it hands back is still
+    // callable and returns nothing. That is the whole contract on a server render.
     const uninstall = installBackHandler({ read: () => base, onAction: () => true })
-    expect(typeof uninstall).toBe('function')
-    expect(() => uninstall()).not.toThrow()
+    expect(uninstall()).toBeUndefined()
+    expect(uninstall()).toBeUndefined()
   })
 })

@@ -14,7 +14,7 @@ export const en: Record<string, string> = {
   'notifications.error': 'Could not load notifications.',
   'notifications.retry': 'Try again',
   'journal.date.future': 'You cannot write a journal entry for a future day.',
-  'journal.date.tooOld': 'Journal entries can be written up to 7 days back.',
+  'journal.date.too_old': 'Journal entries can be written up to {days} days back.',
   'journal.date.backdateNote':
     'A back-dated entry still counts toward your streaks and day counts, but it earns no XP.',
   'notifications.dismiss': 'Dismiss',

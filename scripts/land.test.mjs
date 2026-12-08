@@ -15,6 +15,7 @@ import {
   assertMainUnmoved,
   assertNoTrailer,
   assertNotDraft,
+  assertExpectedHead,
   assertHeadIsFetched,
   assertSameTree,
   assertTreeChanges,
@@ -27,7 +28,12 @@ import {
   generatedPathMatches,
   verdictInputsFrom,
   verdictReuseBlockers,
-  land,
+  land, trailingNumberIsIssue,
+  lockBreakReason,
+  readLandingLock,
+  LOCK_MAX_AGE_MS,
+  landingTrailers,
+  assertOnlyDoorTrailers,
 } from './land.mjs'
 
 test('a trailer line is removed, whatever its case or indentation', () => {
@@ -56,7 +62,7 @@ test('the composed title names the pull request and the body joins its commits',
     title: 'feat(schedule): the sitting report crosses as keys',
     commits: [{ commit: { message: 'one' } }, { commit: { message: 'two\n\nwith a body' } }],
   })
-  assert.equal(message.title, 'feat(schedule): the sitting report crosses as keys (4530)')
+  assert.equal(message.title, 'feat(schedule): the sitting report crosses as keys (#4530)')
   assert.equal(message.body, 'one\n\ntwo\n\nwith a body')
   assert.equal(message.stripped, 0)
 })
@@ -84,6 +90,59 @@ test('a trailer that survives is refused, not pushed', () => {
   assert.doesNotThrow(() => assertNoTrailer('body only', 'the body'))
 })
 
+test('a subject names the pull request it lands, and only its own', () => {
+  const base = { number: 12, commits: [{ commit: { message: 'one' } }] }
+  assert.equal(composeSquashMessage({ ...base, title: 'a title (#12)' }).title, 'a title (#12)')
+  assert.equal(composeSquashMessage({ ...base, title: 'a title (12)' }).title, 'a title (12)')
+  assert.equal(composeSquashMessage({ ...base, title: 'a title' }).title, 'a title (#12)')
+  assert.throws(
+    () => composeSquashMessage({ ...base, title: 'a title (#99)' }),
+    /this is pull request #12/,
+  )
+  // An issue reference is not a claim about which pull request landed: the subject keeps it and
+  // gains its own number, so both facts are on the line.
+  assert.equal(
+    composeSquashMessage({ ...base, title: 'a title (#99)', trailingIssue: true }).title,
+    'a title (#99) (#12)',
+  )
+})
+
+test('a trailing number is an issue only when the API says so', async () => {
+  const seen = []
+  const api = async (_token, path) => {
+    seen.push(path)
+    if (path.endsWith('/issues/99')) return { number: 99 }
+    if (path.endsWith('/issues/98')) return { number: 98, pull_request: { url: 'x' } }
+    throw new Error('404')
+  }
+  assert.equal(await trailingNumberIsIssue({ api, token: 't', title: 'a title (#99)', number: 12 }), true)
+  assert.equal(await trailingNumberIsIssue({ api, token: 't', title: 'a title (#98)', number: 12 }), false)
+  // The pull request's own number never costs a lookup, and a title with no trailing number never does either.
+  seen.length = 0
+  assert.equal(await trailingNumberIsIssue({ api, token: 't', title: 'a title (#12)', number: 12 }), false)
+  assert.equal(await trailingNumberIsIssue({ api, token: 't', title: 'a title', number: 12 }), false)
+  assert.deepEqual(seen, [])
+  // An unreadable answer is a pull request, which refuses rather than rewrites.
+  const broken = async () => {
+    throw new Error('network')
+  }
+  assert.equal(await trailingNumberIsIssue({ api: broken, token: 't', title: 'a title (#97)', number: 12 }), false)
+})
+
+test('the door refuses a head the lane did not push, and says where the pull request points', () => {
+  const head = '5a9ce1950c3deb35f65c4d29e963a91e8134afe7'
+  const other = 'bbb517db24'
+  assert.throws(
+    () => assertExpectedHead({ expected: head, apiHead: other, branch: 'fix/6843-x', number: 7012 }),
+    /on fix\/6843-x, not the 5a9ce1950c this landing was asked for/,
+  )
+  assert.doesNotThrow(() =>
+    assertExpectedHead({ expected: head, apiHead: head, branch: 'fix/ar-x', number: 7012 }),
+  )
+  // Required, not optional: without it the door cannot tell its head from another branch's.
+  assert.throws(() => assertExpectedHead({ expected: '', apiHead: head, number: 7012 }), /--expect-head <sha> is required/)
+})
+
 test('a subject that is itself a trailer leaves nothing to commit but the title', () => {
   const message = composeSquashMessage({
     number: 7,
@@ -92,7 +151,7 @@ test('a subject that is itself a trailer leaves nothing to commit but the title'
   })
   assert.equal(message.body, '')
   assert.equal(message.stripped, 1)
-  assert.equal(message.title, 'real title (7)')
+  assert.equal(message.title, 'real title (#7)')
 })
 
 test('the two merges must agree, or nothing is pushed', () => {
@@ -178,7 +237,9 @@ test('a tree identical to main is refused: the commit would describe a change it
 test('land() checks the tree before it writes the commit', () => {
   const source = readFileSync(new URL('./land.mjs', import.meta.url), 'utf8')
   const guard = source.indexOf('assertTreeChanges(tree, git(')
-  const commit = source.indexOf("'commit-tree'")
+  // The landing commit, not the lock's: the lock is committed before the gate and is a different
+  // commit-tree call entirely.
+  const commit = source.indexOf("'commit-tree', tree, '-p', mainSha")
   assert.ok(guard > -1, 'land() does not call assertTreeChanges')
   assert.ok(commit > -1, 'land() has no commit-tree call')
   assert.ok(guard < commit, 'the tree check runs after the commit is written')
@@ -300,7 +361,8 @@ test('a reconciled branch lands, and the override prints what it overrides and t
 test('land() asks the stale-base guard before it pushes', () => {
   const source = readFileSync(new URL('./land.mjs', import.meta.url), 'utf8')
   const guard = source.indexOf('assertBaseIsCurrent({ repo, mainSha, headSha, reconciled, log })')
-  const push = source.indexOf("'push', '--quiet'")
+  // The push to main specifically: the landing lock also pushes, and it is taken before the gate.
+  const push = source.indexOf('${commit}:refs/heads/main')
   assert.ok(guard > -1, 'land() does not call assertBaseIsCurrent')
   assert.ok(push > -1, 'land() has no push call')
   assert.ok(guard < push, 'the stale-base guard runs after the push')
@@ -514,6 +576,7 @@ test('a landing that reaches main returns success, and main carries the squash',
 
   const result = await land({
     number: 1,
+    expectHead: headSha,
     token: 'test',
     repo: work,
     remote: 'origin',
@@ -524,9 +587,70 @@ test('a landing that reaches main returns success, and main carries the squash',
   })
 
   assert.equal(result.closed, true)
-  assert.match(result.title, /feat\(x\): add x \(1\)/)
+  assert.match(result.title, /feat\(x\): add x \(#1\)/)
   // And the push really happened: origin/main is the squashed commit, not the base.
   git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main'], work)
   assert.equal(git(['rev-parse', 'refs/remotes/origin/main'], work), result.commit)
-  assert.equal(git(['log', '-1', '--format=%s', 'refs/remotes/origin/main'], work), 'feat(x): add x (1)')
+  assert.equal(git(['log', '-1', '--format=%s', 'refs/remotes/origin/main'], work), 'feat(x): add x (#1)')
+})
+
+test('a lock is breakable only when it is too old or unreadable', () => {
+  const now = Date.parse('2026-12-08T03:00:00Z')
+  assert.equal(lockBreakReason({ date: '2026-12-08T02:50:00Z', now }), '')
+  // The limit is 45 minutes because a gate pass is eleven and a legitimately held lock must not be
+  // broken seconds before its own push.
+  assert.equal(LOCK_MAX_AGE_MS, 45 * 60 * 1000)
+  assert.match(lockBreakReason({ date: '2026-12-08T02:10:00Z', now }), /50 minutes ago/)
+  assert.match(lockBreakReason({ date: '', now }), /no readable time/)
+  assert.match(lockBreakReason({ date: 'not a date', now }), /no readable time/)
+})
+
+test('the lock is read from the remote, and its absence is not an error', async () => {
+  const api = async (_token, path) => {
+    if (path.endsWith('/git/ref/heads/landing-lock')) return { object: { sha: 'a'.repeat(40) } }
+    if (path.endsWith('/git/commits/' + 'a'.repeat(40))) return { committer: { date: '2026-12-08T02:50:00Z' } }
+    throw new Error(`GET ${path} -> 404: Not Found`)
+  }
+  assert.deepEqual(await readLandingLock({ api, token: 't' }), {
+    sha: 'a'.repeat(40),
+    date: '2026-12-08T02:50:00Z',
+    message: '',
+    parent: '',
+  })
+  const missing = async () => {
+    throw new Error('GET /repos/x/git/ref/heads/landing-lock -> 404: Not Found')
+  }
+  assert.equal(await readLandingLock({ api: missing, token: 't' }), null)
+  // A failure that is not "there is no lock" must not be read as "the lock is free".
+  const broken = async () => {
+    throw new Error('GET /repos/x -> 500: boom')
+  }
+  await assert.rejects(() => readLandingLock({ api: broken, token: 't' }), /500/)
+})
+
+test('the commit-tree mode writes the same four trailers the merge mode does', () => {
+  const text = landingTrailers({ side: 'instinct', number: 7127, headSha: 'a'.repeat(40) })
+  assert.equal(
+    text,
+    `Landed-By: Agono0\nLanded-Side: instinct\nLanded-PR: #7127\nLanded-Head: ${'a'.repeat(40)}`,
+  )
+  // The side is the caller's, never a default: bro's door stamps bro, and a hardcoded instinct
+  // would misattribute every landing it makes.
+  assert.match(landingTrailers({ side: 'bro', number: 1, headSha: 'b'.repeat(40) }), /Landed-Side: bro/)
+  assert.throws(() => landingTrailers({ side: 'someone', number: 1, headSha: 'b'.repeat(40) }), /instinct or bro/)
+})
+
+test('a branch may carry only the four trailers the door writes', () => {
+  const commit = (message) => ({ sha: 'c'.repeat(40), commit: { message } })
+  assert.doesNotThrow(() =>
+    assertOnlyDoorTrailers({
+      commits: [commit(`a subject\n\nprose, with a colon: in it\n\nLanded-By: Agono0\nLanded-Side: instinct`)],
+    }),
+  )
+  assert.throws(
+    () => assertOnlyDoorTrailers({ commits: [commit('a subject\n\nSigned-off-by: someone <s@e>')] }),
+    /Signed-off-by/,
+  )
+  // A colon in prose is not a trailer, and refusing it would refuse most real commit messages.
+  assert.doesNotThrow(() => assertOnlyDoorTrailers({ commits: [commit('a subject\n\nNote: this is prose')] }))
 })

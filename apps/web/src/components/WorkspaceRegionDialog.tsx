@@ -34,7 +34,7 @@ export function createFailureCopy(
 ): string {
   const code = error instanceof HubApiError ? error.code : undefined
   return code === 'workspace_limit'
-    ? t('residency.create.limit', { limit: String(MAX_WORKSPACES) })
+    ? t('residency.create.limit', { limit: MAX_WORKSPACES })
     : t('residency.create.failed')
 }
 

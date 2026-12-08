@@ -170,7 +170,7 @@ describe('one window, composed everywhere (#3142)', () => {
     }
   })
 
-  it('the query variant coerces text through the same window', () => {
+  it('the query variant reads plain decimal text through the same window', () => {
     expect(tzOffsetQueryValueSchema.parse('-780')).toBe(-780)
     expect(tzOffsetQueryValueSchema.parse('-840')).toBe(-840)
     expect(tzOffsetQueryValueSchema.parse('720')).toBe(720)

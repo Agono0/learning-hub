@@ -1,6 +1,6 @@
 {
   "note": "The accepted ceiling for `knip --production`, checked by scripts/check-unused-ratchet.mjs (check:unused). The counts are knip's own summary lines, so they are the numbers a reader of the report sees. A category above its ceiling fails check:members; a category under it is welcome and needs no change (run `node scripts/check-unused-ratchet.mjs --update` to tighten it, which prints every category it raises). This is a ratchet, not an exemption list: it exists so a standing backlog cannot grow while it is being burned down with features. The ceiling is the tree's count at the sha in `measured` - 1504 unused exports and 79 unused files at `db4948bae` - and not a historical number: `0877a0011` had raised it to 1518 and 560, above the tree it recorded, and that slack is what let a regression pass without moving. The known removals land in their own PRs - FlowStatePanel.tsx (#4982), the generated catalog subset, and the five programs in scripts/pr-checks that .github/workflows/pr-checks.yml runs by path - and the ratchet tightens with them. One more number belongs beside that rule, because this ceiling was itself recorded below the tree that carried it: at c6e01ced74, the commit that introduced this file, its own tooling called the tree green while the finder as it exists today measures 561 unused files against the 553 this file allowed (+8). The rule tightened after the ceiling was written, which is stale rather than invented, and the lesson is the same either way: a ceiling is only comparable to the tree and the rule that measured it.",
-  "measured": "2026-12-07, origin/main db4948bae",
+  "measured": "2026-12-08, origin/main 538fcdd21",
   "testFacing": {
     "apps/web/src/components/NotificationDigest.tsx::isWorkspaceId": "apps/web/tests/notification-digest-date.test.ts"
   },
@@ -8,13 +8,13 @@
   "acceptedFiles": {},
   "acceptedFilesWhat": "Known orphans: one unused file against the issue that tracks it. check-unused-ratchet.mjs subtracts them from the unused file count, prints them on every run, and fails when the named file is gone. The ceiling is not raised for these; an entry says the file is known, tracked and still wrong.",
   "ceiling": {
-    "Duplicate exports": 46,
+    "Duplicate exports": 48,
     "Referenced optional peerDependencies": 1,
-    "Unlisted dependencies": 1,
+    "Unlisted dependencies": 2,
     "Unused dependencies": 7,
-    "Unused exported types": 442,
-    "Unused exports": 1504,
-    "Unused files": 61
+    "Unused exported types": 444,
+    "Unused exports": 1507,
+    "Unused files": 60
   },
   "ceilingRule": "A ceiling only ever moves down, and it sits at what the tree counts: if it is above the count it is not a ceiling. Raising one needs the reason recorded in the same commit.",
   "what": {
@@ -25,5 +25,12 @@
     "Unused dependencies": "Dependencies no source file imports. Removing one is a lockfile change; do it with the code that stopped using it.",
     "Unlisted dependencies": "A package imported but not declared. Fix it where it is imported.",
     "Referenced optional peerDependencies": "A peer dependency referenced without being declared optional; a manifest question, not a code one."
-  }
+  },
+  "reasons": {
+    "Duplicate exports": "Two components in apps/web/src/components/tasks export the same symbol twice: RepeatConfigDialog (RepeatConfigDialog.tsx) and TrackingReminderDialog (TrackingReminderDialog.tsx) each carry a named and a default export. 46 at db4948bae, 48 here. Remove one name each and this goes back down; until then the ceiling says the pair is known, not that it is right.",
+    "Unlisted dependencies": "scripts/check-test-collection.mjs:246 imports vitest/node without declaring it. 1 at db4948bae, 2 here. Fix at the import, not here.",
+    "Unused exports": "1504 at db4948bae, 1506-1507 here (the two runs that measured this tree disagree by one; the ceiling holds the higher so a run is not failed by that variance). The rise entered with commit 80a24ec79d, which reached main by a direct push rather than through the landing door, so no gate measured it. The only file that entered knip's unused-exports list between the baseline tree and this one is apps/web/src/components/tasks/TaskSummaryTable.tsx, added by that commit. The exact pair of symbols behind the net +2 is not attributable: that file lists more unused symbols than two, and other files lost symbols in the same window, so naming a pair would be a claim the arithmetic does not support. Use the symbols or remove them, and lower this number.",
+    "Unused exported types": "442 at db4948bae, 444 here: 102 type exports added and 96 removed between the two trees, so the net is churn over 1233 commits rather than one landing. The number is the tree count, not slack; it comes down by deleting the types with the code that stopped needing them."
+  },
+  "reasonsWhat": "One sentence per category that moved, in the change that moved it. A category with no reason is a category nobody explained, and a ceiling raised over it hides the next finding of the same kind."
 }

@@ -132,7 +132,7 @@ export function stripCoAuthors(text) {
  * counts the commits left out because they merge: their message is bookkeeping, and the commits
  * they brought in are in the same list under their own messages.
  */
-export function composeSquashMessage({ number, title, commits }) {
+export function composeSquashMessage({ number, title, commits, trailingIssue = false }) {
   const parts = []
   let stripped = 0
   let merges = 0
@@ -152,7 +152,94 @@ export function composeSquashMessage({ number, title, commits }) {
   // The parts are already stripped one by one; the join is stripped again because the check that
   // matters is on the finished message, not on the pieces it was built from.
   const body = stripCoAuthors(parts.join('\n\n'))
-  return { title: `${title} (${number})`, body, stripped, merges }
+  // A landing names its own pull request in the subject: anything watching landings by number reads
+  // this line, and the door composes it, so the door can guarantee it. A trailing number that names
+  // a different pull request is refused rather than rewritten, because that is a record that would
+  // otherwise be wrong in a way nobody re-reads.
+  const trimmed = String(title ?? '').trim()
+  const trailing = trimmed.match(/\(#?(\d+)\)$/)
+  if (trailing && Number(trailing[1]) !== number) {
+    // A trailing number is usually an issue reference - "renders the singular noun (#3838)" - and
+    // issue numbers are not landings, so a subject carrying one is not claiming another pull request
+    // landed. The pull request's own number is appended after it and the subject stays honest about
+    // both. Only a number that really is a pull request is refused, and the caller settles which it
+    // is, because that question needs the API.
+    if (trailingIssue) return { title: `${trimmed} (#${number})`, body, stripped, merges }
+    throw new Error(
+      `the title ends with (${trailing[1]}) but this is pull request #${number}: a landing subject names the pull request it lands, and this one names another. Fix the title and land again.`,
+    )
+  }
+  return { title: trailing ? trimmed : `${trimmed} (#${number})`, body, stripped, merges }
+}
+
+/**
+ * Whether the number a title ends with is an issue rather than a pull request. Both share one
+ * numbering space on GitHub, so the only way to tell is to ask. An unreadable answer counts as a
+ * pull request: the refusal is the safe direction, and the lane can fix a title in seconds.
+ */
+export async function trailingNumberIsIssue({ api, token, title, number }) {
+  const trailing = String(title ?? '').trim().match(/\(#?(\d+)\)$/)
+  if (!trailing || Number(trailing[1]) === number) return false
+  try {
+    const issue = await api(token, `/repos/${REPO}/issues/${trailing[1]}`)
+    return Boolean(issue) && !issue.pull_request
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The four trailers every landing carries, whichever mode writes the commit. The merge endpoint takes
+ * them in `commit_title`/`commit_message`; the commit-tree mode has to write them itself, and it did
+ * not, which is why main went red on `landing-stamp` for landings made by the shared script.
+ */
+export const DOOR_TRAILERS = ['Landed-By', 'Landed-Side', 'Landed-PR', 'Landed-Head']
+export const SIDES = ['instinct', 'bro']
+
+export function landingTrailers({ side, number, headSha }) {
+  if (!SIDES.includes(side)) throw new Error(`side must be one of ${SIDES.join(' or ')}, not ${JSON.stringify(side)}`)
+  return `Landed-By: Agono0\nLanded-Side: ${side}\nLanded-PR: #${number}\nLanded-Head: ${headSha}`
+}
+
+/**
+ * Only the four trailers this door writes may reach main from a branch. Anything else - a
+ * Signed-off-by, a Co-authored-by, a Reviewed-by - is a claim the door cannot verify, and the four
+ * are the only ones it can. The check reads the last paragraph of each commit message, which is
+ * where trailers live; a colon in the middle of prose is not a trailer and is not treated as one.
+ */
+const FOREIGN_TRAILERS = [
+  'signed-off-by',
+  'co-authored-by',
+  'reviewed-by',
+  'acked-by',
+  'tested-by',
+  'reported-by',
+  'suggested-by',
+  'helped-by',
+  'change-id',
+]
+export function assertOnlyDoorTrailers({ commits }) {
+  // A named list rather than "anything that looks like a trailer": real commit messages end with
+  // prose like "Note: ..." often enough that the general rule would refuse honest branches, and a
+  // guard that cries wolf gets switched off.
+  const trailer = /^([A-Za-z][A-Za-z-]{2,30}):\s/
+  const found = []
+  for (const commit of commits) {
+    const raw = commit?.commit?.message ?? commit?.message ?? ''
+    const paragraphs = String(raw).trim().split(/\n\s*\n/)
+    const last = paragraphs[paragraphs.length - 1] ?? ''
+    for (const line of last.split('\n')) {
+      const match = line.match(trailer)
+      const key = match ? match[1].toLowerCase() : ''
+      const foreign = key && (FOREIGN_TRAILERS.includes(key) || (key.startsWith('landed-') && !DOOR_TRAILERS.map((t) => t.toLowerCase()).includes(key)))
+      if (foreign) found.push(`${match[1]}: (${String(commit?.sha ?? '').slice(0, 10) || 'a commit'})`)
+    }
+  }
+  if (found.length) {
+    throw new Error(
+      `this branch carries trailer(s) the door does not write: ${[...new Set(found)].join(', ')}. Only ${DOOR_TRAILERS.join(', ')} may reach main; remove the others and land again.`,
+    )
+  }
 }
 
 /** Throws rather than letting a trailer reach main. */
@@ -213,6 +300,31 @@ export function assertNotDraft(pr, { allowDraft = false } = {}) {
  * regenerated landed stale. The API's `head.sha` is the answer to "what is the branch now"; the
  * fetched ref is what would actually be merged. When they differ, fetch again and look once more.
  */
+/**
+ * The sha this landing was asked to land has to be the pull request's head.
+ *
+ * A lane that pushes to a branch which is not its pull request's head gets a landing about a
+ * different commit: the comment is true about the pull request and false about the lane's work,
+ * which is a false record nobody re-reads. So the expected head is required, and the refusal names
+ * both shas and the branch the pull request actually points at - the lane's next step is then to
+ * open the pull request from the branch it pushed.
+ */
+export function assertExpectedHead({ expected, fetched, apiHead, branch, number }) {
+  if (!expected) {
+    throw new Error(
+      `refusing to land #${number}: --expect-head <sha> is required. The door lands the pull request's head, and without the sha the lane pushed there is no way to tell that head from a different branch's. Nothing has been built, pushed or commented.`,
+    )
+  }
+  const wanted = String(expected).trim()
+  if (!/^[0-9a-f]{7,40}$/.test(wanted)) throw new Error(`--expect-head ${wanted} is not a sha`)
+  const head = apiHead || fetched
+  if (head && !head.startsWith(wanted)) {
+    throw new Error(
+      `refusing to land #${number}: the pull request head is ${String(head).slice(0, 10)} on ${branch || 'an unknown branch'}, not the ${wanted.slice(0, 10)} this landing was asked for. If ${wanted.slice(0, 10)} is on a different branch, open the pull request from that branch. Nothing has been built, pushed or commented.`,
+    )
+  }
+}
+
 export function assertHeadIsFetched(fetched, apiHead) {
   if (!apiHead || fetched === apiHead) return
   throw new Error(
@@ -248,6 +360,135 @@ export function assertMainUnmoved(builtFrom, current, remote = 'origin') {
       `${remote}/main moved from ${builtFrom.slice(0, 10)} to ${current.slice(0, 10)} while the commit was built; refusing to push, re-run to rebuild on the new tip`,
     )
   }
+}
+
+/**
+ * The landing lock.
+ *
+ * Two doors landing at once lose to each other: both build against a main that moves, both push, one
+ * wins and the other reports a race it cannot win. The lock is a branch, because a branch is the one
+ * ref a create-only push can make atomically: `--force-with-lease=refs/heads/landing-lock:` with an
+ * empty expected value succeeds only when the ref does not exist, so two doors racing cannot both
+ * believe they hold it. Its tip is the main sha the gates ran against, which is all freshness needs.
+ *
+ * It is held from just before the gate to just after the push - the eight minutes that would
+ * otherwise be spent building a verdict about a main that has moved. Everything slow that does not
+ * depend on main standing still (merge tree, regeneration) happens before it is taken.
+ *
+ * Release is the REST delete, not `git push --delete`: git refuses to delete a ref outside
+ * refs/heads and refs/tags, and a lock that cannot be released is a lock that wedges main until it
+ * expires. Both break rules are checked here rather than trusted to the other side: a lock older
+ * than LOCK_MAX_AGE_MS, or one whose sha is no longer an ancestor of main, is broken and the break is
+ * logged so the landing comment can say it happened.
+ */
+export const LOCK_BRANCH = 'landing-lock'
+export const LOCK_MAX_AGE_MS = 45 * 60 * 1000
+
+export function lockBreakReason({ date, now = Date.now(), maxAgeMs = LOCK_MAX_AGE_MS }) {
+  const takenAt = Date.parse(date)
+  if (!Number.isFinite(takenAt)) return 'the lock carries no readable time, so its age cannot be trusted'
+  if (now - takenAt > maxAgeMs) {
+    return `it was taken ${Math.round((now - takenAt) / 60000)} minutes ago, past the ${maxAgeMs / 60000}-minute limit`
+  }
+  return ''
+}
+
+export async function readLandingLock({ api, token }) {
+  try {
+    const ref = await api(token, `/repos/${REPO}/git/ref/heads/${LOCK_BRANCH}`)
+    const sha = ref?.object?.sha
+    if (!sha) return null
+    const commit = await api(token, `/repos/${REPO}/git/commits/${sha}`)
+    // The payload is the lock's commit message: `<side> <utc> <head-sha>`. The commit's parent is
+    // the main sha the lock was taken against, which is what freshness is judged on - a lock's own
+    // sha is by construction never an ancestor of main.
+    return {
+      sha,
+      date: commit?.committer?.date ?? commit?.author?.date ?? '',
+      message: String(commit?.message ?? '').trim(),
+      parent: commit?.parents?.[0]?.sha ?? '',
+    }
+  } catch (err) {
+    // No lock is the common answer, and it arrives as a 404.
+    if (/-> 404|not found/i.test(String(err.message))) return null
+    throw err
+  }
+}
+
+export async function releaseLandingLock({ api, token, log = () => {} }) {
+  try {
+    await api(token, `/repos/${REPO}/git/refs/heads/${LOCK_BRANCH}`, { method: 'DELETE' })
+    log(`landing lock: released ${LOCK_BRANCH}`)
+  } catch (err) {
+    // Already gone is the state we wanted; anything else is worth a line but must not mask the
+    // landing that just happened.
+    if (/-> 404|-> 422/.test(String(err.message))) return
+    log(`landing lock: could not release ${LOCK_BRANCH} - ${String(err.message).slice(0, 200)}`)
+  }
+}
+
+export async function acquireLandingLock({
+  api,
+  token,
+  repo,
+  remote = 'origin',
+  creds = [],
+  mainSha,
+  headSha = '',
+  number,
+  side = 'instinct',
+  log = () => {},
+}) {
+  const held = await readLandingLock({ api, token })
+  if (held) {
+    const stale = lockBreakReason({ date: held.date })
+    const onMain =
+      Boolean(held.parent) &&
+      spawnSync('git', ['merge-base', '--is-ancestor', held.parent, 'refs/remotes/origin/main'], { cwd: repo }).status === 0
+    if (stale || !onMain) {
+      log(
+        `landing lock: breaking the one held at ${held.sha.slice(0, 10)} (${held.message || 'no payload'}) - ${
+          stale || `the main sha it was taken against (${held.parent.slice(0, 10)}) is no longer on main`
+        }`,
+      )
+      await releaseLandingLock({ api, token, log })
+    } else {
+      throw new Error(
+        `another door holds the landing lock at ${held.sha.slice(0, 10)} (taken ${held.date || 'at an unreadable time'}). Nothing was gated or pushed; land again when it releases.`,
+      )
+    }
+  }
+  // The lock's tip is a commit whose parent is the main sha the gates ran against and whose message
+  // is the payload both doors read: `<side> <utc> <head-sha>`. A ref cannot carry content, and a
+  // commit is the smallest thing a create-only push can make that can.
+  const lockCommit = git(
+    [
+      'commit-tree',
+      git(['rev-parse', `${mainSha}^{tree}`], { cwd: repo }),
+      '-p',
+      mainSha,
+      '-m',
+      `${side} ${new Date().toISOString()} ${headSha}`,
+    ],
+    {
+      cwd: repo,
+      env: {
+        GIT_AUTHOR_NAME: OWNER_NAME,
+        GIT_AUTHOR_EMAIL: OWNER_EMAIL,
+        GIT_COMMITTER_NAME: OWNER_NAME,
+        GIT_COMMITTER_EMAIL: OWNER_EMAIL,
+      },
+    },
+  )
+  try {
+    // Empty expected value: this succeeds only if the ref does not exist, which is the whole point.
+    git([...creds, 'push', '--quiet', `--force-with-lease=refs/heads/${LOCK_BRANCH}:`, remote, `${lockCommit}:refs/heads/${LOCK_BRANCH}`], { cwd: repo })
+  } catch (err) {
+    throw new Error(
+      `the landing lock was taken between the read and the push (${String(err.message).slice(0, 160)}); nothing was gated or pushed`,
+    )
+  }
+  log(`landing lock: taken for #${number} at main ${mainSha.slice(0, 10)} (payload "${side} ${new Date().toISOString()} ${headSha}")`)
 }
 
 /**
@@ -602,12 +843,16 @@ export function readVerdictInputs(repo, sha) {
 
 export async function land({
   number,
+  expectHead = '',
   token,
   tokenFile,
   repo,
   dryRun = false,
+  gateOnly = false,
+  verdictOut = '',
   attempts = 3,
   allowDraft = false,
+  side = 'instinct',
   reconciled = '',
   landerOverride = '',
   remote = 'origin',
@@ -621,10 +866,17 @@ export async function land({
   const pr = await api(token, `/repos/${REPO}/pulls/${number}`)
   assertNotDraft(pr, { allowDraft })
   const commits = await api(token, `/repos/${REPO}/pulls/${number}/commits?per_page=100`)
-  const message = composeSquashMessage({ number, title: pr.title, commits })
+  assertOnlyDoorTrailers({ commits })
+  const trailingIssue = await trailingNumberIsIssue({ api, token, title: pr.title, number })
+  const message = composeSquashMessage({ number, title: pr.title, commits, trailingIssue })
   assertNoTrailer(message.title, 'the title')
   assertNoTrailer(message.body, 'the body')
 
+  // A gate that runs for a hundred seconds in silence is indistinguishable from a hang, so every
+  // phase says where it is and how long it has taken so far. The output is a pipe, not a terminal;
+  // these lines are the only evidence a killed run leaves behind.
+  const startedAt = Date.now()
+  const phase = (what) => log(`land: ${what} (+${((Date.now() - startedAt) / 1000).toFixed(1)}s)`)
   const creds = credentialArgs(tokenFile)
   const fetchRefs = () =>
     git([...creds, 'fetch', '--quiet', remote, `+refs/pull/${number}/head:refs/land/pr-${number}`, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
@@ -633,9 +885,12 @@ export async function land({
     headSha: git(['rev-parse', `refs/land/pr-${number}`], { cwd: repo }),
   })
 
+  phase('fetching refs')
   fetchRefs()
+  phase('refs fetched')
   const lander = assertLanderIsMain(repo, { override: landerOverride })
   let { mainSha, headSha } = readShas()
+  assertExpectedHead({ expected: expectHead, fetched: headSha, apiHead: pr.head?.sha, branch: pr.head?.ref, number })
   // The branch can move between the API read above and this fetch. One re-fetch, then the refusal.
   if (pr.head?.sha && headSha !== pr.head.sha) {
     log(`fetched head ${headSha.slice(0, 10)} is not the pull request head ${pr.head.sha.slice(0, 10)}; fetching again`)
@@ -661,6 +916,7 @@ export async function land({
   let regenerated = []
   const attemptLog = []
   let landedOnAttempt = 0
+  let lockHeld = false
   let cheapNext = false
   // Read inside the loop before the push and again after it, on what the remote now holds. The
   // post-landing check used to name a `record` that only existed inside the loop, so every landing
@@ -693,6 +949,7 @@ export async function land({
         throw new Error(`${retryErr.message} (retried once after re-fetching main)`)
       }
     }
+    phase('merge tree built')
 
     // A stale generated artifact used to be a refusal and nothing more: the gate could only say no, and
     // a branch whose catalogs were one input behind cost the lane a run (#6283). Regenerate it here,
@@ -723,12 +980,14 @@ export async function land({
     } else {
       log('traffic:rebase-only - the commits main gained touch nothing a generator reads, so the artefacts are still current')
     }
+    phase('artefacts regenerated')
 
     // Before the commit is written: a squash of a branch whose content is already on main has no diff.
     assertTreeChanges(tree, git(['rev-parse', `${mainSha}^{tree}`], { cwd: repo }), number)
 
     const messageFile = join(mkdtempSync(join(tmpdir(), 'land-msg-')), 'message')
-    writeFileSync(messageFile, `${message.title}\n\n${message.body}\n`)
+    const landedTrailers = landingTrailers({ side, number, headSha })
+    writeFileSync(messageFile, `${message.title}\n\n${message.body}\n\n${landedTrailers}\n`)
     const identity = {
       GIT_AUTHOR_NAME: OWNER_NAME,
       GIT_AUTHOR_EMAIL: OWNER_EMAIL,
@@ -743,9 +1002,55 @@ export async function land({
 
     // And the last content gate before main moves: the tree that is about to be pushed, checked out
     // and checked, so a red stops the landing rather than reporting on one that already happened.
-    if (!cheapNext) gate(commit, mainSha, log, repo)
+    // A gate-only run has to tell a refusal apart from a run that never finished: a refusal writes a
+    // verdict that says refused and exits 2, while a run that is killed leaves no verdict at all.
+    // The lock goes on here: everything above (merge tree, regeneration) is independent of main
+    // standing still, everything below is not. Held through the push.
+    await acquireLandingLock({ api, token, repo, remote, creds, mainSha, headSha, number, side, log })
+    lockHeld = true
+    if (!cheapNext) {
+      phase('gate starting')
+      try {
+        gate(commit, mainSha, log, repo)
+        phase('gate passed')
+      } catch (err) {
+        if (!gateOnly) throw err
+        const refusalPath = verdictOut || join(tmpdir(), `land-verdict-${number}.json`)
+        writeFileSync(
+          refusalPath,
+          `${JSON.stringify({ schemaVersion: 1, number, headSha, mainSha, tree, commit, verdict: 'refused', reason: String(err.message || err), gatedAt: new Date().toISOString() }, null, 2)}\n`,
+        )
+        await releaseLandingLock({ api, token, log })
+        lockHeld = false
+        log(`gate-only: REFUSED #${number} head=${headSha.slice(0, 10)} main=${mainSha.slice(0, 10)}: ${String(err.message || err).slice(0, 300)}`)
+        log(`verdict written to ${refusalPath}`)
+        process.exit(2)
+      }
+    }
+
+    if (gateOnly) {
+      const verdictPath = verdictOut || join(tmpdir(), `land-verdict-${number}.json`)
+      const verdict = {
+        schemaVersion: 1,
+        number,
+        headSha,
+        mainSha,
+        tree,
+        commit,
+        verdict: 'pass',
+        gatedAt: new Date().toISOString(),
+      }
+      writeFileSync(verdictPath, `${JSON.stringify(verdict, null, 2)}\n`)
+      await releaseLandingLock({ api, token, log })
+      lockHeld = false
+      log(`gate-only: PASS #${number} head=${headSha.slice(0, 10)} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`)
+      log(`verdict written to ${verdictPath}`)
+      return { ...message, commit, tree, mainSha, headSha, verdict: 'pass', verdictPath }
+    }
 
     if (dryRun) {
+      await releaseLandingLock({ api, token, log })
+      lockHeld = false
       log(`dry run ${number}: stripped_trailers=${message.stripped} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`)
       log(`title: ${message.title}`)
       log(`body:\n${message.body}`)
@@ -758,6 +1063,8 @@ export async function land({
     git([...creds, 'push', '--quiet', remote, `${commit}:refs/heads/main`], { cwd: repo })
       pushed = git(['ls-remote', remote, 'refs/heads/main'], { cwd: repo }).split('\t')[0]
     if (pushed !== commit) throw new Error(`main is at ${pushed}, expected ${commit}`)
+    await releaseLandingLock({ api, token, log })
+    lockHeld = false
     // The push is verified: this is the attempt that landed, and the loop is done. Without this the
     // loop went on to rebuild onto the commit it had just pushed, the base check refused because
     // main had moved to it, and every successful landing ended in "landing did not complete an
@@ -767,6 +1074,10 @@ export async function land({
     } catch (err) {
       // Only a race is worth another attempt. A refusal about the tree - a stale artefact that would
       // not regenerate, a lost line, a red gate - is a finding about the branch and is thrown as is.
+      if (lockHeld) {
+        await releaseLandingLock({ api, token, log })
+        lockHeld = false
+      }
       const raced = /main moved|main is at .*expected|expected .*main is at|cannot lock ref|is at [0-9a-f]+ but expected/i.test(err.message)
       attemptLog.push({ attempt, main: mainSha.slice(0, 10), refused: err.message.slice(0, 200) })
       if (!raced || attempt === attempts) {
@@ -875,6 +1186,87 @@ export async function land({
   return { ...message, commit, tree, mainSha, closed: true }
 }
 
+/**
+ * Push a commit that a `--gate-only` run already built and gated, without rebuilding or re-gating.
+ *
+ * The verdict is only worth anything tied to both shas it names: the branch head it measured and the
+ * main it measured against. So this refuses unless main is still exactly there, the commit's single
+ * parent is that same main, and its tree is the tree the verdict recorded. A verdict for a different
+ * main is not a verdict, and reusing one is how a rebase quietly overwrites newer content.
+ */
+async function landFromVerdict({ path, token, tokenFile, repo, remote = 'origin', side = 'instinct', log = console.log }) {
+  const verdict = JSON.parse(readFileSync(path, 'utf8'))
+  for (const key of ['number', 'headSha', 'mainSha', 'tree', 'commit', 'verdict']) {
+    if (!verdict[key]) throw new Error(`the verdict at ${path} has no ${key}`)
+  }
+  if (verdict.verdict !== 'pass') {
+    throw new Error(`the verdict at ${path} is "${verdict.verdict}", not a pass: ${verdict.reason || 'no reason recorded'}`)
+  }
+  const creds = credentialArgs(tokenFile)
+  git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
+  const now = git(['rev-parse', 'refs/remotes/origin/main'], { cwd: repo })
+  if (now !== verdict.mainSha) {
+    throw new Error(
+      `main moved: the verdict was gated against ${verdict.mainSha} and main is now ${now}. Refusing to reuse a verdict taken against a different main; re-run --gate-only.`,
+    )
+  }
+  const parents = git(['rev-list', '--parents', '-n1', verdict.commit], { cwd: repo }).split(' ').slice(1)
+  if (parents.length !== 1 || parents[0] !== verdict.mainSha) {
+    throw new Error(
+      `the gated commit ${verdict.commit} has parents ${parents.join(', ')}; a landing has exactly one, and it is the main the verdict names (${verdict.mainSha})`,
+    )
+  }
+  const tree = git(['rev-parse', `${verdict.commit}^{tree}`], { cwd: repo })
+  if (tree !== verdict.tree) {
+    throw new Error(`the gated commit's tree is ${tree}, not the ${verdict.tree} the verdict recorded`)
+  }
+  assertCommitIsOwner(
+    git(['log', '-1', '--format=%an\n%ae\n%cn\n%ce\n%B', verdict.commit], { cwd: repo }),
+    'the commit about to be pushed',
+  )
+  // The verdict commit is the branch's own commit and carries no trailers. Pushing it as it stands
+  // puts an unstamped commit on main - which is what happened to #7155, and what `landing-stamp`
+  // then reports for ever. So the landing commit is rewritten here with the same tree and parent,
+  // the verdict's message, and the four trailers; nothing about the gated content changes.
+  const landedMessage = `${git(['log', '-1', '--format=%B', verdict.commit], { cwd: repo }).trim()}\n\n${landingTrailers({ side, number: verdict.number, headSha: verdict.headSha })}\n`
+  const landedFile = join(mkdtempSync(join(tmpdir(), 'land-verdict-msg-')), 'message')
+  writeFileSync(landedFile, landedMessage)
+  const landedCommit = git(['commit-tree', verdict.tree, '-p', verdict.mainSha, '-F', landedFile], {
+    cwd: repo,
+    env: {
+      GIT_AUTHOR_NAME: OWNER_NAME,
+      GIT_AUTHOR_EMAIL: OWNER_EMAIL,
+      GIT_COMMITTER_NAME: OWNER_NAME,
+      GIT_COMMITTER_EMAIL: OWNER_EMAIL,
+    },
+  })
+  assertNoTrailer(git(['log', '-1', '--format=%B', landedCommit], { cwd: repo }), 'the commit about to be pushed')
+  log(
+    `verdict pass for #${verdict.number}, head ${verdict.headSha.slice(0, 10)} gated on main ${verdict.mainSha.slice(0, 10)}; pushing ${landedCommit.slice(0, 10)} (stamped)`,
+  )
+  await acquireLandingLock({
+    api: call,
+    token,
+    repo,
+    remote,
+    creds,
+    mainSha: verdict.mainSha,
+    headSha: verdict.headSha,
+    number: verdict.number,
+    side,
+    log,
+  })
+  try {
+    git([...creds, 'push', '--quiet', remote, `${landedCommit}:refs/heads/main`], { cwd: repo })
+    const pushed = git(['ls-remote', remote, 'refs/heads/main'], { cwd: repo }).split('\t')[0]
+    if (pushed !== landedCommit) throw new Error(`main is at ${pushed}, expected ${landedCommit}`)
+  } finally {
+    await releaseLandingLock({ api: call, token, log })
+  }
+  log(`landed from verdict: ${verdict.number} sha=${landedCommit} tree=${tree.slice(0, 10)} gated_against=${verdict.mainSha.slice(0, 10)}`)
+  return { ...verdict, commit: landedCommit, closed: false }
+}
+
 function tokenFrom(argv) {
   const env = process.env.GITHUB_TOKEN || process.env.GH_TOKEN
   if (env) return env.trim()
@@ -897,24 +1289,47 @@ if (isMain) {
   const attempts = attemptsIndex >= 0 ? Number(argv[attemptsIndex + 1]) || 3 : 3
   const landerIndex = argv.indexOf('--lander-override')
   const landerOverride = landerIndex >= 0 ? (argv[landerIndex + 1] ?? '') : ''
-  if (!number) {
+  const verdictIndex = argv.indexOf('--from-verdict')
+  const fromVerdict = verdictIndex >= 0 ? (argv[verdictIndex + 1] ?? '') : ''
+  const verdictOutIndex = argv.indexOf('--verdict-out')
+  const verdictOut = verdictOutIndex >= 0 ? (argv[verdictOutIndex + 1] ?? '') : ''
+  const gateOnly = argv.includes('--gate-only')
+  const sideIndex = argv.indexOf('--side')
+  const side = sideIndex >= 0 ? (argv[sideIndex + 1] ?? '') : ''
+  if (!side) {
     console.error(
-      'usage: node scripts/land.mjs <pr-number> [--dry-run] [--allow-draft] [--attempts N] [--token-file PATH] [--repo-dir PATH] [--reconciled "<what you did>"] [--lander-override "<why this copy differs>"]',
+      'land: --side is required (instinct or bro). It is not defaulted: a landing that omits it stamps the wrong side on main, and nobody notices for a week.',
+    )
+    process.exit(2)
+  }
+  const expectIndex = argv.indexOf('--expect-head')
+  const expectHead = expectIndex >= 0 ? (argv[expectIndex + 1] ?? '') : ''
+  if (!number && !fromVerdict) {
+    console.error(
+      'usage: node scripts/land.mjs <pr-number> [--dry-run] [--gate-only [--verdict-out PATH]] [--from-verdict PATH] [--allow-draft] [--attempts N] [--token-file PATH] [--repo-dir PATH] [--reconciled "<what you did>"] [--lander-override "<why this copy differs>"]',
     )
     process.exit(2)
   }
   try {
-    await land({
-      number,
-      token: tokenFrom(argv),
-      tokenFile,
-      repo,
-      dryRun: argv.includes('--dry-run'),
-      attempts,
-      allowDraft: argv.includes('--allow-draft'),
-      reconciled,
-      landerOverride,
-    })
+    if (fromVerdict) {
+      await landFromVerdict({ path: fromVerdict, token: tokenFrom(argv), tokenFile, repo, side })
+    } else {
+      await land({
+        number,
+        token: tokenFrom(argv),
+        tokenFile,
+        repo,
+        dryRun: argv.includes('--dry-run'),
+        gateOnly,
+        verdictOut,
+        expectHead,
+        attempts,
+        allowDraft: argv.includes('--allow-draft'),
+        side,
+        reconciled,
+        landerOverride,
+      })
+    }
   } catch (err) {
     console.error(String(err.message || err))
     process.exit(1)

@@ -188,7 +188,10 @@ for (const file of scanned) {
 describe('the surface lane manifests', () => {
   it('credits only registrations reachable from the surface import graph', () => {
     const files = new Map<string, string>([
-      ['/fixture/apps/web/app/reading/page.tsx', "import './reader'\nt('capture.scan.settings.title')\n"],
+      [
+        '/fixture/apps/web/app/reading/page.tsx',
+        "import './reader'\nt('capture.scan.settings.title')\n",
+      ],
       ['/fixture/apps/web/app/reading/reader.tsx', "import '@/lane-catalogs/reading'\n"],
       [
         '/fixture/apps/web/src/lane-catalogs/reading.ts',
@@ -196,7 +199,10 @@ describe('the surface lane manifests', () => {
       ],
       ['/fixture/apps/web/app/settings/page.tsx', "import './panel'\n"],
       ['/fixture/apps/web/app/settings/panel.tsx', "export const key = 'missing'\n"],
-      ['/fixture/apps/web/src/lane-catalogs/unreachable.ts', "registerLaneCatalogs({ 'fixture-unreachable': en })\n"],
+      [
+        '/fixture/apps/web/src/lane-catalogs/unreachable.ts',
+        "registerLaneCatalogs({ 'fixture-unreachable': en })\n",
+      ],
     ])
     const result = resolveSurfaceRegistrations({
       surfaces: new Map([
@@ -304,7 +310,12 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
         if (!KEY.test(key) || legacy.has(key)) continue
         const lanes = lanesOfKey.get(key) ?? []
         if (lanes.length === 0) continue // no lane defines it: check-i18n-keys-used.mjs's business
-        if (lanes.some((lane) => manifest.has(lane) || reachable.has(lane) || EAGER_LANE_TAGS.includes(lane))) continue
+        if (
+          lanes.some(
+            (lane) => manifest.has(lane) || reachable.has(lane) || EAGER_LANE_TAGS.includes(lane),
+          )
+        )
+          continue
         if (baselineEntries.has(baselineKey('uncovered', where[0], key))) continue
         uncovered.push(`${where[0]}: t('${key}') is in ${lanes.join(', ')}, not in ${label}`)
       }
@@ -353,6 +364,10 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
   'src/components/tasks': {
     'u1-duration-units':
       'TaskSummaryTable and humanMs call formatDurationMs from lib/interval-label; the key calls belong to lib-lanes but task rendering needs these units before first paint.',
+  },
+  'src/components/forms': {
+    's4-s50':
+      'registered by forms-lane-catalogs.ts (f8e569e0); no s4-s50 key is painted by a file under src/components/forms - the lane is painted by PrimingHistoryPanel and its neighbours in src/components - so the derivation has nothing to see here. Whether the registration belongs on this surface at all is a separate question, not a manifest one.',
   },
   'src/components/billing': {
     'l5-security-vault':

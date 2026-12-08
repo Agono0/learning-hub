@@ -48,25 +48,36 @@ function digitsFor(numerals: string): 'arab' | 'latn' {
 }
 
 /**
- * The clock time a block starts and ends at. Both ends go through the app's own moment formatter
- * with those same digits, so the times and the durations on one row cannot disagree. The caller
- * wraps it in `dir="ltr"`: a range reads start then end, and in an RTL paragraph the two would
- * otherwise swap.
+ * The clock time a block starts and ends at: one range, one meridiem, at the end.
+ *
+ * `2:00 - 2:45 PM`, not `PM 02:00 - PM 02:45`. The digits follow the reader's numeral preference,
+ * and the whole range is isolated once in the first-strong direction, so in an Arabic paragraph the
+ * two ends cannot swap around the dash and the marker cannot lead. When the two ends fall either
+ * side of noon, each end keeps its own marker, because "11:50 - 12:20 PM" would be a lie.
  */
 function timeRange(view: PlanBlockView, locale: string, numerals: string): string {
-  const format = (iso: string) => {
-    const time =
-      formatMoment(iso, locale, 'time', {
-        numerals: digitsFor(numerals),
-        format: { hour: '2-digit', minute: '2-digit' },
-      }) ?? ''
-    // Each end is its own isolated run, in the direction the app already writes a time in Arabic: the
-    // meridiem sits on the same side of the digits for either numeral system. Without the isolation
-    // the two meridiems swap around the dash, and `05:00 ص - 05:45 ص` lays out as `05:00 ص 05:45 - ص`,
-    // which reads end before start.
-    return `\u2067${time}\u2069`
+  const ends = (iso: string) => {
+    const parts = new Intl.DateTimeFormat(locale, {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+      numberingSystem: digitsFor(numerals),
+    }).formatToParts(new Date(iso))
+    const digits = parts
+      .filter((part) => part.type === 'hour' || part.type === 'minute' || part.type === 'literal')
+      .map((part) => part.value)
+      .join('')
+      .trim()
+    const period = parts.find((part) => part.type === 'dayPeriod')?.value ?? ''
+    return { digits, period }
   }
-  return `${format(view.startsAt)} - ${format(view.endsAt)}`
+  const start = ends(view.startsAt)
+  const finish = ends(view.endsAt)
+  const range =
+    start.period !== '' && finish.period !== '' && start.period !== finish.period
+      ? `${start.digits} ${start.period} - ${finish.digits} ${finish.period}`
+      : `${start.digits} - ${finish.digits}${finish.period === '' ? '' : ` ${finish.period}`}`
+  return `\u2068${range}\u2069`
 }
 
 export function FocusPlanStrip({
@@ -107,11 +118,15 @@ export function FocusPlanStrip({
       </div>
 
       {plan.current && (
-        <p className="text-sm" data-testid="focus-plan-current">
-          <span className="text-tertiary">{t('focus.plan.now')}</span>{' '}
-          <span className="font-medium">{plan.current.title}</span>{' '}
+        // Same order as the rows below: the time leads so the column scans, and the badge carries
+        // the emphasis that the position used to.
+        <p className="flex flex-wrap items-center gap-2 text-sm" data-testid="focus-plan-current">
           <span className="text-tertiary" dir="ltr">
             {timeRange(plan.current, locale, numerals)}
+          </span>
+          <span className="font-medium">{plan.current.title}</span>
+          <span className="rounded-md bg-hub-accent/10 px-1.5 py-0.5 text-xs font-semibold text-ac-text">
+            {t('focus.plan.now')}
           </span>
         </p>
       )}
@@ -128,9 +143,6 @@ export function FocusPlanStrip({
                 {timeRange(view, locale, numerals)}
               </span>
               <span className="font-medium">{view.title}</span>
-              <span className="text-tertiary">
-                {t('focus.plan.length', { minutes: blockMinutes(view) })}
-              </span>
               <Button variant="secondary" className="ms-auto" onClick={() => onStart(view)}>
                 <Play className="h-3.5 w-3.5" /> {t('focus.plan.start')}
               </Button>

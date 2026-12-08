@@ -85,6 +85,11 @@ export function FormResponses({
       const r = await apiGet<{ rows: Row[]; nextCursor: string | null; counts: Counts }>(
         `/api/forms/${formId}/responses?${q}`,
       )
+      // A payload with no `rows` array is not an empty inbox. `{}` is what a proxy page, an error
+      // envelope or a version skew answers, and it used to reach `setRows(undefined)` and throw
+      // `Cannot read properties of undefined (reading 'length')` inside the render - which reads to
+      // the person as a blank panel rather than as a read that did not happen (#6775).
+      if (!Array.isArray(r?.rows)) throw new Error('responses payload has no rows array')
       return r
     },
     [formId, filter],
@@ -96,6 +101,9 @@ export function FormResponses({
         apiGet<{ fields: EditorField[] }>(`/api/forms/${formId}`),
         page(null),
       ])
+      // The same shape one read over: a form payload with no `fields` array would throw in the
+      // render for the same reason, and the failure branch already knows how to say it (#6775).
+      if (!Array.isArray(f?.fields)) throw new Error('form payload has no fields array')
       setFields(f.fields)
       setRows(r.rows)
       setCursor(r.nextCursor)

@@ -303,6 +303,7 @@ registerLaneCatalogs({
     "insight.reports-available": "Reports stay available in quiet mode.",
     "insight.stale-footer": "Computed {computedAt}",
     "l2.audit.title": "Page activity",
+    "l2.share.dialog.aria": "Share this page",
     "links.context.add": "Add context",
     "links.context.empty": "No context yet.",
     "links.context.limit": "Up to {max} characters.",

@@ -35,6 +35,8 @@ export const ar: Record<string, string> = {
   'ux.nextReview': 'المراجعة التالية {when}',
   'ux.primed': 'تهيّأ ذهنك للدراسة (مستبعد من Elo وBKT)',
   'ux.whyPrompt': 'قبل أن تتابع: لماذا هذه هي الإجابة؟ قلها في جملة واحدة.',
+  'ux.coachUnavailable': 'مدرّب المعايير غير متاح الآن.',
+  'ux.coachFailed': 'تعذّر سؤال مدرّب المعايير. حاول مرة أخرى.',
   'ux.selectAll': 'اختر كل ما ينطبق.',
   'ux.true': 'صح',
   'ux.false': 'خطأ',

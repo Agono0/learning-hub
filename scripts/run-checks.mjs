@@ -50,6 +50,7 @@ export const MEMBERS = [
   'check:gate-map:test',
   'check:parses',
   'check:schema-ddl',
+  'check:schema-drift',
   'check:dupe-keys',
   'check:dupbind',
   'check:stray-python',
@@ -93,6 +94,9 @@ export const MEMBERS = [
   // a report - scripts/i18n-coverage.mjs exits 1 on a malformed manifest, a missing key in a
   // complete locale, an empty value, a stale key or a placeholder set that differs from English.
   'check:i18n-parity',
+  // #6243: parity compares key SETS across locales, so a key bound twice inside one file is
+  // present once in the set and invisible to it. This step asks the within-file question.
+  'check:i18n-duplicate-keys',
   'check:i18n-coverage',
   'check:i18n-keys-used',
   // The namespace a literal `t('ns.key')` call asks for has to exist somewhere. This gate was
@@ -169,10 +173,16 @@ export const MEMBERS = [
   // check that read 582 single-locale files and found nothing kept passing. It runs under tsx
   // because it loads the lane modules themselves, not a fixture.
   'check:arabic:test',
+  'check:arabic-plural-guards',
+  'check:preview-entries',
   'check:client-graph',
   'check:shim-exports',
   'check:touch-targets',
   'check:touch-targets:test',
+  // The in-component copy objects (#2587): the mechanism the translation lint cannot see. Its own
+  // test plants a sixteenth object and proves the ratchet fails on it.
+  'check:copy-objects',
+  'check:copy-objects:test',
   'check:raw-local-storage',
   'check:route-bytes',
   // The gate's own unit cases. They sat in NOT_IN_RUNNER under "covered by check:tooling
@@ -261,12 +271,24 @@ export const MEMBERS = [
   'test:perf-budget',
   'check:plural',
   'check:plural:test',
+  'check:glossary',
+  'check:glossary:test',
   // check:plural-calls and its test existed, passed, and were in no list: not a runner step, and
   // not in NOT_IN_RUNNER with a reason, so the guard in run-checks.test.mjs was red on main and
   // named them one at a time. The check is a gate - it fails when a formatted string reaches a
   // plural argument - so both belong here rather than in the stated-exception list.
   'check:plural-calls',
   'check:plural-calls:test',
+  // The sibling guard: the catalog is the only source of plural copy, as ROUTE_CAPABILITIES is the
+  // only source of a route's capability name.
+  'check:hardcoded-plurals',
+  'check:hardcoded-plurals:test',
+  // A test file that no vitest config collects never runs and never enters a count, so every gate
+  // stays green over work it claims to cover (#6770). check-test-collection asks the runner which
+  // files it selected and check-test-hygiene compares the tree's size against a baseline; neither
+  // can see a file no include matches. This asks each package's own runner and holds the answer
+  // against the tree. It spawns vitest per package, so it belongs here and not in check:tooling.
+  'check:uncollected-tests',
   'check:hooks',
   'check:hooks:test',
   'check:route-handlers',
@@ -292,10 +314,11 @@ export const MEMBERS = [
   // automated surface (#6290). It exits 2 when the build produced no app-build-manifest, which the
   // runner reports as COULD-NOT-RUN - never as a pass for a measurement that did not happen.
   'check:bundle-budget',
-  // Named like a gate and was not one: its script form died on an extensionless import (#6292), so
-  // nothing ever ran it as a check. It starts now, and --strict makes it a check rather than a
-  // report: it fails when a key literal reaches a translate call above the baseline it keeps in
-  // scripts/i18n-keys-baseline.json. Without --strict the same run prints the census and exits 0.
+  // Its script form once died on an extensionless import (#6292) and nothing ran it as a check. It
+  // runs now, and this entry is the census form: catalog keys, key-shaped literals and the ratcheted
+  // occurrences, exit 0. The --strict form fails on the 212 occurrences above the baseline in
+  // scripts/i18n-keys-baseline.json, so it is not in the runner - a gate that cannot pass is one
+  // nobody can keep green. Work the count down, then put --strict back.
   'check:i18n-keys',
   // land-ready refuses a landing whose tree is wrong, and its own cases had no runner entry: the file
   // was named by no script and no workflow step, which is the defect check:unrun-tests exists to find
@@ -352,6 +375,28 @@ export const BUILD = ['web:tauri']
 export const GROUPS = { members: MEMBERS, build: BUILD }
 
 /**
+ * Which steps an invocation runs. A member named positionally selects it, because that is what
+ * everyone types and what this wrapper used to ignore: `node scripts/run-checks.mjs check:parses`
+ * ran all 134 steps, and in a call that caps at 120 seconds that reads as a mystery rather than a
+ * defect. A name that is not in the group is refused rather than dropped, so a typo cannot run the
+ * whole sweep either.
+ */
+export function selectSteps(args, group = 'members') {
+  const members = GROUPS[group] ?? []
+  const takesValue = new Set(['--root', '--json', '--group', '--only'])
+  const positional = args.filter((a, i) => !a.startsWith('-') && !takesValue.has(args[i - 1]))
+  const onlyIndex = args.indexOf('--only')
+  const only = onlyIndex >= 0 ? (args[onlyIndex + 1] ?? '').split(',').filter(Boolean) : []
+  const requested = [...positional, ...only]
+  if (!requested.length) return members
+  const unknown = requested.filter((name) => !members.includes(name))
+  if (unknown.length) {
+    throw new Error(`unknown step ${unknown.join(', ')}; --list prints the ${group} group`)
+  }
+  return members.filter((name) => requested.includes(name))
+}
+
+/**
  * check:/test: scripts deliberately outside both groups, with the reason. A guard test fails when
  * a script is in neither list, so a new check cannot be added and forgotten.
  */
@@ -379,6 +424,8 @@ export const NOT_IN_RUNNER = {
 }
 
 const NO_TOOL_OUTPUT = /command not found|: not found|spawn \S+ ENOENT/
+const MISSING_UNDER_NODE_MODULES =
+  /(?:ERR_MODULE_NOT_FOUND|Cannot find module|Cannot find package|MODULE_NOT_FOUND)[^\n]*node_modules/
 const NO_START_OUTPUT =
   /ERR_MODULE_NOT_FOUND|Cannot find module|Cannot find package|MODULE_NOT_FOUND|ERR_PACKAGE_PATH_NOT_EXPORTED|ERR_UNSUPPORTED_DIR_IMPORT|Script not found|Missing script/
 /**
@@ -391,10 +438,20 @@ const RAN_TO_A_SUMMARY = /^\s*1\.\.\d+\s*$|^\s*# tests \d+\s*$/m
 /** Pure: decide the state of a finished step. */
 export function classify({ spawnError, exitCode, timedOut, output }) {
   if (spawnError) return spawnError.code === 'ENOENT' ? 'NO-TOOL' : 'NO-START'
-  if (timedOut) return 'FAIL'
+  // A step killed by CHECK_STEP_TIMEOUT_MS did not fail: it was not allowed to finish. Its log holds
+  // only what it printed before the kill, so calling it FAIL reports a red the step never earned -
+  // the same defect as a green that never ran. Exit 2 below is the repo's own "could not run"
+  // convention, and a timeout belongs in that bucket.
+  if (timedOut) return 'COULD-NOT-RUN'
   if (exitCode === 0) return 'pass'
   if (exitCode === 127 || NO_TOOL_OUTPUT.test(output)) return 'NO-TOOL'
   if (exitCode === 126) return 'NO-START'
+  // A dependency that is not installed is a missing tool, not a failing check. In a fresh worktree
+  // with no node_modules a test prints assertion failures for modules it never loaded, and because
+  // the step did reach a TAP summary the rule below would call that FAIL. The path in the error is
+  // what tells this apart from a genuinely broken import (#6238): a repo path does not name
+  // node_modules.
+  if (MISSING_UNDER_NODE_MODULES.test(output)) return 'NO-TOOL'
   // The pattern is another program's text quoted into ours, so it decides only when the step also
   // shows no sign of having run: a test summary means the step started, and whatever its output
   // quotes, its verdict is FAIL. Without the second condition a gate that reports a broken import
@@ -536,6 +593,12 @@ function runStep(runner, name, root, timeoutMs, logDir) {
     child.on('close', (code) => {
       clearTimeout(timer)
       const ms = Date.now() - started
+      // A killed step's log otherwise holds only the advisory lines it printed before the kill, so
+      // the first line says what happened rather than leaving the reader to infer it from a blank
+      // exit code.
+      if (timedOut) {
+        output = `killed after ${(ms / 1000).toFixed(1)}s by CHECK_STEP_TIMEOUT_MS (${timeoutMs}ms)\n${output}`
+      }
       const state = classify({ spawnError, exitCode: code, timedOut, output })
       writeFileSync(join(logDir, `${name.replace(/[^\w.-]/g, '_')}.log`), output)
       done({ name, state, exitCode: code, ms, head: firstLines(output), output })
@@ -575,8 +638,13 @@ async function main() {
     console.error(`unknown group ${group}; groups: ${Object.keys(GROUPS).join(', ')}`)
     process.exit(2)
   }
-  const only = opt('--only')?.split(',')
-  const steps = only ?? GROUPS[group]
+  let steps
+  try {
+    steps = selectSteps(args, group)
+  } catch (err) {
+    console.error(err.message)
+    process.exit(2)
+  }
   if (args.includes('--list')) {
     console.log(steps.join('\n'))
     return

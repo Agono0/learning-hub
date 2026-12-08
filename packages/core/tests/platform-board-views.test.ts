@@ -6,7 +6,7 @@ import {
   deviceLocalReason,
   parseBoardViews,
   saveBoardView,
-  storedBoardViewSchema,
+  narrowStoredBoardView,
   type StoredBoardView,
 } from '../src/platform-board-views'
 
@@ -30,7 +30,7 @@ describe('custom board views (PLAT-976)', () => {
     expect(BOARD_VIEWS_STORAGE_KEY).toBe('lh-board-views')
     const parsed = parseBoardViews(JSON.stringify([view('a')]))
     expect(parsed).toHaveLength(1)
-    expect(storedBoardViewSchema.safeParse(parsed[0]).success).toBe(true)
+    expect(narrowStoredBoardView(parsed[0])).not.toBeNull()
     expect(parsed[0]!.columns[0]!.chip.label).toBe('Doing')
   })
 

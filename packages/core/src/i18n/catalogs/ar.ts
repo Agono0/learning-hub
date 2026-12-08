@@ -319,7 +319,7 @@ export const ar: Record<string, string> = {
   'focus.notesList.privacy':
     'تبقى ملاحظاتك في حسابك وتظهر لك وحدك. لا تُحلَّل ولا تُستخدم لأي غرض آخر.',
   'focus.notesList.search': 'ابحث في الملاحظات',
-  'focus.notesList.empty': 'لا توجد ملاحظات بعد.',
+  'focus.notesList.empty': 'الملاحظات التي تكتبها أثناء الجلسة تظهر هنا.',
   'focus.notesList.deleted': 'حُذفت الملاحظة.',
   'focus.notesList.undo': 'تراجع',
   'focus.notesList.edit': 'تعديل',
@@ -917,6 +917,7 @@ export const ar: Record<string, string> = {
   'focus.plan.now': 'الآن',
   'focus.plan.length':
     '{minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'focus.max.allowlistSites': 'القوالب والمواقع المحظورة',
   'focus.plan.start': 'ابدأ هذه',
   'focus.plan.more':
     '{count, plural, zero {لا كتلة أخرى في خطتك} one {كتلة أخرى في خطتك} two {كتلتان أخريان في خطتك} few {# كتل أخرى في خطتك} many {# كتلة أخرى في خطتك} other {# كتلة أخرى في خطتك}}',
@@ -1180,7 +1181,7 @@ export const ar: Record<string, string> = {
   'palette.review': 'ابدأ جلسة مراجعة',
   'palette.focus': 'ابدأ جلسة تركيز',
   'palette.capture': 'التقط فكرة (الواجهة السريعة)',
-  'palette.decks': 'تصفّح كل الحزم',
+  'palette.decks': 'تصفّح كل المجموعات',
   'palette.label': 'لوحة الأوامر العامة',
   'palette.placeholder': 'ابحث أو انتقل… ⁨(⌘K)⁩',
   'palette.commandsHint': 'اكتب > للبحث في الأوامر فقط',
@@ -1383,6 +1384,7 @@ export const ar: Record<string, string> = {
   'editor.render.embed.invalid': 'أدخل عنوان ويب يبدأ بـ http أو https.',
   'editor.render.embed.plainTitle': 'رابط (ليس تضمينًا مسموحًا)',
   'editor.render.embed.plain': 'هذا الموقع ليس في قائمة التضمين، لذلك يفتح كرابط بدل إطار.',
+  'editor.render.embed.failed': 'لم يُحمَّل التضمين، لذلك يفتح كرابط.',
   'editor.render.embed.frame': '{provider} مضمّن',
   'editor.render.embed.open': 'افتح {provider} في تبويب جديد',
   'editor.render.tabs.group':

@@ -1,6 +1,7 @@
 /**
- * Review requests routes (spec 09 COL-036): create one, list a page's, answer it. Every route
- * needs the owner session; a request for another workspace's page answers 404.
+ * Review requests routes (spec 09 COL-036): create one, list a page's, answer it. A member session is
+ * admitted and the page's own role decides, so the page the request names must be one the caller can
+ * see; a page in another workspace answers 404.
  */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'

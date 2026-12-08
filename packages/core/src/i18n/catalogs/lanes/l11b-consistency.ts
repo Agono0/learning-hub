@@ -15,7 +15,7 @@ export const en: Record<string, string> = {
   'consistency.whatCounts':
     'A day counts with one review, one focus session or one habit logged. Nothing else is counted, and a day with nothing recorded is never counted.',
   'consistency.standing.counted':
-    'Today is counted. {n, plural, one {{digits} day in a row} other {{digits} days in a row}}.',
+    'Today is counted. {n, plural, one {# day in a row} other {# days in a row}}.',
   'consistency.standing.open': 'Nothing recorded today yet. The streak is still alive.',
   'consistency.standing.empty': 'No streak yet. Today can start one.',
   'consistency.standing.paused':
@@ -27,16 +27,16 @@ export const en: Record<string, string> = {
   'consistency.standing.broken': 'The streak broke on {date}.',
   'consistency.reconcile.agrees': 'Your streak of {recorded} matches the days recorded here.',
   'consistency.reconcile.recordAhead':
-    'Your streak says {recorded}, but only {history, plural, one {{historyDigits} day of activity is} other {{historyDigits} days of activity are}} recorded in this window. These are the days this view can show.',
+    'Your streak says {recorded}, but only {history, plural, one {# day of activity is} other {# days of activity are}} recorded in this window. These are the days this view can show.',
   'consistency.reconcile.historyAhead':
-    'The days here add up to {history, plural, one {{historyDigits} day} other {{historyDigits} days}}, but your streak says {recorded}. Today may not have reached the streak yet.',
+    'The days here add up to {history, plural, one {# day} other {# days}}, but your streak says {recorded}. Today may not have reached the streak yet.',
   'consistency.reconcile.title': 'The number and the days do not agree',
   'consistency.window':
-    'Last {days, plural, one {{digits} day} other {{digits} days}}, {from} to {to}',
+    'Last {days, plural, one {# day} other {# days}}, {from} to {to}',
   'consistency.source.reviews': 'Reviews',
   'consistency.source.focus': 'Focus sessions',
   'consistency.source.habits': 'Habits',
-  'consistency.source.days': '{n, plural, one {{digits} day} other {{digits} days}}',
+  'consistency.source.days': '{n, plural, one {# day} other {# days}}',
   'consistency.counts.title': 'This window',
   'consistency.mark.counted': 'counted',
   'consistency.mark.frozen': 'freeze covered',

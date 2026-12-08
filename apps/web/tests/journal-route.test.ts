@@ -7,6 +7,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { JOURNAL_BACKDATE_WINDOW_DAYS, JOURNAL_FIELD_LIMITS } from '@learning-hub/core/journal'
+import { en as inboxInsights } from '@learning-hub/core/i18n/catalogs/lanes/l10b-inbox-insights'
 import { ownerHeaders } from './helpers/principal'
 import { OwnerRequest as Request } from './helpers/principal'
 
@@ -106,9 +107,19 @@ describe('DELETE /api/journal', () => {
   it('refuses a future day, and the day past the window, with the constant in the message', async () => {
     const future = await post({ date: daysAgo(-1), smallWins: 'x' })
     expect(future.status).toBe(400)
-    const futureBody = (await future.json()) as { code: string; error: string }
+    const futureBody = (await future.json()) as {
+      code: string
+      error: string
+      messageId: string
+      params?: unknown
+    }
     expect(futureBody.code).toBe('journal.date.future')
     expect(futureBody.error).toBe('You cannot write a journal entry for a future day.')
+    // The future refusal carries no number, so it carries no params - a placeholder without its
+    // value is how `{days}` ends up on a screen.
+    expect(futureBody.messageId).toBe(futureBody.code)
+    expect(Object.hasOwn(inboxInsights, futureBody.messageId)).toBe(true)
+    expect(futureBody.params).toBeUndefined()
 
     // The last day inside the window is accepted; the next one back is refused and says how far
     // back the window reaches, read from the constant rather than repeated as 7.
@@ -117,11 +128,23 @@ describe('DELETE /api/journal', () => {
     ).toBe(201)
     const past = await post({ date: daysAgo(JOURNAL_BACKDATE_WINDOW_DAYS + 1), smallWins: 'x' })
     expect(past.status).toBe(400)
-    const pastBody = (await past.json()) as { code: string; error: string }
+    const pastBody = (await past.json()) as {
+      code: string
+      error: string
+      messageId: string
+      params?: { days?: number }
+    }
     expect(pastBody.code).toBe('journal.date.too_old')
     expect(pastBody.error).toBe(
       `Journal entries can be written up to ${JOURNAL_BACKDATE_WINDOW_DAYS} days back.`,
     )
+    // The code the client receives is the key the catalogs hold. Before this, the handler sent
+    // `journal.date.too_old` while the entry was spelled `journal.date.tooOld`, so no renderer
+    // could ask for the sentence: a localized screen had nothing to show but the English fallback.
+    expect(pastBody.messageId).toBe(pastBody.code)
+    expect(Object.hasOwn(inboxInsights, pastBody.messageId)).toBe(true)
+    expect(String(inboxInsights[pastBody.messageId] ?? '')).toContain('{days}')
+    expect(pastBody.params).toEqual({ days: JOURNAL_BACKDATE_WINDOW_DAYS })
   })
 
   it('deletes an existing day: 200, row gone, tombstone recorded, XP kept', async () => {

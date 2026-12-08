@@ -464,22 +464,6 @@
     "key": "l6m.split.offset"
   },
   {
-    "path": "packages/core/src/i18n/catalogs/lanes/l6v-ambient-prefs.ar.ts",
-    "key": "ambient.prefs.volumeAnnounce"
-  },
-  {
-    "path": "packages/core/src/i18n/catalogs/lanes/l6v-ambient-prefs.ar.ts",
-    "key": "ambient.prefs.volumeStart"
-  },
-  {
-    "path": "packages/core/src/i18n/catalogs/lanes/l6v-ambient-prefs.ts",
-    "key": "ambient.prefs.volumeAnnounce"
-  },
-  {
-    "path": "packages/core/src/i18n/catalogs/lanes/l6v-ambient-prefs.ts",
-    "key": "ambient.prefs.volumeStart"
-  },
-  {
     "path": "packages/core/src/i18n/catalogs/lanes/l6y-shelf.ar.ts",
     "key": "l6y.shelf.progress"
   },

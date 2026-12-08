@@ -6,6 +6,7 @@
  */
 export const en: Record<string, string> = {
   'focPhone.page.title': 'Focus',
+  'focPhone.page.titleMax': 'Locked session',
   'focPhone.draft.immersive': 'Immersive scene',
   'focPhone.draft.pacer': 'Breathing pacer',
   'focPhone.draft.taskPlaceholder': 'One task only (task-player mode): what will you finish?',
@@ -35,14 +36,24 @@ export const en: Record<string, string> = {
   'focPhone.block.minutes': '{n} min',
   'focPhone.block.start': 'Start {minutes} minutes',
   'focPhone.block.afterStart':
-    'Then this page becomes the clock and tab switches are counted. Leaving early asks you why before it lets you go.',
+    'Tab switches are counted, and leaving early asks you why before it lets you go.',
+  'focPhone.block.endsAt': 'Ends {time}',
   'focPhone.block.more': 'Everything else on this page',
   'focPhone.page.tabStandard': 'Standard Focus',
-  'focPhone.page.tabMax': 'Max Focus Mode',
-  'focPhone.page.hintStandard':
-    'Standard: one timed block. Once it starts, this page becomes the clock.',
+  'focPhone.page.tabMax': 'Locked session',
+  'focPhone.page.hintStandard': 'One timed block. Once it starts, this page becomes the clock.',
   'focPhone.page.hintMax':
-    'Max: a fixed time where only the sites and apps you allow stay open. Leaving early takes a 60-second wait, a written reason and your PIN.',
+    'Only the sites and apps you allow stay open. Leaving early takes a 60-second wait, a written reason and your PIN.',
+  'focPhone.max.heading': 'Locked until the timer ends',
+  'focPhone.max.body':
+    'Chrome opens only the sites you allow. Windows closes every other desktop app. Leaving early takes a minute, a reason and your PIN.',
+  'focPhone.max.duration': 'How long',
+  'focPhone.max.engage': 'Lock {minutes} minutes',
+  'focPhone.max.engaged': 'Locked in',
+  'focPhone.max.engagedBody': 'Locked for {minutes} minutes.',
+  'focPhone.max.active': 'Session locked',
   'focPhone.history.emptyBody':
     'Your finished blocks will show up here, with how many times you switched tabs.',
+  'focPhone.dialer.open.aria': 'Open the phone dialer',
 }
+

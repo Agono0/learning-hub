@@ -432,7 +432,7 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
             )}
             {panel?.kind === 'forget' && !preview && (
               <Button variant="primary" onClick={() => ask(false)} disabled={busy}>
-                {t('l6c.cs.setDue.preview')}
+                {t('l6c.cs.forget.preview')}
               </Button>
             )}
             {preview && (

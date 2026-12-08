@@ -273,9 +273,16 @@ export function buildPacket(course: LhcfCourse, options: PacketOptions = {}): Pa
   }
   if (includeExam && course.finalExam) {
     toc.push('<li><a href="#exam">Final exam</a></li>')
-    body.push(
-      `<h2 id="exam">Final exam</h2><p class="meta">Pass score ${Math.round(course.finalExam.passScore * 100)}%${course.finalExam.minutes ? ` · author-entered limit ${course.finalExam.minutes} min` : ''}</p>`,
-    )
+    const meta = [
+      course.finalExam.passScore === undefined
+        ? null
+        : `Pass score ${Math.round(course.finalExam.passScore * 100)}%`,
+      course.finalExam.minutes ? `author-entered limit ${course.finalExam.minutes} min` : null,
+    ]
+      .filter(Boolean)
+      .join(' · ')
+    const metaHtml = meta ? `<p class="meta">${meta}</p>` : ''
+    body.push(`<h2 id="exam">Final exam</h2>${metaHtml}`)
     course.finalExam.exercises.forEach((e, i) => body.push(exerciseHtml(e, i + 1, includeAnswers)))
     sections += 1
   }

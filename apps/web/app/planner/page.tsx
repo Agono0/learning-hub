@@ -733,7 +733,7 @@ function CalendarSubscriptionCard() {
           {copied ? t('pln.page.copied') : t('pln.page.copy')}
         </button>
         {copyFailed && (
-          <span role="status" className="text-xs text-rose-700 dark:text-rose-400">
+          <span role="status" className="text-xs text-danger-text">
             {t('common.copy.failed')}
           </span>
         )}

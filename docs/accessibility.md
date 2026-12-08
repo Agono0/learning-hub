@@ -61,6 +61,14 @@ All UI elements adhere to strict contrast floors evaluated via OKLab mathematica
 The contrast lock unit test (`apps/web/tests/design-token-contrast.test.ts`) verifies every mode
 and every palette (calm, forest, ocean, sunset, blossom, midnight) to eliminate silent regression.
 
+**Measuring a number instead of trusting one.** Two traps sit next to this table. The first is
+`oklab()`: this app's colours are `color-mix(in oklab, …)`, so `getComputedStyle(el).color` returns
+`oklab(…)`, and a parser that expects `rgb()` returns nothing - a tool that reads nothing and prints
+`0:1` looks like a catastrophic finding. Paint the pair into a 1x1 canvas, background first and then
+the text colour over it, and read the pixels back. The second is the background: a ratio quoted
+without the surface it was measured on is not a measurement, so state white or `--n-50` for light and
+`--n-950` for dark. `docs/ui-ux-map.md`'s correction note was measured that way on 2026-12-07.
+
 ---
 
 ## 4. Skip Link & Landmarks (WCAG 2.2 SC 2.4.1)

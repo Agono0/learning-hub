@@ -10,8 +10,12 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { formatDurationMs } from '@/lib/interval-label'
 import './tasks-lane-catalogs'
 import React from 'react'
-import { rollupByTask, totalTracked, type WorklogTaskTotal } from '@learning-hub/core/tasks/worklog'
-import { type TimeLog } from '@learning-hub/core/tasks/time-tracking'
+import {
+  rollupByTask,
+  totalTracked,
+  type WorklogLogRow,
+  type WorklogTaskTotal,
+} from '@learning-hub/core/tasks/worklog'
 
 /** Minimal task shape the table needs (id → title / project mapping). */
 export interface SummaryTask {
@@ -49,8 +53,8 @@ export function parentIdsOf(tasks: Pick<SummaryTask, 'id' | 'parentId'>[]): Set<
 
 export interface TaskSummaryTableProps {
   tasks: SummaryTask[]
-  /** The window's time-log rows (core `TimeLog` shape = task_time_logs). */
-  logs: TimeLog[]
+  /** The window's session rows; a rollup reads task, day and length only. */
+  logs: readonly WorklogLogRow[]
   /** Project id → display name (page-resolved; null bucket labeled). */
   projectNames: Map<number, string>
 }
@@ -61,7 +65,7 @@ export interface TaskSummaryTableProps {
  * Honest empty state when the window has no tracked sessions.
  */
 export function TaskSummaryTable({ tasks, logs, projectNames }: TaskSummaryTableProps) {
-  const { t: durationT } = useAppTranslator()
+  const { t } = useAppTranslator()
   const parentIds = parentIdsOf(tasks)
   const taskTotals = rollupByTask(logs, parentIds)
   const projectTotals = sumByProject(taskTotals, tasks)
@@ -71,37 +75,37 @@ export function TaskSummaryTable({ tasks, logs, projectNames }: TaskSummaryTable
     <div className="space-y-4">
       <div className="scroll-x">
         <table className="w-full min-w-[320px] text-sm">
-          <caption className="sr-only">Tracked time per task</caption>
+          <caption className="sr-only">{t('taskspanels.summary.tasksCaption')}</caption>
           <thead>
             <tr className="text-start text-xs text-tertiary">
               <th scope="col" className="pb-1 pe-3 font-medium">
-                Task
+                {t('taskspanels.summary.task')}
               </th>
               <th scope="col" className="pb-1 pe-3 font-medium">
-                Sessions
+                {t('taskspanels.summary.sessions')}
               </th>
               <th scope="col" className="pb-1 pe-3 font-medium">
-                Tracked
+                {t('taskspanels.summary.tracked')}
               </th>
               <th scope="col" className="pb-1 font-medium">
-                Share
+                {t('taskspanels.summary.share')}
               </th>
             </tr>
           </thead>
           <tbody>
-            {taskTotals.map((t) => {
-              const task = tasks.find((x) => x.id === t.taskId)
-              const share = windowTotal > 0 ? Math.round((t.totalMs / windowTotal) * 100) : 0
+            {taskTotals.map((row) => {
+              const task = tasks.find((x) => x.id === row.taskId)
+              const share = windowTotal > 0 ? Math.round((row.totalMs / windowTotal) * 100) : 0
               return (
                 <tr
-                  key={t.taskId}
+                  key={row.taskId}
                   className="border-t border-neutral-200 dark:border-(--hub-border)"
                 >
                   <td className="py-1.5 pe-3 text-neutral-700 dark:text-neutral-200">
-                    {task?.title ?? `Task #${t.taskId}`}
+                    {task?.title ?? t('taskspanels.summary.taskFallback', { id: row.taskId })}
                   </td>
-                  <td className="py-1.5 pe-3 text-tertiary">{t.sessions}</td>
-                  <td className="py-1.5 pe-3 tabular-nums">{formatDurationMs(t.totalMs, durationT)}</td>
+                  <td className="py-1.5 pe-3 text-tertiary">{row.sessions}</td>
+                  <td className="py-1.5 pe-3 tabular-nums">{formatDurationMs(row.totalMs, t)}</td>
                   <td className="py-1.5 tabular-nums text-tertiary">{share}%</td>
                 </tr>
               )
@@ -109,7 +113,7 @@ export function TaskSummaryTable({ tasks, logs, projectNames }: TaskSummaryTable
             {taskTotals.length === 0 && (
               <tr>
                 <td colSpan={4} className="py-2 text-xs text-tertiary">
-                  No tracked sessions in this window yet.
+                  {t('taskspanels.summary.empty')}
                 </td>
               </tr>
             )}
@@ -119,17 +123,17 @@ export function TaskSummaryTable({ tasks, logs, projectNames }: TaskSummaryTable
 
       <div className="scroll-x">
         <table className="w-full min-w-[280px] text-sm">
-          <caption className="sr-only">Tracked time per project</caption>
+          <caption className="sr-only">{t('taskspanels.summary.projectsCaption')}</caption>
           <thead>
             <tr className="text-start text-xs text-tertiary">
               <th scope="col" className="pb-1 pe-3 font-medium">
-                Project
+                {t('taskspanels.summary.project')}
               </th>
               <th scope="col" className="pb-1 pe-3 font-medium">
-                Tasks
+                {t('taskspanels.summary.taskCount')}
               </th>
               <th scope="col" className="pb-1 font-medium">
-                Tracked
+                {t('taskspanels.summary.tracked')}
               </th>
             </tr>
           </thead>
@@ -141,11 +145,12 @@ export function TaskSummaryTable({ tasks, logs, projectNames }: TaskSummaryTable
               >
                 <td className="py-1.5 pe-3 text-neutral-700 dark:text-neutral-200">
                   {p.projectId !== null
-                    ? (projectNames.get(p.projectId) ?? `Project #${p.projectId}`)
-                    : 'No project'}
+                    ? (projectNames.get(p.projectId) ??
+                        t('taskspanels.summary.projectFallback', { id: p.projectId }))
+                    : t('taskspanels.summary.noProject')}
                 </td>
                 <td className="py-1.5 pe-3 text-tertiary">{p.tasks}</td>
-                <td className="py-1.5 tabular-nums">{formatDurationMs(p.totalMs, durationT)}</td>
+                <td className="py-1.5 tabular-nums">{formatDurationMs(p.totalMs, t)}</td>
               </tr>
             ))}
           </tbody>

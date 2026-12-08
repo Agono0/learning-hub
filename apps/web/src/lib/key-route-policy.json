@@ -2038,8 +2038,8 @@
       "DELETE": "capability:audit.read"
     },
     "/api/admin/flags": {
-      "GET": "capability:settings.workspace",
-      "PATCH": "capability:settings.workspace"
+      "GET": "capability:settings.read",
+      "PATCH": "capability:settings.write"
     },
     "/api/admin/health": {
       "GET": "capability:members.read"

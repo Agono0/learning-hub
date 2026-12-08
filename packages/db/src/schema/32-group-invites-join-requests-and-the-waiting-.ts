@@ -136,26 +136,30 @@ export type BuddyPeerCheckRow = typeof buddyPeerChecks.$inferSelect
  * content. Device-local: it describes what happened on this device, so it is skipped by sync and
  * never leaves it.
  */
-export const syncMergeReports = table('sync_merge_reports', {
-  id: text('id').primaryKey(),
-  at: integer('at').notNull(),
-  /** restore-merge (file), cloud-pull, cloud-sync or local-session. */
-  source: text('source').notNull(),
-  ok: integer('ok', { mode: 'boolean' }).notNull(),
-  tablesProcessed: integer('tables_processed').notNull().default(0),
-  inserted: integer('inserted').notNull().default(0),
-  updated: integer('updated').notNull().default(0),
-  tombstoned: integer('tombstoned').notNull().default(0),
-  rescheduledCards: integer('rescheduled_cards').notNull().default(0),
-  /** The refusal or failure message when ok is false. Never row content. */
-  error: text('error'),
-  /**
-   * Per-table breakdown of the merge (migration 217, HIS-049): inserted, updated, tombstoned
-   * and conflict counts plus duration per table. JSON, counts only. NULL on rows from before
-   * 217 and on refused merges.
-   */
-  details: text('details'),
-})
+export const syncMergeReports = table(
+  'sync_merge_reports',
+  {
+    id: text('id').primaryKey(),
+    at: integer('at').notNull(),
+    /** restore-merge (file), cloud-pull, cloud-sync or local-session. */
+    source: text('source').notNull(),
+    ok: integer('ok', { mode: 'boolean' }).notNull(),
+    tablesProcessed: integer('tables_processed').notNull().default(0),
+    inserted: integer('inserted').notNull().default(0),
+    updated: integer('updated').notNull().default(0),
+    tombstoned: integer('tombstoned').notNull().default(0),
+    rescheduledCards: integer('rescheduled_cards').notNull().default(0),
+    /** The refusal or failure message when ok is false. Never row content. */
+    error: text('error'),
+    /**
+     * Per-table breakdown of the merge (migration 217, HIS-049): inserted, updated, tombstoned
+     * and conflict counts plus duration per table. JSON, counts only. NULL on rows from before
+     * 217 and on refused merges.
+     */
+    details: text('details'),
+  },
+  (t) => [index('sync_merge_reports_at_idx').on(t.at)],
+)
 export type SyncMergeReportRow = typeof syncMergeReports.$inferSelect
 
 /**
@@ -163,16 +167,20 @@ export type SyncMergeReportRow = typeof syncMergeReports.$inferSelect
  * record. Metadata only: the table, which side won, the differing column names (never values) and
  * both timestamps. Device-local (sync.ts SKIP_TABLES). Pruned to the newest 500.
  */
-export const syncMergeConflicts = table('sync_merge_conflicts', {
-  id: text('id').primaryKey(),
-  reportId: text('report_id'),
-  at: integer('at').notNull(),
-  tableName: text('table_name').notNull(),
-  winner: text('winner').notNull(),
-  columns: text('columns', { mode: 'json' }).$type<string[]>().notNull(),
-  incomingAt: text('incoming_at').notNull(),
-  localAt: text('local_at').notNull(),
-})
+export const syncMergeConflicts = table(
+  'sync_merge_conflicts',
+  {
+    id: text('id').primaryKey(),
+    reportId: text('report_id'),
+    at: integer('at').notNull(),
+    tableName: text('table_name').notNull(),
+    winner: text('winner').notNull(),
+    columns: text('columns', { mode: 'json' }).$type<string[]>().notNull(),
+    incomingAt: text('incoming_at').notNull(),
+    localAt: text('local_at').notNull(),
+  },
+  (t) => [index('sync_merge_conflicts_at_idx').on(t.at)],
+)
 export type SyncMergeConflictRow = typeof syncMergeConflicts.$inferSelect
 
 /**
@@ -181,20 +189,24 @@ export type SyncMergeConflictRow = typeof syncMergeConflicts.$inferSelect
  * trash retention, so a row always points at something still restorable. Device-local (the sync
  * skip list is extended by the integrator).
  */
-export const deletionLog = table('deletion_log', {
-  id: text('id').primaryKey(),
-  /** What was deleted: 'page', 'deck', 'note', 'canvas', ... */
-  itemType: text('item_type').notNull(),
-  /** The deleted row's id, as text. Lets a future restore action find the trash entry. */
-  itemId: text('item_id').notNull(),
-  /** The title only, never content (HIS-073 rule 6). */
-  title: text('title').notNull(),
-  deletedAt: integer('deleted_at').notNull(),
-  /** The restorable trash entry when the delete was a trash move; null on a permanent delete. */
-  trashEntryId: text('trash_entry_id'),
-  /** True when nothing restorable was kept (HIS-073 rule 5). */
-  permanent: integer('permanent', { mode: 'boolean' }).notNull().default(false),
-})
+export const deletionLog = table(
+  'deletion_log',
+  {
+    id: text('id').primaryKey(),
+    /** What was deleted: 'page', 'deck', 'note', 'canvas', ... */
+    itemType: text('item_type').notNull(),
+    /** The deleted row's id, as text. Lets a future restore action find the trash entry. */
+    itemId: text('item_id').notNull(),
+    /** The title only, never content (HIS-073 rule 6). */
+    title: text('title').notNull(),
+    deletedAt: integer('deleted_at').notNull(),
+    /** The restorable trash entry when the delete was a trash move; null on a permanent delete. */
+    trashEntryId: text('trash_entry_id'),
+    /** True when nothing restorable was kept (HIS-073 rule 5). */
+    permanent: integer('permanent', { mode: 'boolean' }).notNull().default(false),
+  },
+  (t) => [index('deletion_log_deleted_at_idx').on(t.deletedAt)],
+)
 export type DeletionLogRow = typeof deletionLog.$inferSelect
 
 /**

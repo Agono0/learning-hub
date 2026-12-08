@@ -14,7 +14,39 @@
  */
 import { COARSE_TARGET_PX, WCAG_MIN_TARGET_PX } from '../packages/core/src/touch-targets/index.ts'
 
-const CONTROL_TAGS = ['button', 'a', 'Link', 'summary', 'IconButton']
+const CONTROL_TAGS = ['button', 'a', 'Link', 'summary', 'IconButton', 'input', 'select', 'textarea']
+
+/**
+ * Roles that make a plain element a control, so its box has to meet the same floor.
+ *
+ * A `div` with `role="button"` is a button to a person and to a screen reader. The tag scan cannot
+ * see it, because the tag is not in `CONTROL_TAGS`, so until #3931 the gate measured five tags and
+ * "0 small controls" meant "no small fixed box on a button, link, summary or IconButton" and
+ * nothing more.
+ */
+const CONTROL_ROLES = [
+  'button',
+  'checkbox',
+  'switch',
+  'tab',
+  'link',
+  'menuitem',
+  'menuitemcheckbox',
+  'menuitemradio',
+  'option',
+  'radio',
+  'slider',
+  'spinbutton',
+]
+
+/**
+ * Input types that draw no box a person can hit, so their size is not a touch target.
+ *
+ * `hidden` has no box at all; `range`, `color` and `file` draw the browser's own widget, whose hit
+ * area is not the element's `h-*` class. Everything else - checkbox, radio, text, search, number -
+ * is drawn by the page and is measured.
+ */
+const BOXLESS_INPUT_TYPES = ['hidden', 'file', 'range', 'color']
 
 export type TouchFindingKind = 'below-wcag-minimum' | 'below-coarse-target'
 
@@ -214,12 +246,25 @@ function singleChildSize(
   const at = opens[0].index!
   const close = tagEnd(inner, at + opens[0][0].length)
   if (close < 0) return null
-  const classes = stringLiterals(inner.slice(at, close + 1))
+  // Words or a child expression make the control as wide as its content, so the padding box is a
+  // floor for the height and says nothing about the width. `<button className="p-1"><X /></button>`
+  // is measured; `<button className="p-1"><X /> {label}</button>` is not (#3931).
+  const rest = (inner.slice(0, at) + inner.slice(close + 1)).replace(/<\/[A-Za-z][\w.]*\s*>/g, '')
+  if (rest.trim() !== '' || /[{}]/.test(rest)) return null
+  const opening = inner.slice(at, close + 1)
+  const classes = stringLiterals(opening)
     .flatMap((s) => expandConsts(s, consts).split(/\s+/))
     .filter(Boolean)
   const { fine } = classTargetSize(classes)
-  if (!fine.h && !fine.w) return null
-  return { h: fine.h, w: fine.w }
+  if (fine.h || fine.w) return { h: fine.h, w: fine.w }
+  // An icon can carry its size as a prop instead of a class: `<GripVertical size={16} />` reads as
+  // no box at all, which is how a 24px grip stayed invisible to this rule (#3931).
+  const prop = /\bsize\s*=\s*\{\s*(\d+(?:\.\d+)?)\s*\}/.exec(opening)
+  if (prop) {
+    const px = Number(prop[1])
+    return { h: { px, token: `size={${prop[1]}}` }, w: { px, token: `size={${prop[1]}}` } }
+  }
+  return null
 }
 
 /** Does this class list reach 44px on a coarse pointer on both axes it fixes? */
@@ -305,14 +350,15 @@ function tagEnd(src: string, start: number): number {
 export function findSmallTouchTargets(source: string): TouchFinding[] {
   const findings: TouchFinding[] = []
   const consts = constStrings(source)
-  const open = new RegExp(`<(${CONTROL_TAGS.join('|')})(?=[\\s>/])`, 'g')
-  let m: RegExpExecArray | null
-  while ((m = open.exec(source))) {
-    const end = tagEnd(source, m.index + m[0].length)
-    if (end < 0) continue
-    const tag = source.slice(m.index, end + 1)
+
+  /** Measure one opening tag and record a finding when its box misses the floor. */
+  const inspect = (index: number, tagName: string, tag: string, end: number) => {
     // Elements that are not interactive on their own (no href, no onClick) are skipped for <a>.
-    if (m[1] === 'a' && !/\bhref\b/.test(tag)) continue
+    if (tagName === 'a' && !/\bhref\b/.test(tag)) return
+    if (tagName === 'input') {
+      const type = /\btype\s*=\s*["'`]([a-zA-Z]+)["'`]/.exec(tag)?.[1]?.toLowerCase()
+      if (type && BOXLESS_INPUT_TYPES.includes(type)) return
+    }
     const classes = stringLiterals(tag)
       .flatMap((s) => expandConsts(s, consts).split(/\s+/))
       .filter(Boolean)
@@ -321,7 +367,7 @@ export function findSmallTouchTargets(source: string): TouchFinding[] {
     // the coarse floor. Those classes are written inside the primitive, never at the call site, so
     // reading the call site alone reported controls that had been 44px all along - and a baseline
     // row for a control that can never be fixed is a lie in a ratchet.
-    if (m[1] === 'IconButton' && creditsPrimitive(tag, classes)) continue
+    if (tagName === 'IconButton' && creditsPrimitive(tag, classes)) return
     const { fine, coarse, min } = classTargetSize(classes)
     // A box that is not fixed on both axes is padding plus what it wraps: `p-2` around a single
     // `size-3.5` glyph is 30x30, not nothing.
@@ -331,7 +377,7 @@ export function findSmallTouchTargets(source: string): TouchFinding[] {
       const pad = classPadding(classes)
       const child = /\/\s*>$/.test(tag)
         ? null
-        : singleChildSize(innerOf(source, end + 1, m[1]), consts)
+        : singleChildSize(innerOf(source, end + 1, tagName), consts)
       if (child && (pad.x || pad.y)) {
         if (!h && child.h && pad.y)
           h = { px: child.h.px + pad.y.px, token: `${pad.y.token}+${child.h.token}` }
@@ -345,30 +391,55 @@ export function findSmallTouchTargets(source: string): TouchFinding[] {
     const dims: Array<Dim & { axis: 'h' | 'w' }> = []
     if (h) dims.push({ ...h, axis: 'h' })
     if (w) dims.push({ ...w, axis: 'w' })
-    if (dims.length === 0) continue
+    if (dims.length === 0) return
     // Inline links in running text are exempt under WCAG 2.5.8; only boxed controls count.
     const smallest = dims.reduce((a, b) => (b.px < a.px ? b : a))
-    const line = source.slice(0, m.index).split('\n').length
+    const line = source.slice(0, index).split('\n').length
     if (smallest.px < WCAG_MIN_TARGET_PX) {
       findings.push({
         line,
-        tag: m[1],
+        tag: tagName,
         kind: 'below-wcag-minimum',
         px: smallest.px,
         token: smallest.token,
       })
     } else if (
-      Math.max(smallest.px, coarse[smallest.axis]?.px ?? 0) < COARSE_TARGET_PX ||
+      // Every dimension the control has, not only the smallest: an icon button that grows to 44 tall
+      // on a coarse pointer and stays 26 wide is still a 26px target (#3931).
+      dims.some((d) => Math.max(d.px, coarse[d.axis]?.px ?? 0) < COARSE_TARGET_PX) ||
       !reachesCoarseTarget(classes)
     ) {
       findings.push({
         line,
-        tag: m[1],
+        tag: tagName,
         kind: 'below-coarse-target',
         px: smallest.px,
         token: smallest.token,
       })
     }
   }
+
+  const open = new RegExp(`<(${CONTROL_TAGS.join('|')})(?=[\\s>/])`, 'g')
+  let m: RegExpExecArray | null
+  while ((m = open.exec(source))) {
+    const end = tagEnd(source, m.index + m[0].length)
+    if (end < 0) continue
+    inspect(m.index, m[1], source.slice(m.index, end + 1), end)
+  }
+
+  // The role pass: an element whose tag is not a control tag but whose opening tag declares a
+  // control role gets the same measurement. A separate scan because the role lives inside the
+  // opening tag, where a tag-name pattern cannot see it (#3931).
+  const anyOpen = /<([A-Za-z][\w.]*)(?=[\s>/])/g
+  while ((m = anyOpen.exec(source))) {
+    if (CONTROL_TAGS.includes(m[1])) continue
+    const end = tagEnd(source, m.index + m[0].length)
+    if (end < 0) continue
+    const tag = source.slice(m.index, end + 1)
+    const role = /\brole\s*=\s*["'`]([a-zA-Z]+)["'`]/.exec(tag)?.[1]?.toLowerCase()
+    if (!role || !CONTROL_ROLES.includes(role)) continue
+    inspect(m.index, m[1], tag, end)
+  }
+
   return findings
 }

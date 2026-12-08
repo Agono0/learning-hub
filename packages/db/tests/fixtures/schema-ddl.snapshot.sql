@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 623 CREATE TABLE, 637 CREATE INDEX
+-- schema-ddl snapshot: 623 CREATE TABLE, 683 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -4699,6 +4699,12 @@ CREATE TABLE IF NOT EXISTS `reading_positions` (
   `percent` real NOT NULL DEFAULT 0,
   `device` text,
   `updated_at` text NOT NULL,
+  `document_id` integer,
+  `actor_id` text,
+  `page` integer,
+  `fraction` real DEFAULT 0,
+  `page_count` integer,
+  `mode` text DEFAULT 'scroll',
   FOREIGN KEY (`source_id`) REFERENCES `sources`(`id`) ON DELETE cascade
 );
 CREATE TABLE IF NOT EXISTS `reading_prefs` (
@@ -6698,8 +6704,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS `automation_run_drops_key_idx` ON `automation_
 CREATE UNIQUE INDEX IF NOT EXISTS `automation_runs_key_idx` ON `automation_runs` (`run_key`);
 CREATE INDEX IF NOT EXISTS `automation_runs_rule_idx` ON `automation_runs` (`rule_id`, `started_at`);
 CREATE INDEX IF NOT EXISTS `automation_runs_retry_idx` ON `automation_runs` (`status`, `next_attempt_at`);
-CREATE UNIQUE INDEX IF NOT EXISTS `bookmark_groups_natural_uq` ON `bookmark_groups` (`workspace_id`, `user_id`, `name`);
-CREATE UNIQUE INDEX IF NOT EXISTS `bookmarks_natural_uq` ON `bookmarks` (`workspace_id`, `user_id`, `kind`, `target`);
+CREATE UNIQUE INDEX IF NOT EXISTS `bookmark_groups_natural_uq` ON `bookmark_groups` (`workspace_id`, `user_id`, `name`) WHERE "deleted_at" IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS `bookmarks_natural_uq` ON `bookmarks` (`workspace_id`, `user_id`, `kind`, `target`) WHERE "deleted_at" IS NULL;
 CREATE INDEX IF NOT EXISTS `bookmarks_group_idx` ON `bookmarks` (`group_id`);
 CREATE INDEX IF NOT EXISTS `buddy_pairings_invitee_idx` ON `buddy_pairings` (`invitee`, `state`);
 CREATE INDEX IF NOT EXISTS `buddy_pairings_inviter_idx` ON `buddy_pairings` (`inviter`, `state`);
@@ -6723,6 +6729,7 @@ CREATE INDEX IF NOT EXISTS `capture_rule_log_capture_idx` ON `capture_rule_log` 
 CREATE UNIQUE INDEX IF NOT EXISTS `capture_rules_rule_key_uq` ON `capture_rules` (`rule_key`) WHERE "deleted_at" IS NULL;
 CREATE INDEX IF NOT EXISTS `capture_snapshot_purges_capture_idx` ON `capture_snapshot_purges` (`capture_id`);
 CREATE INDEX IF NOT EXISTS `capture_source_snapshots_expiry_idx` ON `capture_source_snapshots` (`snapshot_expires_at`);
+CREATE INDEX IF NOT EXISTS `capture_sources_url_key_idx` ON `capture_sources` (`url_key`);
 CREATE INDEX IF NOT EXISTS `card_attempt_images_card_id_idx` ON `card_attempt_images` (`card_id`);
 CREATE INDEX IF NOT EXISTS `card_content_versions_card_idx` ON `card_content_versions` (`card_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `card_embeddings_model_idx` ON `card_embeddings` (`model`);
@@ -6746,11 +6753,11 @@ CREATE INDEX IF NOT EXISTS `cognitive_telemetry_created_idx` ON `cognitive_telem
 CREATE UNIQUE INDEX IF NOT EXISTS `collab_ops_key_uq` ON `collab_ops` (`page_id`, `op_key`);
 CREATE INDEX IF NOT EXISTS `collab_ops_page_idx` ON `collab_ops` (`page_id`, `id`);
 CREATE INDEX IF NOT EXISTS `collab_sessions_page_idx` ON `collab_sessions` (`page_id`, `started_at`);
-CREATE UNIQUE INDEX IF NOT EXISTS `collection_items_natural_uq` ON `collection_items` (`collection_id`, `note_id`);
+CREATE UNIQUE INDEX IF NOT EXISTS `collection_items_natural_uq` ON `collection_items` (`collection_id`, `note_id`) WHERE "deleted_at" IS NULL;
 CREATE INDEX IF NOT EXISTS `collection_items_note_idx` ON `collection_items` (`note_id`);
-CREATE UNIQUE INDEX IF NOT EXISTS `collection_shares_natural_uq` ON `collection_shares` (`collection_id`, `principal_kind`, `principal_id`);
+CREATE UNIQUE INDEX IF NOT EXISTS `collection_shares_natural_uq` ON `collection_shares` (`collection_id`, `principal_kind`, `principal_id`) WHERE "deleted_at" IS NULL;
 CREATE INDEX IF NOT EXISTS `collection_shares_collection_idx` ON `collection_shares` (`collection_id`);
-CREATE UNIQUE INDEX IF NOT EXISTS `collections_natural_uq` ON `collections` (`workspace_id`, `owner_id`, `name_key`);
+CREATE UNIQUE INDEX IF NOT EXISTS `collections_natural_uq` ON `collections` (`workspace_id`, `owner_id`, `name_key`) WHERE "deleted_at" IS NULL;
 CREATE INDEX IF NOT EXISTS `comment_comments_thread_idx` ON `comment_comments` (`thread_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `comment_inbox_state_thread_idx` ON `comment_inbox_state` (`thread_id`);
 CREATE INDEX IF NOT EXISTS `comment_page_watches_page_idx` ON `comment_page_watches` (`page_id`);
@@ -6758,8 +6765,10 @@ CREATE INDEX IF NOT EXISTS `comment_reactions_comment_idx` ON `comment_reactions
 CREATE INDEX IF NOT EXISTS `comment_reports_comment_idx` ON `comment_reports` (`comment_id`);
 CREATE INDEX IF NOT EXISTS `comment_threads_page_idx` ON `comment_threads` (`page_id`, `resolved_at`);
 CREATE INDEX IF NOT EXISTS `comment_threads_block_idx` ON `comment_threads` (`block_id`);
+CREATE INDEX IF NOT EXISTS `community_copies_copier_idx` ON `community_copies` (`copier`, `created_at`);
 CREATE INDEX IF NOT EXISTS `community_copies_item_idx` ON `community_copies` (`item_id`, `copier`);
 CREATE INDEX IF NOT EXISTS `community_items_state_idx` ON `community_items` (`state`, `language`);
+CREATE INDEX IF NOT EXISTS `community_reports_reporter_idx` ON `community_reports` (`reporter`, `state`);
 CREATE INDEX IF NOT EXISTS `community_reports_item_idx` ON `community_reports` (`item_id`, `state`);
 CREATE INDEX IF NOT EXISTS `community_reviews_item_idx` ON `community_reviews` (`item_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `completion_audits_course_idx` ON `completion_audits` (`course_id`, `ran_at`);
@@ -6804,14 +6813,19 @@ CREATE UNIQUE INDEX IF NOT EXISTS `course_teaching_adaptations_user_idx` ON `cou
 CREATE INDEX IF NOT EXISTS `courses_track_idx` ON `courses` (`track_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `courses_slug_idx` ON `courses` (`slug`);
 CREATE INDEX IF NOT EXISTS `courses_owner_idx` ON `courses` (`owner_actor_id`);
+CREATE INDEX IF NOT EXISTS `database_export_audit_db_idx` ON `database_export_audit` (`database_id`, `created_at`);
+CREATE INDEX IF NOT EXISTS `database_import_runs_db_idx` ON `database_import_runs` (`database_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `database_templates_workspace_idx` ON `database_templates` (`workspace_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `db_properties_collection_idx` ON `db_properties` (`database_id`, `position`);
+CREATE INDEX IF NOT EXISTS `db_property_conversions_db_idx` ON `db_property_conversions` (`workspace_id`, `database_id`, `at`);
 CREATE INDEX IF NOT EXISTS `db_rows_collection_idx` ON `db_rows` (`database_id`, `position`);
 CREATE INDEX IF NOT EXISTS `db_views_collection_idx` ON `db_views` (`database_id`, `position`);
 CREATE INDEX IF NOT EXISTS `deck_change_log_deck_idx` ON `deck_change_log` (`deck_id`, `created_at`);
+CREATE UNIQUE INDEX IF NOT EXISTS `deck_presets_preset_key_idx` ON `deck_presets` (`preset_key`);
 CREATE INDEX IF NOT EXISTS `deck_settings_undos_deck_idx` ON `deck_settings_undos` (`deck_id`, `created_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `decks_workspace_name_idx` ON `decks` (`workspace_id`, `name`);
 CREATE INDEX IF NOT EXISTS `deletion_audit_ref_idx` ON `deletion_audit` (`account_ref`);
+CREATE INDEX IF NOT EXISTS `deletion_log_deleted_at_idx` ON `deletion_log` (`deleted_at`);
 CREATE INDEX IF NOT EXISTS `deletion_pauses_request_idx` ON `deletion_pauses` (`request_id`);
 CREATE INDEX IF NOT EXISTS `deletion_requests_account_idx` ON `deletion_requests` (`account_id`);
 CREATE INDEX IF NOT EXISTS `deletion_requests_state_idx` ON `deletion_requests` (`state`);
@@ -6854,6 +6868,8 @@ CREATE INDEX IF NOT EXISTS `exam_certificates_attempt_idx` ON `exam_certificates
 CREATE INDEX IF NOT EXISTS `exam_certificates_workspace_idx` ON `exam_certificates` (`workspace_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `exam_date_reminders_key_idx` ON `exam_date_reminders` (`exam_date_id`, `reminder_key`);
 CREATE INDEX IF NOT EXISTS `exam_date_reminders_state_due_idx` ON `exam_date_reminders` (`state`, `due_at`);
+CREATE INDEX IF NOT EXISTS `exam_dates_archived_idx` ON `exam_dates` (`archived_at`);
+CREATE INDEX IF NOT EXISTS `exam_dates_profile_idx` ON `exam_dates` (`profile_id`);
 CREATE INDEX IF NOT EXISTS `exam_dispute_decisions_dispute_idx` ON `exam_dispute_decisions` (`dispute_id`);
 CREATE INDEX IF NOT EXISTS `exam_disputes_attempt_idx` ON `exam_disputes` (`attempt_id`);
 CREATE INDEX IF NOT EXISTS `exam_disputes_workspace_state_idx` ON `exam_disputes` (`workspace_id`, `state`);
@@ -6911,6 +6927,7 @@ CREATE INDEX IF NOT EXISTS `form_fields_form_idx` ON `form_fields` (`form_id`, `
 CREATE UNIQUE INDEX IF NOT EXISTS `form_response_identities_key_idx` ON `form_response_identities` (`form_id`, `identity_key`);
 CREATE UNIQUE INDEX IF NOT EXISTS `form_submission_keys_unique_idx` ON `form_submission_keys` (`form_id`, `key_hash`);
 CREATE INDEX IF NOT EXISTS `form_submission_tokens_row_idx` ON `form_submission_tokens` (`row_id`);
+CREATE INDEX IF NOT EXISTS `form_submissions_partial_idx` ON `form_submissions` (`form_id`, `partial`);
 CREATE INDEX IF NOT EXISTS `form_submissions_form_idx` ON `form_submissions` (`form_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `form_submissions_database_idx` ON `form_submissions` (`database_id`);
 CREATE INDEX IF NOT EXISTS `form_uploads_form_idx` ON `form_uploads` (`form_id`);
@@ -6946,10 +6963,14 @@ CREATE UNIQUE INDEX IF NOT EXISTS `habit_entries_day_idx` ON `habit_entries` (`h
 CREATE UNIQUE INDEX IF NOT EXISTS `habit_logs_day_idx` ON `habit_logs` (`habit_id`, `date`);
 CREATE INDEX IF NOT EXISTS `highlight_trash_expires_idx` ON `highlight_trash` (`expires_at`);
 CREATE INDEX IF NOT EXISTS `highlights_source_idx` ON `highlights` (`source_id`);
+CREATE INDEX IF NOT EXISTS `history_purges_workspace_idx` ON `history_purges` (`workspace_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `hub_events_workspace_idx` ON `hub_events` (`workspace_id`, `created_at`, `id`);
+CREATE UNIQUE INDEX IF NOT EXISTS `idea_links_edge_uq` ON `idea_links` (`from_idea_id`, `to_idea_id`, `type`);
 CREATE INDEX IF NOT EXISTS `idea_links_from_idx` ON `idea_links` (`from_idea_id`);
 CREATE INDEX IF NOT EXISTS `idea_links_to_idx` ON `idea_links` (`to_idea_id`);
+CREATE INDEX IF NOT EXISTS `ideas_project_idx` ON `ideas` (`project_id`);
 CREATE INDEX IF NOT EXISTS `ideas_stage_idx` ON `ideas` (`stage`);
+CREATE INDEX IF NOT EXISTS `import_batches_user_idx` ON `import_batches` (`user_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `import_jobs_status_idx` ON `import_jobs` (`status`);
 CREATE UNIQUE INDEX IF NOT EXISTS `import_mappings_name_idx` ON `import_mappings` (`name`);
 CREATE INDEX IF NOT EXISTS `imported_objects_job_idx` ON `imported_objects` (`job_id`);
@@ -7041,8 +7062,11 @@ CREATE INDEX IF NOT EXISTS `notification_log_channel_idx` ON `notification_log` 
 CREATE UNIQUE INDEX IF NOT EXISTS `notification_routes_uq` ON `notification_routes` (`owner_id`, `content_kind`, `content_key`);
 CREATE INDEX IF NOT EXISTS `notification_routes_owner_idx` ON `notification_routes` (`owner_id`, `updated_at`);
 CREATE INDEX IF NOT EXISTS `notification_snoozes_due_idx` ON `notification_snoozes` (`redelivered_at`, `cancelled_at`, `until`);
+CREATE INDEX IF NOT EXISTS `idx_one_time_secrets_owner` ON `one_time_secrets` (`owner_id`);
 CREATE INDEX IF NOT EXISTS `online_inbox_received_idx` ON `online_inbox` (`received_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `online_themes_theme_id_idx` ON `online_themes` (`theme_id`);
+CREATE INDEX IF NOT EXISTS `operator_actions_at_idx` ON `operator_actions` (`at`);
+CREATE INDEX IF NOT EXISTS `operator_actions_target_idx` ON `operator_actions` (`target`, `at`);
 CREATE INDEX IF NOT EXISTS `over_limit_events_workspace_idx` ON `over_limit_events` (`workspace_id`, `at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `owner_identity_singleton_uq` ON `owner_identity` (`singleton`);
 CREATE INDEX IF NOT EXISTS `owner_pairing_failures_at_idx` ON `owner_pairing_failures` (`at`);
@@ -7051,6 +7075,7 @@ CREATE INDEX IF NOT EXISTS `page_approval_requests_page_idx` ON `page_approval_r
 CREATE INDEX IF NOT EXISTS `page_audit_log_page_idx` ON `page_audit_log` (`page_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `page_audit_log_workspace_idx` ON `page_audit_log` (`workspace_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `page_block_edits_page_idx` ON `page_block_edits` (`page_id`, `at`);
+CREATE INDEX IF NOT EXISTS `page_grant_changes_page_idx` ON `page_grant_changes` (`page_id`, `at`);
 CREATE INDEX IF NOT EXISTS `page_guests_workspace_idx` ON `page_guests` (`workspace_id`, `removed_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `page_learning_plan_items_unique_idx` ON `page_learning_plan_items` (`plan_id`, `concept_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `page_learning_plans_target_idx` ON `page_learning_plans` (`workspace_id`, `target_page_id`);
@@ -7071,9 +7096,13 @@ CREATE INDEX IF NOT EXISTS `page_snapshots_page_created_idx` ON `page_snapshots`
 CREATE INDEX IF NOT EXISTS `page_status_ws_idx` ON `page_status` (`workspace_id`, `status_key`);
 CREATE INDEX IF NOT EXISTS `page_suggestions_page_idx` ON `page_suggestions` (`page_id`, `state`);
 CREATE INDEX IF NOT EXISTS `page_template_versions_workspace_idx` ON `page_template_versions` (`workspace_id`, `created_at`);
+CREATE INDEX IF NOT EXISTS `page_templates_workspace_idx` ON `page_templates` (`workspace_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `page_text_layers_page_idx` ON `page_text_layers` (`page_id`);
 CREATE INDEX IF NOT EXISTS `page_text_layers_stale_idx` ON `page_text_layers` (`stale_at_ms`);
+CREATE INDEX IF NOT EXISTS `page_turn_ins_assignment_idx` ON `page_turn_ins` (`assignment_id`, `submitted_at`);
+CREATE INDEX IF NOT EXISTS `page_turn_ins_page_idx` ON `page_turn_ins` (`page_id`, `submitted_at`);
 CREATE INDEX IF NOT EXISTS `page_workspace_members_principal_idx` ON `page_workspace_members` (`principal_id`);
+CREATE INDEX IF NOT EXISTS `page_workspace_presence_active_idx` ON `page_workspace_presence` (`workspace_id`, `removed_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `paired_devices_device_uq` ON `paired_devices` (`device_id`);
 CREATE INDEX IF NOT EXISTS `palace_3d_scenes_palace_idx` ON `palace_3d_scenes` (`palace_id`);
 CREATE INDEX IF NOT EXISTS `palace_items_palace_idx` ON `palace_items` (`palace_id`);
@@ -7104,6 +7133,7 @@ CREATE INDEX IF NOT EXISTS `presence_beats_guild_idx` ON `presence_beats` (`guil
 CREATE UNIQUE INDEX IF NOT EXISTS `presence_sessions_tab_uq` ON `presence_sessions` (`page_id`, `user_id`, `device_id`, `tab_id`);
 CREATE INDEX IF NOT EXISTS `presence_sessions_page_seen_idx` ON `presence_sessions` (`page_id`, `last_seen_at`);
 CREATE INDEX IF NOT EXISTS `priming_sessions_local_date_idx` ON `priming_sessions` (`local_date`);
+CREATE INDEX IF NOT EXISTS `projects_idea_idx` ON `projects` (`idea_id`);
 CREATE INDEX IF NOT EXISTS `prototype_exemplar_sessions_created_idx` ON `prototype_exemplar_sessions` (`created_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `published_pages_token_hash_uq` ON `published_pages` (`token_hash`);
 CREATE INDEX IF NOT EXISTS `published_pages_workspace_idx` ON `published_pages` (`workspace_id`, `revoked_at`);
@@ -7124,6 +7154,8 @@ CREATE INDEX IF NOT EXISTS `reading_books_updated_idx` ON `reading_books` (`upda
 CREATE UNIQUE INDEX IF NOT EXISTS `reading_doc_positions_doc_actor_uq` ON `reading_doc_positions` (`document_id`, `actor_id`);
 CREATE INDEX IF NOT EXISTS `reading_doc_positions_actor_updated_idx` ON `reading_doc_positions` (`actor_id`, `updated_at`);
 CREATE INDEX IF NOT EXISTS `reading_positions_source_updated_idx` ON `reading_positions` (`updated_at`);
+CREATE UNIQUE INDEX IF NOT EXISTS `reading_positions_doc_actor_uq` ON `reading_positions` (`document_id`, `actor_id`);
+CREATE INDEX IF NOT EXISTS `reading_positions_actor_updated_idx` ON `reading_positions` (`actor_id`, `updated_at`);
 CREATE INDEX IF NOT EXISTS `reading_queue_reason_idx` ON `reading_queue` (`reason`);
 CREATE UNIQUE INDEX IF NOT EXISTS `reading_queue_workspace_url_key_idx` ON `reading_queue` (`workspace_id`, `url_key`);
 CREATE INDEX IF NOT EXISTS `recertification_runs_state_idx` ON `recertification_runs` (`state`, `started_at`);
@@ -7146,6 +7178,7 @@ CREATE INDEX IF NOT EXISTS `revlog_undos_card_idx` ON `revlog_undos` (`card_id`)
 CREATE INDEX IF NOT EXISTS `rif_audits_created_idx` ON `rif_audits` (`created_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `rif_dismissals_card_idx` ON `rif_dismissals` (`card_id`);
 CREATE INDEX IF NOT EXISTS `room_code_attempts_actor_idx` ON `room_code_attempts` (`actor`, `at`);
+CREATE INDEX IF NOT EXISTS `room_codes_guild_idx` ON `room_codes` (`guild_id`);
 CREATE INDEX IF NOT EXISTS `routine_steps_routine_idx` ON `routine_steps` (`routine_id`);
 CREATE INDEX IF NOT EXISTS `row_templates_database_idx` ON `row_templates` (`database_id`, `position`);
 CREATE UNIQUE INDEX IF NOT EXISTS `row_templates_default_idx` ON `row_templates` (`database_id`) WHERE is_default = 1;
@@ -7164,6 +7197,7 @@ CREATE INDEX IF NOT EXISTS `session_followups_session_idx` ON `session_followups
 CREATE INDEX IF NOT EXISTS `session_followups_learner_idx` ON `session_followups` (`learner`, `state`);
 CREATE INDEX IF NOT EXISTS `session_notes_session_idx` ON `session_notes` (`session_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `session_region_challenges_session_idx` ON `session_region_challenges` (`session_id`, `created_at`);
+CREATE INDEX IF NOT EXISTS `session_regions_seen_idx` ON `session_regions` (`seen_at`);
 CREATE INDEX IF NOT EXISTS `settings_sync_writes_at_idx` ON `settings_sync_writes` (`account_id`, `at`);
 CREATE INDEX IF NOT EXISTS `share_channel_invites_channel_idx` ON `share_channel_invites` (`channel_id`);
 CREATE INDEX IF NOT EXISTS `share_channel_sync_records_channel_at_idx` ON `share_channel_sync_records` (`channel_id`, `at`);
@@ -7174,6 +7208,7 @@ CREATE INDEX IF NOT EXISTS `shared_decks_guild_idx` ON `shared_decks` (`guild_id
 CREATE UNIQUE INDEX IF NOT EXISTS `simple_counter_logs_day_uniq` ON `simple_counter_logs` (`counter_id`, `day`);
 CREATE UNIQUE INDEX IF NOT EXISTS `site_assets_path_uq` ON `site_assets` (`site_id`, `path`);
 CREATE INDEX IF NOT EXISTS `site_nav_items_site_idx` ON `site_nav_items` (`site_id`, `language`, `position`);
+CREATE INDEX IF NOT EXISTS `site_pages_language_idx` ON `site_pages` (`site_id`, `language`);
 CREATE UNIQUE INDEX IF NOT EXISTS `sites_public_id_uq` ON `sites` (`public_id`);
 CREATE INDEX IF NOT EXISTS `sites_workspace_idx` ON `sites` (`workspace_id`, `deleted_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `skill_edges_pair_idx` ON `skill_edges` (`from_skill_id`, `to_skill_id`);
@@ -7201,6 +7236,7 @@ CREATE INDEX IF NOT EXISTS `study_session_edits_session_idx` ON `study_session_e
 CREATE INDEX IF NOT EXISTS `study_sessions_started_idx` ON `study_sessions` (`started_at`);
 CREATE INDEX IF NOT EXISTS `study_sessions_block_idx` ON `study_sessions` (`block_id`);
 CREATE INDEX IF NOT EXISTS `subject_report_reads_report_idx` ON `subject_report_reads` (`report_id`, `read_at`);
+CREATE INDEX IF NOT EXISTS `subject_reports_reporter_idx` ON `subject_reports` (`reporter`, `state`);
 CREATE INDEX IF NOT EXISTS `subject_reports_subject_idx` ON `subject_reports` (`subject_kind`, `subject_id`, `state`);
 CREATE INDEX IF NOT EXISTS `submission_reopens_assignment_idx` ON `submission_reopens` (`assignment_id`, `created_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `submissions_reference_idx` ON `submissions` (`reference`);
@@ -7209,14 +7245,29 @@ CREATE INDEX IF NOT EXISTS `sync_conflicts_unresolved_idx` ON `sync_conflicts` (
 CREATE UNIQUE INDEX IF NOT EXISTS `sync_devices_device_idx` ON `sync_devices` (`device_id`);
 CREATE INDEX IF NOT EXISTS `sync_events_at_idx` ON `sync_events` (`at`);
 CREATE INDEX IF NOT EXISTS `sync_events_subject_idx` ON `sync_events` (`subject_table`, `subject_id`);
+CREATE INDEX IF NOT EXISTS `sync_merge_conflicts_at_idx` ON `sync_merge_conflicts` (`at`);
+CREATE INDEX IF NOT EXISTS `sync_merge_reports_at_idx` ON `sync_merge_reports` (`at`);
 CREATE INDEX IF NOT EXISTS `sync_sessions_peer_ended_idx` ON `sync_sessions` (`peer_id`, `ended_at`);
 CREATE INDEX IF NOT EXISTS `sync_sessions_ended_idx` ON `sync_sessions` (`ended_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `sync_tombstones_key_idx` ON `sync_tombstones` (`table_name`, `record_key`);
-CREATE UNIQUE INDEX IF NOT EXISTS `tag_links_natural_uq` ON `tag_links` (`tag_id`, `target_kind`, `target_id`);
+CREATE UNIQUE INDEX IF NOT EXISTS `tag_links_natural_uq` ON `tag_links` (`tag_id`, `target_kind`, `target_id`) WHERE "deleted_at" IS NULL;
 CREATE INDEX IF NOT EXISTS `tag_links_target_idx` ON `tag_links` (`target_kind`, `target_id`);
-CREATE UNIQUE INDEX IF NOT EXISTS `tags_name_normalized_uq` ON `tags` (`name_normalized`);
+CREATE UNIQUE INDEX IF NOT EXISTS `tags_name_normalized_uq` ON `tags` (`name_normalized`) WHERE "deleted_at" IS NULL;
 CREATE INDEX IF NOT EXISTS `tags_parent_idx` ON `tags` (`parent_id`);
+CREATE INDEX IF NOT EXISTS `task_archive_tiers_tier_idx` ON `task_archive_tiers` (`tier`);
+CREATE INDEX IF NOT EXISTS `task_attachments_task_idx` ON `task_attachments` (`task_id`);
+CREATE INDEX IF NOT EXISTS `task_item_tags_tag_idx` ON `task_item_tags` (`tag_id`);
+CREATE INDEX IF NOT EXISTS `task_items_done_idx` ON `task_items` (`is_done`);
+CREATE INDEX IF NOT EXISTS `task_items_due_idx` ON `task_items` (`due`);
+CREATE INDEX IF NOT EXISTS `task_items_import_batch_idx` ON `task_items` (`import_batch_id`);
+CREATE INDEX IF NOT EXISTS `task_items_parent_idx` ON `task_items` (`parent_id`);
+CREATE INDEX IF NOT EXISTS `task_items_project_idx` ON `task_items` (`project_id`);
+CREATE INDEX IF NOT EXISTS `task_items_repeat_idx` ON `task_items` (`repeat_cfg_id`);
+CREATE INDEX IF NOT EXISTS `task_reminders_at_idx` ON `task_reminders` (`remind_at`);
+CREATE INDEX IF NOT EXISTS `task_reminders_task_idx` ON `task_reminders` (`task_id`);
 CREATE INDEX IF NOT EXISTS `task_templates_last_used_idx` ON `task_templates` (`last_used_at`);
+CREATE INDEX IF NOT EXISTS `task_time_logs_task_day_idx` ON `task_time_logs` (`task_id`, `day`);
+CREATE INDEX IF NOT EXISTS `task_views_kind_idx` ON `task_views` (`kind`);
 CREATE INDEX IF NOT EXISTS `tax_exemption_claims_workspace_idx` ON `tax_exemption_claims` (`workspace_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `template_drafts_updated_idx` ON `template_drafts` (`deleted_at`, `updated_at`);
 CREATE INDEX IF NOT EXISTS `template_install_snapshots_install_idx` ON `template_install_snapshots` (`install_id`, `created_at`);
@@ -7286,6 +7337,7 @@ CREATE INDEX IF NOT EXISTS `workspace_page_aliases_page_idx` ON `workspace_page_
 CREATE INDEX IF NOT EXISTS `workspace_page_aliases_normalized_idx` ON `workspace_page_aliases` (`workspace_id`, `normalized`);
 CREATE INDEX IF NOT EXISTS `workspace_page_links_target_idx` ON `workspace_page_links` (`target_page_id`);
 CREATE INDEX IF NOT EXISTS `workspace_page_links_source_idx` ON `workspace_page_links` (`source_page_id`);
+CREATE INDEX IF NOT EXISTS `workspace_pages_owner_idx` ON `workspace_pages` (`workspace_id`, `owner_principal_id`);
 CREATE INDEX IF NOT EXISTS `workspace_pages_tree_idx` ON `workspace_pages` (`workspace_id`, `parent_id`, `position`);
 CREATE UNIQUE INDEX IF NOT EXISTS `workspace_roles_ws_name_idx` ON `workspace_roles` (`workspace_id`, `name`);
 CREATE INDEX IF NOT EXISTS `workspace_slug_redirects_ws_idx` ON `workspace_slug_redirects` (`workspace_id`);
@@ -7296,3 +7348,94 @@ CREATE UNIQUE INDEX IF NOT EXISTS `workspace_vault_epochs_ws_epoch_uq` ON `works
 CREATE UNIQUE INDEX IF NOT EXISTS `workspaces_slug_idx` ON `workspaces` (`slug`);
 CREATE INDEX IF NOT EXISTS `xp_created_idx` ON `xp_events` (`created_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `xp_events_dedupe_idx` ON `xp_events` (`source`, `dedupe_key`) WHERE "xp_events"."dedupe_key" is not null;
+CREATE VIEW v_daily_reviews AS SELECT substr(reviewed_at, 1, 10) AS day, count(*) AS reviews, sum(CASE WHEN rating > 1 THEN 1 ELSE 0 END) AS correct, round(avg(time_ms)) AS avg_time_ms FROM revlog WHERE NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = revlog.id) GROUP BY substr(reviewed_at, 1, 10);
+CREATE VIEW v_true_retention AS SELECT count(*) AS total, sum(CASE WHEN rating > 1 THEN 1 ELSE 0 END) AS retained, round(100.0 * sum(CASE WHEN rating > 1 THEN 1 ELSE 0 END) / count(*), 1) AS retention_pct FROM revlog WHERE state >= 2 AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = revlog.id);
+CREATE VIEW v_xp_daily AS SELECT substr(created_at, 1, 10) AS day, sum(amount) AS xp FROM xp_events GROUP BY substr(created_at, 1, 10);
+CREATE TRIGGER fts_canvases_ad AFTER DELETE ON "canvases" BEGIN DELETE FROM fts_canvases WHERE ref = old.id; END;
+CREATE TRIGGER fts_canvases_ai AFTER INSERT ON "canvases" BEGIN INSERT INTO fts_canvases(ref, text) VALUES (new.id, coalesce(new.title, '') || ' ' || coalesce(new.items, '')); END;
+CREATE TRIGGER fts_canvases_au AFTER UPDATE ON "canvases" BEGIN DELETE FROM fts_canvases WHERE ref = old.id; INSERT INTO fts_canvases(ref, text) VALUES (new.id, coalesce(new.title, '') || ' ' || coalesce(new.items, '')); END;
+CREATE TRIGGER fts_captures_ad AFTER DELETE ON "quick_captures" BEGIN DELETE FROM fts_captures WHERE ref = old.id; END;
+CREATE TRIGGER fts_captures_ai AFTER INSERT ON "quick_captures" BEGIN INSERT INTO fts_captures(ref, text) VALUES (new.id, coalesce(new.text, '') || ' ' || coalesce(new.source_title, '') || ' ' || coalesce(new.tags, '')); END;
+CREATE TRIGGER fts_captures_au AFTER UPDATE ON "quick_captures" BEGIN DELETE FROM fts_captures WHERE ref = old.id; INSERT INTO fts_captures(ref, text) VALUES (new.id, coalesce(new.text, '') || ' ' || coalesce(new.source_title, '') || ' ' || coalesce(new.tags, '')); END;
+CREATE TRIGGER fts_cards_ad AFTER DELETE ON "cards" BEGIN DELETE FROM fts_cards WHERE ref = old.id; END;
+CREATE TRIGGER fts_cards_ai AFTER INSERT ON "cards" BEGIN INSERT INTO fts_cards(ref, text) VALUES (new.id, coalesce(new.tags, '') || ' ' || coalesce(json_extract(new.content, '$.basic.front'), '') || ' ' || coalesce(json_extract(new.content, '$.basic.back'), '') || ' ' || coalesce(json_extract(new.content, '$.cloze.text'), '') || ' ' || coalesce(json_extract(new.content, '$.mcq.question'), '') || ' ' || coalesce(json_extract(new.content, '$.typein.question'), '') || ' ' || coalesce(json_extract(new.content, '$.grammar.sentence'), '')); END;
+CREATE TRIGGER fts_cards_au AFTER UPDATE ON "cards" BEGIN DELETE FROM fts_cards WHERE ref = old.id; INSERT INTO fts_cards(ref, text) VALUES (new.id, coalesce(new.tags, '') || ' ' || coalesce(json_extract(new.content, '$.basic.front'), '') || ' ' || coalesce(json_extract(new.content, '$.basic.back'), '') || ' ' || coalesce(json_extract(new.content, '$.cloze.text'), '') || ' ' || coalesce(json_extract(new.content, '$.mcq.question'), '') || ' ' || coalesce(json_extract(new.content, '$.typein.question'), '') || ' ' || coalesce(json_extract(new.content, '$.grammar.sentence'), '')); END;
+CREATE TRIGGER fts_chats_ad AFTER DELETE ON "chat_sessions" BEGIN DELETE FROM fts_chats WHERE ref = old.id; END;
+CREATE TRIGGER fts_chats_ai AFTER INSERT ON "chat_sessions" BEGIN INSERT INTO fts_chats(ref, text) VALUES (new.id, coalesce(new.title, '') || ' ' || coalesce(new.messages, '')); END;
+CREATE TRIGGER fts_chats_au AFTER UPDATE ON "chat_sessions" BEGIN DELETE FROM fts_chats WHERE ref = old.id; INSERT INTO fts_chats(ref, text) VALUES (new.id, coalesce(new.title, '') || ' ' || coalesce(new.messages, '')); END;
+CREATE TRIGGER fts_course_discussion_answer_ad AFTER DELETE ON course_answers BEGIN DELETE FROM fts_course_discussion WHERE ref = old.question_id; INSERT INTO fts_course_discussion(ref, course, text) SELECT q.id, q.course_id, q.body || ' ' || coalesce(( SELECT group_concat(a.body) FROM course_answers a WHERE a.question_id = q.id AND a.removed_at IS NULL ), '') FROM course_questions q WHERE q.id = old.question_id AND q.removed_at IS NULL; END;
+CREATE TRIGGER fts_course_discussion_answer_ai AFTER INSERT ON course_answers BEGIN DELETE FROM fts_course_discussion WHERE ref = new.question_id; INSERT INTO fts_course_discussion(ref, course, text) SELECT q.id, q.course_id, q.body || ' ' || coalesce(( SELECT group_concat(a.body) FROM course_answers a WHERE a.question_id = q.id AND a.removed_at IS NULL ), '') FROM course_questions q WHERE q.id = new.question_id AND q.removed_at IS NULL; END;
+CREATE TRIGGER fts_course_discussion_answer_au AFTER UPDATE ON course_answers BEGIN DELETE FROM fts_course_discussion WHERE ref = old.question_id; INSERT INTO fts_course_discussion(ref, course, text) SELECT q.id, q.course_id, q.body || ' ' || coalesce(( SELECT group_concat(a.body) FROM course_answers a WHERE a.question_id = q.id AND a.removed_at IS NULL ), '') FROM course_questions q WHERE q.id = old.question_id AND q.removed_at IS NULL; DELETE FROM fts_course_discussion WHERE ref = new.question_id; INSERT INTO fts_course_discussion(ref, course, text) SELECT q.id, q.course_id, q.body || ' ' || coalesce(( SELECT group_concat(a.body) FROM course_answers a WHERE a.question_id = q.id AND a.removed_at IS NULL ), '') FROM course_questions q WHERE q.id = new.question_id AND q.removed_at IS NULL; END;
+CREATE TRIGGER fts_course_discussion_question_ad AFTER DELETE ON course_questions BEGIN DELETE FROM fts_course_discussion WHERE ref = old.id; END;
+CREATE TRIGGER fts_course_discussion_question_ai AFTER INSERT ON course_questions BEGIN DELETE FROM fts_course_discussion WHERE ref = new.id; INSERT INTO fts_course_discussion(ref, course, text) SELECT q.id, q.course_id, q.body || ' ' || coalesce(( SELECT group_concat(a.body) FROM course_answers a WHERE a.question_id = q.id AND a.removed_at IS NULL ), '') FROM course_questions q WHERE q.id = new.id AND q.removed_at IS NULL; END;
+CREATE TRIGGER fts_course_discussion_question_au AFTER UPDATE ON course_questions BEGIN DELETE FROM fts_course_discussion WHERE ref = old.id; INSERT INTO fts_course_discussion(ref, course, text) SELECT q.id, q.course_id, q.body || ' ' || coalesce(( SELECT group_concat(a.body) FROM course_answers a WHERE a.question_id = q.id AND a.removed_at IS NULL ), '') FROM course_questions q WHERE q.id = new.id AND q.removed_at IS NULL; END;
+CREATE TRIGGER fts_goals_ad AFTER DELETE ON "goals" BEGIN DELETE FROM fts_goals WHERE ref = old.id; END;
+CREATE TRIGGER fts_goals_ai AFTER INSERT ON "goals" BEGIN INSERT INTO fts_goals(ref, text) VALUES (new.id, coalesce(new.wish, '') || ' ' || coalesce(new.outcome, '') || ' ' || coalesce(new.obstacle, '') || ' ' || coalesce(new.if_then_plan, '')); END;
+CREATE TRIGGER fts_goals_au AFTER UPDATE ON "goals" BEGIN DELETE FROM fts_goals WHERE ref = old.id; INSERT INTO fts_goals(ref, text) VALUES (new.id, coalesce(new.wish, '') || ' ' || coalesce(new.outcome, '') || ' ' || coalesce(new.obstacle, '') || ' ' || coalesce(new.if_then_plan, '')); END;
+CREATE TRIGGER fts_habits_ad AFTER DELETE ON "habits" BEGIN DELETE FROM fts_habits WHERE ref = old.id; END;
+CREATE TRIGGER fts_habits_ai AFTER INSERT ON "habits" BEGIN INSERT INTO fts_habits(ref, text) VALUES (new.id, coalesce(new.name, '') || ' ' || coalesce(new.cue, '') || ' ' || coalesce(new.craving, '') || ' ' || coalesce(new.response, '') || ' ' || coalesce(new.reward, '')); END;
+CREATE TRIGGER fts_habits_au AFTER UPDATE ON "habits" BEGIN DELETE FROM fts_habits WHERE ref = old.id; INSERT INTO fts_habits(ref, text) VALUES (new.id, coalesce(new.name, '') || ' ' || coalesce(new.cue, '') || ' ' || coalesce(new.craving, '') || ' ' || coalesce(new.response, '') || ' ' || coalesce(new.reward, '')); END;
+CREATE TRIGGER fts_highlights_ad AFTER DELETE ON "highlights" BEGIN DELETE FROM fts_highlights WHERE ref = old.id; END;
+CREATE TRIGGER fts_highlights_ai AFTER INSERT ON "highlights" BEGIN INSERT INTO fts_highlights(ref, text) VALUES (new.id, coalesce(new.text, '') || ' ' || coalesce(new.note, '')); END;
+CREATE TRIGGER fts_highlights_au AFTER UPDATE ON "highlights" BEGIN DELETE FROM fts_highlights WHERE ref = old.id; INSERT INTO fts_highlights(ref, text) VALUES (new.id, coalesce(new.text, '') || ' ' || coalesce(new.note, '')); END;
+CREATE TRIGGER fts_ideas_ad AFTER DELETE ON "ideas" BEGIN DELETE FROM fts_ideas WHERE ref = old.id; END;
+CREATE TRIGGER fts_ideas_ai AFTER INSERT ON "ideas" BEGIN INSERT INTO fts_ideas(ref, text) VALUES (new.id, new.title || ' ' || coalesce(new.content, '')); END;
+CREATE TRIGGER fts_ideas_au AFTER UPDATE ON "ideas" BEGIN DELETE FROM fts_ideas WHERE ref = old.id; INSERT INTO fts_ideas(ref, text) VALUES (new.id, new.title || ' ' || coalesce(new.content, '')); END;
+CREATE TRIGGER fts_journal_ad AFTER DELETE ON "journal_entries" BEGIN DELETE FROM fts_journal WHERE ref = old.id; END;
+CREATE TRIGGER fts_journal_ai AFTER INSERT ON "journal_entries" BEGIN INSERT INTO fts_journal(ref, text) VALUES (new.id, coalesce(new.date, '') || ' ' || coalesce(new.small_wins, '') || ' ' || coalesce(new.gratitude, '') || ' ' || coalesce(new.worry_dump, '') || ' ' || coalesce(new.ai_insight, '')); END;
+CREATE TRIGGER fts_journal_au AFTER UPDATE ON "journal_entries" BEGIN DELETE FROM fts_journal WHERE ref = old.id; INSERT INTO fts_journal(ref, text) VALUES (new.id, coalesce(new.date, '') || ' ' || coalesce(new.small_wins, '') || ' ' || coalesce(new.gratitude, '') || ' ' || coalesce(new.worry_dump, '') || ' ' || coalesce(new.ai_insight, '')); END;
+CREATE TRIGGER fts_lessons_ad AFTER DELETE ON "lessons" BEGIN DELETE FROM fts_lessons WHERE ref = old.id; END;
+CREATE TRIGGER fts_lessons_ai AFTER INSERT ON "lessons" BEGIN INSERT INTO fts_lessons(ref, text) VALUES (new.id, new.title || ' ' || coalesce(json_extract(new.content, '$.body'), '')); END;
+CREATE TRIGGER fts_lessons_au AFTER UPDATE ON "lessons" BEGIN DELETE FROM fts_lessons WHERE ref = old.id; INSERT INTO fts_lessons(ref, text) VALUES (new.id, new.title || ' ' || coalesce(json_extract(new.content, '$.body'), '')); END;
+CREATE TRIGGER fts_mindmaps_ad AFTER DELETE ON "mindmaps" BEGIN DELETE FROM fts_mindmaps WHERE ref = old.id; END;
+CREATE TRIGGER fts_mindmaps_ai AFTER INSERT ON "mindmaps" BEGIN INSERT INTO fts_mindmaps(ref, text) VALUES (new.id, coalesce(new.title, '') || ' ' || coalesce(new.nodes_json, '')); END;
+CREATE TRIGGER fts_mindmaps_au AFTER UPDATE ON "mindmaps" BEGIN DELETE FROM fts_mindmaps WHERE ref = old.id; INSERT INTO fts_mindmaps(ref, text) VALUES (new.id, coalesce(new.title, '') || ' ' || coalesce(new.nodes_json, '')); END;
+CREATE TRIGGER fts_notes_ad AFTER DELETE ON "notes" BEGIN DELETE FROM fts_notes WHERE ref = old.id; END;
+CREATE TRIGGER fts_notes_ai AFTER INSERT ON "notes" BEGIN INSERT INTO fts_notes(ref, text) VALUES (new.id, new.title || ' ' || coalesce(new.content, '')); END;
+CREATE TRIGGER fts_notes_au AFTER UPDATE ON "notes" BEGIN DELETE FROM fts_notes WHERE ref = old.id; INSERT INTO fts_notes(ref, text) VALUES (new.id, new.title || ' ' || coalesce(new.content, '')); END;
+CREATE TRIGGER fts_palaces_ad AFTER DELETE ON "palaces" BEGIN DELETE FROM fts_palaces WHERE ref = old.id; END;
+CREATE TRIGGER fts_palaces_ai AFTER INSERT ON "palaces" BEGIN INSERT INTO fts_palaces(ref, text) VALUES (new.id, coalesce(new.name, '') || ' ' || coalesce(new.description, '')); END;
+CREATE TRIGGER fts_palaces_au AFTER UPDATE ON "palaces" BEGIN DELETE FROM fts_palaces WHERE ref = old.id; INSERT INTO fts_palaces(ref, text) VALUES (new.id, coalesce(new.name, '') || ' ' || coalesce(new.description, '')); END;
+CREATE TRIGGER fts_projects_ad AFTER DELETE ON "projects" BEGIN DELETE FROM fts_projects WHERE ref = old.id; END;
+CREATE TRIGGER fts_projects_ai AFTER INSERT ON "projects" BEGIN INSERT INTO fts_projects(ref, text) VALUES (new.id, coalesce(new.title, '') || ' ' || coalesce(new.description, '')); END;
+CREATE TRIGGER fts_projects_au AFTER UPDATE ON "projects" BEGIN DELETE FROM fts_projects WHERE ref = old.id; INSERT INTO fts_projects(ref, text) VALUES (new.id, coalesce(new.title, '') || ' ' || coalesce(new.description, '')); END;
+CREATE TRIGGER fts_quotes_ad AFTER DELETE ON "quotes" BEGIN DELETE FROM fts_quotes WHERE ref = old.id; END;
+CREATE TRIGGER fts_quotes_ai AFTER INSERT ON "quotes" BEGIN INSERT INTO fts_quotes(ref, text) VALUES (new.id, coalesce(new.text, '') || ' ' || coalesce(new.author, '') || ' ' || coalesce(new.context, '') || ' ' || coalesce(new.tags, '')); END;
+CREATE TRIGGER fts_quotes_au AFTER UPDATE ON "quotes" BEGIN DELETE FROM fts_quotes WHERE ref = old.id; INSERT INTO fts_quotes(ref, text) VALUES (new.id, coalesce(new.text, '') || ' ' || coalesce(new.author, '') || ' ' || coalesce(new.context, '') || ' ' || coalesce(new.tags, '')); END;
+CREATE TRIGGER fts_sources_ad AFTER DELETE ON "sources" BEGIN DELETE FROM fts_sources WHERE ref = old.id; END;
+CREATE TRIGGER fts_sources_ai AFTER INSERT ON "sources" BEGIN INSERT INTO fts_sources(ref, text) VALUES (new.id, coalesce(new.title, '') || ' ' || coalesce(new.content, '')); END;
+CREATE TRIGGER fts_sources_au AFTER UPDATE ON "sources" BEGIN DELETE FROM fts_sources WHERE ref = old.id; INSERT INTO fts_sources(ref, text) VALUES (new.id, coalesce(new.title, '') || ' ' || coalesce(new.content, '')); END;
+CREATE TRIGGER fts_sq3r_ad AFTER DELETE ON "sq3r_sessions" BEGIN DELETE FROM fts_sq3r WHERE ref = old.id; END;
+CREATE TRIGGER fts_sq3r_ai AFTER INSERT ON "sq3r_sessions" BEGIN INSERT INTO fts_sq3r(ref, text) VALUES (new.id, coalesce(new.survey_headings, '') || ' ' || coalesce(new.questions, '') || ' ' || coalesce(new.recite_notes, '')); END;
+CREATE TRIGGER fts_sq3r_au AFTER UPDATE ON "sq3r_sessions" BEGIN DELETE FROM fts_sq3r WHERE ref = old.id; INSERT INTO fts_sq3r(ref, text) VALUES (new.id, coalesce(new.survey_headings, '') || ' ' || coalesce(new.questions, '') || ' ' || coalesce(new.recite_notes, '')); END;
+CREATE TRIGGER fts_task_items_ad AFTER DELETE ON "task_items" BEGIN DELETE FROM fts_task_items WHERE ref = old.id; END;
+CREATE TRIGGER fts_task_items_ai AFTER INSERT ON "task_items" BEGIN INSERT INTO fts_task_items(ref, text) VALUES (new.id, new.title || ' ' || coalesce(new.notes, '')); END;
+CREATE TRIGGER fts_task_items_au AFTER UPDATE ON "task_items" BEGIN DELETE FROM fts_task_items WHERE ref = old.id; INSERT INTO fts_task_items(ref, text) VALUES (new.id, new.title || ' ' || coalesce(new.notes, '')); END;
+CREATE TRIGGER "workspace_audit_log_no_update" BEFORE UPDATE ON "workspace_audit_log" BEGIN SELECT RAISE(ABORT, 'workspace_audit_log is append-only'); END;
+CREATE TRIGGER "workspace_audit_log_no_young_delete" BEFORE DELETE ON "workspace_audit_log" WHEN OLD."at" > strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-30 days') BEGIN SELECT RAISE(ABORT, 'workspace_audit_log events younger than the minimum retention cannot be deleted'); END;
+CREATE TRIGGER "workspace_blocks_vault_epoch_ins" AFTER INSERT ON "workspace_blocks" FOR EACH ROW WHEN NEW."vault_epoch" = 1 BEGIN UPDATE "workspace_blocks" SET "vault_epoch" = COALESCE((SELECT MAX(e."epoch") FROM "workspace_vault_epochs" e WHERE e."workspace_id" = (SELECT p."workspace_id" FROM "workspace_pages" p WHERE p."id" = NEW."page_id")), 1) WHERE "page_id" = NEW."page_id" AND "id" = NEW."id"; END;
+CREATE TRIGGER "workspace_blocks_vault_epoch_upd" AFTER UPDATE OF "props", "text" ON "workspace_blocks" FOR EACH ROW WHEN NEW."vault_epoch" = OLD."vault_epoch" BEGIN UPDATE "workspace_blocks" SET "vault_epoch" = COALESCE((SELECT MAX(e."epoch") FROM "workspace_vault_epochs" e WHERE e."workspace_id" = (SELECT p."workspace_id" FROM "workspace_pages" p WHERE p."id" = NEW."page_id")), 1) WHERE "page_id" = NEW."page_id" AND "id" = NEW."id"; END;
+CREATE TRIGGER "workspace_canvases_vault_epoch_ins" AFTER INSERT ON "workspace_canvases" FOR EACH ROW WHEN NEW."vault_epoch" = 1 BEGIN UPDATE "workspace_canvases" SET "vault_epoch" = COALESCE((SELECT MAX(e."epoch") FROM "workspace_vault_epochs" e WHERE e."workspace_id" = NEW."workspace_id"), 1) WHERE "id" = NEW."id"; END;
+CREATE TRIGGER "workspace_canvases_vault_epoch_upd" AFTER UPDATE OF "doc" ON "workspace_canvases" FOR EACH ROW WHEN NEW."vault_epoch" = OLD."vault_epoch" BEGIN UPDATE "workspace_canvases" SET "vault_epoch" = COALESCE((SELECT MAX(e."epoch") FROM "workspace_vault_epochs" e WHERE e."workspace_id" = NEW."workspace_id"), 1) WHERE "id" = NEW."id"; END;
+CREATE TRIGGER "workspace_files_vault_epoch_ins" AFTER INSERT ON "workspace_files" FOR EACH ROW WHEN NEW."vault_epoch" = 1 BEGIN UPDATE "workspace_files" SET "vault_epoch" = COALESCE((SELECT MAX(e."epoch") FROM "workspace_vault_epochs" e WHERE e."workspace_id" = NEW."workspace_id"), 1) WHERE "id" = NEW."id"; END;
+CREATE TRIGGER "workspace_page_bodies_vault_epoch_ins" AFTER INSERT ON "workspace_page_bodies" FOR EACH ROW WHEN NEW."vault_epoch" = 1 BEGIN UPDATE "workspace_page_bodies" SET "vault_epoch" = COALESCE((SELECT MAX(e."epoch") FROM "workspace_vault_epochs" e WHERE e."workspace_id" = (SELECT p."workspace_id" FROM "workspace_pages" p WHERE p."id" = NEW."page_id")), 1) WHERE "page_id" = NEW."page_id"; END;
+CREATE TRIGGER "workspace_page_bodies_vault_epoch_upd" AFTER UPDATE OF "blocks", "legacy_content" ON "workspace_page_bodies" FOR EACH ROW WHEN NEW."vault_epoch" = OLD."vault_epoch" BEGIN UPDATE "workspace_page_bodies" SET "vault_epoch" = COALESCE((SELECT MAX(e."epoch") FROM "workspace_vault_epochs" e WHERE e."workspace_id" = (SELECT p."workspace_id" FROM "workspace_pages" p WHERE p."id" = NEW."page_id")), 1) WHERE "page_id" = NEW."page_id"; END;
+CREATE VIRTUAL TABLE fts_canvases USING fts5(ref UNINDEXED, text);
+CREATE VIRTUAL TABLE fts_captures USING fts5(ref UNINDEXED, text);
+CREATE VIRTUAL TABLE fts_cards USING fts5(ref UNINDEXED, text);
+CREATE VIRTUAL TABLE fts_chats USING fts5(ref UNINDEXED, text);
+CREATE VIRTUAL TABLE fts_course_discussion USING fts5(ref UNINDEXED, course UNINDEXED, text);
+CREATE VIRTUAL TABLE fts_goals USING fts5(ref UNINDEXED, text);
+CREATE VIRTUAL TABLE fts_habits USING fts5(ref UNINDEXED, text);
+CREATE VIRTUAL TABLE fts_highlights USING fts5(ref UNINDEXED, text);
+CREATE VIRTUAL TABLE fts_ideas USING fts5(ref UNINDEXED, text);
+CREATE VIRTUAL TABLE fts_journal USING fts5(ref UNINDEXED, text);
+CREATE VIRTUAL TABLE fts_lessons USING fts5(ref UNINDEXED, text);
+CREATE VIRTUAL TABLE fts_mindmaps USING fts5(ref UNINDEXED, text);
+CREATE VIRTUAL TABLE fts_notes USING fts5(ref UNINDEXED, text);
+CREATE VIRTUAL TABLE fts_palaces USING fts5(ref UNINDEXED, text);
+CREATE VIRTUAL TABLE fts_projects USING fts5(ref UNINDEXED, text);
+CREATE VIRTUAL TABLE fts_quotes USING fts5(ref UNINDEXED, text);
+CREATE VIRTUAL TABLE fts_sources USING fts5(ref UNINDEXED, text);
+CREATE VIRTUAL TABLE fts_sq3r USING fts5(ref UNINDEXED, text);
+CREATE VIRTUAL TABLE fts_task_items USING fts5(ref UNINDEXED, text);

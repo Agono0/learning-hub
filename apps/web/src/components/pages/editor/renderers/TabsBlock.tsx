@@ -22,7 +22,11 @@ import {
   setTabBody,
   tabIds,
 } from '@learning-hub/core/blocks/tabs'
-import { replaceSegmentText, splitSegments } from '@learning-hub/core/blocks/live-preview'
+import {
+  replaceSegmentText,
+  splitSegments,
+  tabsViewKey,
+} from '@learning-hub/core/blocks/live-preview'
 import { Markdown } from '@/ui/Markdown'
 import { SegmentView } from '../SegmentView'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -31,6 +35,29 @@ import { Scroller } from '@/ui/Scroller'
 import type { BlockRenderProps } from '../contract'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../pages-lane-catalogs'
+
+export const TABS_VIEW_STORAGE_KEY = 'lh.editor.tabs-view'
+
+function readTabOverrides(): Record<string, number> {
+  try {
+    const raw = window.localStorage.getItem(TABS_VIEW_STORAGE_KEY)
+    const parsed: unknown = raw ? JSON.parse(raw) : {}
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, number>) : {}
+  } catch {
+    return {}
+  }
+}
+
+function writeTabOverride(key: string, index: number): void {
+  try {
+    window.localStorage.setItem(
+      TABS_VIEW_STORAGE_KEY,
+      JSON.stringify({ ...readTabOverrides(), [key]: index }),
+    )
+  } catch {
+    // Storage can be full or blocked; the tab still switches for this render.
+  }
+}
 
 export function TabsBlock({
   dir,
@@ -53,6 +80,34 @@ export function TabsBlock({
   const root = useRef<HTMLDivElement | null>(null)
   const tabs = meta.kind === 'tabs' ? meta.tabs : []
   const active = activeIndex(tabs.length, requested)
+  const viewKey = tabsViewKey(tabs.map((tab) => tab.label))
+
+  // BLK-270: the active tab is view state, so it survives a remount the way a toggle's open state
+  // does. A stored index that no longer fits the block - a tab was removed - falls back to the
+  // first tab rather than pointing at nothing.
+  useEffect(() => {
+    if (viewKey === '') return
+    const stored = readTabOverrides()[viewKey]
+    if (
+      typeof stored === 'number' &&
+      Number.isInteger(stored) &&
+      stored >= 0 &&
+      stored < tabs.length
+    ) {
+      setRequested(stored)
+    }
+  }, [viewKey, tabs.length])
+
+  // Only a reader's own switch is written: the restore above must not echo itself back, or a block
+  // that opens on tab 1 would overwrite the remembered tab 3 before it is shown.
+  const restored = useRef(false)
+  useEffect(() => {
+    if (!restored.current) {
+      restored.current = true
+      return
+    }
+    if (viewKey !== '') writeTabOverride(viewKey, active)
+  }, [active, viewKey])
 
   // BLK-270 rule 5: the browser's own find must reach a tab that is not showing. A panel hidden
   // with `hidden="until-found"` is skipped on screen and still searched, and the browser fires

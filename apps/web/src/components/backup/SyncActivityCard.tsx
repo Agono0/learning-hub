@@ -20,9 +20,12 @@ export function SyncActivityCard() {
   const sep = t('s4.el.sync.report.sep')
   const describeReport = (r: MergeReportView): string => {
     if (!r.ok) {
-      return t('s4.el.sync.report.refused', {
-        error: r.error ?? t('s4.el.sync.report.mergeFailed'),
-      })
+      // The stored message is a diagnostic (a SQLite text, a validation sentence), never the
+      // sentence: the code chooses the words, and the message sits behind the row's disclosure.
+      // Rows written before the code column existed have none, so they say the plain truth.
+      if (r.errorCode === 'payload') return t('s4.el.sync.report.refusedPayload')
+      if (r.errorCode === 'storage') return t('s4.el.sync.report.refusedStorage')
+      return t('s4.el.sync.report.refused', { error: t('s4.el.sync.report.mergeFailed') })
     }
     const parts: string[] = []
     if (r.inserted > 0) parts.push(t('s4.el.sync.report.added', { n: r.inserted }))
@@ -105,6 +108,14 @@ export function SyncActivityCard() {
               >
                 {formatMoment(r.at, currentAppLocale())}
               </time>
+              {!r.ok && r.error && (
+                <details className="text-secondary basis-full text-xs">
+                  <summary className="cursor-pointer">{t('s4.el.sync.report.technical')}</summary>
+                  <code dir="ltr" className="mt-1 block break-words">
+                    {r.error}
+                  </code>
+                </details>
+              )}
             </li>
           ))}
         </ul>

@@ -58,7 +58,9 @@ describe('a member session on a curriculum route', () => {
 
   // A refusal either way, and the code records the order it is answered in: this member is not on the
   // course roster, so the roster answers before the capability does. Identity first, then
-  // authorization - a caller should be told what it is before it is told what it lacks.
+  // authorization - a caller should be told what it is before it is told what it lacks. The gradebook
+  // is where that order is visible, because its access is the teaching roster (`classroomStaff`) and
+  // not a capability: `viewer` holds `content.read`, which is not the question it asks.
   it('refuses a member the route will not serve, answering the roster before the capability', async () => {
     const res = await GRADEBOOK.GET(member.request('/api/curriculum/gradebook?courseId=1'))
     expect(res.status).toBe(403)

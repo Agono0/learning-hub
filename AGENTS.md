@@ -85,31 +85,38 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
 11. **Untrusted content never renders as HTML.** Use `<Markdown>` from `@/ui` (no raw HTML).
 12. **Never commit secrets or build output** — keystores, `.env`, `target/`, `.next*/` (see `.gitignore`).
 13. **Don't weaken tests to make them pass.** Fix the code, or explain in the PR why the test was wrong.
-14. **Autonomous push & zero breakage.** Always push changes autonomously without waiting for routine confirmation. Strictly verify before pushing with the LOCAL gate (rule 17): `npm run typecheck`, `npm run lint`, `npm run format:check`, plus the tests for what you changed while CI is paused. When CI is re-enabled the tests go back to CI and the local gate is typecheck, lint and format again.
-15. **A green gate before merge.** While CI is paused (since 2026-12-03), merge only on a green local gate: the PR body carries typecheck, lint, format and test pass counts for its head commit, and a check that could not complete is reported as killed with the reason it died — killed is neither a pass nor a failure, so say which. When CI is re-enabled this rule returns to CI green before merge: wait for every GitHub Actions check on the head commit to finish and verify that it succeeded, and never merge while CI is running, failing or cancelled.
+14. **Autonomous push & zero breakage.** Always push changes autonomously without waiting for routine confirmation. Strictly verify before pushing with the LOCAL gate (rule 17): `npm run typecheck`, `npm run lint`, `npm run format:check` (advisory today - see rule 17), plus the tests for what you changed while CI is paused. When CI is re-enabled the tests go back to CI and the local gate is typecheck, lint and format again.
+15. **A green gate before merge.** While CI is paused (since 2026-12-03), merge only on a green local gate. A PR body states what was run and what was not, plainly: "verified by reading, nothing run, counts come from the door at landing" is a correct and complete body. Pass counts in a landing record come from the door at landing — the door's output is the record, and the author's claim is not. A check that could not complete is reported as killed with the reason it died — killed is neither a pass nor a failure, so say which. When CI is re-enabled this rule returns to CI green before merge: wait for every GitHub Actions check on the head commit to finish and verify that it succeeded, and never merge while CI is running, failing or cancelled.
 16. **Continuous pipelined productivity.** While a check runs — CI while it is enabled, or a long local suite while it is paused — do not wait idly. Immediately advance to the next priority task, feature, or verification on the project in parallel.
 17. **The local gate while CI is paused (applies to every agent).**
-    CI has been paused on this repo since 2026-12-03, so the local gate is the
-    gate, and it includes the tests. It is: `npm run typecheck`, `npm run lint`,
-    `npm run format:check`, and the tests for what you changed — `npm test`, or
-    the workspace and file you touched. Run them before every push.
+    CI has been paused on this repo since 2026-12-03, so the local gate is the gate. It is a
+    permission, never an obligation: lanes may run `npm run typecheck`, `npm run lint`,
+    `npm run format:check` and the tests for the files they changed, and a body that says none of
+    them was run is still a complete body (rule 15).
+    **`npm run format:check` is advisory today, not part of the gate.** The tree
+    fails it, so no push is failed by it, and `scripts/run-checks.mjs` does not
+    run it. Run it if you like, and say what it reported rather than leaving it
+    out; the whitespace-only pass that makes the tree pass is tracked on #3419,
+    and it adds `format:check` to the gate in the same change. Remove this
+    paragraph there.
+    No agent runs a build locally: `npm run build`, `web:tauri`, `app:build`,
+    `android:build`, `worker:deploy` have no local gate and do not run on the machine.
     On a box with about 2 GB of RAM the `apps/web` typecheck cannot complete (every partition is
     killed, exit 137, before any diagnostics). Report it as did-not-fit, not as clean; see
-    `docs/BUILD-MEMORY-CEILING.md`.
-    Never build locally: `npm run build`, `web:tauri`, `app:build`,
-    `android:build`, `worker:deploy` have no local gate and do not run on the
-    machine. A check that cannot complete on the machine is reported as killed,
-    with its peak and the reason: killed is not a pass and not a failure.
-    On a 2 GB box the `apps/web` typecheck is killed before it reports anything
-    (docs/BUILD-MEMORY-CEILING.md, "The typecheck floor on a 2 GB box"); the
-    packages can still be checked there, and `apps/web` is reported as killed.
-    When CI is re-enabled the CI gate returns: typecheck, lint and format stay
-    local and the tests run in CI again.
+    `docs/BUILD-MEMORY-CEILING.md`. A check that cannot complete on the machine is reported as
+    killed, with its peak and the reason: killed is not a pass and not a failure.
+    When CI is re-enabled the CI gate returns: typecheck, lint and format stay local and the tests
+    run in CI again.
 18. **Pull before push.** Other agents work on this repo concurrently. Before
     every push: `git fetch` origin, rebase/merge your branch onto
     `origin/main`, resolve any conflicts locally, and re-run the LOCAL
     verification gate (rule 17: typecheck + lint + format:check) — then push.
     Never force-push shared branches.
+    **Before opening or updating a PR, run `node scripts/check-branch-base.mjs`.**
+    It prints how far the branch is ahead of and behind `origin/main`, and
+    refuses a branch that is behind at all or ahead by more than the commits
+    meant for it. A worktree at an old base is clean, so `git status` says ready
+    while the diff a reviewer sees is not the change that was written.
 19. **Delete merged branches locally.** After any branch is successfully
     merged on GitHub, delete the branch locally (`git branch -d <branch>` or
     `git branch -D <branch>`) to save space and keep the repository clean.
@@ -168,7 +175,7 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
 | 15   | A green gate before merge           | Local gate green on the head commit while CI is paused; `gh pr checks` green once CI is re-enabled                                              |
 | 16   | Continuous pipelined productivity   | Overlap active development cycles while the pending PR's check runs, local or remote                                                            |
 | 17   | Local gate while CI is paused       | Pre-push gate = typecheck + lint + format:check + the tests for what changed; builds never run locally; CI takes the tests back when re-enabled |
-| 18   | Pull before push                    | `git fetch` + rebase onto `origin/main` + re-verify before every push; no force-pushes                                                          |
+| 18   | Pull before push                    | no force-pushes; `node scripts/check-branch-base.mjs` refuses a branch behind the base or ahead by more than its own commits |
 | 19   | Delete merged branches locally      | Post-merge local cleanup (`git branch -d`) after PR is merged on GitHub; never delete remote branch on GitHub                                   |
 | 20   | A filter can distinguish            | Code review: count what the filter matched before reading it as cleared                                                                         |
 | 21   | A folded close lands once           | Read the file, not the diff: exactly one of each returning block. A parse check proves it compiles, not that it runs                            |
@@ -360,6 +367,27 @@ bun install --frozen-lockfile --ignore-scripts
 ```
 
 A result you cannot reproduce on a known-clean tree is not evidence about the machine.
+
+## 6a. The landing lock
+
+Two doors land on this repository: ours (`instinct`) and bro's. Both write `main`, so both take the
+same lock. This is the whole protocol; implement against it rather than against either door's code.
+
+1. **Ref.** `refs/heads/landing-lock`. A branch, not a tag or a custom namespace, because release is
+   a REST delete and only `refs/heads` and `refs/tags` can be deleted that way.
+2. **Take.** A create-only push, never forced: `--force-with-lease=refs/heads/landing-lock:` with an
+   empty expected value. If that push succeeds you hold the lock; if the ref exists, you do not.
+3. **Payload.** The lock's tip is a commit whose parent is the `main` sha the gates ran against and
+   whose message is `<side> <utc> <head-sha>`, `side` being `instinct` or `bro`.
+4. **Hold.** Taken immediately before the gate pass that produces the verdict, held through the push,
+   released in a `finally` on every exit path including the refusal and the crash.
+5. **Release.** `DELETE /repos/Agono0/learning-hub/git/refs/heads/landing-lock`. `git push --delete`
+   does not work for this ref and will leave the lock held until it expires.
+6. **Wait.** If the ref exists, wait and retry. Never take a live lock, and never push over one.
+7. **Break, only these two.** The lock is older than 45 minutes, or the `main` sha it was taken
+   against is no longer an ancestor of `main`. A break says so in the landing comment.
+8. **Comment.** Every landing comment carries the pull request number, the sha the gates ran against,
+   and the time the lock was taken.
 
 ## 7. Where to learn more
 

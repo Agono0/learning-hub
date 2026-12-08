@@ -3,6 +3,7 @@ import { CheckCircle2, Layers } from 'lucide-react'
 import { Badge } from './Feedback'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface LeitnerBoxData {
   /** Box level (typically 1 to 5) */
@@ -73,6 +74,7 @@ export function LeitnerProgression({
   onSelectBox,
   className,
 }: LeitnerProgressionProps): ReactNode {
+  const t = useAppTranslator()
   const totalCards = boxes.reduce((acc, b) => acc + b.count, 0)
   const totalDue = boxes.reduce((acc, b) => acc + (b.dueCount ?? 0), 0)
   const masteredCount = boxes.find((b) => b.level === 5)?.count ?? 0
@@ -114,7 +116,7 @@ export function LeitnerProgression({
 
       {/* Compact strip (below sm): the same five boxes as one row of chips, each with its count and a
           due marker, so the card list stays near the top. Same selection as the full tiles. */}
-      <div className="grid grid-cols-5 gap-1.5 sm:hidden" role="group" aria-label="Leitner boxes">
+      <div className="grid grid-cols-5 gap-1.5 sm:hidden" role="group" aria-label={t('l7.leitner.boxes.aria')}>
         {boxes.map((box) => {
           const isSelected = selectedLevel === box.level
           const accent = TIER_ACCENTS[box.level] ?? TIER_ACCENTS[1]

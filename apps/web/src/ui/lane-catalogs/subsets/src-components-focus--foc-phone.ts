@@ -10,11 +10,11 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "foc-phone": {
-    "focPhone.block.afterStart": "Then this page becomes the clock and tab switches are counted. Leaving early asks you why before it lets you go.",
+    "focPhone.block.afterStart": "Tab switches are counted, and leaving early asks you why before it lets you go.",
+    "focPhone.block.endsAt": "Ends {time}",
     "focPhone.block.lengths": "How long",
     "focPhone.block.minutes": "{n} min",
     "focPhone.block.start": "Start {minutes} minutes",
-    "focPhone.block.subtitle": "One block at a time: write what you are working on, pick a length, and this page becomes the clock.",
     "focPhone.block.task": "What you are working on (optional)",
     "focPhone.block.taskPlaceholder": "e.g. Chapter 4 problem set",
     "focPhone.block.title": "Focus",

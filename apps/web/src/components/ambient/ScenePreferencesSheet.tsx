@@ -46,6 +46,7 @@ import {
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatPercent } from '@learning-hub/core/i18n/index'
 import './ambient-lane-catalogs'
 
 const PREFS_KEY = 'ambient.sensory.v1'
@@ -65,6 +66,11 @@ function loadPrefs(): SensoryPrefs {
 export function ScenePreferencesSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
+  // The sign belongs to the formatter, not the template (#6951): formatPercent picks it from the
+  // reader's numerals setting and keeps it in one isolated run with the digits.
+  const numerals = useStoredSetting<string>('language.numerals')
+  const percent = (fraction: number) =>
+    formatPercent(fraction, locale, { fractionDigits: 0 }, numerals)
   const [prefs, setPrefs] = useState<SensoryPrefs>(DEFAULT_SENSORY_PREFS)
   const [interval, setInterval] = useState<AnnounceInterval>('off')
   const [hintSeen, setHintSeen] = useState(true)
@@ -148,7 +154,7 @@ export function ScenePreferencesSheet({ open, onClose }: { open: boolean; onClos
             />
             <span className="text-xs text-tertiary">
               {t('ambient.prefs.volumeStart', {
-                percent: Math.round(startVolume(prefs, true) * 100),
+                percent: percent(startVolume(prefs, true)),
               })}
             </span>
           </label>
@@ -193,7 +199,7 @@ export function ScenePreferencesSheet({ open, onClose }: { open: boolean; onClos
           </label>
           <p className="text-xs text-tertiary">
             {t('ambient.prefs.landmarks', { list: plan.landmarks.join(', ') })} ·{' '}
-            {t('ambient.prefs.volumeAnnounce', { percent: volume.percent })}
+            {t('ambient.prefs.volumeAnnounce', { percent: percent(volume.percent / 100) })}
           </p>
           <p className="text-xs text-tertiary">
             {t('ambient.prefs.controls', {

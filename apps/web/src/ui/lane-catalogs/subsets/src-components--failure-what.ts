@@ -16,6 +16,7 @@ registerLaneCatalogs({
     "failure.what.courseStaff": "the course staff",
     "failure.what.digestStatus": "the digest status",
     "failure.what.exemplarSets": "your example sets",
+    "failure.what.forecast": "your forecast",
     "failure.what.history": "your history",
     "failure.what.historySearch": "the history search",
     "failure.what.knowledgeSpaces": "the knowledge spaces",

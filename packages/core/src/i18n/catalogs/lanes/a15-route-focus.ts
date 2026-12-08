@@ -5,7 +5,7 @@
  */
 export const en: Record<string, string> = {
   'shell.skipNav': 'Skip to navigation',
-  'focusRoute.deviceOwner.title': 'Device Owner provisioning — Max Focus Tier 1 (Android)',
+  'focusRoute.deviceOwner.title': 'Device owner setup for a locked session (Android)',
   'focusRoute.deviceOwner.body':
     'One-time setup from a computer with ADB, on a device that has no Google account yet. This enables Lock Task Mode; enabling device admin alone grants nothing.',
   'focusRoute.deviceOwner.copy': 'Copy command',
@@ -20,10 +20,10 @@ export const en: Record<string, string> = {
   'focusRoute.distraction.placeholder': 'Add a domain or app name…',
   'focusRoute.distraction.addLabel': 'Add a distraction app or domain',
   'focusRoute.distraction.add': 'Add',
-  'focusRoute.distraction.empty': 'Nothing logged yet.',
+  'focusRoute.distraction.empty': 'Apps you add land here.',
   'focus.history.title': 'Session history',
   'focus.history.failed': "Couldn't load session history",
-  'focus.history.empty': 'No sessions yet',
+  'focus.history.empty': 'Finished blocks land here',
   'focus.history.emptyBody':
-    'Start your first protected block above - completed blocks and honest leak counts land here.',
+    'Start one above. It shows up here with how long it ran and how many times you left the page.',
 }

@@ -10,6 +10,19 @@ export const ar: Record<string, string> = {
   'suggestions.panel.adds': 'يضيف',
   'suggestions.panel.removes': 'يحذف',
   'suggestions.panel.stale': 'قديم، يحتاج إعادة تأسيس',
+  'reviewreq.panel.title': 'طلبات المراجعة',
+  'reviewreq.panel.empty': 'مفيش طلبات مراجعة على الصفحة دي.',
+  'reviewreq.panel.loading': 'لحظة، بنحمّل طلبات المراجعة',
+  'reviewreq.panel.failed': 'مقدرناش نحمّل طلبات المراجعة.',
+  'reviewreq.panel.assignee': 'مين هيراجع الصفحة دي؟',
+  'reviewreq.panel.send': 'اطلب مراجعة',
+  'reviewreq.panel.send-failed': 'الطلب ما اتعملش.',
+  'reviewreq.panel.self': 'مينفعش تطلب من نفسك مراجعة. اكتب حد تاني.',
+  'reviewreq.panel.need-assignee': 'اكتب مين هيراجع الصفحة دي.',
+  'reviewreq.state.requested': 'مستني الرد',
+  'reviewreq.state.accepted': 'اتقبل',
+  'reviewreq.state.done': 'خلص',
+  'reviewreq.state.declined': 'اترفض',
   'threads.panel.title': 'تعليقات على النص',
   'approvals.not-reviewer': 'لا يمكن الموافقة إلا من مراجع محدَّد لهذه الصفحة',
   'approvals.self': 'موافقتك على عملك لا تُحتسب في هذه الصفحة',
@@ -106,7 +119,8 @@ export const ar: Record<string, string> = {
   'graph.path.type': 'نوع الرابط: {type}',
   'graph.path.same-page': 'الطرفان الصفحة نفسها.',
   'graph.path.not-connected': '{from} و{to} غير متصلتين.',
-  'graph.path.too-far': '{from} و{to} تفصلهما أكثر من {limit, plural, zero {صفر خطوة} one {خطوة واحدة} two {خطوتين} few {# خطوات} many {# خطوة} other {# خطوة}}.',
+  'graph.path.too-far':
+    '{from} و{to} تفصلهما أكثر من {limit, plural, zero {صفر خطوة} one {خطوة واحدة} two {خطوتين} few {# خطوات} many {# خطوة} other {# خطوة}}.',
   'graph.path.nearest-common': 'أقرب صفحة تشير إليها كلتاهما هي {title}.',
   'graph.path.failed': 'تعذر إيجاد المسار.',
   'graph.path.empty': 'اختر صفحتين لترى كيف تتصلان.',
@@ -152,7 +166,8 @@ export const ar: Record<string, string> = {
   'synthesis.failed': 'تعذر قراءة الاقتراحات.',
   'synthesis.failed-write': 'تعذر تغيير ذلك الزوج.',
   'graph.insights.title': 'رؤى الرسم',
-  'graph.insights.min-pages': 'تبدأ بطاقات الرؤى عند {min, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}.',
+  'graph.insights.min-pages':
+    'تبدأ بطاقات الرؤى عند {min, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}.',
   'graph.insights.quiet': 'الوضع الهادئ',
   'graph.insights.quiet-on': 'البطاقات متوقفة في الوضع الهادئ.',
   'graph.insights.empty': 'لا توجد بطاقات رؤى لهذا الرسم الآن.',
@@ -386,7 +401,8 @@ export const ar: Record<string, string> = {
   'links.type.all': 'كل الأنواع',
   'links.type.untyped': 'افتراضي',
   'links.type.change': 'نوع الرابط',
-  'links.type.related-count': '{count} مرتبطة',
+  'links.type.related-count':
+    '{count, plural, zero {لا روابط مرتبطة} one {رابط واحد مرتبط} two {رابطان مرتبطان} few {# روابط مرتبطة} many {# رابطًا مرتبطًا} other {# رابط مرتبط}}',
   'links.type.failed': 'تعذر تحميل أنواع الروابط.',
   'links.type.save-failed': 'لم يُحفظ نوع الرابط.',
   'links.context.label': 'سبب الربط',
@@ -416,7 +432,8 @@ export const ar: Record<string, string> = {
   'index.build.stalled': 'توقف البناء عند {pageId}',
   'index.build.estimate': 'نحو {seconds} ثانية لـ {pages} صفحة و{rows} صفًا',
   'diagnostics.rebuild': 'أعد بناء الفهرس',
-  'diagnostics.rebuild-progress': '{done} من {total} صفحة',
+  'diagnostics.rebuild-progress':
+    '{done} من {total, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}',
   'diagnostics.rebuild-done':
     'بُنيت {done} صفحة: {changed} متغيرة، {skipped} متجاوزة، {failed} فاشلة، {rows} صفًا.',
   'diagnostics.rebuild-failed': 'لم يكتمل إعادة البناء.',
@@ -669,4 +686,6 @@ export const ar: Record<string, string> = {
   'split.weights': 'يجب أن تكون الأنصبة صفرًا أو أكثر، وأن يزيد مجموعها على صفر.',
   assignment_closed: 'أُغلق هذا الواجب ولم يعد يقبل التسليم.',
   submission_too_large: 'هذه الصفحة أكبر من أن تُسلَّم. قسّمها إلى صفحات أصغر وحاول مرة أخرى.',
+  'l2.share.dialog.aria': 'شارك هذه الصفحة',
 }
+

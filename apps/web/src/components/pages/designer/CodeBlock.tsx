@@ -85,7 +85,7 @@ export function CodeBlock({
           </button>
         )}
         {copyFailed && (
-          <span role="status" className="text-11 text-rose-700 dark:text-rose-400">
+          <span role="status" className="text-11 text-danger-text">
             {t('common.copy.failed')}
           </span>
         )}

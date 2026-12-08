@@ -1,6 +1,6 @@
 export const ar: Record<string, string> = {
   'shell.skipNav': 'تخطَّ إلى التنقل',
-  'focusRoute.deviceOwner.title': 'تعيين مالك الجهاز — وضع التركيز الأقصى، المستوى الأول (أندرويد)',
+  'focusRoute.deviceOwner.title': 'إعداد مالك الجهاز لجلسة مقفلة (أندرويد)',
   'focusRoute.deviceOwner.body':
     'إعداد لمرة واحدة من حاسوب عبر ADB، على جهاز لا يحتوي على حساب Google بعد. يفعّل هذا وضع قفل المهام؛ وتفعيل مسؤول الجهاز وحده لا يمنح شيئًا.',
   'focusRoute.deviceOwner.copy': 'نسخ الأمر',
@@ -14,10 +14,10 @@ export const ar: Record<string, string> = {
   'focusRoute.distraction.placeholder': 'أضف نطاقًا أو اسم تطبيق…',
   'focusRoute.distraction.addLabel': 'أضف تطبيق تشتيت أو نطاقًا',
   'focusRoute.distraction.add': 'إضافة',
-  'focusRoute.distraction.empty': 'لم يُسجَّل شيء بعد.',
+  'focusRoute.distraction.empty': 'التطبيقات التي تضيفها تظهر هنا.',
   'focus.history.title': 'سجل الجلسات',
   'focus.history.failed': 'تعذّر تحميل سجل الجلسات',
-  'focus.history.empty': 'لا جلسات بعد',
+  'focus.history.empty': 'الفترات المكتملة تظهر هنا',
   'focus.history.emptyBody':
-    'ابدأ أول فترة محمية بالأعلى - تظهر هنا الفترات المكتملة وعدد الانقطاعات كما هو.',
+    'ابدأ واحدة بالأعلى، فتظهر هنا بطولها وعدد المرات التي غادرت فيها الصفحة.',
 }

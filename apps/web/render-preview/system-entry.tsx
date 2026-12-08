@@ -34,7 +34,7 @@ import P23 from '../app/notifications/page'
 import P24 from '../app/pages/canvas/page'
 import P25 from '../app/pages/designer/page'
 import P26 from '../app/pages/print/page'
-import P27 from '../app/private-vault/page'
+import P27 from '../app/secrets/page'
 import P28 from '../app/shared/page'
 import P29 from '../app/shared/detail/page'
 import P30 from '../app/shared/join/page'
@@ -76,7 +76,7 @@ const PAGES: Record<string, React.ComponentType<any>> = {
   '/pages/canvas': P24,
   '/pages/designer': P25,
   '/pages/print': P26,
-  '/private-vault': P27,
+  '/secrets': P27,
   '/shared': P28,
   '/shared/detail': P29,
   '/shared/join': P30,

@@ -75,4 +75,6 @@ export const en: Record<string, string> = {
   'settings.inAppNotices.breakReminder.label': 'Break reminder',
   'settings.inAppNotices.breakReminder.hint':
     'One line when a break is up. The break itself is not affected.',
+  'l11b.calendar.feedType.aria': 'Feed type',
 }
+

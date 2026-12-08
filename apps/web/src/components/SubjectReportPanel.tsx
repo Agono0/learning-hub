@@ -77,6 +77,12 @@ export function SubjectReportPanel({
   const load = useCallback(async () => {
     try {
       const res = await apiGet<{ reports: SubjectReportView[] }>(`/api/social/reports`)
+      // An answer without its list is a failed read, not an empty one: `reports.length` below would
+      // throw and take the whole page down with it.
+      if (!Array.isArray(res?.reports)) {
+        setState('error')
+        return
+      }
       setReports(res.reports)
       setState('ok')
     } catch {

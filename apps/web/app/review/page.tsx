@@ -3001,8 +3001,10 @@ function OcclusionView({ card, revealed }: { card: CardRow; revealed: boolean })
               }}
             >
               {(revealed || !isMasked) && rect.label && (
-                <span className="absolute inset-0 grid place-items-center text-xs font-semibold text-white drop-shadow">
-                  {rect.label}
+                <span className="absolute inset-0 grid place-items-center">
+                  <span className="rounded bg-neutral-900/80 px-1 text-xs font-semibold text-white drop-shadow">
+                    {rect.label}
+                  </span>
                 </span>
               )}
             </div>

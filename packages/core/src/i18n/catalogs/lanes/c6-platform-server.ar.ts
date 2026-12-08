@@ -68,4 +68,63 @@ export const ar: Record<string, string> = {
   'c6.server.policy':
     'السياسة المُدارة: {keys, plural, zero {لا مفاتيح} one {مفتاح واحد} two {مفتاحان} few {# مفاتيح} many {# مفتاحًا} other {# مفتاح}}، قناة التحديث {channel}، التثبيت مسموح {install}',
   'c6.server.db': 'قاعدة البيانات: {path}',
+  'c6.direction.title': 'واجهة من اليمين إلى اليسار',
+  'c6.direction.subtitle':
+    'اللي بتعمله طبقة المنصة بالاتجاه والأرقام وتغيير اللغة، والقاعدة اللي ورا كل جواب. مفيش حاجة هنا بتتخزّن ولا بتتبعت ولا بتتغيّر.',
+  'c6.direction.copy': 'انسخ الملخّص',
+  'c6.direction.copied': 'اتنسخ الملخّص.',
+  'c6.direction.copyFailed': 'الحافظة مش متاحة هنا؛ حدّد الأسطر اللي فوق وانسخها بنفسك.',
+  'c6.direction.field.context': 'الأرقام في',
+  'c6.direction.field.numerals': 'أرقام الواجهة',
+  'c6.direction.field.number': 'رقم زي ما اتكتب',
+  'c6.direction.summary.title': 'إزاي بتتعالج الواجهة من اليمين إلى اليسار',
+  'c6.direction.context.user-content': 'نص كتبه الشخص',
+  'c6.direction.context.ui-counter': 'عدّاد في الواجهة',
+  'c6.direction.context.code-or-id': 'رمز أو معرّف أو سلسلة اقتران',
+  'c6.direction.digits.label': 'الأرقام في {context}',
+  'c6.direction.digits.user-content': 'زي ما اتكتبت: الأرقام اللي كتبها الشخص هي الأرقام المخزّنة.',
+  'c6.direction.digits.ui-counter': 'أرقام لغة الواجهة نفسها.',
+  'c6.direction.digits.code-or-id':
+    'أرقام لاتينية دايمًا: الرمز أو المعرّف أو سلسلة الاقتران شكلها ما بيتغيّرش أبدًا.',
+  'c6.direction.digits.value': '{sentence} ({digits})',
+  'c6.direction.mirroring.label': 'ما ينعكس',
+  'c6.direction.mirroring.value':
+    'الإطار {chrome}؛ ومحتوى الوسائط {media}. والتدقيق بيتم مع كل إصدار بلغة {locale} كمرجع.',
+  'c6.direction.mirrors': 'ينعكس',
+  'c6.direction.staysPut': 'يبقى كما هو',
+  'c6.direction.mediaMirrors': 'بينعكس كمان',
+  'c6.direction.mediaKeeps': 'يحتفظ باتجاهه',
+  'c6.direction.missing.label': 'نص مفقود',
+  'c6.direction.missing.value':
+    'بيرجع لـ{fallback}؛ والمفتاح الخام {rawKey}، والترجمة الناقصة {partial}.',
+  'c6.direction.rawKeyShips': 'قد يظهر',
+  'c6.direction.rawKeyNever': 'عمره ما بيظهر',
+  'c6.direction.partialBlocks': 'تمنع الإصدار',
+  'c6.direction.partialDoesNotBlock': 'ما بتمنعوش',
+  'c6.direction.localeChange.label': 'تغيير اللغة',
+  'c6.direction.localeChange.value':
+    'بيتطبّق فورًا: إعادة التشغيل {restart}، وحالة التنقّل {navigation}.',
+  'c6.direction.restartRequired': 'مطلوبة',
+  'c6.direction.restartNotRequired': 'مش مطلوبة',
+  'c6.direction.navigationLost': 'بتضيع',
+  'c6.direction.navigationKept': 'تبقى',
+  'c6.direction.dates.label': 'التواريخ والأسبوع',
+  'c6.direction.dates.value':
+    'التواريخ بتتخزّن بصيغة {format}، والتقويم للعرض بس؛ والأسبوع بيبدأ حسب {weekStart}، وكمان في المنتقيات.',
+  'c6.direction.normalization.label': 'تطبيع البحث العربي',
+  'c6.direction.normalization.value': 'بيغطّي {covers}، وقت الفهرسة والاستعلام بس؛ وهو {stored}.',
+  'c6.direction.normalization.alters': 'يغيّر المحتوى المخزّن',
+  'c6.direction.normalization.never': 'عمره ما بيغيّر المحتوى المخزّن',
+  'c6.direction.numberParse.label': 'تحليل "{input}"',
+  'c6.direction.numberParse.value':
+    'بيتحلّل لـ{value}، وبيتخزّن بصيغة معيارية مش بالصيغة اللي اتكتب بيها.',
+  'c6.direction.numberParse.none': 'مش رقم: بيتحلّل لولا حاجة بدل ما يخمّن.',
+  'c6.platform.capabilities.text.aria': 'النص المراد فحصه',
+  'c6.platform.links.link.aria': 'الرابط المراد فحصه',
+  'c6.platform.capabilities.typedTime.aria': 'الوقت المكتوب',
+  'c6.platform.capabilities.markup.aria': 'الترميز المراد لصقه',
 }
+
+
+
+

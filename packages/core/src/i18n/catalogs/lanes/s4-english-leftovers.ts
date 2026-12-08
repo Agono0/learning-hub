@@ -304,7 +304,7 @@ export const en: Record<string, string> = {
   's4.el.backup.download.preparing': 'preparing…',
   's4.el.backup.download': 'Download backup',
   's4.el.backup.vault.note':
-    'Your private vault is not in this file. Its own encrypted copy comes down from the vault page.',
+    'Your secrets are not in this file. Their own encrypted copy comes down from the Secrets page.',
   's4.el.backup.sync.title': 'Free Cloud Sync',
   's4.el.backup.sync.lastSynced': 'Last synced {when}',
   's4.el.backup.sync.notSynced': 'Not synced yet — choose a free provider below',
@@ -411,6 +411,10 @@ export const en: Record<string, string> = {
   's4.el.backup.restore.choose': 'choose backup .json',
   's4.el.backup.restore.processing': 'processing…',
   's4.el.backup.restore.failed': 'restore failed',
+  's4.el.backup.restore.passphraseNeeded':
+    'This backup is encrypted. Enter its passphrase to restore it.',
+  's4.el.backup.restore.wrongPassphrase':
+    'That passphrase did not unlock this backup. Check it, or restore a backup you did not encrypt.',
   's4.el.backup.restore.mergeDone':
     'smart merge complete — +{inserted} inserted, {updated} updated{rescheduledSuffix}',
   's4.el.backup.restore.mergeDone.rescheduled': ', {count} cards rescheduled',
@@ -437,6 +441,11 @@ export const en: Record<string, string> = {
   's4.el.sync.source.cloud-pull': 'Cloud pull',
   's4.el.sync.source.cloud-sync': 'Cloud sync',
   's4.el.sync.report.mergeFailed': 'merge failed',
+  's4.el.sync.report.refusedPayload':
+    'This backup is not one this app can read. Nothing was changed.',
+  's4.el.sync.report.refusedStorage':
+    'The device could not write the merged data. Nothing was changed.',
+  's4.el.sync.report.technical': 'Technical detail',
   's4.el.sync.report.refused': 'Refused: ⁨{error}⁩. Nothing was changed.',
   's4.el.sync.report.sep': ', ',
   's4.el.sync.report.added': '{n} added',

@@ -258,6 +258,15 @@ test('an aggregate that records a total of its own is a finding, because the row
   // The failure #5213 kept finding was the copy, not the tree: 294 rows under their own budgets, and
   // a recorded total 4,781,598 B over what those rows add up to. The total is derived from the rows
   // now, so an entry that still records one is told to delete the field rather than to restamp it.
+
+test('a data record named allowlist is accounted for like a baseline', () => {
+  // The name rule that let the next gate in: a ratchet recorded in `x-allowlist.json` said nothing
+  // to a walk that only looked for files named baseline.
+  const root = fixture({}, { 'scripts/x-allowlist.json': { a: 'a reason' } })
+  const { code, stdout } = run(root)
+  assert.equal(code, 1)
+  assert.match(stdout, /scripts\/x-allowlist\.json: no entry/)
+})
   const stale = fixture(
     {
       'scripts/a-baseline.json': entry(2, '2026-01-01', {
@@ -321,4 +330,28 @@ test('an export the module does not have is a finding, not a zero', () => {
   const { code, stdout } = run(root)
   assert.equal(code, 1)
   assert.match(stdout, /no export named GONE_BASELINE/)
+})
+
+test('--write leaves no recorded total behind, because the rows derive it', () => {
+  // The writer and the check disagreed about the same file: `--write` refreshed
+  // `aggregate.recorded` from the rows, and the check reports an entry that carries one as a
+  // finding. A re-baseline therefore wrote a number the next run failed on.
+  const root = fixture(
+    {
+      'scripts/a-baseline.json': entry(3, '2026-01-01', {
+        shape: 'map',
+        path: 'routes',
+        aggregate: { path: 'routes', unit: 'bytes' },
+      }),
+    },
+    { 'scripts/a-baseline.json': { routes: { '/a': 10, '/b': 20 } } },
+  )
+  const wrote = run(root, '--write')
+  assert.equal(wrote.code, 0, wrote.stdout)
+  assert.doesNotMatch(wrote.stdout, /aggregate/)
+  const written = registryOf(root)['scripts/a-baseline.json']
+  assert.equal(written.count, 2)
+  assert.equal('recorded' in written.aggregate, false)
+  const after = run(root)
+  assert.equal(after.code, 0, after.stdout)
 })

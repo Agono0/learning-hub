@@ -14,7 +14,7 @@ export default defineConfig({
   esbuild: { jsx: 'automatic' },
   resolve: { alias },
   test: {
-    setupFiles: ['./tests/setup/webaudio.ts', './tests/setup/i18n-catalogs.ts'],
+    setupFiles: ['./tests/setup/db-path.ts', './tests/setup/webaudio.ts', './tests/setup/i18n-catalogs.ts'],
     include: ['tests/**/*.test.tsx'],
     globals: true,
     environment: 'happy-dom',

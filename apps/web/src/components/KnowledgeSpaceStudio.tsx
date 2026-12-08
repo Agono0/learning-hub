@@ -14,6 +14,8 @@
 import React, { useEffect, useState, useTransition } from 'react'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useStoredSetting } from '@/lib/settings-store'
+import { formatPercent } from '@learning-hub/core/i18n/index'
 import type {
   AdaptiveAssessmentSession,
   KnowledgeStructure,
@@ -43,7 +45,13 @@ type StudioTab =
   'adaptive_assessment' | 'prerequisite_graph' | 'state_lattice' | 'fsrs_deck' | 'curriculum_audit'
 
 export function KnowledgeSpaceStudio() {
-  const { t } = useAppTranslator()
+  const { t, locale } = useAppTranslator()
+  // A percentage is the formatter's job, not the template's (#6951): the sign follows the reader's
+  // numerals setting, and formatPercent keeps the digits and the sign in one isolated run itself, so
+  // a template that typed the sign was deciding it for the reader instead.
+  const numerals = useStoredSetting<string>('language.numerals')
+  const percent = (fraction: number) =>
+    formatPercent(fraction, locale, { fractionDigits: 0 }, numerals)
   const [activeTab, setActiveTab] = useState<StudioTab>('adaptive_assessment')
   const [spaces, setSpaces] = useState<KnowledgeStructure[]>([])
   const [selectedDomainId, setSelectedDomainId] = useState<string>('elementary-algebra')
@@ -353,9 +361,7 @@ export function KnowledgeSpaceStudio() {
                         ? t('s4m.knownspace.22')
                         : diagnosis?.diagnosedState.stateId}
                     </strong>{' '}
-                    {t('s4m.knownspace.13', {
-                      percent: Math.round((session?.confidence ?? 0.85) * 100),
-                    })}
+                    {t('s4m.knownspace.13', { percent: percent(session?.confidence ?? 0.85) })}
                     .
                   </p>
                   <div className="pt-2">
@@ -679,7 +685,7 @@ export function KnowledgeSpaceStudio() {
 
           <div className="p-4 rounded-xl bg-teal-50/60 dark:bg-teal-950/20 border border-teal-200 dark:border-teal-800 space-y-2 text-xs">
             <div className="font-semibold text-teal-900 dark:text-teal-200 text-sm">
-              {t('s4m.knownspace.46', { percent: 100 })}
+              {t('s4m.knownspace.46', { percent: percent(1) })}
             </div>
             <p className="text-teal-800 dark:text-teal-300">
               {t('s4m.knownspace.47')}

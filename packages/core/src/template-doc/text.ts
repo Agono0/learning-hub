@@ -3,34 +3,205 @@
  * language tag, so mixed Arabic and English renders with the right direction
  * and font. Links are an internal page or https only.
  */
-import { z } from 'zod'
 
 export const TEXT_LIMITS = { maxRunChars: 20000, maxRunsPerNode: 100 } as const
 
 export const MARK_TYPES = ['bold', 'italic', 'code', 'highlight', 'link'] as const
 
-const markSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('bold') }).strict(),
-  z.object({ type: z.literal('italic') }).strict(),
-  z.object({ type: z.literal('code') }).strict(),
-  z.object({ type: z.literal('highlight') }).strict(),
-  z.object({ type: z.literal('link'), href: z.string().min(1).max(2000) }).strict(),
-])
+export type MarkType = (typeof MARK_TYPES)[number]
 
-export const textRunSchema = z
-  .object({
-    text: z.string().max(TEXT_LIMITS.maxRunChars),
-    /** BCP 47 tag. Missing means the template language. */
-    lang: z
-      .string()
-      .regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/)
-      .optional(),
-    marks: z.array(markSchema).max(8).default([]),
+/** A mark on a run. Only `link` carries a target. */
+export type TextMark =
+  | { type: 'bold' | 'italic' | 'code' | 'highlight' }
+  | { type: 'link'; href: string }
+
+export interface TextRun {
+  text: string
+  /** BCP 47 tag. Missing means the template language. */
+  lang?: string
+  marks: TextMark[]
+}
+
+/** One validation problem, shaped like a zod issue so callers keep rendering paths. */
+export interface TextRunIssue {
+  path: (string | number)[]
+  message: string
+}
+
+const LANG_RE = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/
+const MARK_HREF_MAX = 2000
+const MAX_MARKS_PER_RUN = 8
+
+const RUN_KEYS = ['text', 'lang', 'marks'] as const
+const PLAIN_MARK_KEYS = ['type'] as const
+const LINK_MARK_KEYS = ['type', 'href'] as const
+
+const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+
+const describe = (v: unknown): string => {
+  if (v === null) return 'null'
+  if (Array.isArray(v)) return 'array'
+  if (typeof v === 'number' && Number.isNaN(v)) return 'NaN'
+  return typeof v
+}
+
+const expected = (kind: 'array' | 'object' | 'string', v: unknown): string =>
+  `Invalid input: expected ${kind}, received ${describe(v)}`
+
+const tooBigArray = (max: number): string => `Too big: expected array to have <=${max} items`
+
+const tooBigString = (max: number): string =>
+  `Too big: expected string to have <=${max} characters`
+
+const tooSmallString = (min: number): string =>
+  `Too small: expected string to have >=${min} characters`
+
+const unrecognizedKeys = (keys: readonly string[]): string =>
+  keys.length === 1
+    ? `Unrecognized key: "${keys[0]}"`
+    : `Unrecognized keys: ${keys.map((k) => `"${k}"`).join(', ')}`
+
+const DISCRIMINATOR_MESSAGE = `Invalid discriminator value. Expected ${MARK_TYPES.map(
+  (t) => `'${t}'`,
+).join(' | ')}`
+
+const unknownKeysOf = (raw: Record<string, unknown>, allowed: readonly string[]): string[] =>
+  Object.keys(raw).filter((key) => !allowed.includes(key))
+
+/** One mark. Was the `markSchema` branch of the discriminated union. */
+function validateMark(
+  raw: unknown,
+  path: (string | number)[],
+  issues: TextRunIssue[],
+): TextMark | undefined {
+  if (!isPlainObject(raw)) {
+    issues.push({ path, message: expected('object', raw) })
+    return undefined
+  }
+  const type = raw.type
+  if (typeof type !== 'string' || !(MARK_TYPES as readonly string[]).includes(type)) {
+    // The union picks its branch by `type`, so anything else is one error at `type`.
+    issues.push({ path: [...path, 'type'], message: DISCRIMINATOR_MESSAGE })
+    return undefined
+  }
+  const before = issues.length
+  let mark: TextMark | undefined
+  if (type === 'link') {
+    const href = raw.href
+    if (typeof href !== 'string') {
+      issues.push({ path: [...path, 'href'], message: expected('string', href) })
+    } else if (href.length < 1) {
+      issues.push({ path: [...path, 'href'], message: tooSmallString(1) })
+    } else if (href.length > MARK_HREF_MAX) {
+      issues.push({ path: [...path, 'href'], message: tooBigString(MARK_HREF_MAX) })
+    } else {
+      mark = { type: 'link', href }
+    }
+  } else {
+    mark = { type: type as 'bold' | 'italic' | 'code' | 'highlight' }
+  }
+  const allowedKeys: readonly string[] = type === 'link' ? LINK_MARK_KEYS : PLAIN_MARK_KEYS
+  const extra = unknownKeysOf(raw, allowedKeys)
+  if (extra.length > 0) issues.push({ path, message: unrecognizedKeys(extra) })
+  return issues.length === before ? mark : undefined
+}
+
+/**
+ * One run. The schema was `.strict()` and defaulted `marks` to `[]`, so an
+ * unknown key rejects the run and an absent `marks` becomes an empty list.
+ */
+export function validateTextRun(
+  raw: unknown,
+  path: (string | number)[] = [],
+): { data: TextRun } | { issues: TextRunIssue[] } {
+  const issues: TextRunIssue[] = []
+  const run = readRun(raw, path, issues)
+  return run ? { data: run } : { issues }
+}
+
+function readRun(
+  raw: unknown,
+  path: (string | number)[],
+  issues: TextRunIssue[],
+): TextRun | undefined {
+  if (!isPlainObject(raw)) {
+    issues.push({ path, message: expected('object', raw) })
+    return undefined
+  }
+  const before = issues.length
+  const text = raw.text
+  if (typeof text !== 'string') {
+    issues.push({ path: [...path, 'text'], message: expected('string', text) })
+  } else if (text.length > TEXT_LIMITS.maxRunChars) {
+    issues.push({ path: [...path, 'text'], message: tooBigString(TEXT_LIMITS.maxRunChars) })
+  }
+  const lang = raw.lang
+  if (lang !== undefined) {
+    if (typeof lang !== 'string') {
+      issues.push({ path: [...path, 'lang'], message: expected('string', lang) })
+    } else if (!LANG_RE.test(lang)) {
+      issues.push({
+        path: [...path, 'lang'],
+        message: `Invalid string: must match pattern ${LANG_RE.toString()}`,
+      })
+    }
+  }
+  const marks: TextMark[] = []
+  const rawMarks = raw.marks
+  if (rawMarks !== undefined) {
+    if (!Array.isArray(rawMarks)) {
+      issues.push({ path: [...path, 'marks'], message: expected('array', rawMarks) })
+    } else if (rawMarks.length > MAX_MARKS_PER_RUN) {
+      // The length check runs before the items, as the schema's `.max(8)` did.
+      issues.push({ path: [...path, 'marks'], message: tooBigArray(MAX_MARKS_PER_RUN) })
+    } else {
+      rawMarks.forEach((rawMark, index) => {
+        const mark = validateMark(rawMark, [...path, 'marks', index], issues)
+        if (mark) marks.push(mark)
+      })
+    }
+  }
+  const extra = unknownKeysOf(raw, RUN_KEYS)
+  if (extra.length > 0) issues.push({ path, message: unrecognizedKeys(extra) })
+  if (issues.length !== before) return undefined
+  const run: TextRun = { text: text as string, marks }
+  if (typeof lang === 'string') run.lang = lang
+  return run
+}
+
+/** Validate a list of runs, capped at `TEXT_LIMITS.maxRunsPerNode`. */
+export function validateTextRuns(
+  raw: unknown,
+): { data: TextRun[] } | { issues: TextRunIssue[] } {
+  if (!Array.isArray(raw)) {
+    return { issues: [{ path: [], message: expected('array', raw) }] }
+  }
+  if (raw.length > TEXT_LIMITS.maxRunsPerNode) {
+    return {
+      issues: [{ path: [], message: tooBigArray(TEXT_LIMITS.maxRunsPerNode) }],
+    }
+  }
+  const issues: TextRunIssue[] = []
+  const runs: TextRun[] = []
+  raw.forEach((item, index) => {
+    const run = readRun(item, [index], issues)
+    if (run) runs.push(run)
   })
-  .strict()
-export type TextRun = z.infer<typeof textRunSchema>
+  return issues.length > 0 ? { issues } : { data: runs }
+}
 
-export const textRunsSchema = z.array(textRunSchema).max(TEXT_LIMITS.maxRunsPerNode)
+/** Throwing form of `validateTextRuns`, for callers that want the runs or an error. */
+export function parseTextRuns(raw: unknown): TextRun[] {
+  const result = validateTextRuns(raw)
+  if ('issues' in result) {
+    const detail = result.issues
+      .map((i) => `${i.path.length > 0 ? i.path.join('.') : '(root)'}: ${i.message}`)
+      .join('; ')
+    throw new Error(`Invalid text runs: ${detail}`)
+  }
+  return result.data
+}
 
 /** Internal link form: `page:<pageId>`. */
 const INTERNAL = /^page:[A-Za-z0-9_-]{1,40}$/

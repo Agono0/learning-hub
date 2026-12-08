@@ -17,6 +17,13 @@
  */
 import { dayKeyOf, type TimeLog } from './time-tracking'
 
+/**
+ * The three fields a rollup reads. A full `TimeLog` satisfies it, and so does a transport row that
+ * carries no `createdAt` (the worklog page's `/api/tasks-time` rows), so a caller can hand its own
+ * rows in without fabricating the columns it does not have.
+ */
+export type WorklogLogRow = Pick<TimeLog, 'taskId' | 'day' | 'sessionMs'>
+
 /** One period bucket: key, session count and total tracked ms. */
 export interface WorklogPeriod {
   /** `YYYY-Www` (ISO week) or `YYYY-MM` (month). */
@@ -99,7 +106,7 @@ export function rollupByMonth(logs: TimeLog[]): WorklogPeriod[] {
  * append-only log).
  */
 export function rollupByTask(
-  logs: TimeLog[],
+  logs: readonly WorklogLogRow[],
   parentIds: ReadonlySet<number>,
   parentRowTarget?: (taskId: number) => number,
 ): WorklogTaskTotal[] {
@@ -123,7 +130,7 @@ export function rollupByTask(
  * Convenience total for a window: sum of ALL rows (the header number —
  * leaf-only refinements apply to the per-task table, not the headline).
  */
-export function totalTracked(logs: TimeLog[]): number {
+export function totalTracked(logs: readonly WorklogLogRow[]): number {
   return logs.reduce((sum, log) => sum + log.sessionMs, 0)
 }
 
