@@ -19,6 +19,7 @@
  * matching fails the run instead of photographing the loaded screen and calling it evidence.
  */
 const fs = require('node:fs')
+const crypto = require('node:crypto')
 const path = require('node:path')
 const { execFileSync } = require('node:child_process')
 const { pathToFileURL } = require('node:url')
@@ -165,21 +166,297 @@ function slugOf(page) {
  * here mounts it instead, and the row says so (`mounted`), so the sweep tries the route's real UI
  * rather than reporting it as untried.
  */
+/**
+ * A server page that only mounts one client component, with no props, cannot be mounted itself:
+ * there is no client root to render into, so the row used to say `server-component` and the route
+ * was never photographed. Naming that child here mounts the route's real UI instead, and the row
+ * says so (`mounted`). These 70 were generated from the tree, not typed: the rule is "exactly one
+ * 'use client' component rendered with no attributes", and the 12 that fail it (a route that mounts
+ * two panels, or one that passes server-computed props) keep their `server-component` row, because
+ * mounting half of a route's surface and calling it the route is worse than saying it was not tried.
+ */
 const CLIENT_CHILD = {
-  'app/reading/book/[id]/page.tsx': {
-    file: 'ReaderBookRoute.tsx',
-    name: 'ReaderBookRoute',
-    params: { id: '1' },
+  'app/access/grants/page.tsx': {
+    file: '../../../src/components/access/AccessGrantPanel.tsx',
+    name: 'AccessGrantPanel',
   },
-  // /reading/[id] is the same shape: a server file the native export needs for its dynamic segment,
-  // wrapping the client reader. Its client half lives in `src/ui`, not beside the page, so the path
-  // climbs out of the route directory (three levels to apps/web). The id goes in as a param because
-  // the component reads `useParams()`; without it the reader reports "not found" and the row would
-  // be a picture of the error state.
+  'app/access/page.tsx': {
+    file: '../../src/components/AccessOverview.tsx',
+    name: 'AccessOverview',
+  },
+  'app/anchored/page.tsx': {
+    file: '../../src/components/AnchoredInstructionStudio.tsx',
+    name: 'AnchoredInstructionStudio',
+  },
+  'app/argumentation/page.tsx': {
+    file: '../../src/components/ArgumentationStudio.tsx',
+    name: 'ArgumentationStudio',
+  },
+  'app/audio-packs/page.tsx': {
+    file: '../../src/components/audio-packs/AudioPacksScreen.tsx',
+    name: 'AudioPacksScreen',
+  },
+  'app/blueprints/page.tsx': {
+    file: '../../src/components/blueprints/BlueprintStudio.tsx',
+    name: 'BlueprintStudio',
+  },
+  'app/card-schedule/page.tsx': {
+    file: '../../src/components/cards/CardScheduleStudio.tsx',
+    name: 'CardScheduleStudio',
+  },
+  'app/collections/page.tsx': {
+    file: '../../src/components/collections/CollectionsRoute.tsx',
+    name: 'CollectionsRoute',
+  },
+  'app/course-authoring/changelog/page.tsx': {
+    file: '../../../src/components/course-authoring/ChangelogFeedbackStudio.tsx',
+    name: 'ChangelogFeedbackStudio',
+  },
+  'app/course-authoring/hand-marks/page.tsx': {
+    file: '../../../src/components/course-authoring/HandMarksStudio.tsx',
+    name: 'HandMarksStudio',
+  },
+  'app/course-authoring/page.tsx': {
+    file: '../../src/components/course-authoring/CourseAuthoringStudio.tsx',
+    name: 'CourseAuthoringStudio',
+  },
+  'app/course-authoring/report/page.tsx': {
+    file: '../../../src/components/course-authoring/ReportWrongAnswer.tsx',
+    name: 'ReportWrongAnswer',
+  },
+  'app/course-path/page.tsx': {
+    file: '../../src/components/course-path/CoursePathStudio.tsx',
+    name: 'CoursePathStudio',
+  },
+  'app/databases/page.tsx': {
+    file: '../../src/components/databases/DatabaseWorkspace.tsx',
+    name: 'DatabaseWorkspace',
+  },
+  'app/dev/accessibility-controls/page.tsx': {
+    file: '../../../src/components/accessibility/ControlAccessibilityFixture.tsx',
+    name: 'ControlAccessibilityFixture',
+  },
+  'app/dev/accessibility-overlays/page.tsx': {
+    file: '../../../src/components/accessibility/OverlayAccessibilityFixture.tsx',
+    name: 'OverlayAccessibilityFixture',
+  },
+  'app/diagnostics/direction/page.tsx': {
+    file: '../../../src/components/diagnostics/DirectionAuditPanel.tsx',
+    name: 'DirectionAuditPanel',
+  },
+  'app/diagnostics/flags/page.tsx': {
+    file: '../../../src/components/diagnostics/FeatureFlagsPanel.tsx',
+    name: 'FeatureFlagsPanel',
+  },
+  'app/diagnostics/platform-edges/page.tsx': {
+    file: '../../../src/components/diagnostics/PlatformEdgeReport.tsx',
+    name: 'PlatformEdgeReport',
+  },
+  'app/exam-sim/board/page.tsx': {
+    file: 'ExamBoardStudio.tsx',
+    name: 'ExamBoardStudio',
+  },
+  'app/exam-sim/dates/page.tsx': {
+    file: '../../../src/components/exam-profiles/ExamDatesStudio.tsx',
+    name: 'ExamDatesStudio',
+  },
+  'app/exam-sim/disputes/page.tsx': {
+    file: '../../../src/components/exam-profiles/ExamDisputeQueue.tsx',
+    name: 'ExamDisputeQueue',
+  },
+  'app/exam-sim/history/page.tsx': {
+    file: '../../../src/components/exam-profiles/ExamHistoryStudio.tsx',
+    name: 'ExamHistoryStudio',
+  },
+  'app/exam-sim/packs/page.tsx': {
+    file: '../../../src/components/exam-profiles/ExamPacksStudio.tsx',
+    name: 'ExamPacksStudio',
+  },
+  'app/exam-sim/statistics/page.tsx': {
+    file: '../../../src/components/exam-profiles/ExamStatisticsStudio.tsx',
+    name: 'ExamStatisticsStudio',
+  },
+  'app/file-quarantine/page.tsx': {
+    file: '../../src/components/FileQuarantineStudio.tsx',
+    name: 'FileQuarantineStudio',
+  },
+  'app/forms/page.tsx': {
+    file: '../../src/components/forms/FormsWorkspace.tsx',
+    name: 'FormsWorkspace',
+  },
+  'app/inquiry/page.tsx': {
+    file: '../../src/components/InquiryStudio.tsx',
+    name: 'InquiryStudio',
+  },
+  'app/nearby/page.tsx': {
+    file: '../../src/components/NearbyPanel.tsx',
+    name: 'NearbyPanel',
+  },
+  'app/p/page.tsx': {
+    file: '../../src/components/pages/PageWorkspace.tsx',
+    name: 'PageWorkspace',
+  },
+  'app/pages/designer/page.tsx': {
+    file: '../../../src/components/pages/designer/PageDesigner.tsx',
+    name: 'PageDesigner',
+  },
+  'app/pages/page.tsx': {
+    file: '../../src/components/pages/PageIndex.tsx',
+    name: 'PageIndex',
+  },
+  'app/pages/print/page.tsx': {
+    file: '../../../src/components/pages/PrintView.tsx',
+    name: 'PrintView',
+  },
+  'app/pages/trash/page.tsx': {
+    file: '../../../src/components/pages/PageTrash.tsx',
+    name: 'PageTrash',
+  },
+  'app/practice-studio/page.tsx': {
+    file: '../../src/components/practice-studio/PracticeStudio.tsx',
+    name: 'PracticeStudio',
+  },
   'app/reading/[id]/page.tsx': {
     file: '../../../src/ui/ReadingSourceView.tsx',
     name: 'ReadingSourceView',
-    params: { id: '1' },
+    params: {"id":"1"},
+  },
+  'app/reading/book/[id]/page.tsx': {
+    file: 'ReaderBookRoute.tsx',
+    name: 'ReaderBookRoute',
+    params: {"id":"1"},
+  },
+  'app/reciprocal-teaching/page.tsx': {
+    file: '../../src/components/ReciprocalTeachingStudio.tsx',
+    name: 'ReciprocalTeachingStudio',
+  },
+  'app/review-ahead/page.tsx': {
+    file: '../../src/components/review/ReviewAheadOffer.tsx',
+    name: 'ReviewAheadOffer',
+  },
+  'app/s/[publicId]/[[...path]]/page.tsx': {
+    file: '../../../../src/components/sites/PublicSitePage.tsx',
+    name: 'PublicSitePage',
+  },
+  'app/secrets/page.tsx': {
+    file: '../../src/components/PrivateVaultStudio.tsx',
+    name: 'PrivateVaultStudio',
+  },
+  'app/session-regions/page.tsx': {
+    file: '../../src/components/SessionRegionStudio.tsx',
+    name: 'SessionRegionStudio',
+  },
+  'app/sessions/page.tsx': {
+    file: '../../src/components/SessionsStudio.tsx',
+    name: 'SessionsStudio',
+  },
+  'app/settings/account-deletion/page.tsx': {
+    file: 'panel.tsx',
+    name: 'AccountDeletionPanel',
+  },
+  'app/settings/billing/page.tsx': {
+    file: '../../../src/components/BillingSettings.tsx',
+    name: 'BillingSettings',
+  },
+  'app/settings/browser/page.tsx': {
+    file: '../../../src/components/PlatformBrowserPanel.tsx',
+    name: 'PlatformBrowserPanel',
+  },
+  'app/settings/capture/page.tsx': {
+    file: '../../../src/components/capture/CaptureSettingsPanel.tsx',
+    name: 'CaptureSettingsPanel',
+  },
+  'app/settings/compliance/page.tsx': {
+    file: '../../../src/components/ComplianceChecklistPanel.tsx',
+    name: 'ComplianceChecklistPanel',
+  },
+  'app/settings/device/page.tsx': {
+    file: '../../../src/components/PlatformDevicePanel.tsx',
+    name: 'PlatformDevicePanel',
+  },
+  'app/settings/direction/page.tsx': {
+    file: '../../../src/components/PlatformDirectionPanel.tsx',
+    name: 'PlatformDirectionPanel',
+  },
+  'app/settings/embeds/page.tsx': {
+    file: '../../../src/components/settings/EmbedHostsPanel.tsx',
+    name: 'EmbedHostsPanel',
+  },
+  'app/settings/log-redaction/page.tsx': {
+    file: '../../../src/components/LogRedactionAudit.tsx',
+    name: 'LogRedactionAudit',
+  },
+  'app/settings/platform-failures/page.tsx': {
+    file: '../../../src/components/PlatformFailurePanel.tsx',
+    name: 'PlatformFailurePanel',
+  },
+  'app/settings/platform-runtime/page.tsx': {
+    file: '../../../src/components/PlatformRuntimeSettings.tsx',
+    name: 'PlatformRuntimeSettings',
+  },
+  'app/settings/policy/page.tsx': {
+    file: '../../../src/components/PlatformRefusalPanel.tsx',
+    name: 'PlatformRefusalPanel',
+  },
+  'app/settings/residency/page.tsx': {
+    file: '../../../src/components/ResidencyPanel.tsx',
+    name: 'ResidencyPanel',
+  },
+  'app/settings/shortcuts/page.tsx': {
+    file: '../../../src/components/PlatformShortcutsPanel.tsx',
+    name: 'PlatformShortcutsPanel',
+  },
+  'app/settings/telemetry/page.tsx': {
+    file: '../../../src/components/TelemetryPolicyNote.tsx',
+    name: 'TelemetryPolicyNote',
+  },
+  'app/settings/vault-metadata/page.tsx': {
+    file: '../../../src/components/VaultMetadataNote.tsx',
+    name: 'VaultMetadataNote',
+  },
+  'app/settings/widgets/page.tsx': {
+    file: '../../../src/components/WidgetSettingsPanel.tsx',
+    name: 'WidgetSettingsPanel',
+  },
+  'app/settings/windows/page.tsx': {
+    file: '../../../src/components/PlatformSurfacePanel.tsx',
+    name: 'PlatformSurfacePanel',
+  },
+  'app/share/[token]/page.tsx': {
+    file: '../../../src/components/pages/ShareReader.tsx',
+    name: 'ShareReader',
+  },
+  'app/share/plan/[token]/page.tsx': {
+    file: '../../../../src/components/share/SharedPlanPage.tsx',
+    name: 'SharedPlanPage',
+  },
+  'app/step-up/page.tsx': {
+    file: '../../src/components/StepUpStudio.tsx',
+    name: 'StepUpStudio',
+  },
+  'app/tags/page.tsx': {
+    file: '../../src/components/TagPane.tsx',
+    name: 'TagPane',
+  },
+  'app/terms/page.tsx': {
+    file: '../../src/components/TermsGlossary.tsx',
+    name: 'TermsGlossary',
+  },
+  'app/vault-health/page.tsx': {
+    file: '../../src/components/VaultHealthStudio.tsx',
+    name: 'VaultHealthStudio',
+  },
+  'app/workspace-audit/page.tsx': {
+    file: '../../src/components/WorkspaceAuditStudio.tsx',
+    name: 'WorkspaceAuditStudio',
+  },
+  'app/workspace-members/page.tsx': {
+    file: '../../src/components/WorkspacePrincipalsStudio.tsx',
+    name: 'WorkspacePrincipalsStudio',
+  },
+  'app/workspace-roles/page.tsx': {
+    file: '../../src/components/WorkspaceRolesStudio.tsx',
+    name: 'WorkspaceRolesStudio',
   },
 }
 
@@ -187,6 +464,198 @@ function clientChildOf(page) {
   const rel = relPage(page)
   const child = CLIENT_CHILD[rel]
   return child ? { ...child, file: path.join(path.dirname(page), child.file) } : null
+}
+
+/**
+ * A route that mounts more than one panel cannot be mounted as a route, and photographing one of its
+ * panels under the route's name would be a frame that claims more than it shows. Each panel gets its
+ * own row instead: `childOf` names the route it belongs to and `notShown` names the panels that row
+ * is not. The route keeps its `server-component` row, so the gap stays visible next to the frames.
+ *
+ * A child that the route hands server-computed props is mounted with a fixture of that shape, and
+ * the row says `propsFixture`, because the fixture's numbers are the harness's and not the route's.
+ */
+const ROUTE_CHILDREN = {
+  'app/billing/page.tsx': [
+    {
+      name: 'BillingScreen',
+      slug: 'billing-screen',
+      file: '../../src/components/BillingScreen.tsx',
+    },
+    {
+      name: 'BillingUsageSection',
+      slug: 'billing-usage-section',
+      file: '../../src/components/billing/BillingUsageSection.tsx',
+    },
+    {
+      name: 'SubscriptionSection',
+      slug: 'subscription-section',
+      file: '../../src/components/billing/SubscriptionSection.tsx',
+    },
+  ],
+  'app/bookmarks/page.tsx': [
+    {
+      name: 'Bookmarks',
+      slug: 'bookmarks',
+      file: '../../src/components/Bookmarks.tsx',
+    },
+    {
+      name: 'ResumePanel',
+      slug: 'resume-panel',
+      file: '../../src/components/ResumePanel.tsx',
+    },
+  ],
+  'app/comments/page.tsx': [
+    {
+      name: 'CommentsInbox',
+      slug: 'comments-inbox',
+      file: '../../src/components/comments/CommentsInbox.tsx',
+    },
+    {
+      name: 'OrphanReviewSection',
+      slug: 'orphan-review-section',
+      file: '../../src/components/comments/OrphanReviewSection.tsx',
+    },
+  ],
+  'app/courses/dependencies/page.tsx': [
+    {
+      name: 'DependencyPanels',
+      slug: 'dependency-panels',
+      file: 'dependency-params.tsx',
+    },
+    {
+      name: 'DependencyHeader',
+      slug: 'dependency-header',
+      file: 'DependencyHeader.tsx',
+    },
+  ],
+  'app/diagnostics/translations/page.tsx': [
+    {
+      name: 'TranslationLintReport',
+      slug: 'translation-lint-report',
+      file: '../../../src/components/diagnostics/TranslationLintReport.tsx',
+      props: {
+          // The route hands this panel what it computed on the server. There is no server here, so
+          // the row passes the shape with no findings in it: the panel's own layout is what the
+          // frame is evidence of, and the row says the props are a fixture.
+          lanes: [],
+          laneCount: 0,
+          total: 0,
+          errorCount: 0,
+          warningCount: 0,
+          findings: [],
+          unchecked: [],
+        },
+    },
+  ],
+  'app/exam-sim/profiles/page.tsx': [
+    {
+      name: 'ExamProfilesStudio',
+      slug: 'exam-profiles-studio',
+      file: '../../../src/components/exam-profiles/ExamProfilesStudio.tsx',
+    },
+    {
+      name: 'ExamResumeBanner',
+      slug: 'exam-resume-banner',
+      file: '../../../src/components/exam-profiles/ExamResumeBanner.tsx',
+    },
+  ],
+  'app/pages/canvas/page.tsx': [
+    {
+      name: 'CanvasWorkspace',
+      slug: 'canvas-workspace',
+      file: '../../../src/components/pages/CanvasWorkspace.tsx',
+      props: { showBack: false },
+    },
+    {
+      name: 'PageCanvas',
+      slug: 'page-canvas',
+      file: '../../../src/components/pages/PageCanvas.tsx',
+    },
+  ],
+  'app/settings/account/page.tsx': [
+    {
+      name: 'AccountPrincipalSection',
+      slug: 'account-principal-section',
+      file: '../../../src/components/AccountPrincipalSection.tsx',
+    },
+    {
+      name: 'AccountSettingsHeader',
+      slug: 'account-settings-header',
+      file: '../../../src/components/AccountSettingsHeader.tsx',
+    },
+  ],
+  'app/settings/devices/page.tsx': [
+    {
+      name: 'DiscoveryPanel',
+      slug: 'discovery-panel',
+      file: '../../../src/components/DiscoveryPanel.tsx',
+    },
+    {
+      name: 'PlatformDeviceFactsPanel',
+      slug: 'platform-device-facts-panel',
+      file: '../../../src/components/PlatformDeviceFactsPanel.tsx',
+    },
+    {
+      name: 'PairedDevicesPanel',
+      slug: 'paired-devices-panel',
+      file: '../../../src/components/PairedDevicesPanel.tsx',
+    },
+  ],
+  'app/settings/operator/page.tsx': [
+    {
+      name: 'OperatorConsole',
+      slug: 'operator-console',
+      file: '../../../src/components/OperatorConsole.tsx',
+    },
+    {
+      name: 'OperatorAreas',
+      slug: 'operator-areas',
+      file: '../../../src/components/OperatorAreas.tsx',
+    },
+  ],
+  'app/settings/platform-intake/page.tsx': [
+    {
+      name: 'PlatformIntakePanel',
+      slug: 'platform-intake-panel',
+      file: '../../../src/components/PlatformIntakePanel.tsx',
+    },
+    {
+      name: 'PlatformLinksPanel',
+      slug: 'platform-links-panel',
+      file: '../../../src/components/PlatformLinksPanel.tsx',
+    },
+  ],
+  'app/settings/vault-erasure/page.tsx': [
+    {
+      name: 'VaultErasurePanel',
+      slug: 'vault-erasure-panel',
+      file: '../../../src/components/VaultErasurePanel.tsx',
+    },
+    {
+      name: 'VaultEpochSection',
+      slug: 'vault-epoch-section',
+      file: 'vault-epoch-section.tsx',
+    },
+  ],
+
+}
+
+/** The extra rows a server route contributes: one per child panel, each named for what it is. */
+function childTargetsOf(page) {
+  const rel = relPage(page)
+  const kids = ROUTE_CHILDREN[rel]
+  if (!kids) return []
+  return kids.map((kid) => ({
+    slug: `${slugOf(page)}--${kid.slug}`,
+    child: { ...kid, file: path.join(path.dirname(page), kid.file) },
+    params: { ...routeParams(page), ...(kid.params || {}) },
+    meta: {
+      childOf: rel,
+      notShown: kids.filter((k) => k.name !== kid.name).map((k) => k.name),
+      ...(kid.props ? { propsFixture: true } : {}),
+    },
+  }))
 }
 
 /**
@@ -204,9 +673,10 @@ function routeParams(page) {
 // The real layout mounts LocaleBootstrap, which loads the stored locale's catalog chunk. Without
 // it the sweep renders every page in English under an Arabic state: CATALOGS.ar stays empty and the
 // fallback chain answers with English, with no raw key to give it away.
-function writeEntry(page, slug, state) {
-  const child = clientChildOf(page)
+function writeEntry(page, slug, state, child = clientChildOf(page)) {
   const rel = path.relative(gen, child ? child.file : page).replace(/\\/g, '/')
+  const propsLine = child && child.props ? `const __props = ${JSON.stringify(child.props)}\n` : ''
+  const propsSpread = child && child.props ? ' {...__props}' : ''
   const importLine = child
     ? `import { ${child.name} as Page } from '${rel}'`
     : `import Page from '${rel}'`
@@ -216,7 +686,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { LocaleBootstrap } from '../../../src/components/LocaleBootstrap'
 import { GlobalTimerProvider } from '../../../src/lib/use-global-timer'
 ${importLine}
-
+${propsLine}
 ${state && state.lang === 'ar' ? "import { ar as __ar } from '@learning-hub/core/i18n/catalogs/ar'\nimport { registerCatalog as __reg } from '@learning-hub/core/i18n/catalogs/registry'\n__reg('ar', __ar)\n" : ''}
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
@@ -230,7 +700,7 @@ try {
           that reads it is mounted the same way here, or it would report the missing provider. */}
       <GlobalTimerProvider>
         <LocaleBootstrap />
-        <Page />
+        <Page${propsSpread} />
       </GlobalTimerProvider>
     </QueryClientProvider>,
   )
@@ -280,6 +750,11 @@ function seedScript(slug, state, theme) {
   const payload = JSON.stringify(seed).replace(/</g, '\\u003c')
   return `    <script>
       try {
+        // A shot starts from its own seed and nothing else. The browser contexts below are reused
+        // across pages, and localStorage on file:// outlives the page that wrote it: the arabic
+        // state seeded language.locale="ar", and the next two pages' LIGHT frames came back in
+        // Arabic, a state neither of them was shot in.
+        localStorage.clear()
         var seed = ${payload}
         for (var key in seed) localStorage.setItem(key, seed[key])
       } catch (e) {
@@ -498,6 +973,18 @@ const PAGE_PROBE = (input) => {
   // apply the theme produces a shot that looks like a theme bug; this is what tells them apart.
   const dark = html.classList.contains('dark')
   const ink = html.classList.contains('theme-e-ink')
+  // The last word on whether this frame is evidence: the wait above can be satisfied and the page
+  // can slide back into a loading state before the capture. A skeleton at capture time is a miss.
+  const skeletons = document.querySelectorAll(
+    '.animate-pulse, [class*="skeleton"], [aria-busy="true"]',
+  )
+  checks.push({
+    name: 'skeleton',
+    ok: skeletons.length === 0,
+    detail: skeletons.length
+      ? `${skeletons.length} loading markers on screen at capture`
+      : 'no loading markers on screen',
+  })
   checks.push({
     name: 'theme',
     ok: theme === 'e-ink' ? ink && !dark : theme === 'dark' ? dark && !ink : !dark && !ink,
@@ -641,6 +1128,69 @@ const PAGE_PROBE = (input) => {
   }
 }
 
+/**
+ * What a frame must not still be. Every loading surface in this app is one of these three: the
+ * pulse block, a class named after a skeleton, or a panel that says it is still busy.
+ */
+const SKELETON_SELECTOR = '.animate-pulse, [class*="skeleton"], [aria-busy="true"]'
+
+/**
+ * What counts as the route's own content: a heading or the surface that holds it. A page with
+ * neither is a page with nothing to photograph yet.
+ */
+const LANDMARK_SELECTOR =
+  'h1, h2, h3, [role="heading"], main, section, form, table, article, [data-testid]'
+
+/**
+ * Wait for the route's own content, not for the clock.
+ *
+ * A fixed 400ms settle photographed whatever was on screen at 400ms. /course-path's Arabic frame
+ * passed as a blurred loading skeleton: a probe that looks for text or for raw keys is happy with a
+ * skeleton, because a skeleton has neither, so 296 loading states could be filed as covered. This
+ * polls until a landmark with words in it is on screen AND every loading marker is gone, and
+ * reports what it was still waiting for when it gave up, so the row can say so.
+ */
+const CONTENT_PROBE = async (opts) => {
+  const root = () => document.getElementById('root') || document.body
+  const read = () => {
+    const el = root()
+    const text = (el.innerText || '').trim()
+    const skeletons = el.querySelectorAll(opts.skeletonSel).length
+    const landmark = el.querySelector(opts.landmarkSel)
+    return {
+      textLen: text.length,
+      skeletons,
+      landmark: landmark ? landmark.tagName.toLowerCase() : '',
+    }
+  }
+  const started = Date.now()
+  let s = read()
+  while (Date.now() - started < opts.timeoutMs) {
+    if (s.skeletons === 0 && s.landmark && s.textLen >= opts.minText) break
+    await new Promise((r) => setTimeout(r, 100))
+    s = read()
+  }
+  return {
+    ...s,
+    waitedMs: Date.now() - started,
+    ok: s.skeletons === 0 && Boolean(s.landmark) && s.textLen >= opts.minText,
+    detail: s.skeletons
+      ? `${s.skeletons} loading markers still on screen after ${Date.now() - started}ms`
+      : !s.landmark
+        ? `no landmark (${opts.landmarkSel}) after ${Date.now() - started}ms`
+        : `${s.textLen} characters, under the ${opts.minText} a content frame needs`,
+  }
+}
+
+/**
+ * The least text that counts as content. An `empty` state asks for the surface that says nothing is
+ * here yet, which is a real frame with fewer words than a populated one, so it sets its own floor.
+ */
+function contentMinText(state) {
+  if (state && typeof state.minText === 'number') return state.minText
+  return 20
+}
+
 const contexts = new Map()
 
 async function shoot(browser, slug, params, state) {
@@ -676,12 +1226,22 @@ async function shoot(browser, slug, params, state) {
       page.on('pageerror', (e) => errors.push('pageerror: ' + String(e.stack || e).slice(0, 600)))
       const html = writeHtml(slug, theme, params, state)
       let probe = null
+      let content = null
       let clickMissed = false
       const misses = []
       try {
         const query = args.query ? String(args.query) : ''
         await page.goto(`file://${html}${query}`, { waitUntil: 'load' })
-        await page.waitForTimeout(Number(args.settle) || 400)
+        // Content, not the clock: see CONTENT_PROBE. A frame still on a skeleton is a miss, so the
+        // row says `reached: false` and the run exits non-zero instead of filing a loading state.
+        content = await page.evaluate(CONTENT_PROBE, {
+          timeoutMs: Number(args['content-timeout']) || 8000,
+          minText: contentMinText(state),
+          skeletonSel: SKELETON_SELECTOR,
+          landmarkSel: LANDMARK_SELECTOR,
+        })
+        if (!content.ok) misses.push(`content (${content.detail})`)
+        await page.waitForTimeout(Number(args.settle) || 200)
         if (state && state.print) await page.emulateMedia({ media: 'print' })
         if (state && state.click) {
           try {
@@ -754,6 +1314,7 @@ async function shoot(browser, slug, params, state) {
         height,
         theme,
         probe,
+        content,
         misses,
         reached: misses.length === 0,
         errors: errors.slice(0, 4),
@@ -960,17 +1521,20 @@ const ANIMATES = ['@/motion', 'useGsapReveal', 'framer-motion', 'MotionSurface']
 
 /**
  * The order the frames are handed over in, one complete set at a time, so a half-finished run is
- * still usable. Plain loads of the 216 routes the harness could already mount are the last batch and
- * a reconciliation rather than a shoot: those frames exist. The 80 server components are first
- * because no frame of them has ever existed.
+ * still usable. Plain loads of the 284 routes with one client root are the last batch and a
+ * reconciliation rather than a shoot: those frames exist. The 12 routes whose page mounts several
+ * panels are first because no frame of them has ever existed - each panel is its own row, because
+ * the route itself has no client root to mount.
  */
 const BATCH = {
-  first: 'the 80 server components, plain load, both widths and both themes',
+  first:
+    'the 12 routes whose page mounts several panels, each panel on its own row, plain load, both widths and both themes',
   second: 'every route, Arabic RTL and e-ink',
   third: 'the routes that read data, empty and error',
   fourth: 'the routes that animate, reduced motion',
   fifth: 'the named claim states',
-  sixth: 'plain loads of the routes the harness could already mount, to reconcile rather than shoot',
+  sixth:
+    'plain loads of every route with one client root, to reconcile rather than shoot',
 }
 
 function batchOf(state, mountable) {
@@ -1087,6 +1651,78 @@ if (args.manifest) {
   }
   // One bundle per page and language: a state changes the seed and the probe, not the module graph.
   const bundles = new Map()
+
+  /**
+   * One mounted component through every state it was asked for. Pulled out of the page loop so a
+   * route that cannot be mounted can still contribute its children as their own rows.
+   */
+  const shootOne = async (page, slug, child, params, meta) => {
+    const out = []
+    // `null` is the plain load; every other entry is a state file, shot after it. A run that only
+    // wants its states (`--no-default`) skips the plain load: the e-ink batch is 592 frames of one
+    // theme, and shooting the other variants of every page first makes it a 1700-frame run.
+    for (const state of [...(args['no-default'] ? [] : [null]), ...states]) {
+      if (state && state.routes && !state.routes.some((sel) => matchesRoute(relPage(page), sel)))
+        continue
+      const row = { page: relPage(page), slug, client: true, ...meta }
+      if (state) row.state = state.id
+      if (child) row.mounted = child.name
+      const entry = writeEntry(page, slug, state, child)
+      const key = `${slug}:${(state && state.lang) || 'en'}`
+      const b = bundles.get(key) || (await bundle(entry, slug))
+      bundles.set(key, b)
+      if (!b.ok) {
+        row.status = 'cannot-bundle'
+        row.error = b.error
+        out.push(row)
+        console.log(`${row.page}${row.childOf ? ` child:${row.mounted}` : ''}`, 'cannot-bundle')
+        continue
+      }
+      row.status = 'bundled'
+      if (browser) {
+        row.shots = await shoot(browser, slug, params, state)
+        const errs = row.shots.flatMap((s) => s.errors)
+        const empties = row.shots.filter(
+          (s) => (s.probe?.nodes ?? 0) <= 2 || (s.probe?.textLen ?? 0) < 20,
+        )
+        // Two frames of one page that are byte-identical are one frame with two labels: the state
+        // never applied. This is the check that would have caught the Arabic light frames that were
+        // really the previous page's Arabic leaking through a shared context, and it is the same
+        // question the e-ink tier asks (a paper frame identical to the light frame is not paper).
+        const seen = new Map()
+        for (const s of row.shots) {
+          const h = crypto.createHash('sha256').update(fs.readFileSync(s.shot)).digest('hex')
+          s.hash = h
+          const twin = seen.get(h)
+          if (!twin) {
+            seen.set(h, s)
+            continue
+          }
+          s.misses.push(
+            `distinct (identical to ${twin.width}-${twin.theme}${twin.state ? `-${twin.state}` : ''})`,
+          )
+          s.reached = false
+        }
+        row.unreached = row.shots.filter((s) => s.reached === false).length
+        row.crashed = errs.some(isPageError)
+        row.consoleErrors = errs.filter((e) => !isPageError(e)).length
+        row.empty = empties.length === row.shots.length
+        row.unreached = row.shots.filter((s) => s.reached === false).length
+        row.errors = [...new Set(errs)].slice(0, 4)
+      }
+      out.push(row)
+      const label = row.state ? ` [${row.state}]` : ''
+      console.log(
+        row.page + (row.childOf ? ` child:${row.mounted}` : '') + label,
+        row.status,
+        row.crashed ? 'CRASH' : row.empty ? 'EMPTY' : row.unreached ? 'STATE NOT REACHED' : 'ok',
+      )
+      for (const shot of row.shots || [])
+        for (const miss of shot.misses) console.log(`   ${shot.width}-${shot.theme}: ${miss}`)
+    }
+    return out
+  }
+
   for (const page of pages) {
     const slug = slugOf(page)
     const child = clientChildOf(page)
@@ -1100,52 +1736,16 @@ if (args.manifest) {
         client,
         status: 'server-component',
         ...(child ? { mounted: child.name } : {}),
+        ...(childTargetsOf(page).length ? { childrenShot: childTargetsOf(page).length } : {}),
       })
       console.log(`${relPage(page)} server-component`)
+      for (const t of childTargetsOf(page))
+        rows.push(...(await shootOne(page, t.slug, t.child, t.params, t.meta)))
       continue
     }
-    // `null` is the plain load; every other entry is a state file, shot after it.
-    for (const state of [null, ...states]) {
-      if (state && state.routes && !state.routes.some((sel) => matchesRoute(relPage(page), sel)))
-        continue
-      const row = { page: relPage(page), slug, client }
-      if (state) row.state = state.id
-      if (child) row.mounted = child.name
-      const entry = writeEntry(page, slug, state)
-      const key = `${slug}:${(state && state.lang) || 'en'}`
-      const b = bundles.get(key) || (await bundle(entry, slug))
-      bundles.set(key, b)
-      if (!b.ok) {
-        row.status = 'cannot-bundle'
-        row.error = b.error
-        rows.push(row)
-        continue
-      }
-      row.status = 'bundled'
-      if (browser) {
-        row.shots = await shoot(browser, slug, params, state)
-        const errs = row.shots.flatMap((s) => s.errors)
-        const empties = row.shots.filter(
-          (s) => (s.probe?.nodes ?? 0) <= 2 || (s.probe?.textLen ?? 0) < 20,
-        )
-        row.crashed = errs.some(isPageError)
-        row.consoleErrors = errs.filter((e) => !isPageError(e)).length
-        row.empty = empties.length === row.shots.length
-        row.unreached = row.shots.filter((s) => s.reached === false).length
-        row.errors = [...new Set(errs)].slice(0, 4)
-      }
-      rows.push(row)
-      const label = row.state ? ` [${row.state}]` : ''
-      console.log(
-        row.page + label,
-        row.status,
-        row.crashed ? 'CRASH' : row.empty ? 'EMPTY' : row.unreached ? 'STATE NOT REACHED' : 'ok',
-      )
-      for (const shot of row.shots || [])
-        for (const miss of shot.misses)
-          console.log(`   ${shot.width}-${shot.theme}: ${miss}`)
-    }
+    rows.push(...(await shootOne(page, slug, child, params, {})))
   }
+
   if (browser) await browser.close()
   const out = '/tmp/sweep-results.json'
   fs.writeFileSync(out, JSON.stringify(rows, null, 1))
