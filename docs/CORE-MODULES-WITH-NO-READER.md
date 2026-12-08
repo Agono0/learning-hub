@@ -10,9 +10,9 @@ Nothing here was measured by running a script in the repository: the lists come 
 
 ## How the population was found
 
-The unreachable set is the repository's own: `scripts/module-callers-baseline.json`, 464 modules, 457 of them under `packages/core/src`. The reader test is an import graph built from the import statements in 17,193 `.ts`, `.tsx`, `.mts`, `.cts`, `.mjs`, `.cjs`, `.js` and `.jsx` files, with every file under `tests/`, `__tests__/` or named `*.test.ts(x)` excluded from the reader set. A module is counted here when one of those test files imports it and nothing else does.
+The unreachable set is the repository's own: `scripts/module-callers-baseline.json`, 464 modules, 457 of them under `packages/core/src`. The reader test is an import graph built from the import statements in 17,218 `.ts`, `.tsx`, `.mts`, `.cts`, `.mjs`, `.cjs`, `.js` and `.jsx` files, with every file under `tests/`, `__tests__/` or named `*.test.ts(x)` excluded from the reader set. A module is counted here when one of those test files imports it and nothing else does.
 
-Of the 457 core modules in that baseline, 307 have a test and no reader, 34 have a test and something outside tests imports them, 5 more are read through a barrel (below), and the remaining 111 have no test at all and are a different question. This is a floor, not a total: a module that is not in `module-callers-baseline.json` already has a name-level path to a route or a page and is outside this list by construction, `packages/db/src` and `packages/ai-adapters/src` are not swept, and a module with neither a test nor a reader is not counted here.
+Of the 457 core modules in that baseline, 307 have a test and no reader, 29 have a test and something outside tests imports them, 6 more are read through a barrel (below), and the remaining 115 have no test at all and are a different question. This is a floor, not a total: a module that is not in `module-callers-baseline.json` already has a name-level path to a route or a page and is outside this list by construction, `packages/db/src` and `packages/ai-adapters/src` are not swept, and a module with neither a test nor a reader is not counted here.
 
 ### Every import form in the tree, and whether the graph follows it
 
@@ -48,7 +48,7 @@ These are the rows to read first, because the code exists, has tests, and nothin
 
 A barrel lets a caller reach a module by importing a name from a package path without naming the file, so an `export * from './x'` line is a route and not a reader. It is also not proof of use: a module can be re-exported by a barrel nobody consumes. The rule here is that a name has to arrive: the module's exported names are matched against every named import of every barrel that reaches it, following `export *` chains up to three levels, and a match is then confirmed by reading the barrel line and the consuming import line.
 
-Six modules in this population had a name arrive that way, and each is read in production through its barrel:
+Six modules had a name arrive that way, and each is read in production through its barrel. They are counted on the barrel line above, not in the 307, because the barrel is what makes them look read:
 
 - `knowledge-space/closure.ts` - `knowledge-space/index.ts:17` is `export * from './closure'`, and `apps/web/src/components/knowledge-space-closure.ts:11` imports `computeStateClosure` and `computeKnowledgeSpaceBase` from `@learning-hub/core/knowledge-space`.
 - `exam-sim/index.ts` - `exam-sim.ts` is `export * from './exam-sim/index'`, and `packages/db/src/repos/exam-grading.ts:25` imports `GradingState`, `QuestionResult` and `ScoreOverride` from `@learning-hub/core/exam-sim`.
@@ -57,7 +57,7 @@ Six modules in this population had a name arrive that way, and each is read in p
 - `watch/dedupe.ts` - `watch/index.ts:4` is `export * from './dedupe'`, and `apps/web/src/components/capture/intake/WatchedFolderPanel.tsx:53` imports `dedupe` from `@learning-hub/core/watch/index`.
 - `watch/health.ts` - `watch/index.ts:5` is `export * from './health'`, and `apps/web/src/lib/watch-handle.ts:22` imports `FailureKind` from `@learning-hub/core/watch/index`.
 
-Those six are **not** in the lists below. The rest of the 307 are re-exported by some non-test barrel with no name arriving, so the barrel does not carry a reader to any of them. The count of those is not printed here: it is hand-maintained and drifts, and a scan of the current tree that resolves every `export ... from` line finds 116, one short of the figure this line carried before the population moved. One consequence worth knowing before reading the graph: `packages/core/src/watch` is re-exported the same way and is live production code that `apps/web` calls, not dead code.
+Those six are **not** in the lists below. Of the 307, 116 are re-exported by some non-test barrel with no name arriving, so the barrel does not carry a reader to any of them. That 116 is a scan result, not a maintained count: it is one short of the 117 this line carried before, and I could not account for the difference. One consequence worth knowing before reading the graph: `packages/core/src/watch` is re-exported the same way and is live production code that `apps/web` calls, not dead code.
 
 ### Two functions in a wired module that still have no caller
 
