@@ -210,12 +210,36 @@ const GATES = [
     // 2026-12-07), so a baseline entry the tree no longer reaches is a report, not a failure.
     stale: null,
   },
+  {
+    name: 'check-i18n-coverage',
+    script: 'check-i18n-coverage.mjs',
+    baseline: [
+      'scripts/i18n-coverage-baseline.json',
+      (entries) => JSON.stringify(Object.fromEntries(entries.map((file) => [file, 1]))),
+    ],
+    // A studio that prints a key and no English prose: nothing grew past the empty baseline.
+    clean: {
+      'apps/web/src/components/FooStudio.tsx':
+        "export function FooStudio({ t }: { t: (k: string) => string }) {\n  return <p>{t('save')}</p>\n}\n",
+    },
+    // The same studio with a sentence a reader sees. The gate counts strings, not translator calls,
+    // which is the whole point of it (#2457), so one call and one English sentence is a finding.
+    planted: {
+      'apps/web/src/components/FooStudio.tsx':
+        "export function FooStudio({ t }: { t: (k: string) => string }) {\n  return <p>Save changes {t('save')}</p>\n}\n",
+    },
+    // A baseline row for a file the tree no longer has prints "gone ..." and exits 0 by this gate's
+    // own contract, so there is no stale half to assert.
+    stale: null,
+  },
 ]
 
 for (const gate of GATES) {
-  const [baselinePath, encode] = gate.baseline
+  // A gate that decides on what it reads rather than on a baseline has no file to write.
+  const [baselinePath, encode] = gate.baseline ?? []
   const args = gate.args ?? []
-  const build = (files, entries = []) => scratch({ ...files, [baselinePath]: encode(entries) })
+  const build = (files, entries = []) =>
+    scratch(baselinePath ? { ...files, [baselinePath]: encode(entries) } : files)
 
   test(`${gate.name}: a clean tree passes (the control)`, () => {
     const root = build(gate.clean)
@@ -311,4 +335,15 @@ test('check-load-failure-adoption: a baseline entry whose file renders the compo
   rmSync(root, { recursive: true })
   assert.notEqual(status, 0, `a baseline entry with no finding passed:\n${out}`)
   assert.match(out, /Ok\.tsx/)
+})
+
+test('check-i18n-coverage: a studio that prints more English than the baseline exits 1', () => {
+  const gate = GATES.find((g) => g.name === 'check-i18n-coverage')
+  assert.ok(gate, 'the i18n-coverage gate is in GATES')
+  const [baselinePath, encode] = gate.baseline
+  const root = scratch({ ...gate.planted, [baselinePath]: encode([]) })
+  const { status, out } = run(gate.script, root)
+  rmSync(root, { recursive: true })
+  assert.equal(status, 1, out)
+  assert.match(out, /print more untranslated English than the baseline/)
 })
