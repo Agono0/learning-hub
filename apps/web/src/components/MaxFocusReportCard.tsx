@@ -20,6 +20,7 @@
 import { useEffect, useState } from 'react'
 import { BatteryLow, CheckCircle2, X } from 'lucide-react'
 import { Button } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** One ended-session report. */
 export interface MaxFocusReportData {
@@ -46,6 +47,7 @@ export function reportDurationMinutes(data: MaxFocusReportData): number | null {
 }
 
 export function MaxFocusReportCard() {
+  const { t } = useAppTranslator()
   const [report, setReport] = useState<MaxFocusReportData | null>(null)
 
   useEffect(() => {
@@ -94,7 +96,7 @@ export function MaxFocusReportCard() {
   return (
     <section
       role="status"
-      aria-label="Max Focus session ended"
+      aria-label={t('focus.report.ended')}
       className="panel relative p-4 pe-10"
     >
       <div className="flex items-start gap-3">
@@ -111,21 +113,21 @@ export function MaxFocusReportCard() {
         )}
         <div className="min-w-0">
           <p className="text-sm font-semibold text-strong">
-            {byBattery ? 'Session ended early — low battery' : 'Session complete'}
+            {byBattery ? t('focus.report.titleBattery') : t('focus.report.titleTimer')}
           </p>
           <p className="mt-1 text-sm text-secondary">
             {byBattery
-              ? 'The battery was running low, so Max Focus let go to protect your device. Your progress is saved — you can start again any time.'
+              ? t('focus.report.bodyBattery')
               : minutes !== null
-                ? `You stayed for the full ${minutes} minute${minutes === 1 ? '' : 's'}. Deep work banked — pick your next move when ready.`
-                : 'You stayed for the whole session. Deep work banked — pick your next move when ready.'}
+                ? t('focus.report.bodyMinutes', { minutes })
+                : t('focus.report.bodyWhole')}
           </p>
         </div>
       </div>
       <button
         type="button"
         onClick={() => setReport(null)}
-        aria-label="Dismiss session report"
+        aria-label={t('focus.report.dismiss')}
         className="absolute end-2 top-2 inline-flex h-9 w-9 items-center justify-center rounded-lg text-tertiary transition-colors hover:bg-neutral-100 hover:text-strong focus-visible:ring-2 focus-visible:ring-(--ac-strong) dark:hover:bg-(--hub-panel-2) [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11"
       >
         <X className="h-4 w-4" aria-hidden />
@@ -133,7 +135,7 @@ export function MaxFocusReportCard() {
       {/* Keep the dismiss action reachable as a button too (law: ≥44px touch). */}
       <div className="mt-3">
         <Button variant="ghost" onClick={() => setReport(null)}>
-          Done
+          {t('focus.report.done')}
         </Button>
       </div>
     </section>

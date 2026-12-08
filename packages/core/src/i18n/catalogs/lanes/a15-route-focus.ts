@@ -26,4 +26,16 @@ export const en: Record<string, string> = {
   'focus.history.empty': 'No sessions yet',
   'focus.history.emptyBody':
     'Start your first protected block above - completed blocks and honest leak counts land here.',
+  // The post-session report card (M2-34): its two accessible names and the copy it shows.
+  'focus.report.ended': 'Max Focus session ended',
+  'focus.report.dismiss': 'Dismiss session report',
+  'focus.report.titleBattery': 'Session ended early — low battery',
+  'focus.report.titleTimer': 'Session complete',
+  'focus.report.bodyBattery':
+    'The battery was running low, so Max Focus let go to protect your device. Your progress is saved — you can start again any time.',
+  'focus.report.bodyMinutes':
+    'You stayed for the full {minutes, plural, one {# minute} other {# minutes}}. Deep work banked — pick your next move when ready.',
+  'focus.report.bodyWhole':
+    'You stayed for the whole session. Deep work banked — pick your next move when ready.',
+  'focus.report.done': 'Done',
 }
