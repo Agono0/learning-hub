@@ -43,12 +43,20 @@ name: PR checks
 # A PR whose entire diff is `.github/workflows/**` does not pay for any of that. It cannot move a
 # route byte, change a plural form, alter a page's render manifest or break a package's types, and
 # before 2026-12-08 it still paid the install, the merge-base worktree and eight measurements to
-# learn nothing about the file it changed. The `changes` job reads the diff against the merge base
-# and gates the two heavy jobs on it. Two limits keep that honest: a PR that touches a workflow and
-# anything else runs everything, because then the suites can be broken; and if `changes` cannot name
-# a merge base - a first push, a force-push that rewrote history, a base that is gone - it reports
-# `workflows_only=false` so the full path runs, because a gate whose failure mode is "skip the
-# checks" is worse than the gate this replaces.
+# learn nothing about the file it changed. The `changes` job reads the diff against the merge base,
+# and the heavy steps in both jobs read it.
+#
+# The condition sits on the steps, not on the job, and that is deliberate. A skipped job is a status
+# that means something different from a passed one - "expected", not "green" - and this repository
+# has spent enough time on checks whose result does not mean what it appears to. So both jobs always
+# start, run their cheap steps, skip the install and the measurements, and pass. The cost this
+# removes is the cold install and the eight measurements, not the runner boot.
+#
+# Two limits keep it honest: a PR that touches a workflow and anything else runs everything, because
+# then the suites can be broken; and if `changes` cannot name a merge base - a first push, a
+# force-push that rewrote history, a base that is gone - it reports `workflows_only=false` so the
+# full path runs, because a gate whose failure mode is "skip the checks" is worse than the gate this
+# replaces.
 #
 # What a workflow-only PR runs instead is `workflow-shape`: `check-workflow-shape` (a `needs.<job>`
 # or an output nobody declares, an expression that never closes, a `run:` naming a package script
@@ -132,9 +140,10 @@ jobs:
     name: What this PR added
     # Same-repo PRs only. These checks read this repository's own tree, a fork's is not this tree,
     # and no secret is used here: the guard keeps the job to the case the owner approved.
-    # And skipped when the whole diff is workflow files, which none of these four checks reads.
+    # The heavy steps below are skipped when the whole diff is workflow files, which none of these
+    # four checks reads. The job still starts and passes, so its status keeps meaning what it says.
     needs: changes
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false && needs.changes.outputs.workflows_only != 'true'
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -154,12 +163,14 @@ jobs:
           bun-version: 1.4.5
 
       - name: Install dependencies
+        if: needs.changes.outputs.workflows_only != 'true'
         run: bun install --frozen-lockfile
 
       # A second checkout of the merge base. node_modules is not in the tree, so every installed
       # node_modules directory is linked into it: the base tree must be the base source, but it may
       # not reinstall.
       - name: Merge base tree
+        if: needs.changes.outputs.workflows_only != 'true'
         run: |
           set -euo pipefail
           BASE=$(git merge-base "${{ github.event.pull_request.base.sha }}" HEAD || true)
@@ -179,6 +190,7 @@ jobs:
       # If this run does not produce rows, the job fails here. A comparison against a run that did
       # not happen would read as a clean PR, which is the worst answer available.
       - name: Route bytes at the merge base
+        if: needs.changes.outputs.workflows_only != 'true'
         run: |
           set -euo pipefail
           cd /tmp/base
@@ -186,6 +198,7 @@ jobs:
           node "$GITHUB_WORKSPACE/scripts/pr-checks/route-bytes-base-guard.cjs"
 
       - name: Plural forms at the merge base
+        if: needs.changes.outputs.workflows_only != 'true'
         run: |
           set -euo pipefail
           cd /tmp/base
@@ -196,6 +209,7 @@ jobs:
       # The head run's baseline is the merge base's measurement, written for this run only. The
       # script's own tolerance decides, per route, so nothing here reimplements its rules.
       - name: Route bytes on this branch, against the merge base
+        if: needs.changes.outputs.workflows_only != 'true'
         run: |
           set -euo pipefail
           node "$GITHUB_WORKSPACE/scripts/pr-checks/route-bytes-baseline.cjs"
@@ -206,6 +220,7 @@ jobs:
           node "$GITHUB_WORKSPACE/scripts/pr-checks/route-bytes-summary.cjs"
 
       - name: Plural forms on this branch, against the merge base
+        if: needs.changes.outputs.workflows_only != 'true'
         run: |
           set -euo pipefail
           cp /tmp/base/scripts/plural-baseline.json scripts/plural-baseline.json
@@ -216,6 +231,7 @@ jobs:
           node "$GITHUB_WORKSPACE/scripts/pr-checks/plural-summary.cjs"
 
       - name: Render manifest for the pages this PR changed
+        if: needs.changes.outputs.workflows_only != 'true'
         run: |
           set -euo pipefail
           set +e
@@ -237,6 +253,9 @@ jobs:
       # failed 85 of the 100 newest open branches for merging main in (measured 2026-12-06 04:20 EET
       # at origin/main 2255fdba; 94 of those 100 are drafts).
       - name: Commit identity in this pull request's range
+        # Skipped with the suites only because `workflow-shape` runs it for a workflow-only PR, so
+        # the identity of the branch's commits is still checked on the path that has no suites.
+        if: needs.changes.outputs.workflows_only != 'true'
         env:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
@@ -249,11 +268,22 @@ jobs:
           { echo "### Commit identity"; echo ""; sed 's/^/    /' /tmp/identity.out; } >> "$GITHUB_STEP_SUMMARY"
 
       # Every check runs even when an earlier one fails, so one push shows everything it broke.
+      #
+      # The names are listed from the condition rather than checked for existence: a suite that was
+      # meant to run and wrote no exit file is a failure, and a `[ -f ]` test here would read it as
+      # "did not apply" and pass.
       - name: Verdict
+        env:
+          SUITES_SKIPPED: ${{ needs.changes.outputs.workflows_only }}
         run: |
           set -euo pipefail
+          names="route-bytes plural render identity"
+          if [ "$SUITES_SKIPPED" = "true" ]; then
+            echo "This PR changes only workflow files: no route bytes, plural form, render manifest or package type can move, so those checks did not run. The workflow files themselves are checked by the workflow-shape job."
+            exit 0
+          fi
           fail=0
-          for name in route-bytes plural render identity; do
+          for name in $names; do
             code=$(cat "/tmp/$name.exit")
             echo "== $name: exit $code"
             if [ "$code" != "0" ]; then fail=1; fi
@@ -268,9 +298,10 @@ jobs:
   typecheck:
     name: Typecheck the packages this PR can break
     # Same-repo PRs only, for the same reason as `added`: this reads this repository's own tree, and
-    # no secret is used here. Skipped for the same reason too: a workflow file is not a package.
+    # no secret is used here. A workflow file is not a package, so the install and both typechecks
+    # are skipped when the whole diff is workflow files; the job still starts and passes.
     needs: changes
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false && needs.changes.outputs.workflows_only != 'true'
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -288,14 +319,17 @@ jobs:
           bun-version: 1.4.5
 
       - name: Install dependencies
+        if: needs.changes.outputs.workflows_only != 'true'
         run: bun install --frozen-lockfile
 
       # A type error names its own file and line, so the two runs stay separate steps: one look at
       # the log says which package broke rather than which package happened to run first.
       - name: Typecheck @learning-hub/core
+        if: needs.changes.outputs.workflows_only != 'true'
         run: bun run --filter @learning-hub/core typecheck
 
       - name: Typecheck @learning-hub/db
+        if: needs.changes.outputs.workflows_only != 'true'
         run: bun run --filter @learning-hub/db typecheck
 
   # The check a workflow-only PR actually needs, and the reason the narrowing above is safe.

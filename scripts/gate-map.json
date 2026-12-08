@@ -286,7 +286,7 @@
     },
     {
       "path": ".github/workflows/pr-checks.yml",
-      "sha256": "265bfb54eaa5c7b7a4869079b592cc6d66bca32929620dbf09d738e36755b758",
+      "sha256": "47a361619a074bf6ea1dd222d4efb7d2d99eea9854f9f0758c8b2f1a6ce36ede",
       "directScripts": [
         "--filter"
       ],
