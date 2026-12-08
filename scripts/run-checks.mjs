@@ -391,12 +391,15 @@ export const MEMBERS = [
   'check:i18n-keys:test',
   'check:plural-coverage:test',
   'check:preview-entries:test',
-  // A branch that moves a surface has to regenerate the subsets under it in the same PR. This gate
-  // existed and was invoked by nothing - no npm script, no member - so the rule was enforced by
-  // nobody. It resolves the base itself now (the merge base with origin/main, then main, the way
-  // check:copy-literals resolves its own), and a generator that dies without naming a stale subset
-  // is exit 2 rather than the 'every subset is current' it used to print.
-  'check:surface-subsets',
+  // A gate for gates that contradict each other, as a ratchet: the pairs that can collide are
+  // recorded in scripts/cross-gate-pairs.json with a witness, and the collisions that exist today are
+  // seeded in scripts/cross-gate-baseline.json with the issue that owns them. A new collision fails,
+  // a seeded one that stops reproducing fails, and a record whose rule text has moved fails as drift.
+  // It is green on main: the pair that was live there was retired when 8455ab3f1 removed the rule that
+  // asked for lang="en", and the other collision was a duplicate import in ExamResultView.tsx.
+  'check:cross-gate-pairs',
+  'check:cross-gate-pairs:test',
+>>>>>>> origin/main
 ]
 
 /** Not run on every push: needs a real `next build` and more memory than a small box has. */

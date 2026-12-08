@@ -74,6 +74,8 @@
     "coverage": "bun run --filter '*' coverage",
     "check:gate-map": "node scripts/gate-map.mjs",
     "check:gate-map:test": "node --test scripts/gate-map.test.mjs",
+    "check:cross-gate-pairs": "node scripts/check-cross-gate-contradictions.mjs",
+    "check:cross-gate-pairs:test": "node --test scripts/check-cross-gate-contradictions.test.mjs",
     "check:key-routes": "node scripts/check-key-route-ratchet.mjs",
     "check:key-routes:test": "node --test scripts/check-key-route-ratchet.test.mjs",
     "check:row-scope": "node scripts/check-row-scope.mjs",
