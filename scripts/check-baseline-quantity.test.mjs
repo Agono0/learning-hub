@@ -14,6 +14,11 @@
  *
  * Each case builds a fixture tree and runs the real script against it through `LH_BASELINE_ROOT`, so
  * what is tested is the script's behaviour and not a copy of it.
+ *
+ * `count` stopped being an assertion (#7263): the file holds its own count and the gate that owns the
+ * file holds the ratchet, so a count that moved since the entry was last looked at is a reading the
+ * gate prints, and the case below pins that it is not a failure - a lane that legitimately changes a
+ * baseline must not have to hand-edit the registry before its own change can land.
  */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
@@ -89,6 +94,20 @@ test('a count that changed is written, with the date it changed', () => {
   const written = registryOf(root)['scripts/a-baseline.json']
   assert.equal(written.count, 2)
   assert.equal(written.measured, today)
+})
+
+test('a count that moved since the entry was last looked at is a reading, not a finding (#7263)', () => {
+  const root = fixture(
+    { 'scripts/a-baseline.json': entry(3, '2026-01-01') },
+    { 'scripts/a-baseline.json': ['one', 'two'] },
+  )
+  const { code, stdout } = run(root)
+  assert.equal(code, 0, 'a lane that changed its own baseline must not be blocked by the registry')
+  assert.match(
+    stdout,
+    /reading: scripts\/a-baseline\.json: 2 things now, 3 when last looked at on 2026-01-01/,
+  )
+  assert.match(stdout, /1 count\(s\) moved since last looked at, 0 finding\(s\)/)
 })
 
 test('an unchanged count keeps its date, because nothing measured it', () => {
