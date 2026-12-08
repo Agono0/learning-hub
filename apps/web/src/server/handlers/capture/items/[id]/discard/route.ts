@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { discardCapture } from '@learning-hub/db/repos/capture-inbox'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { captureOwnerGuard } from '../../../owner-guard'
 
 export const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
 
@@ -19,10 +20,12 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'capture.organize' })
+  const principal = requirePrincipal(req, { capability: 'capture.organize' })
   const id = Number((await ctx.params).id)
   if (!Number.isInteger(id) || id <= 0)
     return Response.json({ error: 'Invalid id' }, { status: 400 })
+  const refusal = captureOwnerGuard(principal, id)
+  if (refusal !== null) return refusal
   const body = await readJson(req, bodySchema)
   const result = discardCapture(id, { today: body.today })
   if (!result.ok) return Response.json({ error: result.error }, { status: result.status })

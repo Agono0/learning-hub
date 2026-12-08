@@ -157,6 +157,7 @@ export function listQuickCaptures(
   viewer: { actorId: string; isOwner: boolean },
 ): QuickCaptureBasics[] {
   const db = getDb()
+  // The SQL form of captureInViewerScope: own rows, plus the legacy NULL rows for the owner.
   const owner = viewer.isOwner
     ? or(eq(quickCaptures.ownerId, viewer.actorId), isNull(quickCaptures.ownerId))
     : eq(quickCaptures.ownerId, viewer.actorId)
