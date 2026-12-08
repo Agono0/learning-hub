@@ -170,17 +170,48 @@ const BARE_RE = /\bimport\s*['"]([^'"]+)['"]/g
 const DYNAMIC_RE = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g
 
 /**
+ * True when an import/export clause binds no runtime value, so nothing of it survives compilation.
+ *
+ * Two spellings say that. `import type { A } from 'x'` is the whole-statement form, which this check
+ * has always skipped. `import { type A, type B } from 'x'` is the per-specifier form, which it did
+ * not: the clause starts with `{`, so the old test read it as a value import and charged the route
+ * for a package the compiler erases. Measured 2026-12-08: 234 of the 261 routes this check reported
+ * as reaching zod had no other path, most of them through one line of
+ * apps/web/src/ui/FeynmanExplanationCard.tsx, and the check read that as growth. The inline form is
+ * the house style here (202 clauses under apps/web), so reading it as a value import is not a corner
+ * case.
+ *
+ * A clause is type-only only when every binding in it is: `import { type A, b }` binds `b` and is a
+ * real import, and a default or namespace binding outside the braces is always a value. `type as t`
+ * is a value named `type` aliased, not the modifier, so it is kept.
+ */
+function clauseIsTypeOnly(between) {
+  if (/^\s*type\b/.test(between)) return true
+  const open = between.indexOf('{')
+  if (open < 0) return false
+  if (between.slice(0, open).trim() !== '') return false
+  const close = between.lastIndexOf('}')
+  if (close < open) return false
+  const bindings = between
+    .slice(open + 1, close)
+    .split(',')
+    .map((binding) => binding.trim())
+    .filter(Boolean)
+  return bindings.length > 0 && bindings.every((binding) => /^type\s+(?!as\s)/.test(binding))
+}
+
+/**
  * Static specifiers a source string names, type-only imports excluded (they are erased before the
- * bundle). Pure in its argument, so the package scan below can reuse the rule without going through
- * `sourceOf` and its cache: that cache is the memory this check cannot spend.
+ * bundle, in both the `import type { A }` and the `import { type A }` spelling - see
+ * `clauseIsTypeOnly`). Pure in its argument, so the package scan below can reuse the rule without
+ * going through `sourceOf` and its cache: that cache is the memory this check cannot spend.
  */
 function specifiersInSource(source) {
   const out = []
   FROM_RE.lastIndex = 0
   let match
   while ((match = FROM_RE.exec(source))) {
-    const between = match[2] ?? ''
-    if (/^\s*type\b/.test(between)) continue
+    if (clauseIsTypeOnly(match[2] ?? '')) continue
     out.push(match[3])
   }
   BARE_RE.lastIndex = 0

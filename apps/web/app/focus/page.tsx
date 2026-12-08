@@ -97,7 +97,6 @@ import {
   rememberNativeLockToken,
 } from '@/lib/focus-native-token'
 import { EmergencyDialerTile } from '@/components/EmergencyDialerTile'
-import { MaxFocusExitGate } from '@/components/MaxFocusExitGate'
 import { MaxFocusPrecheck } from '@/components/MaxFocusPrecheck'
 import { MaxFocusAllowlistEditor } from '@/components/MaxFocusAllowlistEditor'
 import { SiteBlockList } from '@/components/focus/SiteBlockList'
@@ -137,6 +136,14 @@ const WorldCanvas = dynamic(() => import('@/ui/WorldCanvas').then((m) => m.World
 // Loaded on its own chunk so the scene layers stay out of the Focus Time route's first-load bytes.
 const ImmersiveFocusScene = dynamic(
   () => import('@/components/focus/ImmersiveFocusScene').then((m) => m.ImmersiveFocusScene),
+  { ssr: false, loading: () => null },
+)
+// The exit gate is the only thing on this page that validates a schema in the browser: the device-held
+// PIN vault is read with zod through packages/core/src/focus-lock/pin.ts. It renders only once a Max
+// session is locked, so it rides its own chunk and keeps zod off this route's first load - the perf
+// gate charged /focus and /focus/max for it on 2026-12-08, which is what this split answers.
+const MaxFocusExitGate = dynamic(
+  () => import('@/components/MaxFocusExitGate').then((m) => m.MaxFocusExitGate),
   { ssr: false, loading: () => null },
 )
 
