@@ -16,18 +16,22 @@ import { outputNamesFinding } from './lib/finding-location.mjs'
 const here = dirname(fileURLToPath(import.meta.url))
 
 /** A throwaway repo with land-ready in it, one planted generator, and a one-file change. */
-function plantedRepo(generatorSource) {
+function plantedRepo(generatorSource, { toolchain = true } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'land-ready-'))
   mkdirSync(join(root, 'scripts'), { recursive: true })
   mkdirSync(join(root, 'apps/web'), { recursive: true })
   copyFileSync(join(here, 'check-land-ready.mjs'), join(root, 'scripts/check-land-ready.mjs'))
   // The runner imports its own helpers; a planted repo without them dies before checking anything.
   cpSync(join(here, 'lib'), join(root, 'scripts/lib'), { recursive: true })
-  // It also refuses before checking anything when typescript is absent, so borrow the real one.
-  try {
-    symlinkSync(join(here, '..', 'node_modules'), join(root, 'node_modules'), 'dir')
-  } catch {
-    // A box without node_modules will fail these tests loudly on the typescript message instead.
+  // Most cases borrow the real toolchain, because the checks that need typescript should not read as
+  // could-not-run for want of an install. `toolchain: false` is the other box: the one the landing
+  // lane actually has, where nothing is installed at all.
+  if (toolchain) {
+    try {
+      symlinkSync(join(here, '..', 'node_modules'), join(root, 'node_modules'), 'dir')
+    } catch {
+      // A box without node_modules will fail these tests loudly on the typescript message instead.
+    }
   }
   writeFileSync(join(root, 'scripts/gen-lane-catalogs.mjs'), generatorSource)
   writeFileSync(join(root, 'apps/web/example.ts'), 'export const a = 1\n')
@@ -423,4 +427,39 @@ test('a rule message naming the baseline is not a finding on the baseline', () =
 test('a finding line that does name the baseline is a finding on the baseline', () => {
   const output = '  scripts/arg-order-baseline.json:12  duplicate key'
   assert.equal(outputNamesFinding(output, 'scripts/arg-order-baseline.json'), true)
+})
+
+/**
+ * The landing box has no bun, no tsx, no typescript and no `node_modules/.bin`, which is why 304 of
+ * 328 landings today went through GitHub's squash API instead of the door - and why they landed with
+ * no gate evidence. So the door has to run with nothing installed: a generator that cannot start is
+ * refused by name, with what it would have caught and the line node printed, and a run where a
+ * generator did not run is never reported as the artefacts being current (#8402).
+ */
+test('with nothing installed, a generator that cannot run is named and the run is not called ok', () => {
+  const repo = plantedRepo("import absent from './this-module-does-not-exist.mjs'\n", {
+    toolchain: false,
+  })
+  const { status, output } = landReady(repo)
+  assert.notEqual(status, 0, 'a generator that could not run must refuse the landing')
+  assert.match(
+    output,
+    /lane catalogs: could not run under node/,
+    'the generator is named together with the reason',
+  )
+  assert.match(
+    output,
+    /a lane catalog that does not parse/,
+    'and with what it would have caught, so the hole is a decision rather than a shrug',
+  )
+  assert.match(
+    output,
+    /ERR_MODULE_NOT_FOUND|Cannot find (module|package)/,
+    "and with node's own line rather than a summary",
+  )
+  assert.doesNotMatch(
+    output,
+    /generated artifacts: ok/,
+    'a run in which a generator did not run is not a measurement of the artefacts',
+  )
 })

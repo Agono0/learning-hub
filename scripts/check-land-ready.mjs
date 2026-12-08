@@ -591,6 +591,8 @@ function checkGenerators() {
     'curriculum docs': 'curriculum docs that no longer match their source',
     'undeclared routes': 'a route with no declared access',
     'module callers': 'a module whose callers were not re-ratcheted',
+    'lane catalogs': 'a lane catalog that does not parse',
+    'enforcement wiring': 'an enforcement rule with no wiring',
   }
   let ran = 0
   for (const generator of generators) {
@@ -623,12 +625,13 @@ function checkGenerators() {
         ranUnder = 'tsx'
       } else if (loadFailure) {
         // No fallback left, so this is a named hole rather than a notice: the generator's name, what
-        // it would have caught, and the exit the node run gave. A skip nobody reads is how this
-        // break got through; a refusal that says what is unchecked is not.
+        // it would have caught, the exit the node run gave, and the line node printed. A skip nobody
+        // reads is how this break got through; a refusal that quotes its own reason is not.
+        const first = output.split('\n').map((l) => l.trim()).filter(Boolean)[0] ?? 'no output'
         failures.push(
           `${generator.label}: could not run under node and node_modules/.bin/tsx is missing - ` +
             `${CAUGHT_BY_GENERATOR[generator.label] ?? 'the artifact it writes goes unchecked'} ` +
-            `(${generator.script}, ${result.status === null ? 'did not exit' : `exit ${result.status}`})`,
+            `(${generator.script}, ${result.status === null ? 'did not exit' : `exit ${result.status}`}) - ${first}`,
         )
         continue
       }
