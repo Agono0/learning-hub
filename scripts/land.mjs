@@ -416,8 +416,12 @@ export async function readLandingLock({ api, token }) {
 }
 
 export async function releaseLandingLock({ api, token, log = () => {} }) {
+  const path = `/repos/${REPO}/git/refs/heads/${LOCK_BRANCH}`
   try {
-    await api(token, `/repos/${REPO}/git/refs/heads/${LOCK_BRANCH}`, { method: 'DELETE' })
+    // The one write that is safe to repeat: deleting a ref twice either deletes nothing the second
+    // time or answers that it is already gone. Retried the same way the reads are, because a release
+    // lost to a dead socket leaves the lock behind and refuses every later run inside the window.
+    await retryTransport(() => api(token, path, { method: 'DELETE' }), { method: 'DELETE', url: path })
     log(`landing lock: released ${LOCK_BRANCH}`)
   } catch (err) {
     // Already gone is the state we wanted; anything else is worth a line but must not mask the
@@ -666,6 +670,48 @@ async function apiFetch(url, init) {
   throw new Error(
     `${method} ${url} failed: ${(lastError && lastError.message) || lastError}${detail}${tries}`,
   )
+}
+
+/** Whether an error is a dead socket rather than an answer from the API. */
+function isTransportError(err) {
+  if (!err) return false
+  if (typeof err.status === 'number') return false
+  return (
+    err instanceof TypeError ||
+    /fetch failed|socket hang up|ECONNRESET|EPIPE|ETIMEDOUT|other side closed/i.test(
+      String(err.message),
+    )
+  )
+}
+
+/**
+ * Run a call up to `attempts` times, but only when the failure was the socket rather than the API,
+ * and name the method, the URL, the cause and the attempt count when it finally fails.
+ *
+ * This exists for the one write that is safe to repeat: deleting the lock ref. A release lost to a
+ * closed socket keeps the lock, and a kept lock refuses every later run for the rest of the window
+ * and forces a stale-lock break.
+ */
+export async function retryTransport(fn, { method, url, attempts = 3, backoffMs = 250 }) {
+  let lastError
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      return await fn()
+    } catch (err) {
+      if (!isTransportError(err)) throw err
+      lastError = err
+      if (attempt === attempts) break
+      await new Promise((resolve) => setTimeout(resolve, backoffMs * attempt))
+    }
+  }
+  const prefix = `${method} ${url} failed: `
+  const raw = String((lastError && lastError.message) || lastError)
+  // A call that already named itself keeps its own wording; wrapping it again would read as two
+  // failures and lose the cause the inner message carries.
+  const inner = raw.startsWith(prefix) ? raw.slice(prefix.length) : raw
+  const cause = lastError && lastError.cause
+  const detail = cause ? ` (${cause.code || cause.message || String(cause)})` : ''
+  throw new Error(`${prefix}${inner}${detail} after ${attempts} attempts`)
 }
 
 async function call(token, path, { method = 'GET', body } = {}) {
