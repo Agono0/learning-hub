@@ -1060,6 +1060,8 @@ export const en: Record<string, string> = {
   'l9.mod.err.scale': 'Set the course scale before marking.',
   'l9.mod.err.second': 'A second mark is outstanding.',
   'l9.mod.err.disagree': 'The two marks are more than a band apart; an adjudicator decides.',
+  'l9.mod.disagree.required': 'The two marks are {first} and {second}, which fall in {bandA} and {bandB}, so an adjudicator decides.',
+  'l9.mod.disagree.noBand': 'no band',
   'l9.mod.err.generic': 'That did not work. Try again.',
   'l9.result.title': 'Your result',
   'l9.result.intro': 'Your mark, the band it falls in, and the criteria that produced it.',
