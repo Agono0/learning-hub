@@ -38,6 +38,6 @@ export const ar: Record<string, string> = {
   'planShare.import.loadFailed': 'تعذّر تحميل الاستيرادات السابقة.',
   'planShare.import.retry': 'حاول مرة أخرى',
   'planShare.import.previewAgain': 'الملف لم يعد مطابقًا للمعاينة. عاينه مرة أخرى قبل الاستيراد.',
-  'shell.nav.tasks-import': 'استورد مهام',
-  'shell.navShort.tasks-import': 'استورد',
+  'shell.nav.tasks-import': 'استيراد المهام',
+  'shell.navShort.tasks-import': 'استيراد',
 }
