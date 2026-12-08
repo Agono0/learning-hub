@@ -216,7 +216,7 @@ export function CodeScanPanel() {
         <p className="text-sm text-tertiary">{t('capture.scan.camera.hint')}</p>
         {supported ? (
           <div className="space-y-2">
-            <div className="relative overflow-hidden rounded-lg border border-dashed border-gray-500">
+            <div className="relative overflow-hidden rounded-lg border border-dashed border-neutral-500">
               <video
                 ref={videoRef}
                 aria-label={t('capture.scan.camera.view')}

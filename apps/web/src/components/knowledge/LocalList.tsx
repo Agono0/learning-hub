@@ -25,13 +25,13 @@ export interface LocalListProps {
 
 export function LocalList({ t, nodes, focusId, dimmed, onOpen }: LocalListProps) {
   return (
-    <ul className="divide-y divide-gray-200 dark:divide-gray-800" data-testid="local-graph-list">
+    <ul className="divide-y divide-neutral-200 dark:divide-neutral-800" data-testid="local-graph-list">
       {nodes.map((n) => (
         <li key={n.id}>
           <button
             type="button"
             onClick={() => onOpen(n.id)}
-            className="flex w-full items-center justify-between gap-2 px-2 py-1.5 text-start text-sm hover:bg-gray-50 dark:hover:bg-gray-900"
+            className="flex w-full items-center justify-between gap-2 px-2 py-1.5 text-start text-sm hover:bg-neutral-50 dark:hover:bg-neutral-900"
             style={{ opacity: dimmed(n.id) ? 0.2 : 1 }}
             aria-current={n.id === focusId ? 'true' : undefined}
           >
@@ -39,7 +39,7 @@ export function LocalList({ t, nodes, focusId, dimmed, onOpen }: LocalListProps)
               {n.title}
               {n.pinned ? ` ${t('graph.local.pinned')}` : ''}
             </span>
-            <span className="text-xs text-gray-500">
+            <span className="text-xs text-neutral-500">
               {t('graph.local.degree', { count: n.degree })}
             </span>
           </button>

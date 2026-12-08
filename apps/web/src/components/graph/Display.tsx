@@ -69,7 +69,7 @@ export function Display({ t, options, onChange, listView, onToggleListView }: Di
           <select
             value={options.labels}
             onChange={(e) => set({ labels: e.target.value as DisplayOptions['labels'] })}
-            className="rounded border border-gray-300 px-1 py-0.5 dark:border-gray-700"
+            className="rounded border border-neutral-300 px-1 py-0.5 dark:border-neutral-700"
           >
             <option value="always">{t('graph.display.labels.always')}</option>
             <option value="zoom">{t('graph.display.labels.zoom')}</option>
@@ -81,7 +81,7 @@ export function Display({ t, options, onChange, listView, onToggleListView }: Di
           <select
             value={options.nodeSize}
             onChange={(e) => set({ nodeSize: e.target.value as DisplayOptions['nodeSize'] })}
-            className="rounded border border-gray-300 px-1 py-0.5 dark:border-gray-700"
+            className="rounded border border-neutral-300 px-1 py-0.5 dark:border-neutral-700"
           >
             <option value="links">{t('graph.display.node-size.links')}</option>
             <option value="fixed">{t('graph.display.node-size.fixed')}</option>
@@ -111,7 +111,7 @@ export function Display({ t, options, onChange, listView, onToggleListView }: Di
           type="button"
           onClick={() => set({ frozen: !options.frozen })}
           aria-pressed={options.frozen}
-          className="rounded border border-gray-300 px-2 py-0.5 dark:border-gray-700"
+          className="rounded border border-neutral-300 px-2 py-0.5 dark:border-neutral-700"
         >
           {options.frozen ? t('graph.display.unfreeze') : t('graph.display.freeze')}
         </button>
@@ -119,7 +119,7 @@ export function Display({ t, options, onChange, listView, onToggleListView }: Di
           type="button"
           onClick={() => onToggleListView(!listView)}
           aria-pressed={listView}
-          className="rounded border border-gray-300 px-2 py-0.5 dark:border-gray-700"
+          className="rounded border border-neutral-300 px-2 py-0.5 dark:border-neutral-700"
         >
           {listView ? t('graph.display.canvas') : t('graph.display.list')}
         </button>

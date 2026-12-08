@@ -206,14 +206,14 @@ export function GraphHistory({ t: tProp, locale, initialRange, initialAt }: Grap
         <Play t={t} onStep={step} onReset={() => setValue(range.to)} />
       </div>
       {at && (
-        <p className="mt-2 text-xs text-gray-500" aria-live="polite">
+        <p className="mt-2 text-xs text-neutral-500" aria-live="polite">
           {t('graph.history.counts.plural', { pages: at.nodes.length, links: at.links.length })}
         </p>
       )}
       {at && at.nodes.length > 0 && (
         <svg
           viewBox={`0 0 ${SIZE} ${SIZE}`}
-          className="mt-2 w-full max-w-xl rounded border border-gray-200 dark:border-gray-800"
+          className="mt-2 w-full max-w-xl rounded border border-neutral-200 dark:border-neutral-800"
           role="group"
           aria-label={t('graph.history.title')}
         >

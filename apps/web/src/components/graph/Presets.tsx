@@ -76,18 +76,18 @@ export function Presets(props: PresetsProps) {
           maxLength={PRESET_NAME_MAX}
           onChange={(e) => setName(e.target.value)}
           placeholder={t('graph.presets.name-placeholder')}
-          className="rounded border border-gray-300 px-2 py-0.5 dark:border-gray-700"
+          className="rounded border border-neutral-300 px-2 py-0.5 dark:border-neutral-700"
         />
         <button
           type="button"
           onClick={save}
           disabled={busy || !validPresetName(name) || props.presets.length >= PRESET_CAP}
-          className="rounded border border-gray-300 px-2 py-0.5 disabled:opacity-50 dark:border-gray-700"
+          className="rounded border border-neutral-300 px-2 py-0.5 disabled:opacity-50 dark:border-neutral-700"
         >
           {t('graph.presets.save')}
         </button>
         {props.presets.length >= PRESET_CAP && (
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-neutral-500">
             {t('graph.presets.cap', { cap: PRESET_CAP })}
           </span>
         )}
@@ -98,14 +98,14 @@ export function Presets(props: PresetsProps) {
         </p>
       )}
 
-      <ul className="mt-2 divide-y divide-gray-200 dark:divide-gray-800">
+      <ul className="mt-2 divide-y divide-neutral-200 dark:divide-neutral-800">
         {props.presets.map((p) => (
           <li key={p.id} className="flex flex-wrap items-center gap-2 py-1">
             <button type="button" onClick={() => props.onApply(p.id)} className="underline">
               {p.name}
             </button>
             {p.scope === 'workspace' && (
-              <span className="rounded bg-gray-100 px-1 text-xs dark:bg-gray-800">
+              <span className="rounded bg-neutral-100 px-1 text-xs dark:bg-neutral-800">
                 {t('graph.presets.shared')}
               </span>
             )}
@@ -140,7 +140,7 @@ export function Presets(props: PresetsProps) {
               type="button"
               onClick={() => props.onDelete(p.id)}
               aria-label={t('graph.presets.delete', { name: p.name })}
-              className="text-xs text-gray-500"
+              className="text-xs text-neutral-500"
             >
               ×
             </button>
