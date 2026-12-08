@@ -35,6 +35,7 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { authorityRefusal } from '@/server/authority'
 import { courseActor } from '@/server/curriculum-identity'
+import { requireCourseStanding } from '@/server/course-scope'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
@@ -99,6 +100,10 @@ export const GET = withRoute(async (req: Request) => {
     if (hasDeck) return Response.json({ ok: true, courseId: null, resolved: null })
     return Response.json({ ok: false, error: 'pass courseId or deckId' }, { status: 400 })
   }
+  // The course's teaching system and its overrides are course content, and the id came from the
+  // request: a course the caller is not on answers the same refusal as any other course read
+  // (#7089). A deck id resolves to its course first, so naming a deck reaches the same guard.
+  requireCourseStanding(actor, courseId)
   const state = view(courseId, actor.actorId)
   return Response.json({
     ok: true,
@@ -124,6 +129,10 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const actor = await courseActor(req, 'content.read')
   const body = await readJson(req, bodySchema)
+  // Every action here names one course, so every action asks the same question first: is this the
+  // caller's course (#7089). The adaptation row is the caller's own, and it still belongs to a
+  // course they are on.
+  requireCourseStanding(actor, body.courseId)
   const staff = actor.role === 'publisher'
 
   if (body.action === 'course') {
