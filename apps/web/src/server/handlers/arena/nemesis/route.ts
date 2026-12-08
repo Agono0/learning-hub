@@ -10,9 +10,10 @@
  * this never feeds the SRS scheduler and never moves the economy.
  */
 import { queryLimit } from '@/lib/query-params'
-import { inArray } from 'drizzle-orm'
+import { and, inArray } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { listSettledGradeLogs } from '@learning-hub/db/repos/arena'
+import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
 import { cards } from '@learning-hub/db/schema/01-content'
 import { ARENA_GRADE_LOG_WINDOW } from '@learning-hub/core/arena/card-timeline'
 import { cardFrontText } from '@learning-hub/core/cards-text'
@@ -25,6 +26,7 @@ import {
 } from '@learning-hub/core/arena/nemesis'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -36,10 +38,15 @@ function frontOf(content: unknown): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const scope = writeScope(principal)
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 5, 20)
 
+  // The grade logs are not scoped here because they cannot be: `arena_sessions` is keyed by a
+  // `user_id` that defaults to 'default' and carries no workspace column at all, so a filter would
+  // be invented rather than applied. The card rows below are scoped, which is what the response
+  // paints; the logs are the schema gap, not this handler's (#7637).
   const logs = listSettledGradeLogs({ limit: ARENA_GRADE_LOG_WINDOW })
   const all = analyzeCardPerformance(logs)
   const nemeses = rankNemeses(all, limit)
@@ -50,7 +57,7 @@ export const GET = withRoute(async (req: Request) => {
     ? await db
         .select({ id: cards.id, content: cards.content, type: cards.type })
         .from(cards)
-        .where(inArray(cards.id, ids))
+        .where(and(inArray(cards.id, ids), inCurriculumWorkspace(cards.workspaceId, scope.workspaceId)))
     : []
   const byId = new Map(rows.map((r) => [r.id, r]))
   const decorate = (s: CardArenaStats) => ({

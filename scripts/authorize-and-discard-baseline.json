@@ -2,20 +2,12 @@
   "rule": "Every entry below was produced by running node scripts/check-authorize-and-discard.mjs on 2026-12-08 at 7153287e6: 18 findings in 1165 handlers. An entry may only be added for a finding the gate actually reported, and it must say which tables the handler reads without the principal. An entry is removed by fixing the handler, never by widening the gate rule or by editing an entry to match a different file. The gate fails on a finding that is not here and on an entry that no longer has one, so this list can only shrink honestly.",
   "entries": [
     {
-      "file": "apps/web/src/server/handlers/analytics/route.ts",
-      "why": "gates a caller and then reads cards, focusSessions, revlog without it; found by the first measured run of this gate, not adjudicated here. Fixing it means deciding what the read should be scoped to, which is a handler change of its own."
-    },
-    {
       "file": "apps/web/src/server/handlers/arena/history/[id]/route.ts",
       "why": "gates a caller and then reads cards without it; found by the first measured run of this gate, not adjudicated here. Fixing it means deciding what the read should be scoped to, which is a handler change of its own."
     },
     {
       "file": "apps/web/src/server/handlers/arena/history/route.ts",
       "why": "gates a caller and then reads decks without it; found by the first measured run of this gate, not adjudicated here. Fixing it means deciding what the read should be scoped to, which is a handler change of its own."
-    },
-    {
-      "file": "apps/web/src/server/handlers/arena/nemesis/route.ts",
-      "why": "gates a caller and then reads cards without it; found by the first measured run of this gate, not adjudicated here. Fixing it means deciding what the read should be scoped to, which is a handler change of its own."
     },
     {
       "file": "apps/web/src/server/handlers/capture/settings/export/route.ts",
