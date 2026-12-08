@@ -216,6 +216,28 @@ const GATES = [
     stale: null,
   },
   {
+    name: 'check-i18n-coverage',
+    script: 'check-i18n-coverage.mjs',
+    baseline: [
+      'scripts/i18n-coverage-baseline.json',
+      (entries) => JSON.stringify(Object.fromEntries(entries.map((file) => [file, 1]))),
+    ],
+    // A studio that prints a key and no English prose: nothing grew past the empty baseline.
+    clean: {
+      'apps/web/src/components/FooStudio.tsx':
+        "export function FooStudio({ t }: { t: (k: string) => string }) {\n  return <p>{t('save')}</p>\n}\n",
+    },
+    // The same studio with a sentence a reader sees. The gate counts strings, not translator calls,
+    // which is the whole point of it (#2457), so one call and one English sentence is a finding.
+    planted: {
+      'apps/web/src/components/FooStudio.tsx':
+        "export function FooStudio({ t }: { t: (k: string) => string }) {\n  return <p>Save changes {t('save')}</p>\n}\n",
+    },
+    // A baseline row for a file the tree no longer has prints "gone ..." and exits 0 by this gate's
+    // own contract, so there is no stale half to assert.
+    stale: null,
+  },
+  {
     name: 'check-t-scope',
     script: 'check-t-scope.mjs',
     // No baseline: this gate decides on the scopes it reads, one call at a time.
@@ -362,6 +384,15 @@ test('check-load-failure-adoption: a baseline entry whose file renders the compo
   assert.match(out, /Ok\.tsx/)
 })
 
+test('check-i18n-coverage: a studio that prints more English than the baseline exits 1', () => {
+  const gate = GATES.find((g) => g.name === 'check-i18n-coverage')
+  assert.ok(gate, 'the i18n-coverage gate is in GATES')
+  const [baselinePath, encode] = gate.baseline
+  const root = scratch({ ...gate.planted, [baselinePath]: encode([]) })
+  const { status, out } = run(gate.script, root)
+  rmSync(root, { recursive: true })
+  assert.equal(status, 1, out)
+  assert.match(out, /print more untranslated English than the baseline/)
 test('check-t-scope: a tree with no source file exits 2 rather than passing', () => {
   const gate = GATES.find((g) => g.name === 'check-t-scope')
   assert.ok(gate, 'the t-scope gate is in GATES')
