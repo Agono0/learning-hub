@@ -110,11 +110,6 @@
     "text": "Remove"
   },
   {
-    "file": "apps/web/src/components/course-authoring/panels.tsx",
-    "rule": "template",
-    "text": "Hide rule"
-  },
-  {
     "file": "apps/web/src/components/DifficultyAuditStudio.tsx",
     "rule": "template",
     "text": "Minutes of"
@@ -153,11 +148,6 @@
     "file": "apps/web/src/components/tasks/SimpleCounters.tsx",
     "rule": "template",
     "text": "Tap"
-  },
-  {
-    "file": "apps/web/src/components/tasks/TaskRemindersDialog.tsx",
-    "rule": "prop",
-    "text": "Remove reminder"
   },
   {
     "file": "apps/web/src/components/WorkspacePrincipalsStudio.tsx",
