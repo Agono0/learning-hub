@@ -8,6 +8,7 @@
 import { execFileSync } from 'node:child_process'
 import { closeSync, openSync, readSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
+import { requireScanned } from './lib/require-scanned.mjs'
 
 export const PYTHON_ALLOWLIST = ['.claude/skills/ui-ux-pro-max/']
 
@@ -64,6 +65,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8', maxBuffer: 1 << 26 })
     .split('\0')
     .filter(Boolean)
+  // An empty `git ls-files` used to print "no stray python files" and pass.
+  requireScanned({ label: 'check:stray-python', roots: ['git ls-files'], found: tracked.length })
   const stray = strayPython(tracked)
   for (const p of tracked) {
     const base = p.slice(p.lastIndexOf('/') + 1)

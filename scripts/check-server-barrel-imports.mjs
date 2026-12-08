@@ -34,6 +34,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { requireScanned } from './lib/require-scanned.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const REPO = resolve(HERE, '..')
@@ -109,6 +110,8 @@ function main(argv) {
     console.error(`check-server-barrel-imports: could not read apps/server/src: ${error.message}`)
     process.exit(2)
   }
+  // No server file read is not the same as no server file importing a package barrel.
+  requireScanned({ label: 'check-server-barrel-imports', roots: ['apps/server/src'], found: serverFiles().length })
   if (found.length === 0) {
     if (!quiet)
       console.log(
