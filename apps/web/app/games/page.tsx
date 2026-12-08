@@ -430,10 +430,11 @@ function BossBattleSection() {
   return (
     <div className="space-y-6">
       {bossQuery.isError && (
-        <Callout tone="danger" title="Boss battle service unreachable">
-          Active-battle state could not be loaded — the roster below still shows the built-in
-          bosses.
-        </Callout>
+        <LoadFailure
+          error={bossQuery.error}
+          what="failure.what.bossBattle"
+          onRetry={() => void bossQuery.refetch()}
+        />
       )}
       {active && (
         <Panel className="space-y-4 border-indigo-500/30">
@@ -758,9 +759,11 @@ function SocialLeaderboardSection() {
             <Skeleton className="h-20 w-full" />
           </div>
         ) : socialQuery.isError ? (
-          <Callout tone="danger" title="Couldn't load your stats">
-            The leaderboard endpoint did not respond — add-friend still works once it is back.
-          </Callout>
+          <LoadFailure
+            error={socialQuery.error}
+            what="failure.what.userStats"
+            onRetry={() => void socialQuery.refetch()}
+          />
         ) : userStats ? (
           <KeyMetricRow
             columns={4}
@@ -1089,9 +1092,11 @@ function DuelsArenaSection() {
               <Skeleton className="h-9 w-2/3" />
             </div>
           ) : duelsQuery.isError ? (
-            <Callout tone="danger" title="Match history unavailable">
-              Recent duels could not be loaded.
-            </Callout>
+            <LoadFailure
+              error={duelsQuery.error}
+              what="failure.what.matchHistory"
+              onRetry={() => void duelsQuery.refetch()}
+            />
           ) : recentDuels.length === 0 ? (
             <EmptyState title={t('duels.history.emptyTitle')}>
               {t('duels.history.emptyBody')}
