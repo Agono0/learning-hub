@@ -681,6 +681,9 @@ export default function FocusPage() {
             extraDomains: extraDomains.length > 0 ? extraDomains : undefined,
             extraApps: extraApps.length > 0 ? extraApps : undefined,
             task: maxTask.trim() || undefined,
+            // #6251: the same ticks the standard start sends (#2311), so the max pre-commit card's
+            // checklist is recorded on the session row instead of living only in this component.
+            protocol: protocolTicks(),
           },
         )
 
