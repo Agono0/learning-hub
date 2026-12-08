@@ -7,8 +7,8 @@
  * one asserts that no value from any of the three maps reaches the page unresolved: no dotted key in
  * the text, and the Arabic label in each option.
  *
- * Not run tonight: local runs are stopped by the owner's order. Written to be run later; the PR body
- * says it was not run.
+ * Run locally on 2026-12-08 against main's catalogs, with the rest of the Arabic DOM suite; the PR
+ * body names the pass count.
  */
 import type { ComponentProps } from 'react'
 import { cleanup, render, screen } from '@testing-library/react'

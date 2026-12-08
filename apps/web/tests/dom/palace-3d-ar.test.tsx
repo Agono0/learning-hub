@@ -6,8 +6,8 @@
  * English. The two load failures fell through to English callouts, so a reader met an Arabic frame
  * around an English sentence exactly when something had gone wrong.
  *
- * Not run tonight: local runs are stopped by the owner's order. Written to be run later; the PR
- * body says it was not run.
+ * Run locally on 2026-12-08 against main's catalogs, with the rest of the Arabic DOM suite; the PR
+ * body names the pass count.
  */
 import type { ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'

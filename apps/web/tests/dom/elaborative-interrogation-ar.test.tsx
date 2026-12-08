@@ -8,8 +8,8 @@
  * The calibration count stays a count in the catalog, so the translator applies the plural and the
  * numerals preference; the bias numbers go through formatAppNumber for the same reason.
  *
- * Not run tonight: local runs are stopped by the owner's order. Written to be run later; the PR body
- * says it was not run.
+ * Run locally on 2026-12-08 against main's catalogs, with the rest of the Arabic DOM suite; the PR
+ * body names the pass count.
  */
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'

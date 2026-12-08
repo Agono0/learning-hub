@@ -10,8 +10,8 @@
  * actually gets: the catalog's own load-failure line, with the Arabic name of the thing that did not
  * load, and no raw key anywhere on the page.
  *
- * Not run tonight: local runs are stopped by the owner's order. Written to be run later; the PR body
- * says it was not run.
+ * Run locally on 2026-12-08 against main's catalogs, with the rest of the Arabic DOM suite; the PR
+ * body names the pass count.
  */
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -65,7 +65,14 @@ it('leaves no raw key or English heading on the page', async () => {
   expect(text).not.toContain('s4.el.failure')
   expect(text).not.toContain('c6.platform.runtime')
   expect(text).not.toContain('failure.what')
-  expect(text).toContain(c6Ar['c6.platform.runtime.title'])
-  expect(text).not.toContain(c6En['c6.platform.runtime.title'])
+  // The heading, the paragraph under it and the button: the three the eye reads on this panel.
+  for (const key of [
+    'c6.platform.runtime.title',
+    'c6.platform.runtime.subtitle',
+    'c6.platform.runtime.refresh',
+  ] as const) {
+    expect(text).toContain(c6Ar[key])
+    expect(text).not.toContain(c6En[key])
+  }
   expect(screen.queryByLabelText('Refresh report')).toBeNull()
 })

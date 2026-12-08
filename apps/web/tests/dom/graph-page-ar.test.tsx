@@ -10,8 +10,8 @@
  * so an Arabic page showed an Arabic frame over an English failure. That is the branch this test
  * spends most of its assertions on.
  *
- * Not run tonight: local runs are stopped by the owner's order. Written to be run later; the PR body
- * says it was not run.
+ * Run locally on 2026-12-08 against main's catalogs, with the rest of the Arabic DOM suite; the PR
+ * body names the pass count.
  */
 import type { ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'

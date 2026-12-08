@@ -9,8 +9,8 @@
  * The failure here is the one a person actually hits: a manifest that is not JSON. The test submits
  * an empty textarea and asserts the sentence that comes back, in Arabic, naming the thing in Arabic.
  *
- * Not run tonight: local runs are stopped by the owner's order. Written to be run later; the PR body
- * says it was not run.
+ * Run locally on 2026-12-08 against main's catalogs, with the rest of the Arabic DOM suite; the PR
+ * body names the pass count.
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'

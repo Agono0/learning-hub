@@ -9,8 +9,8 @@
  * The model's own output (stage names, assumption sentences, the advisory note) is the engine's
  * text and is out of this file's scope.
  *
- * Not run tonight: the owner stopped local runs. It is written to be run later, and the PR body says
- * it was not run.
+ * Run locally on 2026-12-08 against main's catalogs, with the rest of the Arabic DOM suite; the PR
+ * body names the pass count.
  */
 import { cleanup, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
