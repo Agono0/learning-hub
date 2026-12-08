@@ -475,7 +475,7 @@ export default function BoardsPage() {
                 } bg-neutral-50 dark:bg-(--hub-panel)`}
                 aria-label={t('boards.column.aria', {
                   column: label,
-                  count: String(colTasks.length),
+                  count: colTasks.length,
                 })}
               >
                 <div className="flex items-center justify-between gap-2">

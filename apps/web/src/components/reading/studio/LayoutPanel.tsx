@@ -313,7 +313,7 @@ export function LayoutPanel({
           {t('l6d.layout.pair', {
             left: pair.left === null ? '-' : String(pair.left),
             right: pair.right === null ? '-' : String(pair.right),
-            page: String(current),
+            page: current,
           })}
         </p>
       </section>

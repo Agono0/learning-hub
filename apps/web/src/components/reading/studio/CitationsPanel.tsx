@@ -344,7 +344,7 @@ export function CitationsPanel({ className }: { className?: string }) {
                 {exportPlan.background
                   ? t('l6b.notes.background', {
                       n: exportPlan.annotations.length,
-                      max: String(BACKGROUND_EXPORT_BYTES / (1024 * 1024)),
+                      max: BACKGROUND_EXPORT_BYTES / (1024 * 1024),
                     })
                   : t('l6d.cite.exportForeground', { n: exportPlan.annotations.length ?? 0 })}
               </p>

@@ -922,13 +922,11 @@ export function PageCanvas() {
                 <p className="mb-2 opacity-70">
                   {hub.isHub
                     ? t('pageCanvas.hubOn', {
-                        pages: String(
-                          pageRules.hubCounts(
-                            { id: page.id, isHub: true, sections: hub.sections },
-                            {},
-                          ).pages,
-                        ),
-                        sections: String(hub.sections.length),
+                        pages: pageRules.hubCounts(
+                          { id: page.id, isHub: true, sections: hub.sections },
+                          {},
+                        ).pages,
+                        sections: hub.sections.length,
                       })
                     : t('pageCanvas.hubOff')}
                 </p>
