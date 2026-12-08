@@ -27,11 +27,37 @@ import {
   unmodelledSchemaSql,
 } from '../src/schema-ddl'
 
-const TABLE_COUNT = 624
-const INDEX_COUNT = 688
-const VIEW_COUNT = 3
-const TRIGGER_COUNT = 69
-const VIRTUAL_TABLE_COUNT = 19
+/**
+ * The counts the fixture's own header records, parsed rather than typed here.
+ *
+ * They used to be five constants in this file, and 772 (`page-purge-ledger`) added `page_purges`,
+ * regenerated the fixture - whose header then said 625 - and left `TABLE_COUNT` at 624. The byte
+ * comparison stayed green and the count assertion went red on main, which is the wrong way round: a
+ * hand-kept number beside a generated file drifts the next time a migration adds a table, and the
+ * number is the one thing the generated file already knows.
+ */
+function fixtureCounts(): {
+  tables: number
+  indexes: number
+  views: number
+  triggers: number
+  virtualTables: number
+} {
+  const fixture = readFileSync(join(__dirname, 'fixtures', 'schema-ddl.snapshot.sql'), 'utf8')
+  const header = fixture.split('\n', 1)[0] ?? ''
+  const count = (label: string): number => {
+    const match = new RegExp(`(\\d+) ${label}`).exec(header)
+    if (!match) throw new Error(`snapshot header records no ${label} count: ${header}`)
+    return Number(match[1])
+  }
+  return {
+    tables: count('CREATE TABLE'),
+    indexes: count('CREATE INDEX'),
+    views: count('CREATE VIEW'),
+    triggers: count('CREATE TRIGGER'),
+    virtualTables: count('CREATE VIRTUAL TABLE'),
+  }
+}
 
 /** The snapshot, rendered once: the schema's own DDL plus what only a migrated database has. */
 let cached: string | null = null
@@ -47,12 +73,13 @@ function render(): string {
 
 describe('schema DDL snapshot', () => {
   it('renders every table and index the fixture records', () => {
-    expect(schemaTableSql()).toHaveLength(TABLE_COUNT)
-    expect(schemaIndexSql()).toHaveLength(INDEX_COUNT)
+    const counts = fixtureCounts()
+    expect(schemaTableSql()).toHaveLength(counts.tables)
+    expect(schemaIndexSql()).toHaveLength(counts.indexes)
     const unmodelled = unmodelledSchemaSql(getRawDb())
-    expect(unmodelled.views).toHaveLength(VIEW_COUNT)
-    expect(unmodelled.triggers).toHaveLength(TRIGGER_COUNT)
-    expect(unmodelled.virtualTables).toHaveLength(VIRTUAL_TABLE_COUNT)
+    expect(unmodelled.views).toHaveLength(counts.views)
+    expect(unmodelled.triggers).toHaveLength(counts.triggers)
+    expect(unmodelled.virtualTables).toHaveLength(counts.virtualTables)
   })
 
   it('renders the same DDL as the committed fixture, byte for byte', () => {
