@@ -40,6 +40,10 @@
     "reason": "possession-credential"
   },
   {
+    "route": "f/[publicId]/submit",
+    "reason": "possession-credential"
+  },
+  {
     "route": "f/[publicId]/submit-plain",
     "reason": "possession-credential"
   },
@@ -70,6 +74,10 @@
   {
     "route": "platform/manifest",
     "reason": "public-by-design"
+  },
+  {
+    "route": "public/pages/[token]",
+    "reason": "possession-credential"
   },
   {
     "route": "s/[publicId]",

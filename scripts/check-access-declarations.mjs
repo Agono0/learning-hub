@@ -76,7 +76,11 @@ import { fileURLToPath } from 'node:url'
  * The token families are a different kind of gate: the token in the path, the body or the query is
  * the credential, and a dead or unpublished one answers the same 404 as a missing record. Only the
  * helpers that RESOLVE or VALIDATE a token are here: a parser such as `publicIdParam` reads an id
- * and refuses nothing, so counting it as a gate would be the false pass this list is for.
+ * and refuses nothing, so counting it as a gate would be the false pass this list is for. A
+ * resolver is that mistake in the other direction: `resolvePrincipal` returns `{ ok: false }`
+ * instead of refusing, and a public route calls it to read a session when one happens to be sent,
+ * so a file whose only match is a resolver has no gate at all and must not be declared as though it
+ * had one (#7370 follow-up: two possession routes were declared `public: false` on that match).
  */
 const GATE =
   /\b(require\w+|assert\w+|pageAccess\w*|\w*Actor|\w*Principal|examRequest|pageScope|pageAction|databaseScope|databaseAction|bindCaller|withSessionAlias|callerAlias|callerOf|callerRefusal|formInScope|formScopeFor|claimOneTimeReadById|readShareLink|resolveShareLink|readSharedPlan|getSubmissionByToken|isValidPublishToken|isValidFeedToken)\s*\(([^)]*)\)/g
@@ -175,8 +179,13 @@ export function scopeOf(gates) {
   return null
 }
 
+/** Helpers that resolve a caller instead of refusing one: a file that calls only these is ungated. */
+const RESOLVERS = new Set(['resolvePrincipal'])
+
 export function gatesOf(src) {
-  return [...src.matchAll(GATE)].map((m) => `${m[1]}(${m[2].replace(/\s+/g, ' ').trim()})`)
+  return [...src.matchAll(GATE)]
+    .filter((m) => !RESOLVERS.has(m[1]))
+    .map((m) => `${m[1]}(${m[2].replace(/\s+/g, ' ').trim()})`)
 }
 
 /** The file a handler re-exports its methods from, when it is a shim. */
