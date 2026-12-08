@@ -162,5 +162,3 @@ export function TrackingReminderDialog({
     </Sheet>
   )
 }
-
-export default TrackingReminderDialog
