@@ -504,6 +504,7 @@ import { invoiceCreditAppliedMigration } from './797-invoice-credit-applied'
 import { promoCodesMigration } from './798-promo-codes'
 import { spendingCapMigration } from './799-spending-cap'
 import { refundRequestsMigration } from './800-refund-requests'
+import { chargeDisputesMigration } from './801-charge-disputes'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { captureMailAddressOwnerMigration } from './789-capture-mail-address-owner'
@@ -1397,6 +1398,14 @@ export const MIGRATIONS: readonly Migration[] = [
   // `recordPayState`, so a new word there would change two other surfaces. Recorded in
   // docs/migrations/reserved.md.
   refundRequestsMigration,
+
+  // 801: disputed charges and how they ended (spec 15.97). One table keyed on the provider's event id,
+  // unique, because only that event opens a dispute and a re-delivered webhook must not open a second
+  // one. The evidence deadline is stored because missing it loses by default; the outcome and the
+  // money stay null while open, since a verdict before the bank's is the clawback the rules refuse.
+  // Nothing writes `invoices.dispute_open`: the disputed mark is read from these rows, because that
+  // column was read by two surfaces and written by nothing. Recorded in docs/migrations/reserved.md.
+  chargeDisputesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

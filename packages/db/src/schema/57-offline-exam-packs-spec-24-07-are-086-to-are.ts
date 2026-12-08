@@ -2059,6 +2059,12 @@ export const invoices = table(
     dueAt: text('due_at'),
     paidAt: text('paid_at'),
     buyerReference: text('buyer_reference'),
+    /**
+     * Kept for rows written before CBK-001 (spec 15.97): nothing writes it now, and the disputed mark
+     * is an open row in `charge_disputes`, which the records list, the year roll-up and the dispute
+     * panel all read. Left in place rather than dropped because a column that always reads false is
+     * harmless, and a migration that removes it is a second change to the same table.
+     */
     disputeOpen: integer('dispute_open', { mode: 'boolean' }).notNull().default(false),
     createdAt: text('created_at').notNull(),
   },
