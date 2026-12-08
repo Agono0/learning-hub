@@ -13,7 +13,7 @@ import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.read' })
   const url = new URL(req.url)
   const workspaceId = url.searchParams.get('workspaceId')
   if (!workspaceId || !/^[0-9A-HJKMNP-TV-Z]{26}$/.test(workspaceId))

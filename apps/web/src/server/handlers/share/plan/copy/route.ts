@@ -9,7 +9,7 @@
  */
 import { z } from 'zod'
 import { jsonError, readJson, withRoute } from '@/lib/api'
-import { requireKeyHolds, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { copySharedPlanIntoAccount, listPlanCopies } from '@learning-hub/db/repos/plan-copies'
 import { viewerHandle } from '@/server/share-viewer-handle'
 
@@ -24,8 +24,7 @@ const bodySchema = z.object({
 export const POST = withRoute(async (req: Request) => {
   // A member copies under their own handle in the seat that owns the share, which is the handle the
   // invite named; a share addressed to someone else resolves to the same 404 a stranger reads.
-  const principal = requirePrincipal(req, { allowMember: true })
-  requireKeyHolds(principal, 'sharing.publish')
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'sharing.publish' })
   const { token, today } = await readJson(req, bodySchema)
   const result = copySharedPlanIntoAccount({
     token,

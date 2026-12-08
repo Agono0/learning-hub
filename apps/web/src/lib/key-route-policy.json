@@ -5,9 +5,9 @@
     "methods": 1750,
     "refuse": 54,
     "public": 45,
-    "scopes": 350,
-    "seat": 68,
-    "capability": 1267,
+    "scopes": 348,
+    "seat": 63,
+    "capability": 1274,
     "unrecognised": 1
   },
   "bounds": {
@@ -2772,7 +2772,7 @@
       "POST": "scopes:scoped"
     },
     "/api/collaborative": {
-      "GET": "seat:requireWorkspaceMember",
+      "GET": "capability:content.read",
       "POST": "capability:content.edit"
     },
     "/api/collections/[id]/cleanup": {
@@ -2819,11 +2819,11 @@
       "GET": "scopes:pageScope"
     },
     "/api/comments/orphans/candidates": {
-      "GET": "seat:requireWorkspaceMember"
+      "GET": "capability:content.read"
     },
     "/api/comments/orphans": {
       "GET": "seat:workspaceScope",
-      "POST": "seat:requireWorkspaceMember"
+      "POST": "capability:content.comment"
     },
     "/api/commitments/adjudicate": {
       "POST": "capability:content.edit"
@@ -3967,7 +3967,7 @@
       "POST": "capability:leagues.remote"
     },
     "/api/leagues": {
-      "GET": "seat:requireWorkspaceMember",
+      "GET": "capability:content.read",
       "POST": "capability:content.edit"
     },
     "/api/legal/sub-processors": {
@@ -4020,7 +4020,7 @@
       "POST": "capability:content.edit"
     },
     "/api/marketplace": {
-      "GET": "seat:requireWorkspaceMember",
+      "GET": "capability:content.read",
       "POST": "capability:content.edit"
     },
     "/api/marketplace/sound-packs": {
@@ -5705,10 +5705,10 @@
       "POST": "capability:content.edit"
     },
     "/api/threads/[id]/reopen": {
-      "POST": "scopes:requirePageAccess"
+      "POST": "capability:content.comment"
     },
     "/api/threads/[id]/resolve": {
-      "POST": "scopes:requirePageAccess"
+      "POST": "capability:content.comment"
     },
     "/api/timeline": {
       "GET": "capability:content.read"

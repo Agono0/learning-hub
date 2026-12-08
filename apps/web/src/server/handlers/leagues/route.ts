@@ -47,7 +47,7 @@ const tierEnum = z.enum(['bronze', 'silver', 'gold', 'platinum', 'diamond'])
 
 /** GET /api/leagues?view=…&slug=… — read surface for the leagues UI. */
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.read' })
   // A member reads with a seat in the workspace they joined; the owner already has one everywhere.
   if (!principal.isOwner) requireWorkspaceMember(principal, principal.workspaceId ?? '')
   const url = new URL(req.url)
