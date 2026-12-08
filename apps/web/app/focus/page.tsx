@@ -1645,11 +1645,19 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                     </div>
                   </div>
 
-                  {/* Start Button — gated on the explicit confirm */}
+                  {/* Start Button — gated on the explicit confirm, and on the allowlist read.
+                      A Max session freezes an allowlist for hours, so starting one while that read
+                      has failed would lock a person behind a list they were never shown: the
+                      presets cannot be picked and the precheck above can only draw the defaults.
+                      The read's own failure, with its retry, is the reason on screen. */}
                   <Button
                     variant="primary"
                     className="w-full py-2.5 text-sm font-bold shadow-lg"
-                    disabled={startMaxSessionMutation.isPending || !precheckConfirmed}
+                    disabled={
+                      startMaxSessionMutation.isPending ||
+                      !precheckConfirmed ||
+                      allowlists.isError
+                    }
                     onClick={() => startMaxSessionMutation.mutate()}
                   >
                     <Shield className="h-4 w-4 me-1.5" />
