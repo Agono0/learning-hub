@@ -1,4 +1,3 @@
-import { z } from 'zod'
 /**
  * Learning HUB — Cognitive Load & Element Interactivity Engine
  *
@@ -153,11 +152,132 @@ export interface FSRSElementCard {
   readonly theoreticalCitation: string
 }
 
-// Zod schemas for validation
-export const PaasMentalEffortInputSchema = z.object({
-  effort: z.number().min(1).max(9),
-  performance: z.number().min(0).max(100),
-})
+// Input schemas for validation
+
+/** One validation problem: the field, and what is wrong with it. */
+export interface InteractivityIssue {
+  path: readonly PropertyKey[]
+  message: string
+}
+
+export type InteractivityParseResult<T> =
+  | { success: true; data: T }
+  | { success: false; error: { issues: InteractivityIssue[] } }
+
+/**
+ * What every caller used on the schemas this replaced: `parse` returns the value
+ * or throws, `safeParse` returns the issues. A zod schema satisfies this shape
+ * structurally, so a caller can hold either.
+ */
+export interface InteractivityValidator<T> {
+  parse(raw: unknown): T
+  safeParse(raw: unknown): InteractivityParseResult<T>
+}
+
+function schemaOf<T>(
+  validate: (raw: unknown) => InteractivityParseResult<T>,
+): InteractivityValidator<T> {
+  return {
+    parse(raw: unknown): T {
+      const result = validate(raw)
+      if (result.success) return result.data
+      const detail = result.error.issues
+        .map((issue) => `${issue.path.map(String).join('.') || '(root)'}: ${issue.message}`)
+        .join('; ')
+      throw new Error(detail)
+    },
+    safeParse(raw: unknown): InteractivityParseResult<T> {
+      return validate(raw)
+    },
+  }
+}
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+/** A number from `min` to `max`, both included. NaN is refused, as the schema this replaced refused it. */
+function numberInRange(
+  value: unknown,
+  path: readonly PropertyKey[],
+  min: number,
+  max: number,
+  issues: InteractivityIssue[],
+): number | undefined {
+  if (typeof value !== 'number' || Number.isNaN(value)) {
+    issues.push({ path, message: 'Expected a number' })
+    return undefined
+  }
+  if (value < min || value > max) {
+    issues.push({ path, message: `Expected a number from ${min} to ${max}` })
+    return undefined
+  }
+  return value
+}
+
+/** One Paas mental-effort reading: the effort invested and the performance it bought. */
+export interface PaasMentalEffortInput {
+  effort: number
+  performance: number
+}
+
+/** What an interactivity analysis accepts. */
+export interface InteractivityAnalysisInput {
+  suiteKey?: string
+  extraneousLoadFactor: number
+  mentalEffort?: number
+  performance?: number
+}
+
+function validatePaasMentalEffortInput(
+  raw: unknown,
+): InteractivityParseResult<PaasMentalEffortInput> {
+  if (!isPlainObject(raw)) {
+    return { success: false, error: { issues: [{ path: [], message: 'Expected an object' }] } }
+  }
+  const issues: InteractivityIssue[] = []
+  const effort = numberInRange(raw.effort, ['effort'], 1, 9, issues)
+  const performance = numberInRange(raw.performance, ['performance'], 0, 100, issues)
+  if (issues.length > 0 || effort === undefined || performance === undefined) {
+    return { success: false, error: { issues } }
+  }
+  return { success: true, data: { effort, performance } }
+}
+
+function validateInteractivityAnalysisInput(
+  raw: unknown,
+): InteractivityParseResult<InteractivityAnalysisInput> {
+  if (!isPlainObject(raw)) {
+    return { success: false, error: { issues: [{ path: [], message: 'Expected an object' }] } }
+  }
+  const issues: InteractivityIssue[] = []
+  if (raw.suiteKey !== undefined && typeof raw.suiteKey !== 'string') {
+    issues.push({ path: ['suiteKey'], message: 'Expected a string' })
+  }
+  const extraneousLoadFactor =
+    raw.extraneousLoadFactor === undefined
+      ? 1
+      : numberInRange(raw.extraneousLoadFactor, ['extraneousLoadFactor'], 0, 3, issues)
+  const mentalEffort =
+    raw.mentalEffort === undefined
+      ? undefined
+      : numberInRange(raw.mentalEffort, ['mentalEffort'], 1, 9, issues)
+  const performance =
+    raw.performance === undefined
+      ? undefined
+      : numberInRange(raw.performance, ['performance'], 0, 100, issues)
+  if (issues.length > 0 || extraneousLoadFactor === undefined) {
+    return { success: false, error: { issues } }
+  }
+  const data: InteractivityAnalysisInput = { extraneousLoadFactor }
+  if (raw.suiteKey !== undefined) data.suiteKey = raw.suiteKey as string
+  if (mentalEffort !== undefined) data.mentalEffort = mentalEffort
+  if (performance !== undefined) data.performance = performance
+  return { success: true, data }
+}
+
+export const PaasMentalEffortInputSchema: InteractivityValidator<PaasMentalEffortInput> =
+  schemaOf(validatePaasMentalEffortInput)
 
 // ============================================================================
 // 2. Pre-Configured High-Interactivity Suites
@@ -579,10 +699,5 @@ export class ElementInteractivitySession {
 
 // ── Route-level input schemas (TD-02) ──────────────────────────────────────
 
-export const interactivityAnalysisInputSchema = z.object({
-  suiteKey: z.string().optional(),
-  extraneousLoadFactor: z.number().min(0).max(3).default(1),
-  mentalEffort: z.number().min(1).max(9).optional(),
-  performance: z.number().min(0).max(100).optional(),
-})
-export type InteractivityAnalysisInput = z.infer<typeof interactivityAnalysisInputSchema>
+export const interactivityAnalysisInputSchema: InteractivityValidator<InteractivityAnalysisInput> =
+  schemaOf(validateInteractivityAnalysisInput)

@@ -1,4 +1,3 @@
-import { z } from 'zod'
 /**
  * Structural Causal Modeling (SCM) & Counterfactual Simulator Engine
  *
@@ -953,9 +952,96 @@ export function bridgeCausalToCurriculum(
 
 // ── Route-level input schemas (TD-02) ──────────────────────────────────────
 
-export const counterfactualQueryInputSchema = z.object({
-  evidence: z.string(),
-  interventions: z.record(z.string(), z.number()),
-  targetVariableId: z.string().default('ExamScore'),
-})
-export type CounterfactualQueryInput = z.infer<typeof counterfactualQueryInputSchema>
+// ── Route-level input schemas (TD-02) ──────────────────────────────────────
+
+/** One validation problem: the field, and what is wrong with it. */
+export interface CounterfactualIssue {
+  path: readonly PropertyKey[]
+  message: string
+}
+
+export type CounterfactualParseResult<T> =
+  | { success: true; data: T }
+  | { success: false; error: { issues: CounterfactualIssue[] } }
+
+/**
+ * What every caller used on the schema this replaced: `parse` returns the value
+ * or throws, `safeParse` returns the issues. A zod schema satisfies this shape
+ * structurally, so a caller can hold either.
+ */
+export interface CounterfactualValidator<T> {
+  parse(raw: unknown): T
+  safeParse(raw: unknown): CounterfactualParseResult<T>
+}
+
+/** The query a counterfactual route accepts. */
+export interface CounterfactualQueryInput {
+  /** What the caller observed. */
+  evidence: string
+  /** The interventions to apply, by variable id. */
+  interventions: Record<string, number>
+  /** The variable the query asks about. 'ExamScore' when absent. */
+  targetVariableId: string
+}
+
+function schemaOf<T>(
+  validate: (raw: unknown) => CounterfactualParseResult<T>,
+): CounterfactualValidator<T> {
+  return {
+    parse(raw: unknown): T {
+      const result = validate(raw)
+      if (result.success) return result.data
+      const detail = result.error.issues
+        .map((issue) => `${issue.path.map(String).join('.') || '(root)'}: ${issue.message}`)
+        .join('; ')
+      throw new Error(detail)
+    },
+    safeParse(raw: unknown): CounterfactualParseResult<T> {
+      return validate(raw)
+    },
+  }
+}
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+function validateCounterfactualQuery(
+  raw: unknown,
+): CounterfactualParseResult<CounterfactualQueryInput> {
+  if (!isPlainObject(raw)) {
+    return { success: false, error: { issues: [{ path: [], message: 'Expected an object' }] } }
+  }
+  const issues: CounterfactualIssue[] = []
+  if (typeof raw.evidence !== 'string') {
+    issues.push({ path: ['evidence'], message: 'Expected a string' })
+  }
+  const interventions: Record<string, number> = {}
+  if (!isPlainObject(raw.interventions)) {
+    issues.push({ path: ['interventions'], message: 'Expected a record of numbers' })
+  } else {
+    for (const [key, value] of Object.entries(raw.interventions)) {
+      if (typeof value !== 'number' || Number.isNaN(value)) {
+        issues.push({ path: ['interventions', key], message: 'Expected a number' })
+      } else {
+        interventions[key] = value
+      }
+    }
+  }
+  const targetVariableId = raw.targetVariableId === undefined ? 'ExamScore' : raw.targetVariableId
+  if (typeof targetVariableId !== 'string') {
+    issues.push({ path: ['targetVariableId'], message: 'Expected a string' })
+  }
+  if (issues.length > 0) return { success: false, error: { issues } }
+  return {
+    success: true,
+    data: {
+      evidence: raw.evidence as string,
+      interventions,
+      targetVariableId: targetVariableId as string,
+    },
+  }
+}
+
+export const counterfactualQueryInputSchema: CounterfactualValidator<CounterfactualQueryInput> =
+  schemaOf(validateCounterfactualQuery)
