@@ -279,6 +279,22 @@ server boundary, and the barrel work (BUNDLE-3) removes the core path.
 **Guard shipped:** `zod` is in `packages/core/src/perf/heavy-modules.json`, so a sixth route that imports
 it eagerly fails `check:perf`.
 
+**Update 2026-12-08.** The guard fired on six routes (`/focus/max`, `/pages`, `/pages/print`,
+`/search/result`, `/secrets`, `/settings/text-display`) and the finding was mostly the instrument:
+`check:perf` read `import { type A } from 'x'` as a value import, so a route was charged for zod
+through a clause the compiler erases. With the parser fixed (`clauseIsTypeOnly`), the route walk
+reports **25 routes and 22 importers** where it reported 261 and 29 - 234 of the old routes had no
+path to zod except a type-only clause, most through one line of
+`apps/web/src/ui/FeynmanExplanationCard.tsx` that the `@/ui` barrel re-exports everywhere. The
+accepted 258/57 in `scripts/perf-eager-baseline.json` was recorded with the bug and is now an upper
+bound; it comes down with a `--write-baseline` run on the merge lane, never by hand. The two routes
+that really did ship zod on first load are `/focus` and `/focus/max`: the Max Focus exit gate
+validates the device-held PIN vault with `pinVaultSchema` in the browser, and that gate now loads
+through `next/dynamic`, so zod is in its own chunk. The 443 KB bound and the "255 of 264 routes" line
+above still describe a build, because the layout's own chain
+(`AppShell` -> `OnboardingWizard` -> `core/tasks/short-syntax` -> `core/tasks/repeat` -> zod) puts
+zod in the shared chunk; that is #2089, not this gate.
+
 ## FIXED (evidence)
 
 | Item                                                                                           | Commit    | Note                                                                                                       |

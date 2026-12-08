@@ -245,6 +245,40 @@ describe('check-perf-budget', () => {
     ])
   })
 
+  it('does not charge a route for a clause that only binds types with the inline modifier', () => {
+    // `import { type B }` is erased before the bundle, so the route downloads nothing. Measured
+    // 2026-12-08: the check read this spelling as a static import and reported 234 routes as
+    // reaching zod, one line of FeynmanExplanationCard.tsx among them.
+    const root = tree({
+      pages: {
+        alpha:
+          "import { type B } from '@learning-hub/core/boards'\nexport default function P() {\n  return null\n}\n",
+      },
+      accepted: { routes: 0 },
+      routeSets: [],
+    })
+    const { status, out } = run(root)
+    rmSync(root, { recursive: true })
+    assert.doesNotMatch(out, /zod \(direct/, `a type-only clause must not reach zod:\n${out}`)
+    assert.doesNotMatch(out, /^FAIL /m, out)
+    assert.equal(status, 0, out)
+  })
+
+  it('still charges a clause that binds one value beside a type', () => {
+    const root = tree({
+      pages: {
+        alpha:
+          "import { type B, b } from '@learning-hub/core/boards'\nexport default function P() {\n  return b\n}\n",
+      },
+      accepted: { routes: 0 },
+      routeSets: [],
+    })
+    const { status, out } = run(root)
+    rmSync(root, { recursive: true })
+    assert.match(out, /zod \(direct/, `a clause that binds a value has to be charged:\n${out}`)
+    assert.notEqual(status, 0, out)
+  })
+
   it('reports prefetch offenders as informational and does not fail on them', () => {
     const root = tree({
       pages: { alpha: CORE_PAGE },
