@@ -840,6 +840,31 @@ export function listHighlightTrash(
  * its old id and values, so the next merge keeps it. Refused with a named reason when the entry is
  * gone or expired, the source is gone, or a highlight with the same text already exists.
  */
+/**
+ * The same restore, for a caller that has a workspace in hand: the trash entry names a highlight, the
+ * highlight names a source, and the source names a workspace. When that workspace is not the caller's,
+ * the answer is the refusal a missing entry gets, because an entry they cannot see and an entry that is
+ * not there are the same thing to them (#7779).
+ */
+export function restoreHighlightInWorkspace(
+  trashId: number,
+  workspaceId: string,
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): { ok: true; highlight: HighlightRow } | { ok: false; reason: RestoreRefusal } {
+  const db = opts.db ?? getDb()
+  const [entry] = db.select().from(highlightTrash).where(eq(highlightTrash.id, trashId)).all()
+  if (!entry) return { ok: false, reason: 'not-found' }
+  let parsed: HighlightRow | null = null
+  try {
+    parsed = JSON.parse(entry.rowJson) as HighlightRow
+  } catch {
+    parsed = null
+  }
+  const owner = parsed === null ? null : sourceWorkspaceOf(parsed.sourceId, { db })
+  if (owner !== workspaceId) return { ok: false, reason: 'not-found' }
+  return restoreHighlight(trashId, opts)
+}
+
 export function restoreHighlight(
   trashId: number,
   opts: { now?: Date; db?: LearningHubDB } = {},
