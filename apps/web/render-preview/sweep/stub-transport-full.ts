@@ -516,7 +516,13 @@ export async function apiGet<T>(path: string, _params?: Record<string, unknown>)
   // A state that needs a load to fail (`states/<name>.json`, `fail`): the path is rejected, so the
   // page shows what it shows when the request does not come back.
   const failing = (globalThis as { __sweepFail?: string[] }).__sweepFail
-  if (failing?.includes(path.split('?')[0] ?? path)) throw new Error('sweep: request failed')
+  // An exact path refuses that one read (`/api/scenes`); a trailing `*` refuses everything under it
+  // (`/api/*`), which is how a state shoots a page's whole refused-load surface.
+  const asked = path.split('?')[0] ?? path
+  const refused = failing?.some((f) =>
+    f.endsWith('*') ? asked.startsWith(f.slice(0, -1)) : f === asked,
+  )
+  if (refused) throw new Error('sweep: request failed')
   const writtenTo = heldView(bare(path))
   if (writtenTo !== undefined) return writtenTo as T
   const injected = (globalThis as { __sweepFixtures?: Record<string, unknown> }).__sweepFixtures

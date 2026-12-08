@@ -1,7 +1,22 @@
 {
+  "why": "AMB-4: the stored numerals preference (Arabic-Indic digits) on the ambient screen.",
   "lang": "ar",
   "dir": "rtl",
-  "storage": { "language.locale": "\"ar\"", "language.numerals": "\"arab\"" },
-  "themes": ["light"],
-  "viewports": [[360, 800]]
+  "storage": {
+    "language.locale": "\"ar\"",
+    "language.numerals": "\"arab\""
+  },
+  "themes": [
+    "light"
+  ],
+  "viewports": [
+    [
+      360,
+      800
+    ]
+  ],
+  "probe": "arabic",
+  "routes": [
+    "scene/page.tsx"
+  ]
 }
