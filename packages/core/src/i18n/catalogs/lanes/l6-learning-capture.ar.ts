@@ -655,6 +655,9 @@ export const ar: Record<string, string> = {
   'l6.importRejections.title': 'لماذا لم تُستورد البطاقات',
   'l6.importRejections.more':
     '{n, plural, zero {ولا شيء غير معروض} one {وعنصر آخر غير معروض} two {وعنصران آخران غير معروضين} few {و# عناصر أخرى غير معروضة} many {و# عنصرًا آخر غير معروض} other {و# عنصر آخر غير معروض}}',
+  'l6.importRejections.reason.field':
+    'البطاقة دي مش مطابقة لصيغتها: الحقل ⁨{field}⁩ مش اللي الصيغة دي متوقعاه.',
+  'l6.importRejections.reason.whole': 'البطاقة دي مش مطابقة للصيغة اللي بتقول عليها.',
   'l6.cleanup.duplicate': 'مكررة',
   'l6.cleanup.empty': 'ملاحظات فارغة',
   'l6.cleanup.unanchored': 'علامات فقدت موضعها',
