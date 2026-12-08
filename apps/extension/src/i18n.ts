@@ -22,8 +22,6 @@ import { en as siteAccessEn } from '@learning-hub/core/i18n/catalogs/lanes/a16-s
 import { ar as siteAccessAr } from '@learning-hub/core/i18n/catalogs/lanes/a16-site-access.ar'
 import { en as captureSettingsEn } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-settings'
 import { ar as captureSettingsAr } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-settings.ar'
-import { en as renderEn } from '@learning-hub/core/i18n/catalogs/lanes/ext-render'
-import { ar as renderAr } from '@learning-hub/core/i18n/catalogs/lanes/ext-render.ar'
 import { en as a11yEn } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-accessibility'
 import { ar as a11yAr } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-accessibility.ar'
 
@@ -40,8 +38,8 @@ export const LOCALE_OVERRIDE_KEY = 'localeOverride'
  * merges them (a later lane wins), and no key is in two of them (tests/i18n-lanes.test.ts).
  */
 export const EXTENSION_CATALOGS: Record<ExtensionLocale, Record<string, string>> = {
-  en: { ...siteAccessEn, ...captureSettingsEn, ...a11yEn, ...screensEn, ...renderEn },
-  ar: { ...siteAccessAr, ...captureSettingsAr, ...a11yAr, ...screensAr, ...renderAr },
+  en: { ...siteAccessEn, ...captureSettingsEn, ...a11yEn, ...screensEn },
+  ar: { ...siteAccessAr, ...captureSettingsAr, ...a11yAr, ...screensAr },
 }
 
 /** Arabic for anything starting `ar` (`ar`, `ar-EG`, `ar_SA`); English otherwise. */
