@@ -210,12 +210,31 @@ const GATES = [
     // 2026-12-07), so a baseline entry the tree no longer reaches is a report, not a failure.
     stale: null,
   },
+  {
+    name: 'check-t-scope',
+    script: 'check-t-scope.mjs',
+    // No baseline: this gate decides on the scopes it reads, one call at a time.
+    baseline: null,
+    // A component that takes the translator and calls it.
+    clean: {
+      'apps/web/src/components/FooStudio.tsx':
+        "import { useAppTranslator } from '@/lib/use-app-translator'\n\nexport function FooStudio() {\n  const { t } = useAppTranslator()\n  return <p>{t('foo.title')}</p>\n}\n",
+    },
+    // The same call with no translator in scope: the ReferenceError shape the two studios shipped.
+    planted: {
+      'apps/web/src/components/FooStudio.tsx':
+        "export function FooStudio() {\n  return <p>{t('foo.title')}</p>\n}\n",
+    },
+    stale: null,
+  },
 ]
 
 for (const gate of GATES) {
-  const [baselinePath, encode] = gate.baseline
+  // A gate that decides on what it reads rather than on a baseline has no file to write.
+  const [baselinePath, encode] = gate.baseline ?? []
   const args = gate.args ?? []
-  const build = (files, entries = []) => scratch({ ...files, [baselinePath]: encode(entries) })
+  const build = (files, entries = []) =>
+    scratch(baselinePath ? { ...files, [baselinePath]: encode(entries) } : files)
 
   test(`${gate.name}: a clean tree passes (the control)`, () => {
     const root = build(gate.clean)
@@ -311,4 +330,16 @@ test('check-load-failure-adoption: a baseline entry whose file renders the compo
   rmSync(root, { recursive: true })
   assert.notEqual(status, 0, `a baseline entry with no finding passed:\n${out}`)
   assert.match(out, /Ok\.tsx/)
+})
+
+test('check-t-scope: a tree with no source file exits 2 rather than passing', () => {
+  const gate = GATES.find((g) => g.name === 'check-t-scope')
+  assert.ok(gate, 'the t-scope gate is in GATES')
+  // Nothing under the web roots: the scan compared nothing, which the gate calls "could not run"
+  // rather than a pass. An empty scan that exits 0 is the shape this whole file exists to catch.
+  const root = scratch({})
+  const { status, out } = run(gate.script, root)
+  rmSync(root, { recursive: true })
+  assert.equal(status, 2, out)
+  assert.match(out, /nothing was compared: an empty scan is not a pass/)
 })
