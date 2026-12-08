@@ -48,6 +48,8 @@ import { BlockLimitError } from '@learning-hub/db/repos/blocks'
 import { TemplateStoreError } from '@learning-hub/db/repos/template-builder'
 import { TemplateUpdateError } from '@learning-hub/db/repos/template-updates'
 import { PresetError } from '@learning-hub/db/repos/graph-presets'
+import { MarketplaceGateError, MarketplaceStateError } from '@learning-hub/db/repos/marketplace'
+import { DesignConflictError, DesignLimitError } from '@learning-hub/db/repos/designs'
 import { recordRouteTiming } from '@/server/route-timing'
 import { principalOf } from './request-principal'
 import {
@@ -497,6 +499,14 @@ export function withRoute<C = unknown>(
         const status = repoErrorStatus(err.problem)
         if (status !== null) return finish(jsonError(status, err.message, undefined, err.problem))
       }
+      // Four classes carry their answer without a table (#6601). A marketplace refusal states its own
+      // status; a gate refusal is 422 and a design conflict or limit is 409, which is what the
+      // marketplace and designs handlers already answer. No code goes in the envelope because none of
+      // these classes has one to give.
+      if (err instanceof MarketplaceStateError) return finish(jsonError(err.status, err.message))
+      if (err instanceof MarketplaceGateError) return finish(jsonError(422, err.message))
+      if (err instanceof DesignConflictError || err instanceof DesignLimitError)
+        return finish(jsonError(409, err.message))
       if (err instanceof CardNotFoundError) return finish(jsonError(404, err.message))
       // The code is additive (#2901 follow-up): a ValidationError without one answers exactly as it
       // always did, and the two refusals a members screen has to explain now carry one.

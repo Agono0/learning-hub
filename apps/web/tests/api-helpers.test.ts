@@ -12,6 +12,7 @@ import { WebhookError } from '@learning-hub/core/webhooks'
 import { DatabaseError } from '@learning-hub/core/databases/index'
 import { BlockOpError } from '@learning-hub/core/blocks/tree'
 import { PresetError } from '@learning-hub/db/repos/graph-presets'
+import { MarketplaceStateError } from '@learning-hub/db/repos/marketplace'
 import {
   ApiError,
   aiErrorResponse,
@@ -243,6 +244,17 @@ describe('withRoute', () => {
     const res = await taken(new Request('http://localhost/api/test'), undefined)
     expect(res.status).toBe(409)
     expect(((await res.json()) as { code?: string }).code).toBe('name-taken')
+  })
+
+  it('answers a marketplace refusal with the status the class states (#6601)', async () => {
+    const missing = withRoute(async () => {
+      throw new MarketplaceStateError('No such listing.', 404)
+    })
+    expect((await missing(new Request('http://localhost/api/test'), undefined)).status).toBe(404)
+    const conflict = withRoute(async () => {
+      throw new MarketplaceStateError('Already installed.')
+    })
+    expect((await conflict(new Request('http://localhost/api/test'), undefined)).status).toBe(409)
   })
 
   it('jsonError omits the detail key when absent', () => {
