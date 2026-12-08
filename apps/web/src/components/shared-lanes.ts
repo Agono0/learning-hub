@@ -64,6 +64,7 @@ export const SHARED_COMPONENT_LANES = [
   'l48-practice-studios',
   'l4c-collab',
   'l5-access-overview',
+  'l5-access-review',
   'l5-owner-auth',
   'l5-security-vault',
   'l5c-permissions-audit',

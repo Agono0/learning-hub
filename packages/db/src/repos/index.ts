@@ -424,6 +424,7 @@ export * from './data-integrity'
 // ==== AHMED-L36: duplicate rows that should not exist (22.9 REL-1003) ====
 export * from './duplicates'
 export * as accessOverviewRepo from './access-overview'
+export * as accessReviewRepo from './access-review'
 // ==== lane A9 / spec 15 deactivation ============================================
 export * from './member-deactivation'
 // ==== end lane A9 / spec 15 deactivation ========================================
