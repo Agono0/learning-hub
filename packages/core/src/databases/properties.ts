@@ -425,6 +425,11 @@ export function cellText(
     const ids = Array.isArray(value) ? value : []
     return ids.join(', ')
   }
+  if (p.type === 'files') {
+    // A files cell holds `workspace_files.id` values. The data path (copy, CSV, search) keeps the
+    // ids, the way relation does; only the screens resolve them to names.
+    return (Array.isArray(value) ? value : []).map(String).join(', ')
+  }
   if (isIdProperty(p.type))
     return typeof value === 'number' ? formatAutoNumber(value, p.config) : ''
   if (p.type === 'select' || p.type === 'multi_select')
