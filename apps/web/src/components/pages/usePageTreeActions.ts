@@ -63,6 +63,9 @@ export function pageTreeActions(host: PageTreeActionHost) {
           host.navigatePage(null)
         }
         await host.refresh(workspaceId)
+        // The tree loses the page, which is also what a refresh that dropped it would look like. A
+        // page moved to trash is said out loud, the way a move and a copied link already are.
+        host.setNotice(tr('pagesWs.trashed'))
       })
     },
   }

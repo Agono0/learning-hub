@@ -1268,6 +1268,7 @@ export const en: Record<string, string> = {
   'pagesWs.savedQueuedDropped':
     'No connection. This page is kept on this device and sent when the server answers. {count, plural, zero {No older edits were dropped.} one {# older edit was dropped to make room and did not save: open it and save it again.} other {# older edits were dropped to make room and did not save: open them and save them again.}}',
   'pagesWs.moved': 'Page moved.',
+  'pagesWs.trashed': 'Page moved to trash.',
   'pagesWs.restored': 'Page restored.',
   'pagesWs.restoredRoot': 'Restored at root because the old parent is unavailable.',
   'pagesWs.dailyCreated': 'Daily note created from your template.',
