@@ -7,10 +7,15 @@
  * (`packages/core/src/auth/principal.ts:222`). The scopes are the only bound.
  *
  * `apps/web/src/server/handlers/templates/installs` asks three of them: `content.read` on the three
- * GETs, `content.edit` on the four writes, and `content.delete` on the one DELETE. `page:read`
+ * GETs, `content.edit` on the three writes, and `content.delete` on the one DELETE. `page:read`
  * grants the first only, `page:write` grants read and edit (`expandScopes` makes a write imply its
  * read), and no scope grants `content.delete` at all - so a read key is refused every write, a write
  * key reaches the writes but still not the DELETE, and the owner's session is the control.
+ *
+ * The rollback is the exception among the writes: it asks `content.edit` and then refuses every key
+ * outright with `session_required`. Restoring a snapshot rewrites the copy, pins its version and
+ * marks an update undone, so the caller is the owner's session and no scope reaches it. A read key
+ * never gets that far - it fails the `content.edit` check first, with `capability_missing`.
  */
 import { mkdtempSync, readdirSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -28,7 +33,7 @@ const ORIGIN = 'http://localhost'
 type Handler = (req: Request, ctx?: unknown) => Promise<Response>
 type Route = Record<string, Handler>
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
-type Access = 'read' | 'write' | 'delete'
+type Access = 'read' | 'write' | 'delete' | 'session'
 
 type Row = { id: string; load: () => Promise<Route>; methods: Partial<Record<Method, Access>> }
 
@@ -47,7 +52,7 @@ const ROUTES: Row[] = [
   {
     id: 'templates/installs/[id]/rollback',
     load: () => import('@/server/handlers/templates/installs/[id]/rollback/route'),
-    methods: { POST: 'write' },
+    methods: { POST: 'session' },
   },
   {
     id: 'templates/installs/apply',
@@ -78,10 +83,10 @@ const call = (row: Row, method: Method, key: RestrictedKey) => {
   return handler(req, { params: Promise.resolve({ id: '1' }) })
 }
 
-async function refusal(res: Promise<Response>): Promise<void> {
+async function refusal(res: Promise<Response>, code = 'capability_missing'): Promise<void> {
   const out = await res
   expect(out.status).toBe(403)
-  expect(await out.json()).toMatchObject({ code: 'capability_missing' })
+  expect(await out.json()).toMatchObject({ code })
 }
 
 /**
@@ -159,6 +164,18 @@ describe('a key holding page:write', () => {
       await reached(call(row, method, writer))
     })
   }
+})
+
+describe('the rollback, which no key reaches at all', () => {
+  const rollback = () => ROUTES.find((entry) => entry.id === 'templates/installs/[id]/rollback')!
+
+  it('refuses a page:write key with session_required, not a capability', async () => {
+    await refusal(call(rollback(), 'POST', writer), 'session_required')
+  })
+
+  it('refuses a page:read key before the session check, for want of content.edit', async () => {
+    await refusal(call(rollback(), 'POST', reader))
+  })
 })
 
 describe('content.delete, which no scope grants', () => {
