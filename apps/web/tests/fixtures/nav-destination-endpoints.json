@@ -2,11 +2,11 @@
   "generatedBy": "scripts/nav-destination-endpoints.mjs",
   "source": "apps/web/tests/fixtures/nav-public-destinations.json",
   "method": "static: each destination page and everything it imports inside apps/web, every /api literal in those files, and each endpoint handler read for allowMember: true. The runtime sweep that produced the 136 verdicts in #6794 is NOT in this tree - no script and no fixture carries it - so this report is an approximation to check against it, not a replacement.",
-  "destinations": 175,
+  "destinations": 176,
   "totals": {
     "mixed": 127,
-    "all-admit": 23,
-    "unresolved": 25
+    "all-admit": 25,
+    "unresolved": 24
   },
   "rows": [
     {
@@ -4934,6 +4934,52 @@
       "likelyFalseNegative": false
     },
     {
+      "href": "/course-authoring/changelog",
+      "page": "apps/web/app/course-authoring/changelog/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/course-authoring",
+          "handler": "apps/web/src/server/handlers/course-authoring/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/course-authoring/report",
+      "page": "apps/web/app/course-authoring/report/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/course-authoring",
+          "handler": "apps/web/src/server/handlers/course-authoring/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 2,
+      "likelyFalseNegative": true,
+      "note": "2 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
       "href": "/practice-studio",
       "page": "apps/web/app/practice-studio/page.tsx",
       "verdict": "all-admit",
@@ -5325,18 +5371,6 @@
     {
       "href": "/contrasting",
       "page": "apps/web/app/contrasting/page.tsx",
-      "verdict": "unresolved",
-      "refusing": 0,
-      "admitting": 0,
-      "unknownAdmission": 0,
-      "endpoints": [],
-      "dynamicLiterals": 0,
-      "likelyFalseNegative": true,
-      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
-    },
-    {
-      "href": "/course-authoring/hand-marks",
-      "page": "apps/web/app/course-authoring/hand-marks/page.tsx",
       "verdict": "unresolved",
       "refusing": 0,
       "admitting": 0,

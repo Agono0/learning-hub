@@ -313,13 +313,13 @@ describe('the console says what it cannot show (#nav-capability)', () => {
   it('marks every destination whose own routes refuse a member seat as owner-only (#6794)', () => {
     // The sweep drove all 359 endpoints these destinations call with a real editor session; each of
     // these pages answered that seat `403 not_owner`. The entry is gated here, not the route.
+    // `/course-authoring/changelog` and `/course-authoring/report` are not in this list: #7600 put
+    // both pages on the member door, so the nav offers them and the public list carries them.
     const gated = new Set(
       ALL_NAV_ITEMS.filter((item) => item.ownerOnly === true).map((i) => i.href),
     )
     for (const href of [
       '/settings/vault-erasure',
-      '/course-authoring/changelog',
-      '/course-authoring/report',
       '/share/plan',
       '/access/grants',
       '/automations',
