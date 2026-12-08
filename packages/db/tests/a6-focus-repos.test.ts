@@ -95,8 +95,8 @@ describe('scene catalog repo (AMB-1203, AMB-1206)', () => {
   it('orders scenes by sort order and falls back to creation order', () => {
     const a = createDefaultScene('scene-a', 'Alpha')
     const b = createDefaultScene('scene-b', 'Beta')
-    db.saveScene(a)
-    db.saveScene(b)
+    db.saveScene(a, { workspaceId: 'local' })
+    db.saveScene(b, { workspaceId: 'local' })
     const before = db.listScenes().map((row) => row.id)
     expect(before.indexOf('scene-a')).toBeLessThan(before.indexOf('scene-b'))
     db.setSceneOrder(['scene-b', 'scene-a'])
