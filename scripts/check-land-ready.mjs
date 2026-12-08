@@ -904,7 +904,7 @@ function checkLint(touched) {
     return
   }
   const files = touched
-    .filter((file) => /\.(ts|tsx|mts|cts)$/.test(file) && !file.endsWith('.d.ts'))
+    .filter((file) => /\.(ts|tsx|mts|cts|mjs|cjs)$/.test(file) && !file.endsWith('.d.ts'))
     .filter((file) => existsSync(join(root, file)))
   if (!files.length) {
     lines.push('eslint on the touched files: ok (0 file(s))')
