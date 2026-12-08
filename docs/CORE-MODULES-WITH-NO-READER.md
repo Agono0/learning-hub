@@ -1,6 +1,8 @@
 # Core modules with tests and no reader, and what wiring each would take
 
-Companion to issue #8000. It lists every module under `packages/core/src` that a test imports and nothing else does, and sorts each one by what wiring it would actually take. When this file and the code disagree, the code wins, then fix this file in the same change.
+This file is the record for #8000. That issue was the count, it is closed, and the numbers and the rules behind them live here now, so a reader who finds the closed issue knows where they went.
+
+It lists every module under `packages/core/src` that a test imports and nothing else does, and sorts each one by what wiring it would actually take. When this file and the code disagree, the code wins, then fix this file in the same change.
 
 Nothing here was measured by running a script in the repository: the lists come from parsing import statements across the tree at `origin/main` (`2f6a79322`), and the rules below say exactly how, so any row can be re-derived or contradicted.
 
