@@ -2,6 +2,18 @@
   "note": "What every committed baseline file counts, how a check compares it, and what measures it. scripts/check-baseline-quantity.mjs reads this: a baseline-shaped file in the tree with no entry here fails, an entry whose file is gone fails, an entry whose count differs from the file is printed as a reading rather than a failure (#7263): the file holds its own count and the gate that owns the file holds the ratchet, so what this registry asserts is what the number means and whether anything still measures it, a measuredBy path that does not exist fails, and an aggregate that no longer equals the sum of the rows it names fails. The point is not paperwork. A baseline that cannot say what number it recorded, what produced it, or how a check compares it cannot be told apart from a stale one, and a stale baseline is a gate that passes for the wrong reason (#5213, #5161, #4932). The other two sections are the honest remainder: `unstated` is a baseline that cannot state a quantity, with the reason and the issue that holds it, printed on every run and never counted as a pass; `notARatchet` is a file whose name says baseline, allowlist, budget or ceiling and which is not one. Nothing in the tree is silent: every one of those files is in one of the three, and the walk that finds them skips only installed packages and build output. The name rule is baseline for every data extension, and allowlist, budget or ceiling for a data file only, because a source module called budget.ts is domain code. What is not here on purpose: a record whose name says none of those words is not discovered, which is why knip.json is registered through scripts/knip-baseline.json (its ceilings), and why tests/quarantine.json and tests/gate-required.json are policy lists whose emptiness is the assertion, not records of a measurement.",
   "unitNote": "count is the number of units the file recorded when the entry was last looked at: not a score, and not an assertion about the tree. The gate prints the current number beside it as a reading (#7263). For a map-shaped file it is the number of entries, which is what the checker walks; for a counts record (the observability baselines) it is the number of counts the record holds, because that is what the file records and a dropped count is the change a reader has to see. measured is the date the number was measured: the record's own date where the file carries one, otherwise the date of the commit that last changed the numbers, which is the closest thing to a measurement date a hand-edited baseline has. aggregate is the total a map of rows adds up to, the half of #5213 that per-entry checks cannot see.",
   "baselines": {
+    "apps/web/tests/deck-check-baseline.test.ts": {
+      "quantity": "handlers that take a body deck or card id and skip the workspace check, each with the reason it stays",
+      "unit": "entries",
+      "shape": "map",
+      "path": "entries",
+      "count": 16,
+      "measuredBy": "apps/web/tests/deck-check-baseline.test.ts",
+      "command": "npx vitest run apps/web/tests/deck-check-baseline.test.ts",
+      "measured": "2026-12-08",
+      "compared": "per-entry",
+      "note": "Sixteen rows: seven open holes, three checked inline, three gated behind a scoped read, three documented install-level. The open seven are also pinned by the file's own third test, so the number cannot grow quietly. The file carried no entry in this registry on main before this PR, so nothing registered the number it holds."
+    },
     "scripts/copy-object-baseline.json": {
       "quantity": "copy objects (string literals in JSX) allowed to stay, against a ceiling of 16",
       "unit": "entries",
