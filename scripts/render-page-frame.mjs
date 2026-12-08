@@ -9,6 +9,7 @@
  *
  *   node scripts/render-page-frame.mjs --page /focus --locale ar --width 360
  *   node scripts/render-page-frame.mjs --page /boards --locale ar --stubs /tmp/boards-stubs.json
+ *   node scripts/render-page-frame.mjs --page /focus --locale ar --after 'document.querySelectorAll("details").forEach((d) => (d.open = true))'
  *
  * A frame shows what the stubs say, not what the database holds: every read answers from
  * `--stubs` (a JSON object of path -> body) or from the permissive empty answer below. That is the
@@ -47,6 +48,8 @@ const width = Number(flag(argv, '--width', '360'))
 const height = Number(flag(argv, '--height', '1400'))
 const outDir = resolve(flag(argv, '--out', join(repoRoot, '.page-frames')))
 const stubsPath = flag(argv, '--stubs', undefined)
+/** JS run in the page after it loads, before the frame: open a disclosure, scroll, set a width. */
+const after = flag(argv, '--after', undefined)
 
 /** `/focus` or `focus` -> apps/web/app/focus/page.tsx */
 function pageFile(slug) {
@@ -199,6 +202,7 @@ for (const locale of locales) {
     `<!doctype html><html lang="${locale}" dir="${dir}"><head><meta charset="utf-8"><style>${css}</style></head><body class="p-3"><main>${markup}</main></body></html>`,
     { waitUntil: 'load' },
   )
+  if (after) await page.evaluate(after)
   const measure = await page.evaluate(() => ({
     overflow: document.documentElement.scrollWidth - window.innerWidth,
     height: document.documentElement.scrollHeight,
