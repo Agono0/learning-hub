@@ -38,7 +38,7 @@ export interface ExamBlueprintOptions {
    * The workspace to read or write in. Set by the template routes; left out by older callers,
    * which then see every workspace's rows as before. A write with none set lands in `local`.
    */
-  workspaceId?: string | null
+  workspaceId?: string
 }
 
 const nowIso = (opts: ExamBlueprintOptions) => (opts.now ?? new Date()).toISOString()
