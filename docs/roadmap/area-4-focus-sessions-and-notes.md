@@ -253,11 +253,13 @@ Note a real defect to fix in the same PR: `visibleBlocks` in `plan-cap.ts` filte
 
 **Why.** `plan-handoff/weekly-view.ts` has no reader. After F15 the data exists and nobody can see it: the planner shows today, `/metrics` shows focus stats, and nothing shows the two together. AMB-1805.
 
-**What to change.** Seven day rows, three numbers each (`dayNumbers`), with unplanned minutes counted and marked inside the focus total, zeros on a day with no plan, no percentage and no grade (`completionPercentage()` and `grade()` return null for a reason), and the week starting on the user's first day (`weekStart`). Place it on `/planner` under the blocks card, read only.
+**What to change.** Seven day rows, three numbers each (`dayNumbers`), with unplanned minutes counted and marked inside the focus total, zeros on a day with no plan, no percentage and no grade (`completionPercentage()` and `grade()` return null for a reason), and the week starting on the user's first day (`weekStart`). Place it on `/focus/review`, read only, which is the weekly review (AMB-904). Not on `/planner` under the blocks card: that was written before `/focus/review` existed, and the weekly framing belongs on the review page rather than duplicated under today's blocks.
 
 **Done when.** A week with two planned days and one unplanned session shows the three numbers per day, the unplanned minutes marked, and the focus total matching `/metrics` for the same range.
 
 **Verify.** A parity test against the stats aggregates; shots of an empty week and a busy week.
+
+**In the tree.** Built in #2083: `apps/web/src/components/planner/PlannedVersusDone.tsx`, mounted at `apps/web/app/focus/review/page.tsx` and linked from the nav as Weekly review, with `apps/web/tests/weekly-review-parity.test.ts` as its parity test. The "no reader" above is the audit's problem statement, not the current state.
 
 **Depends on.** F13, F15. **Size.** M.
 
