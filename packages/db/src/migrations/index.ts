@@ -472,6 +472,7 @@ import { readingQueueWorkspaceUrlKeyMigration } from './751-reading-queue-worksp
 import { marketplaceListingOwnerMigration } from './752-marketplace-listing-owner'
 import { pageAssignmentsMigration } from './753-page-assignments'
 import { contentTenancyExpandMigration } from './754-content-tenancy-expand'
+import { actorContentExpandMigration } from './766-actor-content-expand'
 import { primingSessionsMigration } from './755-priming-sessions'
 import { captureAddressFormatMigration } from './756-capture-address-format'
 import { deckNamePerWorkspaceMigration } from './757-deck-name-per-workspace'
@@ -1179,6 +1180,11 @@ export const MIGRATIONS: readonly Migration[] = [
   // `merge-report-error-code`; 763 and 764 were free and this took the number the batch plan
   // recorded, so no head can be holding it in a conversation.
   savedSearchRunsMigration,
+  // One nullable `workspace_id` on the seven tables that hold a person's own rows (goals, habits,
+  // quotes, ideas, palaces, focus_allowlists, focus_blocklist), and a nullable `actor_id` on the two
+  // focus tables, which follow focus_sessions (#2421, MIG-002 expand step). Number 766, the ledger's
+  // next free number above 765.
+  actorContentExpandMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

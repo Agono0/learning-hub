@@ -15,6 +15,7 @@ import type { IdeaLinkType, IdeaStage } from '@learning-hub/core/types'
 
 export const goals = table('goals', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  workspaceId: text('workspace_id'),
   wish: text('wish').notNull(), // WOOP
   outcome: text('outcome'),
   obstacle: text('obstacle'),
@@ -34,6 +35,7 @@ export const goals = table('goals', {
 /** Atomic habits: Clear's cue/craving/response/reward loop + stacking anchors. */
 export const habits = table('habits', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  workspaceId: text('workspace_id'),
   name: text('name').notNull(),
   cue: text('cue'),
   cueType: text('cue_type'), // time|location|preceding|emotional|people
@@ -138,6 +140,7 @@ export const journalEntries = table(
 /** Motivational quotes (seeded or user-added) with who/when/why context. */
 export const quotes = table('quotes', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  workspaceId: text('workspace_id'),
   text: text('text').notNull(),
   author: text('author').notNull(),
   context: text('context'), // who/when/why — quotes carry history
@@ -175,6 +178,7 @@ export const ideas = table(
   'ideas',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+  workspaceId: text('workspace_id'),
     title: text('title').notNull(),
     content: text('content').notNull().default(''),
     stage: text('stage').$type<IdeaStage>().notNull().default('seed'),
