@@ -998,7 +998,7 @@
     },
     {
       "path": "scripts/check-lane-registrations.mjs",
-      "sha256": "47fbe192dd3e400b4aae7035081f268b6969eadc4c663d3f9dceeb2ab6065a67",
+      "sha256": "596ddf6bfd941506fe8ef97269eb4d8c6b4e60dac02950619921fe438a5cab74",
       "directScriptReferences": [
         "check:lane-registrations"
       ]
