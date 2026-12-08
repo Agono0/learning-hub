@@ -128,6 +128,32 @@ test('a side-effect import twice binds nothing, so it is not a duplicate', () =>
   assert.deepEqual(names("import './catalogs'\nimport './catalogs'\n"), [])
 })
 
+test('a generic parameter and a DOM interface are types, not calls', () => {
+  // Both read as a call or a tag to the regexes: `<T>(x: T)` is a generic list and
+  // `useGsapReveal<HTMLDivElement>()` is a type argument. Neither is a binding question.
+  const source = [
+    'function canonicalOrExit<T>(value: T): T {',
+    '  return value',
+    '}',
+    'export const ref = useGsapReveal<HTMLDivElement>()',
+    'export const shape: P = null as never',
+  ].join('\n')
+  assert.deepEqual(
+    scanSource(source).unbound,
+    [],
+    'a generic parameter, a DOM interface and a type argument are none of them calls',
+  )
+})
+
+test('a component tag with no binding is still a candidate', () => {
+  // The control for the case above: skipping types must not skip the tags this pass exists for.
+  const source = 'export const view = <MissingPanel title="x" />\n'
+  assert.deepEqual(
+    scanSource(source).unbound.map((u) => u.name),
+    ['MissingPanel'],
+  )
+})
+
 test('the unbound pass is off by default and is a reading list when asked for', () => {
   const root = mkdtempSync(join(tmpdir(), 'lh-bindings-'))
   try {

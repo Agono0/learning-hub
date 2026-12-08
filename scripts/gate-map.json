@@ -711,7 +711,7 @@
     },
     {
       "path": "scripts/check-binding-errors.mjs",
-      "sha256": "344cd94f043b142798cbed3b735b13a076c91f54b98aca50dadcd3eff6599c16",
+      "sha256": "75da2d8e357e269accec8e6cf669202b3e493df91a031d036e190284ea6f9a04",
       "directScriptReferences": [
         "check:binding-errors"
       ]
@@ -998,7 +998,7 @@
     },
     {
       "path": "scripts/check-lane-registrations.mjs",
-      "sha256": "596ddf6bfd941506fe8ef97269eb4d8c6b4e60dac02950619921fe438a5cab74",
+      "sha256": "4981d53669f7c8ced86b57137c919211f51237483be1f070960dd37284672a8e",
       "directScriptReferences": [
         "check:lane-registrations"
       ]

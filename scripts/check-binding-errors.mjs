@@ -328,6 +328,23 @@ function bodyAfter(code, open) {
   return -1
 }
 
+/**
+ * Names that are types, so a call-shaped match on one is a type position rather than a call. A DOM or
+ * SVG interface is never called as a function - constructing one goes through `new`, which the call
+ * pass already skips - and a name the file declares as an interface, a type or an enum is a type even
+ * when a parenthesis follows it.
+ */
+const DOM_TYPE = /^(?:HTML|SVG|MathML)[A-Z]\w*$|^(?:Element|Node|NodeList|Document|Window|EventTarget)$|^[A-Z]\w*Event$/
+
+/** Every name the file declares as a type, at any depth. */
+function typeNames(code) {
+  const found = new Set()
+  const re = /\b(?:interface|type|enum)\s+([A-Za-z_$][\w$]*)/g
+  let m
+  while ((m = re.exec(code)) !== null) found.add(m[1])
+  return found
+}
+
 export function scanSource(text, file = 'source.ts') {
   const code = blankNonCode(text)
   const depth = depths(code)
@@ -389,18 +406,30 @@ export function scanSource(text, file = 'source.ts') {
     unbound.push({ file, name, line: lineAt(code, index) })
   }
 
+  const types = typeNames(code)
   const callRe = /([A-Za-z_$][\w$]*)\s*\(/g
   let m
   while ((m = callRe.exec(code)) !== null) {
     const before = code.slice(0, m.index).trimEnd()
     if (before.endsWith('.')) continue
+    // A type position, not a call: a generic parameter list (`<T>(x: T)`), a declared type, a DOM
+    // interface. These were 1,041 `T`, 143 `HTMLDivElement` and 119 `HTMLElement` on this tree.
+    if (before.endsWith('<')) continue
+    if (types.has(m[1]) || DOM_TYPE.test(m[1])) continue
     if (/\b(?:function|new|typeof)\s*$/.test(before)) continue
     // A type position, not a call: `x as Foo(`, `keyof Bar(`, `satisfies Baz(`.
     if (/\b(?:as|is|keyof|typeof|satisfies|infer|asserts|extends)\s*$/.test(before)) continue
     report(m[1], m.index)
   }
   const jsxRe = /<([A-Z][\w$]*)[\s/>]/g
-  while ((m = jsxRe.exec(code)) !== null) report(m[1], m.index)
+  while ((m = jsxRe.exec(code)) !== null) {
+    // A generic argument list reads as a tag: `useGsapReveal<HTMLDivElement>()` and `<T>(x: T)` both
+    // look like `<Name>` to this regex. A type is not a component, so a declared type, a DOM
+    // interface and a single capital (a generic parameter) are skipped here for the same reason the
+    // call pass skips them.
+    if (types.has(m[1]) || DOM_TYPE.test(m[1]) || /^[A-Z]$/.test(m[1])) continue
+    report(m[1], m.index)
+  }
 
   return { duplicates, unbound }
 }
