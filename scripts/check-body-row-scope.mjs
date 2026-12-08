@@ -496,7 +496,7 @@ export function baselineBody(pairs, measuredAt, previous, reason) {
     },
     writerGaps: {
       $comment:
-        'Findings that are about the writer, not the route: the handler cannot scope because the row is written with no owner at all. The sentence per pair says what the writer does and what would have to change first, so a reader can check the claim rather than trust it. A pair belongs here only while that sentence is true; when the writer starts recording an owner, the pair becomes fixable and leaves this section.',
+        'Findings that are about the writer, not the route: the handler cannot scope because the row is written with no owner at all. The sentence per pair says what the writer does and what would have to change first, so a reader can check the claim rather than trust it. Each sentence makes two claims - the route cannot scope, and something writes the row with no owner - and they go stale separately: a route that starts passing a scope leaves the second claim true, so the pair stays. A passing comparison therefore means at least one clause still holds, not that the whole sentence does; read the sentence before trusting the entry, and split a pair into one claim each if it is edited.',
       count: Object.keys(writerKept).length,
       pairs: writerKept,
     },
