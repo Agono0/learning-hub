@@ -8,17 +8,19 @@
  * 4. Free Spaced Repetition Scheduler (FSRS-6) integration
  */
 
-import React, { useId, useMemo, useState } from 'react'
+import React, { useEffect, useId, useMemo, useState } from 'react'
 import {
   calculatePFMetrics,
   evaluateStudentRepresentation,
   generatePFFSRSCards,
   getCanonicalPFScenarios,
+  resolvePFRequest,
   type ImpasseAnalysis,
   type PFMetrics,
   type PFScenario,
   type StudentGeneratedRepresentation,
 } from '@learning-hub/core/productive-failure'
+import { apiSend } from '@/lib/transport'
 import {
   allRatingsSet,
   consolidationGainText,
@@ -29,7 +31,7 @@ import {
   pfiText,
   RATINGS_PENDING_TEXT,
 } from '@/lib/pf-studio'
-import { Badge, Button, Panel, Tabs } from '@/ui'
+import { Badge, Button, Callout, Panel, Tabs } from '@/ui'
 import { ProductiveFailureHUD } from '@/ui/ProductiveFailureHUD'
 import {
   AlertTriangle,
@@ -49,6 +51,69 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+
+/**
+ * What `POST /api/productive-failure` answers with (`apps/web/src/server/handlers/productive-failure`).
+ *
+ * `substituted` names every input the route filled in itself and `scenarioFallback` says the id it
+ * was given matched no scenario. Those two are the whole reason this studio talks to the route:
+ * a score computed from stand-ins is not the learner's, and only the route says which parts are
+ * stand-ins (#3851).
+ */
+interface PFMetricsResponse {
+  success: boolean
+  action: string
+  scenarioId: string
+  scenarioFallback: boolean
+  substituted: string[]
+  metrics: PFMetrics
+}
+
+/** The body this studio posts: only what the learner supplied, with the rest left out. */
+interface PFRequestInputs {
+  action: 'calculate_metrics'
+  scenarioId: string
+  representations?: StudentGeneratedRepresentation[]
+  impasse?: ImpasseAnalysis
+  consolidationRatings?: {
+    featureAlignment: number
+    parameterMapping: number
+    invariantGrasp: number
+  }
+  transferResults?: { probeId: string; isCorrect: boolean; confidence: number }[]
+}
+
+/** Catalog segment per stand-in the route reports, so the note names it in the reader's language. */
+const STANDIN_KEY: Record<string, string> = {
+  representations: 'representations',
+  impasse: 'impasse',
+  consolidationRatings: 'consolidationRatings',
+  transferResults: 'transferResults',
+  representationInput: 'representationInput',
+}
+
+/**
+ * The answer the route would give for these inputs, computed in the page.
+ *
+ * This is not a second implementation of the scoring: it is `resolvePFRequest` and
+ * `calculatePFMetrics`, the two functions the route calls, run on the same inputs. It exists so the
+ * server render has numbers to paint before a request can be made; the request's own answer is
+ * what the screen reports from once it lands (see the effect below).
+ */
+function resolvedFor(inputs: PFRequestInputs): PFMetricsResponse {
+  const { scenario, scenarioFallback, params, substituted } = resolvePFRequest(
+    inputs.scenarioId,
+    inputs,
+  )
+  return {
+    success: true,
+    action: inputs.action,
+    scenarioId: scenario.id,
+    scenarioFallback,
+    substituted,
+    metrics: calculatePFMetrics(params),
+  }
+}
 
 export function ProductiveFailureStudio() {
   const { t } = useAppTranslator()
@@ -188,45 +253,67 @@ export function ProductiveFailureStudio() {
     setDeckExported(false)
   }
 
-  // --- Dynamic Cognitive Metrics ---
-  const metrics: PFMetrics = useMemo(() => {
-    const impasseData: ImpasseAnalysis = {
-      impasseEncountered: impasseReported === true,
-      failureModeIdentified:
-        failureMode || 'Recognized heuristic breakdown under non-standard distributions',
-      boundaryConditionsTested:
-        testedBoundaries.length > 0 ? testedBoundaries : ['Outlier distortion', 'Zero deviation'],
-      knowledgeGapArticulated:
-        knowledgeGap || 'Identified need for smooth quadratic invariance without sign cancellation',
-      affectiveImpasseRating: affectiveRating,
-      impasseDepthScore: impasseDepth,
-    }
+  // --- What this studio asks, and nothing it invents ---
+  //
+  // Every field below is something the learner supplied. A field left out is filled by the route's
+  // own resolution and named back in `substituted`, so the note above the tabs can say which parts
+  // of the score describe the scenario rather than the learner. The studio used to fill these in
+  // itself with its own stand-in text and constants, which is how a screen nobody had touched
+  // showed a score nobody had earned (#3851).
+  const requestInputs: PFRequestInputs = useMemo(() => {
+    const impasse: ImpasseAnalysis | undefined =
+      impasseReported === null
+        ? undefined
+        : {
+            impasseEncountered: impasseReported === true,
+            failureModeIdentified:
+              failureMode || 'Recognized heuristic breakdown under non-standard distributions',
+            boundaryConditionsTested:
+              testedBoundaries.length > 0
+                ? testedBoundaries
+                : ['Outlier distortion', 'Zero deviation'],
+            knowledgeGapArticulated:
+              knowledgeGap ||
+              'Identified need for smooth quadratic invariance without sign cancellation',
+            affectiveImpasseRating: affectiveRating,
+            impasseDepthScore: impasseDepth,
+          }
 
-    const transferResults = scenario.transferProbes.map((probe) => {
-      const selectedId = transferAnswers[probe.probeId]
-      const submitted = transferSubmitted[probe.probeId]
-      const isCorrect =
-        submitted && probe.options.find((o) => o.id === selectedId)?.isCorrect === true
-      const confidence = transferConfidences[probe.probeId] || 3
-      return {
-        probeId: probe.probeId,
-        isCorrect: Boolean(isCorrect),
-        confidence,
-      }
-    })
+    // A probe nobody answered is not an answer, so the whole set goes only once one is submitted.
+    const answered = scenario.transferProbes.some((probe) => transferSubmitted[probe.probeId])
+    const transferResults = answered
+      ? scenario.transferProbes.map((probe) => {
+          const selectedId = transferAnswers[probe.probeId]
+          const submitted = transferSubmitted[probe.probeId]
+          const isCorrect =
+            submitted && probe.options.find((o) => o.id === selectedId)?.isCorrect === true
+          const confidence = transferConfidences[probe.probeId] || 3
+          return {
+            probeId: probe.probeId,
+            isCorrect: Boolean(isCorrect),
+            confidence,
+          }
+        })
+      : undefined
 
-    return calculatePFMetrics({
-      representations: activeRepresentations,
-      impasse: impasseData,
-      consolidationRatings: {
-        featureAlignment: featureAlignment ?? 0,
-        parameterMapping: parameterMapping ?? 0,
-        invariantGrasp: invariantGrasp ?? 0,
-      },
+    return {
+      action: 'calculate_metrics' as const,
+      scenarioId: scenario.id,
+      representations: userRepresentations.length > 0 ? userRepresentations : undefined,
+      impasse,
+      consolidationRatings: allRatingsSet([featureAlignment, parameterMapping, invariantGrasp])
+        ? {
+            featureAlignment: featureAlignment ?? 0,
+            parameterMapping: parameterMapping ?? 0,
+            invariantGrasp: invariantGrasp ?? 0,
+          }
+        : undefined,
       transferResults,
-    })
+    }
   }, [
-    activeRepresentations,
+    scenario.id,
+    scenario.transferProbes,
+    userRepresentations,
     impasseReported,
     failureMode,
     testedBoundaries,
@@ -236,11 +323,48 @@ export function ProductiveFailureStudio() {
     featureAlignment,
     parameterMapping,
     invariantGrasp,
-    scenario.transferProbes,
     transferAnswers,
     transferSubmitted,
     transferConfidences,
   ])
+
+  // The first paint's answer, from the same two functions the route runs, so the server render has
+  // numbers and cannot disagree with the request that follows it.
+  const firstPaint = useMemo(() => resolvedFor(requestInputs), [requestInputs])
+
+  // The request's own answer. Keyed by the body that asked it, so a reply to an earlier shape of
+  // the inputs is dropped rather than shown as the current one.
+  const requestKey = useMemo(() => JSON.stringify(requestInputs), [requestInputs])
+  const [answer, setAnswer] = useState<{ key: string; response: PFMetricsResponse } | null>(null)
+  const [unreachable, setUnreachable] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    // A keystroke in the impasse fields changes the body, and one request per keystroke is noise;
+    // the delay is short enough that the numbers still follow the learner.
+    const timer = setTimeout(() => {
+      apiSend<PFMetricsResponse>('/api/productive-failure', 'POST', requestInputs).then(
+        (result) => {
+          if (cancelled) return
+          setAnswer({ key: requestKey, response: result })
+          setUnreachable(false)
+        },
+        () => {
+          if (cancelled) return
+          // The page-computed answer stays on screen, and the callout says where it came from.
+          setAnswer(null)
+          setUnreachable(true)
+        },
+      )
+    }, 350)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [requestKey, requestInputs])
+
+  const response = answer && answer.key === requestKey ? answer.response : firstPaint
+  const metrics: PFMetrics = response.metrics
 
   // --- Calibrated Spaced Repetition Cards ---
   const fsrsCards = useMemo(() => {
@@ -280,6 +404,36 @@ export function ProductiveFailureStudio() {
         }
       />
       <p className="text-11 text-tertiary">{PF_SUMMARY_NOTE}</p>
+
+      {/* #3851: the route names every input it filled in itself, and this is where the learner
+          reads that. Without it the numbers above read as their own work. */}
+      {(response.substituted.length > 0 || response.scenarioFallback) && (
+        <div data-testid="pf-standins">
+          <Callout tone="warning" title={t('s4.pf.standins.title')}>
+            <p>{t('s4.pf.standins.body', { count: response.substituted.length })}</p>
+            {response.substituted.length > 0 && (
+              <ul className="mt-1 list-disc ps-4">
+                {response.substituted.map((field) => (
+                  <li key={field} data-testid={`pf-standin-${field}`}>
+                    {t(`s4.pf.standins.field.${STANDIN_KEY[field] ?? 'unknown'}`)}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {response.scenarioFallback && <p className="mt-1">{t('s4.pf.standins.fallback')}</p>}
+          </Callout>
+        </div>
+      )}
+
+      {/* The request did not answer, so what is on screen is this page's own run of the same two
+          rules. The note above still says which parts of it are stand-ins. */}
+      {unreachable && (
+        <div data-testid="pf-unreachable">
+          <Callout tone="warning" title={t('s4.pf.unreachable.title')}>
+            {t('s4.pf.unreachable.body')}
+          </Callout>
+        </div>
+      )}
       {transferNextStep && <p className="text-11 text-secondary">{transferNextStep}</p>}
 
       {/* Main Studio Controls */}
