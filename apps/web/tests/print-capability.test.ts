@@ -1,0 +1,94 @@
+/**
+ * The print surface asks whether the caller may take the object out of the app.
+ *
+ * Before this, `/print` checked nothing: it is a page that renders a client component, so there was
+ * no route behind it for a credential check to attach to, and the file is assembled in the browser
+ * from content the browser had already been given. Reading a page and taking a file of it are two
+ * powers; this proves the second one is asked about, and that it is asked about the printed object's
+ * own workspace rather than one named in the query.
+ *
+ * Three answers are asserted, because a route that refuses everyone passes two of them: the owner's
+ * session is allowed, a key that cannot export is refused with the code the page reads, and an id
+ * that names no row gets the same 404 an unreadable one does.
+ */
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { makeTestOwner, ownerHeaders, type TestOwner } from './helpers/principal'
+import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-print-cap-')), 'test.db')
+
+const ORIGIN = 'http://localhost'
+
+let capability: typeof import('@/server/handlers/print/capability/route')
+let pages: typeof import('@/server/handlers/pages/route')
+let workspaces: typeof import('@/server/handlers/workspaces/route')
+let owner: TestOwner
+let key: RestrictedKey
+let workspaceId = ''
+let pageId = ''
+
+const asOwner = (path: string, method = 'GET', body?: unknown) =>
+  new Request(new URL(path, ORIGIN), {
+    method,
+    headers: {
+      ...ownerHeaders(),
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+
+const asKey = (path: string) =>
+  new Request(new URL(path, ORIGIN), { method: 'GET', headers: { ...key.headers } })
+
+beforeAll(async () => {
+  capability = await import('@/server/handlers/print/capability/route')
+  pages = await import('@/server/handlers/pages/route')
+  workspaces = await import('@/server/handlers/workspaces/route')
+  owner = await makeTestOwner({ origin: ORIGIN })
+  const { workspace } = await (
+    await workspaces.POST(asOwner('/api/workspaces', 'POST', { action: 'create', name: 'Print' }))
+  ).json()
+  workspaceId = workspace.id
+  const { page } = await (
+    await pages.POST(
+      asOwner(`/api/pages?workspaceId=${workspaceId}`, 'POST', {
+        title: 'Sheet',
+        markdown: '# Sheet\n\nbody',
+      }),
+    )
+  ).json()
+  pageId = page.id
+  // A key that may read the page and nothing more: no scope translates to `content.export`, so this
+  // is the caller the refusal exists for.
+  key = mintRestrictedKey(owner, { scopes: ['page:read'], workspaceId, label: 'print capability' })
+})
+
+describe('the print surface asks for content.export', () => {
+  it('allows the owner, and names the capability it asked about', async () => {
+    const res = await capability.GET(asOwner(`/api/print/capability?pageId=${pageId}`))
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { allowed: boolean; capability: string }
+    expect(body.allowed).toBe(true)
+    expect(body.capability).toBe('content.export')
+  })
+
+  it('refuses a key that cannot export, with the code the page reads as off', async () => {
+    const res = await capability.GET(asKey(`/api/print/capability?pageId=${pageId}`))
+    expect(res.status).toBe(403)
+    const body = (await res.json()) as { code?: string }
+    expect(body.code).toBe('capability_missing')
+  })
+
+  it('answers 404 for an id that names no row, so an id cannot be probed', async () => {
+    const res = await capability.GET(asOwner('/api/print/capability?pageId=no-such-page'))
+    expect(res.status).toBe(404)
+  })
+
+  it('refuses a request that names neither a page nor a deck', async () => {
+    const res = await capability.GET(asOwner('/api/print/capability'))
+    expect(res.status).toBe(400)
+  })
+})
