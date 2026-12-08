@@ -44,7 +44,7 @@ const TONE_BOX: Record<CalloutKindMeta['tone'], string> = {
   warning: 'border-amber-300 bg-amber-50/60 dark:border-amber-500/40 dark:bg-amber-500/10',
   danger: 'border-rose-300 bg-rose-50/60 dark:border-rose-500/40 dark:bg-rose-500/10',
   violet: 'border-violet-300 bg-violet-50/60 dark:border-violet-500/40 dark:bg-violet-500/10',
-  cyan: 'border-sky-300 bg-sky-50/60 dark:border-sky-500/40 dark:bg-sky-500/10',
+  cyan: 'border-sky-500/30 bg-sky-500/10',
 }
 
 const TONE_TEXT: Record<CalloutKindMeta['tone'], string> = {

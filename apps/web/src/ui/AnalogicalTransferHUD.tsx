@@ -187,7 +187,7 @@ export function AnalogicalTransferHUD({
         </div>
 
         {/* Sub-Banner: FSRS Retention & Inductive Learning Guidance */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-900/30 bg-sky-50 dark:bg-sky-950/20 px-3.5 py-2.5 text-xs text-neutral-700 dark:text-slate-300">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3.5 py-2.5 text-xs text-neutral-700 dark:text-slate-300">
           <div className="flex items-center gap-2">
             <Zap className="h-4 w-4 text-status-info-text" />
             <span>

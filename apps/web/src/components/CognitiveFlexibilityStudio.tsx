@@ -469,7 +469,7 @@ export function CognitiveFlexibilityStudio({
                     </h3>
 
                     {/* Active Lens Interpretation Context */}
- <div className="rounded-lg border border-sky-500/20 bg-sky-50 dark:bg-sky-950/20 p-3 text-xs text-status-info-text leading-relaxed">
+ <div className="rounded-lg border border-sky-500/20 bg-sky-500/10 p-3 text-xs text-status-info-text leading-relaxed">
                       <strong className="text-status-info-text">
                         {t('s4m.cognitiveflexibility.systemicLensAngle')} ({activeLens}):
                       </strong>{' '}

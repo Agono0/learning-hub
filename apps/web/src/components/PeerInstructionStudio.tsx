@@ -222,7 +222,7 @@ export function PeerInstructionStudio() {
             </div>
 
             {/* Q1 Qualitative Problem Prompt */}
-            <div className="p-4 rounded-xl bg-sky-50/30 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900/40 space-y-2">
+            <div className="p-4 rounded-xl bg-sky-500/10 border border-sky-500/30 space-y-2">
  <span className="text-xs font-bold text-status-info-text flex items-center gap-1.5">
                 <HelpCircle className="w-3.5 h-3.5" />
                 {t('s4m.peerinstruction.step1.challenge')}
@@ -255,7 +255,7 @@ export function PeerInstructionStudio() {
                     }}
                     className={`p-3.5 rounded-xl border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isSelected
-                        ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/30 font-medium'
+                        ? 'border-sky-500 bg-sky-500/10 font-medium'
                         : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:border-neutral-300'
                     }`}
                   >
@@ -373,7 +373,7 @@ export function PeerInstructionStudio() {
                             {t('s4m.peerinstruction.option', { label: opt.label })}
                           </span>
                           {isYourChoice && (
-                            <span className="text-10 px-1.5 py-0.2 rounded bg-sky-100 dark:bg-sky-950 text-status-info-text dark:text-status-info-text font-semibold">
+                            <span className="text-10 px-1.5 py-0.2 rounded bg-sky-500/10 text-status-info-text dark:text-status-info-text font-semibold">
                               {t('s4m.peerinstruction.step2.yourVote')}
                             </span>
                           )}
@@ -434,8 +434,8 @@ export function PeerInstructionStudio() {
                 )
 
                 return (
-                  <Panel className="p-5 rounded-xl border border-sky-300/60 dark:border-sky-800/60 bg-sky-50/20 dark:bg-sky-950/20 space-y-3">
-                    <div className="flex items-center justify-between border-b border-sky-200 dark:border-sky-900/50 pb-2">
+                  <Panel className="p-5 rounded-xl border border-sky-500/30 bg-sky-500/10 space-y-3">
+                    <div className="flex items-center justify-between border-b border-sky-500/30 pb-2">
                       <div>
                         <h4 className="text-xs font-bold text-strong">{activePeer.peerName}</h4>
                         <span className="text-10 text-tertiary">
@@ -709,7 +709,7 @@ export function PeerInstructionStudio() {
             </div>
 
             {/* Q2 Prompt */}
-            <div className="p-4 rounded-xl bg-sky-50/30 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900/40 space-y-2">
+            <div className="p-4 rounded-xl bg-sky-500/10 border border-sky-500/30 space-y-2">
  <span className="text-xs font-bold text-status-info-text flex items-center gap-1.5">
                 <Target className="w-3.5 h-3.5" />
                 {t('s4m.peerinstruction.step4.prompt')}
@@ -732,7 +732,7 @@ export function PeerInstructionStudio() {
                     optionStyle = 'border-rose-500 bg-rose-50/40 dark:bg-rose-950/30'
                   }
                 } else if (isSelected) {
-                  optionStyle = 'border-sky-500 bg-sky-50/30 dark:bg-sky-950/20'
+                  optionStyle = 'border-sky-500 bg-sky-500/10'
                 }
 
                 return (

@@ -99,7 +99,7 @@ export function RepresentationalFluencyHUD({
         {/* Top Banner: Problem Context & Fluency Tier */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-status-info-text dark:text-status-info-text flex items-center justify-center font-bold">
+            <div className="w-9 h-9 rounded-xl bg-sky-500/10 text-status-info-text dark:text-status-info-text flex items-center justify-center font-bold">
               <GitCompare className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -155,7 +155,7 @@ export function RepresentationalFluencyHUD({
                 onClick={() => onModalitySelect?.(mod)}
                 className={`p-2.5 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   isSelected
-                    ? 'border-sky-500/60 bg-sky-50/50 dark:bg-sky-950/20 ring-1 ring-sky-500/30'
+                    ? 'border-sky-500/60 bg-sky-500/10 ring-1 ring-sky-500/30'
                     : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-panel-2) hover:border-neutral-300 dark:hover:border-neutral-700'
                 }`}
               >
