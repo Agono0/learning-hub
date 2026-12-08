@@ -71,9 +71,12 @@ beforeAll(async () => {
 
 describe('a caller in workspace A reading a form by id', () => {
   it('is refused the form in workspace B, as a form that does not exist', async () => {
+    const unknown = await FORM.GET(read('no-such-form'))
+    expect(unknown.status).toBe(404)
     const res = await FORM.GET(read(formB))
     expect(res.status).toBe(404)
-    expect(await res.json()).toEqual({ error: 'Not found' })
+    // The same answer an unknown id gets (FRS-001 rule 9), so a refusal never confirms a form.
+    expect(await res.json()).toEqual(await unknown.json())
   })
 
   it('is refused the form in workspace B when it names B in the query', async () => {
