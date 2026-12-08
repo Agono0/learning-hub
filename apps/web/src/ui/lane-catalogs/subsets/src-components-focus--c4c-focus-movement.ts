@@ -12,5 +12,7 @@ registerLaneCatalogs({
   "c4c-focus-movement": {
     "c4c.movement.seatedLabel": "Seated option",
     "c4c.movement.toggle": "Movement prompts on breaks",
+    "c4c.movement.toggleOff": "Off. A break shows only its timer.",
+    "c4c.movement.toggleOn": "One short sentence in each break, with a seated option.",
   },
 })

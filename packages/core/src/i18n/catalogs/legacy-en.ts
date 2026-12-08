@@ -1448,4 +1448,5 @@ export const LEGACY_EN: Record<string, string> = {
   'audio.sound.wind_chimes.description': 'Soft chimes now and then.',
   'audio.sound.wind_chimes.name': 'Wind chimes',
   'print.refusal.notAllowed': 'Printing is off for this workspace.',
+  'print.refusal.needsDocument': 'Open this from a document to print it.',
 }

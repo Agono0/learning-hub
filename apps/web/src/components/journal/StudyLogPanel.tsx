@@ -23,6 +23,7 @@ import { readResultOf } from '@/lib/read-state'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useConfirm } from '@/components/ui/use-confirm'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 interface SessionRow {
   id: string
@@ -93,7 +94,7 @@ export function StudyLogPanel() {
   })
 
   const remove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your study log'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.studyLog'),
     mutationFn: (id: string) => apiSend(`/api/sessions/${id}`, 'DELETE'),
     onSuccess: invalidate,
   })
@@ -138,14 +139,14 @@ export function StudyLogPanel() {
             day the session counts toward, even across midnight.
           </p>
           <div className="flex flex-wrap gap-2">
-            <input
+            <TemporalInput
               type="date"
               className="input"
               value={fDate}
               onChange={(e) => setFDate(e.target.value)}
               aria-label={t('worklog.session.date.aria')}
             />
-            <input
+            <TemporalInput
               type="time"
               className="input"
               value={fStart}
@@ -207,9 +208,7 @@ export function StudyLogPanel() {
         what={t('failure.what.studySessions')}
         loading={<p className="text-sm text-tertiary">Loading…</p>}
         isEmpty={(answer) => answer.sessions.length === 0}
-        empty={
-          <p className="text-sm text-tertiary">{t('worklog.sessions.empty')}</p>
-        }
+        empty={<p className="text-sm text-tertiary">{t('worklog.sessions.empty')}</p>}
       >
         {(answer) => (
           <div className="overflow-x-auto">

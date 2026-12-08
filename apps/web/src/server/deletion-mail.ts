@@ -27,8 +27,6 @@ export {
  * A rejected message throws (`node/mail-post.ts`), which is the notifier's contract: a provider that
  * accepted the connection and refused the message is a delivery that did not happen.
  */
-export function realMailTransport(
-  env: Record<string, string | undefined>,
-): MailTransport | null {
+export function realMailTransport(env: Record<string, string | undefined>): MailTransport | null {
   return createPinnedMailTransport(env)
 }

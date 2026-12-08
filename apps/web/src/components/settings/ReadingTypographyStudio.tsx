@@ -85,7 +85,9 @@ function SizeStepper() {
   const scale = useStoredSetting<string>('appearance.font-scale')
   const index = Math.max(
     0,
-    FONT_SCALES.indexOf((FONT_SCALES as readonly string[]).includes(scale) ? (scale as FontScale) : 'default'),
+    FONT_SCALES.indexOf(
+      (FONT_SCALES as readonly string[]).includes(scale) ? (scale as FontScale) : 'default',
+    ),
   )
   const percent = FONT_SCALE_PERCENT[FONT_SCALES[index]] ?? 100
   const step = (delta: number) => {
@@ -224,9 +226,7 @@ export function ReadingTypographyStudio() {
   return (
     <div className="space-y-2.5" data-testid="reading-typography-studio">
       <BlurFade duration={0.4} offset={6} blur="4px">
-        <figure
-          className="relative overflow-hidden rounded-2xl border border-(--glass-border) bg-(--glass-bg-strong) shadow-[0_1px_0_0_rgba(255,255,255,0.5)_inset,0_18px_38px_-32px_rgba(0,0,0,0.5)]"
-        >
+        <figure className="relative overflow-hidden rounded-2xl border border-(--glass-border) bg-(--glass-bg-strong) shadow-[0_1px_0_0_rgba(255,255,255,0.5)_inset,0_18px_38px_-32px_rgba(0,0,0,0.5)]">
           <div className="flex items-center justify-between gap-3 border-b border-(--glass-border) bg-black/[0.025] px-2.5 py-1.5 sm:px-4 dark:bg-white/[0.03]">
             <TextEffect
               as="span"
@@ -239,7 +239,11 @@ export function ReadingTypographyStudio() {
             </TextEffect>
             <SizeStepper />
           </div>
-          <motion.div animate={preview} initial={{ opacity: 1 }} className="px-3.5 py-2.5 sm:px-6 sm:py-4">
+          <motion.div
+            animate={preview}
+            initial={{ opacity: 1 }}
+            className="px-3.5 py-2.5 sm:px-6 sm:py-4"
+          >
             <ReadingTextSample
               hideSecondOnNarrow
               heading={

@@ -30,7 +30,8 @@ export const en: Record<string, string> = {
   'focus.max.task': 'Dedicated study task',
   'focus.max.taskPlaceholder': 'e.g. Master Neural Network Backprop & Math Exercises',
   'focus.max.preset': 'Allowlist preset',
-  'focus.max.presetOption': '{name} ({domains, plural, one {# site} other {# sites}}, {apps, plural, one {# app} other {# apps}})',
+  'focus.max.presetOption':
+    '{name} ({domains, plural, one {# site} other {# sites}}, {apps, plural, one {# app} other {# apps}})',
   'focus.max.presetDefault': ' (default)',
   'focus.max.extraSites': 'Extra allowed websites',
   'focus.max.extraSitesPlaceholder': 'e.g. github.com, stackoverflow.com',
@@ -47,6 +48,7 @@ export const en: Record<string, string> = {
   'focus.extension.copy': 'Copy',
   'focus.extension.copied': 'Copied',
   'focus.max.sessionTitle': 'Locked session',
-  'focus.max.sessionBody': 'Sites and apps you did not allow are blocked, in Chrome and on the desktop. It holds until the timer ends or the four-hour cap. Leaving early takes a minute and a reason.',
+  'focus.max.sessionBody':
+    'Sites and apps you did not allow are blocked, in Chrome and on the desktop. It holds until the timer ends or the four-hour cap. Leaving early takes a minute and a reason.',
   'focus.max.appPrefix': 'app: {name}',
 }

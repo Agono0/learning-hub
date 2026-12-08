@@ -19,7 +19,8 @@ import {
   nextTabIndex,
   removeTab,
   renameTab,
-  setTabBody,
+  setTabBodyKeepingShape,
+  tabBodyLineOffset,
   tabIds,
 } from '@learning-hub/core/blocks/tabs'
 import {
@@ -81,6 +82,13 @@ export function TabsBlock({
   const tabs = meta.kind === 'tabs' ? meta.tabs : []
   const active = activeIndex(tabs.length, requested)
   const viewKey = tabsViewKey(tabs.map((tab) => tab.label))
+  /**
+   * Where a nested segment's own line starts in the block's source, so a click on it puts the caret
+   * on that block rather than at the end of the tabs block (#4733). Null when the line has no offset
+   * in the source, and then the click is left alone, as it was before.
+   */
+  const atLine = (body: string, start: number, tab: number): number | null =>
+    tabBodyLineOffset(source, tab, body.slice(0, start).split('\n').length - 1)
 
   // BLK-270: the active tab is view state, so it survives a remount the way a toggle's open state
   // does. A stored index that no longer fits the block - a tab was removed - falls back to the
@@ -318,25 +326,60 @@ export function TabsBlock({
                   <Markdown>{tab.body}</Markdown>
                 ) : (
                   splitSegments(tab.body).map((segment) => (
-                  <SegmentView
-                    key={segment.index}
-                    segment={segment}
-                    dir={dir}
-                    renderers={renderers}
-                    readOnly
-                    placeholder=""
-                    taskLabel={t('editor.core.task.toggle')}
-                    activate={activate}
-                    // The tab body is drawn inactive, so nothing in it edits in place, but a task
-                    // checkbox writes: it rewrites that one segment of the tab body and that tab's
-                    // lines in the block source, and leaves every other byte alone.
-                    taskCheckboxEditable={!readOnly && setSource !== undefined}
-                    setText={(next) =>
-                      setSource?.(
-                        setTabBody(source, i, replaceSegmentText(tab.body, segment.index, next)),
-                      )
-                    }
-                  />
+                    <div
+                      key={segment.index}
+                      // A click on a block inside a tab edits that block, not the block around it
+                      // (#4733): the caret goes to that block's own line in the tabs source. This
+                      // block already stops every mousedown at its root, so before this a click in a
+                      // panel did nothing at all; now it moves the caret. A click on one of the
+                      // block's own controls is left alone - the renderers that own one stop the
+                      // event themselves, and this guard covers the rest.
+                      onMouseDown={(event) => {
+                        const target = event.target as HTMLElement
+                        if (
+                          target.closest(
+                            'input, textarea, select, button, a, label, [contenteditable="true"]',
+                          )
+                        )
+                          return
+                        const at = atLine(tab.body, segment.start, i)
+                        if (at === null) return
+                        event.preventDefault()
+                        event.stopPropagation()
+                        activate(at)
+                      }}
+                    >
+                      <SegmentView
+                        segment={segment}
+                        dir={dir}
+                        renderers={renderers}
+                        // A block inside a tab edits itself, not the block around it (#4733): it gets
+                        // the page's own read-only state, so on an editable page its date picker, media
+                        // form, toggle, table cells and nested containers are live, and on a read-only
+                        // page every one of them is off. The one writer stays this tab's `setText`: it
+                        // rewrites that one segment of the tab body and that tab's lines in the block
+                        // source, and leaves every other byte alone.
+                        readOnly={readOnly}
+                        placeholder=""
+                        taskLabel={t('editor.core.task.toggle')}
+                        activate={(inner) => {
+                          const at = atLine(tab.body, segment.start, i)
+                          if (at === null) activate(inner)
+                          else activate(at + (inner ?? 0))
+                        }}
+                        taskCheckboxEditable={!readOnly && setSource !== undefined}
+                        setText={(next) => {
+                          // Refused when the write would change what the block parses to: the tab would
+                          // no longer be the tab this block is drawing.
+                          const written = setTabBodyKeepingShape(
+                            source,
+                            i,
+                            replaceSegmentText(tab.body, segment.index, next),
+                          )
+                          if (written !== null) setSource?.(written)
+                        }}
+                      />
+                    </div>
                   ))
                 )}
               </div>

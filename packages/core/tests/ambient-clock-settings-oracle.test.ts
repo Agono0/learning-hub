@@ -95,7 +95,10 @@ describe('clockSettingsSchema: the validator answers what zod answered', () => {
     for (const { label, input } of CASES) {
       const parsed = oracle.safeParse(input)
       if (!parsed.success) continue
-      expect({ label, data: clockSettingsSchema.parse(input) }).toEqual({ label, data: parsed.data })
+      expect({ label, data: clockSettingsSchema.parse(input) }).toEqual({
+        label,
+        data: parsed.data,
+      })
     }
   })
 

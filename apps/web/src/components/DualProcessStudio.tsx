@@ -92,7 +92,6 @@ export function DualProcessStudio() {
   const percent = (fraction: number) =>
     formatPercent(fraction, locale, { fractionDigits: 0 }, numerals)
 
-
   // Scenario corpus + bias catalog — served by the runtime-neutral handler
   // (GET /api/dual-process). The shipped content is both the initial data and
   // the unreachable-API fallback, so rendering never waits on the transport
@@ -460,9 +459,7 @@ export function DualProcessStudio() {
           <h1 className="text-2xl font-bold text-strong tracking-tight">
             {t('s4m.dualprocess.02')}
           </h1>
-          <p className="text-sm text-secondary mt-1">
-            {t('s4m.dualprocess.58')}
-          </p>
+          <p className="text-sm text-secondary mt-1">{t('s4m.dualprocess.58')}</p>
         </div>
 
         {/* Scenario Switcher Tabs */}
@@ -671,9 +668,7 @@ export function DualProcessStudio() {
                   {t('s4m.dualprocess.60', { n: percent(system1Confidence) })}
                 </span>
                 <span className="text-xs text-secondary">
-                  {system1Confidence > 0.8
-                    ? t('s4m.dualprocess.61')
-                    : t('s4m.dualprocess.62')}
+                  {system1Confidence > 0.8 ? t('s4m.dualprocess.61') : t('s4m.dualprocess.62')}
                 </span>
               </div>
               <input
@@ -722,9 +717,7 @@ export function DualProcessStudio() {
                 </span>
               </div>
               <h2 className="text-lg font-bold text-strong">{t('s4m.dualprocess.19')}</h2>
-              <p className="text-xs text-secondary mt-1">
-                {t('s4m.dualprocess.50')}
-              </p>
+              <p className="text-xs text-secondary mt-1">{t('s4m.dualprocess.50')}</p>
             </div>
 
             <div className="flex items-center gap-2">
@@ -751,9 +744,7 @@ export function DualProcessStudio() {
               <div className="text-3xl font-extrabold text-strong">
                 {pauseCountdown} {t('s4m.dualprocess.57')}
               </div>
-              <p className="text-xs text-secondary">
-                {t('s4m.dualprocess.51')}
-              </p>
+              <p className="text-xs text-secondary">{t('s4m.dualprocess.51')}</p>
             </div>
           )}
 
@@ -780,9 +771,7 @@ export function DualProcessStudio() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-bold text-strong">{step.title}</span>
-                        <Badge tone="violet">
-                          {t('s4m.dualprocess.64', { name: bias.label })}
-                        </Badge>
+                        <Badge tone="violet">{t('s4m.dualprocess.64', { name: bias.label })}</Badge>
                       </div>
 
                       <Button
@@ -834,9 +823,7 @@ export function DualProcessStudio() {
               </span>
             </div>
 
-            <p className="text-xs text-secondary">
-              {t('s4m.dualprocess.52')}
-            </p>
+            <p className="text-xs text-secondary">{t('s4m.dualprocess.52')}</p>
 
             <div className="space-y-2">
               {scenario.subtleAnomalies.map((anom, idx) => {
@@ -889,9 +876,7 @@ export function DualProcessStudio() {
                 <span className="text-xs text-secondary">{t('s4m.dualprocess.29')}</span>
               </div>
               <h2 className="text-lg font-bold text-strong">{t('s4m.dualprocess.30')}</h2>
-              <p className="text-xs text-secondary mt-1">
-                {t('s4m.dualprocess.53')}
-              </p>
+              <p className="text-xs text-secondary mt-1">{t('s4m.dualprocess.53')}</p>
             </div>
 
             <div className="flex items-center gap-2">
@@ -1023,9 +1008,7 @@ export function DualProcessStudio() {
                 </span>
               </div>
               <h2 className="text-lg font-bold text-strong">{t('s4m.dualprocess.44')}</h2>
-              <p className="text-xs text-secondary mt-1">
-                {t('s4m.dualprocess.54')}
-              </p>
+              <p className="text-xs text-secondary mt-1">{t('s4m.dualprocess.54')}</p>
             </div>
 
             <div className="flex items-center gap-2">
@@ -1055,7 +1038,9 @@ export function DualProcessStudio() {
               <div key={card.id} className="panel-inset p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <Badge tone="violet">{card.biasType.replace(/_/g, ' ')}</Badge>
-                  <span className="text-11 text-tertiary">{t('s4m.dualprocess.73', { n: idx + 1 })}</span>
+                  <span className="text-11 text-tertiary">
+                    {t('s4m.dualprocess.73', { n: idx + 1 })}
+                  </span>
                 </div>
 
                 <div className="space-y-1">

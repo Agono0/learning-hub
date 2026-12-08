@@ -453,7 +453,9 @@ export function AnalogicalTransferStudio({
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-slate-800 pb-3">
                 <div>
                   <Badge tone="violet" className="text-10">
-                    {t('s4m.analogy.target.badge', { domain: currentSuite.targetProblem.domainName })}
+                    {t('s4m.analogy.target.badge', {
+                      domain: currentSuite.targetProblem.domainName,
+                    })}
                   </Badge>
                   <h3 className="mt-1 text-base font-bold text-strong">
                     {currentSuite.targetProblem.scenarioTitle}
@@ -624,7 +626,9 @@ export function AnalogicalTransferStudio({
             {currentTelemetry && (
               <div className="mt-5 rounded-xl border border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-950/80 p-4 animate-fade-in">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-strong">{t('s4m.analogy.evaluation.title')}</span>
+                  <span className="text-xs font-bold text-strong">
+                    {t('s4m.analogy.evaluation.title')}
+                  </span>
                   <Badge tone={currentTelemetry.passed ? 'success' : 'warning'}>
                     {t('s4m.analogy.evaluation.systematicity', {
                       score: currentTelemetry.systematicityScore,
@@ -642,7 +646,9 @@ export function AnalogicalTransferStudio({
                   })}
                 </p>
                 <div className="mt-3 pt-2.5 border-t border-neutral-200 dark:border-slate-800 text-xs text-faint">
-                  <strong className="text-status-info-text">{t('s4m.analogy.evaluation.canonical')}</strong>{' '}
+                  <strong className="text-status-info-text">
+                    {t('s4m.analogy.evaluation.canonical')}
+                  </strong>{' '}
                   {currentSuite.targetProblem.solutionProcedure}
                 </div>
               </div>
@@ -702,7 +708,8 @@ export function AnalogicalTransferStudio({
               </p>
               <div className="mt-3 pt-2 border-t border-neutral-200 dark:border-slate-800/80 text-11 font-semibold text-ac-text dark:text-indigo-300">
                 {t('s4m.analogy.convergence.procedure', {
-                  procedure: currentSuite.baseAnalogs[1]?.solutionProcedure ?? 'Converge radial streams.',
+                  procedure:
+                    currentSuite.baseAnalogs[1]?.solutionProcedure ?? 'Converge radial streams.',
                 })}
               </div>
             </div>
@@ -892,12 +899,16 @@ export function AnalogicalTransferStudio({
                   </div>
 
                   <div className="mt-3 flex-1 text-xs">
-                    <div className="font-semibold text-secondary mb-1">{t('s4m.analogy.deck.front')}</div>
+                    <div className="font-semibold text-secondary mb-1">
+                      {t('s4m.analogy.deck.front')}
+                    </div>
                     <div className="rounded-lg bg-neutral-100 dark:bg-slate-900/60 p-2.5 text-secondary border border-neutral-200 dark:border-slate-800/60">
                       <Markdown>{card.front}</Markdown>
                     </div>
 
-                    <div className="font-semibold text-secondary mt-3 mb-1">{t('s4m.analogy.deck.back')}</div>
+                    <div className="font-semibold text-secondary mt-3 mb-1">
+                      {t('s4m.analogy.deck.back')}
+                    </div>
                     <div className="rounded-lg bg-neutral-100 dark:bg-slate-900/60 p-2.5 text-secondary border border-neutral-200 dark:border-slate-800/60">
                       <Markdown>{card.back}</Markdown>
                     </div>

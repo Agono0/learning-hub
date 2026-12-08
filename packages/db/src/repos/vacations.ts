@@ -4,6 +4,8 @@
  * exists.
  */
 import { desc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import type { ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
 import type { PauseRefusal } from '@learning-hub/core/decks/pause'
 import {
   planEndVacation,
@@ -44,18 +46,31 @@ function deckPauses(db: LearningHubDB): DeckPauseState[] {
  * sit in them. A deck already paused keeps its own day, so it is not counted here. (Named apart from
  * `pauseSize`, which measures the decks a pause already covers.)
  */
-export function vacationCoverage(db: LearningHubDB = getDb()): { decks: number; cards: number } {
+export function vacationCoverage(
+  db: LearningHubDB = getDb(),
+  scope?: ContentScope,
+): { decks: number; cards: number } {
   const open = db
     .select({ deckId: decks.id })
     .from(decks)
-    .where(isNull(decks.pausedUntil))
+    .where(
+      and(
+        isNull(decks.pausedUntil),
+        scope ? inCurriculumWorkspace(decks.workspaceId, scope.workspaceId) : undefined,
+      ),
+    )
     .all()
     .map((row) => row.deckId)
   if (open.length === 0) return { decks: 0, cards: 0 }
   const total = db
     .select({ n: sql<number>`count(*)` })
     .from(cards)
-    .where(inArray(cards.deckId, open))
+    .where(
+      and(
+        inArray(cards.deckId, open),
+        scope ? inCurriculumWorkspace(cards.workspaceId, scope.workspaceId) : undefined,
+      ),
+    )
     .all()[0]
   return { decks: open.length, cards: total?.n ?? 0 }
 }

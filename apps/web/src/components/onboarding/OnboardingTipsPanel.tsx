@@ -36,7 +36,7 @@ export function OnboardingTipsPanel({ locale }: { locale?: string | null }) {
     onSuccess: (next) => {
       qc.setQueryData(['onboarding-tips'], next)
     },
-    onError: (err) => reportWriteFailure(err, 'that tip update'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.tipUpdate'),
   })
 
   if (isError) {

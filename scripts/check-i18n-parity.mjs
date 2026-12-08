@@ -47,8 +47,16 @@ const { registerCatalog, registerWholeEnglish } = await loadTs(
   'check:i18n-parity',
   import.meta.url,
 )
-const { CATALOGS } = await loadTs('../packages/core/src/i18n/index.ts', 'check:i18n-parity', import.meta.url)
-const { validateMessage } = await loadTs('../packages/core/src/i18n/plural.ts', 'check:i18n-parity', import.meta.url)
+const { CATALOGS } = await loadTs(
+  '../packages/core/src/i18n/index.ts',
+  'check:i18n-parity',
+  import.meta.url,
+)
+const { validateMessage } = await loadTs(
+  '../packages/core/src/i18n/plural.ts',
+  'check:i18n-parity',
+  import.meta.url,
+)
 // Placeholder extraction and the set comparison live in ./i18n-placeholders.mjs so the
 // parity rule has a test that can reach it.
 import { dynamicKeysFromSource } from './lib/i18n-key-domain.mjs'
@@ -329,7 +337,9 @@ const reachedByDomainCount = new Set([...prodDynamic.reached, ...testDynamic.rea
 console.log(
   `i18n key expressions: ${reachedByDomainCount} key(s) reached through a provable domain, ${unresolvedExpressions.length} expression(s) with none (their keys stay unreferenced)`,
   `i18n key expressions not passed to a translator: ${notTranslatorExpressions.length} (a storage key, a template id or an error code is not a key use)`,
-  ...notTranslatorExpressions.slice(0, 20).map((u) => `  not translated: ${u.file}:${u.line} ${u.text}`),
+  ...notTranslatorExpressions
+    .slice(0, 20)
+    .map((u) => `  not translated: ${u.file}:${u.line} ${u.text}`),
 )
 if (process.argv.includes('--list-expressions'))
   for (const u of unresolvedExpressions)

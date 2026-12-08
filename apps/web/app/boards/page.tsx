@@ -647,7 +647,6 @@ export default function BoardsPage() {
         </p>
       ) : null}
 
-
       <Sheet
         open={addOpen}
         onClose={() => setAddOpen(false)}

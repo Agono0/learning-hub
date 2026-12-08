@@ -1374,6 +1374,16 @@ CREATE TABLE IF NOT EXISTS `course_teacher_audit` (
   `reason` text,
   FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
 );
+CREATE TABLE IF NOT EXISTS `course_staff_grants` (
+  `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `course_id` integer NOT NULL,
+  `actor_id` text NOT NULL,
+  `granted_by` text NOT NULL,
+  `granted_at` integer NOT NULL,
+  `revoked_at` integer,
+  `revoked_by` text,
+  FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
+);
 CREATE TABLE IF NOT EXISTS `course_teachers` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `course_id` integer NOT NULL,
@@ -6909,6 +6919,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS `course_release_notes_edition_uq` ON `course_r
 CREATE UNIQUE INDEX IF NOT EXISTS `course_scales_course_idx` ON `course_scales` (`course_id`);
 CREATE INDEX IF NOT EXISTS `course_share_links_course_idx` ON `course_share_links` (`course_id`);
 CREATE INDEX IF NOT EXISTS `course_teacher_audit_course_idx` ON `course_teacher_audit` (`course_id`, `at`);
+CREATE INDEX IF NOT EXISTS `course_staff_grants_course_idx` ON `course_staff_grants` (`course_id`, `revoked_at`);
+CREATE INDEX IF NOT EXISTS `course_staff_grants_actor_idx` ON `course_staff_grants` (`actor_id`);
 CREATE INDEX IF NOT EXISTS `course_teachers_course_idx` ON `course_teachers` (`course_id`, `removed_at`);
 CREATE INDEX IF NOT EXISTS `course_teachers_teacher_idx` ON `course_teachers` (`teacher_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `course_teaching_adaptations_user_idx` ON `course_teaching_adaptations` (`course_id`, `user_id`);
@@ -7147,7 +7159,8 @@ CREATE INDEX IF NOT EXISTS `market_items_category_idx` ON `market_items` (`categ
 CREATE UNIQUE INDEX IF NOT EXISTS `marketplace_installs_listing_uq` ON `marketplace_installs` (`listing_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `marketplace_listings_listing_uq` ON `marketplace_listings` (`listing_id`);
 CREATE INDEX IF NOT EXISTS `marketplace_moderators_granted_idx` ON `marketplace_moderators` (`granted_at`);
-CREATE UNIQUE INDEX IF NOT EXISTS `mastery_skill_idx` ON `mastery` (`skill_id`);
+CREATE UNIQUE INDEX IF NOT EXISTS `mastery_skill_install_uq` ON `mastery` (`skill_id`) WHERE "workspace_id" IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS `mastery_skill_scope_uq` ON `mastery` (`workspace_id`, `skill_id`) WHERE "workspace_id" IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS `mention_ignores_uq` ON `mention_ignores` (`workspace_id`, `source_page_id`, `target_page_id`, `scope`, `match_text`);
 CREATE INDEX IF NOT EXISTS `mention_ignores_source_idx` ON `mention_ignores` (`workspace_id`, `source_page_id`);
 CREATE INDEX IF NOT EXISTS `message_mentions_person_idx` ON `message_mentions` (`mentioned`, `guild_id`);

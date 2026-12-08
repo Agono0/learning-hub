@@ -1,8 +1,10 @@
 export const ar: Record<string, string> = {
   'focus.block.title': 'مواقع تبتعد عنها',
-  'focus.block.subtitle': 'أثناء الجلسة المقفلة تحدد قائمة السماح ما يبقى مفتوحا، وبقية اليوم تحدد هذه القائمة.',
+  'focus.block.subtitle':
+    'أثناء الجلسة المقفلة تحدد قائمة السماح ما يبقى مفتوحا، وبقية اليوم تحدد هذه القائمة.',
   'focus.block.empty.title': 'المواقع التي تحظرها تظهر هنا',
-  'focus.block.empty.body': 'أضف موقعا تفتحه بغير قصد. تتم المطابقة مع النطاقات الفرعية، فإدخال واحد يغطي الموقع كله.',
+  'focus.block.empty.body':
+    'أضف موقعا تفتحه بغير قصد. تتم المطابقة مع النطاقات الفرعية، فإدخال واحد يغطي الموقع كله.',
   'focus.block.add': 'أضف موقعًا',
   'focus.block.add.placeholder': 'example.com',
   'focus.block.add.note': 'السبب (اختياري)',
@@ -27,7 +29,7 @@ export const ar: Record<string, string> = {
   'focus.block.reason.allowed': 'لا شيء يحظر هذا الموقع الآن.',
   'focus.block.limit':
     '{count, plural, zero {لا يمكنك إضافة مواقع إلى هذه القائمة.} one {يمكنك الاحتفاظ بموقع واحد فقط في هذه القائمة.} two {يمكنك الاحتفاظ بموقعين فقط في هذه القائمة.} few {يمكنك الاحتفاظ بما يصل إلى # مواقع في هذه القائمة.} many {يمكنك الاحتفاظ بما يصل إلى # موقعًا في هذه القائمة.} other {يمكنك الاحتفاظ بما يصل إلى # موقع في هذه القائمة.}}',
-  'scenes.order.limit': 'يمكنك الاحتفاظ بما يصل إلى {count} مشهدًا.',
+  'scenes.order.limit': 'يمكنك الاحتفاظ بما يصل إلى {count, plural, zero {صفر مشاهد} one {مشهد واحد} two {مشهدين} few {# مشاهد} many {# مشهدًا} other {# مشهد}}.',
   'scenes.name.tooLong': 'استخدم 80 حرفًا أو أقل.',
   'ambient.presets.nameTooLong': 'استخدم 60 حرفًا أو أقل لاسم الإعداد.',
   'ambient.scenes.hidden.control':
@@ -36,7 +38,8 @@ export const ar: Record<string, string> = {
   'ambient.scenes.hidden.failed': 'لم يُعَد المشهد إلى القائمة. حاول مرة أخرى.',
   'focus.allowlist.loading': 'جارٍ تحميل الإعدادات المحفوظة…',
   'focus.allowlist.title': 'قوالب قائمة السماح',
-  'focus.allowlist.subtitle': 'يُثبَّت القالب في الجلسة عند بدئها. التعديلات هنا تسري على الجلسات القادمة فقط.',
+  'focus.allowlist.subtitle':
+    'يُثبَّت القالب في الجلسة عند بدئها. التعديلات هنا تسري على الجلسات القادمة فقط.',
   'focus.allowlist.namePlaceholder': 'اسم قالب جديد…',
   'focus.allowlist.nameLabel': 'اسم قالب جديد',
   'focus.allowlist.create': 'إنشاء',
@@ -52,7 +55,8 @@ export const ar: Record<string, string> = {
   'focus.allowlist.save': 'احفظ القالب',
   'focus.allowlist.done': 'تم',
   'focus.allowlist.defaultBadge': 'افتراضي',
-  'focus.allowlist.counts': '{domains, plural, zero {لا مواقع} one {موقع واحد} two {موقعين} few {# مواقع} many {# موقعًا} other {# موقع}} · {apps, plural, zero {لا تطبيقات} one {تطبيق واحد} two {تطبيقين} few {# تطبيقات} many {# تطبيقًا} other {# تطبيق}}',
+  'focus.allowlist.counts':
+    '{domains, plural, zero {لا مواقع} one {موقع واحد} two {موقعين} few {# مواقع} many {# موقعًا} other {# موقع}} · {apps, plural, zero {لا تطبيقات} one {تطبيق واحد} two {تطبيقين} few {# تطبيقات} many {# تطبيقًا} other {# تطبيق}}',
   'focus.allowlist.edit': 'تعديل',
   'focus.allowlist.editLabel': 'عدّل القالب {name}',
   'focus.allowlist.delete': 'احذف القالب {name}',
@@ -69,9 +73,11 @@ export const ar: Record<string, string> = {
   'focus.precheck.checking': 'جارٍ فحص ما يمكن لهذا الجهاز فرضه…',
   'focus.precheck.granted': 'ممنوح',
   'focus.precheck.needed': 'مطلوب',
-  'focus.precheck.webOnly': 'على المتصفح: إضافة المتصفح هي الدرع الوحيد — لا يوجد قفل على مستوى النظام. ويندوز أو أندرويد يفتح المستويات الأقوى.',
+  'focus.precheck.webOnly':
+    'على المتصفح: إضافة المتصفح هي الدرع الوحيد — لا يوجد قفل على مستوى النظام. ويندوز أو أندرويد يفتح المستويات الأقوى.',
   'focus.precheck.noTier': 'لا يوجد مستوى فرض ممنوح بالكامل بعد — خطوات التهيئة أعلاه ترفعه.',
-  'focus.precheck.confirm': 'أفهم: يبقى هذا الجهاز مقفلًا حتى ينتهي المؤقت أو تصل المدة إلى أربع ساعات',
+  'focus.precheck.confirm':
+    'أفهم: يبقى هذا الجهاز مقفلًا حتى ينتهي المؤقت أو تصل المدة إلى أربع ساعات',
   'focus.precheck.perm.device_owner': 'تهيئة مالك الجهاز',
   'focus.precheck.perm.lock_task': 'تثبيت وضع تثبيت المهمة',
   'focus.precheck.perm.device_admin': 'مسؤول الجهاز (منع الإزالة)',

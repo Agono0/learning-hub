@@ -58,7 +58,9 @@ try {
   // the shape #5853 settled for the backfill gate, so a kill cannot read as "the worker does not
   // build" and send a reader looking for a broken import that does not exist.
   if (!errors.length) {
-    console.error('[hub-worker] the check could not run: the bundle produced no diagnostics, so nothing was checked')
+    console.error(
+      '[hub-worker] the check could not run: the bundle produced no diagnostics, so nothing was checked',
+    )
     process.exit(2)
   }
   process.exit(1)

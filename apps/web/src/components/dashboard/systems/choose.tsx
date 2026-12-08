@@ -62,9 +62,7 @@ function ChooseView({ data, order, hidden, edit, move, toggleHidden, pinned }: S
       <WeekStrip data={data} />
 
       <section className="mt-5" aria-label={c('dash.more.title', 'More')}>
-        <h2 className="px-1 text-13 font-medium text-secondary">
-          {c('dash.more.title', 'More')}
-        </h2>
+        <h2 className="px-1 text-13 font-medium text-secondary">{c('dash.more.title', 'More')}</h2>
         <button
           type="button"
           onClick={() => setMore((v) => !v)}

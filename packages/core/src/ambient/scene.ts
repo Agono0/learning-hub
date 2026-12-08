@@ -36,8 +36,7 @@ export interface SceneIssue {
 }
 
 export type SceneParse<T> =
-  | { success: true; data: T }
-  | { success: false; error: { issues: SceneIssue[] } }
+  { success: true; data: T } | { success: false; error: { issues: SceneIssue[] } }
 
 /** A validator that answers the way a zod schema for the same shape answered. */
 export interface SceneValidator<T> {
@@ -140,11 +139,7 @@ function booleanField(raw: unknown, path: Path): Answer<boolean> {
   return ok(raw)
 }
 
-function enumField<T extends string>(
-  raw: unknown,
-  path: Path,
-  allowed: readonly T[],
-): Answer<T> {
+function enumField<T extends string>(raw: unknown, path: Path, allowed: readonly T[]): Answer<T> {
   if (typeof raw === 'string' && (allowed as readonly string[]).includes(raw)) return ok(raw as T)
   return no([wrongOption(path, allowed)])
 }
@@ -246,11 +241,7 @@ function parseMeshBlob(raw: unknown, path: Path): Answer<MeshBlob> {
 }
 
 export type GeneratedPreset =
-  | 'drifting-gradient'
-  | 'aurora'
-  | 'star-field'
-  | 'soft-grid'
-  | 'paper-grain'
+  'drifting-gradient' | 'aurora' | 'star-field' | 'soft-grid' | 'paper-grain'
 
 const GENERATED_PRESETS = [
   'drifting-gradient',
@@ -284,7 +275,10 @@ const BACKGROUND_KINDS = [
   'embed',
 ] as const
 
-function parseBackgroundParams(raw: unknown, path: Path): Answer<{
+function parseBackgroundParams(
+  raw: unknown,
+  path: Path,
+): Answer<{
   speed?: number
   intensity?: number
   hueShift?: number
@@ -349,8 +343,7 @@ function parseBackground(raw: unknown, path: Path): Answer<SceneBackground> {
     }
     case 'image': {
       const assetHash = stringField(raw.assetHash, at(path, 'assetHash'), { pattern: HEX64 })
-      const dim =
-        raw.dim === undefined ? ok(0) : numberField(raw.dim, at(path, 'dim'), VOLUME)
+      const dim = raw.dim === undefined ? ok(0) : numberField(raw.dim, at(path, 'dim'), VOLUME)
       const blur =
         raw.blur === undefined
           ? ok(0)
@@ -386,7 +379,9 @@ function parseBackground(raw: unknown, path: Path): Answer<SceneBackground> {
         preset: (preset as { value: GeneratedPreset }).value,
         seed: (seed as { value: number }).value,
       }
-      const parsedParams = (params as { value: { speed?: number; intensity?: number; hueShift?: number } | undefined }).value
+      const parsedParams = (
+        params as { value: { speed?: number; intensity?: number; hueShift?: number } | undefined }
+      ).value
       if (parsedParams !== undefined) value.params = parsedParams
       return ok(value)
     }
@@ -590,7 +585,12 @@ export interface Scene {
 
 function parseMixer(raw: unknown, path: Path): Answer<SceneMixer> {
   return objectField(raw, path, (f, p) => {
-    const channels = arrayField(f.channels, at(p, 'channels'), { max: MIXER_LIMITS.maxChannels }, parseChannel)
+    const channels = arrayField(
+      f.channels,
+      at(p, 'channels'),
+      { max: MIXER_LIMITS.maxChannels },
+      parseChannel,
+    )
     // Two ceilings, checked in the order the schema applied them: full scale first,
     // then the mixer's own gain cap. The message names whichever one was broken.
     const masterVolume = ((): Answer<number> => {
@@ -600,7 +600,10 @@ function parseMixer(raw: unknown, path: Path): Answer<SceneMixer> {
       // schema listed both issues rather than stopping at the first.
       const ceilings: SceneIssue[] = []
       if (base.value > 1) {
-        ceilings.push({ path: at(p, 'masterVolume'), message: 'Too big: expected number to be <=1' })
+        ceilings.push({
+          path: at(p, 'masterVolume'),
+          message: 'Too big: expected number to be <=1',
+        })
       }
       if (base.value > MIXER_LIMITS.masterGainCap) {
         ceilings.push({

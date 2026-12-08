@@ -59,7 +59,10 @@ function registrationLiteral(src) {
   let depth = 0
   for (let i = open; i < src.length; i++) {
     const c = src[i]
-    if (c === "'" || c === '"' || c === '`') { i = skipString(src, i) - 1; continue }
+    if (c === "'" || c === '"' || c === '`') {
+      i = skipString(src, i) - 1
+      continue
+    }
     if (c === '{') depth++
     else if (c === '}') {
       depth--
@@ -76,11 +79,18 @@ function entriesOf(literal) {
   let i = 0
   while (i < literal.length) {
     const c = literal[i]
-    if (c === "'" || c === '"' || c === '`') { i = skipString(literal, i); continue }
+    if (c === "'" || c === '"' || c === '`') {
+      i = skipString(literal, i)
+      continue
+    }
     if (c === '{' || c === '(' || c === '[') depth++
     else if (c === '}' || c === ')' || c === ']') depth--
-    else if (depth === 0 && (c === "'" || c === '"')) { /* handled above */ }
-    if (depth === 0 && (c === "'" || c === '"')) { /* unreachable */ }
+    else if (depth === 0 && (c === "'" || c === '"')) {
+      /* handled above */
+    }
+    if (depth === 0 && (c === "'" || c === '"')) {
+      /* unreachable */
+    }
     i++
   }
   // Second pass: quoted key at depth 0 followed by ':' and an identifier.
@@ -134,7 +144,18 @@ function resolveSpecifier(spec, fromFile) {
 
 const laneFiles = new Set(
   readdirSync(join(ROOT, LANES))
-    .filter((f) => f.endsWith('.ts') && !f.endsWith('.ar.ts') && !f.endsWith('.d.ts') && f !== 'index.ts' && f !== 'ar.ts' && f !== 'files.ts' && f !== 'lane-loaders.ts' && f !== 'en-lanes.ts' && f !== 'ar-lanes.ts')
+    .filter(
+      (f) =>
+        f.endsWith('.ts') &&
+        !f.endsWith('.ar.ts') &&
+        !f.endsWith('.d.ts') &&
+        f !== 'index.ts' &&
+        f !== 'ar.ts' &&
+        f !== 'files.ts' &&
+        f !== 'lane-loaders.ts' &&
+        f !== 'en-lanes.ts' &&
+        f !== 'ar-lanes.ts',
+    )
     .map((f) => f.slice(0, -3)),
 )
 
@@ -152,7 +173,10 @@ for (const file of SCAN.flatMap((d) => walk(join(ROOT, d)))) {
     const where = relative(ROOT, file)
     if (!laneFiles.has(tag)) findings.push({ kind: 'unknown-tag', where, tag })
     if (spec) {
-      const moduleName = spec.split('/').pop()?.replace(/\.(tsx?|mts|cts)$/, '')
+      const moduleName = spec
+        .split('/')
+        .pop()
+        ?.replace(/\.(tsx?|mts|cts)$/, '')
       if (moduleName && moduleName !== tag) {
         findings.push({ kind: 'mismatched-map', where, tag, module: spec })
       }
@@ -169,7 +193,12 @@ for (const [tag, seen] of byTag) {
   // tag is the divergence, and that is what the runtime guard refuses.
   const sources = [...new Set(seen.map((s) => s.from))]
   if (sources.length > 1) {
-    findings.push({ kind: 'duplicate-tag', tag, sources, files: [...new Set(seen.map((s) => s.where))] })
+    findings.push({
+      kind: 'duplicate-tag',
+      tag,
+      sources,
+      files: [...new Set(seen.map((s) => s.where))],
+    })
   }
 }
 

@@ -20,14 +20,18 @@
  */
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { dirname, join, relative } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = process.env.LH_GATE_ROOT ?? dirname(dirname(fileURLToPath(import.meta.url)))
 
 const git = (...args) => {
   try {
-    return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+    return execFileSync('git', args, {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim()
   } catch {
     return null
   }
@@ -60,7 +64,9 @@ if (!base) {
 }
 
 if (git('rev-parse', '--verify', `${base}^{commit}`) === null) {
-  console.error(`check-surface-subsets-against-base: base ${base} is not a commit in this tree, so nothing was compared`)
+  console.error(
+    `check-surface-subsets-against-base: base ${base} is not a commit in this tree, so nothing was compared`,
+  )
   process.exit(2)
 }
 

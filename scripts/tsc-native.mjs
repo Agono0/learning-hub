@@ -80,10 +80,6 @@ function platformPackage() {
   return `@typescript/typescript-${platform}-${arch}`
 }
 
-function candidate(pkg) {
-  return pkg ? join(repoRoot, 'node_modules', pkg, 'lib', 'tsc') : null
-}
-
 function resolveCompiler() {
   // Tests only: a stub compiler lets the tests drive a killed child, an exit 1 and an exit 0
   // through this wrapper instead of testing a copy of its logic.
@@ -98,7 +94,8 @@ function resolveCompiler() {
     : []
   for (const dir of dirs) {
     const bin = join(dir, 'lib', 'tsc')
-    if (existsSync(bin)) return { bin, args: [], how: `native ${pkg} (${dir.slice(repoRoot.length + 1)})` }
+    if (existsSync(bin))
+      return { bin, args: [], how: `native ${pkg} (${dir.slice(repoRoot.length + 1)})` }
   }
   // The entry 7.x ships. Its platform package has the lib .d.ts files and no binary, and
   // `typescript7/bin/tsc` imports this file, so node runs the compiler the package means by `tsc`.

@@ -85,7 +85,7 @@ export interface ConsistencyReport {
 const MARK_CLASS: Record<DayMark, string> = {
   counted: 'bg-(--ac-strong) text-white',
   frozen: 'bg-indigo-700 text-white',
-  amulet: 'bg-violet-500 text-white',
+  amulet: 'bg-violet-600 text-white',
   paused:
     'bg-transparent border border-dashed border-neutral-300 dark:border-(--hub-border-strong) text-tertiary',
   rest: 'bg-neutral-100 dark:bg-(--hub-sunken) text-faint',

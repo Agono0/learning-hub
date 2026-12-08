@@ -11,6 +11,7 @@ import { eq } from 'drizzle-orm'
 import { getDb } from '@learning-hub/db/client'
 import { listAssignments, type AssignmentView } from '@learning-hub/db/repos/assignments'
 import { teacherRoleOf } from '@learning-hub/db/repos/course-teachers'
+import { isCourseStaffOn } from '@learning-hub/db/repos/course-staff-grants'
 import { enrolmentOf, listCourseEnrolments } from '@learning-hub/db/repos/enrollments'
 import { markView } from '@learning-hub/db/repos/marks'
 import { listAssignmentSubmissions, type SubmissionView } from '@learning-hub/db/repos/submissions'
@@ -64,14 +65,12 @@ export async function classroomStaff(
   // a rostered teacher would otherwise inherit that role without holding the staff capability.
   requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)
   const rostered = teacherRoleOf(courseId, actor.actorId)
-  // Below a roster row the caller acts as the owner of every course, because the staff capability
-  // is what lets anyone manage a course at all. That branch used to be unreachable by a member:
-  // `courseActor` passed no `allowMember`, so no non-owner session ever arrived here. It admits a
-  // member session now (#5163), so the capability has to carry the branch it was always meant to.
-  // A member without `courses.staff` who is not on this course's roster is refused here; mapping
-  // them to `owner` would hand a learner the gradebook. A key was already held to the same
-  // capability by `requireKeyHolds` above.
-  if (!rostered && !hasCapability(actor.principal, COURSE_STAFF_CAPABILITY)) {
+  // #7580: a staff seat names the courses it covers, so the question here is whether this account
+  // holds a live grant on THIS course - not whether it holds `courses.staff` somewhere. Before the
+  // grant table, the capability answered for every course in the install, which is how a member
+  // whose seat carried it could reach another course's gradebook.
+  const staffed = isCourseStaffOn(courseId, actor.actorId)
+  if (!rostered && !staffed) {
     throw new ApiError(
       403,
       "You are not on this course's teaching roster",
@@ -105,7 +104,9 @@ export function courseRoleOf(
   courseId: number,
 ): CourseMemberRole {
   const rostered = teacherRoleOf(courseId, actor.actorId)
-  if (rostered || hasCapability(actor.principal, COURSE_STAFF_CAPABILITY)) return 'teacher'
+  // #7580: the staff seat names the courses it covers. The capability alone used to answer here,
+  // which made every holder a teacher of every course in the install.
+  if (rostered || isCourseStaffOn(courseId, actor.actorId)) return 'teacher'
   if (enrolmentOf(courseId, actor.actorId)?.state === 'active') return 'learner'
   throw new ApiError(403, 'You are not on this course', undefined, 'not_on_course')
 }
@@ -126,7 +127,12 @@ export function courseRoleForWrite(
   actor: Pick<CourseActor, 'principal' | 'actorId'>,
   courseId: number,
 ): CourseMemberRole {
-  if (teacherRoleOf(courseId, actor.actorId) || actor.principal.isOwner) return 'teacher'
+  if (
+    teacherRoleOf(courseId, actor.actorId) ||
+    isCourseStaffOn(courseId, actor.actorId) ||
+    actor.principal.isOwner
+  )
+    return 'teacher'
   if (enrolmentOf(courseId, actor.actorId)?.state === 'active') return 'learner'
   throw new ApiError(403, 'You are not on this course', undefined, 'not_on_course')
 }

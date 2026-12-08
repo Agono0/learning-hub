@@ -15,6 +15,7 @@ import { getDb, type LearningHubDB } from '../client'
 import { requireContentScope, type ContentScope } from './content-scope'
 import { inCurriculumWorkspace } from './curriculum-scope'
 import { cards, decks, examDates, skills } from '../schema'
+import { getExamDate, type ExamDateReadOptions } from './exam-dates'
 
 /** The columns of `cards` the forecast reads, shaped like core's ReadinessCard. */
 export interface ReadinessCardRow {
@@ -83,8 +84,19 @@ export function listReadinessExams(
     .all()
 }
 
-/** One exam anchor by id, or null. */
-export function getReadinessExam(id: number, db: LearningHubDB = getDb()): ReadinessExamRow | null {
+/**
+ * One exam date by id, optionally gated on whose it is (#7089).
+ *
+ * The rule is the exam-dates repo's `getExamDate`, not a second one: a date is the caller's when it is
+ * shared with their workspace or its course is theirs. Passing `scope` makes this read answer null for
+ * an exam that is not, which is the same answer a missing id gets.
+ */
+export function getReadinessExam(
+  id: number,
+  db: LearningHubDB = getDb(),
+  scope?: ExamDateReadOptions,
+): ReadinessExamRow | null {
+  if (scope !== undefined && getExamDate(id, { ...scope, db }) === null) return null
   return (
     db
       .select({

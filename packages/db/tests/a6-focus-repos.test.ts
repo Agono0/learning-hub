@@ -27,7 +27,10 @@ describe('site block list repo (spec 37)', () => {
     if (!added.ok) return
     expect(added.entry.pattern).toBe('reddit.com')
     expect(added.entry.scope).toBe('suffix')
-    expect(db.addBlockEntry({ pattern: 'reddit.com' }, installScope)).toEqual({ ok: false, error: 'duplicate' })
+    expect(db.addBlockEntry({ pattern: 'reddit.com' }, installScope)).toEqual({
+      ok: false,
+      error: 'duplicate',
+    })
   })
 
   it('refuses credentials and single labels', () => {
@@ -35,7 +38,10 @@ describe('site block list repo (spec 37)', () => {
       ok: false,
       error: 'credentials',
     })
-    expect(db.addBlockEntry({ pattern: 'youtube' }, installScope)).toEqual({ ok: false, error: 'invalid' })
+    expect(db.addBlockEntry({ pattern: 'youtube' }, installScope)).toEqual({
+      ok: false,
+      error: 'invalid',
+    })
   })
 
   it('exposes the list as core block rules', () => {
@@ -57,7 +63,10 @@ describe('site block list repo (spec 37)', () => {
   })
 
   it('replaces the whole list atomically and rejects a bad line', () => {
-    const ok = db.replaceBlockEntries([{ pattern: 'a.example.com' }, { pattern: 'b.example.com' }], installScope)
+    const ok = db.replaceBlockEntries(
+      [{ pattern: 'a.example.com' }, { pattern: 'b.example.com' }],
+      installScope,
+    )
     expect(ok.ok).toBe(true)
     expect(
       db
@@ -65,7 +74,10 @@ describe('site block list repo (spec 37)', () => {
         .map((e) => e.pattern)
         .sort(),
     ).toEqual(['a.example.com', 'b.example.com'])
-    const bad = db.replaceBlockEntries([{ pattern: 'a.example.com' }, { pattern: '??' }], installScope)
+    const bad = db.replaceBlockEntries(
+      [{ pattern: 'a.example.com' }, { pattern: '??' }],
+      installScope,
+    )
     expect(bad.ok).toBe(false)
     // Nothing was written by the refused save.
     expect(db.listBlockEntries(installScope)).toHaveLength(2)
@@ -99,7 +111,10 @@ describe('site block list repo (spec 37)', () => {
     expect(a.ok).toBe(true)
     if (!a.ok) return
     expect(db.listBlockEntries(bob)).toHaveLength(0)
-    expect(db.updateBlockEntry(a.entry.id, { note: 'nope' }, bob)).toEqual({ ok: false, error: 'missing' })
+    expect(db.updateBlockEntry(a.entry.id, { note: 'nope' }, bob)).toEqual({
+      ok: false,
+      error: 'missing',
+    })
     expect(db.deleteBlockEntry(a.entry.id, bob)).toBe(false)
     // A whole-list replace is the caller's list only: bob's save does not delete alice's entry.
     db.replaceBlockEntries([{ pattern: 'bob.example.com' }], bob)
@@ -108,7 +123,6 @@ describe('site block list repo (spec 37)', () => {
     expect(db.deleteBlockEntry(a.entry.id, alice)).toBe(true)
   })
 })
-
 
 describe('scene catalog repo (AMB-1203, AMB-1206)', () => {
   it('orders scenes by sort order and falls back to creation order', () => {

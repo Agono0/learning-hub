@@ -54,7 +54,9 @@ const SHAPES: { shape: UncheckedCopyShape; matches: (text: string) => boolean }[
   },
   {
     shape: 'en-ar-consts',
-    matches: (text) => /^const en[^=]*= \{$/m.test(text) && /^const ar[^=]*= \{$/m.test(text),
+    // Either case: two of the copy modules spell the pair `const EN` / `const AR`, and a scan that
+    // only reads lowercase reports them as absent rather than as unchecked.
+    matches: (text) => /^const (?:en|EN)[^=]*= \{$/m.test(text) && /^const (?:ar|AR)[^=]*= \{$/m.test(text),
   },
 ]
 

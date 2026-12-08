@@ -77,7 +77,10 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 /** The deck promoted words go into: the requested one, else the first, else a new "Vocabulary" deck. */
-async function resolveDeckId(requested: number | undefined, workspaceId: string | null): Promise<number | null> {
+async function resolveDeckId(
+  requested: number | undefined,
+  workspaceId: string | null,
+): Promise<number | null> {
   if (requested) {
     const [deck] = await db
       .select({ id: decks.id })
@@ -106,10 +109,7 @@ async function resolveDeckId(requested: number | undefined, workspaceId: string 
  * so the id is only a label on the counter row: it is checked against the read need, while the write
  * itself stays gated by this route's `content.edit`.
  */
-function resolveSourceId(
-  principal: Principal,
-  sourceId: number | undefined,
-): number | undefined {
+function resolveSourceId(principal: Principal, sourceId: number | undefined): number | undefined {
   if (sourceId === undefined) return undefined
   return sourceFor(principal, sourceId, 'content.read').id
 }

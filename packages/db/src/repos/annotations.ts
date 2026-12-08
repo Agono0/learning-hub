@@ -209,10 +209,7 @@ export function createCardsFromHighlights(
         .from(highlights)
         .innerJoin(sources, eq(highlights.sourceId, sources.id))
         .where(
-          and(
-            eq(highlights.id, it.highlightId),
-            eq(sources.workspaceId, opts.sourceWorkspaceId),
-          ),
+          and(eq(highlights.id, it.highlightId), eq(sources.workspaceId, opts.sourceWorkspaceId)),
         )
         .limit(1)
         .all()

@@ -70,9 +70,9 @@ export function applySkillResponse(
   tx: Transaction,
   input: SkillResponseInput,
 ): SkillResponseResult {
-  // One row per skill is the index's promise (`mastery_skill_idx`), not the workspace's: a select on
-  // `skill_id` alone finds whichever workspace wrote first and then updates that row (#7072). When
-  // the caller names a workspace the row is that workspace's row.
+  // A select on `skill_id` alone finds whichever workspace wrote first and then updates that row
+  // (#7072). When the caller names a workspace the row is that workspace's row - the key that makes
+  // two rows possible is `mastery_skill_install_uq` / `mastery_skill_scope_uq` (migration 774).
   const scope =
     input.workspaceId === undefined
       ? undefined
@@ -80,7 +80,9 @@ export function applySkillResponse(
   const row = tx
     .select()
     .from(mastery)
-    .where(scope ? and(eq(mastery.skillId, input.skillId), scope) : eq(mastery.skillId, input.skillId))
+    .where(
+      scope ? and(eq(mastery.skillId, input.skillId), scope) : eq(mastery.skillId, input.skillId),
+    )
     .limit(1)
     .get()
 

@@ -200,7 +200,11 @@ function courseOf(
     .from(assignments)
     .where(eq(assignments.id, where.assignmentId))
     .all()[0]
-  return { courseId: where.courseId, assignmentId: where.assignmentId, pointsMax: row?.pointsMax ?? null }
+  return {
+    courseId: where.courseId,
+    assignmentId: where.assignmentId,
+    pointsMax: row?.pointsMax ?? null,
+  }
 }
 
 /**

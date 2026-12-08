@@ -374,7 +374,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   )
 
   const savePosition = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your reading progress'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.readingProgress'),
     mutationFn: (stop: { ordinal: number; charOffset: number }) =>
       guest
         ? Promise.resolve(null)
@@ -385,7 +385,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   })
 
   const saveSettings = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your reading progress'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.readingProgress'),
     mutationFn: (change: Partial<ReaderSettings>) =>
       guest
         ? Promise.resolve(null)
@@ -396,7 +396,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   })
 
   const saveDirection = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your reading progress'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.readingProgress'),
     mutationFn: (preference: DirectionPreference) =>
       apiSend(`/api/reading/${sourceId}/book`, 'PATCH', { direction: preference }),
     onSuccess: () => void bookQuery.refetch(),

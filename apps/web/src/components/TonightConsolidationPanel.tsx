@@ -26,6 +26,7 @@ import { Button, Callout, EmptyState, LoadingStatus, Panel, Skeleton } from '@/u
 import { apiSend } from '@/lib/transport'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 interface HypnogramSegment {
   stage: 'n1' | 'n2' | 'n3' | 'rem'
@@ -119,7 +120,7 @@ export function TonightConsolidationPanel({
   }, [maxAcousticDba, onCeilingChange])
 
   const planMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your consolidation'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.consolidation'),
     mutationFn: () =>
       apiSend<TonightPlanPayload>('/api/cognitive/tmr', 'POST', {
         bedtime,
@@ -157,7 +158,7 @@ export function TonightConsolidationPanel({
             <span className="mb-1 flex items-center gap-1">
               <BedDouble className="h-3.5 w-3.5" /> Bedtime
             </span>
-            <input
+            <TemporalInput
               type="time"
               value={bedtime}
               onChange={(e) => setBedtime(e.target.value)}
@@ -168,7 +169,7 @@ export function TonightConsolidationPanel({
             <span className="mb-1 flex items-center gap-1">
               <Clock className="h-3.5 w-3.5" /> Wake
             </span>
-            <input
+            <TemporalInput
               type="time"
               value={wakeTime}
               onChange={(e) => setWakeTime(e.target.value)}

@@ -22,7 +22,11 @@ const ENV = {
   [MAIL_FROM_ENV]: 'hub@example.test',
 }
 
-const MESSAGE = { to: 'owner@example.test', subject: 'Your account is scheduled', text: 'body\n\n/x' }
+const MESSAGE = {
+  to: 'owner@example.test',
+  subject: 'Your account is scheduled',
+  text: 'body\n\n/x',
+}
 
 describe('the mail configuration', () => {
   it('names every missing variable rather than failing on the first', () => {

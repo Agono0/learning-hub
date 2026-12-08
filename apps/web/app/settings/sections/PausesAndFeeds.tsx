@@ -13,7 +13,12 @@ import { useState } from 'react'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { MAX_FEEDS, feedHealth, type FeedImportReport, type FeedHealth } from '@learning-hub/core/time-prefs/feeds'
+import {
+  MAX_FEEDS,
+  feedHealth,
+  type FeedImportReport,
+  type FeedHealth,
+} from '@learning-hub/core/time-prefs/feeds'
 import { MAX_PAUSES, MAX_PAUSE_DAYS } from '@learning-hub/core/time-prefs/pause'
 import { Badge, Button, Skeleton, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'

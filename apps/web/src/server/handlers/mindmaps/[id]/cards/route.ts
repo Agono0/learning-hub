@@ -7,7 +7,7 @@ import { eventBus } from '@learning-hub/core/events'
 import { MindmapImportError, importMindmapCards } from '@learning-hub/db/repos/visual'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireDeckInWorkspace } from '@/server/deck-scope'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
 
 export const access = {
   public: false,
@@ -33,7 +33,7 @@ export const POST = withRoute(async (req: Request, ctx: unknown) => {
 
   const body = await readJson(req, importMindmapCardsSchema)
   // The deck the body names is the caller's, or the import is refused (#2421).
-  requireDeckInWorkspace(body.deckId, principal.workspaceId)
+  requireDeckInCallerScope(body.deckId, principal)
   let result
   try {
     result = importMindmapCards(id, body.deckId)

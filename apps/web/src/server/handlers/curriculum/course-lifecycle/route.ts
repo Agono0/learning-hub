@@ -23,6 +23,7 @@ import {
   skipCourse,
   trackCourses,
   trackSummary,
+  trackWorkspaceId,
   unretireCourse,
 } from '@learning-hub/db/repos/lifecycle'
 import {
@@ -33,6 +34,8 @@ import {
 } from '@learning-hub/core/courses'
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
+import { requireCourseStanding } from '@/server/course-scope'
+import { writeScope } from '@/server/write-scope'
 import { callerRefusal } from '@/server/authority'
 import { courseDeleteResponse } from '@/server/course-delete'
 
@@ -129,6 +132,12 @@ export const GET = withRoute(async (req: Request) => {
   }
   const trackId = Number(params.get('trackId'))
   if (Number.isInteger(trackId) && trackId > 0) {
+    // A track belongs to a workspace the way a course does (#7089): another named workspace's track
+    // is not this caller's to read, and it answers the same not_found as a track that is not there.
+    const trackOwner = trackWorkspaceId(trackId)
+    if (trackOwner !== null && trackOwner !== writeScope(actor.principal).workspaceId) {
+      return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    }
     const userId = learnerIdFor(params.get('userId'))
     return Response.json({
       ok: true,
@@ -149,6 +158,7 @@ export const GET = withRoute(async (req: Request) => {
     })
   }
   const courseId = Number(params.get('courseId'))
+  if (Number.isInteger(courseId) && courseId > 0) requireCourseStanding(actor, courseId)
   if (Number.isInteger(courseId) && courseId > 0 && params.get('records') === '1') {
     return Response.json({ ok: true, records: courseRecords(courseId) })
   }
@@ -168,13 +178,20 @@ export const GET = withRoute(async (req: Request) => {
     if (requested === null) return Response.json(base)
     return Response.json({ ...base, learner: learnerRetirement(courseId, userId) })
   }
-  return Response.json({ ok: true, discovery: discoverableCourses(null) })
+  // `null` is not a scope - `requireContentScope` refuses it - so this branch answered 500 instead of
+  // the catalogue. The caller's own scope is what it meant, resolved the way this family already
+  // resolves it for the catalogue it lists (see listEnrolableCourses in the enrolments route).
+  return Response.json({
+    ok: true,
+    discovery: discoverableCourses(writeScope(actor.principal)),
+  })
 })
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readCourseJson(req, bodySchema, 'content.read')
   const refusal = callerRefusal(req)
   if (refusal) return refusal
+  requireCourseStanding(await courseActor(req, 'content.read'), body.courseId)
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },

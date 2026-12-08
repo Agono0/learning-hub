@@ -1,5 +1,40 @@
-/** Split from schema.ts — // ─── Curriculum ───────────────────────────────────────────────────────────── */
+/** Split from schema.ts — 
+/**
+ * A staff seat that names the courses it covers (#7580).
+ *
+ * `courses.staff` says what a person may do, never which course they may do it on, and before this
+ * table `courseRoleOf` read that capability as a licence on every course in the install. A row here
+ * is the missing half: the grant names one course, and the role helpers ask it instead.
+ *
+ * `revoked_at` rather than a delete, for the same reason the teaching roster keeps its leavers: a
+ * grant is part of who could change a course's marks, and a row that vanishes cannot answer that.
+ */
+export const courseStaffGrants = table(
+  'course_staff_grants',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    /** The account the grant covers. */
+    actorId: text('actor_id').notNull(),
+    grantedBy: text('granted_by').notNull(),
+    grantedAt: integer('granted_at').notNull(),
+    revokedAt: integer('revoked_at'),
+    revokedBy: text('revoked_by'),
+  },
+  (t) => [
+    // One live grant per person per course; a re-grant after a revoke is a new row's worth of
+    // history, so the uniqueness is enforced by the repo on the live rows rather than here.
+    index('course_staff_grants_course_idx').on(t.courseId, t.revokedAt),
+    index('course_staff_grants_actor_idx').on(t.actorId),
+  ],
+)
+export type CourseStaffGrantRow = typeof courseStaffGrants.$inferSelect
 
+// ─── Curriculum ───────────────────────────────────────────────────────────── */
+
+import { sql } from 'drizzle-orm'
 import {
   sqliteTable as table,
   index,
@@ -254,7 +289,18 @@ export const mastery = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [uniqueIndex('mastery_skill_idx').on(t.skillId)],
+  // One row per skill inside a workspace, and one per skill for the install's own rows: a unique
+  // index over a nullable column does not constrain two NULLs, so the install scope keeps a key of
+  // its own. The same shape the focus allowlist uses (08-addiction-helper.ts:87-91), added by
+  // migration 774 (#7072).
+  (t) => [
+    uniqueIndex('mastery_skill_install_uq')
+      .on(t.skillId)
+      .where(sql`"workspace_id" IS NULL`),
+    uniqueIndex('mastery_skill_scope_uq')
+      .on(t.workspaceId, t.skillId)
+      .where(sql`"workspace_id" IS NOT NULL`),
+  ],
 )
 
 /**
@@ -265,7 +311,7 @@ export const mastery = table(
  */
 export const examDateReminderSettings = table('exam_date_reminder_settings', {
   /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
-    workspaceId: text('workspace_id'),
+  workspaceId: text('workspace_id'),
   examDateId: integer('exam_date_id').primaryKey(),
   /** Days-before milestones the learner picked, JSON number array. */
   milestones: text('milestones', { mode: 'json' }).$type<number[]>().notNull(),
@@ -539,7 +585,7 @@ export const questionBankVersions = table(
 /** The version of a bank one course reads from. One bank per course; no row means no bank. */
 export const courseQuestionBankPins = table('course_question_bank_pins', {
   /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
-    workspaceId: text('workspace_id'),
+  workspaceId: text('workspace_id'),
   courseId: integer('course_id')
     .primaryKey()
     .references(() => courses.id, { onDelete: 'cascade' }),
@@ -594,7 +640,7 @@ export const certificates = table(
 /** The optional validity period a course states for its certificate, in months (LMS-134). */
 export const courseCertificateValidity = table('course_certificate_validity', {
   /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
-    workspaceId: text('workspace_id'),
+  workspaceId: text('workspace_id'),
   courseId: integer('course_id')
     .primaryKey()
     .references(() => courses.id, { onDelete: 'cascade' }),

@@ -56,7 +56,9 @@ beforeAll(async () => {
 describe('expiry is fixed at issue', () => {
   it('stamps no expiry when the course states no period, and keeps it when the period changes later', async () => {
     const a = await seedCourse('No period', null)
-    expect(R.issueCertificate({ workspaceId: null }, a.courseId, 'staff').issued!.expiresAt).toBeNull()
+    expect(
+      R.issueCertificate({ workspaceId: null }, a.courseId, 'staff').issued!.expiresAt,
+    ).toBeNull()
     const b = await seedCourse('Twelve months', 12)
     const issued = R.issueCertificate({ workspaceId: null }, b.courseId, 'staff').issued!
     expect(Date.parse(issued.expiresAt!) - Date.parse(issued.issuedAt)).toBeGreaterThan(360 * DAY)

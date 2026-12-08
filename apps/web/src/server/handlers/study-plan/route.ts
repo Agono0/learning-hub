@@ -78,7 +78,10 @@ export const GET = withRoute(async (req: Request) => {
     })
   }
 
-  const courses = getPlanCourses({ learner: actorId, workspaceId: writeScope(principal).workspaceId })
+  const courses = getPlanCourses({
+    learner: actorId,
+    workspaceId: writeScope(principal).workspaceId,
+  })
   const liveWeeklyMinutes = saved?.weeklyMinutes ?? 180
   // PLN-121: pace per course against its nearest exam. `tz` is the client's getTimezoneOffset().
   const tz = Number(url.searchParams.get('tz'))
@@ -94,7 +97,9 @@ export const GET = withRoute(async (req: Request) => {
   )
   // PLN-130: today's target, recomputed on every read from stored inputs (nothing is saved).
   const dayStart = Date.parse(`${today}T00:00:00Z`) + offset * 60_000
-  const reviewDue = countReviewsDueBy(new Date(dayStart + 86_400_000 - 1).toISOString())
+  const reviewDue = countReviewsDueBy(new Date(dayStart + 86_400_000 - 1).toISOString(), {
+    scope: writeScope(principal),
+  })
   const todayTarget = computeDailyTarget({
     plan: saved ? (saved.plan as unknown as WeeklyPlan) : null,
     weekday: new Date(`${today}T00:00:00Z`).getUTCDay(),

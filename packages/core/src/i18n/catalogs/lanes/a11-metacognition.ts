@@ -91,6 +91,24 @@ export const en: Record<string, string> = {
   'mtc.calib.drill.recalled': 'Recalled',
   'a11.calibration.live.aria': 'Calibration from your review log',
   'a11.calibration.live.reload.aria': 'Reload the calibration profile',
+  'a11.calibration.live.title': 'From your review log',
+  'a11.calibration.live.reload': 'Reload',
+  'a11.calibration.live.loading': 'Reading your review log…',
+  'a11.calibration.live.empty.title': 'Not enough data yet: no calibration score is shown.',
+  'a11.calibration.live.empty.body':
+    '{sample} of {min} reviews with a confidence rating. Rate your confidence on a few more reviews and the profile appears here.',
+  'a11.calibration.live.index': 'Calibration index',
+  'a11.calibration.live.reviews':
+    '{count} reviews · accuracy {accuracy} · confidence {confidence}',
+  'a11.calibration.live.drills':
+    '{count, plural, one {# confident miss waiting for a correction drill} other {# confident misses waiting for a correction drill}}',
+  'a11.calibration.live.status.no_evidence': 'No evidence yet',
+  'a11.calibration.live.status.expertly_calibrated': 'Expertly calibrated',
+  'a11.calibration.live.status.mild_overconfidence': 'Mild overconfidence',
+  'a11.calibration.live.status.severe_fluency_illusion': 'Severe fluency illusion',
+  'a11.calibration.live.status.underconfident_impostor': 'Underconfident (impostor bias)',
+  'a11.calibration.live.status.uncalibrated_guessing': 'Uncalibrated guessing',
+
   'mtc.studio.tab.crucible': 'Epistemic Crucible',
   'mtc.studio.tab.curve': 'Calibration Curve',
   'mtc.studio.tab.lab': 'Hypercorrection Lab',
@@ -98,14 +116,16 @@ export const en: Record<string, string> = {
   'mtc.studio.reset': 'Reset Session',
   'mtc.studio.progress': 'Question {current} of {total}',
   'mtc.studio.jol.title': 'Prospective Judgment of Learning (Nelson & Narens 1990)',
-  'mtc.studio.jol.body': 'Before inspecting the options, estimate your probability of knowing the precise scientific mechanism:',
+  'mtc.studio.jol.body':
+    'Before inspecting the options, estimate your probability of knowing the precise scientific mechanism:',
   'mtc.studio.jol.tick0': '0% (No Idea)',
   'mtc.studio.jol.tick50': '50% (Unsure)',
   'mtc.studio.jol.tick100': '100% (Certain)',
   'mtc.studio.jol.submit': 'Reveal Options & Test Hypothesis',
   'mtc.studio.options.select': 'Select your theoretical conclusion:',
   'mtc.studio.rcj.title': 'Retrospective Confidence Judgment (RCJ)',
-  'mtc.studio.rcj.body': 'How confident are you in this specific response? (Scores ≥ 70% with an error trigger the Butterfield Hypercorrection Effect)',
+  'mtc.studio.rcj.body':
+    'How confident are you in this specific response? (Scores ≥ 70% with an error trigger the Butterfield Hypercorrection Effect)',
   'mtc.studio.rcj.guess': '25% (Guess)',
   'mtc.studio.rcj.tossup': '50% (Toss-up)',
   'mtc.studio.rcj.confident': '75% (Confident)',
@@ -141,7 +161,8 @@ export const en: Record<string, string> = {
   'mtc.studio.lab.subtitle':
     'High-confidence errors repaired via Butterfield & Metcalfe (2001) attention surge',
   'mtc.studio.lab.errorCount': '{count} High-Confidence Errors',
-  'mtc.studio.lab.empty': 'No high-confidence errors recorded yet! Complete crucible problems with subjective confidence ≥ 70% to trigger hypercorrection diagnostics.',
+  'mtc.studio.lab.empty':
+    'No high-confidence errors recorded yet! Complete crucible problems with subjective confidence ≥ 70% to trigger hypercorrection diagnostics.',
   'mtc.studio.lab.confidence': 'Confidence: {value}',
   'mtc.studio.lab.chosen': 'Intuitive Error Chosen:',
   'mtc.studio.lab.illusion': 'Root Illusion:',
@@ -155,4 +176,3 @@ export const en: Record<string, string> = {
     'No error cards generated. Solve crucible problems to export targeted misconception cards.',
   'mtc.studio.deck.stability': 'Initial Stability: {days}d',
 }
-

@@ -21,10 +21,14 @@ function fixture({ used, defined }) {
 
 function run(root, extra = []) {
   try {
-    const out = execFileSync('node', [join(import.meta.dirname, 'check-i18n-namespaces.mjs'), root, ...extra], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    })
+    const out = execFileSync(
+      'node',
+      [join(import.meta.dirname, 'check-i18n-namespaces.mjs'), root, ...extra],
+      {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      },
+    )
     return { code: 0, out }
   } catch (error) {
     return { code: error.status, out: `${error.stdout}${error.stderr}` }
@@ -39,7 +43,10 @@ test('a namespace that is defined passes', () => {
 })
 
 test('a namespace that is used and never defined fails under --strict and names the file', () => {
-  const root = fixture({ used: "const a = t('absent.title')\nconst b = t('absent.body')", defined: {} })
+  const root = fixture({
+    used: "const a = t('absent.title')\nconst b = t('absent.body')",
+    defined: {},
+  })
   const { code, out } = run(root, ['--strict'])
   assert.equal(code, 1)
   assert.match(out, /absent {2}2 call\(s\)/)

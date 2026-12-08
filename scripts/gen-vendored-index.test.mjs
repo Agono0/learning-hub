@@ -60,7 +60,10 @@ test('a clean tree writes an index and then passes --check (the control)', () =>
 })
 
 test('the same component in two fragments exits non-zero', () => {
-  const root = scratch({ one: [row()], two: [row({ path: 'apps/web/src/components/demo/Other.tsx' })] })
+  const root = scratch({
+    one: [row()],
+    two: [row({ path: 'apps/web/src/components/demo/Other.tsx' })],
+  })
   const { status, out } = run(root)
   rmSync(root, { recursive: true })
   assert.notEqual(status, 0, out)
@@ -84,7 +87,7 @@ test('a sha256 that does not match the file exits non-zero', () => {
 })
 
 test('a row claiming byte identity with no upstreamSha256 exits non-zero', () => {
-  const { upstreamSha256, ...noUpstream } = row()
+  const { upstreamSha256: _upstreamSha256, ...noUpstream } = row()
   const root = scratch({ demo: [noUpstream] })
   const { status, out } = run(root)
   rmSync(root, { recursive: true })
@@ -135,11 +138,17 @@ test('--check fails when the committed index no longer matches the fragments', (
 
 test('a library with rows but no notice section exits non-zero', () => {
   const root = scratch({ demo: [row()] })
-  writeFileSync(join(root, 'docs', 'motion', 'vendored', 'NOTICES.md'), '# Vendored component notices\n')
+  writeFileSync(
+    join(root, 'docs', 'motion', 'vendored', 'NOTICES.md'),
+    '# Vendored component notices\n',
+  )
   const { status, out } = run(root)
   rmSync(root, { recursive: true })
   assert.notEqual(status, 0, out)
-  assert.match(out, /library "Demo UI" \(demo\) has rows in the manifest but no "## Demo UI" section/)
+  assert.match(
+    out,
+    /library "Demo UI" \(demo\) has rows in the manifest but no "## Demo UI" section/,
+  )
 })
 
 test('a tree with no notices file at all exits non-zero', () => {

@@ -17,7 +17,7 @@ import { recordCardVersion } from '@learning-hub/db/repos/card-versions'
 import { recordDeckChange } from '@learning-hub/db/repos/deck-change-log'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireDeckInWorkspace } from '@/server/deck-scope'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
 
 export const access = {
   public: false,
@@ -44,7 +44,7 @@ export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, replaceSchema)
   // A named deck is the caller's, or the run is refused: this replaces the cards of that deck (#2421).
   if (body.deckId !== undefined && body.deckId !== null)
-    requireDeckInWorkspace(body.deckId, principal.workspaceId)
+    requireDeckInCallerScope(body.deckId, principal)
   const cards = cardsForReplace({ deckId: body.deckId ?? null, limit: body.limit })
   const plan = planReplace(cards, {
     field: body.field,

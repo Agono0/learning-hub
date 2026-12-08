@@ -3,7 +3,13 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Eye, EyeOff, Pencil, Plus, Quote, Search, Star, Trash2 } from 'lucide-react'
-import { QUOTE_TAGS, filterQuotes, quoteLanguageOf, quoteTagVocabulary, type QuoteLanguage } from '@learning-hub/core/quotes'
+import {
+  QUOTE_TAGS,
+  filterQuotes,
+  quoteLanguageOf,
+  quoteTagVocabulary,
+  type QuoteLanguage,
+} from '@learning-hub/core/quotes'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { readerDayKey } from '@/lib/reader-day'
@@ -33,7 +39,6 @@ interface QuoteRow {
 }
 
 type LanguageFilter = 'all' | QuoteLanguage
-
 
 /** Arabic quotes get the Arabic language tag, so screen readers and fonts treat them as Arabic. */
 const langTagOf = (q: { language?: string | null }) =>

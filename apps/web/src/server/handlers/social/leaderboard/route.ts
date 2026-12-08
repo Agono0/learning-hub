@@ -11,6 +11,7 @@ import {
 } from '@learning-hub/db/repos/social'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'social.leaderboard' } as const
 
@@ -20,8 +21,8 @@ const addFriendSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'social.leaderboard' })
-  const userStats = generateUserStatsEnvelope()
+  const principal = requirePrincipal(req, { capability: 'social.leaderboard' })
+  const userStats = generateUserStatsEnvelope(undefined, writeScope(principal))
   const friends = listFriends()
 
   const friendEntries = friends.map((f) => {
@@ -50,14 +51,14 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'social.leaderboard' })
+  const principal = requirePrincipal(req, { capability: 'social.leaderboard' })
   const body = await readJson(req, addFriendSchema)
   const created = addFriend(body.alias, body.gistUrl)
   return Response.json({ ok: true, friend: created })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'social.leaderboard' })
+  const principal = requirePrincipal(req, { capability: 'social.leaderboard' })
   const url = new URL(req.url)
   const id = queryId(url.searchParams, 'id')
   if (id === null) throw new ApiError(400, 'id parameter required')

@@ -151,9 +151,7 @@ export function discoverableCourses(
   const rows = db
     .select()
     .from(courses)
-    .where(
-      and(isNull(courses.retiredAt), inCurriculumWorkspace(courses.workspaceId, workspaceId)),
-    )
+    .where(and(isNull(courses.retiredAt), inCurriculumWorkspace(courses.workspaceId, workspaceId)))
     .orderBy(asc(courses.order))
     .all()
   return rows
@@ -392,6 +390,16 @@ export function trackRetired(trackId: number, db: LearningHubDB = getDb()): bool
 
 export function trackExists(trackId: number, db: LearningHubDB = getDb()): boolean {
   return db.select().from(tracks).where(eq(tracks.id, trackId)).all().length > 0
+}
+
+/** The workspace a track belongs to, or null for the install's own (#7089). */
+export function trackWorkspaceId(trackId: number, db: LearningHubDB = getDb()): string | null {
+  const row = db
+    .select({ workspaceId: tracks.workspaceId })
+    .from(tracks)
+    .where(eq(tracks.id, trackId))
+    .all()[0]
+  return row?.workspaceId ?? null
 }
 
 /**

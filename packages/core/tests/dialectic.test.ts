@@ -2,9 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { evaluateFallacyFlag, FALLACY_DEFINITIONS, generateProtegeInquiry } from '../src/dialectic'
 import { debateTurnSchema } from '../src/dialectic/dialectic.schema'
 
-
-
-
 describe('Dialectic Debate & Protégé Peer Domain', () => {
   describe('evaluateFallacyFlag', () => {
     it('rewards high XP and explains correctly identified fallacy', () => {

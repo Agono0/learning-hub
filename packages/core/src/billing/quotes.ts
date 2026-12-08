@@ -19,7 +19,13 @@
  * - It goes to the billing contact as a document mail with MLG-001's delivery
  *   states, and it is downloadable from the billing screen like an invoice
  *   (rule 5).
+ *
+ * Every refusal and the statement on the document are {@link Message}s rather
+ * than finished English sentences: the screen translates them, so an Arabic
+ * owner reads the rule in Arabic, and the date the sentence needs is a value the
+ * screen formats.
  */
+import { message, type Message } from '../i18n/message'
 
 export const QUOTE_PERIODS = ['monthly', 'annual'] as const
 export type QuotePeriod = (typeof QUOTE_PERIODS)[number]
@@ -34,7 +40,8 @@ export interface QuoteRequest {
 }
 
 export type QuoteRequestDecision =
-  { ok: true; request: QuoteRequest } | { ok: false; reason: string }
+  | { ok: true; request: QuoteRequest }
+  | { ok: false; reason: Message }
 
 /** The request form's three explicit choices (rule 1). */
 export function validateQuoteRequest(input: {
@@ -43,13 +50,13 @@ export function validateQuoteRequest(input: {
   period: string | null
 }): QuoteRequestDecision {
   const plan = input.plan?.trim() ?? ''
-  if (plan === '') return { ok: false, reason: 'choose the plan the quote is for' }
+  if (plan === '') return { ok: false, reason: message('billing.quote.refusal.plan') }
   if (input.seats === null || !Number.isInteger(input.seats) || input.seats < 1) {
-    return { ok: false, reason: 'state how many seats the quote covers' }
+    return { ok: false, reason: message('billing.quote.refusal.seats') }
   }
   const period = input.period
   if (period !== 'monthly' && period !== 'annual') {
-    return { ok: false, reason: 'choose monthly or annual billing' }
+    return { ok: false, reason: message('billing.quote.refusal.period') }
   }
   return { ok: true, request: { plan, seats: input.seats, period } }
 }
@@ -73,7 +80,8 @@ export interface QuoteDocument {
   chargesNothing: true
   startsNothing: true
   acceptancePath: 'billing-screen'
-  statement: string
+  /** The sentence the document states about itself, in the reader's language (rule 4). */
+  statement: Message
 }
 
 export type QuoteIssueDecision =
@@ -84,7 +92,7 @@ export type QuoteIssueDecision =
       downloadFromBillingScreen: true
       event: 'quote.issued'
     }
-  | { ok: false; reason: string }
+  | { ok: false; reason: Message }
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -106,18 +114,19 @@ export function issueQuote(input: {
   expiryDays?: number
 }): QuoteIssueDecision {
   if (input.pricedAt.lines.length === 0) {
-    return {
-      ok: false,
-      reason: 'the billing system returned no prices; a quote cannot be issued without them',
-    }
+    return { ok: false, reason: message('billing.quote.refusal.no-prices') }
   }
   for (const line of input.pricedAt.lines) {
     if (!Number.isInteger(line.amountMinor) || line.amountMinor < 0) {
-      return { ok: false, reason: `the line "${line.label}" has no usable amount` }
+      return {
+        ok: false,
+        reason: message('billing.quote.refusal.line', { label: line.label }),
+      }
     }
   }
   const totalMinor = input.pricedAt.lines.reduce((sum, line) => sum + line.amountMinor, 0)
   const expiryDays = input.expiryDays ?? QUOTE_EXPIRY_DAYS
+  const expiresOn = addDays(input.issuedOn, expiryDays)
   return {
     ok: true,
     document: {
@@ -129,12 +138,11 @@ export function issueQuote(input: {
       lines: input.pricedAt.lines,
       totalMinor,
       issuedOn: input.issuedOn,
-      expiresOn: addDays(input.issuedOn, expiryDays),
+      expiresOn,
       chargesNothing: true,
       startsNothing: true,
       acceptancePath: 'billing-screen',
-      statement:
-        'This is a quote, not an invoice. It charges nothing, starts no subscription and no trial, and it expires on the date above.',
+      statement: message('billing.quote.statement', { date: expiresOn }),
     },
     mail: {
       to: 'billing-contact',
@@ -166,7 +174,7 @@ export type QuoteAcceptanceDecision =
       chargesOnAcceptance: false
       carriesQuotedPrices: true
     }
-  | { ok: false; reason: string }
+  | { ok: false; reason: Message }
 
 /** Accepting a quote. An expired quote is refused with a fresh one offered. */
 export function decideQuoteAcceptance(input: {
@@ -175,11 +183,13 @@ export function decideQuoteAcceptance(input: {
   seats: number
 }): QuoteAcceptanceDecision {
   if (input.state === 'expired') {
-    return { ok: false, reason: 'this quote has expired; request a fresh one at current prices' }
+    return { ok: false, reason: message('billing.quote.refusal.expired') }
   }
-  if (input.state === 'accepted') return { ok: false, reason: 'this quote was already accepted' }
+  if (input.state === 'accepted') {
+    return { ok: false, reason: message('billing.quote.refusal.already-accepted') }
+  }
   if (!Number.isInteger(input.seats) || input.seats < 1) {
-    return { ok: false, reason: 'state how many seats to start' }
+    return { ok: false, reason: message('billing.quote.refusal.seats') }
   }
   return {
     ok: true,

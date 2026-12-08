@@ -32,10 +32,7 @@ import {
 let db: LearningHubDB
 
 /** The note a create made, failing loudly when it made none. */
-function made(
-  input: Parameters<typeof createSessionNote>[0],
-  workspaceId: string | null = null,
-) {
+function made(input: Parameters<typeof createSessionNote>[0], workspaceId: string | null = null) {
   const result = createSessionNote(input, workspaceId, db)
   if (result.kind !== 'created') throw new Error(`create returned ${result.kind}`)
   return result.note
@@ -56,9 +53,7 @@ describe('session notes', () => {
     expect(() =>
       createSessionNote({ text: 'a'.repeat(3000), kind: 'note', offsetSeconds: 5 }, null, db),
     ).toThrow('2000')
-    expect(
-      made({ text: 'a'.repeat(2000), kind: 'note', offsetSeconds: 5 }).body.length,
-    ).toBe(2000)
+    expect(made({ text: 'a'.repeat(2000), kind: 'note', offsetSeconds: 5 }).body.length).toBe(2000)
   })
 
   it('same id saves the same note (autosave) and marks it edited', () => {
@@ -198,7 +193,9 @@ describe('history facts and range delete (slice 5l)', () => {
     insertSessionRecord(seg('2026-09-11', 20), db)
     const keep = insertSessionRecord(seg('2026-09-20', 20), db)!
     expect(listSessionRecordsInRange('2026-09-10', '2026-09-12', null, db)).toHaveLength(2)
-    expect(() => deleteSessionRecordsInRange('2026-09-10', '2026-09-12', 5, null, db)).toThrow(/changed/)
+    expect(() => deleteSessionRecordsInRange('2026-09-10', '2026-09-12', 5, null, db)).toThrow(
+      /changed/,
+    )
     expect(deleteSessionRecordsInRange('2026-09-10', '2026-09-12', 2, null, db)).toBe(2)
     expect(listSessionRecordsInRange('2026-09-10', '2026-09-12', null, db)).toHaveLength(0)
     expect(getSessionRecord(keep.id, null, db)).toBeDefined()

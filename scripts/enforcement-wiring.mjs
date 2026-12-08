@@ -21,7 +21,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import * as prettier from 'prettier'
-import { join, relative } from 'node:path'
+import { join } from 'node:path'
 
 const ROOT = join(import.meta.dirname, '..')
 const OUT = 'packages/core/src/admin/enforcement-wiring.generated.ts'
@@ -163,7 +163,9 @@ const text = await prettier.format(body, {
 const current = existsSync(target) ? readFileSync(target, 'utf8') : null
 if (args.includes('--check')) {
   if (current === text) {
-    console.log(`enforcement wiring: current (${rows.length} control(s), ${files.length} production file(s) read)`)
+    console.log(
+      `enforcement wiring: current (${rows.length} control(s), ${files.length} production file(s) read)`,
+    )
     process.exit(0)
   }
   console.error(

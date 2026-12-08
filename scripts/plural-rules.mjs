@@ -138,7 +138,10 @@ function pluralNounAfter(en, arg, words = 4) {
     // reported `shows` as a noun, and "{fsa}. Window controls overlay" reported `controls`. So the
     // window stops at the first boundary, and only a word in the same clause can be the noun.
     const clause = after.split(/[.,;:!?]/)[0]
-    const tokens = clause.split(/[\s()]+/).filter(Boolean).slice(0, words)
+    const tokens = clause
+      .split(/[\s()]+/)
+      .filter(Boolean)
+      .slice(0, words)
     for (const token of tokens) {
       if (!/^[A-Za-z][A-Za-z'-]*$/.test(token)) break
       if (token.includes('-')) continue

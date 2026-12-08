@@ -20,4 +20,32 @@ export const en: Record<string, string> = {
   'a16.watch.panel.title': 'Watched folders',
   'a16.watch.panel.hint':
     'Point at a folder and see which files it would pick up. Nothing is imported until you say so, and a folder that cannot be read says why.',
+  // The watch that persists (`apps/web/src/lib/watch-store.ts`, `watch-handle.ts`): what it promises
+  // about its cadence, the paused state, the empty scan, and the two controls the module's rules
+  // give a person over a watch they already made.
+  'a16.watch.panel.openOnly':
+    'A watch scans while this page is open. Closing the tab stops it.',
+  'a16.watch.state.paused': 'This watch is paused.',
+  'a16.watch.scan.none': 'Nothing new since the last scan.',
+  'a16.watch.action.resume': 'Resume the watch',
+  'a16.watch.action.remove': 'Remove the watch',
+  'a16.watch.remove.keeps':
+    'Removing the watch stops the scanning and keeps everything it already imported.',
+  // WFD-006: the question the danger control asks, with the counts stated before anything happens.
+  // The counts are the imported files this watch made; the items themselves stay in the library.
+  'a16.watch.remove.question': 'Remove this watch?',
+  'a16.watch.remove.kept':
+    '{count, plural, zero {No imported files} one {# imported file} other {# imported files}} from this folder stay in your library.',
+  'a16.watch.remove.records':
+    'The folder is let go and {count, plural, zero {no file records} one {# file record} other {# file records}} are forgotten, so adding the folder again imports those files as new.',
+  'a16.watch.remove.keep': 'Keep the watch',
+  'a16.watch.remove.confirm': 'Remove it',
+  // The two failure states a person actually reaches, each with the sentence that says what the
+  // state means for their files. The headline above each stays the module's own wording.
+  'a16.watch.failure.permissionRevokedDetail':
+    'Nothing has been read since access lapsed. Allow it again and the watch picks up where it stopped, without importing anything twice.',
+  'a16.watch.failure.folderMissingDetail':
+    'If the folder was moved or renamed, choose it where it is now. If it was deleted, remove the watch. What it already imported stays in your library.',
+  // A lapsed grant is one press on the handle already held, not a trip back through the picker.
+  'a16.watch.action.allowAgain': 'Allow access again',
 }

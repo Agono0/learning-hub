@@ -78,7 +78,7 @@ export function EvaluationSheet({ day, onSaved }: EvaluationSheetProps) {
   }, [existing.data, day])
 
   const save = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your evaluation'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.evaluation'),
     mutationFn: () =>
       apiSend<{ day: MetricDayRow }>('/api/tasks-metrics', 'POST', {
         day,
@@ -110,7 +110,11 @@ export function EvaluationSheet({ day, onSaved }: EvaluationSheetProps) {
 
       <fieldset className="space-y-1.5">
         <legend className="text-xs text-secondary">Impact</legend>
-        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t('taskspanels.evaluation.impact')}>
+        <div
+          className="flex flex-wrap gap-1.5"
+          role="radiogroup"
+          aria-label={t('taskspanels.evaluation.impact')}
+        >
           {IMPACT_SCALE.map((s) => (
             <Button
               key={s.value}
@@ -130,7 +134,11 @@ export function EvaluationSheet({ day, onSaved }: EvaluationSheetProps) {
         <legend className="flex items-center gap-1.5 text-xs text-secondary">
           <Battery className="h-3.5 w-3.5" aria-hidden /> Energy
         </legend>
-        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t('taskspanels.evaluation.energy')}>
+        <div
+          className="flex flex-wrap gap-1.5"
+          role="radiogroup"
+          aria-label={t('taskspanels.evaluation.energy')}
+        >
           {ENERGY_SCALE.map((s) => (
             <Button
               key={s.value}

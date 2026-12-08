@@ -46,10 +46,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     for (const file of sources(join(root, dir))) {
       const text = readFileSync(file, 'utf8')
       if (!/\b(?:t|tr|tShared|translate|say|tIdle|tL6)\(/.test(text)) continue
-      findings.push(...scanSource(text, relative(root, file).split('\\').join('/'), pluralArgs, keys))
+      findings.push(
+        ...scanSource(text, relative(root, file).split('\\').join('/'), pluralArgs, keys),
+      )
     }
   }
-  console.log(`${pluralArgs.size} plural keys, ${findings.length} formatted value(s) reach a plural argument`)
+  console.log(
+    `${pluralArgs.size} plural keys, ${findings.length} formatted value(s) reach a plural argument`,
+  )
   for (const f of findings) console.log(`  ${f.where} ${f.key} ${f.arg}: ${f.value}`)
   if (findings.length > 0) {
     console.error(

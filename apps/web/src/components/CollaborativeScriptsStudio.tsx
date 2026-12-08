@@ -1,9 +1,25 @@
 'use client'
 
+// The lanes this studio paints, one subset module per lane rather than the shared registry:
+// `@/components/shared-lane-catalogs` registers ninety lanes at module scope. `studios.cscri.*` lives
+// in `l10c-studios` and the `s4m.collaborative.*` keys in `s4-ar-studios`, so the file carries both -
+// the shape CognitiveLoadStudio and DualCodingStudio already use.
+import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
+import '@/ui/lane-catalogs/subsets/src-components--s4-ar-studios'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useState } from 'react'
 import { CANONICAL_COLLABORATIVE_SCENARIOS } from '@learning-hub/core/collaborative/content'
-import { evaluateCollaborativeDiscourse, generateCollaborativePeerTurn, generateCollaborativeFSRSDeck, type CollaborativeScenario, type CollaborativeTurn, type CollaborativeEvaluation, type CalibratedCollaborativeDeck, type TransactiveAct, type KingQuestionStem } from '@learning-hub/core/collaborative/collaborative-engine'
+import {
+  evaluateCollaborativeDiscourse,
+  generateCollaborativePeerTurn,
+  generateCollaborativeFSRSDeck,
+  type CollaborativeScenario,
+  type CollaborativeTurn,
+  type CollaborativeEvaluation,
+  type CalibratedCollaborativeDeck,
+  type TransactiveAct,
+  type KingQuestionStem,
+} from '@learning-hub/core/collaborative/collaborative-engine'
 import { apiSend } from '@/lib/transport'
 import { Panel } from '../ui/Panel'
 import { Button } from '../ui/Button'
@@ -208,7 +224,7 @@ export function CollaborativeScriptsStudio() {
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded text-11 font-semibold bg-indigo-500/15 text-indigo-800 dark:text-indigo-300 border border-indigo-500/30">
-                King (1997, 1999) · Weinberger &amp; Fischer (2006) · Berkowitz &amp; Gibbs (1983)
+                {t('s4m.collaborative.provenance')}
               </span>
               <span className="text-xs text-tertiary">{t('s4m.collaborative.02')}</span>
             </div>
@@ -323,7 +339,7 @@ export function CollaborativeScriptsStudio() {
           <Panel className="space-y-3">
             <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
               <Users className="h-4 w-4 text-ac-text" />
-              Central Collaborative Dilemma
+              {t('s4m.collaborative.dilemma.title')}
             </h3>
             <p className="text-xs text-secondary leading-relaxed">
               {activeScenario.centralDilemma}
@@ -342,10 +358,12 @@ export function CollaborativeScriptsStudio() {
                   <p className="text-xs text-secondary">{persp.corePremise}</p>
                   <div className="text-11 space-y-1 pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
                     <div className="text-status-success-text dark:text-status-success-text">
-                      <strong>Key Evidence:</strong> {persp.primaryEvidence}
+                      <strong>{t('s4m.collaborative.dilemma.evidence')}</strong>{' '}
+                      {persp.primaryEvidence}
                     </div>
                     <div className="text-status-warning-text dark:text-status-warning-text">
-                      <strong>Vulnerability:</strong> {persp.vulnerability}
+                      <strong>{t('s4m.collaborative.dilemma.vulnerability')}</strong>{' '}
+                      {persp.vulnerability}
                     </div>
                   </div>
                 </div>
@@ -355,7 +373,7 @@ export function CollaborativeScriptsStudio() {
 
           <Panel className="space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-tertiary">
-              Your Initial Individual Position (Pre-Collaboration Anchor)
+              {t('s4m.collaborative.anchor.title')}
             </h3>
             <p dir="auto" className="text-xs text-secondary">
               {t('studios.cscri.formulateHint')}
@@ -387,11 +405,13 @@ export function CollaborativeScriptsStudio() {
               <div>
                 <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
                   <MessageSquare className="h-4 w-4 text-ac-text" />
-                  Peer Discussion: Partner {activeScenario.simulatedPeer.name}
+                  {t('s4m.collaborative.peer.title', { name: activeScenario.simulatedPeer.name })}
                 </h3>
                 <span className="text-xs text-tertiary">
-                  Epistemic Style: {activeScenario.simulatedPeer.epistemicStyle} · Role:{' '}
-                  {activeScenario.simulatedPeer.role}
+                  {t('s4m.collaborative.peer.style', {
+                    style: activeScenario.simulatedPeer.epistemicStyle,
+                    role: activeScenario.simulatedPeer.role,
+                  })}
                 </span>
               </div>
             </div>
@@ -400,7 +420,7 @@ export function CollaborativeScriptsStudio() {
             <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2.5 space-y-2">
               <span className="text-11 font-semibold uppercase tracking-wider text-tertiary flex items-center gap-1">
                 <HelpCircle className="h-3 w-3 text-ac-text" />
-                Alison King (1997) &quot;ASK to THINK - TEL WHY&quot; Question Stems
+                {t('s4m.collaborative.stems.title')}
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {activeScenario.guidedKingStems.map((stem) => (
@@ -489,18 +509,18 @@ export function CollaborativeScriptsStudio() {
                   className="flex-1 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-2 text-xs text-strong focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
                 />
                 <Button onClick={handleSendTurn} variant="primary">
-                  <Send className="h-3.5 w-3.5 me-1" /> Send
+                  <Send className="h-3.5 w-3.5 me-1" /> {t('s4m.collaborative.send')}
                 </Button>
               </div>
             </div>
 
             <div className="flex justify-between items-center pt-2">
               <Button onClick={handleEvaluateDiscourse} variant="secondary">
-                Recalculate Transactivity
+                {t('s4m.collaborative.recalculate')}
               </Button>
 
               <Button onClick={() => setActiveTab('synthesis')} variant="primary">
-                Next: Joint Invariant Synthesis{' '}
+                {t('s4m.collaborative.next.synthesis')}{' '}
                 <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
@@ -514,7 +534,7 @@ export function CollaborativeScriptsStudio() {
           <Panel className="space-y-3">
             <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
               <GitMerge className="h-4 w-4 text-ac-text" />
-              Dialectical Invariant Reconciliation
+              {t('s4m.collaborative.synthesis.title')}
             </h3>
             <p dir="auto" className="text-xs text-secondary leading-relaxed">
               {t('studios.cscri.synthesizeHint')}
@@ -528,7 +548,7 @@ export function CollaborativeScriptsStudio() {
                 >
                   <span className="font-semibold text-strong flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 text-ac-text" />
-                    Target Invariant: {inv.name}
+                    {t('s4m.collaborative.synthesis.invariant', { name: inv.name })}
                   </span>
                   <p className="text-secondary leading-relaxed">{inv.reconciliation}</p>
                 </div>
@@ -547,11 +567,11 @@ export function CollaborativeScriptsStudio() {
 
             <div className="flex justify-between items-center pt-2">
               <Button onClick={handleEvaluateDiscourse} variant="secondary">
-                Update Synthesis Score
+                {t('s4m.collaborative.synthesis.update')}
               </Button>
 
               <Button onClick={() => setActiveTab('transfer')} variant="primary">
-                Proceed to Far Transfer{' '}
+                {t('s4m.collaborative.next.transfer')}{' '}
                 <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
@@ -565,7 +585,7 @@ export function CollaborativeScriptsStudio() {
           <Panel className="space-y-3">
             <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
               <Sparkles className="h-4 w-4 text-ac-text" />
-              Individual Far Transfer &amp; Internalization
+              {t('s4m.collaborative.transfer.title')}
             </h3>
             <p dir="auto" className="text-xs text-secondary leading-relaxed">
               {t('studios.cscri.internalizationHint')}
@@ -573,11 +593,10 @@ export function CollaborativeScriptsStudio() {
 
             <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-2 text-xs">
               <span className="font-semibold text-strong">
-                Transfer Prompt: Novel Domain Generalization
+                {t('s4m.collaborative.transfer.promptTitle')}
               </span>
               <p dir="auto" className="text-secondary">
-                How does the reconciled principle from &quot;{activeScenario.title}&quot; govern an
-                analogous complex adaptive system under severe disturbance or edge scale?
+                {t('s4m.collaborative.transfer.question', { title: activeScenario.title })}
               </p>
 
               <TextArea
@@ -597,7 +616,7 @@ export function CollaborativeScriptsStudio() {
                     }}
                     variant="primary"
                   >
-                    Submit Transfer &amp; Lock In
+                    {t('s4m.collaborative.transfer.submit')}
                   </Button>
                 </div>
               ) : (
@@ -615,7 +634,7 @@ export function CollaborativeScriptsStudio() {
               <div>
                 <h4 className="text-xs font-semibold text-strong flex items-center gap-1.5">
                   <FileCheck className="h-4 w-4 text-ac-text" />
-                  Calibrated FSRS-6 Collaborative Dialectic Deck
+                  {t('s4m.collaborative.deck.title')}
                 </h4>
                 <p dir="auto" className="text-xs text-secondary">
                   {t('studios.cscri.deckNote')}
@@ -623,15 +642,15 @@ export function CollaborativeScriptsStudio() {
               </div>
 
               <Button onClick={handleGenerateDeck} variant="primary">
-                Generate FSRS Cards
+                {t('s4m.collaborative.deck.generate')}
               </Button>
             </div>
 
             {fsrsDeck && (
               <div className="space-y-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
                 <div className="flex items-center justify-between text-xs text-secondary">
-                  <span>Deck: {fsrsDeck.scenarioTitle}</span>
-                  <span>{fsrsDeck.cards.length} Calibrated Cards Generated</span>
+                  <span>{t('s4m.collaborative.deck.name', { title: fsrsDeck.scenarioTitle })}</span>
+                  <span>{t('s4m.collaborative.deck.count', { count: fsrsDeck.cards.length })}</span>
                 </div>
 
                 <div className="space-y-2">

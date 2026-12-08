@@ -25,58 +25,50 @@ export interface CognitiveApprenticeshipHUDProps {
   readonly className?: string
 }
 
-const STAGE_LABELS: Record<ApprenticeshipStage, { name: string; desc: string }> = {
-  modeling: {
-    name: 's54.apprenticeship.stage-modeling',
-    desc: 's54.apprenticeship.stage-modeling-desc',
-  },
-  coaching: {
-    name: 's54.apprenticeship.stage-coaching',
-    desc: 's54.apprenticeship.stage-coaching-desc',
-  },
-  scaffolding: {
-    name: 's54.apprenticeship.stage-scaffolding',
-    desc: 's54.apprenticeship.stage-scaffolding-desc',
-  },
-  articulation: {
-    name: 's54.apprenticeship.stage-articulation',
-    desc: 's54.apprenticeship.stage-articulation-desc',
-  },
-  reflection: {
-    name: 's54.apprenticeship.stage-reflection',
-    desc: 's54.apprenticeship.stage-reflection-desc',
-  },
-  exploration: {
-    name: 's54.apprenticeship.stage-exploration',
-    desc: 's54.apprenticeship.stage-exploration-desc',
-  },
+/**
+ * The stage and participation words as keys the surface generator can see: it
+ * resolves a literal map bound to a name containing `KEY` and cannot resolve
+ * `t(info.name)` or `t(participation.title)`, which is why these twenty painted as
+ * keys. `PARTICIPATION_COLOR` keeps the one non-word field.
+ */
+const STAGE_NAME_KEYS: Record<ApprenticeshipStage, string> = {
+  modeling: 's54.apprenticeship.stage-modeling',
+  coaching: 's54.apprenticeship.stage-coaching',
+  scaffolding: 's54.apprenticeship.stage-scaffolding',
+  articulation: 's54.apprenticeship.stage-articulation',
+  reflection: 's54.apprenticeship.stage-reflection',
+  exploration: 's54.apprenticeship.stage-exploration',
 }
 
-const PARTICIPATION_TITLES: Record<
-  ParticipationLevel,
-  { title: string; color: string; desc: string }
-> = {
-  peripheral_observer: {
-    title: 's54.apprenticeship.participation-peripheral',
-    color:
-      'bg-neutral-100 text-tertiary border-neutral-200 dark:bg-neutral-800 dark:border-hub-border',
-    desc: 's54.apprenticeship.participation-peripheral-desc',
-  },
-  guided_contributor: {
-    title: 's54.apprenticeship.participation-guided',
-    color: 'bg-blue-500/10 text-blue-500 border-blue-500/30',
-    desc: 's54.apprenticeship.participation-guided-desc',
-  },
-  autonomous_practitioner: {
-    title: 's54.apprenticeship.participation-autonomous',
-    color: 'bg-emerald-500/10 text-status-success-text border-emerald-500/30',
-    desc: 's54.apprenticeship.participation-autonomous-desc',
-  },
-  master_modeler: {
-    title: 's54.apprenticeship.participation-master',
-    color: 'bg-purple-500/10 text-ac-text border-purple-500/30',
-    desc: 's54.apprenticeship.participation-master-desc',
-  },
+const STAGE_DESC_KEYS: Record<ApprenticeshipStage, string> = {
+  modeling: 's54.apprenticeship.stage-modeling-desc',
+  coaching: 's54.apprenticeship.stage-coaching-desc',
+  scaffolding: 's54.apprenticeship.stage-scaffolding-desc',
+  articulation: 's54.apprenticeship.stage-articulation-desc',
+  reflection: 's54.apprenticeship.stage-reflection-desc',
+  exploration: 's54.apprenticeship.stage-exploration-desc',
+}
+
+const PARTICIPATION_TITLE_KEYS: Record<ParticipationLevel, string> = {
+  peripheral_observer: 's54.apprenticeship.participation-peripheral',
+  guided_contributor: 's54.apprenticeship.participation-guided',
+  autonomous_practitioner: 's54.apprenticeship.participation-autonomous',
+  master_modeler: 's54.apprenticeship.participation-master',
+}
+
+const PARTICIPATION_DESC_KEYS: Record<ParticipationLevel, string> = {
+  peripheral_observer: 's54.apprenticeship.participation-peripheral-desc',
+  guided_contributor: 's54.apprenticeship.participation-guided-desc',
+  autonomous_practitioner: 's54.apprenticeship.participation-autonomous-desc',
+  master_modeler: 's54.apprenticeship.participation-master-desc',
+}
+
+const PARTICIPATION_COLOR: Record<ParticipationLevel, string> = {
+  peripheral_observer:
+    'bg-neutral-100 text-tertiary border-neutral-200 dark:bg-neutral-800 dark:border-hub-border',
+  guided_contributor: 'bg-blue-500/10 text-blue-500 border-blue-500/30',
+  autonomous_practitioner: 'bg-emerald-500/10 text-status-success-text border-emerald-500/30',
+  master_modeler: 'bg-purple-500/10 text-ac-text border-purple-500/30',
 }
 
 export function CognitiveApprenticeshipHUD({
@@ -86,7 +78,6 @@ export function CognitiveApprenticeshipHUD({
   className = '',
 }: CognitiveApprenticeshipHUDProps) {
   const { t } = useAppTranslator()
-  const participation = PARTICIPATION_TITLES[metrics.participationLevel]
   const stages: ApprenticeshipStage[] = [
     'modeling',
     'coaching',
@@ -109,12 +100,16 @@ export function CognitiveApprenticeshipHUD({
               <span className="text-sm font-semibold text-strong">
                 {t('s54.apprenticeship.title')}
               </span>
-              <Badge className={`text-10 font-medium border ${participation.color}`}>
+              <Badge
+                className={`text-10 font-medium border ${PARTICIPATION_COLOR[metrics.participationLevel]}`}
+              >
                 <Users className="mr-1 h-3 w-3 inline" />
-                {t(participation.title)}
+                {t(PARTICIPATION_TITLE_KEYS[metrics.participationLevel])}
               </Badge>
             </div>
-            <p className="text-xs text-tertiary mt-0.5">{t(participation.desc)}</p>
+            <p className="text-xs text-tertiary mt-0.5">
+              {t(PARTICIPATION_DESC_KEYS[metrics.participationLevel])}
+            </p>
           </div>
         </div>
 
@@ -164,7 +159,6 @@ export function CognitiveApprenticeshipHUD({
           {stages.map((st) => {
             const isCurrent = currentStage === st
             const isUnlocked = metrics.stageReadiness[st]
-            const info = STAGE_LABELS[st]
 
             return (
               <button
@@ -185,11 +179,13 @@ export function CognitiveApprenticeshipHUD({
                       isCurrent ? 'text-ac-text dark:text-indigo-400' : 'text-strong'
                     }`}
                   >
-                    {t(info.name)}
+                    {t(STAGE_NAME_KEYS[st])}
                   </span>
                   {isUnlocked && <CheckCircle2 className="h-3 w-3 text-status-success-text" />}
                 </div>
-                <span className="text-10 text-tertiary mt-1 line-clamp-1">{t(info.desc)}</span>
+                <span className="text-10 text-tertiary mt-1 line-clamp-1">
+                  {t(STAGE_DESC_KEYS[st])}
+                </span>
               </button>
             )
           })}

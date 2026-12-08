@@ -35,12 +35,20 @@
  * comment describing a guard that does not run is worse than no comment, because it stops the next
  * reader from looking.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { basename, dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import './lib/ts-extensionless.mjs'
 const { LANE_FILES } = await import('../packages/core/src/i18n/catalogs/lanes/files.ts')
-import { templateKeyStem } from './lib/i18n-key-args.mjs'
+import { findStaticKeyCalls, templateKeyStem } from './lib/i18n-key-args.mjs'
 
 // LH_GATE_ROOT lets a test point this generator at a scratch tree.
 const root = process.env.LH_GATE_ROOT ?? dirname(dirname(fileURLToPath(import.meta.url)))
@@ -75,14 +83,21 @@ for (const file of files) {
   if (!MANIFEST.test(basename(file))) continue
   const m = /export\s+const\s+\w+\s*(?::[^=]+)?=\s*\[([^\]]*)\]/.exec(readFileSync(file, 'utf8'))
   if (!m) continue
-  surfaces.set(dirname(file), [...m[1].matchAll(/['"]([^'"]+)['"]/g)].map((x) => x[1]))
+  surfaces.set(
+    dirname(file),
+    [...m[1].matchAll(/['"]([^'"]+)['"]/g)].map((x) => x[1]),
+  )
 }
 // Exit 2 is this repo's could-not-run contract: nothing was compared, so this is not a verdict on
 // the tree. A throw here would exit 1 with a stack, which land-ready would have to read as a crash
 // by its shape rather than by the generator saying so.
 if (surfaces.size === 0) {
   console.error(
-    `no surface manifests found under ${ROOTS.filter(existsSync).map((r) => relative(root, r)).join(', ') || '(none of the roots exist)'}; nothing was compared`,
+    `no surface manifests found under ${
+      ROOTS.filter(existsSync)
+        .map((r) => relative(root, r))
+        .join(', ') || '(none of the roots exist)'
+    }; nothing was compared`,
   )
   process.exit(2)
 }
@@ -111,7 +126,11 @@ const CALLS = [
  */
 const TEMPLATE_CALLS = [/\bt\.t\(\s*`([^`]*)`/g, /\bt\(\s*`([^`]*)`/g]
 
-const slug = (dir) => relative(WEB, dir).split(sep).join('-').replace(/[^a-zA-Z0-9-]/g, '-') || 'root'
+const slug = (dir) =>
+  relative(WEB, dir)
+    .split(sep)
+    .join('-')
+    .replace(/[^a-zA-Z0-9-]/g, '-') || 'root'
 
 /**
  * The keys a source file names, added to `set` for the lanes a surface declares.
@@ -146,7 +165,8 @@ const slug = (dir) => relative(WEB, dir).split(sep).join('-').replace(/[^a-zA-Z0
  */
 function keyMapKeys(text) {
   const keys = []
-  const declared = /\bconst\s+([A-Za-z_$][\w$]*KEY[A-Za-z_$]*)\s*(?::[^=]*)?=\s*\{([\s\S]*?)\}\s*(?:as const)?/g
+  const declared =
+    /\bconst\s+([A-Za-z_$][\w$]*KEY[A-Za-z_$]*)\s*(?::[^=]*)?=\s*\{([\s\S]*?)\}\s*(?:as const)?/g
   let m
   while ((m = declared.exec(text)) !== null) {
     const entry = /\b[A-Za-z_$][\w$]*:\s*'([^'\\]+)'/g
@@ -226,11 +246,17 @@ function collectKeys(text, lanes, set) {
       else addPrefix(spec.value)
     }
   }
+  // A call whose key is written in the same file but not at the call: a ternary with literal
+  // branches, or a read into a file-local map of string literals. 76 call sites in the tree were
+  // invisible to the collection above, and their subsets dropped the keys they paint.
+  for (const call of findStaticKeyCalls(text)) {
+    for (const key of call.keys) addKey(key)
+  }
   for (const name of translatorNames(text)) {
     if (name === 't') continue
     const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     for (const re of [
-      new RegExp('\\b' + escaped + '\\(\\s*\'([^\'\\\\]+)\'', 'g'),
+      new RegExp('\\b' + escaped + "\\(\\s*'([^'\\\\]+)'", 'g'),
       new RegExp('\\b' + escaped + '\\(\\s*"([^"\\\\]+)"', 'g'),
     ]) {
       let m
@@ -263,7 +289,6 @@ const coreModule = (spec) => {
   }
   return null
 }
-
 
 const IMPORT_FROM = /from\s+['"](@learning-hub\/core\/[^'"]+)['"]/g
 
@@ -304,7 +329,8 @@ for (const [dir, owned] of filesByOwner) {
   const set = wanted.get(dir) ?? new Map()
   for (const file of owned) {
     const text = textOf(file)
-    if (!text.includes('t(') && !text.includes('key:') && !text.includes('@learning-hub/core/')) continue
+    if (!text.includes('t(') && !text.includes('key:') && !text.includes('@learning-hub/core/'))
+      continue
     collectKeys(text, lanes, set)
   }
   wanted.set(dir, set)
@@ -403,7 +429,9 @@ const keysNamedIn = (text) => {
 const misplaced = []
 for (const [dir, lanes] of surfaces) {
   const set = wanted.get(dir) ?? new Map()
-  const nested = files.filter((file) => file !== dir && file.startsWith(dir + sep) && owner(file) !== dir)
+  const nested = files.filter(
+    (file) => file !== dir && file.startsWith(dir + sep) && owner(file) !== dir,
+  )
   if (nested.length === 0) continue
   // Keyed by the nested surface that paints it, so a lane both manifests declare is not an offender:
   // the nested subset carries it and the empty parent one costs nothing.
@@ -437,7 +465,9 @@ if (misplaced.length > 0) {
       `  ${relative(root, row.dir)} names ${row.lane}, but ${relative(root, row.nestedOwner)} paints ${row.painted.join(', ')} and does not name it`,
     )
   }
-  console.error('  Move the lane to the nested surface manifest, and mirror it in that surface lane-catalog module.')
+  console.error(
+    '  Move the lane to the nested surface manifest, and mirror it in that surface lane-catalog module.',
+  )
   process.exit(1)
 }
 
@@ -471,7 +501,9 @@ for (const [path, text] of written) {
 if (check) {
   for (const path of orphans) stale.push(`${relative(root, path)} (no surface writes it: orphan)`)
   if (stale.length) {
-    console.error(`surface catalogs: ${stale.length} stale subset(s) - run scripts/gen-surface-catalogs.mjs`)
+    console.error(
+      `surface catalogs: ${stale.length} stale subset(s) - run scripts/gen-surface-catalogs.mjs`,
+    )
     for (const p of stale) console.error(`  ${p}`)
     process.exit(1)
   }
@@ -482,5 +514,7 @@ for (const path of orphans) {
   rmSync(path)
   console.log(`  removed ${relative(root, path)} (no surface writes it)`)
 }
-console.log(`surface catalogs: ${written.size} subset(s) current, ${rewritten.length} rewritten, ${orphans.length} removed`)
+console.log(
+  `surface catalogs: ${written.size} subset(s) current, ${rewritten.length} rewritten, ${orphans.length} removed`,
+)
 for (const p of rewritten) console.log(`  ${p}`)

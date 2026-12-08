@@ -113,10 +113,7 @@ export function intakeTotals(
  */
 export function clearIntakeLog(ownerId: string, opts: Opts = {}): number {
   const db = opts.db ?? getDb()
-  return db
-    .delete(platformIntakeLog)
-    .where(eq(platformIntakeLog.ownerId, ownerId))
-    .run().changes
+  return db.delete(platformIntakeLog).where(eq(platformIntakeLog.ownerId, ownerId)).run().changes
 }
 
 /** Create or replace the manifest of one batch. `finished` stamps `finished_at` the first time. */

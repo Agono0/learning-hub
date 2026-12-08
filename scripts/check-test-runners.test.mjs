@@ -52,11 +52,17 @@ test('a *:test script for a file check:tooling runs uses the same runner', () =>
     for (const file of filesOf(command)) {
       if (!toolingFiles.has(file)) continue
       if (runner !== toolingRunner) {
-        disagreeing.push(`${name} runs ${file} under ${runner ?? 'no runner'}, check:tooling under ${toolingRunner}`)
+        disagreeing.push(
+          `${name} runs ${file} under ${runner ?? 'no runner'}, check:tooling under ${toolingRunner}`,
+        )
       }
     }
   }
-  assert.deepEqual(disagreeing, [], 'one file, two runners: a specifier that only one resolves passes review')
+  assert.deepEqual(
+    disagreeing,
+    [],
+    'one file, two runners: a specifier that only one resolves passes review',
+  )
 })
 
 test('the rule is not vacuous: at least one *:test script names a file check:tooling runs', () => {
@@ -64,5 +70,8 @@ test('the rule is not vacuous: at least one *:test script names a file check:too
     .filter(([name]) => name !== 'check:tooling' && name.endsWith(':test'))
     .flatMap(([, command]) => filesOf(command))
     .filter((file) => toolingFiles.has(file))
-  assert.ok(covered.length > 0, 'no *:test script names a file check:tooling runs, so this test proves nothing')
+  assert.ok(
+    covered.length > 0,
+    'no *:test script names a file check:tooling runs, so this test proves nothing',
+  )
 })

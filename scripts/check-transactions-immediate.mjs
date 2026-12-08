@@ -23,7 +23,16 @@ import { fileURLToPath } from 'node:url'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const ROOTS = ['apps']
-const SKIP = new Set(['node_modules', '.next', '.next-route-bytes', '.next-rb-chunks', 'dist', 'out', 'coverage', 'archive'])
+const SKIP = new Set([
+  'node_modules',
+  '.next',
+  '.next-route-bytes',
+  '.next-rb-chunks',
+  'dist',
+  'out',
+  'coverage',
+  'archive',
+])
 const SOURCE = /\.(tsx?|mts)$/
 /** A test may open a transaction to build a fixture; it is not the shipped path. */
 const TEST = /\.(test|spec)\.(tsx?|mts)$/
@@ -83,19 +92,25 @@ for (const file of files) {
     const firstArg = text.slice(open + 1, open + 60).replace(/^\s+/, '')
     /** Only a callback transaction is a SQLite transaction; `idb` takes a store name and a mode. */
     if (!/^(\(|function)/.test(firstArg)) continue
-    if (/^\s*\.immediate\s*\(/.test(after)) accepted.push(`${rel}:${line} .transaction(...).immediate()`)
+    if (/^\s*\.immediate\s*\(/.test(after))
+      accepted.push(`${rel}:${line} .transaction(...).immediate()`)
     else findings.push({ file: rel, line })
   }
 }
 
 if (process.argv.includes('--list')) {
   for (const a of accepted) console.log(`ok   ${a}`)
-  for (const f of findings) console.log(`FAIL ${f.file}:${f.line} .transaction(...) not followed by .immediate()`)
+  for (const f of findings)
+    console.log(`FAIL ${f.file}:${f.line} .transaction(...) not followed by .immediate()`)
   console.log(`transactions: ${accepted.length} immediate site(s), ${findings.length} deferred`)
   process.exit(0)
 }
 for (const f of findings) {
-  console.log(`${f.file}:${f.line}: .transaction(...) opens DEFERRED - use withTransaction(cb) from @learning-hub/db/transaction, or .transaction(cb).immediate() on a raw handle (issue #5761)`)
+  console.log(
+    `${f.file}:${f.line}: .transaction(...) opens DEFERRED - use withTransaction(cb) from @learning-hub/db/transaction, or .transaction(cb).immediate() on a raw handle (issue #5761)`,
+  )
 }
-console.log(`transactions: ${files.length} file(s) read, ${accepted.length} immediate site(s), ${findings.length} deferred`)
+console.log(
+  `transactions: ${files.length} file(s) read, ${accepted.length} immediate site(s), ${findings.length} deferred`,
+)
 process.exit(findings.length ? 1 : 0)

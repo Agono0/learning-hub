@@ -36,7 +36,13 @@ export function toolingFiles(scripts) {
 
 /** Contiguous slices of one list: `shardOf(files, 2, 4)` is shard 2 of 4. */
 export function shardOf(files, index, count) {
-  if (!Number.isInteger(index) || !Number.isInteger(count) || count < 1 || index < 1 || index > count) {
+  if (
+    !Number.isInteger(index) ||
+    !Number.isInteger(count) ||
+    count < 1 ||
+    index < 1 ||
+    index > count
+  ) {
     throw new Error(`shard ${index}/${count} is not a shard of ${count}`)
   }
   const size = Math.ceil(files.length / count)
@@ -57,7 +63,8 @@ function main(argv) {
     }
     return 0
   }
-  const indexes = one === -1 ? [...Array(count).keys()].map((i) => i + 1) : [Number(shardArg.split('/')[0])]
+  const indexes =
+    one === -1 ? [...Array(count).keys()].map((i) => i + 1) : [Number(shardArg.split('/')[0])]
   let failed = 0
   const results = []
   for (const index of indexes) {
@@ -68,8 +75,13 @@ function main(argv) {
     if (code !== 0) failed += 1
   }
   console.log(`check:tooling: ${files.length} file(s) in ${count} shard(s) - ${results.join('; ')}`)
-  console.log(failed === 0 ? 'check:tooling: ok (every shard exited 0)' : `check:tooling: ${failed} of ${indexes.length} shard(s) red; the suite verdict is red`)
+  console.log(
+    failed === 0
+      ? 'check:tooling: ok (every shard exited 0)'
+      : `check:tooling: ${failed} of ${indexes.length} shard(s) red; the suite verdict is red`,
+  )
   return failed === 0 ? 0 : 1
 }
 
-if (process.argv[1] && import.meta.url === `file://${process.argv[1]}`) process.exitCode = main(process.argv.slice(2))
+if (process.argv[1] && import.meta.url === `file://${process.argv[1]}`)
+  process.exitCode = main(process.argv.slice(2))

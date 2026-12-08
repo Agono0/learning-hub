@@ -37,14 +37,24 @@ afterAll(() => {
   rmSync(dir, { recursive: true, force: true })
 })
 
-const lessonsOf = () => getCourseOverview({ workspaceId: null }, courseId, 'me', db)!.modules.flatMap((m) => m.lessons)
+const lessonsOf = () =>
+  getCourseOverview({ workspaceId: null }, courseId, 'me', db)!.modules.flatMap((m) => m.lessons)
 
 describe('lesson position', () => {
   it('says where the lesson sits in the course', () => {
     const lessons = lessonsOf()
-    expect(getLessonView({ workspaceId: null }, lessons[0]!.id, 'me', db)!.position).toEqual({ index: 1, total: 4 })
-    expect(getLessonView({ workspaceId: null }, lessons[1]!.id, 'me', db)!.position).toEqual({ index: 2, total: 4 })
-    expect(getLessonView({ workspaceId: null }, lessons[3]!.id, 'me', db)!.position).toEqual({ index: 4, total: 4 })
+    expect(getLessonView({ workspaceId: null }, lessons[0]!.id, 'me', db)!.position).toEqual({
+      index: 1,
+      total: 4,
+    })
+    expect(getLessonView({ workspaceId: null }, lessons[1]!.id, 'me', db)!.position).toEqual({
+      index: 2,
+      total: 4,
+    })
+    expect(getLessonView({ workspaceId: null }, lessons[3]!.id, 'me', db)!.position).toEqual({
+      index: 4,
+      total: 4,
+    })
   })
 })
 
@@ -77,6 +87,8 @@ describe('reflection answers', () => {
   it('are replaced by a later save rather than appended to', () => {
     const id = lessonsOf()[1]!.id
     saveLessonReflections({ workspaceId: null }, id, 'me', ['second thought'], db)
-    expect(getLessonView({ workspaceId: null }, id, 'me', db)!.progress!.reflections).toEqual(['second thought'])
+    expect(getLessonView({ workspaceId: null }, id, 'me', db)!.progress!.reflections).toEqual([
+      'second thought',
+    ])
   })
 })

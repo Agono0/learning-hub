@@ -6,7 +6,13 @@
  * says why the dialog opened, and the four buttons with the line each one would produce. Keeping it
  * here (and not inside the component) is what makes the dialog testable without a DOM.
  */
-import { overcommitChoice, overcommitDialog, type OvercommitAction, type OvercommitDialog as OvercommitDialogData, type OvercommitInput } from '@learning-hub/core/planner/overcommit'
+import {
+  overcommitChoice,
+  overcommitDialog,
+  type OvercommitAction,
+  type OvercommitDialog as OvercommitDialogData,
+  type OvercommitInput,
+} from '@learning-hub/core/planner/overcommit'
 import { type DayCapacity } from '@learning-hub/core/planner/place'
 
 /** The part of a planner day column this dialog needs. */

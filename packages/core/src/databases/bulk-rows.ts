@@ -30,6 +30,12 @@ export interface BulkRefusal {
   rowId: string
   code: string
   message: string
+  /**
+   * The catalog key for `message`, when the refusal is one a person reads rather than one only a
+   * developer sees (`DatabaseError.messageKey`, #3391). Carried so a reader's language can win at
+   * the other end; a refusal with no key leaves the field out.
+   */
+  messageKey?: string
 }
 export interface BulkRowPatch {
   rowId: string
@@ -97,7 +103,8 @@ export function bulkCellValue(
 }
 function refusal(rowId: string, e: unknown): BulkRefusal {
   if (!(e instanceof DatabaseError || e instanceof PageError)) throw e
-  return { rowId, code: e.code, message: e.message }
+  const messageKey = e instanceof DatabaseError ? e.messageKey : undefined
+  return { rowId, code: e.code, message: e.message, ...(messageKey ? { messageKey } : {}) }
 }
 /** Pure preflight: snapshot ids only, expected row failures reported, unexpected faults thrown. */
 export function planBulkRows(

@@ -54,9 +54,9 @@ function database(options: { workspaces?: string[]; scenes?: number } = {}) {
 }
 
 const sceneWorkspaces = (sqlite: Database.Database) =>
-  (sqlite.prepare(`SELECT DISTINCT workspace_id AS id FROM "scenes"`).all() as { id: string }[]).map(
-    (row) => row.id,
-  )
+  (
+    sqlite.prepare(`SELECT DISTINCT workspace_id AS id FROM "scenes"`).all() as { id: string }[]
+  ).map((row) => row.id)
 
 describe('migration 760, the ambient scene family', () => {
   it('stamps every scene with the install one workspace and keeps the table NOT NULL', () => {
@@ -86,7 +86,9 @@ describe('migration 760, the ambient scene family', () => {
     try {
       runMigrations(raw, [scenesWorkspaceDimensionMigration])
       expect(sceneWorkspaces(sqlite)).toEqual([INSTALL_WORKSPACE_ID])
-      expect((sqlite.prepare(`SELECT COUNT(*) AS n FROM workspaces`).get() as { n: number }).n).toBe(0)
+      expect(
+        (sqlite.prepare(`SELECT COUNT(*) AS n FROM workspaces`).get() as { n: number }).n,
+      ).toBe(0)
     } finally {
       sqlite.close()
     }

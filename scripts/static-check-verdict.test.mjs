@@ -113,8 +113,7 @@ test('a check fixed on this change is reported so the inherited set can shrink',
 // #4728, ruled 2026-12-07: "Fail the job when the inherited count grows." The count is the ratchet,
 // not the individual reds, because every red that lands is inherited by the next push.
 const LEDGER = { ceiling: 2, names: ['check:hooks', 'check:perf'] }
-const redPair = (names) =>
-  rows(names.map((n) => [n, 'FAIL']))
+const redPair = (names) => rows(names.map((n) => [n, 'FAIL']))
 
 test('an inherited set at the ceiling passes', () => {
   const both = rows([

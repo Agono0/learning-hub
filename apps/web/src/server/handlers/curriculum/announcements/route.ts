@@ -17,6 +17,7 @@ import {
 } from '@learning-hub/db/repos/announcements'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
+import { requireCourseStanding } from '@/server/course-scope'
 import { requirePrincipal } from '@/lib/auth'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
@@ -64,6 +65,7 @@ export const GET = withRoute(async (req: Request) => {
   if (raw === null || !Number.isInteger(courseId) || courseId <= 0) {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
+  requireCourseStanding(actor, courseId)
   const staff = actor.role === 'publisher'
   const announcements = listAnnouncements(courseId)
   return Response.json({
@@ -84,6 +86,7 @@ export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read', allowMember: true })
   const body = await readJson(req, bodySchema)
   const actor = await courseActor(req, 'content.read')
+  if ('courseId' in body) requireCourseStanding(actor, body.courseId)
   const fail = (error: { code: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: error },

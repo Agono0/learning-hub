@@ -22,9 +22,33 @@ export function DatabaseCheckbox({
   ref?: React.Ref<HTMLInputElement>
 }) {
   const on = Boolean(checked) || mixed
+  const ring = React.useRef<HTMLLabelElement | null>(null)
   return (
     <label
+      ref={ring}
       className={`inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 ${className} py-0.5 [@media(pointer:coarse)]:min-h-11`}
+      // A click that lands on the ring around the box is forwarded to the input by the browser, and
+      // whether that forwarded click carries the modifier keys is the browser's business. Shift-click
+      // is how a range is selected (DatabaseTable, DatabaseList, DatabaseGallery), so a forwarded
+      // click that loses `shiftKey` turns a range into one row, silently. Forwarding it here, with the
+      // keys copied, makes the ring behave the same in every engine instead of depending on that.
+      // A click on the box itself is left alone: it is the input's own click, keys and all.
+      onClick={(event) => {
+        if (event.target !== event.currentTarget) return
+        event.preventDefault()
+        const input = ring.current?.querySelector('input')
+        if (!input) return
+        input.dispatchEvent(
+          new MouseEvent('click', {
+            bubbles: true,
+            cancelable: true,
+            shiftKey: event.shiftKey,
+            ctrlKey: event.ctrlKey,
+            metaKey: event.metaKey,
+            altKey: event.altKey,
+          }),
+        )
+      }}
     >
       <input
         type="checkbox"

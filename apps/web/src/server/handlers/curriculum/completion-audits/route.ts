@@ -15,6 +15,7 @@ import {
 } from '@learning-hub/db/repos/completion-audits'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
+import { requireCourseStanding } from '@/server/course-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -44,6 +45,7 @@ export const GET = withRoute(async (req: Request) => {
   const courseId = courseIdOf(req)
   if (courseId === null)
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
+  requireCourseStanding(actor, courseId)
   const staff = actor.role === 'publisher'
   const auditId = Number(new URL(req.url).searchParams.get('auditId'))
   const audit =
@@ -60,6 +62,7 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const actor = await courseActor(req, 'content.read')
   const body = await readJson(req, bodySchema)
+  requireCourseStanding(actor, body.courseId)
   const who = { id: actor.actorId, role: actor.role }
   const fail = (error: { code: string }) =>
     Response.json(

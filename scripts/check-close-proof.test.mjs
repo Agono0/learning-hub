@@ -84,7 +84,9 @@ test('the six closes that motivated the gate are all refused, offline', (t) => {
   let out = ''
   let code = 0
   try {
-    out = execFileSync('node', ['scripts/check-close-proof.mjs', '--from', fixture], { encoding: 'utf8' })
+    out = execFileSync('node', ['scripts/check-close-proof.mjs', '--from', fixture], {
+      encoding: 'utf8',
+    })
   } catch (error) {
     out = String(error.stdout ?? '')
     code = error.status ?? 1
@@ -107,7 +109,9 @@ test('a close that names no commit is refused', () => {
   let out = ''
   let code = 0
   try {
-    out = execFileSync('node', ['scripts/check-close-proof.mjs', '--from', fixture], { encoding: 'utf8' })
+    out = execFileSync('node', ['scripts/check-close-proof.mjs', '--from', fixture], {
+      encoding: 'utf8',
+    })
   } catch (error) {
     out = String(error.stdout ?? '')
     code = error.status ?? 1

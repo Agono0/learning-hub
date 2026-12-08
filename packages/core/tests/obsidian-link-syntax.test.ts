@@ -4,7 +4,6 @@ import { OBJECT_CHAR, type Run } from '../src/blocks/text'
 import { markdownToRuns, runsToMarkdown, wikilinkTarget } from '../src/blocks/markdown-inline'
 import { parseStoredRuns } from '../src/blocks/runs-validate'
 
-
 // OLG-001 acceptance and rules 1, 2, 4, 5, 6 and 7 (the round trip test lives in obsidian-links.test.ts).
 const BLOCK = '01ARZ3NDEKTSV4RRFFQ69G5FAV'
 

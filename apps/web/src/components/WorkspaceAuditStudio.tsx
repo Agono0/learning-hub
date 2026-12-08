@@ -389,7 +389,10 @@ export function WorkspaceAuditStudio() {
         </div>
 
         {showFilters && (
-          <div id="audit-filters" className="mt-4 space-y-4 border-t border-neutral-200 dark:border-white/10 pt-4">
+          <div
+            id="audit-filters"
+            className="mt-4 space-y-4 border-t border-neutral-200 dark:border-white/10 pt-4"
+          >
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField
                 label={t('audit.filter.from')}

@@ -12,6 +12,7 @@ registerLaneCatalogs({
   "s6an-placement": {
     "placementCheck.answerOne": "Answer at least one question before you finish.",
     "placementCheck.back": "Back to the course",
+    "placementCheck.false": "False",
     "placementCheck.link": "Not sure where to start? Take the short placement check.",
     "placementCheck.link.done": "Your placement: {unit}. See it or take the check again.",
     "placementCheck.loadFailed": "The placement check could not be loaded.",
@@ -31,5 +32,6 @@ registerLaneCatalogs({
     "placementCheck.submitFailed": "Your answers could not be saved. Try again.",
     "placementCheck.submitting": "Placing you…",
     "placementCheck.tooSoon": "The check can be taken again after {date}.",
+    "placementCheck.true": "True",
   },
 })

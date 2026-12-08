@@ -301,7 +301,10 @@ function Sections({
           label={t('s4.el.platformServer.server.portSource')}
           value={data.server?.config?.portSource ?? ''}
         />
-        <Row label={t('s4.el.platformServer.server.baseUrl')} value={data.server?.config?.baseUrl ?? ''} />
+        <Row
+          label={t('s4.el.platformServer.server.baseUrl')}
+          value={data.server?.config?.baseUrl ?? ''}
+        />
         <Row
           label={t('s4.el.platformServer.server.loopback')}
           value={

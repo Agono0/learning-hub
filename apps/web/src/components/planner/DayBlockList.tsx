@@ -27,9 +27,18 @@ import {
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './planner-lane-catalogs'
 
+/** Whole minutes of a seconds value; a started second counts as one so a short session still shows. */
+const minutesOf = (seconds: number) => (seconds > 0 ? Math.max(1, Math.floor(seconds / 60)) : 0)
+
 export interface DayBlock extends PlannerBlock {
   /** What the block is for: a task label, a course name, or nothing. */
   label?: string | null
+  /** How the block went: null reads as planned, `in-progress` and `done` are set by the focus screen. */
+  status?: string | null
+  /** Seconds the block actually ran, when it finished. */
+  actualSeconds?: number | null
+  /** Seconds it ran before a pause, so an open block is the one with neither figure. */
+  partialSeconds?: number | null
 }
 
 export function DayBlockList({
@@ -43,6 +52,7 @@ export function DayBlockList({
   dayEndMinute = 24 * 60,
   onDelete,
   deletingId = null,
+  pendingIds,
 }: {
   blocks: DayBlock[]
   events: CalendarEvent[]
@@ -59,6 +69,11 @@ export function DayBlockList({
   onDelete?: (block: DayBlock) => void
   /** The block whose delete is in flight, so its own button is the one that reads as busy. */
   deletingId?: string | null
+  /**
+   * Blocks whose session time has not reached the server yet (F15 rule 7). The row says so instead
+   * of showing a number that has not been written.
+   */
+  pendingIds?: ReadonlySet<string>
 }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
@@ -121,6 +136,20 @@ export function DayBlockList({
                   <span className="text-xs text-tertiary">
                     {t('planner.day.blocksMinutes', { minutes: blockMinutes(block) })}
                   </span>
+                  {/* What the session actually ran, when it ran: the plan's number alone let a
+                      finished block read as if nothing had happened (F15). */}
+                  {block.status === 'done' && (block.actualSeconds ?? 0) > 0 ? (
+                    <span className="text-xs text-secondary">
+                      {t('focWriteBack.done', { n: minutesOf(block.actualSeconds ?? 0) })}
+                    </span>
+                  ) : (block.partialSeconds ?? 0) > 0 ? (
+                    <span className="text-xs text-secondary">
+                      {t('focWriteBack.partial', { n: minutesOf(block.partialSeconds ?? 0) })}
+                    </span>
+                  ) : null}
+                  {pendingIds?.has(block.id) ? (
+                    <span className="text-xs text-tertiary">{t('focWriteBack.pending')}</span>
+                  ) : null}
                   {mark?.kind === 'moved' ? (
                     <span
                       className="flex items-center gap-1 text-xs text-secondary"
@@ -157,9 +186,7 @@ export function DayBlockList({
                       type="button"
                       className="-my-1 shrink-0 rounded p-1 text-tertiary hover:text-status-danger-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
                       aria-label={t('planner.day.blocksDeleteLabel', {
-                        label: block.label?.trim()
-                          ? block.label
-                          : t('planner.day.blocksUntitled'),
+                        label: block.label?.trim() ? block.label : t('planner.day.blocksUntitled'),
                       })}
                       disabled={deletingId === block.id}
                       onClick={() => onDelete(block)}

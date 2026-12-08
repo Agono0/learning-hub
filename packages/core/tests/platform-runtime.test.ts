@@ -227,9 +227,9 @@ describe('platform runtime outbox', () => {
       beginDrain(queue, { t: en, nowMs: NOW, connection: 'online', appInForeground: false }).batch,
     ).toEqual([])
     const running: DrainState = { running: true, paused: false, total: 1, saved: 0, failed: 0 }
-    expect(beginDrain(queue, { t: en, nowMs: NOW, connection: 'online', drain: running }).batch).toEqual(
-      [],
-    )
+    expect(
+      beginDrain(queue, { t: en, nowMs: NOW, connection: 'online', drain: running }).batch,
+    ).toEqual([])
   })
 
   it('starts a drain with the batch to send and the started event', () => {
@@ -243,10 +243,15 @@ describe('platform runtime outbox', () => {
   it('keeps a refused write with its reason, removes the accepted one, and summarises both', () => {
     const queue = [write(), write({ id: 'w2', field: 'body' })]
     const state: DrainState = { running: true, paused: false, total: 2, saved: 0, failed: 0 }
-    const result = applyDrainResults(queue, state, [
-      { id: 'w1', ok: true },
-      { id: 'w2', ok: false, reason: 'server said no' },
-    ], en)
+    const result = applyDrainResults(
+      queue,
+      state,
+      [
+        { id: 'w1', ok: true },
+        { id: 'w2', ok: false, reason: 'server said no' },
+      ],
+      en,
+    )
     expect(result.queue.map((entry) => entry.id)).toEqual(['w2'])
     expect(result.queue[0]?.state).toBe('failed')
     expect(result.queue[0]?.reason).toBe('server said no')

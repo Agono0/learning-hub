@@ -67,8 +67,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   // Staff see the whole view, and so does a learner enrolled in this course. Anyone else - a member
   // of the workspace who is not on this course - gets the bank and its title, which is what "a
   // learner may see which bank their exam comes from" means, and not `ownerId` or `reach`.
-  const enrolled =
-    actor.role === 'publisher' || enrolmentOf(id, actor.actorId)?.state === 'active'
+  const enrolled = actor.role === 'publisher' || enrolmentOf(id, actor.actorId)?.state === 'active'
   return Response.json({
     ok: true,
     pin: enrolled ? pin : { bankId: pin.bankId, title: pin.title },

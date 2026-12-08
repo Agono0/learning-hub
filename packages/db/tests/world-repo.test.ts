@@ -371,8 +371,8 @@ describe('3D World & Economy Repositories', () => {
 
   it('the ledger reason list matches the core schema and refuses others (MKT-39203)', () => {
     expect([...COIN_REASONS]).toEqual([...coinTransactionReasonSchema.options])
-    expect(() => recordCoinTransaction({ userId: LOCAL_LEARNER, amount: 1, reason: 'made_up' })).toThrow(
-      'Unknown coin reason',
-    )
+    expect(() =>
+      recordCoinTransaction({ userId: LOCAL_LEARNER, amount: 1, reason: 'made_up' }),
+    ).toThrow('Unknown coin reason')
   })
 })

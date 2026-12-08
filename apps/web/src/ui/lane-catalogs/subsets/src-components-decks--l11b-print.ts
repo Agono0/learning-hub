@@ -24,5 +24,7 @@ registerLaneCatalogs({
     "l11b.print.range.number": "Sheet numbers are whole numbers.",
     "l11b.print.range.passes": "{sheets, plural, one {# sheet} other {# sheets}} in {passes, plural, one {# pass} other {# passes}} of up to {perPass} sheets each.",
     "l11b.print.range.to": "to sheet",
+    "l11b.print.side.backs": "backs · page {page} of {total}",
+    "l11b.print.side.fronts": "fronts · page {page} of {total}",
   },
 })

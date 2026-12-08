@@ -15,6 +15,7 @@ import {
 } from '@learning-hub/db/repos/quotes'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireRowInCallerScope } from '@/server/row-workspace'
 
 export const access = {
   public: false,
@@ -63,10 +64,11 @@ async function quoteId(params: Params['params']): Promise<number> {
  * would make the next seed add the original back.
  */
 export const PUT = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const id = await quoteId(params)
   const existing = getQuote(id)
   if (!existing) throw new ApiError(404, 'Quote not found')
+  requireRowInCallerScope(existing.workspaceId, principal)
   const body = await readJson(req, putQuoteSchema)
 
   const contentChange =
@@ -96,10 +98,11 @@ export const PUT = withRoute(async (req: Request, { params }: Params) => {
  * (QTS-303, QTS-403). A curated quote is refused: the seed would add it back, so hide it instead.
  */
 export const DELETE = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
   const id = await quoteId(params)
   const existing = getQuote(id)
   if (!existing) throw new ApiError(404, 'Quote not found')
+  requireRowInCallerScope(existing.workspaceId, principal)
   if (!existing.isUserAdded) {
     throw new ApiError(403, 'Curated quotes cannot be deleted. You can hide them instead.')
   }

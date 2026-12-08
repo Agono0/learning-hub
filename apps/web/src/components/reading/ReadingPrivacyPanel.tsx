@@ -187,7 +187,10 @@ export function ReadingPrivacyPanel({
           <legend className="text-xs text-secondary">{t('l6b.stats.legend')}</legend>
           <div className="mt-1 flex flex-wrap gap-3">
             {SHARED_NUMBERS.map((number) => (
-              <label key={number} className="flex items-center gap-1 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
+              <label
+                key={number}
+                className="flex items-center gap-1 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11"
+              >
                 <input
                   type="checkbox"
                   disabled={!stats.socialSurfaces}

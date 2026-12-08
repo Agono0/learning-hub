@@ -28,8 +28,8 @@ export const ar: Record<string, string> = {
     'أبقِ الأيام نفسها الأسبوع القادم. كان الأسبوع متوازناً ولا شيء يحتاج إلى نقل.',
 
   'focWeek.question.label': 'هل من شيء تريد تذكّره عن هذا الأسبوع؟ يمكنك ترك الخانة فارغة.',
-  'focWeek.question.hint': 'حتى {max} حرف.',
-  'focWeek.question.tooLong': 'النص أطول من {max} حرف. اختصره لتتمكن من الحفظ.',
+  'focWeek.question.hint': 'حتى {max, plural, zero {صفر أحرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}.',
+  'focWeek.question.tooLong': 'النص أطول من {max, plural, zero {صفر أحرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}. اختصره لتتمكن من الحفظ.',
   'focWeek.save': 'احفظ هذه المراجعة',
   'focWeek.skip': 'تخطَّ هذا الأسبوع',
   'focWeek.saved': 'تم الحفظ. تبقى المراجعة مع الأسبوع الذي تغطيه.',

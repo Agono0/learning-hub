@@ -13,6 +13,7 @@ import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 export interface ExtensionRow {
   id: string
@@ -299,7 +300,7 @@ export function CourseAccommodationsPanel({
                 </label>
                 <label className="space-y-1 text-xs text-faint">
                   {t.t('l9.ext.due')}
-                  <input
+                  <TemporalInput
                     type="datetime-local"
                     value={due}
                     onChange={(e) => setDue(e.target.value)}

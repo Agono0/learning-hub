@@ -131,6 +131,9 @@ describe('clock formatting (spec 13.11: a clock time is a quantity)', () => {
     expect(formatElapsed(65, 'ar', 'arab')).toBe('٠١:٠٥')
     expect(formatElapsed(3661, 'en', 'latn')).toBe('1:01:01')
     expect(formatElapsed(3661, 'ar', 'arab')).toBe('١:٠١:٠١')
+    // A countdown that reads m:ss by design keeps its shape and still takes the reader's digits.
+    expect(formatElapsed(65, 'en', 'latn', { padMinutes: false })).toBe('1:05')
+    expect(formatElapsed(65, 'ar', 'arab', { padMinutes: false })).toBe('١:٠٥')
     expect(formatElapsed(Number.NaN, 'en', 'latn')).toBe('\u2014')
   })
 })

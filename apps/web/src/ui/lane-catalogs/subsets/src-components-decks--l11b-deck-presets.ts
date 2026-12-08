@@ -31,6 +31,7 @@ registerLaneCatalogs({
     "l11b.preset.resetDone": "Deck settings reset to defaults.",
     "l11b.preset.resetFailed": "Could not reset the deck settings.",
     "l11b.preset.resetHint": "Preview changes before returning this deck to the default settings. Cards and notes are not changed.",
+    "l11b.preset.saveCurrent": "Save current options",
     "l11b.preset.saveFailed": "Could not save the preset.",
     "l11b.preset.selected": "Selected: {name}",
     "l11b.preset.title": "Deck option presets",

@@ -1,0 +1,278 @@
+{
+  "/api/planner/blocks": {
+    "ok": true,
+    "blocks": [
+      {
+        "id": 101,
+        "date": "2026-12-08",
+        "startMinute": 480,
+        "endMinute": 525,
+        "minutes": 45,
+        "courseId": 1,
+        "label": "Cell structure",
+        "status": "done",
+        "actualSeconds": 2700,
+        "partialSeconds": null
+      },
+      {
+        "id": 102,
+        "date": "2026-12-08",
+        "startMinute": 570,
+        "endMinute": 630,
+        "minutes": 60,
+        "courseId": 1,
+        "label": "Osmosis lab notes",
+        "status": null,
+        "actualSeconds": null,
+        "partialSeconds": null
+      },
+      {
+        "id": 103,
+        "date": "2026-12-08",
+        "startMinute": 780,
+        "endMinute": 840,
+        "minutes": 60,
+        "courseId": 2,
+        "label": "Mitosis diagrams",
+        "status": null,
+        "actualSeconds": null,
+        "partialSeconds": null
+      },
+      {
+        "id": 104,
+        "date": "2026-12-08",
+        "startMinute": 1020,
+        "endMinute": 1080,
+        "minutes": 60,
+        "courseId": 2,
+        "label": "Reading list",
+        "status": null,
+        "actualSeconds": null,
+        "partialSeconds": null
+      }
+    ]
+  },
+  "/api/planner/busy": {
+    "periods": [
+      {
+        "calendarId": "uni",
+        "startMinute": 660,
+        "endMinute": 720,
+        "title": "Chemistry lecture",
+        "allDay": false,
+        "date": "2026-12-08"
+      }
+    ]
+  },
+  "/api/study-plan": {
+    "savedPlan": {
+      "weeks": 8,
+      "weeklyMinutes": 330,
+      "restDay": 3,
+      "blocks": [
+        {
+          "day": 0,
+          "minutes": 45
+        },
+        {
+          "day": 1,
+          "minutes": 60
+        },
+        {
+          "day": 2,
+          "minutes": 90
+        },
+        {
+          "day": 3,
+          "minutes": 0
+        },
+        {
+          "day": 4,
+          "minutes": 60
+        },
+        {
+          "day": 5,
+          "minutes": 45
+        },
+        {
+          "day": 6,
+          "minutes": 30
+        }
+      ]
+    },
+    "courses": [
+      {
+        "courseId": 1,
+        "title": "Biology",
+        "examDate": "2026-12-20"
+      },
+      {
+        "courseId": 2,
+        "title": "Chemistry",
+        "examDate": "2026-12-24"
+      }
+    ],
+    "paces": [],
+    "todayTarget": {
+      "state": "plan",
+      "lessonMinutes": 90,
+      "reviewMinutes": 30,
+      "totalMinutes": 120,
+      "capacityMinutes": 120,
+      "reason": null
+    },
+    "savedWeeklyMinutes": 330,
+    "savedRestDay": 3,
+    "exams": [
+      {
+        "id": 1,
+        "title": "Biology Exam",
+        "date": "2026-12-20"
+      },
+      {
+        "id": 2,
+        "title": "Chemistry Exam",
+        "date": "2026-12-24"
+      }
+    ]
+  },
+  "/api/study-days": {
+    "zone": "Africa/Cairo",
+    "dayStartHour": 4,
+    "today": "2026-12-08",
+    "trackingSince": "2026-12-01",
+    "snapshots": [
+      {
+        "dayKey": "2026-12-07",
+        "plannedMinutes": 60,
+        "doneMinutes": 45,
+        "reviewsDone": 3
+      }
+    ],
+    "records": [
+      {
+        "dayKey": "2026-12-07",
+        "status": "closed",
+        "promptId": "went-well",
+        "at": "2026-12-08T03:10:00.000Z"
+      }
+    ]
+  },
+  "/api/reminders/log": {
+    "ok": true,
+    "engagement": {
+      "sent": 12,
+      "clicked": 5,
+      "engagementPct": 42
+    }
+  },
+  "/api/planner/week-suggestions": {
+    "weekStart": "2026-12-06",
+    "weekEnd": "2026-12-12",
+    "suggestions": []
+  },
+  "/api/sessions": {
+    "sessions": []
+  },
+  "/api/planner/reminders": {
+    "options": []
+  },
+  "/api/planner/workload": {
+    "day": {
+      "date": "2026-12-08",
+      "plannedMinutes": 225,
+      "actualMinutes": 45,
+      "availableMinutes": 480,
+      "overByMinutes": 0,
+      "overcommitted": false,
+      "unestimatedTasks": 0,
+      "blockCount": 4
+    }
+  },
+  "/api/planner/month": {
+    "month": "2026-12",
+    "weeks": [],
+    "plannedMinutes": 0,
+    "doneMinutes": 0,
+    "reviewsDone": 0
+  },
+  "/api/planner/history": {
+    "entries": [],
+    "nextBeforeSeq": null
+  },
+  "/api/planner/export.ics": {
+    "ok": true,
+    "from": "2026-12-08",
+    "to": "2027-02-02",
+    "zone": "Africa/Cairo",
+    "cap": 1000,
+    "events": 0,
+    "total": 0,
+    "skipped": {
+      "outsideWindow": 0,
+      "overCap": 0
+    }
+  },
+  "/api/tasks-planner": {
+    "start": "2026-12-06",
+    "days": [
+      {
+        "day": "2026-12-06",
+        "estimatedMs": 0,
+        "trackedMs": 0,
+        "tasks": []
+      },
+      {
+        "day": "2026-12-07",
+        "estimatedMs": 0,
+        "trackedMs": 0,
+        "tasks": []
+      },
+      {
+        "day": "2026-12-08",
+        "estimatedMs": 0,
+        "trackedMs": 0,
+        "tasks": []
+      },
+      {
+        "day": "2026-12-09",
+        "estimatedMs": 0,
+        "trackedMs": 0,
+        "tasks": []
+      },
+      {
+        "day": "2026-12-10",
+        "estimatedMs": 0,
+        "trackedMs": 0,
+        "tasks": []
+      },
+      {
+        "day": "2026-12-11",
+        "estimatedMs": 0,
+        "trackedMs": 0,
+        "tasks": []
+      },
+      {
+        "day": "2026-12-12",
+        "estimatedMs": 0,
+        "trackedMs": 0,
+        "tasks": []
+      }
+    ],
+    "overdue": []
+  },
+  "/api/tasks": {
+    "tasks": []
+  },
+  "/api/calendar-feed-tokens": {
+    "ok": true,
+    "feeds": []
+  },
+  "/api/planner/deadlines": {
+    "deadlines": []
+  },
+  "/api/planner/rebalance": {
+    "ok": true,
+    "options": []
+  }
+}

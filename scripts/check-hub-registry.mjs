@@ -141,7 +141,7 @@ function walk(dir, out = []) {
  * and is not missing a registration - it is a different category, and the category is decided by
  * finding the route file that imports it, not by a name or a list.
  */
-function nonApiRoutedHandlers(root, handlerRoot) {
+function nonApiRoutedHandlers(root, _handlerRoot) {
   const appRoot = join(root, 'apps/web/app')
   const apiRoot = join(appRoot, 'api')
   const routed = new Set()
@@ -211,7 +211,9 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
  */
 function requireBaseline(file, what) {
   if (!existsSync(file)) {
-    console.error(`check-hub-registry: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    console.error(
+      `check-hub-registry: no ${what} at ${file} - refusing to report "no findings" against nothing`,
+    )
     process.exit(1)
   }
   return JSON.parse(readFileSync(file, 'utf8'))

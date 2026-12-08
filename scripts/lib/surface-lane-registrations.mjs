@@ -2,10 +2,12 @@ import { isAbsolute, normalize as pathNormalize, resolve } from 'node:path'
 
 /** Resolve static local imports and lane registrations reachable from each surface's files. */
 const SOURCE_EXTENSIONS = ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs']
-const STATIC_IMPORT = /^\s*(?:import\s+(?:[^'";]*?\s+from\s*)?|export\s+(?:[^'";]*?\s+from\s*))(['"])([^'"\n]+)\1/gm
+const STATIC_IMPORT =
+  /^\s*(?:import\s+(?:[^'";]*?\s+from\s*)?|export\s+(?:[^'";]*?\s+from\s*))(['"])([^'"\n]+)\1/gm
 const DYNAMIC_IMPORT = /\bimport\s*\(([^)]*)\)/g
 const REGISTER = /\bregisterLaneCatalogs\s*\(\s*\{([\s\S]*?)\}\s*\)/g
-const NON_SOURCE = /\.(?:css|scss|sass|less|json|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|mp[34]|pdf)$/i
+const NON_SOURCE =
+  /\.(?:css|scss|sass|less|json|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|mp[34]|pdf)$/i
 
 function localSpecifier(specifier) {
   return specifier.startsWith('.') || specifier.startsWith('@/')
@@ -67,7 +69,8 @@ export function resolveSurfaceRegistrations({ surfaces, readFile, isFile, aliase
   const resolveImport = (from, specifier) => {
     let base
     if (specifier.startsWith('@/')) base = aliases[0] ? `${aliases[0]}/${specifier.slice(2)}` : null
-    else if (specifier.startsWith('.')) base = `${from.slice(0, from.lastIndexOf('/') + 1)}${specifier}`
+    else if (specifier.startsWith('.'))
+      base = `${from.slice(0, from.lastIndexOf('/') + 1)}${specifier}`
     else return null
     if (NON_SOURCE.test(specifier)) return { ignored: true }
     if (!base) return { unresolved: specifier }
@@ -98,7 +101,9 @@ export function resolveSurfaceRegistrations({ surfaces, readFile, isFile, aliase
           const resolved = resolveImport(file, specifier)
           if (resolved?.path) pending.push(resolved.path)
           else if (specifier.startsWith('@/server/handlers/')) {
-            rootFallbacks.add(`${file}: excluded server-only alias root, not a lane surface (${specifier})`)
+            rootFallbacks.add(
+              `${file}: excluded server-only alias root, not a lane surface (${specifier})`,
+            )
           } else if (!resolved?.ignored) {
             unresolved = true
             rootFallbacks.add(`${file}: unresolved local import ${specifier}`)
@@ -109,13 +114,16 @@ export function resolveSurfaceRegistrations({ surfaces, readFile, isFile, aliase
           const literal = /^(['"])([^'"]+)\1$/.exec(argument)
           if (literal && !localSpecifier(literal[2])) continue
           if (!literal) {
-            if (/\.\.?\/|@\//.test(argument)) rootFallbacks.add(`${file}: non-literal dynamic import`)
+            if (/\.\.?\/|@\//.test(argument))
+              rootFallbacks.add(`${file}: non-literal dynamic import`)
             continue
           }
           const resolved = resolveImport(file, literal[2])
           if (resolved?.path) pending.push(resolved.path)
           else if (literal[2].startsWith('@/server/handlers/')) {
-            rootFallbacks.add(`${file}: excluded server-only alias root, not a lane surface (${literal[2]})`)
+            rootFallbacks.add(
+              `${file}: excluded server-only alias root, not a lane surface (${literal[2]})`,
+            )
           } else if (!resolved?.ignored) {
             unresolved = true
             rootFallbacks.add(`${file}: unresolved dynamic local import ${literal[2]}`)

@@ -192,9 +192,7 @@ export function appendAuditEvent(db: LearningHubDB, input: AppendAuditInput): nu
     const last = tx
       .select()
       .from(workspaceAuditLog)
-      .where(
-        and(eq(workspaceAuditLog.scope, scope), eq(workspaceAuditLog.scopeKey, scopeKey)),
-      )
+      .where(and(eq(workspaceAuditLog.scope, scope), eq(workspaceAuditLog.scopeKey, scopeKey)))
       .orderBy(desc(workspaceAuditLog.id))
       .limit(1)
       .get()

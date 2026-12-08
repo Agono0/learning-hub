@@ -38,6 +38,17 @@ interface OutboxView {
   progress: string
 }
 
+/**
+ * The word a row paints for its state, resolved at render. A key chosen by a variable is invisible to
+ * `gen-surface-catalogs`, which collects the literals of a map whose binding name says KEY
+ * (`keyMapKeys` in scripts/gen-surface-catalogs.mjs) - so this map, not a ternary, is what puts both
+ * keys in the surface subset.
+ */
+const STATE_KEY: Record<OutboxRow['state'], string> = {
+  pending: 's39.offq.state.pending',
+  failed: 's39.offq.state.failed',
+}
+
 function useOnline(): boolean {
   const [online, setOnline] = useState(true)
   useEffect(() => {
@@ -108,11 +119,17 @@ export function PlatformOutboxSection() {
     <article className="panel-inset p-4">
       <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold">Outbox on this device</h3>
+          <h3 className="text-sm font-semibold">{t('s39.offq.block.title')}</h3>
           <p className="mt-1 text-xs text-tertiary">
             {view
-              ? `${view.counts.pending} waiting, ${view.counts.failed} refused${view.staleIds.length > 0 ? `, ${view.staleIds.length} older than a month` : ''}`
-              : 'Reading the queue…'}
+              ? [
+                  t('s39.offq.block.waiting', { count: view.counts.pending }),
+                  t('s39.offq.block.refused', { count: view.counts.failed }),
+                  ...(view.staleIds.length > 0
+                    ? [t('s39.offq.block.stale', { count: view.staleIds.length })]
+                    : []),
+                ].join(t('s39.offq.part.join'))
+              : t('s39.offq.block.reading')}
           </p>
         </div>
         <Button
@@ -134,10 +151,7 @@ export function PlatformOutboxSection() {
       ) : null}
 
       {view && view.rows.length === 0 ? (
-        <p className="text-sm text-tertiary">
-          Nothing is waiting. A write made while the connection is down appears here, with the
-          reason it failed if the server refuses it.
-        </p>
+        <p className="text-sm text-tertiary">{t('s39.offq.block.empty')}</p>
       ) : null}
 
       {view && view.rows.length > 0 ? (
@@ -151,12 +165,18 @@ export function PlatformOutboxSection() {
                 <p className="text-sm">{row.kind}</p>
                 <p className="text-xs text-tertiary">
                   {row.age}
-                  {row.reason ? ` · refused: ${row.reason}` : ''}
+                  {row.reason
+                    ? ` · ${t('s39.offq.block.refusedReason', { reason: row.reason })}`
+                    : ''}
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                {row.stale ? <Badge tone="neutral">older than a month</Badge> : null}
-                <Badge tone={row.state === 'failed' ? 'danger' : 'neutral'}>{row.state}</Badge>
+                {row.stale ? (
+                  <Badge tone="neutral">{t('s39.offq.block.staleBadge')}</Badge>
+                ) : null}
+                <Badge tone={row.state === 'failed' ? 'danger' : 'neutral'}>
+                  {t(STATE_KEY[row.state])}
+                </Badge>
               </div>
             </li>
           ))}

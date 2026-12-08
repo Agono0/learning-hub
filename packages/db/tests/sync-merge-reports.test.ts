@@ -76,7 +76,11 @@ describe('sync merge report log (migration 082)', () => {
     const { raw, sqlite } = createDb()
     // The message is a diagnostic, so it is kept; the code is what a sentence is built from.
     const payload = recordMergeReport(
-      { source: 'cloud-sync', error: 'backup contains unknown table(s): nope', errorCode: 'payload' },
+      {
+        source: 'cloud-sync',
+        error: 'backup contains unknown table(s): nope',
+        errorCode: 'payload',
+      },
       raw,
     )
     expect(payload.errorCode).toBe('payload')

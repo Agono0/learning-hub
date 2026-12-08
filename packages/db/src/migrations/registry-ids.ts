@@ -48,7 +48,10 @@ export function checkRegistryIds(files: readonly RegistryFile[]): RegistryFindin
       findings.push({ code: `unregistered_numbered:${file.fileName}`, fileName: file.fileName })
     }
     if (file.id !== number) {
-      findings.push({ code: `id_mismatch:${file.fileName}:${file.id}!=${number}`, fileName: file.fileName })
+      findings.push({
+        code: `id_mismatch:${file.fileName}:${file.id}!=${number}`,
+        fileName: file.fileName,
+      })
     }
     if (seen.has(file.id)) {
       findings.push({ code: `duplicate_id:${file.id}`, fileName: file.fileName })

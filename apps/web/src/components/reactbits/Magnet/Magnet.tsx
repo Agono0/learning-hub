@@ -48,7 +48,10 @@ export function Magnet({ children, padding = 40, strength = 0.28, className }: M
       onPointerMove={onMove}
       onPointerLeave={() => setOffset({ x: 0, y: 0 })}
     >
-      <motion.div animate={{ x: still ? 0 : offset.x, y: still ? 0 : offset.y }} transition={spring.calm}>
+      <motion.div
+        animate={{ x: still ? 0 : offset.x, y: still ? 0 : offset.y }}
+        transition={spring.calm}
+      >
         {children}
       </motion.div>
     </div>

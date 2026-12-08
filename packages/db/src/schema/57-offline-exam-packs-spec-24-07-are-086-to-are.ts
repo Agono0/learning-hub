@@ -625,7 +625,7 @@ export type PlatformIntakeLogRow = typeof platformIntakeLog.$inferSelect
  * `@learning-hub/core/platform-intake`. Device-local: on the sync skip list.
  */
 export const importManifests = table('import_manifests', {
-    workspaceId: text('workspace_id'),
+  workspaceId: text('workspace_id'),
   batchId: text('batch_id').primaryKey(),
   /** The principal the batch belongs to (migration 750). Null only on rows older than the column. */
   ownerId: text('owner_id'),
@@ -902,7 +902,7 @@ export type SiteSearchDocRow = typeof siteSearchDocs.$inferSelect
 
 /** The owner-written text a missing path shows (NAV-004), one row per site. */
 export const siteNotFoundPages = table('site_not_found_pages', {
-    workspaceId: text('workspace_id'),
+  workspaceId: text('workspace_id'),
   siteId: text('site_id')
     .primaryKey()
     .references(() => sites.id),
@@ -1385,7 +1385,7 @@ export type WeaknessSnapshotRow = typeof weaknessSnapshots.$inferSelect
  * write in the same shape.
  */
 export const plannerDayStore = table('planner_day_store', {
-    workspaceId: text('workspace_id'),
+  workspaceId: text('workspace_id'),
   key: text('key').primaryKey(),
   value: text('value').notNull(),
   updatedAt: text('updated_at').notNull(),
@@ -2236,3 +2236,35 @@ export const onlineThemes = table(
 )
 export type OnlineThemeRow = typeof onlineThemes.$inferSelect
 // ==== end C7 ===================================================================================
+
+/**
+ * A written quote issued before anyone subscribes (QTE-001 to QTE-003, spec 15.65).
+ *
+ * Not an invoice: it charges nothing, starts nothing, and expires on the day it states. `lines` is
+ * the priced document as JSON, and `total_minor` is stored beside it so a list states a total
+ * without parsing the document. `accepted_on` is the day the quote was accepted, and acceptance is
+ * the whole of what it records: no invoice is written and no subscription starts here.
+ */
+export const billingQuotes = table(
+  'billing_quotes',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    number: text('number').notNull(),
+    plan: text('plan').notNull(),
+    seats: integer('seats').notNull(),
+    period: text('period').notNull(),
+    currency: text('currency').notNull(),
+    lines: text('lines').notNull(),
+    totalMinor: integer('total_minor').notNull(),
+    issuedOn: text('issued_on').notNull(),
+    expiresOn: text('expires_on').notNull(),
+    acceptedOn: text('accepted_on'),
+    issuedBy: text('issued_by').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('billing_quotes_number_idx').on(t.workspaceId, t.number),
+    index('billing_quotes_workspace_idx').on(t.workspaceId, t.issuedOn),
+  ],
+)

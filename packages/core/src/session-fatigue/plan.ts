@@ -56,7 +56,9 @@ export function adviseSession(knee: Knee, rows: PlacedReview[]): SessionAdvice {
         ? 'Not enough sessions yet to say anything about fatigue.'
         : 'The data cannot tell a drop from no drop yet. Keep reviewing and check again.',
     whyKey:
-      knee.verdict === 'insufficient' ? 'sched.fatigue.why.insufficient' : 'sched.fatigue.why.unclear',
+      knee.verdict === 'insufficient'
+        ? 'sched.fatigue.why.insufficient'
+        : 'sched.fatigue.why.unclear',
   }
 }
 

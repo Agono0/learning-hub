@@ -12,7 +12,14 @@ import { duplicateKeysInSource } from './lib/i18n-duplicate-keys.mjs'
 
 describe('duplicateKeysInSource', () => {
   it('reports a key bound twice in one object literal, which is TS1117', () => {
-    const text = ['export const lane = {', "  'a.one': 'x',", "  'a.two': 'y',", "  'a.one': 'z',", '}', ''].join('\n')
+    const text = [
+      'export const lane = {',
+      "  'a.one': 'x',",
+      "  'a.two': 'y',",
+      "  'a.one': 'z',",
+      '}',
+      '',
+    ].join('\n')
     assert.deepEqual(duplicateKeysInSource(text), [{ key: 'a.one', count: 2, line: 1 }])
   })
 
@@ -61,7 +68,15 @@ describe('duplicateKeysInSource', () => {
   })
 
   it('reports the line of the literal, not of the file', () => {
-    const text = ['// header', '// header', 'export const lane = {', "  'a.one': 1,", "  'a.one': 2,", '}', ''].join('\n')
+    const text = [
+      '// header',
+      '// header',
+      'export const lane = {',
+      "  'a.one': 1,",
+      "  'a.one': 2,",
+      '}',
+      '',
+    ].join('\n')
     assert.deepEqual(duplicateKeysInSource(text), [{ key: 'a.one', count: 2, line: 3 }])
   })
 })

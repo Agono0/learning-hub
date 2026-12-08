@@ -358,7 +358,7 @@ export const ar: Record<string, string> = {
   'l9.tutor.err.too_short':
     'يحتاج الوقت إلى {min, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} على الأقل.',
   'l9.tutor.err.overlap': 'هذا يتداخل مع وقت آخر حددته.',
-  'l9.tutor.err.too_many': 'يمكنك تحديد {max} وقتًا كحد أقصى.',
+  'l9.tutor.err.too_many': 'يمكنك تحديد {max, plural, zero {صفر أوقات} one {وقت واحد} two {وقتين} few {# أوقات} many {# وقتًا} other {# وقت}} كحد أقصى.',
   'l9.tutor.err.no_profile': 'احفظ أوقاتك أولًا.',
   'l9.tutor.err.generic': 'لم تنجح العملية. حاول مرة أخرى.',
   'l9.waitlist.title': 'قائمة الانتظار',

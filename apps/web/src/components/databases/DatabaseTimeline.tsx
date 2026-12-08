@@ -25,6 +25,7 @@ import './databases-lane-catalogs'
 import { databaseRefusalText } from '@/lib/database-refusal'
 import { titleDirection } from '@/lib/title-direction'
 import { writeFailureText } from '@/lib/write-failure'
+import { TemporalInput } from '@/components/ui/temporal-input'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 export function DatabaseTimeline({
@@ -253,7 +254,7 @@ export function DatabaseTimeline({
             <button className={control} onClick={() => navigate(1)}>
               {t('database.timeline.next')}
             </button>
-            <input
+            <TemporalInput
               type="date"
               className={control}
               aria-label={t('database.timeline.focus')}
@@ -474,7 +475,7 @@ export function DatabaseTimeline({
                 </label>
                 <label className="grid gap-1 text-sm">
                   {t('database.timeline.target')}
-                  <input
+                  <TemporalInput
                     type="date"
                     className={control}
                     aria-label={t('database.timeline.target')}

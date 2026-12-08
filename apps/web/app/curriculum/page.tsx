@@ -38,6 +38,7 @@ import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 import { MockClock } from '@/components/MockClock'
 import { WeaknessRadarPanel } from './weakness-radar-panel'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 interface Lesson {
   id: number
@@ -211,7 +212,10 @@ export default function CurriculumPage() {
   }, [startedAt])
 
   const course = useMemo(
-    () => (Array.isArray(tree?.tracks) ? tree.tracks : []).flatMap((t) => t.courses).find((c) => c.id === courseId) ?? null,
+    () =>
+      (Array.isArray(tree?.tracks) ? tree.tracks : [])
+        .flatMap((t) => t.courses)
+        .find((c) => c.id === courseId) ?? null,
     [tree, courseId],
   )
   const skills = skillData?.skills ?? []
@@ -724,11 +728,7 @@ export default function CurriculumPage() {
           {/* Weakness radar */}
           {skillData?.radar &&
             (skillData.radar.skills.length > 0 || skillData.radar.leeches.length > 0) && (
-              <WeaknessRadarPanel
-                radar={skillData.radar}
-                t={t}
-                formatPercent={fmt.percent}
-              />
+              <WeaknessRadarPanel radar={skillData.radar} t={t} formatPercent={fmt.percent} />
             )}
 
           {/* Skill tree */}
@@ -853,7 +853,7 @@ export default function CurriculumPage() {
                 />
                 <label className="flex flex-col gap-1">
                   <span className="text-xs text-tertiary">{t.t('cls.mock.examDate')}</span>
-                  <input
+                  <TemporalInput
                     className="input w-40"
                     type="date"
                     aria-label={t.t('cls.mock.examDate')}

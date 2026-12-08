@@ -16,7 +16,7 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, waitFor } from '@testing-library/react'
-import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { formatMessage, registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { registerCatalog } from '@learning-hub/core/i18n/catalogs/registry'
 import { ar as arCore } from '@learning-hub/core/i18n/catalogs/ar'
 import { en as enLane } from '../../../../packages/core/src/i18n/catalogs/lanes/l5-security-vault'
@@ -55,6 +55,10 @@ registerCatalog('ar', { ...arCore, ...arLane })
 const visible = (text: string | null | undefined): string =>
   (text ?? '').replace(/[\u2066-\u2069\u200e\u200f]/g, '')
 
+/** The timing sentence the Arabic catalog gives for these three durations, in seconds. */
+const timingSentence = (batch: number, idle: number, jitter: number): string =>
+  visible(formatMessage(arLane['metadata.timing.line'], { batch, idle, jitter }, 'ar'))
+
 beforeEach(() => {
   policy.body.timing.batchIntervalMs = 5000
   policy.body.timing.idleFlushMs = 2000
@@ -78,11 +82,10 @@ describe('the metadata note timing sentence', () => {
     const { container } = render(<VaultMetadataNote locale="ar" />)
     await waitFor(() => expect(container.textContent).toContain('تُجمع الكتابات'))
     const sentence = visible(container.textContent)
-    expect(sentence).toContain(
-      'تُجمع الكتابات كل 5 ثوانٍ على الأكثر، وتُرسل عند توقف الشخص ثانيتين، مع حتى ثانيتين من التأخير العشوائي.',
-    )
-    // The defect this guards: a number followed by the dual noun.
-    expect(sentence).not.toMatch(/\d+\s*ثانيتين/)
+    expect(sentence).toContain(timingSentence(5, 2, 2))
+    // The defect this guards: a number followed by the dual noun. Both digit sets, because the
+    // sentence prints the reader's digits: Arabic-Indic for an Arabic reader.
+    expect(sentence).not.toMatch(/[\d\u0660-\u0669]+\s*ثانيتين/)
   })
 
   it('follows the number into the other Arabic plural categories when a constant changes', async () => {
@@ -92,8 +95,7 @@ describe('the metadata note timing sentence', () => {
     await waitFor(() => expect(container.textContent).toContain('تُجمع الكتابات'))
     const sentence = visible(container.textContent)
     // few: 3 ثوانٍ. many: 11 ثانية.
-    expect(sentence).toContain('عند توقف الشخص 3 ثوانٍ')
-    expect(sentence).toContain('حتى 11 ثانية من التأخير العشوائي')
+    expect(sentence).toContain(timingSentence(5, 3, 11))
     expect(sentence).not.toContain('ثانيتين')
   })
 })

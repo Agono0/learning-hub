@@ -178,7 +178,7 @@ export const ideas = table(
   'ideas',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
-  workspaceId: text('workspace_id'),
+    workspaceId: text('workspace_id'),
     title: text('title').notNull(),
     content: text('content').notNull().default(''),
     stage: text('stage').$type<IdeaStage>().notNull().default('seed'),

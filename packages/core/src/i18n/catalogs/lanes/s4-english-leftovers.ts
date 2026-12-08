@@ -564,6 +564,10 @@ export const en: Record<string, string> = {
   // shared UI surface does not load, and a boundary inside the kit cannot depend on a lane the kit
   // does not paint. Same wording, so the two cannot read differently.
   's4.el.failure.retry': 'Try again',
+  // A refusal is not a failure (#7592): a 403 that is about the seat cannot be retried, and telling
+  // a member "something failed" on their own settings page is the defect this sentence replaces.
+  's4.failure.seat.ownerOnly': 'Only the workspace owner can load {what}.',
+  's4.failure.seat.capability': 'Your seat cannot load {what}.',
   's4.el.failure.problemCode': 'Problem code: {code}',
   's4.el.failure.reportIfRepeats': 'Report this if it repeats.',
 

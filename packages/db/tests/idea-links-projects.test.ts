@@ -107,7 +107,7 @@ describe('listPromotedProjects (IDE-121)', () => {
     const b = createIdea({ title: 'and me' })
     updateIdea(a.id, { promote: true }, { now: new Date('2026-01-01T00:00:00Z') })
     updateIdea(b.id, { promote: true }, { now: new Date('2026-01-02T00:00:00Z') })
-    const list = listPromotedProjects()
+    const list = listPromotedProjects({ workspaceId: null })
     const ours = list.filter((p) => p.idea?.id === a.id || p.idea?.id === b.id)
     expect(ours).toHaveLength(2)
     expect(ours[0]!.project.id).toBeGreaterThan(ours[1]!.project.id)
@@ -122,19 +122,19 @@ describe('listPromotedProjects (IDE-121)', () => {
     const a = createIdea({ title: 'ephemeral' })
     const { project } = updateIdea(a.id, { promote: true })
     deleteIdea(a.id)
-    const row = listPromotedProjects().find((p) => p.project.id === project!.id)
+    const row = listPromotedProjects({ workspaceId: null }).find((p) => p.project.id === project!.id)
     expect(row).toBeDefined()
     expect(row!.idea).toBeNull()
   })
 
   it('does not list a project that has no source idea', () => {
-    const before = listPromotedProjects().length
+    const before = listPromotedProjects({ workspaceId: null }).length
     testDb.$client
       .prepare(
         "INSERT INTO projects (title, status, milestones, created_at) VALUES ('loose', 'active', '[]', 'x')",
       )
       .run()
-    expect(listPromotedProjects()).toHaveLength(before)
+    expect(listPromotedProjects({ workspaceId: null })).toHaveLength(before)
   })
 })
 

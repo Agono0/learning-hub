@@ -74,7 +74,9 @@ function vendoredMatchers() {
   // The prefix covers the copies that predate the manifest; the manifest is the list that grows.
   const out = [/^apps\/web\/src\/components\/reactbits\//]
   try {
-    const manifest = JSON.parse(readFileSync(join(root, 'docs', 'motion', 'vendored', 'index.json'), 'utf8'))
+    const manifest = JSON.parse(
+      readFileSync(join(root, 'docs', 'motion', 'vendored', 'index.json'), 'utf8'),
+    )
     for (const c of manifest.components ?? []) {
       if (c.path) out.push(new RegExp(`^${c.path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`))
     }
@@ -289,7 +291,8 @@ export function scan(dirs = [join(root, 'apps', 'web'), join(root, 'packages')])
 const HINT = {
   'duration-number': 'Use a --duration-* token (or breathe/glow-pulse/shimmer for loops).',
   infinite: 'Name the loop in ALLOWED_LOOPS with a reason, or drop it.',
-  'duration-literal': 'Use a --duration-* token: var(--duration-base) in CSS, duration.base / 1000 in JS.',
+  'duration-literal':
+    'Use a --duration-* token: var(--duration-base) in CSS, duration.base / 1000 in JS.',
   'easing-literal': 'Use a token curve: var(--ease-settle) in CSS, ease.settle or cssEase() in JS.',
 }
 

@@ -77,7 +77,7 @@ export function TrackingReminderDialog({
   )
 
   const tap = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your tracking reminder'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.trackingReminder'),
     mutationFn: (id: number) =>
       apiSend(`/api/tasks-counters/${id}/increment`, 'POST', { day, by: 1 }),
     onSuccess: (_res, id) => {

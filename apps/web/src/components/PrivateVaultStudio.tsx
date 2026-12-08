@@ -40,7 +40,7 @@ import {
   type VaultItem,
   type VaultStatus,
 } from '@/lib/private-vault-controller'
-import { revealFailureMessageKey, vaultEpochReporter } from '@/lib/vault-epoch-reporter'
+import { vaultEpochReporter } from '@/lib/vault-epoch-reporter'
 import {
   pinVaultHistoryVersion,
   readVaultHistory,
@@ -53,6 +53,7 @@ import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { writeClipboardText } from '@/lib/clipboard'
 import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
+import '@/ui/lane-catalogs/subsets/src-components--vlt-epoch'
 import { VaultArchivePanel } from './VaultArchivePanel'
 import { VaultHistoryPanel } from './VaultHistoryPanel'
 import { type VersionRecord } from '@learning-hub/core/private-vault/versions'
@@ -112,6 +113,27 @@ function makeController(): PrivateVaultController {
   })
 }
 
+/**
+ * The vault's lock and reveal-failure words as keys the surface generator can see:
+ * it resolves a literal map bound to a name containing `KEY`, and it cannot see a
+ * key that arrives in a state variable - which is why these painted as keys on an
+ * Arabic screen, in the copy a person reads when the vault will not open.
+ *
+ * The state holds the controller's own code, not a catalog key, so the map is the
+ * one place that knows the key.
+ */
+const LOCK_NOTE_KEYS: Record<string, string> = {
+  idle: 'secrets.lock.idle',
+  background: 'secrets.lock.background',
+  manual: 'secrets.lock.manual',
+}
+
+const REVEAL_ERROR_KEYS: Record<string, string> = {
+  locked: 'secrets.error.locked',
+  not_found: 'secrets.error.locked',
+  wrap_older_than_content: 'vaultepoch.reveal.behind',
+}
+
 export function PrivateVaultStudio() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
@@ -164,13 +186,7 @@ export function PrivateVaultStudio() {
     const timer = window.setInterval(() => {
       const reason = c.tick()
       if (reason) {
-        setLockNote(
-          reason === 'idle'
-            ? 'secrets.lock.idle'
-            : reason === 'background'
-              ? 'secrets.lock.background'
-              : 'secrets.lock.manual',
-        )
+        setLockNote(reason === 'idle' ? 'idle' : reason === 'background' ? 'background' : 'manual')
       }
       setTickWait(c.waitMs())
     }, 1000)
@@ -227,7 +243,7 @@ export function PrivateVaultStudio() {
                 variant="secondary"
                 icon={<Lock className="h-4 w-4" aria-hidden />}
                 onClick={() => {
-                  setLockNote('secrets.lock.manual')
+                  setLockNote('manual')
                   ctl.lock('manual')
                 }}
               >
@@ -300,12 +316,9 @@ type T = (k: string, p?: Record<string, string | number>) => string
 
 function waitText(t: T, ms: number): string {
   const p = waitParts(ms)
-  return t(
-    p.unit === 'seconds' ? 'secrets.settings.seconds' : 'secrets.settings.minutes',
-    {
-      n: p.n,
-    },
-  )
+  return t(p.unit === 'seconds' ? 'secrets.settings.seconds' : 'secrets.settings.minutes', {
+    n: p.n,
+  })
 }
 
 function CreateForm({
@@ -445,7 +458,9 @@ function UnlockForm({
         <Lock className="h-5 w-5 text-tertiary" aria-hidden />
         {t('secrets.unlock.heading')}
       </h2>
-      {lockNote && <p className="text-sm text-secondary">{t(lockNote)}</p>}
+      {lockNote && (
+        <p className="text-sm text-secondary">{t(LOCK_NOTE_KEYS[lockNote] ?? lockNote)}</p>
+      )}
       {useRecovery ? (
         <TextField
           autoFocus
@@ -585,9 +600,7 @@ function Unlocked({
         <EmptyState
           icon={<ShieldAlert className="h-8 w-8" aria-hidden />}
           title={t('secrets.list.emptyTitle')}
-          action={
-            <Button onClick={() => setEditing('new')}>{t('secrets.toolbar.new')}</Button>
-          }
+          action={<Button onClick={() => setEditing('new')}>{t('secrets.toolbar.new')}</Button>}
         >
           {t('secrets.list.emptyBody')}
         </EmptyState>
@@ -779,7 +792,7 @@ function Editor({
       return
     }
     // A device behind the content is told so, with what to do about it; only a real lock says locked.
-    setRevealError(revealFailureMessageKey(r.error))
+    setRevealError(r.error)
   }
 
   const hide = useCallback(() => {
@@ -840,7 +853,7 @@ function Editor({
       })()
       return
     }
-    const map: Record<string, string> = {
+    const ERROR_KEYS: Record<string, string> = {
       title_empty: 'secrets.error.titleEmpty',
       too_long: 'secrets.error.tooLong',
       too_many: 'secrets.error.tooMany',
@@ -851,7 +864,7 @@ function Editor({
       expiry_in_past: 'vaultitems.expiry.past',
       expiry_bad_date: 'vaultitems.expiry.badDate',
     }
-    setError(own[r.error] ? vi.t(own[r.error]) : t(map[r.error] ?? 'secrets.error.locked'))
+    setError(own[r.error] ? vi.t(own[r.error]) : t(ERROR_KEYS[r.error] ?? 'secrets.error.locked'))
   }
 
   return (
@@ -930,7 +943,7 @@ function Editor({
           </Button>
           {revealError && (
             <p data-testid="pv-reveal-error" className="text-sm text-[var(--danger-text)]">
-              {t(revealError)}
+              {t(REVEAL_ERROR_KEYS[revealError] ?? 'secrets.error.locked')}
             </p>
           )}
         </div>

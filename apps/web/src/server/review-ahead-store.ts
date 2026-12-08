@@ -13,6 +13,9 @@
 import { and, asc, eq, gt, isNull, lt, lte, or, sql } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { cards } from '@learning-hub/db/schema/01-content'
+import type { ContentScope } from '@learning-hub/db/repos/content-scope'
+import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
+import { cardFrontText } from '@learning-hub/core/cards-text'
 import {
   isAheadWindowValid,
   planAheadSession,
@@ -43,9 +46,7 @@ export interface AheadView {
 const DAY_MS = 24 * 60 * 60 * 1000
 
 function frontOf(content: unknown): string {
-  if (!content || typeof content !== 'object') return ''
-  const front = (content as Record<string, unknown>).front
-  return typeof front === 'string' ? front : ''
+  return cardFrontText(content) ?? ''
 }
 
 /**
@@ -60,7 +61,7 @@ function windowEnd(now: Date, windowDays: number): string {
 /** Nothing is read for the window, so the view carries no cards and no window total. */
 const NO_WINDOW = { deckIds: {} as Record<number, number>, windowTotal: 0, shown: 0 }
 
-export function readAhead(now: Date, windowDays: number): AheadView {
+export function readAhead(now: Date, windowDays: number, scope?: ContentScope): AheadView {
   const nowIso = now.toISOString()
 
   // Due today by the queue's own rule: active, not buried, due at or before now. One row, one number.
@@ -73,6 +74,7 @@ export function readAhead(now: Date, windowDays: number): AheadView {
           eq(cards.suspended, false),
           lte(cards.due, nowIso),
           or(isNull(cards.buryUntil), lte(cards.buryUntil, nowIso)),
+          scope ? inCurriculumWorkspace(cards.workspaceId, scope.workspaceId) : undefined,
         ),
       )
       .get()?.n ?? 0
@@ -93,6 +95,7 @@ export function readAhead(now: Date, windowDays: number): AheadView {
     lt(cards.due, windowEnd(now, windowDays)),
     eq(cards.suspended, false),
     or(isNull(cards.buryUntil), lte(cards.buryUntil, nowIso)),
+    scope ? inCurriculumWorkspace(cards.workspaceId, scope.workspaceId) : undefined,
     eq(cards.learningStep, 0),
   )
 

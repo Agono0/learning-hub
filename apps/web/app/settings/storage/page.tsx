@@ -20,7 +20,11 @@ import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import { Trash2, Upload } from 'lucide-react'
-import { fallbackMixerForPackRemoval, packStorageSummary, type InstalledPackRecord } from '@learning-hub/core/audio/packs'
+import {
+  fallbackMixerForPackRemoval,
+  packStorageSummary,
+  type InstalledPackRecord,
+} from '@learning-hub/core/audio/packs'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { type PackImportReport } from '@learning-hub/core/audio/pack-import'
 import { type Scene } from '@learning-hub/core/ambient/scene'

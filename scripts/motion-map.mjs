@@ -47,7 +47,17 @@ const routeOf = (file) => {
  * instruments when a lane table became `.mjs` (#4531). Barrels still return null below, so this
  * changes nothing for an import that goes through an `index` file.
  */
-const EXTENSIONS = ['.tsx', '.ts', '.jsx', '.js', '.mjs', '/index.tsx', '/index.ts', '/index.js', '/index.mjs']
+const EXTENSIONS = [
+  '.tsx',
+  '.ts',
+  '.jsx',
+  '.js',
+  '.mjs',
+  '/index.tsx',
+  '/index.ts',
+  '/index.js',
+  '/index.mjs',
+]
 
 function resolveImport(spec, fromFile) {
   let base

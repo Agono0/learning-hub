@@ -26,6 +26,8 @@ registerLaneCatalogs({
     "maxfocus.history.title": "Locked session history",
     "notif.announce.saveFailed": "Could not save preferences. Check your connection and try again.",
     "notif.announce.saved": "Notification preferences saved.",
+    "notif.announce.testFailed": "Could not display the test for {name}. Check the permission below.",
+    "notif.announce.testSent": "Test notification sent for {name}.",
     "notif.cap.hint": "After this many OS notifications in one day, the rest are held until tomorrow.",
     "notif.cap.label": "Daily OS notification cap",
     "notif.cat.curriculum": "Curriculum",

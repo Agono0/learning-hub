@@ -265,7 +265,9 @@ function ScheduleBlock({
         />
       </div>
       <p className="text-xs text-tertiary">{t('l7.export.sched.zone', { zone })}</p>
-      <p className="text-xs text-tertiary">{t('l7.export.sched.storage', { days: 7, count: 20 })}</p>
+      <p className="text-xs text-tertiary">
+        {t('l7.export.sched.storage', { days: 7, count: 20 })}
+      </p>
       <div className="flex gap-2">
         <Button
           disabled={busy}

@@ -339,6 +339,44 @@ export const NAV_DESTINATION_CAPABILITIES: Readonly<Record<string, CapabilityId>
   '/workspace-roles': 'settings.roles',
   '/workspace-audit': 'audit.read',
   '/workspace-admin': 'audit.read',
+  // The admin-shaped settings screens (#6794), each on the one capability that says "change this
+  // workspace's settings". A `/settings` prefix row would be wrong: `/settings` also holds the
+  // personal screens a member uses, and `/settings/account` answers an editor seat 200 in the sweep
+  // this issue reports. These four are the ones the issue names as admin-shaped and the nav already
+  // marks owner-only.
+  '/settings/admin': 'settings.workspace',
+  '/settings/security': 'settings.workspace',
+  '/settings/operator': 'settings.workspace',
+  '/settings/vault-erasure': 'settings.workspace',
+  // The areas that are admin-shaped end to end, as prefixes: a row here covers the next screen in
+  // the area without another row, which is what keeps this a table rather than a page list. An exact
+  // row above wins over a prefix, because the longest match is the one that counts.
+  '/workspace-': 'members.read',
+  '/admin': 'audit.read',
+  '/operator': 'audit.read',
+  '/audit': 'audit.read',
+  '/billing': 'billing.view',
+}
+
+/**
+ * The capability a destination requires, exact href first and then the longest matching prefix.
+ *
+ * A row is either a whole href or a prefix of one. `/admin/members/7` has no row and still resolves,
+ * through the `/admin` prefix, to the capability that area's routes ask; `/settings/account` has no
+ * row and no prefix above it, so it resolves to nothing and every seat may be offered it. `null`
+ * means the destination asks for nothing.
+ */
+export function capabilityForDestination(path: string): CapabilityId | null {
+  const href = path.split(/[?#]/)[0] ?? path
+  const exact = NAV_DESTINATION_CAPABILITIES[href]
+  if (exact !== undefined) return exact
+  let matched: { prefix: string; capability: CapabilityId } | null = null
+  for (const [key, capability] of Object.entries(NAV_DESTINATION_CAPABILITIES)) {
+    if (!href.startsWith(key)) continue
+    if (matched === null || key.length > matched.prefix.length)
+      matched = { prefix: key, capability }
+  }
+  return matched === null ? null : matched.capability
 }
 
 /**
@@ -348,8 +386,8 @@ export const NAV_DESTINATION_CAPABILITIES: Readonly<Record<string, CapabilityId>
  * an unknown answer is not a yes, so a gated destination stays out until the powers arrive.
  */
 export function destinationVisible(held: readonly string[] | null, href: string): boolean {
-  const needed = NAV_DESTINATION_CAPABILITIES[href]
-  if (!needed) return true
+  const needed = capabilityForDestination(href)
+  if (needed === null) return true
   return held !== null && held.includes(needed)
 }
 
@@ -515,8 +553,17 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     // and nothing else. The grant keeps member sessions where they were; a key still needs
     // `ai:invoke` in its own scopes, because key scopes are intersected with the seat.
     'ai:invoke',
+    // `row.read` is granted to the same three roles that hold `content.read`, for the reason
+    // `reading.read` is: it mirrors the family's read capability rather than deciding who should be
+    // able to read a table. The databases routes admit a member session and decide by the member's
+    // seat in the named workspace (`databaseScope` in handlers/databases/route.ts, #7567), so this
+    // grant is the reach itself: without it a member who may open a shared database is refused at
+    // the capability check the seat check was meant to reach. `row.write` is deliberately NOT here:
+    // writing a table stays with the roles that may change the workspace's content, and a member
+    // who may only read is refused at the same check.
+    'row.read',
   ),
-  commenter: caps('content.read', 'content.comment', 'reading.read', 'vault.read'),
+  commenter: caps('content.read', 'content.comment', 'reading.read', 'vault.read', 'row.read'),
   // `reading.read` is granted to the same three roles that hold `content.read`, and only to those:
   // it mirrors the family's read capability rather than deciding who should be able to read a
   // book. The reader family admits a member session and decides by the member's seat in the
@@ -536,7 +583,7 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
   //     capability can only be held safely by a role allowed to touch everyone's records. It sits
   //     with admin and the owner until those routes can say whose record they are; the follow-up is
   //     the missing column, not a wider grant.
-  viewer: caps('content.read', 'reading.read', 'vault.read'),
+  viewer: caps('content.read', 'reading.read', 'vault.read', 'row.read'),
 }
 
 /** Role names ordered widest to narrowest; the narrowing walk for rule 4. */

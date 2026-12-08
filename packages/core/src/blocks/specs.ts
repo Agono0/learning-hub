@@ -131,7 +131,12 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Callout',
     icon: 'info',
     keywords: ['callout', 'note', 'info', 'warning', 'tip', 'admonition'],
-    coerce: { kind: oneOf(CALLOUT_KINDS), icon: str({ max: 32 }), color: str({ max: 32 }), fold: oneOf(['+', '-'], { optional: true }) },
+    coerce: {
+      kind: oneOf(CALLOUT_KINDS),
+      icon: str({ max: 32 }),
+      color: str({ max: 32 }),
+      fold: oneOf(['+', '-'], { optional: true }),
+    },
     defaultProps: { kind: 'note', icon: '', color: '' },
     holdsText: true,
     allowsChildren: true,
@@ -195,7 +200,11 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Counter',
     icon: 'hash',
     keywords: ['counter', 'count', 'tally', 'number'],
-    coerce: { value: num({ int: true, min: COUNTER_MIN }), label: str({ max: 40 }), top: num({ int: true, min: COUNTER_MIN, nullable: true }) },
+    coerce: {
+      value: num({ int: true, min: COUNTER_MIN }),
+      label: str({ max: 40 }),
+      top: num({ int: true, min: COUNTER_MIN, nullable: true }),
+    },
     defaultProps: { value: COUNTER_MIN, label: '', top: null },
     holdsText: false,
     allowsChildren: false,
@@ -209,7 +218,16 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Link list',
     icon: 'link',
     keywords: ['links', 'link list', 'addresses', 'bookmarks', 'urls'],
-    coerce: { rows: list(shape({ name: str({ max: 200 }), address: str({ max: 2048 }), touched: bool({ optional: true }) }), { max: 200 }) },
+    coerce: {
+      rows: list(
+        shape({
+          name: str({ max: 200 }),
+          address: str({ max: 2048 }),
+          touched: bool({ optional: true }),
+        }),
+        { max: 200 },
+      ),
+    },
     defaultProps: { rows: [{ name: '', address: '' }] },
     holdsText: false,
     allowsChildren: false,
@@ -260,7 +278,11 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Image',
     icon: 'image',
     keywords: ['image', 'picture', 'photo', 'img'],
-    coerce: { src: str({ max: 4096 }), alt: str({ max: 1000 }), width: num({ positive: true, nullable: true }) },
+    coerce: {
+      src: str({ max: 4096 }),
+      alt: str({ max: 1000 }),
+      width: num({ positive: true, nullable: true }),
+    },
     defaultProps: { src: '', alt: '', width: null },
     holdsText: true, // the caption
     allowsChildren: false,
@@ -298,7 +320,12 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Bookmark',
     icon: 'bookmark',
     keywords: ['bookmark', 'link card', 'website', 'url', 'preview'],
-    coerce: { url: str({ max: 4096 }), title: str({ max: 300, optional: true }), description: str({ max: 300, optional: true }), fetchedAt: str({ max: 40, optional: true }) },
+    coerce: {
+      url: str({ max: 4096 }),
+      title: str({ max: 300, optional: true }),
+      description: str({ max: 300, optional: true }),
+      fetchedAt: str({ max: 40, optional: true }),
+    },
     defaultProps: { url: '' },
     holdsText: false,
     allowsChildren: false,
@@ -312,7 +339,11 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Video',
     icon: 'video',
     keywords: ['video', 'movie', 'clip', 'mp4'],
-    coerce: { src: str({ max: 4096 }), caption: str({ max: 500, optional: true }), startAt: num({ min: 0, optional: true }) },
+    coerce: {
+      src: str({ max: 4096 }),
+      caption: str({ max: 500, optional: true }),
+      startAt: num({ min: 0, optional: true }),
+    },
     defaultProps: { src: '' },
     holdsText: false,
     allowsChildren: false,
@@ -336,7 +367,12 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'PDF',
     icon: 'file-text',
     keywords: ['pdf', 'document', 'paper'],
-    coerce: { src: str({ max: 4096 }), name: str({ max: 300, optional: true }), page: num({ int: true, min: 1, optional: true }), caption: str({ max: 500, optional: true }) },
+    coerce: {
+      src: str({ max: 4096 }),
+      name: str({ max: 300, optional: true }),
+      page: num({ int: true, min: 1, optional: true }),
+      caption: str({ max: 500, optional: true }),
+    },
     defaultProps: { src: '' },
     holdsText: false,
     allowsChildren: false,
@@ -349,7 +385,11 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'File',
     icon: 'paperclip',
     keywords: ['file', 'attachment', 'download', 'upload'],
-    coerce: { src: str({ max: 4096 }), name: str({ max: 300, optional: true }), size: num({ min: 0, optional: true }) },
+    coerce: {
+      src: str({ max: 4096 }),
+      name: str({ max: 300, optional: true }),
+      size: num({ min: 0, optional: true }),
+    },
     defaultProps: { src: '' },
     holdsText: false,
     allowsChildren: false,
@@ -399,7 +439,11 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     keywords: ['table', 'grid', 'rows', 'columns', 'cells'],
     // One block for selection, undo and sync: the cells live in the props, never as child blocks
     // (BLK-398). Limits are enforced by `table.ts`; the schema repeats them as a hard stop.
-    coerce: { headerRow: bool(), headerCol: bool(), cells: list(list(str({ max: 2000 }), { min: 1, max: 20 }), { min: 1, max: 200 }) },
+    coerce: {
+      headerRow: bool(),
+      headerCol: bool(),
+      cells: list(list(str({ max: 2000 }), { min: 1, max: 20 }), { min: 1, max: 200 }),
+    },
     defaultProps: {
       headerRow: true,
       headerCol: false,
@@ -423,7 +467,17 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     icon: 'layers',
     keywords: ['flashcard', 'flashcards', 'card', 'cards', 'deck', 'review', 'study'],
     // Cards are leaf content with stable ids so review history survives edits (BLK-246).
-    coerce: { cards: list(shape({ id: str({ min: 1, max: 64 }), front: str({ max: 5000 }), back: str({ max: 5000 }), archived: bool({ optional: true }) }), { max: 500 }) },
+    coerce: {
+      cards: list(
+        shape({
+          id: str({ min: 1, max: 64 }),
+          front: str({ max: 5000 }),
+          back: str({ max: 5000 }),
+          archived: bool({ optional: true }),
+        }),
+        { max: 500 },
+      ),
+    },
     defaultProps: { cards: [] },
     holdsText: false,
     allowsChildren: false,

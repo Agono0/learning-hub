@@ -27,7 +27,7 @@ import { itemsSinceLastPublish } from '@learning-hub/core/authoring/log'
 import { getDb, type LearningHubDB } from '../client'
 import { appendAuthoringLog, listAuthoringLog } from './authoring-log'
 import { requireContentScope, type ContentScope } from './content-scope'
-import { inCurriculumWorkspace } from './curriculum-scope'
+import { courseReadable, inCurriculumWorkspace, type CourseReadScope } from './curriculum-scope'
 import { courses, enrollments } from '../schema'
 import { courseIsUnstaffed, unstaffedCourseIds } from './course-teachers'
 
@@ -93,9 +93,16 @@ export function courseEnrolmentView(
   userId: string,
   now: number = Date.now(),
   database?: LearningHubDB,
+  scope?: CourseReadScope,
 ): CourseEnrolmentView | null {
   const db = database ?? getDb()
-  const row = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
+  // The course the view is about is read under the catalogue rule, so an id from another named
+  // workspace answers the same null as an id that names nothing (#7089).
+  const row = db
+    .select()
+    .from(courses)
+    .where(and(eq(courses.id, courseId), scope ? courseReadable(scope) : undefined))
+    .all()[0]
   if (!row) return null
   const facts = factsOf(row, courseIsUnstaffed(courseId, db))
   const record = enrolmentOf(courseId, userId, db)
@@ -272,7 +279,10 @@ export function listLearnerCourses(
 }
 
 /** The catalogue a learner browses: published, not archived, so a draft course never appears. */
-export function listEnrolableCourses(scope: ContentScope, database?: LearningHubDB): {
+export function listEnrolableCourses(
+  scope: ContentScope,
+  database?: LearningHubDB,
+): {
   courseId: number
   title: string
   availability: EnrolmentAvailability

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { isQuietHours, planReminders, type ReminderSettings, type UserFacts } from '../src/reminders/index.js'
+import {
+  isQuietHours,
+  planReminders,
+  type ReminderSettings,
+  type UserFacts,
+} from '../src/reminders/index.js'
 import { reminderSettingsSchema } from '../src/reminders/reminders.schema'
-
-
-
 
 describe('reminders domain logic', () => {
   const defaultSettings: ReminderSettings = {

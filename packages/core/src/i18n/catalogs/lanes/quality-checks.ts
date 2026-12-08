@@ -1,0 +1,35 @@
+/**
+ * English for src/components/quality-checks-copy.ts. Keys are prefixed `qualityChecks.`; the module that paints them
+ * (`apps/web/src/components/quality-checks-copy.ts`) strips the prefix, so the names after the dot are that screen's own.
+ */
+export const en: Record<string, string> = {
+  'qualityChecks.title': 'Quality checks',
+  'qualityChecks.intro': 'Run the basic element checks on this page, a contrast check on a colour pair, and the coverage check on the real Arabic catalog. Everything runs in your browser; nothing is sent.',
+  'qualityChecks.pageHeading': 'Basic element checks on this page',
+  'qualityChecks.pageRun': 'Check this page',
+  'qualityChecks.pageNone': 'No problems found in the five rules (image text, form labels, button names, heading order, positive tab order).',
+  'qualityChecks.pageFound': 'Problems found',
+  'qualityChecks.rule_img_alt': 'image without text alternative',
+  'qualityChecks.rule_form_label': 'field without a label',
+  'qualityChecks.rule_button_name': 'button without a name',
+  'qualityChecks.rule_heading_order': 'heading level skipped',
+  'qualityChecks.rule_tabindex_positive': 'tab order forced above zero',
+  'qualityChecks.contrastHeading': 'Contrast',
+  'qualityChecks.foreground': 'Text colour (hex)',
+  'qualityChecks.background': 'Background colour (hex)',
+  'qualityChecks.contrastIs': 'Contrast is',
+  'qualityChecks.contrastPass': 'meets the target of',
+  'qualityChecks.contrastFail': 'is below the target of',
+  'qualityChecks.contrastBad': 'Write each colour as six hex digits, for example #1a1a1a.',
+  'qualityChecks.coverageHeading': 'Arabic catalog coverage',
+  'qualityChecks.coverageRun': 'Measure coverage',
+  'qualityChecks.coverageBusy': 'Loading the catalogs',
+  'qualityChecks.coverageResult': 'translated',
+  'qualityChecks.coverageMissing': 'Missing keys (first {n})',
+  'qualityChecks.coverageMismatch': 'Keys whose placeholders differ',
+  'qualityChecks.coverageOrphans': 'Arabic keys with no English source',
+  'qualityChecks.coverageFail': 'The catalogs could not be loaded.',
+  'qualityChecks.fixturesHeading': 'Arabic test strings',
+  'qualityChecks.fixturesOk': 'All seven kinds of test string are present and contain Arabic.',
+  'qualityChecks.fixturesProblems': 'Problems with the test strings',
+}

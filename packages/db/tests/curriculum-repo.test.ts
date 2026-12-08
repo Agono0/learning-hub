@@ -183,7 +183,11 @@ describe('deleteCourse', () => {
   it('removes the course, its lessons and deck cards but keeps shared skills', async () => {
     const { deleteCourse } = await import('../src/repos')
     const { decks } = await import('../src/schema')
-    const { courseId, deckId } = importCurriculum({ workspaceId: null }, example('learning-how-to-learn.md'), db)
+    const { courseId, deckId } = importCurriculum(
+      { workspaceId: null },
+      example('learning-how-to-learn.md'),
+      db,
+    )
     const skillsBefore = db.select().from(skills).all().length
     expect(deleteCourse({ workspaceId: null }, courseId, db)).toBe(true)
     expect(db.select().from(courses).where(eq(courses.id, courseId)).get()).toBeUndefined()

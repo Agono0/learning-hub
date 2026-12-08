@@ -128,7 +128,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
  */
 function requireBaseline(file, what) {
   if (!existsSync(file)) {
-    console.error(`check-logical-direction: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    console.error(
+      `check-logical-direction: no ${what} at ${file} - refusing to report "no findings" against nothing`,
+    )
     process.exit(1)
   }
   return JSON.parse(readFileSync(file, 'utf8'))

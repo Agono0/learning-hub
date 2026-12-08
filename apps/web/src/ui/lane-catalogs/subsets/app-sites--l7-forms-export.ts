@@ -11,6 +11,8 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "l7-forms-export": {
     "l7.common.loading": "Loading",
+    "l7.sites.load.failed": "The workspace did not load.",
+    "l7.sites.no.workspace": "A site belongs to a workspace, and this account has none yet.",
     "l7.sites.page.subtitle": "Publish a page tree as a small public site, and decide who can read it.",
     "l7.sites.page.title": "Sites",
     "l7.sites.retry": "Try again",

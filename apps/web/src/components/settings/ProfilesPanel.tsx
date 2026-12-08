@@ -126,7 +126,8 @@ export function ProfilesPanel() {
   return (
     <GlassPanel
       as="section"
-      aria-labelledby="profiles-title" data-settings-profiles
+      aria-labelledby="profiles-title"
+      data-settings-profiles
       radius={18}
       className="p-4 space-y-3"
     >

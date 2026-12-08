@@ -42,12 +42,14 @@ describe("the year's billing summary (YBS-001)", () => {
     expect(summary.ok).toBe(true)
     if (!summary.ok) throw new Error('expected a summary')
     expect(summary.lines).toHaveLength(2)
+    // Minor units with the currency, never a formatted string: the screen decides the digits, so a
+    // total reads the way the invoice rows beside it read (spec 13.11).
     expect(summary.subtotals).toEqual([
       {
         currency: 'EGP',
-        net: '1500.00 EGP',
-        tax: '210.00 EGP',
-        gross: '1710.00 EGP',
+        netMinor: 150_000,
+        taxMinor: 21_000,
+        grossMinor: 171_000,
         invoiceCount: 2,
       },
     ])
@@ -73,7 +75,7 @@ describe("the year's billing summary (YBS-001)", () => {
     if (!summary.ok) throw new Error('expected a summary')
     expect(summary.splitByCurrency).toBe(true)
     expect(summary.subtotals.map((s) => s.currency)).toEqual(['EGP', 'USD'])
-    expect(summary.subtotals[1].gross).toBe('49.00 USD')
+    expect(summary.subtotals[1].grossMinor).toBe(4_900)
   })
 
   it('shows credit notes, voided invoices and disputes as their own lines', () => {

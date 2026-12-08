@@ -117,13 +117,15 @@ export function acknowledgeReminders(
        ON CONFLICT(reminder_key, due_at) DO NOTHING`,
   )
   const pruneBefore = new Date(Date.parse(atIso) - 90 * 86_400_000).toISOString()
-  return raw.transaction(() => {
-    let written = 0
-    for (const entry of entries) {
-      const result = insert.run(entry.id, new Date(entry.dueAt).toISOString(), atIso)
-      written += Number(result.changes ?? 0)
-    }
-    raw.prepare(`DELETE FROM reminder_catchup_acks WHERE due_at < ?`).run(pruneBefore)
-    return written
-  }).immediate()
+  return raw
+    .transaction(() => {
+      let written = 0
+      for (const entry of entries) {
+        const result = insert.run(entry.id, new Date(entry.dueAt).toISOString(), atIso)
+        written += Number(result.changes ?? 0)
+      }
+      raw.prepare(`DELETE FROM reminder_catchup_acks WHERE due_at < ?`).run(pruneBefore)
+      return written
+    })
+    .immediate()
 }

@@ -1,0 +1,34 @@
+# Drafted, NOT installed. Copy to .github/workflows/post-land-verify.yml the day the workflows come
+# back on; it is kept here, and not there, because a workflow in that directory runs, and this one must
+# not run while the owner's workflows are deliberately off.
+#
+# What it adds over landing-stamp.yml: nothing about trailers - the stamp reads those, and reads them
+# well. This is the one-line answer to "did the landing that just happened come through the door at
+# all": a tip with two parents is the merge button, which no door saw, and 422 of the 435 first-parent
+# commits on main since the newest stamped commit are exactly that.
+#
+# One honest note about the push event: `github.sha` IS the tip by construction, so the script's first
+# question ("is main's tip the commit that landed") is vacuous here and its answer is always yes. The
+# work this workflow does is the second and third questions - parent count and the four trailers - and
+# that is why it is worth having on its own rather than folded into the stamp.
+name: post-land-verify
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: the commit main arrived on is a door landing
+        run: node scripts/post-land-verify.mjs --expected "${{ github.sha }}" --root .

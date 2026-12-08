@@ -37,7 +37,11 @@ function boundName(property) {
     }
     return null
   }
-  if (ts.isMethodDeclaration(property) || ts.isGetAccessor(property) || ts.isSetAccessor(property)) {
+  if (
+    ts.isMethodDeclaration(property) ||
+    ts.isGetAccessor(property) ||
+    ts.isSetAccessor(property)
+  ) {
     const name = property.name
     if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name)) {
       return name.text
@@ -62,8 +66,7 @@ export function duplicateKeysInSource(text, fileName = 'catalog.ts') {
         if (name === null) continue
         counts.set(name, (counts.get(name) ?? 0) + 1)
       }
-      const line =
-        source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1
+      const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1
       for (const [key, count] of counts) {
         if (count > 1) findings.push({ key, count, line })
       }

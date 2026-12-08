@@ -8,6 +8,7 @@
  */
 import { useMemo } from 'react'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { isolate } from '@learning-hub/core/i18n/isolate'
 import { useStoredSetting } from '@/lib/settings-store'
 
 export interface BillingFormat {
@@ -27,13 +28,18 @@ export function useBillingFormat(): BillingFormat {
     return {
       locale,
       number,
-      // The same call the invoice table makes (its own formatter is this one with the same locale and
-      // numerals), so one amount reads the same everywhere on the billing page.
+      // The one formatter every amount on the billing page goes through: the invoice rows, the
+      // year's totals, the settle list and the records list. The amount comes back isolated as one
+      // unit (LAN-003) because a Latin currency code or symbol beside digits in another script
+      // takes its side from the paragraph around it otherwise: the same amount read "US$ 223.00"
+      // in the totals block and "$US 223.00" in the row below it. FSI/PDI pin the order inside the
+      // run and keep it whole in the sentence; the fallback is isolated with it so a failed format
+      // still reads as one piece.
       money: (minor, currency) => {
         try {
-          return number(minor / 100, { style: 'currency', currency })
+          return isolate(number(minor / 100, { style: 'currency', currency }))
         } catch {
-          return `${(minor / 100).toFixed(2)} ${currency}`
+          return isolate(`${(minor / 100).toFixed(2)} ${currency}`)
         }
       },
       day: (iso) => {

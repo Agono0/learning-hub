@@ -29,8 +29,7 @@ export interface RetentionIssue {
 }
 
 export type RetentionParse =
-  | { success: true; data: RetentionWindow }
-  | { success: false; error: { issues: RetentionIssue[] } }
+  { success: true; data: RetentionWindow } | { success: false; error: { issues: RetentionIssue[] } }
 
 /**
  * The retention window, validated without a schema library. Exposes `safeParse` and `parse`
@@ -59,9 +58,12 @@ export const retentionWindowSchema = {
   parse(raw: unknown): RetentionWindow {
     const parsed = retentionWindowSchema.safeParse(raw)
     if (parsed.success) return parsed.data
-    throw Object.assign(new Error(`Invalid retention window: ${JSON.stringify(parsed.error.issues)}`), {
-      issues: parsed.error.issues,
-    })
+    throw Object.assign(
+      new Error(`Invalid retention window: ${JSON.stringify(parsed.error.issues)}`),
+      {
+        issues: parsed.error.issues,
+      },
+    )
   },
 }
 

@@ -4,6 +4,7 @@ import { MAX_IF_THEN_CHARS, validateWoopGoal } from '@learning-hub/core/motivati
 import { deleteGoal, getGoal, updateGoal } from '@learning-hub/db/repos/goals'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireRowInCallerScope } from '@/server/row-workspace'
 
 export const access = {
   public: false,
@@ -28,13 +29,14 @@ const patchGoalSchema = z.object({
 
 /** PATCH /api/goals/[id] — edit WOOP fields, status, or progress. */
 export const PATCH = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await params
   const goalId = Number.parseInt(id, 10)
   if (!Number.isInteger(goalId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
 
   const existing = getGoal(goalId)
   if (!existing) return Response.json({ error: 'Goal not found' }, { status: 404 })
+  requireRowInCallerScope(existing.workspaceId, principal)
 
   const body = await readJson(req, patchGoalSchema)
   // sent-and-empty clears the field (→ null); absent keeps the stored value
@@ -85,10 +87,12 @@ export const PATCH = withRoute(async (req: Request, { params }: Params) => {
 
 /** DELETE /api/goals/[id] */
 export const DELETE = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await params
   const goalId = Number.parseInt(id, 10)
   if (!Number.isInteger(goalId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
+  const row = getGoal(goalId)
+  if (row) requireRowInCallerScope(row.workspaceId, principal)
   deleteGoal(goalId)
   return Response.json({ ok: true })
 })

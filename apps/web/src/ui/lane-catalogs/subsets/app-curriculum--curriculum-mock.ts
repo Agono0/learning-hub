@@ -12,7 +12,9 @@ registerLaneCatalogs({
   "curriculum-mock": {
     "cls.mock.addLesson": "+ lesson",
     "cls.mock.aiNote": "Requires AI configured in Settings. Every lesson gets one measurable Bloom-verb objective.",
+    "cls.mock.breakdown.correct": "correct",
     "cls.mock.breakdown.title": "Per question",
+    "cls.mock.breakdown.wrong": "wrong",
     "cls.mock.buildManual": "Build manually instead",
     "cls.mock.cardRef": "card #{id}",
     "cls.mock.cepeda": "Cepeda window: space reviews every {min}-{max} days (10-20% of the {days}-day interval). Every {rec} days is a good default.",

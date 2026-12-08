@@ -106,10 +106,7 @@ export function CourseAuthoringStudio() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-4">
-      <PageHeader
-        title={t('a14.authoring.title')}
-        subtitle={t('a14.authoring.subtitle')}
-      />
+      <PageHeader title={t('a14.authoring.title')} subtitle={t('a14.authoring.subtitle')} />
       {unreadable && (
         <Callout tone="warning" title={t('a14.authoring.saved.readFailed')}>
           <p>{t('a14.authoring.saved.resetBody')}</p>
@@ -132,11 +129,7 @@ export function CourseAuthoringStudio() {
           </Button>
         </Callout>
       )}
-      {saveFailed && (
-        <Callout tone="warning">
-          {t('a14.authoring.saveFailed')}
-        </Callout>
-      )}
+      {saveFailed && <Callout tone="warning">{t('a14.authoring.saveFailed')}</Callout>}
 
       <Panel title={t('a14.authoring.panel.course')}>
         <SourceBox
@@ -182,9 +175,7 @@ export function CourseAuthoringStudio() {
             </div>
           </Callout>
         )}
-        <p className="mt-2 text-xs opacity-80">
-          {t('a14.authoring.course.privacy')}
-        </p>
+        <p className="mt-2 text-xs opacity-80">{t('a14.authoring.course.privacy')}</p>
         {lastApplied && (
           <p className="mt-2 text-xs" data-testid="last-applied" role="status">
             {`Applied: ${lastApplied}. The course text above was updated.`}
@@ -292,9 +283,7 @@ export function CourseAuthoringStudio() {
         <Panel title={t('a14.authoring.panel.objectives')}>
           {report ? (
             <div className="space-y-4">
-              <p className="text-xs opacity-80">
-                {t('a14.authoring.objectives.overlap')}
-              </p>
+              <p className="text-xs opacity-80">{t('a14.authoring.objectives.overlap')}</p>
               <AlignmentTable matrix={report.alignment} />
               <h3 className="text-sm font-semibold">{t('a14.authoring.objectives.outcomes')}</h3>
               <OutcomeTable matrix={report.alignment} />
@@ -388,9 +377,7 @@ function ComparePanel({
           onChange={(v) => update({ theirs: v.slice(0, MAX_SOURCE_CHARS) })}
           rows={4}
         />
-        <p className="text-xs opacity-80">
-          {t('a14.authoring.compare.note')}
-        </p>
+        <p className="text-xs opacity-80">{t('a14.authoring.compare.note')}</p>
       </div>
       {diff &&
         (diff.ok ? <DiffList diff={diff.diff} /> : <Callout tone="warning">{diff.error}</Callout>)}

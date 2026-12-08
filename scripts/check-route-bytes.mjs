@@ -839,8 +839,8 @@ function main(argv) {
                       : failure.kind === 'accepted-stale'
                         ? `has an accepted reason written ${failure.days} days ago and its removal rule has not landed: ${failure.removal}. An allowance that outlives its plan is debt nobody is paying - land the removal, or write a new reason and date saying why it still stands.`
                         : failure.kind === 'accepted-cap-exceeded'
-                        ? `has ${failure.count} accepted entries and the cap is ${failure.limit}. The cap is a limit, not a suggestion: a PR adding one must remove another. acceptedCapReason records why the cap sits where it does; it does not lift it.`
-                        : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`
+                          ? `has ${failure.count} accepted entries and the cap is ${failure.limit}. The cap is a limit, not a suggestion: a PR adding one must remove another. acceptedCapReason records why the cap sits where it does; it does not lift it.`
+                          : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`
       console.log(`FAIL ${failure.route} ${detail}`)
     }
     if (failures.length) {

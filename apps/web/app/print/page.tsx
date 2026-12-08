@@ -36,6 +36,8 @@ export default function Print() {
   const { t } = useAppTranslator()
   const [request, setRequest] = useState<PrintRouteRequest | null>(null)
   const [mayExport, setMayExport] = useState<boolean | null>(null)
+  /** True when the address named no document and the sheet was refused for it (#7085). */
+  const [needsDocument, setNeedsDocument] = useState(false)
 
   useEffect(() => {
     setRequest(printRouteRequest(window.location.search))
@@ -46,10 +48,11 @@ export default function Print() {
    * file, so a refusal after it has built one is a refusal that already exported. The workspace is
    * the printed object's own: a pasted URL carries an id, not a console selection.
    *
-   * A sheet that names no document - the deck sheet with no `deckId`, which prints the whole
-   * library - has no row to ask about, so it asks nothing and prints what the card routes already
-   * let the reader see. Bounding that one needs a workspace in the address, which is a product
-   * decision and not one this page should invent.
+   * The deck sheet with no `deckId` prints the whole library, which is the unbounded case a
+   * capability question exists to stop, and it has no row to ask about - so it is refused rather
+   * than granted, and the refusal says to open the sheet from a document (#7085). The page sheet
+   * with no `pageId` is its own picker and the switch row is navigation: neither draws paper, so
+   * both keep rendering.
    */
   useEffect(() => {
     if (request === null) return
@@ -62,6 +65,13 @@ export default function Print() {
           ? null
           : `deckId=${encodeURIComponent(request.deckId)}`
     if (named === null) {
+      // #7085: deny the unnamed deck, keep the unnamed page picker. A grant here was this page
+      // answering a capability question nobody asked it.
+      if (request.kind === 'deck') {
+        setNeedsDocument(true)
+        setMayExport(false)
+        return
+      }
       setMayExport(true)
       return
     }
@@ -79,7 +89,13 @@ export default function Print() {
   }, [request])
 
   if (request === null || mayExport === null) return null
-  if (!mayExport) return <p className="p-6 text-sm">{t('print.refusal.notAllowed')}</p>
+  if (!mayExport) {
+    return (
+      <p className="p-6 text-sm">
+        {t(needsDocument ? 'print.refusal.needsDocument' : 'print.refusal.notAllowed')}
+      </p>
+    )
+  }
 
   return (
     <>

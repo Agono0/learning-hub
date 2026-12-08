@@ -141,9 +141,7 @@ export function MaxFocusExitGate({
           <AlertTriangle className="h-4 w-4 shrink-0" />
           {t('focus.exit.cooldown', { sec: lock.cooldownRemainingSec })}
         </div>
-        <p className="text-xs text-tertiary">
-          {t('focus.exit.wait')}
-        </p>
+        <p className="text-xs text-tertiary">{t('focus.exit.wait')}</p>
         <Button
           variant="primary"
           className="w-full text-xs font-semibold"
@@ -166,9 +164,7 @@ export function MaxFocusExitGate({
         </div>
         {vaultChecked && (
           <>
-            <p className="text-xs text-tertiary">
-              {t('focus.exit.pinWhy')}
-            </p>
+            <p className="text-xs text-tertiary">{t('focus.exit.pinWhy')}</p>
             <TextField
               label={t('focus.exit.pinLabel')}
               type="password"
@@ -185,7 +181,9 @@ export function MaxFocusExitGate({
               value={setupPin2}
               onChange={(e) => setSetupPin2(toAsciiDigits(e.target.value).slice(0, 12))}
               error={
-                setupPin2.length > 0 && setupPin2 !== setupPin ? t('focus.exit.pinMismatch') : undefined
+                setupPin2.length > 0 && setupPin2 !== setupPin
+                  ? t('focus.exit.pinMismatch')
+                  : undefined
               }
             />
             <Button

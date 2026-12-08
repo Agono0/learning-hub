@@ -39,7 +39,8 @@ export function PageFindBox({
     if (match) onJump?.(match, find)
   }
   return (
-    <GlassPanel radius={16}
+    <GlassPanel
+      radius={16}
       dir={dir}
       role="search"
       className="flex items-center gap-2 px-3 py-2"

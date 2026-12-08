@@ -34,9 +34,7 @@ export function vaultDeviceId(storage: Storage): string {
 export function revealFailureMessageKey(
   error: 'locked' | 'not_found' | 'wrap_older_than_content',
 ): string {
-  return error === 'wrap_older_than_content'
-    ? 'vaultepoch.reveal.behind'
-    : 'secrets.error.locked'
+  return error === 'wrap_older_than_content' ? 'vaultepoch.reveal.behind' : 'secrets.error.locked'
 }
 
 /**

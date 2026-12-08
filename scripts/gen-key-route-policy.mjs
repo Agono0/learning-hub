@@ -331,8 +331,10 @@ export const KEY_CHECKS = [
   // `requireSessionOnly` first, and only asks for the capability on the session that survives that
   // door. For a key the bound is therefore the refusal and not the capability: a key is turned away
   // before anything about the route's own requirements is read. The entry says that in the word the
-  // table already uses for the helper it delegates to.
-  { name: 'requireOwnerPrincipal', kind: 'scopes' },
+  // table already uses for a method that throws for every key, `refuse:key-refused` (#5530), because
+  // that is what a key meets here: the refusal, one function below the route. Reading the route body
+  // alone could not see it, so the table described a scope check that never happens.
+  { name: 'requireOwnerPrincipal', kind: 'refuse', reason: 'key-refused' },
   // Seat and pin checks answer for the key's OWNER or for its workspace pin, and read nothing about
   // its scopes. A seat-only route is not a bound at all, and the table says so instead of counting it
   // as safe.
@@ -340,7 +342,7 @@ export const KEY_CHECKS = [
 ]
 
 /** How strong a bound is when a body has more than one: a named capability beats a named helper. */
-const BOUND_RANK = { capability: 3, scopes: 2, seat: 1 }
+const BOUND_RANK = { refuse: 4, capability: 3, scopes: 2, seat: 1 }
 
 function preferBound(best, next) {
   if (!next) return best
@@ -761,10 +763,12 @@ function keyBoundReason(body, where = {}) {
       capability: quotedCapability(argument) ?? constantCapability(where, argument),
     }
   }
-  for (const kind of ['scopes', 'seat']) {
+  for (const kind of ['refuse', 'scopes', 'seat']) {
     for (const check of KEY_CHECKS) {
       if (check.kind !== kind) continue
-      if (callsHelper(body, check.name)) return { kind, reason: check.name }
+      // A check can name the reason its own way: a refusal is the table's word `key-refused`, not
+      // the helper's name, because what a key meets there is the refusal and not a scope read.
+      if (callsHelper(body, check.name)) return { kind, reason: check.reason ?? check.name }
     }
   }
   // Anything left that tests the credential is a pin check: the condition compares the key's own

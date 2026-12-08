@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { calculateHrvMetrics, type BreathingProtocol, type HrvMetrics, type MeasuredHrvMetrics, type NoSignalHrvMetrics } from '../src/coherence'
+import {
+  calculateHrvMetrics,
+  type BreathingProtocol,
+  type HrvMetrics,
+  type MeasuredHrvMetrics,
+  type NoSignalHrvMetrics,
+} from '../src/coherence'
 import { BREATHING_PROTOCOLS, evaluateBreathCycle } from '../src/coherence/coherence.schema'
-
-
 
 /** Narrow to a measurement, failing the test with the reason when there was no signal. */
 function measured(result: HrvMetrics): MeasuredHrvMetrics {

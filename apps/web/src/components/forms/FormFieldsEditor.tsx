@@ -14,7 +14,7 @@ import {
   proposeFieldsFromPaste,
   type PastedFieldProposal,
 } from '@learning-hub/core/forms'
-import { apiGet, apiSend } from '@/lib/transport'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import {
   EMPTY_RULE_INPUTS,
   availableProperties,
@@ -34,6 +34,36 @@ import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { GlassPanel } from '@/components/ui/glass-panel'
+
+type Translate = (key: string, params?: Record<string, string | number>) => string
+
+/**
+ * The sentence for each limit the builder can hit (FFM-009 rule 2, #3946). The server sends the
+ * limit it applied in `params`, so the number in the sentence comes from the code that refused the
+ * write, never from copy here. The binding is named `..._KEY` because the surface catalog generator
+ * only carries keys it can see: a template built at the call site would ship as a dotted key.
+ */
+const FORM_LIMIT_KEY = {
+  fields: 'l7.forms.limit.fields',
+  sections: 'l7.forms.limit.sections',
+  conditions: 'l7.forms.limit.conditions',
+  fileFields: 'l7.forms.limit.fileFields',
+} as const
+
+/**
+ * The limit's own sentence, or null when the save failed for some other reason. A `form_limit`
+ * refusal with no readable number is not guessed at: the caller falls back to the generic line.
+ */
+function formLimitText(error: unknown, t: Translate): string | null {
+  if (!(error instanceof HubApiError) || error.code !== 'form_limit') return null
+  const detail = error.detail as { params?: unknown } | undefined
+  const params = (detail?.params ?? detail) as { what?: unknown; max?: unknown } | undefined
+  const what = typeof params?.what === 'string' ? params.what : ''
+  const key = (FORM_LIMIT_KEY as Record<string, string>)[what]
+  const max = params?.max
+  if (!key || typeof max !== 'number') return null
+  return t(key, { max })
+}
 
 export function FormFieldsEditor({
   formId,
@@ -111,7 +141,7 @@ export function FormFieldsEditor({
       changed()
       return true
     } catch (e) {
-      setError(writeFailureText(e, 'failure.what.change'))
+      setError(formLimitText(e, tr.t) ?? writeFailureText(e, 'failure.what.change'))
       return false
     } finally {
       setBusy(false)

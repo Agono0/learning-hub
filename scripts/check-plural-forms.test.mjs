@@ -215,7 +215,10 @@ describe('a placeholder followed by punctuation is not a count', () => {
   // it made the list hold down allowlist entries whose stated reasons had stopped being true.
   it('does not count a placeholder at the end of a clause', () => {
     assert.equal(placeholderBeforeWord('{outcome}. وتعرض الميزة {feature}.'), false)
-    assert.equal(placeholderBeforeWord('الحجب بيستخدم {mechanism}؛ والصفحة المحجوبة {shames}.'), false)
+    assert.equal(
+      placeholderBeforeWord('الحجب بيستخدم {mechanism}؛ والصفحة المحجوبة {shames}.'),
+      false,
+    )
   })
 
   it('still counts a placeholder with a word after it in the same clause', () => {

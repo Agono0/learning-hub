@@ -49,7 +49,8 @@ const FALLBACK: Record<string, string> = {
   'backup.plan.weekly': 'Weekly',
   'backup.plan.monthly': 'Monthly',
   'backup.plan.keep': 'Backups to keep',
-  'backup.plan.keep-range': 'Keep between {min} and {max, plural, one {# backup} other {# backups}}.',
+  'backup.plan.keep-range':
+    'Keep between {min} and {max, plural, one {# backup} other {# backups}}.',
   'backup.plan.destination': 'Where the file goes',
   'backup.plan.destination-problem': 'That destination cannot hold a backup.',
   'backup.plan.next-run': 'Next backup',
@@ -60,13 +61,15 @@ const FALLBACK: Record<string, string> = {
   'backup.run.action': 'Back up now',
   'backup.run.running': 'Writing the backup',
   'backup.run.needs-destination': 'Set a destination first.',
-  'backup.run.verified': 'Verified: {files, plural, one {# file} other {# files}}, {pages, plural, one {# page} other {# pages}}.',
+  'backup.run.verified':
+    'Verified: {files, plural, one {# file} other {# files}}, {pages, plural, one {# page} other {# pages}}.',
   'backup.run.failed': 'Verification failed: {missing} missing, {corrupt} corrupt.',
   'backup.run.parts': 'Written in {parts} part(s).',
   'backup.run.error': 'The backup did not run.',
   'backup.restore.title': 'Restore plan',
   'backup.restore.plan': 'Plan a restore',
-  'backup.restore.summary': '{pages, plural, one {# page} other {# pages}}, {renamed} with a new id, {dead, plural, one {# dead link} other {# dead links}}.',
+  'backup.restore.summary':
+    '{pages, plural, one {# page} other {# pages}}, {renamed} with a new id, {dead, plural, one {# dead link} other {# dead links}}.',
   'backup.restore.same': 'The backup matches this app version.',
   'backup.restore.migrate': 'The backup is older: {steps} migration steps.',
   'backup.restore.refuse-newer': 'The backup is newer than this app and cannot be restored.',

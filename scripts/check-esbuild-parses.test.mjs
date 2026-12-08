@@ -165,12 +165,17 @@ test('the gate returns 2, naming both engines, when neither is installed', async
     log: (l) => lines.push(l),
     resolveEngine: async () => ({
       name: null,
-      missing: ['esbuild: Cannot find package esbuild', 'typescript: Cannot find package typescript'],
+      missing: [
+        'esbuild: Cannot find package esbuild',
+        'typescript: Cannot find package typescript',
+      ],
     }),
   })
   assert.equal(code, 2, lines.join('\n'))
   assert.ok(
-    lines.some((l) => l.includes('could not start') && l.includes('esbuild') && l.includes('typescript')),
+    lines.some(
+      (l) => l.includes('could not start') && l.includes('esbuild') && l.includes('typescript'),
+    ),
     lines.join('\n'),
   )
   assert.ok(

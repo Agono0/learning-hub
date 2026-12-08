@@ -16,11 +16,11 @@ import { lintCard, type LintResult } from '@learning-hub/core/linter'
 import { syncBulletCard, validateCardContent } from '@learning-hub/core/cards'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { inCallerWorkspace, requireDeckInWorkspace } from '@/server/deck-scope'
+import { inCallerWorkspace, requireDeckInCallerScope } from '@/server/deck-scope'
 
 export const access = {
   public: false,
-  // The deck the card is written into is checked with requireDeckInWorkspace, a workspace gate.
+  // The deck the card is written into is checked with requireDeckInCallerScope, a workspace gate.
   scope: 'workspace-member',
   capability: 'content.create',
 } as const
@@ -40,7 +40,7 @@ export const POST = withRoute(async (req: Request) => {
   // Both ids come from the body (#2421): the deck the card is written into, and the bullet whose
   // text becomes the card. A bullet in another workspace would be read and its card rewritten, so
   // the lookup carries the caller's workspace rather than trusting the id.
-  requireDeckInWorkspace(body.deckId, principal.workspaceId)
+  requireDeckInCallerScope(body.deckId, principal)
   const [bullet] = await db
     .select()
     .from(noteBullets)

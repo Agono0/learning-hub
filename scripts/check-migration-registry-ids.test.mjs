@@ -20,7 +20,12 @@ import { test } from 'node:test'
 const HERE = dirname(fileURLToPath(import.meta.url))
 const SCRIPT = join(HERE, 'check-migration-registry-ids.mjs')
 
-const file = (fileName, identifier, id, registered = true) => ({ fileName, identifier, id, registered })
+const file = (fileName, identifier, id, registered = true) => ({
+  fileName,
+  identifier,
+  id,
+  registered,
+})
 
 const AGREEING = [
   file('760-push-subscriptions.ts', 'pushSubscriptionsMigration', 760),
@@ -47,7 +52,10 @@ function build(entries) {
     .map((item) => `import { ${item.identifier} } from './${item.fileName.replace(/\.ts$/, '')}'`)
     .join('\n')
   const body = registered.map((item) => `  ${item.identifier},`).join('\n')
-  writeFileSync(join(dir, 'index.ts'), `${imports}\n\nexport const MIGRATIONS: readonly Migration[] = [\n${body}\n]\n`)
+  writeFileSync(
+    join(dir, 'index.ts'),
+    `${imports}\n\nexport const MIGRATIONS: readonly Migration[] = [\n${body}\n]\n`,
+  )
   return root
 }
 

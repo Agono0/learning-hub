@@ -67,8 +67,7 @@ type Validated<T> = { data: T } | { issues: FocusLockIssue[] }
 
 /** The part of a schema the callers use: `safeParse` reports, `parse` throws. */
 export type FocusLockParseResult<T> =
-  | { success: true; data: T }
-  | { success: false; error: { issues: readonly FocusLockIssue[] } }
+  { success: true; data: T } | { success: false; error: { issues: readonly FocusLockIssue[] } }
 
 export interface FocusLockSchema<T> {
   safeParse(raw: unknown): FocusLockParseResult<T>
@@ -139,10 +138,7 @@ function readNullableEpochMs(
   return value
 }
 
-function readSessionId(
-  raw: Record<string, unknown>,
-  issues: FocusLockIssue[],
-): string | undefined {
+function readSessionId(raw: Record<string, unknown>, issues: FocusLockIssue[]): string | undefined {
   const value = raw.sessionId
   if (typeof value !== 'string') {
     issues.push({ path: ['sessionId'], message: 'Expected a string' })

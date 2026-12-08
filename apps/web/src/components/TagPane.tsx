@@ -330,7 +330,10 @@ export function TagPane() {
       </div>
 
       {selected && view ? (
-        <section className="rounded-lg border border-neutral-200 dark:border-(--hub-border) p-3" aria-label={t('tags.view.usages')}>
+        <section
+          className="rounded-lg border border-neutral-200 dark:border-(--hub-border) p-3"
+          aria-label={t('tags.view.usages')}
+        >
           <h2 className="mb-2 text-sm font-medium text-strong">
             {selected.name} — {t('tags.view.total', { total: view.total })}
           </h2>

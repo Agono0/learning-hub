@@ -202,7 +202,7 @@ export const GET = withRoute(async (req: Request) => {
         title: m.session.title,
         toDay: m.toDay,
         due: m.due,
-        time: m.time,
+        timeMinute: m.timeMinute,
       })),
       leftOver: backlogPlan.leftOver.map((s) => ({ taskId: s.taskId, title: s.title })),
     },

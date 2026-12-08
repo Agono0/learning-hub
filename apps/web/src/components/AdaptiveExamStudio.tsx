@@ -323,10 +323,7 @@ export function AdaptiveExamStudio({
                 {t('s4m.adaptiveexam.01')}
               </span>
             </div>
-            <p className="text-11 text-faint">
-              Computerized Adaptive Testing & Successive Relearning Remediation (Rawson & Dunlosky
-              2011)
-            </p>
+            <p className="text-11 text-faint">{t('s4m.adaptiveexam.methodNote')}</p>
           </div>
         </div>
 
@@ -756,7 +753,7 @@ export function AdaptiveExamStudio({
                         onClick={() => handleRelearningAttempt(true)}
                         className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-bold text-status-success-text hover:bg-emerald-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                       >
-                        Correct Recall (+1 Streak)
+                        {t('s4m.adaptiveexam.correctRecall')}
                       </button>
                     </div>
                   </div>

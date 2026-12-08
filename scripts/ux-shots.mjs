@@ -801,7 +801,7 @@ export function buildManifest(
     resultsStates = {},
     errors = {},
     commit = '',
-    appRoot = APP_ROOT,
+    appRoot: _appRoot = APP_ROOT,
     widths = WIDTHS,
     themes = THEMES,
     statesTable = STATES,

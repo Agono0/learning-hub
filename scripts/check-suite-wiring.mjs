@@ -103,7 +103,10 @@ export function globToRegExp(glob) {
     } else if (c === '{') {
       const end = glob.indexOf('}', i)
       if (end > -1) {
-        const parts = glob.slice(i + 1, end).split(',').map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        const parts = glob
+          .slice(i + 1, end)
+          .split(',')
+          .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
         re += `(?:${parts.join('|')})`
         i = end
       } else {
@@ -248,7 +251,10 @@ function main() {
   const findings = []
   for (const workspace of workspaces) {
     const verdict = classify(workspace)
-    if (verdict === 'wrapped') console.log(`ok ${workspace.rel} - ${workspace.files} test file(s), through scripts/${WRAPPER}`)
+    if (verdict === 'wrapped')
+      console.log(
+        `ok ${workspace.rel} - ${workspace.files} test file(s), through scripts/${WRAPPER}`,
+      )
     else if (verdict === 'no-tests') console.log(`ok ${workspace.rel} - no test files`)
     else findings.push(findingLine(workspace))
   }

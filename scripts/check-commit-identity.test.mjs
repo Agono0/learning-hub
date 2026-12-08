@@ -12,7 +12,6 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   ALLOWED_CO_AUTHORS_FILE,
-  AUDIT_WATERMARK_FILE,
   DEPENDABOT,
   ENV_VARS,
   GITHUB_COMMITTER,
@@ -20,7 +19,6 @@ import {
   coAuthorDebt,
   coAuthorKey,
   commitProblems,
-  commitsWithWrongIdentity,
   identityProblem,
   isPlaceholderEmail,
   looksLikePlaceholderAddress,

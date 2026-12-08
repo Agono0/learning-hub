@@ -28,11 +28,7 @@ export function rejectedCopyKey(approachId: string, field: RejectedCopyField): s
   return `tch.rejected.${approachId}.${field}`
 }
 
-export function profileCopyKey(
-  profileId: string,
-  field: ProfileCopyField,
-  index?: number,
-): string {
+export function profileCopyKey(profileId: string, field: ProfileCopyField, index?: number): string {
   const base = `tch.profile.${profileId}.${field}`
   return index === undefined ? base : `${base}.${index}`
 }

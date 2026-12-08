@@ -215,14 +215,26 @@ export default function ContextVariabilityPage() {
             )}
             <p className="mt-1 text-xs text-neutral-500">{t('contextVariability.transfer.note')}</p>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
-              <RateTable t={t} title={t('contextVariability.byPlace')} rows={data.audit?.byPlace ?? []} />
-              <RateTable t={t} title={t('contextVariability.byTime')} rows={data.audit?.byBucket ?? []} />
+              <RateTable
+                t={t}
+                title={t('contextVariability.byPlace')}
+                rows={data.audit?.byPlace ?? []}
+              />
+              <RateTable
+                t={t}
+                title={t('contextVariability.byTime')}
+                rows={data.audit?.byBucket ?? []}
+              />
               <RateTable
                 t={t}
                 title={t('contextVariability.byDayType')}
                 rows={data.audit?.byDayType ?? []}
               />
-              <RateTable t={t} title={t('contextVariability.byNoise')} rows={data.audit?.byNoise ?? []} />
+              <RateTable
+                t={t}
+                title={t('contextVariability.byNoise')}
+                rows={data.audit?.byNoise ?? []}
+              />
             </div>
           </Panel>
 
@@ -255,9 +267,7 @@ export default function ContextVariabilityPage() {
           <Panel>
             <h2 className="text-sm font-semibold">{t('contextVariability.goals.heading')}</h2>
             {data.goals.length === 0 ? (
-              <p className="mt-1 text-sm text-neutral-500">
-                {t('contextVariability.goals.empty')}
-              </p>
+              <p className="mt-1 text-sm text-neutral-500">{t('contextVariability.goals.empty')}</p>
             ) : (
               <ul className="mt-2 space-y-3">
                 {(data.audit?.goals ?? []).map((g) => (

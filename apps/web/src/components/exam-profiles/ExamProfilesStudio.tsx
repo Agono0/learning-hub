@@ -43,19 +43,14 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import { ExamRetakeField, retakeWaitMinutes, retakeWaitText } from './ExamRetakeField'
 import { useStoredSetting } from '@/lib/settings-store'
 import { reportWriteFailure } from '@/lib/write-failure'
-import {
-  Button,
-  Callout,
-  EmptyState,
-  IconButton,
-  PageHeader,
-  Panel,
-  SelectField,
-  Sheet,
-  Skeleton,
-  TextField,
-  Toggle,
-} from '@/ui'
+import { Button } from '@/ui/Button'
+import { Callout, EmptyState, Skeleton } from '@/ui/Feedback'
+import { SelectField, TextField } from '@/ui/Field'
+import { IconButton } from '@/ui/IconButton'
+import { PageHeader } from '@/ui/PageHeader'
+import { Panel } from '@/ui/Panel'
+import { Sheet } from '@/ui/Sheet'
+import { Toggle } from '@/ui/Toggle'
 import { formatNumber } from '@learning-hub/core/i18n/index'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
@@ -154,7 +149,7 @@ export function ExamProfilesStudio() {
   })
 
   const save = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your exam profile'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.examProfile'),
     mutationFn: (input: { id: number | null; draft: ExamProfileDraft }) =>
       input.id === null
         ? apiSend('/api/exam-profiles', 'POST', { draft: input.draft })
@@ -166,7 +161,7 @@ export function ExamProfilesStudio() {
   })
 
   const usePreset = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your exam profile'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.examProfile'),
     mutationFn: (presetId: string) => apiSend('/api/exam-profiles', 'POST', { presetId }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['exam-profiles'] }),
   })
@@ -180,7 +175,7 @@ export function ExamProfilesStudio() {
     // One handler: the inline error the row shows, and the shared write-failure report the other
     // writes raise. Two onError keys would have silently dropped one of them.
     onError: (err) => {
-      reportWriteFailure(err, 'your exam profile')
+      reportWriteFailure(err, 'failure.what.examProfile')
       setActionError(t('exam.profiles.archive.failed'))
     },
   })
@@ -361,7 +356,9 @@ export function ExamProfilesStudio() {
                             max: formatNumber(range.max, locale),
                           })}{' '}
                       ·{' '}
-                      {t('exam.profiles.minutes', { minutes: profile.config.timing.totalMinutes ?? 0 })}
+                      {t('exam.profiles.minutes', {
+                        minutes: profile.config.timing.totalMinutes ?? 0,
+                      })}
                       {profile.regionTag && profile.regionTag !== 'any'
                         ? ` · ${profile.regionTag.toUpperCase()}`
                         : ''}
@@ -442,8 +439,10 @@ export function ExamProfilesStudio() {
                       {arabicUi ? preset.nameAr : preset.nameEn}
                     </p>
                     <p className="mt-1 text-xs text-tertiary">
-                      {t('exam.profiles.minutes', { minutes: preset.config.timing.totalMinutes ?? 0 })} ·{' '}
-                      {t('exam.profiles.sections', { count: preset.config.sections.length })}
+                      {t('exam.profiles.minutes', {
+                        minutes: preset.config.timing.totalMinutes ?? 0,
+                      })}{' '}
+                      · {t('exam.profiles.sections', { count: preset.config.sections.length })}
                     </p>
                     <p className="mt-1 text-xs text-faint" dir="auto">
                       {arabicUi ? preset.sourceNoteAr : preset.sourceNote}
@@ -522,7 +521,7 @@ export function ExamProfilesStudio() {
                 }
               >
                 <option value="ar">العربية</option>
-                <option value="en">English</option>
+                <option value="en">{t('exam.packs.languageEnglish')}</option>
               </SelectField>
               <TextField
                 label={t('exam.profile.field.totalMinutes')}

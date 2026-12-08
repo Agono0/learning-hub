@@ -56,13 +56,39 @@ function database(options: { workspaces?: string[] } = {}) {
     'INSERT INTO scenes (id, name, document, built_in, created_at, updated_at, deleted_at, workspace_id, sort_order, last_used_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
   )
   // One shipped scene, seeded by ws-a, and one scene of the person's own in ws-a.
-  scene.run('builtin-dawn', 'Dawn', '{}', 1, '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z', null, 'ws-a', 0, null)
-  scene.run('mine', 'Mine', '{}', 0, '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z', null, 'ws-a', 0, null)
+  scene.run(
+    'builtin-dawn',
+    'Dawn',
+    '{}',
+    1,
+    '2026-12-01T00:00:00.000Z',
+    '2026-12-01T00:00:00.000Z',
+    null,
+    'ws-a',
+    0,
+    null,
+  )
+  scene.run(
+    'mine',
+    'Mine',
+    '{}',
+    0,
+    '2026-12-01T00:00:00.000Z',
+    '2026-12-01T00:00:00.000Z',
+    null,
+    'ws-a',
+    0,
+    null,
+  )
   sqlite
-    .prepare('INSERT INTO scene_slots (slot, workspace_id, scene_id, start_minute, updated_at) VALUES (?, ?, ?, ?, ?)')
+    .prepare(
+      'INSERT INTO scene_slots (slot, workspace_id, scene_id, start_minute, updated_at) VALUES (?, ?, ?, ?, ?)',
+    )
     .run('morning', null, 'mine', 360, '2026-12-01T00:00:00.000Z')
   sqlite
-    .prepare('INSERT INTO scene_prefs (scene_id, workspace_id, hidden, updated_at) VALUES (?, ?, ?, ?)')
+    .prepare(
+      'INSERT INTO scene_prefs (scene_id, workspace_id, hidden, updated_at) VALUES (?, ?, ?, ?)',
+    )
     .run('builtin-dawn', null, 1, '2026-12-01T00:00:00.000Z')
   return { sqlite, raw: sqlite as unknown as RawSqliteHandle }
 }
@@ -107,10 +133,43 @@ describe('migration 771, per-workspace built-in scenes', () => {
       const insert = sqlite.prepare(
         'INSERT INTO scenes (id, name, document, built_in, created_at, updated_at, deleted_at, workspace_id, sort_order, last_used_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       )
-      insert.run('shared', 'Shared', '{}', 0, '2026-12-02T00:00:00.000Z', '2026-12-02T00:00:00.000Z', null, 'ws-c', 0, null)
-      insert.run('shared', 'Shared', '{}', 0, '2026-12-02T00:00:00.000Z', '2026-12-02T00:00:00.000Z', null, 'ws-d', 0, null)
+      insert.run(
+        'shared',
+        'Shared',
+        '{}',
+        0,
+        '2026-12-02T00:00:00.000Z',
+        '2026-12-02T00:00:00.000Z',
+        null,
+        'ws-c',
+        0,
+        null,
+      )
+      insert.run(
+        'shared',
+        'Shared',
+        '{}',
+        0,
+        '2026-12-02T00:00:00.000Z',
+        '2026-12-02T00:00:00.000Z',
+        null,
+        'ws-d',
+        0,
+        null,
+      )
       expect(() =>
-        insert.run('shared', 'Shared', '{}', 0, '2026-12-02T00:00:00.000Z', '2026-12-02T00:00:00.000Z', null, 'ws-c', 0, null),
+        insert.run(
+          'shared',
+          'Shared',
+          '{}',
+          0,
+          '2026-12-02T00:00:00.000Z',
+          '2026-12-02T00:00:00.000Z',
+          null,
+          'ws-c',
+          0,
+          null,
+        ),
       ).toThrow(/UNIQUE|PRIMARY KEY/i)
     } finally {
       sqlite.close()
@@ -123,9 +182,9 @@ describe('migration 771, per-workspace built-in scenes', () => {
       runMigrations(raw, [sceneBuiltinsPerWorkspaceMigration])
       expect(keyColumns(sqlite, 'scene_slots')).toEqual(['workspace_id', 'slot'])
       expect(keyColumns(sqlite, 'scene_prefs')).toEqual(['workspace_id', 'scene_id'])
-      const slot = sqlite.prepare('SELECT workspace_id, scene_id FROM scene_slots WHERE slot = ?').get('morning') as
-        | { workspace_id: string; scene_id: string }
-        | undefined
+      const slot = sqlite
+        .prepare('SELECT workspace_id, scene_id FROM scene_slots WHERE slot = ?')
+        .get('morning') as { workspace_id: string; scene_id: string } | undefined
       expect(slot).toEqual({ workspace_id: 'ws-only', scene_id: 'mine' })
       const pref = sqlite
         .prepare('SELECT workspace_id, hidden FROM scene_prefs WHERE scene_id = ?')
@@ -133,10 +192,14 @@ describe('migration 771, per-workspace built-in scenes', () => {
       expect(pref).toEqual({ workspace_id: 'ws-only', hidden: 1 })
       // The same slot in another workspace is a different row, which is the point of the key.
       sqlite
-        .prepare('INSERT INTO scene_slots (slot, workspace_id, scene_id, start_minute, updated_at) VALUES (?, ?, ?, ?, ?)')
+        .prepare(
+          'INSERT INTO scene_slots (slot, workspace_id, scene_id, start_minute, updated_at) VALUES (?, ?, ?, ?, ?)',
+        )
         .run('morning', 'ws-other', 'builtin-dawn', 360, '2026-12-02T00:00:00.000Z')
       const slots = sqlite
-        .prepare('SELECT workspace_id, scene_id FROM scene_slots WHERE slot = ? ORDER BY workspace_id')
+        .prepare(
+          'SELECT workspace_id, scene_id FROM scene_slots WHERE slot = ? ORDER BY workspace_id',
+        )
         .all('morning')
       expect(slots).toEqual([
         { workspace_id: 'ws-only', scene_id: 'mine' },
@@ -151,7 +214,9 @@ describe('migration 771, per-workspace built-in scenes', () => {
     const { sqlite, raw } = database()
     try {
       runMigrations(raw, [sceneBuiltinsPerWorkspaceMigration])
-      const slot = sqlite.prepare('SELECT workspace_id FROM scene_slots WHERE slot = ?').get('morning') as {
+      const slot = sqlite
+        .prepare('SELECT workspace_id FROM scene_slots WHERE slot = ?')
+        .get('morning') as {
         workspace_id: string
       }
       expect(slot.workspace_id).toBe('local')

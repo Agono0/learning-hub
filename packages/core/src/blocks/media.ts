@@ -183,20 +183,6 @@ export function fileTooLarge(size: number, cap: number = FILE_MAX_BYTES): boolea
   return Number.isFinite(size) && size > cap
 }
 
-/** `1.5 MB` style size; binary units, one decimal from KB up. */
-export function formatFileSize(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes < 0) return ''
-  if (bytes < 1024) return `${Math.floor(bytes)} B`
-  const units = ['KB', 'MB', 'GB']
-  let v = bytes / 1024
-  let u = 0
-  while (v >= 1024 && u < units.length - 1) {
-    v /= 1024
-    u++
-  }
-  return `${v.toFixed(1)} ${units[u]}`
-}
-
 /**
  * The kind of a video, audio, PDF or file carrier that has no usable address yet (a slash item
  * writes one), or null. The live preview shows an address field for it instead of raw Markdown.

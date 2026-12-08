@@ -7,7 +7,6 @@ import { describe, expect, it } from 'vitest'
 import {
   advance,
   describePhase,
-  formatClock,
   idleTimerState,
   pauseTimer,
   remainingSeconds,
@@ -31,7 +30,9 @@ describe('timer ↔ widget wiring contract', () => {
   it('widget values come from pure derivation (clock, phase, progress inputs)', () => {
     const s = startFocus(idleTimerState(), { plannedMinutes: 25 }, T0)
     const remaining = remainingSeconds(s, new Date(T0.getTime() + 10 * 60_000))
-    expect(formatClock(remaining)).toBe('15:00')
+    // The chip's clock string is formatAppElapsed's job (apps/web/src/lib/format.ts, which reads
+    // the numerals preference); this pins the derivation the clock reads.
+    expect(remaining).toBe(15 * 60)
     expect(describePhase(s)).toBe('Focus 1')
   })
 

@@ -125,7 +125,11 @@ export function gridWriteStored(
     // refused here, per touched row, against the rows as they stand at the end of this
     // transaction. Throwing rolls the whole plan back, so a refused paste writes nothing.
     for (const rowId of touched)
-      assertRowUnique(state.properties, state.rows, state.rows.find((r) => r.id === rowId)!)
+      assertRowUnique(
+        state.properties,
+        state.rows,
+        state.rows.find((r) => r.id === rowId)!,
+      )
     // The page layer checks row and ancestor locks, and carries titles.
     for (const rowId of touched) {
       const row = state.rows.find((r) => r.id === rowId)!

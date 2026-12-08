@@ -210,7 +210,8 @@ export async function claimExchange(input: ClaimInput): Promise<ClaimResult> {
     claimRate: decision.state,
     retryAfterMs: decision.retryAfterMs,
   })
-  const refuse = (reason: ExchangeRefusal): ClaimResult => (decision.allowed ? fail(reason) : spent())
+  const refuse = (reason: ExchangeRefusal): ClaimResult =>
+    decision.allowed ? fail(reason) : spent()
   const peer = deviceDescriptorSchema.safeParse(input.peer)
   if (!peer.success) return refuse('invalid_code')
   const key = await pairingLookupKey(input.code)

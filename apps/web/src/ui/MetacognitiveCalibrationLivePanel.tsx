@@ -43,14 +43,19 @@ export interface MetacognitiveCalibrationLivePanelProps {
   onRefresh?: () => void
 }
 
-const STATUS_LABELS: Record<MetacognitiveCalibrationProfile['status'], string> = {
-  no_evidence: 'No evidence yet',
-  expertly_calibrated: 'Expertly calibrated',
-  mild_overconfidence: 'Mild overconfidence',
-  severe_fluency_illusion: 'Severe fluency illusion',
-  underconfident_impostor: 'Underconfident (impostor bias)',
-  uncalibrated_guessing: 'Uncalibrated guessing',
-}
+/**
+ * The status word, as the key that paints it. A map whose binding name says KEY is what
+ * `gen-surface-catalogs` collects (`keyMapKeys`), and the word has to be resolved at render rather
+ * than here: this map is built at module load, before any locale is known.
+ */
+const STATUS_KEY = {
+  no_evidence: 'a11.calibration.live.status.no_evidence',
+  expertly_calibrated: 'a11.calibration.live.status.expertly_calibrated',
+  mild_overconfidence: 'a11.calibration.live.status.mild_overconfidence',
+  severe_fluency_illusion: 'a11.calibration.live.status.severe_fluency_illusion',
+  underconfident_impostor: 'a11.calibration.live.status.underconfident_impostor',
+  uncalibrated_guessing: 'a11.calibration.live.status.uncalibrated_guessing',
+} as const
 
 const STATUS_TONES: Record<
   MetacognitiveCalibrationProfile['status'],
@@ -81,10 +86,10 @@ export function MetacognitiveCalibrationLivePanel({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Brain className="h-4 w-4 text-ac-text" />
-          <h3 className="text-xs font-bold text-strong">From your review log</h3>
+          <h3 className="text-xs font-bold text-strong">{t('a11.calibration.live.title')}</h3>
           {state.kind === 'ready' && (
             <Badge tone={STATUS_TONES[state.profile.status]}>
-              {STATUS_LABELS[state.profile.status]}
+              {t(STATUS_KEY[state.profile.status])}
             </Badge>
           )}
         </div>
@@ -96,13 +101,13 @@ export function MetacognitiveCalibrationLivePanel({
             aria-label={t('a11.calibration.live.reload.aria')}
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            <span>Reload</span>
+            <span>{t('a11.calibration.live.reload')}</span>
           </Button>
         )}
       </div>
 
       {state.kind === 'loading' && (
-        <p className="text-xs text-tertiary">Reading your review log…</p>
+        <p className="text-xs text-tertiary">{t('a11.calibration.live.loading')}</p>
       )}
 
       {state.kind === 'error' && (
@@ -115,11 +120,13 @@ export function MetacognitiveCalibrationLivePanel({
       {state.kind === 'ready' && !hasCalibrationEvidence(state.sampleSize) && (
         <div className="space-y-2">
           <p className="text-xs font-semibold text-strong">
-            Not enough data yet: no calibration score is shown.
+            {t('a11.calibration.live.empty.title')}
           </p>
           <p className="text-xs text-tertiary">
-            {state.sampleSize} of {MIN_CALIBRATION_TRIALS} reviews with a confidence rating. Rate
-            your confidence on a few more reviews and the profile appears here.
+            {t('a11.calibration.live.empty.body', {
+              sample: state.sampleSize,
+              min: MIN_CALIBRATION_TRIALS,
+            })}
           </p>
           <ProgressBar value={state.sampleSize / MIN_CALIBRATION_TRIALS} />
         </div>
@@ -130,7 +137,7 @@ export function MetacognitiveCalibrationLivePanel({
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div>
               <div className="text-10 font-semibold uppercase tracking-wide text-tertiary">
-                Calibration index
+                {t('a11.calibration.live.index')}
               </div>
               <div className="text-lg font-bold text-strong">
                 {state.profile.metacognitiveCalibrationIndex}
@@ -165,14 +172,16 @@ export function MetacognitiveCalibrationLivePanel({
 
           <div className="flex flex-wrap items-center gap-2 text-11 text-tertiary">
             <span>
-              {state.sampleSize} reviews · accuracy {pct(state.profile.overallAccuracy)} ·
-              confidence {pct(state.profile.meanConfidence)}
+              {t('a11.calibration.live.reviews', {
+                count: state.sampleSize,
+                accuracy: pct(state.profile.overallAccuracy),
+                confidence: pct(state.profile.meanConfidence),
+              })}
             </span>
             {state.drillCount > 0 && (
               <span className="inline-flex items-center gap-1 text-status-warning-text">
                 <Target className="h-3.5 w-3.5" />
-                {state.drillCount} confident {state.drillCount === 1 ? 'miss' : 'misses'} waiting
-                for a correction drill
+                {t('a11.calibration.live.drills', { count: state.drillCount })}
               </span>
             )}
           </div>

@@ -27,6 +27,7 @@ import {
 } from '@learning-hub/core/planner/block-rows'
 import { listPlannedBlocks, replacePlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
@@ -92,8 +93,8 @@ const bodySchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('undo'), date, undo: undoSchema }),
 ])
 
-function dayBlocks(day: string): PlanStoredBlock[] {
-  return listPlannedBlocks({ from: day, to: day }).map((b) => ({
+function dayBlocks(day: string, scope: { workspaceId: string | null }): PlanStoredBlock[] {
+  return listPlannedBlocks({ from: day, to: day }, { scope }).map((b) => ({
     date: b.date,
     startMinute: b.startMinute,
     endMinute: b.endMinute,
@@ -116,9 +117,9 @@ function store(day: string, blocks: PlanStoredBlock[]) {
 
 /** POST /api/planner/reschedule */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
-  const stored = dayBlocks(body.date)
+  const stored = dayBlocks(body.date, writeScope(principal))
 
   if (body.action === 'undo') {
     const { rows, meta } = storedToRows(stored)
@@ -214,4 +215,3 @@ export const POST = withRoute(async (req: Request) => {
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
-
