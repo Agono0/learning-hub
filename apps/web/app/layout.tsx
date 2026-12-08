@@ -16,6 +16,7 @@ import { LocaleBootstrap } from '@/components/LocaleBootstrap'
 import { LastPathTracker } from '@/components/LastPathTracker'
 import { TelemetryBeacon } from '@/components/TelemetryBeacon'
 import { RouteTitle } from '@/components/RouteTitle'
+import { TrackedTaskTitle } from '@/components/tasks/TrackedTaskTitle'
 import { FirstRunGate } from '@/components/FirstRunGate'
 import { ScrollToFirstMatch } from '@/components/ScrollToFirstMatch'
 import { LOCALE_INIT_SCRIPT } from '@/lib/locale-init'
@@ -153,6 +154,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Providers>
             <FirstRunGate />
             <ScrollToFirstMatch />
+            {/* The tab title while a task is tracked (#7698). It sits inside Providers because it
+                reads the one focus timer: a running session outranks a tracked task, so it has to
+                see that timer rather than assume there is none. */}
+            <TrackedTaskTitle />
             <AppShell>{children}</AppShell>
           </Providers>
         </GlobalErrorBoundary>
