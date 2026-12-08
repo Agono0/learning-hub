@@ -188,6 +188,60 @@ export async function trailingNumberIsIssue({ api, token, title, number }) {
   }
 }
 
+/**
+ * The four trailers every landing carries, whichever mode writes the commit. The merge endpoint takes
+ * them in `commit_title`/`commit_message`; the commit-tree mode has to write them itself, and it did
+ * not, which is why main went red on `landing-stamp` for landings made by the shared script.
+ */
+export const DOOR_TRAILERS = ['Landed-By', 'Landed-Side', 'Landed-PR', 'Landed-Head']
+export const SIDES = ['instinct', 'bro']
+
+export function landingTrailers({ side, number, headSha }) {
+  if (!SIDES.includes(side)) throw new Error(`side must be one of ${SIDES.join(' or ')}, not ${JSON.stringify(side)}`)
+  return `Landed-By: Agono0\nLanded-Side: ${side}\nLanded-PR: #${number}\nLanded-Head: ${headSha}`
+}
+
+/**
+ * Only the four trailers this door writes may reach main from a branch. Anything else - a
+ * Signed-off-by, a Co-authored-by, a Reviewed-by - is a claim the door cannot verify, and the four
+ * are the only ones it can. The check reads the last paragraph of each commit message, which is
+ * where trailers live; a colon in the middle of prose is not a trailer and is not treated as one.
+ */
+const FOREIGN_TRAILERS = [
+  'signed-off-by',
+  'co-authored-by',
+  'reviewed-by',
+  'acked-by',
+  'tested-by',
+  'reported-by',
+  'suggested-by',
+  'helped-by',
+  'change-id',
+]
+export function assertOnlyDoorTrailers({ commits }) {
+  // A named list rather than "anything that looks like a trailer": real commit messages end with
+  // prose like "Note: ..." often enough that the general rule would refuse honest branches, and a
+  // guard that cries wolf gets switched off.
+  const trailer = /^([A-Za-z][A-Za-z-]{2,30}):\s/
+  const found = []
+  for (const commit of commits) {
+    const raw = commit?.commit?.message ?? commit?.message ?? ''
+    const paragraphs = String(raw).trim().split(/\n\s*\n/)
+    const last = paragraphs[paragraphs.length - 1] ?? ''
+    for (const line of last.split('\n')) {
+      const match = line.match(trailer)
+      const key = match ? match[1].toLowerCase() : ''
+      const foreign = key && (FOREIGN_TRAILERS.includes(key) || (key.startsWith('landed-') && !DOOR_TRAILERS.map((t) => t.toLowerCase()).includes(key)))
+      if (foreign) found.push(`${match[1]}: (${String(commit?.sha ?? '').slice(0, 10) || 'a commit'})`)
+    }
+  }
+  if (found.length) {
+    throw new Error(
+      `this branch carries trailer(s) the door does not write: ${[...new Set(found)].join(', ')}. Only ${DOOR_TRAILERS.join(', ')} may reach main; remove the others and land again.`,
+    )
+  }
+}
+
 /** Throws rather than letting a trailer reach main. */
 export function assertNoTrailer(text, where) {
   const offending = (text || '').split('\n').filter((line) => CO_AUTHOR.test(line))
@@ -798,6 +852,7 @@ export async function land({
   verdictOut = '',
   attempts = 3,
   allowDraft = false,
+  side = 'instinct',
   reconciled = '',
   landerOverride = '',
   remote = 'origin',
@@ -811,6 +866,7 @@ export async function land({
   const pr = await api(token, `/repos/${REPO}/pulls/${number}`)
   assertNotDraft(pr, { allowDraft })
   const commits = await api(token, `/repos/${REPO}/pulls/${number}/commits?per_page=100`)
+  assertOnlyDoorTrailers({ commits })
   const trailingIssue = await trailingNumberIsIssue({ api, token, title: pr.title, number })
   const message = composeSquashMessage({ number, title: pr.title, commits, trailingIssue })
   assertNoTrailer(message.title, 'the title')
@@ -930,7 +986,8 @@ export async function land({
     assertTreeChanges(tree, git(['rev-parse', `${mainSha}^{tree}`], { cwd: repo }), number)
 
     const messageFile = join(mkdtempSync(join(tmpdir(), 'land-msg-')), 'message')
-    writeFileSync(messageFile, `${message.title}\n\n${message.body}\n`)
+    const landedTrailers = landingTrailers({ side, number, headSha })
+    writeFileSync(messageFile, `${message.title}\n\n${message.body}\n\n${landedTrailers}\n`)
     const identity = {
       GIT_AUTHOR_NAME: OWNER_NAME,
       GIT_AUTHOR_EMAIL: OWNER_EMAIL,
@@ -949,7 +1006,7 @@ export async function land({
     // verdict that says refused and exits 2, while a run that is killed leaves no verdict at all.
     // The lock goes on here: everything above (merge tree, regeneration) is independent of main
     // standing still, everything below is not. Held through the push.
-    await acquireLandingLock({ api, token, repo, remote, creds, mainSha, headSha, number, log })
+    await acquireLandingLock({ api, token, repo, remote, creds, mainSha, headSha, number, side, log })
     lockHeld = true
     if (!cheapNext) {
       phase('gate starting')
@@ -1137,7 +1194,7 @@ export async function land({
  * parent is that same main, and its tree is the tree the verdict recorded. A verdict for a different
  * main is not a verdict, and reusing one is how a rebase quietly overwrites newer content.
  */
-async function landFromVerdict({ path, token, tokenFile, repo, remote = 'origin', log = console.log }) {
+async function landFromVerdict({ path, token, tokenFile, repo, remote = 'origin', side = 'instinct', log = console.log }) {
   const verdict = JSON.parse(readFileSync(path, 'utf8'))
   for (const key of ['number', 'headSha', 'mainSha', 'tree', 'commit', 'verdict']) {
     if (!verdict[key]) throw new Error(`the verdict at ${path} has no ${key}`)
@@ -1170,9 +1227,25 @@ async function landFromVerdict({ path, token, tokenFile, repo, remote = 'origin'
   log(
     `verdict pass for #${verdict.number}, head ${verdict.headSha.slice(0, 10)} gated on main ${verdict.mainSha.slice(0, 10)}; pushing ${verdict.commit.slice(0, 10)}`,
   )
-  git([...creds, 'push', '--quiet', remote, `${verdict.commit}:refs/heads/main`], { cwd: repo })
-  const pushed = git(['ls-remote', remote, 'refs/heads/main'], { cwd: repo }).split('\t')[0]
-  if (pushed !== verdict.commit) throw new Error(`main is at ${pushed}, expected ${verdict.commit}`)
+  await acquireLandingLock({
+    api: call,
+    token,
+    repo,
+    remote,
+    creds,
+    mainSha: verdict.mainSha,
+    headSha: verdict.headSha,
+    number: verdict.number,
+    side,
+    log,
+  })
+  try {
+    git([...creds, 'push', '--quiet', remote, `${verdict.commit}:refs/heads/main`], { cwd: repo })
+    const pushed = git(['ls-remote', remote, 'refs/heads/main'], { cwd: repo }).split('\t')[0]
+    if (pushed !== verdict.commit) throw new Error(`main is at ${pushed}, expected ${verdict.commit}`)
+  } finally {
+    await releaseLandingLock({ api: call, token, log })
+  }
   log(`landed from verdict: ${verdict.number} sha=${verdict.commit} tree=${tree.slice(0, 10)} gated_against=${verdict.mainSha.slice(0, 10)}`)
   return { ...verdict, closed: false }
 }
@@ -1204,6 +1277,8 @@ if (isMain) {
   const verdictOutIndex = argv.indexOf('--verdict-out')
   const verdictOut = verdictOutIndex >= 0 ? (argv[verdictOutIndex + 1] ?? '') : ''
   const gateOnly = argv.includes('--gate-only')
+  const sideIndex = argv.indexOf('--side')
+  const side = sideIndex >= 0 ? (argv[sideIndex + 1] ?? '') : 'instinct'
   const expectIndex = argv.indexOf('--expect-head')
   const expectHead = expectIndex >= 0 ? (argv[expectIndex + 1] ?? '') : ''
   if (!number && !fromVerdict) {
@@ -1214,7 +1289,7 @@ if (isMain) {
   }
   try {
     if (fromVerdict) {
-      await landFromVerdict({ path: fromVerdict, token: tokenFrom(argv), tokenFile, repo })
+      await landFromVerdict({ path: fromVerdict, token: tokenFrom(argv), tokenFile, repo, side })
     } else {
       await land({
         number,
@@ -1227,6 +1302,7 @@ if (isMain) {
         expectHead,
         attempts,
         allowDraft: argv.includes('--allow-draft'),
+        side,
         reconciled,
         landerOverride,
       })

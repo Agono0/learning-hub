@@ -32,6 +32,8 @@ import {
   lockBreakReason,
   readLandingLock,
   LOCK_MAX_AGE_MS,
+  landingTrailers,
+  assertOnlyDoorTrailers,
 } from './land.mjs'
 
 test('a trailer line is removed, whatever its case or indentation', () => {
@@ -624,4 +626,31 @@ test('the lock is read from the remote, and its absence is not an error', async 
     throw new Error('GET /repos/x -> 500: boom')
   }
   await assert.rejects(() => readLandingLock({ api: broken, token: 't' }), /500/)
+})
+
+test('the commit-tree mode writes the same four trailers the merge mode does', () => {
+  const text = landingTrailers({ side: 'instinct', number: 7127, headSha: 'a'.repeat(40) })
+  assert.equal(
+    text,
+    `Landed-By: Agono0\nLanded-Side: instinct\nLanded-PR: #7127\nLanded-Head: ${'a'.repeat(40)}`,
+  )
+  // The side is the caller's, never a default: bro's door stamps bro, and a hardcoded instinct
+  // would misattribute every landing it makes.
+  assert.match(landingTrailers({ side: 'bro', number: 1, headSha: 'b'.repeat(40) }), /Landed-Side: bro/)
+  assert.throws(() => landingTrailers({ side: 'someone', number: 1, headSha: 'b'.repeat(40) }), /instinct or bro/)
+})
+
+test('a branch may carry only the four trailers the door writes', () => {
+  const commit = (message) => ({ sha: 'c'.repeat(40), commit: { message } })
+  assert.doesNotThrow(() =>
+    assertOnlyDoorTrailers({
+      commits: [commit(`a subject\n\nprose, with a colon: in it\n\nLanded-By: Agono0\nLanded-Side: instinct`)],
+    }),
+  )
+  assert.throws(
+    () => assertOnlyDoorTrailers({ commits: [commit('a subject\n\nSigned-off-by: someone <s@e>')] }),
+    /Signed-off-by/,
+  )
+  // A colon in prose is not a trailer, and refusing it would refuse most real commit messages.
+  assert.doesNotThrow(() => assertOnlyDoorTrailers({ commits: [commit('a subject\n\nNote: this is prose')] }))
 })
