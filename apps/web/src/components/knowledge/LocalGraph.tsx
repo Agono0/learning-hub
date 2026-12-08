@@ -296,8 +296,8 @@ export function LocalGraph({
   if (!data) {
     return (
       <section aria-label={t('graph.local.title')} className="p-4" data-testid="local-graph">
-        <div className="h-4 w-40 animate-pulse rounded bg-gray-200 dark:bg-gray-800" aria-hidden />
-        <div className="mt-3 h-64 animate-pulse rounded bg-gray-100 dark:bg-gray-900" aria-hidden />
+        <div className="h-4 w-40 animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" aria-hidden />
+        <div className="mt-3 h-64 animate-pulse rounded bg-neutral-100 dark:bg-neutral-900" aria-hidden />
         <span className="sr-only">{t('graph.local.loading')}</span>
       </section>
     )
@@ -315,7 +315,7 @@ export function LocalGraph({
             type="button"
             onClick={() => setDepth(d)}
             aria-pressed={depth === d}
-            className={`rounded-full px-2 py-0.5 text-sm ${depth === d ? 'bg-blue-600 text-white' : 'border border-gray-300 dark:border-gray-700'}`}
+            className={`rounded-full px-2 py-0.5 text-sm ${depth === d ? 'bg-blue-600 text-white' : 'border border-neutral-300 dark:border-neutral-700'}`}
           >
             {d}
           </button>
@@ -333,7 +333,7 @@ export function LocalGraph({
             type="button"
             onClick={() => setDirection(value)}
             aria-pressed={direction === value}
-            className={`rounded-full px-2 py-0.5 text-sm ${direction === value ? 'bg-blue-600 text-white' : 'border border-gray-300 dark:border-gray-700'}`}
+            className={`rounded-full px-2 py-0.5 text-sm ${direction === value ? 'bg-blue-600 text-white' : 'border border-neutral-300 dark:border-neutral-700'}`}
           >
             {t(`graph.local.direction.${key}`)}
           </button>
@@ -341,14 +341,14 @@ export function LocalGraph({
         <button
           type="button"
           onClick={() => load()}
-          className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-700"
+          className="rounded border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-700"
         >
           {t('graph.local.refresh')}
         </button>
         <button
           type="button"
           onClick={reset}
-          className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-700"
+          className="rounded border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-700"
         >
           {t('graph.local.reset')}
         </button>
@@ -356,11 +356,11 @@ export function LocalGraph({
           type="button"
           onClick={() => setShowList((v) => !v)}
           aria-pressed={showList}
-          className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-700"
+          className="rounded border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-700"
         >
           {showList ? t('graph.local.canvas') : t('graph.local.list')}
         </button>
-        <span className="text-xs text-gray-500">
+        <span className="text-xs text-neutral-500">
           {t('graph.local.counts', { nodes: data.nodeCount ?? 0, edges: data.edgeCount ?? 0 })}
         </span>
       </div>
@@ -389,18 +389,18 @@ export function LocalGraph({
         </p>
       )}
       {data.hiddenNeighbors > 0 && (
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1 text-xs text-neutral-500">
           {t('graph.local.hidden-neighbors', { count: data.hiddenNeighbors })}
         </p>
       )}
       {layoutHalted && (
-        <p className="mt-1 text-xs text-gray-500">{t('graph.local.layout-halted')}</p>
+        <p className="mt-1 text-xs text-neutral-500">{t('graph.local.layout-halted')}</p>
       )}
 
       {empty ? (
-        <div className="mt-4 rounded border border-dashed border-gray-300 p-6 text-center text-sm dark:border-gray-700">
+        <div className="mt-4 rounded border border-dashed border-neutral-300 p-6 text-center text-sm dark:border-neutral-700">
           <p>{t('graph.local.empty')}</p>
-          <p className="mt-1 text-xs text-gray-500">{t('graph.local.empty-hint')}</p>
+          <p className="mt-1 text-xs text-neutral-500">{t('graph.local.empty-hint')}</p>
         </div>
       ) : showList ? (
         <LocalList
@@ -419,7 +419,7 @@ export function LocalGraph({
         <svg
           ref={svgRef}
           viewBox={`0 0 ${SIZE} ${SIZE}`}
-          className="mt-2 w-full max-w-2xl rounded border border-gray-200 dark:border-gray-800"
+          className="mt-2 w-full max-w-2xl rounded border border-neutral-200 dark:border-neutral-800"
           role="group"
           aria-label={t('graph.local.title')}
           onPointerMove={onPointerMove}

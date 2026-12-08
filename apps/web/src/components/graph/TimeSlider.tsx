@@ -83,7 +83,7 @@ export function TimeSlider({ t, locale, from, to, value, onChange, incomplete }:
         <label htmlFor="graph-time-slider-input" className="font-medium">
           {t('graph.history.date-label')}
         </label>
-        <span className="text-gray-600 dark:text-gray-300" aria-live="polite">
+        <span className="text-neutral-600 dark:text-neutral-300" aria-live="polite">
           {formatDate(new Date(dayFloor(from) + index * DAY), resolvedLocale)}
         </span>
       </div>
@@ -104,7 +104,7 @@ export function TimeSlider({ t, locale, from, to, value, onChange, incomplete }:
         <button
           type="button"
           onClick={() => setIndex(days)}
-          className="rounded border border-gray-300 px-2 py-0.5 dark:border-gray-700"
+          className="rounded border border-neutral-300 px-2 py-0.5 dark:border-neutral-700"
         >
           {t('graph.history.today')}
         </button>

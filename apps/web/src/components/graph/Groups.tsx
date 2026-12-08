@@ -74,24 +74,24 @@ export function Groups({ t, groups, onChange, legend = [] }: GroupsProps) {
             if (atCap) return
             onChange([...groups, newGroup(groups.length)])
           }}
-          className="rounded border border-gray-300 px-2 py-0.5 disabled:opacity-50 dark:border-gray-700"
+          className="rounded border border-neutral-300 px-2 py-0.5 disabled:opacity-50 dark:border-neutral-700"
         >
           {t('graph.groups.add')}
         </button>
         {atCap && (
-          <span id={capReasonId} className="text-xs text-gray-500">
+          <span id={capReasonId} className="text-xs text-neutral-500">
             {t('graph.groups.cap', { cap: GRAPH_GROUP_CAP })}
           </span>
         )}
       </div>
 
       {groups.length > 0 && (
-        <p className="mt-1 text-xs text-gray-500">{t('graph.groups.first-match')}</p>
+        <p className="mt-1 text-xs text-neutral-500">{t('graph.groups.first-match')}</p>
       )}
 
       <ul className="mt-1">
         {groups.map((g, i) => (
-          <li key={i} className="mt-1 rounded border border-gray-200 p-1 dark:border-gray-800">
+          <li key={i} className="mt-1 rounded border border-neutral-200 p-1 dark:border-neutral-800">
             <div className="flex flex-wrap items-center gap-1">
               <span
                 aria-hidden
@@ -105,13 +105,13 @@ export function Groups({ t, groups, onChange, legend = [] }: GroupsProps) {
                 value={g.name}
                 onChange={(e) => update(i, { name: e.target.value })}
                 placeholder={t('graph.groups.name')}
-                className="w-28 rounded border border-gray-300 px-1 py-0.5 dark:border-gray-700"
+                className="w-28 rounded border border-neutral-300 px-1 py-0.5 dark:border-neutral-700"
               />
               <select
                 aria-label={t('graph.groups.color')}
                 value={g.color}
                 onChange={(e) => update(i, { color: e.target.value as GraphGroupColor })}
-                className="rounded border border-gray-300 px-1 py-0.5 dark:border-gray-700"
+                className="rounded border border-neutral-300 px-1 py-0.5 dark:border-neutral-700"
               >
                 {GRAPH_GROUP_COLORS.map((c) => (
                   <option key={c.name} value={c.name}>
@@ -149,7 +149,7 @@ export function Groups({ t, groups, onChange, legend = [] }: GroupsProps) {
                 type="button"
                 onClick={() => onChange(groups.filter((_, j) => j !== i))}
                 aria-label={t('graph.groups.remove')}
-                className="px-1 text-gray-500"
+                className="px-1 text-neutral-500"
               >
                 ×
               </button>
