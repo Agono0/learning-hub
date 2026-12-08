@@ -64,7 +64,7 @@ interface ParsedImport {
    * these: `parseHubDeckJson` validates inside the parser, so a card it drops never reaches this
    * route's own per-card loop (IRS-001 rule 8).
    */
-  invalidCards?: { index: number; errors: string[] }[]
+  invalidCards?: { index: number; errors: string[]; issues?: { code?: string; path?: string }[] }[]
 }
 
 /** Decode + parse the payload into a ParsedImport (throws ApiError on bad input). */
