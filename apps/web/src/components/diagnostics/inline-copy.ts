@@ -90,7 +90,6 @@ export const INLINE_COPY_SOURCES: readonly InlineCopySource[] = [
   { path: 'app/focus/page.tsx', count: 18 },
   { path: 'app/games/page.tsx', count: 35 },
   { path: 'app/global-error.tsx', count: 3 },
-  { path: 'app/graph/page.tsx', count: 23 },
   { path: 'app/habits/page.tsx', count: 19 },
   { path: 'app/ideas/page.tsx', count: 4 },
   { path: 'app/journal/page.tsx', count: 15 },

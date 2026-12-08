@@ -977,4 +977,94 @@ export const en: Record<string, string> = {
     'Nothing due. Come back later.',
   's4.el.interrogation.exported':
     'Exported Markdown',
+  's4.graph.title':
+    'Knowledge Graph',
+  's4.graph.subtitle':
+    'Notes, skills, and adaptive prerequisite DAGs as one navigable web.',
+  's4.graph.nav.constellation':
+    '3D Constellation',
+  's4.graph.nav.mindmap':
+    'Mind Map Studio',
+  's4.graph.view.label':
+    'Graph view',
+  's4.graph.view.web':
+    'Force Web',
+  's4.graph.view.prereq':
+    'Prerequisite DAG and remedial',
+  's4.graph.view.schema':
+    'Ausubel schema studio',
+  's4.graph.filters.hint':
+    'Click node to inspect',
+  's4.graph.kind.note':
+    'Note nodes',
+  's4.graph.kind.idea':
+    'Idea nodes',
+  's4.graph.kind.skill':
+    'Skill nodes',
+  's4.graph.kind.card':
+    'Card nodes',
+  's4.graph.empty.nodes.title':
+    'No nodes yet',
+  's4.graph.empty.nodes.body':
+    'Capture notes or curriculum skills first; they appear here automatically.',
+  's4.graph.prereq.heading':
+    'Adaptive prerequisite flow',
+  's4.graph.prereq.body':
+    'Concept dependencies make sure you master foundational material before advanced units. When prerequisite recall slips, remedial pauses protect deeper learning.',
+  's4.graph.prereq.placeholder.source':
+    'Prerequisite (e.g. Linear Algebra)',
+  's4.graph.prereq.placeholder.target':
+    'Target (e.g. Neural Networks)',
+  's4.graph.prereq.add':
+    'Add prerequisite',
+  's4.graph.prereq.error.title':
+    'Could not add dependency',
+  's4.graph.prereq.list':
+    'Registered concept prerequisite chains',
+  's4.graph.prereq.empty.title':
+    'No prerequisite chains yet',
+  's4.graph.prereq.empty.body':
+    'Add dependencies above to enable remedial pauses.',
+  's4.graph.prereq.remove.title':
+    'Remove dependency',
+  's4.graph.prereq.what':
+    'the prerequisite chains',
+  's4.graph.what.graph':
+    'the knowledge graph',
+  's4.graph.dialog.title':
+    'Remove this prerequisite chain?',
+  's4.graph.dialog.gates':
+    'will no longer gate',
+  's4.graph.dialog.pause':
+    'the remedial pause disappears with it.',
+  's4.graph.dialog.keep':
+    'Keep chain',
+  's4.graph.dialog.remove':
+    'Remove the chain',
+  's4.graph.remedial.heading':
+    'Remedial check',
+  's4.graph.remedial.below':
+    'Below',
+  's4.graph.remedial.body':
+    'mastery on a prerequisite blocks the target until you refresh the foundation.',
+  's4.graph.remedial.aria':
+    'The concept to check',
+  's4.graph.remedial.pick':
+    'Pick a concept…',
+  's4.graph.remedial.check':
+    'Run this check',
+  's4.graph.remedial.noChains':
+    'No prerequisite chains registered yet; add dependencies above to enable remedial checks.',
+  's4.graph.remedial.checking':
+    'Checking prerequisites…',
+  's4.graph.remedial.failed':
+    'The check could not answer, so nothing was changed. Try again.',
+  's4.graph.remedial.refresh':
+    'Refresh foundation',
+  's4.graph.remedial.openCourses':
+    'Open courses',
+  's4.graph.remedial.prereqs':
+    'Prerequisites:',
+  's4.graph.remedial.noData':
+    '(no data)',
 }

@@ -966,4 +966,94 @@ export const ar: Record<string, string> = {
     'لا شيء مستحق الآن. عُد لاحقًا.',
   's4.el.interrogation.exported':
     'Markdown المُصدَّر',
+  's4.graph.title':
+    'خريطة المعرفة',
+  's4.graph.subtitle':
+    'الملاحظات والمهارات والمتطلبات السابقة التكيفية في شبكة واحدة قابلة للتنقل.',
+  's4.graph.nav.constellation':
+    'كوكبة ثلاثية الأبعاد',
+  's4.graph.nav.mindmap':
+    'استوديو خريطة الأفكار',
+  's4.graph.view.label':
+    'عرض الخريطة',
+  's4.graph.view.web':
+    'شبكة القوى',
+  's4.graph.view.prereq':
+    'شبكة المتطلبات السابقة والمعالجة',
+  's4.graph.view.schema':
+    'استوديو مخطط أوسوبل',
+  's4.graph.filters.hint':
+    'انقر على عقدة لفحصها',
+  's4.graph.kind.note':
+    'عقد الملاحظات',
+  's4.graph.kind.idea':
+    'عقد الأفكار',
+  's4.graph.kind.skill':
+    'عقد المهارات',
+  's4.graph.kind.card':
+    'عقد البطاقات',
+  's4.graph.empty.nodes.title':
+    'لا توجد عقد بعد',
+  's4.graph.empty.nodes.body':
+    'التقط ملاحظات أو مهارات منهج أولًا، وستظهر هنا تلقائيًا.',
+  's4.graph.prereq.heading':
+    'تدفق المتطلبات السابقة التكيفي',
+  's4.graph.prereq.body':
+    'اعتماد المفاهيم يضمن إتقانك للأساس قبل الوحدات المتقدمة. وعندما يضعف استدعاء المتطلبات السابقة، تحمي وقفات المعالجة التعلّم الأعمق.',
+  's4.graph.prereq.placeholder.source':
+    'المتطلب السابق (مثل الجبر الخطي)',
+  's4.graph.prereq.placeholder.target':
+    'الهدف (مثل الشبكات العصبية)',
+  's4.graph.prereq.add':
+    'أضف متطلبًا سابقًا',
+  's4.graph.prereq.error.title':
+    'تعذّرت إضافة الاعتماد',
+  's4.graph.prereq.list':
+    'سلاسل المتطلبات السابقة المسجلة',
+  's4.graph.prereq.empty.title':
+    'لا توجد سلاسل متطلبات بعد',
+  's4.graph.prereq.empty.body':
+    'أضف اعتمادات أعلاه لتمكين وقفات المعالجة.',
+  's4.graph.prereq.remove.title':
+    'أزل الاعتماد',
+  's4.graph.prereq.what':
+    'سلاسل المتطلبات السابقة',
+  's4.graph.what.graph':
+    'خريطة المعرفة',
+  's4.graph.dialog.title':
+    'أأزيل سلسلة المتطلبات هذه؟',
+  's4.graph.dialog.gates':
+    'لن يعد يحكم',
+  's4.graph.dialog.pause':
+    'وتختفي معه وقفة المعالجة.',
+  's4.graph.dialog.keep':
+    'أبقِ السلسلة',
+  's4.graph.dialog.remove':
+    'أزل السلسلة',
+  's4.graph.remedial.heading':
+    'فحص المعالجة',
+  's4.graph.remedial.below':
+    'أقل من',
+  's4.graph.remedial.body':
+    'إتقان في متطلب سابق يمنع الهدف حتى تحدّث الأساس.',
+  's4.graph.remedial.aria':
+    'المفهوم المطلوب فحصه',
+  's4.graph.remedial.pick':
+    'اختر مفهومًا…',
+  's4.graph.remedial.check':
+    'نفّذ هذا الفحص',
+  's4.graph.remedial.noChains':
+    'لا توجد سلاسل متطلبات مسجلة بعد؛ أضف اعتمادات أعلاه لتمكين فحوص المعالجة.',
+  's4.graph.remedial.checking':
+    'جارٍ فحص المتطلبات السابقة…',
+  's4.graph.remedial.failed':
+    'تعذّر على الفحص أن يجيب، ولم يتغيّر شيء. حاول مرة أخرى.',
+  's4.graph.remedial.refresh':
+    'حدّث الأساس',
+  's4.graph.remedial.openCourses':
+    'افتح المقررات',
+  's4.graph.remedial.prereqs':
+    'المتطلبات السابقة:',
+  's4.graph.remedial.noData':
+    '(لا بيانات)',
 }
