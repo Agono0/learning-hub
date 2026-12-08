@@ -139,9 +139,14 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await ctx.params
   const cardId = parseId(id)
+  // The id comes from the address, so `content.delete` says nothing about this card (#7855). GET and
+  // PATCH in this same file both ask `requireCardReachable` before touching the row; DELETE did not,
+  // so a caller holding the capability in one workspace could delete another workspace's card - and
+  // the deletion tombstone below then carries it out to every synced device.
+  requireCardReachable(principal, cardId)
   const [existing] = await db.select().from(cards).where(eq(cards.id, cardId)).limit(1)
   // A note bullet prints the card it became; the card is going, so the bullet stops naming it in
   // the same transaction. The column is not a foreign key, so nothing else would clear it.
