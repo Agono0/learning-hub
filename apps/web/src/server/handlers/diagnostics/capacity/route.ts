@@ -11,7 +11,7 @@ import { CLOSED_DIMENSIONS, OPEN_DIMENSIONS } from '@learning-hub/core/observabi
 import { NOT_INSTRUMENTED } from '@learning-hub/core/observability/not-instrumented'
 import { RECORD_FAMILIES } from '@learning-hub/core/observability/retention'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { artifactPath, readJsonArtifact } from '@/server/artifact-file'
 import { spaceView } from './space-view'
 
@@ -77,7 +77,7 @@ export function observabilityContract() {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'settings.workspace' })
+  requireSessionOnly(req, { message: "The diagnostics screens report this install's own state. Use a signed-in session." })
   const artifact = await readFirstCapacityArtifact()
   // A build without a measurement says so, rather than inventing an empty one that reads as calm.
   if (!artifact) {
