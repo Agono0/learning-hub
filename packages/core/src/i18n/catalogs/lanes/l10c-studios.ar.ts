@@ -663,7 +663,7 @@ export const ar: Record<string, string> = {
   'studios.srl.phase3.external': 'خارجي',
   'studios.srl.phase3.expert': 'إرشاد التأمل الذاتي لدى الخبير:',
   'studios.srl.deck.copy': 'انسخ بيانات المجموعة JSON',
-  'studios.srl.deck.title': '{count, plural, zero {لا بطاقات FSRS-6 تنظيمية}, one {بطاقة FSRS-6 تنظيمية واحدة}, two {بطاقتان FSRS-6 تنظيميتان}, few {# بطاقات FSRS-6 تنظيمية}, many {# بطاقة FSRS-6 تنظيمية}, other {# بطاقة FSRS-6 تنظيمية}}',
+  'studios.srl.deck.title': '{count, plural, zero {لا بطاقات FSRS-6 تنظيمية} one {بطاقة FSRS-6 تنظيمية واحدة} two {بطاقتان FSRS-6 تنظيميتان} few {# بطاقات FSRS-6 تنظيمية} many {# بطاقة FSRS-6 تنظيمية} other {# بطاقة FSRS-6 تنظيمية}}',
   'studios.srl.deck.multiplier': 'مضاعف S₀: {value}×',
   'studios.srl.deck.prompt': 'مطالبة الدورة التنظيمية:',
   'studios.srl.deck.tactic': 'قاعدة التكتيك الإرادي:',
