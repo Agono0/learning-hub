@@ -30,8 +30,14 @@ export const GET = withRoute(async (req: Request) => {
   if (limit !== undefined && (!Number.isInteger(limit) || limit < 1 || limit > 5000)) {
     throw new ApiError(400, 'limit must be a whole number from 1 to 5000')
   }
+  // Every node in the answer is a page id and a title, so the reader is handed the graph as they
+  // may see it: the walk still runs over the whole workspace, and what it names is bounded.
   const result = guard(() =>
-    storedLinkQuery(workspaceId, { from, direction, depth, types: parsedTypes.data, limit }),
+    storedLinkQuery(
+      workspaceId,
+      { from, direction, depth, types: parsedTypes.data, limit },
+      { readerId: principal.actorId },
+    ),
   )
   return Response.json(result)
 })
