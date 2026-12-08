@@ -1773,6 +1773,13 @@ export const en: Record<string, string> = {
   'l9.outline.import.error': 'Could not check that. Try again in a moment.',
   'l9.outline.import.parsed': 'What it reads as',
   'l9.outline.import.parsed.counts': '{modules} modules, {lessons} lessons',
+  'l9.outline.import.finding.empty_lesson_title': 'A lesson has no title, so it was ignored.',
+  'l9.outline.import.finding.lesson_outside_module':
+    '{title} is not under a module heading, so it was ignored.',
+  'l9.outline.import.finding.no_modules': 'The syllabus has no modules.',
+  'l9.outline.import.finding.no_title': 'The syllabus has no course title line.',
+  'l9.outline.import.finding.unreadable_line':
+    'Nothing here is a heading or a lesson: {text}',
   'l9.outline.import.findings': 'What could not be placed',
   'l9.outline.import.findings.clean': 'Every line was placed.',
   'l9.outline.import.line': 'line {line}',

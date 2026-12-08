@@ -13,6 +13,7 @@ import {
   placeOutline,
   searchOutline,
   type CourseOutline,
+  type ImportFinding,
   type OutlineDiff,
   type OutlineFinding,
   type OutlineProgress,
@@ -69,9 +70,33 @@ function findingText(finding: OutlineFinding, t: OutlineTranslator): string {
 
 interface PreviewResponse {
   parsed: ParsedOutline
-  findings: { code: string; line: number; message: string }[]
+  findings: ImportFinding[]
   diff: OutlineDiff
   applies: false
+}
+
+/**
+ * Words an import finding from its code (#7903), the way `findingText` words an outline check. The
+ * producer's `message` stays the fallback for a code this build does not know, and the line number
+ * is not part of the sentence because the list prints it beside one. Each `t()` call is literal so
+ * the surface subset records the keys.
+ */
+function importFindingText(finding: ImportFinding, t: OutlineTranslator): string {
+  const { params } = finding
+  switch (finding.code) {
+    case 'no_title':
+      return t.t('l9.outline.import.finding.no_title')
+    case 'no_modules':
+      return t.t('l9.outline.import.finding.no_modules')
+    case 'lesson_outside_module':
+      return t.t('l9.outline.import.finding.lesson_outside_module', { title: params?.title ?? '' })
+    case 'empty_lesson_title':
+      return t.t('l9.outline.import.finding.empty_lesson_title')
+    case 'unreadable_line':
+      return t.t('l9.outline.import.finding.unreadable_line', { text: params?.text ?? '' })
+    default:
+      return finding.message
+  }
 }
 
 export function CourseOutlinePanel({ courseId, locale }: { courseId: number; locale?: string }) {
@@ -453,7 +478,10 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
                   <ul className="space-y-1">
                     {preview.findings.map((finding) => (
                       <li key={`${finding.code}-${finding.line}`} className="text-sm text-warning">
-                        {finding.message}
+                        <span className="text-xs uppercase text-tertiary">
+                          {t.t('l9.outline.import.line', { line: String(finding.line) })}
+                        </span>{' '}
+                        {importFindingText(finding, t)}
                       </li>
                     ))}
                   </ul>

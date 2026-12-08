@@ -1773,6 +1773,12 @@ export const ar: Record<string, string> = {
   'l9.outline.import.parsed': 'كيف يُقرأ',
   'l9.outline.import.parsed.counts':
     '{modules, plural, zero {صفر وحدة} one {وحدة واحدة} two {وحدتين} few {# وحدات} many {# وحدة} other {# وحدة}}، {lessons, plural, zero {صفر درس} one {درس واحد} two {درسين} few {# دروس} many {# درسًا} other {# درس}}',
+  'l9.outline.import.finding.empty_lesson_title': 'درس من غير عنوان، فاتجاهل.',
+  'l9.outline.import.finding.lesson_outside_module':
+    '{title} مش تحت عنوان وحدة، فاتجاهلت.',
+  'l9.outline.import.finding.no_modules': 'المنهج مفيهوش وحدات.',
+  'l9.outline.import.finding.no_title': 'المنهج مفيهوش سطر عنوان الدورة.',
+  'l9.outline.import.finding.unreadable_line': 'مفيش هنا عنوان ولا درس: {text}',
   'l9.outline.import.findings': 'ما تعذر وضعه',
   'l9.outline.import.findings.clean': 'تم وضع كل سطر.',
   'l9.outline.import.line': 'السطر {line}',
