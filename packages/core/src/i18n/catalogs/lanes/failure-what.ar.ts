@@ -125,6 +125,8 @@ export const ar: Record<string, string> = {
   'failure.what.relatedContent': 'المحتوى المرتبط',
   'failure.what.forecast': 'توقعاتك',
   'failure.what.examSchedule': 'جدولك للاختبار',
+  'failure.what.examResult': 'نتيجة اختبارك',
+  'failure.what.examReview': 'مراجعة محاولتك',
   'failure.what.courseStaff': 'طاقم المقرر الدراسي',
   'failure.what.buddyPairing': 'تفاصيل الزمالة',
   'failure.what.ambientScenes': 'المشاهد المحيطة',

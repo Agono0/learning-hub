@@ -14,7 +14,12 @@ registerLaneCatalogs({
     "failure.what.drillSource": "your drill",
     "failure.what.exam": "your exam",
     "failure.what.examCalendars": "your academic calendars",
+<<<<<<< HEAD
     "failure.what.examCertificate": "your exam certificate",
+=======
+    "failure.what.examResult": "your exam result",
+    "failure.what.examReview": "your attempt review",
+>>>>>>> fix(web): an exam result or review that failed to load can be asked again
     "failure.what.oralAnswers": "your oral answers",
     "failure.what.reminderSettings": "your reminder settings",
   },

@@ -7,6 +7,7 @@
  * words as well as colour, so the state never rests on colour alone.
  */
 import React from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useQuery } from '@tanstack/react-query'
 import Link from 'next/link'
 import { MAX_MISSED_PRACTICE_CARDS } from '@learning-hub/core/exam-profiles'
@@ -166,7 +167,16 @@ export function ExamReviewPanel({ attemptId }: { attemptId: number }) {
   })
 
   if (q.isLoading) return <Skeleton className="h-40" />
-  if (q.isError || !q.data) {
+  if (q.isError) {
+    return (
+      <LocalizedLoadFailure
+        error={q.error}
+        what={t('failure.what.examReview')}
+        onRetry={() => void q.refetch()}
+      />
+    )
+  }
+  if (!q.data) {
     return <Callout tone="warning">{t('exam.review.failed')}</Callout>
   }
   const { review, practice, timeUse, changes, trend, drill } = q.data
