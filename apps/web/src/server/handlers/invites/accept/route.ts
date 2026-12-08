@@ -12,12 +12,14 @@
  */
 import { z } from 'zod'
 import { getDb } from '@learning-hub/db/client'
+import { inviteWorkspaceIdForToken } from '@learning-hub/db/repos/invites'
 import { issueMemberSession, memberSeatLapsed } from '@learning-hub/db/repos/member-sessions'
 import { acceptInvite, writeAudit } from '@learning-hub/db/repos/workspace-admin'
 import * as workspaceRulesRepo from '@learning-hub/db/repos/workspace-rules'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal, sessionCookie } from '@/lib/auth'
 import { seatLimit } from '@/server/admin-console'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
@@ -38,6 +40,12 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
   requireKeyHolds(principal, 'content.edit')
   const body = await readJson(req, bodySchema)
+  // SUS-001 rule 2: a suspended workspace accepts no new hosted work, and acceptance is the invite
+  // write that adds a person and takes a seat. The four routes that manage an invite refuse it
+  // before they write; this one resolves the workspace from the token first, so the refusal comes
+  // before the terms gate rather than after it (#7819).
+  const inviteWorkspaceId = inviteWorkspaceIdForToken({ token: body.token })
+  if (inviteWorkspaceId) assertHostedWorkAllowed(inviteWorkspaceId)
   // TOU-001: a workspace with terms gates the join on an explicit acceptance of the current text;
   // one with none has no gate and no record (rule 5). The refusal carries the text to show.
   const gate = workspaceRulesRepo.termsGateForInviteToken(body.token)
