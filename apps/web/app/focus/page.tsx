@@ -1120,7 +1120,6 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                 onLeaveRoom={() => writeRoom(leaveRoom())}
               />
 
-<<<<<<< HEAD
               {!running && lifecyclePhase === 'draft' && (
                 // On a phone the summary's Start is the one control that starts a session, and the
                 // task it starts on is the field in this panel: at phone width the panel comes first
@@ -1189,8 +1188,6 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                 </MotionSurface>
               )}
 
-=======
->>>>>>> c17855e76 (feat(focus): one start, one length, one sentence per thing)
               {quick.active && (
                 <FocusTrap
                   active
