@@ -30,6 +30,7 @@ import {
 } from '../schema'
 import { getCourseOverview } from './learning'
 import { latestAudit } from './completion-audits'
+import { appendAuditEvent } from './workspace-audit-trail'
 
 type Actor = { id: string; role: string }
 
@@ -328,6 +329,19 @@ export function revoke(
       .where(eq(certificates.id, row.id))
       .run()
     log(db, courseId, actor, 'certificate.revoked', now, { reason: input.reason })
+    // The certificate belongs to the learner, so the workspace log cannot hold it: the row is keyed
+    // to the learner and says who revoked it, which is the question a support ticket asks.
+    appendAuditEvent(db, {
+      scope: 'principal',
+      scopeKey: learner,
+      workspaceId: null,
+      actor: actor.id,
+      action: 'certificate.revoked',
+      target: String(courseId),
+      targetTitle: row.code,
+      oldValue: { state: row.state, expiresAt: row.expiresAt ?? null },
+      newValue: { state: 'revoked', reason: input.reason, revokedAt },
+    })
   }).immediate()
   return { ok: true, value: { revokedAt } }
 }

@@ -101,6 +101,8 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'canvas.created',
   'canvas.updated',
   'canvas.deleted',
+  // A certificate is the learner's record, not a workspace's: the row is keyed to the learner.
+  'certificate.revoked',
 ] as const
 
 export type WorkspaceAuditAction = (typeof WORKSPACE_AUDIT_ACTIONS)[number]
