@@ -4923,7 +4923,7 @@
       "POST": "capability:content.edit"
     },
     "/api/reports/[id]/dismiss": {
-      "POST": "capability:content.edit"
+      "POST": "capability:channel.moderate"
     },
     "/api/representations/translation-deck": {
       "POST": "capability:content.edit"
