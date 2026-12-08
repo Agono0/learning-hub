@@ -44,6 +44,7 @@ const invoice = (over: Partial<StoredRecord> = {}): StoredRecord => ({
   netMinor: 10_000,
   taxMinor: 1_400,
   totalMinor: 11_400,
+  creditAppliedMinor: 0,
   status: 'open',
   issuedAt: '2026-03-01T09:00:00.000Z',
   dueAt: '2026-03-31T09:00:00.000Z',
@@ -201,6 +202,26 @@ describe('the record states', () => {
     expect(recordPayState(invoice({ paidAt: '2026-03-05T00:00:00.000Z' }))).toBe('paid')
     expect(recordPayState(invoice({ status: 'hand-settled' }))).toBe('hand-settled')
     expect(recordPayState(invoice({ status: 'void' }))).toBe('void')
+  })
+
+  it('gives an invoice covered by credit its own answer (#8083)', () => {
+    // Credit covering the gross is neither paid nor unpaid: no money arrived, and nothing is due.
+    expect(recordPayState(invoice({ creditAppliedMinor: 11_400 }))).toBe('credited-zero')
+    // Partial credit leaves something to pay, so the invoice is still unpaid.
+    expect(recordPayState(invoice({ creditAppliedMinor: 11_399 }))).toBe('unpaid')
+    // A payment beats the credit: the provider's fact is the stronger one.
+    expect(
+      recordPayState(invoice({ creditAppliedMinor: 11_400, paidAt: '2026-03-05T00:00:00.000Z' })),
+    ).toBe('paid')
+    // A zero-value invoice is not "covered by credit" - nothing was applied to it.
+    expect(recordPayState(invoice({ totalMinor: 0 }))).toBe('unpaid')
+  })
+
+  it('answers a credit note the way the settlements view does, not the way this list used to (#8083)', () => {
+    // The two derivations disagreed here: a credit note read `void` in the settlements view and
+    // `unpaid` on this list, for the same row. `unpaid` invites a payment nobody owes.
+    expect(recordPayState(invoice({ kind: 'credit_note' }))).toBe('void')
+    expect(recordPayState(invoice({ kind: 'void' }))).toBe('void')
   })
 
   it('voids an unpaid record and refuses a settled one with the reason', () => {

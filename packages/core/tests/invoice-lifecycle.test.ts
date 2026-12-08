@@ -56,6 +56,14 @@ describe('marking settled by hand (MKP-001 to MKP-003)', () => {
     expect(
       decideMarkSettled({ ...base, invoice: { payState: 'paid', paidByProvider: true } }).ok,
     ).toBe(false)
+    // Credit covering the invoice in full means nothing is due, so the refusal says that rather
+    // than naming a state back at the owner (#8083).
+    const covered = decideMarkSettled({
+      ...base,
+      invoice: { payState: 'credited-zero', paidByProvider: false },
+    })
+    expect(covered.ok).toBe(false)
+    expect(covered.ok ? '' : covered.reason).toMatch(/credit covers this invoice in full/)
     expect(decideMarkSettled({ ...base, method: 'ioy' }).ok).toBe(false)
     expect(decideMarkSettled({ ...base, settledOn: '10/06/2026' }).ok).toBe(false)
     expect(decideMarkSettled({ ...base, settledOn: '2026-06-20' }).ok).toBe(false)

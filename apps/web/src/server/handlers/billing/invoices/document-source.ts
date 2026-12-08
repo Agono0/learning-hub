@@ -8,6 +8,7 @@
 import { workspaceSettingDef } from '@learning-hub/core/workspace/settings'
 import type { InvoiceLanguage } from '@learning-hub/core/billing/invoice-language'
 import type { DocumentSource } from '@learning-hub/core/billing/invoice-document'
+import { deriveInvoicePayState } from '@learning-hub/core/billing/pay-state'
 import {
   getInvoiceWithLines,
   listInvoicesForWorkspace,
@@ -24,10 +25,13 @@ function settingValue(rows: { key: string; value: unknown }[], key: string): unk
 
 /** The pay state of a stored row, from the facts on it (the same reading `recordPayState` makes). */
 function payStateOf(row: InvoiceRow): DocumentSource['record']['payState'] {
-  if (row.status === 'void') return 'void'
-  if (row.paidAt !== null) return 'paid'
-  if (row.status === 'hand-settled') return 'hand-settled'
-  return 'unpaid'
+  return deriveInvoicePayState({
+    kind: row.kind,
+    status: row.status,
+    paidAt: row.paidAt,
+    totalMinor: row.totalMinor,
+    creditAppliedMinor: row.creditAppliedMinor,
+  })
 }
 
 export interface WorkspaceDocumentFacts {

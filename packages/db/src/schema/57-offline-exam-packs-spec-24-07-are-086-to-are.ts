@@ -2052,6 +2052,8 @@ export const invoices = table(
     netMinor: integer('net_minor').notNull().default(0),
     taxMinor: integer('tax_minor').notNull().default(0),
     totalMinor: integer('total_minor').notNull().default(0),
+    /** The credit the provider applied to this invoice, in minor units (#8083). */
+    creditAppliedMinor: integer('credit_applied_minor').notNull().default(0),
     status: text('status').notNull().default('open'),
     issuedAt: text('issued_at').notNull(),
     dueAt: text('due_at'),

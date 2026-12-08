@@ -22,6 +22,8 @@
  * The customer's own words (seller block, line descriptions, buyer reference) go in verbatim and are
  * escaped for the page, never translated (INL-001 rule 4).
  */
+
+import type { InvoicePayState } from './pay-state'
 import { message, type Message } from '../i18n/message'
 import { billingDay } from './year-summary'
 import { INVOICE_LABELS, LANGUAGE_FOOTER, type InvoiceLanguage } from './invoice-language'
@@ -35,8 +37,8 @@ export interface DocumentRecord {
   netMinor: number
   taxMinor: number
   totalMinor: number
-  /** `paid`, `hand-settled`, `unpaid` or `void`, as `recordPayState` names it. */
-  payState: 'paid' | 'hand-settled' | 'unpaid' | 'void'
+  /** As `deriveInvoicePayState` names it; the document prints a label for void and paid only. */
+  payState: InvoicePayState
   issuedAt: string
   dueAt: string | null
   periodStart: string

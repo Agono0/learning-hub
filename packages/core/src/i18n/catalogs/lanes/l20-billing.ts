@@ -236,6 +236,7 @@ export const en: Record<string, string> = {
   'billing.records.state.hand-settled': 'settled by hand',
   'billing.records.state.unpaid': 'unpaid',
   'billing.records.state.void': 'void',
+  'billing.records.state.credited-zero': 'covered by credit',
   'billing.records.archive.preset.this-year': 'this year',
   'billing.records.archive.preset.last-year': 'last year',
   'billing.records.archive.preset.this-quarter': 'this quarter',
