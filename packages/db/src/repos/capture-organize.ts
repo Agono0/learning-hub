@@ -44,6 +44,7 @@ import {
   type CaptureSourceRecord,
   type SourceError,
 } from '@learning-hub/core/capture/sources'
+import { captureViewerWhere, type CaptureViewer } from './capture-viewer'
 import { getDb, type LearningHubDB } from '../client'
 import { captureMerges, captureSources, quickCaptures, type CaptureSourceRow } from '../schema'
 import { withTransaction } from '../transaction'
@@ -93,12 +94,12 @@ function toCapture(row: CaptureRow): OrganizeCapture {
 }
 
 /** Every capture that is not discarded and not archived, newest first. The planners' working set. */
-export function listWorkingSet(opts: Opts = {}): OrganizeCapture[] {
+export function listWorkingSet(viewer: CaptureViewer, opts: Opts = {}): OrganizeCapture[] {
   const db = opts.db ?? getDb()
   return db
     .select()
     .from(quickCaptures)
-    .where(isNull(quickCaptures.archivedAt))
+    .where(and(isNull(quickCaptures.archivedAt), captureViewerWhere(viewer)))
     .orderBy(desc(quickCaptures.createdAt), desc(quickCaptures.id))
     .all()
     .map(toCapture)
@@ -106,11 +107,12 @@ export function listWorkingSet(opts: Opts = {}): OrganizeCapture[] {
 }
 
 /** Archived captures, newest first: the recovery list (RNW-003 rule 4). */
-export function listArchived(opts: Opts = {}): OrganizeCapture[] {
+export function listArchived(viewer: CaptureViewer, opts: Opts = {}): OrganizeCapture[] {
   const db = opts.db ?? getDb()
   return db
     .select()
     .from(quickCaptures)
+    .where(captureViewerWhere(viewer))
     .orderBy(desc(quickCaptures.createdAt), desc(quickCaptures.id))
     .all()
     .filter((r) => r.archivedAt !== null)
@@ -551,7 +553,10 @@ function toDigest(c: OrganizeCapture): DigestCapture & { deferredUntil: string |
 }
 
 /** The working set in the shape the digest and stale planners take. Deferral dates are joined in. */
-export function digestInput(opts: Opts = {}): (DigestCapture & { deferredUntil: string | null })[] {
+export function digestInput(
+  viewer: CaptureViewer,
+  opts: Opts = {},
+): (DigestCapture & { deferredUntil: string | null })[] {
   const db = opts.db ?? getDb()
   const defer = new Map(
     db
@@ -560,21 +565,25 @@ export function digestInput(opts: Opts = {}): (DigestCapture & { deferredUntil: 
       .all()
       .map((r) => [r.id, r.d]),
   )
-  return listWorkingSet(opts).map((c) => ({
+  return listWorkingSet(viewer, opts).map((c) => ({
     ...toDigest(c),
     deferredUntil: defer.get(c.id) ?? null,
   }))
 }
 
 /** Stale inbox items (RNW-001). Read only. */
-export function listStale(days: number, opts: Opts = {}) {
-  return findStale(digestInput(opts), opts.now ?? new Date(), days)
+export function listStale(days: number, viewer: CaptureViewer, opts: Opts = {}) {
+  return findStale(digestInput(viewer, opts), opts.now ?? new Date(), days)
 }
 
 /** Archive every stale capture older than `days`; sets `archived_at`, deletes nothing (RNW-003). */
-export function archiveStale(days: number, opts: Opts = {}): { ids: number[]; count: number } {
+export function archiveStale(
+  days: number,
+  viewer: CaptureViewer,
+  opts: Opts = {},
+): { ids: number[]; count: number } {
   const now = opts.now ?? new Date()
-  const plan = planArchiveStale(digestInput(opts), now, days)
+  const plan = planArchiveStale(digestInput(viewer, opts), now, days)
   if (plan.ids.length === 0) return { ids: [], count: 0 }
   withTransaction((tx) => {
     tx.update(quickCaptures)

@@ -11,6 +11,6 @@ import { requirePrincipal } from '@/lib/auth'
 export const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.organize' })
-  return Response.json({ items: captureOrganizeRepo.listWorkingSet() })
+  const principal = requirePrincipal(req, { capability: 'capture.organize' })
+  return Response.json({ items: captureOrganizeRepo.listWorkingSet(principal) })
 })

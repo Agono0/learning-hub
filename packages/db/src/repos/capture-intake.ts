@@ -119,17 +119,6 @@ export function findCapture(id: number, opts: Opts = {}): typeof quickCaptures.$
   return db.select().from(quickCaptures).where(eq(quickCaptures.id, id)).get() ?? null
 }
 
-/**
- * Who may see one capture: the member who captured it, and for the workspace owner the rows that predate
- * ownership (`owner_id` NULL). `listQuickCaptures` builds the same rule as SQL; this is the per-row form the
- * capture routes use, so a by-id read and the list cannot disagree about who owns what.
- */
-export function captureInViewerScope(
-  row: { ownerId: string | null },
-  viewer: { actorId: string; isOwner: boolean },
-): boolean {
-  return row.ownerId === viewer.actorId || (row.ownerId === null && viewer.isOwner)
-}
 
 /** Captures at one URL made at or after `since`, newest first, for the merge decision. */
 export function recentCapturesByUrl(

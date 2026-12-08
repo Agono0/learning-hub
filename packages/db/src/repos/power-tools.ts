@@ -5,9 +5,10 @@
  */
 import { isJournalSearchEnabled } from './journal-privacy'
 import { rowLimit } from '../limits'
-import { and, desc, eq, isNull, not, or, sql } from 'drizzle-orm'
+import { and, desc, eq, not, sql } from 'drizzle-orm'
 import { cosineSimilarity } from '@learning-hub/core/embeddings'
 import { pendingTombstone } from '../sync'
+import { captureViewerWhere, type CaptureViewer } from './capture-viewer'
 import { getDb, type LearningHubDB } from '../client'
 import { cardEmbeddings, cards, quickCaptures, embeddings } from '../schema'
 import { withTransaction } from '../transaction'
@@ -154,13 +155,10 @@ export function createQuickCapture(data: {
 export function listQuickCaptures(
   limit: number,
   includeProcessed: boolean,
-  viewer: { actorId: string; isOwner: boolean },
+  viewer: CaptureViewer,
 ): QuickCaptureBasics[] {
   const db = getDb()
-  // The SQL form of captureInViewerScope: own rows, plus the legacy NULL rows for the owner.
-  const owner = viewer.isOwner
-    ? or(eq(quickCaptures.ownerId, viewer.actorId), isNull(quickCaptures.ownerId))
-    : eq(quickCaptures.ownerId, viewer.actorId)
+  const owner = captureViewerWhere(viewer)
   const scope = includeProcessed ? owner : and(eq(quickCaptures.processed, false), owner)
   return db
     .select()
