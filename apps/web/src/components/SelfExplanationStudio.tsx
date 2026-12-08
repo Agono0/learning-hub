@@ -463,7 +463,7 @@ export function SelfExplanationStudio({
                   <BookOpen className="h-6 w-6" />
                 </div>
                 <h4 className="text-sm font-semibold text-strong">{t('s4m.selfexplanation.primer.title')}</h4>
-                \1
+                <p className="text-xs text-tertiary max-w-xs">
                   {t('s4m.selfexplanation.primer.body')}
                 </p>
               </Panel>
@@ -493,7 +493,7 @@ export function SelfExplanationStudio({
                   <h4 className="text-sm font-semibold text-strong">
                     {t('s4m.selfexplanation.renkl')}
                   </h4>
-                  \1
+                  <p className="text-xs text-tertiary">
                     {t('s4m.selfexplanation.boundaryTest')}
                   </p>
                 </div>
@@ -598,7 +598,7 @@ export function SelfExplanationStudio({
                 </span>
                 <Badge tone="cyan">{currentStep.ruleCategory.toUpperCase()}</Badge>
               </div>
-              \1
+              <p className="text-11 text-tertiary">
                 {t('s4m.selfexplanation.inversionNote')}
               </p>
             </Panel>
@@ -691,7 +691,7 @@ export function SelfExplanationStudio({
                 <h4 className="text-sm font-semibold text-strong">
                   {t('s4m.selfexplanation.deck.title')}
                 </h4>
-                \1
+                <p className="text-xs text-tertiary">
                   {t('s4m.selfexplanation.deck.note')}
                 </p>
               </div>
@@ -723,7 +723,7 @@ export function SelfExplanationStudio({
                   <Brain className="h-6 w-6" />
                 </div>
                 <h5 className="text-sm font-semibold text-strong">{t('s4m.selfexplanation.empty.title')}</h5>
-                \1
+                <p className="text-xs text-tertiary max-w-sm">
                   {t('s4m.selfexplanation.empty.body')}
                 </p>
                 <Button
