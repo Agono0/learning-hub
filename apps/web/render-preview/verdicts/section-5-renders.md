@@ -208,3 +208,8 @@ shot reads exactly like a page that passed.
 
 `scripts/sweep-baseline.test.mjs` fails if a claim's routes stop including at least one page a shot
 can answer, so a claim cannot quietly become unanswerable.
+
+The gap above is this harness's, not the app's. A real browser on the built app can shoot all 80:
+they are server components, not unrenderable screens. `sweep/COVERAGE.md` and `sweep/coverage.json`
+now carry the requirement for a lab that shoots the built app, those 80 first, and say what each
+frame has to show. Nothing in this section stops being true; it stops being the end of the story.

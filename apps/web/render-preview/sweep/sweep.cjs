@@ -925,8 +925,153 @@ function printPlan() {
   }
 }
 
+/**
+ * `--manifest[=<file>]`: the settled coverage requirement, one row per route, as JSON.
+ *
+ * A lab that photographs the built app needs to know which routes must be covered and which states
+ * each one owes, not which pictures happen to exist. This is generated from the tree and the claim
+ * table, so a renamed route shows up as a row that disappeared rather than as a page nobody noticed
+ * was missing. What a frame has to show to count is `COVERAGE.md`; this says what to shoot.
+ */
+function urlOf(page) {
+  const rel = relPage(page)
+    .replace(/^app\//, '')
+    .replace(/\/?page\.tsx$/, '')
+    .replace(/\[\[\.\.\.([A-Za-z0-9_]+)\]\]/g, '*')
+    .replace(/\[([A-Za-z0-9_]+)\]/g, ':$1')
+  return '/' + rel
+}
+
+/**
+ * Whether a page, or the client half the harness mounts for it, reaches for something. Direct
+ * imports only: one level, no graph walk. It is an approximation of "this route reads data" and
+ * "this route animates", and it is the approximation the tiers in COVERAGE.md are built on.
+ */
+function reaches(page, needles) {
+  const child = clientChildOf(page)
+  return [page, ...(child ? [child.file] : [])].some((file) => {
+    const src = fs.readFileSync(file, 'utf8')
+    return needles.some((needle) => src.includes(needle))
+  })
+}
+
+const READS_DATA = ['@/lib/transport', '@tanstack/react-query', 'useQuery', 'useMutation']
+const ANIMATES = ['@/motion', 'useGsapReveal', 'framer-motion', 'MotionSurface']
+
+/**
+ * The order the frames are handed over in, one complete set at a time, so a half-finished run is
+ * still usable. Plain loads of the 216 routes the harness could already mount are the last batch and
+ * a reconciliation rather than a shoot: those frames exist. The 80 server components are first
+ * because no frame of them has ever existed.
+ */
+const BATCH = {
+  first: 'the 80 server components, plain load, both widths and both themes',
+  second: 'every route, Arabic RTL and e-ink',
+  third: 'the routes that read data, empty and error',
+  fourth: 'the routes that animate, reduced motion',
+  fifth: 'the named claim states',
+  sixth: 'plain loads of the routes the harness could already mount, to reconcile rather than shoot',
+}
+
+function batchOf(state, mountable) {
+  if (state === 'default') return mountable ? 6 : 1
+  if (state === 'arabic' || state === 'e-ink') return 2
+  if (state === 'empty' || state === 'error') return 3
+  if (state === 'reduced-motion') return 4
+  return 5
+}
+
+function writeManifest(file) {
+  const claims = loadClaims().claims
+  const rows = all.map((page) => {
+    const rel = relPage(page)
+    const covering = claims.filter((c) => c.routes.some((sel) => matchesRoute(rel, sel)))
+    const why = new Map()
+    const add = (name, reason, force) => {
+      if (name === 'default') return
+      const spec = loadState(name)
+      // A state file's `routes` scopes where the harness may shoot it; a tier is a requirement, so
+      // it ignores that scoping. A route that reads data owes an empty and an error frame wherever
+      // the state file happens to be allowed today.
+      if (!force && spec.routes && !spec.routes.some((sel) => matchesRoute(rel, sel))) return
+      if (!why.has(name)) why.set(name, [])
+      why.get(name).push(reason)
+    }
+    for (const c of covering) for (const name of c.states) add(name, c.id)
+    // The tiers that hold for every route in a browser, whatever the claim table says: the app
+    // ships a third theme and a second language above every route, so a route that comes back
+    // paper-less or English in those frames is a finding, not a gap in the plan.
+    add('e-ink', 'tier:every-route', true)
+    add('arabic', 'tier:every-route', true)
+    if (reaches(page, READS_DATA)) {
+      add('empty', 'tier:reads-data', true)
+      add('error', 'tier:reads-data', true)
+    }
+    if (reaches(page, ANIMATES)) add('reduced-motion', 'tier:animates', true)
+    const states = ['default', ...[...why.keys()].sort()]
+    const shots =
+      variantsOf(null).length + states.filter((s) => s !== 'default').reduce((n, s) => n + variantsOf(loadState(s)).length, 0)
+    return {
+      route: urlOf(page),
+      file: rel,
+      mountable: isClientPage(page),
+      claims: covering.map((c) => c.id),
+      states,
+      why: Object.fromEntries([...why.entries()].sort()),
+      batch: Object.fromEntries(states.map((name) => [name, batchOf(name, isClientPage(page))])),
+      shots,
+    }
+  })
+  const batches = [1, 2, 3, 4, 5, 6].map((n) => ({
+    batch: n,
+    what: Object.values(BATCH)[n - 1],
+    frames: rows.reduce(
+      (sum, r) =>
+        sum +
+        r.states
+          .filter((name) => r.batch[name] === n)
+          .reduce((m, name) => m + variantsOf(name === 'default' ? null : loadState(name)).length, 0),
+      0,
+    ),
+  }))
+  const out = {
+    routes: rows.length,
+    mountable: rows.filter((r) => r.mountable).length,
+    serverComponents: rows.filter((r) => !r.mountable).map((r) => r.route),
+    states: [...new Set(rows.flatMap((r) => r.states))].sort(),
+    shots: rows.reduce((n, r) => n + r.shots, 0),
+    batches,
+    entries: rows,
+  }
+  // One route per line: a 296-row manifest that pretty-prints to eight thousand lines is a diff
+  // nobody reads, and a single line is a diff that shows nothing. One row, one line.
+  const rowsJson = out.entries.map((e) => '    ' + JSON.stringify(e)).join(',\n')
+  const serversJson = out.serverComponents.map((r) => '    ' + JSON.stringify(r)).join(',\n')
+  fs.writeFileSync(
+    file,
+    `{\n  "routes": ${out.routes},\n  "mountable": ${out.mountable},\n  "shots": ${out.shots},\n` +
+      `  "states": ${JSON.stringify(out.states)},\n  "batches": ${JSON.stringify(out.batches)},\n` +
+      `  "serverComponents": [\n${serversJson}\n  ],\n` +
+      `  "entries": [\n${rowsJson}\n  ]\n}\n`,
+  )
+  console.log(
+    `manifest ${out.routes} routes, ${out.mountable} mountable here, ${out.serverComponents.length} server components, ` +
+      `${out.shots} shots required -> ${file}`,
+  )
+}
+
 if (args.plan) {
   printPlan()
+  process.exit(0)
+}
+
+if (args.manifest) {
+  writeManifest(
+    path.resolve(
+      process.cwd(),
+      typeof args.manifest === 'string' ? args.manifest : 'render-preview/sweep/coverage.json',
+    ),
+  )
   process.exit(0)
 }
 
