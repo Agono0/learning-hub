@@ -343,6 +343,13 @@ export function assertMemberClaim(
   workspaceId: string,
   memberId: string | null | undefined,
 ): void {
+  // A key is pinned to one workspace, and the claim names another: refuse before the member row is
+  // read, so a route that parses its body some other way than `readJson` cannot act across the pin.
+  // `readJson` holds a key to its pin for the body it parses; this is the same rule where the claim
+  // is asserted, and the two answer with the same refusal.
+  if (principal.via === 'api_key' && principal.workspaceId !== workspaceId) {
+    throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
+  }
   if (memberId == null) return
   const linked = memberActorId(workspaceId, memberId)
   if (linked === undefined || linked === null || !claimMatches(principal, linked)) {
