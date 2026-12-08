@@ -12,6 +12,7 @@ import { Badge, Button, Callout, EmptyState, Panel, SelectField, TextField } fro
 import { AssumptionsBlock } from './AssumptionsBlock'
 import { ReadinessGauge } from './ReadinessGauge'
 import { ReadinessTable } from './ReadinessTable'
+import { formatCalendarDay } from '@/lib/app-locale'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components-readiness--l7e-readiness'
@@ -59,6 +60,9 @@ export function ReadinessStudio() {
 
   const r = report.data?.report
   const review = report.data?.review
+  // The date is an ISO day from the API. It goes into an Arabic sentence, so it is formatted here
+  // rather than interpolated raw: an unformatted 2026-12-20 inside Arabic reads as data, not a date.
+  const examDay = formatCalendarDay(r?.target.date, locale)
 
   return (
     <div className="space-y-4" data-testid="readiness-studio">
@@ -181,18 +185,18 @@ export function ReadinessStudio() {
               <p className="text-sm" data-testid="readiness-gain-summary">
                 {t('readiness.gains.summary', {
                   budget: review.budget,
-                  date: r.target.date,
+                  date: examDay,
                   before: pct(review.meanRecallBefore),
                   after: pct(review.meanRecallAfter),
                 })}{' '}
                 {review.reviewsNeededForTarget === null
-                  ? t('readiness.gains.unreachable', { target: pct(r.targetRecall), date: r.target.date })
+                  ? t('readiness.gains.unreachable', { target: pct(r.targetRecall), date: examDay })
                   : review.reviewsNeededForTarget === 0
-                    ? t('readiness.gains.already', { target: pct(r.targetRecall), date: r.target.date })
+                    ? t('readiness.gains.already', { target: pct(r.targetRecall), date: examDay })
                     : t('readiness.gains.needed', {
                         needed: review.reviewsNeededForTarget,
                         target: pct(r.targetRecall),
-                        date: r.target.date,
+                        date: examDay,
                       })}
               </p>
               <p className="mt-1 text-xs opacity-70">{t('readiness.gains.caveat')}</p>
