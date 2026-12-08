@@ -60,6 +60,7 @@ import {
   type LeagueAchievementContext,
 } from '@learning-hub/core/leagues/achievements'
 import { getDb, type LearningHubDB } from '../client'
+import { repoError } from '../repo-error'
 import type { Transaction } from '../transaction'
 import {
   cards as cardsTable,
@@ -229,7 +230,7 @@ export function joinLeagueRow(
   const conn = database ?? getDb()
   return withTransaction((tx) => {
     const league = getLeagueBySlug(slug, tx)
-    if (!league) throw new Error(`league not found: ${slug}`)
+    if (!league) repoError('league_not_found', `league not found: ${slug}`)
     const players = tx
       .select()
       .from(leaguePlayers)
@@ -288,7 +289,7 @@ export function awardLeaguePoints(
   const conn = database ?? getDb()
   return withTransaction((tx) => {
     const league = getLeagueBySlug(slug, tx)
-    if (!league) throw new Error(`league not found: ${slug}`)
+    if (!league) repoError('league_not_found', `league not found: ${slug}`)
     const players = tx
       .select()
       .from(leaguePlayers)
@@ -341,13 +342,13 @@ export function syncLeaguePoints(
   const conn = database ?? getDb()
   return withTransaction((tx) => {
     const league = getLeagueBySlug(slug, tx)
-    if (!league) throw new Error(`league not found: ${slug}`)
+    if (!league) repoError('league_not_found', `league not found: ${slug}`)
     const player = tx
       .select()
       .from(leaguePlayers)
       .where(and(eq(leaguePlayers.leagueId, league.id), eq(leaguePlayers.handle, handle)))
       .get()
-    if (!player) throw new Error(`player not found in ${slug}: ${handle}`)
+    if (!player) repoError('player_not_found', `player not found in ${slug}: ${handle}`)
 
     const now = new Date().toISOString()
     // The revlog cursor is a review-time watermark, so only rows in the past may advance it: a row
@@ -461,7 +462,7 @@ export function closeLeagueRound(
   let scoringWinnerHandles: string[] = []
   const outcome = withTransaction((tx) => {
     const league = getLeagueBySlug(slug, tx)
-    if (!league) throw new Error(`league not found: ${slug}`)
+    if (!league) repoError('league_not_found', `league not found: ${slug}`)
     const players = tx
       .select()
       .from(leaguePlayers)
@@ -689,10 +690,10 @@ export function createLeagueDuel(
   database?: LearningHubDB,
 ): LeagueDuelRow {
   const conn = database ?? getDb()
-  if (data.playerA === data.playerB) throw new Error('a duel needs two different players')
-  if (data.prompts.length === 0) throw new Error('a duel needs at least one prompt')
+  if (data.playerA === data.playerB) repoError('invalid_duel', 'a duel needs two different players')
+  if (data.prompts.length === 0) repoError('invalid_duel', 'a duel needs at least one prompt')
   const leagueId = data.leagueSlug ? (getLeagueBySlug(data.leagueSlug, conn)?.id ?? null) : null
-  if (data.leagueSlug && leagueId === null) throw new Error(`league not found: ${data.leagueSlug}`)
+  if (data.leagueSlug && leagueId === null) repoError('league_not_found', `league not found: ${data.leagueSlug}`)
   const [row] = conn
     .insert(leagueDuels)
     .values({
@@ -720,9 +721,9 @@ export function rematchLeagueDuel(
 ): LeagueDuelRow {
   const conn = database ?? getDb()
   const source = getLeagueDuel(duelSlug, conn)
-  if (!source) throw new Error(`duel not found: ${duelSlug}`)
-  if (source.status !== 'complete') throw new Error(`duel is not complete: ${duelSlug}`)
-  if (getLeagueDuel(newSlug, conn)) throw new Error(`duel slug already exists: ${newSlug}`)
+  if (!source) repoError('duel_not_found', `duel not found: ${duelSlug}`)
+  if (source.status !== 'complete') repoError('duel_not_complete', `duel is not complete: ${duelSlug}`)
+  if (getLeagueDuel(newSlug, conn)) repoError('duel_conflict', `duel slug already exists: ${newSlug}`)
   const [row] = conn
     .insert(leagueDuels)
     .values({
@@ -778,12 +779,12 @@ export function submitDuelAnswers(
   const pendingAchievementSync: [string, string][] = []
   const outcome = withTransaction((tx) => {
     const row = getLeagueDuel(slug, tx)
-    if (!row) throw new Error(`duel not found: ${slug}`)
-    if (row.status === 'complete') throw new Error('duel already complete')
+    if (!row) repoError('duel_not_found', `duel not found: ${slug}`)
+    if (row.status === 'complete') repoError('duel_complete', 'duel already complete')
     const duel = rowToDuel(row)
     const known = new Set(duel.prompts.map((p) => p.id))
     for (const a of answers) {
-      if (!known.has(a.promptId)) throw new Error(`unknown prompt: ${a.promptId}`)
+      if (!known.has(a.promptId)) repoError('invalid_duel', `unknown prompt: ${a.promptId}`)
     }
     if (side === 'A') duel.answersA = answers
     else duel.answersB = answers
@@ -954,7 +955,7 @@ export function createLeagueTournament(
 ): LeagueTournamentRow {
   const conn = database ?? getDb()
   const leagueId = data.leagueSlug ? (getLeagueBySlug(data.leagueSlug, conn)?.id ?? null) : null
-  if (data.leagueSlug && leagueId === null) throw new Error(`league not found: ${data.leagueSlug}`)
+  if (data.leagueSlug && leagueId === null) repoError('league_not_found', `league not found: ${data.leagueSlug}`)
   const core = createTournament(data.slug, data.title, data.seeds)
   const [row] = conn
     .insert(leagueTournaments)
@@ -1185,7 +1186,7 @@ export function seedLeagueTournamentFromStandings(
 ): LeagueTournamentRow {
   const conn = database ?? getDb()
   const league = getLeagueBySlug(data.leagueSlug, conn)
-  if (!league) throw new Error(`league not found: ${data.leagueSlug}`)
+  if (!league) repoError('league_not_found', `league not found: ${data.leagueSlug}`)
   const players = conn
     .select()
     .from(leaguePlayers)
@@ -1197,7 +1198,7 @@ export function seedLeagueTournamentFromStandings(
     .flatMap((tier) => divisionStandings(core, tier).map((p) => p.handle))
   const picked = ordered.slice(0, data.size ?? ordered.length)
   if (picked.length < 2) {
-    throw new Error(`need at least 2 players to seed a tournament (have ${picked.length})`)
+    repoError('invalid_tournament', `need at least 2 players to seed a tournament (have ${picked.length})`)
   }
   return createLeagueTournament(
     { slug: data.slug, leagueSlug: data.leagueSlug, title: data.title, seeds: picked },
@@ -1258,8 +1259,8 @@ export function recordTournamentMatchResult(
   const conn = database ?? getDb()
   return withTransaction((tx) => {
     const row = getLeagueTournament(slug, tx)
-    if (!row) throw new Error(`tournament not found: ${slug}`)
-    if (row.status === 'complete') throw new Error('tournament already complete')
+    if (!row) repoError('tournament_not_found', `tournament not found: ${slug}`)
+    if (row.status === 'complete') repoError('tournament_complete', 'tournament already complete')
     const next = recordMatchResult(rowToTournament(row), round, position, winner, duelId)
     const [updated] = tx
       .update(leagueTournaments)
@@ -1306,7 +1307,7 @@ export function createDuelFromDeck(
     { limit: data.limit ?? 10, ...(data.seed !== undefined ? { seed: data.seed } : {}) },
   )
   if (prompts.length === 0) {
-    throw new Error(`deck ${data.deckId} has no answerable cards (basic, typein or mcq)`)
+    repoError('invalid_deck', `deck ${data.deckId} has no answerable cards (basic, typein or mcq)`)
   }
   return createLeagueDuel(
     {
@@ -1540,13 +1541,13 @@ export function importLeague(raw: string | unknown, database?: LearningHubDB): L
   const { payload } = transfer
   const slug = payload.league.id
   return withTransaction((tx) => {
-    if (getLeagueBySlug(slug, tx)) throw new Error(`league already exists: ${slug}`)
+    if (getLeagueBySlug(slug, tx)) repoError('league_conflict', `league already exists: ${slug}`)
     for (const d of payload.duels) {
-      if (getLeagueDuel(d.duel.id, tx)) throw new Error(`duel slug already exists: ${d.duel.id}`)
+      if (getLeagueDuel(d.duel.id, tx)) repoError('duel_conflict', `duel slug already exists: ${d.duel.id}`)
     }
     for (const t of payload.tournaments) {
       if (getLeagueTournament(t.tournament.id, tx))
-        throw new Error(`tournament slug already exists: ${t.tournament.id}`)
+        repoError('tournament_conflict', `tournament slug already exists: ${t.tournament.id}`)
     }
 
     const core = payload.league
