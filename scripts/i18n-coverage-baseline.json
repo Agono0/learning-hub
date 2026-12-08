@@ -28,7 +28,7 @@
   "apps/web/src/components/FeynmanSocraticStudio.tsx": 26,
   "apps/web/src/components/FileQuarantineStudio.tsx": 0,
   "apps/web/src/components/ImplementationIntentionsStudio.tsx": 0,
-  "apps/web/src/components/InformationGapStudio.tsx": 36,
+  "apps/web/src/components/InformationGapStudio.tsx": 1,
   "apps/web/src/components/InquiryStudio.tsx": 11,
   "apps/web/src/components/InteractiveMindmapStudio.tsx": 10,
   "apps/web/src/components/InterleavingStudio.tsx": 34,
