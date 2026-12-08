@@ -157,6 +157,16 @@ export function composeSquashMessage({ number, title, commits, trailingIssue = f
   // a different pull request is refused rather than rewritten, because that is a record that would
   // otherwise be wrong in a way nobody re-reads.
   const trimmed = String(title ?? '').trim()
+  // The branch's commits usually open with the same subject the pull request carries, and the squash
+  // writes that title above the body already. Keeping the line repeats the subject in every landing
+  // message, which is the first thing a reader sees and the second thing they skip. Drop it when it
+  // is the same subject, and only then: a first line that says something else is content.
+  const firstBreak = body.indexOf('\n')
+  const firstLine = (firstBreak === -1 ? body : body.slice(0, firstBreak)).trim()
+  const bodyWithoutSubject =
+    firstLine === trimmed || firstLine === `${trimmed} (#${number})`
+      ? (firstBreak === -1 ? '' : body.slice(firstBreak + 1).replace(/^\s*\n/, ''))
+      : body
   const trailing = trimmed.match(/\(#?(\d+)\)$/)
   if (trailing && Number(trailing[1]) !== number) {
     // A trailing number is usually an issue reference - "renders the singular noun (#3838)" - and
@@ -164,12 +174,19 @@ export function composeSquashMessage({ number, title, commits, trailingIssue = f
     // landed. The pull request's own number is appended after it and the subject stays honest about
     // both. Only a number that really is a pull request is refused, and the caller settles which it
     // is, because that question needs the API.
-    if (trailingIssue) return { title: `${trimmed} (#${number})`, body, stripped, merges }
+    if (trailingIssue) {
+      return { title: `${trimmed} (#${number})`, body: bodyWithoutSubject, stripped, merges }
+    }
     throw new Error(
       `the title ends with (${trailing[1]}) but this is pull request #${number}: a landing subject names the pull request it lands, and this one names another. Fix the title and land again.`,
     )
   }
-  return { title: trailing ? trimmed : `${trimmed} (#${number})`, body, stripped, merges }
+  return {
+    title: trailing ? trimmed : `${trimmed} (#${number})`,
+    body: bodyWithoutSubject,
+    stripped,
+    merges,
+  }
 }
 
 /**
