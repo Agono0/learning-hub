@@ -150,6 +150,7 @@ import { ar as ar_l11c_template_links } from './l11c-template-links.ar'
 import { ar as ar_l11d_template_publish } from './l11d-template-publish.ar'
 import { ar as ar_l12_asset_credits } from './l12-asset-credits.ar'
 import { ar as ar_l12_device_discovery } from './l12-device-discovery.ar'
+import { ar as ar_l12_share_advanced } from './l12-share-advanced.ar'
 import { ar as ar_l12_sleep_consolidation } from './l12-sleep-consolidation.ar'
 import { ar as ar_l13_a2_databases } from './l13-a2-databases.ar'
 import { ar as ar_l13b_reminders_catchup } from './l13b-reminders-catchup.ar'
@@ -471,6 +472,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l11d_template_publish,
   ar_l12_asset_credits,
   ar_l12_device_discovery,
+  ar_l12_share_advanced,
   ar_l12_sleep_consolidation,
   ar_l13_a2_databases,
   ar_l13b_reminders_catchup,

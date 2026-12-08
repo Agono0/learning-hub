@@ -152,6 +152,7 @@ import { en as en_l11c_template_links } from './l11c-template-links'
 import { en as en_l11d_template_publish } from './l11d-template-publish'
 import { en as en_l12_asset_credits } from './l12-asset-credits'
 import { en as en_l12_device_discovery } from './l12-device-discovery'
+import { en as en_l12_share_advanced } from './l12-share-advanced'
 import { en as en_l12_sleep_consolidation } from './l12-sleep-consolidation'
 import { en as en_l13_a2_databases } from './l13-a2-databases'
 import { en as en_l13b_reminders_catchup } from './l13b-reminders-catchup'
@@ -471,6 +472,7 @@ import { ar as ar_l11c_template_links } from './l11c-template-links.ar'
 import { ar as ar_l11d_template_publish } from './l11d-template-publish.ar'
 import { ar as ar_l12_asset_credits } from './l12-asset-credits.ar'
 import { ar as ar_l12_device_discovery } from './l12-device-discovery.ar'
+import { ar as ar_l12_share_advanced } from './l12-share-advanced.ar'
 import { ar as ar_l12_sleep_consolidation } from './l12-sleep-consolidation.ar'
 import { ar as ar_l13_a2_databases } from './l13-a2-databases.ar'
 import { ar as ar_l13b_reminders_catchup } from './l13b-reminders-catchup.ar'
@@ -801,6 +803,7 @@ export const LANE_FILES: Record<
   'l11d-template-publish': { en: en_l11d_template_publish, ar: ar_l11d_template_publish },
   'l12-asset-credits': { en: en_l12_asset_credits, ar: ar_l12_asset_credits },
   'l12-device-discovery': { en: en_l12_device_discovery, ar: ar_l12_device_discovery },
+  'l12-share-advanced': { en: en_l12_share_advanced, ar: ar_l12_share_advanced },
   'l12-sleep-consolidation': { en: en_l12_sleep_consolidation, ar: ar_l12_sleep_consolidation },
   'l13-a2-databases': { en: en_l13_a2_databases, ar: ar_l13_a2_databases },
   'l13b-reminders-catchup': { en: en_l13b_reminders_catchup, ar: ar_l13b_reminders_catchup },

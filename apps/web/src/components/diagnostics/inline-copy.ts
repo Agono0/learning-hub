@@ -212,7 +212,6 @@ export const INLINE_COPY_SOURCES: readonly InlineCopySource[] = [
   { path: 'src/components/SchemaDistillationStudio.tsx', count: 23 },
   { path: 'src/components/SelfExplanationStudio.tsx', count: 22 },
   { path: 'src/components/SelfRegulatedLearningStudio.tsx', count: 26 },
-  { path: 'src/components/share/AdvancedPanel.tsx', count: 12 },
   { path: 'src/components/share/CollectionsPanel.tsx', count: 6 },
   { path: 'src/components/share/DeckPicker.tsx', count: 5 },
   { path: 'src/components/share/InviteManager.tsx', count: 4 },

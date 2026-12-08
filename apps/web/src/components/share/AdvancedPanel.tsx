@@ -9,9 +9,12 @@ import { useState } from 'react'
 import { Button, Callout, Panel, TextArea } from '@/ui'
 import { shareAction } from './api'
 import type { ChannelManifestView } from './types'
-import { writeFailureText } from '@/lib/write-failure'
+import { localizedFailureText } from '@/lib/localized-failure'
+import { formatAppNumber } from '@/lib/format'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function AdvancedPanel() {
+  const { t } = useAppTranslator()
   const [itemsJson, setItemsJson] = useState('')
   const [channelId, setChannelId] = useState('')
   const [title, setTitle] = useState('')
@@ -23,7 +26,7 @@ export function AdvancedPanel() {
   const [busy, setBusy] = useState(false)
 
   function fail(err: unknown) {
-    setError(writeFailureText(err, 'failure.what.change'))
+    setError(localizedFailureText('write', err, t('share.advanced.what'), t))
   }
 
   async function createChannel() {
@@ -43,7 +46,7 @@ export function AdvancedPanel() {
         changelog: 'Initial publication',
       })
       setManifestText(JSON.stringify(res.manifest, null, 2))
-      setNotice(`Channel ${res.manifest.channelId} created at version 1.`)
+      setNotice(`${t('share.advanced.notice.created')} ${formatAppNumber(1)}`)
     } catch (err) {
       fail(err)
     } finally {
@@ -59,10 +62,10 @@ export function AdvancedPanel() {
       const manifest = JSON.parse(manifestText) as ChannelManifestView
       const res = await shareAction<{ ok: boolean; error?: string }>({ action: 'host', manifest })
       if (!res.ok) {
-        setError(res.error ?? 'Could not host that manifest.')
+        setError(res.error ?? t('share.advanced.notice.hostFailed'))
         return
       }
-      setNotice(`Hosting ${manifest.channelId}. Its manifest is served to subscribers.`)
+      setNotice(t('share.advanced.notice.hosting'))
     } catch (err) {
       fail(err)
     } finally {
@@ -77,7 +80,9 @@ export function AdvancedPanel() {
     try {
       const manifest = JSON.parse(manifestText) as ChannelManifestView
       await shareAction({ action: 'subscribe', manifest })
-      setNotice(`Subscribed to ${manifest.title} at version ${manifest.currentVersion}.`)
+      setNotice(
+        `${t('share.advanced.notice.subscribed')} ${manifest.title} ${t('share.advanced.notice.atVersion')} ${formatAppNumber(manifest.currentVersion)}.`,
+      )
     } catch (err) {
       fail(err)
     } finally {
@@ -101,7 +106,12 @@ export function AdvancedPanel() {
         }
       }>({ action: 'apply-manifest', manifest })
       setNotice(
-        `Merged offline: now at version ${res.result.newVersion}, ${res.result.addedCount} added, ${res.result.updatedCount} updated, ${res.result.conflictCount} kept yours.`,
+        [
+          `${t('share.advanced.notice.merged')} ${formatAppNumber(res.result.newVersion)}`,
+          `${formatAppNumber(res.result.addedCount)} ${t('share.advanced.notice.added')}`,
+          `${formatAppNumber(res.result.updatedCount)} ${t('share.advanced.notice.updated')}`,
+          `${formatAppNumber(res.result.conflictCount)} ${t('share.advanced.notice.keptYours')}`,
+        ].join(' · '),
       )
     } catch (err) {
       fail(err)
@@ -114,32 +124,32 @@ export function AdvancedPanel() {
     <div className="space-y-4">
       {notice && <Callout tone="success">{notice}</Callout>}
       {error && <Callout tone="warning">{error}</Callout>}
-      <Panel title="Create a channel from item JSON">
+      <Panel title={t('share.advanced.panel.create')}>
         <div className="grid gap-2 sm:grid-cols-3">
           <input
             className="input"
-            aria-label="Channel id"
-            placeholder="Channel id"
+            aria-label={t('share.advanced.channelId')}
+            placeholder={t('share.advanced.channelId')}
             value={channelId}
             onChange={(e) => setChannelId(e.target.value)}
           />
           <input
             className="input"
-            aria-label="Title"
-            placeholder="Title"
+            aria-label={t('share.advanced.title')}
+            placeholder={t('share.advanced.title')}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
           <input
             className="input"
-            aria-label="Your public handle"
-            placeholder="Your public handle"
+            aria-label={t('share.advanced.handle')}
+            placeholder={t('share.advanced.handle')}
             value={handle}
             onChange={(e) => setHandle(e.target.value)}
           />
         </div>
         <TextArea
-          label='Items JSON, e.g. [{"id":"c1","content":{"front":"Q","back":"A"}}]'
+          label={t('share.advanced.items')}
           value={itemsJson}
           onChange={(e) => setItemsJson(e.target.value)}
           rows={5}
@@ -149,31 +159,31 @@ export function AdvancedPanel() {
             disabled={busy || !itemsJson.trim() || !channelId || !title || !handle}
             onClick={() => void createChannel()}
           >
-            Create channel
+            {t('share.advanced.create')}
           </Button>
           <Button variant="secondary" disabled={busy} onClick={() => void hostManifest()}>
-            Host a manifest
+            {t('share.advanced.host')}
           </Button>
           <Button variant="secondary" disabled={busy} onClick={() => void subscribe()}>
-            Subscribe by manifest
+            {t('share.advanced.subscribe')}
           </Button>
         </div>
         <TextArea
-          label="Manifest JSON"
+          label={t('share.advanced.manifest')}
           value={manifestText}
           onChange={(e) => setManifestText(e.target.value)}
           rows={8}
         />
       </Panel>
-      <Panel title="Apply a manifest offline">
+      <Panel title={t('share.advanced.panel.apply')}>
         <TextArea
-          label="Updated manifest JSON"
+          label={t('share.advanced.update')}
           value={updateText}
           onChange={(e) => setUpdateText(e.target.value)}
           rows={6}
         />
         <Button disabled={busy || !updateText.trim()} onClick={() => void applyManifest()}>
-          Merge into my copy
+          {t('share.advanced.merge')}
         </Button>
       </Panel>
     </div>

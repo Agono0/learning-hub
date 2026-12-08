@@ -29,6 +29,7 @@ import { en as en_m1_state_messages } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lanes/s6ad-library-copy'
 import { en as en_s6j_product_areas } from '@learning-hub/core/i18n/catalogs/lanes/s6j-product-areas'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+import { en as en_l12_share_advanced } from '@learning-hub/core/i18n/catalogs/lanes/l12-share-advanced'
 
 registerLaneCatalogs({
   'a16-destructive': en_a16_destructive,
@@ -39,6 +40,7 @@ registerLaneCatalogs({
   'l11b-card-reports': en_l11b_card_reports,
   'l11b-channel-close': en_l11b_channel_close,
   'l11b-share-reach': en_l11b_share_reach,
+  'l12-share-advanced': en_l12_share_advanced,
   'l6-learning-capture': en_l6_learning_capture,
   'm1-state-messages': en_m1_state_messages,
   's6ad-library-copy': en_s6ad_library_copy,
