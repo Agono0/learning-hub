@@ -146,11 +146,10 @@ describe('the direction a page resolves to', () => {
     expect(resolveDirection({})).toBe('ltr')
   })
 
-  it('switches to RTL only when most letters are Arabic script', () => {
-    expect(detectDirection('مرحبا hello there friend')).toBe('ltr')
+  it('reads the first strong letter, so Latin inside Arabic does not turn the page around', () => {
+    expect(detectDirection('مرحبا hello there friend')).toBe('rtl')
+    expect(detectDirection('hello مرحبا')).toBe('ltr')
     expect(detectDirection('مرحبا بكم في هذه الصفحة')).toBe('rtl')
-    // Exactly at the line: three Arabic letters out of five is sixty percent, and the rule is "at least".
-    expect(detectDirection('ابج de')).toBe('rtl')
   })
 
   it('mirrors geometry instead of rewriting stored positions', () => {
