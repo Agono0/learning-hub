@@ -106,6 +106,7 @@ import { en as en_curriculum_mock } from './curriculum-mock'
 import { en as en_editor_mixed_S6_V } from './editor-mixed-S6-V'
 import { en as en_editor_prefs_S6_C } from './editor-prefs-S6-C'
 import { en as en_failure_what } from './failure-what'
+import { en as en_feynman_page } from './feynman-page'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
 import { en as en_foc_notes } from './foc-notes'
@@ -247,6 +248,7 @@ import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
 import { en as en_lms_discussion } from './lms-discussion'
 import { en as en_lms_feedback } from './lms-feedback'
 import { en as en_m1_state_messages } from './m1-state-messages'
+import { en as en_mindmap_page } from './mindmap-page'
 import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
@@ -426,6 +428,7 @@ import { ar as ar_curriculum_mock } from './curriculum-mock.ar'
 import { ar as ar_editor_mixed_S6_V } from './editor-mixed-S6-V.ar'
 import { ar as ar_editor_prefs_S6_C } from './editor-prefs-S6-C.ar'
 import { ar as ar_failure_what } from './failure-what.ar'
+import { ar as ar_feynman_page } from './feynman-page.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
 import { ar as ar_foc_notes } from './foc-notes.ar'
@@ -567,6 +570,7 @@ import { ar as ar_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle.ar'
 import { ar as ar_lms_discussion } from './lms-discussion.ar'
 import { ar as ar_lms_feedback } from './lms-feedback.ar'
 import { ar as ar_m1_state_messages } from './m1-state-messages.ar'
+import { ar as ar_mindmap_page } from './mindmap-page.ar'
 import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
@@ -757,6 +761,7 @@ export const LANE_FILES: Record<
   'editor-mixed-S6-V': { en: en_editor_mixed_S6_V, ar: ar_editor_mixed_S6_V },
   'editor-prefs-S6-C': { en: en_editor_prefs_S6_C, ar: ar_editor_prefs_S6_C },
   'failure-what': { en: en_failure_what, ar: ar_failure_what },
+  'feynman-page': { en: en_feynman_page, ar: ar_feynman_page },
   'foc-block-start': { en: en_foc_block_start, ar: ar_foc_block_start },
   'foc-end': { en: en_foc_end, ar: ar_foc_end },
   'foc-notes': { en: en_foc_notes, ar: ar_foc_notes },
@@ -898,6 +903,7 @@ export const LANE_FILES: Record<
   'lms-discussion': { en: en_lms_discussion, ar: ar_lms_discussion },
   'lms-feedback': { en: en_lms_feedback, ar: ar_lms_feedback },
   'm1-state-messages': { en: en_m1_state_messages, ar: ar_m1_state_messages },
+  'mindmap-page': { en: en_mindmap_page, ar: ar_mindmap_page },
   'onboarding-tips-S6-G': { en: en_onboarding_tips_S6_G, ar: ar_onboarding_tips_S6_G },
   'online-hub': { en: en_online_hub, ar: ar_online_hub },
   'p1-designer-panels': { en: en_p1_designer_panels, ar: ar_p1_designer_panels },

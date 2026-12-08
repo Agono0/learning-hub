@@ -3,6 +3,19 @@
 One file per lane, `name.ts` for English and `name.ar.ts` for Arabic, both keyed by the same strings.
 English is the source: the Arabic file carries a value for every key.
 
+## Emphasis inside a translated string
+
+A translated value cannot carry a marked span. `{term}` interpolates text into a sentence, and
+whatever styling the term had is lost: `A <strong>stock</strong> is an accumulation` becomes
+`A {term} is an accumulation` with the bold gone. That is the right trade when the alternative is
+leaving the sentence in English, and it has now been made twice for the same reason - the retention
+planner's recommendation and the system-dynamics definitions.
+
+What it is not is a licence to drop emphasis quietly. When a sentence loses bold, say so in the PR
+body and name the renderer that would fix it: one that splits a translated value on a marker and
+renders the marked part as an element. Two cases are a pattern, not two decisions. The third time a
+lane needs a marked span inside a sentence, that renderer is the work, not another `{term}`.
+
 ## A key that takes a count
 
 If a value interpolates a number that counts something, it takes a plural block, not a bare
@@ -24,3 +37,45 @@ shape - a number argument beside a plural noun, in either language - so a key th
 
 A number that is not a count (a year, an id, a duration in a fixed unit, a date part) is allowlisted
 in `scripts/plural-allowlist.json` with its reason in the same sentence as the key.
+
+## Translating a route
+
+A route is done when its file has been read, not when its count reaches zero. The coverage
+scanner counts JSX text and nothing else, so the number it prints for a file is a floor. Three
+shapes it cannot see, and each one is how an Arabic screen ends up half English:
+
+- a ternary branch - `viewMode === 'studio' ? 'Self-explanation…' : 'Explain a concept…'`
+- an array of objects holding labels - `{ val: 1, label: 'Clueless' }`
+- a template literal - `` `Teaching: ${concept}` ``
+
+Read the page, translate every string in it, and use the number only to confirm the file is at 0.
+
+Five places, and the fifth is generated:
+
+1. **The lane.** `packages/core/src/i18n/catalogs/lanes/<lane>.ts` and `<lane>.ar.ts`, the same keys
+   in both. The Arabic reads in the register of the surrounding lane; a count goes through an ICU
+   plural block; a numeral is not baked into a sentence, it is rendered beside the label.
+2. **The translator hook.** `const { t } = useAppTranslator()` in the page, `t('lane.key')` at every
+   copy site.
+3. **Both locales in the lane file.** Never in a generated file: `gen-surface-catalogs` overwrites
+   the subsets, and `gen-lane-catalogs` overwrites the registries.
+4. **Registration.** The tag, sorted, in `apps/web/app/shell-lanes.ts`, and the import plus map entry
+   in `apps/web/app/shell-lane-catalogs.ts`. A directory that grows its own `<dir>-lanes.ts` instead
+   needs a `<dir>-lane-catalogs.ts` beside it; `apps/web/tests/surface-lane-manifests.test.ts` fails
+   a manifest lane that catalogs file never imports.
+5. **The generated subset.** `node scripts/gen-lane-catalogs.mjs && node scripts/gen-surface-catalogs.mjs`
+   writes `apps/web/src/ui/lane-catalogs/subsets/app--<lane>.ts` and the registry entries for the new
+   lane.
+
+The check that proves each step happened:
+
+| step | check |
+| --- | --- |
+| 1-3 | `npm run check:i18n-coverage` (the file is at 0), `check:arabic` (the Arabic twin exists and is Arabic), `check:plural` (a count has all six categories) |
+| 2 | `npm run check:surface-lanes` - a `t('key')` on the page whose lane the manifest does not name fails here |
+| 4 | `npm run check:surface-lane-manifests`, `check:lane-registrations` |
+| 5 | `npm run check:surface-catalogs`, `check:surface-subsets` - a subset that does not match its lane fails here |
+
+A component that translates through its own `COPY[locale]` map rather than a lane
+(`apps/web/src/components/course-authoring/ChangelogFeedbackStudio.tsx`) is a known shape, not a
+lane. It is not a gap in this recipe and it is not copy waiting to be moved.

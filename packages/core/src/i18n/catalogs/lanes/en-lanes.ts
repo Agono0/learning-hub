@@ -105,6 +105,7 @@ import { en as en_curriculum_mock } from './curriculum-mock'
 import { en as en_editor_mixed_S6_V } from './editor-mixed-S6-V'
 import { en as en_editor_prefs_S6_C } from './editor-prefs-S6-C'
 import { en as en_failure_what } from './failure-what'
+import { en as en_feynman_page } from './feynman-page'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
 import { en as en_foc_notes } from './foc-notes'
@@ -246,6 +247,7 @@ import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
 import { en as en_lms_discussion } from './lms-discussion'
 import { en as en_lms_feedback } from './lms-feedback'
 import { en as en_m1_state_messages } from './m1-state-messages'
+import { en as en_mindmap_page } from './mindmap-page'
 import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
@@ -427,6 +429,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_editor_mixed_S6_V,
   en_editor_prefs_S6_C,
   en_failure_what,
+  en_feynman_page,
   en_foc_block_start,
   en_foc_end,
   en_foc_notes,
@@ -568,6 +571,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_lms_discussion,
   en_lms_feedback,
   en_m1_state_messages,
+  en_mindmap_page,
   en_onboarding_tips_S6_G,
   en_online_hub,
   en_p1_designer_panels,

@@ -12,6 +12,8 @@ import { Network, Plus, Sparkles, FileText, Trash2, Save, Move3d, Layers } from 
 import { parseMarkdownOutline, type MindmapData, type MindmapNode } from '@learning-hub/core/visual'
 import { apiGet, apiSend } from '@/lib/transport'
 import { outlineFromNodes } from '@/lib/mindmap-outline'
+import '../shell-lane-catalogs'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { InteractiveMindmapStudio } from '@/components/InteractiveMindmapStudio'
 import { Button, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
@@ -63,6 +65,7 @@ const DEFAULT_MARKDOWN = `# Human Memory Architecture
 
 export default function MindmapPage() {
   const qc = useQueryClient()
+  const { t } = useAppTranslator()
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [title, setTitle] = useState('New Mind Map')
   const [markdown, setMarkdown] = useState(DEFAULT_MARKDOWN)
@@ -172,12 +175,12 @@ export default function MindmapPage() {
     onSuccess: (res) => {
       void qc.invalidateQueries({ queryKey: queryKeys.decks })
       const skipped = res.skippedCount
-        ? ` (${res.skippedCount} already in this deck were kept as-is)`
+        ? t('mindmap.page.exportSkipped', { count: res.skippedCount })
         : ''
       setExportResult(
         res.importedCount > 0 || !skipped
-          ? `Created ${res.importedCount} flashcards in your deck${skipped}.`
-          : `No new cards — all ${res.skippedCount} are already in this deck.`,
+          ? `${t('mindmap.page.exportCreated', { count: res.importedCount })}${skipped}`
+          : t('mindmap.page.exportNone', { count: res.skippedCount ?? 0 }),
       )
     },
     onError: (err) => {
@@ -211,10 +214,7 @@ export default function MindmapPage() {
   if (mindmaps.isError) {
     return (
       <MotionSurface id="mindmap.page" as="div" className="space-y-5">
-        <PageHeader
-          title="Mind Maps"
-          subtitle="Visualize concept structures, explore knowledge hierarchies, and generate flashcards directly into your review queue."
-        />
+        <PageHeader title={t('mindmap.page.title')} subtitle={t('mindmap.page.subtitle')} />
         <LoadFailure
           error={mindmaps.error}
           what="failure.what.mindMaps"
@@ -228,13 +228,13 @@ export default function MindmapPage() {
     <MotionSurface id="mindmap.page" as="div" className="space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <PageHeader
-          title="Mind Maps"
-          subtitle="Visualize concept structures, explore knowledge hierarchies, and generate flashcards directly into your review queue."
+          title={t('mindmap.page.title')}
+          subtitle={t('mindmap.page.subtitle')}
           actions={
             <div className="flex items-center gap-2">
               <Button variant="ghost" onClick={handleNew}>
                 <Plus className="me-1.5 h-4 w-4" />
-                New Map
+                {t('mindmap.page.newMap')}
               </Button>
               <Button
                 variant="primary"
@@ -253,7 +253,7 @@ export default function MindmapPage() {
                   }}
                 >
                   <Sparkles className="me-1.5 h-4 w-4 text-status-warning-text" />
-                  Generate Cards
+                  {t('mindmap.page.generateCards')}
                 </Button>
               )}
             </div>
@@ -273,7 +273,7 @@ export default function MindmapPage() {
             }`}
           >
             <Move3d className="h-3.5 w-3.5" />
-            <span>Interactive Studio</span>
+            <span>{t('mindmap.page.interactiveStudio')}</span>
           </button>
           <button
             type="button"
@@ -285,7 +285,7 @@ export default function MindmapPage() {
             }`}
           >
             <Layers className="h-3.5 w-3.5" />
-            <span>Classic Editor</span>
+            <span>{t('mindmap.page.classicEditor')}</span>
           </button>
         </div>
       </div>
@@ -295,7 +295,7 @@ export default function MindmapPage() {
           <div className="flex items-center justify-between gap-4 rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) px-4 py-2.5">
             <div className="flex items-center gap-3">
               <span className="text-xs font-semibold uppercase tracking-wider text-faint">
-                Selected Map:
+                {t('mindmap.page.selectedMap')}
               </span>
               <select
                 value={selectedId ?? ''}
@@ -318,7 +318,7 @@ export default function MindmapPage() {
             <div className="flex items-center gap-2">
               <Button variant="ghost" onClick={handleNew}>
                 <Plus className="me-1.5 h-3.5 w-3.5" />
-                New
+                {t('mindmap.page.new')}
               </Button>
               {selectedId && (
                 <Button
@@ -327,7 +327,7 @@ export default function MindmapPage() {
                   className="text-danger-text hover:text-danger-text"
                 >
                   <Trash2 className="me-1.5 h-3.5 w-3.5" />
-                  Delete
+                  {t('mindmap.page.delete')}
                 </Button>
               )}
             </div>
@@ -352,11 +352,7 @@ export default function MindmapPage() {
                   })
                   .catch((err) => reportWriteFailure(err, 'failure.what.change'))
               } else {
-                void apiSend<{ ok: boolean; mindmap: MindmapRow }>(
-                  '/api/mindmaps',
-                  'POST',
-                  payload,
-                )
+                void apiSend<{ ok: boolean; mindmap: MindmapRow }>('/api/mindmaps', 'POST', payload)
                   .then((res) => {
                     void qc.invalidateQueries({ queryKey: ['mindmaps'] })
                     if (res?.mindmap?.id) setSelectedId(res.mindmap.id)
@@ -375,7 +371,7 @@ export default function MindmapPage() {
           {/* Saved Mindmaps Sidebar */}
           <Panel className="lg:col-span-1 p-3 space-y-2">
             <div className="text-xs font-semibold uppercase tracking-wider text-faint px-2 py-1">
-              Saved Maps ({mindmapsData?.mindmaps?.length ?? 0})
+              {t('mindmap.page.savedMaps')} ({mindmapsData?.mindmaps?.length ?? 0})
             </div>
 
             <div className="space-y-1">
@@ -407,7 +403,7 @@ export default function MindmapPage() {
                       {m.title}
                     </span>
                     <IconButton
-                      label="Delete map"
+                      label={t('mindmap.page.deleteMap')}
                       onClick={(e) => {
                         e.stopPropagation()
                         setConfirmDeleteId(m.id)
@@ -421,7 +417,7 @@ export default function MindmapPage() {
               })}
 
               {(!mindmapsData?.mindmaps || mindmapsData.mindmaps.length === 0) && (
-                <p className="px-2 py-4 text-xs text-tertiary">No saved mind maps yet.</p>
+                <p className="px-2 py-4 text-xs text-tertiary">{t('mindmap.page.empty')}</p>
               )}
             </div>
           </Panel>
@@ -434,7 +430,7 @@ export default function MindmapPage() {
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Mind map title…"
+                  placeholder={t('mindmap.page.titlePlaceholder')}
                   className="input text-base font-semibold max-w-sm"
                 />
 
@@ -449,7 +445,7 @@ export default function MindmapPage() {
                     } h-6 [@media(pointer:coarse)]:min-h-11`}
                   >
                     <Network className="h-3.5 w-3.5" />
-                    Visual Graph
+                    {t('mindmap.page.visualGraph')}
                   </button>
                   <button
                     type="button"
@@ -461,17 +457,14 @@ export default function MindmapPage() {
                     } h-6 [@media(pointer:coarse)]:min-h-11`}
                   >
                     <FileText className="h-3.5 w-3.5" />
-                    Outline Markdown
+                    {t('mindmap.page.outlineMarkdown')}
                   </button>
                 </div>
               </div>
 
               {viewMode === 'outline' ? (
                 <div className="space-y-2">
-                  <p className="text-xs text-tertiary">
-                    Write or paste your concepts in Markdown nested lists. Indent subtopics with 2
-                    spaces.
-                  </p>
+                  <p className="text-xs text-tertiary">{t('mindmap.page.outlineHint')}</p>
                   <textarea
                     className="input min-h-[460px] font-mono text-xs leading-relaxed"
                     value={markdown}
@@ -565,16 +558,15 @@ export default function MindmapPage() {
         <DialogContent>
           <DialogTitle className="flex items-center gap-2 text-lg font-bold">
             <Sparkles className="h-5 w-5 text-status-warning-text" />
-            Generate Flashcards
+            {t('mindmap.page.generateFlashcards')}
           </DialogTitle>
           <DialogDescription className="text-xs text-faint">
-            Extract high-yield definition cards and subtopic recall cards directly into one of your
-            spaced repetition decks.
+            {t('mindmap.page.exportDescription')}
           </DialogDescription>
 
           <div className="space-y-2">
             <label className="text-xs font-semibold text-secondary block">
-              Select target deck:
+              {t('mindmap.page.selectDeck')}
             </label>
             {decksQuery.isError ? (
               // A deck list that never answered draws nothing in a select, which reads as "you have no
@@ -614,14 +606,16 @@ export default function MindmapPage() {
 
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="ghost" onClick={() => setIsExportModalOpen(false)}>
-              Close
+              {t('mindmap.page.close')}
             </Button>
             <Button
               variant="primary"
               disabled={!selectedDeckId || exportCardsMutation.isPending}
               onClick={() => exportCardsMutation.mutate()}
             >
-              {exportCardsMutation.isPending ? 'Generating…' : 'Generate Cards'}
+              {exportCardsMutation.isPending
+                ? t('mindmap.page.generating')
+                : t('mindmap.page.generateCards')}
             </Button>
           </div>
         </DialogContent>
@@ -635,13 +629,11 @@ export default function MindmapPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this mind map?</AlertDialogTitle>
-            <AlertDialogDescription>
-              The map and its nodes are permanently removed. This cannot be undone.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{t('mindmap.page.deleteTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>{t('mindmap.page.deleteBody')}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep map</AlertDialogCancel>
+            <AlertDialogCancel>{t('mindmap.page.keepMap')}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
@@ -649,7 +641,7 @@ export default function MindmapPage() {
                 setConfirmDeleteId(null)
               }}
             >
-              Delete map
+              {t('mindmap.page.deleteMap')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
