@@ -214,22 +214,32 @@ function render(
   locale: string,
   counted?: number,
   numerals?: NumeralPreference | string | null,
-  inBlock = false,
+  // The recursive calls still thread this flag: a plural case renders its pieces with it set. Nothing
+  // reads it any more, because a number is written the same way on both paths now (#7395).
+  _inBlock = false,
   key?: string,
   write?: (value: string | number) => string,
   isolateValues = false,
   numberOptions?: Intl.NumberFormatOptions,
 ): string {
   const iso = (text: string): string => (isolateValues ? isolate(text) : text)
-  /** One slot as it is written into the message, so a joined pair writes its halves the same way. */
-  const written = (name: string): string => {
-    const value = params[name]
-    return inBlock && typeof value === 'number'
+  /**
+   * One slot as it is written into the message, so a joined pair writes its halves the same way.
+   *
+   * A number goes through the formatter on both paths. The flat path used to write `String(value)`,
+   * so `{n}` in a template with no block printed Latin digits beside a plural message that printed
+   * Arabic-Indic ones for the same reader and the same numerals preference, and a caller's own
+   * `write` was ignored whenever its template carried no block (#7395). A string is never touched:
+   * a value that carries its own digits (`1MB`, a version, a date the caller already formatted)
+   * stays exactly as written.
+   */
+  const slot = (value: string | number): string =>
+    typeof value === 'number'
       ? write
         ? write(value)
         : formatNumber(value, locale, undefined, numerals)
       : String(value)
-  }
+  const written = (name: string): string => slot(params[name] as string | number)
   /**
    * A text piece as it lands in the message. Inside a plural case `#` is the counted number; a
    * piece the fold only partly consumed keeps the same substitution on what is left of it.
@@ -283,7 +293,8 @@ function render(
       // outside the isolate, where it is a neutral mark beside one and an Arabic line can draw it on
       // the far side of the digits. Only at the message level: inside a plural case the text piece
       // belongs to the counted-number substitution, which owns its own `#`.
-      const unit = unitRun(pieces, index, params, write ?? String)
+      // The slot writer, not `String`: a `{n}%` on the flat path is the same figure a `#%` is.
+      const unit = unitRun(pieces, index, params, slot)
       if (unit) {
         out += iso(unit.body) + textOut(unit.tail, pieces[index + 2])
         index += 1
