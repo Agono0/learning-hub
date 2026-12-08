@@ -377,7 +377,6 @@ export const ar: Record<string, string> = {
   'l7.pretest.guess.aria': 'تخمينك قبل ما تختبر',
   'l7.leitner.boxes.aria': 'صناديق Leitner',
   'l7.pretest.retest.aria': 'إجابتك لما تعيد الاختبار',
+  'l7.pretest.done.summary':
+    '{count, plural, zero {لم تشغّل أي بطاقة البروتوكول بنسبة {percent} من الالتزام الكامل.} one {شغّلت بطاقة واحدة البروتوكول بنسبة {percent} من الالتزام الكامل.} two {شغّلت بطاقتان البروتوكول بنسبة {percent} من الالتزام الكامل.} few {شغّلت # بطاقات البروتوكول بنسبة {percent} من الالتزام الكامل.} many {شغّلت # بطاقة البروتوكول بنسبة {percent} من الالتزام الكامل.} other {شغّلت # بطاقة البروتوكول بنسبة {percent} من الالتزام الكامل.}}',
 }
-
-
-
