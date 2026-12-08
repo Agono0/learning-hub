@@ -264,6 +264,13 @@ is absent.
     was modified", re-fetch the pull request, then `PUT /repos/<owner>/<repo>/pulls/<n>/update-branch`,
     then merge again. Never push a squash onto `main` yourself and close the pull request instead: the
     commit lands, the pull request reads unmerged, and the record of why the change exists is gone.
+    Two traps in reading a pull request's state, both worth knowing before you report one. The GitHub
+    integration's `merged` field is always false - zero of a hundred closed pull requests carried `true`
+    - so read state from `gh pr view` or `GET /repos/<owner>/<repo>/pulls/<n>`, and name the instrument a
+    claim came from. And the ancestor test proves a squash commit landed, never that a head landed: a
+    squash writes a new commit, so `git merge-base --is-ancestor <head> origin/main` is false for every
+    squash-merged PR by construction. The proof for a head is the `Landed-Head` trailer in the squash
+    message, plus the file content on `main`.
 
 ## 5. Recipes
 
