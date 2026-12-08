@@ -14,6 +14,7 @@ import { createRoot } from 'react-dom/client'
 import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import PracticePage from '../app/practice/page'
+import { applyHarnessLocale } from './harness-locale'
 
 const params = new URLSearchParams(window.location.search)
 const state = params.get('state') ?? 'card'
@@ -93,8 +94,7 @@ if (state !== 'empty') {
   window.history.replaceState(null, '', next.toString())
 }
 
-document.documentElement.lang = 'en'
-document.documentElement.dir = 'ltr'
+applyHarnessLocale()
 
 // The route this entry stands in for, so the shell highlights it (#8002).
 setHarnessPathname('/practice')

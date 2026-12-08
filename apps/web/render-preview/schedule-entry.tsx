@@ -8,6 +8,7 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { LayoutTree, setHarnessPathname } from './layout-tree'
 import SchedulePage from '../app/schedule/page'
+import { applyHarnessLocale } from './harness-locale'
 
 document.body.className =
   'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
@@ -137,8 +138,7 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   return realFetch(input as RequestInfo, init)
 }
 
-document.documentElement.lang = 'en'
-document.documentElement.dir = 'ltr'
+applyHarnessLocale()
 
 // The route this entry stands in for, so the shell highlights it (#8002).
 setHarnessPathname('/schedule')

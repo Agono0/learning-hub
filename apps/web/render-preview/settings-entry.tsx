@@ -34,6 +34,7 @@ import Updates from '../app/settings/updates/page'
 import VaultErasure from '../app/settings/vault-erasure/page'
 import VaultMetadata from '../app/settings/vault-metadata/page'
 import Windows from '../app/settings/windows/page'
+import { applyHarnessLocale } from './harness-locale'
 
 const ROUTES: Record<string, React.ComponentType> = {
   about: About,
@@ -70,8 +71,7 @@ const ROUTES: Record<string, React.ComponentType> = {
 
 const params = new URLSearchParams(location.search)
 const Page = ROUTES[params.get('route') ?? ''] ?? (() => <p>unknown route</p>)
-document.documentElement.lang = 'en'
-document.documentElement.dir = 'ltr'
+applyHarnessLocale()
 // AppShell's content box (docs/render-verification.md): the page is judged inside it.
 // The route this entry stands in for, so the shell highlights it (#8002).
 setHarnessPathname('/settings/about')

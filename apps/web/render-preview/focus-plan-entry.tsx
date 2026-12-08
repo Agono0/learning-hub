@@ -15,13 +15,14 @@ import { ar } from '@learning-hub/core/i18n/catalogs/ar'
 import { registerCatalog } from '@learning-hub/core/i18n/catalogs/registry'
 import { FocusPlanStrip } from '@/components/focus/FocusPlanStrip'
 import { focusPlan, localDayKey, type PlanBlockRow } from '@/lib/focus-plan'
+import { harnessLocale } from './harness-locale'
 
 // The app loads a non-English catalog on demand (LocaleBootstrap); this harness has no bootstrap,
 // so it registers the one it is about to read.
 registerCatalog('ar', ar)
 
 const params = new URLSearchParams(window.location.search)
-const locale = params.get('locale') ?? 'en'
+const locale = harnessLocale()
 const changed = params.get('changed') === '1'
 const numerals = params.get('numerals') ?? 'auto'
 const digits = numerals === 'arab' ? 'arab' : 'latn'
