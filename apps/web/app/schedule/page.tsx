@@ -51,6 +51,16 @@ interface DaySession {
   trackedMinutes: number
 }
 
+/**
+ * The wall minute of a calendar event's start, read from the feed's own offset
+ * (`2026-12-03T10:00:00+02:00` -> 600). The offset belongs to the event, so this states the hour
+ * the feed says instead of converting it into the device's zone; the reader's digits come from
+ * formatAppClock where it is printed, which is why this is a minute and not an `HH:MM` string.
+ */
+function wallMinuteOf(iso: string): number {
+  return Number(iso.slice(11, 13)) * 60 + Number(iso.slice(14, 16))
+}
+
 /** Two sessions on one day whose minutes collide. */
 interface DayOverlap {
   day: string
@@ -95,7 +105,7 @@ interface ScheduleTotals {
 interface BacklogPlan {
   message: string
   hitHorizon: boolean
-  moves: Array<{ taskId: number; title: string; toDay: string; due: string; time: string }>
+  moves: Array<{ taskId: number; title: string; toDay: string; due: string; timeMinute: number }>
   leftOver: Array<{ taskId: number; title: string }>
 }
 
@@ -257,7 +267,7 @@ export default function SchedulePage() {
   }
 
   const visibleEvents = useMemo(() => {
-    const out: Array<{ uid: string; title: string; day: string; time: string | null }> = []
+    const out: Array<{ uid: string; title: string; day: string; startMinute: number | null }> = []
     for (const feed of feedCache) {
       if (!visibleSubIds.has(feed.subscriptionId)) continue
       for (const event of feed.events) {
@@ -267,7 +277,7 @@ export default function SchedulePage() {
           uid: event.uid,
           title: event.title,
           day,
-          time: event.allDay ? null : event.start.slice(11, 16),
+          startMinute: event.allDay ? null : wallMinuteOf(event.start),
         })
       }
     }
@@ -574,7 +584,9 @@ export default function SchedulePage() {
                       {dayEvents.map((ev) => (
                         <li key={ev.uid} className="flex items-center gap-1 text-xs text-tertiary">
                           <CalendarDays className="size-3 shrink-0" aria-hidden />
-                          {ev.time !== null && <span className="font-medium">{ev.time}</span>}
+                          {ev.startMinute !== null && (
+                            <span className="font-medium">{formatAppClock(ev.startMinute)}</span>
+                          )}
                           <span dir="auto" className="min-w-0 flex-1 truncate">
                             {ev.title}
                           </span>

@@ -123,18 +123,26 @@ export function formatClockMinute(
  * A timer is a quantity too, so a 25-minute block reads "٢٥:٠٠" for an Arabic-Indic reader rather
  * than "25:00" beside Arabic-Indic everywhere else on the screen. It is not a time of day: the
  * minutes are not clamped at 24 hours, and nothing here names a zone.
+ *
+ * A countdown that has always read `m:ss` - an exam header, a media stamp - passes
+ * `{ padMinutes: false }`: it keeps its shape and still takes the reader's digits.
  */
 export function formatElapsed(
   seconds: number,
   locale: string,
   numerals?: NumeralPreference | string | null,
+  options?: { padMinutes?: boolean },
 ): string {
   if (!Number.isFinite(seconds)) return INVALID_NUMBER_DASH
   const total = Math.max(0, Math.floor(seconds))
   const hours = Math.floor(total / 3600)
   const minutes = hours > 0 ? Math.floor((total % 3600) / 60) : Math.floor(total / 60)
   const rest = total % 60
-  const tail = `${clockPart(minutes, locale, numerals)}:${clockPart(rest, locale, numerals)}`
+  const minutePart =
+    options?.padMinutes === false
+      ? formatNumber(minutes, locale, { useGrouping: false }, numerals)
+      : clockPart(minutes, locale, numerals)
+  const tail = `${minutePart}:${clockPart(rest, locale, numerals)}`
   return hours > 0 ? `${formatNumber(hours, locale, undefined, numerals)}:${tail}` : tail
 }
 

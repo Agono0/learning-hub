@@ -250,24 +250,3 @@ export function formatPercent(
     ? isolate(formatted)
     : formatted
 }
-
-/**
- * Formats a byte count as a size in megabytes with one decimal (TZN-005 rule 3).
- *
- * Megabytes are the unit the spec fixes, so a file of a few kilobytes reads as 0.0 MB rather than
- * switching units under the reader and making two files in one list incomparable. `MB` itself is an
- * abbreviation rather than a word, so it is not translated.
- */
-export function formatFileSize(
-  bytes: number,
-  locale: string,
-  numerals?: NumeralPreference | string | null,
-): string {
-  const megabytes = (Number.isFinite(bytes) ? Math.max(0, bytes) : 0) / (1024 * 1024)
-  return `${formatNumber(
-    megabytes,
-    locale,
-    { minimumFractionDigits: 1, maximumFractionDigits: 1 },
-    numerals,
-  )} MB`
-}

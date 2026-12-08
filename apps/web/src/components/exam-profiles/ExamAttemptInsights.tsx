@@ -14,7 +14,7 @@
  * instead of showing a zero, and the one claim the data cannot support - that a
  * change made an answer better - is never made.
  */
-import { formatAppPercent } from '@/lib/format'
+import { formatAppElapsed, formatAppPercent } from '@/lib/format'
 import React, { useMemo, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
@@ -61,12 +61,9 @@ interface DrillResponse {
   plan: { sectionId: string; questionCount: number; minutes: number }
 }
 
-/** `m:ss`, so a time reads the same in both locales. */
+/** `m:ss` in the reader's digits: the shape is this surface's, the digits are the reader's. */
 export function formatClock(ms: number): string {
-  const total = Math.max(0, Math.round(ms / 1000))
-  const minutes = Math.floor(total / 60)
-  const seconds = total % 60
-  return `${minutes}:${String(seconds).padStart(2, '0')}`
+  return formatAppElapsed(Math.max(0, Math.round(ms / 1000)), { padMinutes: false })
 }
 
 const percent = (fraction: number) => `${formatAppPercent(fraction)}`

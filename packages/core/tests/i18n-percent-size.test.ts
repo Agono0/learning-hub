@@ -3,12 +3,14 @@
  * @description Percentages and file sizes through the one number owner (spec 16.30 TZN-005).
  *
  * The cases cover the two derived formats the entry asks for, on top of the existing formatNumber: a
- * percentage rounds to a whole by default and takes digits when asked, a size is megabytes with one
- * decimal, and the locale's marks and the numeral preference still come from the owner.
+ * percentage rounds to a whole by default and takes digits when asked, a size steps from GB down to B
+ * with one decimal from KB up, and the locale's marks and the numeral preference still come from the
+ * owner. The fixed-megabyte reading TZN-005 rule 3 used to name is gone: the rule now describes the
+ * stepping the app ships, and the helper that printed 0.0 MB for a small file went with it.
  */
 
 import { describe, expect, it } from 'vitest'
-import { formatFileSize, formatNumber, formatPercent } from '../src/i18n'
+import { formatNumber, formatPercent, formatSize } from '../src/i18n'
 
 const MB = 1024 * 1024
 
@@ -28,11 +30,14 @@ describe('TZN-005 numbers and units', () => {
     expect(formatPercent(Number.NaN, 'en')).toBe('0%')
   })
 
-  it('formats a size in megabytes with one decimal', () => {
-    expect(formatFileSize(0, 'en')).toBe('0.0 MB')
-    expect(formatFileSize(1024, 'en')).toBe('0.0 MB')
-    expect(formatFileSize(1.5 * MB, 'en')).toBe('1.5 MB')
-    expect(formatFileSize(-5, 'en')).toBe('0.0 MB')
+  it('formats a size with stepping units in the reader digits', () => {
+    expect(formatSize(512, 'en')).toBe('512 B')
+    expect(formatSize(1536, 'en')).toBe('1.5 KB')
+    expect(formatSize(3 * MB, 'en')).toBe('3 MB')
+    expect(formatSize(1536, 'ar')).toBe('١٫٥ KB')
+    expect(formatSize(1536, 'ar')).not.toMatch(/[0-9]/)
+    expect(formatSize(1536, 'ar', 'latn')).toBe('1.5 KB')
+    expect(formatSize(Number.NaN, 'en')).toBe('0 B')
   })
 
   it('keeps a percent one unit inside Arabic text', () => {
@@ -52,6 +57,6 @@ describe('TZN-005 numbers and units', () => {
   it('keeps the locale marks and the numeral preference from the number owner', () => {
     expect(formatNumber(1234.5, 'en', { minimumFractionDigits: 1 })).toBe('1,234.5')
     expect(formatPercent(0.25, 'ar')).toBe('٢٥٪؜')
-    expect(formatFileSize(MB, 'ar')).toContain('MB')
+    expect(formatSize(MB, 'ar')).toBe('١ MB')
   })
 })
