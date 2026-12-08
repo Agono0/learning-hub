@@ -2,13 +2,17 @@
 
 Written 2026-12-07 while working the read-failure census (68 render-reaching reads). Base: `origin/main` `dd54d1e5`, rebased onto `9409f033` before this list was written. This file exists because a list produced once and never written down could not be reconstructed an hour later.
 
+Updated 2026-12-08, read against `origin/main` `1a9ad536a` and rebased onto `cb2b9f143`: the archive row in the table and the fail-open paragraph under "The class" are the two rows this branch converted. Line numbers in the issues that name these surfaces have moved since they were written; the rows below name the file, not the line.
+
 ## The class
 
 A defect is a read that fails and the surface draws an empty state, a zero, a "nothing here yet", or a default that looks like a real answer, with nothing on screen saying the read failed. A claim built on a failed read counts too, such as a title saying "Set up free Cloud Sync" because the sync read failed.
 
 Not a defect: a surface that draws a visible failure with a retry, or one whose absence is honest and says so.
 
-A third shape belongs to a different batch: a read that fails open, so a control looks available and the server then refuses (a form that looks editable and the answer is 423). Same family, different fix. Confirmed example: `app/settings/page.tsx` `maxLockQuery`, where `settingsLocked` is false on a failed read and the save comes back 423.
+A third shape belongs to a different batch: a read that fails open, so a control looks available and the server then refuses (a form that looks editable and the answer is 423). Same family, different fix, and the same rule underneath: a read that did not answer is not the answer "no".
+
+`app/settings/page.tsx` `maxLockQuery` was the confirmed example - `settingsLocked` was false on a failed read, so the form and the theme picker stayed open during a Max Focus session and the save came back 423. **Converted**: the submit guard takes the lock as `open | locked | unknown` (`app/settings/settings-submit-guard.ts`), `unknown` holds Save and the theme picker, and the page draws a notice naming the failed check with a retry. Worth keeping straight for a reader: the lock is not an access control. `PUT /api/settings` enforces it on its own (423, before any field is applied); what failed open was the page's account of it, so the exposure was a form offered and then refused, not a permission.
 
 ## Verified conversions
 
@@ -22,6 +26,7 @@ Each has a DOM test that fails on the pre-fix file and passes on the fixed one.
 | `apps/web/src/components/reading/ReaderBook.tsx`               | reading         | `tests/dom/reader-marks-read-failure.test.tsx`         | ReaderLostMarks reports marks whose anchor moved or did not survive a re-import; a failed read handed it an empty list, so a lost highlight was reported nowhere        |
 | `apps/web/app/settings/page.tsx` fsrs section                  | settings        | `tests/dom/settings-fsrs-comparison-failure.test.tsx`  | the heading and intro come from the settings read; a failed fsrs read left a section that looked complete and dropped the comparison it exists to show                  |
 | `apps/web/app/inbox/organize/page.tsx` stale section           | ambient/capture | `tests/dom/inbox-organize-stale-read-failure.test.tsx` | the heading and days control draw unconditionally, so a failed read drew a section that looked empty and the reader concluded nothing was stale                         |
+| `apps/web/app/inbox/organize/page.tsx` archive section         | ambient/capture | `tests/dom/inbox-organize-archived-read-failure.test.tsx` | `archived.length === 0` drew "Nothing archived." from a failed read, and from a read that had not answered yet, so an archive the person does have was reported as empty |
 | `apps/web/app/boards/page.tsx` tasks                           | tasks           | `tests/dom/boards-tasks-read-failure.test.tsx`         | the empty state above the columns is a statement that the person has no tasks; a failed read leaves the list empty too, so it was drawn from a read that never answered |
 | `apps/web/app/feynman/page.tsx` suggested gap card           | teach-back      | `tests/dom/feynman-card-save-is-honest.test.tsx`       | the save fell back to deck id 1 when the deck list had not answered, so the card was written into a deck the person never chose and the row still said "Added!" - a wrong destination, not just a missing sentence |
 | `apps/web/app/mindmap/page.tsx` export dialog                 | mindmap         | `tests/dom/mindmap-export-deck-read-failure.test.tsx`  | the deck select was drawn from the read, so a failed read left only "-- Choose deck --" and a Generate Cards button disabled with no reason on screen                                                                  |
@@ -50,7 +55,7 @@ The last four rows were converted after this document landed, in their own pull 
 ## Read and confirmed in class, not yet converted
 
 - `app/inbox/organize/page.tsx` `staleQuery` - the section header and its days field draw unconditionally, the list is drawn from the read, and the "nothing is stale" line is gated on `staleQuery.data`. A failed read therefore draws a section that looks empty, and the reader concludes nothing is stale. Same shape as the fsrs section. **Converted** - see its row in the table above.
-- `app/inbox/organize/page.tsx` `archivedQuery` - `archived.length === 0` draws "nothing archived yet" whether the read answered empty or failed. That is a claim, not a silence, and belongs with the claims work.
+- `app/inbox/organize/page.tsx` `archivedQuery` - `archived.length === 0` drew "Nothing archived." whether the read answered empty or failed. That is a claim, not a silence. **Converted** - see its row in the table above.
 
 - `apps/web/src/components/cards/CardBrowser.tsx` `decks` - the add-card sheet drew `cards.browser.addCard.noDeck` when `decks.data?.decks` was empty, and a failed read is empty too, so the sheet told the person they had no decks and offered them a link to go and create one. **Converted** - the sheet separates the three states now and draws nothing before the read answers; see its row in the table above. The deck selectors in the toolbar and in the Move action still come from the same read and are still empty for the same reason: `MoveControl` draws its picker from `decks.data?.decks ?? []` and says nothing when the read fails. Left as it is here so this change stays the sheet.
 
