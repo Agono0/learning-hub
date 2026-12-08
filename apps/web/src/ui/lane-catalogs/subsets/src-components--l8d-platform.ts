@@ -20,7 +20,7 @@ registerLaneCatalogs({
     "platform.device.link.verdict": "Opens in",
     "platform.device.loading": "Reading this device…",
     "platform.device.privacy.description": "Hides those rows from this page. The count follows what is shown.",
-    "platform.device.privacy.label": "Hide sign-in and vault rows",
+    "platform.device.privacy.label": "Hide sign-in and secrets rows",
     "platform.device.section.rows": "{count, plural, zero {no rules} one {# rule} two {# rules} few {# rules} many {# rules} other {# rules}}",
     "platform.device.subtitle": "What this app will do on the device it is running on, read from the same rules the app enforces. Nothing here changes your data.",
     "platform.device.summary": "{rows} rules across {sections} parts of the device.",
