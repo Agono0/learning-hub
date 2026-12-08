@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-08",
-  "unreachable": 469,
+  "unreachable": 468,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/access/expiry-notice.ts",
@@ -33,7 +33,6 @@
     "packages/core/src/billing/refund-request.ts",
     "packages/core/src/billing/spending-cap.ts",
     "packages/core/src/billing/standing-discount.ts",
-    "packages/core/src/blocks/text-schema.ts",
     "packages/core/src/blueprint/directory.ts",
     "packages/core/src/blueprint/plugin.ts",
     "packages/core/src/bridge/routes.ts",
