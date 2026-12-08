@@ -26,6 +26,7 @@ import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/
 import { en as en_l3_page_designer_layout } from '@learning-hub/core/i18n/catalogs/lanes/l3-page-designer-layout'
 import { en as en_a11_weakness_radar } from '@learning-hub/core/i18n/catalogs/lanes/a11-weakness-radar'
 import { en as en_c1_capture_intake } from '@learning-hub/core/i18n/catalogs/lanes/c1-capture-intake'
+import { en as en_c4_focus_scene } from '@learning-hub/core/i18n/catalogs/lanes/c4-focus-scene'
 import { en as en_context_variability_page } from '@learning-hub/core/i18n/catalogs/lanes/context-variability-page'
 import { en as en_s4_ar_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-leftovers'
 import { en as en_s4_ar_studios } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-studios'
@@ -59,6 +60,7 @@ registerLaneCatalogs({
   'a6f-focus-goal': en_a6f_focus_goal,
   'bulk-share-S6-U': en_bulk_share_S6_U,
   'c1-capture-intake': en_c1_capture_intake,
+  'c4-focus-scene': en_c4_focus_scene,
   'context-variability-page': en_context_variability_page,
   'failure-what': en_failure_what,
   'feynman-page': en_feynman_page,

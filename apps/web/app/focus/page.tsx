@@ -1048,6 +1048,17 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
         </p>
       )}
 
+      {/* F21: a way into a room. The chip on the locked screen only appears when this device is in
+          one, so a person not in a room had nothing to press at all. The lobby is where a room is
+          created or joined by code. */}
+      {!room.inRoom && (
+        <p className="text-xs text-tertiary">
+          <Link href="/online" className="underline">
+            {t('c4.lock.roomsLobby')}
+          </Link>
+        </p>
+      )}
+
       {/* The immersive scene plays here during a block and can be turned off (AMB-046). Idle, the
           same panel lives in the Scene sheet with the rest of the scene settings: two copies of it
           on one screen was one of the things that made this page hard to read. */}
