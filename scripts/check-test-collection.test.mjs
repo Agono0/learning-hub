@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url'
 import {
   childArgs,
   collectionVerdict,
+  emptyDeclaration,
+  emptySuiteLine,
   runPlan,
   scanArgs,
   suiteLine,
@@ -251,6 +253,75 @@ test('a file the package config does not collect is named and the run is red', (
   assert.equal(run.status, 1, run.stdout + run.stderr)
   assert.match(run.stdout, /named 1 file\(s\) that collected nothing/)
   assert.match(run.stdout, /i18n-catalogs\.ts/)
+})
+
+/**
+ * A config that selects no file at all. Nothing in it fails to collect and no name goes unreached,
+ * so every rule above is satisfied by a run that observed nothing.
+ */
+const EMPTY_CONFIG = join('scripts', 'fixtures', 'vitest-empty-suite', 'vitest.config.mjs')
+const EMPTY_DECLARED_CONFIG = join(
+  'scripts',
+  'fixtures',
+  'vitest-empty-suite-declared',
+  'vitest.config.mjs',
+)
+
+test('a config that selects no file at all is red, and names the config', (t) => {
+  if (!vitestInstalled()) return t.skip('vitest is not installed in this tree')
+  const run = spawnSync(process.execPath, [GATE, '--config', EMPTY_CONFIG], {
+    cwd: ROOT,
+    encoding: 'utf8',
+  })
+  assert.equal(run.status, 1, run.stdout + run.stderr)
+  assert.match(run.stdout, /matches no test file/)
+  assert.match(run.stdout, /vitest-empty-suite\/vitest\.config\.mjs/)
+})
+
+test('a config that declares itself empty is green, and says why', (t) => {
+  if (!vitestInstalled()) return t.skip('vitest is not installed in this tree')
+  const run = spawnSync(process.execPath, [GATE, '--config', EMPTY_DECLARED_CONFIG], {
+    cwd: ROOT,
+    encoding: 'utf8',
+  })
+  assert.equal(run.status, 0, run.stdout + run.stderr)
+  assert.match(run.stdout, /declares no tests \(this fixture holds no case/)
+})
+
+test('a config declares itself empty in one line, and the reason is required', () => {
+  assert.deepEqual(emptyDeclaration('export default {}\n'), { declared: false, reason: '' })
+  assert.deepEqual(emptyDeclaration('// check-test-collection: no tests - types only\n'), {
+    declared: true,
+    reason: 'types only',
+  })
+  assert.deepEqual(emptyDeclaration('// check-test-collection: no tests: types only\n'), {
+    declared: true,
+    reason: 'types only',
+  })
+  // A declaration with no reason is not an opt-out: the reason is the record.
+  assert.deepEqual(emptyDeclaration('// check-test-collection: no tests\n'), {
+    declared: true,
+    reason: '',
+  })
+})
+
+test('an empty suite is red without a declaration, green with one, and red once it is stale', () => {
+  const declared = { declared: true, reason: 'types only' }
+  const none = { declared: false, reason: '' }
+  assert.match(emptySuiteLine('packages/x/vitest.config.ts', none, 0), /matches no test file/)
+  assert.match(emptySuiteLine('packages/x/vitest.config.ts', none, 0), /not a pass/)
+  assert.match(
+    emptySuiteLine('packages/x/vitest.config.ts', declared, 0),
+    /declares no tests \(types only\), so this run was allowed to select nothing/,
+  )
+  assert.match(
+    emptySuiteLine('packages/x/vitest.config.ts', declared, 3),
+    /declaration is stale and needs removing/,
+  )
+  assert.match(
+    emptySuiteLine('packages/x/vitest.config.ts', { declared: true, reason: '' }, 0),
+    /without a reason/,
+  )
 })
 
 /**
