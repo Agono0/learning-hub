@@ -339,7 +339,7 @@ export function isCopyShaped(text) {
 }
 
 /** String literals in a test file, with the line they start on. */
-e/**
+/**
  * Syntax errors in a source file, as `{ line, message }`.
  *
  * The scanner below is per line, so it cannot tell a closed string from one a bare apostrophe ended
@@ -356,7 +356,7 @@ export async function syntaxErrors(src, file = 'input.ts') {
   })
 }
 
-xport function literalsIn(src) {
+export function literalsIn(src) {
   const out = []
   const stripped = stripComments(src)
   stripped.split('\n').forEach((line, i) => {
