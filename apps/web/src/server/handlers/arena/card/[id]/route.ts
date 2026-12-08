@@ -12,7 +12,7 @@ import { db } from '@learning-hub/db/client'
 import { listSettledGradeLogs } from '@learning-hub/db/repos/arena'
 import { cards } from '@learning-hub/db/schema/01-content'
 import { ARENA_GRADE_LOG_WINDOW, buildCardTimeline } from '@learning-hub/core/arena/card-timeline'
-import { cardFrontText } from '@learning-hub/core/cards-text'
+import { cardFormatLabel, cardFrontText } from '@learning-hub/core/cards-text'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireCardReachable } from '@/server/deck-scope'
@@ -21,8 +21,9 @@ export const access = { public: false, scope: 'actor', capability: 'content.read
 
 const FRONT_MAX = 200
 
-function frontOf(content: unknown): string {
-  const text = cardFrontText(content) ?? ''
+function frontOf(content: unknown, type: string): string {
+  // A card whose front is a picture still says what it is (#7694).
+  const text = cardFrontText(content) ?? cardFormatLabel(type)
   return text.length > FRONT_MAX ? `${text.slice(0, FRONT_MAX - 1)}…` : text
 }
 
@@ -42,7 +43,7 @@ export const GET = withRoute(async (req: Request) => {
   const row = (await db.select().from(cards).where(eq(cards.id, id)).limit(1))[0]
   return Response.json({
     ...timeline,
-    front: row ? frontOf(row.content) : '(card removed)',
+    front: row ? frontOf(row.content, row.type) : '(card removed)',
     format: row?.type ?? null,
   })
 })

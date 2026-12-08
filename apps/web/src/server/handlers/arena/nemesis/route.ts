@@ -16,7 +16,7 @@ import { listSettledGradeLogs } from '@learning-hub/db/repos/arena'
 import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
 import { cards } from '@learning-hub/db/schema/01-content'
 import { ARENA_GRADE_LOG_WINDOW } from '@learning-hub/core/arena/card-timeline'
-import { cardFrontText } from '@learning-hub/core/cards-text'
+import { cardFormatLabel, cardFrontText } from '@learning-hub/core/cards-text'
 import {
   analyzeCardPerformance,
   rankNemeses,
@@ -32,8 +32,9 @@ export const access = { public: false, scope: 'actor', capability: 'content.read
 
 const FRONT_MAX = 140
 
-function frontOf(content: unknown): string {
-  const text = cardFrontText(content) ?? ''
+function frontOf(content: unknown, type: string): string {
+  // A card whose front is a picture still says what it is (#7694).
+  const text = cardFrontText(content) ?? cardFormatLabel(type)
   return text.length > FRONT_MAX ? `${text.slice(0, FRONT_MAX - 1)}…` : text
 }
 
@@ -62,7 +63,9 @@ export const GET = withRoute(async (req: Request) => {
   const byId = new Map(rows.map((r) => [r.id, r]))
   const decorate = (s: CardArenaStats) => ({
     ...s,
-    front: byId.has(s.cardId) ? frontOf(byId.get(s.cardId)!.content) : '(card removed)',
+    front: byId.has(s.cardId)
+      ? frontOf(byId.get(s.cardId)!.content, byId.get(s.cardId)!.type)
+      : '(card removed)',
     format: byId.get(s.cardId)?.type ?? null,
   })
 
