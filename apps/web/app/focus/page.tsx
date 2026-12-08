@@ -557,7 +557,12 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
   }, [])
   const sessionTitle = (raw: string | null | undefined): string => {
     const c = titleFor('screen', raw ?? null, privacy)
-    return c.title ?? (c.labelKey !== null ? tShared(c.labelKey) : 'Focus session')
+    // The last fallback is a catalog key, not a literal: with no task named this label is what an
+    // Arabic screen was printing in English ("FOCUS SESSION"), because a hardcoded default is the
+    // one string a full translation pass never reaches.
+    return (
+      c.title ?? (c.labelKey !== null ? tShared(c.labelKey) : tShared('focus.shared.titleHidden'))
+    )
   }
 
   // ── friction gate state ──
@@ -1180,8 +1185,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                       className={leaks > 0 ? 'font-semibold text-status-warning-text' : ''}
                     >
                       {leaks}
-                    </span>{' '}
-                    {tShared('focPhone.running.tabSwitchesNote')}
+                    </span>
                   </span>
                 </div>
 
@@ -1201,6 +1205,9 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                     {tShared('focPhone.running.logRelapse')}
                   </Button>
                 </div>
+                {/* What both buttons do, said once and in a person's words: the buttons used to
+                    name the mechanism ("friction gate") instead of what pressing them does. */}
+                <p className="text-xs text-tertiary">{tShared('focPhone.running.gateNote')}</p>
               </div>
             </MotionSurface>
           )}

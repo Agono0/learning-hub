@@ -20,13 +20,13 @@ export const en: Record<string, string> = {
   'focPhone.protocol.water': 'Water within reach: hydration breaks stay seated',
   'focPhone.protocol.one_task': 'One task on the desk; everything else closed',
 
-  'focPhone.running.tabSwitches': 'tab switches:',
-  'focPhone.running.tabSwitchesNote': '(honest count via Page Visibility)',
-  'focPhone.running.endEarly': 'End early → friction gate',
-  'focPhone.running.logRelapse': 'Log relapse → friction gate',
+  'focPhone.running.tabSwitches': 'Tab switches:',
+  'focPhone.running.endEarly': 'End early',
+  'focPhone.running.logRelapse': 'Log a slip',
+  'focPhone.running.gateNote': 'Either one asks you a question first.',
   'focPhone.running.forest3d': '3D Forest',
   'focPhone.running.calm2d': '2D Calm',
-  'focPhone.running.sanctuary': '3D Sanctuary →',
+  'focPhone.running.sanctuary': '3D Sanctuary',
   // Direction 1, "One block" (docs/renders/focus-directions.md).
   'focPhone.block.title': 'Focus',
   'focPhone.block.task': 'What you are working on (optional)',
