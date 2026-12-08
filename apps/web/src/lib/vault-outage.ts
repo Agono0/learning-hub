@@ -9,6 +9,7 @@
  */
 import type { OutageKind } from '@learning-hub/core/private-vault/errors'
 import { HubApiError } from './transport'
+import { outageKindFromStatus } from './vault-outage-kind'
 
 /**
  * A 5xx or a 429 is the service having trouble; a 4xx is the service answering, which means it
@@ -16,9 +17,5 @@ import { HubApiError } from './transport'
  * TypeError, an abort throws a DOMException, and neither carries a status.
  */
 export function outageKindFor(error: unknown): OutageKind {
-  if (error instanceof HubApiError) {
-    if (error.status >= 500 || error.status === 429) return 'service'
-    return 'refused'
-  }
-  return 'network'
+  return outageKindFromStatus(error instanceof HubApiError ? error.status : undefined)
 }
