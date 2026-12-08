@@ -14,6 +14,13 @@ export function gateRoot(defaultRoot) {
 }
 
 /** The entries whose path (the text before the first `|`) is not a file under root. */
-export function missingBaselinePaths(root, entries) {
-  return [...entries].filter((entry) => !existsSync(join(root, String(entry).split('|')[0])))
+export function missingBaselinePaths(
+  root,
+  entries,
+  pathOf = (entry) => String(entry).split('|')[0],
+) {
+  return [...entries].filter((entry) => {
+    const path = pathOf(entry)
+    return typeof path !== 'string' || !existsSync(join(root, path))
+  })
 }

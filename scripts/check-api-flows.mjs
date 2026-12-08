@@ -25,6 +25,7 @@
 import { readdirSync, readFileSync, statSync, existsSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { missingBaselinePaths } from './lib/baseline-paths.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const UNREADABLE_BASELINE = join(HERE, 'api-flows-unreadable-baseline.json')
@@ -216,6 +217,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       `api flow check: could not run the unreadable ratchet - ${UNREADABLE_BASELINE} is missing or carries no count. Run with --write-baseline to record one.`,
     )
     process.exit(2)
+  }
+  const goneFiles = missingBaselinePaths(root, Object.keys(baseline.byFile ?? {}), (file) =>
+    join('apps/web', file),
+  )
+  if (goneFiles.length > 0) {
+    for (const file of goneFiles) console.error(`  missing apps/web/${file}: in the baseline, not in the tree`)
+    console.error(
+      `api flow check: ${goneFiles.length} baseline row(s) name a file that is not in the tree. A row for a missing file absorbs any future unreadable construction created at that path again; run --write-baseline to drop it.`,
+    )
+    process.exit(1)
   }
   const growth = unreadableGrowth(unreadable, baseline)
   if (growth.growth > 0) {

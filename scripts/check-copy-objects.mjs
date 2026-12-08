@@ -43,7 +43,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { gateRoot } from './lib/baseline-paths.mjs'
+import { gateRoot, missingBaselinePaths } from './lib/baseline-paths.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 /** LH_GATE_ROOT lets `scripts/gates-fail-on-findings.test.mjs` point this gate at a scratch tree. */
@@ -105,6 +105,17 @@ function main(argv) {
   const seed = argv.includes('--seed')
   const findings = scan()
   const baseline = readBaseline()
+  if (baseline) {
+    const gone = missingBaselinePaths(ROOT, baseline.entries, (entry) => String(entry).split(':')[0])
+    if (gone.length > 0) {
+      for (const entry of gone)
+        console.error(`  missing ${String(entry).split(':')[0]}: in the baseline, not in the tree`)
+      console.error(
+        `copy-objects: ${gone.length} baseline entr(ies) name a file that is not in the tree. A row for a missing file absorbs any future finding created at that path again; run --prune to drop it.`,
+      )
+      return 1
+    }
+  }
 
   if (seed) {
     if (baseline) {
