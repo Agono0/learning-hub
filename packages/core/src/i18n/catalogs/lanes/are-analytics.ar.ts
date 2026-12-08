@@ -47,6 +47,12 @@ export const ar: Record<string, string> = {
     'تُعرض أكثر {shown} سؤالا خطأ؛ وهناك {more} غيرها أُخطئ فيها مرتين أو أكثر.',
   'exam.statistics.sources.line':
     '{count, plural, zero {لا جلسات مغلقة بعد.} one {مقروءة من جلسة مغلقة واحدة، من الأقدم إلى الأحدث.} two {مقروءة من جلستين مغلقتين، من الأقدم إلى الأحدث.} few {مقروءة من # جلسات مغلقة، من الأقدم إلى الأحدث.} many {مقروءة من # جلسة مغلقة، من الأقدم إلى الأحدث.} other {مقروءة من # جلسة مغلقة، من الأقدم إلى الأحدث.}}',
+  'exam.statistics.confusion.title': 'بطاقات تخلط بينها في هذا الاختبار',
+  'exam.statistics.confusion.hint':
+    'الزوج يعني أن البطاقتين أُخطئ فيهما خلال خمس دقائق من بعضهما، فقد تكونان فكرة واحدة بصيغتين.',
+  'exam.statistics.confusion.missed':
+    '{count, plural, zero {لا مرة} one {مرة واحدة معًا} two {مرتان معًا} few {# مرات معًا} many {# مرة معًا} other {# مرة معًا}}',
+  'exam.statistics.confusion.capped': 'تُعرض أقوى {shown} أزواج؛ و{more} أخرى بعد الحد.',
   'exam.profiles.fromAttempt.namePrefix': 'من المحاولة {id}: ',
   'exam.profiles.fromAttempt.sourceNote': 'من الجلسة {id}، إصدار الملف {version}.',
 }

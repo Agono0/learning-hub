@@ -17,7 +17,11 @@ import { formatAppPercent } from '@/lib/format'
 import React, { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
-import type { ExamStatistics, TopicAccuracy } from '@learning-hub/core/exam-profiles'
+import type {
+  ExamConfusionPairs,
+  ExamStatistics,
+  TopicAccuracy,
+} from '@learning-hub/core/exam-profiles'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -31,6 +35,8 @@ import './exam-profiles-lane-catalogs'
 export interface StatisticsResponse {
   profile: { id: number; nameEn: string; nameAr: string; language: string }
   statistics: ExamStatistics
+  /** ARE-144: the pairs this exam's own reviews produced, when the route answers with them. */
+  confusion?: ExamConfusionPairs
 }
 
 type T = (key: string, vars?: Record<string, string | number>) => string
@@ -91,16 +97,65 @@ function TopicRow({
   )
 }
 
+/** The pairs this exam produced: both cards on one line, and the count past the cap (ARE-144). */
+export function ConfusionPanel({
+  confusion,
+  t,
+}: {
+  confusion: ExamConfusionPairs
+  t: T
+}) {
+  return (
+    <Panel className="space-y-3 p-5">
+      <div>
+        <h2 className="text-sm font-semibold">{t('exam.statistics.confusion.title')}</h2>
+        <p className="text-xs text-tertiary">{t('exam.statistics.confusion.hint')}</p>
+      </div>
+      <ul className="space-y-2 text-sm" data-testid="exam-statistics-confusion">
+        {confusion.pairs.map((pair) => (
+          <li
+            key={`${pair.cardIdA}:${pair.cardIdB}`}
+            className="flex flex-wrap items-start justify-between gap-2 border-t border-subtle pt-2"
+          >
+            <span className="min-w-0">
+              <bdi className="block truncate" dir="auto">
+                {pair.previewA}
+              </bdi>
+              <bdi className="block truncate" dir="auto">
+                {pair.previewB}
+              </bdi>
+            </span>
+            <span className="shrink-0 text-xs tabular-nums text-secondary">
+              {t('exam.statistics.confusion.missed', { count: pair.failCoOccurrenceCount })}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {confusion.hidden > 0 && (
+        <p className="text-xs text-tertiary">
+          {t('exam.statistics.confusion.capped', {
+            shown: confusion.pairs.length,
+            more: confusion.hidden,
+          })}
+        </p>
+      )}
+    </Panel>
+  )
+}
+
 /** The loaded statistics. Pure: every number arrives in `data`, nothing is fetched here. */
 export function ExamStatisticsView({
   data,
   t,
   arabic = false,
+  confusion,
 }: {
   data: ExamStatistics
   t: T
   /** True when the interface is Arabic, so topic names come from `nameAr`. */
   arabic?: boolean
+  /** The pairs the exam produced, left out by a caller that did not read them. */
+  confusion?: ExamConfusionPairs
 }) {
   if (data.state === 'no_sittings') {
     return (
@@ -309,6 +364,8 @@ export function ExamStatisticsView({
         )}
       </Panel>
 
+      {confusion && confusion.total > 0 && <ConfusionPanel confusion={confusion} t={t} />}
+
       <p className="text-xs text-tertiary" data-testid="exam-statistics-sources">
         {t('exam.statistics.sources.line', { count: data.closedSittings })}
       </p>
@@ -405,7 +462,14 @@ export function ExamStatisticsStudio({
           </Button>
         </Callout>
       )}
-      {q.data && <ExamStatisticsView data={q.data.statistics} t={t} arabic={arabic} />}
+      {q.data && (
+        <ExamStatisticsView
+          data={q.data.statistics}
+          t={t}
+          arabic={arabic}
+          confusion={q.data.confusion}
+        />
+      )}
     </div>
   )
 }

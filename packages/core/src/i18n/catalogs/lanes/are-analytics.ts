@@ -49,6 +49,13 @@ export const en: Record<string, string> = {
     'Showing the {shown} most-missed questions; {more} more have been missed twice or more.',
   'exam.statistics.sources.line':
     '{count, plural, one {Read from # closed sitting, oldest first.} other {Read from # closed sittings, oldest first.}}',
+  'exam.statistics.confusion.title': 'Cards you mix up in this exam',
+  'exam.statistics.confusion.hint':
+    'A pair means both cards were missed within five minutes of each other, so they may be one idea in two shapes.',
+  'exam.statistics.confusion.missed':
+    '{count, plural, one {Missed together once} other {Missed together # times}}',
+  'exam.statistics.confusion.capped':
+    'Showing the {shown} strongest pairs; {more} more are past the cap.',
   'exam.profiles.fromAttempt.namePrefix': 'From attempt {id}: ',
   'exam.profiles.fromAttempt.sourceNote': 'From sitting {id}, profile version {version}.',
 }

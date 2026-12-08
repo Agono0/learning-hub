@@ -14,9 +14,14 @@
  * it has no result yet. A profile with no closed sitting answers 200 with
  * `state: 'no_sittings'`, which the screen states rather than showing zeros.
  */
+import { inArray } from 'drizzle-orm'
 import { z } from 'zod'
+import { db } from '@learning-hub/db/client'
+import { reviewEventsForCards } from '@learning-hub/db/repos/cards'
 import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
-import { buildExamStatistics } from '@learning-hub/core/exam-profiles'
+import { cards } from '@learning-hub/db/schema/01-content'
+import { cardPreviewText } from '@learning-hub/core/cards'
+import { buildExamStatistics, examConfusionPairs } from '@learning-hub/core/exam-profiles'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { examWorkspace } from '../../exam-profiles/_shared'
@@ -56,6 +61,34 @@ export const GET = withRoute(async (req: Request) => {
       diacriticsPolicy: attempt.diacriticsPolicy,
     })),
   )
+
+  // ARE-144: the pairs this exam's own reviews produced. The pool is the cards the
+  // exam has asked, read from the papers it stored, so a mix-up from a deck the
+  // exam never drew on is not named on this page.
+  const poolCardIds = [
+    ...new Set(
+      attempts.flatMap((attempt) =>
+        attempt.paper.sections.flatMap((section) => section.questions.map((q) => q.cardId)),
+      ),
+    ),
+  ]
+  const previews = new Map<number, string>()
+  for (let i = 0; i < poolCardIds.length; i += 500) {
+    const rows = db
+      .select({ id: cards.id, type: cards.type, content: cards.content })
+      .from(cards)
+      .where(inArray(cards.id, poolCardIds.slice(i, i + 500)))
+      .all()
+    for (const row of rows) {
+      previews.set(row.id, cardPreviewText(row.type, row.content) ?? `Card #${row.id}`)
+    }
+  }
+  const confusion = examConfusionPairs({
+    cardIds: poolCardIds,
+    events: reviewEventsForCards({ cardIds: poolCardIds }),
+    previews,
+  })
+
   return Response.json({
     profile: {
       id: profile.id,
@@ -64,5 +97,6 @@ export const GET = withRoute(async (req: Request) => {
       language: profile.language,
     },
     statistics,
+    confusion,
   })
 })
