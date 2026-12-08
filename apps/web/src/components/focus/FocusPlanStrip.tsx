@@ -221,6 +221,10 @@ export function FocusPlanSuggestion({
       }),
     enabled: !dayHasAnyBlock && state.enabled && state.ignores < 2,
   })
+  // The strip's whole sentence is a count of past sessions, so a history read that failed has no
+  // basis to report: `pastSessionsFrom([])` would make it claim the learner has no history, which
+  // is a statement about a read nobody answered for (#7977). Nothing is drawn instead.
+  if (history.error !== null && history.error !== undefined) return null
   const suggestion = suggest({
     pastSessions: pastSessionsFrom(history.data?.sessions ?? []),
     hour: now.getHours(),
