@@ -28,6 +28,7 @@ import type {
 
 const KEY = 'lh.ei.v1'
 const API = '/api/elaborative-interrogation'
+const CARDS_API = '/api/elaborative-interrogation/cards'
 const dayNumber = () => Math.floor(Date.now() / 86_400_000)
 
 interface Saved {
@@ -64,6 +65,8 @@ export default function ElaborativeInterrogationPage() {
   const [issues, setIssues] = useState<FactIssue[]>([])
   const [issuesError, setIssuesError] = useState<unknown>(null)
   const [markdown, setMarkdown] = useState('')
+  // What the review engine did with the bank, or null before it has been asked (#2245).
+  const [filed, setFiled] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // The queue-load failure keeps the error itself, not its message: a non-JSON 5xx makes the
@@ -387,6 +390,28 @@ export default function ElaborativeInterrogationPage() {
           >
             Export bank as Markdown
           </button>
+          <button
+            type="button"
+            className="ml-2 rounded bg-neutral-900 px-3 py-1.5 text-sm text-white disabled:opacity-50"
+            disabled={busy}
+            onClick={() => {
+              setBusy(true)
+              setFiled(null)
+              apiSend<{ created: number; updated: number }>(CARDS_API, 'POST', {
+                facts: saved.facts,
+                states: saved.states,
+              })
+                .then((r) =>
+                  setFiled(`Filed ${r.created} new cards and moved ${r.updated} for review.`),
+                )
+                // Fixed copy, never e.message: see the note at the extract catch above.
+                .catch(() => setError(t('s4.el.interrogation.exportFailed')))
+                .finally(() => setBusy(false))
+            }}
+          >
+            Send bank to Review Engine
+          </button>
+          {filed ? <p className="mt-2 text-sm text-tertiary">{filed}</p> : null}
           {markdown ? (
             <textarea
               readOnly
