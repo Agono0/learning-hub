@@ -751,8 +751,10 @@ export function FocusLifecycle({
       restoredRef.current = true
       setInterruptedEnd(true)
       const machine = rebuild(saved, () => endedAtMs)
-      // A session saved while paused settles the pause at its own end, so the record
-      // closes there rather than at the moment the pause began.
+      // The clock is what ends the record: finishing closes the open segment at it, so the end
+      // is the session's own end and not the last save. A save taken while paused restores the
+      // paused flag, and a paused finish closes no segment at all, so this call is what clears
+      // it. Its argument is the away time to add, and zero is right: a closed session adds none.
       machine.recover(0)
       const controller = buildController(saved.draft, 0, machine)
       controllerRef.current = controller
