@@ -103,6 +103,10 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'canvas.deleted',
   // A certificate is the learner's record, not a workspace's: the row is keyed to the learner.
   'certificate.revoked',
+  // The pass mark and the completion rule decide who passed, and both belong to the course rather
+  // than to a workspace: the row is keyed to the course, and carries both values.
+  'course.pass_mark.changed',
+  'course.completion_rule.changed',
 ] as const
 
 export type WorkspaceAuditAction = (typeof WORKSPACE_AUDIT_ACTIONS)[number]
