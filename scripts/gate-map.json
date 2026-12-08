@@ -65,6 +65,7 @@
         "check:body-row-scope",
         "check:body-row-scope:test",
         "check:branch-base:test",
+        "check:build",
         "check:bundle-budget",
         "check:callers",
         "check:client-graph",
@@ -365,6 +366,7 @@
         "check:body-row-scope",
         "check:body-row-scope:test",
         "check:branch-base:test",
+        "check:build",
         "check:bundle-budget",
         "check:callers",
         "check:client-graph",
@@ -1022,7 +1024,7 @@
     },
     {
       "path": "scripts/check-package-scripts.mjs",
-      "sha256": "33b96c366046eaec05c1bbbb4fb8a5e77dbf603f6e8f06c7c7eb86ac18b02774",
+      "sha256": "bba593c9149eac50d04cb1553cbab8f2a8d9808dde0d018c72dd7f035c87955e",
       "directScriptReferences": [
         "check:scripts"
       ]
@@ -1589,6 +1591,19 @@
       "workflowReferences": [
         ".github/workflows/ci.yml",
         ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:build",
+      "command": "node scripts/build-hub-worker.mjs --check",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml",
+        ".github/workflows/ui-shots.yml"
       ]
     },
     {
