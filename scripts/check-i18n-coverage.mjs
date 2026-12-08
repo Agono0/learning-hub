@@ -40,7 +40,7 @@ const BASELINE = join(ROOT, 'scripts/i18n-coverage-baseline.json')
  * - Prose that continues after an inline `<strong>` starts lowercase, and the capital-start rule
  *   skipped it - the tail of the sentence stayed English while the head was keyed.
  */
-const TEXT_NODE = />\s*([A-Z][^<>{}]{3,}?)\s*</g
+const TEXT_NODE = /(?<![=)])>\s*([A-Z][^<>{}]{3,}?)\s*</g
 /** The tail of a sentence after an inline element closes: `... </strong> continues past the tag<`. */
 const FRAGMENT = /<\/[a-z]+>\s*([a-z][^<>{}]{3,}?)\s*</g
 /** A sentence with a value in the middle: `>Deck ({n} Cards)<`. */
