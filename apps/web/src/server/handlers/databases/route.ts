@@ -142,7 +142,11 @@ export async function databaseAction<T>(fn: () => T | Promise<T>): Promise<T> {
   try {
     return await fn()
   } catch (error) {
-    if (error instanceof DatabaseError || error instanceof PageError)
+    if (error instanceof DatabaseError || error instanceof PageError) {
+      // A refusal written for the person carries a catalog key beside its English message
+      // (`DatabaseError.messageKey`, #3391). The key travels with the code so the other end can put
+      // the sentence in the reader's language; a refusal with no key answers exactly as it did.
+      const messageKey = error instanceof DatabaseError ? error.messageKey : undefined
       throw new ApiError(
         error.code.endsWith('not_found') ||
           ['not_found', 'workspace_unavailable'].includes(error.code)
@@ -151,8 +155,9 @@ export async function databaseAction<T>(fn: () => T | Promise<T>): Promise<T> {
             ? 409
             : 400,
         error.message,
-        { code: error.code },
+        { code: error.code, ...(messageKey ? { messageKey } : {}) },
       )
+    }
     throw error
   }
 }
