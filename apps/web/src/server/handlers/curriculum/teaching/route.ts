@@ -96,7 +96,10 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema, 'content.read')
+  // #7744: this body's `role` is the new teacher's seat on the roster, not the caller's role, so the
+  // actor binder must leave it alone. With the default it was replaced by the caller's CourseRole
+  // and the roster row was inserted with `publisher` or `learner`, which `ROLE_OF_ROSTER` cannot map.
+  const body = await readCourseJson(req, bodySchema, 'content.read', { rewriteRole: false })
   const actor = await courseActor(req, 'content.read')
   if (!canManageRoster(actor, body.courseId)) {
     throw new ApiError(
