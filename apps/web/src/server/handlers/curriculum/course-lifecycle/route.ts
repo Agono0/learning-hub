@@ -33,7 +33,7 @@ import {
   trackLanguageLine,
 } from '@learning-hub/core/courses'
 import { ApiError, withRoute } from '@/lib/api'
-import { isCourseStaff } from '@/server/classroom'
+import { isCourseStaff, isCourseStaffForAnyCourse } from '@/server/classroom'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { requireCourseStanding } from '@/server/course-scope'
 import { writeScope } from '@/server/write-scope'
