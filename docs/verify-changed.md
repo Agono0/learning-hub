@@ -4,11 +4,28 @@
 typecheck and pass its tests, on this box, without me building a scratch harness for it.
 
 ```bash
-npm run verify:changed                      # against origin/main, including uncommitted work
-npm run verify:changed -- --base main       # against another base
-npm run verify:changed -- --files apps/web/src/lib/transport.ts   # skip git, name the files
-npm run verify:changed -- --dry-run         # print the plan and the commands, run nothing
+bun run verify:changed                      # against origin/main, including uncommitted work
+bun run verify:changed -- --base main       # against another base
+bun run verify:changed -- --files apps/web/src/lib/transport.ts   # skip git, name the files
+bun run verify:changed -- --dry-run         # print the plan and the commands, run nothing
 ```
+
+**The runner is `bun`.** `package.json` declares `"packageManager": "bun@1.4.5"` and the lockfile is
+`bun.lock`. **`pnpm` is not used in this repo and never has been** - there is no `pnpm-lock.yaml` and
+no `pnpm-workspace.yaml` - so a proving command that names `pnpm` cannot run, and a PR body that
+names one reads as verification while proving nothing. Where an older document says `npm run
+<script>`, read it as "run this script with the runner the repo declares"; the entry points that
+exist are:
+
+| what | command | defined by |
+| --- | --- | --- |
+| this check | `bun run verify:changed` | `package.json`, `verify:changed` |
+| the whole-repo typecheck | `bun run typecheck` | `package.json`; runs each workspace's own script |
+| `apps/web` typecheck | `bun run typecheck` in `apps/web` | `apps/web/package.json` -> `scripts/typecheck-web.sh` |
+| `packages/db` typecheck | `bun run typecheck` in `packages/db` | `packages/db/package.json` -> `node ../../scripts/tsc-native.mjs -p tsconfig.json --noEmit` |
+
+`bun test` exists as a runner, but whether bun can run on a given box is a separate question and this
+document does not claim it can.
 
 It prints one table and writes the same thing as JSON for the `/diagnostics/verify` panel.
 
