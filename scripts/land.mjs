@@ -152,7 +152,18 @@ export function composeSquashMessage({ number, title, commits }) {
   // The parts are already stripped one by one; the join is stripped again because the check that
   // matters is on the finished message, not on the pieces it was built from.
   const body = stripCoAuthors(parts.join('\n\n'))
-  return { title: `${title} (${number})`, body, stripped, merges }
+  // A landing names its own pull request in the subject: anything watching landings by number reads
+  // this line, and the door composes it, so the door can guarantee it. A trailing number that names
+  // a different pull request is refused rather than rewritten, because that is a record that would
+  // otherwise be wrong in a way nobody re-reads.
+  const trimmed = String(title ?? '').trim()
+  const trailing = trimmed.match(/\(#?(\d+)\)$/)
+  if (trailing && Number(trailing[1]) !== number) {
+    throw new Error(
+      `the title ends with (${trailing[1]}) but this is pull request #${number}: a landing subject names the pull request it lands, and this one names another. Fix the title and land again.`,
+    )
+  }
+  return { title: trailing ? trimmed : `${trimmed} (#${number})`, body, stripped, merges }
 }
 
 /** Throws rather than letting a trailer reach main. */
@@ -213,6 +224,31 @@ export function assertNotDraft(pr, { allowDraft = false } = {}) {
  * regenerated landed stale. The API's `head.sha` is the answer to "what is the branch now"; the
  * fetched ref is what would actually be merged. When they differ, fetch again and look once more.
  */
+/**
+ * The sha this landing was asked to land has to be the pull request's head.
+ *
+ * A lane that pushes to a branch which is not its pull request's head gets a landing about a
+ * different commit: the comment is true about the pull request and false about the lane's work,
+ * which is a false record nobody re-reads. So the expected head is required, and the refusal names
+ * both shas and the branch the pull request actually points at - the lane's next step is then to
+ * open the pull request from the branch it pushed.
+ */
+export function assertExpectedHead({ expected, fetched, apiHead, branch, number }) {
+  if (!expected) {
+    throw new Error(
+      `refusing to land #${number}: --expect-head <sha> is required. The door lands the pull request's head, and without the sha the lane pushed there is no way to tell that head from a different branch's. Nothing has been built, pushed or commented.`,
+    )
+  }
+  const wanted = String(expected).trim()
+  if (!/^[0-9a-f]{7,40}$/.test(wanted)) throw new Error(`--expect-head ${wanted} is not a sha`)
+  const head = apiHead || fetched
+  if (head && !head.startsWith(wanted)) {
+    throw new Error(
+      `refusing to land #${number}: the pull request head is ${String(head).slice(0, 10)} on ${branch || 'an unknown branch'}, not the ${wanted.slice(0, 10)} this landing was asked for. If ${wanted.slice(0, 10)} is on a different branch, open the pull request from that branch. Nothing has been built, pushed or commented.`,
+    )
+  }
+}
+
 export function assertHeadIsFetched(fetched, apiHead) {
   if (!apiHead || fetched === apiHead) return
   throw new Error(
@@ -602,6 +638,7 @@ export function readVerdictInputs(repo, sha) {
 
 export async function land({
   number,
+  expectHead = '',
   token,
   tokenFile,
   repo,
@@ -645,6 +682,7 @@ export async function land({
   phase('refs fetched')
   const lander = assertLanderIsMain(repo, { override: landerOverride })
   let { mainSha, headSha } = readShas()
+  assertExpectedHead({ expected: expectHead, fetched: headSha, apiHead: pr.head?.sha, branch: pr.head?.ref, number })
   // The branch can move between the API read above and this fetch. One re-fetch, then the refusal.
   if (pr.head?.sha && headSha !== pr.head.sha) {
     log(`fetched head ${headSha.slice(0, 10)} is not the pull request head ${pr.head.sha.slice(0, 10)}; fetching again`)
@@ -997,6 +1035,8 @@ if (isMain) {
   const verdictOutIndex = argv.indexOf('--verdict-out')
   const verdictOut = verdictOutIndex >= 0 ? (argv[verdictOutIndex + 1] ?? '') : ''
   const gateOnly = argv.includes('--gate-only')
+  const expectIndex = argv.indexOf('--expect-head')
+  const expectHead = expectIndex >= 0 ? (argv[expectIndex + 1] ?? '') : ''
   if (!number && !fromVerdict) {
     console.error(
       'usage: node scripts/land.mjs <pr-number> [--dry-run] [--gate-only [--verdict-out PATH]] [--from-verdict PATH] [--allow-draft] [--attempts N] [--token-file PATH] [--repo-dir PATH] [--reconciled "<what you did>"] [--lander-override "<why this copy differs>"]',
@@ -1015,6 +1055,7 @@ if (isMain) {
         dryRun: argv.includes('--dry-run'),
         gateOnly,
         verdictOut,
+        expectHead,
         attempts,
         allowDraft: argv.includes('--allow-draft'),
         reconciled,
