@@ -60,7 +60,7 @@
   "apps/web/src/components/ThresholdStudio.tsx": 37,
   "apps/web/src/components/UniversalIngestStudio.tsx": 9,
   "apps/web/src/components/VaultHealthStudio.tsx": 0,
-  "apps/web/src/components/WorkedExampleStudio.tsx": 46,
+  "apps/web/src/components/WorkedExampleStudio.tsx": 1,
   "apps/web/src/components/WorkloadStudio.tsx": 0,
   "apps/web/src/components/WorkspaceAuditStudio.tsx": 0,
   "apps/web/src/components/WorkspacePrincipalsStudio.tsx": 0,
