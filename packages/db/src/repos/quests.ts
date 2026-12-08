@@ -273,7 +273,15 @@ export function ensureAchievementCatalog(opts: { db?: LearningHubDB | Transactio
  * Compute current aggregates across review, focus, streak, courses, skills, and ideas.
  */
 export function getAchievementStats(
-  opts: { db?: LearningHubDB | Transaction } = {},
+  opts: {
+    db?: LearningHubDB | Transaction
+    /**
+     * Whose workspace these figures are for. Omit for the install's own. An install-wide count on a
+     * workspace dashboard is wrong as a number and a signal as a leak: it says how much activity
+     * exists elsewhere.
+     */
+    workspaceId?: string | null
+  } = {},
 ): AchievementStats {
   const db = opts.db ?? getDb()
 
@@ -347,6 +355,7 @@ export function getAchievementStats(
   const [examCount] = db
     .select({ n: sql<number>`count(*)` })
     .from(examDates)
+    .where(inCurriculumWorkspace(examDates.workspaceId, opts.workspaceId ?? null))
     .all()
   const [palaceCount] = db
     .select({ n: sql<number>`count(*)` })
@@ -409,11 +418,13 @@ export function evaluateAndUnlockAchievements(
   opts: {
     now?: Date
     db?: LearningHubDB | Transaction
+    /** Whose workspace the stats are for. Omit for the install's own. */
+    workspaceId?: string | null
   } = {},
 ): UnlockedAchievementsResult {
   const db = opts.db ?? getDb()
   ensureAchievementCatalog({ db })
-  const stats = getAchievementStats({ db })
+  const stats = getAchievementStats({ db, workspaceId: opts.workspaceId })
   const unlockedNow = unlockedAchievementKeys(stats)
 
   const byKey = new Map(

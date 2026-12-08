@@ -62,7 +62,10 @@ export const GET = withRoute(async (req: Request) => {
     return Response.json({ ok: true, exams: listReadinessExams(writeScope(principal), db) })
   }
 
-  const run = await runReadiness(q, { db, maxGainRows: MAX_GAIN_ROWS })
+  const run = await runReadiness(
+    { ...q, workspaceId: writeScope(principal).workspaceId },
+    { db, maxGainRows: MAX_GAIN_ROWS },
+  )
   if (!run.ok) return fail(run.status, run.error)
   return Response.json({ ok: true, ...run.value })
 })

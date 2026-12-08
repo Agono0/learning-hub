@@ -49,6 +49,15 @@ export interface ReadinessInputs {
 export interface ReadinessScope {
   /** Only these decks. Omit for every deck. */
   deckIds?: readonly number[]
+  /**
+   * Whose skills may label the report. Omit for the install's own.
+   *
+   * A skill's name is a disclosure even when the card is the caller's: it says a skill exists in
+   * another workspace and what it is called. So the label map is read inside this workspace only,
+   * and a card whose skill is not here falls back to `Skill <id>` at the call site below. The
+   * fallback is deliberate - do not "fix" it by reading the whole catalog.
+   */
+  workspaceId?: string | null
 }
 
 /** Upcoming and past exam anchors, soonest first. */
@@ -126,13 +135,19 @@ export function loadReadinessInputs(
     deckNames.set(d.id, d.name)
   }
   const skillNames = new Map<number, string>()
-  for (const s of db.select({ id: skills.id, name: skills.name }).from(skills).all()) {
+  for (const s of db
+    .select({ id: skills.id, name: skills.name })
+    .from(skills)
+    .where(inCurriculumWorkspace(skills.workspaceId, scope.workspaceId ?? null))
+    .all()) {
     skillNames.set(s.id, s.name)
   }
   return { cards: rows, deckNames, skillNames }
 }
 
 export interface ReadinessQuery {
+  /** Whose workspace the report is for. Omit for the install's own. */
+  workspaceId?: string | null
   examId?: number
   date?: string
   title?: string
@@ -189,7 +204,7 @@ export async function runReadiness(
         ? { kind: 'capacity', perDay: q.perDay }
         : { kind: 'on-schedule' }
   const now = opts.now ?? new Date()
-  const inputs = loadReadinessInputs({ deckIds: q.deckIds }, db)
+  const inputs = loadReadinessInputs({ deckIds: q.deckIds, workspaceId: q.workspaceId }, db)
   const report = await buildReadinessReport({
     target,
     cards: inputs.cards,

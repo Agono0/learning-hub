@@ -93,6 +93,7 @@ import { type Grade } from '@learning-hub/core/types'
 import { previewGrades } from '@learning-hub/core/fsrs'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { worldUserId } from '@/server/handlers/world/owner'
 
 export const access = {
@@ -503,7 +504,10 @@ export const POST = withRoute(async (req: Request) => {
 
       // Achievements derive from the run row, so they evaluate inside the
       // same transaction — and can only ever unlock once per run.
-      const achievements = evaluateAndUnlockAchievements({ db: tx }).newlyUnlocked
+      const achievements = evaluateAndUnlockAchievements({
+        db: tx,
+        workspaceId: writeScope(principal).workspaceId,
+      }).newlyUnlocked
 
       // Per-card schedule recap: what FSRS actually did with each graded
       // card — the results screen renders this so the player sees the real
