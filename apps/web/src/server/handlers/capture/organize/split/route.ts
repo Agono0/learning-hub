@@ -11,7 +11,7 @@ import { z } from 'zod'
 import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { captureOwnerGuard } from '../owner-guard'
+import { captureOwnerGuard } from '../../owner-guard'
 
 export const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
 

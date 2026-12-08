@@ -17,7 +17,7 @@ import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import { buildFolderTree } from '@learning-hub/core/capture/folders-tags'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { captureOwnerGuardAll } from '../owner-guard'
+import { captureOwnerGuardAll } from '../../owner-guard'
 
 export const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
 
