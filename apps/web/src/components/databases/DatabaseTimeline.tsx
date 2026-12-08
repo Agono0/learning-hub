@@ -23,6 +23,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './databases-lane-catalogs'
 import { databaseRefusalText } from '@/lib/database-refusal'
+import { titleDirection } from '@/lib/title-direction'
 import { writeFailureText } from '@/lib/write-failure'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
@@ -154,8 +155,12 @@ export function DatabaseTimeline({
       {/* The truncation sits on the isolated run, not on the link: with it on the link the
           ellipsis is placed at the link's inline end while the run keeps overflowing past that
           edge, so a narrow row shows a fragment of the middle of the title instead of its start
-          and an ellipsis. */}
-      <bdi className="block truncate">{event.row.title || t('database.timeline.untitled')}</bdi>
+          and an ellipsis. The run also states its direction rather than isolating one: a run left
+          on `dir="auto"` takes the direction from its first strong letter, so an Arabic title
+          that opens with a Latin parenthetical truncates from the wrong end (#5753). */}
+      <bdi dir={titleDirection(event.row.title)} className="block truncate">
+        {event.row.title || t('database.timeline.untitled')}
+      </bdi>
     </a>
   )
   const groups = result?.groups?.length
