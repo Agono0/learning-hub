@@ -44,6 +44,31 @@ export const GENERATORS = [
   { label: 'route baseline', script: 'scripts/generate-undeclared-routes.ts', via: 'tsx' },
 ]
 
+/**
+ * Baselines the write pass can touch: a generated file that records accepted debt rather than deriving
+ * an answer.
+ *
+ * The difference decides what a landing may do with it. A derived artefact is a function of the tree, so
+ * rewriting it loses nothing: if the tree is right, the artefact it implies is right. A baseline is a
+ * record of a decision - these routes answer without a declared access, and that is accepted for now -
+ * so rewriting it at land time erases a decision nobody made and calls it maintenance. The route
+ * baseline would have been rewritten with 1029 undeclared routes that way (#8438).
+ *
+ * So a baseline may shrink at land time, because that is progress and the generator's own `--check`
+ * proves it, and it may stay the same. A baseline that would grow refuses the landing with the field,
+ * the counts and the entries that would be added, and leaves the decision to whoever reads it.
+ *
+ * **A baseline added to `scripts/generated-paths.json` must be registered here**, or the pass will treat
+ * it as an artefact and rewrite it (AGENTS.md rule 29).
+ */
+export const BASELINES = [
+  {
+    path: 'apps/web/tests/fixtures/undeclared-routes.json',
+    lists: ['undeclared'],
+    what: 'routes that answer without a declared access',
+  },
+]
+
 /** The manifest's path patterns, so the lane-work guard only looks inside generated artifacts. */
 export function generatedEntries(root) {
   const manifest = join(root, 'scripts/generated-paths.json')
@@ -75,6 +100,48 @@ export function generatedMatch(file, entryPath) {
 const lines = (s) => s.split('\n').filter(Boolean)
 
 /**
+ * The rows a baseline gained, per listed field. Empty when it did not grow, which is the only case a
+ * landing may commit.
+ */
+export function baselineGrowth(file, before, after, baselines = BASELINES) {
+  const entry = baselines.find((candidate) => candidate.path === file)
+  if (!entry) return []
+  let was
+  let now
+  try {
+    was = JSON.parse(before)
+    now = JSON.parse(after)
+  } catch {
+    // A baseline that cannot be read cannot be compared, and treating that as "did not grow" would let a
+    // rewrite through unread. It refuses instead.
+    return [
+      {
+        file,
+        field: entry.lists[0],
+        before: null,
+        after: null,
+        added: ['(the file does not parse as JSON, so it cannot be compared)'],
+      },
+    ]
+  }
+  const grown = []
+  for (const field of entry.lists) {
+    const had = Array.isArray(was?.[field]) ? was[field] : []
+    const has = Array.isArray(now?.[field]) ? now[field] : []
+    if (has.length <= had.length) continue
+    const known = new Set(had.map((row) => JSON.stringify(row)))
+    grown.push({
+      file,
+      field,
+      before: had.length,
+      after: has.length,
+      added: has.filter((row) => !known.has(JSON.stringify(row))),
+    })
+  }
+  return grown
+}
+
+/**
  * Regenerate every class A artifact on `tree` and return the tree that should be committed instead.
  *
  * @param {object} o
@@ -93,6 +160,7 @@ export function regenerateGeneratedFiles({
   headSha,
   log = () => {},
   generators = GENERATORS,
+  baselines = BASELINES,
 }) {
   // A `fatal:` from git means the tree this regeneration is standing in no longer matches the base it
   // was built from - main moved under it. Continuing would write artefacts from a base already proven
@@ -356,6 +424,22 @@ export function regenerateGeneratedFiles({
       const named = lost.slice(0, 3).map((l) => `${l.file}: ${l.line.trim().slice(0, 90)}`)
       throw new Error(
         `regenerating would delete work this branch added, so the landing stops rather than commit the generator's answer over it: ${named.join('; ')}${lost.length > 3 ? ` (and ${lost.length - 3} more)` : ''}`,
+      )
+    }
+    // A baseline records a decision, so it may shrink here and must not grow here.
+    const grown = changed.flatMap((file) =>
+      baselineGrowth(file, safeShow(file, tree), safeShow(file, nextTree), baselines),
+    )
+    if (grown.length) {
+      const named = grown.slice(0, 3).map(
+        (row) =>
+          `${row.file} ${row.field}: ${row.before} to ${row.after}, would add ${row.added
+            .slice(0, 5)
+            .map((entry) => JSON.stringify(entry).slice(0, 80))
+            .join(', ')}${row.added.length > 5 ? ` (+${row.added.length - 5} more)` : ''}`,
+      )
+      throw new Error(
+        `regenerating would grow a baseline, and a baseline records a decision rather than deriving an answer: ${named.join('; ')}${grown.length > 3 ? ` (and ${grown.length - 3} more field(s))` : ''}. A baseline may shrink at land time; growth is a decision for whoever owns it. Declare the access, or regenerate the baseline in its own commit with the count in the message.`,
       )
     }
     // A landing that regenerates something says what it changed. gate-map.json carries its rows: a
