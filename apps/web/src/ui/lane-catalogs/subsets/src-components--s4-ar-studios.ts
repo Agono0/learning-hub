@@ -1573,6 +1573,7 @@ registerLaneCatalogs({
     "s4m.schemadistillation.44": "e.g. 'imposes hard capacity constraints upon', 'is formally guaranteed by'...",
     "s4m.schemadistillation.45": "Severity: {level}",
     "s4m.schemadistillation.46": "Diff: {diff}/10 • Stab: {stab}d",
+    "s4m.schemadistillation.level": "Level",
     "s4m.selfexplanation.boundaryTest": "Test the boundary conditions: What breaks if the governing invariant is violated?",
     "s4m.selfexplanation.canonicalGrounding": "Canonical Expert Principle Grounding:",
     "s4m.selfexplanation.card.back": "Back Explanation",

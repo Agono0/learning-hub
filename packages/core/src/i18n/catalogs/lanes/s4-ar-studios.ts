@@ -1485,6 +1485,7 @@ export const en: Record<string, string> = {
   's4m.schemadistillation.44': 'e.g. \'imposes hard capacity constraints upon\', \'is formally guaranteed by\'...',
   's4m.schemadistillation.45': 'Severity: {level}',
   's4m.schemadistillation.46': 'Diff: {diff}/10 • Stab: {stab}d',
+  's4m.schemadistillation.level': 'Level',
   's4m.skills.01': 'Skill Execution Input',
   's4m.skills.02': 'Target Topic / Feature / Skill Name:',
   's4m.skills.03': 'Target Filepath:',

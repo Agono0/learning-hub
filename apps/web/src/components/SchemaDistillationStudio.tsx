@@ -496,7 +496,7 @@ export function SchemaDistillationStudio({
                       <h3 className="text-sm font-bold text-white mt-0.5">{activeConcept.label}</h3>
                     </div>
                     <span className="rounded-lg border border-indigo-500/20 bg-indigo-500/10 px-2.5 py-1 text-10 font-bold text-indigo-300">
-                      Level {activeConcept.hierarchicalLevel}
+                      {t('s4m.schemadistillation.level')} {activeConcept.hierarchicalLevel}
                     </span>
                   </div>
 

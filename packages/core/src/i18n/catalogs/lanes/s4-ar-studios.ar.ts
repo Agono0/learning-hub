@@ -1482,6 +1482,7 @@ export const ar: Record<string, string> = {
   's4m.schemadistillation.44': 'مثل «يفرض قيودًا صلبة على السعة»، «مضمون رسميًا بـ»...',
   's4m.schemadistillation.45': 'الخطورة: {level}',
   's4m.schemadistillation.46': 'الصعوبة: {diff}/10 • الثبات: {stab} ي',
+  's4m.schemadistillation.level': 'المستوى',
   's4m.skills.01': 'مدخل تنفيذ المهارة',
   's4m.skills.02': 'الموضوع أو الميزة أو اسم المهارة المستهدف:',
   's4m.skills.03': 'مسار الملف المستهدف:',
