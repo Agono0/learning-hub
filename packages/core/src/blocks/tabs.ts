@@ -232,3 +232,57 @@ export function setTabBody(source: string, index: number, body: string): string 
         ]
   return out.join('\n')
 }
+
+/**
+ * `setTabBody`, but only when the result still parses to the same block: the same number of tabs,
+ * `body` in tab `index`, and every other tab's body and label untouched.
+ *
+ * `setTabBody` never rewrites a carrier line, so a write cannot drop a tab or rename one. What it
+ * can do is put a body line back at the indent of the line it replaces, and where a source writes
+ * its bodies two spaces in - a hand-edited or imported page, not one this editor produced - that
+ * indent is the one `parseTabs` reads a `tab` carrier at. The block would then parse as one tab
+ * more than it has, and the tab bar could no longer draw what it parsed. A nested block's write
+ * comes through here so that this is refused instead of written.
+ *
+ * Null when the write is refused: the caller writes nothing and the block keeps its source.
+ */
+export function setTabBodyKeepingShape(
+  source: string,
+  index: number,
+  body: string,
+): string | null {
+  const before = parseTabs(source)
+  if (!before || index < 0 || index >= before.tabs.length) return null
+  const next = setTabBody(source, index, body)
+  const after = parseTabs(next)
+  if (!after || after.tabs.length !== before.tabs.length) return null
+  const kept = after.tabs.every((tab, i) =>
+    i === index
+      ? tab.body === body && tab.label === before.tabs[i]!.label
+      : tab.body === before.tabs[i]!.body && tab.label === before.tabs[i]!.label,
+  )
+  return kept ? next : null
+}
+
+/**
+ * Offset in `source` of body line `line` of tab `index`, or null when the tab has no such line.
+ *
+ * A click on a block inside a tab has to put the caret on that block's own line rather than at the
+ * end of the tabs block (#4733). The parsed body is dedented and trimmed, so an offset inside it is
+ * not an offset in the source; the line count is the mapping that survives, because `parseTabs` and
+ * `setTabBody` keep every blank line where it is.
+ *
+ * The offset points at the line's first non-space character, so a caret placed there sits in the
+ * block rather than in the indentation before it.
+ */
+export function tabBodyLineOffset(source: string, index: number, line: number): number | null {
+  const lines = source.replace(/\r\n?/g, '\n').split('\n')
+  const span = tabBodyLines(lines, index)
+  if (!span || line < 0) return null
+  const at = span.at + 1 + line
+  if (at >= span.stop) return null
+  const text = lines[at]!
+  let offset = 0
+  for (let i = 0; i < at; i += 1) offset += lines[i]!.length + 1
+  return offset + (text.length - text.trimStart().length)
+}
