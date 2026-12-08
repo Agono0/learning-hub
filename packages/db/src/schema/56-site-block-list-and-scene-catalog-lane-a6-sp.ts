@@ -1,6 +1,7 @@
 /** Split from schema.ts — // ─── Site block list and scene catalog (lane A6, spec 08 and 37) ──────────── */
 
 import { sqliteTable as table, index, integer, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import { sql } from 'drizzle-orm'
 
 // ─── Site block list and scene catalog (lane A6, spec 08 and 37) ────────────
 // The block list is what the user maintains by hand outside a lock; the lock's
@@ -13,6 +14,8 @@ export const focusBlocklist = table(
   'focus_blocklist',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+  workspaceId: text('workspace_id'),
+  actorId: text('actor_id'),
     /** Normalized hostname, never a URL (parseBlockEntry). */
     pattern: text('pattern').notNull(),
     /** `suffix` covers subdomains, `host` is the exact hostname. */
@@ -26,7 +29,14 @@ export const focusBlocklist = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [uniqueIndex('focus_blocklist_pattern_uq').on(t.pattern, t.scope)],
+  (t) => [
+    uniqueIndex('focus_blocklist_pattern_install_uq')
+      .on(t.pattern, t.scope)
+      .where(sql`"workspace_id" IS NULL`),
+    uniqueIndex('focus_blocklist_pattern_scope_uq')
+      .on(t.workspaceId, t.pattern, t.scope)
+      .where(sql`"workspace_id" IS NOT NULL`),
+  ],
 )
 export type FocusBlocklistRow = typeof focusBlocklist.$inferSelect
 

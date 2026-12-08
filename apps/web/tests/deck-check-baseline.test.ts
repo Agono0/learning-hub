@@ -2,9 +2,13 @@
  * A handler that takes a deck id or a card id from the request body either checks it or is on a
  * list with a written reason, and the list can only shrink.
  *
- * The check is `requireDeckInWorkspace` or `requireCardInWorkspace` from
- * `apps/web/src/server/deck-scope.ts`. A handler that reads the deck itself and compares its
+ * The check is `requireDeckInWorkspace`, `requireCardInWorkspace` or `requireDeckInReadingWorkspace`
+ * from `apps/web/src/server/deck-scope.ts`. A handler that reads the deck itself and compares its
  * workspace counts as checked too, because that is what the helper does.
+ *
+ * `requireDeckInReadingWorkspace` is the reading family's variant: there the workspace is a string
+ * and the install's own content is `local`, so a deck that predates workspaces (null) is admitted
+ * as install-level rather than refused.
  *
  * The reason on each baseline row is one of:
  *
@@ -23,15 +27,14 @@ import { describe, expect, it } from 'vitest'
 const HANDLERS = join(process.cwd(), 'src/server/handlers')
 
 const TAKES = /body\.\w*([Dd]eckId|[Cc]ardId)|body as \{[^}]*([Dd]eckId|[Cc]ardId)/
-const CHECKS = /requireDeckInWorkspace|requireCardInWorkspace|requireWorkspaceMember/
+const CHECKS =
+  /requireDeckInWorkspace|requireDeckInReadingWorkspace|requireCardInWorkspace|requireWorkspaceMember/
 const COMPARES = /workspaceId\s*!==|!==\s*\w+\.workspaceId/
 
 type Reason = 'checked inline' | 'documented install-level' | 'read only' | 'gated' | 'open' | 'unverified'
 
 const BASELINE: Record<string, Reason> = {
   'ai/feynman/grade/route.ts': 'open',
-  'anki/connect/route.ts': 'open',
-  'audio/circadian/commute/route.ts': 'open',
   'cards/bullet/route.ts': 'checked inline',
   'cards/route.ts': 'checked inline',
   'curriculum/practice/route.ts': 'open',
@@ -46,11 +49,8 @@ const BASELINE: Record<string, Reason> = {
   'interference/route.ts': 'open',
   'online/library/bundle/route.ts': 'documented install-level',
   'reading/highlights/route.ts': 'open',
-  'reading/sq3r/route.ts': 'open',
   'reading/exposure/route.ts': 'checked inline',
   'retention-planner/route.ts': 'open',
-  'share-channels/route.ts': 'open',
-  'share/import/route.ts': 'open',
   'social/community-items/route.ts': 'documented install-level',
   'social/shared-decks/route.ts': 'documented install-level',
   'tutor/voice-session/route.ts': 'open',
@@ -99,8 +99,6 @@ describe('a body deck or card id is checked, or it is on the list', () => {
       .sort()
     expect(open).toEqual([
       'ai/feynman/grade/route.ts',
-      'anki/connect/route.ts',
-      'audio/circadian/commute/route.ts',
       'curriculum/practice/route.ts',
       'exam-attempts/drill/route.ts',
       'exam-packs/route.ts',
@@ -110,10 +108,7 @@ describe('a body deck or card id is checked, or it is on the list', () => {
       'games/route.ts',
       'interference/route.ts',
       'reading/highlights/route.ts',
-      'reading/sq3r/route.ts',
       'retention-planner/route.ts',
-      'share-channels/route.ts',
-      'share/import/route.ts',
       'tutor/voice-session/route.ts',
       'workload/route.ts',
     ])

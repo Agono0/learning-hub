@@ -13,6 +13,7 @@ import {
 import { apiSend } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
+import { formatMessage } from '@learning-hub/core/i18n/plural'
 
 export interface BackupPlan {
   frequency: Frequency
@@ -48,7 +49,7 @@ const FALLBACK: Record<string, string> = {
   'backup.plan.weekly': 'Weekly',
   'backup.plan.monthly': 'Monthly',
   'backup.plan.keep': 'Backups to keep',
-  'backup.plan.keep-range': 'Keep between {min} and {max} backups.',
+  'backup.plan.keep-range': 'Keep between {min} and {max, plural, one {# backup} other {# backups}}.',
   'backup.plan.destination': 'Where the file goes',
   'backup.plan.destination-problem': 'That destination cannot hold a backup.',
   'backup.plan.next-run': 'Next backup',
@@ -59,13 +60,13 @@ const FALLBACK: Record<string, string> = {
   'backup.run.action': 'Back up now',
   'backup.run.running': 'Writing the backup',
   'backup.run.needs-destination': 'Set a destination first.',
-  'backup.run.verified': 'Verified: {files} files, {pages} pages.',
+  'backup.run.verified': 'Verified: {files, plural, one {# file} other {# files}}, {pages, plural, one {# page} other {# pages}}.',
   'backup.run.failed': 'Verification failed: {missing} missing, {corrupt} corrupt.',
   'backup.run.parts': 'Written in {parts} part(s).',
   'backup.run.error': 'The backup did not run.',
   'backup.restore.title': 'Restore plan',
   'backup.restore.plan': 'Plan a restore',
-  'backup.restore.summary': '{pages} pages, {renamed} with a new id, {dead} dead links.',
+  'backup.restore.summary': '{pages, plural, one {# page} other {# pages}}, {renamed} with a new id, {dead, plural, one {# dead link} other {# dead links}}.',
   'backup.restore.same': 'The backup matches this app version.',
   'backup.restore.migrate': 'The backup is older: {steps} migration steps.',
   'backup.restore.refuse-newer': 'The backup is newer than this app and cannot be restored.',
@@ -73,11 +74,9 @@ const FALLBACK: Record<string, string> = {
 
 const t0: Translate = (key, params) => {
   const text = FALLBACK[key] ?? key
-  if (!params) return text
-  return Object.entries(params).reduce(
-    (acc, [name, value]) => acc.replace(`{${name}}`, String(value)),
-    text,
-  )
+  // The fallback copy carries the same plural blocks as the catalog, so it renders through the
+  // same formatter: a naive placeholder replace would print the block instead of choosing a form.
+  return params ? formatMessage(text, params, 'en') : text
 }
 
 /** A plan's next run date, one period after today, as a short readable date. */

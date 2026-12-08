@@ -14,7 +14,10 @@ import {
 } from '@learning-hub/core/forms'
 import type { PropertyType } from '@learning-hub/core/databases/types'
 import { readJson, withRoute } from '@/lib/api'
-import { formInScope, guardFormError, notFound, segmentAfter } from '../../../guard'
+import { formInScopeWithActor, guardFormError, notFound, segmentAfter } from '../../../guard'
+import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
+import { withTransaction } from '@learning-hub/db/transaction'
+import type { LearningHubDB } from '@learning-hub/db/client'
 
 const patchSchema = z
   .object({
@@ -27,8 +30,9 @@ const patchSchema = z
   .strict()
 
 export const PATCH = withRoute(async (req: Request) => {
-  const form = formInScope(req, 'content.edit')
-  if (!form) return notFound()
+  const scoped = formInScopeWithActor(req, 'content.edit')
+  if (!scoped) return notFound()
+  const { form, actor } = scoped
   const field = getFormField(segmentAfter(req, 'fields'))
   if (!field || field.formId !== form.id) return notFound()
   const body = await readJson(req, patchSchema)
@@ -56,6 +60,32 @@ export const PATCH = withRoute(async (req: Request) => {
         })),
       )
     }
-    return Response.json(updateFormField(field.id, body))
+    const updated = withTransaction((tx) => {
+      const db = tx as unknown as LearningHubDB
+      const next = updateFormField(field.id, body, db)
+      appendAuditEvent(db, {
+        workspaceId: form.workspaceId,
+        actor,
+        action: 'form.field.updated',
+        target: field.id,
+        targetTitle: form.title,
+        oldValue: {
+          label: field.label,
+          help: field.help,
+          required: field.required,
+          readOnly: field.readOnly,
+        },
+        newValue: next
+          ? {
+              label: next.label,
+              help: next.help,
+              required: next.required,
+              readOnly: next.readOnly,
+            }
+          : null,
+      })
+      return next
+    })
+    return Response.json(updated)
   })
 })

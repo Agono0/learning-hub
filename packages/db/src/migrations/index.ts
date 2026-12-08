@@ -472,6 +472,7 @@ import { readingQueueWorkspaceUrlKeyMigration } from './751-reading-queue-worksp
 import { marketplaceListingOwnerMigration } from './752-marketplace-listing-owner'
 import { pageAssignmentsMigration } from './753-page-assignments'
 import { contentTenancyExpandMigration } from './754-content-tenancy-expand'
+import { actorContentExpandMigration } from './766-actor-content-expand'
 import { primingSessionsMigration } from './755-priming-sessions'
 import { captureAddressFormatMigration } from './756-capture-address-format'
 import { deckNamePerWorkspaceMigration } from './757-deck-name-per-workspace'
@@ -481,6 +482,7 @@ import { sourcesWordCountMigration } from './762-sources-word-count'
 import { plannedBlockMovedMarkerMigration } from './763-planned-block-moved-marker'
 import { savedSearchRunsMigration } from './765-saved-search-runs'
 import { focusSessionWorkspaceScopeMigration } from './768-focus-session-workspace-scope'
+import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1180,6 +1182,12 @@ export const MIGRATIONS: readonly Migration[] = [
   // `merge-report-error-code`; 763 and 764 were free and this took the number the batch plan
   // recorded, so no head can be holding it in a conversation.
   savedSearchRunsMigration,
+  // One nullable `workspace_id` on the seven tables that hold a person's own rows (goals, habits,
+  // quotes, ideas, palaces, focus_allowlists, focus_blocklist), and a nullable `actor_id` on the two
+  // focus tables, which follow focus_sessions (#2421, MIG-002 expand step). Number 766, the ledger's
+  // next free number above 765.
+  actorContentExpandMigration,
+  auditChainScopeMigration,
   // The focus-session record's workspace dimension, so the session routes can say whose record they
   // read or delete (#5493). One nullable column and one index, no backfill: an old record belongs to
   // the install and stays readable exactly as it was. Number 768: 766 is the content expand

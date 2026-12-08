@@ -23,7 +23,7 @@ import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { withTransaction } from '@learning-hub/db/transaction'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { sameDeckWorkspace } from '@/server/deck-scope'
+import { requireDeckInWorkspace, sameDeckWorkspace } from '@/server/deck-scope'
 
 /** A shared deck is text; 16 MiB is far above any real share and well below the .apkg path. */
 const MAX_SHARE_IMPORT_BODY_BYTES = 16 * 1024 * 1024
@@ -69,6 +69,10 @@ export const POST = withRoute(async (req: Request) => {
     if (errors.length > 0) {
       return Response.json({ ok: false, error: 'Invalid cards in share', errors }, { status: 422 })
     }
+
+    // A deck the share names is the caller's, or the import is refused (#2421).
+    if (body.targetDeckId !== undefined)
+      requireDeckInWorkspace(body.targetDeckId, principal.workspaceId)
 
     // Filled inside the transaction, read after it commits: a rolled-back import leaves no line
     // claiming it happened. A holder object, so the binding is never reassigned.
