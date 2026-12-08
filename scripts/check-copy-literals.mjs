@@ -144,6 +144,39 @@ export function catalogEntries(root = REPO) {
 }
 
 /**
+ * Every catalog value keyed by the pair it came from, `file:key` -> text.
+ *
+ * `catalogEntries` above is keyed by the value, so two entries that share an English sentence keep
+ * only the last descriptor and the older pair disappears - and a baseline line naming the older pair
+ * then read as a key the catalog no longer has, which is a stale report for a live entry. The
+ * documented remedy for a stale line is to delete it, so a false stale is the one finding this gate
+ * must never produce. Keying on the pair cannot collide: two entries with the same sentence are two
+ * keys here, and both stay findable.
+ */
+export function catalogPairs(root = REPO) {
+  const pairs = new Map()
+  const dir = join(root, 'packages/core/src/i18n/catalogs')
+  if (!existsSync(dir)) return pairs
+  const walk = (d) => {
+    for (const name of readdirSync(d)) {
+      const p = join(d, name)
+      if (statSync(p).isDirectory()) {
+        walk(p)
+        continue
+      }
+      if (!/\.ts$/.test(name) || TEST_FILE.test(name)) continue
+      const rel = relative(root, p)
+      for (const m of readFileSync(p, 'utf8').matchAll(
+        /['"]([\w.-]+)['"]\s*:\s*(['"])((?:\\.|(?!\2)[^\\])*)\2/g,
+      ))
+        pairs.set(`${rel}:${m[1]}`, unescape(m[3]))
+    }
+  }
+  walk(dir)
+  return pairs
+}
+
+/**
  * English catalog templates with an argument, as `{ pair, value }`. Arabic is left out: its digits
  * and plural forms render differently, so a matcher built from it would be a guess.
  */
@@ -533,7 +566,7 @@ export function newFindings(file, src, catalogs, baseline, lines, rendered) {
  * failed on that would be red on every branch that touched the file. The new-finding scan is diff-scoped
  * on purpose, but slack has no diff to hide in, so this walks every file the baseline names.
  */
-export function staleEntries(baseline, catalogs, root = REPO, rendered) {
+export function staleEntries(baseline, catalogs, root = REPO, rendered, pairs = catalogPairs(root)) {
   const byFile = new Map()
   const byCatalogKey = new Map()
   for (const [text, v] of catalogs)
@@ -559,7 +592,10 @@ export function staleEntries(baseline, catalogs, root = REPO, rendered) {
       const left = entry.slice(0, lastBar)
       const testFile = entry.slice(lastBar + 1)
       const colon = left.indexOf(':')
-      const text = colon === -1 ? undefined : byCatalogKey.get(left)
+      // The pair map first: it is the only lookup that survives two catalog entries sharing one
+      // English sentence. `byCatalogKey` stays as the fallback so a caller that hands in its own
+      // value-keyed map (the tests do) keeps the behaviour it was written against.
+      const text = colon === -1 ? undefined : (pairs.get(left) ?? byCatalogKey.get(left))
       const matchers = rendered?.byPair.get(left) ?? []
       if (text === undefined && matchers.length === 0) {
         out.push(entry)
