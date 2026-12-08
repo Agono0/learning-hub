@@ -85,6 +85,8 @@ export interface DeletionStore {
     readonly collectionSharesRevoked?: number
     /** Grant-change rows whose subject or actor was the account, both columns replaced (#8172). */
     readonly grantChangesAnonymised?: number
+    /** Saved audit filters stored under the account's workspace member rows (#8172). */
+    readonly savedFiltersRemoved?: number
     readonly buddyPairingsEnded?: number
     readonly presenceRowsRemoved?: number
   }
@@ -108,6 +110,7 @@ export const REVOKED_GRANTS_CREATOR_KEY = 'access_grants_anonymised'
 export const REVOKED_SHARE_GRANTS_KEY = 'page_shares_revoked'
 export const REVOKED_COLLECTION_SHARES_KEY = 'collection_shares_revoked'
 export const REVOKED_GRANT_CHANGES_KEY = 'grant_changes_anonymised'
+export const REVOKED_SAVED_FILTERS_KEY = 'audit_saved_filters_removed'
 export const REVOKED_BUDDIES_KEY = 'buddy_pairings_ended'
 export const REVOKED_PRESENCE_KEY = 'presence_rows_removed'
 
@@ -212,6 +215,9 @@ export function runAccount(input: AccountRunInput, store: DeletionStore): Accoun
         }
         if (revoked.grantChangesAnonymised !== undefined) {
           auditCounts[REVOKED_GRANT_CHANGES_KEY] = revoked.grantChangesAnonymised
+        }
+        if (revoked.savedFiltersRemoved !== undefined) {
+          auditCounts[REVOKED_SAVED_FILTERS_KEY] = revoked.savedFiltersRemoved
         }
         if (revoked.buddyPairingsEnded !== undefined) {
           auditCounts[REVOKED_BUDDIES_KEY] = revoked.buddyPairingsEnded
@@ -363,6 +369,10 @@ export function runDue(
         if (outcome.counts.revoked.grantChangesAnonymised !== undefined) {
           counts[REVOKED_GRANT_CHANGES_KEY] =
             (counts[REVOKED_GRANT_CHANGES_KEY] ?? 0) + outcome.counts.revoked.grantChangesAnonymised
+        }
+        if (outcome.counts.revoked.savedFiltersRemoved !== undefined) {
+          counts[REVOKED_SAVED_FILTERS_KEY] =
+            (counts[REVOKED_SAVED_FILTERS_KEY] ?? 0) + outcome.counts.revoked.savedFiltersRemoved
         }
         if (outcome.counts.revoked.buddyPairingsEnded !== undefined) {
           counts[REVOKED_BUDDIES_KEY] =
