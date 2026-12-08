@@ -16,6 +16,7 @@ import { getDueCardCount } from '../src/repos/stats'
 import { latestActiveRevlogByCard } from '../src/repos/review-recent'
 import { writeSeatBury } from '../src/repos/card-learner-state'
 import { undoCardReview } from '../src/repos/fsrs'
+import { getLatestCardAttemptImage, logCardAttemptImage } from '../src/repos/visual'
 import { executeReview } from '../src/review-service'
 
 let ddlSource: RawSqliteHandle
@@ -216,6 +217,25 @@ describe('per-seat schedule reads (#6794)', () => {
     const cardAfter = db.select().from(schema.cards).get()
     expect(cardAfter?.reps).toBe(cardBefore?.reps)
     expect(cardAfter?.due).toBe(cardBefore?.due)
+  })
+
+  it("an attempt image is the seat's own, so one seat's handwriting never answers another's read", () => {
+    const { db } = createTestDb()
+    seedSeats(db, 2)
+    seedCard(db, 1, NOW.toISOString())
+
+    logCardAttemptImage({ cardId: 1, imageData: 'data:image/png;base64,OWNER' }, db)
+    logCardAttemptImage({ cardId: 1, imageData: 'data:image/png;base64,MEMBER', actorId: 'seat-a' }, db)
+
+    // The install's own view is the card's newest row, which is what it always was.
+    expect(getLatestCardAttemptImage(1, { database: db })?.imageData).toContain('MEMBER')
+    // A seat reads only its own: seat-a drew last, and seat-b drew nothing.
+    expect(getLatestCardAttemptImage(1, { actorId: 'seat-a', database: db })?.imageData).toContain(
+      'MEMBER',
+    )
+    expect(getLatestCardAttemptImage(1, { actorId: 'seat-b', database: db })).toBeNull()
+    // Null means the rows written before anyone was attributable - the install's own.
+    expect(getLatestCardAttemptImage(1, { actorId: null, database: db })?.imageData).toContain('OWNER')
   })
 
   it("a seat's bury is its own row's, so it hides the card from that seat only", () => {

@@ -98,11 +98,22 @@ export const cardAttemptImages = table(
       .references(() => cards.id),
     reviewId: integer('review_id'),
     imageData: text('image_data').notNull(),
+    /**
+     * The seat that drew it (#6794). The bytes are keyed by card, so without this the newest row is
+     * whoever drew last and one seat's handwriting answers another seat's read. Null on the rows
+     * written before anyone was attributable, which are the install's own - the same meaning the
+     * column has on `revlog`.
+     */
+    actorId: text('actor_id'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [index('card_attempt_images_card_id_idx').on(t.cardId)],
+  (t) => [
+    index('card_attempt_images_card_id_idx').on(t.cardId),
+    // One seat's own attempts for a card, newest first.
+    index('card_attempt_images_card_actor_idx').on(t.cardId, t.actorId),
+  ],
 )
 
 /** Solo boss encounters whose progress and damage derive from revlog. */

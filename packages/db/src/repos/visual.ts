@@ -3,7 +3,7 @@
  *
  * Mind-maps, batch occlusion card generation, and handwritten review attempt storage.
  */
-import { and, desc, eq, like } from 'drizzle-orm'
+import { and, desc, eq, isNull, like } from 'drizzle-orm'
 import {
   expandOcclusionToCards,
   mindmapToCards,
@@ -78,7 +78,7 @@ export function deleteMindmap(id: number, database?: LearningHubDB): boolean {
 }
 
 export function logCardAttemptImage(
-  entry: { cardId: number; reviewId?: number; imageData: string },
+  entry: { cardId: number; reviewId?: number; imageData: string; actorId?: string | null },
   database?: LearningHubDB,
 ): typeof cardAttemptImages.$inferSelect {
   const conn = database ?? getDb()
@@ -89,6 +89,9 @@ export function logCardAttemptImage(
       cardId: entry.cardId,
       reviewId: entry.reviewId,
       imageData: entry.imageData,
+      // Whose handwriting this is (#6794). Always written, owner or member, the way a review row
+      // records the seat that graded: a row with no actor is the install's own and predates this.
+      actorId: entry.actorId ?? null,
       createdAt: nowIso,
     })
     .returning()
@@ -96,16 +99,30 @@ export function logCardAttemptImage(
   return created!
 }
 
+/**
+ * The newest attempt image for a card, optionally for one seat (#6794).
+ *
+ * `actorId` asks for one seat's own. The bytes are keyed by card, so without it the newest row is
+ * whoever drew last and one seat's handwriting answers another seat's read - the most personal thing
+ * in the study spine, answered to the wrong person. Omitted means the card's newest, which is the
+ * install's own view; `null` asks for the rows written before anyone was attributable.
+ */
 export function getLatestCardAttemptImage(
   cardId: number,
-  database?: LearningHubDB,
+  opts: { actorId?: string | null; database?: LearningHubDB } = {},
 ): typeof cardAttemptImages.$inferSelect | null {
-  const conn = database ?? getDb()
+  const conn = opts.database ?? getDb()
+  const seat =
+    opts.actorId === undefined
+      ? undefined
+      : opts.actorId === null
+        ? isNull(cardAttemptImages.actorId)
+        : eq(cardAttemptImages.actorId, opts.actorId)
   return (
     conn
       .select()
       .from(cardAttemptImages)
-      .where(eq(cardAttemptImages.cardId, cardId))
+      .where(and(eq(cardAttemptImages.cardId, cardId), seat))
       .orderBy(desc(cardAttemptImages.id))
       .limit(1)
       .get() ?? null
