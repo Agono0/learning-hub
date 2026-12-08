@@ -47,6 +47,28 @@ function recommendationKey(code: RecommendationCode): string {
   return `s54.cardiac.recommend.${code.replace(/_/g, '-')}`
 }
 
+/**
+ * The two card labels as keys the surface generator can see.
+ *
+ * `t(tierColors.label)` and `t(autonomicLabels.label)` read a field of an object
+ * built in the component, which `gen-surface-catalogs` cannot resolve, so the
+ * seven keys existed in both locales and never joined this surface's subset: an
+ * Arabic reader saw `s54.cardiac.tier-high` where the tier name belongs. Flat maps
+ * bound to a KEY name carry their literals into the subset instead.
+ */
+const TIER_LABEL_KEYS = {
+  high: 's54.cardiac.tier-high',
+  moderate: 's54.cardiac.tier-moderate',
+  low: 's54.cardiac.tier-low',
+} as const
+
+const AUTONOMIC_LABEL_KEYS = {
+  sympathetic_stress: 's54.cardiac.autonomic-sympathetic',
+  balanced_readiness: 's54.cardiac.autonomic-balanced',
+  deep_parasympathetic: 's54.cardiac.autonomic-parasympathetic',
+  fatigued: 's54.cardiac.autonomic-fatigued',
+} as const
+
 export function CardiacCoherenceHUD({
   interBeatIntervals = [],
   metricsOverride,
@@ -151,42 +173,35 @@ export function CardiacCoherenceHUD({
       ring: 'stroke-emerald-400',
       fill: 'fill-emerald-500/20',
       glow: 'shadow-emerald-500/20',
-      label: 's54.cardiac.tier-high',
     },
     moderate: {
       badge: 'bg-sky-500/10 text-status-info-text border-sky-500/30',
       ring: 'stroke-sky-400',
       fill: 'fill-sky-500/20',
       glow: 'shadow-sky-500/20',
-      label: 's54.cardiac.tier-moderate',
     },
     low: {
       badge: 'bg-amber-500/10 text-status-warning-text border-amber-500/30',
       ring: 'stroke-amber-400',
       fill: 'fill-amber-500/20',
       glow: 'shadow-amber-500/20',
-      label: 's54.cardiac.tier-low',
     },
   }[coherenceTier]
 
   const autonomicLabels = {
     sympathetic_stress: {
-      label: 's54.cardiac.autonomic-sympathetic',
       color: 'text-danger-text',
       icon: ShieldAlert,
     },
     balanced_readiness: {
-      label: 's54.cardiac.autonomic-balanced',
       color: 'text-status-success-text',
       icon: Activity,
     },
     deep_parasympathetic: {
-      label: 's54.cardiac.autonomic-parasympathetic',
       color: 'text-status-success-text',
       icon: Sparkles,
     },
     fatigued: {
-      label: 's54.cardiac.autonomic-fatigued',
       color: 'text-status-warning-text',
       icon: Heart,
     },
@@ -257,11 +272,11 @@ export function CardiacCoherenceHUD({
                 )}
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
-                {t(tierColors.label)}
+                {t(TIER_LABEL_KEYS[coherenceTier])}
               </span>
               <span className="inline-flex items-center gap-1 text-xs font-medium text-faint">
                 <StateIcon className={cx('h-3.5 w-3.5', autonomicLabels.color)} />
-                {t(autonomicLabels.label)}
+                {t(AUTONOMIC_LABEL_KEYS[autonomicState])}
               </span>
             </div>
 

@@ -46,6 +46,26 @@ const PHASE_CONFIG: Record<
   },
 }
 
+/**
+ * The phase and tier words as keys the surface generator can see.
+ *
+ * `t(PHASE_CONFIG[phase].label)` reads a field of a nested config object, which
+ * `gen-surface-catalogs` cannot resolve, so the six keys stayed out of this
+ * surface's subset and an Arabic reader saw `s57.srlhud.01` where the phase name
+ * belongs. Flat maps bound to a KEY name carry their literals into the subset.
+ */
+const PHASE_LABEL_KEYS: Record<SRLCyclicalPhase, string> = {
+  forethought: 's57.srlhud.01',
+  performance_control: 's57.srlhud.03',
+  self_reflection: 's57.srlhud.05',
+}
+
+const PHASE_DESC_KEYS: Record<SRLCyclicalPhase, string> = {
+  forethought: 's57.srlhud.02',
+  performance_control: 's57.srlhud.04',
+  self_reflection: 's57.srlhud.06',
+}
+
 const TIER_CONFIG: Record<
   SRLSessionMetrics['currentMaturityTier'],
   { label: string; tone: 'neutral' | 'accent' | 'warning' | 'success'; desc: string }
@@ -98,7 +118,7 @@ export function SelfRegulatedLearningHUD({
                 {t('s57.srlhud.15')}
               </span>
               <Badge tone={phaseInfo.tone} className="shrink-0 whitespace-nowrap">
-                {t(phaseInfo.label)}
+                {t(PHASE_LABEL_KEYS[activePhase])}
               </Badge>
               <Badge tone={tierInfo.tone} className="shrink-0 whitespace-nowrap">
                 {t(tierInfo.label)}
@@ -163,13 +183,11 @@ export function SelfRegulatedLearningHUD({
                           {idx + 1}
                         </span>
                       )}
-                      {t(PHASE_CONFIG[phase].label)}
+                      {t(PHASE_LABEL_KEYS[phase])}
                     </span>
                     {isCurrent && <Badge tone="accent">{t('s57.srlhud.18')}</Badge>}
                   </div>
-                  <p className="text-11 text-secondary line-clamp-2">
-                    {t(PHASE_CONFIG[phase].desc)}
-                  </p>
+                  <p className="text-11 text-secondary line-clamp-2">{t(PHASE_DESC_KEYS[phase])}</p>
                 </button>
               )
             },
