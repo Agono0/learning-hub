@@ -191,11 +191,18 @@ export function importCurriculum(
     const trackKey = course.track
       ? { slug: slugify(course.track), title: course.track }
       : DEFAULT_TRACK
-    let track = tx.select().from(tracks).where(eq(tracks.slug, trackKey.slug)).get()
+    let track = tx
+      .select()
+      .from(tracks)
+      .where(
+        and(eq(tracks.slug, trackKey.slug), inCurriculumWorkspace(tracks.workspaceId, workspaceId)),
+      )
+      .get()
     if (!track) {
       ;[track] = tx
         .insert(tracks)
         .values({
+          workspaceId,
           slug: trackKey.slug,
           title: trackKey.title,
           emoji: course.track ? (course.emoji ?? '🎯') : '📚',
@@ -206,7 +213,11 @@ export function importCurriculum(
     const trackId = track!.id
 
     // ── course ──
-    const existing = tx.select().from(courses).where(eq(courses.slug, course.slug)).get()
+    const existing = tx
+      .select()
+      .from(courses)
+      .where(and(eq(courses.slug, course.slug), inCurriculumWorkspace(courses.workspaceId, workspaceId)))
+      .get()
     const courseValues = {
       trackId,
       title: course.title,
@@ -227,7 +238,7 @@ export function importCurriculum(
     } else {
       const [row] = tx
         .insert(courses)
-        .values({ ...courseValues, order: 0, ownerActorId: actorId ?? null })
+        .values({ ...courseValues, workspaceId, order: 0, ownerActorId: actorId ?? null })
         .returning()
         .all()
       courseId = row!.id
@@ -284,21 +295,25 @@ export function importCurriculum(
       stages: { added: 0, updated: 0, removed: 0 },
     }
     for (const s of course.skills) {
-      const found = tx.select().from(skills).where(eq(skills.name, s.name)).get()
+      const found = tx
+        .select()
+        .from(skills)
+        .where(and(eq(skills.name, s.name), inCurriculumWorkspace(skills.workspaceId, workspaceId)))
+        .get()
       if (found) {
         skillIdBySlug.set(s.slug, found.id)
         report.skills.reused++
       } else {
         const [row] = tx
           .insert(skills)
-          .values({ name: s.name, description: s.description ?? null, trackId })
+          .values({ name: s.name, description: s.description ?? null, trackId, workspaceId })
           .returning()
           .all()
         skillIdBySlug.set(s.slug, row!.id)
         report.skills.added++
       }
       tx.insert(mastery)
-        .values({ skillId: skillIdBySlug.get(s.slug)! })
+        .values({ skillId: skillIdBySlug.get(s.slug)!, workspaceId })
         .onConflictDoNothing()
         .run()
     }
@@ -333,6 +348,7 @@ export function importCurriculum(
         const [row] = tx
           .insert(units)
           .values({
+            workspaceId,
             courseId,
             slug: m.slug,
             title: m.title,
@@ -423,6 +439,7 @@ export function importCurriculum(
         })
 
         const values = {
+          workspaceId,
           unitId,
           slug: lesson.slug,
           title: lesson.title,
@@ -501,7 +518,13 @@ export function importCurriculum(
           report.stages.updated++
         } else {
           tx.insert(courseProjectStages)
-            .values({ ...values, courseId, projectSlug: project.slug, stageSlug: stage.slug })
+            .values({
+              ...values,
+              workspaceId,
+              courseId,
+              projectSlug: project.slug,
+              stageSlug: stage.slug,
+            })
             .run()
           report.stages.added++
         }
