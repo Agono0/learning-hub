@@ -42,7 +42,7 @@ export const ar: Record<string, string> = {
   'lmsd.queue.title': 'بلا إجابة بعد سبعة أيام',
   'lmsd.queue.intro': 'الأقدم أولًا. الإجابة من هنا هي نفس الإجابة على الدرس.',
   'lmsd.queue.empty': 'لا سؤال انتظر أسبوعًا بلا إجابة.',
-  'lmsd.queue.waited': 'منتظر {days} يومًا · {answers} إجابة',
+  'lmsd.queue.waited': 'منتظر {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} · {answers, plural, zero {صفر إجابات} one {إجابة واحدة} two {إجابتين} few {# إجابات} many {# إجابة} other {# إجابة}}',
   'lmsd.reports.title': 'التبليغات',
   'lmsd.reports.empty': 'لا تبليغات مفتوحة.',
   'lmsd.reports.question': 'سؤال مُبلَّغ عنه',

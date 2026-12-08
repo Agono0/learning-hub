@@ -1,6 +1,6 @@
 export const ar: Record<string, string> = {
   'studios.notes.count': '{count} / {max}',
-  'studios.notes.left': 'متبقي {left} حرفًا',
+  'studios.notes.left': 'متبقي {left, plural, zero {صفر أحرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}',
   'studios.notes.atLimit': 'بلغت الحد. تتسع الملاحظة لـ {max, plural, zero {صفر أحرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}، وما زاد عنه يُقتطع.',
   'studios.notes.saving': 'جارٍ الحفظ...',
   'studios.spatial.historyFailed':

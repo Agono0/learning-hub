@@ -129,7 +129,7 @@ export const ar: Record<string, string> = {
   'nearby.session.sent': 'أُرسل {bytes}',
   'nearby.session.cancel': 'إلغاء المزامنة',
   'nearby.session.cancelled': 'أُلغيت المزامنة مع {name}.',
-  'nearby.session.done': 'اكتملت المزامنة مع {name} خلال {duration}. دُمجت {changes} تغييرات.',
+  'nearby.session.done': 'اكتملت المزامنة مع {name} خلال {duration}. دُمجت {changes, plural, zero {صفر تغييرات} one {تغيير واحد} two {تغييرين} few {# تغييرات} many {# تغييرًا} other {# تغيير}}.',
   'nearby.session.duration':
     '{seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}',
   'nearby.session.stage.connect': 'الاتصال',

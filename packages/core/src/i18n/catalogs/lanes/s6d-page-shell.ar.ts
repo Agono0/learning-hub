@@ -28,7 +28,7 @@ export const ar: Record<string, string> = {
   's6d.bulk.reason.comment-only': 'يمكنك التعليق فقط',
   's6d.bulk.reason.no-access': 'لا يمكنك تعديلها',
   's6d.bulk.reason.missing': 'لم تعد موجودة',
-  's6d.bulk.limit': 'يمكنك تحديد {limit} صفحة كحد أقصى.',
+  's6d.bulk.limit': 'تقدر تختار لحد {limit, plural, zero {صفر صفحات} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}.',
   's6d.bulk.job': 'تُنفَّذ هذه العملية كمهمة، مع شريط تقدم وزر إلغاء.',
   's6d.bulk.confirmTitle':
     '{count, plural, zero {{action} # صفحات؟} one {{action} صفحة واحدة؟} two {{action} صفحتين؟} few {{action} # صفحات؟} many {{action} # صفحة؟} other {{action} # صفحة؟}}',
