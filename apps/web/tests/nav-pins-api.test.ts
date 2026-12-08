@@ -34,7 +34,8 @@ it('pins, orders and unpins for the verified owner, and refuses anonymous caller
   const b = await mk('B')
   expect((await pins.GET(req(scope, 'GET', undefined, true))).status).toBe(401)
   expect((await pins.GET(req('nav/pins'))).status).toBe(400)
-  expect((await pins.POST(req(scope, 'POST', { pageId: 'Z'.repeat(26) }))).status).toBe(400)
+  // A page that is not there answers 404, the answer every other page-addressed route gives it.
+  expect((await pins.POST(req(scope, 'POST', { pageId: 'Z'.repeat(26) }))).status).toBe(404)
   await pins.POST(req(scope, 'POST', { pageId: a }))
   const second = await (await pins.POST(req(scope, 'POST', { pageId: b }))).json()
   expect(second.pins.map((p: { pageId: string }) => p.pageId)).toEqual([a, b])

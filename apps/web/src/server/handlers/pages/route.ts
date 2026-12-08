@@ -324,7 +324,7 @@ export function requireWorkspaceOwner(req: Request, workspaceId: string): void {
  * The refusal a page the caller cannot open gets. It is the same body and status a page that is not
  * there answers with, so a probe cannot map the workspace by status (PRM-085).
  */
-function pageUnavailable(): ApiError {
+export function pageUnavailable(): ApiError {
   return new ApiError(404, 'Page is unavailable in this workspace', { code: 'not_found' })
 }
 const schema = z
