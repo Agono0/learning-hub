@@ -9,6 +9,9 @@
  */
 import { z } from 'zod'
 import { bulkSetPageLinkAccess } from '@learning-hub/db/repos/bulk-share'
+import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
+import { withTransaction } from '@learning-hub/db/transaction'
+import type { LearningHubDB } from '@learning-hub/db/client'
 import { pageAccessFor } from '@learning-hub/db/repos/page-access'
 import { getPagePermissionSettings } from '@learning-hub/db/repos/page-permissions'
 import { listStoredPages } from '@learning-hub/db/repos/pages'
@@ -64,11 +67,31 @@ export const POST = withRoute(async (req: Request) => {
     const plan = planBulkShare(facts, body.ids, { state: body.state, level: body.level })
     if (plan.needsConfirm && body.confirmAnyone !== true)
       throw new ApiError(409, 'Sharing with anyone needs a confirmation', undefined, 'confirm')
-    const results = bulkSetPageLinkAccess(
-      plan.act.map((pageId) => ({ pageId, state: body.state, level: body.level })),
-      () => globalThis.crypto.randomUUID(),
-    )
     const titleOf = new Map(facts.map((fact) => [fact.id, fact.title]))
+    const before = new Map(plan.act.map((pageId) => [pageId, getPagePermissionSettings(pageId)]))
+    // The same access change as the single-page link row, so the same row in the log: one entry
+    // per page this request changed, written in the transaction that changed it.
+    const results = withTransaction((tx) => {
+      const db = tx as unknown as LearningHubDB
+      const written = bulkSetPageLinkAccess(
+        plan.act.map((pageId) => ({ pageId, state: body.state, level: body.level })),
+        () => globalThis.crypto.randomUUID(),
+        { db },
+      )
+      for (const result of written) {
+        const previous = before.get(result.pageId)
+        appendAuditEvent(db, {
+          workspaceId,
+          actor: principal.actorId,
+          action: 'workspace.access.changed',
+          target: result.pageId,
+          targetTitle: titleOf.get(result.pageId) ?? null,
+          oldValue: { state: previous?.linkState ?? 'off', level: previous?.linkLevel ?? 'view' },
+          newValue: { state: result.state, level: result.level },
+        })
+      }
+      return written
+    })
     return Response.json({
       state: body.state,
       level: body.level,

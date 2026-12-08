@@ -17,6 +17,15 @@ export interface PartialRoundBody<T> {
   durationSeconds: number
   binauralMode: string
   handsFreeInputs: T[]
+  /** Minted once for this POST; a resend of the same body keeps it, so the server grades it once. */
+  requestId: string
+}
+
+/** A fresh id for one commute POST (8 to 64 characters, as the route's schema asks). */
+export function newRequestId(): string {
+  const c = globalThis.crypto as Crypto | undefined
+  if (c && typeof c.randomUUID === 'function') return c.randomUUID()
+  return `req-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
 }
 
 /** The graded inputs no POST has carried yet. `sentCount` is how many the last successful POST held. */
@@ -46,5 +55,6 @@ export function partialRoundBody<T>(
     durationSeconds: Math.max(0, Math.round(durationSeconds)),
     binauralMode,
     handsFreeInputs: pending,
+    requestId: newRequestId(),
   }
 }

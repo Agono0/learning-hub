@@ -9,7 +9,7 @@
 import { z } from 'zod'
 import {
   deleteForm,
-  getForm,
+  getFormInWorkspace,
   listFormFields,
   setOneResponsePer,
   updateForm,
@@ -24,8 +24,7 @@ import {
   reopenSettings,
 } from '@learning-hub/core/forms'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { formParams, getOwnedForm, guardFormError, notFound } from '../guard'
+import { formInScope, guardFormError, notFound } from '../guard'
 
 const patchSchema = z.object({
   title: z.string().trim().min(1).max(300).optional(),
@@ -71,18 +70,15 @@ const uploadsSettingSchema = z
   .nullable()
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
-  const { id } = formParams(req)
-  const form = getOwnedForm(principal, id)
+  const form = formInScope(req, 'content.read')
   if (!form) return notFound()
-  return Response.json({ form, fields: listFormFields(id) })
+  return Response.json({ form, fields: listFormFields(form.id) })
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.edit' })
-  const { id } = formParams(req)
-  const form = getOwnedForm(principal, id)
+  const form = formInScope(req, 'content.edit')
   if (!form) return notFound()
+  const id = form.id
   const body = await readJson(req, patchSchema)
   return guardFormError(() => {
     if (body.settings?.redirectUrl) assertSafeRedirectUrl(String(body.settings.redirectUrl))
@@ -140,14 +136,13 @@ export const PATCH = withRoute(async (req: Request) => {
       patch.closesAt !== undefined ? patch.closesAt : form.closesAt,
     )
     updateForm(id, patch)
-    return Response.json(getOwnedForm(principal, id))
+    return Response.json(getFormInWorkspace(id, form.workspaceId))
   })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.delete' })
-  const { id } = formParams(req)
-  if (!getOwnedForm(principal, id)) return notFound()
-  deleteForm(id)
+  const form = formInScope(req, 'content.delete')
+  if (!form) return notFound()
+  deleteForm(form.id)
   return Response.json({ deleted: true, rowsDeleted: 0 })
 })

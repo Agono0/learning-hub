@@ -188,10 +188,10 @@ describe('the classification matches what the handlers do', () => {
         .filter(([, row]) => row === 'none' || row === 'unrecognised')
         .map(([method]) => `${method} ${path}`),
     )
-    expect(identityOnly.length).toBe(78)
+    expect(identityOnly.length).toBe(74)
     expect(refusedEveryKey.length).toBe(11)
     expect(committed.counts.refuse).toBe(identityOnly.length + refusedEveryKey.length)
-    expect(unmeasured.length).toBe(50)
+    expect(unmeasured.length).toBe(49)
     expect(committed.counts.unrecognised).toBe(unmeasured.length)
     // The last control: the public form submit was never a hole. It refuses an API key outright
     // (`key_route_ungated`) before it reads the body, and `PUBLIC_ROUTES` in core lists the route,

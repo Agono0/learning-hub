@@ -125,6 +125,14 @@ const GUARD_CALLS: Record<string, { file: string; seam: RegExp }> = {
     file: 'server/handlers/exam-profiles/_shared.ts',
     seam: /function examRequest(?:(?!\n(?:export|function|const)\s)[\s\S])*?requirePrincipal\(/,
   },
+  // forms/guard.ts: formInScope resolves the principal with the capability the route names, then
+  // formScopeFor, which loads the row in the workspace the request names and refuses a caller with
+  // no seat in the form's own workspace. Every forms route loads its form through it since the
+  // family was rewritten to name the workspace it reads (5400bf85a).
+  formInScope: {
+    file: 'server/handlers/forms/guard.ts',
+    seam: /function formInScope(?:(?!\n(?:export|function|const)\s)[\s\S])*?requirePrincipal\(/,
+  },
 }
 
 function walk(dir: string, out: string[] = []): string[] {

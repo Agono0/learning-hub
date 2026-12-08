@@ -240,6 +240,7 @@ import { studySessionBreakMinutesMigration } from './746-study-session-break-min
 import { focusSessionProtocolMigration } from './748-focus-session-protocol'
 import { actorPreferencesMigration } from './749-actor-preferences'
 import { intakeOwnerMigration } from './750-intake-owner'
+import { commuteRequestIdMigration } from './764-commute-request-id'
 import { captureAutoTagPatternsMigration } from './327-capture-auto-tag-patterns'
 import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
 import { oneTimeSecretsMigration } from './329-one-time-secrets'
@@ -1168,6 +1169,11 @@ export const MIGRATIONS: readonly Migration[] = [
   // where the person moved it instead of deleting it and placing the block back (#5598). Number 763:
   // 761 is skipped and 762 landed on main while this branch was open.
   plannedBlockMovedMarkerMigration,
+  // The id a commute POST carries so a resend of a round that already landed grades nothing
+  // (#2953). One nullable column and a unique index. Number 764: main holds 750 for
+  // `intake-owner`, so this takes the next free number above main's 762 and the row is in
+  // docs/migrations/reserved.md.
+  commuteRequestIdMigration,
   // The table that counts saved-search runs, so a saved search cannot be replayed without end
   // (#6819, COL-435, USE-001). Number 765: the draft carried 758, which main uses for
   // `merge-report-error-code`; 763 and 764 were free and this took the number the batch plan

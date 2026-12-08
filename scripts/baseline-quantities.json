@@ -102,10 +102,10 @@
       "quantity": "rendered copy strings that match a test expectation verbatim",
       "unit": "strings",
       "shape": "map",
-      "count": 1062,
+      "count": 1064,
       "measuredBy": "scripts/check-copy-literals.mjs",
       "command": "node scripts/check-copy-literals.mjs",
-      "measured": "2026-12-07",
+      "measured": "2026-12-08",
       "compared": "per-entry"
     },
     "scripts/hardcoded-white.baseline.json": {

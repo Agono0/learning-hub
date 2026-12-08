@@ -18,7 +18,6 @@ export const ar: Record<string, string> = {
   'a14.hand.computed': 'تلقائي',
   'a14.hand.byHand': 'بإيدك',
   'a14.hand.clear': 'امسح',
-  'a14.hand.noteLimit': 'لحد {max} حرف.',
   'a14.hand.issues.title':
     '{count, plural, zero {مفيش علامات محتاجة نظرة} one {علامة محتاجة نظرة} two {علامتين محتاجين نظرة} few {# علامات محتاجة نظرة} many {# علامة محتاجة نظرة} other {# علامة محتاجة نظرة}}',
   'a14.hand.issue.stale-exercise': 'التمرين ده مبقاش في المقرر. العلامة متجاهلة.',
