@@ -11,6 +11,7 @@ import { Sparkles } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
 import { writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatAppNumber } from '@/lib/format'
 import { EmptyState, PageHeader, Panel } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { FACT_MAX_WORDS, FACT_MIN_WORDS } from '@learning-hub/core/elaborative-interrogation'
@@ -192,8 +193,8 @@ export default function ElaborativeInterrogationPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Elaborative Interrogation"
-        subtitle="Explain why each fact is true. Explaining beats re-reading."
+        title={t('s4.el.interrogation.title')}
+        subtitle={t('s4.el.interrogation.subtitle')}
       />
       {loadError ? (
         <LoadFailure
@@ -240,10 +241,14 @@ export default function ElaborativeInterrogationPage() {
 
       {calibration && calibration.n > 0 ? (
         <Panel>
-          <p className="text-sm font-medium">Calibration over {calibration.n} attempt(s)</p>
+          <p className="text-sm font-medium">
+            {t('s4.el.interrogation.calibration', { count: calibration.n })}
+          </p>
           <p className="text-sm">
-            Mean bias {calibration.meanBias > 0 ? '+' : ''}
-            {calibration.meanBias} points ({calibration.bias}), average error {calibration.mae}.
+            {t('s4.el.interrogation.bias.mean')} {calibration.meanBias > 0 ? '+' : ''}
+            {formatAppNumber(calibration.meanBias)} {t('s4.el.interrogation.bias.points')} (
+            {calibration.bias}), {t('s4.el.interrogation.bias.averageError')}{' '}
+            {formatAppNumber(calibration.mae)}.
           </p>
           <p className="text-sm text-neutral-500">{calibration.advice}</p>
         </Panel>
@@ -267,7 +272,9 @@ export default function ElaborativeInterrogationPage() {
 
       {issues.length > 0 ? (
         <Panel>
-          <p className="text-sm font-medium">Fact bank checks ({issues.length})</p>
+          <p className="text-sm font-medium">
+            {t('s4.el.interrogation.checks')} ({formatAppNumber(issues.length)})
+          </p>
           <ul className="list-disc ps-5 text-sm">
             {issues.slice(0, 8).map((i) => (
               <li key={`${i.factId}-${i.code}`}>
@@ -284,8 +291,8 @@ export default function ElaborativeInterrogationPage() {
             icon={<Sparkles className="h-6 w-6" />}
             title={
               saved.facts.length === 0
-                ? 'Add some study text to begin'
-                : 'Nothing due. Come back later.'
+                ? t('s4.el.interrogation.empty.none')
+                : t('s4.el.interrogation.empty.due')
             }
           />
         ) : (
@@ -389,7 +396,7 @@ export default function ElaborativeInterrogationPage() {
           {markdown ? (
             <textarea
               readOnly
-              aria-label="Exported Markdown"
+              aria-label={t('s4.el.interrogation.exported')}
               className="mt-2 w-full rounded border p-2 font-mono text-xs"
               rows={8}
               value={markdown}

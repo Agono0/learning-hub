@@ -957,4 +957,24 @@ export const en: Record<string, string> = {
   's4.el.interrogation.extractionFailed': 'Extraction failed. Try again.',
   's4.el.interrogation.gradingFailed': 'Grading failed. Try again.',
   's4.el.interrogation.exportFailed': 'Export failed. Try again.',
+  's4.el.interrogation.title':
+    'Elaborative interrogation',
+  's4.el.interrogation.subtitle':
+    'Explain why each fact is true. Explaining beats re-reading.',
+  's4.el.interrogation.calibration':
+    'Calibration over {count, plural, one {# attempt} other {# attempts}}',
+  's4.el.interrogation.bias.mean':
+    'Mean bias',
+  's4.el.interrogation.bias.points':
+    'points',
+  's4.el.interrogation.bias.averageError':
+    'average error',
+  's4.el.interrogation.checks':
+    'Fact bank checks',
+  's4.el.interrogation.empty.none':
+    'Add some study text to begin',
+  's4.el.interrogation.empty.due':
+    'Nothing due. Come back later.',
+  's4.el.interrogation.exported':
+    'Exported Markdown',
 }

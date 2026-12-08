@@ -85,7 +85,6 @@ export const INLINE_COPY_SOURCES: readonly InlineCopySource[] = [
   { path: 'app/courses/certificate/page.tsx', count: 6 },
   { path: 'app/curiosity/page.tsx', count: 3 },
   { path: 'app/decks/page.tsx', count: 8 },
-  { path: 'app/elaborative-interrogation/page.tsx', count: 7 },
   { path: 'app/error.tsx', count: 3 },
   { path: 'app/feynman/page.tsx', count: 16 },
   { path: 'app/focus/page.tsx', count: 18 },

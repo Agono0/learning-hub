@@ -946,4 +946,24 @@ export const ar: Record<string, string> = {
   's4.el.interrogation.extractionFailed': 'تعذّر الاستخراج. حاول مجددًا.',
   's4.el.interrogation.gradingFailed': 'تعذّر التصحيح. حاول مجددًا.',
   's4.el.interrogation.exportFailed': 'تعذّر التصدير. حاول مجددًا.',
+  's4.el.interrogation.title':
+    'الاستفهام التفسيري',
+  's4.el.interrogation.subtitle':
+    'اشرح لماذا كل معلومة صحيحة. الشرح يتفوق على إعادة القراءة.',
+  's4.el.interrogation.calibration':
+    'المعايرة عبر {count, plural, zero {لا محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}',
+  's4.el.interrogation.bias.mean':
+    'متوسط الانحياز',
+  's4.el.interrogation.bias.points':
+    'نقاط',
+  's4.el.interrogation.bias.averageError':
+    'متوسط الخطأ',
+  's4.el.interrogation.checks':
+    'فحوص بنك المعلومات',
+  's4.el.interrogation.empty.none':
+    'أضف نصًا للدراسة لتبدأ',
+  's4.el.interrogation.empty.due':
+    'لا شيء مستحق الآن. عُد لاحقًا.',
+  's4.el.interrogation.exported':
+    'Markdown المُصدَّر',
 }
