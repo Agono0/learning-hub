@@ -54,7 +54,13 @@ describe('admin storage', () => {
   it('refuses rather than reporting zero bytes when the restore points cannot be read', async () => {
     // The directory is there and cannot be opened, which is not the same fact as "no restore points
     // yet": zero bytes is a value this workspace really can have, so the read must not invent it
-    // (#7983). Needs a filesystem that honours mode bits, so a run as root will not see the refusal.
+    // (#7983).
+    //
+    // This case needs a filesystem that honours mode bits. As root, `chmod 000` does not stop the
+    // read, the route answers 200, and this test fails loudly rather than passing silently - which is
+    // the only acceptable direction. If it ever has to run as root, replace the chmod with a fake
+    // `nodeFs()` that throws `EACCES`; do not delete the case, because the refusal is the behaviour
+    // the route exists to have.
     const dir = join(
       dirname(process.env.LEARNING_HUB_DB as string),
       'workspace-restore-points',
