@@ -1351,6 +1351,8 @@ export const ar: Record<string, string> = {
   'notes.tags.renameTo': 'اسم الوسم الجديد',
   'notes.tags.renameGo': 'أعد تسمية الوسم',
   'notes.tags.renamed': 'أُعيدت تسمية الوسم في ملاحظاتك.',
+  'notes.tags.renamedMerged':
+    'أُعِيدَت تسمية الوسم في ملاحظاتك، وصار الوسمان وسمًا واحدًا.',
   'notes.tags.renameLocked': 'تُركت الملاحظات المقفلة كما هي.',
   'notes.search.save': 'احفظ هذا البحث',
   'notes.search.saveName': 'اسم هذا البحث',
