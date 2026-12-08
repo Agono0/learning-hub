@@ -50,7 +50,11 @@ node --test scripts/check-duplicate-keys.test.mjs    # the cases, 174ms
 node scripts/check-duplicate-keys.mjs                # the gate itself
 ```
 
-## The 162 member steps of `check:members`
+## The 163 member steps of `check:members`
+
+163 member steps, 102 runnable on a bare checkout: counted at `d8540a18b` from the wiring change in
+`check:i18n-studio-strings`, not from a run. The per-step timings and the split below are still the
+`51f4ac26` measurement, so one step is listed nowhere in them.
 
 101 run here, 71.6s together. 24 cannot start because their npm command is `tsx ...`, and 4 need
 vitest. The remaining 33 need an install, a token or the build output, and the list says which.
