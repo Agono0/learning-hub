@@ -11,4 +11,6 @@ export const en: Record<string, string> = {
   'leagues.points.notCredited':
     'No points were added: {handle} is not in this league, or the amount was zero.',
   'leagues.standings.empty': 'Nobody has joined this division yet.',
+  'leagues.standings.players': '{count, plural, one {# player} other {# players}}',
+  'leagues.digest.newBadges': 'New badges:',
 }
