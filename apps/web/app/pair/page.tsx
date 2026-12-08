@@ -108,7 +108,15 @@ export default function PairPage() {
           dir="ltr"
           required
           disabled={ownerExists}
-          hint={t('l5auth.help.first')}
+          // Both halves of "where a code comes from" belong to the field: as the hint they are
+          // wired through `aria-describedby` (Field.tsx:37-46) and read with the input. The second
+          // sentence used to sit below the form as its own paragraph, where a screen reader met it
+          // after the submit button and nothing tied it to the code (#2936).
+          hint={
+            <>
+              {t('l5auth.help.first')} {t('l5auth.help.more')}
+            </>
+          }
           error={ownerExists ? t('l5auth.error.owner') : (message ?? undefined)}
         />
         <TextField
@@ -129,7 +137,6 @@ export default function PairPage() {
           {t('l5auth.help.codeLength', { min: SECRET_MIN })}
         </p>
       ) : null}
-      <p className="text-xs opacity-70">{t('l5auth.help.more')}</p>
     </div>
   )
 }

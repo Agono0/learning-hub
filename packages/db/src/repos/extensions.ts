@@ -75,6 +75,27 @@ export function learnersOfCourse(courseId: number, db: LearningHubDB = getDb()):
     .map((row) => row.userId)
 }
 
+/**
+ * The course and the assignment an extension belongs to, or null when there is no such extension.
+ *
+ * A route that withdraws an extension names only its id, and the teaching roster it has to ask is the
+ * course's, so the id has to resolve to a course before any gate can run. A row that does not exist
+ * answers null rather than throwing, so the caller turns it into the same 404 the repo would.
+ */
+export function courseOfExtension(
+  extensionId: number,
+  database?: LearningHubDB,
+): { courseId: number; assignmentId: number } | null {
+  const db = database ?? getDb()
+  const row = db
+    .select({ courseId: assignments.courseId, assignmentId: extensionsTable.assignmentId })
+    .from(extensionsTable)
+    .innerJoin(assignments, eq(assignments.id, extensionsTable.assignmentId))
+    .where(eq(extensionsTable.id, extensionId))
+    .all()[0]
+  return row ?? null
+}
+
 export function extensionView(
   assignmentId: number,
   db: LearningHubDB = getDb(),

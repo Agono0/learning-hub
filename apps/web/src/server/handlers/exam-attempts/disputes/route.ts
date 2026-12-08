@@ -88,7 +88,6 @@ export const POST = withRoute(async (req: Request) => {
           // Both fields: the transport reads `code`, and `error` stays the human sentence.
           error: result.code,
           code: result.code,
-          ...(result.params ? { detail: { params: result.params } } : {}),
         },
         { status: 409 },
       )
@@ -101,15 +100,14 @@ export const POST = withRoute(async (req: Request) => {
     workspaceId,
   )
   if (!result.ok) {
-      return Response.json(
-        {
-          // Both fields: the transport reads `code`, and `error` stays the human sentence.
-          error: result.code,
-          code: result.code,
-          ...(result.params ? { detail: { params: result.params } } : {}),
-        },
-        { status: 409 },
-      )
+    return Response.json(
+      {
+        // Both fields: the transport reads `code`, and `error` stays the human sentence.
+        error: result.code,
+        code: result.code,
+      },
+      { status: 409 },
+    )
   }
   return Response.json({ dispute: result.dispute }, { status: 201 })
 })

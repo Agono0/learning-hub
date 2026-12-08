@@ -68,6 +68,20 @@ interface PlatformRuntimeEnvelope {
   manifest: FetchResult<ManifestResponse>
 }
 
+/**
+ * The panel's heading, rendered once. Each of the three branches used to carry its own copy of this
+ * markup, so the panel had three headings where the page is supposed to have one, and only the loaded
+ * branch's copy was wired to `aria-labelledby` (#6510).
+ */
+function PanelHeading() {
+  return (
+    <h1 id="platform-runtime-heading" className="flex items-center gap-2 text-xl font-semibold">
+      <ServerCog aria-hidden className="size-5 text-tertiary" />
+      Platform runtime
+    </h1>
+  )
+}
+
 export function PlatformRuntimePanel() {
   const query = useQuery({
     queryKey: ['platform-runtime'],
@@ -79,11 +93,8 @@ export function PlatformRuntimePanel() {
   // headless server..." for good, and a server that was down read as a hang (#5663).
   if (query.isError && !query.data) {
     return (
-      <section className="space-y-4">
-        <h1 className="flex items-center gap-2 text-xl font-semibold">
-          <ServerCog aria-hidden className="size-5 text-tertiary" />
-          Platform runtime
-        </h1>
+      <section className="space-y-4" aria-labelledby="platform-runtime-heading">
+        <PanelHeading />
         <LoadFailure
           error={query.error}
           what="failure.what.this"
@@ -95,11 +106,8 @@ export function PlatformRuntimePanel() {
 
   if (query.isLoading || !query.data) {
     return (
-      <section className="space-y-4" aria-busy>
-        <h1 className="flex items-center gap-2 text-xl font-semibold">
-          <ServerCog aria-hidden className="size-5 text-tertiary" />
-          Platform runtime
-        </h1>
+      <section className="space-y-4" aria-labelledby="platform-runtime-heading" aria-busy>
+        <PanelHeading />
         <p className="text-sm text-tertiary">Reading the headless server…</p>
       </section>
     )
@@ -117,13 +125,7 @@ export function PlatformRuntimePanel() {
     <section className="space-y-4" aria-labelledby="platform-runtime-heading">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1
-            id="platform-runtime-heading"
-            className="flex items-center gap-2 text-xl font-semibold"
-          >
-            <ServerCog aria-hidden className="size-5 text-tertiary" />
-            Platform runtime
-          </h1>
+          <PanelHeading />
           <p className="mt-1 max-w-2xl text-sm text-tertiary">
             What the headless server exposes and how this process is bound. Read from{' '}
             <code className="inline-block whitespace-nowrap rounded bg-(--ac-soft) px-1 py-0.5 text-xs">

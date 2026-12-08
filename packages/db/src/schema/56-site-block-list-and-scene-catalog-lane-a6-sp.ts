@@ -83,6 +83,8 @@ export const sceneSlots = table(
   'scene_slots',
   {
     slot: text('slot').primaryKey(),
+    /** The workspace this slot belongs to; NULL means the install's own (#6955). */
+    workspaceId: text('workspace_id'),
     sceneId: text('scene_id'),
     /** Minutes from local midnight where the slot starts (AMB-1203 rule 1). */
     startMinute: integer('start_minute').notNull().default(360),
@@ -104,6 +106,8 @@ export const scenePrefs = table(
   'scene_prefs',
   {
     sceneId: text('scene_id').primaryKey(),
+    /** The workspace this hidden flag belongs to; NULL means the install's own (#6955). */
+    workspaceId: text('workspace_id'),
     hidden: integer('hidden', { mode: 'boolean' }).notNull().default(false),
     updatedAt: text('updated_at')
       .notNull()

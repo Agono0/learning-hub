@@ -226,10 +226,11 @@ function arrivedOnce(
   return { item: result.item, refusal: null, sourceApp, handoffId: id }
 }
 
+/** What the sheet knows before it can read the address: also what the server renders (#6641). */
+const EMPTY_ARRIVAL: Arrived = { item: null, refusal: null, sourceApp: null, handoffId: null }
+
 function readShareFromAddress(t: Translator['t']): Arrived {
-  if (typeof window === 'undefined') {
-    return { item: null, refusal: null, sourceApp: null, handoffId: null }
-  }
+  if (typeof window === 'undefined') return EMPTY_ARRIVAL
   const q = new URLSearchParams(window.location.search)
   // With a handoff id the item arrives after the meta is fetched; until then the sheet is empty.
   if (isHandoffId(q.get('handoff'))) {
@@ -245,14 +246,24 @@ export function ShareStudio() {
   const sheetRef = useRef<HTMLDivElement | null>(null)
   const saveRef = useRef<HTMLDivElement | null>(null)
 
-  const [arrived, setArrived] = useState<Arrived>(() => readShareFromAddress(t))
+  // #6641: the address is client-only, so the first client render has to be the server's render.
+  // Reading it in a state initializer made the two pick different branches and React reported the
+  // mismatch. The sheet is empty for the first paint, then fills in from the address once.
+  const [arrived, setArrived] = useState<Arrived>(EMPTY_ARRIVAL)
   const item = arrived.item
-  const [text, setText] = useState(() =>
-    arrived.item !== null && arrived.item.kind !== 'link'
-      ? normaliseSharedText(arrived.item.body)
-      : '',
-  )
-  const [status, setStatus] = useState<string | null>(arrived.refusal)
+  const [text, setText] = useState('')
+  const [status, setStatus] = useState<string | null>(null)
+  const addressRead = useRef(false)
+  useEffect(() => {
+    if (addressRead.current) return
+    addressRead.current = true
+    const next = readShareFromAddress(t)
+    setArrived(next)
+    setStatus(next.refusal)
+    setText(
+      next.item !== null && next.item.kind !== 'link' ? normaliseSharedText(next.item.body) : '',
+    )
+  }, [t])
   const [dismissed, setDismissed] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [target, setTarget] = useState<DestinationChip | null>(null)
@@ -598,8 +609,14 @@ export function ShareStudio() {
       ? null
       : keepPayload(retryEntry?.lastAttemptAt ?? firstFailure.queuedAt, Date.now())
   const slow = openMs === null ? null : slowOpen(openMs)
+  // Same class as the address read: localStorage is client-only, so the history the chips offer is
+  // empty on the server and on the first client render, and arrives in an effect (#6641).
+  const [destinationHistory, setDestinationHistory] = useState<DestinationHistoryEntry[]>([])
+  useEffect(() => {
+    setDestinationHistory(readJson<DestinationHistoryEntry[]>(HISTORY_KEY, []))
+  }, [])
   const rememberedTargetId =
-    readJson<DestinationHistoryEntry[]>(HISTORY_KEY, [])
+    destinationHistory
       .filter((entry) => entry.sourceApp === (arrived.sourceApp ?? ''))
       .slice(-1)[0]?.targetId ?? null
   const summary = item === null ? null : previewLine(item)

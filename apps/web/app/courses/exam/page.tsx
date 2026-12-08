@@ -168,7 +168,7 @@ function Exam() {
             subtitle={
               t.t('cls.exam.subtitle', {
                 count: data.exercises.length,
-                pass: Math.round(data.passScore * 100),
+                pass: data.passScore === null ? 'none' : String(Math.round(data.passScore * 100)),
               }) +
               (data.bestScore !== null
                 ? t.t('cls.exam.best', { best: Math.round(data.bestScore * 100) })
@@ -199,7 +199,10 @@ function Exam() {
                 : withSlot(
                     t.t('cls.exam.failed', {
                       score: SLOT,
-                      need: Math.round(result.passScore * 100),
+                      need:
+                        result.passScore === null
+                          ? 'none'
+                          : String(Math.round(result.passScore * 100)),
                     }),
                     <CountUp value={Math.round(result.score * 100)} />,
                   )

@@ -58,6 +58,11 @@ const repoDbFile = process.env.LEARNING_HUB_DB ?? join(findRepoRoot(), 'data', '
 
 process.env.LEARNING_HUB_DB = tempDbFile
 
+// The verified-review mint refuses with 503 when no signing key is configured, which is the right
+// behaviour and is asserted on its own in tests/world-review-mint.test.ts. This file sweeps the routes
+// end to end, so it configures a key and exercises the credited path.
+process.env.FOCUS_LEDGER_SECRET ??= 'routes-smoke-focus-ledger-secret'
+
 type Modules = {
   db: typeof import('@learning-hub/db')
   core: typeof import('@learning-hub/core')
@@ -1730,9 +1735,23 @@ describe('max focus mode (milestone 6)', () => {
       ok: boolean
       progress: { claimedRewards: number[] }
     }
+    // Nothing has recorded season XP for this learner, so tier 5 is unreachable: the claim is refused
+    // and credits nothing. The line under this one used to assert `toContain(5)` directly beneath
+    // `toEqual([])`, which cannot both hold - it came from before season XP became a quantity the
+    // server records, and this suite never ran to notice.
     expect(claimBody.ok).toBe(false)
     expect(claimBody.progress.claimedRewards).toEqual([])
-    expect(claimBody.progress.claimedRewards).toContain(5)
+
+    // Asking again does not credit it either: the refusal is a refusal, not a slow first attempt.
+    const claimAgain = await M.socialSeasons.POST(
+      post('/api/social/seasons', { action: 'claim_reward', tier: 5 }),
+    )
+    const claimAgainBody = (await claimAgain.json()) as {
+      ok: boolean
+      progress: { claimedRewards: number[] }
+    }
+    expect(claimAgainBody.ok).toBe(false)
+    expect(claimAgainBody.progress.claimedRewards).toEqual([])
   })
 
   it('3D Low-Poly World, Verified Study Coins & Timers (M16)', async () => {
@@ -1783,6 +1802,28 @@ describe('max focus mode (milestone 6)', () => {
     expect(reviewBody.valid).toBe(true)
     expect(reviewBody.coinsAwarded).toBe(2)
 
+    // The same review row pays once. A second post of the same revlogId must credit nothing, which is
+    // the invariant the mint's single-transaction write exists to hold.
+    const replayRes = await M.worldVerifyReview.POST(
+      post('/api/world/verify/review', {
+        cardId: 101,
+        elapsedMs: 2500,
+        rating: 3,
+        revlogId: reviewLogId,
+      }),
+    )
+    expect(replayRes.status).toBe(200)
+    const replayBody = (await replayRes.json()) as {
+      ok: boolean
+      valid: boolean
+      coinsAwarded: number
+      reason?: string
+    }
+    expect(replayBody.ok).toBe(true)
+    expect(replayBody.valid).toBe(false)
+    expect(replayBody.coinsAwarded).toBe(0)
+    expect(replayBody.reason).toBeTruthy()
+
     // 3. The verified focus mint moved to apps/web/tests/world-focus-mint.test.ts: it now pays only for
     //    a block the server recorded, so it needs a started-and-closed session row rather than a
     //    request that names its own numbers, and this file is a smoke sweep of the routes themselves.
@@ -1805,6 +1846,16 @@ describe('max focus mode (milestone 6)', () => {
     const marketBody = (await marketRes.json()) as { ok: boolean; catalog: unknown[] }
     expect(marketBody.ok).toBe(true)
     expect(marketBody.catalog.length).toBeGreaterThan(5)
+
+    // The purchase needs 80 coins and the mints in this file pay 2: the review above credits exactly
+    // what the rules allow, and the focus mint moved to its own file. Fund the wallet through the same
+    // writer the mints use, as a welcome bonus, rather than asserting a purchase the balance cannot
+    // cover.
+    M.db.recordCoinTransactionOnce({
+      amount: 200,
+      reason: 'welcome_bonus',
+      referenceId: `routes-smoke-funding-${reviewLogId}`,
+    })
 
     // Purchase quill (80 coins)
     const buyRes = await M.worldMarket.POST(post('/api/world/market', { itemId: 'hand_quill' }))

@@ -73,6 +73,5 @@ export const ar = {
   's5rv5y.export.csv': 'CSV',
   's5rv5y.export.json': 'JSON',
 
-  's5rv5y.tools.regionPage': 'ص. 4',
   's5rv5y.tools.fragmentKinds': '{count} {kind}',
 } as const

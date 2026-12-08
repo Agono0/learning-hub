@@ -13,11 +13,12 @@ export const en: Record<string, string> = {
   'cls.exam.wrongBody': "The reminder pointed at exam {n}, which is not this course's exam.",
   'cls.exam.openCourse': 'Open the course',
   'cls.exam.title': 'Final exam',
-  'cls.exam.subtitle': '{count, plural, one {# question} other {# questions}} · pass with {pass}%',
+  'cls.exam.subtitle':
+    '{count, plural, one {# question} other {# questions}}{pass, select, none {} other { · pass with {pass}%}}',
   'cls.exam.best': ' · your best so far: {best}%',
   'cls.exam.aboutMinutes': 'about {n, plural, one {# minute} other {# minutes}}',
   'cls.exam.passed': 'Passed with {score}%',
-  'cls.exam.failed': '{score}% — {need}% needed',
+  'cls.exam.failed': '{score}%{need, select, none {} other { — {need}% needed}}',
   'cls.exam.claim': 'Claim your certificate',
   'cls.exam.certMissing': 'To get the certificate: {missing}',
   'cls.exam.retryAdvice':
@@ -152,5 +153,6 @@ export const en: Record<string, string> = {
   'cls.exam.nextCourse': 'Back to the course',
   'cls.exam.nextPractice': 'Practice this course’s cards',
   'cls.dependencies.title': 'Course dependencies',
-  'cls.dependencies.subtitle': 'See who an edit to a deck reaches, or a track’s order against its courses’ prerequisites.',
+  'cls.dependencies.subtitle':
+    'See who an edit to a deck reaches, or a track’s order against its courses’ prerequisites.',
 }

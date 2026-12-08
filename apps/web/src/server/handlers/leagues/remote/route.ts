@@ -40,7 +40,24 @@ import { SyncQueueFullError, summarizeQueue } from '@learning-hub/core/leagues/s
 import { leagueSignerFromStoredKey, signLeagueMutation } from '@learning-hub/core/leagues/signed'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { remoteFetch } from '@/server/net'
+import { getPinnedSender, type PinnedSender } from '@/server/pinned-sender'
+
+/**
+ * The address-pinned transport, or a refusal (#2752).
+ *
+ * A league link is a stored destination: its base URL was saved by a person and is resolved fresh on
+ * every call. The global fetch opens a socket to whatever the hostname resolves to, which the host
+ * policy's string check cannot see; the pinned transport resolves the name itself and opens the
+ * socket to the address it checked. With nothing registered it refuses, and it never falls back to
+ * the global fetch.
+ */
+function pinnedOrRefuse(): PinnedSender {
+  const send = getPinnedSender()
+  if (!send) {
+    throw new ApiError(503, 'The address-pinned transport is not registered, so this request was refused')
+  }
+  return send
+}
 
 export function remoteLeaguesEnabled(): boolean {
   return process.env.LH_REMOTE_LEAGUES === '1'
@@ -125,13 +142,13 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (body.action === 'sync') {
-    const outcome = await syncRemoteLeague(link, { fetch: (url, init) => remoteFetch(url, init) })
+    const outcome = await syncRemoteLeague(link, { fetch: pinnedOrRefuse() })
     if (!outcome.ok) throw new ApiError(409, outcome.message)
     return Response.json(outcome)
   }
 
   if (body.action === 'state') {
-    const res = await fetchRemoteState(link, { fetch: (url, init) => remoteFetch(url, init) })
+    const res = await fetchRemoteState(link, { fetch: pinnedOrRefuse() })
     return Response.json({ ok: res.ok, status: res.status, remote: res.remote })
   }
 
@@ -160,7 +177,7 @@ export const POST = withRoute(async (req: Request) => {
   let res: Response
   let redirected = false
   try {
-    res = await remoteFetch(`${base}/mutate`, {
+    res = await pinnedOrRefuse()(`${base}/mutate`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ envelope }),

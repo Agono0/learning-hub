@@ -134,6 +134,9 @@ export function PageDesigner() {
   }, [setWorkspaceId])
 
   useEffect(() => {
+    // `readAgain` is the retry trigger: it is read here so a retry re-runs this read, and the
+    // effect depends on what it reads rather than on the counter alone.
+    void readAgain
     if (!workspaceId) return
     pagesRequest<{ pages: Page[] }>('pages', workspaceId)
       .then((r) => {
@@ -146,6 +149,8 @@ export function PageDesigner() {
   }, [workspaceId, readAgain])
 
   useEffect(() => {
+    // `readAgain` is the retry trigger: read here so a retry re-runs both reads below.
+    void readAgain
     if (!workspaceId || !pageId) return
     let alive = true
     setLoaded(false)

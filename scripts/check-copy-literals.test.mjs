@@ -18,6 +18,7 @@ import {
   newFindings,
   siteKey,
   staleEntries,
+  defaultBase,
   uncomparableRange,
 } from './check-copy-literals.mjs'
 
@@ -272,6 +273,27 @@ test('a base that resolves to HEAD on a clean tree is refused, because the range
     uncomparableRange(diffRange('HEAD', dir), dir),
     /cannot verify against HEAD: it resolves to HEAD and the working tree is clean/,
   )
+})
+
+test('on the base branch with a clean tree the base becomes the last commit (#6624)', () => {
+  // On `main`, `origin/main` is HEAD, so the default range is empty and the gate could never
+  // report. The last commit is the change worth reading, and it is a real comparison.
+  const dir = mkdtempSync(join(tmpdir(), 'cl-onmain-'))
+  const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' })
+  git('init', '-q')
+  git('config', 'user.email', 'a@b.c')
+  git('config', 'user.name', 'n')
+  writeFileSync(join(dir, 'a.txt'), 'one\n')
+  git('add', '.')
+  git('commit', '-q', '-m', 'one')
+  writeFileSync(join(dir, 'a.txt'), 'two\n')
+  git('add', '.')
+  git('commit', '-q', '-m', 'two')
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+  assert.equal(defaultBase(dir), 'HEAD^')
+  // A dirty tree keeps the base the caller meant: the working-tree comparison is not empty.
+  writeFileSync(join(dir, 'a.txt'), 'three\n')
+  assert.equal(defaultBase(dir), 'origin/main')
 })
 
 test('a base that resolves to HEAD is still compared when the working tree has a change', () => {

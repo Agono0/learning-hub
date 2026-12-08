@@ -75,6 +75,8 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
+    // `readAgain` is the retry trigger: read here so a retry re-runs this read.
+    void readAgain
     let live = true
     apiGet<{ embed: EmbedState }>(`/api/forms/${formId}/embed`).then(
       ({ embed }) => {

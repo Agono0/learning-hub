@@ -27,8 +27,6 @@ registerLaneCatalogs({
     "s4l.audio-commute.15": "recall",
     "s4l.audio-commute.16": "Pause",
     "s4l.audio-commute.17": "Earbuds (where supported): next = Good · previous = Again",
-    "s4l.audio-commute.beat.alpha_10hz": "10 Hz alpha (calm)",
-    "s4l.audio-commute.beat.gamma_40hz": "40 Hz gamma (focus)",
     "s4l.audio-commute.beat.none": "No beats",
     "s4l.audio-commute.beatsHint": "Optional. Use headphones: binaural beats need separate left and right channels.",
     "s4l.audio-commute.cardOf": "Card {index} of {total}",
