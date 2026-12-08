@@ -8,7 +8,10 @@
  * Read only. Planned minutes and finished blocks come from `GET /api/planner/blocks`; focus minutes
  * come from `GET /api/sessions`, summed from stored seconds and rounded once a day as the stats do,
  * so a day's focus number is the one `/metrics` shows for that date. The block state columns are
- * filled by a later slice's write-back; until then a block reads as not done and the count is zero.
+ * filled by the session's write-back (`FocusLifecycle` sends it once per record, and a failed send
+ * is retried when `/focus` or `/planner` opens): a normal end stores `status: 'done'` with
+ * `actual_seconds`, an early end leaves the block in progress with `partial_seconds`, so a block
+ * reads as done here exactly when the write-back said it finished.
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
