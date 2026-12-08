@@ -490,6 +490,8 @@ import { masteryKeyWorkspaceMigration } from './774-mastery-key-workspace'
 import { promotedProjectWorkspaceBackfillMigration } from './775-promoted-project-workspace-backfill'
 import { billingQuotesMigration } from './776-billing-quotes'
 import { revlogActorAttributionMigration } from './778-revlog-actor-attribution'
+
+import { courseStaffGrantsMigration } from './777-course-staff-grants'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { offlineExamPacksWorkspaceMigration } from './769-offline-exam-packs-workspace'
 import { curriculumTenancyExpandMigration } from './770-curriculum-tenancy-expand'
@@ -1253,6 +1255,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // by the written quotes (#7626); 775 is the promoted-project backfill and 777 is the
   // mastery-learner expand that consumes this column. Recorded in docs/migrations/reserved.md.
   revlogActorAttributionMigration,
+
+  // 777: a staff seat that names the courses it covers (#7580). One table, no backfill.
+  courseStaffGrantsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
