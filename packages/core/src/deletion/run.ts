@@ -60,6 +60,12 @@ export interface DeletionStore {
     readonly planInvitesRevoked?: number
     /** Workspace memberships the account held, scrubbed and detached. Optional: older stores omit it. */
     readonly membershipsRemoved?: number
+    /**
+     * Workspaces the account created that still hold another member: the creator is replaced and the
+     * workspace stays (#6163). A workspace it was the last member of is not counted here, because
+     * nothing happens to it yet. Optional: older stores omit it.
+     */
+    readonly workspacesAnonymised?: number
     readonly buddyPairingsEnded?: number
     readonly presenceRowsRemoved?: number
   }
@@ -75,6 +81,7 @@ export const REVOKED_SHARES_KEY = 'plan_shares_withdrawn'
 export const REVOKED_INVITES_KEY = 'plan_invites_voided'
 export const REVOKED_PLAN_INVITES_KEY = 'plan_share_invites_revoked'
 export const REVOKED_MEMBERSHIPS_KEY = 'workspace_memberships_removed'
+export const REVOKED_WORKSPACE_CREATORS_KEY = 'workspace_creators_anonymised'
 export const REVOKED_BUDDIES_KEY = 'buddy_pairings_ended'
 export const REVOKED_PRESENCE_KEY = 'presence_rows_removed'
 
@@ -155,6 +162,9 @@ export function runAccount(input: AccountRunInput, store: DeletionStore): Accoun
         }
         if (revoked.membershipsRemoved !== undefined) {
           auditCounts[REVOKED_MEMBERSHIPS_KEY] = revoked.membershipsRemoved
+        }
+        if (revoked.workspacesAnonymised !== undefined) {
+          auditCounts[REVOKED_WORKSPACE_CREATORS_KEY] = revoked.workspacesAnonymised
         }
         if (revoked.buddyPairingsEnded !== undefined) {
           auditCounts[REVOKED_BUDDIES_KEY] = revoked.buddyPairingsEnded
@@ -272,6 +282,10 @@ export function runDue(
           counts[REVOKED_MEMBERSHIPS_KEY] =
             (counts[REVOKED_MEMBERSHIPS_KEY] ?? 0) + outcome.counts.revoked.membershipsRemoved
         }
+        if (outcome.counts.revoked.workspacesAnonymised !== undefined) {
+          counts[REVOKED_WORKSPACE_CREATORS_KEY] =
+            (counts[REVOKED_WORKSPACE_CREATORS_KEY] ?? 0) + outcome.counts.revoked.workspacesAnonymised
+        }
         if (outcome.counts.revoked.buddyPairingsEnded !== undefined) {
           counts[REVOKED_BUDDIES_KEY] =
             (counts[REVOKED_BUDDIES_KEY] ?? 0) + outcome.counts.revoked.buddyPairingsEnded
@@ -308,6 +322,7 @@ export function runRecordCounts(
     REVOKED_MEMBERSHIPS_KEY,
     REVOKED_BUDDIES_KEY,
     REVOKED_PRESENCE_KEY,
+    REVOKED_WORKSPACE_CREATORS_KEY,
   ]) {
     if (counts[key] !== undefined) record[key] = counts[key] as number
   }
