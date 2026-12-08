@@ -486,6 +486,7 @@ import { plannedBlockMovedMarkerMigration } from './763-planned-block-moved-mark
 import { savedSearchRunsMigration } from './765-saved-search-runs'
 import { focusSessionWorkspaceScopeMigration } from './768-focus-session-workspace-scope'
 import { focusSessionNoteWorkspaceScopeMigration } from './773-focus-session-note-workspace-scope'
+import { masteryKeyWorkspaceMigration } from './774-mastery-key-workspace'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { offlineExamPacksWorkspaceMigration } from './769-offline-exam-packs-workspace'
 import { curriculumTenancyExpandMigration } from './770-curriculum-tenancy-expand'
@@ -1224,6 +1225,14 @@ export const MIGRATIONS: readonly Migration[] = [
   // branch and 771 and 772 are the scene built-ins' and the purge ledger's. Recorded in
   // docs/migrations/reserved.md.
   focusSessionNoteWorkspaceScopeMigration,
+  // The mastery row's key moves off the skill alone and onto the skill inside a workspace (#7072):
+  // `mastery_skill_idx` said one row per skill for the whole install, so the second workspace's
+  // first write hit the other workspace's row and was dropped by `onConflictDoNothing`. Two partial
+  // indexes instead of one composite key, because SQLite treats every NULL as distinct and the
+  // install-scope row still needs to be one per skill. No backfill: a NULL workspace row stays the
+  // install's own. Number 774: 773 is the session note's, landed. Recorded in
+  // docs/migrations/reserved.md.
+  masteryKeyWorkspaceMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -7147,7 +7147,8 @@ CREATE INDEX IF NOT EXISTS `market_items_category_idx` ON `market_items` (`categ
 CREATE UNIQUE INDEX IF NOT EXISTS `marketplace_installs_listing_uq` ON `marketplace_installs` (`listing_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `marketplace_listings_listing_uq` ON `marketplace_listings` (`listing_id`);
 CREATE INDEX IF NOT EXISTS `marketplace_moderators_granted_idx` ON `marketplace_moderators` (`granted_at`);
-CREATE UNIQUE INDEX IF NOT EXISTS `mastery_skill_idx` ON `mastery` (`skill_id`);
+CREATE UNIQUE INDEX IF NOT EXISTS `mastery_skill_install_uq` ON `mastery` (`skill_id`) WHERE "workspace_id" IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS `mastery_skill_scope_uq` ON `mastery` (`workspace_id`, `skill_id`) WHERE "workspace_id" IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS `mention_ignores_uq` ON `mention_ignores` (`workspace_id`, `source_page_id`, `target_page_id`, `scope`, `match_text`);
 CREATE INDEX IF NOT EXISTS `mention_ignores_source_idx` ON `mention_ignores` (`workspace_id`, `source_page_id`);
 CREATE INDEX IF NOT EXISTS `message_mentions_person_idx` ON `message_mentions` (`mentioned`, `guild_id`);
