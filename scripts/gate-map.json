@@ -904,6 +904,13 @@
       ]
     },
     {
+      "path": "scripts/check-list-scope.mjs",
+      "sha256": "6781385bca82abe5bd963a76b7e9b88766d5233d3ed0d1e185412f35b4f69d0f",
+      "directScriptReferences": [
+        "check:list-scope"
+      ]
+    },
+    {
       "path": "scripts/check-load-failure-adoption.mjs",
       "sha256": "eb409ffab6a24ee86a700d478c37a47973e40c86c89d43bc51b577f698df422f",
       "directScriptReferences": [
@@ -2229,6 +2236,20 @@
         ".github/workflows/ci.yml",
         ".github/workflows/release-ci.yml"
       ]
+    },
+    {
+      "name": "check:list-scope",
+      "command": "node scripts/check-list-scope.mjs",
+      "groups": [],
+      "exclusionReason": null,
+      "workflowReferences": []
+    },
+    {
+      "name": "check:list-scope:test",
+      "command": "node --test scripts/check-list-scope.test.mjs",
+      "groups": [],
+      "exclusionReason": null,
+      "workflowReferences": []
     },
     {
       "name": "check:load-failure",
