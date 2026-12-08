@@ -123,7 +123,6 @@ export const INLINE_COPY_SOURCES: readonly InlineCopySource[] = [
   { path: 'src/components/CardMinerSheet.tsx', count: 5 },
   { path: 'src/components/CertificatePrintControls.tsx', count: 1 },
   { path: 'src/components/ChannelUpdatesBanner.tsx', count: 2 },
-  { path: 'src/components/CommandPalette.tsx', count: 11 },
   { path: 'src/components/comments/OrphanReviewPanel.tsx', count: 7 },
   { path: 'src/components/comments/OrphanReviewSection.tsx', count: 1 },
   { path: 'src/components/ComplexProblemSolvingStudio.tsx', count: 1 },
