@@ -63,8 +63,10 @@ describe('owner-session access (principal first)', () => {
     )
     for (const name of ['GET', 'POST']) {
       const body = src.slice(src.indexOf(`export const ${name} =`))
+      // The option list after `req` is the route's own business (#6794 opened the member arm here);
+      // what this pins is that the principal is resolved before anything else in the handler.
       expect(body.slice(body.indexOf('{') + 1).trimStart()).toMatch(
-        /^const principal = requirePrincipal\(req\)/,
+        /^const principal = requirePrincipal\(req[,)]/,
       )
     }
   })

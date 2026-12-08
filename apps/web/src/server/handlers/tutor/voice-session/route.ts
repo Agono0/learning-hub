@@ -139,8 +139,8 @@ async function resolveGroundedContext(
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: TUTOR_CAPABILITY })
-  requirePrincipal(req, { capability: 'ai:invoke' })
+  const principal = requirePrincipal(req, { capability: TUTOR_CAPABILITY, allowMember: true })
+  requirePrincipal(req, { capability: 'ai:invoke', allowMember: true })
   const query = readQuery(req, sessionsQuerySchema)
   // The read the review path makes: one card's practice history, owner-scoped, newest first.
   const sessions = tutorPracticeSessionsRepo.listTutorPracticeSessions(principal.actorId, {
@@ -177,8 +177,8 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: TUTOR_CAPABILITY })
-  requirePrincipal(req, { capability: 'ai:invoke' })
+  const principal = requirePrincipal(req, { capability: TUTOR_CAPABILITY, allowMember: true })
+  requirePrincipal(req, { capability: 'ai:invoke', allowMember: true })
   const body = await readJson(req, voiceTurnSchema)
   const isHintRequest = HINT_REGEX.test(body.userTranscript)
   const context = await resolveGroundedContext(body, principal.workspaceId)

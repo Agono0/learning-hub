@@ -99,7 +99,7 @@ function view(row: ReturnType<typeof srlSessionsRepo.startSession>) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read', allowMember: true })
   requireKeyHolds(principal, 'content.read')
   const query = readQuery(req, getQuerySchema)
   if (query.id) {
@@ -112,7 +112,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.edit', allowMember: true })
   requireKeyHolds(principal, 'content.edit')
   const body = await readJson(req, postSchema)
   const owner = principal.actorId
