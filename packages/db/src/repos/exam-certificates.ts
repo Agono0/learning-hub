@@ -28,6 +28,7 @@ import {
   workspaces,
   type ExamCertificateRow,
 } from '../schema'
+import { installScopeMatches } from './install-scope'
 
 export interface ExamCertificateOptions {
   db?: LearningHubDB
@@ -84,7 +85,7 @@ export function listCertificatesForAttempt(
       opts.workspaceId
         ? and(
             eq(examCertificates.attemptId, attemptId),
-            eq(examCertificates.workspaceId, opts.workspaceId),
+            installScopeMatches(examCertificates.workspaceId, opts.workspaceId),
           )
         : eq(examCertificates.attemptId, attemptId),
     )

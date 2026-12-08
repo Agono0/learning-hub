@@ -48,6 +48,7 @@ import {
 import { withTransaction } from '../transaction'
 import { countWords } from '@learning-hub/core/word-count'
 import { LOCAL_WORKSPACE_ID } from './plans-usage'
+import { installScopeMatches } from './install-scope'
 import { trashSource } from './source-trash'
 
 export type SourceRow = typeof sources.$inferSelect
@@ -126,7 +127,7 @@ export function listSources(
 ): SourceRow[] {
   const db = opts.db ?? getDb()
   const limit = opts.limit ?? 200
-  const filters: SQL[] = [eq(sources.workspaceId, opts.workspaceId)]
+  const filters: SQL[] = [installScopeMatches(sources.workspaceId, opts.workspaceId)]
   if (opts.status) filters.push(eq(sources.status, opts.status))
   return db
     .select()
@@ -156,7 +157,7 @@ export function listSourceLibrary(opts: SourceLibraryScope) {
   const limit = Math.max(1, rowLimit(opts.limit ?? 24, 24, 100))
   const offset = rowLimit(opts.offset ?? 0, 0, 100000)
   const query = (opts.query ?? '').trim().slice(0, 200)
-  const filters: SQL[] = [eq(sources.workspaceId, opts.workspaceId)]
+  const filters: SQL[] = [installScopeMatches(sources.workspaceId, opts.workspaceId)]
   if (opts.kind && opts.kind !== 'all') filters.push(eq(sources.kind, opts.kind as SourceKind))
   if (opts.status && opts.status !== 'all') filters.push(eq(sources.status, opts.status))
   if (query) {
@@ -239,7 +240,7 @@ export function listSourceShelf(opts: SourceLibraryScope): {
   const limit = Math.max(1, rowLimit(opts.limit ?? 24, 24, 100))
   const offset = rowLimit(opts.offset ?? 0, 0, 100000)
   const query = (opts.query ?? '').trim().slice(0, 200)
-  const filters: SQL[] = [eq(sources.workspaceId, opts.workspaceId)]
+  const filters: SQL[] = [installScopeMatches(sources.workspaceId, opts.workspaceId)]
   if (opts.kind && opts.kind !== 'all') filters.push(eq(sources.kind, opts.kind as SourceKind))
   if (opts.status && opts.status !== 'all') filters.push(eq(sources.status, opts.status))
 
@@ -323,7 +324,7 @@ export function getSource(id: number, opts: SourceWorkspaceOptions): SourceRow |
   const [row] = db
     .select()
     .from(sources)
-    .where(and(eq(sources.id, id), eq(sources.workspaceId, opts.workspaceId)))
+    .where(and(eq(sources.id, id), installScopeMatches(sources.workspaceId, opts.workspaceId)))
     .limit(1)
     .all()
   return row ?? null
@@ -452,7 +453,7 @@ export function updateSource(
   const [updated] = db
     .update(sources)
     .set(values)
-    .where(and(eq(sources.id, id), eq(sources.workspaceId, opts.workspaceId)))
+    .where(and(eq(sources.id, id), installScopeMatches(sources.workspaceId, opts.workspaceId)))
     .returning()
     .all()
   if (updated) commitKeyChange()
@@ -481,7 +482,7 @@ export function listHighlights(
 ): HighlightRow[] {
   const db = opts.db ?? getDb()
   if (opts.workspaceId) {
-    const filters: SQL[] = [eq(sources.workspaceId, opts.workspaceId)]
+    const filters: SQL[] = [installScopeMatches(sources.workspaceId, opts.workspaceId)]
     if (opts.sourceId) filters.push(eq(highlights.sourceId, opts.sourceId))
     return db
       .select({ row: highlights })
@@ -511,7 +512,7 @@ export function resurfaceHighlightsQuery(
     .select({ highlight: highlights })
     .from(highlights)
     .innerJoin(sources, eq(sources.id, highlights.sourceId))
-    .where(eq(sources.workspaceId, opts.workspaceId))
+    .where(installScopeMatches(sources.workspaceId, opts.workspaceId))
     .all()
     .map((row) => row.highlight)
   const limit = opts.limit ?? 10
@@ -522,7 +523,7 @@ export function resurfaceHighlightsQuery(
     const [src] = db
       .select({ title: sources.title })
       .from(sources)
-      .where(and(eq(sources.id, h.sourceId), eq(sources.workspaceId, opts.workspaceId)))
+      .where(and(eq(sources.id, h.sourceId), installScopeMatches(sources.workspaceId, opts.workspaceId)))
       .limit(1)
       .all()
     return {
@@ -656,7 +657,7 @@ export function createManualHighlight(
   const [source] = db
     .select()
     .from(sources)
-    .where(and(eq(sources.id, input.sourceId), eq(sources.workspaceId, opts.workspaceId)))
+    .where(and(eq(sources.id, input.sourceId), installScopeMatches(sources.workspaceId, opts.workspaceId)))
     .limit(1)
     .all()
   if (!source) return null
@@ -875,7 +876,7 @@ export function listHighlightTrash(
       .select({ row: highlightTrash })
       .from(highlightTrash)
       .innerJoin(sources, eq(sources.id, highlightTrash.sourceId))
-      .where(and(window, eq(sources.workspaceId, opts.workspaceId)))
+      .where(and(window, installScopeMatches(sources.workspaceId, opts.workspaceId)))
       .orderBy(desc(highlightTrash.id))
       .all()
       .map((joined) => joined.row)
@@ -1079,7 +1080,7 @@ export function convertSq3rToCards(
     const source = tx
       .select()
       .from(sources)
-      .where(and(eq(sources.id, input.sourceId), eq(sources.workspaceId, opts.workspaceId)))
+      .where(and(eq(sources.id, input.sourceId), installScopeMatches(sources.workspaceId, opts.workspaceId)))
       .get()
     if (!source) return { success: false, error: 'source_not_found' }
 

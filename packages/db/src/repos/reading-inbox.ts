@@ -22,6 +22,7 @@ import {
 } from '@learning-hub/core/reading/inbox'
 import { getDb, type LearningHubDB } from '../client'
 import { readingQueue } from '../schema'
+import { installScopeMatches } from './install-scope'
 
 type Opts = { db?: LearningHubDB; now?: Date; workspaceId: string }
 
@@ -65,7 +66,7 @@ export function listReadingQueue(opts: ListQueueOptions): ReadingQueueItem[] {
   const db = opts.db ?? getDb()
   const limit = Math.min(opts.limit ?? MAX_QUEUE_ITEMS, MAX_QUEUE_ITEMS)
   const base = db.select().from(readingQueue)
-  const scope = eq(readingQueue.workspaceId, opts.workspaceId)
+  const scope = installScopeMatches(readingQueue.workspaceId, opts.workspaceId)
   const rows = (
     opts.includeRead ? base.where(scope) : base.where(and(scope, isNull(readingQueue.readAt)))
   )
@@ -81,7 +82,7 @@ export function getReadingQueueItem(id: number, opts: Opts): ReadingQueueItem | 
   const row = db
     .select()
     .from(readingQueue)
-    .where(and(eq(readingQueue.id, id), eq(readingQueue.workspaceId, opts.workspaceId)))
+    .where(and(eq(readingQueue.id, id), installScopeMatches(readingQueue.workspaceId, opts.workspaceId)))
     .get() as QueueRow | undefined
   return row ? toItem(row) : null
 }
@@ -103,7 +104,7 @@ export function addReadingQueueItem(draft: QueueDraft, opts: Opts): AddQueueResu
     const existing = db
       .select()
       .from(readingQueue)
-      .where(and(eq(readingQueue.workspaceId, opts.workspaceId), eq(readingQueue.urlKey, urlKey)))
+      .where(and(installScopeMatches(readingQueue.workspaceId, opts.workspaceId), eq(readingQueue.urlKey, urlKey)))
       .all()[0] as QueueRow | undefined
     if (existing) {
       const reason = normalizeReason(draft.reason)
@@ -112,7 +113,7 @@ export function addReadingQueueItem(draft: QueueDraft, opts: Opts): AddQueueResu
           .update(readingQueue)
           .set({ reason })
           .where(
-            and(eq(readingQueue.id, existing.id), eq(readingQueue.workspaceId, opts.workspaceId)),
+            and(eq(readingQueue.id, existing.id), installScopeMatches(readingQueue.workspaceId, opts.workspaceId)),
           )
           .returning()
           .all()[0] as QueueRow
@@ -126,7 +127,7 @@ export function addReadingQueueItem(draft: QueueDraft, opts: Opts): AddQueueResu
       .from(readingQueue)
       .where(
         and(
-          eq(readingQueue.workspaceId, opts.workspaceId),
+          installScopeMatches(readingQueue.workspaceId, opts.workspaceId),
           eq(readingQueue.sourceId, draft.sourceId),
         ),
       )
@@ -178,7 +179,7 @@ export function updateReadingQueueItem(
   const row = db
     .update(readingQueue)
     .set(set)
-    .where(and(eq(readingQueue.id, id), eq(readingQueue.workspaceId, opts.workspaceId)))
+    .where(and(eq(readingQueue.id, id), installScopeMatches(readingQueue.workspaceId, opts.workspaceId)))
     .returning()
     .all()[0] as QueueRow | undefined
   return row ? toItem(row) : null
@@ -189,7 +190,7 @@ export function deleteReadingQueueItem(id: number, opts: Opts): boolean {
   const db = opts.db ?? getDb()
   const rows = db
     .delete(readingQueue)
-    .where(and(eq(readingQueue.id, id), eq(readingQueue.workspaceId, opts.workspaceId)))
+    .where(and(eq(readingQueue.id, id), installScopeMatches(readingQueue.workspaceId, opts.workspaceId)))
     .returning({ id: readingQueue.id })
     .all()
   return rows.length > 0

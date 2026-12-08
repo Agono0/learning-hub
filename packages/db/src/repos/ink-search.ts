@@ -12,6 +12,7 @@ import { getDb, type LearningHubDB } from '../client'
 import { inkPages, inkRecognizedPages, inkSearchOptin, sources, workspacePages } from '../schema'
 import { withTransaction } from '../transaction'
 import { pageKeyOf } from './ink'
+import { installScopeMatches } from './install-scope'
 
 type Opts = { db?: LearningHubDB; now?: Date }
 
@@ -175,12 +176,12 @@ function scopedOwners(db: LearningHubDB, scope: InkScope): Set<string> | null {
   const pages = db
     .select({ id: workspacePages.id })
     .from(workspacePages)
-    .where(eq(workspacePages.workspaceId, scope.workspaceId))
+    .where(installScopeMatches(workspacePages.workspaceId, scope.workspaceId))
     .all()
   const sourcesInWorkspace = db
     .select({ id: sources.id })
     .from(sources)
-    .where(eq(sources.workspaceId, scope.workspaceId))
+    .where(installScopeMatches(sources.workspaceId, scope.workspaceId))
     .all()
   return new Set([
     ...pages.map((r) => `page:${r.id}`),

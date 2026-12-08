@@ -44,6 +44,7 @@ import {
   type ExamDisputeRow,
 } from '../schema'
 import { withTransaction } from '../transaction'
+import { installScopeMatches } from './install-scope'
 
 export interface ExamDisputeOptions {
   db?: LearningHubDB
@@ -148,7 +149,7 @@ export function listQuestionFlags(
       opts.workspaceId
         ? and(
             eq(examQuestionFlags.attemptId, attemptId),
-            eq(examQuestionFlags.workspaceId, opts.workspaceId),
+            installScopeMatches(examQuestionFlags.workspaceId, opts.workspaceId),
           )
         : eq(examQuestionFlags.attemptId, attemptId),
     )
@@ -206,7 +207,7 @@ export function listAttemptDisputes(attemptId: number, opts: ExamDisputeOptions 
     .from(examDisputes)
     .where(
       opts.workspaceId
-        ? and(eq(examDisputes.attemptId, attemptId), eq(examDisputes.workspaceId, opts.workspaceId))
+        ? and(eq(examDisputes.attemptId, attemptId), installScopeMatches(examDisputes.workspaceId, opts.workspaceId))
         : eq(examDisputes.attemptId, attemptId),
     )
     .orderBy(asc(examDisputes.id))
@@ -225,7 +226,7 @@ export function listDisputeQueue(
     .from(examDisputes)
     .where(
       and(
-        eq(examDisputes.workspaceId, workspaceId),
+        installScopeMatches(examDisputes.workspaceId, workspaceId),
         inArray(examDisputes.state, ['open', 'in_review', 'escalated']),
       ),
     )
