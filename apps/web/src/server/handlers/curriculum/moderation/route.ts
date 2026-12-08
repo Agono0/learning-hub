@@ -87,10 +87,20 @@ export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
   const submission = url.searchParams.get('submissionId')
   const assignment = url.searchParams.get('assignmentId')
+  // A moderation view is one course's marking (#8249): the row names the course and the caller has
+  // to hold its staff seat. The POST below has resolved it this way since #7791; the read kept the
+  // install-wide gate, so any verified caller read any submission's marks by walking ids.
+  const actor = await courseActor(req, 'content.read')
   if (submission !== null) {
     const submissionId = Number(submission)
     if (!Number.isInteger(submissionId) || submissionId <= 0) {
       return Response.json({ ok: false, error: 'pass submissionId' }, { status: 400 })
+    }
+    const courseId = courseOfSubmission(submissionId)?.courseId ?? 0
+    if (courseId === 0) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    requireCourseStanding(actor, courseId)
+    if (!isCourseStaff(actor, courseId)) {
+      throw new ApiError(403, 'Only course staff can read that', undefined, 'staff_only')
     }
     const view = moderationView(submissionId)
     if (!view) return Response.json({ ok: false, error: 'no_scale' }, { status: 409 })
@@ -100,6 +110,12 @@ export const GET = withRoute(async (req: Request) => {
     const assignmentId = Number(assignment)
     if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
       return Response.json({ ok: false, error: 'pass assignmentId' }, { status: 400 })
+    }
+    const courseId = getAssignment(assignmentId)?.courseId ?? 0
+    if (courseId === 0) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    requireCourseStanding(actor, courseId)
+    if (!isCourseStaff(actor, courseId)) {
+      throw new ApiError(403, 'Only course staff can read that', undefined, 'staff_only')
     }
     return Response.json({ ok: true, ...releaseView(assignmentId) })
   }
