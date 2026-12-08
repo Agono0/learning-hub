@@ -37,7 +37,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   // an owner-only route before `content.read` is ever read.
   const actor = await courseActor(req, 'content.read')
   const id = await routeId(ctx)
-  const view = getLessonView(writeScope(actor), id, actor.actorId)
+  const view = getLessonView(writeScope(actor.principal), id, actor.actorId)
   if (!view) return notFound('lesson')
   // A lesson is its course's content, and `content.read` is not course-scoped: the course decides
   // whether the caller is on it, as one of its teachers or an enrolled learner.
@@ -75,24 +75,26 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   // like anyone else.
   const principal = requireSessionOnly(req, { allowMember: true })
   const id = await routeId(ctx)
-  const view = id ? getLessonView(writeScope(actor), id, principal.actorId) : null
+  // `writeScope` takes a Principal and reads `workspaceId` off it; a CourseActor has no such field,
+  // so passing one fell through to the caller's first seat (#8218).
+  const view = id ? getLessonView(writeScope(principal), id, principal.actorId) : null
   if (!id || !view) return notFound('lesson')
   courseRoleForWrite({ principal, actorId: principal.actorId }, view.course.id)
   const body = await readJson(req, actionSchema)
 
   if (body.action === 'start' || body.action === 'time') {
-    startLesson(writeScope(actor), id, principal.actorId)
+    startLesson(writeScope(principal), id, principal.actorId)
     return Response.json({ ok: true })
   }
   if (body.action === 'reflect') {
-    saveLessonReflections(writeScope(actor), id, principal.actorId, body.reflections ?? [])
+    saveLessonReflections(writeScope(principal), id, principal.actorId, body.reflections ?? [])
     return Response.json({ ok: true, status: 'saved' })
   }
   if (body.action === 'reopen') {
-    reopenLesson(writeScope(actor), id, principal.actorId)
+    reopenLesson(writeScope(principal), id, principal.actorId)
     return Response.json({ ok: true, status: 'in_progress' })
   }
-  const firstTime = completeLesson(writeScope(actor), id, principal.actorId, {
+  const firstTime = completeLesson(writeScope(principal), id, principal.actorId, {
     reflections: body.reflections,
   })
   if (firstTime) {
