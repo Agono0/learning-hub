@@ -349,7 +349,7 @@ export default function AnalyticsPage() {
 
         {/* Visual Reliability Diagram (SVG: Expected vs Empirical Accuracy) */}
         {d && (d.calibration ?? []).some((c) => c.actual != null) && (
-          <div className="rounded-xl border border-(--glass-border) bg-white p-4 space-y-2 dark:bg-(--hub-panel)">
+          <div className="rounded-xl border border-(--glass-border) bg-(--glass-bg) p-4 space-y-2">
             <div className="flex items-center justify-between text-xs text-faint">
               <span>{t('s4.el.analytics.calibration.curve')}</span>
               <span className="text-xs text-tertiary">{t('s4.el.analytics.calibration.axes')}</span>

@@ -233,7 +233,7 @@ export function StudyPlannerMatrix({
                   className={`flex flex-col justify-between rounded-xl border p-3 transition min-h-[170px] ${
                     isRest
                       ? 'border-dashed border-neutral-300 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/40 opacity-75'
-                      : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-xs'
+                      : 'border-neutral-200 dark:border-neutral-800 bg-(--glass-bg) dark:bg-neutral-900 shadow-xs'
                   }`}
                 >
                   <div>
@@ -338,7 +338,7 @@ export function StudyPlannerMatrix({
                       ? 'border-rose-300 dark:border-rose-900/60 bg-rose-50/40 dark:bg-rose-950/20'
                       : isModerate
                         ? 'border-amber-300 dark:border-amber-900/60 bg-amber-50/40 dark:bg-amber-950/20'
-                        : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900'
+                        : 'border-neutral-200 dark:border-neutral-800 bg-(--glass-bg) dark:bg-neutral-900'
                   }`}
                 >
                   <div className="flex items-start justify-between">
