@@ -185,6 +185,15 @@ export function parseHubDeckJson(text: string): ParsedHubDeck {
     // schema map and the union ever disagree about still cannot reach the deck.
     if (!isCardFormat(card.type)) {
       invalidCardIndices.push(i + 1)
+      // A card whose format this build does not know used to be counted and never explained: the
+      // learner saw a refusal count with no line under it for this card, in any language. Word it
+      // the way the validator words an unknown format, so one refusal reads the same wherever it
+      // came from (cards.ts, `validateCardContent`'s unknown-format branch).
+      invalidCards.push({
+        index: i + 1,
+        errors: [`unknown format: ${String(card.type)}`],
+        issues: [{ code: 'unknown_format', path: '' }],
+      })
       return
     }
     const validated = validateCardContent(card.type, card.content)
