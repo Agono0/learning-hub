@@ -208,6 +208,23 @@ export function requireKeyHolds(principal: Principal, capability: string): void 
 }
 
 /**
+ * A row the caller must own, or the same 404 a missing row gets.
+ *
+ * `rowOwnerId` is the row's OWN actor column, read from the row, never the caller's claim about who
+ * they are: a route that acts on a row addressed by id hands the column here and this compares it to
+ * the principal. The refusal is 404 rather than 403 so "not yours" and "does not exist" are
+ * indistinguishable, which is what an id-addressed resource owes a caller who is not its owner.
+ */
+export function requireOwnedRow(
+  principal: Pick<Principal, 'actorId'>,
+  rowOwnerId: string | null | undefined,
+): void {
+  if (!rowOwnerId || rowOwnerId !== principal.actorId) {
+    throw new ApiError(404, 'not-found', undefined, 'not-found')
+  }
+}
+
+/**
  * The principal plus proof of a seat in the workspace the request names.
  *
  * A session is not pinned to a workspace, so the seat is the check; a key is pinned, and
