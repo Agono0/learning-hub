@@ -1694,6 +1694,83 @@ export const PRESETS = {
       ...(probe.rawKeys.length ? [`raw keys visible: ${probe.rawKeys.join(', ')}`] : []),
     ],
   },
+  // #5752: the scanned-card rows at phone width. A row exists only after a candidate is accepted, so
+  // the preset types a paragraph, accepts one candidate as a card and one as a cloze, and shoots the
+  // list with both kinds on screen - the type badge is the subject, and one row kind would not show
+  // it. 360 is the width the row collapsed at: the front text was squeezed behind the badge to a
+  // column one word wide, so the check is the front's width against its own row.
+  'capture-scan-cards': {
+    legacy: null,
+    // Accepting a candidate and making a cloze are local state, and Save stays disabled because the
+    // preset never picks a deck, so the one write on this screen (`PUT /api/cards?bulk=1`) cannot
+    // fire. The load reads `/api/decks`.
+    readOnly: true,
+    page: 'capture.html',
+    states: ['ar', 'en'].map((lang) => ({
+      label: `cards-${lang}`,
+      query: lang === 'ar' ? 'screen=scan&lang=ar&numerals=arab' : 'screen=scan&lang=en',
+      vars: { lang },
+    })),
+    widths: [{ width: 360, height: 900 }],
+    themes: ['light'],
+    themeMode: 'atelier',
+    settle: 500,
+    waitFor: '#screen textarea',
+    name: 'capture-scan-cards/{state}-{width}-{theme}.png',
+    interact: async (page) => {
+      // The shared extractor takes a cause ("because"), a definition or a number, and drops a
+      // sentence it has already taken: these three leave two candidates. The text stays English on
+      // the Arabic page, which is what a person pasting a scanned page into an Arabic app gets.
+      await page.fill(
+        '#screen textarea',
+        'Mitochondria are the powerhouse of the cell because they produce ATP. Osmosis happens because water moves across a membrane. Neurons fire because ion channels open.',
+      )
+      await page.waitForTimeout(300)
+      const candidates = page.locator('#screen ul li')
+      if ((await candidates.count()) === 0) return { probe: { candidates: 0, rows: [], typeWords: [] } }
+      await candidates.first().locator('button').first().click()
+      await page.waitForTimeout(200)
+      if ((await candidates.count()) > 0) await candidates.first().locator('button').nth(1).click()
+      await page.waitForTimeout(300)
+      return {
+        probe: await page.evaluate(() => {
+          // Only the accepted cards: their front text is the `span[dir=auto]` beside the badge.
+          // A candidate row has a `p` instead, and it is not what the badge sits next to.
+          const rows = [...document.querySelectorAll('#screen ul li')]
+            .map((li) => {
+              const front = li.querySelector('span[dir="auto"]')
+              if (!front) return null
+              return {
+                row: Math.round(li.getBoundingClientRect().width),
+                front: Math.round(front.getBoundingClientRect().width),
+              }
+            })
+            .filter(Boolean)
+          const text = document.getElementById('screen')?.innerText || ''
+          return {
+            rows,
+            typeWords: [...new Set(text.match(/أساسية|ملء فراغ|\bbasic\b|\bcloze\b/gi) || [])],
+          }
+        }),
+      }
+    },
+    check: (probe, ctx) => {
+      const failures = []
+      const rows = probe.rows || []
+      if (rows.length < 2) failures.push(`expected a card row and a cloze row, found ${rows.length}`)
+      for (const row of rows) {
+        if (row.row > 0 && row.front < row.row * 0.6)
+          failures.push(`card front squeezed to ${row.front}px of its ${row.row}px row`)
+      }
+      const words = (probe.typeWords || []).map((w) => w.toLowerCase())
+      const arabic = ctx.state.vars.lang === 'ar'
+      if (arabic && (!words.includes('أساسية') || !words.includes('ملء فراغ')))
+        failures.push(`card type badge is not Arabic: ${words.join(', ') || '(none)'}`)
+      if (!arabic && (!words.includes('basic') || !words.includes('cloze')))
+        failures.push(`card type badge missing: ${words.join(', ') || '(none)'}`)
+      return failures
+    },
+  },
   // S4-S65: weakness and arena-3d, which the render manifest called unrun. The probe adds the check
   // the ProgressBar fix asks for: every bar's drawn fill against its own aria-valuenow, and that
   // number against the percentage printed beside it.
