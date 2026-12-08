@@ -285,7 +285,7 @@ export const ar: Record<string, string> = {
   's4m.dynamicassessment.10': 'أرسل الإجابة المستقلة',
   's4m.dynamicassessment.11': 'تشخيص خط الأساس صحيح!',
   's4m.dynamicassessment.12': 'حُددت فجوة خط الأساس. انتقل إلى الوساطة.',
-  's4m.dynamicassessment.13': 'تابع إلى التعلم بالوساطة',
+  's4m.dynamicassessment.13': 'كمّل للتعلم بالوساطة',
   's4m.dynamicassessment.14': 'تحليل المفهوم البنيوي:',
   's4m.dynamicassessment.15': 'المرحلة ٢: الوساطة المتدرجة لفيرشتاين وبراون',
   's4m.dynamicassessment.16': 'السياق:',
@@ -436,7 +436,7 @@ export const ar: Record<string, string> = {
   's4n.workload.bar.under':
     '{day} ({weekday}): {count, plural, zero {صفر بطاقة} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقةً} other {# بطاقة}}، دون الهدف اليومي',
   's4n.commute.digest': 'الملخص دون استخدام اليدين',
-  's4n.commute.digestErr': 'تعذّر إنشاء الملخص.',
+  's4n.commute.digestErr': 'مش قادرين نعمل الملخص.',
   's4n.commute.digestEmpty': 'لا شيء مستحق للسرد، فالملخص يُملأ من قائمة المراجعات المستحقة.',
   's4n.commute.play': 'شغّل الملخص',
   's4n.commute.stop': 'إيقاف',
@@ -1074,7 +1074,7 @@ export const ar: Record<string, string> = {
   's4l.audio-commute.02':
     'تكرار متباعد للمشي والتنقّل. توقّف الاستذكار لكل بطاقة بيتناسب مع مدى إتقانك ليها.',
   's4l.audio-commute.03': 'عرض صوت التنقّل',
-  's4l.audio-commute.04': 'تعذّر تحميل بطاقاتك المستحقة',
+  's4l.audio-commute.04': 'مش قادرين نحمّل بطاقاتك المستحقة',
   's4l.audio-commute.05': 'لا بطاقات مستحقة الآن',
   's4l.audio-commute.06': 'اكتمل التنقّل',
   's4l.audio-commute.07': 'مراجعاتك ما اتحفظتش',
@@ -1219,7 +1219,7 @@ export const ar: Record<string, string> = {
   's4m.categorization.system.dual_system': 'النظامان معًا',
   's4m.categorization.history.count':
     '{count, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}}',
-  's4m.categorization.history.exportFailed': 'تعذّر تصدير سجل جلساتك. أعد المحاولة بعد قليل.',
+  's4m.categorization.history.exportFailed': 'مش قادرين نصدّر سجل جلساتك. جرّب تاني بعد شوية.',
   's4m.categorization.history.accuracy': 'الدقة {accuracy}%',
   's4m.categorization.band.featural_guesser': 'مخمِّن بالخصائص',
   's4m.categorization.band.typicality_sensate': 'حسّاس للنمطية',
@@ -1230,14 +1230,14 @@ export const ar: Record<string, string> = {
   's4m.categorization.kind.binary_structure': 'بنية ثنائية',
   's4m.categorization.kind.rule_boundary': 'حدّ القاعدة',
   's4m.selfexplanation.copied': 'تم نسخ JSON الشرح الذاتي إلى الحافظة!',
-  's4m.selfexplanation.copyFailed': 'تعذّر النسخ. حدّد النص وانسخه بنفسك.',
+  's4m.selfexplanation.copyFailed': 'مش قادرين ننسخ. حدّد النص وانسخه بنفسك.',
 
   // ---- alert copy the studio failure paths say in the reader's language ----
   's4m.difficultyaudit.13': 'خدمة التدقيق ما رجّعتش تقرير — جرّب تاني.',
-  's4m.difficultyaudit.14': 'تعذّر تشغيل التدقيق — تحقّق من اتصالك وحاول مجددًا.',
+  's4m.difficultyaudit.14': 'مش قادرين نشغّل التدقيق — اتأكد من اتصالك وجرّب تاني.',
   's4m.difficultyaudit.difficultyDividend': 'عائد الصعوبة',
-  's4m.dualcodingcanvas.36': 'حُفظت البطاقة، لكن تعذّر تخزين الرسم.',
-  's4m.dualcodingcanvas.37': 'تعذّر حفظ البطاقة. تحقّق من المجموعة وحاول مجددًا.',
+  's4m.dualcodingcanvas.36': 'البطاقة اتحفظت، بس مش قادرين نخزّن الرسم.',
+  's4m.dualcodingcanvas.37': 'مش قادرين نحفظ البطاقة. اتأكد من المجموعة وجرّب تاني.',
   's4m.dualcodingcanvas.deck': 'الحزمة:',
   's4m.dualprocess.01': 'استوديو العمليتين المعرفيتين وقوى الإجبار',
   's4m.dualprocess.02': 'الإجبار المعرفي ومعايرة التشخيص',
@@ -1290,7 +1290,7 @@ export const ar: Record<string, string> = {
   's4m.dualprocess.49': 'كانمان · ستانوفيتش · كروسكيري',
   's4m.dualprocess.50':
     'بوابات ما وراء معرفية إلزامية مصممة تقطع الإغلاق التلقائي للنظام الأول، وتراجع الإشباع في البحث، وتفرض الفصل المعرفي.',
-  's4m.dualprocess.51': 'أوقف كل تنفيذ. اسأل: «ماذا عسى أن يكون هذا العرض أيضًا؟»',
+  's4m.dualprocess.51': 'وقّف كل تنفيذ. اسأل: «إيه تاني ممكن يكون العرض ده؟»',
   's4m.dualprocess.52':
     'النظام الأول الافتراضي بيتجاهل الشواذ اللي بتخالف النظرية المفضّلة. اضغط عشان تفحّص وتدقق كل شاذة تشخيصية حرجة:',
   's4m.dualprocess.53':
@@ -1500,7 +1500,7 @@ export const ar: Record<string, string> = {
   's4m.schemadistillation.40': 'اصنع قضية مع {name}',
   's4m.schemadistillation.41':
     'ابنِ قضايا ذات معنى تربط المفاهيم بأفعال ربط ميكانيكية دقيقة. وتجنّب الكلمات الفارغة (',
-  's4m.schemadistillation.42': ') التي لا تولّد اكتسابًا عميقًا للمخططات.',
+  's4m.schemadistillation.42': ') اللي ما بتولّدش اكتساب عميق للمخططات.',
   's4m.schemadistillation.43': '«هو»، «يملك»، «مرتبط بـ»',
   's4m.schemadistillation.44': 'مثل «يفرض قيودًا صلبة على السعة»، «مضمون رسميًا بـ»...',
   's4m.schemadistillation.45': 'الخطورة: {level}',
@@ -1568,7 +1568,7 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {صفر كفاءة} one {كفاءة واحدة} two {كفاءتان} few {# كفاءات} many {# كفاءة} other {# كفاءة}}',
   's4m.threshold.02': 'تبويبات استوديو مفاهيم العتبة',
   's4m.threshold.03': 'تحوّلي (تحوّل أنطولوجي)',
-  's4m.threshold.04': 'غير قابل للعكس (لا يمكن نسيانه)',
+  's4m.threshold.04': 'مش قابل للعكس (مش ممكن تنساه)',
   's4m.threshold.05': 'تكاملي (يكشف التلاحم الخفي)',
   's4m.threshold.06': 'عنقود الكفاءات اللاحقة',
   's4m.threshold.07': 'البوابة مفتوحة',
@@ -2481,7 +2481,7 @@ export const ar: Record<string, string> = {
     '{minutes, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   's4m.coursepath.lesson.needs': 'يحتاج أولًا: {skills}.',
   's4m.coursepath.lesson.startWith': ' ابدأ بـ{skills}.',
-  's4m.coursepath.lesson.untrainable': ' لا درس متبقٍ في هذه الدورة يدرّب {skills}.',
+  's4m.coursepath.lesson.untrainable': ' مفيش درس فاضل في الدورة دي بيدرّب {skills}.',
   's4m.coursepath.lesson.stillOpen': ' تقدر تفتحه مع كده.',
   's4m.coursepath.stage.done': 'منجز',
   's4m.coursepath.stage.inProgress': 'قيد التقدم',
@@ -2505,7 +2505,7 @@ export const ar: Record<string, string> = {
     '{lesson} يبني على {prerequisite}، وهو ليس راسخًا بعد ولا درس متبقٍ يعلّمه.',
   's4m.coursepath.plan.unmet.more':
     '{count, plural, zero {ولا غيرها} one {وواحد غيرها} two {واثنان غيرها} few {و# غيرها} many {و# غيرها} other {و# غيرها}}',
-  's4m.coursepath.plan.unmet.order': 'تعذّر ترتيب {lesson} بعد متطلباته السابقة.',
+  's4m.coursepath.plan.unmet.order': 'مش قادرين نرتّب {lesson} بعد متطلباته السابقة.',
   's4m.coursepath.plan.reviewCounts':
     '{overdue, plural, zero {لا مراجعة} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}} لم تجد مجالًا، و{after, plural, zero {لا شيء} one {مراجعة واحدة تقع} two {مراجعتان تقعان} few {# مراجعات تقع} many {# مراجعة تقع} other {# مراجعة تقع}} بعد آخر يوم دراسة لك.',
   's4m.coursepath.plan.defaults':
@@ -2516,7 +2516,7 @@ export const ar: Record<string, string> = {
   's4m.coursepath.plan.continues': ' (يتابع)',
   's4m.coursepath.plan.unfinished': 'ما اكتملش: {lessons}.',
   's4m.coursepath.lint.none': 'ما اتلقطتش مشكلات في الدورة.',
-  's4m.coursepath.unreadable.title': 'تعذّرت قراءة بيانات مسار الدورة المحفوظة',
+  's4m.coursepath.unreadable.title': 'مش قادرين نقرا بيانات مسار الدورة المحفوظة',
   's4m.coursepath.unreadable.body': 'تغييراتك مش هتتحفظ لحد ما تعيد الضبط.',
   's4m.coursepath.unreadable.reset': 'أعد ضبط البيانات المحفوظة',
   's4m.coursepath.saveFailed': 'مش قادرين نحفظ في المتصفح ده. الصفحة شغالة زي ما هي لحد ما تسيبها.',
@@ -2547,7 +2547,7 @@ export const ar: Record<string, string> = {
   's4m.coursepath.planPanel.lastDay': 'آخر يوم دراسة (شامل)',
   's4m.coursepath.planPanel.minutesPerDay': 'دقائق لكل يوم دراسة',
   's4m.coursepath.planPanel.daysOff': 'أيام الراحة',
-  's4m.coursepath.planPanel.minMinutes': 'يجب ألا تقل الدقائق لكل يوم عن ١.',
+  's4m.coursepath.planPanel.minMinutes': 'لازم الدقائق لكل يوم متقلش عن ١.',
   's4m.coursepath.checks.panel': 'فحوص الدورة',
   's4m.coursepath.weekday.0': 'الأحد',
   's4m.coursepath.weekday.1': 'الاثنين',
@@ -2602,7 +2602,7 @@ export const ar: Record<string, string> = {
   's4m.feynman.socratic.placeholder': 'اكتب توضيحك الموجز...',
   's4m.feynman.gaps.title': 'بطاقات الفجوات التلقائية ({count})',
   's4m.feynman.gaps.hint': 'مستخلصة من الروابط السببية الناقصة والمصطلحات غير المشروحة',
-  's4m.feynman.gaps.deckError': 'تعذّر تحميل مجموعاتك، لذا الحفظ معطّل بدلًا من التخمين.',
+  's4m.feynman.gaps.deckError': 'مش قادرين نحمّل مجموعاتك، عشان كده الحفظ معطّل بدل ما نخمّن.',
   's4m.feynman.gaps.retry': 'أعد المحاولة',
   's4m.feynman.gaps.saveAll': 'احفظ كل بطاقات الفجوات',
   's4m.feynman.card.front': 'الوجه (مفتاح)',
