@@ -330,13 +330,6 @@
       "detail": "58 of 63 l3-designer-settings key(s) under permission. are not in the src-ui--l3-designer-settings subset, e.g. permission.push.enable.0, permission.battery_optimization.denied.1, permission.status.granted"
     },
     {
-      "id": "undeclared|apps/web/app/focus/page.tsx|focPhone.protocol.",
-      "kind": "undeclared",
-      "file": "apps/web/app/focus/page.tsx",
-      "stem": "focPhone.protocol.",
-      "detail": "surface app does not name foc-phone"
-    },
-    {
       "id": "undeclared|apps/web/src/components/nav.ts|shell.nav.",
       "kind": "undeclared",
       "file": "apps/web/src/components/nav.ts",
@@ -397,13 +390,6 @@
       "kind": "undeclared",
       "file": "apps/web/src/server/handlers/contrasting/route.ts",
       "stem": "submission.",
-      "detail": "no surface manifest above the file, so no subset is generated for it"
-    },
-    {
-      "id": "undeclared|apps/web/src/server/handlers/journal/route.ts|journal.date.",
-      "kind": "undeclared",
-      "file": "apps/web/src/server/handlers/journal/route.ts",
-      "stem": "journal.date.",
       "detail": "no surface manifest above the file, so no subset is generated for it"
     },
     {
