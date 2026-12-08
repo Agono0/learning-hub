@@ -15,6 +15,7 @@
  * Companion tests: `scripts/check-package-scripts.test.mjs`.
  */
 import { execFileSync } from 'node:child_process'
+import { loadTypeScript } from './lib/typescript-tool.mjs'
 import { readFileSync, readdirSync, existsSync, statSync, writeFileSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -252,7 +253,7 @@ export function absolutePathConfigErrorsIn(root, files) {
  * is not a finding.
  */
 export async function mcpToolCount(root) {
-  const ts = await import('typescript')
+  const ts = await loadTypeScript()
   const parse = (path) =>
     ts.createSourceFile(
       path,
@@ -370,7 +371,7 @@ export function rewriteMcpCount(text, count) {
 
 export async function countDriftErrors(root) {
   const errors = []
-  const ts = await import('typescript')
+  const ts = await loadTypeScript()
   const parse = (path) =>
     ts.createSourceFile(
       path,

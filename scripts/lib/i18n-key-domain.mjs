@@ -16,7 +16,16 @@
  * derived from text), and the expression reaches nothing: its keys stay unreferenced. There is no
  * prefix fallback and no list of exceptions, because a prefix reaches keys the code cannot produce.
  */
-import ts from 'typescript'
+import { loadTypeScript } from './typescript-tool.mjs'
+
+/**
+ * The compiler API, loaded through the one door that explains a missing `typescript` in a sentence
+ * and exits 2 ("could not run") instead of throwing a module-load stack out of whichever gate
+ * imported this file first. Four gates read this module - check:i18n-parity, check:i18n-keys-used,
+ * check:i18n-duplicate-keys and check:i18n-key-families - and a static import here made all four
+ * fail while node was linking the graph, before any of them printed a line.
+ */
+const ts = await loadTypeScript()
 
 /** The head of a key expression: a dotted identifier, at least one dot, starting lowercase. */
 const KEY_HEAD = /^[a-z][A-Za-z0-9]*\.[A-Za-z0-9_.-]*$/
