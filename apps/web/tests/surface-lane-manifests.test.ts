@@ -446,7 +446,7 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
     'u1-duration-units':
       'the interval badge is built by formatIntervalParts (src/lib/interval-label), which picks unit.duration.* at runtime from the unit on the interval, so this surface holds no literal key the derivation can see (#3222)',
     'm1-state-messages':
-      "no m1 key is painted by any file reachable from this surface, and the lane's painters (src/components/comments/OrphanReviewSection.tsx, src/components/ElementInteractivityStudio.tsx) are rendered from elsewhere. Holds the question: a review panel was meant to render OrphanReviewSection, or this registration is a fossil that should go",
+      "no m1 key is painted by any file reachable from this surface, and the lane's painters (src/components/comments/OrphanReviewSection.tsx, src/components/ElementInteractivityStudio.tsx) are rendered from elsewhere. The open question is #8486: a review panel was meant to render OrphanReviewSection, or this registration is a fossil that should go",
   },
   'app/practice': {
     'u1-duration-units':
@@ -496,7 +496,7 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
     'axs-planner-keyboard':
       'its keys are painted by src/components/tasks/TaskPlannerBoard.tsx and planner-keyboard.ts, which this surface renders',
     'foc-block-start':
-      'the lane is painted by src/components/focus/FocusLifecycle.tsx and app/focus/page.tsx, neither of which any planner component imports, so no focBlockStart key is painted here. Holds the question: a planner block start panel was meant to render the lifecycle copy, or the registration is a fossil',
+      'the lane is painted by src/components/focus/FocusLifecycle.tsx and app/focus/page.tsx, neither of which any planner component imports, so no focBlockStart key is painted here. The open question is #8486: a planner block start panel was meant to render the lifecycle copy, or the registration is a fossil',
   },
   'src/components/reading': {
     'l18-ocr-text-layer':
