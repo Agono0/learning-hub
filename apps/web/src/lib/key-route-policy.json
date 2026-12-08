@@ -3,12 +3,12 @@
   "counts": {
     "routes": 1098,
     "methods": 1750,
-    "refuse": 53,
+    "refuse": 54,
     "public": 2,
     "scopes": 343,
     "seat": 69,
-    "capability": 1266,
-    "unrecognised": 48
+    "capability": 1270,
+    "unrecognised": 43
   },
   "bounds": {
     "POST /api/ai/ask": {
@@ -1759,7 +1759,7 @@
       "POST": "capability:billing.manage"
     },
     "/api/billing/settings": {
-      "GET": "unrecognised",
+      "GET": "refuse",
       "POST": "capability:billing.manage"
     },
     "/api/billing/settlements": {
@@ -2255,7 +2255,7 @@
       "POST": "capability:courses.staff"
     },
     "/api/curriculum/banks/[id]": {
-      "GET": "unrecognised",
+      "GET": "capability:courses.staff",
       "POST": "capability:courses.staff"
     },
     "/api/curriculum/banks": {
@@ -2291,7 +2291,7 @@
     "/api/curriculum/course-lifecycle": {
       "GET": ["capability:content.read", "capability:courses.staff"],
       "POST": ["capability:content.read", "capability:courses.staff"],
-      "DELETE": "unrecognised"
+      "DELETE": "capability:courses.staff"
     },
     "/api/curriculum/courses/[id]/bank": {
       "GET": "capability:content.read",
@@ -2433,8 +2433,8 @@
       "POST": "capability:content.read"
     },
     "/api/curriculum/recertification": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "capability:courses.staff",
+      "POST": "capability:courses.staff"
     },
     "/api/curriculum/result": {
       "GET": "capability:content.read"

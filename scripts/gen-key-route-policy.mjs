@@ -736,7 +736,10 @@ function keyBoundReason(body, where = {}) {
 
 /** The policy string for one bound. */
 function verdictOf(bound) {
-  if (bound.kind !== 'capability') return `${bound.kind}:${bound.reason}`
+  // A bound with no reason of its own is the plain kind: `refuse` is what the table says when a body
+  // resolves an identity and nothing reads the key's scopes, and a helper that does that adds no
+  // reason a reader could check.
+  if (bound.kind !== 'capability') return bound.reason ? `${bound.kind}:${bound.reason}` : bound.kind
   return bound.capability ? `capability:${bound.capability}` : 'capability'
 }
 
@@ -754,7 +757,19 @@ function boundOf(body, name, helperBody, where = {}) {
     return checkVerdict(check, callArguments(body, name), { root: where.root, from, helperBody })
   }
   const inner = keyBoundReason(helperBody, { root: where.root, from: where.defineIn })
-  if (!inner) return null
+  if (!inner) {
+    // A helper that hands the capability to a door of its own: `staffActor` calls
+    // `courseActor(req, 'courses.staff')` and `ownBank` calls it too, so the capability is named one
+    // level below the wrapper the route calls. Reading only the wrapper's own body made those routes
+    // `unrecognised` while their handlers refused for want of that capability (#7044's sweep).
+    const named = capabilityNamedByCall(helperBody)
+    if (named) return { kind: 'capability', capability: named }
+    // A helper that resolves an identity and reads nothing else bounds the key no further than the
+    // same call written inline would, which is `refuse`. `workspaceOf` in the billing handler and
+    // `courseDeleteResponse` in the curriculum one are this shape.
+    if (IDENTITY_CALLS.some((call) => helperBody.includes(call))) return { kind: 'refuse', reason: null }
+    return null
+  }
   // A wrapper that reaches a capability check is a capability line. One that reaches a scope read or
   // a seat check keeps the wrapper's own name, because that is the call the route itself makes.
   return inner.kind === 'capability' ? inner : { kind: inner.kind, reason: name }
