@@ -355,3 +355,31 @@ test('--write leaves no recorded total behind, because the rows derive it', () =
   const after = run(root)
   assert.equal(after.code, 0, after.stdout)
 })
+
+test('an aggregate path that is not a map of numbers is refused, not read as zero', () => {
+  // A total this cannot read is not a total of nothing. The finding names the path rather than
+  // deriving zero from a shape the registry described wrongly.
+  const root = fixture(
+    {
+      'scripts/a-baseline.json': entry(2, '2026-01-01', {
+        shape: 'map',
+        path: 'routes',
+        aggregate: { path: 'routes', unit: 'bytes' },
+      }),
+    },
+    { 'scripts/a-baseline.json': { routes: 'not a map of rows', other: 1 } },
+  )
+  const { code, stdout } = run(root)
+  assert.equal(code, 1)
+  assert.match(stdout, /aggregate path "routes" is not a map of numbers/)
+})
+
+test('a source module called budget is domain code, not a record', () => {
+  // The widening is by name *and* by data extension: `allowlist`, `budget` and `ceiling` count when
+  // they are data files, so a source module named `budget.ts` is domain code and does not arrive in
+  // the registry as if it were a baseline.
+  const root = fixture({}, { 'packages/core/src/budget.ts': 'export const BUDGET = 1\n' })
+  const { code, stdout } = run(root)
+  assert.equal(code, 0, stdout)
+  assert.doesNotMatch(stdout, /budget\.ts/)
+})
