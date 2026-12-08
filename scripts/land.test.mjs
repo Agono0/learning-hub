@@ -6,7 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -24,6 +24,10 @@ import {
   regeneratedNote,
   staleBaseCollisions,
   stripCoAuthors,
+  generatedPathMatches,
+  verdictInputsFrom,
+  verdictReuseBlockers,
+  land,
 } from './land.mjs'
 
 test('a trailer line is removed, whatever its case or indentation', () => {
@@ -350,4 +354,179 @@ test('a file main moved is not a collision when the branch already carries main\
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+// A `land-ready` verdict is about one tree. These are the cases that decide whether it can be reused
+// when main moves: the answer is empty only when nothing main gained can change what the check says.
+
+const INPUTS = {
+  generatedPaths: ['apps/web/src/**/*-lanes.ts', 'apps/web/src/ui/lane-catalogs/subsets/', 'scripts/gate-map.json'],
+  generatorScripts: ['scripts/gen-surface-manifests.mjs'],
+  baselines: ['scripts/i18n-keys-baseline.json'],
+  gateSources: ['scripts/check-aria-labels.mjs', 'scripts/check-land-ready.mjs'],
+}
+
+test('a moved document is not a reason to re-gate', () => {
+  assert.deepEqual(
+    verdictReuseBlockers({ moved: ['docs/spec-inventory.md', 'AGENTS.md'], prFiles: ['apps/web/x.ts'], ...INPUTS }),
+    [],
+  )
+})
+
+test('a moved generated artefact is a reason, because the landing would carry the other copy', () => {
+  const blockers = verdictReuseBlockers({
+    moved: ['apps/web/src/ui/lane-catalogs/subsets/src-components--l2-pages-graph.ts'],
+    prFiles: [],
+    ...INPUTS,
+  })
+  assert.equal(blockers.length, 1)
+  assert.equal(blockers[0].reason, 'generated artefact')
+})
+
+test('a moved baseline, gate source or generator script is a reason each', () => {
+  const reasons = ['scripts/i18n-keys-baseline.json', 'scripts/check-aria-labels.mjs', 'scripts/gen-surface-manifests.mjs'].map(
+    (path) => verdictReuseBlockers({ moved: [path], prFiles: [], ...INPUTS })[0].reason,
+  )
+  assert.deepEqual(reasons, ['ratchet baseline', 'gate source', 'generator script'])
+})
+
+test('a moved file this pull request also edits is a reason, whatever it is', () => {
+  const blockers = verdictReuseBlockers({
+    moved: ['apps/web/src/server/handlers/exam-dates/_shared.ts'],
+    prFiles: ['apps/web/src/server/handlers/exam-dates/_shared.ts'],
+    ...INPUTS,
+  })
+  assert.deepEqual(blockers, [
+    { path: 'apps/web/src/server/handlers/exam-dates/_shared.ts', reason: 'this pull request touches it too' },
+  ])
+})
+
+test('the manifests and the build inputs are reasons, because a gate can read them', () => {
+  for (const path of ['package.json', 'pnpm-lock.yaml', 'tsconfig.json', '.github/workflows/ci.yml']) {
+    assert.equal(verdictReuseBlockers({ moved: [path], prFiles: [], ...INPUTS }).length, 1, path)
+  }
+})
+
+test('a listed path matches as a directory, a glob, or one file, and nothing else', () => {
+  assert.ok(generatedPathMatches('apps/web/src/ui/lane-catalogs/subsets/deep/file.ts', 'apps/web/src/ui/lane-catalogs/subsets/'))
+  assert.ok(generatedPathMatches('apps/web/src/a/b/c-lanes.ts', 'apps/web/src/**/*-lanes.ts'))
+  assert.ok(generatedPathMatches('scripts/gate-map.json', 'scripts/gate-map.json'))
+  assert.ok(!generatedPathMatches('scripts/gate-map.json.bak', 'scripts/gate-map.json'))
+  assert.ok(!generatedPathMatches('apps/web/src/a/b/c-lanes.ts.bak', 'apps/web/src/**/*-lanes.ts'))
+})
+
+test('a moved product source file is not a reason by itself - the branch decides', () => {
+  assert.deepEqual(
+    verdictReuseBlockers({ moved: ['apps/web/src/components/AppShell.tsx'], prFiles: ['apps/worker/x.ts'], ...INPUTS }),
+    [],
+  )
+})
+
+test('empty verdict inputs throw rather than making every verdict reusable', () => {
+  // The failure mode this guards: with no generated paths or no gate sources, verdictReuseBlockers
+  // finds nothing to block, so every verdict looks reusable and the door stops gating in silence.
+  assert.throws(
+    () =>
+      verdictInputsFrom({
+        generated: { files: [] },
+        quantities: { baselines: {} },
+        gateMap: { gateSources: [] },
+      }),
+    /verdict inputs came back empty/,
+  )
+  // One empty side is enough: a gate-source list with no generated paths would still license reuse.
+  assert.throws(
+    () =>
+      verdictInputsFrom({
+        generated: { files: [{ path: 'a/', generator: 'scripts/g.mjs' }] },
+        quantities: { baselines: {} },
+        gateMap: { gateSources: [] },
+      }),
+    /verdict inputs came back empty/,
+  )
+})
+
+test('the verdict inputs are read out of the three files, not written here', () => {
+  const inputs = verdictInputsFrom({
+    generated: { files: [{ path: 'a/', generator: 'scripts/g.mjs' }, { path: 'b.json' }] },
+    quantities: { baselines: { 'scripts/x-baseline.json': { measuredBy: 'scripts/check-x.mjs' } } },
+    gateMap: { gateSources: [{ path: 'scripts/check-y.mjs' }] },
+  })
+  assert.deepEqual(inputs.generatedPaths, ['a/', 'b.json'])
+  assert.deepEqual(inputs.generatorScripts, ['scripts/g.mjs'])
+  assert.deepEqual(inputs.baselines, ['scripts/x-baseline.json'])
+  assert.deepEqual(inputs.gateSources.sort(), ['scripts/check-x.mjs', 'scripts/check-y.mjs'])
+})
+
+test('the attempt that pushed is the one that landed, and the loop ends there', () => {
+  // The push site records its attempt and leaves the loop, so the post-loop "did not complete an
+  // attempt" guard cannot fire on a landing that already reached main (#86fbf595, where both halves
+  // went missing).
+  const src = readFileSync(new URL('./land.mjs', import.meta.url), 'utf8')
+  const push = src.indexOf('`${commit}:refs/heads/main`')
+  assert.ok(push > 0, 'the push site is where this test expects it')
+  const rest = src.slice(push)
+  const record = rest.indexOf('landedOnAttempt = attempt')
+  const leave = rest.indexOf('break')
+  const caught = rest.indexOf('} catch (err) {')
+  assert.ok(record > 0, 'the push site records the attempt that pushed')
+  assert.ok(record < caught, 'the record is inside the attempt, before its catch')
+  assert.ok(leave > 0 && leave < caught, 'the loop ends on the attempt that landed')
+  assert.match(src, /if \(!landedOnAttempt\) throw new Error\('landing did not complete an attempt'\)/)
+})
+
+test('a landing that reaches main returns success, and main carries the squash', async () => {
+  // The success path, driven end to end through the real git operations: a bare origin, a clone, a
+  // pull-request ref, and the push. The three things a test cannot run here are injected - the
+  // GitHub API, land-ready, and the generator pass - and everything else is the script's own code.
+  // Before this, nothing had ever driven the path that lands, which is how it reported failure after
+  // a successful push (#86fbf595).
+  const root = mkdtempSync(join(tmpdir(), 'land-e2e-'))
+  const origin = join(root, 'origin.git')
+  const work = join(root, 'work')
+  const git = (args, cwd) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
+  const identity = ['-c', `user.name=${OWNER_NAME}`, '-c', `user.email=${OWNER_EMAIL}`]
+
+  git(['init', '--bare', '-q', origin], root)
+  git(['init', '-q', '-b', 'main', work], root)
+  mkdirSync(join(work, 'scripts'), { recursive: true })
+  writeFileSync(join(work, 'scripts', 'land.mjs'), readFileSync(new URL('./land.mjs', import.meta.url)))
+  writeFileSync(join(work, 'README.md'), 'base\n')
+  git([...identity, 'add', '-A'], work)
+  git([...identity, 'commit', '-q', '-m', 'base'], work)
+  git(['remote', 'add', 'origin', origin], work)
+  git(['push', '-q', 'origin', 'main'], work)
+  git(['checkout', '-q', '-b', 'feat-x'], work)
+  writeFileSync(join(work, 'x.txt'), 'the change\n')
+  git([...identity, 'add', '-A'], work)
+  git([...identity, 'commit', '-q', '-m', 'feat(x): add x'], work)
+  git(['push', '-q', 'origin', 'feat-x:refs/pull/1/head'], work)
+  git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main'], work)
+  const headSha = git(['rev-parse', 'feat-x'], work)
+
+  const api = async (token, path, opts = {}) => {
+    if (path.includes('/commits?per_page=100')) {
+      return [{ sha: headSha, parents: [], commit: { message: 'feat(x): add x\n' } }]
+    }
+    if (opts.method === 'POST' || opts.method === 'PATCH') return {}
+    return { number: 1, title: 'feat(x): add x', draft: false, state: 'open', head: { sha: headSha } }
+  }
+
+  const result = await land({
+    number: 1,
+    token: 'test',
+    repo: work,
+    remote: 'origin',
+    api,
+    gate: () => {},
+    regenerate: ({ tree }) => ({ tree }),
+    log: (line) => process.stderr.write(`[land] ${line}\n`),
+  })
+
+  assert.equal(result.closed, true)
+  assert.match(result.title, /feat\(x\): add x \(1\)/)
+  // And the push really happened: origin/main is the squashed commit, not the base.
+  git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main'], work)
+  assert.equal(git(['rev-parse', 'refs/remotes/origin/main'], work), result.commit)
+  assert.equal(git(['log', '-1', '--format=%s', 'refs/remotes/origin/main'], work), 'feat(x): add x (1)')
 })

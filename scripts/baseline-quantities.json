@@ -218,7 +218,7 @@
       "count": 185,
       "measuredBy": "scripts/check-plural-forms.mjs",
       "command": "npx tsx scripts/check-plural-forms.mjs",
-      "measured": "2026-12-07",
+      "measured": "2026-12-08",
       "compared": "per-entry"
     },
     "scripts/route-bytes-baseline.json": {
@@ -581,7 +581,7 @@
       "count": 1326,
       "measuredBy": "scripts/check-plural-forms.mjs",
       "command": "node scripts/check-plural-forms.mjs",
-      "measured": "2026-12-07",
+      "measured": "2026-12-08",
       "compared": "aggregate",
       "note": "May only shrink, and only by classifying a value: the gate fails if the count rises, and the chain lowers it one tranche per landing. Never regenerate it with --update to make a run green."
     }

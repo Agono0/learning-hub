@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-import { checkTree } from './check-access-declarations.mjs'
+import { checkCoverage, checkFile, checkTree, EXEMPT_REASONS } from './check-access-declarations.mjs'
 
 const handler = (access, body = 'export const GET = withRoute(async () => Response.json({}))') =>
   `${body}\n\nexport const access = ${access}\n`
@@ -58,4 +58,63 @@ test('a shim is judged by the handler it re-exports, so a correct target is not 
   )
 
   assert.deepEqual(checkTree(root), [])
+})
+
+test('coverage names a handler with no declaration and no gate it knows', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-cov-'))
+  mkdirSync(join(root, 'open'), { recursive: true })
+  writeFileSync(join(root, 'open', 'route.ts'), 'export const GET = withRoute(async () => Response.json({}))\n')
+  const { problems, exempted } = checkCoverage(root, [])
+  assert.equal(exempted, 0)
+  assert.equal(problems.length, 1, problems.join('\n'))
+  assert.match(problems[0], /open\/route\.ts declares no access and calls no gate/)
+})
+
+test('coverage accepts a handler gated through a wrapper the list carries', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-wrap-'))
+  mkdirSync(join(root, 'exam'), { recursive: true })
+  writeFileSync(
+    join(root, 'exam', 'route.ts'),
+    'export const GET = withRoute(async (req) => { await examRequest(req); return Response.json({}) })\n',
+  )
+  const { problems, exempted } = checkCoverage(root, [])
+  assert.deepEqual(problems, [])
+  assert.equal(exempted, 0)
+})
+
+test('coverage accepts an exemption with a reason, and refuses one that is no longer true', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-exempt-'))
+  mkdirSync(join(root, 'share'), { recursive: true })
+  writeFileSync(join(root, 'share', 'route.ts'), 'export const GET = withRoute(async () => Response.json({}))\n')
+  const ok = checkCoverage(root, [{ route: 'share', reason: 'possession-credential' }])
+  assert.deepEqual(ok.problems, [])
+  assert.equal(ok.exempted, 1)
+  // The same exemption on a handler that now gates is a leftover, not a fact: it would be believed.
+  writeFileSync(
+    join(root, 'share', 'route.ts'),
+    'export const GET = withRoute(async (req) => { await requirePrincipal(req); return Response.json({}) })\n',
+  )
+  const stale = checkCoverage(root, [{ route: 'share', reason: 'possession-credential' }])
+  assert.equal(stale.problems.length, 1, stale.problems.join('\n'))
+  assert.match(stale.problems[0], /exempts "share", which is not a handler without a gate/)
+})
+
+test('coverage refuses a reason outside the closed set', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-reason-'))
+  mkdirSync(join(root, 'open'), { recursive: true })
+  writeFileSync(join(root, 'open', 'route.ts'), 'export const GET = withRoute(async () => Response.json({}))\n')
+  const { problems } = checkCoverage(root, [{ route: 'open', reason: 'because' }])
+  assert.equal(problems.length, 1, problems.join('\n'))
+  assert.match(problems[0], new RegExp(`not one of ${[...EXEMPT_REASONS].join(', ')}`))
+})
+
+test('a content.read declaration is satisfied by classroomCaller, which hands it to courseActor', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-caller-'))
+  mkdirSync(join(root, 'ext'), { recursive: true })
+  const file = join(root, 'ext', 'route.ts')
+  writeFileSync(
+    file,
+    `${handler("{ visibility: 'workspace', capability: 'content.read' }", 'export const GET = withRoute(async (req) => { await classroomCaller(req); return Response.json({}) })')}`,
+  )
+  assert.equal(checkFile(file), null)
 })

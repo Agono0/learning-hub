@@ -128,10 +128,10 @@ import { isPrivateRoute } from '../src/nav/history'
 
 describe('private routes', () => {
   it('matches the vault screens and their children only', () => {
-    expect(isPrivateRoute('/private-vault')).toBe(true)
-    expect(isPrivateRoute('/private-vault/item?id=2')).toBe(true)
+    expect(isPrivateRoute('/secrets')).toBe(true)
+    expect(isPrivateRoute('/secrets/item?id=2')).toBe(true)
     expect(isPrivateRoute('/settings/vault-metadata?x=1')).toBe(true)
-    expect(isPrivateRoute('/private-vaults-are-nice')).toBe(false)
+    expect(isPrivateRoute('/secrets-are-nice')).toBe(false)
     expect(isPrivateRoute('/review')).toBe(false)
   })
 })
