@@ -33,6 +33,9 @@ import {
   type ExportScheduleRunRow,
 } from '../schema'
 import { exportAuditLog, exportRoster } from './admin-export'
+import { resolveWorkspaceEntitlements } from './plans-usage'
+import { workspaceStorageBytes } from './storage-usage'
+import { checkHostedWrite } from '@learning-hub/core/plans'
 
 /** Days of audit log a bundle covers when no range is given, ending today. */
 const DEFAULT_AUDIT_DAYS = 30
@@ -79,6 +82,25 @@ export function expireBundles(
     }
   }
   return n
+}
+
+/**
+ * The hosted-storage cap for an export, at the point both export paths pass (#2889 item 4).
+ *
+ * The manual route passes its own `beforeWrite`, so a refusal there is the API's limit body and the page
+ * renders it. A scheduled run has no request to refuse: it gets this, the same check against the same
+ * limit table, and a typed refusal the run row records - so a scheduled export over the cap refuses,
+ * says so, and is not retried against a cap that will not move on its own.
+ */
+function refuseOverStorageCap(workspaceId: string, pending: number, now: number): void {
+  const resolved = resolveWorkspaceEntitlements(new Date(now).toISOString(), { workspaceId })
+  const check = checkHostedWrite({
+    limitKey: 'hosted_storage_bytes',
+    entitlements: resolved.set,
+    usage: workspaceStorageBytes(workspaceId),
+    pending,
+  })
+  if (!check.ok) throw new AdminExportError('over_storage_cap', check.refusal.message)
 }
 
 /** Build and store one bundle. The one code path for manual and scheduled runs. */
@@ -131,7 +153,9 @@ export function createBundle(
     manifest: manifest as unknown as Record<string, unknown>,
     bytesB64: Buffer.from(bytes).toString('base64'),
   }
-  opts.beforeWrite?.(row.sizeBytes)
+  const beforeWrite =
+    opts.beforeWrite ?? ((sizeBytes: number) => refuseOverStorageCap(workspaceId, sizeBytes, now))
+  beforeWrite(row.sizeBytes)
   db.insert(exportBundles).values(row).run()
   rotate(workspaceId, db)
   return view(row)
@@ -346,6 +370,9 @@ export function tickExportSchedules(
         break
       } catch (e) {
         reason = reasonClass(e)
+        // A cap refusal is a decision, not a fault: retrying inside the same tick asks the same question
+        // again and gets the same answer. The run is recorded as refused and the schedule keeps its slot.
+        if (reason === 'over_storage_cap') break
         if (
           afterFailedAttempt({ attempt: attempts, priorFailedRuns: s.consecutiveFailedRuns }) !==
           'retry'
