@@ -179,7 +179,6 @@ export const INLINE_COPY_SOURCES: readonly InlineCopySource[] = [
   { path: 'src/components/RemoteLeaguesPanel.tsx', count: 18 },
   { path: 'src/components/retention-planner/AssumptionsBlock.tsx', count: 3 },
   { path: 'src/components/retention-planner/RetentionCurve.tsx', count: 1 },
-  { path: 'src/components/retention-planner/RetentionPlannerStudio.tsx', count: 13 },
   { path: 'src/components/schedule/NextSessionCard.tsx', count: 3 },
   { path: 'src/components/share/AdvancedPanel.tsx', count: 10 },
   { path: 'src/components/share/CollectionsPanel.tsx', count: 6 },

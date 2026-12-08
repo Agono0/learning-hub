@@ -1350,7 +1350,7 @@ registerLaneCatalogs({
     "s4m.readiness.gains.note": "An estimate, not a promise. It assumes each card is reviewed once today and answered correctly.",
     "s4m.readiness.gains.open": "Open the review queue",
     "s4m.readiness.gains.panel": "Where a review helps most",
-    "s4m.readiness.gains.summary": "The model estimates that if you reviewed the best {budget} cards today and remembered each one, average recall on {date} would move from {before} to {after}.",
+    "s4m.readiness.gains.summary": "The model estimates that if you reviewed the best {budget, plural, one {# card} other {# cards}} today and remembered each one, average recall on {date} would move from {before} to {after}.",
     "s4m.readiness.gains.unreachable": "Under the same assumption, {target} on {date} is not reachable with one review per card today.",
     "s4m.readiness.loading": "Working it out…",
     "s4m.readiness.noCards": "You have not studied any of these cards yet, so there is nothing to forecast.",
