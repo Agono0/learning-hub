@@ -35,6 +35,11 @@
       "issue": 2359,
       "commit": "c1cf6aa9f2ad4686949b64ad8a092524b9278e21",
       "reason": "fixed by this commit, which took the static import of the migration set out of packages/db/src/client.ts and made it a registry the migrations module installs, so the web server's db closures no longer carry 462 migration modules; its message names #6635 instead"
+    },
+    {
+      "issue": 6613,
+      "commit": "bac3d6466016adbdf8d7f72ee02410bd0ab94848",
+      "reason": "resolved by this commit, which deleted packages/core/src/focus/breaks/nudge.ts on purpose and recorded why in docs/wiring-backlog-focus.md:47 - the app auto-starts the break and never nudges, and the module's chime forms contradict the three-sounds rule in packages/core/src/focus/app-sounds.ts:5 - and whose message names neither the issue nor the module"
     }
   ]
 }
