@@ -12,7 +12,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourceFor } from '../../../guard'
 
-const access = { public: false, scope: 'actor' } as const
+const access = { public: false, scope: 'actor', capability: 'reading.write' } as const
 
 const bodySchema = z.object({
   highlightIds: z.array(z.number().int().positive()).max(500).optional(),
@@ -27,7 +27,7 @@ function parseId(raw: string): number {
 
 export const POST = withRoute(
   async (req: Request, ctx: { params: Promise<{ noteId: string }> }) => {
-    const principal = requirePrincipal(req, { allowMember: true })
+    const principal = requirePrincipal(req, { allowMember: true, capability: 'reading.write' })
     const { noteId } = await ctx.params
     const id = parseId(noteId)
     const sourceId = literatureNoteRepo.literatureNoteSourceId(id)

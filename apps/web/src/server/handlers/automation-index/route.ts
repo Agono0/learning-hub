@@ -6,7 +6,8 @@
  */
 import { z } from 'zod'
 import * as automationHealthRepo from '@learning-hub/db/repos/automation-health'
-import { readQuery, withRoute } from '@/lib/api'
+import { ApiError, readQuery, withRoute } from '@/lib/api'
+import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 const access = { public: false, scope: 'workspace-member' } as const
@@ -20,6 +21,14 @@ export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const { workspaceId, viewerId } = readQuery(req, querySchema)
   requireSeat(principal, workspaceId)
-  const rows = automationHealthRepo.listIndex(workspaceId, viewerId ? { viewerId } : {})
+  // `viewerId` narrows the list to one person's rules, so it is a claim like any other: it is
+  // resolved to the caller's own member row and refused when it names anyone else. With no
+  // `viewerId` the caller reads the workspace index, which the seat they just proved entitles them
+  // to. No capability is asked: the narrowed view is the caller's own rows (AIX-001).
+  const viewer = viewerId ? memberIdForActor(workspaceId, principal.actorId) : null
+  if (viewerId && viewerId !== viewer) {
+    throw new ApiError(403, 'Not your rules', undefined, 'viewer_mismatch')
+  }
+  const rows = automationHealthRepo.listIndex(workspaceId, viewer ? { viewerId: viewer } : {})
   return Response.json({ rules: rows })
 })
