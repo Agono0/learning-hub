@@ -1235,6 +1235,7 @@ export const en: Record<string, string> = {
   's4m.difficultyaudit.difficultyDividend': 'Difficulty Dividend',
   's4m.dualcodingcanvas.36': 'The card was saved, but the drawing could not be stored.',
   's4m.dualcodingcanvas.37': 'Could not save the flashcard. Check the deck and try again.',
+  's4m.dualcodingcanvas.deck': 'Deck:',
   's4m.dualprocess.01': 'Dual-Process & Forcing Studio',
   's4m.dualprocess.02': 'Cognitive Forcing & Diagnostic Calibration',
   's4m.dualprocess.03': 'Stage 1: System 1',

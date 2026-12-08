@@ -1238,6 +1238,7 @@ export const ar: Record<string, string> = {
   's4m.difficultyaudit.difficultyDividend': 'عائد الصعوبة',
   's4m.dualcodingcanvas.36': 'حُفظت البطاقة، لكن تعذّر تخزين الرسم.',
   's4m.dualcodingcanvas.37': 'تعذّر حفظ البطاقة. تحقّق من المجموعة وحاول مجددًا.',
+  's4m.dualcodingcanvas.deck': 'الحزمة:',
   's4m.dualprocess.01': 'استوديو العمليتين المعرفيتين وقوى الإجبار',
   's4m.dualprocess.02': 'الإجبار المعرفي ومعايرة التشخيص',
   's4m.dualprocess.03': 'المرحلة الأولى: النظام الأول',
