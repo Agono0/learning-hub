@@ -44,6 +44,7 @@ they go stale.
 | [guards-not-in-the-merge-path.md](guards-not-in-the-merge-path.md) | The night a feature shipped past every guard, and the rule that follows                                             |
 | [generated-artefacts.md](generated-artefacts.md)                   | The committed files a script owns, and which gate catches each one going stale                                      |
 | [landing-audit-method.md](landing-audit-method.md)                 | Did the landing land: the ancestry check, and the shapes that look wrong and are not                                |
+| [INVISIBLE-BRANCHES.md](INVISIBLE-BRANCHES.md)                 | Pull requests the owner cannot see: which of their branches carry work main does not have, and how the count narrowed from 275 to 90 |
 | [known-red-baseline.md](known-red-baseline.md)                     | The failures one full run recorded, so a new one can be told apart                                                  |
 | [CORE-MODULES-WITH-NO-READER.md](CORE-MODULES-WITH-NO-READER.md)   | Every `packages/core/src` module with tests and no reader, sorted by what wiring it would take (companion to #8000) |
 
