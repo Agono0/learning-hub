@@ -319,6 +319,7 @@ export function getDeckSummaries(options: StatsQueryOptions = {}): DeckSummary[]
     })
     .from(decks)
     .leftJoin(cards, eq(cards.deckId, decks.id))
+    .where(options.scope ? sameWorkspace(decks.workspaceId, options.scope.workspaceId) : undefined)
     .groupBy(decks.id)
     .orderBy(asc(decks.name))
     .all()
