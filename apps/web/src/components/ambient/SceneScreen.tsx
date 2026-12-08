@@ -154,6 +154,7 @@ export function SceneScreen({
   const locale = useStoredSetting<string>('language.locale')
   // The clock format is the Focus Time page's setting, read here so both screens agree.
   const clockChoice = useStoredSetting<string>('focus.scene.clock') as ClockFormat
+  const numerals = useStoredSetting<string>('language.numerals')
   // The scene document carries the English name; the reviewed Arabic name and
   // the English fallback come from the content-name table (AMB-956).
   const sceneLabel = contentName(scene.id, locale).name || scene.name
@@ -190,7 +191,7 @@ export function SceneScreen({
     const id = setInterval(() => setClockNow(new Date()), 60_000)
     return () => clearInterval(id)
   }, [clockChoice])
-  const clock = clockText(clockNow, clockChoice)
+  const clock = clockText(clockNow, clockChoice, locale, numerals)
 
   // One translator per locale; the callbacks below list it, so it must be stable.
   const { t } = useAppTranslator(locale)

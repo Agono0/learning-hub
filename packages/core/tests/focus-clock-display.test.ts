@@ -37,15 +37,21 @@ describe('reading the device', () => {
   })
 
   it('shows 24 hour and 12 hour text', () => {
-    expect(clockText(at(9, 5), 'digital-24')).toBe('09:05')
-    expect(clockText(at(21, 30), 'digital-24')).toBe('21:30')
-    expect(clockText(at(21, 30), 'digital-12')).toBe('9:30')
-    expect(clockText(at(0, 30), 'digital-12')).toBe('12:30')
+    expect(clockText(at(9, 5), 'digital-24', 'en', 'latin')).toBe('09:05')
+    expect(clockText(at(21, 30), 'digital-24', 'en', 'latin')).toBe('21:30')
+    expect(clockText(at(21, 30), 'digital-12', 'en', 'latin')).toBe('9:30')
+    expect(clockText(at(0, 30), 'digital-12', 'en', 'latin')).toBe('12:30')
+  })
+
+  it('writes the reader digits, and keeps the 12 hour hour unpadded', () => {
+    expect(clockText(at(9, 5), 'digital-24', 'ar', 'arabic')).toBe('\u0660\u0669:\u0660\u0665')
+    expect(clockText(at(21, 30), 'digital-12', 'ar', 'arabic')).toBe('\u0669:\u0663\u0660')
+    expect(clockText(at(21, 30), 'digital-12', 'ar', 'latin')).toBe('9:30')
   })
 
   it('shows nothing when the device time is unavailable or the clock is off', () => {
-    expect(clockText(null, 'digital-24')).toBeNull()
-    expect(clockText(at(9, 5), 'off')).toBeNull()
+    expect(clockText(null, 'digital-24', 'en', 'latin')).toBeNull()
+    expect(clockText(at(9, 5), 'off', 'en', 'latin')).toBeNull()
   })
 })
 
