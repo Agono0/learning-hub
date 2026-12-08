@@ -16,6 +16,7 @@ import { lintCard, type LintResult } from '@learning-hub/core/linter'
 import { syncBulletCard, validateCardContent } from '@learning-hub/core/cards'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { inCallerWorkspace, requireDeckInWorkspace } from '@/server/deck-scope'
 
 const access = { public: false, scope: 'actor', capability: 'content.create' } as const
 
@@ -28,13 +29,22 @@ const bulletCardSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.create' })
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, bulletCardSchema)
 
+  // Both ids come from the body (#2421): the deck the card is written into, and the bullet whose
+  // text becomes the card. A bullet in another workspace would be read and its card rewritten, so
+  // the lookup carries the caller's workspace rather than trusting the id.
+  requireDeckInWorkspace(body.deckId, principal.workspaceId)
   const [bullet] = await db
     .select()
     .from(noteBullets)
-    .where(eq(noteBullets.id, body.bulletId))
+    .where(
+      and(
+        eq(noteBullets.id, body.bulletId),
+        inCallerWorkspace(noteBullets.workspaceId, principal.workspaceId),
+      ),
+    )
     .limit(1)
   if (!bullet) return Response.json({ error: 'bullet not found' }, { status: 404 })
 
@@ -82,7 +92,7 @@ export const POST = withRoute(async (req: Request) => {
       .returning()
   }
 
-  linkNoteBulletCard(body.bulletId, card!.id)
+  linkNoteBulletCard(body.bulletId, card!.id, { scope: { workspaceId: principal.workspaceId } })
 
   const siblings = await db
     .select()

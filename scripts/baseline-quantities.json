@@ -719,7 +719,7 @@
       "unit": "entries",
       "shape": "entries",
       "path": "unscoped",
-      "count": 19,
+      "count": 17,
       "measuredBy": "scripts/check-body-row-scope.mjs",
       "command": "node scripts/check-body-row-scope.mjs",
       "measured": "2026-12-08",

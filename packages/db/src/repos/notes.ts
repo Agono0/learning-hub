@@ -475,18 +475,34 @@ export function deleteNoteInScope(
 
 /**
  * Associate a note bullet with an auto-generated flashcard.
+ *
+ * `scope` narrows the update to the caller's own workspace (#2421): the bullet id comes from a
+ * request body, and a bullet in another workspace would otherwise have its card pointer rewritten
+ * by whoever named the id. It is optional because the legacy `apps/server` route calls this without
+ * a session scope; the web handler always passes one, and a missing scope is a gap the body-id
+ * ratchet reports rather than something this function can invent.
  */
 export function linkNoteBulletCard(
   bulletId: number,
   cardId: number,
-  opts: { db?: LearningHubDB; nowIso?: string } = {},
+  opts: { db?: LearningHubDB; nowIso?: string; scope?: NoteScope } = {},
 ): boolean {
   const db = opts.db ?? getDb()
   const now = opts.nowIso ?? new Date().toISOString()
+  const workspaceId = opts.scope?.workspaceId
   const res = db
     .update(noteBullets)
     .set({ cardId, updatedAt: now })
-    .where(eq(noteBullets.id, bulletId))
+    .where(
+      opts.scope === undefined
+        ? eq(noteBullets.id, bulletId)
+        : and(
+            eq(noteBullets.id, bulletId),
+            workspaceId === null || workspaceId === undefined
+              ? isNull(noteBullets.workspaceId)
+              : eq(noteBullets.workspaceId, workspaceId),
+          ),
+    )
     .run()
   return res.changes > 0
 }
