@@ -276,6 +276,12 @@ export const MEMBERS = [
   // plural argument - so both belong here rather than in the stated-exception list.
   'check:plural-calls',
   'check:plural-calls:test',
+  // The instrument for #2566/#3284: how many keys take a count and never select on it, in both
+  // locales, and whether every exemption in plural-allowlist.json still describes its string. It
+  // runs --strict here, so an exemption the gate no longer reports fails a build instead of sitting
+  // in the file looking live. The 18 that were already dead are gone.
+  'check:plural-coverage',
+  'check:plural-coverage:test',
   'check:hooks',
   'check:hooks:test',
   'check:route-handlers',
