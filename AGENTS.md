@@ -267,6 +267,16 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     is wrong:** a rebuild that relies on cascade behaviour to clean up rows does nothing with the pragma
     off, so such a step must not declare `foreignKeysOff` and has to clean up explicitly.
 
+29. **A baseline may shrink at land time, never grow.** `scripts/lib/regenerate-generated.mjs` regenerates
+    the class A artefacts before a landing commits, and a baseline is not an artefact. An artefact is a
+    function of the tree, so rewriting it loses nothing. A baseline is a record of accepted debt, so
+    rewriting it at land time erases a decision nobody made and calls it maintenance: the route baseline
+    would have been rewritten with 1029 undeclared routes that way, and the landing would have reported
+    it as upkeep (#8438). Shrinking is progress and the generator's own `--check` proves it; growth
+    refuses the landing with the field, the counts and the entries that would be added, and leaves the
+    decision to whoever reads it. **A baseline added to `scripts/generated-paths.json` must be registered
+    in `BASELINES` in that module**, or the pass will treat it as an artefact and rewrite it.
+
 ### A grep hit is a mention, not a fact
 
 **Open the file and find the line that acts.** A string appearing where the answer was is not the

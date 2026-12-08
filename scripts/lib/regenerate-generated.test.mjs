@@ -352,3 +352,68 @@ test("a generator that reads another generator's output is regenerated again, no
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('a baseline that would grow refuses the landing, and one that shrinks does not', () => {
+  const jsonGen = [
+    "import { readFileSync, writeFileSync } from 'node:fs'",
+    "const rows = readFileSync('input.txt', 'utf8').split('\\n').filter(Boolean)",
+    "const out = JSON.stringify({ undeclared: rows }, null, 2) + '\\n'",
+    'const mode = process.argv[2]',
+    "const current = (() => { try { return readFileSync('out.txt', 'utf8') } catch { return null } })()",
+    'if (mode === "--check") {',
+    '  if (current !== out) { console.error("out.txt is stale"); process.exit(1) }',
+    '  process.exit(0)',
+    '}',
+    "writeFileSync('out.txt', out)",
+  ].join('\n')
+  const baseline = [{ path: 'out.txt', lists: ['undeclared'], what: 'accepted debt' }]
+
+  // Growth: the branch adds a route the baseline does not record, and the generator would record it.
+  const grew = repo({ generator: jsonGen })
+  try {
+    writeFileSync(join(grew.dir, 'input.txt'), 'a\n')
+    writeFileSync(join(grew.dir, 'out.txt'), JSON.stringify({ undeclared: ['a'] }, null, 2) + '\n')
+    const mainSha = grew.commit('base')
+    writeFileSync(join(grew.dir, 'input.txt'), 'a\nb\n')
+    const headSha = grew.commit('branch adds a route')
+    const tree = grew.git('rev-parse', `${headSha}^{tree}`)
+    assert.throws(
+      () =>
+        regenerateGeneratedFiles({
+          repo: grew.dir,
+          tree,
+          mainSha,
+          headSha,
+          generators: GEN,
+          baselines: baseline,
+        }),
+      /would grow a baseline.*out\.txt undeclared: 1 to 2, would add "b"/,
+    )
+  } finally {
+    rmSync(grew.dir, { recursive: true, force: true })
+  }
+
+  // Shrink: main's baseline records more than the tree implies, which is progress and is allowed.
+  const shrank = repo({ generator: jsonGen })
+  try {
+    writeFileSync(join(shrank.dir, 'input.txt'), 'a\n')
+    writeFileSync(
+      join(shrank.dir, 'out.txt'),
+      JSON.stringify({ undeclared: ['a', 'b'] }, null, 2) + '\n',
+    )
+    const base = shrank.commit('base with a stale baseline')
+    const tree = shrank.git('rev-parse', `${base}^{tree}`)
+    const out = regenerateGeneratedFiles({
+      repo: shrank.dir,
+      tree,
+      mainSha: base,
+      headSha: base,
+      generators: GEN,
+      baselines: baseline,
+      log: () => {},
+    })
+    assert.equal(out.regenerated[0].file, 'out.txt')
+  } finally {
+    rmSync(shrank.dir, { recursive: true, force: true })
+  }
+})
