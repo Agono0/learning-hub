@@ -305,6 +305,7 @@ import { en as en_s6j_product_areas } from './s6j-product-areas'
 import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
 import { en as en_s6m_inbox } from './s6m-inbox'
 import { en as en_share_recipient_pages_S52 } from './share-recipient-pages-S52'
+import { en as en_skill_graph } from './skill-graph'
 import { en as en_sync_queue } from './sync-queue'
 import { en as en_t1_schedule_sitting } from './t1-schedule-sitting'
 import { en as en_t1_study_sync } from './t1-study-sync'
@@ -626,6 +627,7 @@ import { ar as ar_s6j_product_areas } from './s6j-product-areas.ar'
 import { ar as ar_s6l_billing_snapshot } from './s6l-billing-snapshot.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
 import { ar as ar_share_recipient_pages_S52 } from './share-recipient-pages-S52.ar'
+import { ar as ar_skill_graph } from './skill-graph.ar'
 import { ar as ar_sync_queue } from './sync-queue.ar'
 import { ar as ar_t1_schedule_sitting } from './t1-schedule-sitting.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
@@ -961,6 +963,7 @@ export const LANE_FILES: Record<
     en: en_share_recipient_pages_S52,
     ar: ar_share_recipient_pages_S52,
   },
+  'skill-graph': { en: en_skill_graph, ar: ar_skill_graph },
   'sync-queue': { en: en_sync_queue, ar: ar_sync_queue },
   't1-schedule-sitting': { en: en_t1_schedule_sitting, ar: ar_t1_schedule_sitting },
   't1-study-sync': { en: en_t1_study_sync, ar: ar_t1_study_sync },
