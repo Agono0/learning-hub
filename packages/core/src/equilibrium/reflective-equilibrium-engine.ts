@@ -1,5 +1,3 @@
-import { z } from 'zod'
-
 /**
  * @file packages/core/src/equilibrium/reflective-equilibrium-engine.ts
  * @description Reflective Equilibrium & Epistemic Calibration Engine.
@@ -71,13 +69,144 @@ export interface DissonantTriad {
   }[]
 }
 
-export const calibratedProbabilityPredictionSchema = z.object({
-  propositionId: z.string(),
-  propositionText: z.string(),
-  subjectiveConfidence: z.number().min(0.5).max(1),
-  actualOutcome: z.boolean(),
-  domainContext: z.string(),
-})
+/** One validation problem: the field, and what is wrong with it. */
+export interface EquilibriumIssue {
+  path: readonly PropertyKey[]
+  message: string
+}
+
+export type EquilibriumParseResult<T> =
+  | { success: true; data: T }
+  | { success: false; error: { issues: EquilibriumIssue[] } }
+
+/**
+ * What every caller used on the schemas this replaced: `parse` returns the value
+ * or throws, `safeParse` returns the issues. A zod schema satisfies this shape
+ * structurally, so a caller can hold either.
+ */
+export interface EquilibriumValidator<T> {
+  parse(raw: unknown): T
+  safeParse(raw: unknown): EquilibriumParseResult<T>
+}
+
+function schemaOf<T>(
+  validate: (raw: unknown) => EquilibriumParseResult<T>,
+): EquilibriumValidator<T> {
+  return {
+    parse(raw: unknown): T {
+      const result = validate(raw)
+      if (result.success) return result.data
+      const detail = result.error.issues
+        .map((issue) => `${issue.path.map(String).join('.') || '(root)'}: ${issue.message}`)
+        .join('; ')
+      throw new Error(detail)
+    },
+    safeParse(raw: unknown): EquilibriumParseResult<T> {
+      return validate(raw)
+    },
+  }
+}
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+/** Any string, empty included: these fields are free text the learner supplies. */
+function text(value: unknown, path: readonly PropertyKey[], issues: EquilibriumIssue[]): string {
+  if (typeof value !== 'string') {
+    issues.push({ path, message: 'Expected a string' })
+    return ''
+  }
+  return value
+}
+
+/** A subjective confidence from 0.5 to 1, both included. NaN is refused. */
+function confidence(
+  value: unknown,
+  path: readonly PropertyKey[],
+  issues: EquilibriumIssue[],
+): number {
+  if (typeof value !== 'number' || Number.isNaN(value)) {
+    issues.push({ path, message: 'Expected a number' })
+    return 0
+  }
+  if (value < 0.5 || value > 1) {
+    issues.push({ path, message: 'Expected a number from 0.5 to 1' })
+    return 0
+  }
+  return value
+}
+
+/**
+ * A strict object: a key the schema does not know is refused at the object's own
+ * path, after every field it does know has been checked.
+ */
+function refuseUnknownKeys(
+  raw: Record<string, unknown>,
+  known: readonly string[],
+  path: readonly PropertyKey[],
+  issues: EquilibriumIssue[],
+): void {
+  for (const key of Object.keys(raw)) {
+    if (!known.includes(key)) issues.push({ path, message: `Unrecognized key: "${key}"` })
+  }
+}
+
+const PREDICTION_KEYS = [
+  'propositionId',
+  'propositionText',
+  'subjectiveConfidence',
+  'actualOutcome',
+  'domainContext',
+] as const
+
+const TRIAD_STRATEGIES: readonly TriadResolutionStrategy[] = [
+  'revise_principle',
+  'override_judgment',
+  'reformulate_theory',
+]
+
+const SESSION_STATE_KEYS = ['suiteId', 'resolvedTriadStrategies', 'recordedPredictions'] as const
+
+/** One prediction, checked field by field; a bad field is reported and no value returned. */
+function predictionAt(
+  raw: unknown,
+  path: readonly PropertyKey[],
+): { issues: EquilibriumIssue[]; prediction?: CalibratedProbabilityPrediction } {
+  if (!isPlainObject(raw)) return { issues: [{ path, message: 'Expected an object' }] }
+  const issues: EquilibriumIssue[] = []
+  const propositionId = text(raw.propositionId, [...path, 'propositionId'], issues)
+  const propositionText = text(raw.propositionText, [...path, 'propositionText'], issues)
+  const subjectiveConfidence = confidence(
+    raw.subjectiveConfidence,
+    [...path, 'subjectiveConfidence'],
+    issues,
+  )
+  if (typeof raw.actualOutcome !== 'boolean') {
+    issues.push({ path: [...path, 'actualOutcome'], message: 'Expected a boolean' })
+  }
+  const domainContext = text(raw.domainContext, [...path, 'domainContext'], issues)
+  if (issues.length > 0) return { issues }
+  return {
+    issues,
+    prediction: {
+      propositionId,
+      propositionText,
+      subjectiveConfidence,
+      actualOutcome: raw.actualOutcome as boolean,
+      domainContext,
+    },
+  }
+}
+
+export const calibratedProbabilityPredictionSchema: EquilibriumValidator<CalibratedProbabilityPrediction> =
+  schemaOf((raw) => {
+    const checked = predictionAt(raw, [])
+    if (checked.issues.length > 0 || !checked.prediction) {
+      return { success: false, error: { issues: checked.issues } }
+    }
+    return { success: true, data: checked.prediction }
+  })
 
 export interface CalibratedProbabilityPrediction {
   readonly propositionId: string
@@ -114,16 +243,53 @@ export interface ReflectiveEquilibriumSuite {
   readonly predictionBank: readonly CalibratedProbabilityPrediction[]
 }
 
-export const equilibriumSessionStateSchema = z
-  .object({
-    suiteId: z.string(),
-    resolvedTriadStrategies: z.record(
-      z.string(),
-      z.enum(['revise_principle', 'override_judgment', 'reformulate_theory']),
-    ),
-    recordedPredictions: z.array(calibratedProbabilityPredictionSchema).default([]),
-  })
-  .strict()
+/**
+ * A strict session state: the suite, the strategy chosen for each resolved
+ * triad, and the predictions recorded so far, which fill empty when absent.
+ */
+function validateSessionState(raw: unknown): EquilibriumParseResult<EquilibriumSessionState> {
+  if (!isPlainObject(raw)) {
+    return { success: false, error: { issues: [{ path: [], message: 'Expected an object' }] } }
+  }
+  const issues: EquilibriumIssue[] = []
+  const suiteId = text(raw.suiteId, ['suiteId'], issues)
+  const resolvedTriadStrategies: Record<string, TriadResolutionStrategy> = {}
+  if (!isPlainObject(raw.resolvedTriadStrategies)) {
+    issues.push({ path: ['resolvedTriadStrategies'], message: 'Expected a record of strategies' })
+  } else {
+    for (const [triadId, strategy] of Object.entries(raw.resolvedTriadStrategies)) {
+      if (
+        typeof strategy !== 'string' ||
+        !(TRIAD_STRATEGIES as readonly string[]).includes(strategy)
+      ) {
+        issues.push({
+          path: ['resolvedTriadStrategies', triadId],
+          message: `Expected one of ${TRIAD_STRATEGIES.join(', ')}`,
+        })
+      } else {
+        resolvedTriadStrategies[triadId] = strategy as TriadResolutionStrategy
+      }
+    }
+  }
+  const recordedPredictions: CalibratedProbabilityPrediction[] = []
+  if (raw.recordedPredictions !== undefined) {
+    if (!Array.isArray(raw.recordedPredictions)) {
+      issues.push({ path: ['recordedPredictions'], message: 'Expected an array' })
+    } else {
+      raw.recordedPredictions.forEach((entry, index) => {
+        const checked = predictionAt(entry, ['recordedPredictions', index])
+        if (checked.issues.length > 0) issues.push(...checked.issues)
+        else if (checked.prediction) recordedPredictions.push(checked.prediction)
+      })
+    }
+  }
+  refuseUnknownKeys(raw, SESSION_STATE_KEYS, [], issues)
+  if (issues.length > 0) return { success: false, error: { issues } }
+  return { success: true, data: { suiteId, resolvedTriadStrategies, recordedPredictions } }
+}
+
+export const equilibriumSessionStateSchema: EquilibriumValidator<EquilibriumSessionState> =
+  schemaOf(validateSessionState)
 
 export interface EquilibriumSessionState {
   readonly suiteId: string
@@ -562,9 +728,44 @@ export class ReflectiveEquilibriumSession {
 
 // ── Route-level input schemas (TD-02) ──────────────────────────────────
 
-export const equilibriumEvaluateInputSchema = z.object({
-  suiteKey: z.string().optional(),
-  sessionState: equilibriumSessionStateSchema.optional(),
-  exportCards: z.boolean().default(false),
-})
-export type EquilibriumEvaluateInput = z.infer<typeof equilibriumEvaluateInputSchema>
+/** What a reflective-equilibrium evaluation accepts. */
+export interface EquilibriumEvaluateInput {
+  suiteKey?: string
+  sessionState?: EquilibriumSessionState
+  exportCards: boolean
+}
+
+function validateEvaluateInput(raw: unknown): EquilibriumParseResult<EquilibriumEvaluateInput> {
+  if (!isPlainObject(raw)) {
+    return { success: false, error: { issues: [{ path: [], message: 'Expected an object' }] } }
+  }
+  const issues: EquilibriumIssue[] = []
+  if (raw.suiteKey !== undefined && typeof raw.suiteKey !== 'string') {
+    issues.push({ path: ['suiteKey'], message: 'Expected a string' })
+  }
+  let sessionState: EquilibriumSessionState | undefined
+  if (raw.sessionState !== undefined) {
+    const checked = validateSessionState(raw.sessionState)
+    if (checked.success) {
+      sessionState = checked.data
+    } else {
+      issues.push(
+        ...checked.error.issues.map((issue) => ({
+          path: ['sessionState', ...issue.path],
+          message: issue.message,
+        })),
+      )
+    }
+  }
+  if (raw.exportCards !== undefined && typeof raw.exportCards !== 'boolean') {
+    issues.push({ path: ['exportCards'], message: 'Expected a boolean' })
+  }
+  if (issues.length > 0) return { success: false, error: { issues } }
+  const data: EquilibriumEvaluateInput = { exportCards: raw.exportCards === true }
+  if (raw.suiteKey !== undefined) data.suiteKey = raw.suiteKey as string
+  if (sessionState !== undefined) data.sessionState = sessionState
+  return { success: true, data }
+}
+
+export const equilibriumEvaluateInputSchema: EquilibriumValidator<EquilibriumEvaluateInput> =
+  schemaOf(validateEvaluateInput)
