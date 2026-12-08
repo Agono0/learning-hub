@@ -24,6 +24,7 @@ import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../../reading/_workspace'
 import { insertGeneratedCourse } from '@/lib/curriculum-server'
+import { writeScope } from '@/server/write-scope'
 
 export const access = {
   public: false,
@@ -139,7 +140,7 @@ export const POST = withRoute(async (req: Request) => {
       return aiErrorResponse(e)
     }
     const parsed = parseGeneratedCourse(raw)
-    const ids = insertGeneratedCourse(parsed, principal.actorId)
+    const ids = insertGeneratedCourse(writeScope(principal), parsed, principal.actorId)
     return Response.json({ ok: true, ...ids, course: parsed })
   }
 

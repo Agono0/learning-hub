@@ -5,11 +5,12 @@
  * mark a lesson complete (awards lesson XP).
  */
 import { safeMessage } from '../errors'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
 import { completeLesson, reopenLesson } from '@learning-hub/db/repos/learning'
 import { listCurriculumTree } from '@learning-hub/db/repos/curriculum'
+import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
 import { getSource } from '@learning-hub/db/repos/reading'
 import { awardXp } from '@learning-hub/db/repos/xp'
 import { lessons } from '@learning-hub/db/schema/04-curriculum'
@@ -109,7 +110,7 @@ export const POST = withRoute(async (req: Request) => {
   const language = statedLanguage(body.language)
   if (body.manual !== undefined) {
     const parsed = parseGeneratedCourse(body.manual)
-    const ids = await insertGeneratedCourse(parsed, principal.actorId, language)
+    const ids = await insertGeneratedCourse(writeScope(principal), parsed, principal.actorId, language)
     return Response.json({ ok: true, mode: 'manual', ...ids, course: parsed })
   }
 
@@ -156,14 +157,26 @@ export const POST = withRoute(async (req: Request) => {
     return aiErrorResponse(e)
   }
   const parsed = parseGeneratedCourse(raw)
-  const ids = await insertGeneratedCourse(parsed, principal.actorId, language)
+  const ids = await insertGeneratedCourse(writeScope(principal), parsed, principal.actorId, language)
   return Response.json({ ok: true, ...ids, course: parsed })
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  const { actorId } = requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  const { actorId } = principal
   const body = await readJson(req, patchLessonSchema)
-  const [lesson] = await db.select().from(lessons).where(eq(lessons.id, body.lessonId)).limit(1)
+  // A lesson is reached by id only inside the caller's workspace (#7074): another workspace's lesson
+  // is a 404 here rather than a tick on somebody else's progress.
+  const [lesson] = await db
+    .select()
+    .from(lessons)
+    .where(
+      and(
+        eq(lessons.id, body.lessonId),
+        inCurriculumWorkspace(lessons.workspaceId, writeScope(principal).workspaceId),
+      ),
+    )
+    .limit(1)
   if (!lesson) return Response.json({ error: 'lesson not found' }, { status: 404 })
   // The checkbox on this page used to write only `lessons.completedAt`, the mirror the aggregate
   // counters read, and never the learner's own `lesson_progress` row. The page that ticked it then
