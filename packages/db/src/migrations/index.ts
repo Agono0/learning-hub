@@ -514,6 +514,7 @@ import { plannedBlockLearnerMigration } from './807-planned-block-learner'
 import { personalActivityOwnerMigration } from './808-personal-activity-owner'
 import { focusPairingsMigration } from './809-focus-pairings'
 import { focusSessionMovesMigration } from './812-focus-session-moves'
+import { xpEventsOwnerMigration } from './813-xp-events-owner'
 import { courseProjectStageProgressMigration } from './811-course-project-stage-progress'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
@@ -1454,6 +1455,13 @@ export const MIGRATIONS: readonly Migration[] = [
   // are one person's; the claim instant is what stops a second device taking the same move, and
   // there is no expiry because the offer stays good. Recorded in docs/migrations/reserved.md.
   focusSessionMovesMigration,
+
+  // 813: XP belongs to the learner who earned it (#8276). One nullable `owner_id` and the one
+  // install-wide dedupe key split into two, because the old index made a second learner's lesson
+  // completion a silent no-op while the route still answered with the points. No backfill: a row
+  // written before the column is the install's own, and guessing from `meta` would put one person's
+  // points on another's profile. Recorded in docs/migrations/reserved.md.
+  xpEventsOwnerMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

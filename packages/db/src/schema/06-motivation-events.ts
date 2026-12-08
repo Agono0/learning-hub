@@ -18,6 +18,11 @@ export const xpEvents = table(
      * (a lesson completion, for instance). NULL on every award that may legitimately repeat.
      */
     dedupeKey: text('dedupe_key'),
+    /**
+     * #8276: whose XP this row is. NULL is the install's own total - every row written before 813
+     * and every award from a path that has not been given a seat yet. Never a wildcard.
+     */
+    ownerId: text('owner_id'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -26,9 +31,15 @@ export const xpEvents = table(
     index('xp_created_idx').on(t.createdAt),
     // Partial on purpose: only awards that carry a key are deduplicated, so the dynamic sources
     // (boss bounties, per-row quest rewards, review composites) keep appending exactly as before.
-    uniqueIndex('xp_events_dedupe_idx')
+    // #8276 split the key per seat, the shape 780/782/783/787/804-807 use: SQLite treats every NULL
+    // as distinct, so a single index over the pair would stop constraining the install's own rows.
+    uniqueIndex('xp_events_dedupe_install_uq')
       .on(t.source, t.dedupeKey)
-      .where(sql`${t.dedupeKey} is not null`),
+      .where(sql`"dedupe_key" IS NOT NULL AND "owner_id" IS NULL`),
+    uniqueIndex('xp_events_dedupe_owner_uq')
+      .on(t.ownerId, t.source, t.dedupeKey)
+      .where(sql`"dedupe_key" IS NOT NULL AND "owner_id" IS NOT NULL`),
+    index('xp_events_owner_idx').on(t.ownerId, t.createdAt),
   ],
 )
 
