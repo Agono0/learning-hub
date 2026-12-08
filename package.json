@@ -80,6 +80,8 @@
     "check:key-routes": "node scripts/check-key-route-ratchet.mjs",
     "check:key-routes:test": "node --test scripts/check-key-route-ratchet.test.mjs",
     "check:row-scope": "node scripts/check-row-scope.mjs",
+    "check:body-row-scope": "node scripts/check-body-row-scope.mjs",
+    "check:body-row-scope:test": "node --test scripts/check-body-row-scope.test.mjs",
     "check:row-scope:test": "node --test scripts/check-row-scope.test.mjs",
     "check:list-scope": "node scripts/check-list-scope.mjs",
     "check:list-scope:test": "node --test scripts/check-list-scope.test.mjs",

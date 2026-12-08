@@ -62,6 +62,8 @@
         "check:backfill-verification",
         "check:barrel-imports",
         "check:baseline-quantity",
+        "check:body-row-scope",
+        "check:body-row-scope:test",
         "check:branch-base:test",
         "check:bundle-budget",
         "check:callers",
@@ -359,6 +361,8 @@
         "check:backfill-verification",
         "check:barrel-imports",
         "check:baseline-quantity",
+        "check:body-row-scope",
+        "check:body-row-scope:test",
         "check:branch-base:test",
         "check:bundle-budget",
         "check:callers",
@@ -594,7 +598,7 @@
   "gateSources": [
     {
       "path": "scripts/check-access-declarations.mjs",
-      "sha256": "9c627afd5321e065b7d133434b1f65ad3aaa8efb177fcea521cb1a7826a617a8",
+      "sha256": "233a33b60f27dc1a1df8a4981c12045e6bcf01029a974a93e1b2fb1ec9fef1e2",
       "directScriptReferences": [
         "check:access-declarations"
       ]
@@ -661,6 +665,13 @@
       "sha256": "204e321b8477bc3f3826612c26ef7cf141b0c6bb21130c783f8115dc065a4dca",
       "directScriptReferences": [
         "check:baseline-quantity"
+      ]
+    },
+    {
+      "path": "scripts/check-body-row-scope.mjs",
+      "sha256": "51966d36e5e7b912c7b8fc9bc52b6ad3912bab3a665c9ff00ccfdb8fa3f20d82",
+      "directScriptReferences": [
+        "check:body-row-scope"
       ]
     },
     {
@@ -1176,7 +1187,7 @@
     },
     {
       "path": "scripts/check-source-literals.mjs",
-      "sha256": "dd276fe7b4c85012424f5c6975503f629b1521aad6bd4702fb0eb3d6862884de",
+      "sha256": "3890809eae034040a0b903949245103a30ca0e16d58ab8aed93483443a7482de",
       "directScriptReferences": [
         "check:source-literals"
       ]
@@ -1252,7 +1263,7 @@
     },
     {
       "path": "scripts/check-touch-targets.mjs",
-      "sha256": "3c46ba8935ded45b1c7e4e0a39aa0623975dc180b23a300d203c5e023571a102",
+      "sha256": "2503ca10b645016e62bc2a3f89407c41f771484d790bb7f4aa9377425f03689a",
       "directScriptReferences": [
         "check:touch-targets"
       ]
@@ -1533,6 +1544,30 @@
     {
       "name": "check:baseline-quantity",
       "command": "node scripts/check-baseline-quantity.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:body-row-scope",
+      "command": "node scripts/check-body-row-scope.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:body-row-scope:test",
+      "command": "node --test scripts/check-body-row-scope.test.mjs",
       "groups": [
         "members"
       ],
