@@ -155,6 +155,13 @@ in all: 32 branches whose head commit is dated 2026-12-08, 51 dated 2026-12-07, 
 
 Worked first because a lane may still be holding them. One line each. `landed` means a replay onto main is open as a new pull request; this survey merged nothing.
 
+If one of the 21 blocked is picked up first, these two are the ones, because their subjects name defects rather than bulk:
+
+- `#7493` "fix(db): the audit chain's workspace is nullable, and the client-meta switch needs one" - two hand-written files, +13 -1, and the defect is a workspace that can be absent where the chain assumed one.
+- `#7496` "fix(web): the copy that names an optional value renders only when there is one" - three hand-written files, +20 -14, and the defect is a sentence naming a value that may not exist.
+
+Both are small, both conflict in files a person wrote rather than in a generated subset or a ratchet baseline, and neither is a series that is partly upstream already. The other 19 are as their note says: bulk, or generated files where the resolution is to regenerate, which needs a run nobody could make on the day this was written.
+
 | PR | verdict | note |
 | --- | --- | --- |
 | #6780 | blocked | cherry-pick onto main conflicts in `apps/web/src/lib/key-route-policy.json` and `apps/web/tests/key-route-classification.test.ts` |
