@@ -24,12 +24,18 @@ export async function examProfileId(ctx: IdContext): Promise<number | null> {
  * The workspace an exam request acts in.
  *
  * A principal pinned to a workspace (an API key, a session with one) acts in that workspace. The
- * install owner with no pin acts in the install's own workspace. Anyone else has no workspace to
- * act in and is refused, so a route that later admits members still cannot fall back to the
+ * install owner with no pin acts in the install's own rows, which answer `null` rather than a
+ * workspace name (#8304): `null` is the one spelling of "no workspace", so a row written from here
+ * no longer carries `'local'` and no filter has to know two spellings. Anyone else has no workspace
+ * to act in and is refused, so a route that later admits members still cannot fall back to the
  * install's rows.
+ *
+ * Every exam table this value reaches is nullable as of 816 (profiles, attempts, packs, blueprints)
+ * and 817 (certificates, disputes, integrity events, oral answers, question flags), so `null` writes
+ * cleanly and reads the install's rows under either spelling until 810 has removed the other one.
  */
-export function examWorkspace(principal: Principal): string {
+export function examWorkspace(principal: Principal): string | null {
   if (principal.workspaceId) return principal.workspaceId
-  if (principal.isOwner) return examProfilesRepo.EXAM_WORKSPACE_DEFAULT
+  if (principal.isOwner) return null
   throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
 }

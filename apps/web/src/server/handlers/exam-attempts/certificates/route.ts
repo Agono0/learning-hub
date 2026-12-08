@@ -30,7 +30,7 @@ const bodySchema = z.object({
   requirePassed: z.boolean().default(true),
 })
 
-function attemptOr404(attemptId: number, workspaceId: string) {
+function attemptOr404(attemptId: number, workspaceId: string | null) {
   const attempt = examDisputesRepo.attemptInWorkspace(attemptId, workspaceId)
   if (!attempt) throw new ApiError(404, 'Sitting not found')
   return attempt

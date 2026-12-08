@@ -65,7 +65,7 @@ async function attemptId(ctx: IdContext): Promise<number | null> {
   return Number.isInteger(id) && id > 0 ? id : null
 }
 
-function rowsFor(attemptIdValue: number, workspaceId: string) {
+function rowsFor(attemptIdValue: number, workspaceId: string | null) {
   return db
     .select({
       kind: examIntegrityEvents.kind,

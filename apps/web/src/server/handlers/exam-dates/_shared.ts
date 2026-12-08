@@ -24,7 +24,7 @@ export function reconcileRemindersForDate(
   date: ExamDate,
   nowMs: number,
   readerZone: string,
-  workspaceId: string,
+  workspaceId: string | null,
 ): { created: number; moved: number; cancelled: number } {
   const settings = examRemindersRepo.getExamReminderSettings(date.id, { workspaceId })
   const desired = planExamReminders(

@@ -33,7 +33,7 @@ export const access = {
 } as const
 
 /** The due rows with their exam titles, for the preview and the delivery loop. */
-function dueRows(nowMs: number, workspaceId: string) {
+function dueRows(nowMs: number, workspaceId: string | null) {
   return examRemindersRepo.listDueExamReminders(nowMs, { workspaceId }).map((row) => ({
     row,
     date: examDatesRepo.getExamDate(row.examDateId, { workspaceId }),
