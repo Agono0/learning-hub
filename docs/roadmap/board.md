@@ -523,6 +523,19 @@ Open again, because the tick did not trace:
 
 The board now carries twenty-eight ticks in one place: these sixteen, C1, and the eleven the Start-here re-rank found, below.
 
+## Sections 1-5, row by row
+
+**A row is a lead, not a fact.** Three of the first three rows checked in section 3 named work that had already landed, and the board's own warning says why: a row that names an artefact decays when a later PR builds it, while a row that names a behaviour survives. So this table is the check, filled a pass at a time in board order. Verdicts are **built** (with the line that proves it), **missing** (the row stands as written), **wrong** (the row misdescribes the tree), and **needs a run** (the claim is a measurement or a render, and no amount of reading settles it - parked rather than guessed).
+
+| id | verdict | the line that settles it |
+| --- | --- | --- |
+| BUNDLE-3 | built | `packages/core/src/index.ts` carries 273 export lines and not one `export * as`; the 56 namespace exports the row names are gone. |
+| BUNDLE-4 | built | `apps/web/src/components/AppShell.tsx:34` imports one symbol from core, by subpath (`@learning-hub/core/print-route/shell`), not through the barrel. |
+| READ-6 | built | `scripts/ux-shots.mjs:5` derives its routes from every `page.tsx` under `apps/web/app`, at 360 and 1280 in dark and light, so there is no fixed shot list for a reading or ambient route to be missing from. |
+| C11 | built | `packages/db/src/repos/exam-profiles.ts:18-21` imports `copyNames`, `draftFromSnapshot` and `duplicateDraft`; `draftFromAttempt` appears nowhere in `apps` or `packages`. Landed in `9f91cf5be`. |
+| D3 | built | `SCOPE_CAPABILITIES` and `capabilitiesForScopes` at `packages/core/src/publicapi/scopes.ts:106` and `:192`; the scopes the row asks for are in `SCOPE_CATALOG`; routes pass `{ capability }` (`apps/web/src/server/handlers/academic-calendars/[id]/route.ts:27`). Completed by `3af8e3270`. |
+| D4 | built | `packages/core/src/workspace/tokens.ts` is deleted and `apps/web/tests/tokens-removed.test.ts` fails if it returns. Landed in `9f91cf5be`. |
+
 - [x] CAP-1 - the share handoff is a bounded on-disk container, ten items and 20 MB with the oldest dropped first (`apps/web/app/capture/share-target/route.ts:5`, `:88-118`). Landed in `8591fc622`.
 - [x] CAP-4 - the outbox is IndexedDB, one store keyed by `clientId`, and the old `lh.capture.outbox.v1` value is migrated in and deleted (`apps/web/src/lib/capture-outbox-idb.ts:2-8`). Landed in `81782741e`.
 - [x] CAP-5 - the storage warning is the `storageRow` in the settings home (`apps/web/src/components/capture/CaptureSettingsPanel.tsx`). Landed in `81782741e`.
