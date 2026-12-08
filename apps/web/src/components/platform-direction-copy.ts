@@ -28,37 +28,22 @@ function factLines(fact: DirectionFact, t: DirectionTranslate): { label: string;
   switch (fact.key) {
     case 'digits': {
       const digits = String(fact.data.digits)
-      switch (fact.flags.context ?? 'ui-counter') {
-        case 'user-content':
-          return {
-            label: t('c6.direction.digits.label', {
-              context: t('c6.direction.context.user-content'),
-            }),
-            value: t('c6.direction.digits.value', {
-              sentence: t('c6.direction.digits.user-content'),
-              digits,
-            }),
-          }
-        case 'code-or-id':
-          return {
-            label: t('c6.direction.digits.label', {
-              context: t('c6.direction.context.code-or-id'),
-            }),
-            value: t('c6.direction.digits.value', {
-              sentence: t('c6.direction.digits.code-or-id'),
-              digits,
-            }),
-          }
-        case 'ui-counter':
-          return {
-            label: t('c6.direction.digits.label', {
-              context: t('c6.direction.context.ui-counter'),
-            }),
-            value: t('c6.direction.digits.value', {
-              sentence: t('c6.direction.digits.ui-counter'),
-              digits,
-            }),
-          }
+      const context = fact.flags.context ?? 'ui-counter'
+      const sentence =
+        context === 'user-content'
+          ? t('c6.direction.digits.user-content')
+          : context === 'code-or-id'
+            ? t('c6.direction.digits.code-or-id')
+            : t('c6.direction.digits.ui-counter')
+      const contextName =
+        context === 'user-content'
+          ? t('c6.direction.context.user-content')
+          : context === 'code-or-id'
+            ? t('c6.direction.context.code-or-id')
+            : t('c6.direction.context.ui-counter')
+      return {
+        label: t('c6.direction.digits.label', { context: contextName }),
+        value: t('c6.direction.digits.value', { sentence, digits }),
       }
     }
     case 'mirroring':
