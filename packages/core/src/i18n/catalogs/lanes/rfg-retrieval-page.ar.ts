@@ -16,6 +16,8 @@ export const ar: Record<string, string> = {
   'rfg.truncated':
     '{count, plural, zero {لم تُفحص أي بطاقة} one {فُحصت أول بطاقة} two {فُحصت أول بطاقتين} few {فُحصت أول # بطاقات} many {فُحصت أول # بطاقة} other {فُحصت أول # بطاقة}}. اختر مجموعة لفحص الباقي.',
   'rfg.rescue.title': 'قائمة الإنقاذ',
+  'rfg.rescue.schedule': 'أنقذ هذه البطاقات',
+  'rfg.rescue.moved': 'تم تحريك {count} بطاقة. {kept} كانت مستحقة قبل ذلك.',
   'rfg.rescue.empty.title': 'لا شيء لإنقاذه',
   'rfg.rescue.empty.body': 'لا تبدو أي بطاقة مزاحَمة من أخواتها.',
   'rfg.band.high': 'مرتفع',

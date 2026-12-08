@@ -1,7 +1,9 @@
 /**
  * Retrieval-induced forgetting guard: reads cards and recent reviews, runs the
- * pure audit in core, and stores audit summaries and dismissals. Cards,
- * schedules and reviews are never written.
+ * pure audit in core, and stores audit summaries and dismissals. Cards and
+ * reviews are never written; the one schedule write here is `rescueRifCards`,
+ * which moves a card's due date forward inside the window it was about to be
+ * forgotten in (#2245).
  */
 import { and, asc, count, desc, eq, gte, isNull, lte, notInArray } from 'drizzle-orm'
 import {
@@ -194,6 +196,49 @@ export function dismissRifCard(cardId: number, reason?: string, database?: Db): 
     .values({ cardId, reason: reason?.slice(0, 200) ?? null, createdAt: now, updatedAt: now })
     .run()
   return true
+}
+
+/**
+ * Move at-risk cards forward, inside the window they were about to be forgotten in (#2245).
+ *
+ * A rescue that sets every card due now turns a warning into a forty-card wall tomorrow, so the set
+ * is staggered instead: card i of N is due after `ceil((i + 1) * windowDays / N)` days. A card
+ * already due sooner than its slot keeps its date - pulling it later would be a loss dressed as a
+ * rescue - and a card that no longer exists is counted, not thrown on.
+ *
+ * No revlog row is written. A review row for a card nobody reviewed would corrupt the retention
+ * data this audit is built on, and that data is the whole input to the feature.
+ */
+export function rescueRifCards(
+  cardIds: number[],
+  windowDays: number,
+  now: Date = new Date(),
+  database?: Db,
+): { moved: { cardId: number; due: string }[]; unchanged: number } {
+  const db = database ?? getDb()
+  const dayMs = 86_400_000
+  const total = cardIds.length
+  const moved: { cardId: number; due: string }[] = []
+  let unchanged = 0
+
+  cardIds.forEach((cardId, i) => {
+    const row = db.select({ due: cards.due }).from(cards).where(eq(cards.id, cardId)).get()
+    if (!row) {
+      unchanged++
+      return
+    }
+    const days = Math.max(1, Math.ceil(((i + 1) * windowDays) / Math.max(1, total)))
+    const targetMs = now.getTime() + days * dayMs
+    if (Date.parse(row.due) <= targetMs) {
+      unchanged++
+      return
+    }
+    const due = new Date(targetMs).toISOString()
+    db.update(cards).set({ due }).where(eq(cards.id, cardId)).run()
+    moved.push({ cardId, due })
+  })
+
+  return { moved, unchanged }
 }
 
 /**

@@ -21,6 +21,8 @@ export const en: Record<string, string> = {
   'rfg.truncated':
     '{count, plural, one {Only the first # card was checked} other {Only the first # cards were checked}}. Pick a deck to check the rest.',
   'rfg.rescue.title': 'Rescue queue',
+  'rfg.rescue.schedule': 'Rescue these cards',
+  'rfg.rescue.moved': 'Moved {count} cards. {kept} were already due sooner.',
   'rfg.rescue.empty.title': 'Nothing to rescue',
   'rfg.rescue.empty.body': 'No card looks crowded out by its siblings.',
   'rfg.band.high': 'high',

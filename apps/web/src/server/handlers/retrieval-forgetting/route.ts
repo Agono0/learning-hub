@@ -1,8 +1,10 @@
 /**
  * /api/retrieval-forgetting: retrieval-induced forgetting guard.
  * GET runs a read-only audit over the learner's cards and recent reviews.
- * POST saves an audit summary, dismisses or restores a card, or plans a
- * balanced session. Cards, schedules and reviews are never changed here.
+ * POST saves an audit summary, dismisses or restores a card, plans a balanced
+ * session, or rescues the queue by moving its cards forward. Cards and reviews
+ * are never changed here; a rescue is the one action that writes a schedule, and
+ * it says so in its response rather than moving cards quietly (#2245).
  */
 import { z } from 'zod'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
@@ -14,6 +16,7 @@ import {
   listRifAudits,
   listRifDismissed,
   planBalancedSession,
+  rescueRifCards,
   restoreRifCard,
   runRifAudit,
   saveRifAudit,
@@ -64,6 +67,11 @@ const bodySchema = z.discriminatedUnion('action', [
     budget: z.number().int().min(0).max(50).default(5),
     deckId: z.number().int().positive().optional(),
   }),
+  z.object({
+    action: z.literal('rescue'),
+    cardIds: z.array(cardId).min(1).max(500),
+    windowDays: z.number().int().min(3).max(120).default(21),
+  }),
 ])
 
 /** Map a cap error to 409. */
@@ -104,5 +112,12 @@ export const POST = withRoute(async (req: Request) => {
       return Response.json(
         planBalancedSession(body.dueIds, { deckId: body.deckId, budget: body.budget }),
       )
+    case 'rescue': {
+      // Every card a rescue moves is the caller's, checked one by one before the first write (#2421).
+      for (const id of body.cardIds) requireCardInWorkspace(id, principal.workspaceId)
+      const { moved, unchanged } = rescueRifCards(body.cardIds, body.windowDays)
+      // The spread is the answer: a learner can see which cards moved and to when.
+      return Response.json({ ok: true, moved, unchanged })
+    }
   }
 })
