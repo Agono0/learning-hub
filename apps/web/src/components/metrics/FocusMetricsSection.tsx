@@ -18,6 +18,7 @@ import { apiGet } from '@/lib/transport'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { formatAppClock } from '@/lib/format'
+import { formatDurationLabel } from '@/lib/duration-label'
 import './metrics-lane-catalogs'
 
 interface FocusMetrics {
@@ -46,12 +47,7 @@ interface StreakMetrics {
 }
 
 /** AMB-907 rule 5 display: rounded minutes, hours spelled out past 60. */
-function fmtMin(minutes: number): string {
-  if (minutes < 60) return `${minutes} min`
-  const h = Math.floor(minutes / 60)
-  const m = minutes % 60
-  return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, '0')} min`
-}
+const fmtMin = (minutes: number): string => formatDurationLabel(minutes)
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (

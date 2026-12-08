@@ -46,6 +46,8 @@ export interface FocusSceneInput {
   clockOverride: ClockFormat | null
   /** The workspace language's format, used when the device has no override. */
   workspaceFormat: ClockFormat
+  /** The reader's locale, for the clock's digits and separators. */
+  locale: string
   numerals: 'arabic' | 'latin'
   textScale: number
   reducedMotion: boolean
@@ -138,7 +140,7 @@ export function contrastRatio(a: string, b: string): number {
  */
 export function focusScene(input: FocusSceneInput): FocusScene {
   const format = clockFormat(input.clockOverride, input.workspaceFormat)
-  const text = clockText(input.deviceTime, format)
+  const text = clockText(input.deviceTime, format, input.locale, input.numerals)
   const scale = clockScale(input.textScale)
   const a11y = clockAccessibility(text ?? '')
   const brightness = sceneBrightness(input)

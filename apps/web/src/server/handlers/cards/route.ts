@@ -6,6 +6,7 @@ import { and, eq, desc, inArray, sql, type SQL } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
 import { MAX_ROW_LIMIT, rowLimit } from '@learning-hub/db/limits'
+import { inReadScope } from '@learning-hub/db/repos/content-scope'
 import { clearNoteBulletCardLinksForCards } from '@learning-hub/db/repos/note-card-links'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { computeRecordNaturalKey, recordDeletionTombstone } from '@learning-hub/db/sync'
@@ -116,7 +117,7 @@ function parseCursor(raw: string | null): { createdAt: string; id: number } | nu
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const deckId = url.searchParams.get('deckId')
   // ?ids=1,2,3 - the same list form the bulk delete below takes. A screen that holds card ids but
@@ -151,7 +152,14 @@ export const GET = withRoute(async (req: Request) => {
   const pageOffset = named || cursor ? 0 : offset
   const pageLimit = named ? ids.length : limit
 
-  const filters: SQL[] = []
+  // Whose cards this list may show (#7089). The capability says the caller may read content
+  // somewhere, never which cards: a browse with no deck and no ids listed every workspace's cards,
+  // front and back included, and the total under the list counted them. `inReadScope` is the tree's
+  // read rule, the one the review queue takes as well: a null workspace is the install's own
+  // content and matches, and a set workspace matches the install's rows plus the caller's. It sits
+  // in `filters`, which the count and the page both build from, so the number and the rows cannot
+  // disagree about what the list is.
+  const filters: SQL[] = [inReadScope(cards.workspaceId, writeScope(principal).workspaceId)]
   if (deckId) filters.push(eq(cards.deckId, Number(deckId)))
   if (ids.length > 0) filters.push(inArray(cards.id, ids))
   if (state !== null && state !== '') filters.push(eq(cards.state, Number(state)))

@@ -9,6 +9,7 @@ import { COUNCIL_PERSONAS } from '@learning-hub/core/ai/prompts'
 import { requireAI } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = {
   public: false,
@@ -21,10 +22,12 @@ const councilSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   requirePrincipal(req, { capability: 'ai:invoke' })
   const body = await readJson(req, councilSchema)
-  const idea = getIdea(body.ideaId)
+  // An id from the body says nothing about the row (#7089): without the scope, an idea in another
+  // named workspace answers with its title and content, and both go into the prompt.
+  const idea = getIdea(body.ideaId, { scope: writeScope(principal) })
   if (!idea) return Response.json({ error: 'idea not found' }, { status: 404 })
 
   try {

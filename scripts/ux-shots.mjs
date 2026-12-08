@@ -109,7 +109,9 @@ const DYNAMIC_SAMPLE = 'sample'
  *   pdf      true also writes `<shot name>.pdf` from the same page under print media, after the
  *            PNG: the print layout as paper sees it, not the screen.
  * A fetch body may carry "@now+MS" / "@now-MS" strings; they become ISO times at request time, so a
- * timer fixture is mid-run whenever the shot is taken.
+ * timer fixture is mid-run whenever the shot is taken. A body may also carry "@day+DAYS" /
+ * "@day-DAYS" strings for a `YYYY-MM-DD` key, because the week view places a block by date and a
+ * fixed date would land outside whatever week the shot is taken in.
  * States shoot at every width and both themes unless `theme` overrides the theme axis.
  */
 
@@ -356,6 +358,46 @@ export const STATES = {
   'invite-detail': [{ state: 'with-token', query: 'token=sample' }],
   'courses-shared-detail': [{ state: 'with-token', query: 'token=sample' }],
   'community-raid-detail': [{ state: 'with-id', query: 'id=sample' }],
+  // F19. The week view has two states a plain load cannot reach, and both are the reason its shots
+  // were owed: a week with nothing planned, and a week with work in it. Each reads the same two
+  // endpoints, so each is a pair of stubs. The stubs sit on today and yesterday; on the week's first
+  // day yesterday is outside the seven rows and the shot shows today alone, which is still a week
+  // with work in it.
+  'focus-review': [
+    {
+      state: 'empty-week',
+      fetch: [
+        { match: '/api/planner/blocks', body: { blocks: [] } },
+        { match: '/api/sessions', body: { sessions: [] } },
+      ],
+    },
+    {
+      state: 'busy-week',
+      fetch: [
+        {
+          match: '/api/planner/blocks',
+          body: {
+            blocks: [
+              { date: '@day+0', minutes: 50, status: 'done', actualSeconds: 3000 },
+              { date: '@day+0', minutes: 25, status: 'in-progress', partialSeconds: 900 },
+              { date: '@day-1', minutes: 45, status: 'done', actualSeconds: 2700 },
+            ],
+          },
+        },
+        {
+          match: '/api/sessions',
+          body: {
+            sessions: [
+              { localDate: '@day+0', focusedSeconds: 3000, blockId: '1' },
+              { localDate: '@day+0', focusedSeconds: 900, blockId: '2' },
+              { localDate: '@day-1', focusedSeconds: 2700, blockId: '3' },
+              { localDate: '@day-1', focusedSeconds: 600, blockId: null },
+            ],
+          },
+        },
+      ],
+    },
+  ],
   settings: [
     { state: 'e-ink', theme: 'e-ink' },
     { state: 'reduced-motion', media: 'reduce' },
@@ -984,9 +1026,15 @@ export function seedPage(arg) {
         const url = typeof input === 'string' ? input : (input && input.url) || ''
         for (const rule of rules) {
           if (url.includes(rule.match)) {
-            const text = JSON.stringify(rule.body).replace(/"@now([+-]\d+)"/g, (_, ms) =>
-              JSON.stringify(new Date(Date.now() + Number(ms)).toISOString()),
-            )
+            const text = JSON.stringify(rule.body)
+              .replace(/"@now([+-]\d+)"/g, (_, ms) =>
+                JSON.stringify(new Date(Date.now() + Number(ms)).toISOString()),
+              )
+              .replace(/"@day([+-]\d+)"/g, (_, days) =>
+                JSON.stringify(
+                  new Date(Date.now() + Number(days) * 86_400_000).toISOString().slice(0, 10),
+                ),
+              )
             return new Response(text, {
               status: rule.status || 200,
               headers: { 'content-type': 'application/json' },

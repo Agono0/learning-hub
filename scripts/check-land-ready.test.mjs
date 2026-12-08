@@ -11,6 +11,8 @@ import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { outputNamesFinding } from './lib/finding-location.mjs'
+
 const here = dirname(fileURLToPath(import.meta.url))
 
 /** A throwaway repo with land-ready in it, one planted generator, and a one-file change. */
@@ -401,4 +403,24 @@ test("a branch behind the base is judged on its own commits, not on the base's",
     /apps\/web\/theirs\.ts/,
     "a file only main touched is not this landing's work, so it must not be checked",
   )
+})
+
+/**
+ * The state this tests: a landing that touches only the baseline file, on a tree where the gate's
+ * output names that baseline in its advice and carries one finding in a file the landing does not
+ * touch. The finding is inherited; the advice line is not a finding. Before the location comparison
+ * this exact state was refused, and the baseline could not be updated through the door at all.
+ */
+test('a rule message naming the baseline is not a finding on the baseline', () => {
+  const output = [
+    '  apps/web/src/server/handlers/analytics/route.ts:49  inCurriculumWorkspace(cards.workspaceId, scope.workspaceId)',
+    'check:arg-order: 15 new finding(s), 0 stale baseline entr(ies). The rule for a baseline entry is in scripts/arg-order-baseline.json.',
+  ].join('\n')
+  assert.equal(outputNamesFinding(output, 'scripts/arg-order-baseline.json'), false)
+  assert.equal(outputNamesFinding(output, 'apps/web/src/server/handlers/analytics/route.ts'), true)
+})
+
+test('a finding line that does name the baseline is a finding on the baseline', () => {
+  const output = '  scripts/arg-order-baseline.json:12  duplicate key'
+  assert.equal(outputNamesFinding(output, 'scripts/arg-order-baseline.json'), true)
 })

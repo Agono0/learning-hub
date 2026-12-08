@@ -13,6 +13,7 @@ import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, Sheet } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { storedSummaryKind } from '@learning-hub/core/decks/change-log'
 import './decks-lane-catalogs'
 
 export interface DeckHistoryLine {
@@ -48,6 +49,12 @@ export interface DeckHistoryListProps {
     empty: string
     loadMore: string
     actor: (actor: string) => string
+    /**
+     * A line for a row whose stored summary is a catalog key rather than a sentence, or null when
+     * the row already holds its words (#3332). The kind is stored; the facts that filled the
+     * template are not, so the line says what kind of change it was and no more.
+     */
+    recorded: (kind: string, summary: string) => string | null
   }
 }
 
@@ -76,7 +83,9 @@ export function DeckHistoryList({
             key={line.id}
             className="flex flex-col gap-0.5 border-b border-neutral-200 pb-3 dark:border-(--hub-border)"
           >
-            <span className="text-sm text-neutral-900 dark:text-neutral-100">{line.summary}</span>
+            <span className="text-sm text-neutral-900 dark:text-neutral-100">
+              {labels.recorded(line.kind, line.summary) ?? line.summary}
+            </span>
             <span className="text-xs text-neutral-600 dark:text-neutral-400">
               {line.date}
               {line.actor ? ` · ${labels.actor(line.actor)}` : null}
@@ -104,6 +113,35 @@ export interface DeckHistorySheetProps {
 export function DeckHistorySheet({ open, deckId, deckName, onClose }: DeckHistorySheetProps) {
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir, locale: resolved } = useAppTranslator(locale)
+  // A row written before this log carried its own words has the key where the sentence should be,
+  // and the facts it interpolated were never stored (#3332): `deck_change_log` keeps kind, summary,
+  // count, actor and date, and no from/to/source/target. So the row is rebuilt from its kind, which
+  // is honest about what was lost, instead of printing `l11b.history.rename` on someone's screen.
+  const recordedLine = (kind: string, summary: string): string | null => {
+    if (storedSummaryKind(summary) === null) return null
+    switch (kind) {
+      case 'import':
+        return t('l11b.history.recorded.import')
+      case 'source-update':
+        return t('l11b.history.recorded.source-update')
+      case 'move-in':
+        return t('l11b.history.recorded.move-in')
+      case 'move-out':
+        return t('l11b.history.recorded.move-out')
+      case 'copy':
+        return t('l11b.history.recorded.copy')
+      case 'reset':
+        return t('l11b.history.recorded.reset')
+      case 'bulk-edit':
+        return t('l11b.history.recorded.bulk-edit')
+      case 'rename':
+        return t('l11b.history.recorded.rename')
+      case 'settings':
+        return t('l11b.history.recorded.settings')
+      default:
+        return null
+    }
+  }
   const [lines, setLines] = useState<DeckHistoryLine[]>([])
   const [cursor, setCursor] = useState<string | null>(null)
   const [footer, setFooter] = useState('')
@@ -158,6 +196,7 @@ export function DeckHistorySheet({ open, deckId, deckName, onClose }: DeckHistor
           empty: t('l11b.history.empty'),
           loadMore: t('l11b.history.loadMore'),
           actor: (actor) => t('l11b.history.actorLabel', { actor }),
+          recorded: recordedLine,
         }}
       />
     </Sheet>
