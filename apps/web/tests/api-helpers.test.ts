@@ -6,6 +6,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { z } from 'zod'
 import { RepoError } from '@learning-hub/db/repo-error'
+import { PageError } from '@learning-hub/core/pages/index'
 import {
   ApiError,
   aiErrorResponse,
@@ -150,6 +151,27 @@ describe('withRoute', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const handler = withRoute(async () => {
       throw new RepoError('nobody_defined_this', 'a repo bug')
+    })
+    const res = await handler(new Request('http://localhost/api/test'), undefined)
+    expect(res.status).toBe(500)
+    expect(((await res.json()) as { error: string }).error).toBe('Internal error')
+  })
+
+  it('answers a page refusal with its status, not a 500 (#7941)', async () => {
+    const handler = withRoute(async () => {
+      throw new PageError('locked', 'This page is locked')
+    })
+    const res = await handler(new Request('http://localhost/api/test'), undefined)
+    expect(res.status).toBe(409)
+    const body = (await res.json()) as { error: string; code?: string }
+    expect(body.error).toBe('This page is locked')
+    expect(body.code).toBe('locked')
+  })
+
+  it('answers a page code the table leaves out as a 500, because retry exhaustion is a fault', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const handler = withRoute(async () => {
+      throw new PageError('slug_exhausted', 'Cannot allocate a page slug')
     })
     const res = await handler(new Request('http://localhost/api/test'), undefined)
     expect(res.status).toBe(500)
