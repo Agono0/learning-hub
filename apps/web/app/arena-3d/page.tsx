@@ -86,8 +86,7 @@ interface ArenaCard {
   content: CardContent
   tags: string[]
   due: string
-  previews?: Record<Grade, string>
-  /** The same intervals as data, so the badge follows the reader's locale (#3222). */
+  /** The intervals as data, so the badge follows the reader's locale (#3222). */
   intervals?: Partial<Record<Grade, IntervalParts>>
 }
 
@@ -1351,11 +1350,9 @@ export default function Arena3DPage() {
                       disabled={phase === 'settling'}
                     >
                       {tr(g.labelKey)}
-                      {currentCard.intervals?.[g.grade] || currentCard.previews?.[g.grade] ? (
+                      {currentCard.intervals?.[g.grade] ? (
                         <span className="ms-2 text-xs opacity-70">
-                          {currentCard.intervals?.[g.grade]
-                            ? formatIntervalParts(currentCard.intervals[g.grade]!, tr)
-                            : currentCard.previews?.[g.grade]}
+                          {formatIntervalParts(currentCard.intervals[g.grade]!, tr)}
                         </span>
                       ) : null}
                     </Button>

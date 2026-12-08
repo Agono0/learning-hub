@@ -161,7 +161,7 @@ describe('Arena API — GET /api/arena', () => {
     expect(body.cards.length).toBeLessThanOrEqual(5)
     for (const card of body.cards) {
       expect(card.content.basic.front).toMatch(/^Arena D/)
-      expect(card.previews).toBeDefined()
+      expect(card.intervals).toBeDefined()
     }
     expect(body.config.maxHp).toBeGreaterThan(0)
 
