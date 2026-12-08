@@ -48,12 +48,26 @@
  *
  * Companion test: scripts/check-ink-on-fill.test.mjs, which drives the rule over JSX source strings.
  */
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { loadTypeScript } from './lib/typescript-tool.mjs'
+
+const here = dirname(fileURLToPath(import.meta.url))
+
+/**
+ * The tree this gate reads. `LH_GATE_ROOT` points the scan at another one, the way the other gates
+ * do, which is how `gates-fail-on-findings.test.mjs` proves this gate fails on a fill it should
+ * reject: a gate that can only be run against the checkout is a gate whose exit code nothing has
+ * ever read.
+ */
+const ROOT = process.env.LH_GATE_ROOT ? resolve(process.env.LH_GATE_ROOT) : dirname(here)
+const FIXTURE = Boolean(process.env.LH_GATE_ROOT)
 
 const ROOTS = ['apps/web/app/', 'apps/web/src/']
 const EXTENSIONS = ['.tsx', '.ts']
+const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', '.next', '.turbo', 'coverage'])
 
 /** AA for body text, and AA for large text. */
 const AA_BODY = 4.5
@@ -208,20 +222,45 @@ export function scanSource(text, fileName, ts) {
   return found
 }
 
-/** Every tracked file this gate owns. */
-export function ownedFiles(cwd = process.cwd()) {
-  const out = execFileSync('git', ['ls-files', '-z'], { cwd, encoding: 'utf8', maxBuffer: 64 << 20 })
-  return out
-    .split('\0')
-    .filter((path) => path && ROOTS.some((root) => path.startsWith(root)))
-    .filter((path) => EXTENSIONS.some((ext) => path.endsWith(ext)))
+/** True for a path this gate owns: under one of its roots, with one of its extensions. */
+function owned(path) {
+  return ROOTS.some((root) => path.startsWith(root)) && EXTENSIONS.some((ext) => path.endsWith(ext))
+}
+
+/**
+ * Every file this gate owns, relative to `root`: the tracked set in a checkout, a walk in a fixture.
+ * A fixture tree is not a git checkout, so `git ls-files` there lists nothing and the walk is the
+ * only way to see what was planted.
+ */
+export function ownedFiles(root = ROOT) {
+  if (FIXTURE) {
+    const found = []
+    const walk = (dir) => {
+      let entries
+      try {
+        entries = readdirSync(join(root, dir), { withFileTypes: true })
+      } catch {
+        return
+      }
+      for (const entry of entries) {
+        const path = `${dir}/${entry.name}`
+        if (entry.isDirectory()) {
+          if (!SKIP_DIRS.has(entry.name)) walk(path)
+        } else if (owned(path)) found.push(path)
+      }
+    }
+    for (const dir of ROOTS) walk(dir.replace(/\/$/, ''))
+    return found.sort()
+  }
+  const out = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 64 << 20 })
+  return out.split('\0').filter((path) => path && owned(path))
 }
 
 /** Findings across the checkout, with the file each one is in. */
 export function scan(files, ts) {
   const detail = []
   for (const path of files) {
-    const text = readFileSync(path, 'utf8')
+    const text = readFileSync(join(ROOT, path), 'utf8')
     if (!text.includes('text-white')) continue
     for (const hit of scanSource(text, path, ts)) detail.push({ path, ...hit })
   }
