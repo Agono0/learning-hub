@@ -108,7 +108,7 @@ export function TableSurface({ children, grid, width, columns, storage }: TableS
         {large && <span>large table</span>}
       </div>
       {copyFailed && (
-        <p role="status" className="text-xs text-rose-700 dark:text-rose-400">
+        <p role="status" className="text-xs text-danger-text">
           {t('common.copy.failed')}
         </p>
       )}
