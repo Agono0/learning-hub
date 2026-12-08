@@ -782,7 +782,20 @@ export function regeneratedNote(lines) {
  */
 export const VERDICT_INPUTS = {
   manifests: ['package.json', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock'],
-  buildInputs: [/^tsconfig[^/]*\.json$/, /^next\.config\.[a-z]+$/, /^\.github\/workflows\//],
+  buildInputs: [
+    /^tsconfig[^/]*\.json$/,
+    /^next\.config\.[a-z]+$/,
+    /^\.github\/workflows\//,
+    // A lint, format or test config decides what those checks say, and it can sit anywhere: the root,
+    // a package, an app. Left out, a change to eslint.config.mjs or apps/web/vitest.config.ts landing
+    // inside a reuse window changed the verdict without moving a gate source, so the reused verdict
+    // described a tree that no longer existed. The set is matched by name at any depth for the same
+    // reason the gate sources are read out of the repository rather than listed: a new app brings its
+    // own config and nobody remembers this list.
+    /(^|\/)(eslint\.config\.[a-z]+|\.eslintrc(\.[a-z]+)?|eslintignore)$/,
+    /(^|\/)(\.prettierrc(\.[a-z]+)?|prettier\.config\.[a-z]+|\.prettierignore)$/,
+    /(^|\/)(vitest(\.[a-z0-9]+)?\.config\.[a-z]+|playwright\.config\.[a-z]+|jest\.config\.[a-z]+|knip\.json)$/,
+  ],
 }
 
 /** A listed generated path is a directory (trailing `/`), a glob (`*`), or one file. */

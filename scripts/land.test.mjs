@@ -469,6 +469,29 @@ test('the manifests and the build inputs are reasons, because a gate can read th
   }
 })
 
+test('a lint, format or test config is a build input wherever it sits', () => {
+  // A change to one of these landing inside a reuse window changes what the lint, format or test
+  // check would say about this tree, and none of them is a gate source, a manifest or a generated
+  // artefact, so before this they were the one class of verdict input nothing blocked.
+  for (const path of [
+    'eslint.config.mjs',
+    '.eslintrc.json',
+    '.prettierrc',
+    '.prettierignore',
+    'vitest.config.ts',
+    'vitest.e2e.config.mjs',
+    'apps/web/vitest.config.ts',
+    'apps/web/playwright.config.ts',
+    'knip.json',
+  ]) {
+    assert.equal(verdictReuseBlockers({ moved: [path], prFiles: [], ...INPUTS }).length, 1, path)
+  }
+  // A source file whose name merely ends in one of them is not a config.
+  for (const path of ['apps/web/src/lib/eslint.config.mjs.example.ts', 'docs/knip.json.md']) {
+    assert.equal(verdictReuseBlockers({ moved: [path], prFiles: [], ...INPUTS }).length, 0, path)
+  }
+})
+
 test('a listed path matches as a directory, a glob, or one file, and nothing else', () => {
   assert.ok(generatedPathMatches('apps/web/src/ui/lane-catalogs/subsets/deep/file.ts', 'apps/web/src/ui/lane-catalogs/subsets/'))
   assert.ok(generatedPathMatches('apps/web/src/a/b/c-lanes.ts', 'apps/web/src/**/*-lanes.ts'))
