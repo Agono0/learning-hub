@@ -15,6 +15,8 @@ import { dueQueue } from '../src/repos/fsrs'
 import { getDueCardCount } from '../src/repos/stats'
 import { latestActiveRevlogByCard } from '../src/repos/review-recent'
 import { writeSeatBury } from '../src/repos/card-learner-state'
+import { undoCardReview } from '../src/repos/fsrs'
+import { executeReview } from '../src/review-service'
 
 let ddlSource: RawSqliteHandle
 beforeAll(async () => {
@@ -173,6 +175,47 @@ describe('per-seat schedule reads (#6794)', () => {
 
     expect(latestActiveRevlogByCard([1], { db, actorId: 'seat-a' }).get(1)?.rating).toBe(1)
     expect(latestActiveRevlogByCard([1], { db }).get(1)?.rating).toBe(3)
+  })
+
+  it("a member's undo restores the member's row and leaves the card alone", async () => {
+    const { db } = createTestDb()
+    seedSeats(db, 2)
+    seedCard(db, 1, NOW.toISOString())
+
+    await executeReview({ cardId: 1, grade: 3, confidence: 1, actorId: 'seat-a' }, { db, now: NOW })
+    const graded = db.select().from(schema.cardLearnerState).get()
+    expect(graded?.reps).toBe(1)
+    const cardBefore = db.select().from(schema.cards).get()
+
+    undoCardReview(
+      {
+        cardId: 1,
+        // The seat's own state before it graded: a fresh row on a multi-seat install.
+        preReview: {
+          id: 1,
+          due: NOW.toISOString(),
+          stability: 0,
+          difficulty: 0,
+          elapsedDays: 0,
+          scheduledDays: 0,
+          reps: 0,
+          lapses: 0,
+          state: 0,
+          lastReview: null,
+          learningStep: 0,
+        },
+        seat: { kind: 'actor', actorId: 'seat-a' },
+      },
+      { db },
+    )
+
+    // The restore landed in the seat's row, and the install's card columns did not move: a member's
+    // undo used to write `cards`, which would have moved the owner's queue back to the member's
+    // pre-review state.
+    expect(db.select().from(schema.cardLearnerState).get()?.reps).toBe(0)
+    const cardAfter = db.select().from(schema.cards).get()
+    expect(cardAfter?.reps).toBe(cardBefore?.reps)
+    expect(cardAfter?.due).toBe(cardBefore?.due)
   })
 
   it("a seat's bury is its own row's, so it hides the card from that seat only", () => {
