@@ -470,7 +470,7 @@ export function ThresholdStudio() {
           <Panel>
             <div className="mb-4 pb-3 border-b border-neutral-100 dark:border-(--hub-border)">
               <h3 className="text-base font-semibold text-strong flex items-center gap-2">
-                <Compass className="h-4 w-4 text-blue-500" />
+                <Compass className="h-4 w-4 text-status-info-text" />
                 {t('s4m.threshold.31')}
               </h3>
               <p className="text-xs text-secondary mt-0.5">{t('s4m.threshold.32')}</p>

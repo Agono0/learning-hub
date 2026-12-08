@@ -94,7 +94,7 @@ export function CounterfactualHUD({
           <div className="panel-inset p-3">
             <div className="flex items-center justify-between mb-1.5">
               <span className="flex items-center gap-1.5 text-xs font-medium text-secondary">
-                <Layers className="h-3.5 w-3.5 text-blue-500" />
+                <Layers className="h-3.5 w-3.5 text-status-info-text" />
                 Graph Surgery do(X)
               </span>
               <span className="text-xs font-semibold text-strong">

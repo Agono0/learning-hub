@@ -684,7 +684,7 @@ export function CognitiveApprenticeshipStudio() {
                 {/* Observable External Action */}
                 <div className="panel-inset p-4 space-y-2">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-strong">
-                    <Eye className="h-4 w-4 text-blue-500" />
+                    <Eye className="h-4 w-4 text-status-info-text" />
                     {t('s4m.apprenticeship.trace.action')}
                   </div>
                   <p className="text-xs text-tertiary leading-relaxed">

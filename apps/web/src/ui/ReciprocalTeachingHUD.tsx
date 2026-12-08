@@ -195,7 +195,7 @@ export function ReciprocalTeachingHUD({
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <div className="flex items-center justify-between rounded bg-neutral-100 dark:bg-neutral-800/50 px-2 py-1 text-xs">
             <span className="text-secondary flex items-center gap-1">
-              <HelpCircle className="h-3 w-3 text-blue-500" /> {t('s57.reciprocalhud.26')}
+              <HelpCircle className="h-3 w-3 text-status-info-text" /> {t('s57.reciprocalhud.26')}
             </span>
             <span className="font-semibold text-strong">
               {evaluation.strategy.roleFrequencies.questioner}

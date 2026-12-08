@@ -103,7 +103,7 @@ export function ThresholdLiminalHUD({
         <div className="panel-inset p-3">
           <div className="flex items-center justify-between mb-1.5">
             <span className="flex items-center gap-1.5 text-xs font-medium text-secondary">
-              <Compass className="h-3.5 w-3.5 text-blue-500" />
+              <Compass className="h-3.5 w-3.5 text-status-info-text" />
               {t('s57.thresholdliminalhud.10')}
             </span>
             <span className="text-xs font-semibold text-strong">{`${oscillationStability}%`}</span>

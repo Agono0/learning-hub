@@ -651,7 +651,7 @@ export function EpistemicNetworkStudio() {
                                 isDiagonal
                                   ? 'bg-neutral-100/50 dark:bg-(--hub-surface)/30 text-secondary'
                                   : weight > 0
-                                    ? 'bg-blue-50 dark:bg-blue-950/20 text-blue-700 dark:text-blue-300 font-bold'
+                                    ? 'bg-blue-50 dark:bg-blue-950/20 text-status-info-text font-bold'
                                     : 'text-secondary'
                               }`}
                             >

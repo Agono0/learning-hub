@@ -66,7 +66,7 @@ const PARTICIPATION_DESC_KEYS: Record<ParticipationLevel, string> = {
 const PARTICIPATION_COLOR: Record<ParticipationLevel, string> = {
   peripheral_observer:
     'bg-neutral-100 text-tertiary border-neutral-200 dark:bg-neutral-800 dark:border-hub-border',
-  guided_contributor: 'bg-blue-500/10 text-blue-500 border-blue-500/30',
+  guided_contributor: 'bg-sky-500/10 text-status-info-text border-sky-500/30',
   autonomous_practitioner: 'bg-emerald-500/10 text-status-success-text border-emerald-500/30',
   master_modeler: 'bg-purple-500/10 text-ac-text border-purple-500/30',
 }
@@ -124,7 +124,7 @@ export function CognitiveApprenticeshipHUD({
           </div>
 
           <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1.5">
-            <Layers className="h-3.5 w-3.5 text-blue-500" />
+            <Layers className="h-3.5 w-3.5 text-status-info-text" />
             <span className="text-tertiary">{t('s54.apprenticeship.fading-index')}</span>
             <span className="font-bold text-strong">{formatAppPercent(metrics.fadingIndex)}</span>
           </div>
