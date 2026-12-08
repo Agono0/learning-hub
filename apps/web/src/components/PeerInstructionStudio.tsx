@@ -201,7 +201,7 @@ export function PeerInstructionStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-status-info-text dark:text-status-info-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-info-text">
                   {t('s4m.peerinstruction.step1.kicker')}
                 </span>
                 <h2 className="text-base font-bold text-strong">{suite.title}</h2>
@@ -343,7 +343,7 @@ export function PeerInstructionStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-status-info-text dark:text-status-info-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-info-text">
                   {t('s4m.peerinstruction.step2.kicker')}
                 </span>
                 <h2 className="text-base font-bold text-strong">
@@ -373,7 +373,7 @@ export function PeerInstructionStudio() {
                             {t('s4m.peerinstruction.option', { label: opt.label })}
                           </span>
                           {isYourChoice && (
-                            <span className="text-10 px-1.5 py-0.2 rounded bg-sky-500/10 text-status-info-text dark:text-status-info-text font-semibold">
+                            <span className="text-10 px-1.5 py-0.2 rounded bg-sky-500/10 text-status-info-text font-semibold">
                               {t('s4m.peerinstruction.step2.yourVote')}
                             </span>
                           )}
@@ -695,7 +695,7 @@ export function PeerInstructionStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-status-info-text dark:text-status-info-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-info-text">
                   {t('s4m.peerinstruction.step4.kicker')}
                 </span>
                 <h2 className="text-base font-bold text-strong">

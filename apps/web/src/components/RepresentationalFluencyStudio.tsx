@@ -255,7 +255,7 @@ export function RepresentationalFluencyStudio() {
               onClick={() => setSelectedProblemId(pr.id)}
               className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${
                 pr.id === selectedProblemId
-                  ? 'border-sky-500 bg-sky-500/10 text-status-info-text dark:text-status-info-text shadow-xs'
+                  ? 'border-sky-500 bg-sky-500/10 text-status-info-text shadow-xs'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-secondary hover:text-strong'
               }`}
             >
@@ -289,7 +289,7 @@ export function RepresentationalFluencyStudio() {
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
             <span dir="auto">{t('studios.repr.1_multi_modal_explorer')}</span>
-            <span dir="auto" className="text-10 text-status-info-text dark:text-status-info-text">
+            <span dir="auto" className="text-10 text-status-info-text">
               {exploredModalities.length}/5 Explored
             </span>
           </div>

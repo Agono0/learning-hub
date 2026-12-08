@@ -263,7 +263,7 @@ export function DeliberatePracticeHUD({
       </div>
 
       {/* Keith & Frese (2008) Error Management Training (EMT) Banner */}
-      <div className="rounded-lg bg-cyan-500/10 border border-cyan-500/20 p-3 text-xs flex items-center justify-between gap-3 text-status-info-text dark:text-status-info-text">
+      <div className="rounded-lg bg-cyan-500/10 border border-cyan-500/20 p-3 text-xs flex items-center justify-between gap-3 text-status-info-text">
         <div>
           <strong>{t('s4h.deliberatepracticehud.14')}</strong> &ldquo;Errors are informative
           signposts, not cognitive failures. Each impasse reveals the exact boundary where your

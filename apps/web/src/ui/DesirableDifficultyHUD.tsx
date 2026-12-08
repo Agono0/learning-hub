@@ -149,7 +149,7 @@ export function DesirableDifficultyHUD({
                 <br />
                 {t('s4q.dd.q1')}
               </div>
-              <div className="absolute top-2 end-2 text-end text-8 font-semibold text-status-info-text/80 dark:text-status-info-text/80">
+              <div className="absolute top-2 end-2 text-end text-8 font-semibold text-status-info-text/80">
                 {t('s4h.desirabledifficultyhud.07')}
                 <br />
                 {t('s4q.dd.q2')}

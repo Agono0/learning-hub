@@ -99,7 +99,7 @@ export function RepresentationalFluencyHUD({
         {/* Top Banner: Problem Context & Fluency Tier */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-sky-500/10 text-status-info-text dark:text-status-info-text flex items-center justify-center font-bold">
+            <div className="w-9 h-9 rounded-xl bg-sky-500/10 text-status-info-text flex items-center justify-center font-bold">
               <GitCompare className="w-5 h-5" />
             </div>
             <div className="min-w-0">

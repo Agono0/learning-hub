@@ -33,7 +33,7 @@ export interface FlowStatePanelProps {
 
 const ZONE_TONE: Record<string, string> = {
   flow: 'text-status-success-text dark:text-status-success-text',
-  boredom: 'text-status-info-text dark:text-status-info-text',
+  boredom: 'text-status-info-text',
   anxiety: 'text-danger-text dark:text-danger-text',
   fatigue: 'text-status-warning-text dark:text-status-warning-text',
 }

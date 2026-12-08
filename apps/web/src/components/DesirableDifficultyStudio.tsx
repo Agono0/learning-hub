@@ -630,7 +630,7 @@ export function DesirableDifficultyStudio({
                     <br />
                     {t('s4q.dd.q1')}
                   </div>
-                  <div className="absolute top-2 end-3 text-end text-9 font-semibold text-status-info-text/70 dark:text-status-info-text/70">
+                  <div className="absolute top-2 end-3 text-end text-9 font-semibold text-status-info-text/70">
                     {t('s4m.desirabledifficulty.24')}
                     <br />
                     {t('s4q.dd.q2')}

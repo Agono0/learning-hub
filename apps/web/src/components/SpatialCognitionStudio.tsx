@@ -260,7 +260,7 @@ export function SpatialCognitionStudio() {
               key: 'kinematics',
               label: (
                 <span dir="auto" className="flex items-center gap-2">
-                  <Cog className="w-4 h-4 text-status-info-text dark:text-status-info-text" />
+                  <Cog className="w-4 h-4 text-status-info-text" />
                   {t('studios.spatial.hegarty_kinematics')}
                 </span>
               ),
@@ -406,7 +406,7 @@ export function SpatialCognitionStudio() {
                   dir="auto"
                   className="text-xs font-semibold text-strong flex items-center gap-1.5"
                 >
-                  <RotateCw className="w-3.5 h-3.5 text-status-info-text dark:text-status-info-text" />
+                  <RotateCw className="w-3.5 h-3.5 text-status-info-text" />
                   {t('studios.spatial.comparison_figure_b')}
                 </span>
                 <span dir="auto" className="text-11 font-mono text-secondary">
@@ -531,7 +531,7 @@ export function SpatialCognitionStudio() {
                   dir="auto"
                   className="text-base font-semibold text-strong flex items-center gap-2"
                 >
-                  <Cog className="w-4 h-4 text-status-info-text dark:text-status-info-text" />
+                  <Cog className="w-4 h-4 text-status-info-text" />
                   {t('studios.spatial.mary_hegarty_kinematic_simulation')}
                 </h3>
                 <p dir="auto" className="text-xs text-secondary mt-0.5">
@@ -604,7 +604,7 @@ export function SpatialCognitionStudio() {
                     }
                   }}
                 >
-                  <RotateCw className="w-3.5 h-3.5 text-status-info-text dark:text-status-info-text -scale-x-100" />{' '}
+                  <RotateCw className="w-3.5 h-3.5 text-status-info-text -scale-x-100" />{' '}
                   Predict Counter-Clockwise
                 </Button>
 

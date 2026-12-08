@@ -133,7 +133,7 @@ export function SpatialCognitionHUD({
         <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span dir="auto" className="flex items-center gap-1">
-              <RotateCw className="w-3.5 h-3.5 text-status-info-text dark:text-status-info-text" />
+              <RotateCw className="w-3.5 h-3.5 text-status-info-text" />
               {t('studios.spatial.rotation_speed')}
             </span>
             <span dir="auto" className="font-mono font-bold text-strong whitespace-nowrap">
