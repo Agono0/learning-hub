@@ -33,7 +33,7 @@ registerLaneCatalogs({
     "focPhone.pair.confirmedWaiting": "Confirmed. Waiting for the other person",
     "focPhone.pair.empty": "Nobody else is in this workspace yet.",
     "focPhone.pair.end": "End for both",
-    "focPhone.pair.ended": "The pairing ended",
+    "focPhone.pair.ended": "The pairing ended.",
     "focPhone.pair.failed": "That did not go through.",
     "focPhone.pair.hint": "One other person and one start moment. The only thing that crosses is whether you are running, whether you ended, and when you planned to stop.",
     "focPhone.pair.invite": "Invite",

@@ -207,7 +207,6 @@ test('a finding is keyed on the catalog pair, not on the rendered text', () => {
 
 // A test asserts what the user reads, so a rendering of a template is a copy literal too (#3941).
 import { execFileSync } from 'node:child_process'
-import { mkdirSync } from 'node:fs'
 import { buildRenderedIndex, isTestTitle, renderedHit } from './lib/copy-templates.mjs'
 import { GateError, changedTestLines, diffRange } from './check-copy-literals.mjs'
 
