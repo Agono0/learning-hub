@@ -50,8 +50,40 @@ export interface NoteDetail {
   backlinks: ReturnType<typeof extractBacklinks>
 }
 
+/** The filters a note list asks for, before any question about whose notes they are. */
+function listConditions(opts: { query?: string | null; projectId?: number }): SQL[] {
+  // S3-93: notes-project linking rides the typed-supertag fields JSON
+  // (`fields.projectId = String(project.id)`) — no schema change, and the
+  // existing PATCH fields path maintains it.
+  const conditions: SQL[] = []
+  if (opts.projectId !== undefined) {
+    conditions.push(sql`json_extract(${notes.fields}, '$.projectId') = ${String(opts.projectId)}`)
+  }
+  const q = opts.query?.trim()
+  if (q) {
+    conditions.push(or(like(notes.title, `%${q}%`), like(notes.content, `%${q}%`))!)
+  }
+  return conditions
+}
+
+function listRows(db: LearningHubDB, conditions: SQL[], limit: number): NoteRow[] {
+  if (conditions.length > 0) {
+    return db
+      .select()
+      .from(notes)
+      .where(and(...conditions))
+      .orderBy(desc(notes.updatedAt))
+      .limit(rowLimit(limit))
+      .all()
+  }
+  return db.select().from(notes).orderBy(desc(notes.updatedAt)).limit(rowLimit(limit)).all()
+}
+
 /**
  * List notes with optional text query filtering across title and content.
+ *
+ * Every workspace's notes, because it asks nothing about whose they are: a caller that answers a
+ * request has to say which workspace it is listing, which is `listNotesInScope` (#7089).
  */
 export function listNotes(
   opts: {
@@ -63,32 +95,30 @@ export function listNotes(
   } = {},
 ): NoteRow[] {
   const db = opts.db ?? getDb()
-  const q = opts.query?.trim()
-  const limit = opts.limit ?? 100
+  return listRows(db, listConditions(opts), opts.limit ?? 100)
+}
 
-  // S3-93: notes-project linking rides the typed-supertag fields JSON
-  // (`fields.projectId = String(project.id)`) — no schema change, and the
-  // existing PATCH fields path maintains it.
-  const conditions: SQL[] = []
-  if (opts.projectId !== undefined) {
-    conditions.push(sql`json_extract(${notes.fields}, '$.projectId') = ${String(opts.projectId)}`)
-  }
-
-  if (q) {
-    conditions.push(or(like(notes.title, `%${q}%`), like(notes.content, `%${q}%`))!)
-  }
-
-  if (conditions.length > 0) {
-    return db
-      .select()
-      .from(notes)
-      .where(and(...conditions))
-      .orderBy(desc(notes.updatedAt))
-      .limit(rowLimit(limit))
-      .all()
-  }
-
-  return db.select().from(notes).orderBy(desc(notes.updatedAt)).limit(rowLimit(limit)).all()
+/**
+ * The notes in one workspace, with the same filters (#7089).
+ *
+ * `GET /api/notes` took no scope at all, so the list showed every workspace's notes to anyone
+ * holding `content.read` - the read half of the hole `notes/[id]` had, and the wider half, because
+ * it needs no id. A null scope is the install's own content, and it matches null rather than
+ * matching everything.
+ */
+export function listNotesInScope(
+  scope: NoteScope,
+  opts: {
+    query?: string | null
+    /** S3-93: only notes whose `fields.projectId` links to this task project. */
+    projectId?: number
+    limit?: number
+    db?: LearningHubDB
+  } = {},
+): NoteRow[] {
+  const db = opts.db ?? getDb()
+  const workspaceId = requireScope(scope, 'listNotesInScope')
+  return listRows(db, [...listConditions(opts), sameNoteWorkspace(workspaceId)], opts.limit ?? 100)
 }
 
 /** The row, its bullets, its links and the backlinks into it, with no question about whose it is. */

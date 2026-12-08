@@ -3,7 +3,7 @@
  * become note_links and markdown bullets become note_bullets rows.
  */
 import { z } from 'zod'
-import { createNote, listNotes } from '@learning-hub/db/repos/notes'
+import { createNote, listNotesInScope } from '@learning-hub/db/repos/notes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
@@ -18,7 +18,7 @@ const createNoteSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const q = url.searchParams.get('q')
   // S3-93: ?projectId=7 filters to notes linked to that task project
@@ -26,7 +26,8 @@ export const GET = withRoute(async (req: Request) => {
   const projectIdRaw = url.searchParams.get('projectId')
   const projectId =
     projectIdRaw !== null && /^\d+$/.test(projectIdRaw) ? Number(projectIdRaw) : undefined
-  const rows = listNotes({ query: q, projectId, limit: 100 })
+  // The list is the caller's workspace, not the install's notes (#7089).
+  const rows = listNotesInScope(writeScope(principal), { query: q, projectId, limit: 100 })
   return Response.json({ notes: rows })
 })
 
