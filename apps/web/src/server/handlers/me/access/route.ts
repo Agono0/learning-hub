@@ -50,7 +50,11 @@ import {
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 /**
  * One cache for the process, keyed by workspace, principal and page. Nothing here is a secret: an

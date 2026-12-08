@@ -12,6 +12,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Badge, Callout, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useConsoleWorkspace } from '@/lib/console-workspace'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--a16-shared-device'
@@ -34,9 +35,15 @@ interface FlagsPayload {
 export function CapacityFeatureFlags() {
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useAppTranslator(locale)
+  // The flags are one workspace's (#6956), so the panel reads the workspace the rest of the console
+  // acts on instead of a fixed `default`: a fixed id would show an empty list on every install whose
+  // workspace is not called that, and the copy promises a per-workspace answer.
+  const { workspaceId } = useConsoleWorkspace()
   const query = useQuery<FlagsPayload>({
-    queryKey: ['capacity', 'feature-flags'],
-    queryFn: () => apiGet<FlagsPayload>('/api/admin/flags?workspaceId=default'),
+    queryKey: ['capacity', 'feature-flags', workspaceId],
+    enabled: workspaceId !== null,
+    queryFn: () =>
+      apiGet<FlagsPayload>(`/api/admin/flags?workspaceId=${encodeURIComponent(workspaceId!)}`),
   })
 
   return (

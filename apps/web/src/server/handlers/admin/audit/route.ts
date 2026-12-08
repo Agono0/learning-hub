@@ -22,7 +22,11 @@ import { queryWorkspaceAudit } from '@learning-hub/db/repos/workspace-audit-read
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'audit.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'audit.read',
+} as const
 
 const csv = (v: string | undefined) =>
   v

@@ -8,7 +8,11 @@ import { listFormFields, listFormsByWorkspace } from '@learning-hub/db/repos/for
 import { withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 const query = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 

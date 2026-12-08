@@ -16,7 +16,11 @@ import { getDb } from '@learning-hub/db/client'
 import { workspacePages } from '@learning-hub/db/schema/24-plans-and-usage-bundle-9-slice-9e-spec-15-2-'
 import { eq } from 'drizzle-orm'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 /** Fixed seed for reproducible clusters (KNW-374 rules 1 and 7). */
 export const CLUSTER_SEED = 42

@@ -4,7 +4,11 @@ import { pageScope } from '../../../route'
 import { pageCompany } from '../../../_history-company'
 import { historyAction } from '../route'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 /**
  * GET /api/pages/:id/history/company?workspaceId= - who else is on the page right now, so the

@@ -5,7 +5,11 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../../route'
 import { historyAction, parseVersion } from '../../route'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 /** GET /api/pages/:id/history/:version/export?format=json|markdown - download one version. */
 export const GET = withRoute(

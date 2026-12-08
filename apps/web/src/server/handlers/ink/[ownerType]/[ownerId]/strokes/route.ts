@@ -28,7 +28,11 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { assertInkOwnerScope } from '@/server/handlers/ink/_scope'
 
-export const access = { public: false, scope: 'actor', capabilities: ['ink.read', 'ink.write'] } as const
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['ink.read', 'ink.write'],
+} as const
 
 type Ctx = { params: Promise<{ ownerType: string; ownerId: string }> }
 

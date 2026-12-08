@@ -833,6 +833,17 @@ export function buildManifest(
           ? priorWidths
           : widths
     const rowThemes = shot ? themes : priorThemes.length > 0 ? priorThemes : themes
+    // The widths this row's verdict was actually taken at, recorded apart from the widths it declares.
+    // The declared width says what the row is meant to be shot at; the shot width says what the
+    // verdict covers. One cell could not hold both: the union left a 390 from an earlier run sitting
+    // beside a verdict taken at 360 and 1280, so a reader taking 390 from the row was reading a width
+    // the verdict does not describe (#7181). A row nobody shot keeps the shot widths of the capture
+    // its verdict still describes.
+    const rowShotWidths = shot
+      ? [...new Set(widths)].sort((a, b) => a - b)
+      : Array.isArray(prior?.shotWidths)
+        ? prior.shotWidths
+        : []
     // A row's sha names the page its verdict describes. A row nobody shot keeps the old one even when
     // the file changed: moving it to the current bytes would make the row claim a render of a page
     // nobody looked at, which is exactly the mismatch the render gate reads.
@@ -842,6 +853,7 @@ export function buildManifest(
       name,
       sha: rowSha,
       widths: rowWidths,
+      shotWidths: rowShotWidths,
       themes: rowThemes,
       verdict: shot ? results[name] : (prior?.verdict ?? 'unrun'),
       states: priorStates,

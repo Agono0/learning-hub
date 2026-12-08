@@ -38,7 +38,11 @@ import {
   type IdContext,
 } from '../../_collab'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'sharing.invite' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'sharing.invite',
+} as const
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req)

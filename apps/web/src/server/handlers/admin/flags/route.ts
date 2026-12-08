@@ -33,9 +33,11 @@ export const GET = withRoute(async (req: Request) => {
   requireSeat(principal, workspaceId)
   // A flag name and its rollout share describe what this install is running, so the read asks for
   // the install's settings read rather than a workspace capability. The seat above says the caller
-  // belongs to the workspace the evaluation is for, and the query read holds a key to its pin.
+  // belongs to the workspace the evaluation is for, and the query read holds a key to its pin. The
+  // store is read for that same workspace (#6956), so the flags listed are the ones this workspace
+  // holds and not another's.
   requirePrincipal(req, { capability: 'settings.read' })
-  const store = readFlagStore()
+  const store = readFlagStore(workspaceId)
   const flags = Object.values(store.snapshot).map((flag) => ({
     name: flag.name,
     surfaces: flag.surfaces,
@@ -50,15 +52,16 @@ export const PATCH = withRoute(async (req: Request) => {
   // with a 400 that describes the schema, which is a refusal every route here has to avoid.
   requirePrincipal(req)
   const body = await readJson(req, patchSchema)
-  // The store this writes is install-wide by construction, so the capability is the install's
-  // settings write: a workspace-scoped permission cannot be the right gate for it. The workspace in
-  // the body still names whose hosted work the flip changes, which is why the rule below reads it.
+  // The row this writes belongs to the workspace in the body, and the capability is the install's
+  // settings write: what a flag says is part of what this install is running, so a workspace-scoped
+  // permission cannot be the right gate for flipping it. The workspace in the body names the row
+  // that changes, which is why the rule below reads it.
   requirePrincipal(req, { capability: 'settings.write' })
   // Flipping a workspace flag changes what the workspace does: new hosted work (SUS-001 rule 2).
   assertHostedWorkAllowed(body.workspaceId)
-  const flipped = flipFlag(body.name, body.rolloutPercent)
+  const flipped = flipFlag(body.name, body.rolloutPercent, body.workspaceId)
   if (!flipped) return Response.json({ error: 'No flag by that name exists.' }, { status: 404 })
-  const store = readFlagStore()
+  const store = readFlagStore(body.workspaceId)
   return Response.json({
     flag: flipped,
     ...evaluateFlag({

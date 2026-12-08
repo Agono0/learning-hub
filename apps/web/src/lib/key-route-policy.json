@@ -3,11 +3,11 @@
   "counts": {
     "routes": 1098,
     "methods": 1750,
-    "refuse": 55,
+    "refuse": 53,
     "public": 45,
     "scopes": 346,
-    "seat": 56,
-    "capability": 1298,
+    "seat": 54,
+    "capability": 1302,
     "unrecognised": 1
   },
   "bounds": {
@@ -2308,7 +2308,7 @@
       "POST": "refuse:key-refused"
     },
     "/api/automation-index": {
-      "GET": "seat:requireSeat"
+      "GET": "capability:automation.read"
     },
     "/api/automation-messages": {
       "GET": "capability:content.read",
@@ -5737,8 +5737,8 @@
       "DELETE": "scopes:pageScope"
     },
     "/api/terms": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/themes/collections/[id]/install": {
       "POST": "capability:content.edit"
@@ -5939,7 +5939,7 @@
       "POST": "capability:settings.workspace"
     },
     "/api/workspace/region": {
-      "GET": "seat:requireWorkspaceMember"
+      "GET": "capability:settings.workspace"
     },
     "/api/workspaces/[id]/me": {
       "GET": "seat:requireWorkspaceMember",

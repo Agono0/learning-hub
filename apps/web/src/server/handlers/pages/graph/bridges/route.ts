@@ -4,7 +4,11 @@ import { cachedGraphCompute } from '../_compute'
 import { bridgeReport } from '../_reports'
 import { requirePrincipal } from '@/lib/auth'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 /**
  * GET /api/pages/graph/bridges?workspaceId=  pages whose removal splits the graph.

@@ -7,7 +7,11 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'content.create' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.create',
+} as const
 
 const occlusionBatchSchema = z.object({
   deckId: z.number().int().positive(),
