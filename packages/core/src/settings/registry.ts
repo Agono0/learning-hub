@@ -38,6 +38,7 @@
 import { PRACTICE_CITIES, PRACTICE_METHODS } from '../practices/prayer'
 import { SIMPLE_MODE_SETTING } from '../cognitive/simple-setting'
 import { COGNITIVE_PREFERENCE_DEFS } from '../cognitive/preferences-S6-U'
+import { WATCH_SETTING_DEFS } from './watch-defaults'
 import { TIP_PREF_DEFS } from '../tips/prefs'
 import { LOCALE_CODES } from '../i18n/locales'
 import { annotate } from './annotations'
@@ -1025,5 +1026,8 @@ export const SETTINGS_REGISTRY = defineRegistry(
     SIMPLE_MODE_SETTING,
     ...TIP_PREF_DEFS,
     ...COGNITIVE_PREFERENCE_DEFS,
+    // Watched-folder file records (WFD-004). Device scope: what a folder on this device holds is
+    // this device's, and a record list has no business in a sync payload.
+    ...WATCH_SETTING_DEFS,
   ]),
 )

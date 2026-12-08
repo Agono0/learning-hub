@@ -14,6 +14,7 @@ export const en: Record<string, string> = {
   'a16.watch.failure.folderReplacedByFile': 'A file now sits where the watched folder was.',
   'a16.watch.action.chooseFolderAgain': 'Choose the folder again',
   'a16.watch.action.pause': 'Pause the watch',
+  'a16.watch.action.remove': 'Remove this watch',
   // The panel itself (`components/capture/intake/WatchedFolderPanel.tsx`): the surface the six keys
   // above are the failure half of. A heading and one sentence, because everything else the panel
   // says is a count, a file name, or one of the folder-import lines it reuses.
@@ -30,4 +31,7 @@ export const en: Record<string, string> = {
     'The folder is let go and {count, plural, zero {no file records} one {# file record} other {# file records}} are forgotten, so adding the folder again imports those files as new.',
   'a16.watch.remove.keep': 'Keep the watch',
   'a16.watch.remove.remove': 'Remove the watch',
+  'a16.watch.files.label': 'Watched folder records',
+  'a16.watch.files.description':
+    'The {cap} most recent files this device imported from a watched folder. When it fills, the oldest record goes.',
 }

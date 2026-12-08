@@ -28,10 +28,9 @@
  * that imports the barrel pulls the whole of `core` into the browser bundle, which is why every
  * other capture surface imports `@learning-hub/core/capture` the same way.
  */
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 
 import {
-  afterRemoval,
   classify,
   failureLine,
   healthyWatch,
@@ -49,7 +48,13 @@ import {
 } from '@learning-hub/core/watch/index'
 import { CAPTURE_FILE_MAX_BYTES } from '@learning-hub/core/capture'
 import { apiSend } from '@/lib/transport'
-import { useStoredSetting } from '@/lib/settings-store'
+import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import {
+  appendWatchFileRecords,
+  decodeWatchFileRecords,
+  encodeWatchFileRecords,
+  type WatchFileRecord,
+} from '@learning-hub/core/settings/watch-defaults'
 import { Button, Callout, Panel } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../capture-lane-catalogs'
@@ -171,7 +176,13 @@ export function WatchedFolderPanel() {
   const [status, setStatus] = useState<'idle' | 'reading' | 'importing' | 'done' | 'failed'>('idle')
   const [imported, setImported] = useState(0)
   /** What this watch has imported, so removal can count it and forget it (WFD-006). */
-  const [records, setRecords] = useState<{ watchId: string; path: string }[]>([])
+  /**
+   * The file records live in the registered `watch.files` setting, one JSON object per entry
+   * (`@learning-hub/core/settings/watch-defaults`), so they survive a reload and are capped at 500
+   * with the oldest evicted. This panel keeps no second copy of them.
+   */
+  const storedRecords = useStoredSetting<string[]>('watch.files')
+  const records = useMemo(() => decodeWatchFileRecords(storedRecords), [storedRecords])
   /** Non-null while the removal question is open, carrying the counts it must show first. */
   const [removal, setRemoval] = useState<RemovalCounts | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -266,10 +277,22 @@ export function WatchedFolderPanel() {
       }
       setImported(count)
       const watchId = watch?.id ?? 'picked'
-      setRecords((current) => [
-        ...current,
-        ...plan.sendable.map((file) => ({ watchId, path: file.path })),
-      ])
+      const importedAt = Date.now()
+      writeStoredSetting(
+        'watch.files',
+        appendWatchFileRecords(
+          storedRecords,
+          plan.sendable.map(
+            (file): WatchFileRecord => ({
+              watchId,
+              path: file.path,
+              size: file.size,
+              modifiedAt: file.modifiedAt,
+              importedAt,
+            }),
+          ),
+        ),
+      )
       setStatus('done')
     } catch {
       setImported(count)
@@ -280,8 +303,9 @@ export function WatchedFolderPanel() {
   /**
    * WFD-006: one question, two choices, the counts before anything happens. What removal takes away
    * is the watch and its file records - never a library item. `watchRemovalPlan` says which records
-   * go (`deleteItems`) and which sources it must not touch (`untouched`), and `afterRemoval` says how
-   * many records remain; a re-added folder therefore imports its files again as new.
+   * go (`deleteItems`) and which sources it must not touch (`untouched`); a re-added folder therefore
+   * imports its files again as new. `afterRemoval` answers the same question as a count and has no
+   * place to render yet, so the write below applies the plan's own filter rather than a second rule.
    */
   const removeWatch = () => {
     if (watch === null) return
@@ -290,9 +314,12 @@ export function WatchedFolderPanel() {
       'remove',
       mine.map((record) => ({ id: record.path, edited: false, source: 'watch' as const })),
     )
-    const after = afterRemoval(records, watch.id)
-    setRecords((current) => current.filter((record) => !plan.deleteItems.includes(record.path)))
-    setImported(after.remaining === 0 ? 0 : imported)
+    writeStoredSetting(
+      'watch.files',
+      encodeWatchFileRecords(
+        records.filter((record) => !plan.deleteItems.includes(record.path)),
+      ),
+    )
     setRemoval(null)
     pause()
   }
@@ -392,7 +419,7 @@ export function WatchedFolderPanel() {
               )
             }
           >
-            {t('a16.watch.remove.remove')}
+            {t('a16.watch.action.remove')}
           </Button>
         </div>
       )}
