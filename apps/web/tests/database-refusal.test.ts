@@ -9,7 +9,7 @@ import { ar } from '@learning-hub/core/i18n/catalogs/ar'
 import { en as wholeEn } from '@learning-hub/core/i18n/catalogs/en'
 import { en as databasesEn } from '@learning-hub/core/i18n/catalogs/lanes/l1-editor-databases'
 import { en as s4En } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
-import { databaseRefusalText } from '../src/lib/database-refusal'
+import { bulkRefusalText, databaseRefusalText } from '../src/lib/database-refusal'
 import { HubApiError } from '../src/lib/transport'
 import { writeFailureText } from '../src/lib/write-failure'
 
@@ -101,5 +101,22 @@ describe('databaseRefusalText', () => {
     expect(databaseRefusalText(keyed, WHAT, 'en')).toBe(writeFailureText(keyed, WHAT))
     const bare = new HubApiError(400, 'refused', { code: 'invalid_value' })
     expect(databaseRefusalText(bare, WHAT, 'ar')).toBe(writeFailureText(bare, WHAT))
+  })
+})
+
+describe('bulkRefusalText', () => {
+  const KEY = DATABASE_REFUSAL_KEYS.dateRangeEndsBeforeStart
+
+  it('keeps the message for a refusal that carries no key', () => {
+    expect(bulkRefusalText({ message: REASON }, 'ar')).toBe(REASON)
+  })
+
+  it('says the reason in the reader\'s language when the refusal carries a key', () => {
+    expect(bulkRefusalText({ message: REASON, messageKey: KEY }, 'ar')).toBe(ar[KEY])
+  })
+
+  it('keeps the message for an English reader, and for a language with no catalog', () => {
+    expect(bulkRefusalText({ message: REASON, messageKey: KEY }, 'en')).toBe(REASON)
+    expect(bulkRefusalText({ message: REASON, messageKey: KEY }, 'fr')).toBe(REASON)
   })
 })

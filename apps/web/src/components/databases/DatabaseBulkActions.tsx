@@ -9,6 +9,7 @@ import { DatabaseCellEditor } from './DatabaseCellEditor'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './databases-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
+import { bulkRefusalText } from '@/lib/database-refusal'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 export function DatabaseBulkActions({
@@ -244,7 +245,7 @@ export function DatabaseBulkActions({
                         : 'database.bulk.invalid',
                   )}
                   <span className="block text-xs" dir="auto">
-                    {r.message}
+                    {bulkRefusalText(r, locale)}
                   </span>
                 </li>
               ))}
