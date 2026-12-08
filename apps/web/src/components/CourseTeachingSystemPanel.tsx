@@ -275,7 +275,7 @@ export function CourseTeachingSystemPanel({
               {copy(systemCopyKey(chosen.id, 'evidence'), chosen.evidence)}
             </p>
             {chosen.caveat ? (
-              <p className="text-amber-800">
+              <p className="text-status-warning-text">
                 <span className="font-medium">{t.t('tch.caveat')}: </span>
                 {copy(systemCopyKey(chosen.id, 'caveat'), chosen.caveat)}
               </p>

@@ -102,7 +102,7 @@ export function MaxFocusReportCard() {
       <div className="flex items-start gap-3">
         {byBattery ? (
           <BatteryLow
-            className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-status-warning-text"
+            className="mt-0.5 h-5 w-5 shrink-0 text-status-warning-text"
             aria-hidden
           />
         ) : (

@@ -148,7 +148,7 @@ export function PageApprovals({
           className={`rounded-full border px-2 py-0.5 text-xs ${
             status.satisfied
               ? 'border-emerald-300 bg-emerald-50 text-status-success-text dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-200'
-              : 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200'
+              : 'border-amber-300 bg-amber-50 text-status-warning-text dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200'
           }`}
         >
           {status.satisfied
@@ -181,7 +181,7 @@ export function PageApprovals({
         <div className="mt-2 grid gap-1 text-xs">
           <p>{t('approvals.ui.reviewers', { names: rule.reviewerIds.join(', ') })}</p>
           {status.changedSinceApproval ? (
-            <p role="status" className="text-amber-700 dark:text-amber-300">
+            <p role="status" className="text-status-warning-text">
               {t('approvals.ui.changed')}
             </p>
           ) : null}

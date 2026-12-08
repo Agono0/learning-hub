@@ -231,7 +231,7 @@ export function HistoryPanelView({
       {repairNeeded ? (
         <p
           role="alert"
-          className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-amber-400/60 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-300"
+          className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-amber-400/60 bg-amber-50 px-3 py-2 text-xs text-status-warning-text dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-300"
         >
           {t('history.repair-needed')}
           <button
@@ -275,7 +275,7 @@ export function HistoryPanelView({
                     </span>
                   ) : null}
                   {item.row.pinned ? (
-                    <span className="rounded-full bg-amber-500/10 px-2 text-xs text-amber-700 dark:text-amber-400">
+                    <span className="rounded-full bg-amber-500/10 px-2 text-xs text-status-warning-text">
                       {item.row.name ?? t('history.pinned')}
                     </span>
                   ) : null}

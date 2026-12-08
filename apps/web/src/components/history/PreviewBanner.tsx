@@ -15,7 +15,7 @@ export function PreviewBanner({ version, onExit }: Props) {
     <div
       role="status"
       dir="auto"
-      className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
+      className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-status-warning-text dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
     >
       <span>
         Viewing version {version}. This preview is read-only; the page itself has not changed.

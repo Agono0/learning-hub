@@ -68,7 +68,7 @@ export function HighlightPalette({
             </li>
           ))}
         </ul>
-        {refusal && <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">{refusal}</p>}
+        {refusal && <p className="mt-2 text-xs text-status-warning-text">{refusal}</p>}
       </section>
     </MotionSurface>
   )

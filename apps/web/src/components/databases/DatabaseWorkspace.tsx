@@ -757,7 +757,7 @@ export function DatabaseWorkspace() {
               {t('database.workspace.deleteView')}
             </button>
             {loaded && (loaded.reset || loaded.repairs.length > 0) && (
-              <p role="status" className="text-xs text-amber-700 dark:text-amber-300">
+              <p role="status" className="text-xs text-status-warning-text">
                 {loaded.reset
                   ? t('database.views.configReset')
                   : t('database.views.configRepaired')}

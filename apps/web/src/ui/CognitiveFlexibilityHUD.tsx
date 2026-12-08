@@ -99,7 +99,7 @@ const HAT_CONFIG: Record<
   },
   yellow_hat: {
     icon: Sparkles,
-    color: 'text-yellow-700 dark:text-yellow-400',
+    color: 'text-status-warning-text dark:text-yellow-400',
     bg: 'bg-yellow-50 dark:bg-yellow-950/40',
     border: 'border-yellow-500/40',
   },

@@ -637,7 +637,7 @@ export function TemplateEditor({
         </p>
       )}
       <div aria-live="polite" role="status" data-testid="nav-drop-notice">
-        {dropRefusal && <p className="text-xs text-amber-700 dark:text-amber-400">{dropRefusal}</p>}
+        {dropRefusal && <p className="text-xs text-status-warning-text">{dropRefusal}</p>}
       </div>
       <div
         role="tree"

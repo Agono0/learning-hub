@@ -176,10 +176,10 @@ export function LiteratureNoteBar({ sourceId }: { sourceId: number }) {
         </Button>
       )}
       {note?.linkState === 'broken' ? (
-        <span className="text-11 text-amber-600">{t('l18.inbox.note.brokenSource')}</span>
+        <span className="text-11 text-status-warning-text">{t('l18.inbox.note.brokenSource')}</span>
       ) : null}
       {note?.citation?.changed ? (
-        <span className="text-11 text-amber-600">{t('l18.inbox.note.citationChanged')}</span>
+        <span className="text-11 text-status-warning-text">{t('l18.inbox.note.citationChanged')}</span>
       ) : null}
       {loadFailed ? (
         <span className="text-11 text-danger-text" role="alert">

@@ -116,7 +116,7 @@ export function Presets(props: PresetsProps) {
             )}
             {props.appliedId === p.id && props.modified && (
               <>
-                <span className="text-xs text-amber-600" role="status">
+                <span className="text-xs text-status-warning-text" role="status">
                   {t('graph.presets.modified')}
                 </span>
                 <button
@@ -145,7 +145,7 @@ export function Presets(props: PresetsProps) {
               ×
             </button>
             {p.brokenConditions && p.brokenConditions.length > 0 && (
-              <span className="w-full text-xs text-amber-600">
+              <span className="w-full text-xs text-status-warning-text">
                 {t('graph.presets.broken', { conditions: p.brokenConditions.join(', ') })}
               </span>
             )}

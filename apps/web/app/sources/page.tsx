@@ -418,7 +418,7 @@ export default function SourcesPage() {
                     </a>
                   )}
                   {dupeIds.has(s.id) && (
-                    <p className="text-xs text-amber-600">{t('capsrc.dupes', { n: 1 })}</p>
+                    <p className="text-xs text-status-warning-text">{t('capsrc.dupes', { n: 1 })}</p>
                   )}
                 </div>
                 <Button variant="ghost" type="button" onClick={() => startEdit(s)}>

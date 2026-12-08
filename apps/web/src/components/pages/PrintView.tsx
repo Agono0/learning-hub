@@ -202,7 +202,7 @@ export function PrintView() {
         </p>
       )}
       {blocksFailed.length > 0 && (
-        <p dir="auto" role="alert" className="mb-3 text-amber-800 print:hidden dark:text-amber-200">
+        <p dir="auto" role="alert" className="mb-3 text-status-warning-text print:hidden dark:text-amber-200">
           {t('vault.print.blocksFailed', { count: blocksFailed.length })}
         </p>
       )}

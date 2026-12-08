@@ -98,7 +98,7 @@ export function CoveragePaceCard({ courseId }: { courseId: number }) {
             </p>
             <p
               className={
-                p.deficitPerDay > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-secondary'
+                p.deficitPerDay > 0 ? 'text-status-warning-text' : 'text-secondary'
               }
             >
               {p.deficitPerDay > 0

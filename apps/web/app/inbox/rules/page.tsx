@@ -205,7 +205,7 @@ export default function InboxRulesPage() {
                   {conditionText(r)} → {actionText(r)}
                 </p>
                 {conflictedIds.has(r.id) && (
-                  <p className="text-xs text-amber-600">{t('l6.rules.conflict')}</p>
+                  <p className="text-xs text-status-warning-text">{t('l6.rules.conflict')}</p>
                 )}
               </div>
               <Toggle

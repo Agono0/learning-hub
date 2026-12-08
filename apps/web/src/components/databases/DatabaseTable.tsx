@@ -568,7 +568,7 @@ export function DatabaseTable({
                     return (
                       <p
                         data-link-warning={`${row.id}:${p.id}`}
-                        className="text-xs text-amber-800 dark:text-amber-300"
+                        className="text-xs text-status-warning-text"
                       >
                         {linkWarningMessage(link.warning, locale === 'ar' ? 'ar' : 'en')}
                       </p>
@@ -588,7 +588,7 @@ export function DatabaseTable({
                         <>
                           <span
                             data-testid="relation-dangling-badge"
-                            className="inline-block rounded-full bg-amber-100 px-1.5 text-xs text-amber-900"
+                            className="inline-block rounded-full bg-amber-100 px-1.5 text-xs text-status-warning-text"
                             title={t('database.views.relationDangling', {
                               count: danglingIds.length,
                             })}

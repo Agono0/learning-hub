@@ -297,7 +297,7 @@ export function KnowledgeSpaceStudio() {
           }`}
         >
           <span className="flex items-center justify-center gap-1.5">
-            <Layers className="w-4 h-4 text-amber-600" aria-hidden="true" />
+            <Layers className="w-4 h-4 text-status-warning-text" aria-hidden="true" />
             {t('s4m.knownspace.05')}
           </span>
         </button>
@@ -445,7 +445,7 @@ export function KnowledgeSpaceStudio() {
                       className={`p-3 rounded-lg text-xs leading-relaxed ${
                         feedback.isCorrect
                           ? 'bg-emerald-50 dark:bg-emerald-950/30 text-status-success-text border border-emerald-200 dark:border-emerald-800'
-                          : 'bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
+                          : 'bg-amber-50 dark:bg-amber-950/30 text-status-warning-text border border-amber-200 dark:border-amber-800'
                       }`}
                     >
                       {feedback.text}

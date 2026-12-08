@@ -411,7 +411,7 @@ export function ComplexProblemSolvingStudio() {
                     {/* Delayed Side Effects Preview */}
                     {policy.delayedSideEffects.length > 0 && (
                       <div className="mt-2.5 pt-2 border-t border-[var(--border-subtle)] space-y-1 text-11">
-                        <div className="font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                        <div className="font-semibold text-status-warning-text flex items-center gap-1">
                           <Clock className="h-3 w-3" />
                           {t('s4m.complexproblemsolving.policy.cascades', {
                             count: policy.delayedSideEffects.length,

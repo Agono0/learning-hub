@@ -110,7 +110,7 @@ export function TimeSlider({ t, locale, from, to, value, onChange, incomplete }:
         </button>
       </div>
       {incomplete && (
-        <p className="mt-1 text-xs text-amber-600" role="status">
+        <p className="mt-1 text-xs text-status-warning-text" role="status">
           {t('graph.history.incomplete')}
         </p>
       )}

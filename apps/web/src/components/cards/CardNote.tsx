@@ -169,7 +169,7 @@ export function CardNoteMark({
   if (!has) return null
   return (
     <span
-      className="inline-flex items-center gap-1 rounded bg-amber-100/70 px-1.5 py-0.5 text-xs text-amber-800 dark:bg-amber-400/15 dark:text-amber-300"
+      className="inline-flex items-center gap-1 rounded bg-amber-100/70 px-1.5 py-0.5 text-xs text-status-warning-text dark:bg-amber-400/15 dark:text-amber-300"
       title={t.t('l11b.note.mark')}
     >
       <StickyNote className="h-3 w-3" aria-hidden />

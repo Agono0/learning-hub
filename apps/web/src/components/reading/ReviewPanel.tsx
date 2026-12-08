@@ -277,7 +277,7 @@ export function ReviewPanel({ className }: { className?: string }) {
         </div>
         <p className="mt-2 text-xs text-tertiary">{t('review.mode.hint')}</p>
         {bannerKey(state.mode) && (
-          <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">{t('review.banner.on')}</p>
+          <p className="mt-1 text-xs text-status-warning-text">{t('review.banner.on')}</p>
         )}
         {/* The tool the mode refuses, named where the reader would look for it. */}
         {toolRefusal(state.mode, 'textEdit') && (
@@ -318,7 +318,7 @@ export function ReviewPanel({ className }: { className?: string }) {
             ))}
           </ul>
         )}
-        {notice && <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">{notice}</p>}
+        {notice && <p className="mt-2 text-xs text-status-warning-text">{notice}</p>}
         {error && (
           <p role="alert" className="mt-2 text-xs text-danger-text">
             {t(error)}

@@ -57,7 +57,7 @@ const TRIGGER_KINDS = [
 
 function qualityTone(score: number): string {
   if (score >= 70) return 'text-status-success-text'
-  if (score >= 45) return 'text-amber-600 dark:text-amber-400'
+  if (score >= 45) return 'text-status-warning-text'
   return 'text-danger-text'
 }
 

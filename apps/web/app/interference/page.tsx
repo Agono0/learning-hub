@@ -39,7 +39,7 @@ interface Response {
 
 const BAND_CLASS: Record<PairReport['band'], string> = {
   high: 'text-danger-text',
-  watch: 'text-amber-600',
+  watch: 'text-status-warning-text',
   low: 'text-neutral-500',
 }
 

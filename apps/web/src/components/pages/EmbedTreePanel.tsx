@@ -127,7 +127,7 @@ function EmbedTreeView({
     >
       <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">{words.title}</h2>
       {tree.cycles.map((cycle, i) => (
-        <p key={i} role="alert" className="mt-2 text-xs text-amber-800 dark:text-amber-300">
+        <p key={i} role="alert" className="mt-2 text-xs text-status-warning-text">
           {words.loop(cycle.path.map((p) => titles[p] || p).join(words.arrow))}
         </p>
       ))}

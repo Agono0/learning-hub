@@ -484,7 +484,7 @@ export function InquiryStudio() {
 
             {/* Anomaly Discovery Box */}
             <div className="p-4 rounded-xl bg-amber-50/40 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 space-y-2">
-              <span className="text-xs font-bold text-amber-800 dark:text-status-warning-text flex items-center gap-1.5">
+              <span className="text-xs font-bold text-status-warning-text flex items-center gap-1.5">
                 <AlertTriangle className="w-4 h-4 text-status-warning-text" />
                 {t('s4m.inquiry.20')}
               </span>

@@ -809,7 +809,7 @@ function StorageWarning() {
   return (
     <div
       role="status"
-      className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200"
+      className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-status-warning-text"
     >
       {t('shell.storage.before')}{' '}
       <Link href="/backup" className="underline">

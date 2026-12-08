@@ -521,7 +521,7 @@ export function ExamDatesStudio() {
                         date.daysLeft < 0
                           ? 'bg-neutral-100 text-faint dark:bg-neutral-800'
                           : date.daysLeft <= 7
-                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-status-warning-text'
+                            ? 'bg-amber-100 text-status-warning-text dark:bg-amber-950/60'
                             : 'bg-indigo-50 text-ac-text dark:bg-indigo-950/60 dark:text-indigo-300'
                       }`}
                     >

@@ -93,7 +93,7 @@ export function PageChangeBanner({
       data-testid="page-change-banner"
       role="status"
       aria-live="polite"
-      className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-amber-300/70 bg-amber-50/70 px-3 py-2 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
+      className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-amber-300/70 bg-amber-50/70 px-3 py-2 text-sm text-status-warning-text dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
     >
       <span className="font-medium">{t('s6d.change.title')}</span>
       <span data-testid="page-change-sentence" className="min-w-0 flex-1">

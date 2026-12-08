@@ -190,7 +190,7 @@ export function FilterPanel({
         <p className="mt-1 text-xs text-neutral-500">{t('graph.filter.empty-draws-all')}</p>
       )}
       {matchedNothing && (
-        <p className="mt-1 text-xs text-amber-600" role="status">
+        <p className="mt-1 text-xs text-status-warning-text" role="status">
           {t('graph.filter.matched-nothing', {
             count: filter.conditions.length,
           })}

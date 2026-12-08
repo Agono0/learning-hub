@@ -358,7 +358,7 @@ export function CognitiveFlexibilityStudio({
                 {primaryCase.title}
               </h3>
               <p className="text-xs leading-relaxed text-secondary">{primaryCase.contextSummary}</p>
-              <div className="rounded-lg border border-amber-500/20 bg-amber-50 dark:bg-amber-950/20 p-3 text-xs leading-relaxed text-amber-800 dark:text-amber-200">
+              <div className="rounded-lg border border-amber-500/20 bg-amber-50 dark:bg-amber-950/20 p-3 text-xs leading-relaxed text-status-warning-text">
                 <span className="font-bold text-status-warning-text">
                   {t('s4m.cognitiveflexibility.07')}{' '}
                 </span>
@@ -493,7 +493,7 @@ export function CognitiveFlexibilityStudio({
 
                     {/* Failure Warning / Generative Insight */}
                     {currentHatAnalysis.failureModeWarning && (
-                      <div className="rounded-lg border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs text-amber-800 dark:text-amber-200">
+                      <div className="rounded-lg border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs text-status-warning-text">
                         <strong>{t('s4m.cognitiveflexibility.14')}</strong>{' '}
                         {currentHatAnalysis.failureModeWarning}
                       </div>
