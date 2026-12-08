@@ -606,7 +606,7 @@ export const en: Record<string, string> = {
 
   'studios.quickhud.hintNoModel':
     'Semantic model unavailable on this device — build the index from Settings.',
-  'studios.quickhud.hintFailed': 'Embedding failed — try again.,',
+  'studios.quickhud.hintFailed': 'Embedding failed — try again.',
 
   // ---- Hosting panel ----
   'studios.hosting.loading': 'Loading hosted channels…',
