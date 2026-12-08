@@ -130,6 +130,61 @@ export const REPO_ERROR_STATUS: Readonly<Record<string, number>> = {
   task_counter_invalid: 400,
   task_day_invalid: 400,
   task_rating_invalid: 400,
+  // Both HistoryError and AdminExportError mean a limit by it, and both answer 409.
+  pin_limit: 409,
+  // The coded classes the web boundary meets next (#6601). Each block is the answer the handler
+  // that already maps that class gives today - `sites/guard.ts` for SiteError, the history route for
+  // HistoryError, `l7-errors.ts` for the L7 family, `mindmaps/[id]/cards/route.ts` for the import
+  // errors - copied rather than invented, so the boundary and the hand maps agree.
+  //
+  // Left out on purpose, because two classes disagree about what the code means and a flat table
+  // cannot hold both: `invalid` is 422 in the site guard and 400 in the template store's map, so it
+  // stays per-domain until one meaning wins. `cycle` is already above as PageError's 400; the site
+  // guard answers 422 for its own `cycle` and still does, because the guard runs first - the table's
+  // answer is only reached by a site route that skips the guard.
+  page_missing: 404,
+  not_published: 409,
+  already_published: 409,
+  conflict: 409,
+  nav_cycle: 409,
+  nav_depth: 409,
+  redirect_loop: 409,
+  limit: 409,
+  not_editor: 403,
+  query_short: 400,
+  confirm_required: 409,
+  unreadable: 409,
+  unrepairable: 409,
+  invalid_name: 400,
+  invalid_version: 400,
+  endpoint_missing: 404,
+  delivery_missing: 404,
+  endpoint_limit: 409,
+  payload_trimmed: 409,
+  seal_bad: 422,
+  event_excluded: 422,
+  event_unknown: 422,
+  events_empty: 422,
+  threshold_invalid: 422,
+  url_invalid: 422,
+  url_self: 422,
+  key_limit: 409,
+  key_expiry: 422,
+  key_label: 422,
+  key_session_required: 422,
+  not_owner: 403,
+  expired: 410,
+  over_storage_cap: 422,
+  password_required: 422,
+  password_too_short: 422,
+  range_incomplete: 422,
+  range_invalid: 422,
+  range_too_long: 422,
+  schedule_invalid: 422,
+  wrong_password: 422,
+  mindmap_not_found: 404,
+  deck_not_found: 404,
+  invalid_mindmap: 422,
 }
 
 /** The status a code answers with, or null when the code is not one a route may map. */

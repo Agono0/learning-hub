@@ -35,6 +35,12 @@ import {
 import { CardNotFoundError, ValidationError } from '@learning-hub/db/review-errors'
 import { RepoError, repoErrorStatus } from '@learning-hub/db/repo-error'
 import { PageError } from '@learning-hub/core/pages/index'
+import { SiteError } from '@learning-hub/core/sites'
+import { HistoryError } from '@learning-hub/core/history/index'
+import { WebhookError } from '@learning-hub/core/webhooks'
+import { ApiKeyError } from '@learning-hub/core/publicapi'
+import { AdminExportError } from '@learning-hub/core/admin-export'
+import { MindmapImportError } from '@learning-hub/db/repos/visual'
 import { recordRouteTiming } from '@/server/route-timing'
 import { principalOf } from './request-principal'
 import {
@@ -91,6 +97,30 @@ export function aiErrorResponse(err: unknown): Response {
     { ok: false, error: 'AI request failed', detail: err instanceof Error ? err.name : 'unknown' },
     { status: 502 },
   )
+}
+
+/**
+ * The status and code of a refusal class the table names, or null (#6601).
+ *
+ * Each of these carries a machine `code` its own handlers already turn into a status; the table
+ * holds the same answers so a route that never wrote a map cannot answer 500 for a refusal. A code
+ * the table does not name returns null and the caller's 500 path keeps it - `invalid` and `cycle`
+ * are left out on purpose because two classes mean different things by them.
+ */
+function codedRefusal(err: unknown): { status: number; code: string } | null {
+  if (
+    !(
+      err instanceof SiteError ||
+      err instanceof HistoryError ||
+      err instanceof WebhookError ||
+      err instanceof ApiKeyError ||
+      err instanceof AdminExportError ||
+      err instanceof MindmapImportError
+    )
+  )
+    return null
+  const status = repoErrorStatus(err.code)
+  return status === null ? null : { status, code: err.code }
 }
 
 /**
@@ -439,6 +469,14 @@ export function withRoute<C = unknown>(
         const status = repoErrorStatus(err.code)
         if (status !== null) return finish(jsonError(status, err.message, undefined, err.code))
       }
+      // The next coded families (#6601), one check because they share the shape: a class with a
+      // stable `code` and a table entry, whose handlers already map it by hand. The table carries
+      // the answer those handlers give, so this changes only the routes that had no map at all.
+      const coded = codedRefusal(err)
+      if (coded !== null)
+        return finish(
+          jsonError(coded.status, (err as Error).message, undefined, coded.code),
+        )
       if (err instanceof CardNotFoundError) return finish(jsonError(404, err.message))
       // The code is additive (#2901 follow-up): a ValidationError without one answers exactly as it
       // always did, and the two refusals a members screen has to explain now carry one.
