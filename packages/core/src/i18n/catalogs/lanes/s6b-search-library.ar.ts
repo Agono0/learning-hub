@@ -35,7 +35,7 @@ export const ar: Record<string, string> = {
   's6b.search.ink.title': 'خط اليد في البحث',
   's6b.search.ink.hint':
     'يُبحث في خط اليد فقط للدفاتر التي تشغّلها. إيقاف دفتر يحذف نصه المُتعرَّف عليه ويُبقي الحبر.',
-  's6b.search.ink.owner': '{name}: {recognized} من {total, plural, zero {صفر صفحات} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} مُتعرَّف عليها',
+  's6b.search.ink.owner': '{name}: {recognized} من {pages, plural, zero {صفر صفحات} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} مُتعرَّف عليها',
   's6b.search.ink.enable': 'ابحث في {name}',
   's6b.search.ink.none': 'لا دفاتر بخط اليد بعد.',
   's6b.search.ink.countLine':
