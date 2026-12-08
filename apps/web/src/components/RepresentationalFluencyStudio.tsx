@@ -706,7 +706,7 @@ export function RepresentationalFluencyStudio() {
 
           {/* Deep Synthesis Banner */}
           <div className="p-4 rounded-xl bg-sky-50/50 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900/30 text-xs text-secondary leading-relaxed space-y-1">
-            <div className="font-bold text-strong text-sky-900 dark:text-status-info-text">
+ <div className="font-bold text-strong text-status-info-text">
               {t('studios.repr.goldstone_son_2005_concreteness')}
             </div>
             <p dir="auto">{problem.deepSynthesisSynthesis}</p>

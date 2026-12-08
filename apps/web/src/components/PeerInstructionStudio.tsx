@@ -223,7 +223,7 @@ export function PeerInstructionStudio() {
 
             {/* Q1 Qualitative Problem Prompt */}
             <div className="p-4 rounded-xl bg-sky-50/30 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900/40 space-y-2">
-              <span className="text-xs font-bold text-sky-800 dark:text-status-info-text flex items-center gap-1.5">
+ <span className="text-xs font-bold text-status-info-text flex items-center gap-1.5">
                 <HelpCircle className="w-3.5 h-3.5" />
                 {t('s4m.peerinstruction.step1.challenge')}
               </span>
@@ -710,7 +710,7 @@ export function PeerInstructionStudio() {
 
             {/* Q2 Prompt */}
             <div className="p-4 rounded-xl bg-sky-50/30 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900/40 space-y-2">
-              <span className="text-xs font-bold text-sky-800 dark:text-status-info-text flex items-center gap-1.5">
+ <span className="text-xs font-bold text-status-info-text flex items-center gap-1.5">
                 <Target className="w-3.5 h-3.5" />
                 {t('s4m.peerinstruction.step4.prompt')}
               </span>

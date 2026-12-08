@@ -54,7 +54,7 @@ const TONE_TEXT: Record<CalloutKindMeta['tone'], string> = {
   warning: 'text-amber-700 dark:text-status-warning-text',
   danger: 'text-rose-700 dark:text-danger-text',
   violet: 'text-violet-700 dark:text-violet-300',
-  cyan: 'text-sky-700 dark:text-status-info-text',
+ cyan: 'text-status-info-text',
 }
 
 export function CalloutBlock({ dir, meta, activate }: BlockRenderProps) {

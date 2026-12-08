@@ -198,7 +198,7 @@ export function ReflectiveEquilibriumStudio({
                 }}
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                   isSelected
-                    ? 'border border-sky-600/50 bg-sky-500/10 text-sky-800'
+ ? 'border border-sky-600/50 bg-sky-500/10 text-status-info-text'
                     : 'border border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 text-tertiary hover:text-neutral-900 dark:hover:text-slate-200'
                 }`}
               >

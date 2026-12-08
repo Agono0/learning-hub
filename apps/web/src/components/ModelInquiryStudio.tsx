@@ -606,7 +606,7 @@ export function ModelInquiryStudio() {
 
             {simResults && (
               <div className="p-4 rounded-xl border border-sky-500/30 bg-sky-500/10 space-y-2 mt-4">
-                <div className="flex items-center justify-between text-xs font-bold text-sky-700 dark:text-sky-300">
+ <div className="flex items-center justify-between text-xs font-bold text-status-info-text">
                   <span>{t('s4m.modelinquiry.26')}</span>
                   <span>{t('s4m.modelinquiry.55', { n: percent(simResults.fidelity / 100) })}</span>
                 </div>

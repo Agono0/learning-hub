@@ -295,7 +295,7 @@ export function RelatedPanel({
                               : [...cur, section.section],
                           )
                         }
-                        className="mt-1 text-xs text-sky-700 hover:underline dark:text-sky-400"
+ className="mt-1 text-xs text-status-info-text hover:underline"
                       >
                         {isExpanded
                           ? t('related.show-fewer')
@@ -375,7 +375,7 @@ export function RelatedPanel({
                   <button
                     type="button"
                     onClick={() => void restore(row.pageId)}
-                    className="flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-sky-700 hover:bg-neutral-200/70 dark:text-sky-400 dark:hover:bg-neutral-700/60 h-6 [@media(pointer:coarse)]:min-h-11"
+ className="flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-status-info-text hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 h-6 [@media(pointer:coarse)]:min-h-11"
                   >
                     <RotateCcw className="h-3 w-3" aria-hidden />
                     {t('related.hidden.restore')}
