@@ -1056,4 +1056,82 @@ export const ar: Record<string, string> = {
     'المتطلبات السابقة:',
   's4.graph.remedial.noData':
     '(لا بيانات)',
+  's4.palace3d.title':
+    'قصر الذاكرة ثلاثي الأبعاد',
+  's4.palace3d.subtitle':
+    'امشِ بين مواضع قصور ذاكرتك في ثلاثة أبعاد. كل منصة هي أحد مواضع قصرك.',
+  's4.palace3d.viewMode.label':
+    'نمط عرض القصر',
+  's4.palace3d.viewMode.studio':
+    'ورشة الاستوديو',
+  's4.palace3d.viewMode.classic':
+    'الماشي الكلاسيكي',
+  's4.palace3d.loading.scene':
+    'جارٍ تحميل المشهد ثلاثي الأبعاد…',
+  's4.palace3d.placeholder.list':
+    'نعرض قائمة القصور من زيارتك الأخيرة حتى تُحدَّث.',
+  's4.palace3d.what.palaces':
+    'قصورك',
+  's4.palace3d.what.scene':
+    'مشهد هذا القصر',
+  's4.palace3d.defaultTitle':
+    'قصر الذاكرة',
+  's4.palace3d.empty.palaces.title':
+    'لا توجد قصور ذاكرة بعد',
+  's4.palace3d.empty.palaces.body':
+    'أنشئ قصرًا وضع فيه بضعة مواضع، ثم امشِ فيه هنا ثلاثي الأبعاد.',
+  's4.palace3d.empty.palaces.action':
+    'ابنِ قصرًا',
+  's4.palace3d.select.palace':
+    'القصر المطلوب',
+  's4.palace3d.select.room':
+    'نمط الغرفة',
+  's4.palace3d.save':
+    'احفظ التخطيط',
+  's4.palace3d.save.error.title':
+    'لم يُحفظ التخطيط',
+  's4.palace3d.save.ok':
+    'حُفظ التخطيط، بما في ذلك موضعك الحالي كنقطة بداية.',
+  's4.palace3d.save.preview':
+    'معاينة، لم تُحفظ بعد.',
+  's4.palace3d.archetype.roman':
+    'فيلا رومانية',
+  's4.palace3d.archetype.gallery':
+    'صالة حديثة',
+  's4.palace3d.archetype.cyber':
+    'محراب سيبراني',
+  's4.palace3d.archetype.library':
+    'مكتبة عصر النهضة',
+  's4.palace3d.archetype.zen':
+    'دير زن',
+  's4.palace3d.meter.gain':
+    'الكسب',
+  's4.palace3d.meter.pan':
+    'التوزيع',
+  's4.palace3d.controls.label':
+    'أدوات الحركة',
+  's4.palace3d.controls.turnLeft':
+    'استدر يسارًا (Q)',
+  's4.palace3d.controls.forward':
+    'خطوة للأمام (W)',
+  's4.palace3d.controls.turnRight':
+    'استدر يمينًا (E)',
+  's4.palace3d.controls.left':
+    'خطوة لليسار (A)',
+  's4.palace3d.controls.back':
+    'خطوة للخلف (S)',
+  's4.palace3d.controls.right':
+    'خطوة لليمين (D)',
+  's4.palace3d.loci.empty.title':
+    'لا توجد مواضع في هذا القصر بعد',
+  's4.palace3d.loci.empty.before':
+    'أضف مواضع إليه من',
+  's4.palace3d.loci.empty.link':
+    'صفحة القصر.',
+  's4.palace3d.loci.panel':
+    'المواضع',
+  's4.palace3d.loci.card':
+    'بطاقة مرتبطة',
+  's4.palace3d.loci.noCard':
+    'لا توجد بطاقة مرتبطة',
 }

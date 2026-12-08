@@ -271,5 +271,4 @@ export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>
   'src/components/EmergencyDialerTile.tsx': { 'english-name-needs-lang': 1 },
   'src/components/PretestingLab.tsx': { 'english-name-needs-lang': 2 },
   'src/components/journal/StudyLogPanel.tsx': { 'english-name-needs-lang': 5 },
-  'app/palace-3d/page.tsx': { 'english-name-needs-lang': 1 },
 }
