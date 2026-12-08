@@ -68,6 +68,21 @@ export interface QuestionTimeLine {
   excluded: boolean
 }
 
+/**
+ * ARE-145 rule 1: a section that used under a fifth of its own clock reads
+ * rushed, and one that used over 1.8 times it reads stalled. Both are the
+ * spec's proposed lines, named once here rather than written at a call site.
+ */
+export const RUSHED_SHARE = 0.2
+export const STALLED_SHARE = 1.8
+
+/**
+ * Where a section's recorded time sat against its own clock. A hint, never a
+ * judgment (ARE-145 rule 2): the copy that renders it says what happened, and
+ * never why it happened.
+ */
+export type SectionPace = 'rushed' | 'steady' | 'stalled'
+
 /** One section's share of the clock. */
 export interface SectionTimeLine {
   id: string
@@ -93,6 +108,13 @@ export interface SectionTimeLine {
   overrun: boolean
   /** Mean recorded time per timed question, null when none was recorded. */
   averageMs: number | null
+  /**
+   * Where the recorded time sat against this section's own clock (ARE-145 rule
+   * 1), or null when the section has no clock of its own, recorded nothing, or
+   * left a question untimed: a share of a clock nothing was measured against
+   * says nothing.
+   */
+  pace: SectionPace | null
 }
 
 export interface AttemptTimeUse {
@@ -153,10 +175,16 @@ export function buildAttemptTimeUse(input: TimeUseInput): AttemptTimeUse {
     const timed = ownLines.filter((l) => l.ms !== null)
     const recordedMs = timed.reduce((acc, l) => acc + (l.ms ?? 0), 0)
     const clockMs = own && typeof own.minutes === 'number' ? own.minutes * 60_000 : null
-    const overrun =
-      clockMs !== null && timed.length === ownLines.length && ownLines.length > 0
-        ? recordedMs > clockMs
-        : false
+    const complete = timed.length === ownLines.length && ownLines.length > 0
+    const overrun = clockMs !== null && complete ? recordedMs > clockMs : false
+    const pace: SectionPace | null =
+      clockMs === null || !complete || recordedMs <= 0
+        ? null
+        : recordedMs < clockMs * RUSHED_SHARE
+          ? 'rushed'
+          : recordedMs > clockMs * STALLED_SHARE
+            ? 'stalled'
+            : 'steady'
     return {
       id: section.id,
       nameEn: own?.nameEn ?? section.id,
@@ -172,6 +200,7 @@ export function buildAttemptTimeUse(input: TimeUseInput): AttemptTimeUse {
       rightMs: roundMs(timed.reduce((acc, l) => acc + (l.correct ? (l.ms ?? 0) : 0), 0)),
       clockMs,
       overrun,
+      pace,
       averageMs: timed.length > 0 ? roundMs(recordedMs / timed.length) : null,
     }
   })

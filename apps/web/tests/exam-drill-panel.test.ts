@@ -143,6 +143,7 @@ describe('insight panels', () => {
               rightMs: 30_000,
               clockMs: 60_000,
               overrun: true,
+              pace: 'steady',
               averageMs: 45_000,
             },
           ],
@@ -153,6 +154,44 @@ describe('insight panels', () => {
     expect(out).toContain('Quantitative')
     expect(out).toContain('1:30')
     expect(out).toContain(t('exam.insights.sectionOverrun'))
+  })
+
+  it('states what a rushed section did, and never why', () => {
+    const out = html(
+      React.createElement(TimeUsePanel, {
+        arabicUi: false,
+        t,
+        timeUse: {
+          recorded: true,
+          timedQuestions: 2,
+          totalQuestions: 2,
+          recordedMs: 40_000,
+          elapsedMs: 60_000,
+          accountedShare: 0.66,
+          sections: [
+            {
+              id: 'quant',
+              nameEn: 'Quantitative',
+              nameAr: 'كمي',
+              questions: 2,
+              timed: 2,
+              answered: 2,
+              correct: 1,
+              recordedMs: 40_000,
+              wrongMs: 20_000,
+              rightMs: 20_000,
+              clockMs: 300_000,
+              overrun: false,
+              pace: 'rushed',
+              averageMs: 20_000,
+            },
+          ],
+          slowest: [],
+        },
+      }),
+    )
+    expect(out).toContain(t('exam.insights.paceRushed'))
+    expect(out).not.toContain(t('exam.insights.paceStalled'))
   })
 
   it('counts the answers that were changed and how they ended', () => {

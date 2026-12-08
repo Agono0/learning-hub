@@ -88,6 +88,13 @@ function isolateNumber(value: string): string {
   return `\u2066${value}\u2069`
 }
 
+/** What the pace flag says happened, never why it happened (ARE-145 rule 2). */
+function paceLabel(section: SectionTimeLine, t: T): string {
+  if (section.pace === 'rushed') return t('exam.insights.paceRushed')
+  if (section.pace === 'stalled') return t('exam.insights.paceStalled')
+  return '-'
+}
+
 /** One section's share of the clock, with the clock it had. */
 function SectionTimeRow({ section, name, t }: { section: SectionTimeLine; name: string; t: T }) {
   return (
@@ -104,12 +111,15 @@ function SectionTimeRow({ section, name, t }: { section: SectionTimeLine; name: 
           {section.timed}/{section.questions}
         </bdi>
       </td>
-      <td className="py-1 tabular-nums">
+      <td className="py-1 pe-3 tabular-nums">
         {section.clockMs === null
           ? '-'
           : section.overrun
             ? t('exam.insights.sectionOverrun')
             : t('exam.insights.sectionWithin')}
+      </td>
+      <td className="py-1" data-testid="exam-time-pace">
+        {paceLabel(section, t)}
       </td>
     </tr>
   )
@@ -202,6 +212,8 @@ export function TimeUsePanel({
                     ? t('exam.insights.sectionOverrun')
                     : t('exam.insights.sectionWithin')}
               </dd>
+              <dt>{t('exam.insights.pace')}</dt>
+              <dd className="text-end">{paceLabel(section, t)}</dd>
             </dl>
           </li>
         ))}
@@ -214,7 +226,8 @@ export function TimeUsePanel({
               <th className="py-1 pe-3 text-start font-medium">{t('exam.insights.time')}</th>
               <th className="py-1 pe-3 text-start font-medium">{t('exam.insights.perQuestion')}</th>
               <th className="py-1 pe-3 text-start font-medium">{t('exam.insights.timed')}</th>
-              <th className="py-1 text-start font-medium">{t('exam.insights.clock')}</th>
+              <th className="py-1 pe-3 text-start font-medium">{t('exam.insights.clock')}</th>
+              <th className="py-1 text-start font-medium">{t('exam.insights.pace')}</th>
             </tr>
           </thead>
           <tbody>
