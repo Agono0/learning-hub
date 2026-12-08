@@ -255,12 +255,29 @@ function main() {
 
   if (process.argv.includes('--write')) {
     const known = { ...(baseline.navMismatches ?? {}) }
+    const unresolved = []
     for (const item of items) {
-      const endpoints = endpointsOfHrefSafe(root, item.href)
+      let endpoints
+      try {
+        endpoints = endpointsForHref(root, item.href)
+      } catch (err) {
+        unresolved.push(`${item.href} (${err.message})`)
+        continue
+      }
       if (!endpoints || endpoints.length === 0) continue
       if (endpoints.every((e) => routes[e] !== 'member') && !item.ownerOnly)
         known[item.href] = 'not every endpoint behind it serves a member by guard; see #6794'
       else delete known[item.href]
+    }
+    if (unresolved.length) {
+      console.error(
+        `\nseat surface: refusing to write the baseline - ${unresolved.length} nav destination(s) threw while being resolved`,
+      )
+      for (const href of unresolved) console.error(`  - ${href}`)
+      console.error(
+        '  A baseline written without them is missing rows and looks complete. Fix the resolution, then re-run --write.',
+      )
+      return 2
     }
     writeFileSync(
       join(root, BASELINE),
@@ -300,14 +317,6 @@ function main() {
   }
   console.log('seat surface: ok')
   return 0
-}
-
-function endpointsOfHrefSafe(root, href) {
-  try {
-    return endpointsForHref(root, href)
-  } catch {
-    return null
-  }
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) process.exit(main())
