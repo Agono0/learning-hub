@@ -981,14 +981,36 @@ describe('invite acceptance (INV-002)', () => {
     expect(decision).toMatchObject({ ok: false, alreadyJoinedBy: 'first@example.com' })
   })
 
-  it('lets the invited address accept twice and returns the same grant (PRM-021 rule 5)', () => {
+  it('lets the same account accept twice and returns the same grant (PRM-021 rule 5)', () => {
     const decision = decideInviteAccept({
-      invite: invite({ acceptedAt: NOW, acceptedBy: 'new@example.com' }),
+      invite: invite({
+        acceptedAt: NOW,
+        acceptedBy: 'new@example.com',
+        acceptedByActorId: 'actor-1',
+      }),
       signedInEmail: 'new@example.com',
+      callerActorId: 'actor-1',
       now: NOW,
       alreadyMemberUnderAnotherAddress: false,
     })
     expect(decision).toMatchObject({ ok: true, outcome: 'already-accepted', audit: null })
+  })
+
+  it('refuses another account on a used invite even when it sends the invited address (#7844)', () => {
+    const decision = decideInviteAccept({
+      invite: invite({
+        acceptedAt: NOW,
+        acceptedBy: 'new@example.com',
+        acceptedByActorId: 'actor-1',
+      }),
+      // The address in the body is the invited one. It is not what decides: the account is, because
+      // the account is what the route issues a member session for.
+      signedInEmail: 'new@example.com',
+      callerActorId: 'actor-2',
+      now: NOW,
+      alreadyMemberUnderAnotherAddress: false,
+    })
+    expect(decision).toMatchObject({ ok: false, alreadyJoinedBy: 'new@example.com' })
   })
 
   it('refuses a different signed-in address with the invited one masked (INV-001 rule 3)', () => {

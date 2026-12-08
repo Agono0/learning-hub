@@ -1901,12 +1901,16 @@ export function acceptInvite(
         expiresAt: invite.expiresAt,
         acceptedAt: invite.acceptedAt,
         acceptedBy: invite.acceptedBy,
+        acceptedByActorId: invite.acceptedByActorId,
         revokedAt: invite.revokedAt,
         inviterName: inviter?.displayName ?? 'the inviter',
         workspaceName: ws?.name ?? 'this workspace',
         workspaceDeleted: !ws || !!ws.deletedAt,
       },
       signedInEmail: input.signedInEmail,
+      // The account, so a repeat acceptance is judged on who is asking rather than on an address
+      // the request supplied (#7844).
+      callerActorId: input.actorId ?? null,
       now,
       alreadyMemberUnderAnotherAddress: !!already,
     })
