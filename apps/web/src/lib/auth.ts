@@ -286,8 +286,8 @@ export function requireWorkspaceMember(principal: Principal, workspaceId: string
  *
  * The id proves which workspace the caller is naming, not that the caller belongs to it. A key
  * carries a pin, and `requirePrincipal` only uses that pin when the route hands the id over; a
- * session carries no pin at all. The seat lookup is the one check that answers for both, so a
- * route that reads or writes in a workspace it named calls this first.
+ * member session may carry one too, and the same rule holds it. The seat lookup is the one check
+ * that answers for both, so a route that reads or writes in a workspace it named calls this first.
  *
  * The refusal is 403 `wrong_workspace`, not 404: a workspace id is not a secret, and a listing
  * route that answered "not found" for a workspace the caller can see in their own switcher would
