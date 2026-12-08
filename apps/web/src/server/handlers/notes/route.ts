@@ -25,7 +25,7 @@ const createNoteSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read', allowMember: true })
   const url = new URL(req.url)
   const q = url.searchParams.get('q')
   // S3-93: ?projectId=7 filters to notes linked to that task project
@@ -39,7 +39,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.create' })
+  const principal = requirePrincipal(req, { capability: 'content.create', allowMember: true })
   const body = await readJson(req, createNoteSchema)
   // A note may name the deck it is filed against, and that deck is the caller's (#2421).
   if (body.deckId !== undefined && body.deckId !== null)
