@@ -63,7 +63,11 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireStepUp } from '@/server/step-up-gate'
 import { resolveBillingWorkspace } from '../workspace'
 
-export const access = { public: false, scope: 'actor', capability: 'billing.manage' } as const
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['billing.manage', 'billing.view'],
+} as const
 
 const idPart = z.string().trim().min(1).max(200)
 const dayKey = z

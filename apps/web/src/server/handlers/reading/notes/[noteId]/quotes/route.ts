@@ -12,7 +12,11 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourceFor } from '../../../guard'
 
-export const access = { public: false, scope: 'actor', capability: 'reading.write' } as const
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'reading.write'],
+} as const
 
 const bodySchema = z.object({
   highlightIds: z.array(z.number().int().positive()).max(500).optional(),

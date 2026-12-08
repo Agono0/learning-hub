@@ -15,7 +15,11 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourceFor } from '../../../../reading/guard'
 
-export const access = { public: false, scope: 'actor' } as const
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
 
 const noStore = { 'cache-control': 'no-store' }
 const putSchema = z.object({

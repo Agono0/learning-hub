@@ -48,7 +48,7 @@ import type { Principal } from '@learning-hub/core/auth/principal'
 export const access = {
   public: false,
   scope: 'workspace-member',
-  capabilities: ['vault.read', 'vault.write'],
+  capabilities: ['members.remove', 'vault.read', 'vault.write'],
 } as const
 
 const querySchema = z

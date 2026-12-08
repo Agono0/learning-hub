@@ -21,7 +21,11 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../workspace'
 
-export const access = { public: false, scope: 'actor', capability: 'billing.manage' } as const
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['billing.manage', 'billing.view'],
+} as const
 
 const idPart = z.string().trim().min(1).max(200)
 const noStore = { 'cache-control': 'no-store' }

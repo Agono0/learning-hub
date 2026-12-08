@@ -25,7 +25,7 @@ import { callerRefusal } from '@/server/authority'
 import { courseOfSubmission } from '@learning-hub/db/repos/submissions'
 import { getAssignment } from '@learning-hub/db/repos/assignments'
 
-export const access = { public: false, scope: 'actor' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const id = z.number().int().positive()
 

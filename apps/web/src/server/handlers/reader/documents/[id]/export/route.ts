@@ -36,7 +36,7 @@ import { sourceFor } from '../../../../reading/guard'
 export const access = {
   public: false,
   scope: 'actor',
-  capabilities: ['content.export', 'reading.read'],
+  capabilities: ['content.export', 'content.read', 'reading.read'],
 } as const
 
 const noStore = { 'cache-control': 'no-store' }

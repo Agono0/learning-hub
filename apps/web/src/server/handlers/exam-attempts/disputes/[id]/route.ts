@@ -21,7 +21,11 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { examWorkspace } from '../../../exam-profiles/_shared'
 
-export const access = { public: false, scope: 'actor', capability: 'exam.sit' } as const
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'exam.sit'],
+} as const
 
 const bodySchema = z.object({
   action: z.enum(['begin_review', 'withdraw', 'decide', 'escalate']),
