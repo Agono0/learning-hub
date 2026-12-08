@@ -24,7 +24,7 @@ const en = {
   coverageRun: 'Measure coverage',
   coverageBusy: 'Loading the catalogs',
   coverageResult: 'translated',
-  coverageMissing: 'Missing keys (first 15)',
+  coverageMissing: 'Missing keys (first {n})',
   coverageMismatch: 'Keys whose placeholders differ',
   coverageOrphans: 'Arabic keys with no English source',
   coverageFail: 'The catalogs could not be loaded.',
@@ -59,7 +59,7 @@ const ar: Record<QualityCopyKey, string> = {
   coverageRun: 'قِس التغطية',
   coverageBusy: 'جارٍ تحميل الكتالوجات',
   coverageResult: 'مترجم',
-  coverageMissing: 'مفاتيح ناقصة (أول 15)',
+  coverageMissing: 'مفاتيح ناقصة (أول {n})',
   coverageMismatch: 'مفاتيح تختلف فيها المتغيرات',
   coverageOrphans: 'مفاتيح عربية بلا أصل إنجليزي',
   coverageFail: 'تعذّر تحميل الكتالوجات.',
@@ -69,3 +69,11 @@ const ar: Record<QualityCopyKey, string> = {
 }
 
 export const QUALITY_COPY: Record<'en' | 'ar', Record<QualityCopyKey, string>> = { en, ar }
+
+/** How many keys the coverage lists print before they stop. The panel slices with this. */
+export const COVERAGE_LIST_LIMIT = 15
+
+/** The missing-keys label, with the limit read from the one place that applies it. */
+export function coverageMissingLabel(lang: 'en' | 'ar'): string {
+  return QUALITY_COPY[lang].coverageMissing.replace('{n}', String(COVERAGE_LIST_LIMIT))
+}
