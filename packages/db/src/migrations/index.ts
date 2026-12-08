@@ -1171,12 +1171,6 @@ export const MIGRATIONS: readonly Migration[] = [
   // 761: the number the 760 entry already reserved for this table, so it is taken here rather than
   // skipped again.
   featureFlagsWorkspaceMigration,
-  // A built-in scene is one row per workspace, so the key is `(workspace_id, id)` and the same for
-  // the slot and hidden tables (#7052). Number 771: 770 is the curriculum expand on its own branch.
-  sceneBuiltinsPerWorkspaceMigration,
-  // The purge ledger outlives the page it names, so a restore can honour a purge (#6092). Number
-  // 772: 771 is the scene built-ins on its own branch.
-  pagePurgeLedgerMigration,
   // The length of a reading source in words, stored on the row so the shelf can show a size
   // without reading every document body (#5806). Number 762: 761 is skipped because 760's own
   // comment refers to `feature_flags` taking it and another lane was about to take it for the
@@ -1212,6 +1206,12 @@ export const MIGRATIONS: readonly Migration[] = [
   // person's own rows (#2421, MIG-002 expand step). Number 769: 766 is the content expand,
   // 767 the audit chain's and 768 the focus-session record's.
   offlineExamPacksWorkspaceMigration,
+  // A built-in scene is one row per workspace, so the key is `(workspace_id, id)` and the same for
+  // the slot and hidden tables (#7052). Number 771: 770 is the curriculum expand on its own branch.
+  sceneBuiltinsPerWorkspaceMigration,
+  // The purge ledger outlives the page it names, so a restore can honour a purge (#6092). Number
+  // 772: 771 is the scene built-ins on its own branch.
+  pagePurgeLedgerMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
