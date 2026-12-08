@@ -215,17 +215,19 @@ function capabilityOfExpression(expr, table) {
 export function capabilityConstants(file, table = routeCapabilityTable()) {
   const src = readFileSync(file, 'utf8')
   const out = {}
-  for (const m of src.matchAll(/(?:export )?const ([A-Z][A-Z0-9_]*CAPABILITY)\s*=\s*([^\n]+)/g)) {
+  for (const m of src.matchAll(/(?:export )?const ((?:[A-Z][A-Z0-9_]*)?CAPABILITY)\s*=\s*([^\n]+)/g)) {
     const id = capabilityOfExpression(m[2], table)
     if (id) out[m[1]] = id
   }
-  for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*'(@\/[^']+)'/g)) {
+  for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*'((?:@\/|\.{1,2}\/)[^']+)'/g)) {
     const names = m[1]
       .split(',')
       .map((s) => s.trim().split(/\s+as\s+/).pop())
       .filter((n) => n && /CAPABILITY$/.test(n))
     if (names.length === 0) continue
-    const base = resolve(APP_ROOT, m[2].slice(2))
+    const base = m[2].startsWith('@/')
+      ? resolve(APP_ROOT, m[2].slice(2))
+      : resolve(dirname(file), m[2])
     for (const name of names) {
       for (const candidate of [`${base}.ts`, join(base, 'index.ts')]) {
         try {
@@ -277,7 +279,7 @@ export function capabilitiesFor(gates, file) {
       const id = table[m[1]]
       if (id) out.add(id)
     }
-    for (const m of args.matchAll(/\b([A-Z][A-Z0-9_]*CAPABILITY)\b/g)) {
+    for (const m of args.matchAll(/\b((?:[A-Z][A-Z0-9_]*)?CAPABILITY)\b/g)) {
       const id = constants[m[1]]
       if (id) out.add(id)
     }

@@ -455,3 +455,40 @@ test('a path in PUBLIC_ROUTES cannot be declared as one a member reaches', () =>
     null,
   )
 })
+
+test('a constant named exactly CAPABILITY resolves, so a real gate is not read as absent', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-decl-'))
+  mkdirSync(join(root, 'intake'), { recursive: true })
+  writeFileSync(
+    join(root, 'intake', 'route.ts'),
+    handler(
+      "{ public: false, scope: 'actor', capability: 'platform.intake' }",
+      "import { requirePrincipal } from '@/lib/auth'\nconst CAPABILITY = 'platform.intake'\nexport const GET = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: CAPABILITY })\n  return Response.json({})\n})",
+    ),
+  )
+
+  // The name pattern used to need a character before CAPABILITY, so this constant never resolved
+  // and the gate looked absent: the fix for that was to delete a capability the route enforces.
+  assert.deepEqual(checkTree(root), [])
+})
+
+test('a capability imported by a relative path resolves, not only an @/ import', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-decl-'))
+  mkdirSync(join(root, 'caps'), { recursive: true })
+  mkdirSync(join(root, 'intake'), { recursive: true })
+  writeFileSync(
+    join(root, 'caps', 'identity.ts'),
+    "export const PLATFORM_INTAKE_CAPABILITY = 'platform.intake'\n",
+  )
+  writeFileSync(
+    join(root, 'intake', 'route.ts'),
+    handler(
+      "{ public: false, scope: 'actor', capability: 'platform.intake' }",
+      "import { requirePrincipal } from '@/lib/auth'\nimport { PLATFORM_INTAKE_CAPABILITY } from '../caps/identity'\nexport const GET = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: PLATFORM_INTAKE_CAPABILITY })\n  return Response.json({})\n})",
+    ),
+  )
+
+  // Only `@/` imports were followed, so a relative import read as an absent gate. Both shapes are
+  // ordinary in this tree, which is why they are pinned rather than left to the tree check.
+  assert.deepEqual(checkTree(root), [])
+})
