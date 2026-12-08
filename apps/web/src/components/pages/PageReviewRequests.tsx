@@ -106,14 +106,14 @@ export function PageReviewRequests({
   }, [assignee, load, pageId, t, workspaceId])
 
   return (
-    <section
+    <div
       data-testid="page-review-requests"
       aria-label={t('reviewreq.panel.title')}
-      className="mt-6 rounded-2xl border border-neutral-200/70 bg-white/60 p-4 backdrop-blur dark:border-neutral-700/60 dark:bg-neutral-900/50"
+      className="mt-3 border-t border-neutral-200/70 pt-3 dark:border-neutral-700/60"
     >
-      <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
+      <h3 className="text-xs font-medium text-neutral-800 dark:text-neutral-200">
         {t('reviewreq.panel.title')}
-      </h2>
+      </h3>
 
       {error ? (
         <p dir="auto" role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
@@ -175,6 +175,6 @@ export function PageReviewRequests({
           </button>
         </div>
       )}
-    </section>
+    </div>
   )
 }
