@@ -42,4 +42,57 @@ export const ar: Record<string, string> = {
   'settingsUpdates.facts.downgrade.accepted': 'مقبول: النسخة نفسها أو أحدث منها.',
   'settingsUpdates.facts.downgrade.rejected':
     'مرفوض: العبوة الأقدم لا تُثبَّت أبدًا، ولا شيء يعود إلى نسخة أقدم تلقائيًا.',
+  // سطور مجموعة «apply» (#7556): مفتاح لكل عنوان ولكل قيمة، والأرقام بصيغة ICU.
+  'settingsUpdates.facts.session.labelOpen':
+    'توجد جلسة مفتوحة',
+  'settingsUpdates.facts.session.labelNone':
+    'لا توجد جلسة مفتوحة',
+  'settingsUpdates.facts.session.now':
+    'يُطبَّق الآن.',
+  'settingsUpdates.facts.session.waits':
+    'ينتظر: يُطبَّق عند انتهاء الجلسة دون تنزيل جديد ({second, select, needed {يلزم تنزيل ثانٍ} none {لا يلزم تنزيل ثانٍ}})، ويمكن أن يستمر التنزيل نفسه ({continues, select, yes {نعم} no {لا}}).',
+  'settingsUpdates.facts.metered.labelMetered':
+    'اتصال محدود الباقة',
+  'settingsUpdates.facts.metered.labelUnmetered':
+    'اتصال غير محدود الباقة',
+  'settingsUpdates.facts.metered.runs':
+    'يعمل التنزيل في الخلفية.',
+  'settingsUpdates.facts.metered.held':
+    'يتوقف ما دام الاتصال محدود الباقة.',
+  'settingsUpdates.facts.delta.label':
+    'تحديث جزئي لا ينطبق',
+  'settingsUpdates.facts.delta.applied':
+    'يُطبَّق.',
+  'settingsUpdates.facts.delta.fallsBack':
+    'يعود تلقائيًا إلى التنزيل الكامل.',
+  'settingsUpdates.facts.corruptDownload.label':
+    'تنزيل تالف، عدد مرات إعادة الجلب حتى الآن: {count, number}',
+  'settingsUpdates.facts.corruptDownload.discarded':
+    'يُتجاهل ويُجلب مرة أخرى.',
+  'settingsUpdates.facts.corruptDownload.surfaces':
+    'يُظهر الخطأ بدل أن يجلب من جديد.',
+  'settingsUpdates.facts.retryPause.label':
+    'عدد الإخفاقات المتتالية: {count, number}',
+  'settingsUpdates.facts.retryPause.pauses':
+    'تتوقف إعادة المحاولة التلقائية بعد {threshold, number} إخفاقات متتالية، ويُسمّى الإخفاق باسمه لا بعبارة عامة ({named, number} حالة مسمّاة).',
+  'settingsUpdates.facts.retryPause.continues':
+    'تستمر إعادة المحاولة التلقائية، وتتوقف بعد {threshold, number} إخفاقات متتالية.',
+  'settingsUpdates.facts.forced.label':
+    'تحديث {kindLabel}',
+  'settingsUpdates.facts.forced.now':
+    'يُطبَّق عند {pointLabel} مع شرح بسيط.',
+  'settingsUpdates.facts.forced.offered':
+    'لا يُفرض أبدًا، بل يُعرض. التأجيل {deferral, select, allowed {مسموح} refused {مرفوض}}.',
+  'settingsUpdates.facts.forced.offeredSecurity':
+    'لا يُفرض أبدًا، بل يُعرض. التأجيل {deferral, select, allowed {مسموح} refused {مرفوض}} (تتصاعد التحديثات الأمنية بعد {days, plural, one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يومًا}}).',
+  'settingsUpdates.facts.checkInterval.label':
+    'متى يبحث عن تحديث',
+  'settingsUpdates.facts.checkInterval.value':
+    'عند التشغيل، ثم كل {hours, number} ساعة، ولا يبحث أبدًا مع كل ضغطة مفتاح.',
+  'settingsUpdates.facts.notification.label':
+    'إشعار الجاهزية',
+  'settingsUpdates.facts.notification.sentOnce':
+    'يُرسل مرة واحدة لهذه النسخة، ولا يتكرر.',
+  'settingsUpdates.facts.notification.alreadySent':
+    'أُرسل من قبل لهذه النسخة.',
 }
