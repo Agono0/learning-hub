@@ -683,7 +683,7 @@
     },
     {
       "path": "scripts/check-authorize-and-discard.mjs",
-      "sha256": "4517fce0c872bb6a0bceec757406ece8af4abbb2283ea16bcb1b6667a3c602b4",
+      "sha256": "d0d885bfcf32573367d51acb7877597f9dd495d164f7439b7c34c669798b42d5",
       "directScriptReferences": [
         "check:authorize-and-discard"
       ]

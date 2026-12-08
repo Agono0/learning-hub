@@ -35,6 +35,12 @@ export interface PagePrintSheetProps {
   startsSheet?: boolean
   /** Draw only the sheet's inside, when the caller already owns the element that starts the page. */
   bare?: boolean
+  /**
+   * Leave the footnote definition segments out of the body, because the sheet prints those notes
+   * once, at its foot, from the list `PrintSheets` draws. Only passed when that list's own scan
+   * agrees with these segments; otherwise the definitions stay here.
+   */
+  skipFootnotes?: boolean
 }
 
 export function PagePrintSheet(p: PagePrintSheetProps) {
@@ -45,8 +51,14 @@ export function PagePrintSheet(p: PagePrintSheetProps) {
   // block and would print the title twice (DSG-9500.3, DSG-2803.5).
   const showName = pageSheetShowsName(name, segments.find((s) => s.kind !== 'blank') ?? null)
   const blocks = useMemo(
-    () => planPrintBlocks(p.markdown).filter((b) => b.kind !== 'blank'),
-    [p.markdown],
+    () =>
+      planPrintBlocks(p.markdown)
+        .filter((b) => b.kind !== 'blank')
+        // A footnote definition prints once, at the foot of the sheet: `splitSegments` gives
+        // `[^a]: body` its own segment, `planPrintBlocks` keeps it and `SegmentView` draws it
+        // inline, so skipping it here is what keeps the foot list from being a second copy.
+        .filter((b) => !(p.skipFootnotes === true && b.kind === 'footnote')),
+    [p.markdown, p.skipFootnotes],
   )
   const className = ['lh-psheet', `lh-psheet--${p.index}`]
   if (p.startsSheet === true) className.push('lh-psheet--next')
