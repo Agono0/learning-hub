@@ -23,6 +23,7 @@ import {
 } from '@learning-hub/db/repos/focus-lock'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { safeMessage } from '../../errors'
 
 export const access = {
   public: false,
@@ -88,6 +89,6 @@ export const POST = withRoute(async (req: Request) => {
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     const isConflict = message.includes('already in progress')
-    return Response.json({ ok: false, error: message }, { status: isConflict ? 409 : 400 })
+    return Response.json({ ok: false, error: safeMessage(err) }, { status: isConflict ? 409 : 400 })
   }
 })
