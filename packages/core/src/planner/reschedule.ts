@@ -103,14 +103,14 @@ export interface RescheduleResult {
  */
 export type RescheduleNote =
   | {
-      key: 'planner.reschedule.moved'
+      key: 'pln.reschedule.moved'
       taskId: number
       /** Where the block was, in minutes from midnight. */
       from: { startMinute: number; endMinute: number }
       /** Where its pieces went, in minutes from midnight. */
       to: { startMinute: number; endMinute: number }[]
     }
-  | { key: 'planner.reschedule.unscheduled'; taskId: number; minutes: number }
+  | { key: 'pln.reschedule.unscheduled'; taskId: number; minutes: number }
 
 interface Interval {
   startMinute: number
@@ -214,7 +214,7 @@ function fixedOccupancy(
 
 function noteOf(m: MovedBlock): RescheduleNote {
   return {
-    key: 'planner.reschedule.moved',
+    key: 'pln.reschedule.moved',
     taskId: m.taskId,
     from: { startMinute: m.before.startMinute, endMinute: m.before.endMinute },
     to: m.after.map((p) => ({ startMinute: p.startMinute, endMinute: p.endMinute })),
@@ -320,7 +320,7 @@ export function rescheduleOnConflict(
       ...moved.map(noteOf),
       ...unscheduled.map(
         (u): RescheduleNote => ({
-          key: 'planner.reschedule.unscheduled',
+          key: 'pln.reschedule.unscheduled',
           taskId: u.taskId,
           minutes: u.minutes,
         }),
