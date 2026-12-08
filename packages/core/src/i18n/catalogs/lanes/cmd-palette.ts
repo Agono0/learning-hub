@@ -22,4 +22,10 @@ export const en: Record<string, string> = {
   'palette.searching': 'Searching…',
   'palette.searchUnavailable': 'Search is unavailable right now.',
   'palette.noMatches': 'No matches — try fewer words.',
+  'palette.groupSearch': 'Search',
+  'palette.groupRecent': 'Recent',
+  'palette.groupActions': 'Actions',
+  'palette.searchAllFor': 'Search everything for “{query}”',
+  'palette.resultsFullText': 'Results · full-text',
+  'palette.resultsSubstring': 'Results · substring',
 }
