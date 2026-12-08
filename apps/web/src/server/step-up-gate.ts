@@ -14,13 +14,12 @@
  *
  * The refusal carries the gate's own answer - which of `no_proof`, `stale_proof` or `locked` it is,
  * the minutes left on a lock, and the attempts still allowed - so a screen can say which of the
- * three happened instead of a flat "not allowed". `passwordSet` rides along because it is the one
- * thing that changes what the person should do next: with no password on the account the dialog
- * cannot help them and the CLI command is the answer, and with one the dialog is.
+ * three happened instead of a flat "not allowed". It says nothing about how a proof is produced: a
+ * screen that needs to know whether this account has a password reads `passwordSet` from
+ * `GET /api/auth/step-up`, which is the route that owns that question.
  *
  * SERVER-only, like ./session-claim.
  */
-import { hasPassword } from '@learning-hub/db/repos/auth-password'
 import { checkStepUp } from '@learning-hub/db/repos/step-up'
 import type { Principal, StepUpAction } from '@learning-hub/core/auth/index'
 import { ApiError } from '@/lib/api'
@@ -46,7 +45,6 @@ export function requireStepUp(principal: Principal, action: StepUpAction): void 
       minutesLeft: decision.minutesLeft,
       lockedUntil: decision.lockedUntil,
       attemptsLeft: decision.attemptsLeft,
-      passwordSet: hasPassword(principal.actorId),
     },
     'stepup.required',
   )
