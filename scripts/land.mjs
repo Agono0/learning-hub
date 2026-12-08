@@ -1224,8 +1224,25 @@ async function landFromVerdict({ path, token, tokenFile, repo, remote = 'origin'
     git(['log', '-1', '--format=%an\n%ae\n%cn\n%ce\n%B', verdict.commit], { cwd: repo }),
     'the commit about to be pushed',
   )
+  // The verdict commit is the branch's own commit and carries no trailers. Pushing it as it stands
+  // puts an unstamped commit on main - which is what happened to #7155, and what `landing-stamp`
+  // then reports for ever. So the landing commit is rewritten here with the same tree and parent,
+  // the verdict's message, and the four trailers; nothing about the gated content changes.
+  const landedMessage = `${git(['log', '-1', '--format=%B', verdict.commit], { cwd: repo }).trim()}\n\n${landingTrailers({ side, number: verdict.number, headSha: verdict.headSha })}\n`
+  const landedFile = join(mkdtempSync(join(tmpdir(), 'land-verdict-msg-')), 'message')
+  writeFileSync(landedFile, landedMessage)
+  const landedCommit = git(['commit-tree', verdict.tree, '-p', verdict.mainSha, '-F', landedFile], {
+    cwd: repo,
+    env: {
+      GIT_AUTHOR_NAME: OWNER_NAME,
+      GIT_AUTHOR_EMAIL: OWNER_EMAIL,
+      GIT_COMMITTER_NAME: OWNER_NAME,
+      GIT_COMMITTER_EMAIL: OWNER_EMAIL,
+    },
+  })
+  assertNoTrailer(git(['log', '-1', '--format=%B', landedCommit], { cwd: repo }), 'the commit about to be pushed')
   log(
-    `verdict pass for #${verdict.number}, head ${verdict.headSha.slice(0, 10)} gated on main ${verdict.mainSha.slice(0, 10)}; pushing ${verdict.commit.slice(0, 10)}`,
+    `verdict pass for #${verdict.number}, head ${verdict.headSha.slice(0, 10)} gated on main ${verdict.mainSha.slice(0, 10)}; pushing ${landedCommit.slice(0, 10)} (stamped)`,
   )
   await acquireLandingLock({
     api: call,
@@ -1240,14 +1257,14 @@ async function landFromVerdict({ path, token, tokenFile, repo, remote = 'origin'
     log,
   })
   try {
-    git([...creds, 'push', '--quiet', remote, `${verdict.commit}:refs/heads/main`], { cwd: repo })
+    git([...creds, 'push', '--quiet', remote, `${landedCommit}:refs/heads/main`], { cwd: repo })
     const pushed = git(['ls-remote', remote, 'refs/heads/main'], { cwd: repo }).split('\t')[0]
-    if (pushed !== verdict.commit) throw new Error(`main is at ${pushed}, expected ${verdict.commit}`)
+    if (pushed !== landedCommit) throw new Error(`main is at ${pushed}, expected ${landedCommit}`)
   } finally {
     await releaseLandingLock({ api: call, token, log })
   }
-  log(`landed from verdict: ${verdict.number} sha=${verdict.commit} tree=${tree.slice(0, 10)} gated_against=${verdict.mainSha.slice(0, 10)}`)
-  return { ...verdict, closed: false }
+  log(`landed from verdict: ${verdict.number} sha=${landedCommit} tree=${tree.slice(0, 10)} gated_against=${verdict.mainSha.slice(0, 10)}`)
+  return { ...verdict, commit: landedCommit, closed: false }
 }
 
 function tokenFrom(argv) {
