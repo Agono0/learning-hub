@@ -17,6 +17,7 @@ import {
 } from '@learning-hub/db/repos/certificate-lifecycle'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
+import { requireCourseStanding } from '@/server/course-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -71,6 +72,7 @@ export const GET = withRoute(async (req: Request) => {
   if (raw === null || !Number.isInteger(id) || id <= 0) {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
+  requireCourseStanding(actor, id)
   const staff = actor.role === 'publisher'
   // Strict equality on the raw parameter: no trimming, no prefix match, no coercion. A caller who is
   // neither staff nor this learner gets the refusal this route has always given for another id.
@@ -85,6 +87,7 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const actor = await courseActor(req, 'content.read')
   const body = await readJson(req, bodySchema)
+  requireCourseStanding(actor, body.courseId)
   const who = { id: actor.actorId, role: actor.role }
   const staffOnly = body.action === 'revoke' || body.action === 'validity'
   if (staffOnly && actor.role !== 'publisher') {

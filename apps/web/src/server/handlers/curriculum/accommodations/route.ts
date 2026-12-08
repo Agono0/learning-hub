@@ -24,6 +24,7 @@ import {
 import { withRoute } from '@/lib/api'
 import { authorityRefusal } from '@/server/authority'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
+import { requireCourseStanding } from '@/server/course-scope'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
@@ -80,6 +81,7 @@ export const GET = withRoute(async (req: Request) => {
   if (!Number.isInteger(courseId) || courseId <= 0) {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
+  requireCourseStanding(actor, courseId)
   const learnerId = params.get('learnerId')
   const role = params.get('role') ?? 'learner'
   const staff = actor.role === 'publisher'
@@ -117,6 +119,8 @@ export const POST = withRoute(async (req: Request) => {
   const actor = await courseActor(req, 'content.read')
   const staff = actor.role === 'publisher'
   const body = await readCourseJson(req, bodySchema, 'content.read')
+  // grant and request name their course; the two that name an accommodation take it from the row.
+  if ('courseId' in body) requireCourseStanding(actor, body.courseId)
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },
@@ -138,6 +142,8 @@ export const POST = withRoute(async (req: Request) => {
     }
     case 'withdraw': {
       if (!staff) return authorityRefusal('Withdrawing an accommodation')
+      const line = accommodationById(body.accommodationId)
+      if (line) requireCourseStanding(actor, line.courseId)
       const res = withdrawAccommodation(body.accommodationId)
       return res.ok ? Response.json({ ok: true, accommodations: res.accommodations }) : fail(res)
     }
@@ -159,8 +165,10 @@ export const POST = withRoute(async (req: Request) => {
     }
     case 'hide': {
       // Hiding changes only how the line is shown, but it is still the learner's own line.
+      const own = accommodationById(body.accommodationId)
+      if (own) requireCourseStanding(actor, own.courseId)
       if (!staff) {
-        const row = accommodationById(body.accommodationId)
+        const row = own
         if (!row || row.userId !== actor.actorId)
           return authorityRefusal("Hiding another learner's line")
       }
