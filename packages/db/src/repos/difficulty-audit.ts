@@ -7,6 +7,8 @@
  * tables stay append-only — Hard Rule #8).
  */
 import { desc, eq, sql } from 'drizzle-orm'
+import type { ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
 import { notUndoneReview } from './cards'
 import { dayKey } from '@learning-hub/core/streaks'
 import { type MeasuredBehavior } from '@learning-hub/core/difficulty-audit/index'
@@ -27,6 +29,7 @@ export function deriveMeasuredBehavior(
   tzOffset = 0,
   windowDays = AUDIT_WINDOW_DAYS,
   database?: LearningHubDB,
+  scope?: ContentScope,
 ): MeasuredBehavior {
   const db = database ?? getDb()
 
@@ -39,7 +42,12 @@ export function deriveMeasuredBehavior(
     })
     .from(revlog)
     .innerJoin(cards, eq(cards.id, revlog.cardId))
-    .where(notUndoneReview(revlog.id))
+    .where(
+      and(
+        notUndoneReview(revlog.id),
+        scope ? inCurriculumWorkspace(revlog.workspaceId, scope.workspaceId) : undefined,
+      ),
+    )
     .orderBy(desc(revlog.id))
     .limit(3000)
     .all()
