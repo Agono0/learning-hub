@@ -279,6 +279,25 @@ const GATES = [
     // gate's own contract, so there is no stale half to assert here.
     stale: null,
   },
+  {
+    name: 'check-ink-on-fill',
+    script: 'check-ink-on-fill.mjs',
+    // No baseline file: this gate decides on a measured ratio rather than on a list of allowances,
+    // so there is nothing to encode and nothing that can go stale.
+    baseline: null,
+    // White on amber-700 measures 5.03:1, over AA for body text.
+    clean: {
+      'apps/web/src/Card.tsx':
+        'export const Card = () => <div className="bg-amber-700 text-white">ok</div>\n',
+    },
+    // White on amber-600 measures 3.20:1 - the exact site the shade-based proxy this gate replaced
+    // waved through, and the reason the gate exists.
+    planted: {
+      'apps/web/src/Card.tsx':
+        'export const Card = () => <div className="bg-amber-600 text-white">no</div>\n',
+    },
+    stale: null,
+  },
 ]
 
 for (const gate of GATES) {
@@ -417,4 +436,23 @@ test('check-list-scope: a tree with no list route exits 2 rather than passing', 
   rmSync(root, { recursive: true })
   assert.equal(status, 2, out)
   assert.match(out, /nothing was compared: an empty scan is not a pass/)
+})
+
+test('check-ink-on-fill: a fill the table does not name is a could-not-run, not a pass', () => {
+  const gate = GATES.find((g) => g.name === 'check-ink-on-fill')
+  assert.ok(gate, 'the ink-on-fill gate is in GATES')
+  // The `unmeasured` kind: a fill nobody has measured is a finding, not a pass. The planted case
+  // above exercises a fill with a ratio; a regression that let an unmeasured fill through would
+  // still read green without this one. This gate exits 2 for a run holding only unmeasured fills -
+  // its own contract since #7560 and #7998, which `run-checks.mjs` reports as COULD-NOT-RUN - so
+  // the assertion is that code, not a pass and not a plain 1.
+  const root = scratch({
+    ...gate.clean,
+    'apps/web/src/Card.tsx':
+      'export const Card = () => <div className="bg-fuchsia-600 text-white">no</div>\n',
+  })
+  const { status, out } = run(gate.script, root)
+  rmSync(root, { recursive: true })
+  assert.equal(status, 2, out)
+  assert.match(out, /not in WHITE_ON_FILL/)
 })
