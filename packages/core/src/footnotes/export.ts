@@ -5,13 +5,19 @@
  */
 import type { FootnoteDocument } from './types'
 import { FOOTNOTE_SPLIT_CHARS } from './types'
-import { endnotes, type EndnoteEntry } from './endnotes'
+import { displayLabel, endnotes, type EndnoteEntry } from './endnotes'
+import type { FootnoteEntry } from '../blocks/footnotes'
 import type { NumberedNote } from './notes'
+
+/** The numeral set a printed label is shown in: the reader's, never the document's (FTR-002 rule 5). */
+export type ExportNumerals = 'latn' | 'arab'
 
 export type FootnotePlacement = 'page' | 'end'
 
 export interface ExportNote {
   label: string
+  /** The label as printed, in the reader's numeral set, so the list agrees with the body above it. */
+  display: string
   /** The parts to print, in order. One part unless the note was too long. */
   parts: string[]
   /** True when the note was split, so the export can say so. */
@@ -28,11 +34,14 @@ export interface FootnoteExport {
  * that is the order the reader meets them. As endnotes they print in label order,
  * which is the order a reference list is read in.
  */
-export function exportNotes(doc: FootnoteDocument, placement: FootnotePlacement): FootnoteExport {
-  // The export prints the document's own numbering (FTR-007), so the numeral set is the document's:
-  // Latin labels as written. It says so here rather than inheriting a default, which is the whole
-  // reason `endnotes` requires the argument.
-  const entries: EndnoteEntry[] = endnotes(doc, 'latn')
+export function exportNotes(
+  doc: FootnoteDocument,
+  placement: FootnotePlacement,
+  numerals: ExportNumerals,
+): FootnoteExport {
+  // The export prints the document's own numbering (FTR-007 rule 2) and the reader's numerals
+  // (FTR-002 rule 5), so the caller passes the numeral set rather than letting a default decide it.
+  const entries: EndnoteEntry[] = endnotes(doc, numerals)
   const ordered =
     placement === 'end'
       ? [...entries].sort((a, b) => {
@@ -44,7 +53,47 @@ export function exportNotes(doc: FootnoteDocument, placement: FootnotePlacement)
       : entries
   const notes = ordered.map((entry) => {
     const parts = splitNote(entry.text)
-    return { label: entry.label, parts, split: parts.length > 1 }
+    return { label: entry.label, display: entry.display, parts, split: parts.length > 1 }
+  })
+  return { placement, notes }
+}
+
+/**
+ * The same export for a page, whose footnotes are the editor's own model (`blocks/footnotes`): one
+ * entry per label, numbered by the order its reference is met, holding the definition's body.
+ *
+ * It is a separate function rather than a `FootnoteDocument` built from the page, because the two
+ * models do not agree on what a marker is: `readFootnotes` matches the `[^a]` inside each
+ * `[^a]: body` line as well as the reference, so a document built that way would carry one extra
+ * marker per definition. A right list out of a wrong document is the kind of answer that gets
+ * copied later.
+ *
+ * An entry whose body is null is a reference with no definition: it is left out of the list, which
+ * the sheet only draws when every entry has a body.
+ */
+export function exportPageNotes(
+  entries: readonly FootnoteEntry[],
+  placement: FootnotePlacement,
+  numerals: ExportNumerals,
+): FootnoteExport {
+  const defined = entries.filter((entry) => entry.body !== null && entry.body.trim() !== '')
+  const ordered =
+    placement === 'end'
+      ? [...defined].sort((a, b) => {
+          const na = Number(a.label)
+          const nb = Number(b.label)
+          if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb
+          return a.label < b.label ? -1 : a.label > b.label ? 1 : 0
+        })
+      : defined
+  const notes = ordered.map((entry) => {
+    const parts = splitNote(entry.body as string)
+    return {
+      label: entry.label,
+      display: displayLabel(entry.label, numerals),
+      parts,
+      split: parts.length > 1,
+    }
   })
   return { placement, notes }
 }
