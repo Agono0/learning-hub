@@ -12,8 +12,9 @@
  * Deliberately not attempted here: catalog keys with no caller (a different, noisier question) and
  * keys built from a template literal, which are counted and reported separately as unresolved.
  *
- * This is a runner member, `check:i18n-keys`, and the runner passes `--strict`, so the question is
- * asked where the other gates are instead of only inside the three checks that import it. It has to
+ * This is a runner member, `check:i18n-keys`, and the runner runs it without `--strict`: the census
+ * form prints the count and exits 0, so the ratchet bites only when someone runs `--strict` by hand.
+ * That is deliberate and explained beside this entry in scripts/run-checks.mjs. It has to
  * run under `tsx`: the catalog it compares against is TypeScript and imports its siblings without an
  * extension, which plain `node` refuses. It reads `LH_GATE_ROOT` like the other gates, so a test can
  * point it at a scratch tree.
