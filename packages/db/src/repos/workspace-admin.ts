@@ -912,11 +912,15 @@ export function removeMember(
       .run()
     // PRM-102 rule 4: the removal is immediate for authentication, so the revision moves too.
     // A removed member's sessions stop being accepted at all, not one seat check at a time.
-    if (target.actorId)
-      revokeMemberSessions(
-        { workspaceId: input.workspaceId, actorId: target.actorId },
-        { db: tx as unknown as LearningHubDB, now: Date.parse(now) },
-      )
+    // The count is kept: the removal route reported `sessionsRevoked: 0` for every removal because
+    // it counted a second pass keyed by the member ROW id, while sessions are keyed by the account
+    // actor this call uses (#8312).
+    const sessionsRevoked = target.actorId
+      ? revokeMemberSessions(
+          { workspaceId: input.workspaceId, actorId: target.actorId },
+          { db: tx as unknown as LearningHubDB, now: Date.parse(now) },
+        )
+      : 0
     // ENC-294: a removal revokes vault access, in this transaction. The epoch moves, the removed
     // person's key wraps are deleted, and everyone who stays is moved onto the new epoch, so nothing
     // written from here on opens with a wrap the removed person still holds. The workspace key itself
@@ -966,6 +970,10 @@ export function removeMember(
       branch: input.branch,
       reassigned,
       invitesRevoked: revokedInvites.length,
+      // The removed person's account id, so the caller can end the sessions that name no
+      // workspace - the half `revokeMemberSessions` above does not reach (#8312).
+      removedActorId: target.actorId ?? null,
+      sessionsRevoked,
       vaultEpoch: vault.epoch,
       keyWrapsDeleted,
       keyWrapsRewrapped,

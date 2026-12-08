@@ -81,7 +81,7 @@ function workspace(name: string) {
   return { id: created.workspaceId, ownerId: ownerRow.id }
 }
 
-function addMember(workspaceId: string, role: string) {
+function addMember(workspaceId: string, role: string, actorId?: string) {
   const id = `m-${Math.random().toString(36).slice(2, 10)}`
   dbm
     .getDb()
@@ -94,6 +94,7 @@ function addMember(workspaceId: string, role: string) {
       role,
       state: 'active',
       joinedAt: '2026-02-01T09:00:00.000Z',
+      ...(actorId ? { actorId } : {}),
     })
     .run()
   return { id }
@@ -247,4 +248,46 @@ it('never removes the owner', async () => {
     }),
   )
   expect(res.status).toBe(400)
+})
+
+it('ends the removed member’s sessions and reports how many it ended', async () => {
+  // The removed member's account id, which is what sessions are keyed by. The route used to pass
+  // the member ROW id to the pass that ends sessions, so it ended none and reported 0 (#8312).
+  const actorId = `actor-${Math.random().toString(36).slice(2, 10)}`
+  const member = addMember(home.id, 'editor', actorId)
+  const at = '2026-02-02T09:00:00.000Z'
+  for (const [id, workspaceId] of [
+    ['s-in-workspace', home.id],
+    ['s-no-workspace', null],
+    ['s-other-workspace', 'ws-somewhere-else'],
+  ] as const) {
+    dbm
+      .getDb()
+      .insert(dbm.userSessions)
+      .values({
+        id,
+        actorId,
+        kind: 'browser',
+        deviceLabel: 'Chrome on Windows',
+        createdAt: at,
+        lastSeenAt: at,
+        absoluteExpiresAt: '2026-03-02T09:00:00.000Z',
+        workspaceId,
+      })
+      .run()
+  }
+  const res = await H.remove.POST(
+    del({ memberId: member.id, workspaceId: home.id, branch: 'archive', reassignTo: home.ownerId }),
+  )
+  const body = await res.json()
+  expect(res.status).toBe(200)
+  // Two: the session started in this workspace and the one that names none, because such a session
+  // can still act here (PRM-355 rule 2). The one bound to another workspace stays (rule 3).
+  expect(body.sessionsRevoked).toBe(2)
+  const rows = dbm.getDb().select().from(dbm.userSessions).all()
+  const byId = (id: string) =>
+    rows.find((row: { id: string }) => row.id === id) as { revokedAt: string | null }
+  expect(byId('s-in-workspace').revokedAt).toBeTruthy()
+  expect(byId('s-no-workspace').revokedAt).toBeTruthy()
+  expect(byId('s-other-workspace').revokedAt).toBeNull()
 })
