@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-08",
-  "unreachable": 471,
+  "unreachable": 470,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/access/expiry-notice.ts",
@@ -127,7 +127,6 @@
     "packages/core/src/focus/partner/privacy.ts",
     "packages/core/src/focus/partner/shared-device.ts",
     "packages/core/src/focus/partner/timing.ts",
-    "packages/core/src/focus/resume/device-move.ts",
     "packages/core/src/focus/ring.ts",
     "packages/core/src/focus/session-integrity.ts",
     "packages/core/src/focus/stats-breakdown.ts",
@@ -578,12 +577,11 @@
     {
       "at": "5b390830",
       "prefixes": [
-        "packages/core/src/a11y/settings.ts",
         "packages/core/src/footnotes/",
         "packages/core/src/fragments/",
         "packages/core/src/annotations/index.ts"
       ],
-      "why": "Unmounted in production, not invisible readers. a11y/settings.ts resolves toggle defaults (spec 16.01 A11-002/A11-004) with no settings surface; footnotes/ (spec 47 FTR-001..FTR-008) and fragments/ (spec 65 FRG-001..FRG-008) have nothing in apps or packages that mounts them in production. Checked three ways: no dynamic import of either subtree, no consumer of the @learning-hub/core/footnotes or /fragments subpath, and neither subtree is re-exported from packages/core/src/index.ts. The one importer of fragments/ and of annotations/index.ts is a test that imports the subtree's own index directly (packages/core/tests/fragments.test.ts from '../src/fragments', tests/annotations.test.ts from '../src/annotations'), which this gate does not count by design. Recorded rather than deleted because the alternatives are removing spec-covered code or building product surfaces, and that choice is the owner's."
+      "why": "Unmounted in production, not invisible readers. footnotes/ (spec 47 FTR-001..FTR-008) and fragments/ (spec 65 FRG-001..FRG-008) have nothing in apps or packages that mounts them in production. Checked three ways: no dynamic import of either subtree, no consumer of the @learning-hub/core/footnotes or /fragments subpath, and neither subtree is re-exported from packages/core/src/index.ts. The one importer of fragments/ and of annotations/index.ts is a test that imports the subtree's own index directly (packages/core/tests/fragments.test.ts from '../src/fragments', tests/annotations.test.ts from '../src/annotations'), which this gate does not count by design. Recorded rather than deleted because the alternatives are removing spec-covered code or building product surfaces, and that choice is the owner's. This group also carried packages/core/src/a11y/settings.ts until f84728257 mounted it, where settings/appearance.ts:130 imports TOGGLE_SPECS and resolveToggle and resolves motion, contrast, captions and srHints through it, and removed its line. The reason text kept naming it, which is the stale half #7406 recorded."
     },
     {
       "at": "fb7bcccbe",
