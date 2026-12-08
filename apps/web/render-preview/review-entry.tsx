@@ -50,7 +50,13 @@ const decks = [
   { id: 3, name: ar ? 'تصميم الأنظمة' : 'Systems design', emoji: '🧠', due: 3, total: 40 },
 ]
 
-const previews = { again: '10m', hard: '1d', good: '3d', easy: '7d' }
+// The grade badges read the interval parts, so the fixture carries the same values as data.
+const intervals = {
+  1: { count: 10, unit: 'minute', lessThanOne: false },
+  2: { count: 1, unit: 'day', lessThanOne: false },
+  3: { count: 3, unit: 'day', lessThanOne: false },
+  4: { count: 7, unit: 'day', lessThanOne: false },
+}
 
 function basic(id: number, front: string, back: string) {
   return {
@@ -63,7 +69,7 @@ function basic(id: number, front: string, back: string) {
     reps: id * 2,
     stability: 4.2 * id,
     due: '2026-12-05T09:00:00.000Z',
-    previews,
+    intervals,
   }
 }
 
@@ -188,7 +194,7 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
         card: graded,
         preReview,
         revlogId: 900 + graded.id,
-        nextPreviews: previews,
+        nextIntervals: intervals,
         intervalDays: body.grade >= 3 ? 3 : 0,
         xp: body.grade >= 3 ? 12 : 4,
         streak: { current: 6, best: 19 },
