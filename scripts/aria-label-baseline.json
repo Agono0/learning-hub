@@ -290,11 +290,6 @@
     "text": "Export Step to FSRS Spaced Repetition Card"
   },
   {
-    "file": "apps/web/src/components/WorkloadBalancerModal.tsx",
-    "rule": "prop",
-    "text": "Close dialog"
-  },
-  {
     "file": "apps/web/src/components/WorkspacePrincipalsStudio.tsx",
     "rule": "template",
     "text": ": role"
