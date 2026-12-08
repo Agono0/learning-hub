@@ -23,15 +23,7 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import DashboardPage from '../app/page'
-import { Providers } from '@/components/Providers'
-import { AppShell } from '@/components/AppShell'
-import { GlobalErrorBoundary } from '@/components/GlobalErrorBoundary'
-import { LocaleBootstrap } from '@/components/LocaleBootstrap'
-import { LastPathTracker } from '@/components/LastPathTracker'
-import { TelemetryBeacon } from '@/components/TelemetryBeacon'
-import { RouteTitle } from '@/components/RouteTitle'
-import { TrackedTaskTitle } from '@/components/tasks/TrackedTaskTitle'
-import { GlassField } from '@/components/ambient/glass-field'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
 import { layoutFromLegacyOrder } from '@learning-hub/core/layout-engine'
 import { BUILT_IN_WIDGETS } from '@/components/dashboard/widgets'
@@ -356,41 +348,8 @@ document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
 document.body.className =
   'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
 
-/**
- * app/layout.tsx's own body, in its own order (#7952's sibling: a shot that does not mount it is a
- * page the app never renders - no glass layer, no shell chrome, no provider tree). Kept as a
- * component here rather than copied per entry so the next entry lifts it instead of re-deriving it.
- *
- * The two pre-paint scripts the real layout puts in `<head>` (`THEME_INIT_SCRIPT`,
- * `MOTION_INIT_SCRIPT`) have no equivalent in a `file://` shell: the html carries the theme
- * attributes statically and `LocaleBootstrap` applies the stored locale on mount, which is one
- * paint later than the app does it. That is the one place a frame from here is not the app.
- */
-function LayoutTree({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <LocaleBootstrap />
-      <LastPathTracker />
-      <TelemetryBeacon />
-      <RouteTitle />
-      <GlassField />
-      <GlobalErrorBoundary>
-        <Providers>
-          <TrackedTaskTitle />
-          <AppShell>{children}</AppShell>
-        </Providers>
-      </GlobalErrorBoundary>
-    </>
-  )
-}
-
-// The dashboard is `/`. The stub navigation reads `?pathname=` first, so the shell highlights Today
-// rather than `dashboard.html`; a runner may still pass its own.
-if (!new URLSearchParams(window.location.search).has('pathname')) {
-  const url = new URL(window.location.href)
-  url.searchParams.set('pathname', '/')
-  window.history.replaceState(null, '', url)
-}
+// The dashboard is `/`; without this the shell would highlight the row for dashboard.html (#8002).
+setHarnessPathname('/')
 
 void ensureCatalog(lang).then(() => {
   const root = createRoot(document.getElementById('root') as HTMLElement)
