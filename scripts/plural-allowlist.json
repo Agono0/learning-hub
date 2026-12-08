@@ -24,7 +24,6 @@
   "arena.hud.shieldCharges": "a fraction (\"{current}/{max}\"); the noun describes the maximum, not the number in front of it",
   "arena.nemesis.accuracy": "a name, id, format or label substituted into the sentence; no counted noun",
   "arena.nemesis.reasonMissed": "a bare number, a score, or a fraction with an adjective but no counted noun",
-  "arena.nemesis.score": "a bare number, a score, or a fraction with an adjective but no counted noun",
   "arena.progress.longest": "a count that follows a colon after a label; no counted noun in the sentence",
   "arena.recap.scheduleLine": "a duration or timestamp substituted into the sentence; no counted noun",
   "arena.recap.scheduleTitle": "a bare number, a score, or a fraction with an adjective but no counted noun",
