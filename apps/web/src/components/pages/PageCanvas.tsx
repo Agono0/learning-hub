@@ -33,6 +33,7 @@ import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
 import { noteProperties, noteTags } from '@/lib/notes-system-api'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './pages-lane-catalogs'
+import { PagesWorkspaceGate } from '@/components/pages/PagesWorkspaceGate'
 
 const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border-neutral-600'
 const field =
@@ -457,6 +458,17 @@ export function PageCanvas() {
 
   const undoLeft = deleted ? pageRules.undoShareLeft(now - deleted.at) : 0
   const canUndo = deleted ? pageRules.canUndoPageDelete(now - deleted.at) : false
+
+  // With no workspace id the load effects return early, so this drew a full canvas over empty data:
+  // an empty canvas and a workspace with no pages are the same picture. A missing workspace is its
+  // own state and gets its own picker.
+  if (!workspaceId) {
+    return (
+      <div className="mx-auto max-w-3xl p-4">
+        <PagesWorkspaceGate onChosen={setWorkspaceId} />
+      </div>
+    )
+  }
 
   return (
     <MotionSurface id="pages.canvas">

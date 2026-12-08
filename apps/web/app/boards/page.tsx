@@ -32,6 +32,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { Badge, Button, EmptyState, PageHeader, Sheet, Skeleton, Tabs } from '@/ui'
 import { AddTaskBar, type ProjectRow, type TagRow } from '@/components/tasks/AddTaskBar'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import {
   buildBoard,
   describeChip,
@@ -435,8 +436,15 @@ export default function BoardsPage() {
       {/* The board is the page, empty or not (see the header): with no tasks the columns still
           render with their names and rule chips, and the empty state is a line above them rather
           than a box in their place. It used to replace the board, which is the one thing a reader
-          needs when the board is empty. */}
-      {tasks.length === 0 && !tasksQuery.isLoading ? (
+          needs when the board is empty. The failure comes first: "no tasks yet" is a statement
+          about the person's work, so it is drawn only from a read that answered. */}
+      {tasksQuery.isError ? (
+        <LocalizedLoadFailure
+          error={tasksQuery.error}
+          what={t('failure.what.boardTasks')}
+          onRetry={() => void tasksQuery.refetch()}
+        />
+      ) : tasks.length === 0 && !tasksQuery.isLoading ? (
         <EmptyState
           icon={<Columns3 className="h-8 w-8" aria-hidden />}
           title={t('boards.empty.title')}
