@@ -149,7 +149,9 @@ export const POST = withRoute(async (req: Request) => {
     habitId: body.habitId,
   })
   if (record && body.sessionNoteIds?.length) {
-    attachNotesToSession(body.sessionNoteIds, record.id)
+    // The notes have to be the caller's too: a note written before the column existed carries the
+    // install's own scope and stays out of a workspace's reach (#5493).
+    attachNotesToSession(body.sessionNoteIds, record.id, record.workspaceId)
   }
   if (!record) {
     // Under 60 focused seconds: discarded by rule 3, nothing to store.
