@@ -1,4 +1,3 @@
-import { z } from 'zod'
 /**
  * @file packages/core/src/flexibility/cognitive-flexibility-engine.ts
  * @description Cognitive Flexibility & Multi-Perspective Shifting Engine.
@@ -390,24 +389,220 @@ export class CognitiveFlexibilitySession {
 
 // ── Route-level input schemas (TD-02) ──────────────────────────────────────
 
-export const crissCrossStepAttemptSchema = z.object({
-  caseId: z.string(),
-  selectedHat: z.enum(['white_hat', 'red_hat', 'black_hat', 'yellow_hat', 'green_hat', 'blue_hat']),
-  activeLens: z.enum([
-    'mechanistic_technical',
-    'socio_economic',
-    'ecological_systemic',
-    'teleological_ethical',
-  ]),
-  studentObservations: z.string(),
-  identifiedThematicNodeIds: z.array(z.string()),
-  diagnosedReductiveTrapIds: z.array(z.string()),
-})
-export type CrissCrossStepAttemptInput = z.infer<typeof crissCrossStepAttemptSchema>
+/** One validation problem: the field, and what is wrong with it. */
+export interface FlexibilityIssue {
+  path: readonly PropertyKey[]
+  message: string
+}
 
-export const flexibilityEvaluateInputSchema = z.object({
-  suiteKey: z.string().optional(),
-  attempts: z.array(crissCrossStepAttemptSchema).max(100).optional(),
-  exportCards: z.boolean().default(false),
-})
-export type FlexibilityEvaluateInput = z.infer<typeof flexibilityEvaluateInputSchema>
+export type FlexibilityParseResult<T> =
+  | { success: true; data: T }
+  | { success: false; error: { issues: FlexibilityIssue[] } }
+
+/**
+ * What every caller used on the schemas this replaced: `parse` returns the value
+ * or throws, `safeParse` returns the issues. A zod schema satisfies this shape
+ * structurally, so a caller can hold either.
+ */
+export interface FlexibilityValidator<T> {
+  parse(raw: unknown): T
+  safeParse(raw: unknown): FlexibilityParseResult<T>
+}
+
+function schemaOf<T>(
+  validate: (raw: unknown) => FlexibilityParseResult<T>,
+): FlexibilityValidator<T> {
+  return {
+    parse(raw: unknown): T {
+      const result = validate(raw)
+      if (result.success) return result.data
+      const detail = result.error.issues
+        .map((issue) => `${issue.path.map(String).join('.') || '(root)'}: ${issue.message}`)
+        .join('; ')
+      throw new Error(detail)
+    },
+    safeParse(raw: unknown): FlexibilityParseResult<T> {
+      return validate(raw)
+    },
+  }
+}
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+/**
+ * The hats and lenses the enums accepted, in the order they were listed. Kept
+ * beside `ThinkingHatType` and `PerspectiveLens`: a member added to either union
+ * belongs here too, or the schema refuses it.
+ */
+const THINKING_HATS: readonly ThinkingHatType[] = [
+  'white_hat',
+  'red_hat',
+  'black_hat',
+  'yellow_hat',
+  'green_hat',
+  'blue_hat',
+]
+
+const PERSPECTIVE_LENSES: readonly PerspectiveLens[] = [
+  'mechanistic_technical',
+  'socio_economic',
+  'ecological_systemic',
+  'teleological_ethical',
+]
+
+/** One criss-cross step a route accepts: the case, the hat, the lens and what the learner saw. */
+export interface CrissCrossStepAttemptInput {
+  caseId: string
+  selectedHat: ThinkingHatType
+  activeLens: PerspectiveLens
+  studentObservations: string
+  identifiedThematicNodeIds: string[]
+  diagnosedReductiveTrapIds: string[]
+}
+
+/** What a flexibility evaluation accepts. */
+export interface FlexibilityEvaluateInput {
+  suiteKey?: string
+  attempts?: CrissCrossStepAttemptInput[]
+  exportCards: boolean
+}
+
+/** The most attempts one evaluation takes; a longer list is refused, not truncated. */
+const MAX_ATTEMPTS = 100
+
+function stringArrayIssues(
+  value: unknown,
+  path: readonly PropertyKey[],
+  issues: FlexibilityIssue[],
+): string[] {
+  if (!Array.isArray(value)) {
+    issues.push({ path, message: 'Expected an array of strings' })
+    return []
+  }
+  const strings: string[] = []
+  for (let index = 0; index < value.length; index += 1) {
+    const item = value[index]
+    if (typeof item !== 'string') {
+      issues.push({ path: [...path, index], message: 'Expected a string' })
+    } else {
+      strings.push(item)
+    }
+  }
+  return strings
+}
+
+function attemptIssues(
+  raw: unknown,
+  path: readonly PropertyKey[],
+): { issues: FlexibilityIssue[]; attempt?: CrissCrossStepAttemptInput } {
+  if (!isPlainObject(raw)) {
+    return { issues: [{ path, message: 'Expected an object' }] }
+  }
+  const issues: FlexibilityIssue[] = []
+  if (typeof raw.caseId !== 'string') {
+    issues.push({ path: [...path, 'caseId'], message: 'Expected a string' })
+  }
+  const selectedHat = raw.selectedHat
+  if (
+    typeof selectedHat !== 'string' ||
+    !(THINKING_HATS as readonly string[]).includes(selectedHat)
+  ) {
+    issues.push({
+      path: [...path, 'selectedHat'],
+      message: `Expected one of ${THINKING_HATS.join(', ')}`,
+    })
+  }
+  const activeLens = raw.activeLens
+  if (
+    typeof activeLens !== 'string' ||
+    !(PERSPECTIVE_LENSES as readonly string[]).includes(activeLens)
+  ) {
+    issues.push({
+      path: [...path, 'activeLens'],
+      message: `Expected one of ${PERSPECTIVE_LENSES.join(', ')}`,
+    })
+  }
+  if (typeof raw.studentObservations !== 'string') {
+    issues.push({ path: [...path, 'studentObservations'], message: 'Expected a string' })
+  }
+  const nodeIds = stringArrayIssues(
+    raw.identifiedThematicNodeIds,
+    [...path, 'identifiedThematicNodeIds'],
+    issues,
+  )
+  const trapIds = stringArrayIssues(
+    raw.diagnosedReductiveTrapIds,
+    [...path, 'diagnosedReductiveTrapIds'],
+    issues,
+  )
+  if (issues.length > 0) return { issues }
+  return {
+    issues,
+    attempt: {
+      caseId: raw.caseId as string,
+      selectedHat: selectedHat as ThinkingHatType,
+      activeLens: activeLens as PerspectiveLens,
+      studentObservations: raw.studentObservations as string,
+      identifiedThematicNodeIds: nodeIds,
+      diagnosedReductiveTrapIds: trapIds,
+    },
+  }
+}
+
+function validateCrissCrossStepAttempt(
+  raw: unknown,
+): FlexibilityParseResult<CrissCrossStepAttemptInput> {
+  const checked = attemptIssues(raw, [])
+  if (checked.issues.length > 0 || !checked.attempt) {
+    return { success: false, error: { issues: checked.issues } }
+  }
+  return { success: true, data: checked.attempt }
+}
+
+function validateFlexibilityEvaluateInput(
+  raw: unknown,
+): FlexibilityParseResult<FlexibilityEvaluateInput> {
+  if (!isPlainObject(raw)) {
+    return { success: false, error: { issues: [{ path: [], message: 'Expected an object' }] } }
+  }
+  const issues: FlexibilityIssue[] = []
+  if (raw.suiteKey !== undefined && typeof raw.suiteKey !== 'string') {
+    issues.push({ path: ['suiteKey'], message: 'Expected a string' })
+  }
+  const attempts: CrissCrossStepAttemptInput[] = []
+  if (raw.attempts !== undefined) {
+    if (!Array.isArray(raw.attempts)) {
+      issues.push({ path: ['attempts'], message: 'Expected an array' })
+    } else {
+      let everyAttemptValid = true
+      raw.attempts.forEach((item, index) => {
+        const checked = attemptIssues(item, ['attempts', index])
+        if (checked.issues.length > 0) {
+          everyAttemptValid = false
+          issues.push(...checked.issues)
+        } else if (checked.attempt) {
+          attempts.push(checked.attempt)
+        }
+      })
+      if (everyAttemptValid && raw.attempts.length > MAX_ATTEMPTS) {
+        issues.push({ path: ['attempts'], message: `Expected at most ${MAX_ATTEMPTS} attempts` })
+      }
+    }
+  }
+  if (raw.exportCards !== undefined && typeof raw.exportCards !== 'boolean') {
+    issues.push({ path: ['exportCards'], message: 'Expected a boolean' })
+  }
+  if (issues.length > 0) return { success: false, error: { issues } }
+  const data: FlexibilityEvaluateInput = { exportCards: raw.exportCards === true }
+  if (raw.suiteKey !== undefined) data.suiteKey = raw.suiteKey as string
+  if (raw.attempts !== undefined) data.attempts = attempts
+  return { success: true, data }
+}
+
+export const crissCrossStepAttemptSchema: FlexibilityValidator<CrissCrossStepAttemptInput> =
+  schemaOf(validateCrissCrossStepAttempt)
+
+export const flexibilityEvaluateInputSchema: FlexibilityValidator<FlexibilityEvaluateInput> =
+  schemaOf(validateFlexibilityEvaluateInput)
