@@ -101,6 +101,7 @@ import {
   clearSessionState,
   loadSessionState,
   saveSessionState,
+  scheduledEndMs,
   type PersistedSession,
 } from '@/lib/focus-session-store'
 import { SessionStartSummary } from './SessionStartSummary'
@@ -742,12 +743,19 @@ export function FocusLifecycle({
     return FocusSession.restore(saved.draft, closed, clock)
   }, [])
 
-  /** Over 12 h: the session closed at the last recorded moment, noted as restored. */
+  // A session that ended while the app was closed is recorded at its own end, not at
+  // the last save (AMB-1604 rule 1). Past the window that follows that end the record
+  // is written and the person is left with the journal, with no wrap up (rules 2-3).
   const closeRestored = useCallback(
-    async (saved: PersistedSession) => {
+    async (saved: PersistedSession, endedAtMs: number, mode: 'wrap-up' | 'journal-only') => {
       restoredRef.current = true
       setInterruptedEnd(true)
-      const machine = rebuild(saved, () => saved.snapshot.savedAtMs)
+      const machine = rebuild(saved, () => endedAtMs)
+      // The clock is what ends the record: finishing closes the open segment at it, so the end
+      // is the session's own end and not the last save. A save taken while paused restores the
+      // paused flag, and a paused finish closes no segment at all, so this call is what clears
+      // it. Its argument is the away time to add, and zero is right: a closed session adds none.
+      machine.recover(0)
       const controller = buildController(saved.draft, 0, machine)
       controllerRef.current = controller
       clearSessionState(window.localStorage)
@@ -763,9 +771,9 @@ export function FocusLifecycle({
             recordSaved: result.recordId !== null,
           }),
         )
-        setWrapUp(result.wrapUp)
+        setWrapUp(mode === 'wrap-up' ? result.wrapUp : null)
         setRecordId(result.recordId)
-        offerReflection()
+        if (mode === 'wrap-up') offerReflection()
       } finally {
         setPhase('ended')
       }
@@ -794,8 +802,9 @@ export function FocusLifecycle({
     const saved = restoreOffer
     if (!saved) return
     setRestoreOffer(null)
-    // AMB-2900 rule 6: dismissing ends the session; its record is kept.
-    await closeRestored(saved)
+    // AMB-2900 rule 6: dismissing ends the session; its record is kept. The end is
+    // now, because the person ended it now rather than letting it run out.
+    await closeRestored(saved, Date.now(), 'wrap-up')
   }, [restoreOffer, closeRestored])
 
   // ── Interruptions (AMB-2901, 2903, 2906) ──
@@ -869,19 +878,30 @@ export function FocusLifecycle({
     }
   }, [phase])
 
-  // ── Restore (AMB-2900 rules 2-7): when the legacy session comes back
-  // after a reopen and a saved lifecycle exists, offer to continue it
-  // (within 12 h) or close it at the last recorded moment (after). ──
+  // ── Restore (AMB-2900 rules 2-7, AMB-1604 rules 1-3): when the legacy session
+  // comes back after a reopen and a saved lifecycle exists, offer to continue it
+  // while its own duration has time left; once that duration has run out it is
+  // recorded as ended at its own end. ──
   useEffect(() => {
     if (!legacyRunning || controllerRef.current || restoreCheckedRef.current) return
     restoreCheckedRef.current = true
     const saved = loadSessionState(window.localStorage)
     if (!saved) return
-    const decision = decideRestore(saved.snapshot.savedAtMs, Date.now())
+    const endedAtMs = scheduledEndMs(saved)
+    // Nothing has run yet (a session closed during its countdown): only ever offered back.
+    if (endedAtMs === null) {
+      setRestoreOffer(saved)
+      return
+    }
+    const decision = decideRestore({
+      endedAtMs,
+      savedAtMs: saved.snapshot.savedAtMs,
+      nowMs: Date.now(),
+    })
     if (decision.kind === 'continue') {
       setRestoreOffer(saved)
     } else {
-      void closeRestored(saved)
+      void closeRestored(saved, decision.endedAtMs, decision.mode)
     }
   }, [legacyRunning, closeRestored])
 

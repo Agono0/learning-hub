@@ -9,6 +9,7 @@
  * diagnostics buffer, which prunes at 24 hours and is never synced.
  */
 
+import { endFromStored } from '@learning-hub/core/focus/end/closed-recovery'
 import { DIAGNOSTICS_RETENTION_HOURS } from '@learning-hub/core/focus/interruption'
 import { type FocusSessionSnapshot, type SessionDraft } from '@learning-hub/core/focus/session'
 
@@ -50,6 +51,24 @@ export function loadSessionState(storage: StorageLike): PersistedSession | null 
 
 export function clearSessionState(storage: StorageLike): void {
   storage.removeItem(STATE_KEY)
+}
+
+/**
+ * The moment the session's own duration runs out (AMB-1604 rule 1): the stored
+ * start plus the planned minutes and the time the timer was not running before
+ * the app closed. Null when nothing has run yet, so a session closed during its
+ * countdown is only ever offered back.
+ */
+export function scheduledEndMs(saved: PersistedSession): number | null {
+  const first = saved.snapshot.segments?.[0]
+  if (!first) return null
+  const startedAtMs = Date.parse(first.startedAt)
+  if (!Number.isFinite(startedAtMs)) return null
+  const durationSeconds =
+    saved.draft.plannedMinutes * 60 +
+    (saved.snapshot.breakSecondsTotal ?? 0) +
+    (saved.interruptions?.totalAwaySeconds ?? 0)
+  return endFromStored(startedAtMs, durationSeconds)
 }
 
 export interface DiagnosticEntry {
