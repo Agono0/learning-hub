@@ -14,6 +14,7 @@ import { cards } from '@learning-hub/db/schema/01-content'
 import { ARENA_GRADE_LOG_WINDOW, buildCardTimeline } from '@learning-hub/core/arena/card-timeline'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardReachable } from '@/server/deck-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -32,9 +33,14 @@ function frontOf(content: unknown): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const id = Number(new URL(req.url).pathname.split('/').pop())
   if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'invalid card id')
+
+  // The id comes from the address, so the capability says nothing about this row (#7089, #6433): a
+  // card in another workspace answers the same 404 as a missing one, and its front text and grades
+  // are never read.
+  requireCardReachable(principal, id)
 
   const timeline = buildCardTimeline(listSettledGradeLogs({ limit: ARENA_GRADE_LOG_WINDOW }), id)
   if (timeline.attempts.length === 0) throw new ApiError(404, 'card has no arena history')

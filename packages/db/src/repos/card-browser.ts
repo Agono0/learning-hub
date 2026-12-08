@@ -9,7 +9,7 @@
  * a bulk suspend is a queue decision and never a grade (SES-004). The only columns these actions
  * write are the ones a browser action owns: `deck_id`, `tags`, `suspended`, `bury_until`.
  */
-import { and, eq, inArray, sql, type SQL } from 'drizzle-orm'
+import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
 import {
   planBulk,
   planUndo,
@@ -33,14 +33,34 @@ export type BrowserCardRow = typeof cards.$inferSelect
 /** SQLite refuses more than a few hundred bound parameters; ids are read and written in batches. */
 const ID_BATCH = 400
 
+/**
+ * Whose cards a read may see (#6433). A card id arrives from the request, and a capability says
+ * nothing about which row it names: the workspace is the filter, not a check after the read.
+ *
+ * `null` is the install's own content, so it matches `isNull` rather than matching nothing -
+ * `eq(column, null)` compiles and never matches, which is the quiet way to lose a row.
+ */
+export interface BrowserScope {
+  workspaceId: string | null
+}
+
+function workspaceClause(scope: BrowserScope): SQL {
+  return scope.workspaceId === null
+    ? isNull(cards.workspaceId)
+    : eq(cards.workspaceId, scope.workspaceId)
+}
+
 /** The filters SQL can apply. Text and ordering stay in core, where the page rule is tested. */
-function filterSql(filter: {
-  deckId: number | null
-  tags: string[]
-  state: number | null
-  suspended: boolean | null
-}): SQL[] {
-  const clauses: SQL[] = []
+function filterSql(
+  filter: {
+    deckId: number | null
+    tags: string[]
+    state: number | null
+    suspended: boolean | null
+  },
+  scope: BrowserScope,
+): SQL[] {
+  const clauses: SQL[] = [workspaceClause(scope)]
   if (filter.deckId !== null) clauses.push(eq(cards.deckId, filter.deckId))
   if (filter.state !== null) clauses.push(eq(cards.state, filter.state))
   if (filter.suspended !== null) clauses.push(eq(cards.suspended, filter.suspended))
@@ -69,9 +89,10 @@ export function readBrowserCandidates(
     sort: 'created' | 'due' | 'text'
     dir: 'asc' | 'desc'
   },
+  scope: BrowserScope,
   db: LearningHubDB = getDb(),
 ): { rows: BrowserCardRow[]; truncated: boolean } {
-  const clauses = filterSql(filter)
+  const clauses = filterSql(filter, scope)
   const limit = rowLimit(MAX_ROW_LIMIT, MAX_ROW_LIMIT)
   const direction = filter.dir === 'asc' ? sql`asc` : sql`desc`
 
@@ -100,13 +121,19 @@ export function readBrowserCandidates(
 /** The rows a plan is built from and an undo is checked against, by id, in batches. */
 export function browserRowsByIds(
   ids: readonly number[],
+  scope: BrowserScope,
   db: LearningHubDB = getDb(),
 ): BrowserCardRow[] {
   const unique = [...new Set(ids)]
   const out: BrowserCardRow[] = []
   for (let at = 0; at < unique.length; at += ID_BATCH) {
     const batch = unique.slice(at, at + ID_BATCH)
-    out.push(...db.select().from(cards).where(inArray(cards.id, batch)).all())
+    const rows = db
+      .select()
+      .from(cards)
+      .where(and(inArray(cards.id, batch), workspaceClause(scope)))
+      .all()
+    out.push(...rows)
   }
   return out
 }
@@ -119,7 +146,13 @@ export interface CardBulkWrite {
 }
 
 export interface CardBulkOptions {
-  /** The workspace whose audit chain records the action, when the principal has one. */
+  /**
+   * The workspace whose cards the action may touch, and whose audit chain records it (#6433).
+   *
+   * One field for both because they are one fact: the rows written are the rows the audit row
+   * describes. `null` is the install's own content. An id naming another workspace's card is not
+   * found, so the action reports it missing rather than changing a row it cannot see.
+   */
   workspaceId?: string | null
   actor?: string | null
   /** The filter key the action ran on, so the audit row says which query changed these cards. */
@@ -146,7 +179,7 @@ export function applyCardBulk(
   const database = opts.db ?? getDb()
   return withTransaction((tx) => {
     const handle = tx as unknown as LearningHubDB
-    const rows = browserRowsByIds(ids, handle)
+    const rows = browserRowsByIds(ids, { workspaceId: opts.workspaceId ?? null }, handle)
     const plan = withMissing(planBulk(request, rows, now), ids)
 
     for (const change of plan.changed) {
@@ -238,6 +271,7 @@ export function undoCardBulk(
     const handle = tx as unknown as LearningHubDB
     const rows = browserRowsByIds(
       record.cards.map((card) => card.id),
+      { workspaceId: opts.workspaceId ?? null },
       handle,
     )
     const plan = planUndo(record, rows)
