@@ -97,6 +97,7 @@ export const ar: Record<string, string> = {
   'failure.what.deletion': 'هذا الحذف',
   'failure.what.examProfile': 'هذا الملف الخاص بالامتحان',
   'failure.what.examTemplates': 'قوالب الامتحانات هذه',
+  'failure.what.pluginWidgets': 'إضافات لوحة المعلومات هذه',
   'failure.what.deckChange': 'هذا التغيير في المجموعة',
   'failure.what.card': 'هذه البطاقة',
   'failure.what.capture': 'هذا الالتقاط',

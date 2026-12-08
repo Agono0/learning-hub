@@ -97,6 +97,7 @@ export const en: Record<string, string> = {
   'failure.what.deletion': 'that deletion',
   'failure.what.examProfile': 'that exam profile',
   'failure.what.examTemplates': 'these exam templates',
+  'failure.what.pluginWidgets': 'these plugin widgets',
   'failure.what.deckChange': 'that deck change',
   'failure.what.card': 'that card',
   'failure.what.capture': 'that capture',

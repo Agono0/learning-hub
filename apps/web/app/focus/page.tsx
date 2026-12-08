@@ -908,7 +908,14 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
   // A first visit is not a dashboard: with no block planned, no session run and none running, the
   // page is the one card that starts a block. The history, the reports and the rest arrive once
   // there is something to report on.
-  const firstVisit = sessions.length === 0 && planRows.rows.length === 0 && session === null
+  // A failed read is not a first visit: with the plan or the history read failing, the panels below
+  // are the only place that failure can be said, and hiding them hid the failure too.
+  const firstVisit =
+    sessions.length === 0 &&
+    planRows.rows.length === 0 &&
+    session === null &&
+    !history.isError &&
+    !planQuery.isError
   const totalMinutes = sessions.reduce((n, s) => n + (s.actualMinutes ?? s.plannedMinutes), 0)
   const completedSessions = sessions.filter((s) => s.completed).length
   const totalLeaks = sessions.reduce((n, s) => n + s.leaks, 0)
@@ -1841,6 +1848,15 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
           same absence, so they wait until there is a block to show. */}
       {!firstVisit && (
         <>
+          {/* The plan read feeds the strip above; when it failed the strip drew nothing and this
+              panel used to be hidden as a "first visit", so nothing named the read. */}
+          {planQuery.isError ? (
+            <LoadFailure
+              error={planQuery.error}
+              what="failure.what.plannedBlock"
+              onRetry={() => void planQuery.refetch()}
+            />
+          ) : null}
           {/* ─── SESSION HISTORY (Shared) ─────────────────────────────────────── */}
           <MotionSurface id="focus.page" when="view">
             <div className="panel space-y-3">

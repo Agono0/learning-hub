@@ -270,7 +270,10 @@ export function GenerationLadderSection() {
   // calls createGenerationLadder, which writes nothing and charges nothing. So it is cached for the
   // life of the mount instead of being asked for again on a remount past the default staleTime or
   // on every reconnect - each of those is another POST for a value that cannot have changed.
-  const { data } = useQuery<{ ok?: boolean; ladder: GenerationLadder }>({
+  const { data, isError: ladderFailed, error: ladderError, refetch: refetchLadder } = useQuery<{
+    ok?: boolean
+    ladder: GenerationLadder
+  }>({
     queryKey: ['generation-ladder', concept, explanation, tier],
     staleTime: Infinity,
     refetchOnReconnect: false,
@@ -361,6 +364,15 @@ export function GenerationLadderSection() {
         </div>
       </Panel>
 
+      {/* The matrix is the answer to the ladder request. A failed request drew nothing at all,
+          so the panel below the concept picker was simply blank. */}
+      {ladderFailed ? (
+        <LoadFailure
+          error={ladderError}
+          what="failure.what.drillSource"
+          onRetry={() => void refetchLadder()}
+        />
+      ) : null}
       {data?.ladder && (
         <GenerationMatrixHUD
           ladder={data.ladder}
