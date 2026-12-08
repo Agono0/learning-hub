@@ -68,6 +68,17 @@ export interface InboxState {
   keyEpoch: number
   rotatedAt: number
   restrictedThreads: Record<string, RestrictedThread>
+  /**
+   * Whether `restrictedThreads` is the WHOLE restriction set for this inbox (#7995).
+   *
+   * A `Record` cannot tell "no restriction exists" from "the restriction did not arrive": both
+   * are a missing key. The two mean opposite things for a reader, so the state has to say which
+   * one it is holding. A loader that has the whole set sets this `true`; one that knows it is
+   * handing over a partial state - a record written before a restriction existed, a device that
+   * synced earlier, an id that changed on a re-key - omits it or sets `false`, and a missing key
+   * is then unknown rather than open.
+   */
+  restrictionsComplete?: boolean
   retentionDays: number | null
 }
 
@@ -82,6 +93,9 @@ export function initialInbox(
     keyEpoch: 1,
     rotatedAt: at,
     restrictedThreads: {},
+    // A state this function builds is the whole state: it knows every restriction it has, which is
+    // none. That is different from a state a loader handed over without saying how complete it is.
+    restrictionsComplete: true,
     retentionDays: null,
   }
 }
@@ -96,15 +110,34 @@ export function isMember(state: InboxState, memberId: string): boolean {
 }
 
 /**
+ * What the state knows about one thread's restriction, for a surface that has to explain a refusal.
+ *
+ * `unknown` is the case a plain `Record` cannot express: the state holds no entry AND does not say
+ * its restriction set is complete, so the absence is missing information rather than an
+ * unrestricted thread (#7995).
+ */
+export type ThreadRestriction = 'open' | 'restricted' | 'unknown'
+
+/**
  * Whether a member can decrypt a message. A restricted thread narrows the answer to the people
  * the thread key was wrapped for; the message id alone never grants anything.
+ *
+ * A thread with no entry is open only when the state says its restriction set is complete. When it
+ * does not say so, the answer is no: a restriction that has not arrived must not read as a thread
+ * nobody restricted, because that is the one failure a member cannot see (#7995).
  */
 export function canDecrypt(state: InboxState, memberId: string, threadId?: string): boolean {
   if (!isMember(state, memberId)) return false
   if (threadId === undefined) return true
   const restricted = state.restrictedThreads[threadId]
-  if (!restricted) return true
-  return restricted.members.includes(memberId)
+  if (restricted) return restricted.members.includes(memberId)
+  return state.restrictionsComplete === true
+}
+
+/** The named form of {@link canDecrypt}'s answer for a surface that has to say why. */
+export function restrictionState(state: InboxState, threadId: string): ThreadRestriction {
+  if (state.restrictedThreads[threadId]) return 'restricted'
+  return state.restrictionsComplete === true ? 'open' : 'unknown'
 }
 
 export interface MembershipChange {
