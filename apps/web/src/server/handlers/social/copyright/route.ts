@@ -19,7 +19,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { guardWrite, limitRefusal } from '@/server/social/write-guard'
 
-const access = { public: false, scope: 'actor' } as const
+const access = { public: false, scope: 'actor', capability: 'marketplace.moderate' } as const
 
 const alias = z.string().trim().min(1).max(60)
 const itemId = z.string().trim().min(1).max(120)
@@ -75,7 +75,7 @@ export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
   const item = (url.searchParams.get('itemId') ?? '').trim()
   const gid = Number(url.searchParams.get('guildId'))
-  const who = await callerAlias(req)
+  const who = await callerAlias(req, 'marketplace.moderate')
   const state = item ? itemState(item) : null
   const queue = Number.isInteger(gid) && gid > 0 ? copyrightQueue(gid, Date.now()) : null
   return Response.json({
@@ -87,7 +87,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readJson(await withSessionAlias(req), bodySchema)
+  const body = await readJson(await withSessionAlias(req, 'marketplace.moderate'), bodySchema)
   await bindCaller(req, body)
   const now = Date.now()
   const fail = (error: { code: string }) =>

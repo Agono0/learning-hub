@@ -22,7 +22,7 @@ import {
   storeRecognizedLayers,
 } from '@/server/page-text-layers'
 
-const access = { public: false, scope: 'actor' } as const
+const access = { public: false, scope: 'actor', capability: 'reading.write' } as const
 
 const noStore = { 'cache-control': 'no-store' }
 
@@ -72,7 +72,7 @@ function documentIdOf(raw: string): number {
 }
 
 export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'reading.write' })
   const documentId = documentIdOf((await ctx.params).id)
   sourceFor(principal, documentId, 'content.edit')
   const body = await readJson(req, putSchema, { maxBytes: MAX_PAGES_BODY_BYTES })
@@ -85,7 +85,7 @@ export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'reading.write' })
   const documentId = documentIdOf((await ctx.params).id)
   sourceFor(principal, documentId, 'content.edit')
   const body = await readJson(req, postSchema)
