@@ -276,7 +276,6 @@ export interface SkillRecommendation {
   pKnown: number
   /** how many skills this one unlocks (directly) — impact of finishing it */
   unlocks: number
-  reason: string
 }
 
 /**
@@ -301,13 +300,7 @@ export function recommendNextSkills(
     .map((s) => {
       const pKnown = pBySkill.get(s.id) ?? 0.1
       const unlocks = directDependants.get(s.id) ?? 0
-      const reason =
-        pKnown < threshold
-          ? unlocks > 0
-            ? `${unlocks} skill${unlocks === 1 ? '' : 's'} unlock${unlocks === 1 ? 's' : ''} once this is mastered`
-            : 'unlocked, not yet mastered'
-          : 'mastered — keep it fresh with reviews'
-      return { skillId: s.id, name: s.name, pKnown, unlocks, reason }
+      return { skillId: s.id, name: s.name, pKnown, unlocks }
     })
     .filter((s) => s.pKnown < threshold)
     .sort((a, b) => b.unlocks - a.unlocks || a.pKnown - b.pKnown)
