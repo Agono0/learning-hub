@@ -68,6 +68,11 @@ const querySchema = z.object({ workspaceId: z.string().min(1).max(64).optional()
 const scopeShape = { workspaceId: z.string().trim().min(1).max(200).optional() }
 
 const bodySchema = z.discriminatedUnion('action', [
+  // The exit question is the enumerated choice and nothing else. The free text is not collected:
+  // there is no store for the cancellation event, so a sentence typed at the door was dropped at
+  // the write (owner ruling, 2026-12-08). The body stays `.strict()`, so a caller that still sends
+  // `reasonText` is refused with the same 400 as any other unknown field instead of being accepted
+  // as if the sentence meant something.
   z
     .object({
       ...scopeShape,
@@ -76,7 +81,6 @@ const bodySchema = z.discriminatedUnion('action', [
         .enum(['price', 'missing-feature', 'switching-tool', 'project-ended', 'other'])
         .nullable()
         .optional(),
-      reasonText: z.string().max(500).nullable().optional(),
     })
     .strict(),
   z.object({ ...scopeShape, action: z.literal('uncancel') }).strict(),
@@ -203,7 +207,6 @@ export const POST = withRoute(async (req: Request) => {
     const applied = applyCancel(row, decision, {
       at: now,
       reasonChoice: input.reasonChoice ?? null,
-      reasonText: input.reasonText ?? null,
     })
     // The row and its audit entry are one transaction.
     withTransaction((tx) => {

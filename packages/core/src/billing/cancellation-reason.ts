@@ -5,9 +5,11 @@
  *
  * The rules this module holds:
  *
- * - One optional control with a handful of stated choices and a free-text "other", never a
- *   required field or a survey, and the cancellation stays the primary action (XSV-001 rules
- *   1 to 3).
+ * - One optional control with a handful of stated choices, never a required field or a survey, and
+ *   the cancellation stays the primary action (XSV-001 rules 1 to 3). The free text is no longer
+ *   collected (owner ruling, 2026-12-08): there is no store for the cancellation event, so the
+ *   sentence was dropped at the write. The builders below still bound a text a caller supplies in
+ *   process; no route supplies one.
  * - The answer attaches to the cancellation event, never to the person's profile (rule 4), and
  *   the cancellation completes identically with or without it (rule 5).
  * - Answers aggregate into counts over a stated period with the sample size stated, free texts
@@ -23,7 +25,7 @@ export const CANCELLATION_REASONS = [
 ] as const
 export type CancellationReason = (typeof CANCELLATION_REASONS)[number]
 
-/** Free text is bounded and never required (XSV-001 rule 1). */
+/** A free text a caller supplies in process is bounded and never required (XSV-001 rule 1). */
 export const CANCELLATION_TEXT_MAX = 500
 
 export interface Cancellation {

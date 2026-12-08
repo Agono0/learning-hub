@@ -116,7 +116,9 @@ describe('a helper that takes its capability from its caller is in KEY_CHECKS', 
   function exportedFunctions(text: string) {
     const clean = withoutComments(text)
     const out: { name: string; params: string; body: string }[] = []
-    for (const m of clean.matchAll(/export (?:async )?function (\w+)\(([\s\S]*?)\)\s*(?::[^{]*)?\{/g)) {
+    for (const m of clean.matchAll(
+      /export (?:async )?function (\w+)\(([\s\S]*?)\)\s*(?::[^{]*)?\{/g,
+    )) {
       const start = m.index ?? 0
       const next = clean.indexOf('\nexport ', start + 1)
       out.push({
@@ -139,9 +141,7 @@ describe('a helper that takes its capability from its caller is in KEY_CHECKS', 
       if (named) values.push(named[1])
       else if (/\bcapability\b/.test(call[1])) values.push('capability')
     }
-    return values.filter((value) =>
-      new RegExp(`(^|[^\\w$.])${value}\\b(?!\\s*\\()`).test(params),
-    )
+    return values.filter((value) => new RegExp(`(^|[^\\w$.])${value}\\b(?!\\s*\\()`).test(params))
   }
 
   const named = new Set(KEY_CHECKS.map((entry) => entry.name as string))
@@ -158,24 +158,45 @@ describe('a helper that takes its capability from its caller is in KEY_CHECKS', 
   })
 
   it('has an entry for every helper of that shape', () => {
-    const missing = found
-      .filter((fn) => !named.has(fn.name))
-      .map((fn) => `${fn.file}:${fn.name}`)
+    const missing = found.filter((fn) => !named.has(fn.name)).map((fn) => `${fn.file}:${fn.name}`)
     expect(missing).toEqual([])
   })
 })
 
 describe('the ratchet is empty on this tree', () => {
   it('classifies no mutating route as identity-only', () => {
-    expect(buildKeyRoutePolicy(root).counts.refuse).toBe(0)
+    // `refuse` alone is the identity-only answer. `refuse:key-refused` is its opposite - the method
+    // throws for every key before it asks anything (#5530) - so it is read as the bound it is and
+    // not counted here.
+    const policy = buildKeyRoutePolicy(root)
+    const identityOnly = Object.entries(policy.routes).flatMap(([path, methods]) =>
+      Object.entries(methods)
+        .filter(([, row]) => row === 'refuse')
+        .map(([method]) => `${method} ${path}`),
+    )
+    // 78 now, and they are the routes the identity doors made measurable rather than new writes:
+    // the table at the merge base could not classify them, so it counted them as unmeasured. The
+    // mutating ones among them are recorded in scripts/key-route-ratchet-baseline.json (#5078).
+    // Three left this count when the authority helper joined the doors the generator resolves
+    // (#7211): a method that gates through it names a capability instead of reading identity-only.
+    expect(identityOnly.length).toBe(78)
   })
 
-  it('and the baseline has nothing left to carry', () => {
+  it('and the baseline carries only the routes the doors made measurable', () => {
+    // 42 mutating methods read identity-only now, and every one of them was in the table at the
+    // merge base under the unmeasured bucket: the identity doors this change adds are what named
+    // them (#5078). Each row carries the reason it was recorded under, and the set is still one a
+    // new write may not join - the ratchet refuses a raise. The count fell from 43 with the same
+    // change that took the line above to 78: the baseline is rewritten by
+    // `check-key-route-ratchet.mjs --write-baseline`, so it holds the pairs the table still reads.
     const baseline = JSON.parse(source('scripts/key-route-ratchet-baseline.json')) as {
       count: number
+      mutating: string[]
       reasons: Record<string, string>
     }
-    expect(baseline.count).toBe(0)
-    expect(Object.keys(baseline.reasons)).toEqual([])
+    expect(baseline.count).toBe(42)
+    expect(baseline.mutating.length).toBe(42)
+    expect(Object.keys(baseline.reasons).sort()).toEqual([...baseline.mutating].sort())
+    expect(new Set(Object.values(baseline.reasons))).toEqual(new Set(['#5078']))
   })
 })

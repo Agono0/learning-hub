@@ -55,7 +55,7 @@ export function clearCollabReview(key: string): void {
   if (set) for (const listener of set) listener()
 }
 
-export function subscribeCollabReview(key: string, listener: () => void): () => void {
+function subscribeCollabReview(key: string, listener: () => void): () => void {
   let set = listeners.get(key)
   if (!set) {
     set = new Set()

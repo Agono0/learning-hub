@@ -19,6 +19,8 @@ import { AdvancedPanel } from '../../src/components/share/AdvancedPanel'
 import { ar as shareAr } from '@learning-hub/core/i18n/catalogs/lanes/l12-share-advanced.ar'
 import { en as shareEn } from '@learning-hub/core/i18n/catalogs/lanes/l12-share-advanced'
 import { ar as s4Ar } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers.ar'
+import { ar as lbsharAr } from '@learning-hub/core/i18n/catalogs/lanes/l11b-share-reach.ar'
+import { en as lbsharEn } from '@learning-hub/core/i18n/catalogs/lanes/l11b-share-reach'
 
 vi.mock('../../src/components/share/api', () => ({
   shareAction: vi.fn(async () => ({ ok: true, manifest: { channelId: 'ch-1' } })),
@@ -41,9 +43,9 @@ it('names both panels, the fields and the buttons in Arabic', () => {
   expect(screen.getByText(shareAr['share.advanced.panel.apply'])).toBeTruthy()
 
   for (const key of [
-    'share.advanced.channelId',
-    'share.advanced.title',
-    'share.advanced.handle',
+    'l11b.share.channelId.aria',
+    'l11b.share.title.aria',
+    'l11b.share.handle.aria',
   ] as const) {
     expect(screen.getByLabelText(shareAr[key])).toBeTruthy()
     expect(screen.queryByLabelText(shareEn[key])).toBeNull()

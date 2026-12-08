@@ -14,7 +14,7 @@ export const en: Record<string, string> = {
   'capture.storage.consequence':
     'Captures stay on this device until they send. If it fills up, a new capture is held in this page only.',
   'capture.storage.warnConsequence':
-    'Storage is {percent}% full. Clear the offline cache now so new captures can still be saved.',
+    'Storage is {percent} full. Clear the offline cache now so new captures can still be saved.',
   'capture.storage.clear': 'Clear offline cache',
   'capture.storage.openShare': 'Open the offline cache controls',
   'capture.storage.freed': 'Cleared. Freed {size}.',

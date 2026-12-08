@@ -9,12 +9,11 @@ import { useState } from 'react'
 import { Button, Callout, Panel, TextArea } from '@/ui'
 import { shareAction } from './api'
 import type { ChannelManifestView } from './types'
-import { localizedFailureText } from '@/lib/localized-failure'
-import { formatAppNumber } from '@/lib/format'
+import { writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function AdvancedPanel() {
-  const { t } = useAppTranslator()
+  const t = useAppTranslator().t
   const [itemsJson, setItemsJson] = useState('')
   const [channelId, setChannelId] = useState('')
   const [title, setTitle] = useState('')
@@ -128,22 +127,22 @@ export function AdvancedPanel() {
         <div className="grid gap-2 sm:grid-cols-3">
           <input
             className="input"
-            aria-label={t('share.advanced.channelId')}
-            placeholder={t('share.advanced.channelId')}
+            aria-label={t('l11b.share.channelId.aria')}
+            placeholder={t('l11b.share.channelId.aria')}
             value={channelId}
             onChange={(e) => setChannelId(e.target.value)}
           />
           <input
             className="input"
-            aria-label={t('share.advanced.title')}
-            placeholder={t('share.advanced.title')}
+            aria-label={t('l11b.share.title.aria')}
+            placeholder={t('l11b.share.title.aria')}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
           <input
             className="input"
-            aria-label={t('share.advanced.handle')}
-            placeholder={t('share.advanced.handle')}
+            aria-label={t('l11b.share.handle.aria')}
+            placeholder={t('l11b.share.handle.aria')}
             value={handle}
             onChange={(e) => setHandle(e.target.value)}
           />

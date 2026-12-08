@@ -28,7 +28,7 @@ const SETUP_LINE = /^\s*totp\s*[:=]\s*(.+?)\s*$/im
 const OTPAUTH_LINE = /(otpauth:\/\/totp\/\S+)/i
 
 /** The setup key and parameters a note carries, or null when it carries none. */
-export function totpSetupOf(
+function totpSetupOf(
   body: string,
 ): { bytes: Uint8Array; params: TotpParams } | 'invalid' | null {
   const uri = body.match(OTPAUTH_LINE)?.[1]

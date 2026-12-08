@@ -38,7 +38,7 @@ export const ar: Record<string, string> = {
   'capture.voice.machineMade': 'النص منسوخ آليًا. راجعه قبل الاعتماد عليه.',
   'capture.speech.consentDownload':
     'يحتاج الإملاء على هذا الجهاز إلى تنزيل لمرة واحدة: {model}، بنحو {sizeMb} ميغابايت. لا يُنزَّل شيء قبل موافقتك.',
-  'capture.speech.downloading': 'تنزيل النموذج: {percent}%.',
+  'capture.speech.downloading': 'تنزيل النموذج: {percent}.',
   'capture.speech.engineBrowser': 'خدمة التعرّف الصوتي في هذا المتصفح',
   'capture.speech.engineNone': 'لا يوجد محرّك تعرّف صوتي في هذا المتصفح',
   'capture.speech.engineNotReady':

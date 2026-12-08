@@ -89,7 +89,7 @@ export const en: Record<string, string> = {
   'mtc.calib.drill.grade': 'How did you perform?',
   'mtc.calib.drill.missed': 'Missed',
   'mtc.calib.drill.recalled': 'Recalled',
-  'metacog.live.label': 'Calibration from your review log',
+  'a11.calibration.live.aria': 'Calibration from your review log',
   'metacog.live.title': 'From your review log',
   'metacog.live.reloadLabel': 'Reload the calibration profile',
   'metacog.live.reload': 'Reload',
@@ -112,3 +112,4 @@ export const en: Record<string, string> = {
   'metacog.live.status.underconfident': 'Underconfident (impostor bias)',
   'metacog.live.status.uncalibrated': 'Uncalibrated guessing',
 }
+

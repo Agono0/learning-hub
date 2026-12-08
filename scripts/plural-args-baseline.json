@@ -3,7 +3,6 @@
   "entries": [
     "apps/web/app/analytics/page.tsx|s4.el.analytics.hour.rate|count|may-be-undefined",
     "apps/web/app/analytics/page.tsx|s4.el.analytics.hour.sparse|count|may-be-undefined",
-    "apps/web/app/analytics/page.tsx|s4.el.analytics.leaks.row|sessions|may-be-undefined",
     "apps/web/app/analytics/page.tsx|s4.el.analytics.timeOfDay.cell|count|may-be-undefined",
     "apps/web/app/analytics/page.tsx|s4.el.analytics.trainer.summary|count|may-be-undefined",
     "apps/web/app/arena-3d/page.tsx|arena.bestiary.bossWins|count|may-be-undefined",
@@ -34,7 +33,6 @@
     "apps/web/app/courses/course-index-parts.tsx|courses.index.heroProgress|total|may-be-undefined",
     "apps/web/app/courses/course-index-parts.tsx|courses.index.lessonsPlural|count|may-be-undefined",
     "apps/web/app/courses/course/page.tsx|cls.course.best|count|may-be-undefined",
-    "apps/web/app/courses/course/page.tsx|cls.course.examMeta|count|may-be-undefined",
     "apps/web/app/courses/course/page.tsx|cls.course.exercises|n|may-be-undefined",
     "apps/web/app/courses/course/page.tsx|cls.course.glossary|count|may-be-undefined",
     "apps/web/app/courses/course/page.tsx|cls.course.hoursTotal|n|may-be-undefined",
@@ -228,7 +226,6 @@
     "apps/web/src/components/DualCodingStudio.tsx|studios.dual.cardsCount|count|may-be-undefined",
     "apps/web/src/components/DualCodingStudio.tsx|studios.dual.exportSuccess|count|may-be-undefined",
     "apps/web/src/components/DualCodingStudio.tsx|studios.dual.logogenCount|count|may-be-undefined",
-    "apps/web/src/components/DynamicAssessmentStudio.tsx|s4n.dyn.cycle|n|may-be-undefined",
     "apps/web/src/components/DynamicAssessmentStudio.tsx|s4n.dyn.s0|n|may-be-undefined",
     "apps/web/src/components/DynamicAssessmentStudio.tsx|s4n.dyn.synced|n|may-be-undefined",
     "apps/web/src/components/ExamAttemptsPanel.tsx|l9.exam.limit.some|n|may-be-undefined",

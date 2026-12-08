@@ -107,7 +107,6 @@ export const en: Record<string, string> = {
   'pln.page.subs.nameLabel': 'Name',
   'pln.page.subs.namePlaceholder': 'Course schedule',
   'pln.page.subs.urlLabel': 'Feed URL (https)',
-  'pln.page.subs.kindLabel': 'Feed type',
   'pln.page.subs.kind.ical': 'iCal feed',
   'pln.page.subs.kind.caldav': 'CalDAV feed',
   'pln.page.subs.subscribe': 'Subscribe',

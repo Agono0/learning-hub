@@ -82,12 +82,12 @@ function MetricBar(props: { label: string; value: number; icon: React.ReactNode;
  * component score, each with a tooltip naming its research basis.
  */
 export function FeedbackStudioHUD(props: FeedbackStudioHUDProps) {
-  const { t } = useAppTranslator()
+  const t = useAppTranslator().t
   const summaryLine = t('lmsfb.hud.analyzed', { count: props.statementCount })
   const fqi = Math.round(props.feedbackQualityIndex)
   return (
     <section
-      aria-label={t('lmsfb.hud.label')}
+      aria-label={t('s54.feedback.quality.aria')}
       className={cx(
         'rounded-2xl border border-neutral-200/70 bg-white/60 p-4 backdrop-blur-sm dark:border-neutral-700/60 dark:bg-neutral-900/40',
         props.className,

@@ -81,7 +81,7 @@ export const ar: Record<string, string> = {
   'mtc.calib.drill.grade': 'كيف كان أداؤك؟',
   'mtc.calib.drill.missed': 'أخطأت',
   'mtc.calib.drill.recalled': 'تذكّرت',
-  'metacog.live.label': 'المعايرة من سجل مراجعتك',
+  'a11.calibration.live.aria': 'المعايرة من سجل مراجعتك',
   'metacog.live.title': 'من سجل مراجعتك',
   'metacog.live.reloadLabel': 'إعادة تحميل ملف المعايرة',
   'metacog.live.reload': 'إعادة التحميل',
@@ -104,3 +104,4 @@ export const ar: Record<string, string> = {
   'metacog.live.status.underconfident': 'ثقة ناقصة (تحيّز المحتال)',
   'metacog.live.status.uncalibrated': 'تخمين غير معاير',
 }
+

@@ -15,6 +15,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { PlatformLinksPanel } from '../../src/components/PlatformLinksPanel'
 import { ar as platformAr } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform.ar'
 import { en as platformEn } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform'
+import { ar as cplatfAr } from '@learning-hub/core/i18n/catalogs/lanes/c6-platform-server.ar'
+import { en as cplatfEn } from '@learning-hub/core/i18n/catalogs/lanes/c6-platform-server'
 
 const actions = [
   {
@@ -61,7 +63,7 @@ it('renders the headings, the table headers and the form labels in Arabic', asyn
   expect(await screen.findByText(platformAr['platform.links.title'])).toBeTruthy()
   expect(screen.getByText(platformAr['platform.links.subtitle'])).toBeTruthy()
   expect(screen.getByText(platformAr['platform.links.checkLink.title'])).toBeTruthy()
-  expect(screen.getByLabelText(platformAr['platform.links.checkLink.label'])).toBeTruthy()
+  expect(screen.getByLabelText(cplatfAr['c6.platform.links.link.aria'])).toBeTruthy()
   expect(screen.getByText(platformAr['platform.links.share.title'])).toBeTruthy()
   expect(screen.getByText(platformAr['platform.links.share.sample'])).toBeTruthy()
 

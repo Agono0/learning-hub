@@ -11,12 +11,6 @@ export const en: Record<string, string> = {
     'Create a channel from item JSON',
   'share.advanced.panel.apply':
     'Apply a manifest offline',
-  'share.advanced.channelId':
-    'Channel id',
-  'share.advanced.title':
-    'Channel title',
-  'share.advanced.handle':
-    'Your public handle for this channel',
   'share.advanced.items':
     'Items JSON, e.g. [{"id":"c1","content":{"front":"Q","back":"A"}}]',
   'share.advanced.manifest':

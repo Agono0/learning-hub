@@ -43,7 +43,6 @@ registerLaneCatalogs({
     "m1.share.dialog.restore.action": "Restore inheritance",
     "m1.share.dialog.restore.confirm": "Restoring removes the people added to this page. Choose Restore again to confirm.",
     "m1.share.dialog.restore.why": "Restoring makes this page follow its parent again, and drops the people added here.",
-    "m1.share.dialog.title": "Share this page",
     "m1.share.settingsNotLoaded": "The share settings could not be loaded.",
   },
 })

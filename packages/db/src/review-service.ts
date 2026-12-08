@@ -29,6 +29,9 @@ import { cards, decks, revlog, streaks } from './schema'
 import { awardXp } from './repos/xp'
 import { effectiveDeckOptions } from './repos/deck-presets'
 import { deckFsrsConfigs, globalFsrsConfig, resolveFsrsConfig } from './repos/fsrs-config'
+import { CardNotFoundError, ValidationError } from './review-errors'
+
+export { CardNotFoundError, ValidationError } from './review-errors'
 
 /** One card grade to process (all fields optional except cardId and grade). */
 export interface ReviewPayload {
@@ -83,30 +86,6 @@ export interface ReviewOptions {
    * commit or roll back together. A throw here aborts the whole batch.
    */
   afterReviews?: (tx: Transaction, results: ReviewResult[]) => void
-}
-
-/** Thrown when a review references a cardId that does not exist (→ 404). */
-export class CardNotFoundError extends Error {
-  constructor(cardId: number) {
-    super(`Card not found: ${cardId}`)
-    this.name = 'CardNotFoundError'
-  }
-}
-
-/** Thrown when a review payload fails validation (→ 400). */
-export class ValidationError extends Error {
-  /**
-   * An optional machine code for the refusals a screen has to tell apart. It is additive: a caller
-   * that ignores it still gets the same 400 and the same message, so nothing that matched on the
-   * message changes behaviour (#2901 follow-up).
-   */
-  readonly code?: string
-
-  constructor(message: string, code?: string) {
-    super(message)
-    this.name = 'ValidationError'
-    this.code = code
-  }
 }
 
 /**

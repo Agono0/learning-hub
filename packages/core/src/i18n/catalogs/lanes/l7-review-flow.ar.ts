@@ -47,7 +47,8 @@ export const ar: Record<string, string> = {
   'l7.review.announce.failed': 'التقييم ما اتحفظش. البطاقة ما اتقيّمتش.',
   'l7.review.deckSelection': 'اختيار المجموعة',
   'l7.review.allDecks': 'كل المجموعات',
-  'l7.review.dueCount': '{count} مستحق',
+  'l7.review.dueCount':
+    '{count, plural, zero {لا بنود مستحقة} one {بند واحد مستحق} two {بندين مستحقين} few {# بنود مستحقة} many {# بندًا مستحقًا} other {# بند مستحق}}',
   'l7.review.interleave.on': '⇄ اخلط كذا مجموعة',
   'l7.review.interleave.off': '← رجوع لمجموعة واحدة',
   'l7.review.interleave.many':
@@ -373,6 +374,9 @@ export const ar: Record<string, string> = {
   'l7.decks.error.save': 'البطاقة ما اتحفظش. جرب تاني.',
   'l7.review.insights': 'ما قاسته هذه الجلسة',
   'l7.review.insights.hint': 'الحمل والمعايرة والثقة، محسوبة من إجاباتك',
+  'l7.pretest.guess.aria': 'تخمينك قبل ما تختبر',
+  'l7.leitner.boxes.aria': 'صناديق Leitner',
+  'l7.pretest.retest.aria': 'إجابتك لما تعيد الاختبار',
   'l7.review.leitner.title': 'مسار لايتنر المتدرج',
   'l7.review.leitner.mastered': '{pct}% متقن',
   'l7.review.leitner.totals':
@@ -380,7 +384,6 @@ export const ar: Record<string, string> = {
   'l7.review.leitner.dueNow':
     '{count, plural, zero {لا شيء مستحق الآن} one {واحد مستحق الآن} two {اثنان مستحقان الآن} few {# مستحقة الآن} many {# مستحقًا الآن} other {# مستحق الآن}}',
   'l7.review.leitner.allCaughtUp': 'لا شيء مستحق',
-  'l7.review.leitner.group': 'صناديق لايتنر',
   'l7.review.leitner.boxChip':
     'صندوق {level}، {title}: {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}، كل {interval}',
   'l7.review.leitner.dueSuffix':
@@ -394,3 +397,6 @@ export const ar: Record<string, string> = {
   'l7.review.leitner.caughtUp': 'لا مستحق',
   'l7.review.leitner.retention': '{pct}% محتفظ به',
 }
+
+
+

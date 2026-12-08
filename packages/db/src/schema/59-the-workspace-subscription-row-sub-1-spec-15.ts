@@ -52,7 +52,10 @@ export const workspaceSubscriptions = table(
       .notNull()
       .default(false),
     cancelledAt: text('cancelled_at'),
-    /** The optional reason choice from `cancellation-reason.ts`; the free text stays on the event. */
+    /**
+     * The optional reason choice from `cancellation-reason.ts`. No free text is collected: there is
+     * no store for the cancellation event (owner ruling, 2026-12-08).
+     */
     cancelReason: text('cancel_reason'),
     /** Where a pause ends and the charge resumes (PSB-001). */
     pauseUntil: text('pause_until'),

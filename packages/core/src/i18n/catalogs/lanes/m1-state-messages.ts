@@ -6,6 +6,7 @@
 export const en: Record<string, string> = {
   'm1.operator.workspaceListUnreadable': 'The workspace list could not be read.',
   'm1.operator.workspaceUnreadable': 'The console could not read this workspace.',
+  'm1.operator.actionFailed': 'The action could not be run.',
   'm1.comments.threadNotRestored': 'That thread could not be put back. Nothing changed.',
   'm1.comments.threadNotDeleted': 'That thread could not be deleted. Nothing changed.',
   'm1.links.pageNotCreated':
@@ -22,8 +23,6 @@ export const en: Record<string, string> = {
   'm1.calendar.nameAndUrlRequired': 'Give the calendar a name and its https feed URL.',
   'm1.share.settingsNotLoaded': 'The share settings could not be loaded.',
   'm1.share.changeNotSaved': 'That change did not save. Nothing was changed.',
-  'm1.share.dialog.title':
-    'Share this page',
   'm1.share.dialog.close':
     'Close the share dialog',
   'm1.share.dialog.broken':

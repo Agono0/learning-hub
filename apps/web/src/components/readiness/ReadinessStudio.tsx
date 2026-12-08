@@ -6,6 +6,7 @@
  * Read-only. Figures are model estimates, and the page says so next to them.
  */
 import React, { useState } from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useQuery } from '@tanstack/react-query'
 import { apiGet } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, Panel, SelectField, TextField } from '@/ui'
@@ -13,6 +14,7 @@ import { AssumptionsBlock } from './AssumptionsBlock'
 import { ReadinessGauge } from './ReadinessGauge'
 import { ReadinessTable } from './ReadinessTable'
 import { pct, type PlanKind, type ReadinessResponse } from './types'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const PLAN_LABEL: Record<PlanKind, string> = {
   'on-schedule': 'Review every card the day it is due',
@@ -21,6 +23,7 @@ const PLAN_LABEL: Record<PlanKind, string> = {
 }
 
 export function ReadinessStudio() {
+  const { t } = useAppTranslator()
   const [examId, setExamId] = useState<string>('')
   const [date, setDate] = useState('')
   const [plan, setPlan] = useState<PlanKind>('on-schedule')
@@ -133,7 +136,11 @@ export function ReadinessStudio() {
       )}
       {chosen && report.isLoading && <Callout tone="neutral">Working it out…</Callout>}
       {chosen && report.isError && (
-        <Callout tone="danger">Could not build the forecast. Check the date and try again.</Callout>
+        <LocalizedLoadFailure
+          error={report.error}
+          what={t('failure.what.forecast')}
+          onRetry={() => void report.refetch()}
+        />
       )}
 
       {r && (

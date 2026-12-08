@@ -50,6 +50,7 @@ export const MEMBERS = [
   'check:gate-map:test',
   'check:parses',
   'check:schema-ddl',
+  'check:schema-drift',
   'check:dupe-keys',
   'check:dupbind',
   'check:stray-python',
@@ -93,6 +94,9 @@ export const MEMBERS = [
   // a report - scripts/i18n-coverage.mjs exits 1 on a malformed manifest, a missing key in a
   // complete locale, an empty value, a stale key or a placeholder set that differs from English.
   'check:i18n-parity',
+  // #6243: parity compares key SETS across locales, so a key bound twice inside one file is
+  // present once in the set and invisible to it. This step asks the within-file question.
+  'check:i18n-duplicate-keys',
   'check:i18n-coverage',
   'check:i18n-keys-used',
   // The namespace a literal `t('ns.key')` call asks for has to exist somewhere. This gate was
@@ -175,6 +179,10 @@ export const MEMBERS = [
   'check:shim-exports',
   'check:touch-targets',
   'check:touch-targets:test',
+  // The in-component copy objects (#2587): the mechanism the translation lint cannot see. Its own
+  // test plants a sixteenth object and proves the ratchet fails on it.
+  'check:copy-objects',
+  'check:copy-objects:test',
   'check:raw-local-storage',
   'check:route-bytes',
   // The gate's own unit cases. They sat in NOT_IN_RUNNER under "covered by check:tooling
@@ -263,12 +271,24 @@ export const MEMBERS = [
   'test:perf-budget',
   'check:plural',
   'check:plural:test',
+  'check:glossary',
+  'check:glossary:test',
   // check:plural-calls and its test existed, passed, and were in no list: not a runner step, and
   // not in NOT_IN_RUNNER with a reason, so the guard in run-checks.test.mjs was red on main and
   // named them one at a time. The check is a gate - it fails when a formatted string reaches a
   // plural argument - so both belong here rather than in the stated-exception list.
   'check:plural-calls',
   'check:plural-calls:test',
+  // The sibling guard: the catalog is the only source of plural copy, as ROUTE_CAPABILITIES is the
+  // only source of a route's capability name.
+  'check:hardcoded-plurals',
+  'check:hardcoded-plurals:test',
+  // A test file that no vitest config collects never runs and never enters a count, so every gate
+  // stays green over work it claims to cover (#6770). check-test-collection asks the runner which
+  // files it selected and check-test-hygiene compares the tree's size against a baseline; neither
+  // can see a file no include matches. This asks each package's own runner and holds the answer
+  // against the tree. It spawns vitest per package, so it belongs here and not in check:tooling.
+  'check:uncollected-tests',
   'check:hooks',
   'check:hooks:test',
   'check:route-handlers',
@@ -294,10 +314,11 @@ export const MEMBERS = [
   // automated surface (#6290). It exits 2 when the build produced no app-build-manifest, which the
   // runner reports as COULD-NOT-RUN - never as a pass for a measurement that did not happen.
   'check:bundle-budget',
-  // Named like a gate and was not one: its script form died on an extensionless import (#6292), so
-  // nothing ever ran it as a check. It starts now, and --strict makes it a check rather than a
-  // report: it fails when a key literal reaches a translate call above the baseline it keeps in
-  // scripts/i18n-keys-baseline.json. Without --strict the same run prints the census and exits 0.
+  // Its script form once died on an extensionless import (#6292) and nothing ran it as a check. It
+  // runs now, and this entry is the census form: catalog keys, key-shaped literals and the ratcheted
+  // occurrences, exit 0. The --strict form fails on the 212 occurrences above the baseline in
+  // scripts/i18n-keys-baseline.json, so it is not in the runner - a gate that cannot pass is one
+  // nobody can keep green. Work the count down, then put --strict back.
   'check:i18n-keys',
   // land-ready refuses a landing whose tree is wrong, and its own cases had no runner entry: the file
   // was named by no script and no workflow step, which is the defect check:unrun-tests exists to find
@@ -346,6 +367,17 @@ export const MEMBERS = [
   'check:jsx-entities',
   'check:prop-names',
   'check:zod-doors',
+  // Seven test files under `scripts/` had no route: five had no `:test` script at all, and the two
+  // i18n pairs were named only by a package.json script no step and no workflow runs - a name, not
+  // a run, which is the state check:unrun-tests exists to fail (#3224). Each was run green before
+  // it was wired: 6, 10, 2, 8 and 5 cases in the first five, 6 and 6 in the pair.
+  'check:branch-base:test',
+  'check:gen-app-icons:test',
+  'check:i18n-coverage:test',
+  'check:i18n-duplicate-keys:test',
+  'check:i18n-keys:test',
+  'check:plural-coverage:test',
+  'check:preview-entries:test',
 ]
 
 /** Not run on every push: needs a real `next build` and more memory than a small box has. */
@@ -398,6 +430,8 @@ export const NOT_IN_RUNNER = {
   'test:ui': 'its own CI job (release-ci.yml ui)',
   'check:tooling:sharded':
     'the same file list as check:tooling, in shards, because the whole list is about two minutes on a one-CPU box and a tool call caps at 120s (#5012). check:tooling is the runner member; this is the lane-box form of the same files, and it prints the shard boundaries and ANDs the exit codes so a shard that did not run cannot pass',
+  'check:schema-migration-parity':
+    'reports and baselines, deliberately not a runner member: it compares the nullability the schema declares with the nullability an ALTER TABLE ADD COLUMN gives the same column, and the class is empty at the sha it landed at (49 added columns, all 49 agreeing, no baseline file needed). It exits 1 only on a disagreement, so wiring it into MEMBERS is one line here and one there whenever the merger wants it gating a landing',
   'test:vendor-sqlite-wasm': 'native build tooling test, not a repo guard',
   'test:update-manifest': 'native build tooling test, not a repo guard',
 }

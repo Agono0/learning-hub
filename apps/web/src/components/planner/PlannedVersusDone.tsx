@@ -129,13 +129,13 @@ export function PlannedVersusDone() {
                 <div>
                   <dt className="text-xs text-tertiary">{t('focWeek.pvd.planned')}</dt>
                   <dd className="font-semibold text-strong">
-                    {t('focWeek.pvd.minutes', { minutes: row.plannedMinutes })}
+                    {t('focWeek.pvd.minutes', { minutes: row.plannedMinutes ?? 0 })}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-xs text-tertiary">{t('focWeek.pvd.focused')}</dt>
                   <dd className="font-semibold text-strong">
-                    {t('focWeek.pvd.minutes', { minutes: row.focusedMinutes })}
+                    {t('focWeek.pvd.minutes', { minutes: row.focusedMinutes ?? 0 })}
                   </dd>
                 </div>
                 <div>

@@ -73,10 +73,10 @@ export function MetacognitiveCalibrationLivePanel({
   state,
   onRefresh,
 }: MetacognitiveCalibrationLivePanelProps) {
-  const { t } = useAppTranslator()
+  const t = useAppTranslator().t
   return (
     <section
-      aria-label={t('metacog.live.label')}
+      aria-label={t('a11.calibration.live.aria')}
       className="rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 p-4 backdrop-blur-md"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

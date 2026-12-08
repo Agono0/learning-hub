@@ -8,9 +8,9 @@ import type { ScanKind, ScanResult } from '@learning-hub/core/capture'
 import { scanHistoryPreview } from '@learning-hub/core/capture'
 import { currentOutboxAccount } from '@/lib/capture-outbox-store'
 
-export const SCAN_HISTORY_LIMIT = 20
+const SCAN_HISTORY_LIMIT = 20
 /** QRS-006: a scan is listed for 30 days, then it is no longer shown or kept. */
-export const SCAN_HISTORY_DAYS = 30
+const SCAN_HISTORY_DAYS = 30
 const DAY_MS = 24 * 60 * 60 * 1000
 const KEY_PREFIX = 'lh.capture.scan-history.v1'
 

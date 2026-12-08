@@ -15,6 +15,8 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 import { VaultSearch } from '../../src/components/VaultSearch'
 import { ar as vaultAr } from '@learning-hub/core/i18n/catalogs/lanes/l5-security-vault.ar'
 import { en as vaultEn } from '@learning-hub/core/i18n/catalogs/lanes/l5-security-vault'
+import { ar as avaultAr } from '@learning-hub/core/i18n/catalogs/lanes/a8-vault-keys.ar'
+import { en as avaultEn } from '@learning-hub/core/i18n/catalogs/lanes/a8-vault-keys'
 
 const items = [
   { id: 'one', title: 'محاضرة الأحياء', body: 'الخلية هي الوحدة الأساسية' },
@@ -41,7 +43,7 @@ it('says the vault is locked in Arabic', () => {
 it('names the box and the search-inside switch in Arabic', () => {
   render(<VaultSearch locked={false} items={items} />)
 
-  expect(screen.getByLabelText(vaultAr['privatevault.search.label'])).toBeTruthy()
+  expect(screen.getByLabelText(avaultAr['vaultkeys.search.aria'])).toBeTruthy()
   expect(screen.getByPlaceholderText(vaultAr['privatevault.search.placeholder'])).toBeTruthy()
   expect(screen.getByText(vaultAr['privatevault.search.inside'])).toBeTruthy()
 

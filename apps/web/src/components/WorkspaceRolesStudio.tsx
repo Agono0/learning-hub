@@ -331,7 +331,7 @@ export function WorkspaceRolesStudio() {
                     <span className="text-sm font-medium">{role.name}</span>
                     <Badge>{t(`roles.builtin.${role.baseRole}`)}</Badge>
                     <span className="text-xs text-faint">
-                      {t('roles.role.caps', { granted: counts.granted, base: counts.base })}
+                      {t('roles.role.caps', { granted: counts.granted, base: counts.base ?? 0 })}
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-faint">

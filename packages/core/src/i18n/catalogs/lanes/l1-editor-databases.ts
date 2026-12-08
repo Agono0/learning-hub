@@ -111,6 +111,8 @@ export const en: Record<string, string> = {
   'database.workspace.propertyType.edited_time': 'Last edited time',
   'database.workspace.propertyType.formula': 'Formula',
   'database.workspace.propertyType.relation': 'Relation',
+  'database.workspace.propertyType.files': 'Files',
+  'database.files.count': '{count, plural, one {# file} other {# files}}',
   'database.workspace.propertyType.rollup': 'Rollup',
   'database.workspace.propertyType.unique_id': 'Unique ID',
   'database.workspace.propertyType.auto_number': 'Auto number',
@@ -175,4 +177,6 @@ export const en: Record<string, string> = {
   'database.row.action.apply_template': 'Apply template',
   'database.row.action.copy_link': 'Copy link',
   'database.row.action.delete': 'Delete',
+  // Why a refused write was refused, when core names the sentence by key (databases/refusals.ts).
+  'database.refusal.dateRangeEndsBeforeStart': 'Date range ends before it starts',
 }

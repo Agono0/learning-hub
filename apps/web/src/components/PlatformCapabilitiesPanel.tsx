@@ -111,7 +111,7 @@ function Field({
 }
 
 export function PlatformCapabilitiesPanel() {
-  const t = useAppTranslator()
+  const t = useAppTranslator().t
   const [data, setData] = useState<CapabilityEnvelope | null>(null)
   const [error, setError] = useState<{ cause: unknown } | null>(null)
   const [busy, setBusy] = useState(false)
@@ -282,7 +282,7 @@ export function PlatformCapabilitiesPanel() {
                   className="w-72 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 text-sm"
                   value={secretText}
                   onChange={(event) => setSecretText(event.target.value)}
-                  aria-label={t('platform.caps.aria.secretText')}
+                  aria-label={t('c6.platform.capabilities.text.aria')}
                 />
               </Bench>
               <Bench
@@ -294,7 +294,7 @@ export function PlatformCapabilitiesPanel() {
                   className="w-72 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 text-sm"
                   value={url}
                   onChange={(event) => setUrl(event.target.value)}
-                  aria-label={t('platform.caps.aria.link')}
+                  aria-label={t('c6.platform.links.link.aria')}
                 />
               </Bench>
             </>
@@ -317,7 +317,7 @@ export function PlatformCapabilitiesPanel() {
                   className="w-32 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 text-sm"
                   value={timeText}
                   onChange={(event) => setTimeText(event.target.value)}
-                  aria-label={t('platform.caps.aria.time')}
+                  aria-label={t('c6.platform.capabilities.typedTime.aria')}
                 />
               </Bench>
               <Bench
@@ -414,7 +414,7 @@ export function PlatformCapabilitiesPanel() {
                 className="w-72 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 text-sm"
                 value={markup}
                 onChange={(event) => setMarkup(event.target.value)}
-                aria-label={t('platform.caps.aria.markup')}
+                aria-label={t('c6.platform.capabilities.markup.aria')}
               />
             </Bench>
           ) : null}

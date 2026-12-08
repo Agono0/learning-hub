@@ -10,12 +10,12 @@ export const en: Record<string, string> = {
   'privatevault.offline.rotationPending': 'This item is waiting on a key rotation.',
   'privatevault.offline.needsConnection': 'Connect to open this item.',
   'privatevault.offline.deviceStatusUnknown':
-    'This device is unknown to the vault until it reconnects.',
+    'This device is unknown to Secrets until it reconnects.',
   'privatevault.queue.unsent': 'Not sent yet.',
   'privatevault.error.network': 'No connection. Your changes are safe on this device.',
   'privatevault.error.service': 'The service is not responding. Try again in a moment.',
   'privatevault.error.refused': 'The service refused this request. Contact support.',
-  'privatevault.status.serviceTrouble': 'Some vault features may be slow right now.',
+  'privatevault.status.serviceTrouble': 'Some Secrets features may be slow right now.',
   'privatevault.resume.done': 'Back online. Everything is synced.',
-  'privatevault.ceremony.incomplete': 'Setting up your vault was interrupted. Try again.',
+  'privatevault.ceremony.incomplete': 'Setting up your secrets was interrupted. Try again.',
 }

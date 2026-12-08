@@ -16,6 +16,6 @@ registerLaneCatalogs({
     "capture.dictation.consentTitle": "Use the microphone for dictation?",
     "capture.dictation.start": "Dictate",
     "capture.draft.restored": "Your unsent draft is back.",
-    "capture.speech.downloading": "Downloading the model: {percent}%.",
+    "capture.speech.downloading": "Downloading the model: {percent}.",
   },
 })

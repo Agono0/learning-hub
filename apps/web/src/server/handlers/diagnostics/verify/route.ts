@@ -11,7 +11,7 @@
  * clean run.
  */
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { artifactPath, readJsonArtifact } from '@/server/artifact-file'
 
 /** Written by `node scripts/verify-changed.mjs`; gitignored, and absent on a fresh checkout. */
@@ -22,7 +22,7 @@ export async function readReport(path: string = REPORT_PATH): Promise<unknown | 
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'settings.workspace' })
+  requireSessionOnly(req, { message: "The diagnostics screens report this install's own state. Use a signed-in session." })
   const report = await readReport()
   return Response.json({ ok: true, report })
 })

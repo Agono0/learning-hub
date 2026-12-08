@@ -157,7 +157,11 @@ function numberParam(raw: string | null): number | null {
   return Number.isFinite(value) ? value : null
 }
 
-/** A JSON body no larger than this, so a preview cannot be used to stream work at the route. */
+/**
+ * The largest preview body this route accepts, in bytes. The body is read and parsed in full before
+ * this is measured, so the limit bounds the work done after parsing rather than the bytes the route
+ * buffers; an oversized body is refused with 413 once it has already been read.
+ */
 const MAX_BODY_BYTES = 64 * 1024
 
 export const POST = withRoute(async (req: Request) => {
@@ -183,7 +187,8 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
   const encoded = JSON.stringify(body)
-  if (encoded.length > MAX_BODY_BYTES) {
+  // Bytes, not UTF-16 units: a non-ASCII body would otherwise pass at up to twice the stated size.
+  if (new TextEncoder().encode(encoded).byteLength > MAX_BODY_BYTES) {
     return Response.json(
       { ok: false, error: `the preview input is larger than ${MAX_BODY_BYTES} bytes` },
       { status: 413, headers: noStore },

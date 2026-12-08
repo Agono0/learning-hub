@@ -83,8 +83,7 @@ export const ar: Record<string, string> = {
   's57.interleavinghud.29': '· المنفعة',
   's57.interleavinghud.30': 'منفعة التباين',
   's57.interleavinghud.31': 'لا توجد بيانات تباين.',
-  's57.interleavinghud.32':
-    'روهرر وتايلور (2007) • كورنيل وبيورك (2008) • جيك وهوليويك (1983)',
+  's57.interleavinghud.32': 'روهرر وتايلور (2007) • كورنيل وبيورك (2008) • جيك وهوليويك (1983)',
   's57.knowledgespacehud.01': 'محرّك التقييم التكيّفي KST',
   's57.knowledgespacehud.02': 'اكتمل التقييم ({reason})',
   's57.knowledgespacehud.03': 'قيد التقدّم',
@@ -360,7 +359,8 @@ export const ar: Record<string, string> = {
   's57.sleephud.08': 'ابدأ إعادة التشغيل الليلية',
   's57.sleephud.09': 'إشارات متناغمة في الطابور',
   's57.sleephud.10': 'نغمات رمزية',
-  's57.sleephud.11': '{count} أُعيد تشغيلها الليلة',
+  's57.sleephud.11':
+    '{count, plural, zero {لا شيء أُعيد تشغيله الليلة} one {عنصر واحد أُعيد تشغيله الليلة} two {عنصران أُعيد تشغيلهما الليلة} few {# عناصر أُعيد تشغيلها الليلة} many {# عنصرًا أُعيد تشغيله الليلة} other {# عنصر أُعيد تشغيله الليلة}}',
   's57.sleephud.12': 'الدفعة المتوقعة',
   's57.sleephud.13': 'احتفاظ',
   's57.sleephud.14': 'الموجة الصوتية',
@@ -508,7 +508,8 @@ export const ar: Record<string, string> = {
   's57.thresholdliminalhud.10': 'الاستقرار العتبي',
   's57.thresholdliminalhud.11': 'توازن بين الشك الحدسي والمخطط الصوري',
   's57.thresholdliminalhud.12': 'مضاعف البوابة',
-  's57.thresholdliminalhud.13': '{count} مفتوح',
+  's57.thresholdliminalhud.13':
+    '{count, plural, zero {لا عناصر مفتوحة} one {عنصر واحد مفتوح} two {عنصران مفتوحان} few {# عناصر مفتوحة} many {# عنصرًا مفتوحًا} other {# عنصر مفتوح}}',
   's57.thresholdliminalhud.14': 'كفايات لاحقة تحرّرت في مخطط المنهج',
   's57.thresholdliminalhud.15': 'إرشاد الملاحة العتبية',
   's57.thresholdliminalhud.16': 'عُبِرت البوابة: المعرفة الشائكة تحوّلت إلى مخطط حدسي لا رجعة فيه.',

@@ -15,18 +15,12 @@ export const ar: Record<string, string> = {
     'وقت الاستيقاظ',
   'l12.sleep.field.chronotype':
     'النمط الزمني (من بومة إلى قنبرة)',
-  'l12.sleep.field.chronotype.aria':
-    'النمط الزمني',
   'l12.sleep.field.debt':
     'دين النوم (بالساعات)',
-  'l12.sleep.field.debt.aria':
-    'ساعات دين النوم',
   'l12.sleep.field.acoustic':
     'السقف الصوتي',
   'l12.sleep.field.acoustic.limit':
     'حد الإيقاظ',
-  'l12.sleep.field.acoustic.aria':
-    'أقصى مستوى صوت مسموح',
   'l12.sleep.error.title':
     'تعذّر بناء الخطة',
   'l12.sleep.loading':

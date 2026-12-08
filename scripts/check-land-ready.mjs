@@ -60,7 +60,7 @@
  * resolve). 2 is the repo's could-not-run, and a landing must not read it as a pass.
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -514,11 +514,27 @@ function checkGenerators() {
     // member, so the red arrives after the landing. It renders from the schema sources and needs no
     // database; measured at 1.0s on a lane box.
     { label: 'schema ddl snapshot', script: 'scripts/gen-schema-ddl-snapshot.ts', via: 'tsx' },
+    // Nothing ran this one: not package.json, not a workflow. It reads the tree and needs no build,
+    // so the door is the only place it can bite before a merge. The unreadable ratchet it carries
+    // (scripts/api-flows-unreadable-baseline.json) is what turns an unreadable call into a cost;
+    // measured at 1.1s on a lane box.
+    { label: 'api flows', script: 'scripts/check-api-flows.mjs', via: 'node', args: [] },
     // Not a generator, but the same shape of drift: the map records what runs where, and a gate
     // added, dropped or re-pointed reaches main with nothing in the merge path to notice. Its default
     // mode compares and exits non-zero on a structural change; a moved gate-script hash is tolerated
     // by the map itself, which is the edit under review rather than a map change.
     { label: 'gate map', script: 'scripts/gate-map.mjs', via: 'node', args: [] },
+    // `check:callers` is a check:members member too, so a baseline that drifts reaches main with the
+    // red arriving after the landing - and it did: #6678 had to prune an entry, and #6636's landing
+    // was blocked by the same drift. `--ratchet --strict` is the gate; `--check` prints the default
+    // report and exits 0 on exactly this drift, so it cannot stand in for the ratchet. Measured at
+    // 2.4s on a lane box, which is inside this file's seconds budget.
+    {
+      label: 'module callers',
+      script: 'scripts/module-callers.mjs',
+      via: 'tsx',
+      args: ['--ratchet', '--strict'],
+    },
   ]
   let ran = 0
   for (const generator of generators) {
@@ -530,7 +546,8 @@ function checkGenerators() {
       failures.push(`${generator.label}: could not run - node_modules/.bin/tsx is missing`)
       continue
     }
-    const result = run(command, [script, ...(generator.args ?? ['--check'])])
+    const argv = generator.args ?? ['--check']
+    const result = run(command, [script, ...argv])
     ran += 1
     if (result.status === 0) continue
     // Two things can exit non-zero here and they are not the same message. Exit 2 is the repo's
@@ -576,12 +593,12 @@ function checkGenerators() {
         lines[0] ??
         `--check ${how}`
       failures.push(
-        `${generator.label}: could not run: ${first} (${generator.script} --check, ${how}) - this is not a verdict on the tree`,
+        `${generator.label}: could not run: ${first} (${generator.script} ${argv.join(' ')}, ${how}) - this is not a verdict on the tree`,
       )
       continue
     }
     failures.push(
-      `${generator.label}: findings: ${lines.slice(-4).join(' / ') || `--check ${how}`} (${generator.script} --check, ${how})`,
+      `${generator.label}: findings: ${lines.slice(-4).join(' / ') || `--check ${how}`} (${generator.script} ${argv.join(' ')}, ${how})`,
     )
   }
   lines.push(
@@ -604,11 +621,19 @@ function checkTemplateGates() {
   const before = failures.length
   const touched = touchedFiles()
   const touchedWeb = touched.some((file) => file.startsWith('apps/web/'))
+  // What this landing changes, from its fork point. Handed to the gates that can read only the
+  // landing's own files and say so; every one of them falls back to the whole tree when the diff
+  // cannot answer, so a missing merge base costs seconds rather than coverage.
+  const from = diffFrom()
   const gates = [
     { label: 'check:direction', script: 'scripts/check-logical-direction.mjs', when: true },
     { label: 'check:scope-order', script: 'scripts/check-scope-order.mjs', when: touchedWeb },
     { label: 'check:arg-order', script: 'scripts/check-arg-order.mjs', when: true },
-    { label: 'check:hooks', script: 'scripts/check-hooks.mjs', when: true },
+    // The whole tree is 121s of the door, and both rules this gate enforces are per-file, so it
+    // reads the landing's own files and falls back to the whole tree for every case where that
+    // could miss something (the baseline, the rules, biome.json, a deletion, the gate's own
+    // scripts). scripts/hooks-rules.mjs names those cases and `scopeDecision` is the list.
+    { label: 'check:hooks', script: 'scripts/check-hooks.mjs', when: true, args: ['--changed-since', from] },
     // The catalogs. Without these a landing that edits Arabic copy reaches main with no gate
     // reading a catalog at all: check:direction and check:scope-order read markup, not strings.
     // Each one names its own file on failure, which is what lets the inherited-red rule below
@@ -639,7 +664,7 @@ function checkTemplateGates() {
       couldNotRun.push(`${gate.label}: could not run - node_modules/.bin/tsx is missing (${gate.script})`)
       continue
     }
-    const result = run(gate.runner === 'tsx' ? tsx : process.execPath, [script], {
+    const result = run(gate.runner === 'tsx' ? tsx : process.execPath, [script, ...(gate.args ?? [])], {
       env: { ...process.env, NODE_OPTIONS: GATE_NODE_OPTIONS },
     })
     ran += 1
@@ -937,7 +962,72 @@ if (args.includes('--template-only')) {
   process.exit(failures.length ? 1 : couldNotRun.length ? 2 : 0)
 }
 
+/**
+ * 0c. Warm the tree, once, before the gates read it.
+ *
+ * Every section below reads the same checkout: the generators walk `apps/web`, Biome parses every
+ * source file in the repo, eslint and tsc open the files this landing touches. On a worktree nothing
+ * has read - which is what `assertLandReady` hands this script, a fresh checkout of the commit about
+ * to be pushed - each of those is the first reader of those pages, so each one pays for its own
+ * misses. Reading every tracked file here, discarding the bytes, costs one pass and makes the reads
+ * that follow hits.
+ *
+ * Measured on a 2 GB box with the tree half-fitted in page cache, on the same diff: 0.1s to warm,
+ * storage reads across the pass 459 MB -> 236 MB, the whole gate 30.3s -> 26.1s; on a cache filled
+ * with a 1.2 GB file first, 28.9s -> 26.1s. Total storage reads rise in the second case, because the
+ * warm pass reads the tree itself and the gates still miss on some of it - sequential reads are
+ * cheaper than the scattered ones, which is where the seconds come from. A box with less cache per
+ * lane should get more out of it. It cannot change what any gate reads or concludes - it opens files
+ * and throws the bytes away - which is why it is here rather than behind a flag.
+ *
+ * `git ls-files` is the list, so the read is of tracked files only and never of `node_modules`, a
+ * build output or `.git`. A file git lists and the worktree does not have is skipped: that is the
+ * landing's own business and section 0b reports it.
+ */
+/** The extensions the gates read: source, catalogs, stylesheets and the data files a gate parses.
+ * Everything else a landing carries - images, fonts, wasm, archives - is bytes no gate opens, and
+ * reading it here would be disk traffic bought for nothing. */
+const WARM_EXTENSIONS = new Set([
+  'ts', 'tsx', 'mts', 'cts', 'js', 'jsx', 'mjs', 'cjs',
+  'json', 'css', 'scss', 'sql', 'md', 'yml', 'yaml', 'toml',
+])
+
+function warmTree() {
+  const listing = run('git', ['ls-files', '-z'])
+  if (listing.status !== 0) return null
+  const buffer = Buffer.allocUnsafe(1 << 20)
+  let files = 0
+  for (const name of listing.stdout.split('\0')) {
+    if (!name) continue
+    const extension = name.slice(name.lastIndexOf('.') + 1)
+    if (!WARM_EXTENSIONS.has(extension)) continue
+    let fd
+    try {
+      fd = openSync(join(root, name), 'r')
+      while (readSync(fd, buffer, 0, buffer.length, null) > 0) {
+        // The bytes are the point; nothing reads them.
+      }
+      files += 1
+    } catch {
+      // A path git lists but the worktree cannot open is not this step's finding.
+    } finally {
+      if (fd !== undefined) {
+        try {
+          closeSync(fd)
+        } catch {}
+      }
+    }
+  }
+  return files
+}
+
 let sectionStart = Date.now()
+const warmed = warmTree()
+mark('prewarm', sectionStart)
+if (timingOn && warmed !== null) {
+  console.log(`land-ready: timing: warmed ${warmed} tracked file(s) before the gates read them`)
+}
+sectionStart = Date.now()
 checkGenerators()
 mark('generators', sectionStart)
 sectionStart = Date.now()

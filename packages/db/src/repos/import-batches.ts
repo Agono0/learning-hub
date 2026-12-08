@@ -46,6 +46,23 @@ export function createImportBatch(
   return batch
 }
 
+/**
+ * The actor a batch belongs to, or null when there is no such batch.
+ *
+ * `import_batches.user_id` is NOT NULL, so every batch names one actor, and an undo acts on that
+ * actor's tasks. Read on its own so a route can assert ownership without the core `ImportBatch` type
+ * growing a field no other caller reads.
+ */
+export function importBatchOwnerId(id: string, database?: LearningHubDB): string | null {
+  const db = database ?? getDb()
+  const row = db
+    .select({ userId: importBatches.userId })
+    .from(importBatches)
+    .where(eq(importBatches.id, id))
+    .get()
+  return row?.userId ?? null
+}
+
 /** One batch by id, or null. */
 export function getImportBatch(id: string, database?: LearningHubDB): ImportBatch | null {
   const db = database ?? getDb()

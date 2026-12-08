@@ -122,22 +122,26 @@ export const backupSchedules = table('backup_schedules', {
 export type BackupScheduleRow = typeof backupSchedules.$inferSelect
 
 /** Saved page templates (spec 04 PGS-006): a body with variables, per workspace unless built in. */
-export const pageTemplates = table('page_templates', {
-  id: text('id').primaryKey(),
-  workspaceId: text('workspace_id').notNull(),
-  title: text('title').notNull(),
-  category: text('category').notNull().default('general'),
-  body: text('body').notNull(),
-  variables: text('variables', { mode: 'json' })
-    .$type<
-      { name: string; type: string; default?: string; prompt?: string; required?: boolean }[]
-    >()
-    .notNull(),
-  version: integer('version').notNull().default(1),
-  builtIn: integer('built_in', { mode: 'boolean' }).notNull().default(false),
-  createdAt: integer('created_at').notNull(),
-  updatedAt: integer('updated_at').notNull(),
-})
+export const pageTemplates = table(
+  'page_templates',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    title: text('title').notNull(),
+    category: text('category').notNull().default('general'),
+    body: text('body').notNull(),
+    variables: text('variables', { mode: 'json' })
+      .$type<
+        { name: string; type: string; default?: string; prompt?: string; required?: boolean }[]
+      >()
+      .notNull(),
+    version: integer('version').notNull().default(1),
+    builtIn: integer('built_in', { mode: 'boolean' }).notNull().default(false),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [index('page_templates_workspace_idx').on(t.workspaceId, t.createdAt)],
+)
 export type PageTemplateRow = typeof pageTemplates.$inferSelect
 /**
  * Previous bodies of a saved page template (spec 04 PGS-264). Saving an edit stores the body it

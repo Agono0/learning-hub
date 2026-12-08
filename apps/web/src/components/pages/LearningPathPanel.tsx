@@ -139,7 +139,7 @@ export function LearningPathPanelView({
                   <span className="ms-2 text-xs text-neutral-500 dark:text-neutral-400">
                     {step.effortMinutes === null
                       ? t('path.effort-unknown')
-                      : t('path.effort', { minutes: step.effortMinutes })}
+                      : t('path.effort', { minutes: step.effortMinutes ?? 0 })}
                   </span>
                   {step.prerequisitesSatisfied ? null : (
                     <span className="ms-2 text-xs text-amber-700 dark:text-amber-400">

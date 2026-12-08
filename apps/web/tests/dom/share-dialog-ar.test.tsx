@@ -18,6 +18,8 @@ import { ShareDialogView, type ShareState } from '../../src/components/pages/Sha
 import { ar as m1Ar } from '@learning-hub/core/i18n/catalogs/lanes/m1-state-messages.ar'
 import { en as m1En } from '@learning-hub/core/i18n/catalogs/lanes/m1-state-messages'
 import { ar as graphAr } from '@learning-hub/core/i18n/catalogs/lanes/l2-pages-graph.ar'
+import { ar as lpagesAr } from '@learning-hub/core/i18n/catalogs/lanes/l2-pages-collab.ar'
+import { en as lpagesEn } from '@learning-hub/core/i18n/catalogs/lanes/l2-pages-collab'
 
 vi.mock('@/lib/use-modal-overlay', () => ({ useModalOverlay: () => undefined }))
 
@@ -83,8 +85,8 @@ it('leaves no map value unresolved on the page', () => {
 it('says the dialog, its fields and its actions in Arabic', () => {
   renderView()
 
-  expect(screen.getByLabelText(m1Ar['m1.share.dialog.title'])).toBeTruthy()
-  expect(screen.queryByLabelText(m1En['m1.share.dialog.title'])).toBeNull()
+  expect(screen.getByLabelText(lpagesAr['l2.share.dialog.aria'])).toBeTruthy()
+  expect(screen.queryByLabelText(lpagesEn['l2.share.dialog.aria'])).toBeNull()
   const text = document.body.textContent ?? ''
   for (const key of [
     'm1.share.dialog.close',

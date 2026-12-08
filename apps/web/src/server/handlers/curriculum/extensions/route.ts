@@ -21,7 +21,8 @@ import { getAssignment } from '@learning-hub/db/repos/assignments'
 import { courseOfExtension } from '@learning-hub/db/repos/extensions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { classroomCaller, classroomStaff } from '@/server/classroom'
+import { classroomStaff } from '@/server/classroom'
+import { courseActor } from '@/server/curriculum-identity'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = {
@@ -63,7 +64,7 @@ const missing = () => Response.json({ ok: false, error: 'not_found' }, { status:
 export const GET = withRoute(async (req: Request) => {
   // Every learner's due time and every extension on the assignment, which is staff work: a learner's
   // own extension is read on their own line, not here. Identity first, before the parameter.
-  await classroomCaller(req)
+  await courseActor(req, 'content.read')
   const raw = new URL(req.url).searchParams.get('assignmentId')
   const assignmentId = Number(raw)
   if (raw === null || !Number.isInteger(assignmentId) || assignmentId <= 0) {

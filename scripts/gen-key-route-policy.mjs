@@ -25,10 +25,16 @@
  *                         operation floor, or a refusal of every key
  *   'seat:<helper>'     - a helper checks a seat or the workspace pin, and never the key's scopes
  *   'refuse'            - the method resolves an identity and nothing reads the key's scopes
+ *   'refuse:key-refused' - the method refuses every key outright, before any check: the test guards
+ *                         a throw and asks nothing beyond the credential. It is the strongest bound
+ *                         in the table, and the one a substring match cannot see (`refusesEveryKey`)
  *   'public'            - the method resolves an identity it does not need, because the credential
  *                         is in the request itself: a share link's token, not who is calling. No key
  *                         is admitted by asking, so the answer says that instead of `refuse`
- *   'none'              - the method resolves no identity at all (its own credential, or no reader)
+ *   'unrecognised'      - no identity call was found in the method. This is a statement about the
+ *                         generator, not about the route: a handler that authenticates through a
+ *                         door the list below does not name lands here, so it is never a verdict
+ *                         that the route is public.
  *
  * A method that gates through a page bound (`pageScope`, `requirePageAccess`) needs one thing more
  * than its policy string can say: which capabilities a key is judged on. The bound is the page need
@@ -48,6 +54,15 @@
  * its body refuses a session untouched and asks `hasCapability(principal, capability)` for a key
  * (`apps/web/src/lib/auth.ts:175`), so a route that gates through it names a capability, and the key
  * is bounded by the one it names.
+ *
+ * The same rule decides a refusal. A body that throws for every key reads no scope and no seat, so
+ * the table records it as `refuse:key-refused` and not as the `seat:key-pin-check` an earlier
+ * substring test gave it: `if (principal.via === 'api_key') throw ...` and
+ * `if (principal.via === 'api_key' && principal.workspaceId !== workspaceId) throw ...` share a
+ * substring and are opposite answers. What separates them is the statement the test guards and the
+ * conjuncts its condition adds, which is what `apiKeyTests` reads. Neither refusal answer a handler
+ * writes for a key - `capability_missing` or `session_required` - is a capability read: no
+ * capability would satisfy either, so a route that answers one to a key has asked for nothing.
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -88,7 +103,7 @@ function publicByDesign(method, path, read) {
   if (why === undefined) return read
   // Only the two answers that say nothing bounds the caller can be overridden. A method the code now
   // bounds keeps what the code says, and the seed is reported as stale at the end of the build.
-  return read === 'refuse' || read === 'none' ? 'public' : read
+  return read === 'refuse' || read === 'unrecognised' ? 'public' : read
 }
 
 export const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']
@@ -114,7 +129,28 @@ const CAPABILITY_CALLS = [
   'courseActor',
   'readCourseJson',
   'bindCourseActor',
+  // The forms family's door: `formInScope(req, 'content.read')` hands the name to `requirePrincipal`
+  // and then loads the row in the workspace the request names, so a forms route that calls it is
+  // `capability:<name>` and not a key admitted on identity.
+  'formInScope',
 ]
+
+/**
+ * Helpers that enforce one fixed capability and take none as an argument.
+ *
+ * `callerRefusal` in `@/server/authority` resolves the principal itself and requires
+ * `COURSE_STAFF_CAPABILITY` as a constant inside its own body, so a route that gates through it
+ * names no capability at the call site and was read from the read that preceded it instead. The
+ * capability is stated here rather than inferred, and `authority-helpers-are-classified` fails when
+ * an export from that module is missing from this map, so the next helper of the shape cannot be
+ * added invisibly.
+ */
+export const AUTHORITY_HELPERS = {
+  callerRefusal: 'courses.staff',
+  // A refusal builder, not a check: listed so the suite can tell "classified as enforcing nothing"
+  // from "not classified at all".
+  authorityRefusal: null,
+}
 
 /**
  * The capability a method names through one of {@link CAPABILITY_CALLS}, or null.
@@ -131,6 +167,10 @@ function capabilityNamedByCall(body) {
       if (quoted.length > 0) return quoted[quoted.length - 1]
     }
   }
+  for (const [name, capability] of Object.entries(AUTHORITY_HELPERS)) {
+    if (!capability) continue
+    if (new RegExp(`(?:^|[^.\\w])${name}\\(`).test(body)) return capability
+  }
   return null
 }
 
@@ -140,6 +180,18 @@ const IDENTITY_CALLS = [
   'resolvePrincipal(',
   'requireSessionPrincipal(',
   'principalRefusal(',
+  // The social family's door and its wrappers: `bindCaller` resolves the caller and compares a
+  // claimed handle to it, `callerAlias` and `withSessionAlias` go through it. None reads the key's
+  // scopes, and a body check is not a key bound, so the route is identity-only rather than
+  // unmeasured.
+  'bindCaller(',
+  'callerAlias(',
+  'withSessionAlias(',
+  // The exam family's door: `examRequest` resolves the caller and the workspace from it.
+  'examRequest(',
+  // Resolves the principal and asks whether it holds the course-staff capability: the caller's
+  // role, not the key's scopes.
+  'callerRefusal(',
 ]
 
 function walk(dir, out = []) {
@@ -209,6 +261,11 @@ export const KEY_CHECKS = [
   // the body alone it says `capability:` with no name, because the name is the helper's parameter,
   // which is why the four vault history writes were classified `refuse` while refusing every key.
   { name: 'requireVaultHistoryScope', capability: 1 },
+  // `formInScope(req, need)` - handlers/forms/guard.ts hands `need` to `requirePrincipal` and then
+  // loads the row in the workspace the request names, so a forms route that calls it is bounded by
+  // the capability its call site names. Read from the body alone it says `capability:` with no name,
+  // because the name is the helper's parameter.
+  { name: 'formInScope', capability: 1 },
   // `pageScope(req, need)` - pages/route.ts:83 - does read the key's capabilities, through
   // `requirePageAccess` -> `requireKeyCapability`, but the bound is two things at once: the page need
   // the call site names, and a `content.edit` floor the method decides, so a POST needs a key that
@@ -224,6 +281,12 @@ export const KEY_CHECKS = [
   // key gets that far: that is a bound, and it is not a capability the table can name.
   { name: 'requireSessionPrincipal', kind: 'scopes' },
   { name: 'requireSessionOnly', kind: 'scopes' },
+  // `requireOwnerPrincipal(req, { capability })` - nearby/access.ts - forwards its options to
+  // `requireSessionOnly` first, and only asks for the capability on the session that survives that
+  // door. For a key the bound is therefore the refusal and not the capability: a key is turned away
+  // before anything about the route's own requirements is read. The entry says that in the word the
+  // table already uses for the helper it delegates to.
+  { name: 'requireOwnerPrincipal', kind: 'scopes' },
   // Seat and pin checks answer for the key's OWNER or for its workspace pin, and read nothing about
   // its scopes. A seat-only route is not a bound at all, and the table says so instead of counting it
   // as safe.
@@ -485,6 +548,129 @@ function checkVerdict(check, args, where = {}) {
   return { kind: 'capability', capability: null }
 }
 
+/** The comparison a body makes against the credential itself. */
+const API_KEY_TEST = "via === 'api_key'"
+
+/** The top-level `&&` conjuncts of a condition, each trimmed. */
+function conjuncts(condition) {
+  const parts = []
+  let depth = 0
+  let quote = null
+  let start = 0
+  for (let i = 0; i < condition.length; i += 1) {
+    const ch = condition[i]
+    if (quote) {
+      if (ch === '\\') i += 1
+      else if (ch === quote) quote = null
+      continue
+    }
+    if (ch === "'" || ch === '"' || ch === '`') quote = ch
+    else if (ch === '(' || ch === '[' || ch === '{') depth += 1
+    else if (ch === ')' || ch === ']' || ch === '}') depth -= 1
+    else if (ch === '&' && condition[i + 1] === '&' && depth === 0) {
+      parts.push(condition.slice(start, i))
+      start = i + 2
+      i += 1
+    }
+  }
+  parts.push(condition.slice(start))
+  return parts.map((part) => part.trim()).filter(Boolean)
+}
+
+/**
+ * True when a condition tests nothing but the credential: one conjunct, and it is the
+ * `via === 'api_key'` comparison.
+ *
+ * A pin check adds the workspace comparison and a capability check adds `hasCapability`, so neither
+ * reads as this. That is the difference the substring test could not see.
+ */
+function credentialOnly(condition) {
+  const parts = conjuncts(condition)
+  if (parts.length !== 1) return false
+  const one = parts[0].replace(/^\(+/, '').replace(/\)+$/, '').trim()
+  return one === `principal.${API_KEY_TEST}` || one === API_KEY_TEST
+}
+
+/** The statement that starts at `from`: a braced block, or everything up to its closing semicolon. */
+function statementAfter(body, from) {
+  let i = from
+  while (i < body.length && /\s/.test(body[i])) i += 1
+  const braced = body[i] === '{'
+  let depth = 0
+  let quote = null
+  for (; i < body.length; i += 1) {
+    const ch = body[i]
+    if (quote) {
+      if (ch === '\\') i += 1
+      else if (ch === quote) quote = null
+      continue
+    }
+    if (ch === "'" || ch === '"' || ch === '`') quote = ch
+    else if (ch === '(' || ch === '[' || ch === '{') depth += 1
+    else if (ch === ')' || ch === ']' || ch === '}') {
+      depth -= 1
+      if (braced && depth === 0) return body.slice(from, i + 1)
+    } else if (ch === ';' && depth === 0) return body.slice(from, i + 1)
+  }
+  return body.slice(from)
+}
+
+/**
+ * Every `if` in the body whose condition tests the credential, with that condition and the statement
+ * it guards.
+ *
+ * This replaces a substring test, which cannot tell a refusal from a read: a body that throws for
+ * every key matched the same `includes` as a pin check, and eleven handlers that refuse every key
+ * were recorded as `seat:key-pin-check` - an admission, which is the opposite of what they do.
+ */
+function apiKeyTests(body) {
+  const tests = []
+  let from = 0
+  for (;;) {
+    const at = body.indexOf(API_KEY_TEST, from)
+    if (at === -1) break
+    from = at + API_KEY_TEST.length
+    const open = body.lastIndexOf('if (', at)
+    if (open === -1) continue
+    let depth = 1
+    let quote = null
+    let i = open + 4
+    for (; i < body.length; i += 1) {
+      const ch = body[i]
+      if (quote) {
+        if (ch === '\\') i += 1
+        else if (ch === quote) quote = null
+        continue
+      }
+      if (ch === "'" || ch === '"' || ch === '`') quote = ch
+      else if (ch === '(') depth += 1
+      else if (ch === ')') {
+        depth -= 1
+        if (depth === 0) break
+      }
+    }
+    tests.push({
+      condition: body.slice(open + 4, i).trim(),
+      consequent: statementAfter(body, i + 1),
+    })
+  }
+  return tests
+}
+
+/**
+ * True when the body refuses every key outright: the test guards a throw and the condition asks
+ * nothing beyond the credential.
+ *
+ * A refusal is a bound, and the strongest one in the table, so it is recorded as `refuse` rather
+ * than as a seat check that admitted the key. `capability_missing` and `session_required` are the
+ * answers a handler writes for one, and neither is a capability read: no capability satisfies them.
+ */
+function refusesEveryKey(body) {
+  return apiKeyTests(body).some(
+    (test) => credentialOnly(test.condition) && /^\s*\{?\s*throw\b/.test(test.consequent),
+  )
+}
+
 /**
  * What a body does with a key: a capability it names, 'scopes' when a helper bounds the key without
  * naming one, 'seat' when it only checks a seat or the workspace pin, null when it does neither.
@@ -495,6 +681,9 @@ function checkVerdict(check, args, where = {}) {
  * safe.
  */
 function keyBoundReason(body, where = {}) {
+  // A refusal of every key is read before anything else: the body throws for a key, so it reads no
+  // capability and no seat, and no later rule may record it as an admission.
+  if (refusesEveryKey(body)) return { kind: 'refuse', reason: 'key-refused' }
   // A capability the body names itself is the strongest statement the table can make, so it is read
   // before any helper that bounds the key without naming what it asks for.
   for (const check of KEY_CHECKS) {
@@ -506,8 +695,21 @@ function keyBoundReason(body, where = {}) {
   // The same check written inline instead of behind a helper: `principal.via === 'api_key' &&
   // !hasCapability(principal, X)`. It reads the key's capability X like any other, so it is a
   // capability check and not the scope read this rule used to report.
-  if (body.includes("via === 'api_key'") && body.includes('hasCapability(')) {
-    const argument = callArguments(body, 'hasCapability')[1]
+  const tests = apiKeyTests(body)
+  const guarded = tests.find((test) => test.condition.includes('hasCapability('))
+  // A body can also ask for the capability in its own statement just after the pin check, as
+  // `admin/audit` does (`if (principal.via === 'api_key' && ...) throw`, then
+  // `if (!hasCapability(principal, 'audit.read')) throw`). The call is still the route's bound, so a
+  // body that tests the credential and calls `hasCapability` reads as that capability; only the
+  // argument is taken from the guarded condition when there is one, because that is the call the
+  // credential test itself makes.
+  const inline = guarded
+    ? guarded.condition
+    : tests.length > 0 && body.includes('hasCapability(')
+      ? body
+      : null
+  if (inline) {
+    const argument = callArguments(inline, 'hasCapability')[1]
     return {
       kind: 'capability',
       capability: quotedCapability(argument) ?? constantCapability(where, argument),
@@ -519,7 +721,9 @@ function keyBoundReason(body, where = {}) {
       if (callsHelper(body, check.name)) return { kind, reason: check.name }
     }
   }
-  if (body.includes("via === 'api_key'")) {
+  // Anything left that tests the credential is a pin check: the condition compares the key's own
+  // workspace with the one the request names, so a key inside its pin passes and the seat decides.
+  if (tests.length > 0) {
     // `withRoute`'s end-of-request backstop is not this route's bound. A key that reaches the end of
     // a route with nothing reading its scopes is refused there, so the wrapper reads as a refusal
     // and the route is still classified by what its own body does (the share routes that resolve an
@@ -639,9 +843,168 @@ function sameFileBounds(handlerFile, body, root) {
   return best
 }
 
+/**
+ * Every capability a body requires, in the order the body asks them, one entry per distinct bound.
+ *
+ * A handler can gate the same request more than once and the second gate is not decoration:
+ * `courseActor(req, 'content.read')` admits the caller, and `classroomStaff` then holds them to
+ * `courses.staff` - a capability it never names at the call site, because it asks
+ * `requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)` in its own body. Recording only the
+ * first gate says the route needs less than it does.
+ *
+ * The bounds are collected from every place a body can name one: `requirePrincipal` with a
+ * capability, a helper that takes the capability as an argument (`CAPABILITY_CALLS`), the inline
+ * `hasCapability` behind the api-key test, a helper that holds a capability itself (`KEY_CHECKS`),
+ * and a helper one import deep, read from its own body. Each is kept with the offset of the call
+ * that names it, so the list comes back in the order the handler reads rather than the order this
+ * file happens to look. Identical bounds collapse to the first, because a route that asks for the
+ * same capability twice requires it once.
+ *
+ * Only capability bounds are collected here. A page bound or a seat check is a weaker and different
+ * kind of statement, and a body that names no capability is still classified by those rules exactly
+ * as before, so no row changes shape for them.
+ */
+export function capabilityBoundsInOrder(body, root, handlerFile, depth = 0) {
+  const found = []
+  // A helper's own declaration is not a call to it: `function sourceFor(principal, id, need =
+  // 'content.read')` would otherwise read as a call passing `content.read`, which is the signature's
+  // default rather than a capability this body requires.
+  const isDeclaration = (at) =>
+    /(?:^|\n)[ \t]*(?:export\s+)?(?:async\s+)?function\s+$/.test(
+      // The match starts at the separator before the name, so include it.
+      body.slice(Math.max(0, at - 60), at + 1),
+    )
+  // Only a bound with a name is collected. An unnamed `capability` says a capability is read but not
+  // which one, and a list of those cannot be compared with anything; the fallback below still
+  // answers `capability` for a body whose only bound is unnamed.
+  const add = (at, verdict) => {
+    if (verdict && verdict !== 'capability') found.push({ at, verdict })
+  }
+
+  for (const call of body.matchAll(/requirePrincipal\([\s\S]*?\)/g)) {
+    const named = /capability:\s*'([^']+)'/.exec(call[0])?.[1]
+    if (named) add(call.index, `capability:${named}`)
+    else if (call[0].includes('capability:')) add(call.index, 'capability')
+  }
+
+  for (const name of CAPABILITY_CALLS) {
+    const re = new RegExp(`(?:^|[^.\\w])${name}\\(([^)]*)\\)`, 'g')
+    for (const call of body.matchAll(re)) {
+      if (isDeclaration(call.index)) continue
+      const quoted = [...call[1].matchAll(/'([a-z][\w]*(?:\.[\w]+)+)'/g)].map((m) => m[1])
+      add(call.index, quoted.length > 0 ? `capability:${quoted[quoted.length - 1]}` : 'capability')
+    }
+  }
+
+  for (const [name, capability] of Object.entries(AUTHORITY_HELPERS)) {
+    if (!capability) continue
+    const re = new RegExp(`(?:^|[^.\\w])${name}\\(`, 'g')
+    for (const call of body.matchAll(re)) {
+      if (isDeclaration(call.index)) continue
+      add(call.index, `capability:${capability}`)
+    }
+  }
+
+  if (body.includes("via === 'api_key'") && body.includes('hasCapability(')) {
+    const argument = callArguments(body, 'hasCapability')[1]
+    const named =
+      quotedCapability(argument) ?? constantCapability({ root, from: handlerFile }, argument)
+    add(body.indexOf('hasCapability('), named ? `capability:${named}` : 'capability')
+  }
+
+  for (const check of KEY_CHECKS) {
+    if (!check.capability) continue
+    const re = new RegExp(`(?:^|[^.\\w])${check.name}\\(`, 'g')
+    let at
+    while ((at = re.exec(body))) {
+      if (isDeclaration(at.index)) continue
+      const verdict = checkVerdict(check, allCallArguments(body, check.name)[0] ?? [], {
+        root,
+        from: handlerFile,
+      })
+      if (verdict) add(at.index, verdictOf(verdict))
+    }
+  }
+
+  // One import deep: a helper that holds a capability itself names it in its own body, not at the
+  // call site. `classroomStaff` is that helper for the course routes.
+  if (handlerFile && depth < 1) {
+    const source = readFileSync(handlerFile, 'utf8')
+    const imported = [...source.matchAll(/import\s*\{([^}]*)\}\s*from\s*'[^']+'/g)]
+      .flatMap((m) =>
+        m[1]
+          .split(',')
+          .map((n) => n.trim().split(/\s+as\s+/).pop()),
+      )
+      .filter(Boolean)
+    const follow = (name, module, helperBody) => {
+      const re = new RegExp(`(?:^|[^.\\w])${name}\\(`, 'g')
+      let at
+      while ((at = re.exec(body))) {
+        if (isDeclaration(at.index)) continue
+        for (const verdict of capabilityBoundsInOrder(helperBody, root, module, depth + 1)) {
+          add(at.index, verdict)
+        }
+      }
+    }
+    for (const name of imported) {
+      if (IDENTITY_NAMES.has(name)) continue
+      if (!callsHelper(body, name)) continue
+      const module = definingModule(root, handlerFile, name)
+      if (!module) continue
+      const helperBody = exportedBodies(readFileSync(module, 'utf8')).get(name)
+      if (!helperBody) continue
+      follow(name, module, helperBody)
+    }
+    for (const [name, helperBody] of exportedBodies(source)) {
+      if (METHODS.includes(name) || IDENTITY_NAMES.has(name)) continue
+      if (!callsHelper(body, name)) continue
+      follow(name, handlerFile, helperBody)
+    }
+  }
+
+  const seen = new Set()
+  return found
+    .sort((a, b) => a.at - b.at)
+    .map((entry) => entry.verdict)
+    .filter((verdict) => {
+      if (seen.has(verdict)) return false
+      seen.add(verdict)
+      return true
+    })
+}
+
+/**
+ * The bounds a row names, whichever shape the row is in.
+ *
+ * A row is a string when its method requires one bound, and an array when it requires more than one,
+ * in the order the handler asks them. Every reader of the table - the tests, the ratchet - goes
+ * through this instead of branching on the shape.
+ */
+export function rowBounds(value) {
+  if (value === undefined) return []
+  return Array.isArray(value) ? value : [value]
+}
+
 /** The policy one method's body declares. */
 export function policyOfBody(body, root = defaultRoot, handlerFile = null) {
-  if (body === undefined) return 'none'
+  const base = singleBoundOf(body, root, handlerFile)
+  // A row widens only where the body requires a second capability the base line does not name.
+  // Every other row keeps the single answer it had, so the table changes shape in as few places as
+  // the code allows: a page bound or a seat check is a different kind of statement and is not
+  // merged with a capability here.
+  if (typeof base === 'string' && base.startsWith('capability:')) {
+    const extra = capabilityBoundsInOrder(body, root, handlerFile).filter(
+      (verdict) => verdict !== base,
+    )
+    if (extra.length > 0) return [base, ...extra]
+  }
+  return base
+}
+
+/** The one bound a method's body names, by the rules the table has always used. */
+function singleBoundOf(body, root, handlerFile) {
+  if (body === undefined) return 'unrecognised'
   const calls = body.match(/requirePrincipal\([\s\S]*?\)/g) ?? []
   const capability = calls.map((call) => /capability:\s*'([^']+)'/.exec(call)?.[1]).find(Boolean)
   if (capability) return `capability:${capability}`
@@ -655,7 +1018,7 @@ export function policyOfBody(body, root = defaultRoot, handlerFile = null) {
     if (helper) return verdictOf(helper)
   }
   if (IDENTITY_CALLS.some((call) => body.includes(call))) return 'refuse'
-  return 'none'
+  return 'unrecognised'
 }
 
 /** The handler module an app route re-exports, resolved to a file, or null. */
@@ -731,7 +1094,7 @@ export function buildKeyRoutePolicy(root = defaultRoot) {
     scopes: 0,
     seat: 0,
     capability: 0,
-    none: 0,
+    unrecognised: 0,
   }
   const unresolved = []
   const unreadable = []
@@ -771,7 +1134,9 @@ export function buildKeyRoutePolicy(root = defaultRoot) {
       }
       const verdict = publicByDesign(method, path, policyOfBody(body, root, handler))
       policy[method] = verdict
-      counts[verdict.split(':')[0]] += 1
+      // A row that names more than one bound counts once for each: the counts say how many bounds
+      // the table names, and a method requiring two names two.
+      for (const one of rowBounds(verdict)) counts[one.split(':')[0]] += 1
       counts.methods += 1
       const bound = handler ? pageBoundOf(blocks.get(method), method, pageFloor) : null
       if (bound) bounds[`${method} ${path}`] = bound

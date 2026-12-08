@@ -84,7 +84,6 @@ export const en: Record<string, string> = {
     'Item {item}: {percent}% marked wrong over {attempts, plural, one {# attempt} other {# attempts}}',
   'lmsfb.insight.empty': 'No notes in this window.',
   'lmsfb.insight.export': 'Copy as plain text',
-  'lmsfb.hud.label': 'Feedback quality metrics',
   'lmsfb.hud.index': 'Feedback Quality Index',
   'lmsfb.hud.analyzed':
     '{count, plural, one {# statement analyzed} other {# statements analyzed}}',

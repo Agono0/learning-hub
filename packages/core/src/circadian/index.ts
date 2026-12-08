@@ -234,6 +234,12 @@ export const circadianAudioSessionPayloadSchema = z.object({
   durationSeconds: z.number().int().nonnegative(),
   binauralMode: z.enum(['gamma_40hz', 'alpha_10hz', 'delta_2hz', 'none']).default('none'),
   handsFreeInputs: z.array(handsFreeGradeEventSchema).default([]),
+  /**
+   * One id per POST, minted by the client and reused when it resends that same POST. A partial
+   * flush and the tail of a round are different POSTs and carry different ids. Optional, so a
+   * client that sends none behaves as before.
+   */
+  requestId: z.string().min(8).max(64).optional(),
 })
 export type CircadianAudioSessionPayload = z.infer<typeof circadianAudioSessionPayloadSchema>
 

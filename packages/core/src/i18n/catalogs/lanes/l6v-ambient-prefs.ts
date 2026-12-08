@@ -22,7 +22,7 @@ export const en: Record<string, string> = {
   'ambient.prefs.brightnessScope':
     "Applies to the {scope} layer only. Your screen's own brightness is yours.",
   'ambient.prefs.volume': 'Volume cap',
-  'ambient.prefs.volumeStart': 'A scene starts at {percent}% and never above this cap.',
+  'ambient.prefs.volumeStart': 'A scene starts at {percent} and never above this cap.',
   'ambient.prefs.announce': 'Announcements',
   'ambient.prefs.announceHint': 'The screen may say the remaining time and the current task.',
   'ambient.prefs.reset': 'Reset to the defaults',
@@ -34,7 +34,7 @@ export const en: Record<string, string> = {
   'ambient.prefs.interval.both': 'Every minute in the last five',
   'ambient.prefs.landmarks':
     'Landmarks: {list}. Decorative layers are hidden from assistive technology.',
-  'ambient.prefs.volumeAnnounce': 'Volume is announced in fives: {percent}%.',
+  'ambient.prefs.volumeAnnounce': 'Volume is announced in fives: {percent}.',
   'ambient.prefs.controls': 'Controls are named, not described: {pause} and {task}.',
   'ambient.prefs.shortcuts': 'Shortcuts',
   'ambient.prefs.reserved': 'Taken by the browser',

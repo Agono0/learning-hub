@@ -8,9 +8,9 @@
  */
 import { getStoredPage } from '@learning-hub/db/repos/pages'
 import { ApiError } from '@/lib/api'
-import { pageAction, pageScope, requirePageAccess } from './route'
+import { pageAction, pageScope, pageUnavailable, requirePageAccess } from './route'
 
-export { pageAction, pageScope, requirePageAccess }
+export { pageAction, pageScope, pageUnavailable, requirePageAccess }
 
 /** Route context for `[id]` handlers (Next passes params as a Promise). */
 export type IdContext = { params: Promise<{ id: string }> }

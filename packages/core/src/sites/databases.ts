@@ -64,9 +64,20 @@ export interface PublishedTable {
   capped: boolean
 }
 
+/**
+ * The warnings the publish sheet can carry, one per `l7.sites.databases.warning.*` sentence. The
+ * sheet builds its key as `l7.sites.databases.warning.${code}`, so each member here is also the
+ * last segment of a sentence that has to exist in both locales. This is the producer's own set:
+ * `apps/web/tests/code-set-catalog-parity.test.ts` holds it against the browser's copy of the list
+ * and against the catalogs (#6386, #6132).
+ */
+export const SITE_DATABASE_WARNING_CODES = ['view', 'column', 'empty'] as const
+
+export type SiteDatabaseWarningCode = (typeof SITE_DATABASE_WARNING_CODES)[number]
+
 /** What the publish sheet warns about before the table is published. */
 export interface SiteDatabaseWarning {
-  code: 'view_missing' | 'column_missing' | 'no_columns'
+  code: SiteDatabaseWarningCode
   /** The offending id when there is one (a ticked column that is not in the database). */
   detail?: string
 }
@@ -123,10 +134,10 @@ export function siteDatabaseWarnings(
   config: SiteDatabaseConfig,
 ): SiteDatabaseWarning[] {
   const out: SiteDatabaseWarning[] = []
-  if (!state.views.some((v) => v.id === config.viewId)) out.push({ code: 'view_missing' })
+  if (!state.views.some((v) => v.id === config.viewId)) out.push({ code: 'view' })
   const { columns, missing } = publishedColumns(state, config.columns)
-  for (const id of missing) out.push({ code: 'column_missing', detail: id })
-  if (columns.length === 0) out.push({ code: 'no_columns' })
+  for (const id of missing) out.push({ code: 'column', detail: id })
+  if (columns.length === 0) out.push({ code: 'empty' })
   return out
 }
 

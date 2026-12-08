@@ -57,7 +57,6 @@ registerLaneCatalogs({
     "pln.page.subs.hint": "Show events from an iCal feed (Google or Outlook secret address) in your planner. It stays on this device.",
     "pln.page.subs.kind.caldav": "CalDAV feed",
     "pln.page.subs.kind.ical": "iCal feed",
-    "pln.page.subs.kindLabel": "Feed type",
     "pln.page.subs.nameLabel": "Name",
     "pln.page.subs.namePlaceholder": "Course schedule",
     "pln.page.subs.nextEvents": "Next events",

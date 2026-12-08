@@ -48,7 +48,10 @@ vi.mock('next/link', () => ({
 }))
 vi.mock('@/lib/query-cache-persist', () => ({ cachedPlaceholder: () => undefined }))
 vi.mock('@/lib/useReducedMotion', () => ({ useReducedMotion: () => false }))
-vi.mock('@/motion', () => ({
+// The real module, with only the surface flattened: a mock that lists one export breaks the
+// moment a component in this tree reaches for another one (`ease`, the tokens).
+vi.mock('@/motion', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/motion')>()),
   MotionSurface: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }))
 vi.mock('@/components/ui/chip-picker', () => ({

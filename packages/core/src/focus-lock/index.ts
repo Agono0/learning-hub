@@ -305,6 +305,13 @@ export const maxFocusStartSchema = z.object({
   extraDomains: z.array(z.string().trim().min(1).max(255)).max(100).optional(),
   extraApps: z.array(z.string().trim().min(1).max(100)).max(50).optional(),
   task: z.string().trim().max(500).optional(),
+  /**
+   * #6251: the pre-session phone-protocol ticks, recorded with the session the same way the
+   * standard start records them (#2311, `startSessionSchema` in
+   * apps/web/src/server/handlers/focus/route.ts). Nothing gates on them: a person can start with
+   * none ticked, and a start that sends none records null.
+   */
+  protocol: z.record(z.string(), z.boolean()).optional(),
 })
 
 export type MaxFocusStartInput = z.infer<typeof maxFocusStartSchema>

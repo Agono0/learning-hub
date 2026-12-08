@@ -3,6 +3,16 @@
  * rule list is data. A rule that cannot pass yet goes in KNOWN_EXCEPTIONS with
  * a reason and a date, and the list is capped so it cannot grow into a
  * permanent allow list. Source-level only: it complements the rendered axe run.
+ *
+ * One class of finding is deliberately not a rule here: the language of an accessible name, which
+ * `scripts/check-aria-labels.mjs` owns. The rule in one sentence, in the words #6857 gave this file:
+ * prose in an accessible name is a catalog key, and a name that must stay English is a brand name
+ * and belongs in the BRAND_ALLOWLIST with its reason. An attribute cannot carry the nested
+ * `<span lang="en">` that visible prose uses, so a name that must stay English is finished as a
+ * catalog value in Latin script with no language tag, and `lang="en"` on an English name is a
+ * finding rather than a fix (#5244). A rule here asking for that attribute on the same elements made
+ * the two gates contradict each other, and eighteen files sat in BASELINE holding the contradiction
+ * in place. The rule is gone; translating those names is #6778.
  */
 export interface A11yRule {
   id: string
@@ -200,42 +210,6 @@ export const A11Y_RULES: readonly A11yRule[] = [
       if (out.length === 0) return []
       return /FocusTrap|useModalOverlay/.test(s) ? [] : out
     },
-  },
-  {
-    id: 'english-name-needs-lang',
-    summary:
-      'An aria-label written in English on a plain element carries lang="en", so an Arabic screen reader switches voice for the name instead of reading it as Arabic. Translated names (a braced expression or t(...)) are not scanned; neither are kit components, which have to forward the attribute themselves.',
-    check: (s) =>
-      [
-        'button',
-        'div',
-        'section',
-        'span',
-        'input',
-        'select',
-        'textarea',
-        'svg',
-        'canvas',
-        'a',
-        'ul',
-        'ol',
-        'li',
-        'form',
-        'table',
-        'nav',
-        'aside',
-        'main',
-        'header',
-        'footer',
-        'figure',
-        'label',
-        'p',
-        'dialog',
-        'img',
-      ]
-        .flatMap((tag) => tagBlocks(s, tag))
-        .filter((b) => /aria-label\s*=\s*"[A-Za-z][^"]*"/.test(b.text) && !/\blang\s*=/.test(b.text))
-        .map((b) => lineOf(s, b.index)),
   },
 ]
 

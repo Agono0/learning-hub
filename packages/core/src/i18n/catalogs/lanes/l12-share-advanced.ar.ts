@@ -7,12 +7,6 @@ export const ar: Record<string, string> = {
     'أنشئ قناة من JSON العناصر',
   'share.advanced.panel.apply':
     'طبّق بيانًا دون اتصال',
-  'share.advanced.channelId':
-    'معرّف القناة',
-  'share.advanced.title':
-    'عنوان القناة',
-  'share.advanced.handle':
-    'معرّفك العام لهذه القناة',
   'share.advanced.items':
     'JSON العناصر، مثل [{"id":"c1","content":{"front":"Q","back":"A"}}]',
   'share.advanced.manifest':

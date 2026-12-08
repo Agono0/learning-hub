@@ -139,7 +139,7 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
             className="input h-9 max-w-xs text-xs"
             value={concept}
             onChange={(e) => setConcept(e.target.value)}
-            aria-label={t('s4.graph.remedial.aria')}
+            aria-label={t('l6.graph.concept.aria')}
           >
             <option value="">{t('s4.graph.remedial.pick')}</option>
             {targets.map((t) => (

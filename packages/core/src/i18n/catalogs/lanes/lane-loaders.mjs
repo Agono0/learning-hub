@@ -198,6 +198,7 @@ export const LANE_LOADERS = {
   'l4c-search-share': () => import('./l4c-search-share'),
   'l4d-p10-collab': () => import('./l4d-p10-collab'),
   'l5-access-overview': () => import('./l5-access-overview'),
+  'l5-access-review': () => import('./l5-access-review'),
   'l5-owner-auth': () => import('./l5-owner-auth'),
   'l5-security-vault': () => import('./l5-security-vault'),
   'l51-course-new': () => import('./l51-course-new'),

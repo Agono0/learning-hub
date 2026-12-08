@@ -1,4 +1,7 @@
 {
+  "apps/web/tests/dom/free-recall-send-gaps-retry.test.tsx:22|ltr": "capture.i18n.templates.dirLtr",
+  "apps/web/tests/dom/free-recall-send-gaps-retry.test.tsx:36|low": "s57.techniqueaudithud.15",
+  "apps/web/tests/dom/free-recall-send-gaps-retry.test.tsx:63|unavailable": "diagnostics.space.unavailable",
   "packages/core/src/i18n/catalogs/legacy-en.ts:focus.cue.visual.start|apps/web/tests/a11y-compliance.test.ts": "focus.cue.visual.start",
   "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts:shell.skip|apps/web/tests/a11y-compliance.test.ts": "shell.skip",
   "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:a11y.panel.clean|apps/web/tests/a11y-panel.test.ts": "a11y.panel.clean",
@@ -376,7 +379,6 @@
   "packages/core/src/i18n/catalogs/lanes/l3-design-marketplace.ts:marketplace.updates.offline|apps/web/tests/marketplace-update-queue.test.ts": "marketplace.updates.offline",
   "packages/core/src/i18n/catalogs/lanes/l3-design-marketplace.ar.ts:marketplace.updates.title|apps/web/tests/marketplace-update-queue.test.ts": "marketplace.updates.title",
   "packages/core/src/i18n/catalogs/lanes/l3-design-marketplace.ar.ts:marketplace.updates.choose|apps/web/tests/marketplace-update-queue.test.ts": "marketplace.updates.choose",
-  "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts:maxfocus.history.title|apps/web/tests/max-focus-history-ui.test.ts": "maxfocus.history.title",
   "packages/core/src/i18n/catalogs/lanes/a4-links-mentions.ts:links.mentions.heading|apps/web/tests/mentions-section-design.test.ts": "links.mentions.heading",
   "packages/core/src/i18n/catalogs/lanes/a4-links-mentions.ts:links.mentions.linkItLabel|apps/web/tests/mentions-section-design.test.ts": "links.mentions.linkItLabel",
   "packages/core/src/i18n/catalogs/lanes/a4-links-mentions.ts:links.mentions.ignoreLabel|apps/web/tests/mentions-section-design.test.ts": "links.mentions.ignoreLabel",

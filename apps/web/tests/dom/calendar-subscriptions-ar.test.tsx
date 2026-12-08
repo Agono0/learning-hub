@@ -19,6 +19,8 @@ import { CalendarSubscriptions } from '../../src/components/CalendarSubscription
 import { addSubscription, putFeedCache } from '../../src/lib/calendar-feeds'
 import { ar as plnAr } from '@learning-hub/core/i18n/catalogs/lanes/pln-page.ar'
 import { en as plnEn } from '@learning-hub/core/i18n/catalogs/lanes/pln-page'
+import { ar as lbcaleAr } from '@learning-hub/core/i18n/catalogs/lanes/l11b-calendar-feed.ar'
+import { en as lbcaleEn } from '@learning-hub/core/i18n/catalogs/lanes/l11b-calendar-feed'
 
 const NAME = 'تقويم الجامعة'
 
@@ -82,7 +84,7 @@ it('renders the empty panel from the Arabic catalog', () => {
   expect(screen.getByText(plnAr['pln.page.subs.hint'])).toBeTruthy()
   expect(screen.getByText(plnAr['pln.page.subs.emptyTitle'])).toBeTruthy()
   expect(screen.getByText(plnAr['pln.page.subs.emptyBody'])).toBeTruthy()
-  expect(screen.getByLabelText(plnAr['pln.page.subs.kindLabel'])).toBeTruthy()
+  expect(screen.getByLabelText(lbcaleAr['l11b.calendar.feedType.aria'])).toBeTruthy()
 
   const text = document.body.textContent ?? ''
   for (const key of [

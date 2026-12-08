@@ -118,7 +118,7 @@ export const ar: Record<string, string> = {
   'audit.error.retry': 'أعد المحاولة',
   'audit.count':
     '{n, plural, zero {لا أحداث} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}}',
-  'audit.countMore': '{n}+ حدثًا',
+  'audit.countMore': '{n, plural, zero {#+ حدث} one {#+ حدث واحد} two {#+ حدثان} few {#+ أحداث} many {#+ حدثًا} other {#+ حدث}}',
   'audit.clamped': 'انتهت صلاحية الأحداث الأقدم، لذلك يبدأ النطاق من مدة الاحتفاظ.',
   'audit.truncated': 'هذا النطاق أكبر من صفحة واحدة. صدّره لتقرأه كاملًا.',
   'audit.loadMore': 'تحميل الأحداث الأقدم',
@@ -177,7 +177,7 @@ export const ar: Record<string, string> = {
   'roles.capabilities.heading': 'القدرات',
   'roles.capabilities.hint':
     'لا تُعرض إلا القدرات التي يسمح بها الدور المنسوخ. أزل ما تريد، ولا يمكن للدور أن يملك أكثر من نسخته.',
-  'roles.role.caps': '{granted} من {base} قدرة',
+  'roles.role.caps': '{granted} من {base, plural, zero {# قدرة} one {قدرة واحدة} two {قدرتين} few {# قدرات} many {# قدرة} other {# قدرة}}',
   'roles.role.capCount':
     '{n, plural, zero {لا قدرات} one {قدرة واحدة} two {قدرتان} few {# قدرات} many {# قدرة} other {# قدرة}}',
   'roles.role.removes': 'يستبعد: {list}',
@@ -388,7 +388,7 @@ export const ar: Record<string, string> = {
   'health.clear': 'مسح',
   'health.empty.title': 'لم يُفحص شيء بعد',
   'health.empty.body':
-    'يعلّم الفحص القيم الأقصر من {length} حرفًا، والقيم الموجودة في قائمة شائعة مضمّنة، والتكرارات وصفوف لوحة المفاتيح، والعناصر التي لم تتغيّر منذ {days} يومًا.',
+    'يعلّم الفحص القيم الأقصر من {length, plural, zero {# حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}، والقيم الموجودة في قائمة شائعة مضمّنة، والتكرارات وصفوف لوحة المفاتيح، والعناصر التي لم تتغيّر منذ {days, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'health.clean.title': 'لا شيء يستحق التنبيه',
   'health.clean.body':
     '{n, plural, zero {لم تُقارن أي قيمة.} one {قُورنت قيمة واحدة، ولا واحدة منها مكرّرة أو ضعيفة أو قديمة.} two {قُورنت قيمتان، ولا واحدة منهما مكرّرة أو ضعيفة أو قديمة.} few {قُورنت # قيم، ولا واحدة منها مكرّرة أو ضعيفة أو قديمة.} many {قُورنت # قيمة، ولا واحدة منها مكرّرة أو ضعيفة أو قديمة.} other {قُورنت # قيمة، ولا واحدة منها مكرّرة أو ضعيفة أو قديمة.}}',
@@ -583,7 +583,7 @@ export const ar: Record<string, string> = {
   'telemetry.redact.queryUrl': 'الرابط الذي يحمل استعلاماً يمرّ فيه رمز أو قيمة، فيُستبدل.',
   'telemetry.sample.title': 'الفحص الفصلي',
   'telemetry.sample.body':
-    'كل ثلاثة أشهر يُؤخذ {traces} مقطع و{crashes} تقرير عطل و{events} حدثاً تحليلياً وتُفحص على هذه القوائم. وأي إخفاق يعني إصلاحاً وإعادة أخذ عيّنة بالحجم نفسه.',
+    'كل ثلاثة أشهر يُؤخذ {traces, plural, zero {# مقطع} one {مقطع واحد} two {مقطعان} few {# مقاطع} many {# مقطعًا} other {# مقطع}} و{crashes, plural, zero {# تقرير} one {تقرير واحد} two {تقريران} few {# تقارير} many {# تقريرًا} other {# تقرير}} و{events, plural, zero {# حدث تحليلي} one {حدث تحليلي واحد} two {حدثان تحليليان} few {# أحداث تحليلية} many {# حدثًا تحليليًا} other {# حدث تحليلي}} وتُفحص على هذه القوائم. وأي إخفاق يعني إصلاحاً وإعادة أخذ عيّنة بالحجم نفسه.',
   'telemetry.error.title': 'تعذّرت قراءة السياسة',
   'telemetry.error.body': 'أعد المحاولة بعد قليل. لم يُرسل شيء في الأثناء.',
   'residency.noWorkspace.title': 'لا مساحة عمل على هذا الجهاز بعد',
@@ -620,7 +620,7 @@ export const ar: Record<string, string> = {
   'residency.exception.metrics.what': 'مقاييس التشغيل',
   'residency.exception.metrics.why': 'القياسات المجمّعة لا تحتوي على أي محتوى لمساحة العمل',
   'residency.create.limit':
-    'يمكنك الاحتفاظ بـ {limit} مساحة كحد أقصى. احذف مساحة لم تعد تستخدمها، أو استعد مساحة محذوفة بدل إنشاء واحدة جديدة.',
+    'يمكنك الاحتفاظ بـ {limit, plural, zero {# مساحة} one {مساحة واحدة} two {مساحتين} few {# مساحات} many {# مساحة} other {# مساحة}} كحد أقصى. احذف مساحة لم تعد تستخدمها، أو استعد مساحة محذوفة بدل إنشاء واحدة جديدة.',
   'residency.create.cancel': 'إلغاء',
   'residency.create.submit': 'إنشاء',
   'compliance.title': 'الامتثال',
@@ -645,7 +645,6 @@ export const ar: Record<string, string> = {
   'compliance.action.label': 'الخطوة التالية:',
   'privatevault.search.locked': 'الخزنة مقفلة. افتحها للبحث.',
   'privatevault.search.placeholder': 'ابحث في الخزنة',
-  'privatevault.search.label': 'البحث في الخزنة',
   'privatevault.search.inside': 'ابحث أيضًا داخل العناصر (هذه الجلسة فقط)',
   'privatevault.search.match.title': 'العنوان',
   'privatevault.search.match.content': 'المحتوى',

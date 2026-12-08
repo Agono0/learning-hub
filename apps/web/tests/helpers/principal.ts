@@ -15,7 +15,7 @@
 // entry point on purpose: the barrel would put 462 modules back into the type closure of the 736
 // test files that import this helper.
 import '@learning-hub/db/migrations'
-import { getDb, initDb } from '@learning-hub/db/client'
+import { getDb } from '@learning-hub/db/client'
 import { issueDevicePairing, issuePairing, redeemPairing } from '@learning-hub/db/repos/owner-auth'
 import { getOwnerActorId } from '@learning-hub/db/repos/owner-auth'
 
@@ -31,7 +31,11 @@ export interface TestOwner {
 export async function makeTestOwner(
   opts: { adoptActorId?: string; origin?: string } = {},
 ): Promise<TestOwner> {
-  const db = await initDb({ path: process.env.LEARNING_HUB_DB })
+  // The database the rest of the file is using, not a second one beside it. `initDb({ path })` here
+  // made a different file active part-way through a test, so everything the test had just written
+  // stayed behind in the first one and the owner's own next request was refused 401 because its
+  // session was in the other database. One database per worker: helpers take the active handle.
+  const db = getDb()
   // When the suite (or an earlier helper) already paired an owner on this install, join as a
   // device session for that owner instead of failing the fresh pairing.
   const existing = getOwnerActorId({ db })

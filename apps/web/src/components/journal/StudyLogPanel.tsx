@@ -141,14 +141,14 @@ export function StudyLogPanel() {
               className="input"
               value={fDate}
               onChange={(e) => setFDate(e.target.value)}
-              aria-label="session date"
+              aria-label={t('worklog.session.date.aria')}
             />
             <input
               type="time"
               className="input"
               value={fStart}
               onChange={(e) => setFStart(e.target.value)}
-              aria-label="start time"
+              aria-label={t('worklog.session.startTime.aria')}
             />
             <input
               type="number"
@@ -157,7 +157,7 @@ export function StudyLogPanel() {
               max={720}
               value={fMinutes}
               onChange={(e) => setFMinutes(Number(e.target.value))}
-              aria-label="minutes focused"
+              aria-label={t('worklog.session.minutes.aria')}
             />
             <input
               type="text"
@@ -265,7 +265,7 @@ export function StudyLogPanel() {
                       <button
                         type="button"
                         className="btn-ghost p-1 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
-                        aria-label="edit rating"
+                        aria-label={t('worklog.session.editRating.aria')}
                         onClick={() => setEditingId(editingId === s.id ? null : s.id)}
                       >
                         <Pencil className="h-3.5 w-3.5" />
@@ -284,6 +284,8 @@ export function StudyLogPanel() {
                             if (ok) remove.mutate(s.id)
                           })
                         }}
+                        aria-label={t('worklog.session.delete.aria')}
+                        onClick={() => remove.mutate(s.id)}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

@@ -131,7 +131,7 @@ export function OperatorConsole() {
       setConfirmed(false)
       await load(workspaceId)
     } catch (err) {
-      setError({ text: err instanceof Error ? err.message : 'The action could not be run.' })
+      setError({ key: 'm1.operator.actionFailed' })
     } finally {
       setBusy(false)
     }

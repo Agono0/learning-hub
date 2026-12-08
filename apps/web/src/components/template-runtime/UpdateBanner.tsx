@@ -6,7 +6,7 @@ import './template-runtime-lane-catalogs'
 type T = (key: string, values?: Record<string, string | number>) => string
 
 const shell =
-  'flex flex-wrap items-center gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm text-strong dark:border-(--hub-border) dark:bg-(--hub-sunken)'
+  'flex flex-wrap items-center gap-3 rounded-xl border border-neutral-200 bg-(--glass-bg) px-4 py-3 text-sm text-strong dark:border-(--hub-border) dark:bg-(--hub-sunken)'
 const primary =
   'rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white dark:bg-neutral-100 dark:text-neutral-900'
 const secondary =

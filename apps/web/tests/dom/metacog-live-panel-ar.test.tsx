@@ -56,7 +56,7 @@ afterEach(() => {
 it('says it is reading the log in Arabic', () => {
   render(<MetacognitiveCalibrationLivePanel state={{ kind: 'loading' }} />)
 
-  expect(screen.getByLabelText(metaAr['metacog.live.label'])).toBeTruthy()
+  expect(screen.getByLabelText(metaAr['a11.calibration.live.aria'])).toBeTruthy()
   expect(screen.getByText(metaAr['metacog.live.title'])).toBeTruthy()
   expect(screen.getByText(metaAr['metacog.live.loading'])).toBeTruthy()
   expect(document.body.textContent ?? '').not.toContain(metaEn['metacog.live.loading'])

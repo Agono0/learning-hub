@@ -17,6 +17,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import Page from '../../app/elaborative-interrogation/page'
 import { ar as s4Ar } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers.ar'
 import { en as s4En } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
+import { ar as llearnAr } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture.ar'
+import { en as llearnEn } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
 
 vi.mock('@/lib/transport', () => ({
   apiSend: vi.fn(async () => ({ facts: [] })),
@@ -50,6 +52,6 @@ it('does not leave an English accessible name on the export field', () => {
   render(<Page />)
 
   // The export field only exists once there is text, so this asserts the name that would be used.
-  expect(s4Ar['s4.el.interrogation.exported']).not.toBe(s4En['s4.el.interrogation.exported'])
-  expect(screen.queryByLabelText(s4En['s4.el.interrogation.exported'])).toBeNull()
+  expect(llearnAr['l6.elaborative.exportedMarkdown.aria']).not.toBe(llearnEn['l6.elaborative.exportedMarkdown.aria'])
+  expect(screen.queryByLabelText(llearnEn['l6.elaborative.exportedMarkdown.aria'])).toBeNull()
 })

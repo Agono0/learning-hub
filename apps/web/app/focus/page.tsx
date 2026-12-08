@@ -59,6 +59,7 @@ import { motion, useAmbientPause, MotionSurface } from '@/motion'
 import { motionOK } from '@/lib/motion'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { ReadGate } from '@/components/ReadGate'
+import { FocusModePicker } from '@/components/tasks/FocusModePicker'
 import { SectionHeader } from '@/components/ui/section-header'
 import { IconTile } from '@/components/ui/icon-tile'
 import { ChipPicker } from '@/components/ui/chip-picker'
@@ -92,7 +93,6 @@ import {
 } from '@/lib/focus-native-token'
 import { EmergencyDialerTile } from '@/components/EmergencyDialerTile'
 import { MaxFocusExitGate } from '@/components/MaxFocusExitGate'
-import { FocusModePicker } from '@/components/tasks/FocusModePicker'
 import { MaxFocusPrecheck } from '@/components/MaxFocusPrecheck'
 import { MaxFocusAllowlistEditor } from '@/components/MaxFocusAllowlistEditor'
 import { SiteBlockList } from '@/components/focus/SiteBlockList'
@@ -308,7 +308,7 @@ export function DistractionAppsPanel() {
       <p className="text-xs text-tertiary">{t('focusRoute.distraction.body')}</p>
       <div className="flex gap-2">
         <input
-          className="input h-9 flex-1 text-sm"
+          className="input h-9 flex-1 text-sm [@media(pointer:coarse)]:min-h-11"
           placeholder={t('focusRoute.distraction.placeholder')}
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
@@ -359,7 +359,7 @@ export function DistractionAppsPanel() {
   )
 }
 
-export default function FocusPage() {
+export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
   const breatheRef = useRef<HTMLDivElement>(null)
   useAmbientPause(breatheRef)
 
@@ -372,7 +372,9 @@ export default function FocusPage() {
   const qc = useQueryClient()
   const { toast } = useToast()
 
-  const [activeTab, setActiveTab] = useState<'standard' | 'max'>('standard')
+  // The surface is the route's: `/focus` is the block, `/focus/max` is the lock. A tab pair made
+  // a person choose between two products before using either.
+  const activeTab: 'standard' | 'max' = mode === 'max' ? 'max' : 'standard'
 
   // ── standard session starter state ──
   const [minutes, setMinutes] = useState(25)
@@ -380,6 +382,12 @@ export default function FocusPage() {
   // The draft's own length, read back from the lifecycle: the summary can change it, and the ETA
   // line below has to follow the number the session will actually run (F2).
   const [draftMinutes, setDraftMinutes] = useState(25)
+  // Hydration-safe: the finish line depends on the wall clock, which can never match the
+  // prerendered HTML - compute it after mount (null until then).
+  const [finishLine, setFinishLine] = useState<string | null>(null)
+  useEffect(() => {
+    setFinishLine(finishTimeVisibility(new Date(), draftMinutes))
+  }, [draftMinutes])
   // Today's plan (AMB-1800 to AMB-1802). The screen only reads the planner's blocks; starting from
   // one pre-fills the task and the length, and a change during a session is noticed on the refresh.
   const [planNote, setPlanNote] = useState<string | null>(null)
@@ -398,13 +406,6 @@ export default function FocusPage() {
     if (name) setTask(name.slice(0, 200))
   }, [])
   const [protocol, setProtocol] = useState<Record<string, boolean>>({})
-  // Hydration-safe: the finish line depends on the wall clock, which can never
-  // match the prerendered HTML — compute it after mount (null until then).
-  const [finishLine, setFinishLine] = useState<string | null>(null)
-  useEffect(() => {
-    setFinishLine(finishTimeVisibility(new Date(), draftMinutes))
-  }, [draftMinutes])
-
   // ── Max Focus state ──
   const [maxMinutes, setMaxMinutes] = useState(45)
   const [maxTask, setMaxTask] = useState('')
@@ -471,7 +472,7 @@ export default function FocusPage() {
   // The digits every number on the screen uses, the plan strip included (spec 13.11 FMT-001).
   const numeralsPref = useStoredSetting<string>('language.numerals') ?? 'auto'
   const privacy: DisplayPrivacy = { shared: sharedOn, hideTitle: hideTitleOn }
-  const { t: tShared } = useAppTranslator(locale ?? 'en')
+  const { t: tShared, locale: activeLocale } = useAppTranslator(locale ?? undefined)
   // Opened from a plan block or a course link (F14, F6): `?block=<id>` and `?course=<id>&label=<text>`.
   // Nothing starts from the link; it prefills the start screen and the learner still presses Start.
   const [blockId, setBlockId] = useState<number | null>(null)
@@ -566,13 +567,6 @@ export default function FocusPage() {
   const activeLock = maxLock.data?.lock
   const isMaxFocusActive = Boolean(activeLock?.active && activeLock?.mode === 'max')
 
-  // Auto-switch to Max Focus tab if an active Max Focus lock exists
-  useEffect(() => {
-    if (isMaxFocusActive && activeTab !== 'max') {
-      setActiveTab('max')
-    }
-  }, [isMaxFocusActive, activeTab])
-
   // Honest leak counting via Page Visibility. The count lives on the timer, not on this page, so
   // the immersive scene screen counts into the same number and a reload does not start at zero.
   // A break is time off, so only a focus block counts: `timer.focusing` is false while breaking.
@@ -630,10 +624,8 @@ export default function FocusPage() {
   // The start the lifecycle asks for. It goes to the one timer, which creates the server session
   // and keeps the block on this device, so the immersive screen opens on the same block (F2: the
   // timer, the record and the summary carry one length).
-  // #2311: the ticks ride the start request so the session row records what was true when the
-  // block began. Nothing gates on them: a person can start with none ticked.
-  const protocolTicks = () =>
-    Object.fromEntries(phoneProtocolChecklist.map((item) => [item.id, protocol[item.id] === true]))
+  // The max pre-commit checklist is a commitment made on screen, and it is recorded: the max start
+  // sends the ticks with the session, into the column the standard start has written since #2311.
 
   // The press and the server answer are not the same moment: the block only shows as running once
   // the session row exists, so the button has to say it is starting until then, and a second press
@@ -655,7 +647,6 @@ export default function FocusPage() {
           plannedMinutes: minutes,
           type: minutes <= 25 ? 'pomodoro' : minutes <= 50 ? 'deep' : 'custom',
           task: start.task ?? null,
-          protocol: start.protocol ?? protocolTicks(),
         })
         .catch((err: unknown) => reportWriteFailure(err, 'failure.what.focusSession'))
         .finally(() => {
@@ -681,6 +672,12 @@ export default function FocusPage() {
             extraDomains: extraDomains.length > 0 ? extraDomains : undefined,
             extraApps: extraApps.length > 0 ? extraApps : undefined,
             task: maxTask.trim() || undefined,
+            // #6251: the ticks this card collected, recorded on the session row the way the
+            // standard start records them (#2311). Every id is written, so a start with nothing
+            // ticked records five falses rather than an empty object.
+            protocol: Object.fromEntries(
+              phoneProtocolChecklist.map((item) => [item.id, protocol[item.id] === true]),
+            ),
           },
         )
 
@@ -718,8 +715,8 @@ export default function FocusPage() {
         })
       }
       toast({
-        title: 'Max Focus Engaged',
-        description: `Locked for ${maxMinutes} minutes. Distractions shielded.`,
+        title: tShared('focPhone.max.engaged'),
+        description: tShared('focPhone.max.engagedBody', { minutes: maxMinutes }),
         tone: 'success',
       })
       void qc.invalidateQueries({ queryKey: ['focus-max-lock'] })
@@ -878,51 +875,60 @@ export default function FocusPage() {
   // Display-only aggregates for the session history panel — pure reductions
   // over the already-fetched list, no data logic touched.
   const sessions = history.data?.sessions ?? []
+  // A first visit is not a dashboard: with no block planned, no session run and none running, the
+  // page is the one card that starts a block. The history, the reports and the rest arrive once
+  // there is something to report on.
+  const firstVisit = sessions.length === 0 && planRows.rows.length === 0 && session === null
   const totalMinutes = sessions.reduce((n, s) => n + (s.actualMinutes ?? s.plannedMinutes), 0)
   const completedSessions = sessions.filter((s) => s.completed).length
   const totalLeaks = sessions.reduce((n, s) => n + s.leaks, 0)
   const avgMinutes = sessions.length > 0 ? Math.round(totalMinutes / sessions.length) : 0
 
+  // A block that is waiting to start owns the length: the card starts the same session the block
+  // would, so it does not offer a second answer beside it (`FocusBlockCard.blockMinutes`).
+  const waitingBlockMinutes = plan.current
+    ? Math.max(
+        1,
+        Math.round(
+          (new Date(plan.current.endsAt).getTime() - new Date(plan.current.startsAt).getTime()) /
+            60_000,
+        ),
+      )
+    : null
+
+  // The card's button starts the block at the block's length, so the block also owns the honest end
+  // time it can show. Nothing planned means no end time, because the length is still the person's.
+  const waitingBlockEndsAt = plan.current
+    ? formatMoment(plan.current.endsAt, locale ?? currentAppLocale(), 'time', {
+        format: { hour: 'numeric', minute: '2-digit' },
+      })
+    : null
+
   return (
     <MotionSurface id="focus.page" as="div" className="flex flex-col gap-5">
       <PageHeader
         icon={<Timer className="h-6 w-6 text-indigo-400" />}
-        title={tShared('focPhone.page.title')}
+        title={tShared(mode === 'max' ? 'focPhone.page.titleMax' : 'focPhone.page.title')}
         actions={
-          <div className="flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-neutral-100/50 p-1 dark:border-(--hub-border) dark:bg-(--hub-panel)">
-            <motion.button
-              type="button"
-              whileTap={tapOk ? { scale: 0.97 } : undefined}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 inline-flex items-center ${
-                activeTab === 'standard'
-                  ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
-                  : 'text-tertiary hover:text-body'
-              }`}
-              onClick={() => setActiveTab('standard')}
-              // The active tab is marked by a ring and a colour, which a screen reader cannot see:
-              // `aria-pressed` is what tells it which of the two is showing.
-              aria-pressed={activeTab === 'standard'}
+          mode === 'max' ? (
+            <Link
+              href="/focus"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
             >
               {tShared('focPhone.page.tabStandard')}
-            </motion.button>
-            <motion.button
-              type="button"
-              whileTap={tapOk ? { scale: 0.97 } : undefined}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 ${
-                activeTab === 'max'
-                  ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
-                  : 'text-tertiary hover:text-body'
-              }`}
-              onClick={() => setActiveTab('max')}
-              aria-pressed={activeTab === 'max'}
+            </Link>
+          ) : (
+            <Link
+              href="/focus/max"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
             >
               <Shield className="h-3.5 w-3.5" />
               {tShared('focPhone.page.tabMax')}
               {isMaxFocusActive && (
                 <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
               )}
-            </motion.button>
-          </div>
+            </Link>
+          )
         }
       />
       {/* One line under the tabs that says what the open tab does, so a first-time reader knows
@@ -936,15 +942,16 @@ export default function FocusPage() {
           leaves the page and there is no second card to hand over to. */}
       {activeTab === 'standard' && (
         <FocusBlockCard
-          minutes={minutes}
+          minutes={waitingBlockMinutes ?? minutes}
           onMinutes={setMinutes}
+          blockMinutes={waitingBlockMinutes}
+          endsAt={waitingBlockEndsAt}
           task={task}
           onTask={setTask}
           onStart={() =>
             startSession.mutate({
-              plannedMinutes: minutes,
+              plannedMinutes: waitingBlockMinutes ?? minutes,
               task: task.trim() || undefined,
-              protocol: protocolTicks(),
             })
           }
           starting={startSession.isPending}
@@ -963,8 +970,49 @@ export default function FocusPage() {
         />
       )}
 
+      {/* Today's plan (AMB-1800): the block a person already planned is the next thing they
+          would act on, so it sits under the card that starts one instead of behind the
+          disclosure. Hidden on a shared screen, which is what that setting promises. */}
+            {!sharedOn && (
+              <>
+                <FocusPlanStrip
+                  plan={plan}
+                  t={tShared}
+                  locale={activeLocale}
+                  numerals={numeralsPref}
+                  planChanged={planChanged && session !== null}
+                  onStart={(view) => {
+                    const start = startFromBlock(view)
+                    setMinutes(start.plannedMinutes)
+                    setTask(start.taskLabel)
+                    setPlanNote(planFloorNote(start.notes, tShared))
+                  }}
+                />
+                {/* F18: one line when the day has no block, from the person's own history. */}
+                <FocusPlanSuggestion
+                  t={tShared}
+                  userScope="me"
+                  dayHasAnyBlock={planRows.rows.length > 0}
+                  onAccept={(fill) => {
+                    setMinutes(fill.minutes)
+                    setTask(fill.task)
+                  }}
+                />
+              </>
+            )}
+
+      {planNote !== null && (
+        <p className="text-xs text-tertiary" data-testid="focus-plan-note">
+          {planNote}
+        </p>
+      )}
+
       {/* The immersive scene plays here during a block and can be turned off (AMB-046). */}
-      <ImmersiveFocusScene running={session !== null} />
+      <ImmersiveFocusScene
+        running={session !== null}
+        inRoom={room.inRoom}
+        onLeaveRoom={() => writeRoom(leaveRoom())}
+      />
 
       {/* The small entries a person reaches for before starting, or instead of it: the breathing
           break, the scene, the pacer (#3087) and the study room (#3045 sends it to /online). Four
@@ -1002,22 +1050,6 @@ export default function FocusPage() {
               {tShared('focPhone.draft.pacer')}
             </Link>
           </>
-        )}
-        {room.inRoom ? (
-          <button
-            type="button"
-            onClick={() => writeRoom(leaveRoom())}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
-          >
-            {tShared('c4.lock.leaveRoom')}
-          </button>
-        ) : (
-          <Link
-            href="/online"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
-          >
-            {tShared('focRoom.open')}
-          </Link>
         )}
       </div>
 
@@ -1072,7 +1104,6 @@ export default function FocusPage() {
                   startSession.mutate({
                     plannedMinutes: draft.plannedMinutes,
                     task: draft.taskLabel,
-                    protocol: protocolTicks(),
                   })
                 }
                 onRequestLegacyEnd={() => void endSession(false, leaks)}
@@ -1102,36 +1133,6 @@ export default function FocusPage() {
                 // summary above the draft exactly as it reads.
                 <MotionSurface id="focus.page" when="view" className="max-sm:order-first">
                   <div className="panel space-y-4">
-                    {/* Today's plan (AMB-1800): the blocks the planner placed, read here so a session
-                    starts from one instead of from a blank task. Hidden on a shared screen, which
-                    is what the shared-space setting promises about the plan. */}
-                    {!sharedOn && (
-                      <>
-                        <FocusPlanStrip
-                          plan={plan}
-                          t={tShared}
-                          locale={locale ?? 'en'}
-                          numerals={numeralsPref}
-                          planChanged={planChanged}
-                          onStart={(view) => {
-                            const start = startFromBlock(view)
-                            setMinutes(start.plannedMinutes)
-                            setTask(start.taskLabel)
-                            setPlanNote(planFloorNote(start.notes, tShared))
-                          }}
-                        />
-                        {/* F18: one line when the day has no block, from the person's own history. */}
-                        <FocusPlanSuggestion
-                          t={tShared}
-                          userScope="me"
-                          dayHasAnyBlock={planRows.rows.length > 0}
-                          onAccept={(fill) => {
-                            setMinutes(fill.minutes)
-                            setTask(fill.task)
-                          }}
-                        />
-                      </>
-                    )}
                     {subject !== null && (
                       <p className="text-xs text-tertiary" data-testid="focus-subject">
                         {tShared('focBlockStart.subject', { label: subject.label })}
@@ -1382,6 +1383,33 @@ export default function FocusPage() {
             </>
           )}
         </div>
+
+
+      {/* ─── DISTRACTION APPS (F-08③) ───────────────────────────────────── */}
+      <MotionSurface id="focus.page" when="view">
+        <DistractionAppsPanel />
+      </MotionSurface>
+
+      {/* ─── DEVICE OWNER PROVISIONING (M2-10) ───────────────────────────── */}
+      <MotionSurface id="focus.page" when="view">
+        <DeviceOwnerPanel />
+      </MotionSurface>
+
+      {/* ─── EMERGENCY DIALER (M2-15) ────────────────────────────────────── */}
+      <MotionSurface id="focus.page" when="view">
+        <EmergencyDialerTile />
+      </MotionSurface>
+
+      {/* ─── SESSION REPORT CARD (M2-34) ─────────────────────────────────── */}
+      <MaxFocusReportCard />
+
+      {/* ─── LONG SESSIONS (C4 lane B: length, overtime, extensions, the split) ── */}
+      <MotionSurface id="focus.page" when="view">
+        <LongSessionStudio />
+      </MotionSurface>
+      <MotionSurface id="focus.page" when="view">
+        <SessionReportPanel />
+      </MotionSurface>
       </details>
 
       {activeTab === 'max' && (
@@ -1392,7 +1420,7 @@ export default function FocusPage() {
               <div className="panel space-y-6 border-indigo-500/40 bg-gradient-to-b from-indigo-950/20 to-white dark:to-(--hub-panel) p-6 text-center">
                 <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-400">
                   <Shield className="h-4 w-4" />
-                  Max Focus Lockdown Active
+                  {tShared('focPhone.max.active')}
                 </div>
 
                 <div>
@@ -1458,20 +1486,17 @@ export default function FocusPage() {
                     <IconTile icon={Shield} tone="accent" />
                     <div>
                       <h2 className="text-base font-bold text-strong">
-                        Precommitment Ulysses Lockdown
+                        {tShared('focPhone.max.heading')}
                       </h2>
-                      <p className="text-xs text-tertiary mt-0.5">
-                        Chrome opens only allowlisted domains and learning video on YouTube. Windows
-                        watchdog minimizes all other desktop apps.
-                      </p>
+                      <p className="text-xs text-tertiary mt-0.5">{tShared('focPhone.max.body')}</p>
                     </div>
                   </div>
 
                   {/* Duration Picker */}
                   <div>
-                    <label className="label mb-1.5 block">Committed Duration</label>
+                    <label className="label mb-1.5 block">{tShared('focPhone.max.duration')}</label>
                     <ChipPicker
-                      label="Committed duration"
+                      label={tShared('focPhone.max.duration')}
                       items={MAX_MINUTE_OPTIONS.map((m) => ({
                         value: String(m),
                         label: `${m} min`,
@@ -1591,6 +1616,29 @@ export default function FocusPage() {
                     onConfirmedChange={setPrecheckConfirmed}
                   />
 
+                  {/* The phone protocol checklist lives here: Max Focus is the mode where the
+                      phone is the point, so the pre-commit card is where it is agreed to. A
+                      standard start does not send it at all. */}
+                  <div className="rounded-lg border border-(--hub-border) p-3">
+                    <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-strong">
+                      <Phone className="h-3.5 w-3.5" />
+                      {tShared('focPhone.protocol.title')}
+                    </p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {phoneProtocolChecklist.map((item) => (
+                        <label key={item.id} className="flex items-center gap-2 text-sm">
+                          <input
+                            type="checkbox"
+                            className="h-6 w-6 accent-(--ac-accent) [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+                            checked={protocol[item.id] === true}
+                            onChange={(e) => setProtocol((p) => ({ ...p, [item.id]: e.target.checked }))}
+                          />
+                          <span>{tShared(`focPhone.protocol.${item.id}`)}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
                   {/* Start Button — gated on the explicit confirm */}
                   <Button
                     variant="primary"
@@ -1599,16 +1647,25 @@ export default function FocusPage() {
                     onClick={() => startMaxSessionMutation.mutate()}
                   >
                     <Shield className="h-4 w-4 me-1.5" />
-                    Engage Max Focus ({maxMinutes} min)
+                    {tShared('focPhone.max.engage', { minutes: maxMinutes })}
                   </Button>
                 </div>
 
                 {/* Allowlist editor (M2-22): presets CRUD — a preset chosen
                     at start is frozen into the lock snapshot. */}
-                <MaxFocusAllowlistEditor />
+                {/* What Max Focus allows and what it blocks, behind one disclosure: two panels
+                    a person configures once, not two things to read before every session. */}
+                <details className="rounded-xl border border-neutral-200 px-4 py-3 dark:border-(--hub-border)">
+                  <summary className="cursor-pointer text-xs font-semibold text-secondary">
+                    {tShared('focus.max.allowlistSites')}
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    <MaxFocusAllowlistEditor />
 
-                {/* Site block list (spec 37): what blocks outside a session. */}
-                <SiteBlockList />
+                    {/* Site block list (spec 37): what blocks outside a session. */}
+                    <SiteBlockList />
+                  </div>
+                </details>
 
                 {/* Companion Chrome Extension Bridge Card */}
                 <div className="panel space-y-3 text-xs">
@@ -1652,6 +1709,10 @@ export default function FocusPage() {
         </MotionSurface>
       )}
 
+      {/* Nothing to report on yet: on a first visit these panels are five ways of saying the
+          same absence, so they wait until there is a block to show. */}
+      {!firstVisit && (
+        <>
       {/* ─── SESSION HISTORY (Shared) ─────────────────────────────────────── */}
       <MotionSurface id="focus.page" when="view">
         <div className="panel space-y-3">
@@ -1716,35 +1777,14 @@ export default function FocusPage() {
       </MotionSurface>
 
       {/* ─── MAX FOCUS HISTORY (M2-25) ───────────────────────────────────── */}
-      <MotionSurface id="focus.page" when="view">
-        <MaxFocusSessionHistory />
-      </MotionSurface>
+      {mode === 'max' && (
+        <MotionSurface id="focus.page" when="view">
+          <MaxFocusSessionHistory />
+        </MotionSurface>
+      )}
 
-      {/* ─── DISTRACTION APPS (F-08③) ───────────────────────────────────── */}
-      <MotionSurface id="focus.page" when="view">
-        <DistractionAppsPanel />
-      </MotionSurface>
-
-      {/* ─── DEVICE OWNER PROVISIONING (M2-10) ───────────────────────────── */}
-      <MotionSurface id="focus.page" when="view">
-        <DeviceOwnerPanel />
-      </MotionSurface>
-
-      {/* ─── EMERGENCY DIALER (M2-15) ────────────────────────────────────── */}
-      <MotionSurface id="focus.page" when="view">
-        <EmergencyDialerTile />
-      </MotionSurface>
-
-      {/* ─── SESSION REPORT CARD (M2-34) ─────────────────────────────────── */}
-      <MaxFocusReportCard />
-
-      {/* ─── LONG SESSIONS (C4 lane B: length, overtime, extensions, the split) ── */}
-      <MotionSurface id="focus.page" when="view">
-        <LongSessionStudio />
-      </MotionSurface>
-      <MotionSurface id="focus.page" when="view">
-        <SessionReportPanel />
-      </MotionSurface>
+        </>
+      )}
 
       {/* ─── DETOX WIZARD (One-Time) ──────────────────────────────────────── */}
       {detox.data && !detox.data.done && (
@@ -1838,4 +1878,9 @@ function SessionHistoryRows({
       ))}
     </ul>
   )
+}
+
+/** The route. `/focus/max` renders the same screen in its max mode (see `app/focus/max/page.tsx`). */
+export default function FocusPage() {
+  return <FocusScreen />
 }

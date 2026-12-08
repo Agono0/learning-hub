@@ -4,4 +4,5 @@ export const ar: Record<string, string> = {
   'leagues.points.amountMissing': 'أدخل عدد المراجعات المنجزة أو دقائق التركيز.',
   'leagues.points.notCredited':
     'لم تُضف أي نقاط: {handle} ليس في هذا الدوري، أو كانت القيمة صفرًا.',
+  'leagues.standings.empty': 'لم ينضم أحد إلى هذا القسم بعد.',
 }

@@ -12,7 +12,6 @@
  * - Error frames carry no payload beyond the code and the session ID: the encoded frame is
  *   exactly `{type, sessionId, code}` (LSYN-070 rule 4, aligns with DISC-016 redaction).
  */
-import { z } from 'zod'
 
 /** Closed set of wire error codes (LSYN-070 rule 1; proposal). Do not extend without a spec change. */
 export const WIRE_ERROR_CODES = [
@@ -46,11 +45,23 @@ export function normalizeWireErrorCode(
   return 'bad_chunk'
 }
 
-const wireErrorFrameSchema = z.object({
-  type: z.literal('error'),
-  sessionId: z.string().min(1),
-  code: z.string().min(1),
-})
+/**
+ * The frame's shape, checked by hand: exactly what the schema required, and nothing more. Extra
+ * fields are ignored, so a newer peer does not break an older receiver (the schema dropped them).
+ */
+function isWireErrorFrame(
+  raw: unknown,
+): raw is { type: 'error'; sessionId: string; code: string } {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return false
+  const frame = raw as Record<string, unknown>
+  return (
+    frame.type === 'error' &&
+    typeof frame.sessionId === 'string' &&
+    frame.sessionId.length >= 1 &&
+    typeof frame.code === 'string' &&
+    frame.code.length >= 1
+  )
+}
 
 /** Decoded error frame. Only the session ID and a normalized code ever leave this module. */
 export interface WireErrorFrame {
@@ -84,10 +95,9 @@ export function parseErrorFrame(
   } catch {
     return null
   }
-  const parsed = wireErrorFrameSchema.safeParse(data)
-  if (!parsed.success) return null
+  if (!isWireErrorFrame(data)) return null
   return {
-    sessionId: parsed.data.sessionId,
-    code: normalizeWireErrorCode(parsed.data.code, onUnknown),
+    sessionId: data.sessionId,
+    code: normalizeWireErrorCode(data.code, onUnknown),
   }
 }

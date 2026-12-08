@@ -16,6 +16,8 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 import { MAX_FOCUS_REPORT_EVENT, MaxFocusReportCard } from '../../src/components/MaxFocusReportCard'
 import { ar as focusAr } from '@learning-hub/core/i18n/catalogs/lanes/a15-route-focus.ar'
 import { en as focusEn } from '@learning-hub/core/i18n/catalogs/lanes/a15-route-focus'
+import { ar as focendAr } from '@learning-hub/core/i18n/catalogs/lanes/foc-end.ar'
+import { en as focendEn } from '@learning-hub/core/i18n/catalogs/lanes/foc-end'
 
 beforeEach(() => {
   window.localStorage.setItem('language.locale', JSON.stringify('ar'))
@@ -35,8 +37,8 @@ function endSession(detail: Record<string, unknown>) {
 it('renders the battery ending from the Arabic catalog, names and body together', () => {
   endSession({ reason: 'battery' })
 
-  expect(screen.getByRole('status', { name: focusAr['focus.report.ended'] })).toBeTruthy()
-  expect(screen.getByLabelText(focusAr['focus.report.dismiss'])).toBeTruthy()
+  expect(screen.getByRole('status', { name: focendAr['focEnd.report.aria'] })).toBeTruthy()
+  expect(screen.getByLabelText(focendAr['focEnd.report.dismiss.aria'])).toBeTruthy()
   expect(screen.getByText(focusAr['focus.report.titleBattery'])).toBeTruthy()
   expect(screen.getByText(focusAr['focus.report.bodyBattery'])).toBeTruthy()
   expect(screen.getByText(focusAr['focus.report.done'])).toBeTruthy()
@@ -49,7 +51,7 @@ it('leaves no English value of those keys on the card', () => {
   for (const key of ['focus.report.titleBattery', 'focus.report.bodyBattery', 'focus.report.done']) {
     expect(text).not.toContain(focusEn[key])
   }
-  expect(screen.queryByLabelText(focusEn['focus.report.dismiss'])).toBeNull()
+  expect(screen.queryByLabelText(focendEn['focEnd.report.dismiss.aria'])).toBeNull()
 })
 
 it('counts the minutes through the Arabic plural block, few and many', () => {

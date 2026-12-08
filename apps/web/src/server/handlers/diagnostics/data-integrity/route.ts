@@ -26,7 +26,7 @@ import {
   type DataIntegrityReport,
 } from '@learning-hub/core/integrity'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
 /** The ids a repair acts on stay on the server; the screen shows counts and reasons. */
 function publicReport(report: DataIntegrityReport) {
@@ -43,7 +43,7 @@ function publicReport(report: DataIntegrityReport) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'settings.workspace' })
+  requireSessionOnly(req, { message: "The diagnostics screens report this install's own state. Use a signed-in session." })
   const report = findDataIntegrityProblems(db)
   return Response.json({
     ok: true,
@@ -66,7 +66,7 @@ const repairSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'settings.workspace' })
+  requireSessionOnly(req, { message: "The diagnostics screens report this install's own state. Use a signed-in session." })
   const body = await readJson(req, repairSchema)
   const result = repairDataIntegrity(db, { check: body.check })
   return Response.json({

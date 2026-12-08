@@ -109,7 +109,6 @@ export const ar: Record<string, string> = {
   'pln.page.subs.nameLabel': 'الاسم',
   'pln.page.subs.namePlaceholder': 'جدول المقرر',
   'pln.page.subs.urlLabel': 'عنوان الخلاصة (https)',
-  'pln.page.subs.kindLabel': 'نوع الخلاصة',
   'pln.page.subs.kind.ical': 'خلاصة iCal',
   'pln.page.subs.kind.caldav': 'خلاصة CalDAV',
   'pln.page.subs.subscribe': 'اشتراك',

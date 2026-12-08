@@ -222,7 +222,6 @@ export const ar: Record<string, string> = {
   's4.el.probe.field.method': 'الطريقة',
   's4.el.probe.field.status': 'خطاف يجيب بالرمز',
   's4.el.probe.field.origin': 'المصدر للمقارنة',
-  's4.el.probe.error': 'تعذّرت إجابة المسبار.',
   's4.el.probe.exposure.q': 'هل يمكن الوصول إلى هذا الخادم من خارج هذا الجهاز؟',
   's4.el.probe.exposure.bound': 'مرتبط بـ ⁨{host}:{port}⁩',
   's4.el.probe.exposure.exposed': 'ما وراء المحلي، فيمكن لجهاز آخر بلوغ هذا المنفذ',
@@ -412,6 +411,10 @@ export const ar: Record<string, string> = {
   's4.el.backup.restore.processing': 'جارٍ المعالجة…',
   's4.el.backup.restore.failed': 'فشلت الاستعادة',
   // Same noun and the same evidence as mergeSummary above.
+  's4.el.backup.restore.passphraseNeeded':
+    'هذه النسخة الاحتياطية مشفّرة. أدخل عبارة المرور لاستعادتها.',
+  's4.el.backup.restore.wrongPassphrase':
+    'عبارة المرور هذه لم تفتح النسخة الاحتياطية. تحقّق منها، أو استعد نسخة احتياطية غير مشفّرة.',
   's4.el.backup.restore.mergeDone':
     'اكتمل الدمج الذكي — +{inserted, plural, zero {صفر صف مُدرج} one {صف مُدرج واحد} two {صفين مُدرجين} few {# صفوف مُدرجة} many {# صفًا مُدرجًا} other {# صف مُدرج}}، {updated, plural, zero {صفر صف محدَّث} one {صف محدَّث واحد} two {صفين محدَّثين} few {# صفوف محدَّثة} many {# صفًا محدَّثًا} other {# صف محدَّث}}{rescheduledSuffix}',
   's4.el.backup.restore.mergeDone.rescheduled':
@@ -440,6 +443,11 @@ export const ar: Record<string, string> = {
   's4.el.sync.source.cloud-pull': 'سحب من السحابة',
   's4.el.sync.source.cloud-sync': 'مزامنة سحابية',
   's4.el.sync.report.mergeFailed': 'فشل الدمج',
+  's4.el.sync.report.refusedPayload':
+    'هذه النسخة الاحتياطية ليست مما يستطيع التطبيق قراءته. لم يتغيّر شيء.',
+  's4.el.sync.report.refusedStorage':
+    'تعذّر على الجهاز كتابة البيانات المدموجة. لم يتغيّر شيء.',
+  's4.el.sync.report.technical': 'تفصيل تقني',
   's4.el.sync.report.refused': 'رُفض الدمج: ⁨{error}⁩. لم يتغيّر شيء.',
   's4.el.sync.report.sep': '، ',
   's4.el.sync.report.added': 'أُضيف {n}',
@@ -964,8 +972,6 @@ export const ar: Record<string, string> = {
     'أضف نصًا للدراسة لتبدأ',
   's4.el.interrogation.empty.due':
     'لا شيء مستحق الآن. عُد لاحقًا.',
-  's4.el.interrogation.exported':
-    'Markdown المُصدَّر',
   's4.graph.title':
     'خريطة المعرفة',
   's4.graph.subtitle':
@@ -1036,8 +1042,6 @@ export const ar: Record<string, string> = {
     'أقل من',
   's4.graph.remedial.body':
     'إتقان في متطلب سابق يمنع الهدف حتى تحدّث الأساس.',
-  's4.graph.remedial.aria':
-    'المفهوم المطلوب فحصه',
   's4.graph.remedial.pick':
     'اختر مفهومًا…',
   's4.graph.remedial.check':
@@ -1108,8 +1112,6 @@ export const ar: Record<string, string> = {
     'الكسب',
   's4.palace3d.meter.pan':
     'التوزيع',
-  's4.palace3d.controls.label':
-    'أدوات الحركة',
   's4.palace3d.controls.turnLeft':
     'استدر يسارًا (Q)',
   's4.palace3d.controls.forward':

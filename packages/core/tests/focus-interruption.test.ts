@@ -8,7 +8,6 @@ import {
   AUTO_RESUME_THRESHOLD_SECONDS,
   DIAGNOSTICS_RETENTION_HOURS,
   InterruptionTracker,
-  RESTORE_WINDOW_HOURS,
   STALE_BREAK_MINUTES,
   STATE_WRITE_INTERVAL_SECONDS,
   decideRestore,
@@ -16,20 +15,30 @@ import {
   shouldAutoResume,
 } from '../src/focus/interruption'
 
-describe('restore decision (AMB-2900)', () => {
-  it('offers to continue within 12 hours with the gap named', () => {
-    const d = decideRestore(1_000_000, 1_000_000 + 3600_000)
+describe('restore decision (AMB-2900 rules 2-3, AMB-1604 rules 1-3)', () => {
+  it('offers to continue while the session still has time left, with the gap named', () => {
+    const d = decideRestore({
+      endedAtMs: 2_000_000,
+      savedAtMs: 1_000_000,
+      nowMs: 1_000_000 + 3600_000,
+    })
     expect(d).toEqual({ kind: 'continue', awaySeconds: 3600 })
   })
 
-  it('closes at the last recorded moment after 12 hours', () => {
-    const saved = 1_000_000
-    const d = decideRestore(saved, saved + (RESTORE_WINDOW_HOURS * 3600 + 1) * 1000)
-    expect(d.kind).toBe('close')
-    if (d.kind === 'close') {
-      expect(d.endedAtMs).toBe(saved)
-      expect(d.reason).toBe('closed-over-12h')
-    }
+  it('records the session as ended at its own end, not at the last save', () => {
+    const endedAtMs = 2_000_000
+    const d = decideRestore({ endedAtMs, savedAtMs: 1_000_000, nowMs: endedAtMs + 3_600_000 })
+    expect(d).toEqual({ kind: 'ended', endedAtMs, mode: 'wrap-up' })
+  })
+
+  it('leaves a session that ended past the window to the journal, with no wrap up', () => {
+    const endedAtMs = 2_000_000
+    const d = decideRestore({
+      endedAtMs,
+      savedAtMs: 1_000_000,
+      nowMs: endedAtMs + 13 * 3_600_000,
+    })
+    expect(d).toEqual({ kind: 'ended', endedAtMs, mode: 'journal-only' })
   })
 
   it('writes state at least every 15 seconds', () => {

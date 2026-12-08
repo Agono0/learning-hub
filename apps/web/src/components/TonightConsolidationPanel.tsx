@@ -26,6 +26,7 @@ import { Button, Callout, EmptyState, LoadingStatus, Panel, Skeleton } from '@/u
 import { apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface HypnogramSegment {
   stage: 'n1' | 'n2' | 'n3' | 'rem'
@@ -107,7 +108,7 @@ export function TonightConsolidationPanel({
   className,
   onCeilingChange,
 }: TonightConsolidationPanelProps) {
-  const t = useAppTranslator()
+  const t = useAppTranslator().t
   const [bedtime, setBedtime] = useState('23:00')
   const [wakeTime, setWakeTime] = useState('07:00')
   const [chronotype, setChronotype] = useState(0)
@@ -184,7 +185,7 @@ export function TonightConsolidationPanel({
               value={chronotype}
               onChange={(e) => setChronotype(Number(e.target.value))}
               className="mt-2 w-full accent-indigo-500"
-              aria-label={t('l12.sleep.field.chronotype.aria')}
+              aria-label={t('l11b.consolidation.chronotype.aria')}
             />
             <span className="font-mono text-11 text-tertiary">
               {formatAppNumber(chronotype, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
@@ -200,7 +201,7 @@ export function TonightConsolidationPanel({
               value={sleepDebtHours}
               onChange={(e) => setSleepDebtHours(Number(e.target.value))}
               className="mt-2 w-full accent-amber-500"
-              aria-label={t('l12.sleep.field.debt.aria')}
+              aria-label={t('l11b.consolidation.sleepDebt.aria')}
             />
             <span className="font-mono text-11 text-tertiary">
               {formatAppNumber(sleepDebtHours)}h
@@ -220,7 +221,7 @@ export function TonightConsolidationPanel({
               value={maxAcousticDba}
               onChange={(e) => setMaxAcousticDba(Number(e.target.value))}
               className="w-full accent-(--ac-strong)"
-              aria-label={t('l12.sleep.field.acoustic.aria')}
+              aria-label={t('l11b.consolidation.maxDb.aria')}
             />
           </label>
         </div>

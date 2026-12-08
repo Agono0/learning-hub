@@ -19,7 +19,7 @@ registerLaneCatalogs({
     "l6.mix.count": "{count, plural, one {# of {max} saved on this device} other {# of {max} saved on this device}}",
     "l6.mix.deleteLabel": "Delete the mix {name}",
     "l6.mix.deleted": "Deleted \"{name}\".",
-    "l6.mix.empty": "No saved mixes yet. Set the sounds and levels you like, then save them here.",
+    "l6.mix.empty": "Mixes you save land here. Set the sounds and levels you like, then save them.",
     "l6.mix.local": "Saved mixes stay on this device. They hold sounds, levels and on or off only.",
     "l6.mix.missing": "{sounds} is not available here and was skipped.",
     "l6.mix.nameLabel": "Mix name",

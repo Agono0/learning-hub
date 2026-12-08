@@ -33,8 +33,15 @@ const MOVING = 'fixture-alpha'
 const stored = () => dbm.listPlannedBlocks({ from: tonight, to: tomorrow })
 const snapshot = () => JSON.stringify(stored())
 
-const seed = (extra: Parameters<typeof dbm.replacePlannedBlocks>[0] = []) =>
-  dbm.replacePlannedBlocks(
+/**
+ * Empty the table first. A rebuild keeps a row a person moved and keeps a row's state in its slot,
+ * so it is not a reset: without this, what one test left behind is what the next one starts with.
+ */
+const clear = () => dbm.db.delete(dbm.plannedBlocks).run()
+
+const seed = (extra: Parameters<typeof dbm.replacePlannedBlocks>[0] = []) => {
+  clear()
+  return dbm.replacePlannedBlocks(
     [
       // The block the guard would move: 21:00 to 21:45, still open.
       { date: tonight, startMinute: 1260, endMinute: 1305, minutes: 45, courseId: 7, label: MOVING },
@@ -47,6 +54,7 @@ const seed = (extra: Parameters<typeof dbm.replacePlannedBlocks>[0] = []) =>
     ],
     { from: tonight, to: tomorrow },
   )
+}
 
 const move = (id: string, date: string) =>
   route.PATCH(
@@ -147,6 +155,7 @@ describe('PATCH /api/planner/blocks/:id { date }', () => {
         label: `fixture-fill-${minute}`,
       })
     }
+    clear()
     dbm.replacePlannedBlocks(full, { from: tonight, to: tomorrow })
     const before = snapshot()
     const res = await move(String(moving().id), tomorrow)

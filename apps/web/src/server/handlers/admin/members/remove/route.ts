@@ -28,11 +28,12 @@ const bodySchema = z.object({
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
-  // Removing a person is the member-writing act the rest of the console asks for: `members.invite`
-  // is what the invite surfaces require, and no scope in the catalog grants it, so member
-  // administration stays owner-session-only (#4813). Asked for after the body is parsed, the way the
-  // sibling admin routes ask, so an anonymous caller is judged by its identity first.
-  requirePrincipal(req, { capability: 'members.invite', workspaceId: body.workspaceId })
+  // Removing a person asks for `members.remove`, the capability named for the act. It asked for
+  // `members.invite` before, which said a caller trusted to invite someone is trusted to remove
+  // them. No scope in the catalog grants either, so member administration stays owner-session-only
+  // (#4813) whichever name it asks. Asked for after the body is parsed, the way the sibling admin
+  // routes ask, so an anonymous caller is judged by its identity first.
+  requirePrincipal(req, { capability: 'members.remove', workspaceId: body.workspaceId })
   // The actor comes from the session, not the body (#2901): the members screen sends no actor id and
   // every removal from it was a 400. See the role route for the same change and why it is safe.
   const actorId = principal.actorId

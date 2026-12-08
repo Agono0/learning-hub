@@ -10,8 +10,8 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "a11-metacognition": {
+    "a11.calibration.live.aria": "Calibration from your review log",
     "metacog.live.drillsWaiting": "{count, plural, one {# confident miss waiting for a correction drill} other {# confident misses waiting for a correction drill}}",
-    "metacog.live.label": "Calibration from your review log",
     "metacog.live.loading": "Reading your review log…",
     "metacog.live.metric.bias": "Bias",
     "metacog.live.metric.brier": "Brier",

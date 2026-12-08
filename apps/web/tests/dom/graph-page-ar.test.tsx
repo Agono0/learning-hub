@@ -22,6 +22,9 @@ import GraphPage from '../../app/graph/page'
 import { ar as s4Ar } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers.ar'
 import { en as s4En } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 
+/** The failure line wraps a substituted value in bidi isolates; the words are the same. */
+const stripIsolates = (text: string) => text.replace(/[\u2066-\u2069]/g, '')
+
 const transport = vi.hoisted(() => ({
   apiGet: vi.fn(async (url: string) => {
     if (url.includes('/remedial')) return { result: null, prereqs: [] }
@@ -63,7 +66,7 @@ it('renders the header, the view switcher and the node kinds in Arabic', async (
   expect(await screen.findByText(s4Ar['s4.graph.title'])).toBeTruthy()
   const text = document.body.textContent ?? ''
   expect(text).toContain(s4Ar['s4.graph.subtitle'])
-  expect(text).toContain(s4Ar['s4.graph.view.label'])
+  expect(screen.getByLabelText(s4Ar['s4.graph.view.label'])).toBeTruthy()
   expect(text).toContain(s4Ar['s4.graph.view.web'])
   for (const key of [
     's4.graph.kind.note',
@@ -97,8 +100,10 @@ it('says the graph failure in Arabic, naming the graph in Arabic', async () => {
   render(<GraphPage />, { wrapper })
 
   const failures = await screen.findAllByTestId('localized-load-failure')
-  const said = failures.map((node) => node.textContent ?? '').join(' ')
-  const expected = s4Ar['s4.el.failure.loadTitle'].replace('{what}', s4Ar['s4.graph.what.graph'])
+  const said = stripIsolates(failures.map((node) => node.textContent ?? '').join(' '))
+  const expected = stripIsolates(
+    s4Ar['s4.el.failure.loadTitle'].replace('{what}', s4Ar['s4.graph.what.graph']),
+  )
   expect(said).toContain(expected)
   expect(said).not.toContain('failure.what')
   expect(said).not.toContain(s4En['s4.graph.what.graph'])

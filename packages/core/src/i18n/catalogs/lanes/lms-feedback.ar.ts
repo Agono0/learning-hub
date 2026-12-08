@@ -80,7 +80,6 @@ export const ar: Record<string, string> = {
     'العنصر {item}: {percent}٪ صُحّح خطأً من {attempts, plural, zero {# محاولة} one {محاولة واحدة} two {محاولتين} few {# محاولات} many {# محاولة} other {# محاولة}}',
   'lmsfb.insight.empty': 'لا ملاحظات في هذه الفترة.',
   'lmsfb.insight.export': 'انسخ كنص عادي',
-  'lmsfb.hud.label': 'مقاييس جودة التغذية الراجعة',
   'lmsfb.hud.index': 'مؤشر جودة التغذية الراجعة',
   'lmsfb.hud.analyzed':
     '{count, plural, zero {لا عبارات محللة} one {عبارة واحدة محللة} two {عبارتان محللتان} few {# عبارات محللة} many {# عبارة محللة} other {# عبارة محللة}}',

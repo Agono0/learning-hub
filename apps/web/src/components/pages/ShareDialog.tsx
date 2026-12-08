@@ -60,6 +60,7 @@ const LINK_LABEL_KEY: Record<LinkState, string> = {
 
 /** The address the dialog shows for the link, or null while the link is off. */
 export function shareUrl(address: string | null): string | null {
+  const t = useAppTranslator().t
   return address ? `https://app.learning-hub.local/s/${address}` : null
 }
 
@@ -131,7 +132,7 @@ export function ShareDialogView({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={t('m1.share.dialog.title')}
+        aria-label={t('l2.share.dialog.aria')}
         data-testid="share-dialog"
         className="w-full max-w-lg rounded-2xl border border-white/60 bg-white/90 p-5 shadow-xl outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/30 dark:focus-visible:ring-white/30 backdrop-blur dark:border-neutral-700/60 dark:bg-neutral-900/90"
       >
@@ -139,7 +140,7 @@ export function ShareDialogView({
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-base font-medium text-neutral-900 dark:text-neutral-100">
-                {t('m1.share.dialog.title')}
+                {t('l2.share.dialog.aria')}
               </h2>
               {state ? (
                 <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">

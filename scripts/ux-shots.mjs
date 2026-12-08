@@ -821,14 +821,16 @@ export function buildManifest(
     const priorWidths = Array.isArray(prior?.widths) ? prior.widths : []
     const priorThemes = Array.isArray(prior?.themes) ? prior.themes : []
     // A row keeps the widths and themes it was actually rendered at: a route seen only at 360 must
-    // not read as seen at 1280 because the generator's default list is wider.
+    // not read as seen at 1280 because the generator's default list is wider. The generator's list is
+    // not a filter over the record either: intersecting a row's declared widths with it dropped a 390
+    // the row had been shot at, silently, while the row went on claiming that inspection in its states
+    // text (#6650). A shot row keeps what it declared and adds what this run used; a row nobody shot
+    // keeps what it declared, whole.
     const rowWidths =
       shot && results[name] !== 'failed'
-        ? widths
+        ? [...new Set([...priorWidths, ...widths])].sort((a, b) => a - b)
         : priorWidths.length > 0
-          ? priorWidths.filter((width) => widths.includes(width)).length > 0
-            ? priorWidths.filter((width) => widths.includes(width))
-            : priorWidths
+          ? priorWidths
           : widths
     const rowThemes = shot ? themes : priorThemes.length > 0 ? priorThemes : themes
     // A row's sha names the page its verdict describes. A row nobody shot keeps the old one even when
@@ -1275,6 +1277,20 @@ export async function runCli(argv = process.argv.slice(2)) {
       storageState,
       seeded,
     })
+    // A run that produced no successful shot is not a record of anything. Writing it moved the
+    // commit field and the shot count for a tree nothing had photographed, which is how a failed
+    // sweep left a success-shaped manifest behind (#6642). Refuse, say so, and leave the file alone;
+    // `--write-manifest` is the path for rewriting the manifest without shooting anything.
+    const attempted = Object.keys(results).length
+    const succeeded = Object.values(results).filter((verdict) => verdict !== 'failed').length
+    if (succeeded === 0) {
+      console.error(
+        `refusing to write ${manifestPath}: none of ${attempted} shot(s) succeeded, so the ` +
+          'manifest still describes the last run that did',
+      )
+      process.exitCode = 1
+      return count
+    }
     await save(results, resultsStates, errors)
     const failed = Object.entries(results).filter(([, verdict]) => verdict === 'failed')
     if (strict && failed.length) {

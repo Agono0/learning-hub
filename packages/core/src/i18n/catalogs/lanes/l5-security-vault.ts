@@ -7,39 +7,39 @@ export const en: Record<string, string> = {
   'privatevault.title': 'Secrets',
   'privatevault.subtitle':
     'Notes only you can open. They are sealed on this device with your passphrase.',
-  'privatevault.create.heading': 'Make your vault',
+  'privatevault.create.heading': 'Set up your secrets',
   'privatevault.create.intro':
     'Pick a passphrase. It never leaves this device, and nobody can reset it for you.',
   'privatevault.recovery.limit':
-    'This key gets you back into this vault if you forget your passphrase. It does not bring the vault back if the device is lost, the browser storage is cleared, or you move to a new phone: the vault lives on this device only.',
+    'This key gets you back into your secrets if you forget your passphrase. It does not bring them back if the device is lost, the browser storage is cleared, or you move to a new phone: they live on this device only.',
   'privatevault.recovery.use': 'Use a recovery key instead',
   'privatevault.recovery.back': 'Use the passphrase instead',
   'privatevault.recovery.field': 'Recovery key',
   'privatevault.recovery.fieldHint': 'Five groups of characters. Spaces and dashes are ignored.',
   'privatevault.recovery.action': 'Unlock with this key',
-  'privatevault.recovery.wrong': 'That recovery key does not open this vault.',
-  'privatevault.recovery.noSlot': 'This vault has no recovery key.',
+  'privatevault.recovery.wrong': 'That recovery key does not unlock your secrets.',
+  'privatevault.recovery.noSlot': 'There is no recovery key for your secrets.',
   'privatevault.field.passphrase': 'Passphrase',
   'privatevault.field.confirm': 'Type it again',
   'privatevault.field.passphraseHint':
     'At least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}. A few words in a row works well.',
-  'privatevault.create.action': 'Create vault',
+  'privatevault.create.action': 'Set up secrets',
   'privatevault.error.short':
     'Use at least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}.',
   'privatevault.error.mismatch': 'The two passphrases do not match.',
-  'privatevault.error.exists': 'A vault already exists on this device.',
+  'privatevault.error.exists': 'Secrets are already set up on this device.',
   'settings.vault.historyLimit.label': 'Versions kept per note',
   'settings.vault.historyLimit.description':
-    'How many earlier versions of a vault note this device keeps. The vault keeps between {min} and {max}, and pins are counted separately.',
-  'privatevault.unlock.heading': 'Vault is locked',
+    'How many earlier versions of a note this device keeps. It keeps between {min} and {max}, and pins are counted separately.',
+  'privatevault.unlock.heading': 'Secrets are locked',
   'privatevault.unlock.action': 'Unlock',
-  'privatevault.unlock.wrong': 'That passphrase did not open the vault.',
+  'privatevault.unlock.wrong': 'That passphrase did not unlock your secrets.',
   'privatevault.unlock.wait': 'Too many tries. You can try again in {time}.',
   'privatevault.unlock.waitShort': 'Try again in {time}',
   'privatevault.unlock.wiped':
-    'The vault was erased from this device after too many wrong tries, as you chose.',
+    'Your secrets were erased from this device after too many wrong tries, as you chose.',
   'privatevault.unlock.unreadable':
-    'The stored vault could not be read. Nothing was changed. Export a backup before you try anything else.',
+    'The stored secrets could not be read. Nothing was changed. Export a backup before you try anything else.',
   'privatevault.unlock.notice':
     '{count, plural, zero {no wrong tries} one {# wrong try} two {# wrong tries} few {# wrong tries} many {# wrong tries} other {# wrong tries}} since the last unlock, the latest at {time}.',
   'privatevault.lock.idle': 'Locked after a while with no input.',
@@ -49,7 +49,7 @@ export const en: Record<string, string> = {
   'privatevault.toolbar.settings': 'Settings',
   'privatevault.toolbar.new': 'New note',
   'privatevault.list.heading': 'Notes',
-  'privatevault.list.emptyTitle': 'Nothing in the vault yet',
+  'privatevault.list.emptyTitle': 'Nothing in Secrets yet',
   'privatevault.list.emptyBody':
     'Add a note for anything private: a code, a recovery phrase, a few honest lines.',
   'privatevault.list.damaged':
@@ -70,10 +70,10 @@ export const en: Record<string, string> = {
   'privatevault.editor.updated': 'Updated {time}',
   'privatevault.error.titleEmpty': 'Give the note a title.',
   'privatevault.error.tooLong': 'That is longer than a note can be.',
-  'privatevault.error.tooMany': 'The vault is full. Delete a note to add another.',
+  'privatevault.error.tooMany': 'There is no room left in Secrets. Delete a note to add another.',
   'privatevault.error.notFound': 'That note is gone.',
-  'privatevault.error.locked': 'The vault is locked.',
-  'privatevault.settings.heading': 'Vault settings',
+  'privatevault.error.locked': 'Secrets are locked.',
+  'privatevault.settings.heading': 'Secrets settings',
   'privatevault.settings.idle': 'Lock after no input for',
   'privatevault.settings.background': 'Lock after leaving the app for',
   'privatevault.settings.wipe': 'Erase this device copy after {n} wrong tries',
@@ -90,21 +90,21 @@ export const en: Record<string, string> = {
   'privatevault.settings.changeAction': 'Change passphrase',
   'privatevault.settings.changed': 'Passphrase changed. Your notes were not touched.',
   'privatevault.settings.changeWrong': 'The current passphrase is not right.',
-  'privatevault.settings.destroy': 'Delete the vault',
+  'privatevault.settings.destroy': 'Delete your secrets',
   'privatevault.settings.destroyHint':
     'Removes every note from this device. There is no way to get them back.',
   'privatevault.settings.destroyAck': 'I understand the notes cannot be recovered',
-  'privatevault.settings.destroyAction': 'Delete vault and notes',
+  'privatevault.settings.destroyAction': 'Delete secrets and notes',
   'privatevault.limits.heading': 'What this cannot promise',
   'privatevault.limits.1':
     'It protects notes at rest on this device, not a device that is already compromised.',
   'privatevault.limits.2':
     'If you forget the passphrase the notes are gone. Nobody can recover them.',
   'privatevault.limits.3':
-    'The wait after wrong tries lives on this device. A copy of the stored vault can be guessed at without it, so a short passphrase is weak.',
+    'The wait after wrong tries lives on this device. A copy of your stored secrets can be guessed at without it, so a short passphrase is weak.',
   'privatevault.limits.4': 'The number of notes and when they changed are not hidden.',
   'privatevault.limits.5':
-    'While the vault is open, anything on the device that can see the screen can read it.',
+    'While your secrets are open, anything on the device that can see the screen can read them.',
   'privatevault.limits.6':
     "These notes live in this browser's site data. Clearing site data, a storage eviction, or opening the app in another browser or profile loses them. The encrypted copy is how you keep one.",
   'privatevault.export.action': 'Download an encrypted copy',
@@ -127,7 +127,7 @@ export const en: Record<string, string> = {
   'audit.error.body': 'Nothing changed. Try again.',
   'audit.error.retry': 'Try again',
   'audit.count': '{n} events',
-  'audit.countMore': '{n}+ events',
+  'audit.countMore': '{n, plural, one {#+ event} other {#+ events}}',
   'audit.clamped': 'Older events have expired, so the range starts at the retention window.',
   'audit.truncated': 'This range holds more than one page can carry. Export it to read all of it.',
   'audit.loadMore': 'Load older events',
@@ -189,7 +189,7 @@ export const en: Record<string, string> = {
   'roles.capabilities.heading': 'Capabilities',
   'roles.capabilities.hint':
     'Only what the copied role allows is listed. Untick to remove; the role can never hold more than its copy.',
-  'roles.role.caps': '{granted} of {base} capabilities',
+  'roles.role.caps': '{granted} of {base, plural, one {# capability} other {# capabilities}}',
   'roles.role.capCount': '{n} capabilities',
   'roles.role.removes': 'Leaves out: {list}',
   'roles.role.none': 'Matches its copy exactly.',
@@ -333,9 +333,9 @@ export const en: Record<string, string> = {
   'privatevault.activity.retention':
     'Kept on this device for {days} days. It is never synced or exported, and it holds no note contents.',
   'privatevault.activity.empty': 'Nothing yet on this device.',
-  'privatevault.activity.unlock': 'Vault unlocked',
+  'privatevault.activity.unlock': 'Secrets unlocked',
   'privatevault.activity.unlockFailed': 'Wrong passphrase',
-  'privatevault.activity.lock': 'Vault locked',
+  'privatevault.activity.lock': 'Secrets locked',
   'privatevault.activity.copy': 'Note copied',
   'privatevault.activity.clipboardClear': 'Clipboard cleared',
   'privatevault.activity.itemCreated': 'Note added',
@@ -401,7 +401,7 @@ export const en: Record<string, string> = {
   'health.clear': 'Clear',
   'health.empty.title': 'Nothing checked yet',
   'health.empty.body':
-    'The check flags values shorter than {length} characters, values on a bundled list of common ones, runs and keyboard rows, and items not changed in {days} days.',
+    'The check flags values shorter than {length, plural, one {# character} other {# characters}}, values on a bundled list of common ones, runs and keyboard rows, and items not changed in {days, plural, one {# day} other {# days}}.',
   'health.clean.title': 'Nothing to flag',
   'health.clean.body':
     '{n, plural, one {# value compared, and none of them is reused, weak or old.} other {# values compared, and none of them is reused, weak or old.}}',
@@ -435,11 +435,11 @@ export const en: Record<string, string> = {
   'privatevault.capture.limit.3': 'A rooted or jailbroken device.',
   'privatevault.capture.limit.4': 'A debugger attached to the app.',
   'privatevault.capture.limit.5': 'A browser extension that captures the page.',
-  'privatevault.capture.limit.6': 'Anything that can see the screen while the vault is open.',
+  'privatevault.capture.limit.6': 'Anything that can see the screen while your secrets are open.',
   'privatevault.capture.clipboard':
     'Copying a note is covered by the clipboard rule: it clears after {n} seconds when it still holds the note.',
   'privatevault.capture.print':
-    'Printing a vault page shows dots where a note was. A copy you can keep comes from the reveal and the copy button.',
+    'Printing a Secrets page shows dots where a note was. A copy you can keep comes from the reveal and the copy button.',
   'privatevault.mark.heading': 'Watermark a shown note',
   'privatevault.mark.toggle': 'Show the handle and time behind a note I reveal',
   'privatevault.mark.handle': 'Handle to show',
@@ -541,7 +541,7 @@ export const en: Record<string, string> = {
     'It is a record of who did what and when, which is what a review needs. It cannot show the content that was open, and it never will.',
   'logs.error.title': 'The policy could not be read',
   'logs.error.body': 'Try again in a moment. Nothing was written anywhere in the meantime.',
-  'metadata.title': 'What the vault still shows',
+  'metadata.title': 'What Secrets still shows',
   'metadata.subtitle': 'Encryption hides content, not the fact that something was written.',
   'metadata.paragraph':
     'Someone with full access to the database can learn how many items exist, when they were created and updated, how large each ciphertext is, which envelope version wrote it, which device made each change, and the pattern of syncs over time. They cannot learn a title, a field name, a value, a kind or any plaintext, because those live inside the ciphertext.',
@@ -570,7 +570,7 @@ export const en: Record<string, string> = {
   'metadata.timing.noCover':
     'The app adds no cover traffic, because the cost would fall on the battery and the data plan for a small gain.',
   'metadata.error.title': 'The note could not be read',
-  'metadata.error.body': 'Try again in a moment. Nothing about the vault changed.',
+  'metadata.error.body': 'Try again in a moment. Nothing about your secrets changed.',
   'telemetry.title': 'What telemetry may carry',
   'telemetry.subtitle': 'Four paths can leave the device. None of them carries content.',
   'telemetry.paths.title': 'The four paths',
@@ -578,7 +578,7 @@ export const en: Record<string, string> = {
     'Span names and durations only. A span that would hold a payload is not created.',
   'telemetry.path.crash':
     'App version, platform, stack and a random session id, and it is sent only if you choose.',
-  'telemetry.path.analytics': 'The action name. A vault action never carries an item id.',
+  'telemetry.path.analytics': 'The action name. A Secrets action never carries an item id.',
   'telemetry.path.log': 'The five fields of the diagnostic log, and never a value.',
   'telemetry.redaction.title': 'Redacted from a crash report',
   'telemetry.redaction.badge': 'Redacted',
@@ -591,7 +591,7 @@ export const en: Record<string, string> = {
     'A URL that carries a query is where a token or a value travels, so it is replaced.',
   'telemetry.sample.title': 'The quarterly check',
   'telemetry.sample.body':
-    'Every quarter {traces} trace, {crashes} crash report and {events} analytics events are sampled against these lists. A failure means a fix and a re-sample of the same size.',
+    'Every quarter {traces, plural, one {# trace} other {# traces}}, {crashes, plural, one {# crash report} other {# crash reports}} and {events, plural, one {# analytics event} other {# analytics events}} are sampled against these lists. A failure means a fix and a re-sample of the same size.',
   'telemetry.error.title': 'The policy could not be read',
   'telemetry.error.body': 'Try again in a moment. Nothing was sent anywhere in the meantime.',
   'residency.noWorkspace.title': 'No workspace on this device yet',
@@ -629,7 +629,7 @@ export const en: Record<string, string> = {
   'residency.exception.metrics.what': 'operational metrics',
   'residency.exception.metrics.why': 'aggregated telemetry contains no workspace content',
   'residency.create.limit':
-    'You can keep at most {limit} workspaces. Delete one you no longer use, or restore a deleted one instead of creating a new one.',
+    'You can keep at most {limit, plural, one {# workspace} other {# workspaces}}. Delete one you no longer use, or restore a deleted one instead of creating a new one.',
   'residency.create.cancel': 'Cancel',
   'residency.create.submit': 'Create',
   'compliance.title': 'Compliance',
@@ -655,7 +655,6 @@ export const en: Record<string, string> = {
   'compliance.action.label': 'Next step:',
   'privatevault.search.locked': 'The vault is locked. Unlock it to search.',
   'privatevault.search.placeholder': 'Search the vault',
-  'privatevault.search.label': 'Search the vault',
   'privatevault.search.inside': 'Also search inside items (this session only)',
   'privatevault.search.match.title': 'title',
   'privatevault.search.match.content': 'inside',

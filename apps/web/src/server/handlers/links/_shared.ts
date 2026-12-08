@@ -9,7 +9,7 @@ import { pageScope } from '../pages/_collab'
 export { pageScope }
 
 /** Maps a repo/core problem to an HTTP status; rethrows anything else. */
-export function mapLinkProblem(err: unknown): never {
+function mapLinkProblem(err: unknown): never {
   const problem = (err as { problem?: string } | null)?.problem
   switch (problem) {
     case 'not-found':

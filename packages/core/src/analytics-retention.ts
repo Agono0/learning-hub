@@ -15,7 +15,6 @@
  *
  * Pure module: no I/O, no clock reads. `today` is always a parameter.
  */
-import { z } from 'zod'
 import type { MetricDay } from './metrics'
 
 export const RETENTION_WINDOWS = ['90d', '1y', 'forever'] as const
@@ -23,7 +22,48 @@ export type RetentionWindow = (typeof RETENTION_WINDOWS)[number]
 
 export const DEFAULT_RETENTION_WINDOW: RetentionWindow = 'forever'
 
-export const retentionWindowSchema = z.enum(RETENTION_WINDOWS)
+/** One validation problem: where it is, and what is wrong. */
+export interface RetentionIssue {
+  path: (string | number)[]
+  message: string
+}
+
+export type RetentionParse =
+  | { success: true; data: RetentionWindow }
+  | { success: false; error: { issues: RetentionIssue[] } }
+
+/**
+ * The retention window, validated without a schema library. Exposes `safeParse` and `parse`
+ * because those are the shapes a caller uses, and answers what the enum schema answered:
+ * an unknown window is `Invalid option: expected one of "90d"|"1y"|"forever"`.
+ */
+export const retentionWindowSchema = {
+  /** The windows themselves: a caller reads the enum's members, not only its parser. */
+  options: RETENTION_WINDOWS,
+  safeParse(raw: unknown): RetentionParse {
+    if (typeof raw === 'string' && (RETENTION_WINDOWS as readonly string[]).includes(raw)) {
+      return { success: true, data: raw as RetentionWindow }
+    }
+    return {
+      success: false,
+      error: {
+        issues: [
+          {
+            path: [],
+            message: `Invalid option: expected one of ${RETENTION_WINDOWS.map((w) => `"${w}"`).join('|')}`,
+          },
+        ],
+      },
+    }
+  },
+  parse(raw: unknown): RetentionWindow {
+    const parsed = retentionWindowSchema.safeParse(raw)
+    if (parsed.success) return parsed.data
+    throw Object.assign(new Error(`Invalid retention window: ${JSON.stringify(parsed.error.issues)}`), {
+      issues: parsed.error.issues,
+    })
+  },
+}
 
 /** Days kept for each finite window, today included. */
 const WINDOW_DAYS: Readonly<Record<Exclude<RetentionWindow, 'forever'>, number>> = {

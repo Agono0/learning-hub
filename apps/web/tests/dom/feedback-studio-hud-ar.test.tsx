@@ -14,6 +14,8 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 import { FeedbackStudioHUD } from '../../src/ui/FeedbackStudioHUD'
 import { ar as fbAr } from '@learning-hub/core/i18n/catalogs/lanes/lms-feedback.ar'
 import { en as fbEn } from '@learning-hub/core/i18n/catalogs/lanes/lms-feedback'
+import { ar as shudkeAr } from '@learning-hub/core/i18n/catalogs/lanes/s54-hud-keys.ar'
+import { en as shudkeEn } from '@learning-hub/core/i18n/catalogs/lanes/s54-hud-keys'
 
 const props = {
   statementCount: 3,
@@ -43,7 +45,7 @@ afterEach(() => {
 it('renders the index, the count and the three metric names in Arabic', () => {
   render(<FeedbackStudioHUD {...props} />)
 
-  expect(screen.getByLabelText(fbAr['lmsfb.hud.label'])).toBeTruthy()
+  expect(screen.getByLabelText(shudkeAr['s54.feedback.quality.aria'])).toBeTruthy()
   expect(screen.getByText(fbAr['lmsfb.hud.index'])).toBeTruthy()
   expect(screen.getByText(fbAr['lmsfb.hud.formative.label'])).toBeTruthy()
   expect(screen.getByText(fbAr['lmsfb.hud.balance.label'])).toBeTruthy()
@@ -70,7 +72,7 @@ it('keeps the hints in Arabic and the citation years with them', () => {
 it('leaves the section to the page direction and pins only the formula', () => {
   render(<FeedbackStudioHUD {...props} />)
 
-  const section = screen.getByLabelText(fbAr['lmsfb.hud.label'])
+  const section = screen.getByLabelText(shudkeAr['s54.feedback.quality.aria'])
   expect(section.getAttribute('dir')).toBeNull()
   const formula = screen.getByText(/FQI = 0\.4/)
   expect(formula.getAttribute('dir')).toBe('ltr')

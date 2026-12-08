@@ -1,5 +1,6 @@
 'use client'
 
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle,
@@ -45,6 +46,7 @@ export function SchemaDistillationStudio({
   onExportCards,
   className,
 }: SchemaDistillationStudioProps) {
+  const { t } = useAppTranslator()
   // Schema selection
   const [selectedSchemaId, setSelectedSchemaId] = useState<string>(initialSchemaId)
   const [activeTab, setActiveTab] = useState<SchemaStudioTab>('hierarchy_web')
@@ -181,7 +183,7 @@ export function SchemaDistillationStudio({
     if (!builderSourceId || !builderTargetId || !builderPhrase.trim()) {
       setBuilderFeedback({
         isSuccess: false,
-        text: 'Please select source concept, target concept, and type a linking phrase.',
+        text: t('s4m.schemadistillation.30'),
       })
       playAudioEarcon('error')
       hapticWarning()
@@ -271,13 +273,15 @@ export function SchemaDistillationStudio({
     // gives the translucent panels the ground they assume. Without it, light mode resolves
     // text-faint/tertiary to dark inks on dark panels. In dark mode the wrapper paints
     // --hub-bg on --hub-bg, so the dark render is identical.
-    <div className={`dark flex flex-col gap-6 rounded-2xl bg-neutral-900 dark:bg-(--hub-bg) ${className || ''}`}>
+    <div
+      className={`dark flex flex-col gap-6 rounded-2xl bg-neutral-900 dark:bg-(--hub-bg) ${className || ''}`}
+    >
       <MotionSurface id="studio.schema-distillation" className="flex flex-col gap-6">
         {/* Top Header Controls: Schema Selector */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-slate-900/60 p-4 backdrop-blur-md">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-faint">
-              Schema Domain:
+              {t('s4m.schemadistillation.01')}
             </span>
             <div className="flex flex-wrap gap-1.5">
               {Object.values(CALIBRATED_CONCEPT_SCHEMAS).map((s) => {
@@ -302,8 +306,8 @@ export function SchemaDistillationStudio({
           {/* Audio Mute & Reset */}
           <div className="flex items-center gap-2">
             <IconButton
-              label={audioMuted ? 'Unmute audio feedback' : 'Mute audio feedback'}
-              title={audioMuted ? 'Unmute Earcons' : 'Mute Earcons'}
+              label={audioMuted ? t('s4m.schemadistillation.31') : t('s4m.schemadistillation.32')}
+              title={audioMuted ? t('s4m.schemadistillation.33') : t('s4m.schemadistillation.34')}
               onClick={() => setAudioMuted(!audioMuted)}
               className="rounded-xl border border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white"
             >
@@ -312,10 +316,10 @@ export function SchemaDistillationStudio({
             <button
               onClick={handleResetSchema}
               className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
-              title="Reset Schema to Default"
+              title={t('s4m.schemadistillation.02')}
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>Reset</span>
+              <span>{t('s4m.schemadistillation.03')}</span>
             </button>
           </div>
         </div>
@@ -342,7 +346,7 @@ export function SchemaDistillationStudio({
             }`}
           >
             <Layers className="h-4 w-4" />
-            <span>Hierarchy & Concept Web</span>
+            <span>{t('s4m.schemadistillation.04')}</span>
           </button>
 
           <button
@@ -357,7 +361,7 @@ export function SchemaDistillationStudio({
             }`}
           >
             <GitBranch className="h-4 w-4" />
-            <span>Proposition Builder (Novak 1984)</span>
+            <span>{t('s4m.schemadistillation.05')}</span>
             {sessionState.customPropositionsCount > 0 && (
               <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-10 text-indigo-300 font-bold">
                 +{sessionState.customPropositionsCount} custom
@@ -377,7 +381,7 @@ export function SchemaDistillationStudio({
             }`}
           >
             <AlertTriangle className="h-4 w-4 text-status-warning-text" />
-            <span>Misconception Crucible</span>
+            <span>{t('s4m.schemadistillation.06')}</span>
             {sessionState.metrics.detectedAnomalies.length > 0 && (
               <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-10 text-status-warning-text font-bold">
                 {sessionState.metrics.detectedAnomalies.length}
@@ -397,7 +401,7 @@ export function SchemaDistillationStudio({
             }`}
           >
             <Sparkles className="h-4 w-4 text-status-success-text" />
-            <span>FSRS Flashcard Tree</span>
+            <span>{t('s4m.schemadistillation.07')}</span>
           </button>
         </div>
 
@@ -410,10 +414,10 @@ export function SchemaDistillationStudio({
                 const nodesAtLevel = nodesByLevel.get(lvl) || []
                 const levelLabel =
                   lvl === 1
-                    ? 'Level 1: Root Anchor Schema (Ausubelian Anchor)'
+                    ? t('s4m.schemadistillation.35')
                     : lvl === 2
-                      ? 'Level 2: Intermediate Conceptual Subsumptions'
-                      : 'Level 3: Specific Exemplars & Mechanisms'
+                      ? t('s4m.schemadistillation.36')
+                      : t('s4m.schemadistillation.37')
 
                 return (
                   <div
@@ -487,7 +491,7 @@ export function SchemaDistillationStudio({
                   <div className="flex items-start justify-between">
                     <div>
                       <span className="text-10 font-bold uppercase tracking-wider text-indigo-400">
-                        Concept Inspector
+                        {t('s4m.schemadistillation.08')}
                       </span>
                       <h3 className="text-sm font-bold text-white mt-0.5">{activeConcept.label}</h3>
                     </div>
@@ -504,7 +508,7 @@ export function SchemaDistillationStudio({
                   {activeConcept.examples.length > 0 && (
                     <div>
                       <span className="text-10 font-bold uppercase tracking-wider text-faint block mb-1">
-                        Concrete Exemplars:
+                        {t('s4m.schemadistillation.09')}
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {activeConcept.examples.map((ex, exIdx) => (
@@ -522,7 +526,7 @@ export function SchemaDistillationStudio({
                   {/* Incident Propositions */}
                   <div>
                     <span className="text-10 font-bold uppercase tracking-wider text-faint block mb-2">
-                      Established Propositions:
+                      {t('s4m.schemadistillation.10')}
                     </span>
                     <div className="flex flex-col gap-2">
                       {currentSchema.links
@@ -542,7 +546,7 @@ export function SchemaDistillationStudio({
                             >
                               <div className="flex flex-col gap-1">
                                 <span className="text-10 text-faint font-mono">
-                                  {isOut ? '→ Outbound' : '← Inbound'} (
+                                  {isOut ? t('s4m.schemadistillation.38') : t('s4m.schemadistillation.39')} (
                                   {l.propositionType.replace('_', ' ')})
                                 </span>
                                 <p className="text-11 text-slate-200">
@@ -557,7 +561,7 @@ export function SchemaDistillationStudio({
                               </div>
 
                               <IconButton
-                                label="Delete Proposition"
+                                label={t('s4m.schemadistillation.11')}
                                 size="sm"
                                 onClick={() => handleRemoveProposition(l.id)}
                                 className="rounded-lg hover:bg-white/10 hover:text-danger-text"
@@ -580,13 +584,14 @@ export function SchemaDistillationStudio({
                     className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-ac-fill py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-ac-fill-hover transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] h-6 [@media(pointer:coarse)]:min-h-11"
                   >
                     <Plus className="h-3.5 w-3.5" />
-                    <span>Synthesize Proposition with {activeConcept.label}</span>
+                    <span>
+                      {t('s4m.schemadistillation.40', { name: activeConcept.label })}
+                    </span>
                   </button>
                 </div>
               ) : (
                 <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-xs text-tertiary">
-                  Select any concept node to inspect its subsumption links and scientific
-                  propositions.
+                  {t('s4m.schemadistillation.26')}
                 </div>
               )}
             </div>
@@ -598,12 +603,12 @@ export function SchemaDistillationStudio({
           <div className="flex flex-col gap-5">
             <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-xl backdrop-blur-md">
               <span className="text-10 font-bold uppercase tracking-wider text-indigo-400 block mb-1">
-                Novak (1984) Semantic Proposition Synthesizer
+                {t('s4m.schemadistillation.12')}
               </span>
               <p className="text-xs text-secondary leading-relaxed">
-                Construct meaningful propositions connecting concepts via precise mechanistic
-                linking verbs. Avoid vacuous words (<em>"is", "has", "related to"</em>) that fail to
-                generate deep schema acquisition.
+                {t('s4m.schemadistillation.41')}
+                <em>{t('s4m.schemadistillation.43')}</em>
+                {t('s4m.schemadistillation.42')}
               </p>
             </div>
 
@@ -619,7 +624,7 @@ export function SchemaDistillationStudio({
                     onChange={(e) => setBuilderSourceId(e.target.value)}
                     className="w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-2.5 text-xs text-white focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                   >
-                    <option value="">Select source concept...</option>
+                    <option value="">{t('s4m.schemadistillation.13')}</option>
                     {currentSchema.nodes.map((n) => (
                       <option key={n.id} value={n.id}>
                         {n.label} (Level {n.hierarchicalLevel})
@@ -637,7 +642,7 @@ export function SchemaDistillationStudio({
                     onChange={(e) => setBuilderTargetId(e.target.value)}
                     className="w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-2.5 text-xs text-white focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                   >
-                    <option value="">Select target concept...</option>
+                    <option value="">{t('s4m.schemadistillation.14')}</option>
                     {currentSchema.nodes
                       .filter((n) => n.id !== builderSourceId)
                       .map((n) => (
@@ -688,7 +693,7 @@ export function SchemaDistillationStudio({
                     type="text"
                     value={builderPhrase}
                     onChange={(e) => setBuilderPhrase(e.target.value)}
-                    placeholder="e.g. 'imposes hard capacity constraints upon', 'is formally guaranteed by'..."
+                    placeholder={t('s4m.schemadistillation.44')}
                     className="w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                   />
 
@@ -718,7 +723,7 @@ export function SchemaDistillationStudio({
                   <textarea
                     value={builderRationale}
                     onChange={(e) => setBuilderRationale(e.target.value)}
-                    placeholder="Explain why this proposition is valid according to domain invariants..."
+                    placeholder={t('s4m.schemadistillation.15')}
                     rows={3}
                     className="w-full rounded-xl border border-white/10 bg-slate-950 p-3 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                   />
@@ -749,7 +754,7 @@ export function SchemaDistillationStudio({
                     className="flex items-center gap-2 rounded-xl bg-ac-fill px-6 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-ac-fill-hover transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                   >
                     <Plus className="h-4 w-4" />
-                    <span>Synthesize Proposition</span>
+                    <span>{t('s4m.schemadistillation.16')}</span>
                   </button>
                 </div>
               </div>
@@ -762,12 +767,10 @@ export function SchemaDistillationStudio({
           <div className="flex flex-col gap-5">
             <div className="rounded-2xl border border-amber-500/30 bg-amber-950/20 p-5 shadow-xl backdrop-blur-md">
               <span className="text-10 font-bold uppercase tracking-wider text-status-warning-text block mb-1">
-                Misconception & Schema Anomaly Diagnostic Crucible
+                {t('s4m.schemadistillation.17')}
               </span>
               <p className="text-xs text-secondary leading-relaxed">
-                Detects circular tautologies, inverted hierarchical subsumptions, isolated concept
-                islands, and vacuous linkers. Repairing anomalies restores cognitive soundness and
-                elevates the Meaningful Learning Index.
+                {t('s4m.schemadistillation.27')}
               </p>
             </div>
 
@@ -802,7 +805,7 @@ export function SchemaDistillationStudio({
                           </span>
                         </div>
                         <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-10 uppercase font-bold text-faint">
-                          Severity: {anomaly.severity}
+                          {t('s4m.schemadistillation.45', { level: anomaly.severity })}
                         </span>
                       </div>
 
@@ -811,7 +814,7 @@ export function SchemaDistillationStudio({
                       </p>
 
                       <div className="rounded-xl border border-white/5 bg-slate-950/70 p-3 text-xs text-slate-300 mb-3">
-                        <strong>Suggested Repair:</strong> {anomaly.suggestedRepair}
+                        <strong>{t('s4m.schemadistillation.18')}</strong> {anomaly.suggestedRepair}
                       </div>
 
                       {/* Interactive Repair Input if linked */}
@@ -826,14 +829,14 @@ export function SchemaDistillationStudio({
                                 [targetLink]: e.target.value,
                               })
                             }
-                            placeholder="Type non-vacuous replacement phrase..."
+                            placeholder={t('s4m.schemadistillation.19')}
                             className="flex-1 rounded-xl border border-white/10 bg-slate-900 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                           />
                           <button
                             onClick={() => handleRepairAnomaly(anomaly.id, targetLink)}
                             className="rounded-xl bg-emerald-700 px-4 py-1.5 text-xs font-bold text-white shadow-md shadow-emerald-600/30 hover:bg-emerald-800 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                           >
-                            Apply Repair
+                            {t('s4m.schemadistillation.20')}
                           </button>
                         </div>
                       )}
@@ -844,10 +847,9 @@ export function SchemaDistillationStudio({
             ) : (
               <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/20 p-8 text-center backdrop-blur-md">
                 <CheckCircle2 className="mx-auto h-12 w-12 text-status-success-text mb-2" />
-                <h4 className="text-sm font-bold text-white">No Schema Anomalies Detected</h4>
+                <h4 className="text-sm font-bold text-white">{t('s4m.schemadistillation.21')}</h4>
                 <p className="text-xs text-secondary max-w-md mx-auto mt-1">
-                  Your concept map exhibits strict hierarchical consistency, zero circular
-                  tautologies, and scientifically substantive propositions.
+                  {t('s4m.schemadistillation.28')}
                 </p>
               </div>
             )}
@@ -860,11 +862,10 @@ export function SchemaDistillationStudio({
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-xl backdrop-blur-md">
               <div>
                 <span className="text-10 font-bold uppercase tracking-wider text-status-success-text block mb-1">
-                  FSRS v5 Relational Spaced Repetition Bridge
+                  {t('s4m.schemadistillation.22')}
                 </span>
                 <p className="text-xs text-secondary">
-                  Exports propositions into bidirectional conceptual flashcards and integrative
-                  cross-link clozes for long-term retention.
+                  {t('s4m.schemadistillation.29')}
                 </p>
               </div>
 
@@ -873,7 +874,7 @@ export function SchemaDistillationStudio({
                 className="flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-emerald-600/30 hover:bg-emerald-800 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
               >
                 <Download className="h-4 w-4" />
-                <span>Download Schema Cards (JSON)</span>
+                <span>{t('s4m.schemadistillation.23')}</span>
               </button>
             </div>
 
@@ -890,17 +891,20 @@ export function SchemaDistillationStudio({
                         {card.metadata.sourceConcept} → {card.metadata.targetConcept}
                       </span>
                       <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-10 text-secondary font-mono">
-                        Diff: {card.suggestedDifficulty}/10 • Stab: {card.suggestedStability}d
+                        {t('s4m.schemadistillation.46', {
+                          diff: card.suggestedDifficulty,
+                          stab: card.suggestedStability,
+                        })}
                       </span>
                     </div>
 
                     <div className="rounded-xl border border-white/5 bg-slate-950/80 p-3 text-xs text-slate-300">
-                      <strong>Prompt:</strong>
+                      <strong>{t('s4m.schemadistillation.24')}</strong>
                       <p className="mt-1 text-11 text-faint line-clamp-3">{card.front}</p>
                     </div>
 
                     <div className="rounded-xl border border-white/5 bg-slate-950/80 p-3 text-xs text-slate-300">
-                      <strong>Propositional Link:</strong>
+                      <strong>{t('s4m.schemadistillation.25')}</strong>
                       <p className="mt-1 text-11 text-status-success-text font-semibold line-clamp-3">
                         {card.back}
                       </p>

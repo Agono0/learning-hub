@@ -119,6 +119,10 @@ export const ar: Record<string, string> = {
   'c6.direction.numberParse.value':
     'بيتحلّل لـ{value}، وبيتخزّن بصيغة معيارية مش بالصيغة اللي اتكتب بيها.',
   'c6.direction.numberParse.none': 'مش رقم: بيتحلّل لولا حاجة بدل ما يخمّن.',
+  'c6.platform.capabilities.text.aria': 'النص المراد فحصه',
+  'c6.platform.links.link.aria': 'الرابط المراد فحصه',
+  'c6.platform.capabilities.typedTime.aria': 'الوقت المكتوب',
+  'c6.platform.capabilities.markup.aria': 'الترميز المراد لصقه',
   'c6.platform.runtime.title':
     'ما سيفعله هذا الجهاز',
   'c6.platform.runtime.subtitle':
@@ -138,3 +142,7 @@ export const ar: Record<string, string> = {
   'c6.platform.runtime.unknown':
     'غير مُبلَّغ عنه',
 }
+
+
+
+

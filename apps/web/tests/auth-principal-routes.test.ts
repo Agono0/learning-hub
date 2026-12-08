@@ -123,6 +123,20 @@ describe('pairing over HTTP', () => {
     expect(() => auth.assertClaim(p, 'local')).toThrowError()
   })
 
+  it('refuses an absent claim only where the call site requires one', () => {
+    const req = new Request('http://localhost:3000/api/x', {
+      headers: { cookie, host: 'localhost:3000' },
+    })
+    const p = auth.requirePrincipal(req)
+    // The sites whose schema already demands the field say so at the call site; the rule survives
+    // the field becoming optional, and an absent claim is then a refusal rather than "no claim".
+    expect(() => auth.assertClaim(p, undefined)).not.toThrow()
+    expect(() => auth.assertClaim(p, '')).not.toThrow()
+    expect(() => auth.assertClaim(p, undefined, { required: true })).toThrowError()
+    expect(() => auth.assertClaim(p, '', { required: true })).toThrowError()
+    expect(() => auth.assertClaim(p, actorId, { required: true })).not.toThrow()
+  })
+
   it('a cross-site write with a valid cookie is refused', () => {
     const req = new Request('http://localhost:3000/api/x', {
       method: 'POST',

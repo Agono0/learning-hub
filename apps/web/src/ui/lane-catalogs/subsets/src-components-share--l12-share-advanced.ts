@@ -10,9 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l12-share-advanced": {
-    "share.advanced.channelId": "Channel id",
     "share.advanced.create": "Create channel",
-    "share.advanced.handle": "Your public handle for this channel",
     "share.advanced.host": "Host a manifest",
     "share.advanced.items": "Items JSON, e.g. [{\"id\":\"c1\",\"content\":{\"front\":\"Q\",\"back\":\"A\"}}]",
     "share.advanced.manifest": "Manifest JSON",
@@ -29,7 +27,6 @@ registerLaneCatalogs({
     "share.advanced.panel.apply": "Apply a manifest offline",
     "share.advanced.panel.create": "Create a channel from item JSON",
     "share.advanced.subscribe": "Subscribe by manifest",
-    "share.advanced.title": "Channel title",
     "share.advanced.update": "Updated manifest JSON",
     "share.advanced.what": "the channel change",
   },

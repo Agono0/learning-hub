@@ -59,6 +59,13 @@ export function addressInCidr(address: string, cidr: string): boolean {
   return (value & parsed.mask) >>> 0 === parsed.base
 }
 
+/** The refusal a screen can translate; `reason` stays the sentence the CLI and server print. */
+export type AddEntryRefusalKey =
+  | 'security.policy.refusal.ownerOnly'
+  | 'security.ipAllowlist.refusal.invalidCidr'
+  | 'security.ipAllowlist.refusal.labelRequired'
+  | 'security.ipAllowlist.refusal.alreadyListed'
+
 export type AddEntryDecision =
   | {
       ok: true
@@ -67,7 +74,7 @@ export type AddEntryDecision =
       /** Rule 3: the boundary, stated where it matters. */
       gatesWorkspaceDataOnly: true
     }
-  | { ok: false; reason: string }
+  | { ok: false; reason: string; reasonKey: AddEntryRefusalKey }
 
 /** Add one network. Owner only, CIDR validated, label required (rule 1). */
 export function decideAddEntry(input: {
@@ -77,14 +84,31 @@ export function decideAddEntry(input: {
   label: string
   existing: readonly AllowListEntry[]
 }): AddEntryDecision {
-  if (!input.actorIsOwner) return { ok: false, reason: 'only the owner manages the allow-list' }
+  if (!input.actorIsOwner)
+    return {
+      ok: false,
+      reason: 'only the owner manages the allow-list',
+      reasonKey: 'security.policy.refusal.ownerOnly',
+    }
   const cidr = input.cidr.trim()
   if (!isValidCidr(cidr))
-    return { ok: false, reason: 'a network is stated in CIDR form, such as 203.0.113.0/24' }
+    return {
+      ok: false,
+      reason: 'a network is stated in CIDR form, such as 203.0.113.0/24',
+      reasonKey: 'security.ipAllowlist.refusal.invalidCidr',
+    }
   if (input.label.trim() === '')
-    return { ok: false, reason: 'give the network a label so it still says whose it is later' }
+    return {
+      ok: false,
+      reason: 'give the network a label so it still says whose it is later',
+      reasonKey: 'security.ipAllowlist.refusal.labelRequired',
+    }
   if (input.existing.some((entry) => entry.cidr === cidr)) {
-    return { ok: false, reason: 'that network is already on the list' }
+    return {
+      ok: false,
+      reason: 'that network is already on the list',
+      reasonKey: 'security.ipAllowlist.refusal.alreadyListed',
+    }
   }
   return {
     ok: true,

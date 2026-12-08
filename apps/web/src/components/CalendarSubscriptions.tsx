@@ -235,7 +235,7 @@ export function CalendarSubscriptions(): React.ReactElement {
         />
         <div className="flex items-center gap-2">
           <select
-            aria-label={t('pln.page.subs.kindLabel')}
+            aria-label={t('l11b.calendar.feedType.aria')}
             value={kind}
             onChange={(e) => setKind(e.target.value as 'ical' | 'caldav')}
             className="panel-inset h-11 px-2 text-sm"

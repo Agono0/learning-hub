@@ -24,7 +24,7 @@ registerLaneCatalogs({
     "bulkShare.reason.not-full-access": "only an owner or admin of the page can share it",
     "bulkShare.reason.trashed": "the page is in the trash",
     "bulkShare.reason.unchanged": "it was already set this way",
-    "bulkShare.reason.vault-blocks-anyone": "a page with a private vault item cannot go to anyone",
+    "bulkShare.reason.vault-blocks-anyone": "a page with a Secrets item cannot go to anyone",
     "bulkShare.selectAll": "Select all",
     "bulkShare.selected": "{count, plural, one {# selected} other {# selected}}",
     "bulkShare.skipped": "{count, plural, one {# page was left as it was} other {# pages were left as they were}}",

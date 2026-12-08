@@ -103,6 +103,9 @@ export const ar: Record<string, string> = {
   'database.workspace.propertyType.edited_time': 'وقت التعديل',
   'database.workspace.propertyType.formula': 'معادلة',
   'database.workspace.propertyType.relation': 'ربط',
+  'database.workspace.propertyType.files': 'ملفات',
+  'database.files.count':
+    '{count, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}',
   'database.workspace.propertyType.rollup': 'تجميع',
   'database.workspace.propertyType.unique_id': 'معرّف فريد',
   'database.workspace.propertyType.auto_number': 'ترقيم تلقائي',
@@ -168,4 +171,5 @@ export const ar: Record<string, string> = {
   'database.row.action.apply_template': 'تطبيق قالب',
   'database.row.action.copy_link': 'نسخ الرابط',
   'database.row.action.delete': 'حذف',
+  'database.refusal.dateRangeEndsBeforeStart': 'تاريخ النهاية قبل تاريخ البداية',
 }

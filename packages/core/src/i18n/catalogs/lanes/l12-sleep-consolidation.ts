@@ -20,18 +20,12 @@ export const en: Record<string, string> = {
     'Wake',
   'l12.sleep.field.chronotype':
     'Chronotype (owl to lark)',
-  'l12.sleep.field.chronotype.aria':
-    'Chronotype',
   'l12.sleep.field.debt':
     'Sleep debt (hours)',
-  'l12.sleep.field.debt.aria':
-    'Sleep debt hours',
   'l12.sleep.field.acoustic':
     'Acoustic ceiling',
   'l12.sleep.field.acoustic.limit':
     'arousal limit',
-  'l12.sleep.field.acoustic.aria':
-    'Maximum acoustic dBa',
   'l12.sleep.error.title':
     'Could not build the plan',
   'l12.sleep.loading':

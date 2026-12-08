@@ -53,7 +53,7 @@ function eventsOf(text: string): RawEvent[] {
 }
 
 /** `20261205T090000Z`, `20261205T090000` or `20261205`, as epoch ms; null when it is none of those. */
-export function icsInstant(value: string | undefined): number | null {
+function icsInstant(value: string | undefined): number | null {
   const m = value?.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2}))?Z?$/)
   if (!m) return null
   const ms = Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!, +(m[4] ?? 0), +(m[5] ?? 0), +(m[6] ?? 0))

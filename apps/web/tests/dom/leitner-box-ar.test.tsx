@@ -53,7 +53,7 @@ it('renders the heading, the totals and the due badge in Arabic', () => {
   expect(screen.getByText(reviewAr['l7.review.leitner.title'])).toBeTruthy()
   // The compact strip is a labelled group, not text on the page.
   expect(
-    screen.getByRole('group', { name: reviewAr['l7.review.leitner.group'] }),
+    screen.getByRole('group', { name: reviewAr['l7.leitner.boxes.aria'] }),
   ).toBeTruthy()
 
   const text = document.body.textContent ?? ''
@@ -61,7 +61,7 @@ it('renders the heading, the totals and the due badge in Arabic', () => {
   expect(text).toContain(branch(reviewAr['l7.review.leitner.cards'], 'two'))
   expect(text).toContain(branch(reviewAr['l7.review.leitner.totals'], 'few'))
   expect(text).not.toContain(reviewEn['l7.review.leitner.title'])
-  expect(text).not.toContain(reviewEn['l7.review.leitner.group'])
+  expect(text).not.toContain(reviewEn['l7.leitner.boxes.aria'])
 })
 
 it('names each box in Arabic, level, title, count and interval together', () => {

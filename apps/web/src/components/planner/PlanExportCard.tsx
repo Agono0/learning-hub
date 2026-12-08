@@ -43,6 +43,28 @@ export interface PlanExportPreview {
 export type PlanExportState =
   { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; preview: PlanExportPreview }
 
+/**
+ * Whether an answer carries the fields the card reads. A payload without a range is not a preview:
+ * `day()` would format an absent date, and `Intl.DateTimeFormat.format` throws on the Invalid Date
+ * that makes, taking the page down with no sentence for the person to read.
+ */
+export function isPlanExportPreview(value: unknown): value is PlanExportPreview {
+  if (value === null || typeof value !== 'object') return false
+  const preview = value as Partial<PlanExportPreview>
+  return (
+    typeof preview.from === 'string' &&
+    typeof preview.to === 'string' &&
+    typeof preview.zone === 'string'
+  )
+}
+
+/** The card's state for one read: an answer of the wrong shape is a failed read, not a preview. */
+export function planExportStateOf(error: boolean, data: unknown): PlanExportState {
+  if (error) return { kind: 'error' }
+  if (data === undefined || data === null) return { kind: 'loading' }
+  return isPlanExportPreview(data) ? { kind: 'ready', preview: data } : { kind: 'error' }
+}
+
 /** The file URL for a range: the range the preview counted, so the download matches the card. */
 export function planExportHref(zone: string, from?: string, to?: string): string {
   const q = new URLSearchParams({ zone })
@@ -172,11 +194,7 @@ export function PlanExportCard() {
     queryFn: () => apiGet<PlanExportPreview>('/api/planner/export.ics', { zone, preview: 1 }),
   })
 
-  const state: PlanExportState = q.isError
-    ? { kind: 'error' }
-    : q.data
-      ? { kind: 'ready', preview: q.data }
-      : { kind: 'loading' }
+  const state: PlanExportState = planExportStateOf(q.isError, q.data)
 
   return (
     <PlanExportView

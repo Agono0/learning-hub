@@ -13,7 +13,7 @@ import { mayModerate } from '@learning-hub/core/online/moderation'
 import type { Principal } from '@learning-hub/core/auth/index'
 import { requireKeyHolds } from '@/lib/auth'
 
-export const MODERATOR_FORBIDDEN_CODE = 'moderator_required'
+const MODERATOR_FORBIDDEN_CODE = 'moderator_required'
 
 /** A 403 for a principal that is not on the allowlist, or null when it may moderate. */
 export function moderationRefusal(principal: Principal): Response | null {

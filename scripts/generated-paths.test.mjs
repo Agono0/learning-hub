@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
@@ -56,6 +56,36 @@ test('a file that names its own generator is in the list', () => {
     })
   const missing = found.filter((file) => !covered(file))
   assert.deepEqual(missing, [], `these files name their generator but are not listed in generated-paths.json: ${missing.join(', ')}`)
+})
+
+test('a hand-written lane catalog is not claimed as generated', () => {
+  // The generator writes the five registry files and nothing else; the 600-odd catalog files beside
+  // them are written by hand. A directory entry here takes every one of those out of the deletion
+  // guard and out of the collision note in the same line, which is what it did until this test.
+  const dir = 'packages/core/src/i18n/catalogs/lanes'
+  const oneHandWritten = readdirSync(join(root, dir)).find(
+    (file) => file.endsWith('.ts') && !entries.some((entry) => entry.path === `${dir}/${file}`),
+  )
+  assert.ok(oneHandWritten, `every file in ${dir} is claimed as generated; the generator writes five`)
+  const handWritten = `${dir}/${oneHandWritten}`
+  const covered = entries.filter((entry) =>
+    entry.path.endsWith('/') ? handWritten.startsWith(entry.path) : entry.path === handWritten,
+  )
+  assert.deepEqual(covered.map((entry) => entry.generator), [], 'a hand-written lane catalog is claimed as generated')
+  // The five the generator does write, one exact path each.
+  assert.deepEqual(
+    entries
+      .filter((entry) => entry.generator === 'scripts/gen-lane-catalogs.mjs')
+      .map((entry) => entry.path)
+      .sort(),
+    [
+      'packages/core/src/i18n/catalogs/lanes/ar-lanes.ts',
+      'packages/core/src/i18n/catalogs/lanes/en-lanes.ts',
+      'packages/core/src/i18n/catalogs/lanes/files.ts',
+      'packages/core/src/i18n/catalogs/lanes/lane-loaders.d.ts',
+      'packages/core/src/i18n/catalogs/lanes/lane-loaders.mjs',
+    ],
+  )
 })
 
 test('the entries that are directories are directories', () => {

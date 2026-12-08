@@ -25,6 +25,9 @@ import { availableStates } from '@learning-hub/core/pages/link-access'
 import { levelRank } from '@learning-hub/core/pages/share-levels'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
+import { withTransaction } from '@learning-hub/db/transaction'
+import type { LearningHubDB } from '@learning-hub/db/client'
 import {
   conflict,
   pageAction,
@@ -82,7 +85,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const workspaceId = pageScope(req, 'sharing.invite')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
-    scopedPage(pageId, workspaceId)
+    const stored = scopedPage(pageId, workspaceId)
     const settings = getPagePermissionSettings(pageId)
     // The level is the caller's on this page, not a literal: the owner holds full access, and
     // anyone else holds whatever their direct grant says, or nothing. Passing 'full' made the
@@ -111,12 +114,46 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
         )
       }
       for (const grant of direct) removePageGrant({ pageId, principalId: grant.principalId })
+      // Whether a page follows its parent decides who reaches it: restoring inheritance drops the
+      // direct rows, so the log records the switch and how many grants it ended, in the same
+      // transaction as both writes.
+      const next = withTransaction((tx) => {
+        const db = tx as unknown as LearningHubDB
+        for (const grant of direct) removePageGrant({ pageId, principalId: grant.principalId }, { db })
+        const written = setPageInheritance({ pageId, inherit: true }, { db })
+        appendAuditEvent(db, {
+          workspaceId,
+          actor: principal.actorId,
+          action: 'workspace.access.changed',
+          target: pageId,
+          targetTitle: stored.page.title,
+          oldValue: { inherit: false, direct: direct.length },
+          newValue: { inherit: true, direct: 0 },
+        })
+        return written
+      })
       return Response.json({
-        settings: setPageInheritance({ pageId, inherit: true }),
+        settings: next,
         removed: direct.length,
       })
     }
     if (!settings.inheritPermissions) conflict('share.inheritance.already-broken')
-    return Response.json({ settings: setPageInheritance({ pageId, inherit: false }), removed: 0 })
+    // Breaking inheritance is the same class of change in the other direction: the page stops
+    // following its parent, so the log says so.
+    const broken = withTransaction((tx) => {
+      const db = tx as unknown as LearningHubDB
+      const written = setPageInheritance({ pageId, inherit: false }, { db })
+      appendAuditEvent(db, {
+        workspaceId,
+        actor: principal.actorId,
+        action: 'workspace.access.changed',
+        target: pageId,
+        targetTitle: stored.page.title,
+        oldValue: { inherit: true },
+        newValue: { inherit: false },
+      })
+      return written
+    })
+    return Response.json({ settings: broken, removed: 0 })
   })
 })

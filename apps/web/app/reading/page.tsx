@@ -14,6 +14,7 @@ import React from 'react'
  */
 import Link from 'next/link'
 import { formatAppNumber } from '@/lib/format'
+import { localizedRecovery } from '@/lib/localized-failure'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -438,7 +439,7 @@ export default function ReadingPage() {
     onError: (e) =>
       setFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : tIdle('l6rs.fb.cardFailed'),
+        text: `${tIdle('l6rs.fb.cardFailed')} ${localizedRecovery(e, tIdle)}`,
       }),
   })
 
@@ -489,7 +490,7 @@ export default function ReadingPage() {
     onError: (e) =>
       setFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : tIdle('l6rs.fb.uploadFailed'),
+        text: `${tIdle('l6rs.fb.uploadFailed')} ${localizedRecovery(e, tIdle)}`,
       }),
   })
 
@@ -544,7 +545,7 @@ export default function ReadingPage() {
     onError: (e) =>
       setFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : tIdle('l6rs.fb.importFailed'),
+        text: `${tIdle('l6rs.fb.importFailed')} ${localizedRecovery(e, tIdle)}`,
       }),
   })
 
@@ -592,7 +593,7 @@ export default function ReadingPage() {
     onError: (e) =>
       setFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : tIdle('l6rs.fb.extractFailed'),
+        text: `${tIdle('l6rs.fb.extractFailed')} ${localizedRecovery(e, tIdle)}`,
       }),
   })
 
@@ -653,7 +654,7 @@ export default function ReadingPage() {
     onError: (e) =>
       setFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : tIdle('l6rs.fb.cardsFailed'),
+        text: `${tIdle('l6rs.fb.cardsFailed')} ${localizedRecovery(e, tIdle)}`,
       }),
   })
 
@@ -697,7 +698,7 @@ export default function ReadingPage() {
         setGhostResult(null)
       } else {
         setGhostLimit(null)
-        setGhostResult(`⚠ ${e.message}`)
+        setGhostResult(`⚠ ${tIdle('l6rs.ghost.failed')} ${localizedRecovery(e, tIdle)}`)
       }
     },
   })
@@ -843,7 +844,7 @@ export default function ReadingPage() {
           <button
             type="button"
             aria-label={tIdle('l6.rpage.dismiss')}
-            className="rounded-lg p-1.5 opacity-70 hover:opacity-100 [@media(pointer:coarse)]:min-h-11"
+            className="rounded-lg p-1.5 opacity-70 hover:opacity-100 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             onClick={() => setFeedback(null)}
           >
             <X className="h-3.5 w-3.5" aria-hidden />
@@ -1216,7 +1217,7 @@ export default function ReadingPage() {
                                 <button
                                   type="button"
                                   aria-label={tIdle('l6.rpage.deleteQuestion')}
-                                  className="rounded-lg p-2 text-tertiary hover:text-danger-text [@media(pointer:coarse)]:min-h-11"
+                                  className="rounded-lg p-2 text-tertiary hover:text-danger-text [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                                   onClick={() => {
                                     const next = questions.filter((x) => x.id !== q.id)
                                     setQuestions(next)
@@ -1440,7 +1441,7 @@ export default function ReadingPage() {
                     </div>
 
                     {exposureQuery.data?.coverageAnalysis && (
-                      <div className="rounded-xl border border-(--glass-border) bg-white p-4 space-y-2 dark:bg-(--hub-panel)">
+                      <div className="rounded-xl border border-(--glass-border) bg-(--glass-bg) p-4 space-y-2">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-semibold text-body">
                             {tIdle('l6.rpage.lexicalCoverage')}

@@ -26,9 +26,19 @@ export const PYTHON_ALLOWLIST = ['.claude/skills/ui-ux-pro-max/']
  * the rule stays one exact path, so a `.pyc`, a `-v2` neighbour or a second script dropped beside it
  * still fails.
  */
+/**
+ * `scripts/destructive-sweep.py` is the third tool of the same shape (#3352). It reads the app's
+ * `useMutation` call sites and records what stands between a destructive control and its write;
+ * its docstring states the method so the row set can be re-run and argued with. It touches no app
+ * code - it reads the tree and writes its rows to stdout. Added in 137b8655e with the row set it
+ * produced, and referenced by nothing else, so it is a reading tool and not lane tooling. One
+ * exact path, for the reason above: a `.pyc`, a `-v2` neighbour or a second script dropped beside
+ * it still fails.
+ */
 export const PYTHON_ALLOWED_FILES = [
   'scripts/spec-status-census.py',
   'scripts/spec-13-manifest.py',
+  'scripts/destructive-sweep.py',
 ]
 
 // Python by name: any case, and the stub, windowed and compiled variants.

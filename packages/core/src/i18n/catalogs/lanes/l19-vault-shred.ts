@@ -4,14 +4,14 @@
  * (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'vault.shred.title': 'Erase this vault',
+  'vault.shred.title': 'Erase Secrets',
   'vault.shred.what':
     'Erasing destroys the key first, so every item becomes unreadable, and then deletes the encrypted items on this device.',
   'vault.shred.unreadable': 'What stops opening',
   'vault.shred.remains': 'What stays readable',
   'vault.shred.typeWord': 'Type {word} to confirm',
-  'vault.shred.action': 'Erase the vault',
-  'vault.shred.cancel': 'Keep the vault',
+  'vault.shred.action': 'Erase Secrets',
+  'vault.shred.cancel': 'Keep Secrets',
   'vault.shred.confirmWrong': 'That is not the confirmation word, so nothing was erased.',
   'vault.shred.error': 'The erase did not finish. Nothing was erased if the key step failed.',
   'vault.shred.serverCopy': 'Also delete the copy held on the server',
