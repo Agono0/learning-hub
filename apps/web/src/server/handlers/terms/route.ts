@@ -149,18 +149,21 @@ function workspaceFor(req: Request, principal: ReturnType<typeof requirePrincipa
   return workspaceId
 }
 
-/*
- * Reading a glossary and writing to it are different acts, so the gate is named by the method that
- * asks for it: `content.read` for the GET, `content.edit` for the POST. One gate for both would have
- * to name the weaker of the two. It is named at the call site rather than inside a per-method helper,
- * because a gate two calls deep is a gate the route tables cannot see: `scripts/gen-key-route-policy.mjs`
- * reads the handler's own body one hop down, and `writeScope(req)` hid the capability behind a second
- * hop, so `POST /api/terms` was measured as a mutating method that reads nothing of the key's scopes
- * and `check-key-route-ratchet.mjs` refused it (the pair arrived against the baseline on main).
+/**
+ * Reading a glossary and writing to it are different acts, so the gate is split by the method that
+ * asks for it: `content.read` for the GET, `content.edit` for the POST. One gate for both would
+ * have to name the weaker of the two.
  */
+function readScope(req: Request): string {
+  return workspaceFor(req, requirePrincipal(req, { capability: 'content.read' }))
+}
+
+function writeScope(req: Request): string {
+  return workspaceFor(req, requirePrincipal(req, { capability: 'content.edit' }))
+}
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = workspaceFor(req, requirePrincipal(req, { capability: 'content.read' }))
+  const workspaceId = readScope(req)
   const query = readQuery(req, querySchema)
   const filter = {
     text: query.text,
@@ -219,7 +222,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = workspaceFor(req, requirePrincipal(req, { capability: 'content.edit' }))
+  const workspaceId = writeScope(req)
   const input = await readJson(req, bodySchema)
   const now = new Date().toISOString()
   switch (input.action) {
