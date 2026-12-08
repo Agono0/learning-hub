@@ -12,7 +12,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { makeTestOwner, type TestOwner } from './helpers/principal'
+import { makeTestOwner, sessionOwner, type TestOwner } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-exam-oral-')), 'r.db')
 
@@ -65,8 +65,12 @@ const config = (extra: Record<string, unknown> = {}) => ({
 })
 
 let owner: TestOwner
+/** The owner at the keyboard in HOME: the caller the write route admits. */
+let learner: TestOwner
 let homeKey: string
 let otherKey: string
+/** A key minted with the sitting scope: it still may not write, because the route is a session's. */
+let writeKey: string
 let running = 0
 let closed = 0
 let practice = 0
@@ -74,7 +78,12 @@ let practice = 0
 const ctx = (id: number) => ({ params: Promise.resolve({ id: String(id) }) })
 const get = (key: string, id: number) =>
   new Request(`http://localhost:3000/api/exam-attempts/${id}/oral`, { headers: owner.bearer(key) })
-const post = (key: string, id: number, body: unknown) =>
+/** A write as the owner at the keyboard: the oral route is a session's, never a key's. */
+const postAsSession = (id: number, body: unknown) =>
+  learner.request(`/api/exam-attempts/${id}/oral`, { method: 'POST', json: body })
+
+/** A write carrying a key, which the route refuses whatever the key holds. */
+const postAsKey = (key: string, id: number, body: unknown) =>
   new Request(`http://localhost:3000/api/exam-attempts/${id}/oral`, {
     method: 'POST',
     headers: { ...owner.bearer(key), 'content-type': 'application/json' },
@@ -100,14 +109,33 @@ beforeAll(async () => {
     workspaceId: HOME,
     principalId: owner.actorId,
     label: 'home',
-    scopes: ['deck:read'],
+    scopes: ['exam:read'],
   }).value
   otherKey = db.apiKeysRepo.createApiKey({
     workspaceId: OTHER,
     principalId: owner.actorId,
     label: 'other',
-    scopes: ['deck:read'],
+    scopes: ['exam:read'],
   }).value
+
+  writeKey = db.apiKeysRepo.createApiKey({
+    workspaceId: HOME,
+    principalId: owner.actorId,
+    label: 'home-write',
+    scopes: ['exam:write'],
+  }).value
+
+  // The owner's session, pinned to HOME, for the writes a key may not make.
+  const { createVerifiedSession } = await import('@learning-hub/db/repos/owner-auth')
+  learner = sessionOwner(
+    owner.actorId,
+    createVerifiedSession({
+      actorId: owner.actorId,
+      kind: 'browser',
+      deviceLabel: 'oral suite',
+      workspaceId: HOME,
+    }).token,
+  )
 
   const profile = db.examProfilesRepo.createExamProfile(
     {
@@ -164,7 +192,7 @@ describe('reading a sitting’s oral half', () => {
 describe('saving an answer (ARE-174, ARE-178)', () => {
   it('stores a recording as a reference with its transcript and retention', async () => {
     const res = await R.POST(
-      post(homeKey, running, {
+      postAsSession(running, {
         action: 'answer',
         cardId: 1,
         sectionId: 'speaking',
@@ -194,7 +222,7 @@ describe('saving an answer (ARE-174, ARE-178)', () => {
 
   it('replaces the answer on a re-record instead of adding a second one', async () => {
     await R.POST(
-      post(homeKey, running, {
+      postAsSession(running, {
         action: 'answer',
         cardId: 1,
         sectionId: 'speaking',
@@ -214,14 +242,14 @@ describe('saving an answer (ARE-174, ARE-178)', () => {
 
   it('refuses an empty answer and a question the sitting never asked', async () => {
     const empty = await R.POST(
-      post(homeKey, running, { action: 'answer', cardId: 1, sectionId: 'speaking', kind: 'typed' }),
+      postAsSession(running, { action: 'answer', cardId: 1, sectionId: 'speaking', kind: 'typed' }),
       ctx(running),
     )
     expect(empty.status).toBe(400)
     expect(((await empty.json()) as { code: string }).code).toBe('empty')
 
     const notAsked = await R.POST(
-      post(homeKey, running, {
+      postAsSession(running, {
         action: 'answer',
         cardId: 77,
         sectionId: 'speaking',
@@ -236,7 +264,7 @@ describe('saving an answer (ARE-174, ARE-178)', () => {
 
   it('refuses a new answer once the sitting is closed', async () => {
     const res = await R.POST(
-      post(homeKey, closed, {
+      postAsSession(closed, {
         action: 'answer',
         cardId: 1,
         sectionId: 'speaking',
@@ -252,7 +280,7 @@ describe('saving an answer (ARE-174, ARE-178)', () => {
 describe('marking an answer (ARE-177)', () => {
   it('computes the mark on the server and stores the rubric it was made against', async () => {
     const res = await R.POST(
-      post(homeKey, running, {
+      postAsSession(running, {
         action: 'grade',
         cardId: 1,
         picks: [
@@ -299,7 +327,7 @@ describe('marking an answer (ARE-177)', () => {
 
   it('saves a partial mark as incomplete rather than scoring the unmarked criteria zero', async () => {
     const res = await R.POST(
-      post(homeKey, running, {
+      postAsSession(running, {
         action: 'grade',
         cardId: 1,
         picks: [{ criterionId: 'accuracy', levelId: 'strong' }],
@@ -313,7 +341,7 @@ describe('marking an answer (ARE-177)', () => {
 
   it('refuses a level that is not in the rubric', async () => {
     const res = await R.POST(
-      post(homeKey, running, {
+      postAsSession(running, {
         action: 'grade',
         cardId: 1,
         picks: [{ criterionId: 'accuracy', levelId: 'invented' }],
@@ -328,7 +356,7 @@ describe('marking an answer (ARE-177)', () => {
 describe('deleting a recording keeps the answer (ARE-178 rule 4)', () => {
   it('removes the reference and the date it went, and leaves the mark', async () => {
     const res = await R.POST(
-      post(homeKey, running, { action: 'deleteMedia', cardId: 1 }),
+      postAsSession(running, { action: 'deleteMedia', cardId: 1 }),
       ctx(running),
     )
     expect(res.status).toBe(200)
@@ -342,7 +370,7 @@ describe('deleting a recording keeps the answer (ARE-178 rule 4)', () => {
 
   it('takes a retention change on its own', async () => {
     const res = await R.POST(
-      post(homeKey, running, {
+      postAsSession(running, {
         action: 'retention',
         cardId: 1,
         retention: { kind: 'days', days: 30 },
@@ -360,7 +388,7 @@ describe('deleting a recording keeps the answer (ARE-178 rule 4)', () => {
 describe('practice stays out of a teacher’s numbers (ARE-177 rule 3)', () => {
   it('marks a drill’s answer as practice and keeps it out of the average', async () => {
     await R.POST(
-      post(homeKey, practice, {
+      postAsSession(practice, {
         action: 'answer',
         cardId: 1,
         sectionId: 'speaking',
@@ -370,7 +398,7 @@ describe('practice stays out of a teacher’s numbers (ARE-177 rule 3)', () => {
       ctx(practice),
     )
     await R.POST(
-      post(homeKey, practice, {
+      postAsSession(practice, {
         action: 'grade',
         cardId: 1,
         picks: [
@@ -395,19 +423,23 @@ describe('practice stays out of a teacher’s numbers (ARE-177 rule 3)', () => {
 })
 
 describe('the boundaries of the route', () => {
-  it('is not reachable from another workspace', async () => {
+  it('is not reachable from another workspace, and a key may not write it at all', async () => {
     expect((await R.GET(get(otherKey, running), ctx(running))).status).toBe(404)
-    const write = await R.POST(
-      post(otherKey, running, {
-        action: 'answer',
-        cardId: 1,
-        sectionId: 'speaking',
-        kind: 'typed',
-        transcript: 'not mine',
-      }),
-      ctx(running),
-    )
-    expect(write.status).toBe(404)
+    const answer = {
+      action: 'answer',
+      cardId: 1,
+      sectionId: 'speaking',
+      kind: 'typed',
+      transcript: 'not mine',
+    }
+    // A key that holds the sitting scope is still refused: this route is a session's.
+    const write = await R.POST(postAsKey(writeKey, running, answer), ctx(running))
+    expect(write.status).toBe(403)
+    expect(await write.json()).toMatchObject({ detail: { code: 'session_required' } })
+    // A key from another workspace is refused one step earlier, for the capability it lacks.
+    const stranger = await R.POST(postAsKey(otherKey, running, answer), ctx(running))
+    expect(stranger.status).toBe(403)
+    expect(await stranger.json()).toMatchObject({ code: 'capability_missing' })
   })
 
   it('refuses an id that is not one', async () => {

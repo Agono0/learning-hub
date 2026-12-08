@@ -179,7 +179,9 @@ describe('the ratchet is empty on this tree', () => {
     // mutating ones among them are recorded in scripts/key-route-ratchet-baseline.json (#5078).
     // Three left this count when the authority helper joined the doors the generator resolves
     // (#7211): a method that gates through it names a capability instead of reading identity-only.
-    expect(identityOnly.length).toBe(78)
+    // Thirty-six more left with #7258, where the exam family put its capability literal at each
+    // call site instead of behind examRequest: those methods now name exam.read or exam.sit.
+    expect(identityOnly.length).toBe(42)
   })
 
   it('and the baseline carries only the routes the doors made measurable', () => {

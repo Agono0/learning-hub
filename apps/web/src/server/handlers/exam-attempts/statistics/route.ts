@@ -18,7 +18,8 @@ import { z } from 'zod'
 import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { buildExamStatistics } from '@learning-hub/core/exam-profiles'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
-import { examRequest } from '../../exam-profiles/_shared'
+import { requirePrincipal } from '@/lib/auth'
+import { examWorkspace } from '../../exam-profiles/_shared'
 
 const statisticsQuery = z.object({
   /** The exam whose sittings are counted. Statistics are per exam (ARE-142). */
@@ -27,7 +28,7 @@ const statisticsQuery = z.object({
 
 /** GET /api/exam-attempts/statistics?profileId=N. */
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requirePrincipal(req, { capability: 'exam.read' }))
   const { profileId } = readQuery(req, statisticsQuery)
   const profile = examProfilesRepo.getExamProfile(profileId, { workspaceId })
   if (!profile) {

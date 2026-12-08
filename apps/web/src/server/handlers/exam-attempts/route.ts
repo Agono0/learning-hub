@@ -54,7 +54,9 @@ import {
 } from '@learning-hub/core/exam-profiles'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { answersSchema } from '../exam-profiles/schema'
-import { examRequest } from '../exam-profiles/_shared'
+import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { examWorkspace } from '../exam-profiles/_shared'
 
 function attemptId(req: Request): number | null {
   const id = Number(new URL(req.url).searchParams.get('id') ?? '')
@@ -117,8 +119,14 @@ async function practiceFromReview(review: AttemptReview): Promise<ReviewPractice
 
 /** GET /api/exam-attempts?id=N, ?id=N&review=1, or no id for history. */
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
   const params = new URL(req.url).searchParams
+  // A review shows a closed sitting's questions beside their answers, so a key never sees it: the
+  // same rule that put `study.state` in front of an offline pack. Everything else here is sittings
+  // and scores, which a workspace key may read.
+  const workspaceId =
+    params.get('review') === '1'
+      ? examWorkspace(requireSessionOnly(req, { capability: 'exam.read' }))
+      : examWorkspace(requirePrincipal(req, { capability: 'exam.read' }))
   if (params.get('running') === '1') {
     const offers = buildResumeOffers(
       examProfilesRepo.listRunningExamAttempts({ workspaceId }),
@@ -229,7 +237,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** PATCH /api/exam-attempts?id=N { answers }. */
 export const PATCH = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requireSessionOnly(req, { capability: 'exam.sit' }))
   const id = attemptId(req)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const body = await readJson(req, answersSchema)
@@ -240,7 +248,7 @@ export const PATCH = withRoute(async (req: Request) => {
 
 /** POST /api/exam-attempts?id=N { answers, diacriticsPolicy? } - submit. */
 export const POST = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requireSessionOnly(req, { capability: 'exam.sit' }))
   const id = attemptId(req)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const attempt = examProfilesRepo.getExamAttempt(id, { workspaceId })
@@ -285,7 +293,7 @@ export const POST = withRoute(async (req: Request) => {
 
 /** DELETE /api/exam-attempts?id=N - discard an open sitting. */
 export const DELETE = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requireSessionOnly(req, { capability: 'exam.sit' }))
   const id = attemptId(req)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (examProfilesRepo.discardRunningExamAttempt(id, { workspaceId }))
