@@ -230,7 +230,7 @@ export function EmbodiedLearningStudio() {
     setEnactmentReport(report)
   }
 
-  if (isLoading) return <p className="text-sm text-neutral-500">Loading…</p>
+  if (isLoading) return <p className="text-sm text-neutral-500">{t('s4m.embodiedlearning.loading')}</p>
   // Only `isLoading` was handled, so a failed read fell through to the tabs with `data` undefined
   // and every list rendered empty - a studio with no scenarios rather than a read that did not
   // happen (#5663).
@@ -362,8 +362,7 @@ export function EmbodiedLearningStudio() {
           <div className="space-y-3">
             <h3 className="text-sm font-semibold">{t('s4m.embodiedlearning.11')}</h3>
             <p className="text-sm text-neutral-600">
-              Explain the concept aloud while gesturing, then record what you said and what your
-              hands showed, one pair per line, separated by a pipe: said | showed.
+              {t('s4m.embodiedlearning.gestureInstruction')}
             </p>
             <p className="text-sm text-neutral-600">{t('s4m.embodiedlearning.33')}</p>
             <TextArea
