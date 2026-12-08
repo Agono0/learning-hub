@@ -18,6 +18,8 @@ import { PREP_DEFAULTS } from '@learning-hub/core/exam-prep'
 import { db } from '@/lib/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
+import { examInWorkspace } from './_shared'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -53,13 +55,19 @@ function fail(status: number, error: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const parsed = querySchema.safeParse(Object.fromEntries(url.searchParams))
   if (!parsed.success) return fail(400, 'invalid query')
   const { rest, ...q } = parsed.data
   if (q.examId === undefined && q.date === undefined) return fail(400, 'examId or date is required')
-  const run = await runExamPrep({ ...q, restWeekdays: rest }, { db })
+  // An exam id from the query is the caller's, or the plan is built for someone else's exam (#7089).
+  if (q.examId !== undefined && !examInWorkspace(q.examId, principal)) return fail(404, 'exam not found')
+  const run = await runExamPrep(
+    // The cards the plan is built from are the caller's workspace's, not the install's (#7089).
+    { ...q, restWeekdays: rest, workspaceId: writeScope(principal).workspaceId },
+    { db },
+  )
   if (!run.ok) return fail(run.status, run.error)
   return Response.json({ ok: true, ...run.value })
 })

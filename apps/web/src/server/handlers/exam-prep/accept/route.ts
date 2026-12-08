@@ -25,7 +25,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
 import { requireDeckInCallerScope } from '@/server/deck-scope'
 import { readJson, withRoute } from '@/lib/api'
-import { examInWorkspace } from '../_shared'
+import { examInWorkspace, examScope } from '../_shared'
 
 export const access = {
   public: false,
@@ -63,10 +63,11 @@ export const POST = withRoute(async (req: Request) => {
     maxReviewsPerCard: body.maxReviewsPerCard,
     restWeekdays: body.rest,
     deckIds: body.deckIds,
+    workspaceId: writeScope(principal).workspaceId,
   })
   if (!run.ok) return fail(run.status, { error: run.error })
 
-  const accepted = getPlanAcceptance(body.examId)
+  const accepted = getPlanAcceptance(body.examId, { scope: examScope(principal) })
   const decision = previewAccept(run.value.plan, {
     examTitle: run.value.title,
     alreadyAcceptedAt: accepted?.acceptedAt ?? null,

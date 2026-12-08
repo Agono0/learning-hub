@@ -16,7 +16,18 @@ import * as examDatesRepo from '@learning-hub/db/repos/exam-dates'
 import type { Principal } from '@learning-hub/core/auth/index'
 import { examWorkspace } from '../exam-profiles/_shared'
 
-/** The exam date this id names in the caller's workspace, or null when it names one they cannot see. */
+/**
+ * Whose exam a request may read (#7089): the workspace the seat names, plus the seat itself.
+ *
+ * An exam date is a learner's own schedule, and a personal one carries no workspace, so ownership of
+ * its course is what makes it theirs. Both halves of the rule live in `getExamDate`; this only says
+ * what to pass it, so the guard and the reads below it cannot drift apart.
+ */
+export function examScope(principal: Principal) {
+  return { workspaceId: examWorkspace(principal), actorId: principal.actorId }
+}
+
+/** The exam date this id names, or null when it names one the caller cannot see. */
 export function examInWorkspace(examId: number, principal: Principal) {
-  return examDatesRepo.getExamDate(examId, { workspaceId: examWorkspace(principal) })
+  return examDatesRepo.getExamDate(examId, examScope(principal))
 }
