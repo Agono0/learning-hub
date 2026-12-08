@@ -24,7 +24,7 @@ export const ar: Record<string, string> = {
   'l7.sites.mode.label': 'من يمكنه التفاعل',
   'l7.sites.mode.view': 'قراءة فقط',
   'l7.sites.mode.play': 'تجربة: التفاعل مش بيتحفظ',
-  'l7.sites.mode.edit': 'تحرير: حسابات محددة فقط',
+  'l7.sites.mode.edit': 'تحرير: حسابات محددة بس',
   'l7.sites.mode.view.banner': 'قراءة فقط',
   'l7.sites.mode.play.banner': 'تغييراتك مش بتتحفظ',
   'l7.sites.mode.edit.banner': 'انت بتحرر الموقع ده',
@@ -48,7 +48,7 @@ export const ar: Record<string, string> = {
   'l7.sites.tree.subpages': 'انشر صفحاتها الفرعية أيضًا',
   'l7.sites.tree.subpages.on': 'صفحاتها الفرعية بتتنشر',
   'l7.sites.broken.body': 'الصفحات دي ما بتتقراش، وهيتنشر بدالها بديل مكان محتواها:',
-  'l7.sites.index.label': 'اسمح لمحركات البحث بفهرسة هذا الموقع',
+  'l7.sites.index.label': 'اسمح لمحركات البحث تفهرس الموقع ده',
   'l7.sites.index.on.warn': 'محركات البحث تقدر تلاقي الموقع ده وتدرجه.',
   'l7.sites.index.off.note': 'لو وقّفت ده بعدين، مش هيشيل نتائج موجودة أصلاً.',
   'l7.sites.editors.label': 'المحررون',
@@ -70,8 +70,8 @@ export const ar: Record<string, string> = {
   'l7.sites.public.title': 'صفحة منشورة',
   'l7.sites.not.found': 'الصفحة دي مش متاحة.',
   'l7.sites.print': 'طباعة',
-  'l7.sites.save': 'حفظ للقراءة دون اتصال',
-  'l7.sites.saved': 'حُفظت نسخة على هذا الجهاز',
+  'l7.sites.save': 'حفظ للقراءة من غير اتصال',
+  'l7.sites.saved': 'اتحفظت نسخة على الجهاز ده',
   'l7.sites.save.failed': 'المتصفح ده رفض يحفظ. مفيش نسخة اتحفظت.',
   'l7.sites.snapshot.badge': 'نسخة محفوظة',
   'l7.sites.snapshot.note':
@@ -99,7 +99,7 @@ export const ar: Record<string, string> = {
     'صور وخطوط ووسائط الموقع ده بيقدمها من عنوانه. مفيش حاجة بتتحمّل من موقع تاني بشكل مبدئي.',
   'l7.sites.assets.add': 'أضف ملفًا',
   'l7.sites.assets.licence': 'رخصة الخط',
-  'l7.sites.assets.licence.hint': 'مطلوبة للخط، مثل OFL 1.1.',
+  'l7.sites.assets.licence.hint': 'مطلوبة للخط، زي OFL 1.1.',
   'l7.sites.assets.empty': 'مفيش أصول لسه.',
   'l7.sites.assets.remove.confirm': 'الملف بيتحذف، والموقع المنشور بيفقده.',
   'l7.sites.table.search': 'ابحث في هذا الجدول',
@@ -109,7 +109,7 @@ export const ar: Record<string, string> = {
   'l7.sites.table.empty': 'مفيش صفوف للعرض.',
   'l7.page.title': 'الأتمتة وواجهة البرمجة',
   'l7.page.subtitle':
-    'قواعد تتفاعل مع الأحداث، وخطافات ويب تُعلِم الأدوات الأخرى، ومفاتيح للنصوص البرمجية.',
+    'قواعد بتتفاعل مع الأحداث، وخطافات ويب بتعلّم الأدوات التانية، ومفاتيح للنصوص البرمجية.',
   'l7.tabs.label': 'أقسام الأتمتة',
   'l7.tab.rules': 'القواعد',
   'l7.tab.webhooks': 'خطافات الويب',
@@ -255,21 +255,21 @@ export const ar: Record<string, string> = {
     'أنشئ مساحة عمل أولاً، وبعدها يمكنك تصدير قائمة أعضائها وسجل التدقيق من هنا.',
   'l7.export.roster.title': 'قائمة الأعضاء',
   'l7.export.roster.body':
-    'الاسم والبريد والدور والحالة وتاريخ الانضمام، مع تمييز الدعوات المعلقة. بلا نشاط ولا استخدام.',
+    'الاسم والبريد والدور والحالة وتاريخ الانضمام، مع تمييز الدعوات المعلقة. من غير نشاط ولا استخدام.',
   'l7.export.roster.scope':
     'المالكون والمشرفون يحصلون على الجميع. بقية الأعضاء يحصلون على صفهم فقط.',
   'l7.export.roster.download': 'تنزيل قائمة الأعضاء',
   'l7.export.audit.title': 'سجل التدقيق',
   'l7.export.audit.body':
-    'كل إجراء إداري مسجل ضمن فترة زمنية: متى ومن وماذا وعلى ماذا. لا تُضمَّن البيانات المعنية أبداً.',
+    'كل إجراء إداري مسجل ضمن فترة زمنية: امتى ومين وإيه وعلى إيه. البيانات المعنية مش بتتضمن أبدًا.',
   'l7.export.audit.from': 'من',
   'l7.export.audit.to': 'إلى',
   'l7.export.audit.zone':
-    'تُقرأ الأيام بحسب منطقتك الزمنية UTC{offset}. يمكن أن تمتد الفترة إلى سنة.',
+    'الأيام بتتقرا بحسب منطقتك الزمنية UTC{offset}. الفترة ممكن توصل لسنة.',
   'l7.export.audit.owner': 'مالك مساحة العمل وحده يستطيع تصدير سجل التدقيق.',
   'l7.export.audit.encrypt': 'احمي الملف ده بكلمة مرور',
   'l7.export.audit.encrypt.note':
-    'تظهر كلمة المرور مرة واحدة ولا تُحفظ. لا أحد يستطيع استرجاعها أو فتح الملف بدونها.',
+    'كلمة المرور بتظهر مرة واحدة ومش بتتحفظ. مفيش حد يقدر يسترجعها أو يفتح الملف من غيرها.',
   'l7.export.audit.download': 'تنزيل سجل التدقيق',
   'l7.export.audit.working': 'جارٍ تجهيز الملف',
   'l7.export.audit.done':
@@ -288,7 +288,7 @@ export const ar: Record<string, string> = {
   'l7.export.err.range_too_long': 'الفترة دي أطول من سنة. اختار فترة أقصر.',
   'l7.export.err.range_invalid': 'راجع التواريخ. يوم النهاية مش ممكن يسبق يوم البداية.',
   'l7.export.err.range_incomplete':
-    'تحتوي هذه الفترة أحداثاً أكثر من أن يتسع لها ملف واحد. اختر فترة أقصر.',
+    'الفترة دي فيها أحداث أكتر من إن ملف واحد يستوعبها. اختار فترة أقصر.',
   'l7.export.err.password_too_short': 'كلمة المرور محتاجة عشرة أحرف على الأقل.',
   'l7.tab.overview': 'نظرة عامة',
   'l7.ov.empty.title': 'لسه مفيش أتمتة',
@@ -389,9 +389,9 @@ export const ar: Record<string, string> = {
   'l7.date.after': 'بعد التاريخ',
   'l7.date.hour': 'في هذه الساعة',
   'l7.date.summary':
-    'تعمل مرة واحدة لكل إجابة، {offset} {direction}، الساعة {hour}:00 بتوقيت {zone}.',
+    'بتشتغل مرة واحدة لكل إجابة، {offset} {direction}، الساعة {hour}:00 بتوقيت {zone}.',
   'l7.date.summary.same':
-    'تعمل مرة واحدة لكل إجابة في يوم التاريخ نفسه، الساعة {hour}:00 بتوقيت {zone}.',
+    'بتشتغل مرة واحدة لكل إجابة في يوم التاريخ نفسه، الساعة {hour}:00 بتوقيت {zone}.',
   'l7.date.none.title': 'مفيش نماذج فيها سؤال تاريخ',
   'l7.date.none.body': 'أضف سؤال تاريخ لنموذج وارجع لإعداد القاعدة دي.',
   'l7.date.upcoming': 'القادم',
@@ -421,10 +421,10 @@ export const ar: Record<string, string> = {
     'يضيف صفًّا إلى قاعدة بيانات تختارها كلما أنهيت مهمة، لتستعرضها أو ترسمها لاحقًا.',
   'l7.templates.track.databaseId': 'قاعدة البيانات',
   'l7.templates.track.databaseId.hint':
-    'معرّف قاعدة البيانات التي تُضاف إليها الصفوف. انسخه من عنوان صفحة قاعدة البيانات.',
+    'معرّف قاعدة البيانات اللي الصفوف بتتضاف فيها. انسخه من عنوان صفحة قاعدة البيانات.',
   'l7.templates.weekly.name': 'تذكير المراجعة الأسبوعية',
   'l7.templates.weekly.body':
-    'يرسل لك إشعارًا مرة في الأسبوع، في اليوم والساعة اللذين تختارهما، لمراجعة أسبوعك.',
+    'بيبعتلك إشعار مرة في الأسبوع، في اليوم والساعة اللي تختارهم، عشان تراجع أسبوعك.',
   'l7.templates.weekly.weekday': 'يوم الأسبوع',
   'l7.templates.weekly.weekday.hint': '{first} هو الأحد، و{last} هو السبت.',
   'l7.templates.weekly.hour': 'الساعة',
@@ -452,7 +452,7 @@ export const ar: Record<string, string> = {
   'l7.rules.action.databaseId.hint': 'معرّف قاعدة البيانات اللي الصف هيتضاف فيها.',
   'l7.rules.action.rowValues': 'الحقول (JSON)',
   'l7.rules.action.rowValues.hint':
-    'أسماء الحقول وقيمها. ضع اسم الحقل بين قوسين معقوفين مزدوجين لإدراج قيمته. تُقرأ التواريخ والأرقام والاختيارات كما في اللصق ويجب أن تطابق الحقل.',
+    'أسماء الحقول وقيمها. حطّ اسم الحقل بين قوسين معقوفين مزدوجين عشان تدرج قيمته. التواريخ والأرقام والاختيارات بتتقرا زي اللصق ولازم تطابق الحقل.',
   'l7.rules.action.rowId': 'معرّف الصف',
   'l7.rules.action.rowId.hint': 'الصف الذي أنتجه المشغّل.',
   'l7.rules.action.property': 'اسم الحقل أو معرّفه',
@@ -506,7 +506,7 @@ export const ar: Record<string, string> = {
   'l7.sites.lang.hint':
     'كل صفحة بتتبع لغة واحدة. لو عايز تعرضها بلغة تانية، انشرها صفحة تانية واربط الصفحتين كنسختين متقابلتين.',
   'l7.sites.lang.add': 'أضف لغة',
-  'l7.sites.lang.add.hint': 'رمز قصير، مثل fr أو tr أو pt-BR.',
+  'l7.sites.lang.add.hint': 'رمز قصير، زي fr أو tr أو pt-BR.',
   'l7.sites.lang.primary': 'اللغة الأساسية',
   'l7.sites.lang.primary.hint':
     'اللغة اللي الزائر بياخدها لما الصفحة مش موجودة بلغة تانية. مش تحويل: الصفحة بتتعرض زي ما هي وبتقول هي بأي لغة.',
@@ -514,12 +514,12 @@ export const ar: Record<string, string> = {
   'l7.sites.lang.single': 'الموقع ده بيتنشر بلغة واحدة، فمفيش حاجة تترجم ومفيش مبدّل لغات يتعرض.',
   'l7.sites.lang.page.language': 'لغة هذه الصفحة',
   'l7.sites.lang.page.none': 'غير محددة',
-  'l7.sites.lang.page.counterpart': 'الصفحة نفسها بلغة أخرى',
-  'l7.sites.lang.page.counterpart.none': 'لا توجد نسخة مقابلة',
-  'l7.sites.lang.page.noTranslation': 'هذه الصفحة لا تحتاج ترجمة',
+  'l7.sites.lang.page.counterpart': 'الصفحة نفسها بلغة تانية',
+  'l7.sites.lang.page.counterpart.none': 'مفيش نسخة مقابلة',
+  'l7.sites.lang.page.noTranslation': 'الصفحة دي مش محتاجة ترجمة',
   'l7.sites.lang.page.noTranslation.hint':
     'صفحة صور أو خريطة بتتقرا بنفس الطريقة في كل لغة، فبتتشال من القائمة اللي تحت.',
-  'l7.sites.lang.gaps.title': 'صفحات ما زالت ناقصة',
+  'l7.sites.lang.gaps.title': 'صفحات لسه ناقصة',
   'l7.sites.lang.gaps.clear': 'كل صفحة ليها نسخة مقابلة في كل لغة بتنشر بيها.',
   'l7.sites.lang.gaps.count':
     '{count, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}',
@@ -531,7 +531,7 @@ export const ar: Record<string, string> = {
   'l7.noscript.submit': 'إرسال',
   'l7.noscript.honeypot': 'اترك هذا فارغًا',
   'l7.noscript.page.note':
-    'هذه الصفحة تعمل بدون سكربتات: تُعرض كل الأسئلة بالترتيب، وزر واحد يرسل إجاباتك.',
+    'الصفحة دي بتشتغل من غير سكربتات: كل الأسئلة بتتعرض بالترتيب، وزر واحد بيبعت إجاباتك.',
   'l7.noscript.file.needsScript':
     'إجابة الملف تحتاج الصفحة الكاملة مع السكربتات. كل ما عدا ذلك يمكن الإجابة عليه هنا.',
   'l7.noscript.accepted': 'شكرًا، إجابتك وصلت.',
@@ -565,7 +565,7 @@ export const ar: Record<string, string> = {
     'تغيّر النموذج بعد أخذ هذا المقطع، فلا يوجد ما يُسأل هنا. افتح النموذج كاملاً بدلاً من ذلك.',
   'l7.embed.q.refused.title': 'لا يمكن تضمين هذا السؤال وحده',
   'l7.embed.q.refused.conditional':
-    'لا يظهر إلا عندما يستدعيه جواب سابق، لذا قد لا يجد المُضمِّن ما يسأله في بعض الأحيان.',
+    'بيظهر بس لما جواب سابق يستدعيه، فممكن المُضمِّن مايلاقيش حاجة يسألها في بعض الأوقات.',
   'l7.embed.q.refused.file':
     'السؤال ده بيطلب ملف، ورفع الملفات مش بيشتغل بثقة جوه إطار على موقع تاني.',
   'l7.run.step.open': 'فتح',
@@ -600,7 +600,7 @@ export const ar: Record<string, string> = {
     'التغيير ده بيخص المحاولات الجديدة بس. أي حد بدأ يجاوب بيفضل على الحد اللي بدأ بيه.',
   'l7.inbound.title': 'خطافات واردة',
   'l7.inbound.subtitle':
-    'نقاط استقبال يمكن لخدمة أخرى نداؤها. النداء الموثَّق يصير حدثًا واحدًا تعمل عليه قواعدك.',
+    'نقاط استقبال خدمة تانية تقدر تناديها. النداء الموثَّق بيبقى حدث واحد قواعدك بتشتغل عليه.',
   'l7.inbound.error': 'تعذر إتمام الطلب',
   'l7.inbound.label.label': 'الاسم',
   'l7.inbound.scheme.label': 'التحقق',
@@ -615,7 +615,7 @@ export const ar: Record<string, string> = {
   'l7.inbound.copy': 'انسخ العنوان',
   'l7.inbound.copied': 'تم النسخ',
   'l7.inbound.once.hint':
-    'العنوان الكامل مع الأصل. يُعرض مرة واحدة: لا يحتفظ التطبيق إلا ببصمة منه.',
+    'العنوان الكامل مع الأصل. بيظهر مرة واحدة: التطبيق مش بيحتفظ غير ببصمة منه.',
   'l7.inbound.enabled': 'مفعَّلة',
   'l7.inbound.test': 'أرسل نداءً تجريبيًا',
   'l7.inbound.rotate': 'دوّر العنوان',
@@ -642,7 +642,7 @@ export const ar: Record<string, string> = {
   'l7.wmg.create.submit': 'إنشاء الاشتراك',
   'l7.wmg.create.busy': 'جارٍ الإنشاء…',
   'l7.wmg.secret.once':
-    'يظهر هذا السر مرة واحدة. انسخه الآن؛ يحتاجه المستقبِل للتحقق من التوقيعات.',
+    'السر ده بيظهر مرة واحدة. انسخه دلوقتي؛ المستقبِل محتاجه عشان يتحقق من التوقيعات.',
   'l7.wmg.health.healthy': 'سليم',
   'l7.wmg.health.failing': 'يتعثّر',
   'l7.wmg.health.dead': 'في قائمة الرسائل الميتة',
@@ -752,7 +752,7 @@ export const ar: Record<string, string> = {
   'l7.admin.members.remove.branch': 'صفحاته الخاصة',
   'l7.admin.members.branch.transfer': 'نقلها لعضو تاني',
   'l7.admin.members.branch.transfer.hint':
-    'تنتقل الصفحات مع سجلها وسجل المراجعة وإحصاءات الدراسة، ويسجّل سجل التدقيق عملية النقل.',
+    'الصفحات بتتنقل مع سجلها وسجل المراجعة وإحصاءات الدراسة، وسجل التدقيق بيسجّل عملية النقل.',
   'l7.admin.members.branch.archive': 'أرشفتها في مساحة العمل',
   'l7.admin.members.branch.archive.hint':
     'تنتقل الصفحات إلى أرشيف مساحة العمل، يقرأه المشرفون فقط، مع الاحتفاظ باسم المؤلف.',
@@ -795,11 +795,11 @@ export const ar: Record<string, string> = {
   'l7.admin.domain.add.title': 'إضافة دومين للانضمام',
   'l7.admin.domain.field': 'الدومين',
   'l7.admin.domain.field.hint':
-    'مثل example.com. مزوّد البريد العام مرفوض، لأن أي شخص يمكنه امتلاك عنوان عليه.',
+    'زي example.com. مزوّد البريد العام مرفوض، لأن أي حد يقدر يملك عنوان عليه.',
   'l7.admin.domain.add.button': 'تسجيل الدومين',
   'l7.admin.domain.registered': 'تم تسجيل الدومين. يبقى مغلقًا حتى يتم التحقق منه.',
   'l7.admin.domain.proves':
-    'هذا السجل يثبت أن مساحة العمل هذه تتحكم في {domain} من أجل الانضمام عبر النطاق، وليس سجل ملكية مساحة العمل.',
+    'السجل ده بيثبت إن مساحة العمل دي بتتحكم في {domain} عشان الانضمام عبر النطاق، ومش سجل ملكية مساحة العمل.',
   'l7.admin.domain.previous':
     'إذا كنت قد نشرت {name} سابقًا فالتحقق ما يزال يقبله؛ الاسم الجديد هو ما يُنشر من الآن.',
   'l7.admin.domain.normalized': 'سُجّل باسم {domain}، وهو ما يعنيه هذا الإدخال كاسم نطاق.',
@@ -813,7 +813,7 @@ export const ar: Record<string, string> = {
   'l7.admin.domain.method.dns-txt': 'سجل DNS TXT',
   'l7.admin.domain.method.well-known-file': 'ملف well-known',
   'l7.admin.domain.attest':
-    'هذا الإصدار لا يجلب السجل ولا الملف. تسجيل النتيجة إقرار من الشخص الذي أضافها.',
+    'الإصدار ده مش بيجيب السجل ولا الملف. تسجيل النتيجة إقرار من الشخص اللي ضافها.',
   'l7.admin.domain.verify.as': 'سجّله كمتحقق منه ({method})',
   'l7.admin.domain.verify.markFailed': 'تسجيله كفاشل',
   'l7.admin.domain.verify.recorded': 'تم تسجيل التحقق.',
@@ -886,7 +886,7 @@ export const ar: Record<string, string> = {
   'l7.admin.danger.delete.empty': 'احذفها دلوقتي، فهي فاضية',
   'l7.admin.danger.delete.emptyDone': 'مساحة العمل الفاضية اتحذفت.',
   'l7.admin.danger.delete.counts':
-    'الأعداد التي يقرأها القرار: الصفحات {pages}، البطاقات {cards}، الأعضاء بخلاف المالك {members}، السجل {history}.',
+    'الأعداد اللي القرار بيقراها: الصفحات {pages}، البطاقات {cards}، الأعضاء بخلاف المالك {members}، السجل {history}.',
   'l7.forms.response.link.copy': 'انسخ الرابط',
   'l7.forms.response.link.copied': 'تم نسخ الرابط',
   'l7.forms.response.linked.title': 'الرد المرتبط',
@@ -894,7 +894,7 @@ export const ar: Record<string, string> = {
   'l7.forms.response.linked.gone': 'الرد ده مابقاش موجود.',
   'l7.forms.welcome.title': 'شاشة الترحيب',
   'l7.forms.welcome.hint':
-    'شاشة واحدة قبل السؤال الأول: ما هذا النموذج وكم يستغرق. ليست سؤالًا ولا تُحسب ردًا.',
+    'شاشة واحدة قبل أول سؤال: النموذج ده إيه وبياخد قد إيه. مش سؤال ومش بتتحسب رد.',
   'l7.forms.welcome.toggle': 'افتح بشاشة ترحيب',
   'l7.forms.welcome.toggle.hint':
     'نموذج بسؤال واحد ولا شيء يُقال عنه يتخطى الشاشة، لأنها نقرة عابرة.',
@@ -928,7 +928,7 @@ export const ar: Record<string, string> = {
   'l7.forms.list.search.label': 'ابحث في النماذج',
   'l7.forms.list.search.placeholder': 'اسم النموذج أو اسم الصفحة',
   'l7.forms.list.search.hint':
-    'يبحث في اسم النموذج واسم الصفحة التي يوجد فيها، ولا يقرأ الردود أبدًا.',
+    'بيبحث في اسم النموذج واسم الصفحة اللي هو فيها، وعمره ما بيقرا الردود.',
   'l7.forms.list.count': 'بيتعرض {shown} من {total}',
   'l7.forms.list.sort.label': 'الترتيب حسب',
   'l7.forms.list.sort.activity': 'آخر نشاط',
@@ -955,7 +955,7 @@ export const ar: Record<string, string> = {
   'l7.forms.list.state.broken': 'يحتاج إلى انتباه',
   'l7.upload.plan.unavailable': 'النموذج ده مش بيستقبل ملفات دلوقتي.',
   'l7.forms.list.state.hint':
-    'يظهر وضع كل نموذج بجانبه، فلا يبدو النموذج المغلق أو المؤرشف مفتوحًا.',
+    'وضع كل نموذج بيظهر جنبه، فالنموذج المقفول أو المؤرشف مايبانش مفتوح.',
   'l7.admin.danger.reason.owner': 'المالك وحده يستطيع حذف مساحة العمل.',
   'l7.admin.danger.reason.scheduled': 'في حذف مجدول بالفعل. الغيه الأول أو استنى وقت التأكيد.',
   'l7.admin.danger.reason.typeName': 'اكتب اسم مساحة العمل كما هو تمامًا للمتابعة.',
@@ -964,7 +964,7 @@ export const ar: Record<string, string> = {
   'l7.admin.danger.reason.generic': 'الحذف ده مش متاح دلوقتي.',
   'l7.forms.embed.title': 'ضمّن هذا النموذج',
   'l7.forms.embed.fileUpload':
-    'هذا النموذج يجمع ملفات، لذا الضم مغلق: طلب إذن الرفع غير موثوق داخل إطار على موقع آخر.',
+    'النموذج ده بيجمع ملفات، فالضم مقفول: طلب إذن الرفع مش موثوق جوه إطار على موقع تاني.',
   'l7.forms.embed.who.title': 'مين اللي يقدر يضم',
   'l7.forms.embed.mode.label': 'الضم',
   'l7.forms.embed.mode.hint':
@@ -979,7 +979,7 @@ export const ar: Record<string, string> = {
   'l7.forms.embed.saved': 'اتحفظ. التغيير بيسري أول ما الصفحة المضمنة تتحمّل تاني.',
   'l7.forms.embed.snippet.title': 'المقتطف',
   'l7.forms.embed.snippet.body':
-    'الصق هذا في صفحة على أصل مسموح. على أي موقع آخر يرفض الإطار التحميل. لا يحمل المقتطف مفتاحًا ولا رمزًا؛ النموذج عام أو غير قابل للضم.',
+    'الصق ده في صفحة على أصل مسموح. على أي موقع تاني الإطار بيرفض التحميل. المقتطف مش شايل مفتاح ولا رمز؛ النموذج عام أو مش قابل للضم.',
   'l7.forms.embed.snippet.emptyList': 'اذكر أصل واحد على الأقل عشان تجيب مقتطف الضم.',
   'l7.forms.embed.copy': 'انسخ المقتطف',
   'l7.forms.embed.copyQuestion': 'انسخ هذا السؤال',
@@ -990,9 +990,9 @@ export const ar: Record<string, string> = {
   'l7.forms.embed.single.fullLink': 'اعرض النموذج كامل بعد الإجابة',
   'l7.forms.embed.single.fullLink.hint': 'اللي جاوب على سؤال واحد بياخد رابط لبقية النموذج.',
   'l7.forms.embed.refusal.conditional':
-    'يظهر هذا السؤال فقط حين تستدعيه إجابة سابقة، فقد لا يجد الضم ما يسأله أحيانًا. اضمم النموذج الكامل بدلًا من ذلك.',
+    'السؤال ده بيظهر بس لما إجابة سابقة تستدعيه، فممكن الضم مايلاقيش حاجة يسألها في بعض الأوقات. اضمم النموذج الكامل بدل كده.',
   'l7.forms.embed.refusal.file':
-    'هذا السؤال يطلب ملفًا، والرفع لا يعمل بموثوقية داخل إطار على موقع آخر.',
+    'السؤال ده بيطلب ملف، والرفع مش بيشتغل بثقة جوه إطار على موقع تاني.',
   'l7.forms.embed.refusal.other': 'السؤال ده مش ممكن يتضم لوحده.',
   'l7.forms.abuse.title': 'الإساءة والتخزين',
   'l7.forms.abuse.refused.title': 'الإرسالات المرفوضة',
