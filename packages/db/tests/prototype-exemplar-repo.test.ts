@@ -13,6 +13,7 @@ import {
 } from '@learning-hub/core/prototype-exemplar'
 import {
   countSessions,
+  exportSessions,
   getLastSession,
   initDb,
   listSessions,
@@ -24,6 +25,14 @@ import {
 } from '../src/index'
 
 let db: LearningHubDB
+
+/**
+ * The ledger is read for a seat now (#7089). Rows this file writes carry no actor unless they say
+ * so, which is what a row from before the column looks like, and the install owner reads those - so
+ * the owner scope sees every row here and a member scope sees only what it wrote.
+ */
+const OWNER = { actorId: 'owner-a', isOwner: true }
+const MEMBER = { actorId: 'member-b', isOwner: false }
 
 /** A small normative-consistent bird submission (mirrors the engine tests). */
 const BIRD_SUBMISSION: CategorizationSubmission = {
@@ -72,9 +81,9 @@ afterAll(() => {
 
 describe('append-only session ledger', () => {
   it('starts empty and honestly reports "no sessions yet"', () => {
-    expect(getLastSession(db)).toBeNull()
-    expect(listSessions({ database: db })).toEqual([])
-    expect(countSessions(db)).toBe(0)
+    expect(getLastSession(OWNER, db)).toBeNull()
+    expect(listSessions({ database: db, scope: OWNER })).toEqual([])
+    expect(countSessions(OWNER, db)).toBe(0)
   })
 
   it('appends one row per save and round-trips the typed payloads', () => {
@@ -94,7 +103,7 @@ describe('append-only session ledger', () => {
     expect(stored.accuracy).toBe(stored.metrics.overallAccuracy)
     expect(stored.createdAt).toBe('2026-01-15T09:00:00.000Z')
 
-    const listed = listSessions({ database: db })
+    const listed = listSessions({ database: db, scope: OWNER })
     expect(listed).toHaveLength(1)
     expect(listed[0]!.metrics.mcd).toBe(stored.metrics.mcd)
   })
@@ -115,14 +124,42 @@ describe('append-only session ledger', () => {
         db,
       )
     }
-    const all = listSessions({ database: db })
+    const all = listSessions({ database: db, scope: OWNER })
     expect(all.map((s) => s.createdAt)).toEqual([
       '2026-01-15T08:00:00.000Z',
       '2026-01-14T08:00:00.000Z',
       '2026-01-13T08:00:00.000Z',
     ])
-    expect(listSessions({ limit: 2, database: db })).toHaveLength(2)
-    expect(getLastSession(db)!.createdAt).toBe('2026-01-15T08:00:00.000Z')
+    expect(listSessions({ limit: 2, database: db, scope: OWNER })).toHaveLength(2)
+    expect(getLastSession(OWNER, db)!.createdAt).toBe('2026-01-15T08:00:00.000Z')
+  })
+
+  it('gives a seat only its own rows, and the owner the rows from before the column (#7089)', () => {
+    saveSession(
+      {
+        setId: BIRD_TYPICALITY_SET.id,
+        submission: BIRD_SUBMISSION,
+        evaluation: birdEvaluation(),
+        createdAt: '2026-01-15T09:00:00.000Z',
+        actorId: MEMBER.actorId,
+      },
+      db,
+    )
+    expect(listSessions({ database: db, scope: MEMBER })).toHaveLength(1)
+    expect(countSessions(MEMBER, db)).toBe(1)
+    saveSession(
+      {
+        setId: BIRD_TYPICALITY_SET.id,
+        submission: BIRD_SUBMISSION,
+        evaluation: birdEvaluation(),
+        createdAt: '2026-01-15T10:00:00.000Z',
+      },
+      db,
+    )
+    expect(listSessions({ database: db, scope: OWNER })).toHaveLength(2)
+    expect(countSessions(OWNER, db)).toBe(2)
+    expect(exportSessions(OWNER, db)).toHaveLength(2)
+    expect(exportSessions(MEMBER, db)).toHaveLength(1)
   })
 
   it('rejects invalid payloads at the zod boundary (append-only, nothing partial)', () => {
@@ -132,7 +169,7 @@ describe('append-only session ledger', () => {
       evaluation: birdEvaluation(),
     }
     expect(() => saveSession(bad, db)).toThrow()
-    expect(countSessions(db)).toBe(0)
+    expect(countSessions(OWNER, db)).toBe(0)
   })
 })
 
@@ -165,7 +202,7 @@ describe('day-bucketed stats (dayKey convention, UTC)', () => {
       },
       db,
     )
-    const stats = statsByDay({ now: new Date('2026-01-16T12:00:00.000Z'), days: 4, database: db })
+    const stats = statsByDay({ now: new Date('2026-01-16T12:00:00.000Z'), days: 4, database: db, scope: OWNER })
     expect(stats).toHaveLength(4)
     expect(stats.map((s) => s.day)).toEqual([
       '2026-01-13',

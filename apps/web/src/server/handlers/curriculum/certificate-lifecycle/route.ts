@@ -16,6 +16,7 @@ import {
   setValidity,
 } from '@learning-hub/db/repos/certificate-lifecycle'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { isCourseStaff } from '@/server/classroom'
 import { courseActor } from '@/server/curriculum-identity'
 import { requireCourseStanding } from '@/server/course-scope'
 
@@ -73,7 +74,7 @@ export const GET = withRoute(async (req: Request) => {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
   requireCourseStanding(actor, id)
-  const staff = actor.role === 'publisher'
+  const staff = isCourseStaff(actor, id)
   // Strict equality on the raw parameter: no trimming, no prefix match, no coercion. A caller who is
   // neither staff nor this learner gets the refusal this route has always given for another id.
   const named = url.searchParams.get('learnerId')
@@ -88,15 +89,16 @@ export const POST = withRoute(async (req: Request) => {
   const actor = await courseActor(req, 'content.read')
   const body = await readJson(req, bodySchema)
   requireCourseStanding(actor, body.courseId)
-  const who = { id: actor.actorId, role: actor.role }
+  const staff = isCourseStaff(actor, body.courseId)
+  const who = { id: actor.actorId, role: staff ? 'publisher' : actor.role }
   const staffOnly = body.action === 'revoke' || body.action === 'validity'
-  if (staffOnly && actor.role !== 'publisher') {
+  if (staffOnly && !staff) {
     throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
   }
   // The check comes before the learner is resolved, so a handler that is not allowed to act for
   // someone else never holds their id, not even for one statement.
   const named = 'learnerId' in body ? body.learnerId : undefined
-  if (named !== undefined && named !== actor.actorId && actor.role !== 'publisher') {
+  if (named !== undefined && named !== actor.actorId && !staff) {
     throw new ApiError(403, 'The certificate is always read as you', undefined, 'actor_mismatch')
   }
   const learner = named ?? actor.actorId

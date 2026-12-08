@@ -34,8 +34,8 @@ const patchSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.organize' })
-  return Response.json(buildFolderTree(captureOrganizeRepo.listWorkingSet()))
+  const principal = requirePrincipal(req, { capability: 'capture.organize' })
+  return Response.json(buildFolderTree(captureOrganizeRepo.listWorkingSet(principal)))
 })
 
 export const POST = withRoute(async (req: Request) => {

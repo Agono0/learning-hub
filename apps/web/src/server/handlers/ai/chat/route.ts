@@ -157,7 +157,9 @@ export const POST = withRoute(async (req: Request) => {
   try {
     if (body.contextType === 'note' && body.contextId) {
       // The note the body names is read in the caller's workspace, because its text goes into the
-      // prompt (#2421). The lesson below is shared curriculum content and has no owner to compare.
+      // prompt (#2421). The lesson below carries a workspace of its own for the same reason (#7740):
+      // its text goes into the same prompt, so another workspace's lesson is not this caller's to
+      // read. A lesson written before workspaces carries null and belongs to the install.
       const [note] = await db
         .select()
         .from(notes)
@@ -174,7 +176,12 @@ export const POST = withRoute(async (req: Request) => {
       const [lesson] = await db
         .select()
         .from(lessons)
-        .where(eq(lessons.id, body.contextId))
+        .where(
+          and(
+            eq(lessons.id, body.contextId),
+            inCallerWorkspace(lessons.workspaceId, principal.workspaceId),
+          ),
+        )
         .limit(1)
       if (lesson) {
         const bodyText = (() => {

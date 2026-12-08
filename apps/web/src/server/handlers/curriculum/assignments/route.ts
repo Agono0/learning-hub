@@ -138,12 +138,15 @@ export const GET = withRoute(async (req: Request) => {
     if (!Number.isInteger(numeric) || numeric <= 0) {
       return Response.json({ ok: false, error: 'pass id' }, { status: 400 })
     }
-    const assignment =
-      actor.role === 'publisher'
-        ? getAssignment(numeric)
-        : getAssignmentForLearner(numeric, actor.actorId)
+    // #7580: which view this is depends on the assignment's course, so the assignment is read
+    // first and the staff question is asked about the course it names.
+    const raw = getAssignment(numeric)
+    if (!raw) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    requireCourseStanding(actor, raw.courseId)
+    const assignment = isCourseStaff(actor, raw.courseId)
+      ? raw
+      : getAssignmentForLearner(numeric, actor.actorId)
     if (!assignment) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
-    requireCourseStanding(actor, assignment.courseId)
     const policy = latePolicyOf(assignment.courseId)
     const submissionCount = countAssignmentSubmissions(numeric)
     return Response.json({
@@ -160,11 +163,8 @@ export const GET = withRoute(async (req: Request) => {
   }
   const submissionsFor = url.searchParams.get('submissionsFor')
   if (submissionsFor !== null) {
-    // Every learner's submission for the assignment is staff-only. A key whose scopes do not carry
-    // the course-staff capability is refused here (#2816).
-    if (actor.role !== 'publisher') {
-      throw new ApiError(403, 'Only course staff can do that', undefined, 'not_staff')
-    }
+    // Every learner's submission for the assignment is staff-only: the caller must be staff of the
+    // assignment's course (#7580, #2816), which is asked below once the assignment is read.
     const assignmentId = Number(submissionsFor)
     if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
       return Response.json({ ok: false, error: 'pass submissionsFor' }, { status: 400 })
@@ -172,6 +172,10 @@ export const GET = withRoute(async (req: Request) => {
     const assignment = getAssignment(assignmentId)
     if (!assignment) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
     requireCourseStanding(actor, assignment.courseId)
+    // #7580: staff of THIS assignment's course, asked once the course is known.
+    if (!isCourseStaff(actor, assignment.courseId)) {
+      throw new ApiError(403, 'Only course staff can do that', undefined, 'not_staff')
+    }
     const rows = listAssignmentSubmissions(assignmentId)
     const policy = latePolicyOf(assignment.courseId)
     return Response.json({
@@ -196,8 +200,8 @@ export const GET = withRoute(async (req: Request) => {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
   requireCourseStanding(actor, courseId)
-  if (actor.role === 'publisher') {
-    return Response.json({ ok: true, role: actor.role, assignments: listAssignments(courseId) })
+  if (isCourseStaff(actor, courseId)) {
+    return Response.json({ ok: true, role: 'publisher', assignments: listAssignments(courseId) })
   }
   if (!learnerEnrolledIn(courseId, actor.actorId)) {
     return Response.json({ ok: false, error: 'not_enrolled' }, { status: 403 })

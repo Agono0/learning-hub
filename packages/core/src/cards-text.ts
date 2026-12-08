@@ -423,6 +423,38 @@ export function cardFrontText(content: unknown): string | null {
 }
 
 /**
+ * A format's display name, for a card whose front carries no text of its own (#7694).
+ *
+ * `cardFrontText` answers `null` for an image-occlusion card, which is right - its front is a
+ * picture with regions - but a list or a log that prints the answer prints nothing, and a panel that
+ * falls back to "empty card" then calls a picture empty. The name is the honest thing to show.
+ */
+export function cardFormatLabel(type: string): string {
+  switch (type) {
+    case 'occlusion':
+      return 'Image occlusion'
+    case 'matching':
+      return 'Matching'
+    case 'sketch':
+      return 'Sketch'
+    case 'proof_step':
+      return 'Proof step'
+    case 'grammar':
+      return 'Grammar'
+    case 'cloze':
+      return 'Cloze'
+    case 'mcq':
+      return 'Multiple choice'
+    case 'typein':
+      return 'Type-in'
+    case 'exercise':
+      return 'Exercise'
+    default:
+      return 'Card'
+  }
+}
+
+/**
  * Short front-text preview of any card (weakness lists, lint panels, search
  * results). Markdown markers stripped; truncated to ~90 chars.
  */

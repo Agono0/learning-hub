@@ -741,6 +741,15 @@ export function ExamDatesStudio() {
               dir="ltr"
               hint={t('exam.dates.field.zoneHint')}
             />
+            {/* The profile list is the select's options; a failed read left it showing only "no
+                profile", which reads as "you have no profiles" rather than a read that failed. */}
+            {profilesQ.isError ? (
+              <LocalizedLoadFailure
+                error={profilesQ.error}
+                what={t('failure.what.examProfile')}
+                onRetry={() => void profilesQ.refetch()}
+              />
+            ) : null}
             <SelectField
               label={t('exam.dates.field.profile')}
               value={

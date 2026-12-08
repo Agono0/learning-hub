@@ -20,6 +20,8 @@ import {
 } from '@learning-hub/core/workload'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { inCallerWorkspace, requireDeckInCallerScope } from '@/server/deck-scope'
+import { writeScope } from '@/server/write-scope'
 
 export const access = {
   public: false,
@@ -32,8 +34,20 @@ const getQuerySchema = z.object({
   days: z.coerce.number().int().min(7).max(90).default(30),
 })
 
-async function fetchCandidateCards(deckId?: number): Promise<WorkloadCardItem[]> {
-  const conditions = [eq(cards.suspended, false)]
+/**
+ * The cards a workload run may move: the caller's workspace, and the deck when the request names one
+ * (#7747). The deck id arrives in the request body or the query, so `content.edit` says what the
+ * caller may do rather than whose cards these are: without the workspace arm a caller read another
+ * workspace's cards and the two actions below wrote their new due dates.
+ */
+async function fetchCandidateCards(
+  deckId: number | undefined,
+  scope: { workspaceId: string | null },
+): Promise<WorkloadCardItem[]> {
+  const conditions = [
+    eq(cards.suspended, false),
+    inCallerWorkspace(cards.workspaceId, scope.workspaceId),
+  ]
   if (deckId) {
     conditions.push(eq(cards.deckId, deckId))
   }
@@ -61,7 +75,7 @@ async function fetchCandidateCards(deckId?: number): Promise<WorkloadCardItem[]>
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const parsed = getQuerySchema.safeParse({
     deckId: url.searchParams.get('deckId') || undefined,
@@ -76,7 +90,8 @@ export const GET = withRoute(async (req: Request) => {
   }
 
   const { deckId, days } = parsed.data
-  const cardItems = await fetchCandidateCards(deckId)
+  if (deckId) requireDeckInCallerScope(deckId, principal)
+  const cardItems = await fetchCandidateCards(deckId, writeScope(principal))
   const now = new Date()
   const nowIso = now.toISOString()
   const forecast = forecastWorkload(cardItems, days, now)
@@ -91,9 +106,12 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, workloadBalanceSchema)
-  const cardItems = await fetchCandidateCards(body.deckId)
+  // A named deck is the caller's to write into, or it is refused before a card is read (#7747).
+  if (body.deckId) requireDeckInCallerScope(body.deckId, principal)
+  const scope = writeScope(principal)
+  const cardItems = await fetchCandidateCards(body.deckId, scope)
   const now = new Date()
 
   if (body.action === 'forecast') {
@@ -138,7 +156,15 @@ export const POST = withRoute(async (req: Request) => {
     if (shifts.length > 0) {
       withTransaction((tx) => {
         for (const shift of shifts) {
-          tx.update(cards).set({ due: shift.newDue }).where(eq(cards.id, shift.cardId)).run()
+          tx.update(cards)
+            .set({ due: shift.newDue })
+            .where(
+              and(
+                eq(cards.id, shift.cardId),
+                inCallerWorkspace(cards.workspaceId, scope.workspaceId),
+              ),
+            )
+            .run()
         }
       })
     }
@@ -159,7 +185,15 @@ export const POST = withRoute(async (req: Request) => {
     if (shifts.length > 0) {
       withTransaction((tx) => {
         for (const shift of shifts) {
-          tx.update(cards).set({ due: shift.newDue }).where(eq(cards.id, shift.cardId)).run()
+          tx.update(cards)
+            .set({ due: shift.newDue })
+            .where(
+              and(
+                eq(cards.id, shift.cardId),
+                inCallerWorkspace(cards.workspaceId, scope.workspaceId),
+              ),
+            )
+            .run()
         }
       })
     }

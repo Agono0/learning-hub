@@ -25,7 +25,7 @@ function daysFrom(url: string): number | null {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.organize' })
+  const principal = requirePrincipal(req, { capability: 'capture.organize' })
   const parsed = normalizeStaleDays(daysFrom(req.url) ?? 14)
   if (!parsed.ok) {
     return Response.json(
@@ -33,11 +33,11 @@ export const GET = withRoute(async (req: Request) => {
       { status: 400 },
     )
   }
-  return Response.json({ days: parsed.days, items: captureOrganizeRepo.listStale(parsed.days) })
+  return Response.json({ days: parsed.days, items: captureOrganizeRepo.listStale(parsed.days, principal) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.organize' })
+  const principal = requirePrincipal(req, { capability: 'capture.organize' })
   const { days: raw } = await readJson(req, postSchema)
   const parsed = normalizeStaleDays(raw)
   if (!parsed.ok) {
@@ -46,6 +46,6 @@ export const POST = withRoute(async (req: Request) => {
       { status: 400 },
     )
   }
-  const result = captureOrganizeRepo.archiveStale(parsed.days)
+  const result = captureOrganizeRepo.archiveStale(parsed.days, principal)
   return Response.json({ ok: true, archived: result.count, ids: result.ids })
 })

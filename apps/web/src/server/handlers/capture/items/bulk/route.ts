@@ -15,6 +15,7 @@ import { z } from 'zod'
 import { deferCapture, discardCapture } from '@learning-hub/db/repos/capture-inbox'
 import { planBulkTriage } from '@learning-hub/core/capture/bulk'
 import { requirePrincipal } from '@/lib/auth'
+import { captureOwnerGuardAll } from '../owner-guard'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
 export const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
@@ -42,8 +43,10 @@ const REFUSAL_STATUS: Record<string, { status: number; text: string }> = {
 
 export const POST = withRoute(async (req: Request) => {
   // Every handler this lane touches authenticates first, before it reads the body.
-  requirePrincipal(req, { capability: 'capture.organize' })
+  const principal = requirePrincipal(req, { capability: 'capture.organize' })
   const body = await readJson(req, bodySchema)
+  const refusal = captureOwnerGuardAll(principal, body.ids)
+  if (refusal !== null) return refusal
   const planned = planBulkTriage({ ids: body.ids, action: body.action, date: body.date })
   if (!planned.ok) {
     const refusal = REFUSAL_STATUS[planned.error] ?? {

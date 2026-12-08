@@ -71,7 +71,7 @@ const post = (
     }),
   )
 
-const captures = () => db.listQuickCaptures(500, true)
+const captures = () => db.listAllQuickCaptures(500, true)
 
 describe('the flag and the credentials', () => {
   it('answers 404 while the flag is off, and stores nothing', async () => {
@@ -239,7 +239,7 @@ describe('an alias with a destination', () => {
     }
     const res = await post(message({ to: `${local}@in.learninghub.app`, subject: 'Soup' }), headers)
     expect(res.status).toBe(200)
-    const stored = db.listQuickCaptures(200, true).find((c) => c.sourceTitle === 'Soup')
+    const stored = db.listAllQuickCaptures(200, true).find((c) => c.sourceTitle === 'Soup')
     expect(stored?.tags).toEqual(['food'])
     expect((stored as { folder?: string | null } | undefined)?.folder).toBe('Deck A')
   })
@@ -260,7 +260,7 @@ describe('an alias with a destination', () => {
       'x-capture-mail-secret': SECRET,
     })
     expect(res.status).toBe(200)
-    const stored = db.listQuickCaptures(200, true).find((c) => c.sourceTitle === 'Lost')
+    const stored = db.listAllQuickCaptures(200, true).find((c) => c.sourceTitle === 'Lost')
     expect(stored?.tags).toEqual(['x'])
     expect((stored as { folder?: string | null } | undefined)?.folder ?? null).toBeNull()
   })

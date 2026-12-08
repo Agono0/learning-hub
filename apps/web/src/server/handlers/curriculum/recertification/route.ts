@@ -37,6 +37,13 @@ const STATUS: Record<string, number> = {
   nothing_to_do: 409,
 }
 
+/**
+ * Install-level staff, and install-level on purpose (#7580). Nothing in this route's requests names
+ * a course - the run covers every course - so there is no course to scope the gate to. Asking the
+ * caller for a course here would let them pick the course that authorises an operation that then
+ * runs install-wide, which is worse than an honest install-level gate. A course-scoped
+ * recertification would be a different route, with a course in its body.
+ */
 async function staffActor(req: Request) {
   const actor = await courseActor(req, 'courses.staff')
   if (actor.role !== 'publisher') {

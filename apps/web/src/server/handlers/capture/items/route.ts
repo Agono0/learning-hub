@@ -23,7 +23,7 @@ const query = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.read' })
+  const principal = requirePrincipal(req, { capability: 'capture.read' })
   const params = new URL(req.url).searchParams
   const parsed = query.safeParse({
     state: params.get('state') ?? undefined,
@@ -33,7 +33,7 @@ export const GET = withRoute(async (req: Request) => {
   if (!parsed.success) throw new ApiError(400, 'state or today is not valid')
   // ITG-007: the empty state's sentence is about the whole inbox, so the counts ride with every page.
   return Response.json({
-    items: listInbox({ state: parsed.data.state, today: parsed.data.today }),
-    counts: inboxCounts({ today: parsed.data.today, tz: parsed.data.tz }),
+    items: listInbox(principal, { state: parsed.data.state, today: parsed.data.today }),
+    counts: inboxCounts(principal, { today: parsed.data.today, tz: parsed.data.tz }),
   })
 })

@@ -11,7 +11,7 @@ import { getDb, type LearningHubDB } from '../client'
 import { ideaLinks, ideas, projects } from '../schema'
 import { withTransaction } from '../transaction'
 import { awardXp } from './xp'
-import { requireContentScope, type ContentScope } from './content-scope'
+import { inReadScope, requireContentScope, type ContentScope } from './content-scope'
 import { inCurriculumWorkspace } from './curriculum-scope'
 
 export type IdeaRow = typeof ideas.$inferSelect
@@ -124,9 +124,23 @@ export function listIdeasToResurface(
 /**
  * Get single idea by id.
  */
-export function getIdea(id: number, opts: { db?: LearningHubDB } = {}): IdeaRow | null {
+export function getIdea(
+  id: number,
+  opts: { db?: LearningHubDB; scope?: ContentScope } = {},
+): IdeaRow | null {
   const db = opts.db ?? getDb()
-  const [row] = db.select().from(ideas).where(eq(ideas.id, id)).limit(1).all()
+  // An id from a request says nothing about the row (#7089): with a scope, an idea in another
+  // named workspace answers the same null as an id that names nothing.
+  const [row] = db
+    .select()
+    .from(ideas)
+    .where(
+      opts.scope
+        ? and(eq(ideas.id, id), inReadScope(ideas.workspaceId, opts.scope.workspaceId))
+        : eq(ideas.id, id),
+    )
+    .limit(1)
+    .all()
   return row ?? null
 }
 

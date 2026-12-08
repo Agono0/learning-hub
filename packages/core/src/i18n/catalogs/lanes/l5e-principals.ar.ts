@@ -52,4 +52,31 @@ export const ar: Record<string, string> = {
   'principals.refused.ownerRemoval': 'لا يمكن إزالة المالك. انقل الملكية أولًا.',
   'principals.empty': 'لا أعضاء بعد',
   'access.downgrade.toast': 'تغيّر دورك إلى {role}',
+
+  'principals.invite.title': 'الدعوات',
+  'principals.invite.body':
+    'من تمت دعوته، وما يمكنك فعله بشأنه. حالة البريد في شاشة الإدارة سؤال آخر عن الدعوة نفسها.',
+  'principals.invite.email': 'البريد الإلكتروني',
+  'principals.invite.email.placeholder': 'name@example.com',
+  'principals.invite.role': 'الدور عند القبول',
+  'principals.invite.expiry': 'عدد الأيام حتى انتهاء الرابط',
+  'principals.invite.expiry.help': 'من يوم واحد إلى ٣٠ يومًا.',
+  'principals.invite.create': 'إنشاء دعوة',
+  'principals.invite.creating': 'جارٍ الإنشاء…',
+  'principals.invite.failed': 'لم تُنشأ الدعوة.',
+  'principals.invite.actionFailed': 'لم ينجح ذلك.',
+  'principals.invite.readFailed': 'لم تُحمّل الدعوات. هذا ليس رفضًا.',
+  'principals.invite.none': 'لا أحد مدعو الآن.',
+  'principals.invite.noCeiling': 'دورك لا يسمح بدعوة أحد إلى مساحة العمل هذه.',
+  'principals.invite.seatsFull':
+    'كل المقاعد مشغولة، بما فيها الدعوات المعلّقة. ألغِ دعوة أو أزل عضوًا أولًا.',
+  'principals.invite.link.once':
+    'يُعرض هذا الرابط مرة واحدة. انسخه الآن: لا يُحفظ منه إلا بصمة، لذا لا يمكن عرضه مرة أخرى.',
+  'principals.invite.link.copy': 'نسخ الرابط',
+  'principals.invite.link.copied': 'تم النسخ',
+  'principals.invite.link.dismiss': 'تم',
+  'principals.invite.row.line': '{role}، ينتهي في {at}',
+  'principals.invite.row.resend': 'رابط جديد',
+  'principals.invite.row.extend': 'إضافة سبعة أيام',
+  'principals.invite.row.revoke': 'إلغاء',
 }

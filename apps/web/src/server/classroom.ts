@@ -89,15 +89,46 @@ export async function classroomStaff(
 type CourseMemberRole = 'teacher' | 'learner'
 
 /**
+ * Is this actor staff of THIS course - the install owner, a teacher on its roster, or an account
+ * holding a live staff grant on it (#7580)?
+ *
+ * The boolean twin of {@link courseRoleOf}'s teacher answer, for a route that wants to keep its own
+ * refusal code instead of the course's `not_on_course`. `actor.role === 'publisher'` was the old
+ * question and it was the wrong one: it asked whether the capability was held anywhere, not whether
+ * this person holds this course.
+ */
+export function isCourseStaff(
+  actor: Pick<CourseActor, 'principal' | 'actorId'>,
+  courseId: number,
+): boolean {
+  if (actor.principal.isOwner) return true
+  if (teacherRoleOf(courseId, actor.actorId) !== null) return true
+  return isCourseStaffOn(courseId, actor.actorId)
+}
+
+/**
+ * Does this actor hold the course-staff capability anywhere in the install?
+ *
+ * Only for an action that names no course at all - a recertification run that covers every course,
+ * deciding a review that carries a review id and no course. Where a course is named, ask
+ * {@link isCourseStaff} with it; a capability that answers for every course is the bug #7580 is
+ * about, not a shortcut.
+ */
+export function isCourseStaffForAnyCourse(actor: Pick<CourseActor, 'principal'>): boolean {
+  return actor.principal.isOwner || hasCapability(actor.principal, COURSE_STAFF_CAPABILITY)
+}
+
+/**
  * The caller's role on one course, resolved from the course rather than from a capability.
  *
  * `courseActor` proves the caller holds the capability somewhere, and capabilities such as
  * `study.state` and `content.read` are not workspace-scoped: one says what a person may do, never
  * which course they may do it on. So a route that opens a member door and stops at the capability
- * has not scoped anything to the course. This is the missing half. A roster row makes the caller a
- * teacher, the staff capability makes them a teacher the way `classroomStaff` reads it, and an
- * active enrolment makes them a learner. Anyone else is refused here, by code, so the answer is
- * the course's and not the caller's to claim.
+ * has not scoped anything to the course. This is the missing half. A roster row on the course makes
+ * the caller a teacher, and so does a live staff grant on it (`course_staff_grants`, #7684) - the
+ * capability alone does not, because since #7580 a staff seat names the courses it covers rather
+ * than answering for every course in the install. An active enrolment makes them a learner. Anyone
+ * else is refused here, by code, so the answer is the course's and not the caller's to claim.
  */
 export function courseRoleOf(
   actor: Pick<CourseActor, 'principal' | 'actorId'>,
@@ -114,14 +145,15 @@ export function courseRoleOf(
 /**
  * The course role for a WRITE, where the course decides and a capability does not.
  *
- * A read that is too wide leaks; a write that is too wide corrupts. `courseRoleOf` treats any holder
- * of the course-staff capability as a teacher of every course, which a read can carry and a write
- * cannot: with `study.state` gone, that branch would be the only thing between a staff-capability
- * holder and another course's learner progress. So a write resolves the role from the course itself
- * - a roster row, an active enrolment - plus the install owner, and never from the capability.
+ * A read that is too wide leaks; a write that is too wide corrupts. A write resolves the role from
+ * the course itself - a roster row, a live staff grant on it, an active enrolment - plus the install
+ * owner, and never from the capability on its own.
  *
- * This narrowness is deliberate, not an oversight: remove it in favour of `courseRoleOf` once a
- * staff gate exists that names the courses it covers.
+ * This used to differ from `courseRoleOf` for a reason that no longer holds: before #7684 the
+ * capability answered for every course in the install, so a write could not have used
+ * `courseRoleOf`. Now that a staff seat names its courses, the two differ only in the owner arm,
+ * which `courseRoleOf` does not have. Whether a write should keep that arm is a decision about who
+ * may write to a course they are not on, not a cleanup, so it is unchanged here.
  */
 export function courseRoleForWrite(
   actor: Pick<CourseActor, 'principal' | 'actorId'>,

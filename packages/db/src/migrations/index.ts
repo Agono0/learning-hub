@@ -129,6 +129,7 @@ import { captureMailNotifiedMigration } from './631-capture-mail-notified'
 import { captureAttachmentsMigration } from './632-capture-attachments'
 import { capturePrivateContextMigration } from './640-capture-private-context'
 import { captureProvenanceMigration } from './641-capture-provenance'
+import { captureOwnerAndTitleMigration } from './779-capture-owner-and-title'
 import { dropApiTokensMigration } from './642-drop-api-tokens'
 import { importBatchesMigration } from './705-import-batches'
 import { pageAliasesMigration } from './711-page-aliases'
@@ -493,6 +494,7 @@ import { billingQuotesMigration } from './776-billing-quotes'
 import { revlogActorAttributionMigration } from './778-revlog-actor-attribution'
 
 import { courseStaffGrantsMigration } from './777-course-staff-grants'
+import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { offlineExamPacksWorkspaceMigration } from './769-offline-exam-packs-workspace'
 import { curriculumTenancyExpandMigration } from './770-curriculum-tenancy-expand'
@@ -1260,6 +1262,9 @@ export const MIGRATIONS: readonly Migration[] = [
 
   // 777: a staff seat that names the courses it covers (#7580). One table, no backfill.
   courseStaffGrantsMigration,
+  // Whose capture it is, and what it should be called. Reserved number 779 (docs/migrations/reserved.md).
+  captureOwnerAndTitleMigration,
+
   // The mastery row gains a learner, and its keys grow to name one (#7072). Expand only: the column
   // is nullable, the rows that exist keep a NULL learner and keep exactly the meaning they have
   // today, and the contract step follows the data owner's decision about the blended rows. Number
@@ -1268,6 +1273,11 @@ export const MIGRATIONS: readonly Migration[] = [
   // attribution's (#6794) and 779 the capture owner columns' (#2827), all landed or reserved.
   // Recorded in docs/migrations/reserved.md.
   masteryLearnerExpandMigration,
+
+  // 781: whose prototype session it is (#7089). One nullable `actor_id` on the session ledger and
+  // one index, no SQL backfill because the install owner's handle is not a row in the database.
+  // Recorded in docs/migrations/reserved.md.
+  prototypeSessionActorMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -181,7 +181,12 @@ export const POST = withRoute(async (req: Request) => {
     const orig = await db
       .select({ deckId: cards.deckId })
       .from(cards)
-      .where(eq(cards.id, body.originalCardId))
+      .where(
+        and(
+          eq(cards.id, body.originalCardId),
+          inCallerWorkspace(cards.workspaceId, principal.workspaceId),
+        ),
+      )
       .limit(1)
     if (orig.length > 0 && orig[0].deckId) {
       // The original card's deck is checked the same way: its id came from the body too.

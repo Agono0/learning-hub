@@ -67,6 +67,15 @@ export function ReadinessStudio() {
     <div className="space-y-4" data-testid="readiness-studio">
       <Panel title={t('s4m.readiness.exam.panel')} data-testid="readiness-controls">
         <div className="grid gap-3 sm:grid-cols-2">
+          {/* Saved exams are the options; "or any date" still works without them, so the failure
+              is said here rather than taking the whole panel away. */}
+          {exams.isError ? (
+            <LocalizedLoadFailure
+              error={exams.error}
+              what={t('failure.what.examPacks')}
+              onRetry={() => void exams.refetch()}
+            />
+          ) : null}
           <SelectField
             label={t('s4m.readiness.exam.saved')}
             value={examId}

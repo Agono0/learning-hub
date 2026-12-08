@@ -11,8 +11,11 @@ export const SCOPE_LABELS: Record<string, string> = {
 }
 
 /**
- * Scope → message key. The English map above stays the fallback for callers with no translator
- * (the palette and the server read it), so a scope with no key here still reads as it always did.
+ * Scope → message key. The English map above stays exported for the palette and the server, which
+ * read the words with no translator. The two label functions below take one and do not fall back to
+ * it: an optional translator is how `searchScopeLabel(activeScope)` came to paint "All kinds
+ * overview" on an Arabic screen in #7659, because a forgotten argument does not fail, it returns
+ * English. Required here means a new call site that omits it does not compile.
  */
 const SCOPE_LABEL_KEYS: Record<string, string> = {
   all: 'search.scope.all',
@@ -80,16 +83,14 @@ export interface SearchPageState {
 export function searchKey(query: string, scope: string): string {
   return JSON.stringify([query.trim().slice(0, 200), scope])
 }
-export function scopeLabel(scope: string, t?: Translator['t']): string {
+export function scopeLabel(scope: string, t: Translator['t']): string {
   const key = SCOPE_LABEL_KEYS[scope]
-  if (t && key) return t(key)
-  return SCOPE_LABELS[scope] ?? scope
+  return key ? t(key) : (SCOPE_LABELS[scope] ?? scope)
 }
-export function searchScopeLabel(scope: string, t?: Translator['t']): string {
-  if (scope === 'all') return t ? t('search.scope.all-kinds') : 'All kinds overview'
+export function searchScopeLabel(scope: string, t: Translator['t']): string {
+  if (scope === 'all') return t('search.scope.all-kinds')
   const key = SCOPE_LABEL_KEYS[scope]
-  if (t && key) return t(key)
-  return SCOPE_LABELS[scope] ?? searchKindLabel(scope, t)
+  return key ? t(key) : (SCOPE_LABELS[scope] ?? searchKindLabel(scope, t))
 }
 /**
  * A scoped request (QRY-006 rule 6): the scope names a group of kinds, the server answers 25 hits a

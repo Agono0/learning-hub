@@ -15,6 +15,7 @@ import {
 } from '@learning-hub/core/arena/export'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { worldUserId } from '@/server/handlers/world/owner'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -23,9 +24,10 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const { format } = readQuery(req, querySchema)
-  const runs: ArenaExportRun[] = listArenaRunsForExport().map((r) => ({
+  // The record book is the caller's own runs, keyed the way the write path keys them (#7720).
+  const runs: ArenaExportRun[] = listArenaRunsForExport({ userId: worldUserId(principal) }).map((r) => ({
     id: r.id,
     createdAt: r.createdAt,
     result: r.result,
