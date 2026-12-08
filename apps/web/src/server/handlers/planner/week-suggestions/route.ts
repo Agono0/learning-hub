@@ -26,11 +26,12 @@ const querySchema = z.object({
 /** GET /api/planner/week-suggestions */
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.read' })
+  const workspaceId = writeScope(principal).workspaceId
   const q = readQuery(req, querySchema)
   const start = planWeekStart(q.day, q.weekStart)
   const end = planDayAdd(start, 6)
   const blocks = listPlannedBlocks({ from: start, to: end }, { scope: writeScope(principal) })
-  const logs = listTimeLogs({ from: start, to: end })
+  const logs = listTimeLogs({ from: start, to: end, workspaceId })
   const days: WeekDayFigures[] = planDayRange(start, end).map((date) => ({
     date,
     plannedMinutes: blocks.filter((b) => b.date === date).reduce((n, b) => n + b.minutes, 0),

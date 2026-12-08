@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 625 CREATE TABLE, 689 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
+-- schema-ddl snapshot: 625 CREATE TABLE, 690 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -5873,6 +5873,7 @@ CREATE TABLE IF NOT EXISTS `task_templates` (
 );
 CREATE TABLE IF NOT EXISTS `task_time_logs` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `task_id` integer NOT NULL,
   `day` text NOT NULL,
   `session_ms` integer NOT NULL,
@@ -7387,6 +7388,7 @@ CREATE INDEX IF NOT EXISTS `task_reminders_at_idx` ON `task_reminders` (`remind_
 CREATE INDEX IF NOT EXISTS `task_reminders_task_idx` ON `task_reminders` (`task_id`);
 CREATE INDEX IF NOT EXISTS `task_templates_last_used_idx` ON `task_templates` (`last_used_at`);
 CREATE INDEX IF NOT EXISTS `task_time_logs_task_day_idx` ON `task_time_logs` (`task_id`, `day`);
+CREATE INDEX IF NOT EXISTS `task_time_logs_workspace_day_idx` ON `task_time_logs` (`workspace_id`, `day`);
 CREATE INDEX IF NOT EXISTS `task_views_kind_idx` ON `task_views` (`kind`);
 CREATE INDEX IF NOT EXISTS `tax_exemption_claims_workspace_idx` ON `tax_exemption_claims` (`workspace_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `template_drafts_updated_idx` ON `template_drafts` (`deleted_at`, `updated_at`);
