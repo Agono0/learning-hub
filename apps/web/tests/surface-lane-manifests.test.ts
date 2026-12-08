@@ -409,6 +409,8 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
   'app/review': {
     'u1-duration-units':
       'the interval badge is built by formatIntervalParts (src/lib/interval-label), which picks unit.duration.* at runtime from the unit on the interval, so this surface holds no literal key the derivation can see (#3222)',
+    'm1-state-messages':
+      "no m1 key is painted by any file reachable from this surface, and the lane's painters (src/components/comments/OrphanReviewSection.tsx, src/components/ElementInteractivityStudio.tsx) are rendered from elsewhere. Holds the question: a review panel was meant to render OrphanReviewSection, or this registration is a fossil that should go",
   },
   'app/practice': {
     'u1-duration-units':
@@ -433,6 +435,10 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
       'settings/page.tsx imports Toggle from the kit, and src/ui/Toggle.tsx paints ui.toggle.on/off as t(toggleStateKey(checked)), so this surface holds no literal key of the lane',
     'a16-capture-scan':
       'settings/capture/page.tsx renders CaptureSettingsPanel (src/components/capture/CaptureSettingsPanel.tsx), which paints the capture.scan.* keys; no a16 key is visible to the derivation under this surface',
+    'c4-focus-scene':
+      "packages/core/src/settings/registry.ts carries sixteen of the lane's keys and this surface renders the settings registry, so no focScene literal sits under app/settings for the derivation to read",
+    's6am-surgery-prefs':
+      'packages/core/src/blocks/editor-prefs-rows.ts paints the s6am passage copy for the block editor preference rows reachable from this surface; the derivation reads only files under app/settings, where no s6am key is painted',
   },
   'app/workspace-admin': {
     'l7-forms-export':
@@ -453,6 +459,8 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
   'src/components/planner': {
     'axs-planner-keyboard':
       'its keys are painted by src/components/tasks/TaskPlannerBoard.tsx and planner-keyboard.ts, which this surface renders',
+    'foc-block-start':
+      'the lane is painted by src/components/focus/FocusLifecycle.tsx and app/focus/page.tsx, neither of which any planner component imports, so no focBlockStart key is painted here. Holds the question: a planner block start panel was meant to render the lifecycle copy, or the registration is a fossil',
   },
   'src/components/reading': {
     'l18-ocr-text-layer':
@@ -464,6 +472,14 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
   },
   'src/lib': {
     '*': 'the manifest cannot name this directory: lib modules hold no route of their own, they are imported by the surfaces that paint them, so a lane they register has no key literal the derivation can see here. One reason for the whole directory rather than seventeen variations of it.',
+  },
+  'app/games': {
+    's4-english-leftovers':
+      'games-lane-catalogs.ts registers it for failure copy this surface renders but never spells: <LoadFailure> builds its retry label in src/lib/load-failure.ts and src/lib/localized-failure.ts, which the derivation cannot see from app/games',
+  },
+  'app/schedule': {
+    's4-english-leftovers':
+      'the same shape as app/games: <LoadFailure> reads its retry label from src/lib/load-failure.ts and src/lib/localized-failure.ts, so the surface pays for the lane without holding a literal the derivation can see',
   },
 }
 
@@ -539,6 +555,7 @@ it('every lane catalogs file belongs to a surface with a manifest', () => {
 for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(b.dir))) {
   const label = relative(WEB, surface.dir) || '.'
   const manifest = new Set(surface.lanes)
+  const dirRel = relative(WEB, surface.dir)
   const registered = new Set(registrations.get(surface.dir) ?? [])
   const allowed = CATALOGS_EXTRAS[label] ?? {}
   const notNeeded = CATALOGS_NOT_NEEDED[label] ?? {}
