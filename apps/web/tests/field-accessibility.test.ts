@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { TextField, TextArea, SelectField } from '../src/ui/Field'
+import { isTemporalType } from '../src/components/ui/temporal-input'
 const h = React.createElement
 describe('field identity and composed accessible descriptions', () => {
   const controls: React.ComponentType<{
@@ -53,5 +54,19 @@ describe('field identity and composed accessible descriptions', () => {
     expect(ids).toHaveLength(2)
     expect(new Set(ids).size).toBe(2)
     expect(html).not.toContain('aria-invalid')
+  })
+})
+
+describe('the temporal input type guard', () => {
+  it('accepts the five types a native control draws a format pattern for', () => {
+    for (const type of ['date', 'time', 'datetime-local', 'month', 'week']) {
+      expect(isTemporalType(type)).toBe(true)
+    }
+  })
+
+  it('rejects a type that is not one of them, and an absent one', () => {
+    expect(isTemporalType('text')).toBe(false)
+    expect(isTemporalType('datetime')).toBe(false)
+    expect(isTemporalType(undefined)).toBe(false)
   })
 })
