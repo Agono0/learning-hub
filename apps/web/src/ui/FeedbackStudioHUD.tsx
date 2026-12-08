@@ -82,7 +82,7 @@ function MetricBar(props: { label: string; value: number; icon: React.ReactNode;
  * component score, each with a tooltip naming its research basis.
  */
 export function FeedbackStudioHUD(props: FeedbackStudioHUDProps) {
-  const t = useAppTranslator()
+  const t = useAppTranslator().t
   const summaryLine = `${props.statementCount} statement${props.statementCount === 1 ? '' : 's'} analyzed`
   const fqi = Math.round(props.feedbackQualityIndex)
   return (

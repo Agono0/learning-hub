@@ -107,7 +107,7 @@ export function TonightConsolidationPanel({
   className,
   onCeilingChange,
 }: TonightConsolidationPanelProps) {
-  const t = useAppTranslator()
+  const t = useAppTranslator().t
   const [bedtime, setBedtime] = useState('23:00')
   const [wakeTime, setWakeTime] = useState('07:00')
   const [chronotype, setChronotype] = useState(0)

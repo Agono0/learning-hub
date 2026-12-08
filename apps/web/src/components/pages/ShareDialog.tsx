@@ -54,7 +54,7 @@ const LINK_LABEL: Record<LinkState, string> = {
 
 /** The address the dialog shows for the link, or null while the link is off. */
 export function shareUrl(address: string | null): string | null {
-  const t = useAppTranslator()
+  const t = useAppTranslator().t
   return address ? `https://app.learning-hub.local/s/${address}` : null
 }
 

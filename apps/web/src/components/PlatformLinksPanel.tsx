@@ -44,7 +44,7 @@ interface ShareInspection {
 }
 
 export function PlatformLinksPanel() {
-  const t = useAppTranslator()
+  const t = useAppTranslator().t
   const router = useRouter()
   const [actions, setActions] = useState<LinkAction[] | null>(null)
   const [actionsError, setActionsError] = useState<{ cause: unknown } | null>(null)

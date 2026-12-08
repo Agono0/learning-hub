@@ -74,7 +74,7 @@ export function LeitnerProgression({
   onSelectBox,
   className,
 }: LeitnerProgressionProps): ReactNode {
-  const t = useAppTranslator()
+  const t = useAppTranslator().t
   const totalCards = boxes.reduce((acc, b) => acc + b.count, 0)
   const totalDue = boxes.reduce((acc, b) => acc + (b.dueCount ?? 0), 0)
   const masteredCount = boxes.find((b) => b.level === 5)?.count ?? 0

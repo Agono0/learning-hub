@@ -28,7 +28,7 @@ export interface DualCodingAnalyzerProps {
  * composite forecast.
  */
 export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
-  const t = useAppTranslator()
+  const t = useAppTranslator().t
   const [text, setText] = useState('')
   const [hasImage, setHasImage] = useState(false)
   const [hasDiagram, setHasDiagram] = useState(false)
