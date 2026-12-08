@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { createNote, listNotes } from '@learning-hub/db/repos/notes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckInWorkspace } from '@/server/deck-scope'
 import { writeScope } from '@/server/write-scope'
 
 const createNoteSchema = z.object({
@@ -33,6 +34,9 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, createNoteSchema)
+  // A note may name the deck it is filed against, and that deck is the caller's (#2421).
+  if (body.deckId !== undefined && body.deckId !== null)
+    requireDeckInWorkspace(body.deckId, principal.workspaceId)
   const res = createNote(writeScope(principal), {
     title: body.title,
     content: body.content,

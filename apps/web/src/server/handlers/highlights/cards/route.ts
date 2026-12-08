@@ -12,6 +12,7 @@ import {
 } from '@learning-hub/db/repos/annotations'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckInWorkspace } from '@/server/deck-scope'
 
 const schema = z
   .object({
@@ -32,8 +33,10 @@ const schema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, schema)
+  // The deck the body names is the caller's, or the request is refused (#2421).
+  requireDeckInWorkspace(body.deckId, principal.workspaceId)
   const result = createCardsFromHighlights(body.deckId, body.items)
   if (!result) throw new ApiError(404, 'deck not found')
   return Response.json({ ok: true, ...result })

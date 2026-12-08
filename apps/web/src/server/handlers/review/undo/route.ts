@@ -12,6 +12,7 @@ import { z } from 'zod'
 import { undoCardReview, UndoConflictError } from '@learning-hub/db/repos/fsrs'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardInWorkspace } from '@/server/deck-scope'
 
 /** ISO-8601 timestamp as produced by Date.toISOString() (any parseable ISO is accepted). */
 const isoTimestamp = z
@@ -45,11 +46,13 @@ export const POST = withRoute(async (req: Request) => {
   // credential's (#3901). The caller set is unchanged - this is still `requirePrincipal` with no
   // `allowMember`, not the learner gate the study routes use - so nothing that could not undo
   // before can undo now.
-  requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, undoBodySchema)
   if (body.preReview.id !== body.cardId) {
     throw new ApiError(400, 'preReview.id must match cardId')
   }
+  // The review being undone belongs to a card the caller can reach (#2421).
+  requireCardInWorkspace(body.cardId, principal.workspaceId)
 
   let undone: ReturnType<typeof undoCardReview>
   try {

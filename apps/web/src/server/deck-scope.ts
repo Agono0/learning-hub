@@ -9,7 +9,7 @@
  */
 import { eq, isNull } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
-import { decks } from '@learning-hub/db/schema/01-content'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { ApiError } from '@/lib/api'
 import { requireSeat, type Principal } from '@/lib/auth'
 
@@ -62,4 +62,22 @@ export function requireDeckRowInCallerWorkspace(
   if (workspaceId !== principal.workspaceId)
     throw new ApiError(403, 'That deck is not in this workspace', undefined, 'deck_not_in_workspace')
   requireSeat(principal, workspaceId)
+}
+
+/**
+ * A card id in a request body is checked the same way, through the deck the card belongs to.
+ *
+ * A card in another workspace and a card that is not there answer alike: 404 `card_not_found`. A
+ * 403 for the first and a 404 for the second would tell a stranger which ids are real, so the
+ * refusal here is deliberately the same answer for both.
+ */
+export function requireCardInWorkspace(cardId: number, workspaceId: string | null): void {
+  const row = db
+    .select({ workspaceId: decks.workspaceId })
+    .from(cards)
+    .innerJoin(decks, eq(cards.deckId, decks.id))
+    .where(eq(cards.id, cardId))
+    .get()
+  if (!row || row.workspaceId !== workspaceId)
+    throw new ApiError(404, 'That card does not exist', undefined, 'card_not_found')
 }
