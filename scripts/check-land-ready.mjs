@@ -60,7 +60,7 @@
  * resolve). 2 is the repo's could-not-run, and a landing must not read it as a pass.
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -945,7 +945,72 @@ if (args.includes('--template-only')) {
   process.exit(failures.length ? 1 : couldNotRun.length ? 2 : 0)
 }
 
+/**
+ * 0c. Warm the tree, once, before the gates read it.
+ *
+ * Every section below reads the same checkout: the generators walk `apps/web`, Biome parses every
+ * source file in the repo, eslint and tsc open the files this landing touches. On a worktree nothing
+ * has read - which is what `assertLandReady` hands this script, a fresh checkout of the commit about
+ * to be pushed - each of those is the first reader of those pages, so each one pays for its own
+ * misses. Reading every tracked file here, discarding the bytes, costs one pass and makes the reads
+ * that follow hits.
+ *
+ * Measured on a 2 GB box with the tree half-fitted in page cache, on the same diff: 0.1s to warm,
+ * storage reads across the pass 459 MB -> 236 MB, the whole gate 30.3s -> 26.1s; on a cache filled
+ * with a 1.2 GB file first, 28.9s -> 26.1s. Total storage reads rise in the second case, because the
+ * warm pass reads the tree itself and the gates still miss on some of it - sequential reads are
+ * cheaper than the scattered ones, which is where the seconds come from. A box with less cache per
+ * lane should get more out of it. It cannot change what any gate reads or concludes - it opens files
+ * and throws the bytes away - which is why it is here rather than behind a flag.
+ *
+ * `git ls-files` is the list, so the read is of tracked files only and never of `node_modules`, a
+ * build output or `.git`. A file git lists and the worktree does not have is skipped: that is the
+ * landing's own business and section 0b reports it.
+ */
+/** The extensions the gates read: source, catalogs, stylesheets and the data files a gate parses.
+ * Everything else a landing carries - images, fonts, wasm, archives - is bytes no gate opens, and
+ * reading it here would be disk traffic bought for nothing. */
+const WARM_EXTENSIONS = new Set([
+  'ts', 'tsx', 'mts', 'cts', 'js', 'jsx', 'mjs', 'cjs',
+  'json', 'css', 'scss', 'sql', 'md', 'yml', 'yaml', 'toml',
+])
+
+function warmTree() {
+  const listing = run('git', ['ls-files', '-z'])
+  if (listing.status !== 0) return null
+  const buffer = Buffer.allocUnsafe(1 << 20)
+  let files = 0
+  for (const name of listing.stdout.split('\0')) {
+    if (!name) continue
+    const extension = name.slice(name.lastIndexOf('.') + 1)
+    if (!WARM_EXTENSIONS.has(extension)) continue
+    let fd
+    try {
+      fd = openSync(join(root, name), 'r')
+      while (readSync(fd, buffer, 0, buffer.length, null) > 0) {
+        // The bytes are the point; nothing reads them.
+      }
+      files += 1
+    } catch {
+      // A path git lists but the worktree cannot open is not this step's finding.
+    } finally {
+      if (fd !== undefined) {
+        try {
+          closeSync(fd)
+        } catch {}
+      }
+    }
+  }
+  return files
+}
+
 let sectionStart = Date.now()
+const warmed = warmTree()
+mark('prewarm', sectionStart)
+if (timingOn && warmed !== null) {
+  console.log(`land-ready: timing: warmed ${warmed} tracked file(s) before the gates read them`)
+}
+sectionStart = Date.now()
 checkGenerators()
 mark('generators', sectionStart)
 sectionStart = Date.now()
