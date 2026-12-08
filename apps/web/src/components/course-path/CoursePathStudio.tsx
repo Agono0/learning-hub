@@ -368,6 +368,12 @@ export function CoursePathStudio() {
   const result = useMemo(() => (today ? analyze(prefs, today) : null), [prefs, today])
   const update = (patch: Partial<PathPrefs>) => setPrefs((p) => ({ ...p, ...patch }))
   const analysis = result?.ok ? result.value : null
+  // The frontier names a lesson by slug; the model is the whole course. A slug the model does not
+  // carry has no title to print, so the copy that needs one is only rendered when the lesson is
+  // found - the alternative was passing `undefined` into a message parameter.
+  const nextLesson = analysis
+    ? (analysis.model.lessons.find((l) => l.slug === analysis.frontier.next) ?? null)
+    : null
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-4">
@@ -485,11 +491,8 @@ export function CoursePathStudio() {
         <>
           <Callout tone="accent" title={analysis.course.title}>
             <span data-testid="next-lesson">
-              {analysis.frontier.next
-                ? t('s4m.coursepath.next.lesson', {
-                    title: analysis.model.lessons.find((l) => l.slug === analysis.frontier.next)
-                      ?.title,
-                  })
+              {nextLesson
+                ? t('s4m.coursepath.next.lesson', { title: nextLesson.title })
                 : t('s4m.coursepath.next.allDone')}
             </span>
             {t('s4m.coursepath.next.progress', {
