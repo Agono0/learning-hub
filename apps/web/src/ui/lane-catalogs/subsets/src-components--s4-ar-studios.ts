@@ -1021,6 +1021,8 @@ registerLaneCatalogs({
     "s4m.feynman.readingEase.label": "Reading Ease",
     "s4m.feynman.readingEase.per100": "/ 100",
     "s4m.feynman.readingEase.target": "Target: >={minEase} ({audience})",
+    "s4m.feynman.reason.causalDepth": "Deepens the causal mechanism behind the explanation.",
+    "s4m.feynman.reason.jargonBust": "Clears a jargon barrier this teach-back exposed.",
     "s4m.feynman.socratic.addressed": "Addressed",
     "s4m.feynman.socratic.hint": "Novice peer interrogations to expose hidden assumptions",
     "s4m.feynman.socratic.pending": "Pending",

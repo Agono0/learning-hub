@@ -1,7 +1,14 @@
 'use client'
 
 import { useState } from 'react'
-import { type FeynmanDiagnosticReport, type SocraticProbe } from '@learning-hub/core/feynman'
+import {
+  type FeynmanDiagnosticReport,
+  type GapCardCandidate,
+  type SocraticProbe,
+} from '@learning-hub/core/feynman'
+import type { Translator } from '@learning-hub/core/i18n'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import {
   AlertTriangle,
   ArrowRight,
@@ -28,6 +35,49 @@ export interface FeynmanExplanationCardProps {
   className?: string
 }
 
+/**
+ * The verdict, the probe type and the gap card's reason, in the reader's words.
+ *
+ * Each is a code on the wire and a literal `t()` call here. A key assembled at render - the shape the
+ * studio used before - is invisible to `scripts/gen-surface-catalogs.mjs`, so the surface subset never
+ * carries it and the page paints the dotted key in English too.
+ */
+function verdictText(verdict: FeynmanDiagnosticReport['summaryVerdict'], t: Translator['t']): string {
+  switch (verdict) {
+    case 'mastery_clarity':
+      return t('s4m.feynman.card.verdict.masteryClarity')
+    case 'jargon_heavy':
+      return t('s4m.feynman.card.verdict.jargonHeavy')
+    case 'illusion_of_depth':
+      return t('s4m.feynman.card.verdict.illusionOfDepth')
+    case 'rudimentary':
+      return t('s4m.feynman.card.verdict.rudimentary')
+  }
+}
+
+function probeTypeText(type: SocraticProbe['type'], t: Translator['t']): string {
+  switch (type) {
+    case 'clarify_jargon':
+      return t('s4m.feynman.card.probeType.clarifyJargon')
+    case 'causal_mechanism':
+      return t('s4m.feynman.card.probeType.causalMechanism')
+    case 'concrete_analogy':
+      return t('s4m.feynman.card.probeType.concreteAnalogy')
+    case 'counter_example':
+      return t('s4m.feynman.card.probeType.counterExample')
+  }
+}
+
+/** Also in `FeynmanSocraticStudio`, which is the other reader of this field and a separate surface. */
+function gapReasonText(reason: GapCardCandidate['reason'], t: Translator['t']): string {
+  switch (reason) {
+    case 'jargonBust':
+      return t('s4m.feynman.reason.jargonBust')
+    case 'causalDepth':
+      return t('s4m.feynman.reason.causalDepth')
+  }
+}
+
 export function FeynmanExplanationCard({
   report,
   onSelectProbe,
@@ -35,6 +85,8 @@ export function FeynmanExplanationCard({
   className,
 }: FeynmanExplanationCardProps) {
   const [savedCardIndex, setSavedCardIndex] = useState<number | null>(null)
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
 
   const gradeTone =
     report.fleschKincaidGradeLevel <= 7.5
@@ -52,13 +104,6 @@ export function FeynmanExplanationCard({
 
   const ioedTone = report.ioedGap >= 30 ? 'danger' : report.ioedGap >= 15 ? 'warning' : 'success'
 
-  const verdictLabel = {
-    mastery_clarity: 'Crystal Clear (12-Year-Old Accessible)',
-    jargon_heavy: 'Jargon-Heavy (Needs Plain Analogy)',
-    illusion_of_depth: 'Illusion of Depth Detected (Rozenblit & Keil)',
-    rudimentary: 'Too Brief (Elaborate Mechanism)',
-  }[report.summaryVerdict]
-
   return (
     <MotionSurface
       id="hud.feynman-explanation"
@@ -75,17 +120,21 @@ export function FeynmanExplanationCard({
               <Lightbulb className="h-4 w-4" />
             </span>
             <h3 className="font-semibold text-neutral-900 dark:text-neutral-100">
-              Feynman Teach-Back Analysis: {report.concept}
+              {t('s4m.feynman.card.heading', { concept: report.concept })}
             </h3>
           </div>
           <p className="text-xs text-tertiary dark:text-faint">
-            Flesch-Kincaid Readability & Rozenblit-Keil Explanatory Depth Breakdown
+            {t('s4m.feynman.card.subtitle')}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <Badge tone={scoreTone} dot pulse={report.explanatoryDepthScore >= 70}>
-            <MetricText label="Depth Score" value={report.explanatoryDepthScore} unit="%" />
+            <MetricText
+              label={t('s4m.feynman.card.metric.depthScore')}
+              value={report.explanatoryDepthScore}
+              unit="%"
+            />
           </Badge>
           <Badge
             tone={
@@ -96,7 +145,7 @@ export function FeynmanExplanationCard({
                   : 'warning'
             }
           >
-            {verdictLabel}
+            {verdictText(report.summaryVerdict, t)}
           </Badge>
         </div>
       </div>
@@ -104,56 +153,68 @@ export function FeynmanExplanationCard({
       {/* Metric tiles row */}
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          label="Readability Grade"
-          value={`Grade ${report.fleschKincaidGradeLevel}`}
-          hint={`Flesch Ease: ${report.fleschReadingEase}/100`}
+          label={t('s4m.feynman.card.metric.readabilityGrade')}
+          value={t('s4m.feynman.grade.value', { grade: report.fleschKincaidGradeLevel })}
+          hint={t('s4m.feynman.card.hint.fleschEase', { ease: report.fleschReadingEase })}
           accent={report.fleschKincaidGradeLevel <= 7.5 ? 'emerald' : 'amber'}
           icon={<BookOpen className="h-4 w-4" />}
           badge={
             <Badge tone={gradeTone}>
-              {report.isTwelveYearOldAccessible ? '12-yo Ready' : 'Needs Simplicity'}
+              {report.isTwelveYearOldAccessible
+                ? t('s4m.feynman.card.badge.twelveYoReady')
+                : t('s4m.feynman.card.badge.needsSimplicity')}
             </Badge>
           }
         />
 
         <StatCard
-          label="Jargon Density"
+          label={t('s4m.feynman.card.metric.jargonDensity')}
           value={`${report.jargonDensity}%`}
           hint={
             report.jargonTerms.length > 0
-              ? `${report.jargonTerms.length} complex word(s)`
-              : 'Zero technical barriers'
+              ? t('s4m.feynman.card.hint.complexWords', { count: report.jargonTerms.length })
+              : t('s4m.feynman.card.hint.zeroBarriers')
           }
           accent={report.jargonTerms.length === 0 ? 'emerald' : 'rose'}
           icon={<AlertTriangle className="h-4 w-4" />}
           badge={
             <Badge tone={report.jargonTerms.length === 0 ? 'success' : 'danger'}>
-              {report.jargonTerms.length === 0 ? 'Plain Words' : 'Jargon Alert'}
+              {report.jargonTerms.length === 0
+                ? t('s4m.feynman.card.badge.plainWords')
+                : t('s4m.feynman.card.badge.jargonAlert')}
             </Badge>
           }
         />
 
         <StatCard
-          label="Causal Connectors"
+          label={t('s4m.feynman.card.metric.causalConnectors')}
           value={report.causalMarkerCount}
-          hint={`${report.causalDensity} markers/sentence`}
+          hint={t('s4m.feynman.card.hint.markersPerSentence', { count: report.causalDensity })}
           accent={report.causalMarkerCount >= 2 ? 'emerald' : 'amber'}
           icon={<Zap className="h-4 w-4" />}
           badge={
             <Badge tone={report.causalMarkerCount >= 2 ? 'success' : 'warning'}>
-              {report.causalMarkerCount >= 2 ? 'Mechanistic' : 'Descriptive'}
+              {report.causalMarkerCount >= 2
+                ? t('s4m.feynman.card.badge.mechanistic')
+                : t('s4m.feynman.card.badge.descriptive')}
             </Badge>
           }
         />
 
         <StatCard
-          label="Depth Illusion Gap"
-          value={`${report.ioedGap} pts`}
-          hint={`Initial Conf: ${report.initialConfidence}/5`}
+          label={t('s4m.feynman.card.metric.illusionGap')}
+          value={t('s4m.feynman.card.value.points', { points: report.ioedGap })}
+          hint={t('s4m.feynman.card.hint.initialConfidence', {
+            confidence: report.initialConfidence,
+          })}
           accent={report.ioedGap < 20 ? 'emerald' : 'rose'}
           icon={<HelpCircle className="h-4 w-4" />}
           badge={
-            <Badge tone={ioedTone}>{report.ioedGap >= 30 ? 'Illusion Alert' : 'Calibrated'}</Badge>
+            <Badge tone={ioedTone}>
+              {report.ioedGap >= 30
+                ? t('s4m.feynman.card.badge.illusionAlert')
+                : t('s4m.feynman.card.badge.calibrated')}
+            </Badge>
           }
         />
       </div>
@@ -163,7 +224,7 @@ export function FeynmanExplanationCard({
         <div className="mt-4 rounded-xl border border-rose-200/50 bg-rose-50/40 p-3.5 dark:border-rose-900/30 dark:bg-rose-950/20">
           <div className="flex items-center gap-2 text-xs font-semibold text-rose-800 dark:text-danger-text">
             <AlertTriangle className="h-3.5 w-3.5" />
-            <span>Domain Jargon Detected (A 12-year-old would hesitate):</span>
+            <span>{t('s4m.feynman.card.jargon.heading')}</span>
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {report.jargonTerms.map((term) => (
@@ -183,7 +244,7 @@ export function FeynmanExplanationCard({
         <div className="mt-4 space-y-2">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
             <MessageSquare className="h-3.5 w-3.5 text-ac-text" />
-            <span>Socratic Probes (Deepen Explanatory Grip)</span>
+            <span>{t('s4m.feynman.card.probes.heading')}</span>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {report.socraticProbes.map((probe) => (
@@ -206,9 +267,9 @@ export function FeynmanExplanationCard({
                   <ArrowRight className="h-3.5 w-3.5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-ac-text dark:text-tertiary dark:group-hover:text-indigo-400 rtl:-scale-x-100" />
                 </div>
                 <div className="mt-2 flex items-center justify-between text-11 text-faint dark:text-tertiary">
-                  <span className="capitalize">{probe.type.replace('_', ' ')}</span>
+                  <span>{probeTypeText(probe.type, t)}</span>
                   <span className="font-medium text-ac-text opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 dark:text-indigo-400">
-                    Click to probe
+                    {t('s4m.feynman.card.probes.cta')}
                   </span>
                 </div>
               </div>
@@ -223,7 +284,9 @@ export function FeynmanExplanationCard({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
               <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />
-              <span>Suggested Active Recall Flashcards ({report.suggestedGapCards.length})</span>
+              <span>
+                {t('s4m.feynman.card.gaps.heading', { count: report.suggestedGapCards.length })}
+              </span>
             </div>
           </div>
           <div className="space-y-2">
@@ -236,7 +299,9 @@ export function FeynmanExplanationCard({
                   <p className="font-medium text-neutral-800 dark:text-neutral-200">
                     <MathText text={card.front} />
                   </p>
-                  <p className="truncate text-tertiary dark:text-faint">{card.reason}</p>
+                  <p className="truncate text-tertiary dark:text-faint">
+                    {gapReasonText(card.reason, t)}
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -255,12 +320,12 @@ export function FeynmanExplanationCard({
                   {savedCardIndex === i ? (
                     <>
                       <CheckCircle2 className="h-3.5 w-3.5 text-status-success-text" />
-                      <span>Added!</span>
+                      <span>{t('s4m.feynman.card.added')}</span>
                     </>
                   ) : (
                     <>
                       <Plus className="h-3.5 w-3.5" />
-                      <span>Add Card</span>
+                      <span>{t('s4m.feynman.card.add')}</span>
                     </>
                   )}
                 </button>

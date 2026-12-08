@@ -38,7 +38,21 @@ import { MathText } from '@/ui/MathText'
 // The lane this studio paints, not the shared registry: `@/components/shared-lane-catalogs` registers
 // ninety lanes at module scope, and every key in this file is `s4m.feynman.*` in `s4-ar-studios`.
 // `@/ui/lane-catalogs/s4-ar-studios` is the one-lane module, the shape InterleavingStudio uses.
+import type { Translator } from '@learning-hub/core/i18n'
 import '@/ui/lane-catalogs/s4-ar-studios'
+
+/**
+ * The gap card's reason, in the reader's words. `FeynmanExplanationCard` is the field's other reader
+ * and carries the same two branches: both surfaces word it, and neither one can be fixed alone.
+ */
+function gapReasonText(reason: GapCardCandidate['reason'], t: Translator['t']): string {
+  switch (reason) {
+    case 'jargonBust':
+      return t('s4m.feynman.reason.jargonBust')
+    case 'causalDepth':
+      return t('s4m.feynman.reason.causalDepth')
+  }
+}
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface FeynmanSocraticStudioProps {
@@ -544,7 +558,7 @@ export function FeynmanSocraticStudio({
                     <div className="text-11 font-semibold text-faint flex items-center justify-between">
                       <span>{t('s4m.feynman.card.front')}</span>
                       <span className="text-10 text-status-warning-text italic font-normal">
-                        {card.reason}
+                        {gapReasonText(card.reason, t)}
                       </span>
                     </div>
                     <div className="text-xs font-medium text-neutral-900 dark:text-neutral-100">
