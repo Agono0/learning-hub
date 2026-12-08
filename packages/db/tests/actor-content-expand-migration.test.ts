@@ -167,14 +167,14 @@ describe('migration 766, the focus indexes', () => {
       const install = sqlite.prepare(
         `INSERT INTO "focus_blocklist" ("pattern", "scope", "workspace_id") VALUES (?, ?, NULL)`,
       )
-      install.run('example.com', 'domain')
-      expect(() => install.run('example.com', 'domain')).toThrow(/UNIQUE/)
+      install.run('blocked.example', 'domain')
+      expect(() => install.run('blocked.example', 'domain')).toThrow(/UNIQUE/)
       const scoped = sqlite.prepare(
         `INSERT INTO "focus_blocklist" ("pattern", "scope", "workspace_id") VALUES (?, ?, ?)`,
       )
-      scoped.run('example.com', 'domain', 'ws-a')
-      scoped.run('example.com', 'domain', 'ws-b')
-      expect(() => scoped.run('example.com', 'domain', 'ws-a')).toThrow(/UNIQUE/)
+      scoped.run('blocked.example', 'domain', 'ws-a')
+      scoped.run('blocked.example', 'domain', 'ws-b')
+      expect(() => scoped.run('blocked.example', 'domain', 'ws-a')).toThrow(/UNIQUE/)
     } finally {
       sqlite.close()
     }
