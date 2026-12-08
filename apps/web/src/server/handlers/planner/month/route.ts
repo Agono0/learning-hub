@@ -21,10 +21,11 @@ const querySchema = z.object({
 /** GET /api/planner/month */
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.read' })
+  const workspaceId = writeScope(principal).workspaceId
   const q = readQuery(req, querySchema)
   const { from, to } = monthBounds(q.month)
   const blocks = listPlannedBlocks({ from, to }, { scope: writeScope(principal) })
-  const logs = listTimeLogs({ from, to })
+  const logs = listTimeLogs({ from, to, workspaceId })
   const byDay = new Map<string, PeriodDay>()
   const at = (date: string): PeriodDay => {
     let d = byDay.get(date)

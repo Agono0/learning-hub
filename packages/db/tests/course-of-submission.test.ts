@@ -18,6 +18,7 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-course-of-subm
 let db: import('../src/index').LearningHubDB
 let schema: typeof Schema
 let courseOfSubmission: typeof import('../src/repos/submissions').courseOfSubmission
+let learnerOfSubmission: typeof import('../src/repos/submissions').learnerOfSubmission
 let firstCourse = 0
 let firstAssignment = 0
 let firstSubmission = 0
@@ -29,7 +30,9 @@ beforeAll(async () => {
   const mod = await import('../src/index')
   db = mod.getDb()
   schema = await import('../src/schema')
-  courseOfSubmission = (await import('../src/repos/submissions')).courseOfSubmission
+  const repo = await import('../src/repos/submissions')
+  courseOfSubmission = repo.courseOfSubmission
+  learnerOfSubmission = repo.learnerOfSubmission
   db.delete(schema.submissions).run()
   db.delete(schema.assignments).run()
   db.delete(schema.courses).run()
@@ -105,5 +108,15 @@ describe('courseOfSubmission', () => {
 
   it('answers null for an id that does not exist rather than throwing', () => {
     expect(courseOfSubmission(987654321)).toBeNull()
+  })
+})
+
+describe('learnerOfSubmission', () => {
+  it('answers the learner the submission belongs to', () => {
+    expect(learnerOfSubmission(firstSubmission)).toBe('default')
+  })
+
+  it('answers null for an id that does not exist rather than throwing', () => {
+    expect(learnerOfSubmission(987654321)).toBeNull()
   })
 })

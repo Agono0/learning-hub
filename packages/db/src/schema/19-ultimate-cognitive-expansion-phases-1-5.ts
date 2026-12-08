@@ -387,6 +387,13 @@ export const taskTimeLogs = table(
   'task_time_logs',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /**
+     * Whose tracked time this is (#7771). Null on a row written before the column existed, and on a
+     * single-device install that holds no workspace row: the task family carries no workspace of its
+     * own, so nothing on those rows says whose they are. The readers include NULL rows when the
+     * install holds one workspace and exclude them when it holds several.
+     */
+    workspaceId: text('workspace_id'),
     taskId: integer('task_id').notNull(),
     day: text('day').notNull(), // YYYY-MM-DD
     sessionMs: integer('session_ms').notNull(),
@@ -396,7 +403,11 @@ export const taskTimeLogs = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [index('task_time_logs_task_day_idx').on(t.taskId, t.day)],
+  (t) => [
+    index('task_time_logs_task_day_idx').on(t.taskId, t.day),
+    // A workspace's own tracked time, newest day first (#7771).
+    index('task_time_logs_workspace_day_idx').on(t.workspaceId, t.day),
+  ],
 )
 
 /** SP task list sections (S3-02): ordered groupings inside a task list. */

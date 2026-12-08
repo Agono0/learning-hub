@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 787, whose study day it is (#7803). Number allocated in `docs/migrations/reserved.md`.
+ * 787, whose study day it is (#7823). Number allocated in `docs/migrations/reserved.md`.
  *
  * `study_days` had no owner column at all: id, day, the three numbers, the close-out status, prompt,
  * answer and timestamps. Two consequences, and the second is the one that bites:

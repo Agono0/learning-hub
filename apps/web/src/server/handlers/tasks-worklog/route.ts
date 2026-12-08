@@ -13,6 +13,7 @@ import { calendarDay } from '@/lib/query-params'
 import { getTaskItem, listTimeLogs } from '@learning-hub/db/repos/tasks'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { z } from 'zod'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
@@ -28,12 +29,14 @@ function daysAgo(n: number): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const from = q.from ?? daysAgo(6)
   const to = q.to ?? daysAgo(0)
 
-  const logs = listTimeLogs({ from, to })
+  // The caller's own tracked time (#2421): this route scoped nothing, so the worklog page and its
+  // export answered with every workspace's sessions beside a task list the caller could see.
+  const logs = listTimeLogs({ from, to, workspaceId: writeScope(principal).workspaceId })
 
   const perDay = new Map<string, number>()
   const perTask = new Map<number, number>()

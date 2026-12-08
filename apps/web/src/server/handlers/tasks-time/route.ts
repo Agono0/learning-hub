@@ -9,6 +9,7 @@ import { calendarDay } from '@/lib/query-params'
 import { listTimeLogs, sumTimeLogs } from '@learning-hub/db/repos/tasks'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { z } from 'zod'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
@@ -21,8 +22,15 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
-  const filter = { taskId: q.taskId, day: q.day, from: q.from, to: q.to }
+  const filter = {
+    taskId: q.taskId,
+    day: q.day,
+    from: q.from,
+    to: q.to,
+    // A member's own tracked time, not the install's (#7771).
+    workspaceId: writeScope(principal).workspaceId,
+  }
   return Response.json({ logs: listTimeLogs(filter), totalMs: sumTimeLogs(filter) })
 })

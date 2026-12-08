@@ -148,6 +148,27 @@ export interface InviteLinkView {
 }
 
 /**
+ * The tenancy workspace an invite token names, or null when no row matches.
+ *
+ * Acceptance is the invite write that adds a person and takes a seat, and the four routes that
+ * manage an invite refuse a suspended workspace before they write (SUS-001 rule 2). On the accept
+ * path the token is the only thing that names the workspace, so the suspension check reads it here
+ * before the accept transaction rather than taking a workspace id from the body.
+ */
+export function inviteWorkspaceIdForToken(
+  input: { token: string },
+  opts: { db?: LearningHubDB } = {},
+): string | null {
+  const db = opts.db ?? getDb()
+  const invite = db
+    .select({ workspaceId: workspaceInvites.workspaceId })
+    .from(workspaceInvites)
+    .where(eq(workspaceInvites.tokenHash, sha256Hex(input.token)))
+    .get()
+  return invite?.workspaceId ?? null
+}
+
+/**
  * What an opened invite link resolves to (PRM-021): one of four states with
  * the inviter, the workspace and the role, and never any page content.
  */

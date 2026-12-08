@@ -496,6 +496,7 @@ import { skillsCatalogKeysMigration } from './782-skills-catalog-keys'
 
 import { courseStaffGrantsMigration } from './777-course-staff-grants'
 import { readingPrefsPerWorkspaceMigration } from './785-reading-prefs-per-workspace'
+import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { revlogWorkspaceBackfillMigration } from './786-revlog-workspace-backfill'
 import { studyDayOwnerMigration } from './787-study-day-owner'
@@ -1310,15 +1311,20 @@ export const MIGRATIONS: readonly Migration[] = [
   // when neither names one. Recorded in docs/migrations/reserved.md.
   revlogWorkspaceBackfillMigration,
 
+  // 784: tracked time says whose it is (#2421). One nullable `workspace_id` and one index on
+  // `task_time_logs`; the backfill copies the task's workspace when `task_items` has that column,
+  // which today it does not. Recorded in docs/migrations/reserved.md.
+  taskTimeLogsWorkspaceMigration,
+
   // 787: whose study day it is (#7803). One nullable `user_id` and the day key split into a partial
   // index per shape, no backfill because a pre-existing day carries nothing that says who wrote it
   // and is shown to nobody rather than attributed by guess. Recorded in docs/migrations/reserved.md.
   studyDayOwnerMigration,
-  // 788: which workspace a task belongs to (#7805). One nullable `workspace_id`, backfilled from the
+
+  // 788: which workspace a task belongs to (#7840). One nullable `workspace_id`, backfilled from the
   // task's project where the project names one, and left NULL otherwise - the install's own rows,
   // which no member's read matches. Recorded in docs/migrations/reserved.md.
   taskItemsWorkspaceMigration,
-
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
