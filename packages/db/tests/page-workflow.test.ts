@@ -106,7 +106,7 @@ describe('page workflow repository', () => {
       repo.setPageStatus({ workspaceId: WS, pageId: 'p2', key: 'approved', actorId: 'me' }),
     ).toEqual({ ok: false, problem: 'review-open' })
     const vote = (userId: string, v: 'approve' | 'changes') =>
-      repo.voteReview({ workspaceId: WS, reviewId: asked.review.id, userId, vote: v })
+      repo.voteReview({ workspaceId: WS, pageId: 'p2', reviewId: asked.review.id, userId, vote: v })
     expect(vote('zed', 'approve')).toEqual({ ok: false, problem: 'not-reviewer' })
     const first = vote('ann', 'approve')
     expect(first.ok && first.review.state).toBe('open')
@@ -129,10 +129,10 @@ describe('page workflow repository', () => {
     ])
     expect(repo.listMyReviews({ workspaceId: WS, userId: 'me' })[0]?.asAuthor).toBe(true)
     expect(
-      repo.cancelReview({ workspaceId: WS, reviewId: asked.review.id, actorId: 'ann' }),
+      repo.cancelReview({ workspaceId: WS, pageId: 'p3', reviewId: asked.review.id, actorId: 'ann' }),
     ).toEqual({ ok: false, problem: 'not-author' })
     expect(
-      repo.cancelReview({ workspaceId: WS, reviewId: asked.review.id, actorId: 'me' }),
+      repo.cancelReview({ workspaceId: WS, pageId: 'p3', reviewId: asked.review.id, actorId: 'me' }),
     ).toEqual({ ok: true })
     expect(repo.listMyReviews({ workspaceId: WS, userId: 'ann' })).toEqual([])
   })
