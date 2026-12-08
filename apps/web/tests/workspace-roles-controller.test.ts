@@ -74,10 +74,12 @@ describe('checklist', () => {
   })
 
   it('offers nothing that has no label to read (#2736)', () => {
-    // The six ids the catalog learned from routes that already asked for them carry no label: no
-    // person is asked to grant `anki.sync`, so the screen does not offer it. The rule is the label,
-    // not a list of ids to exclude, which is what keeps a future capability off this screen until
-    // someone writes the words for it.
+    // The five ids the catalog learned from routes that already asked for them, and that no role but
+    // owner and admin holds, carry no label: no person is asked to grant `anki.sync`, so the screen
+    // does not offer it. The rule is the label, not a list of ids to exclude, which is what keeps a
+    // future capability off this screen until someone writes the words for it. `tutor.practice` left
+    // this list when `editor` was given it (#6794): a role that holds a power the screen cannot show
+    // is a power no admin can subtract.
     const listed = checklistFor('owner')
       .flatMap((g) => g.items)
       .map((i) => i.id)
@@ -87,16 +89,16 @@ describe('checklist', () => {
       'devices.pair',
       'journal.privacy',
       'platform.intake',
-      'tutor.practice',
     ]) {
       expect(listed).not.toContain(id)
     }
+    expect(listed).toContain('tutor.practice')
     // And every row that IS offered has words on it.
     for (const group of checklistFor('owner'))
       for (const item of group.items) expect(item.label.length).toBeGreaterThan(0)
   })
 
-  it('still holds those six in the owner set, so nothing they gate changes (#2736)', () => {
+  it('still holds those ids in the owner set, so nothing they gate changes (#2736)', () => {
     const owner = baseCapabilities('owner')
     expect(owner).toContain('anki.sync')
     expect(owner).toContain('devices.pair')
