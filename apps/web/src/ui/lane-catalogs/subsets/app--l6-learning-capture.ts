@@ -30,6 +30,8 @@ registerLaneCatalogs({
     "l6.importRejections.more": "and {n} more not shown",
     "l6.importRejections.reason.field":
       "This card does not match its format: the ⁨{field}⁩ field is not what that format expects.",
+    "l6.importRejections.reason.unknownFormat":
+      "This card is in a format this app does not know, so it was not imported.",
     "l6.importRejections.reason.whole": "This card does not match the format it claims.",
     "l6.importRejections.title": "Why cards were not imported",
     "l6.palace.movement.aria": "Movement controls",

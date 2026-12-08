@@ -1182,6 +1182,7 @@ export default function BackupPage() {
             })}
             reasonFieldLabel={(field) => t('l6.importRejections.reason.field', { field })}
             reasonWholeLabel={t('l6.importRejections.reason.whole')}
+            reasonUnknownLabel={t('l6.importRejections.reason.unknownFormat')}
           />
         )}
       </div>
