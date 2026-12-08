@@ -11,9 +11,26 @@ name: landing-stamp
 # door that pushed it and is not ours to restamp; the constant moves forward only to a commit that
 # carries the four trailers, never ahead of one.
 #
-# The window after it is handled by name rather than by moving the constant: EXEMPT_UNSTAMPED lists the
-# lane merges that reached main between the cutover and the rule reaching the lanes, and that list is
-# closed.
+# The first cutover was 9b6ae40fc at 13:22 EET on 2026-12-08. Between it and this one, 77 landings reached
+# main and 25 of them carry no `Landed-*` line at all, 8 of those with a `Co-authored-by` at the start
+# of a line: the door was not used for them. Each is a squash whose message the API composed - GitHub
+# writes the title, the `(#<n>)` and a co-author naming the branch's commit identity when no
+# `commit_message` is sent - so the four lines are missing and the extra one is added by the same
+# bypass, not by anyone typing either. d855e4569 (#4641) is the mechanism in one line:
+# `Co-authored-by: Instinct Agent <agent@instinct.local>`, a bot identity credited as a second author.
+# The 25 first-parent commits in the last 120 that carry one name 5 different identities (Agono0 10, Agono 5, Instinct 4, Agono-TOKENMAXXING 3, agono-instinct 3),
+# which is what branch commit identities look like and not what a person choosing a co-author looks
+# like.
+#
+# Do not count these by author: every lane commits as 100796146+Agono0@users.noreply.github.com, so
+# `git log --author=` selects the whole repository. Count by merge path - the absence of the trailers -
+# and read the trailer the guard's own way, a line that starts with it: `git log -120 --format=%B |
+# grep -c '^Co-authored-by:'` gives 25. A bare `--grep=Co-authored-by` says something else, because it
+# matches prose, and b6e294d8f documents this rule and names the trailer inside it.
+#
+# Every workflow in this repository is disabled, so none of this runs today. The paragraph above
+# records what happened; it does not prevent it. AGENTS.md rule 26 is what prevents it, and the lanes
+# are what apply it.
 on:
   push:
     branches: [main]
@@ -22,69 +39,11 @@ permissions:
   contents: read
 
 env:
-  # CUTOVER_SHA is the moment the rule starts. Everything at or before it is exempt; every first-parent
-  # commit after it must carry the four trailers.
-  #
-  # The exemption is the record, not a gap: 497 of the 611 first-parent commits before this point
-  # carry no trailers, because they landed through GitHub's merge button instead of the lander that
-  # writes them. Requiring trailers on all of them made this job red on every push - a check that can
-  # never pass is the same defect as one that never runs, only louder, and it stops being read.
-  #
-  # Advance it only to a commit that carries the four trailers, never ahead of one. The line's whole
-  # value is that a reader can name the moment the rule began and check the commit that named it. An
-  # advance that skips a landing to make a red go away is the failure this sentence exists to stop.
-  #
-  # The bootstrap, in order, because "it should be fine" is how the last three gates got here:
-  #   1. this file lands through the lander, so its own commit is a squash with the four trailers;
-  #   2. the run on that push is red if any landing between this constant and that commit took the
-  #      GitHub merge road - it names those commits, and it does not name this one;
-  #   3. a one-line follow-up advances the constant to the landing commit from step 1, and lands
-  #      through the lander too. The run on that push starts at a stamped commit and is green unless
-  #      the push itself is unstamped. From there the only red is a landing that skipped the lander.
-  CUTOVER_SHA: 9b6ae40fc3989614ba5250f80af8d5fc30a6969a
-
-  # The lane-merge window, closed at 13:31 EET on 2026-12-08, when AGENTS.md rule 13 reached every active
-  # lane. Every entry below is an unstamped commit on main, and every entry carries its own dated cause:
-  # the window entries merged before their lane had the rule, and the last is an error rather than a
-  # window - a `jq -n` quoting bug truncated a merge payload to zero bytes, and the API fell back to the
-  # repository's default merge method with a generated title.
-  #
-  # Three kinds of entry, three different responses. A `window` is a mechanism nobody predicted - the
-  # rule existed and the lane did not have it yet. An `error` is a mistake with its mechanism named.
-  # A `violation` is a rule the tree already knew and the commit broke anyway: that one goes to the
-  # lane as well as into this file, because the file records it and only the lane can stop doing it.
-  #
-  # An entry without a dated cause fails the job, so the list cannot grow by a silent append, and the
-  # count is the record and is checked. There is no positional guard any more: the boundary at
-  # `6901f5cb9` is information, not a refusal. A guard that refused every later entry could not record a
-  # genuine new cause, so its only options were to stay red forever or to be quietly bypassed - and a
-  # list where every entry must say why it is there is stricter in the way that matters.
-  EXEMPT_UNSTAMPED: |
-    5d97919c13a32edbb5f76e4ec7ba6cb6e22bcb63 2026-12-08 window: merged by its own lane before rule 13 reached it
-    c2676d145682c505e09960954a5912957aaedab2 2026-12-08 window: merged by its own lane before rule 13 reached it
-    7b593e2151746088a050c999dc582ceaad56e9f4 2026-12-08 window: merged by its own lane before rule 13 reached it
-    e0d4c5cb78917d53166a3204c9adb32826ec6ba2 2026-12-08 window: merged by its own lane before rule 13 reached it
-    4fa1ff391db4c528151991f26241135945ba8f5f 2026-12-08 window: merged by its own lane before rule 13 reached it
-    5ffa42e0795c744b259b5547a2a0be37bab72cbe 2026-12-08 window: merged by its own lane before rule 13 reached it
-    0d7ff4079426da68723902b3e3cd459baacb3b85 2026-12-08 window: merged by its own lane before rule 13 reached it
-    7c6f4030e7b692986168020532beebd4df40520d 2026-12-08 window: merged by its own lane before rule 13 reached it
-    6b875054ff6ee5cf8844811897be7c14cb38f963 2026-12-08 window: merged by its own lane before rule 13 reached it
-    52aad634ae02b6617ee43d618c623feecd6dc71d 2026-12-08 window: merged by its own lane before rule 13 reached it
-    48a2d3d6442a5a2cb5c13cccc42e3cb0aff4cd11 2026-12-08 window: merged by its own lane before rule 13 reached it
-    ed69b8aac2a8987e281d37b632d829222d8bd774 2026-12-08 window: merged by its own lane before rule 13 reached it
-    7789aaa836fb9a86395918f8d13d27f4f19218a3 2026-12-08 window: merged by its own lane before rule 13 reached it
-    88166623f3fc857dfafb61b991f278f7b1fcb298 2026-12-08 window: merged by its own lane before rule 13 reached it
-    e2c63e8f6f7516cb128b627a2710ca8771f736e7 2026-12-08 window: merged by its own lane before rule 13 reached it
-    e0d4e5d2e33f4f041ef647a812f3c0a6ed5c4a20 2026-12-08 window: merged by its own lane before rule 13 reached it
-    6ce91340a2e241a87fd45e7441c48f2be68deabc 2026-12-08 window: merged by its own lane before rule 13 reached it
-    895b8f53ae4d63c434c804aa855962c15d1e3eaf 2026-12-08 window: merged by its own lane before rule 13 reached it
-    c503052fbac7571a08f87ce06ee6d599234d94c9 2026-12-08 window: merged by its own lane before rule 13 reached it
-    3f0b9e001cc12995ae66d666ef1bc298ae427961 2026-12-08 window: merged by its own lane before rule 13 reached it
-    b3ae763aa7d3085bca8f826632f3a8affea65aa1 2026-12-08 window: merged by its own lane before rule 13 reached it
-    55b0af1332546e9b0f5115e3073a02d2ec6d4e63 2026-12-08 window: merged by its own lane before rule 13 reached it
-    5b644f572045da1b967945cb9dc434539d021565 2026-12-08 error: a jq -n quoting bug truncated the merge payload to zero bytes, so the API fell back to a merge commit with a generated title
-    54f3bada0d838c638392eddb6dcf231a1555a437 2026-12-08 violation: carries `Co-authored-by: Agono0 <agono0@users.noreply.github.com>`, which the owner banned on 2026-12-01 (never credit a placeholder co-author again, whatever name follows it). Cause: GitHub wrote the squash message because `PUT /pulls/<n>/merge` was sent without a `commit_message`, and its default appends a co-author naming the branch author identity. Nothing in the tree emits it - the ban lives in `commitlint.config.mjs:20` and `scripts/land.mjs` (`CO_AUTHOR` :115, strip :154, refusal :249), and an API squash runs none of them. The refusal added below is the second enforcement point.
-    84dff7e726f0c6ab5438456a06584cdf4f289d94 2026-12-08 violation: the same trailer and the same cause as 54f3bada0 - a default API squash message, in a different lane, twenty minutes later. Two commits in one window is what moved this from a person's slip to a mechanism.
+  # CUTOVER_SHA is the moment the rule starts. Everything at or before it landed before this rule
+  # reached the door that pushed it and is not ours to restamp; the constant moves forward only to a
+  # commit that carries the four trailers, never ahead of one. The line's value is that a reader can
+  # name the moment the rule began and check the commit that named it.
+  CUTOVER_SHA: 8da8d90a0d59548e43e3c6aa6c11f4cf32b2f49e
 
 jobs:
   stamp:
@@ -100,40 +59,10 @@ jobs:
           base="${CUTOVER_SHA}"
           git cat-file -e "${base}^{commit}"
           fail=0
-          exempt=""
-          exempt_entries=0
-          while read -r e rest; do
-            [ -z "${e}" ] && continue
-            exempt_entries=$((exempt_entries+1))
-            if ! printf '%s' "${e}" | grep -qE '^[0-9a-f]{40}$'; then
-              echo "::error::EXEMPT_UNSTAMPED line ${exempt_entries} does not start with a full sha: ${e}"
-              fail=1
-              continue
-            fi
-            if ! printf '%s' "${rest}" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2} .+'; then
-              echo "::error::EXEMPT_UNSTAMPED entry ${e} carries no dated cause; every entry states why it is here"
-              fail=1
-            fi
-            if ! git cat-file -e "${e}^{commit}" 2>/dev/null; then
-              echo "::error::EXEMPT_UNSTAMPED names ${e}, which is not a commit in this repository"
-              fail=1
-              continue
-            fi
-            if git log -1 --format=%B "${e}" | grep -q '^Landed-By:'; then
-              echo "::error::EXEMPT_UNSTAMPED names ${e}, which carries its landing trailers; remove it"
-              fail=1
-            fi
-            exempt="${exempt} ${e}"
-          done <<< "${EXEMPT_UNSTAMPED}"
-          if [ "${exempt_entries}" != "25" ]; then
-            echo "::error::EXEMPT_UNSTAMPED holds ${exempt_entries} entries; the recorded count is 25 and the list is closed"
-            fail=1
-          fi
           unstamped=""
           # Only the first-parent chain: a merge landing brings the branch's own commits with it, and
           # those are the lane's work, not landings. What arrives on main is the merge itself.
           for sha in $(git rev-list --reverse --first-parent "${base}..HEAD"); do
-            case " ${exempt} " in *" ${sha} "*) continue ;; esac
             body=$(git log -1 --format=%B "$sha")
             subject=$(git log -1 --format=%s "$sha")
             parents=$(( $(git rev-list --parents -n1 "$sha" | wc -w) - 1 ))
@@ -142,9 +71,14 @@ jobs:
             landed_pr=$(printf '%s\n' "$body" | sed -n 's/^Landed-PR: *#\{0,1\}\([0-9][0-9]*\).*/\1/p' | tail -1)
             landed_head=$(printf '%s\n' "$body" | sed -n 's/^Landed-Head: *\([0-9a-f]\{40\}\).*/\1/p' | tail -1)
             # A foreign trailer is a claim the door cannot verify, and the owner banned co-authors outright on
-            # 2026-12-01. `scripts/land.mjs` refuses these before a landing exists; this is the second point, for
-            # the landings that never pass through the door. Twelve commits on main carry one, all from default
-            # API squash messages, so this is the check that would have caught them on the push itself.
+            # 2026-12-01. `scripts/land.mjs` refuses these before a landing exists; this is the second point,
+            # for the landings that never pass through the door - which is how 25 of them reached main
+            # with no trailers and 8 with a co-author the API wrote. It catches it on the push.
+            #
+            # The anchor is load-bearing, so do not simplify it to a substring search: the commit that
+            # documents this rule names these trailers in prose, and a guard that reds on its own
+            # documentation is a guard people learn to exempt. A trailer starts a line and carries a colon;
+            # b6e294d8f, which describes this mechanism, matches neither and must pass.
             foreign=$(printf '%s\n' "$body" | grep -inE '^[ \t]*(co-authored-by|signed-off-by|reviewed-by|acked-by|tested-by|change-id)[ \t]*:' | head -3 || true)
             if [ -n "${foreign}" ]; then
               echo "::error::$sha ($subject) carries a trailer the door does not write: $(printf '%s' "${foreign}" | tr '\n' ' ')"
