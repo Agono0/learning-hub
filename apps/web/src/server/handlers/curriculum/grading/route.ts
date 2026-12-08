@@ -43,7 +43,8 @@ import {
 import { courseOfSubmission } from '@learning-hub/db/repos/submissions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { classroomCaller, classroomStaff } from '@/server/classroom'
+import { classroomStaff } from '@/server/classroom'
+import { courseActor } from '@/server/curriculum-identity'
 
 /** This app is single-user: the learner is the local account and the teacher is the operator. */
 const id = z.number().int().positive()
@@ -95,7 +96,7 @@ const STATUS: Record<string, number> = {
 
 export const GET = withRoute(async (req: Request) => {
   // Identity first, before the parameter. The roster to ask is the course the submission is on.
-  await classroomCaller(req)
+  await courseActor(req, 'content.read')
   const url = new URL(req.url)
   const raw = url.searchParams.get('submissionId')
   if (raw === null) return Response.json({ ok: false, error: 'pass submissionId' }, { status: 400 })

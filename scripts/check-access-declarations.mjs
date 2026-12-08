@@ -41,7 +41,7 @@ import { fileURLToPath } from 'node:url'
  *   `databaseAction` / `databaseScope`   -> requirePrincipal, then requireWorkspaceMember
  *   `bindCaller` / `withSessionAlias` / `callerAlias` / `callerOf` -> requirePrincipal, then the
  *                                        owner handle, refusing with 403
- *   `classroomCaller` / `courseActor`    -> requirePrincipal
+ *   `courseActor`                        -> requirePrincipal
  *   `callerRefusal`                      -> 401, then the staff capability
  *
  * The token families are a different kind of gate: the token in the path, the body or the query is
@@ -50,7 +50,7 @@ import { fileURLToPath } from 'node:url'
  * and refuses nothing, so counting it as a gate would be the false pass this list is for.
  */
 const GATE =
-  /\b(require\w+|assert\w+|pageAccess\w*|\w*Actor|\w*Principal|examRequest|pageScope|pageAction|databaseScope|databaseAction|bindCaller|withSessionAlias|callerAlias|callerOf|classroomCaller|callerRefusal|claimOneTimeReadById|readShareLink|resolveShareLink|readSharedPlan|getSubmissionByToken|isValidPublishToken|isValidFeedToken)\s*\(([^)]*)\)/g
+  /\b(require\w+|assert\w+|pageAccess\w*|\w*Actor|\w*Principal|examRequest|pageScope|pageAction|databaseScope|databaseAction|bindCaller|withSessionAlias|callerAlias|callerOf|callerRefusal|claimOneTimeReadById|readShareLink|resolveShareLink|readSharedPlan|getSubmissionByToken|isValidPublishToken|isValidFeedToken)\s*\(([^)]*)\)/g
 
 export function declarationOf(src) {
   const m = /export const access\s*=\s*\{([\s\S]*?)\}\s*(?:as const)?/.exec(src)
@@ -133,18 +133,13 @@ export function checkFile(file) {
     ? `the file or its re-export target ${relative(process.cwd(), target)}`
     : 'the file'
 
-  // `courseActor(req, capability)` takes the capability as its second argument, so a call to it is
-  // a capability gate even when the argument is a variable and the id never appears as a literal.
-  // Reading it as "no gate" would report three correct handlers as drift, which is the failure mode
-  // that makes a new check get switched off.
-  // `classroomCaller(req)` hands `content.read` to `courseActor` itself (server/classroom.ts:35), so a
-  // handler that declares `content.read` and calls it names the same capability one layer down. It
-  // was reported as drift until this line, which is the shape this check exists to catch in reverse:
-  // a correct handler named as broken.
+  // `courseActor(req, capability)` names the capability at the call site, so a handler that declares
+  // `content.read` and calls it names the same capability one layer down. The alias that used to hide
+  // that (`classroomCaller(req)`, which passed `content.read` itself and took no argument to read) is
+  // gone, so this reads the call's arguments rather than trusting a name.
   const capabilityGated =
     all.some((g) => g.includes(`'${decl.capability}'`)) ||
-    all.some((g) => g.startsWith('courseActor(')) ||
-    (decl.capability === 'content.read' && all.some((g) => g.startsWith('classroomCaller(')))
+    all.some((g) => g.startsWith('courseActor('))
   if (decl.capability && !capabilityGated) {
     return `${relative(process.cwd(), file)} declares capability '${decl.capability}' but no gate call in ${where} names it`
   }

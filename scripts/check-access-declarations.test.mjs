@@ -154,13 +154,13 @@ test('coverage refuses a reason outside the closed set', () => {
   assert.match(problems[0], new RegExp(`not one of ${[...EXEMPT_REASONS].join(', ')}`))
 })
 
-test('a content.read declaration is satisfied by classroomCaller, which hands it to courseActor', () => {
+test('a content.read declaration is satisfied by courseActor naming the capability at the call', () => {
   const root = mkdtempSync(join(tmpdir(), 'access-caller-'))
   mkdirSync(join(root, 'ext'), { recursive: true })
   const file = join(root, 'ext', 'route.ts')
   writeFileSync(
     file,
-    `${handler("{ visibility: 'workspace', capability: 'content.read' }", 'export const GET = withRoute(async (req) => { await classroomCaller(req); return Response.json({}) })')}`,
+    `${handler("{ visibility: 'workspace', capability: 'content.read' }", "export const GET = withRoute(async (req) => { await courseActor(req, 'content.read'); return Response.json({}) })")}`,
   )
   assert.equal(checkFile(file), null)
 })
