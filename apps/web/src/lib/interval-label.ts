@@ -49,7 +49,6 @@ export function intervalRecord(
 interface GradeMergeable {
   /** The card row's id: what says a grade response is about this card and not another one. */
   id?: number
-  previews?: Record<Grade, string>
   intervals?: Partial<Record<Grade, IntervalParts>>
 }
 
@@ -67,9 +66,9 @@ export type GradeMergeResult<T> =
     }
 
 /**
- * What a card looks like after a grade: the response's card row, plus the next previews AND the next
- * intervals. Taking only `previews` leaves a requeued card showing the interval it had before the
- * grade, because the card row carries no intervals of its own (#3222).
+ * What a card looks like after a grade: the response's card row, plus the next intervals. A requeued
+ * card needs them because the card row carries no intervals of its own (#3222). The finished strings
+ * this used to merge beside them are gone - the surface formats the parts through the catalog.
  *
  * A response for a card other than the one it was called with is refused, not merged (#5677). The
  * grade API answers for the card in its request, and the caller is holding whatever card is on
@@ -86,7 +85,6 @@ export function mergeGradedCard<T extends GradeMergeable>(
   current: T,
   data: {
     card?: Partial<T>
-    nextPreviews?: Record<Grade, string>
     nextIntervals?: Partial<Record<Grade, IntervalParts>>
   },
 ): GradeMergeResult<T> {
@@ -104,7 +102,6 @@ export function mergeGradedCard<T extends GradeMergeable>(
     card: {
       ...current,
       ...data.card,
-      previews: data.nextPreviews ?? current.previews,
       intervals: data.nextIntervals ?? current.intervals,
     },
   }

@@ -57,3 +57,21 @@ export function databaseRefusalText(
   if (err instanceof DatabaseError && err.message.trim() !== '') return err.message
   return writeFailureText(err, what)
 }
+
+/**
+ * The words for one refusal inside a bulk plan, in the reader's language when that language has a
+ * catalog for it.
+ *
+ * A bulk change refuses row by row, and each reason is a `BulkRefusal`: the core's English message
+ * plus, when the refusal is one a person reads, the catalog key beside it
+ * (`packages/core/src/databases/bulk-rows.ts`). The panel printed `message` alone, so a reader in
+ * Arabic got the reason in English under an Arabic frame. Same rule as above: the key wins only
+ * when this reader's language actually has it, and a refusal with no key keeps its message.
+ */
+export function bulkRefusalText(
+  row: { message: string; messageKey?: string },
+  locale: string = currentAppLocale(),
+): string {
+  const words = row.messageKey ? localizedCatalogText(row.messageKey, locale) : null
+  return words ?? row.message
+}

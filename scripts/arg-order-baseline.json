@@ -91,6 +91,14 @@
       "why": "inCurriculumWorkspace(skills.workspaceId, workspaceId): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags it only because the column's own name ends in workspaceId and the second parameter carries that name."
     },
     {
+      "key": "apps/web/src/server/handlers/cards/route.ts|inReadScope|workspaceId|column",
+      "file": "apps/web/src/server/handlers/cards/route.ts",
+      "fn": "inReadScope",
+      "arg": "workspaceId",
+      "slot": "column",
+      "why": "inReadScope(cards.workspaceId, writeScope(principal).workspaceId): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags it only because the column's own name ends in workspaceId and the second parameter carries that name."
+    },
+    {
       "key": "apps/web/src/server/handlers/curriculum/exam/route.ts|inCurriculumWorkspace|workspaceId|column",
       "file": "apps/web/src/server/handlers/curriculum/exam/route.ts",
       "fn": "inCurriculumWorkspace",

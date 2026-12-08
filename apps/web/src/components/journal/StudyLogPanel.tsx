@@ -18,6 +18,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { secondsToDisplayMinutes } from '@learning-hub/core/focus/stats-rules'
 import { apiGet, apiSend } from '@/lib/transport'
 import { formatAppClock } from '@/lib/format'
+import { formatDurationLabel } from '@/lib/duration-label'
 import { ReadOutcome } from '@/components/ReadOutcome'
 import { readResultOf } from '@/lib/read-state'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -41,11 +42,7 @@ interface SessionRow {
 
 /** AMB-907 rule 5 wording: rounded minutes, hours spelled out past 60. */
 function formatFocused(seconds: number): string {
-  const minutes = secondsToDisplayMinutes(seconds)
-  if (minutes < 60) return `${minutes} min`
-  const h = Math.floor(minutes / 60)
-  const m = minutes % 60
-  return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, '0')} min`
+  return formatDurationLabel(secondsToDisplayMinutes(seconds))
 }
 
 /** HH:MM from an ISO timestamp, in the reader's own digits. */

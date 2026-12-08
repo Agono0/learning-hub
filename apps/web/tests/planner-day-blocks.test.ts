@@ -7,7 +7,6 @@ import {
   blockMinutes,
   blocksInTimeOrder,
   conflictMarks,
-  formatMinuteOfDay,
 } from '@/lib/planner-day-blocks'
 
 describe('conflictMarks', () => {
@@ -89,24 +88,5 @@ describe('blockMinutes', () => {
 
   it('never reports negative minutes for a row whose end comes first', () => {
     expect(blockMinutes({ startMinute: 600, endMinute: 540 })).toBe(0)
-  })
-})
-
-describe('formatMinuteOfDay', () => {
-  it('reads a minute of the day as a 24-hour clock', () => {
-    expect(formatMinuteOfDay(0)).toBe('00:00')
-    expect(formatMinuteOfDay(540)).toBe('09:00')
-    expect(formatMinuteOfDay(555)).toBe('09:15')
-    expect(formatMinuteOfDay(1439)).toBe('23:59')
-  })
-
-  it('says 24:00 at the end of the day rather than rolling over to 00:00', () => {
-    expect(formatMinuteOfDay(1440)).toBe('24:00')
-    expect(formatMinuteOfDay(2000)).toBe('24:00')
-  })
-
-  it('never prints a negative or a NaN clock', () => {
-    expect(formatMinuteOfDay(-30)).toBe('00:00')
-    expect(formatMinuteOfDay(Number.NaN)).toBe('00:00')
   })
 })

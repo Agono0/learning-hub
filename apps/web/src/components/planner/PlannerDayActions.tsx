@@ -28,6 +28,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
+import { formatAppClock } from '@/lib/format'
 import { useStudyDays } from './use-study-days'
 import { OneClockDial, type DayBlock as DialBlock } from './OneClockDial'
 import { DayBlockList } from './DayBlockList'
@@ -56,9 +57,6 @@ interface MoveResult {
   unscheduled: unknown[]
   undo: unknown
 }
-
-const hhmm = (m: number) =>
-  `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 
 const minutesOf = (seconds: number) => (seconds > 0 ? Math.max(1, Math.floor(seconds / 60)) : 0)
 
@@ -230,7 +228,7 @@ export function PlannerDayActions({
           {selectedBlock ? (
             <div className="flex flex-wrap items-center justify-center gap-2">
               <span className="font-mono text-xs tabular-nums text-secondary" dir="ltr">
-                {hhmm(selectedBlock.startMinute)}–{hhmm(selectedBlock.endMinute)}
+                {formatAppClock(selectedBlock.startMinute)}–{formatAppClock(selectedBlock.endMinute)}
               </span>
               <Button
                 variant="secondary"

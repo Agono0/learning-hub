@@ -152,7 +152,9 @@ async function buildPrompt(
         throw new Error(
           `ideaId query param required for ${feature.name} (or copy the prompt with your idea inline)`,
         )
-      const idea = getIdea(ideaId)
+      // An id from the query says nothing about the row (#7089): without the scope, an idea in
+      // another named workspace answers with its title and content, and both go into the prompt.
+      const idea = getIdea(ideaId, { scope: { workspaceId } })
       if (!idea) throw new Error(`idea ${ideaId} not found`)
       return `Idea under review: "${idea.title}"\n${idea.content || '(no description yet)'}\n\nGive your persona's assessment of this idea.`
     }
@@ -253,7 +255,8 @@ const postSchema = z.object({
 
 /** POST — with `result`: validate a pasted reply; with `params` only: build the envelope (large payloads). */
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const workspaceId = sourcesWorkspace(principal)
   const body = await readJson(req, postSchema)
   const feature = getAIFeature(body.feature)
   if (!feature) {
