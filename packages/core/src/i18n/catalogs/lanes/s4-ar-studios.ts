@@ -1875,6 +1875,10 @@ export const en: Record<string, string> = {
   's4m.systemdynamics.60': 'Next: Consolidate Leverage Points & FSRS Deck',
   's4m.systemdynamics.61': 'Evaluating Telemetry...',
   's4m.systemdynamics.62': 'Compute Full Systemic Evaluation',
+  's4m.systemdynamics.stockDefinition': 'A {term} is an accumulation that integrates over time (e.g. water in a tub, carbon in the atmosphere, money in a vault).',
+  's4m.systemdynamics.flowDefinition': 'A {term} is a rate that changes a stock instantaneously per unit time (e.g. water from a faucet, emissions per year).',
+  's4m.systemdynamics.classifyEach': 'Classify each system element:',
+  's4m.systemdynamics.leveragePrompt': 'Formulate your systemic leverage proposal. Donella Meadows demonstrated that pushing parameters (tax rates, subsidy dollars) is low leverage (Rank 12-10); restructuring feedback loops, information channels, and system rules (Rank 6-4) yields exponential transformational leverage.',
   's4m.metacognitivejournal.01':
     'This reflection was not saved. Your answers are still here, so you can save again.',
   's4m.knownspace.01': 'Select Domain:',

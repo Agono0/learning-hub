@@ -1920,6 +1920,10 @@ export const ar: Record<string, string> = {
   's4m.systemdynamics.60': 'التالي: رسّخ نقاط الرافعة ومجموعة FSRS',
   's4m.systemdynamics.61': 'جارٍ تقييم القياسات...',
   's4m.systemdynamics.62': 'احسب التقييم النظامي الكامل',
+  's4m.systemdynamics.stockDefinition': 'إنّ {term} تراكمٌ يتكامل عبر الزمن (مثل الماء في حوض، أو الكربون في الغلاف الجوي، أو المال في خزان).',
+  's4m.systemdynamics.flowDefinition': 'و{term} معدّلٌ يغيّر المخزون في اللحظة لكل وحدة زمن (مثل الماء من الصنبور، أو الانبعاثات سنويًا).',
+  's4m.systemdynamics.classifyEach': 'صنّف كل عنصر في النظام:',
+  's4m.systemdynamics.leveragePrompt': 'صُغ مقترحك للرافعة النظامية. بيّنت دونيلا ميدوز أنّ دفع المعاملات (معدلات الضرائب، دولارات الدعم) رافعة منخفضة (الرتبة ١٢–١٠)؛ أمّا إعادة هيكلة حلقات التغذية الراجعة وقنوات المعلومات وقواعد النظام (الرتبة ٦–٤) فتمنح رافعة تحويلية متسارعة.',
 
   // The four recall studios, written in Egyptian against docs/arabic-glossary.md.
   // A count followed by a noun carries an ICU block: the studios print every count.

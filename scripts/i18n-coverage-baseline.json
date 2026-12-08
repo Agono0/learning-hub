@@ -56,7 +56,7 @@
   "apps/web/src/components/SpatialCognitionStudio.tsx": 4,
   "apps/web/src/components/StepUpStudio.tsx": 0,
   "apps/web/src/components/SuccessiveRelearningStudio.tsx": 0,
-  "apps/web/src/components/SystemDynamicsStudio.tsx": 5,
+  "apps/web/src/components/SystemDynamicsStudio.tsx": 2,
   "apps/web/src/components/ThresholdStudio.tsx": 0,
   "apps/web/src/components/UniversalIngestStudio.tsx": 1,
   "apps/web/src/components/VaultHealthStudio.tsx": 0,

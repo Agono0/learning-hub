@@ -300,10 +300,9 @@ export function SystemDynamicsStudio() {
             </div>
 
             <p className="text-xs text-secondary leading-relaxed">
-              A <strong>{t('s4m.systemdynamics.03')}</strong> is an accumulation that integrates over time (e.g. water in a
-              tub, carbon in the atmosphere, money in a vault). A <strong>{t('s4m.systemdynamics.04')}</strong> is a rate
-              that changes a stock instantaneously per unit time (e.g. water from faucet, emissions
-              per year). Classify each system element:
+              {t('s4m.systemdynamics.stockDefinition', { term: t('s4m.systemdynamics.03') })}{' '}
+              {t('s4m.systemdynamics.flowDefinition', { term: t('s4m.systemdynamics.04') })}{' '}
+              {t('s4m.systemdynamics.classifyEach')}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
@@ -653,10 +652,7 @@ export function SystemDynamicsStudio() {
               {t('s4m.systemdynamics.37')}
             </h3>
             <p className="text-xs text-secondary leading-relaxed">
-              Formulate your systemic leverage proposal. Donella Meadows demonstrated that pushing
-              parameters (tax rates, subsidy dollars) is low leverage (Rank 12–10); restructuring
-              feedback loops, information channels, and system rules (Rank 6–4) yields exponential
-              transformational leverage.
+              {t('s4m.systemdynamics.leveragePrompt')}
             </p>
 
             <TextArea
