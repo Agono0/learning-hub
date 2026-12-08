@@ -14,8 +14,10 @@ export const access = {
 export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
   requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  databaseScope(req)
-  return databaseAction(() => Response.json({ lock: { level: databaseLockLevel(id) } }))
+  const workspaceId = databaseScope(req)
+  return databaseAction(() =>
+    Response.json({ lock: { level: databaseLockLevel(id, workspaceId) } }),
+  )
 })
 
 const schema = z.object({ level: z.enum(['open', 'structure', 'full']) }).strict()

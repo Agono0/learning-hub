@@ -25,7 +25,10 @@ import { sqliteTable as table, index, integer, text } from 'drizzle-orm/sqlite-c
  * the previous row and inserts the next in one transaction, and a partial unique index on
  * `(workspace_id) WHERE ended_at IS NULL` would say the same thing in the schema but could not be
  * written by hand into the DDL snapshot without guessing the generator's rendering for a partial
- * index. The guarantee is the transaction either way.
+ * index. The guarantee is the transaction either way. Recorded here as a trade and not as a
+ * preference: the index's rendering in a hand-written DDL snapshot cannot be verified without
+ * running the test that regenerates it, and the partial unique index is the better form the day that
+ * snapshot can be regenerated.
  */
 export const standingDiscounts = table(
   'standing_discounts',

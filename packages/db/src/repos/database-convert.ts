@@ -113,7 +113,7 @@ export function applyStoredConversion(
     const before = getStoredDatabase(input.databaseId, input.workspaceId, handle)
     assertDatabaseEditable(before, handle)
     // A type change is a structure change, so a locked structure refuses it (DBS-090).
-    assertStructureOpen(input.databaseId, handle)
+    assertStructureOpen(input.databaseId, input.workspaceId, handle)
     const result = convertProperty(before, input.propertyId, input.toType, {
       now: input.now,
       confirmLoss: input.confirmLoss,
@@ -182,7 +182,7 @@ export function undoStoredConversion(
     const { id, undo } = found
     const before = getStoredDatabase(input.databaseId, input.workspaceId, handle)
     assertDatabaseEditable(before, handle)
-    assertStructureOpen(input.databaseId, handle)
+    assertStructureOpen(input.databaseId, input.workspaceId, handle)
     const restored = undoConversion(before, undo, input.now)
     validateDatabase(restored)
     const property = restored.properties.find((p) => p.id === undo.propertyId)
