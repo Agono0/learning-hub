@@ -307,6 +307,7 @@ import { en as en_s6j_product_areas } from './s6j-product-areas'
 import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
 import { en as en_s6m_inbox } from './s6m-inbox'
 import { en as en_share_recipient_pages_S52 } from './share-recipient-pages-S52'
+import { en as en_skill_graph } from './skill-graph'
 import { en as en_sync_queue } from './sync-queue'
 import { en as en_t1_schedule_page } from './t1-schedule-page'
 import { en as en_t1_schedule_sitting } from './t1-schedule-sitting'
@@ -634,6 +635,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_s6l_billing_snapshot,
   en_s6m_inbox,
   en_share_recipient_pages_S52,
+  en_skill_graph,
   en_sync_queue,
   en_t1_schedule_page,
   en_t1_schedule_sitting,

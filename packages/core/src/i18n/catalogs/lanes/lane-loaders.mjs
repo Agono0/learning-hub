@@ -310,6 +310,7 @@ export const LANE_LOADERS = {
   's6l-billing-snapshot': () => import('./s6l-billing-snapshot'),
   's6m-inbox': () => import('./s6m-inbox'),
   'share-recipient-pages-S52': () => import('./share-recipient-pages-S52'),
+  'skill-graph': () => import('./skill-graph'),
   'sync-queue': () => import('./sync-queue'),
   't1-schedule-page': () => import('./t1-schedule-page'),
   't1-schedule-sitting': () => import('./t1-schedule-sitting'),
