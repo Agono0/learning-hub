@@ -340,3 +340,28 @@ test('a declaration that is exported is named: nothing imports it, so the export
   assert.equal(problems.length, 1, problems.join('\n'))
   assert.match(problems[0], /exports its access declaration, and nothing imports it/)
 })
+
+test('a resolver is not a gate: a possession route that calls one is public, not gated', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-resolver-'))
+  mkdirSync(join(root, 'pages', '[token]'), { recursive: true })
+  const file = join(root, 'pages', '[token]', 'route.ts')
+  const exemptions = [{ route: 'pages/[token]', reason: 'possession-credential' }]
+  const resolver = [
+    "import { resolvePrincipal } from '@/lib/auth'",
+    'export const GET = withRoute(async (req) => {',
+    '  const outcome = resolvePrincipal(req)',
+    '  return Response.json({ ok: outcome.ok })',
+    '})',
+  ].join('\n')
+
+  writeFileSync(file, handler("{ public: true, scope: 'possession' }", resolver))
+  assert.deepEqual(checkTree(root, exemptions), [])
+
+  // The shape the resolver produced before this rule: a published page recorded as one a member has
+  // to reach. It is wrong in the direction that matters, because the route answers before anyone has
+  // a session.
+  writeFileSync(file, handler("{ public: false, scope: 'actor' }", resolver))
+  const problems = checkTree(root, exemptions)
+  assert.equal(problems.length, 1, problems.join('\n'))
+  assert.match(problems[0], /declares public: false but calls no gate/)
+})
