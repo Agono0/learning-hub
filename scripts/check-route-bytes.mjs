@@ -244,6 +244,17 @@ export const BASELINE_MIN_COVERAGE = 0.5
 export const BASELINE_MAX_DROPPED = 5
 
 /**
+ * How many measured routes may have no entry at all in the baseline.
+ *
+ * Zero. A route with no entry has no row of its own to regress against: it is held to the
+ * median-derived ceiling, which rises as the tree grows, so a route added today can grow with the
+ * tree and never be compared with what it measured when it was added. The tolerance that used to
+ * sit here let five such routes exist at once, which is five routes nobody had written a number
+ * down for. Recording one is `--write-baseline` and a sentence in the PR.
+ */
+export const UNRECORDED_TOLERANCE = 0
+
+/**
  * Total-drift tolerance: the sum of every measured route, against the sum the baseline records for
  * the same routes.
  *
@@ -352,7 +363,7 @@ export function baselineGuards(rows, baseline, previousRoutes = null) {
   const budgeted = new Set([...recorded, ...Object.keys(baseline.accepted ?? {})])
   const unrecorded = rows.filter((row) => !budgeted.has(row.route))
   const shrank = failures.some((failure) => failure.kind === 'baseline-shrank')
-  if (!coverageFailed && !shrank && unrecorded.length > BASELINE_MAX_DROPPED) {
+  if (!coverageFailed && !shrank && unrecorded.length > UNRECORDED_TOLERANCE) {
     failures.push({
       route: 'scripts/route-bytes-baseline.json',
       kind: 'baseline-unrecorded',

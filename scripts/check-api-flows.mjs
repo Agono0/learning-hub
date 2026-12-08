@@ -103,6 +103,16 @@ const CONCAT_RE = /(['"])(\/api\/[^'"]*)\1\s*\+/g
 const DYNAMIC_RE =
   /\bapi(?:Get|Send|Post|Put|Patch|Delete)\s*(?:<[^>(]*>)?\s*\(\s*(?!['"`])[A-Za-z_$(]/g
 
+/**
+ * How many URL constructions this check may be unable to read.
+ *
+ * A call whose URL is built at runtime is not verified by this check: the call it would have
+ * resolved is not on the list the exit code looks at. The number is a ceiling rather than a count
+ * so the gate fails when it grows instead of the day it exists: 96 at 9e5e483390, 95 dynamic and 1
+ * concatenated. Lower it as constructions are made readable; raising it needs a reason in the PR.
+ */
+export const UNREADABLE_CEILING = 96
+
 export function collectUnreadable(webDir) {
   const found = []
   for (const sub of ['app', 'src']) {
@@ -147,5 +157,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--list-unreadable'))
     for (const u of unreadable) console.log(`UNREAD ${u.kind} ${u.file}:${u.line}`)
   for (const d of dangling) console.error(`DANGLING ${d.path}  (${d.file}:${d.line})`)
-  process.exit(dangling.length === 0 ? 0 : 1)
+  if (unreadable.length > UNREADABLE_CEILING)
+    console.error(
+      `UNREADABLE ${unreadable.length} URL constructions, ceiling ${UNREADABLE_CEILING}: ` +
+        `the calls behind them are not verified. Run with --list-unreadable to see them.`,
+    )
+  process.exit(dangling.length === 0 && unreadable.length <= UNREADABLE_CEILING ? 0 : 1)
 }
