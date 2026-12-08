@@ -93,17 +93,15 @@ export const NOT_AUDITED: readonly { readonly path: string; readonly reason: str
  * conversion lands. The same shape as the failed-read census: the count does not move until a row is
  * actually converted.
  */
-const UNAUDITED_TODAY = 52
+const UNAUDITED_TODAY = 42
 const UNAUDITED_BY_FAMILY: Record<string, number> = {
   social: 13,
   curriculum: 12,
-  forms: 6,
+  forms: 1,
   databases: 4,
-  vault: 2,
   templates: 2,
   nearby: 2,
-  'exam-profiles': 2,
-  'exam-attempts': 2,
+  'exam-profiles': 1,
   v1: 1,
   public: 1,
   hooks: 1,

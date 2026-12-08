@@ -88,6 +88,19 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'workspace.limit.reached',
   'grant.refused',
   'member.self_demoted',
+  // Forms and vault canvases: the two families whose rows already carry a workspace, so the row
+  // they write can name the workspace the change happened in.
+  'form.updated',
+  'form.deleted',
+  'form.link_rotated',
+  'form.field.added',
+  'form.field.updated',
+  'form.field.deleted',
+  'form.response.status_changed',
+  'form.response.deleted',
+  'canvas.created',
+  'canvas.updated',
+  'canvas.deleted',
 ] as const
 
 export type WorkspaceAuditAction = (typeof WORKSPACE_AUDIT_ACTIONS)[number]
