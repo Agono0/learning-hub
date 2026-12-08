@@ -87,3 +87,18 @@ export function blockSeat(principal: Principal): {
     workspaceId: principal.workspaceId,
   }
 }
+
+/**
+ * The person a personal-activity row belongs to (#8244).
+ *
+ * `actorId` is always known, owner or member. `includeUnowned` says whether the read also answers for
+ * rows written before those tables carried an actor: the install's own session does, because on a
+ * one-seat install those rows are its own history; a member's session does not, because a row that
+ * cannot say whose it is must not be shown as theirs.
+ */
+export function ownerSeat(principal: Principal): { actorId: string; includeUnowned: boolean } {
+  return {
+    actorId: principal.actorId,
+    includeUnowned: seatScope(principal).kind === 'workspace',
+  }
+}
