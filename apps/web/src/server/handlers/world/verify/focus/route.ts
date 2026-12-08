@@ -30,6 +30,7 @@ import {
 import {
   getCoinBalance,
   getLatestLedgerLink,
+  ledgerWriteId,
   recordCoinTransactionOnce,
   recordFocusMintRefusal,
 } from '@learning-hub/db/repos/world'
@@ -117,9 +118,9 @@ export const POST = withRoute(async (req: Request) => {
     link: mintLink(secret!, {
       workspaceId: session.workspaceId ?? '',
       referenceId: `focus_${body.sessionId}`,
-      // The economy actor, which is the id the ledger row carries: the link has to be re-derivable from
-      // the row alone, and the owner's economy actor is not the same string as the owner's actor id.
-      actorId: userId,
+      // The id the ledger row will carry: the link has to be re-derivable from the row alone, and the
+      // owner's legacy bucket is mapped forward to the owner's actor id before the row is written.
+      actorId: ledgerWriteId(userId),
       quantity: check.coinsAwarded,
       previousLink: getLatestLedgerLink(userId),
       source: focusSourceDigest(session),
