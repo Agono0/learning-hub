@@ -4,6 +4,13 @@
  * catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  // The spatial-cognition screen's five labels, named with the s4m. prefix its call sites use:
+  // they resolve here because this is the lane that screen's subset carries.
+  's4m.spatialcognition.disparity': 'Disparity',
+  's4m.spatialcognition.interactiveModel': 'Interactive model',
+  's4m.spatialcognition.of': 'of',
+  's4m.spatialcognition.piecemealStep': 'Step',
+  's4m.spatialcognition.referenceFrame': 'Reference frame',
   'studios.notes.count': '{count} / {max}',
   'studios.notes.left': '{left} characters left',
   'studios.notes.atLimit':

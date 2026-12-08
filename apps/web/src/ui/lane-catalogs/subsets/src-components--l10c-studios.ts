@@ -10,6 +10,11 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l10c-studios": {
+    "s4m.spatialcognition.disparity": "Disparity",
+    "s4m.spatialcognition.interactiveModel": "Interactive model",
+    "s4m.spatialcognition.of": "of",
+    "s4m.spatialcognition.piecemealStep": "Step",
+    "s4m.spatialcognition.referenceFrame": "Reference frame",
     "studios.clt.answerLabel": "Your Conceptual Answer / Derivation:",
     "studios.clt.answerPlaceholder": "Formulate your derivation here to test active retrieval...",
     "studios.clt.arousalCurrent": "Current Cognitive Arousal:",
