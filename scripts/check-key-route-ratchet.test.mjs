@@ -235,14 +235,36 @@ test('the file may only shrink: a pair it holds and the merge base did not is gr
   const same = { count: 2, mutating: ['POST /api/a', 'POST /api/b'] }
   const lowered = { count: 1, mutating: ['POST /api/a'] }
   const raised = { count: 3, mutating: ['POST /api/a', 'POST /api/b', 'POST /api/c'] }
-  assert.deepEqual(baselineGrowth(same, base), { compared: true, grew: [] })
-  assert.deepEqual(baselineGrowth(lowered, base), { compared: true, grew: [] })
-  assert.deepEqual(baselineGrowth(raised, base), { compared: true, grew: ['POST /api/c'] })
+  assert.deepEqual(baselineGrowth(same, base), { compared: true, grew: [], measured: [] })
+  assert.deepEqual(baselineGrowth(lowered, base), { compared: true, grew: [], measured: [] })
+  assert.deepEqual(baselineGrowth(raised, base), {
+    compared: true,
+    grew: ['POST /api/c'],
+    measured: [],
+  })
   // No file at the merge base is the first landing, not a clean comparison.
-  assert.deepEqual(baselineGrowth(raised, null), { compared: false, grew: [] })
+  assert.deepEqual(baselineGrowth(raised, null), { compared: false, grew: [], measured: [] })
 })
 
 test('a reason gap is every pair the file holds without one', () => {
   const body = { mutating: ['POST /api/a', 'POST /api/b'], reasons: { 'POST /api/a': '#1' } }
   assert.deepEqual(reasonGaps(body), ['POST /api/b'])
+})
+
+test('a pair the merge base could not classify is measured, not raised', () => {
+  // The exemption is narrow: the route existed at the merge base and read `none`, so recording it
+  // is measuring it, not accepting a new identity-only write (#5078).
+  const base = { count: 0, mutating: [], reasons: {} }
+  const raised = { count: 1, mutating: ['POST /api/c'], reasons: { 'POST /api/c': '#5078' } }
+  assert.deepEqual(baselineGrowth(raised, base, ['POST /api/c']), {
+    compared: true,
+    grew: [],
+    measured: ['POST /api/c'],
+  })
+  // Without the exemption the same file is still a raise, which is what keeps a regression refused.
+  assert.deepEqual(baselineGrowth(raised, base), {
+    compared: true,
+    grew: ['POST /api/c'],
+    measured: [],
+  })
 })
