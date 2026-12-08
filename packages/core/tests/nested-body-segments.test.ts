@@ -13,7 +13,14 @@
 import { describe, expect, it } from 'vitest'
 import { newColumnsMarkdown, parseColumns, setColumnBody } from '../src/blocks/columns'
 import { joinSegments, replaceSegmentText, splitSegments } from '../src/blocks/live-preview'
-import { newTabsMarkdown, parseTabs, serializeTabs, setTabBody } from '../src/blocks/tabs'
+import {
+  newTabsMarkdown,
+  parseTabs,
+  serializeTabs,
+  setTabBody,
+  setTabBodyKeepingShape,
+  tabBodyLineOffset,
+} from '../src/blocks/tabs'
 
 const BODY = [
   'A paragraph before the callout.',
@@ -107,5 +114,61 @@ describe('the same body inside a tab', () => {
     )
     expect(parseTabs(edited)?.tabs[0]?.body).toBe(BODY.replace('- [ ] a nested task', '- [x] a nested task'))
     expect(parseTabs(edited)?.tabs[1]?.label).toBe('Two')
+  })
+})
+
+describe('where a tab body line sits in the block source', () => {
+  const TAB_LIST = '<!--lh:block {"type":"tabs","props":{}}-->'
+  const tabCarrier = (label: string) => `  <!--lh:block {"type":"tab","props":{"label":"${label}"}}-->`
+  const DOC = [
+    TAB_LIST,
+    tabCarrier('One'),
+    '    - a',
+    '    - b',
+    tabCarrier('Two'),
+    '    note in the second tab',
+  ].join('\n')
+
+  it('points at the first character of a body line', () => {
+    const offset = tabBodyLineOffset(DOC, 1, 0)!
+    expect(DOC.slice(offset).startsWith('note in the second tab')).toBe(true)
+    const first = tabBodyLineOffset(DOC, 0, 1)!
+    expect(DOC.slice(first).startsWith('- b')).toBe(true)
+  })
+
+  it('answers null for a line the tab does not have, and for a source that is not tabs', () => {
+    expect(tabBodyLineOffset(DOC, 0, 9)).toBeNull()
+    expect(tabBodyLineOffset(DOC, 4, 0)).toBeNull()
+    expect(tabBodyLineOffset('plain', 0, 0)).toBeNull()
+  })
+})
+
+describe('a nested write keeps the tab it writes into', () => {
+  const TAB_LIST = '<!--lh:block {"type":"tabs","props":{}}-->'
+  const tabCarrier = (label: string) => `  <!--lh:block {"type":"tab","props":{"label":"${label}"}}-->`
+  const DOC = [TAB_LIST, tabCarrier('One'), '    - a', tabCarrier('Two'), '    - b'].join('\n')
+
+  it('writes the one tab when the block still parses the same way', () => {
+    expect(setTabBodyKeepingShape(DOC, 0, '- changed')).toBe(DOC.replace('    - a', '    - changed'))
+    expect(parseTabs(DOC)!.tabs).toHaveLength(2)
+  })
+
+  it('refuses a body that would parse as one tab more than the block has', () => {
+    // Bodies two spaces in: that is the indent a `tab` carrier is read at, so the second line of
+    // this write lands where `parseTabs` would see a third tab.
+    const shallow = [TAB_LIST, tabCarrier('One'), '  - a', '  - b', tabCarrier('Two'), '  - c'].join(
+      '\n',
+    )
+    const carrier = '<!--lh:block {"type":"tab","props":{"label":"Three"}}-->'
+    expect(parseTabs(shallow)!.tabs).toHaveLength(2)
+    expect(setTabBodyKeepingShape(shallow, 0, `- a\n${carrier}`)).toBeNull()
+    expect(setTabBodyKeepingShape(shallow, 0, '- changed\n- b')).toBe(
+      shallow.replace('  - a', '  - changed'),
+    )
+  })
+
+  it('refuses an index the block does not have, and a source that is not tabs', () => {
+    expect(setTabBodyKeepingShape(DOC, 5, 'x')).toBeNull()
+    expect(setTabBodyKeepingShape('plain', 0, 'x')).toBeNull()
   })
 })
