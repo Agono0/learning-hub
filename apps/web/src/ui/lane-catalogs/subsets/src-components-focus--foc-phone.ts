@@ -19,6 +19,7 @@ registerLaneCatalogs({
     "focPhone.block.taskPlaceholder": "e.g. Chapter 4 problem set",
     "focPhone.block.title": "Focus",
     "focPhone.draft.taskPlaceholder": "One task only (task-player mode): what will you finish?",
+    "focPhone.moved.line": "This session moved to another device.",
     "focPhone.summary.seconds": "{seconds} s",
   },
 })

@@ -86,6 +86,7 @@ import { useGlobalTimer } from '@/lib/use-global-timer'
 import { createStartLatch, leakCounts } from '@/lib/timer-settle'
 import { holdPresentationWhile } from '@/lib/focus-presentation-guard'
 import { SceneHandoff } from '@/components/focus/SceneHandoff'
+import { MovedSessionNotice } from '@/components/focus/MovedSessionNotice'
 import { FlowStatePanel } from '@/components/FlowStatePanel'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -1019,6 +1020,9 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
         inRoom={room.inRoom}
         onLeaveRoom={() => writeRoom(leaveRoom())}
       />
+
+      {/* F22: the tab that was resumed says the session moved, once (AMB-2902 rule 5). */}
+      <MovedSessionNotice locale={locale ?? currentAppLocale()} />
 
       {/* The small entries a person reaches for before starting, or instead of it: the breathing
           break, the scene, the pacer (#3087) and the study room (#3045 sends it to /online). Four

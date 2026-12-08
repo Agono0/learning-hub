@@ -291,7 +291,11 @@ Note a real defect to fix in the same PR: `visibleBlocks` in `plan-cap.ts` filte
 
 **What to change.** Nothing until a sync transport exists. When it does: publish the moved-session payload (`movedSession`), reconcile breaks with `reconcileBreaks` and show its one note, stop the first device with `afterMove`'s line, and keep notes local.
 
+**What is in the tree (2026-12-08).** The display half only: `MovedSessionNotice` on `/focus` reads `MOVE_NOTICE_KEY` once, says `afterMove`'s line in the catalog's words and clears the flag, so the tab that was resumed says it moved exactly once. Nothing writes that flag yet - a transport would - so the line is unreachable in production and no session moves between two devices.
+
 **Done when.** Not startable now. Treat this as the note to keep in the issue so the feature is not quietly dropped, and close it only when the transport lands.
+
+**Verify.** A repo test that a moved session reconciles its breaks once (`packages/core/tests/focus-device-move.test.ts`: the note comes with the move, and the same move reconciled again against the device's own rhythm is silent), and a DOM test that the resumed tab says it moved, once (`apps/web/tests/dom/focus-moved-session.test.tsx`: the flag the transport would write makes the line appear in the catalog's words and clears itself, so a second visit says nothing). The transport half stays unverified: nothing in the tree moves a session between two devices, so the flag has no writer in production yet.
 
 **Depends on.** Sync transport (prerequisite). **Size.** L.
 

@@ -2,12 +2,16 @@
 import { describe, expect, it } from 'vitest'
 import {
   LOCAL_TO_DEVICE,
+  MOVE_NOTICE_KEY,
   MOVE_WINDOW_SECONDS,
   afterMove,
+  moveNotice,
   movedSession,
   notesFollowSession,
   reconcileBreaks,
 } from '../src/focus/resume/device-move'
+import { en as focPhoneEn } from '../src/i18n/catalogs/lanes/foc-phone'
+import { ar as focPhoneAr } from '../src/i18n/catalogs/lanes/foc-phone.ar'
 
 describe('what travels', () => {
   it('carries the position, the subject and the break rhythm', () => {
@@ -58,5 +62,32 @@ describe('the move', () => {
   it('says nothing when the break settings match', () => {
     const same = { breakIntervalMin: 45, breakLengthMin: 5 }
     expect(reconcileBreaks(same, same).note).toBeNull()
+  })
+})
+
+describe('the tab that was resumed (F22)', () => {
+  it('reconciles its breaks once: the note comes with the move and the next reconcile is silent', () => {
+    const moved = { breakIntervalMin: 45, breakLengthMin: 5 }
+    const local = { breakIntervalMin: 30, breakLengthMin: 3 }
+    const first = reconcileBreaks(moved, local)
+    expect(first.note).toMatch(/Breaks on this device/)
+    // The receiving device keeps its own rhythm for the rest of the session, so the same move,
+    // reconciled again against what this device now holds, says nothing a second time.
+    const second = reconcileBreaks(moved, {
+      breakIntervalMin: first.breakIntervalMin,
+      breakLengthMin: first.breakLengthMin,
+    })
+    expect(second.note).toBeNull()
+  })
+
+  it('says it moved when the device recorded a move, and nothing when it did not', () => {
+    expect(MOVE_NOTICE_KEY).toBe('focus.session.moved.v1')
+    expect(moveNotice('1')).toBe(afterMove().note)
+    expect(moveNotice(null)).toBeNull()
+  })
+
+  it('carries that one line in the catalog, in both locales', () => {
+    expect(focPhoneEn['focPhone.moved.line']).toBe(afterMove().note)
+    expect(focPhoneAr['focPhone.moved.line']).toBeTruthy()
   })
 })
