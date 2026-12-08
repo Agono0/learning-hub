@@ -9,7 +9,9 @@ import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   PlanExportView,
+  isPlanExportPreview,
   planExportHref,
+  planExportStateOf,
   type PlanExportPreview,
 } from '../src/components/planner/PlanExportCard'
 
@@ -138,5 +140,24 @@ describe('PlanExportCard', () => {
     )
     expect(failed).toContain(enCopy('pln.export.error'))
     expect(failed).toContain(enCopy('t7.room.retryNow'))
+  })
+})
+
+// A read that answers without its range used to reach the body, where `day()` formatted an absent
+// date and `Intl.DateTimeFormat.format` threw on the Invalid Date it made. The card cannot draw a
+// preview it was not given, so the shape decides the state, before any of that is reached.
+describe('a preview answer without its shape', () => {
+  it('is a failed read, not a preview the card would format', () => {
+    expect(planExportStateOf(false, {})).toEqual({ kind: 'error' })
+    expect(planExportStateOf(false, { from: '2026-12-07' })).toEqual({ kind: 'error' })
+    expect(isPlanExportPreview(null)).toBe(false)
+    expect(isPlanExportPreview({ from: '2026-12-07', to: '2027-12-07' })).toBe(false)
+    expect(isPlanExportPreview(preview())).toBe(true)
+  })
+
+  it('keeps loading for a read that has not answered and ready for one that has', () => {
+    expect(planExportStateOf(false, undefined)).toEqual({ kind: 'loading' })
+    expect(planExportStateOf(true, preview())).toEqual({ kind: 'error' })
+    expect(planExportStateOf(false, preview())).toEqual({ kind: 'ready', preview: preview() })
   })
 })
