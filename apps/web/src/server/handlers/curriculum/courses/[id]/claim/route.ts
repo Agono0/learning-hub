@@ -12,8 +12,9 @@
  */
 import { claimCourseOwner } from '@learning-hub/db/repos/curriculum'
 import { ApiError, withRoute } from '@/lib/api'
+import { requireKeyHolds } from '@/lib/auth'
 import { notFound, routeId, type IdContext } from '../../../_shared'
-import { courseActor } from '@/server/curriculum-identity'
+import { COURSE_STAFF_CAPABILITY, courseActor } from '@/server/curriculum-identity'
 import { requireCourseStanding } from '@/server/course-scope'
 import { isCourseStaff } from '@/server/classroom'
 import { writeScope } from '@/server/write-scope'
@@ -28,6 +29,10 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
   if (!id) return notFound('course')
   const actor = await courseActor(req, 'content.read')
+  // A key is not a person on the roster: #7580 asks this route the course question, and a key
+  // minted by a rostered teacher would inherit that role from its owner. `classroomStaff` has held a
+  // key to this capability since it was written (server/classroom.ts); these routes ask it here too.
+  requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)
   requireCourseStanding(actor, id)
   if (!isCourseStaff(actor, id)) {
     throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')

@@ -22,10 +22,11 @@ import {
   unpinCourseBank,
 } from '@learning-hub/db/repos/question-banks'
 import { ApiError, withRoute } from '@/lib/api'
+import { requireKeyHolds } from '@/lib/auth'
 import { enrolmentOf } from '@learning-hub/db/repos/enrollments'
 import { isCourseStaff } from '@/server/classroom'
 import { requireCourseStanding } from '@/server/course-scope'
-import { courseActor, readCourseJson } from '@/server/curriculum-identity'
+import { COURSE_STAFF_CAPABILITY, courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 import { writeScope } from '@/server/write-scope'
 
@@ -84,6 +85,10 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
   const body = await readCourseJson(req, pinSchema, 'content.read')
   const actor = await courseActor(req, 'content.read')
+  // A key is not a person on the roster: #7580 asks this route the course question, and a key
+  // minted by a rostered teacher would inherit that role from its owner. `classroomStaff` has held a
+  // key to this capability since it was written (server/classroom.ts); these routes ask it here too.
+  requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)
   if (!id) return notFound('course')
   // #7580: the gate names the course. `actor.role === 'learner'` answered for a capability the
   // caller happened to hold, so a rostered teacher of this course was refused and a capability
@@ -105,6 +110,10 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
   const actor = await courseActor(req, 'content.read')
+  // A key is not a person on the roster: #7580 asks this route the course question, and a key
+  // minted by a rostered teacher would inherit that role from its owner. `classroomStaff` has held a
+  // key to this capability since it was written (server/classroom.ts); these routes ask it here too.
+  requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)
   if (!id) return notFound('course')
   requireCourseStanding(actor, id)
   if (!isCourseStaff(actor, id)) {

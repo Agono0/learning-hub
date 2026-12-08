@@ -25,7 +25,8 @@ import {
   teachingLineFor,
 } from '@learning-hub/db/repos/course-teachers'
 import { ApiError, withRoute } from '@/lib/api'
-import { courseActor, readCourseJson } from '@/server/curriculum-identity'
+import { requireKeyHolds } from '@/lib/auth'
+import { COURSE_STAFF_CAPABILITY, courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { isCourseStaffOn } from '@learning-hub/db/repos/course-staff-grants'
 import { requireCourseStanding } from '@/server/course-scope'
 
@@ -102,6 +103,10 @@ export const POST = withRoute(async (req: Request) => {
   // and the roster row was inserted with `publisher` or `learner`, which `ROLE_OF_ROSTER` cannot map.
   const body = await readCourseJson(req, bodySchema, 'content.read', { rewriteRole: false })
   const actor = await courseActor(req, 'content.read')
+  // A key is not a person on the roster: #7580 asks this route the course question, and a key
+  // minted by a rostered teacher would inherit that role from its owner. `classroomStaff` has held a
+  // key to this capability since it was written (server/classroom.ts); these routes ask it here too.
+  requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)
   if (!canManageRoster(actor, body.courseId)) {
     throw new ApiError(
       403,

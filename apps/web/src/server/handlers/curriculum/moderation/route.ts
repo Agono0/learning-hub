@@ -18,7 +18,8 @@ import {
   secondMarkerView,
 } from '@learning-hub/db/repos/moderation'
 import { ApiError, withRoute } from '@/lib/api'
-import { courseActor, readCourseJson } from '@/server/curriculum-identity'
+import { requireKeyHolds } from '@/lib/auth'
+import { COURSE_STAFF_CAPABILITY, courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { isCourseStaff } from '@/server/classroom'
 import { requireCourseStanding } from '@/server/course-scope'
 import { callerRefusal } from '@/server/authority'
@@ -124,6 +125,10 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const actor = await courseActor(req, 'content.read')
+  // A key is not a person on the roster: #7580 asks this route the course question, and a key
+  // minted by a rostered teacher would inherit that role from its owner. `classroomStaff` has held a
+  // key to this capability since it was written (server/classroom.ts); these routes ask it here too.
+  requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)
   const body = await readCourseJson(req, bodySchema, 'content.read')
   // #7791: every action here changes a submission or an assignment, and each of those belongs to
   // exactly one course. The install-wide capability was the only gate, so any holder could mark,
