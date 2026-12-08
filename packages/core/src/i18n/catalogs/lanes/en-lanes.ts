@@ -96,6 +96,7 @@ import { en as en_cap_i18n } from './cap-i18n'
 import { en as en_cap_i18n_core } from './cap-i18n-core'
 import { en as en_cap_provenance } from './cap-provenance'
 import { en as en_cap_settings } from './cap-settings'
+import { en as en_cmd_palette } from './cmd-palette'
 import { en as en_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U'
 import { en as en_context_variability_page } from './context-variability-page'
 import { en as en_courses_index } from './courses-index'
@@ -417,6 +418,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_cap_i18n_core,
   en_cap_provenance,
   en_cap_settings,
+  en_cmd_palette,
   en_cognitive_prefs_S6_U,
   en_context_variability_page,
   en_courses_index,

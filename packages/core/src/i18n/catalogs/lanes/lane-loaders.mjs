@@ -99,6 +99,7 @@ export const LANE_LOADERS = {
   'cap-i18n-core': () => import('./cap-i18n-core'),
   'cap-provenance': () => import('./cap-provenance'),
   'cap-settings': () => import('./cap-settings'),
+  'cmd-palette': () => import('./cmd-palette'),
   'cognitive-prefs-S6-U': () => import('./cognitive-prefs-S6-U'),
   'context-variability-page': () => import('./context-variability-page'),
   'courses-index': () => import('./courses-index'),

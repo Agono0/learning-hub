@@ -107,6 +107,7 @@ import { en as en_vault_archive_S27 } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_vault_items } from '@learning-hub/core/i18n/catalogs/lanes/vault-items'
 import { en as en_a11_metacognition } from '@learning-hub/core/i18n/catalogs/lanes/a11-metacognition'
 import { en as en_a11_weakness_history } from '@learning-hub/core/i18n/catalogs/lanes/a11-weakness-history'
+import { en as en_cmd_palette } from '@learning-hub/core/i18n/catalogs/lanes/cmd-palette'
 import { en as en_cognitive_prefs_S6_U } from '@learning-hub/core/i18n/catalogs/lanes/cognitive-prefs-S6-U'
 import { en as en_l14_first_run } from '@learning-hub/core/i18n/catalogs/lanes/l14-first-run'
 import { en as en_l5_owner_auth } from '@learning-hub/core/i18n/catalogs/lanes/l5-owner-auth'
@@ -150,6 +151,7 @@ registerLaneCatalogs({
   'a8-vault-keys': en_a8_vault_keys,
   'c1-capture-intake': en_c1_capture_intake,
   'c6-platform-server': en_c6_platform_server,
+  'cmd-palette': en_cmd_palette,
   'cognitive-prefs-S6-U': en_cognitive_prefs_S6_U,
   'editor-prefs-S6-C': en_editor_prefs_S6_C,
   'failure-what': en_failure_what,
