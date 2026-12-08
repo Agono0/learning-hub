@@ -222,6 +222,15 @@ export function CardBrowser() {
     queryFn: () => apiGet<{ decks: DeckSummary[] }>('/api/decks'),
   })
 
+  /**
+   * A deck list that did not load is not "no decks". The sheet says so for itself; the deck filter
+   * and the Move picker are drawn from the same read and had only `?? []` between them and an empty
+   * control, so a person whose read failed was shown a Move picker with nothing to move to and
+   * nothing on screen saying why. One notice says it, and both controls wait for an answer instead
+   * of drawing an empty list as the list.
+   */
+  const decksFailed = !decks.data && decks.isError
+
   const hasFilter =
     deckId !== null || state !== null || suspended !== null || tag.trim() !== '' || q.trim() !== ''
 
@@ -379,6 +388,7 @@ export function CardBrowser() {
         <MoveControl
           label={t('cards.browser.action.move-deck')}
           decks={decks.data?.decks ?? []}
+          disabled={decksFailed}
           onPick={(target) => choose({ action: 'move-deck', deckId: target })}
         />
         <TagControl
@@ -439,6 +449,7 @@ export function CardBrowser() {
             <MoveControl
               label={t('cards.browser.action.move-deck')}
               decks={decks.data?.decks ?? []}
+              disabled={decksFailed}
               onPick={(target) => choose({ action: 'move-deck', deckId: target })}
             />
             <TagControl
@@ -608,6 +619,8 @@ export function CardBrowser() {
         <label className="flex w-full flex-col gap-1 text-sm sm:w-auto">
           <span>{t('cards.browser.deck')}</span>
           <select
+            data-testid="cards-deck-filter"
+            disabled={decksFailed}
             className="w-full rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600 sm:w-auto"
             value={deckId ?? ''}
             onChange={(event) => {
@@ -759,6 +772,18 @@ export function CardBrowser() {
           <span>{t('cards.browser.selectedHidden', { n: hiddenSelected })}</span>
         )}
       </div>
+
+      {/* The deck read's failure, said once and only while the sheet is closed: the sheet draws its
+          own notice for the same read, and two identical sentences with two "Try again" buttons
+          would be one claim made twice. */}
+      {decksFailed && !adding && (
+        <LocalizedLoadFailure
+          error={decks.error}
+          what={t('failure.what.decks')}
+          onRetry={() => void decks.refetch()}
+          retryLabel={t('cards.browser.retry')}
+        />
+      )}
 
       {/* What the server says this filter matched. It arrives on every read (`described`) and was
           never shown, so a person looking at a five-control filter had to reconstruct the query from
@@ -1165,16 +1190,21 @@ function BuryControl({ label, onPick }: { label: string; onPick: (until: string)
 function MoveControl({
   label,
   decks,
+  disabled,
   onPick,
 }: {
   label: string
   decks: DeckSummary[]
+  /** The deck read did not answer: the picker waits rather than drawing an empty list as the list. */
+  disabled?: boolean
   onPick: (deckId: number) => void
 }) {
   return (
     <label className="flex items-center gap-1 text-sm">
       <span>{label}</span>
       <select
+        data-testid="cards-move-deck-select"
+        disabled={disabled}
         className="rounded-lg border border-neutral-300 bg-transparent px-2 py-1 dark:border-neutral-600"
         defaultValue=""
         onChange={(event) => {
