@@ -41,6 +41,7 @@ type Handler = (req: Request, ctx?: unknown) => Promise<Response>
 let ops: { GET: Handler }
 let presence: { GET: Handler }
 let seed: { GET: Handler }
+let restore: { GET: Handler }
 let wsA: string
 let wsB: string
 let tokenA: string
@@ -60,6 +61,7 @@ beforeAll(async () => {
   ops = (await import('@/server/handlers/collab/ops/route')) as unknown as { GET: Handler }
   presence = (await import('@/server/handlers/collab/presence/route')) as unknown as { GET: Handler }
   seed = (await import('@/server/handlers/collab/seed/route')) as unknown as { GET: Handler }
+  restore = (await import('@/server/handlers/deletion-restore/route')) as unknown as { GET: Handler }
 
   wsA = createPageWorkspace('Member home A').id
   wsB = createPageWorkspace('Other workspace B').id
@@ -84,5 +86,17 @@ describe('a member seated in A, session pinned to A, naming B', () => {
     const res = await seed.GET(memberReq(`collab/seed?workspaceId=${wsB}&pageId=${PAGE_IN_B}`))
     expect(res.status).toBe(403)
     expect(await codeOf(res)).toBe('wrong_workspace')
+  })
+})
+
+describe('deletion-restore, which refuses a member before it looks at the workspace', () => {
+  it('answers 403 not_owner from the member arm, not wrong_workspace and not owner_only', async () => {
+    // requirePrincipal at :56 runs before the route's own `if (!principal.isOwner)` at :58, and it
+    // is called without allowMember, so the member arm at auth.ts:172 is what a member meets.
+    const res = await restore.GET(memberReq(`deletion-restore?workspaceId=${wsB}`))
+    const body = (await res.json()) as { code?: string }
+    expect(res.status).toBe(403)
+    expect(body.code).toBe('not_owner')
+    expect(body.code).not.toBe('wrong_workspace')
   })
 })
