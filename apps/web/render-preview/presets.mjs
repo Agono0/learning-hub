@@ -1175,11 +1175,21 @@ export const PRESETS = {
     // (`navigator.storage.estimate`) and sends nothing.
     writes: [{ method: 'POST', path: '/api/support/bundle' }],
     page: 'support.html',
+    // The query lives on each state, not on the preset: the shooter treats a preset-level
+    // `query` as a template string and calls `fill()` on it, so a function there threw
+    // "template.replace is not a function" and this preset could not run at all.
     states: [
-      { label: 'en', vars: { lang: 'en' } },
-      { label: 'ar', vars: { lang: 'ar' } },
+      {
+        label: 'en',
+        vars: { lang: 'en' },
+        query: (state, theme) => `theme=${theme}&lang=${state.vars.lang}`,
+      },
+      {
+        label: 'ar',
+        vars: { lang: 'ar' },
+        query: (state, theme) => `theme=${theme}&lang=${state.vars.lang}`,
+      },
     ],
-    query: (state, theme) => `theme=${theme}&lang=${state.vars.lang}`,
     widths: [
       { width: 1280, height: 800 },
       { width: 360, height: 780 },
