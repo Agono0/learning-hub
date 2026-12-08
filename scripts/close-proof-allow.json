@@ -40,6 +40,11 @@
       "issue": 6613,
       "commit": "bac3d6466016adbdf8d7f72ee02410bd0ab94848",
       "reason": "resolved by this commit, which deleted packages/core/src/focus/breaks/nudge.ts on purpose and recorded why in docs/wiring-backlog-focus.md:47 - the app auto-starts the break and never nudges, and the module's chime forms contradict the three-sounds rule in packages/core/src/focus/app-sounds.ts:5 - and whose message names neither the issue nor the module"
+    },
+    {
+      "issue": 5913,
+      "commit": "51cb48fab75579bba3a726030c8cf0a292c83686",
+      "reason": "fixed by this commit, which added all 62 permission-copy keys that were missing in both locales, so the permission block reads in Arabic instead of an Arabic frame around English sentences, and whose message does not name the issue"
     }
   ]
 }
