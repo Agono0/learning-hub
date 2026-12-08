@@ -29,13 +29,24 @@ import { readStoredSetting } from '@/lib/settings-store'
 
 type Locale = 'en' | 'ar'
 
-/** A `window` whose only setting is the interface language. Enough for `readStoredSetting`. */
-function fakeWindowFor(locale: Locale): {
+type Numerals = 'latn' | 'arab'
+
+/**
+ * A `window` whose only settings are the interface language and, when given, the numeral
+ * preference. Enough for `readStoredSetting`, which is how the component's translator resolves
+ * both: the digits in a message come from `language.numerals`, and a test that renders in one
+ * numbering system while its expectation is built in another compares two different strings.
+ */
+function fakeWindowFor(locale: Locale, numerals?: Numerals): {
   localStorage: { getItem: (id: string) => string | null }
 } {
   return {
     localStorage: {
-      getItem: (id: string) => (id === 'language.locale' ? JSON.stringify(locale) : null),
+      getItem: (id: string) => {
+        if (id === 'language.locale') return JSON.stringify(locale)
+        if (id === 'language.numerals' && numerals) return JSON.stringify(numerals)
+        return null
+      },
     },
   }
 }
@@ -46,7 +57,7 @@ function fakeWindowFor(locale: Locale): {
  * The map is process-wide, so every call resets it afterwards: a test that rendered in Arabic must
  * not hand the next test an Arabic first paint.
  */
-export function primeLocale(locale: Locale): void {
+export function primeLocale(locale: Locale, numerals?: Numerals): void {
   if (!isCatalogLoaded(locale)) {
     throw new Error(
       `renderInLocale: the ${locale} catalog is not registered in this suite. ` +
@@ -55,9 +66,10 @@ export function primeLocale(locale: Locale): void {
   }
   const global = globalThis as unknown as { window?: unknown }
   const previous = global.window
-  global.window = fakeWindowFor(locale)
+  global.window = fakeWindowFor(locale, numerals)
   try {
     readStoredSetting('language.locale')
+    readStoredSetting('language.numerals')
   } finally {
     if (previous === undefined) delete global.window
     else global.window = previous
@@ -65,8 +77,12 @@ export function primeLocale(locale: Locale): void {
 }
 
 /** Server-render `element` with `locale` already in effect for its first render. */
-export function renderInLocale(locale: Locale, element: React.ReactElement): string {
-  primeLocale(locale)
+export function renderInLocale(
+  locale: Locale,
+  element: React.ReactElement,
+  options: { numerals?: Numerals } = {},
+): string {
+  primeLocale(locale, options.numerals)
   try {
     return renderToString(element)
   } finally {

@@ -169,6 +169,7 @@ export const MEMBERS = [
   // check that read 582 single-locale files and found nothing kept passing. It runs under tsx
   // because it loads the lane modules themselves, not a fixture.
   'check:arabic:test',
+  'check:arabic-plural-guards',
   'check:client-graph',
   'check:shim-exports',
   'check:touch-targets',
