@@ -279,7 +279,17 @@ describe('3D World & Economy Repositories', () => {
     expect(resolvePayableReview(now - 3_600_000, cardId, userId, now).ok).toBe(false) // too old
 
     const ok = resolvePayableReview(now, cardId, userId, now)
-    expect(ok).toEqual({ ok: true, rating: 3, timeMs: 4200, referenceId: `review_${now}` })
+    // The row names the workspace the coin belongs to, and the card and time the review was
+    // written at, because the route posts the ledger row into that workspace.
+    expect(ok).toEqual({
+      ok: true,
+      rating: 3,
+      timeMs: 4200,
+      referenceId: `review_${now}`,
+      workspaceId: '',
+      cardId,
+      reviewedAt: base.reviewedAt,
+    })
     recordCoinTransaction({
       userId,
       amount: 2,
