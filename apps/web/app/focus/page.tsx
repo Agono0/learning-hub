@@ -1983,7 +1983,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                         className="text-xs"
                         onClick={() => detoxStep.mutate(s.id)}
                       >
-                        Mark done
+                        {t('motivation.goal.done')}
                       </Button>
                     )}
                   </li>

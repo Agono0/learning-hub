@@ -47,9 +47,10 @@ import { en as en_foc_block_start } from '@learning-hub/core/i18n/catalogs/lanes
 import { en as en_foc_phone } from '@learning-hub/core/i18n/catalogs/lanes/foc-phone'
 import { en as en_tasks_panels } from '@learning-hub/core/i18n/catalogs/lanes/tasks-panels'
 
-// Two lanes the shell surface paints but its manifest names without a whole-lane import:
-// the card-report actions and the share-recipient pages. Generated subsets, so the shell ships
-// the keys it paints and not the two lanes entire.
+// Three lanes the shell surface paints but its manifest names without a whole-lane import:
+// the card-report actions, the share-recipient pages and the focus route's "Mark done" label.
+// Generated subsets, so the shell ships the keys it paints and not the three lanes entire.
+import '@/ui/lane-catalogs/subsets/app--a18-route-motivation'
 import '@/ui/lane-catalogs/subsets/app--l11b-card-reports'
 import '@/ui/lane-catalogs/subsets/app--share-recipient-pages-S52'
 
