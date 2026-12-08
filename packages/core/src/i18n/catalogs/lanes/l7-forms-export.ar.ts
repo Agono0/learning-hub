@@ -905,6 +905,10 @@ export const ar: Record<string, string> = {
   'l7.sites.waiting.body':
     'لا يمكن نشر هذا الموقع بعد. تحتاج هذه الصفحات إلى موافقة أولًا. التعديل غير متوقف.',
   'l7.sites.waiting.page': '{title}: {have, plural, zero {صفر موافقة} one {موافقة واحدة} two {موافقتين} few {# موافقات} many {# موافقة} other {# موافقة}} من {need, plural, zero {صفر موافقة} one {موافقة واحدة} two {موافقتين} few {# موافقات} many {# موافقة} other {# موافقة}}',
+  'l7.forms.limit.conditions': 'بلغ هذا النموذج حد الحقول الشرطية ({max}).',
+  'l7.forms.limit.fields': 'بلغ هذا النموذج حد الحقول ({max}).',
+  'l7.forms.limit.fileFields': 'بلغ هذا النموذج حد حقول الملفات ({max}).',
+  'l7.forms.limit.sections': 'بلغ هذا النموذج حد الأقسام ({max}).',
   'l7.forms.list.search.label': 'ابحث في النماذج',
   'l7.forms.list.search.placeholder': 'اسم النموذج أو اسم الصفحة',
   'l7.forms.list.search.hint':
