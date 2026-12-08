@@ -101,10 +101,13 @@ export function TimeSlider({ t, locale, from, to, value, onChange, incomplete }:
           aria-valuetext={formatDate(new Date(dayFloor(from) + index * DAY), resolvedLocale)}
           className="w-full"
         />
+        {/* #2949: at the last day this control has nowhere to move to, and a press that changes
+            nothing reads as a dead button. Disabled, it says so instead of looking broken. */}
         <button
           type="button"
           onClick={() => setIndex(days)}
-          className="rounded border border-neutral-300 px-2 py-0.5 dark:border-neutral-700"
+          disabled={index >= days}
+          className="rounded border border-neutral-300 px-2 py-0.5 disabled:opacity-50 dark:border-neutral-700"
         >
           {t('graph.history.today')}
         </button>
