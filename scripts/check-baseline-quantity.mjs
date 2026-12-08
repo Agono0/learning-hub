@@ -480,9 +480,9 @@ if (process.argv.includes('--write') || restamp.length) {
   if (refused.length) {
     for (const u of refused) console.log(u)
     console.log(
-      `baseline quantities: ${refused.length} entry(ies) could not be refreshed, nothing written`,
+      `baseline quantities: ${refused.length} entry(ies) could not be refreshed, nothing written - a write that measured nothing is exit 2, not a finding`,
     )
-    process.exit(1)
+    process.exit(2)
   }
   if (!changed.length) {
     console.log(
@@ -529,4 +529,7 @@ if (dated.length)
 console.log(
   `baseline quantities: ${onDisk.length} baseline file(s) in the tree, ${Object.keys(registry).length} registered, ${Object.keys(unstated).length} unstated, ${Object.keys(notARatchet).length} not a ratchet, ${readings.length} count(s) moved since last looked at, ${findings.length} finding(s), ${unrunnable.length} could-not-run`,
 )
-process.exit(findings.length || unrunnable.length ? 1 : 0)
+// Findings outrank could-not-run: a finding exits 1. `unrunnable` is filled only by the --write
+// path above, which exits 2 on its own refused entries before reaching this line, so it is empty
+// here; the branch stays so the rule still holds if that path ever stops exiting early (#7560).
+process.exit(findings.length ? 1 : unrunnable.length ? 2 : 0)

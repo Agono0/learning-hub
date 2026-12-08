@@ -95,9 +95,9 @@ const pages = walk(target).filter((file) => file.endsWith('.html'))
 
 if (pages.length === 0) {
   console.error(
-    `raw keys: nothing to scan - no .html under ${relative(root, target)}. The export produced no pages, so this check cannot pass.`,
+    `raw keys: nothing to scan - no .html under ${relative(root, target)}. The export produced no pages, so nothing was measured: exit 2 is could-not-run, not a finding.`,
   )
-  process.exit(1)
+  process.exit(2)
 }
 
 const hits = []
