@@ -54,16 +54,6 @@ export const tracks = table(
   {
     /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
     workspaceId: text('workspace_id'),
-    /**
-     * Whose mastery this row is (#7072). Null is the row that predates the column: one blended value
-     * for the whole install, or for the workspace once `workspace_id` was filled. The contract step
-     * makes it required, and what happens to the blended rows is the data owner's decision, so
-     * nothing here guesses at an owner.
-     *
-     * The same identity as `revlog.actor_id` (migration 778, #6794): one person, named for what the
-     * row says about them. A join between the two is a join on one identity, not on two.
-     */
-    learnerId: text('learner_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     slug: text('slug'), // LHCF track key (slugified track name); null for legacy rows
     title: text('title').notNull(),
@@ -307,6 +297,16 @@ export const mastery = table(
   {
     /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
     workspaceId: text('workspace_id'),
+    /**
+     * Whose mastery this row is (#7072). Null is the row that predates the column: one blended value
+     * for the whole install, or for the workspace once `workspace_id` was filled. The contract step
+     * makes it required, and what happens to the blended rows is the data owner's decision, so
+     * nothing here guesses at an owner.
+     *
+     * The same identity as `revlog.actor_id` (migration 778, #6794): one person, named for what the
+     * row says about them. A join between the two is a join on one identity, not on two.
+     */
+    learnerId: text('learner_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     skillId: integer('skill_id')
       .notNull()
