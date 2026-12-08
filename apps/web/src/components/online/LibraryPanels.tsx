@@ -56,6 +56,8 @@ function licencePlain(license: License, t: Translate): string {
 
 interface PublishAnswer {
   ok: boolean
+  /** The refusal's code. It is the contract; `error` is the English sentence written for logs. */
+  code?: string
   error?: string
   creditLine?: string | null
   localDuplicate?: boolean
@@ -89,9 +91,13 @@ export function LibraryPublishPanel({ onPublished }: { onPublished: () => void }
       }),
     onSuccess: (data) => {
       if (!data.ok) {
+        // The route answers `{ ok: false, code, error }`: the code is the contract and the sentence
+        // is English, so the refusal is said in the person's language here too - the same map the
+        // thrown path above uses - and a code this page does not know keeps the generic line (#6445).
+        const key = refusalKeyForCode(data.code, PUBLISH_REFUSAL_KEYS)
         setNotice({
           tone: 'danger',
-          text: data.error ?? t('online.hub.library.panel.publish.refused'),
+          text: key ? t(key) : t('online.hub.library.panel.publish.refused'),
         })
         return
       }

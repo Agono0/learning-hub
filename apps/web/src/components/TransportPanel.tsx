@@ -14,6 +14,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { ClipboardCopy, ClipboardPaste, Check } from 'lucide-react'
 
 import { apiGet, apiSend } from '@/lib/transport'
+import { localizedRecovery } from '@/lib/localized-failure'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
@@ -149,9 +150,16 @@ export function TransportPanel({
     )
   }
   if (info.isError || !info.data?.ok) {
+    // The server's own sentence is English, and this panel speaks the reader's language: say what
+    // failed from the classified failure, never the raw message (#6445). A read that never
+    // answered also says what to do next; a server that answered `ok: false` already said why in
+    // the envelope this panel cannot translate, so it keeps the catalog sentence alone.
+    const loadFailure = info.isError
+      ? `${t('transport.loadFailed')} ${localizedRecovery(info.error, t)}`
+      : t('transport.loadFailed')
     return (
       <div role="status" className="text-xs text-status-warning-text">
-        <span>{info.data?.error ?? t('transport.loadFailed')}</span>
+        <span>{loadFailure}</span>
         {/* A server that answered `ok: false` gave its own reason, which is an answer and not a
             failed read; only a read that never answered gets the retry. */}
         {info.isError ? (
