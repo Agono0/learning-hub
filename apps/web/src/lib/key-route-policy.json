@@ -5,9 +5,9 @@
     "methods": 1750,
     "refuse": 89,
     "public": 2,
-    "scopes": 307,
+    "scopes": 316,
     "seat": 71,
-    "capability": 1262,
+    "capability": 1253,
     "unrecognised": 50
   },
   "bounds": {
@@ -3337,18 +3337,18 @@
       "POST": "capability"
     },
     "/api/diagnostics/capacity": {
-      "GET": "capability:settings.workspace"
+      "GET": "scopes:requireSessionOnly"
     },
     "/api/diagnostics/data-integrity": {
-      "GET": "capability:settings.workspace",
-      "POST": "capability:settings.workspace"
+      "GET": "scopes:requireSessionOnly",
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/diagnostics/duplicates": {
-      "GET": "capability:settings.workspace"
+      "GET": "scopes:requireSessionOnly"
     },
     "/api/diagnostics/note-card-links": {
-      "GET": "capability:settings.workspace",
-      "POST": "capability:settings.workspace"
+      "GET": "scopes:requireSessionOnly",
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/diagnostics/outbound": {
       "GET": "capability:settings.workspace"
@@ -3357,13 +3357,13 @@
       "GET": "capability:settings.workspace"
     },
     "/api/diagnostics/platform-server": {
-      "GET": "capability:settings.workspace"
+      "GET": "scopes:requireSessionOnly"
     },
     "/api/diagnostics/spec-honesty": {
-      "GET": "capability:settings.workspace"
+      "GET": "scopes:requireSessionOnly"
     },
     "/api/diagnostics/verify": {
-      "GET": "capability:settings.workspace"
+      "GET": "scopes:requireSessionOnly"
     },
     "/api/dialectic/arena/export": {
       "GET": "capability:content.read"
