@@ -49,9 +49,11 @@ the truth about usage.
   `packages/db/src/repos/automations.ts`; the `automation_run_drops` table in `schema.ts` and
   migration `621-automation-run-drops.ts`; a required `runQuota` on `DispatchOptions`; a `dropped`
   count in `DispatchSummary` and `BackfillSummary`; and the resolver wired at all five production
-  call sites (`apps/server/src/automation-runtime.ts` plus the four web routes: form submit, inbound
-  hook, webhook test, backfill).
-- Rebase first. The branch is 20 commits behind and touches `apps/server/src/automation-runtime.ts`
+  call sites (`packages/db/src/automation-runtime.ts`, which was `apps/server/src/automation-runtime.ts`
+  when this branch was written, plus the four web routes: form submit, inbound hook, webhook test,
+  backfill).
+- Rebase first. The branch is 20 commits behind and touches the automation runtime, which now lives
+  at `packages/db/src/automation-runtime.ts` (`apps/server/src/automation-runtime.ts` re-exports it),
   and four handler files that main has moved. Migration `621` also collides with `#1987`'s
   plan-shares migration `621`; whichever lands second renumbers to `622` (main's highest is `620`,
   `packages/db/src/migrations/index.ts`).
@@ -214,7 +216,8 @@ Repo test: `setEnabled` is not called on refusal. Core test for `decideEnable` a
 
 #### A5. The bus runtime attributes every automation event to one workspace called `local`
 
-**Why it exists.** `apps/server/src/automation-runtime.ts` subscribes every catalog event and calls
+**Why it exists.** `packages/db/src/automation-runtime.ts` (then `apps/server/src/automation-runtime.ts`)
+subscribes every catalog event and calls
 `publishEvent` and `dispatchEvent` with `workspaceId: LOCAL_WORKSPACE`, a module constant `'local'`.
 `dispatchEvent` then skips every rule whose `workspaceId` differs (`if (row.workspaceId !==
 event.workspaceId) continue`). On a single-user install that is correct. On any install with more than

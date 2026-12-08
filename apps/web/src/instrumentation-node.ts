@@ -1,12 +1,17 @@
 /**
- * The Node-runtime half of `instrumentation.ts`: pinned fetch and sender, catalogs, the mail token
- * check, the coin-mint key warning, the backup ticker and the account-deletion sweep. Only
- * `instrumentation.ts` imports it, behind its `NEXT_RUNTIME === 'nodejs'` test, so the Edge
- * compilation never reaches it.
+ * The Node-runtime half of `instrumentation.ts`: process crash capture, pinned fetch and sender,
+ * catalogs, the mail token check, the coin-mint key warning, the backup ticker, the account-deletion
+ * sweep, and the two schedules a web-only deployment used to skip (the page trash purge and the
+ * automation and webhook sweeps). Only `instrumentation.ts` imports it, behind its
+ * `NEXT_RUNTIME === 'nodejs'` test, so the Edge compilation never reaches it.
  */
+import { pinnedWebhookSender } from './server/pinned-sender'
+
 type RunDueBackups = typeof import('./server/backup-due').runDueBackups
 
 export async function registerNodeRuntime(): Promise<void> {
+  // First, so an exception that escapes every request during the rest of this boot is reported too.
+  installProcessCrashCapture()
   // Register the migration list before anything can open the database. `lib/db.ts` re-exports the
   // lazy `db` proxy from `@learning-hub/db/client`, which migrates a fresh database on its first
   // access, and `client.ts` no longer imports the 462 migrations itself (packages/db/src/client.ts).
@@ -38,6 +43,7 @@ export async function registerNodeRuntime(): Promise<void> {
   setPinnedSender(pin.createPinnedNodePost())
   startBackupTicker(runDueBackups)
   await startDeletionSweep()
+  await startHostTicks()
 }
 
 /**
@@ -60,6 +66,34 @@ async function startDeletionSweep(): Promise<void> {
     import('@learning-hub/db/repos/owner-contact'),
   ])
   start({ mailAddress: () => ownerMailAddress() })
+}
+
+/**
+ * The two schedules a web-only deployment used to skip: the page trash purge and the automation and
+ * webhook sweeps.
+ *
+ * Both lived in `apps/server` and were started only by its `index.ts`, so a deployment that ran the
+ * web app and not the headless server kept a page past its 30-day trash window until somebody
+ * happened to open the trash screen, and never fired a stored automation rule or retried a webhook
+ * delivery. They now live in `packages/db`, which both hosts depend on, and each host starts them
+ * from its own boot hook.
+ *
+ * Off by default, one switch per tick, and each switch name is written here and nowhere else:
+ * `LH_PAGE_PURGE_TICK=on` and `LH_AUTOMATION_TICK=on`, the same shape as the deletion sweep's
+ * `LH_DELETION_TICK` above. A tick that starts running in a deployment because a commit landed is
+ * not a change anyone agreed to. The delivery sender is this host's own pinned POST transport,
+ * registered above, so a webhook delivery opens a socket only to an address that was resolved and
+ * checked, and is refused rather than sent with the global fetch.
+ */
+async function startHostTicks(): Promise<void> {
+  if (process.env.LH_PAGE_PURGE_TICK === 'on') {
+    const { setupPagePurges } = await import('@learning-hub/db/page-purge-runtime')
+    setupPagePurges()
+  }
+  if (process.env.LH_AUTOMATION_TICK === 'on') {
+    const { setupAutomations } = await import('@learning-hub/db/automation-runtime')
+    setupAutomations({ send: pinnedWebhookSender })
+  }
 }
 
 const BACKUP_TICK_MS = 60_000
@@ -99,4 +133,29 @@ function startBackupTicker(runDueBackups: RunDueBackups): void {
   timer.unref?.()
   backupTicker = timer
   tick()
+}
+
+let crashCaptureInstalled = false
+
+/**
+ * Report what escapes every request, and change nothing else about it.
+ *
+ * `uncaughtExceptionMonitor` observes without taking over: the process still dies the way it would
+ * have, because a Next server that keeps running after an uncaught exception is a worse bug than
+ * the exception. An unhandled rejection is not listened for on purpose: Node's default mode turns
+ * it into an uncaught exception, which this monitor already sees, and adding a listener would
+ * silently switch that default off.
+ *
+ * It used to live in a root-level `apps/web/instrumentation.ts`, which Next never loads once the app
+ * has a `src` directory, so the process-level capture point the telemetry plan names had never run.
+ * This hook is the one Next calls.
+ */
+function installProcessCrashCapture(): void {
+  if (crashCaptureInstalled) return
+  crashCaptureInstalled = true
+  void import('./server/crash-capture').then(({ reportServerError }) => {
+    process.on('uncaughtExceptionMonitor', (error, origin) => {
+      reportServerError({ error, component: `process:${origin}` })
+    })
+  })
 }

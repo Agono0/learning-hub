@@ -15,38 +15,14 @@ import { publishEvent, type Sender } from '@learning-hub/db/webhook-delivery'
 import * as inboundWebhooksRepo from '@learning-hub/db/repos/inbound-webhooks'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { getPinnedSender } from '@/server/pinned-sender'
+import { pinnedWebhookSender } from '@/server/pinned-sender'
 
 export const access = { public: false, scope: 'actor', capability: 'webhooks.deliver' } as const
 
 const schema = z.object({ workspaceId: z.string().trim().min(1).max(200).optional() })
 
 /** The sender the test delivery goes through. Exported so tests can drive it directly. */
-export const inboundTestEventSender: Sender = async (req) => {
-  const started = Date.now()
-  const send = getPinnedSender()
-  if (!send) return { error: 'blocked', durationMs: Date.now() - started }
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), req.timeoutMs)
-  try {
-    const res = await send(req.url, {
-      method: 'POST',
-      headers: req.headers,
-      body: req.body,
-      redirect: 'manual',
-      signal: controller.signal,
-    })
-    return { status: res.status, durationMs: Date.now() - started }
-  } catch (error) {
-    const name = error instanceof Error ? error.name : 'network'
-    return {
-      error: name === 'AddressRefusedError' ? 'blocked' : name,
-      durationMs: Date.now() - started,
-    }
-  } finally {
-    clearTimeout(timer)
-  }
-}
+export const inboundTestEventSender: Sender = pinnedWebhookSender
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'webhooks.deliver' })
