@@ -206,7 +206,7 @@ registerLaneCatalogs({
     "privatevault.settings.wipe": "Erase this device copy after {n} wrong tries",
     "privatevault.settings.wipeHint": "Off by default. Anyone who types the wrong passphrase {n} times would erase it, a child included.",
     "privatevault.subtitle": "Notes only you can open. They are sealed on this device with your passphrase.",
-    "privatevault.title": "Private vault",
+    "privatevault.title": "Secrets",
     "privatevault.toolbar.lock": "Lock now",
     "privatevault.toolbar.new": "New note",
     "privatevault.toolbar.settings": "Settings",

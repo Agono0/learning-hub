@@ -136,7 +136,7 @@ export function parseNavHistory(raw: string | null | undefined): NavHistory {
 
 /** Screens whose visits are never kept: the history, recents and pins skip them (rule 5). */
 export const PRIVATE_ROUTE_PREFIXES: readonly string[] = [
-  '/private-vault',
+  '/secrets',
   '/vault-health',
   '/settings/vault-metadata',
 ]

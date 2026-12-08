@@ -197,6 +197,10 @@ const legacyRouteRedirects = [
     destination: '/community/raid/detail?id=:id',
     permanent: false,
   },
+  // The private vault is the secrets page now. The old path is kept here on purpose: every
+  // bookmark, exported link and note that names /private-vault has to keep working, and a later
+  // sweep that deletes this entry breaks them silently.
+  { source: '/private-vault', destination: '/secrets', permanent: false },
 ]
 
 const nextConfig: NextConfig = {

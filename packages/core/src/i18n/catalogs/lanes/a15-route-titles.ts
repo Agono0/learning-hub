@@ -245,7 +245,7 @@ export const en: Record<string, string> = {
   'shell.nav.physiology': 'Physiology',
   'shell.nav.planner': 'Planner',
   'shell.nav.pretest': 'Pretest Lab',
-  'shell.nav.private-vault': 'Private vault',
+  'shell.nav.secrets': 'Secrets',
   'shell.nav.productive-failure': 'Productive Failure',
   'shell.nav.prototype-exemplar': 'Prototype & Exemplar',
   'shell.nav.quotes': 'Quotes',
