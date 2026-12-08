@@ -19,6 +19,8 @@ import { type DailyReviewsRow } from '@learning-hub/core/journal'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { notUndoneReview } from '@learning-hub/db/repos/cards'
+import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
+import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -29,14 +31,23 @@ export const access = { public: false, scope: 'actor', capability: 'content.read
  * before the first query: an anonymous request used to get the whole study history as a 200.
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // Every row this route counts belongs to one workspace, and until now none of the queries said so:
+  // the handler resolved the caller and then read the whole install, so a seat in one workspace saw
+  // the study history of another (#7637). A null scope matches the install's own rows, which is what
+  // a caller with no workspace is.
+  const scope = writeScope(principal)
   const tz = tzOffsetFromQuery(req)
   const today = dayKey(new Date(), tz)
   const weekAgo = dayKey(new Date(Date.now() - 7 * 86_400_000), tz)
   const monthAgo = dayKey(new Date(Date.now() - 30 * 86_400_000), tz)
 
   // forecast: upcoming workload
-  const cardRows = db.select({ due: cards.due, suspended: cards.suspended }).from(cards).all()
+  const cardRows = db
+    .select({ due: cards.due, suspended: cards.suspended })
+    .from(cards)
+    .where(inCurriculumWorkspace(cards.workspaceId, scope.workspaceId))
+    .all()
   const forecast = forecastHistogram(cardRows, 30, today)
   // Additive field (spec 06/DSG-39901): cards the forecast hides in 'later' because they are past due.
   const overdue = overdueCount(cardRows, today)
@@ -52,7 +63,7 @@ export const GET = withRoute(async (req: Request) => {
       retrievability: revlog.retrievability,
     })
     .from(revlog)
-    .where(notUndoneReview(revlog.id))
+    .where(and(notUndoneReview(revlog.id), inCurriculumWorkspace(revlog.workspaceId, scope.workspaceId)))
     .orderBy(desc(revlog.reviewedAt))
     .limit(5000)
     .all()
@@ -81,7 +92,7 @@ export const GET = withRoute(async (req: Request) => {
       ? db
           .select({ id: cards.id, type: cards.type, content: cards.content, deckId: cards.deckId })
           .from(cards)
-          .where(inArray(cards.id, drillIds))
+          .where(and(inArray(cards.id, drillIds), inCurriculumWorkspace(cards.workspaceId, scope.workspaceId)))
           .all()
       : []
   const previewById = new Map(previewRows.map((c) => [c.id, c]))
@@ -134,7 +145,13 @@ export const GET = withRoute(async (req: Request) => {
   const [weeklyFocusRow] = db
     .select({ minutes: sql<number>`coalesce(sum(${focusSessions.actualMinutes}), 0)` })
     .from(focusSessions)
-    .where(and(gte(focusSessions.startedAt, weekAgo), eq(focusSessions.completed, true)))
+    .where(
+      and(
+        gte(focusSessions.startedAt, weekAgo),
+        eq(focusSessions.completed, true),
+        inCurriculumWorkspace(focusSessions.workspaceId, scope.workspaceId),
+      ),
+    )
     .all()
   const weeklyFocusMinutes = weeklyFocusRow?.minutes ?? 0
   const score = learningScore({
@@ -147,7 +164,12 @@ export const GET = withRoute(async (req: Request) => {
   const sessionRows = db
     .select({ startedAt: focusSessions.startedAt, leaks: focusSessions.leaks })
     .from(focusSessions)
-    .where(gte(focusSessions.startedAt, dayKey(new Date(Date.now() - 30 * 86_400_000), tz)))
+    .where(
+      and(
+        gte(focusSessions.startedAt, dayKey(new Date(Date.now() - 30 * 86_400_000), tz)),
+        inCurriculumWorkspace(focusSessions.workspaceId, scope.workspaceId),
+      ),
+    )
     .all()
   const leakTrend = focusLeakTrend(sessionRows)
 
