@@ -517,6 +517,9 @@ export const ar: Record<string, string> = {
   's4.el.inspect.keepLocal': 'إبقاء البيانات المحلية',
   's4.el.preview.aria': 'معاينة الاستيراد',
   's4.el.preview.newDeck': 'ستُنشأ مجموعة جديدة: ⁨{name}⁩',
+  's4.el.preview.reason.field':
+    'البطاقة دي مش مطابقة لصيغتها: الحقل ⁨{field}⁩ مش اللي الصيغة دي متوقعاه.',
+  's4.el.preview.reason.whole': 'البطاقة دي مش مطابقة للصيغة اللي بتقول عليها.',
   's4.el.preview.firstCards': 'أول البطاقات',
   's4.el.preview.typeCard': 'بطاقة من نوع ⁨{type}⁩',
   's4.el.preview.whyRefused': 'سبب رفض بعض البطاقات',

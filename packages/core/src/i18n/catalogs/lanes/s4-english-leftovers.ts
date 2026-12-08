@@ -512,6 +512,9 @@ export const en: Record<string, string> = {
   's4.el.inspect.keepLocal': 'Keep local data',
   's4.el.preview.aria': 'Import preview',
   's4.el.preview.newDeck': 'A new deck will be created: ⁨{name}⁩',
+  's4.el.preview.reason.field':
+    'This card does not match its format: the ⁨{field}⁩ field is not what that format expects.',
+  's4.el.preview.reason.whole': 'This card does not match the format it claims.',
   's4.el.preview.firstCards': 'First cards',
   's4.el.preview.typeCard': '{type} card',
   's4.el.preview.whyRefused': 'Why cards would be refused',

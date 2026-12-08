@@ -148,7 +148,7 @@ export const POST = withRoute(async (req: Request) => {
   for (const [position, card] of parsed.cards.entries()) {
     const validated = validateCardContent(card.type, card.content)
     if (!validated.ok) {
-      rejected.push({ index: position + 1, errors: validated.errors })
+      rejected.push({ index: position + 1, errors: validated.errors, issues: validated.issues })
       continue
     }
     valid.push({ type: card.type, content: validated.data, tags: card.tags })
