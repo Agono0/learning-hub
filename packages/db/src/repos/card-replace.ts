@@ -106,11 +106,16 @@ export function applyCardReplace(
 /** Put every card the journal touched back the way it was. Idempotent: a second undo changes nothing. */
 export function undoCardReplace(
   undoId: number,
+  workspaceId: string | null,
   db: LearningHubDB = getDb(),
 ): { ok: boolean; restored: number } {
   return withTransaction((tx) => {
     const row = db.select().from(cardReplaceUndos).where(eq(cardReplaceUndos.id, undoId)).all()[0]
-    if (!row || row.undoneAt) return { ok: false, restored: 0 }
+    // The journal row is the caller's or there is nothing to undo (#2421). The replay below writes
+    // every card the replacement touched, so a row from another workspace would restore its cards;
+    // the answer is the same `ok: false` a row that is gone gets, so the route cannot be used to
+    // learn which journal ids exist.
+    if (!row || row.undoneAt || row.workspaceId !== workspaceId) return { ok: false, restored: 0 }
     const payload = JSON.parse(row.payload) as PayloadEntry[]
     for (const entry of payload) {
       tx.update(cards)

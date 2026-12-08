@@ -17,10 +17,12 @@ import { cardPreviewText } from '@learning-hub/core/cards'
 import { sortCardsByText } from '@learning-hub/core/cards/collation'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckInWorkspace } from '@/server/deck-scope'
 
 export const access = {
   public: false,
-  scope: 'actor',
+  // The deck a write names is checked with requireDeckInWorkspace, which is a workspace gate.
+  scope: 'workspace-member',
   capabilities: ['content.create', 'content.delete', 'content.edit', 'content.read'],
 } as const
 
@@ -170,13 +172,19 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.create' })
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, createCardSchema)
   const validated = validateCardContent(body.type, body.content)
   if (!validated.ok) {
     return Response.json({ error: 'invalid content', issues: validated.errors }, { status: 400 })
   }
 
+  // The deck the body names has to be the caller's before anything is written (#2421). A card takes
+  // its workspace from its deck, so an unchecked id filed the card in another workspace's deck and
+  // labelled the card with that workspace - a cross-tenant write that looked legitimate in the
+  // tenancy data. This is the same guard the bulk path below uses, so both paths answer
+  // `deck_not_in_workspace` rather than one refusing and the other writing.
+  requireDeckInWorkspace(body.deckId, principal.workspaceId)
   // The deck must exist before the insert. `cards.deck_id` does carry a foreign key
   // (schema.ts:258-260 references decks.id with onDelete cascade, and schema-ddl emits inline
   // references), so an unknown id is refused rather than written -- but it is the insert that
@@ -242,12 +250,16 @@ export function deckRefusal(err: unknown): ApiError | null {
 
 /** Bulk create (paste import) — PUT /api/cards?bulk=1 with { deckId, items: [...] }. */
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const url = new URL(req.url)
   if (url.searchParams.get('bulk') !== '1') {
     throw new ApiError(400, 'unsupported')
   }
   const body = await readJson(req, bulkSchema)
+  // The deck the body names has to be the caller's before the transaction opens (#2421): a paste
+  // into another workspace's deck wrote every item into that workspace, with the cards labelled
+  // from the deck so nothing downstream looked wrong.
+  requireDeckInWorkspace(body.deckId, principal.workspaceId)
   // The deck is checked before the transaction. `bulkSchema` only says the id is a positive
   // integer, so without this the first check is the insert's foreign key, which threw out of the
   // transaction and surfaced as `{"error":"Internal error"}` with a 500 (#2215).

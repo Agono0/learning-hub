@@ -719,12 +719,12 @@
       "unit": "entries",
       "shape": "entries",
       "path": "unscoped",
-      "count": 21,
+      "count": 10,
       "measuredBy": "scripts/check-body-row-scope.mjs",
       "command": "node scripts/check-body-row-scope.mjs",
       "measured": "2026-12-08",
       "compared": "per-entry",
-      "note": "The body half of #7089 and the class #2421 fixed seven of: the path check reads ids from ctx.params and never reads a request body, so this one reads the body. Seeded at 21 counted pairs across 1,094 route files at 67c2691b5, with 19 pairs across 16 tables explained as unscopable-until-schema, 9 explained as not the caller's row, and 1 writer gap (POST /api/sites/[id]/assets, because createImage writes images.workspaceId null and the MIG-002 contract step has not run). The check compares the SET, so a swap at the same count is a finding, and the file may only shrink: a pair it holds that the file at the merge base did not is a finding in the commit that added it. The seed was set by hand under the no-runs order, so its first CI execution is unverified."
+      "note": "The body half of #7089 and the class #2421 fixed seven of: the path check reads ids from ctx.params and never reads a request body, so this one reads the body. Seeded at 21 counted pairs; the fixes that followed brought it to 10 - the cards writes check the deck the body names, the exam-prep routes check the exam, and three pairs no route change can fix moved to writerGaps with their sentences (ideas and the quote library record no owner at all) across 1,094 route files at 67c2691b5, with 19 pairs across 16 tables explained as unscopable-until-schema, 9 explained as not the caller's row, and 1 writer gap (POST /api/sites/[id]/assets, because createImage writes images.workspaceId null and the MIG-002 contract step has not run). The check compares the SET, so a swap at the same count is a finding, and the file may only shrink: a pair it holds that the file at the merge base did not is a finding in the commit that added it. The seed was set by hand under the no-runs order, so its first CI execution is unverified. The peer-review route moved to explainedOtherwise: the ids its body takes are children of the page the path names, which scopedPage already resolved in the caller workspace, and remove now checks the review round the same way."
     }
   },
   "unstated": {

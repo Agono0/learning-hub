@@ -322,7 +322,8 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
       case 'remove': {
         if (!input.asTeacher)
           throw new ApiError(403, 'Only a teacher may remove a review', undefined, 'review.teacher')
-        const removed = removePeerReview(input.reviewId)
+        // The review is a child of a round, and the round has to be this page's (#2421).
+        const removed = removePeerReview(input.reviewId, { pageId: page.id })
         if (!removed) throw new ApiError(404, 'Review not found')
         return Response.json({ removed: true, logged: { kind: 'review.removed', atMs: now } })
       }

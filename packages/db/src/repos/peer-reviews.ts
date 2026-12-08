@@ -344,10 +344,29 @@ export function listPeerReviews(
     .map(toReview)
 }
 
-/** A teacher's removal, which deletes the row rather than hiding it. */
-export function removePeerReview(id: string, opts: { db?: LearningHubDB } = {}): boolean {
+/**
+ * A teacher's removal, which deletes the row rather than hiding it.
+ *
+ * `pageId` is the page the request named. A review is addressed by its own id and belongs to a
+ * round, so the id alone does not say which page it sits on; with `pageId` the removal happens only
+ * when the review's round is that page's, which is what stops a console on one page from removing a
+ * review on another (#2421). The route always passes it.
+ */
+export function removePeerReview(
+  id: string,
+  opts: { db?: LearningHubDB; pageId?: string } = {},
+): boolean {
   const db = opts.db ?? getDb()
-  const before = db.select().from(peerReviewScores).where(eq(peerReviewScores.id, id)).all().length
+  const row = db.select().from(peerReviewScores).where(eq(peerReviewScores.id, id)).all()[0]
+  if (!row) return false
+  if (opts.pageId !== undefined) {
+    const round = db
+      .select({ pageId: peerReviewRounds.pageId })
+      .from(peerReviewRounds)
+      .where(eq(peerReviewRounds.id, row.roundId))
+      .all()[0]
+    if (!round || round.pageId !== opts.pageId) return false
+  }
   db.delete(peerReviewScores).where(eq(peerReviewScores.id, id)).run()
-  return before > 0
+  return true
 }

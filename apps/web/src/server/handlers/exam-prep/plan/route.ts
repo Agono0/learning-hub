@@ -26,6 +26,7 @@ import {
 } from '@learning-hub/db/repos/saved-exam-plans'
 import { requirePrincipal } from '@/lib/auth'
 import { readJson, withRoute } from '@/lib/api'
+import { examInWorkspace } from '../_shared'
 
 export const access = {
   public: false,
@@ -68,19 +69,21 @@ function marksFor(examId: number, saved: { computedAt: string; assumptionsJson: 
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const examId = Number(new URL(req.url).searchParams.get('examId'))
   if (!Number.isInteger(examId) || examId <= 0) return fail(400, { error: 'examId is required' })
+  // A plan is read only for an exam in the caller's workspace (#2421).
+  if (!examInWorkspace(examId, principal)) return fail(404, { error: 'exam not found' })
   const saved = getSavedExamPlan(examId)
   if (!saved) return Response.json({ ok: true, saved: null, marks: null })
   return Response.json({ ok: true, saved, marks: marksFor(examId, saved) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
-  const exam = getReadinessExam(body.examId)
-  if (!exam) return fail(404, { error: 'exam not found' })
+  // The exam the plan is computed for is the caller's (#2421).
+  if (!examInWorkspace(body.examId, principal)) return fail(404, { error: 'exam not found' })
 
   const run = await runExamPrep({
     examId: body.examId,
@@ -126,9 +129,11 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
   const examId = Number(new URL(req.url).searchParams.get('examId'))
   if (!Number.isInteger(examId) || examId <= 0) return fail(400, { error: 'examId is required' })
+  // Discarding removes blocks and an acceptance, so the exam has to be the caller's (#2421).
+  if (!examInWorkspace(examId, principal)) return fail(404, { error: 'exam not found' })
   const result = discardSavedPlan(examId)
   if (!result.discarded) return fail(404, { error: 'no saved plan for this exam' })
   return Response.json({ ok: true, ...result })
