@@ -15,10 +15,12 @@ export const en: Record<string, string> = {
   'access.review.start.grant': 'Starting a review needs the member management capability.',
   'access.review.scope.workspace': 'Whole workspace',
   'access.review.scope.folder': 'Folder: {name}',
-  'access.review.header.silent': '{count} people have not answered',
+  'access.review.header.silent':
+    '{count, plural, one {# person has not answered} other {# people have not answered}}',
   'access.review.header.snapshot': 'This is a snapshot taken at {time}.',
   'access.review.row.role': 'Role: {role}',
-  'access.review.row.manageable': '{count} items they can change',
+  'access.review.row.manageable':
+    '{count, plural, one {# item they can change} other {# items they can change}}',
   'access.review.row.guest': 'Guest',
   'access.review.row.silent': 'Has not answered',
   'access.review.row.owner': 'The owner is outside the review. Only a transfer changes an owner.',
@@ -33,7 +35,7 @@ export const en: Record<string, string> = {
     'Recorded as a recommendation. Only the owner can apply it.',
   'access.review.close.action': 'Close the review',
   'access.review.close.confirm':
-    '{applied} decisions will apply together, and {kept} people stay because no decision was recorded.',
+    '{applied, plural, one {# decision will apply} other {# decisions will apply}} together, and {kept, plural, one {# person stays} other {# people stay}} because no decision was recorded.',
   'access.review.close.skipped':
     'The workspace is archived, so this review closed without applying anything.',
   'access.review.record.heading': 'The record',
@@ -41,7 +43,7 @@ export const en: Record<string, string> = {
   'access.review.record.retention': 'Kept for two years.',
   'access.review.export.action': 'Export the review',
   'access.review.export.warning': 'A table of ids, roles and decisions, with no item text.',
-  'access.review.schedule.label': 'Review again every {days} days',
+  'access.review.schedule.label': 'Review again every {days, plural, one {# day} other {# days}}',
   'access.review.limits.heading': 'What a review cannot promise',
   'access.review.limit.need':
     'It cannot check that a person still needs their access. The answer and the decision are both human.',
@@ -68,10 +70,12 @@ export const ar: Record<string, string> = {
   'access.review.start.grant': 'بدء المراجعة يحتاج صلاحية إدارة الأعضاء.',
   'access.review.scope.workspace': 'المساحة كاملة',
   'access.review.scope.folder': 'المجلد: {name}',
-  'access.review.header.silent': '{count} شخصًا لم يجب',
+  'access.review.header.silent':
+    '{count, plural, zero {لم يجب أحد} one {شخص واحد لم يجب} two {شخصان لم يجيبا} few {# أشخاص لم يجيبوا} many {# شخصًا لم يجب} other {# شخص لم يجب}}',
   'access.review.header.snapshot': 'هذه صورة مأخوذة في {time}.',
   'access.review.row.role': 'الدور: {role}',
-  'access.review.row.manageable': '{count} عنصرًا يمكنه تغييره',
+  'access.review.row.manageable':
+    '{count, plural, zero {لا شيء يمكنه تغييره} one {عنصر واحد يمكنه تغييره} two {عنصران يمكنه تغييرهما} few {# عناصر يمكنه تغييرها} many {# عنصرًا يمكنه تغييره} other {# عنصر يمكنه تغييره}}',
   'access.review.row.guest': 'ضيف',
   'access.review.row.silent': 'لم يجب',
   'access.review.row.owner': 'المالك خارج المراجعة. نقل الملكية وحده يغيّر المالك.',
@@ -85,14 +89,15 @@ export const ar: Record<string, string> = {
   'access.review.decision.recommendation': 'سُجّل كتوصية. المالك وحده يستطيع تطبيقه.',
   'access.review.close.action': 'أغلق المراجعة',
   'access.review.close.confirm':
-    'سيُطبَّق {applied} قرارًا معًا، ويبقى {kept} شخصًا لأن أي قرار لم يُسجَّل.',
+    '{applied, plural, zero {لن يُطبَّق أي قرار} one {سيُطبَّق قرار واحد} two {سيُطبَّق قراران معًا} few {ستُطبَّق # قرارات معًا} many {سيُطبَّق # قرارًا معًا} other {سيُطبَّق # قرار معًا}}، و{kept, plural, zero {لا أحد يبقى} one {شخص واحد يبقى} two {شخصان يبقىان} few {# أشخاص يبقون} many {# شخصًا يبقى} other {# شخص يبقى}} لأن أي قرار لم يُسجَّل.',
   'access.review.close.skipped': 'المساحة مؤرشفة، لذلك أُغلقت هذه المراجعة دون تطبيق أي شيء.',
   'access.review.record.heading': 'السجل',
   'access.review.record.kept': 'بقي، دون تسجيل قرار',
   'access.review.record.retention': 'يُحفظ لمدة سنتين.',
   'access.review.export.action': 'صدّر المراجعة',
   'access.review.export.warning': 'جدول بالمعرّفات والأدوار والقرارات، دون نص أي عنصر.',
-  'access.review.schedule.label': 'أعد المراجعة كل {days} يومًا',
+  'access.review.schedule.label':
+    'أعد المراجعة كل {days, plural, zero {يوم واحد} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'access.review.limits.heading': 'ما لا يمكن أن تَعِد به المراجعة',
   'access.review.limit.need':
     'لا تستطيع التحقق من أن شخصًا ما زال يحتاج صلاحيته. الإجابة والقرار كلاهما بشري.',
