@@ -108,3 +108,50 @@ describe('pass mark', () => {
     })
   })
 })
+
+/**
+ * The pass mark is a decision about who passed, and it belongs to the course rather than to a
+ * workspace, so it goes on the course's own chain (migration 767) with both marks on the row.
+ */
+describe('the pass mark on the course chain', () => {
+  const chainOf = (courseId: number) =>
+    db
+      .select()
+      .from(S.workspaceAuditLog)
+      .where(eq(S.workspaceAuditLog.scopeKey, String(courseId)))
+      .orderBy(S.workspaceAuditLog.id)
+      .all()
+
+  it('writes one row per change, keyed to the course, with the mark before and after', () => {
+    const c = course('Chained')
+    R.setPassMark(c, 0.6, staff)
+    R.setPassMark(c, 0.7, staff)
+    const rows = chainOf(c)
+    expect(rows.map((r) => r.action)).toEqual([
+      'course.pass_mark.changed',
+      'course.pass_mark.changed',
+    ])
+    expect(rows[0]).toMatchObject({
+      scope: 'content',
+      workspaceId: null,
+      actor: 'staff',
+      target: String(c),
+      targetTitle: 'Chained',
+    })
+    // The first row records the spec mark it replaced, the second the mark the first one set.
+    expect(rows[0]!.oldValue).toEqual({ passMark: 0.8 })
+    expect(rows[0]!.newValue).toMatchObject({ passMark: 0.6 })
+    expect(rows[1]!.oldValue).toEqual({ passMark: 0.6 })
+    expect(rows[1]!.newValue).toMatchObject({ passMark: 0.7 })
+    // The second row links to the first, so a mark cannot be lifted out of the record on its own.
+    expect(rows[1]!.prevHash).not.toBe(rows[0]!.prevHash)
+  })
+
+  it('writes nothing when the change is refused', () => {
+    const c = course('Refused')
+    const before = db.select().from(S.workspaceAuditLog).all().length
+    expect(R.setPassMark(c, 1.5, staff).ok).toBe(false)
+    expect(R.setPassMark(99_999, 0.5, staff).ok).toBe(false)
+    expect(db.select().from(S.workspaceAuditLog).all().length).toBe(before)
+  })
+})
