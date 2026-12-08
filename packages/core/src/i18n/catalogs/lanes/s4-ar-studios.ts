@@ -1537,6 +1537,21 @@ export const en: Record<string, string> = {
   's4m.threshold.41': 'Meyer & Land (2003, 2005): Transformative portals that reorganize a learner’s worldview.',
   's4m.threshold.42': 'TSI:',
   's4m.threshold.43': 'Troublesome Nature: {name}',
+  's4m.threshold.note.phase': 'Liminal Phase',
+  's4m.threshold.note.gateway': 'Threshold Gateway Multiplier',
+  's4m.threshold.note.gateway.value': '{value}x applied to the downstream conceptual cluster.',
+  's4m.threshold.note.unlocks': 'Unlocked high-order competencies',
+  's4m.threshold.note.transformation':
+    'Permanent irreversible transformation: troublesome knowledge internalized without mimicry.',
+  's4m.threshold.phase.PRE_LIMINAL': 'Pre-liminal',
+  's4m.threshold.phase.LIMINAL_OSCILLATING': 'Liminal (oscillating)',
+  's4m.threshold.phase.POST_LIMINAL_TRANSFORMED': 'Post-liminal (transformed)',
+  's4m.threshold.remediation.preLiminal':
+    'Study prerequisite foundation concepts before tackling the threshold gateway.',
+  's4m.threshold.remediation.oscillating':
+    'Learner is in the Liminal Space experiencing mimicry or oscillation. Deconstruct surface formulas and engage in boundary refutation exercises.',
+  's4m.threshold.remediation.postLiminal':
+    'Threshold portal successfully traversed. Cognitive integration is irreversible and robust against boundary perturbations.',
   's4m.threshold.concept.tc_pointers_memory.title': 'Memory Indirection & Pointer Semantics',
   's4m.threshold.concept.tc_pointers_memory.shortTitle': 'Memory Indirection',
   's4m.threshold.concept.tc_pointers_memory.discipline': 'Computer Systems & Software Engineering',
