@@ -295,7 +295,11 @@ registerLaneCatalogs({
     "secrets.error.exists": "Secrets are already set up on this device.",
     "secrets.error.mismatch": "The two passphrases do not match.",
     "secrets.error.short": "Use at least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}.",
-    "secrets.export.action": "Download an encrypted copy",
+    "secrets.export.action": "Download a device backup",
+    "secrets.export.note":
+      "This file is the sealed copy this device keeps. It opens with your passphrase and nothing else. To carry the notes to another device as a documented archive, use the archive panel above.",
+    "secrets.export.locked":
+      "Unlock the vault to download the backup. The file opens with your passphrase and nothing else.",
     "secrets.field.confirm": "Type it again",
     "secrets.field.passphrase": "Passphrase",
     "secrets.field.passphraseHint": "At least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}. A few words in a row works well.",
