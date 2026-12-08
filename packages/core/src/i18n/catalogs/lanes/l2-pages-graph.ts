@@ -266,6 +266,27 @@ export const en: Record<string, string> = {
   'graph.history.load-failed': 'The history could not be read.',
   'graph.history.counts': '{nodes} pages · {links} links',
   'search.scope.label': 'Search in',
+
+  // /search kind chips: one label per hit kind, the same map on the palette, /search and the
+  // scope selector's fallback (SEARCH_KIND_LABELS in core stays the English fallback).
+  'search.kind.task': 'Tasks',
+  'search.kind.note': 'Notes',
+  'search.kind.card': 'Cards',
+  'search.kind.lesson': 'Lessons',
+  'search.kind.highlight': 'Highlights',
+  'search.kind.idea': 'Ideas',
+  'search.kind.journal': 'Journal',
+  'search.kind.quote': 'Quotes',
+  'search.kind.source': 'Reading',
+  'search.kind.project': 'Projects',
+  'search.kind.mindmap': 'Mind Maps',
+  'search.kind.canvas': 'Canvases',
+  'search.kind.palace': 'Palaces',
+  'search.kind.goal': 'Goals',
+  'search.kind.habit': 'Habits',
+  'search.kind.capture': 'Captures',
+  'search.kind.sq3r': 'SQ3R',
+  'search.kind.chat': 'Tutor chats',
   // /search scope names (#2573)
   'search.scope.all': 'All',
   'search.scope.all-kinds': 'All kinds overview',

@@ -51,7 +51,7 @@ import { apiGet } from '@/lib/transport'
 import { clearRecentSearches, getRecentSearches, rememberSearch } from '@/lib/recent-searches'
 import { cutSearchQuery, searchOutcomeText, truncationNotice } from '@/lib/palette-search'
 import { useAnnounce } from '@/ui/LiveAnnouncer'
-import { SEARCH_KIND_LABELS, type SearchHitKind } from '@/lib/search-kinds'
+import { searchKindLabel, type SearchHitKind } from '@/lib/search-kinds'
 import { Marked, type SearchMarkRange } from './SearchMarks'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
@@ -65,8 +65,6 @@ interface SearchHit {
   /** QRY-005: the engine's match ranges inside `snippet`; the palette marks these, not the words. */
   snippetRanges?: SearchMarkRange[]
 }
-
-const KIND_LABEL = SEARCH_KIND_LABELS
 
 export function CommandPalette() {
   const sections = useVisibleNav()
@@ -405,7 +403,7 @@ export function CommandPalette() {
               {data!.hits.map((hit) => (
                 <Command.Item
                   key={`${hit.kind}-${hit.id}`}
-                  value={`${KIND_LABEL[hit.kind]} ${hit.title} ${hit.snippet}`}
+                  value={`${searchKindLabel(hit.kind, t)} ${hit.title} ${hit.snippet}`}
                   onSelect={() => {
                     setRecents(rememberSearch(cut.query))
                     // The opened page answers `?q=`: it marks the words and scrolls to the first.
@@ -424,7 +422,7 @@ export function CommandPalette() {
                     )}
                   </span>
                   <span className="ms-2 shrink-0 text-10 uppercase text-faint">
-                    {KIND_LABEL[hit.kind]}
+                    {searchKindLabel(hit.kind, t)}
                   </span>
                 </Command.Item>
               ))}
