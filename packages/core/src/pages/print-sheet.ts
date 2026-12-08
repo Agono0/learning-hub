@@ -12,7 +12,8 @@ import { toPlainText } from '../blocks/text'
 import type { Block } from '../blocks/tree'
 import { blockAppearance, type BlockSurface } from '../design-tokens/block-appearance'
 import { splitSegments, type SegmentKind } from '../blocks/live-preview'
-import { detectDirection, type Direction } from './direction'
+import { firstStrongDirection } from '../editor/direction'
+import type { Direction } from './direction'
 
 /** A block up to this many printed lines stays on one sheet (DSG-9501.1). */
 export const PRINT_SHORT_LINES = 12
@@ -182,9 +183,15 @@ export function pageSheetAddress(
   return titles.reverse().join(separator)
 }
 
-/** The direction the sheet runs in: the page's own, from the words it is written in (DSG-9500). */
+/**
+ * The direction the sheet runs in: the first strong letter of the body, then of the title, then LTR
+ * (DSG-9500). The sheet asks the same question the block editor asks, and answers it with the same
+ * rule, so a page prints the way its own blocks drew it. Digits and punctuation state no direction,
+ * so a body that opens with a number keeps the direction of the words around it, and Latin inside
+ * Arabic prose - a command, a filename, an English term - does not turn an Arabic page around.
+ */
 export function pageSheetDirection(title: string | null, markdown: string): Direction {
-  return detectDirection(`${title ?? ''}\n${markdown}`)
+  return firstStrongDirection(markdown) ?? firstStrongDirection(title ?? '') ?? 'ltr'
 }
 
 /**
