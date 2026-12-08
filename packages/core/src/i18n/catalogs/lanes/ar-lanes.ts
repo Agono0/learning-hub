@@ -257,6 +257,7 @@ import { ar as ar_pln_page } from './pln-page.ar'
 import { ar as ar_pln_task_templates } from './pln-task-templates.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
 import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
+import { ar as ar_quality_checks } from './quality-checks.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
 import { ar as ar_relation_edges_S6_X } from './relation-edges-S6-X.ar'
 import { ar as ar_relations_S6_X } from './relations-S6-X.ar'
@@ -580,6 +581,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_pln_task_templates,
   ar_pln_workload,
   ar_pro_guest_reader,
+  ar_quality_checks,
   ar_quotes_library,
   ar_relation_edges_S6_X,
   ar_relations_S6_X,
