@@ -325,6 +325,35 @@ function main() {
     console.log('  nothing was compared: the file has been hand edited')
     return 2
   }
+  // A call the scan cannot resolve is not a pass, and it is not a finding about the route either:
+  // it is a question the check could not answer. So it is named here, one row per call, with the
+  // reading that says the scope does reach a predicate - and any call that is not named fails, and a
+  // name that stops matching a call fails too. A seeded allowlist would hide the next one; two rows
+  // with their reasons is a sentence a reader can check (#7561).
+  const allowedUnjudged = baseline?.unjudged ?? {}
+  const unjudgedNow = new Set(scan.unjudged)
+  const unjudgedUnexpected = [...unjudgedNow].filter((line) => !(line in allowedUnjudged)).sort()
+  const unjudgedStale = Object.keys(allowedUnjudged).filter((line) => !unjudgedNow.has(line)).sort()
+  if (unjudgedUnexpected.length > 0 || unjudgedStale.length > 0) {
+    if (unjudgedUnexpected.length > 0) {
+      console.log(
+        `list scope: ${unjudgedUnexpected.length} route(s) this check could not judge sha=${short(sha)}`,
+      )
+      for (const line of unjudgedUnexpected) console.log(`  ? ${line}`)
+      console.log(
+        '  a call it cannot resolve is not a pass: make it judgeable, or name it in the baseline with the reading that says the scope reaches a predicate',
+      )
+    }
+    if (unjudgedStale.length > 0) {
+      console.log(
+        `list scope: ${unjudgedStale.length} baseline unjudged entr(y/ies) no longer match a call sha=${short(sha)}`,
+      )
+      for (const line of unjudgedStale) console.log(`  - ${line}`)
+      console.log('  a reading that outlives its call is a number nobody can trust')
+    }
+    return 1
+  }
+
   const result = compare(scan.findings, baseline)
   if (result.verdict === 'added') {
     console.log(
