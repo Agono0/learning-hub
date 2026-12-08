@@ -68,6 +68,15 @@ export const MEMBERS = [
   // state where nobody can say whether it runs at all. It needs node and the tree, runs in 40 ms
   // and is green on main, so it is a member and not an exclusion.
   'check:access-declarations',
+  // The other half of the same question. `check:access-declarations` compares what a handler says
+  // about its caller with the gate it calls; neither it nor any other gate noticed a handler that
+  // calls the gate as a bare statement and then reads the table anyway, so the request is
+  // authenticated and the data is not scoped (#7637, four found by reading). It reads names, needs
+  // node and the tree, runs in under 200 ms, and is green on main with the eighteen handlers it
+  // found on the day it was written baselined by file, so it fails only on a new one or a stale
+  // entry.
+  'check:authorize-and-discard',
+  'check:authorize-and-discard:test',
   'check:duplicate-exports',
   'check:export-ambiguity',
   'check:barrel-imports',
