@@ -781,7 +781,7 @@
     },
     {
       "path": "scripts/check-copy-literals.mjs",
-      "sha256": "0794f52ff8b3b58ed1e76ee0bdd9a37537816ce55e9b8fba0301e9b014d92b5f",
+      "sha256": "d6da4c72da3bb93d7f640a063946181cbf222d8f0779d3b8f16965af880276e0",
       "directScriptReferences": [
         "check:copy-literals"
       ]
@@ -984,7 +984,7 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "02db90515c3d7dc3a9360fc7390b3f770d796a80c881ad53e8c95ad1283fe35a",
+      "sha256": "23c8af4668e76c79aa0cc88b1bcba3191eefa25425d1013b124a037b3d598f0c",
       "directScriptReferences": [
         "check:land-ready"
       ]
@@ -1312,7 +1312,7 @@
     },
     {
       "path": "scripts/check-test-collection.mjs",
-      "sha256": "f82f9d21a485b0f1217038f3f33ef58d0481b14e1b8002199239b25bb45f11bd",
+      "sha256": "cf9a8b71129eadf708bb4a5ca6487536db4d90352549c89520e41cf0e711121a",
       "directScriptReferences": [
         "test:e2e"
       ]
