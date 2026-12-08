@@ -240,6 +240,13 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     80 landings in the first window were like that, naming 5 different commit identities between
     them, so this is not one person's habit.
 
+27. **A ship script stages explicit paths, never `git add -A`.** A dirty worktree plus a sweep is a commit
+    nobody described: the script stages work that is deliberately being held back, reports success, and the
+    reviewer reads a diff wider than the change the pull request names. So the script names its files, and
+    before it commits it asserts that `git status --porcelain` equals exactly that list. Three lanes hit this
+    on 2026-12-08; one landed five held-back edits inside a migration pull request, which put a writer
+    answering `null` against a `NOT NULL` column on `main` until it was reverted two minutes later.
+
 ### A grep hit is a mention, not a fact
 
 **Open the file and find the line that acts.** A string appearing where the answer was is not the
@@ -285,6 +292,7 @@ is absent.
 | 24   | Merge payload is a file, validated  | `test -s` and `jq -e` on the payload file before every `PUT /pulls/<n>/merge`; a squash merge's commit subject ends `(#<n>)`, a merge commit's starts `Merge pull request`. Two merge commits in one day (`5b644f572`, `3883c5621`) from a payload that was empty or missing |
 | 25   | Commit identity is the owner's      | `git -c user.email=100796146+Agono0@users.noreply.github.com` on every commit; `check-commit-identity` refuses the `Instinct Agent <agent@instinct.com>` default that `/etc/gitconfig` supplies, and the hooks that would run it are disabled by `GIT_CONFIG_PARAMETERS` |
 | 26   | Every landing carries the four trailers | `landing-stamp.yml` refuses a missing `Landed-*` set and any foreign trailer on every push to main; `scripts/land.mjs` refuses both at the door |
+| 27   | A ship script stages explicit paths | The script names its files and asserts that `git status --porcelain` equals exactly that list before it commits; no CI check catches a sweep, so the procedure is the enforcement |
 
 ## 4. Workflow
 
