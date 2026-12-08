@@ -36,7 +36,7 @@ env:
   #   3. a one-line follow-up advances the constant to the landing commit from step 1, and lands
   #      through the lander too. The run on that push starts at a stamped commit and is green unless
   #      the push itself is unstamped. From there the only red is a landing that skipped the lander.
-  CUTOVER_SHA: 45e7c6884c1bc3fc6a0ae286d032d457f268110b
+  CUTOVER_SHA: 9b6ae40fc3989614ba5250f80af8d5fc30a6969a
 
 jobs:
   stamp:
