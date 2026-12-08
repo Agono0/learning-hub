@@ -12,6 +12,8 @@ import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { exportDeckToJSON, formatAnkiTxt } from '@learning-hub/core/anki-export'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckInReadingWorkspace } from '@/server/deck-scope'
+import { sourcesWorkspace } from '@/server/handlers/reading/_workspace'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -31,7 +33,7 @@ function safeFileName(name: string): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const params = Object.fromEntries(new URL(req.url).searchParams)
   const parsed = querySchema.safeParse(params)
   if (!parsed.success) {
@@ -45,6 +47,14 @@ export const GET = withRoute(async (req: Request) => {
     )
   }
   const { deckId, format } = parsed.data
+
+  // The deck id comes from the query, so the capability says nothing about this deck (#6433): a deck
+  // in another workspace is refused by code rather than exported, which is the contract the rest of
+  // the deck family answers (`deck_not_in_workspace`). An export is a read, so it resolves its
+  // workspace the way every other read does, through `sourcesWorkspace`: the install's own content
+  // carries a null workspace and belongs to every workspace on the install, and another named
+  // workspace's deck is refused.
+  requireDeckInReadingWorkspace(deckId, sourcesWorkspace(principal))
 
   const [deck] = await db.select().from(decks).where(eq(decks.id, deckId)).limit(1)
   if (!deck) throw new ApiError(404, 'deck not found')
