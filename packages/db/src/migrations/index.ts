@@ -501,6 +501,7 @@ import { taskItemsWontDoColumnMigration } from './794-task-items-wont-do-column'
 import { cardLearnerStateMigration } from './795-card-learner-state'
 import { cardAttemptImageActorMigration } from './796-card-attempt-image-actor'
 import { invoiceCreditAppliedMigration } from './797-invoice-credit-applied'
+import { promoCodesMigration } from './798-promo-codes'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { captureMailAddressOwnerMigration } from './789-capture-mail-address-owner'
@@ -1372,6 +1373,13 @@ export const MIGRATIONS: readonly Migration[] = [
   // issued by a tree that dropped the figure cannot say what it was. Recorded in
   // docs/migrations/reserved.md.
   invoiceCreditAppliedMigration,
+
+  // 798: promo codes and their redemptions (spec 15.67). Both tables in one migration because a code
+  // and its redemptions are one schema change - split, a code can exist and not be redeemable. The
+  // columns are the terms `missingIssueTerms` names, redemptions are rows because `canEditCode`
+  // decides what a user may do from them, and a redemption stores the day a free run ends rather
+  // than a duration that drifts. Recorded in docs/migrations/reserved.md.
+  promoCodesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
