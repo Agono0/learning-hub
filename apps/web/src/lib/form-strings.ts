@@ -231,7 +231,9 @@ const ar: FormStrings = {
   errorsToFix: (n) => `${arNum(n)} ${arCount(n, arErrors)} للتصحيح`,
   errorPrefix: 'خطأ',
   required: 'مطلوب',
-  requiredMsg: (l) => `${l} مطلوب`,
+  // No label: Arabic would have to agree with the field's gender, and the form schema does not
+  // carry one. "This field is required" is true of every field and sits beside the field it names.
+  requiredMsg: () => 'هذا الحقل مطلوب',
   chooseOne: 'اختر واحدًا',
   yes: 'نعم',
   send: 'إرسال الرد',
