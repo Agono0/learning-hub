@@ -13,7 +13,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Principal } from '@learning-hub/core/auth'
-import { courses, enrolments, getDb, lessons, tracks, units } from '@learning-hub/db'
+import { courses, enrollments, getDb, lessons, tracks, units } from '@learning-hub/db'
 import { courseRoleForWrite } from '@/server/classroom'
 import { COURSE_STAFF_CAPABILITY } from '@/server/curriculum-identity'
 import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
@@ -66,7 +66,7 @@ beforeAll(async () => {
   courseId = course.id
   const unit = db.insert(units).values({ courseId: course.id, title: 'Line' }).returning().all()[0]!
   lessonId = db.insert(lessons).values({ unitId: unit.id, title: 'A line' }).returning().all()[0]!.id
-  db.insert(enrolments)
+  db.insert(enrollments)
     .values({ courseId: course.id, userId: enrolled.actorId, state: 'active' })
     .run()
 })

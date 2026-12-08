@@ -58,7 +58,7 @@ beforeAll(async () => {
     actorId: owner.actorId,
   })
   learner = await makeTestMember({ role: 'viewer' })
-  client.insert(db.enrolments).values({ courseId, userId: learner.actorId, state: 'active' }).run()
+  client.insert(db.enrollments).values({ courseId, userId: learner.actorId, state: 'active' }).run()
   stranger = await makeTestMember({ role: 'viewer' })
 })
 

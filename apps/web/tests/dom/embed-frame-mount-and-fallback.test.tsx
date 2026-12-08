@@ -10,9 +10,7 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import EmbedBlock, {
-  EMBED_LOAD_TIMEOUT_MS,
-} from '../../src/components/pages/editor/renderers/EmbedBlock'
+import EmbedBlock from '../../src/components/pages/editor/renderers/EmbedBlock'
 import { LEGACY_EN } from '@learning-hub/core/i18n/catalogs/legacy-en'
 import type { BlockRenderProps } from '../../src/components/pages/editor/contract'
 

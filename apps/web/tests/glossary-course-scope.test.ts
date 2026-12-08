@@ -10,7 +10,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { courses, enrolments, getDb, lessons, tracks, units } from '@learning-hub/db'
+import { courses, enrollments, getDb, lessons, tracks, units } from '@learning-hub/db'
 import { makeTestMember, type TestMember } from './helpers/member-session'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 
@@ -52,7 +52,7 @@ beforeAll(async () => {
       content: { keyTerms: [{ term: 'contour', definition: 'the outline of a form' }] },
     })
     .run()
-  db.insert(enrolments).values({ courseId, userId: enrolled.actorId, state: 'active' }).run()
+  db.insert(enrollments).values({ courseId, userId: enrolled.actorId, state: 'active' }).run()
 })
 
 describe('GET /api/curriculum/glossary', () => {

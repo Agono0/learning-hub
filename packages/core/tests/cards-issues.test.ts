@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  CARD_ISSUE_CODES,
-  validateCardContent,
-  type CardIssue,
-  type CardFormat,
-} from '../src/cards'
+import { CARD_ISSUE_CODES, validateCardContent, type CardIssue } from '../src/cards'
+import type { CardFormat } from '../src/types'
 
 /**
  * The card validator keeps its `string[]` of English reasons, and beside them publishes the same
