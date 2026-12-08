@@ -1782,18 +1782,46 @@ export const PRESETS = {
       }
       if (label.startsWith('ingest-pages')) {
         // A page in the camera panel comes from a file the person picked, so the click path picks
-        // one: a 1x1 PNG is enough for the panel to list a page through its own upload path.
-        const png = Buffer.from(
-          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-          'base64',
-        )
+        // one. The first version of this picked a 1x1 PNG: enough for the panel to list a page, and
+        // it made the row read as a large empty box in every shot, because the row shows the page
+        // itself (`<img src={page.imageRef}>`) and one transparent pixel is nothing to show. The
+        // fixture is a page with visible content now, and the probe measures the row's image, so a
+        // row that shows nothing fails the run instead of passing as a state.
+        const png = readFileSync(join(import.meta.dirname, 'fixtures', 'page-photo.png'))
         await page
           .locator('input[type="file"]')
           .first()
           .setInputFiles({ name: 'page.png', mimeType: 'image/png', buffer: png })
         await page.waitForTimeout(700)
         const text = await screenText()
-        return { probe: { ingestPages: /page\.png/.test(text) || /1 page/.test(text) || /صفحة/.test(text) } }
+        // Bounded wait for the blob the panel made from the file to decode; a row that never shows
+        // the page is a finding, not a timeout, so the probe records it either way.
+        await page
+          .waitForFunction(
+            () => {
+              const img = document.querySelector('img[src^="blob:"]')
+              return !!img && img.complete && img.naturalWidth > 1
+            },
+            null,
+            { timeout: 4000 },
+          )
+          .catch(() => {})
+        const shown = await page
+          .locator('img[src^="blob:"]')
+          .first()
+          .evaluate((img) => {
+            const box = img.getBoundingClientRect()
+            return { naturalWidth: img.naturalWidth, width: box.width, height: box.height }
+          })
+          .catch(() => null)
+        return {
+          probe: {
+            ingestPages: /page\.png/.test(text) || /1 page/.test(text) || /صفحة/.test(text),
+            ingestPageShown: Boolean(
+              shown && shown.naturalWidth >= 100 && shown.width >= 40 && shown.height >= 40,
+            ),
+          },
+        }
       }
       return {}
     },
@@ -1811,6 +1839,9 @@ export const PRESETS = {
         : []),
       ...(probe.ingestPages === false
         ? ['the ingest page listed no page after a file was picked']
+        : []),
+      ...(probe.ingestPageShown === false
+        ? ['the ingest page row showed no image: the row\'s img had no natural size']
         : []),
     ],
   },
