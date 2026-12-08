@@ -76,7 +76,7 @@ export function KnowledgeSpaceHUD({
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400">
+          <div className="p-2 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-status-success-text">
             <Network className="w-5 h-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
@@ -126,17 +126,17 @@ export function KnowledgeSpaceHUD({
 
         {/* Metric 2: Outer Fringe K⁺ (ZPD) */}
         <div className="p-3 rounded-lg bg-teal-50/60 dark:bg-teal-950/20 border border-teal-200/60 dark:border-teal-800/40">
-          <div className="flex items-center justify-between text-teal-700 dark:text-teal-300 mb-1">
+          <div className="flex items-center justify-between text-status-success-text mb-1">
             <span className="text-xs font-medium">{t('s57.knowledgespacehud.14')}</span>
             <Compass className="w-3.5 h-3.5" aria-hidden="true" />
           </div>
-          <div className="text-xl font-bold text-teal-900 dark:text-teal-100">
+          <div className="text-xl font-bold text-status-success-text">
             {outerFringeCount}{' '}
-            <span className="text-xs font-normal text-teal-700 dark:text-teal-300">
+            <span className="text-xs font-normal text-status-success-text">
               {t('s57.knowledgespacehud.15')}
             </span>
           </div>
-          <span className="text-xs text-teal-600 dark:text-teal-400 mt-0.5 block truncate">
+          <span className="text-xs text-status-success-text mt-0.5 block truncate">
             {diagnosis?.outerFringe.join(', ') || t('s57.knowledgespacehud.16')}
           </span>
         </div>
@@ -188,7 +188,7 @@ export function KnowledgeSpaceHUD({
           {diagnosis?.innerFringe.join(', ') || t('s57.knowledgespacehud.26')}
         </span>
         <span className="text-tertiary">•</span>
-        <span className="inline-flex items-center gap-1 text-teal-700 dark:text-teal-400">
+        <span className="inline-flex items-center gap-1 text-status-success-text">
           <span className="w-2 h-2 rounded-full bg-teal-500" />
           {t('s57.knowledgespacehud.25', { count: outerFringeCount })}:{' '}
           {diagnosis?.outerFringe.join(', ') || t('s57.knowledgespacehud.26')}
