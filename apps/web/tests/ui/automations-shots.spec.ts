@@ -177,6 +177,7 @@ async function overview(page: Page, look: Look) {
   await prepare(page, look)
   await page.goto('/automations')
   await applyLook(page, look)
+  // The app's own direction, not the harness's: `applyLook` no longer writes `dir` (#7914).
   if (look.rtl) await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
 
   // Real copy, never a bare catalog key.
