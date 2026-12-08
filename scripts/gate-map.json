@@ -774,7 +774,7 @@
     },
     {
       "path": "scripts/check-esbuild-parses.mjs",
-      "sha256": "ddd1e9827f566d15d966170f39d58a8b7c916a9ceb4d69ec96139e737502eedd",
+      "sha256": "4717bfe00e41fffab93890403459972eeee3e35fb20dfc1f90132e43433ff204",
       "directScriptReferences": [
         "check:parses"
       ]
@@ -837,7 +837,7 @@
     },
     {
       "path": "scripts/check-i18n-coverage.mjs",
-      "sha256": "dce861e9bb94e3f1094100992f9d529dd2e876fe42b687ced697b76c5a25f979",
+      "sha256": "8e2884fbafab93bca9c872c13bd50c861bd5d043b1cecceddfbcccf321fcfb67",
       "directScriptReferences": []
     },
     {
