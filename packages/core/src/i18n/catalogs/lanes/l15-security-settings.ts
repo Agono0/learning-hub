@@ -44,4 +44,13 @@ export const en: Record<string, string> = {
   'security.password.minLength': 'Minimum length',
   'security.password.breachCheck': 'Refuse known breached passwords',
   'security.password.reuse': 'Passwords remembered',
+  'security.policy.refusal.ownerOnly': 'Only the workspace owner can change these settings.',
+  'security.twoFactor.refusal.ownFactorFirst':
+    'Set up your own second factor first; you cannot require of the workspace what you do not have.',
+  'security.twoFactor.refusal.graceDays': 'Choose a grace period from {days} days.',
+  'security.ipAllowlist.refusal.invalidCidr':
+    'A network is stated in CIDR form, such as 203.0.113.0/24.',
+  'security.ipAllowlist.refusal.labelRequired':
+    'Give the network a label so it still says whose it is later.',
+  'security.ipAllowlist.refusal.alreadyListed': 'That network is already on the list.',
 }
