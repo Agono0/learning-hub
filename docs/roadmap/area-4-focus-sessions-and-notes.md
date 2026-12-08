@@ -405,5 +405,5 @@ Two further decisions belong here rather than in a thread, because both shape th
 6. F23 as soon as F1 and F2 land, so later PRs can show their state; F24 and F25 after it.
 7. F20, F21, F22 last: each needs a decision or a transport that does not exist yet.
 
-Every PR in this section should also update the matching `Baseline:` line in `docs/product-spec/08-ambient-focus/<file>.md` in the same commit, because `npm run check:spec` reads those lines and three of them are already stale.
+Every PR in this section records, in its own body, the row id it closes and the code path that proves it, in the same shape AMB-4's Verify line uses. The `Baseline:` lines this section used to require went with the spec folder at `97ddee95b`, and `npm run check:spec` no longer exists, so there is no line to update and no scan to run.
 

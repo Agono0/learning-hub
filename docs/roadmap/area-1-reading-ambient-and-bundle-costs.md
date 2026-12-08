@@ -188,7 +188,7 @@ No gate catches this. `scripts/check-copy-literals.mjs` says so itself: *"Inline
 
 ## READ-3. 651 of the reading spec's 1,139 rule ids appear in no source file
 
-**Why it exists.** The reading spec is `docs/product-spec/18-reading-annotation-ink/` - 77 files, 1,139 distinct rule ids. Searching every non-test source file (`packages/core/src`, `apps/web/src`, `apps/web/app`, `packages/db/src`, `apps/extension`, `apps/native`) for each id: **651 ids are absent**. Three files have **no** id present at all: `32-pen-settings-and-tools.md` (`PEN-001`…), `49-welcome-and-first-reading.md` (`WLC-001`…), `72-audio-digest-card.md` (`ADC-001`… - note a component exists, `apps/web/src/components/AudioDigestCard.tsx`, it just does not cite the rule, so check before calling this one missing). Ten more are close to empty: `38-audio-synced-notes.md` 20/21 absent (`ASY-*`), `21-ink-layers-and-object-order.md` 18/20 (`LYR-*`), `34-page-management-and-notebooks.md` 18/19 (`PGE-*`), `06-reading-workflows.md` 17/26 (`RWF-*`), `08-ink-tools.md` 17/22 (`IKT-*`), `15-scanned-pdf-text-layer.md` 17/24 (`TLR-*`), `29-history-erase-and-input.md` 17/18 (`UND-*`), `18-ink-notebooks-and-page-templates.md` 15/19, `19-handwriting-math-and-shapes.md` 15/19 (`MSH-*`), `20-ink-rendering-and-latency.md` 15/17 (`IRQ-*`).
+**Why it exists.** The reading spec is `spec:18-reading-annotation-ink/@97ddee95b^` - 77 files, 1,139 distinct rule ids. Searching every non-test source file (`packages/core/src`, `apps/web/src`, `apps/web/app`, `packages/db/src`, `apps/extension`, `apps/native`) for each id: **651 ids are absent**. Three files have **no** id present at all: `32-pen-settings-and-tools.md` (`PEN-001`…), `49-welcome-and-first-reading.md` (`WLC-001`…), `72-audio-digest-card.md` (`ADC-001`… - note a component exists, `apps/web/src/components/AudioDigestCard.tsx`, it just does not cite the rule, so check before calling this one missing). Ten more are close to empty: `38-audio-synced-notes.md` 20/21 absent (`ASY-*`), `21-ink-layers-and-object-order.md` 18/20 (`LYR-*`), `34-page-management-and-notebooks.md` 18/19 (`PGE-*`), `06-reading-workflows.md` 17/26 (`RWF-*`), `08-ink-tools.md` 17/22 (`IKT-*`), `15-scanned-pdf-text-layer.md` 17/24 (`TLR-*`), `29-history-erase-and-input.md` 17/18 (`UND-*`), `18-ink-notebooks-and-page-templates.md` 15/19, `19-handwriting-math-and-shapes.md` 15/19 (`MSH-*`), `20-ink-rendering-and-latency.md` 15/17 (`IRQ-*`).
 
 Method and its limit, stated so the number can be trusted: an id counts as present if the literal string appears anywhere in a non-test source file, including a doc comment. So "absent" means "no file mentions this rule", which is the technique `docs/wiring-backlog.md` already uses ("Same rule id also cited by live …"). It does not prove the rule is unimplemented under another name - each task below starts by reading the spec file.
 
@@ -295,7 +295,7 @@ The named reader in the backlog is `apps/web/src/lib/platform-surface-facts.ts`.
 
 - `fallbacks.ts` (scenes that work with no connection) and `image-provenance.ts` (a user image keeps a local record of how it arrived, when, and its hash, and never the original file name in anything shared) - the backlog calls these "the next ambient PR", read by `SceneSwitcher` (the offline plan and its chip) and `BackgroundPicker` (record on import, remove, metadata policy).
 - `presets.ts` - a duplicate of the live `core/ambient/generated-presets.ts` (same AMB-951 rule, same five presets, same three parameters). Proposed for deletion.
-- `scene-meta.ts` - deferred because there is no publish flow to run it in. Do not build a publish flow to give it a reader; the backlog says so and the spec's own baseline (`docs/product-spec/08-ambient-focus/09-assets-and-content-pipeline.md`) says the same.
+- `scene-meta.ts` - deferred because there is no publish flow to run it in. Do not build a publish flow to give it a reader; the backlog says so and the spec's own baseline (`spec:09-assets-and-content-pipeline.md@97ddee95b^`) says the same.
 
 **What to change.** Delete `presets.ts` and its test (one line in the backlog's Deleted section, the AMB-951 rule stays with `generated-presets.ts`). Wire `fallbacks.ts` into `SceneSwitcher`'s offline chip and `image-provenance.ts` into `BackgroundPicker`'s import path. Leave `scene-meta.ts` alone with its stated blocker.
 
@@ -316,7 +316,7 @@ ambient is 7 modules with no reader, not 4, and the three the older count does n
 
 ## AMB-4. The ambient screen's failure and edge states have specs and no surface
 
-**Why it exists.** The same id scan as READ-3, run over `docs/product-spec/08-ambient-focus/` (411 files, 1,572 rule ids): **920 ids appear in no non-test source file**, and **92 whole files** have not a single id present. The ones that matter for `/scene` are the states a session actually lands in:
+**Why it exists.** The same id scan as READ-3, run over `spec:08-ambient-focus/@97ddee95b^` (411 files, 1,572 rule ids): **920 ids appear in no non-test source file**, and **92 whole files** have not a single id present. The ones that matter for `/scene` are the states a session actually lands in:
 
 `74-session-start-fails.md` (AMB-7200), `79-low-battery.md` (AMB-7700/7701), `83-scene-download-fails.md` (AMB-8100), `87-session-length-change.md` (AMB-7900/8500), `55-clock-change-mid-session.md` (AMB-5300), `54-language-change-mid-session.md` (AMB-5200), `56-reinstall.md` (AMB-5400), `60-pack-uninstalled-mid-session.md` (AMB-5800), `53-damaged-pack-files.md` (AMB-5100), `98-a-long-break.md` (AMB-8800), `99-taking-the-record-out.md` (AMB-9100), `113-a-break-started-by-hand.md` (AMB-8800), `66-small-screens-and-watches.md` (AMB-6400/1400/5501), `51-scene-count-limits.md` (AMB-4900), `68-scene-library-order.md` (AMB-6600).
 
@@ -330,7 +330,7 @@ Each of these is a state nobody has rendered: the screen a person sees when the 
 
 **Done looks like.** Per group: each cited rule id appears in the code that enforces it, the state is in the committed sweep baseline (READ-6) with a shot at 360 and 1280 in both themes, and the copy is a catalog key.
 
-**Verify.** The id scan for that file before and after; the sweep baseline row for the state; a render of each state (the sweep's `stub-transport-full.ts` can answer the API for a failing scene - if a fixture is needed, add it there and not in a second file, per the sweep's RUN.md).
+**Verify.** The id scan for that file cannot be run - the folder is not in the tree (see the citation rule in `docs/roadmap/board.md`) and a search for these ids finds only this row - so the built half is cited by code: `sceneLayout()` in `packages/core/src/ambient/scene-states.ts` (AMB-6401/6403) read through `useSceneLayout()` in `SceneScreen.tsx` for the layout, and `saveScene` in `packages/db/src/repos/scenes.ts` for the cap and the order. Then the sweep baseline row for the state; a render of each state (the sweep's `stub-transport-full.ts` can answer the API for a failing scene - if a fixture is needed, add it there and not in a second file, per the sweep's RUN.md).
 
 **Dependencies.** READ-6 for the baseline. BUNDLE-2 if the copy lands in lanes.
 
