@@ -8,7 +8,6 @@
 import { z } from 'zod'
 import {
   deleteGraphPreset,
-  getGraphPreset,
   updateGraphPreset,
 } from '@learning-hub/db/repos/graph-presets'
 import { readJson, withRoute } from '@/lib/api'
@@ -36,11 +35,11 @@ const bodySchema = z
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  pageScope(req, 'content.read') // validates the workspace scope like the sibling routes
+  const workspaceId = pageScope(req, 'content.read')
   const id = await routeId(ctx)
   const body = await readJson(req, bodySchema)
   try {
-    const preset = updateGraphPreset(id, principal.actorId, body)
+    const preset = updateGraphPreset(id, principal.actorId, workspaceId, body)
     return Response.json({ preset })
   } catch (err) {
     mapProblem(err)
@@ -49,11 +48,12 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  pageScope(req, 'content.read')
+  const workspaceId = pageScope(req, 'content.read')
   const id = await routeId(ctx)
   try {
-    getGraphPreset(id) // 404 before 204, matching the sibling routes
-    deleteGraphPreset(id, principal.actorId)
+    // The id resolves only in the workspace the request names (#8203): a preset in another workspace
+    // answers the same 404 a missing one does, before anything is deleted.
+    deleteGraphPreset(id, principal.actorId, workspaceId)
     return new Response(null, { status: 204 })
   } catch (err) {
     mapProblem(err)
