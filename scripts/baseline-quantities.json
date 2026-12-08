@@ -2,17 +2,18 @@
   "note": "What every committed baseline file counts, how a check compares it, and what measures it. scripts/check-baseline-quantity.mjs reads this: a baseline-shaped file in the tree with no entry here fails, an entry whose file is gone fails, an entry whose count differs from the file is printed as a reading rather than a failure (#7263): the file holds its own count and the gate that owns the file holds the ratchet, so what this registry asserts is what the number means and whether anything still measures it, a measuredBy path that does not exist fails, and an aggregate that no longer equals the sum of the rows it names fails. The point is not paperwork. A baseline that cannot say what number it recorded, what produced it, or how a check compares it cannot be told apart from a stale one, and a stale baseline is a gate that passes for the wrong reason (#5213, #5161, #4932). The other two sections are the honest remainder: `unstated` is a baseline that cannot state a quantity, with the reason and the issue that holds it, printed on every run and never counted as a pass; `notARatchet` is a file whose name says baseline, allowlist, budget or ceiling and which is not one. Nothing in the tree is silent: every one of those files is in one of the three, and the walk that finds them skips only installed packages and build output. The name rule is baseline for every data extension, and allowlist, budget or ceiling for a data file only, because a source module called budget.ts is domain code. What is not here on purpose: a record whose name says none of those words is not discovered, which is why knip.json is registered through scripts/knip-baseline.json (its ceilings), and why tests/quarantine.json and tests/gate-required.json are policy lists whose emptiness is the assertion, not records of a measurement.",
   "unitNote": "count is the number of units the file recorded when the entry was last looked at: not a score, and not an assertion about the tree. The gate prints the current number beside it as a reading (#7263). For a map-shaped file it is the number of entries, which is what the checker walks; for a counts record (the observability baselines) it is the number of counts the record holds, because that is what the file records and a dropped count is the change a reader has to see. measured is the date the number was measured: the record's own date where the file carries one, otherwise the date of the commit that last changed the numbers, which is the closest thing to a measurement date a hand-edited baseline has. aggregate is the total a map of rows adds up to, the half of #5213 that per-entry checks cannot see.",
   "baselines": {
-    "apps/web/tests/deck-check-baseline.test.ts": {
+    "apps/web/tests/deck-check-baseline.ts": {
       "quantity": "handlers that take a body deck or card id and skip the workspace check, each with the reason it stays",
       "unit": "entries",
-      "shape": "map",
-      "path": "entries",
+      "shape": "ts-export",
+      "export": "DECK_CHECK_BASELINE",
+      "countFrom": "keys",
       "count": 16,
-      "measuredBy": "apps/web/tests/deck-check-baseline.test.ts",
-      "command": "npx vitest run apps/web/tests/deck-check-baseline.test.ts",
-      "measured": "2026-12-08",
       "compared": "per-entry",
-      "note": "Sixteen rows: seven open holes, three checked inline, three gated behind a scoped read, three documented install-level. The open seven are also pinned by the file's own third test, so the number cannot grow quietly. The file carried no entry in this registry on main before this PR, so nothing registered the number it holds."
+      "measuredBy": "apps/web/tests/deck-check-scope.test.ts",
+      "command": "cd apps/web && npx vitest run tests/deck-check-scope.test.ts",
+      "measured": "2026-12-08",
+      "note": "Sixteen rows: seven open holes, three checked inline, three gated behind a scoped read, three documented install-level. The open seven are also pinned by the test's third case, so the number cannot grow quietly. The rows sat inside the test file, so this entry registered them with shape \"map\" over a TypeScript module and the check could not parse them: the number was recorded and never measured. The rows now live in apps/web/tests/deck-check-baseline.ts, which this entry reads as an export."
     },
     "scripts/copy-object-baseline.json": {
       "quantity": "copy objects (string literals in JSX) allowed to stay, against a ceiling of 16",
@@ -41,7 +42,7 @@
       "quantity": "hardcoded count-and-noun strings allowed to stay, each with the reason it cannot move yet",
       "unit": "call sites",
       "shape": "map",
-      "count": 3,
+      "count": 2,
       "measuredBy": "scripts/check-hardcoded-plurals.mjs",
       "command": "node scripts/check-hardcoded-plurals.mjs",
       "measured": "2026-12-08",
@@ -126,7 +127,7 @@
       "quantity": "rendered copy strings that match a test expectation verbatim",
       "unit": "strings",
       "shape": "map",
-      "count": 1064,
+      "count": 1063,
       "measuredBy": "scripts/check-copy-literals.mjs",
       "command": "node scripts/check-copy-literals.mjs",
       "measured": "2026-12-08",
@@ -187,7 +188,7 @@
       "quantity": "mutating route-methods whose generated policy is 'refuse'",
       "unit": "mutating",
       "shape": "mutating",
-      "count": 42,
+      "count": 21,
       "measuredBy": "scripts/check-key-route-ratchet.mjs",
       "command": "node scripts/check-key-route-ratchet.mjs",
       "measured": "2026-12-08",
@@ -295,7 +296,7 @@
       "quantity": "plural calls that pass no count argument",
       "unit": "calls",
       "shape": "entries",
-      "count": 751,
+      "count": 767,
       "measuredBy": "scripts/check-plural-args.mjs",
       "command": "npx tsx scripts/check-plural-args.mjs",
       "measured": "2026-12-08",
@@ -305,7 +306,7 @@
       "quantity": "catalog keys whose plural forms break a CLDR rule",
       "unit": "keys",
       "shape": "map",
-      "count": 163,
+      "count": 141,
       "measuredBy": "scripts/check-plural-forms.mjs",
       "command": "npx tsx scripts/check-plural-forms.mjs",
       "measured": "2026-12-08",
@@ -670,7 +671,7 @@
       "unit": "values",
       "shape": "number",
       "path": "count",
-      "count": 465,
+      "count": 464,
       "measuredBy": "scripts/check-plural-forms.mjs",
       "command": "node scripts/check-plural-forms.mjs",
       "measured": "2026-12-08",
@@ -700,6 +701,18 @@
       "measured": "2026-12-08",
       "compared": "per-entry",
       "note": "The file lists the route-methods whose row selector cannot scope and whose table carries an owner column to scope on (a repository call whose signature has no workspace or owner parameter, or an inline where(eq(<table>.id, id)) with no workspace predicate). The check compares the SET, so a swap at the same count is a finding, and the file may only shrink: a pair it holds that the file at the merge base did not is a finding in the commit that added it. The counted list is empty since #7330 and #7334 landed the four predicates it held: the gate now fails on the first new one rather than on a remembered four. The 33 findings that no predicate can fix are in unscopableUntilSchema with the reason per table, and the 6 where the row is real but is not the caller's row to scope (a share token the route reads no session for, a shared collection the route exists to install, a moderation decision, a staff-level authoring action) are in explainedOtherwise with the reason per pair: the check prints both as explained, keeps them out of this count, and fails if one of them stops being a finding while its entry stays."
+    },
+    "scripts/cross-gate-baseline.json": {
+      "quantity": "cross-gate contradictions seeded as present in the tree, each with the issue that owns it",
+      "unit": "seeds",
+      "shape": "entries",
+      "path": "seeds",
+      "count": 0,
+      "compared": "per-entry",
+      "measuredBy": "scripts/check-cross-gate-contradictions.mjs",
+      "command": "node scripts/check-cross-gate-contradictions.mjs",
+      "measured": "2026-12-08",
+      "note": "The ratchet's seed list, empty today: check-cross-gate-contradictions.mjs fails on a collision that is not seeded and on a seed that no longer reproduces, so the count is the number of contradictions the tree is allowed to carry. It had no entry here, which is why this check reported a baseline nobody could tell from a stale one."
     }
   },
   "unstated": {

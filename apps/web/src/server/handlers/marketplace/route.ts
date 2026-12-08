@@ -94,7 +94,7 @@ function parseQuery(url: URL): ListingQuery {
 }
 
 export const GET = withRoute(async (request: Request) => {
-  const principal = requirePrincipal(request, { allowMember: true })
+  const principal = requirePrincipal(request, { allowMember: true, capability: 'content.read' })
   // A member reads with a seat in the workspace they joined; the owner already has one everywhere.
   if (!principal.isOwner) requireWorkspaceMember(principal, principal.workspaceId ?? '')
   const url = new URL(request.url)

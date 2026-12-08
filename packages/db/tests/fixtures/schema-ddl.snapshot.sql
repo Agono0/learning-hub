@@ -284,6 +284,7 @@ CREATE TABLE IF NOT EXISTS `audit_saved_filters` (
 );
 CREATE TABLE IF NOT EXISTS `authoring_log` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `course_id` integer NOT NULL,
   `version` text,
   `actor_id` text NOT NULL,
@@ -511,6 +512,7 @@ CREATE TABLE IF NOT EXISTS `capture_attachments` (
 );
 CREATE TABLE IF NOT EXISTS `capture_auto_tag_patterns` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `pattern_key` text NOT NULL,
   `tag` text NOT NULL,
   `matches_json` text NOT NULL,
@@ -866,6 +868,7 @@ CREATE TABLE IF NOT EXISTS `collab_sessions` (
 );
 CREATE TABLE IF NOT EXISTS `collection_items` (
   `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text,
   `collection_id` text NOT NULL,
   `note_id` text NOT NULL,
   `position` text NOT NULL,
@@ -875,6 +878,7 @@ CREATE TABLE IF NOT EXISTS `collection_items` (
 );
 CREATE TABLE IF NOT EXISTS `collection_shares` (
   `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text,
   `collection_id` text NOT NULL,
   `principal_kind` text NOT NULL,
   `principal_id` text NOT NULL,
@@ -1224,6 +1228,7 @@ CREATE TABLE IF NOT EXISTS `course_feedback_replies` (
 );
 CREATE TABLE IF NOT EXISTS `course_imports` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `manifest_name` text NOT NULL,
   `course_id` integer,
   `course_slug` text NOT NULL,
@@ -1522,6 +1527,7 @@ CREATE TABLE IF NOT EXISTS `db_views` (
 );
 CREATE TABLE IF NOT EXISTS `deck_change_log` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `deck_id` integer NOT NULL,
   `kind` text NOT NULL,
   `summary` text NOT NULL,
@@ -1841,6 +1847,7 @@ CREATE TABLE IF NOT EXISTS `event_results` (
 );
 CREATE TABLE IF NOT EXISTS `exam_attempt_log` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `attempt_id` integer NOT NULL,
   `event` text NOT NULL,
   `detail` text NOT NULL DEFAULT '',
@@ -2022,6 +2029,7 @@ CREATE TABLE IF NOT EXISTS `exam_packs` (
 );
 CREATE TABLE IF NOT EXISTS `exam_passages` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `profile_id` integer NOT NULL,
   `stable_id` text NOT NULL,
   `title` text NOT NULL,
@@ -2038,6 +2046,7 @@ CREATE TABLE IF NOT EXISTS `exam_passages` (
 );
 CREATE TABLE IF NOT EXISTS `exam_plan_accepts` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `exam_id` integer NOT NULL,
   `exam_title` text NOT NULL,
   `accepted_at` text NOT NULL,
@@ -2086,6 +2095,7 @@ CREATE TABLE IF NOT EXISTS `exam_question_flags` (
 );
 CREATE TABLE IF NOT EXISTS `exam_question_revisions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `question_id` integer NOT NULL,
   `revision` integer NOT NULL,
   `prompt` text NOT NULL,
@@ -2100,6 +2110,7 @@ CREATE TABLE IF NOT EXISTS `exam_question_revisions` (
 );
 CREATE TABLE IF NOT EXISTS `exam_questions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `profile_id` integer NOT NULL,
   `stable_id` text NOT NULL,
   `type` text NOT NULL,
@@ -2120,6 +2131,7 @@ CREATE TABLE IF NOT EXISTS `exam_questions` (
 );
 CREATE TABLE IF NOT EXISTS `exam_result_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `attempt_id` integer NOT NULL,
   `version` integer NOT NULL,
   `reason` text NOT NULL,
@@ -2131,6 +2143,7 @@ CREATE TABLE IF NOT EXISTS `exam_result_versions` (
 );
 CREATE TABLE IF NOT EXISTS `exam_score_overrides` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `attempt_id` integer NOT NULL,
   `result_version` integer NOT NULL,
   `stable_id` text NOT NULL,
@@ -2954,6 +2967,7 @@ CREATE TABLE IF NOT EXISTS `import_jobs` (
   `failed_reason` text
 );
 CREATE TABLE IF NOT EXISTS `import_manifests` (
+  `workspace_id` text,
   `batch_id` text PRIMARY KEY NOT NULL,
   `owner_id` text,
   `manifest` text NOT NULL,
@@ -3338,6 +3352,7 @@ CREATE TABLE IF NOT EXISTS `learner_record_notices` (
   FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
 );
 CREATE TABLE IF NOT EXISTS `learner_study_state` (
+  `workspace_id` text,
   `actor_id` text NOT NULL,
   `surface` text NOT NULL,
   `state_json` text NOT NULL,
@@ -3831,6 +3846,7 @@ CREATE TABLE IF NOT EXISTS `online_servers` (
 );
 CREATE TABLE IF NOT EXISTS `online_themes` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `theme_id` text NOT NULL,
   `name` text NOT NULL,
   `version` text NOT NULL,
@@ -4277,6 +4293,7 @@ CREATE TABLE IF NOT EXISTS `pdf_pages` (
 );
 CREATE TABLE IF NOT EXISTS `pdf_reading_order` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `document_id` text NOT NULL,
   `page` integer NOT NULL,
   `version` integer NOT NULL,
@@ -4305,6 +4322,7 @@ CREATE TABLE IF NOT EXISTS `peer_review_rounds` (
 );
 CREATE TABLE IF NOT EXISTS `peer_review_scores` (
   `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text,
   `round_id` text NOT NULL,
   `reviewer_id` text NOT NULL,
   `status` text NOT NULL DEFAULT 'draft',
@@ -4404,6 +4422,7 @@ CREATE TABLE IF NOT EXISTS `plan_shares` (
 );
 CREATE TABLE IF NOT EXISTS `planned_blocks` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `date` text NOT NULL,
   `planning_zone` text,
   `device_offset_minutes` integer,
@@ -4424,12 +4443,14 @@ CREATE TABLE IF NOT EXISTS `planned_blocks` (
   `created_at` text NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `planner_day_store` (
+  `workspace_id` text,
   `key` text PRIMARY KEY NOT NULL,
   `value` text NOT NULL,
   `updated_at` text NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `platform_intake_log` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `owner_id` text,
   `at` text NOT NULL,
   `kind` text NOT NULL,
@@ -4440,6 +4461,7 @@ CREATE TABLE IF NOT EXISTS `platform_intake_log` (
 );
 CREATE TABLE IF NOT EXISTS `practice_studio_attempts` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `session_id` text NOT NULL,
   `owner_id` text NOT NULL,
   `seq` integer NOT NULL,
@@ -4453,6 +4475,7 @@ CREATE TABLE IF NOT EXISTS `practice_studio_attempts` (
 );
 CREATE TABLE IF NOT EXISTS `practice_studio_sessions` (
   `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text,
   `owner_id` text NOT NULL,
   `studio` text NOT NULL,
   `topic` text NOT NULL,
@@ -4464,6 +4487,7 @@ CREATE TABLE IF NOT EXISTS `practice_studio_sessions` (
 );
 CREATE TABLE IF NOT EXISTS `prep_plan_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `exam_id` integer NOT NULL,
   `created_at` text NOT NULL,
   `mode` text NOT NULL,
@@ -4810,6 +4834,7 @@ CREATE TABLE IF NOT EXISTS `review_duels` (
 );
 CREATE TABLE IF NOT EXISTS `review_requests` (
   `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text,
   `target_kind` text NOT NULL,
   `target_id` text NOT NULL,
   `page_id` text NOT NULL,
@@ -4833,6 +4858,7 @@ CREATE TABLE IF NOT EXISTS `review_rules` (
   FOREIGN KEY (`page_id`) REFERENCES `workspace_pages`(`id`)
 );
 CREATE TABLE IF NOT EXISTS `review_votes` (
+  `workspace_id` text,
   `review_id` text NOT NULL,
   `user_id` text NOT NULL,
   `vote` text NOT NULL,
@@ -4941,6 +4967,7 @@ CREATE TABLE IF NOT EXISTS `safeguarding_reports` (
 );
 CREATE TABLE IF NOT EXISTS `saved_exam_plans` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `exam_id` integer NOT NULL,
   `computed_at` text NOT NULL,
   `assumptions_json` text NOT NULL,
@@ -5199,6 +5226,7 @@ CREATE TABLE IF NOT EXISTS `site_asset_blobs` (
   `created_at` integer NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `site_assets` (
+  `workspace_id` text,
   `site_id` text NOT NULL,
   `asset_id` text NOT NULL,
   `kind` text NOT NULL,
@@ -5214,6 +5242,7 @@ CREATE TABLE IF NOT EXISTS `site_assets` (
   FOREIGN KEY (`site_id`) REFERENCES `sites`(`id`)
 );
 CREATE TABLE IF NOT EXISTS `site_databases` (
+  `workspace_id` text,
   `site_id` text NOT NULL,
   `database_id` text NOT NULL,
   `view_id` text NOT NULL,
@@ -5225,6 +5254,7 @@ CREATE TABLE IF NOT EXISTS `site_databases` (
   FOREIGN KEY (`site_id`) REFERENCES `sites`(`id`)
 );
 CREATE TABLE IF NOT EXISTS `site_editors` (
+  `workspace_id` text,
   `site_id` text NOT NULL,
   `principal_id` text NOT NULL,
   `added_at` integer NOT NULL,
@@ -5233,6 +5263,7 @@ CREATE TABLE IF NOT EXISTS `site_editors` (
 );
 CREATE TABLE IF NOT EXISTS `site_nav_items` (
   `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text,
   `site_id` text NOT NULL,
   `parent_id` text,
   `kind` text NOT NULL,
@@ -5243,12 +5274,14 @@ CREATE TABLE IF NOT EXISTS `site_nav_items` (
   FOREIGN KEY (`site_id`) REFERENCES `sites`(`id`)
 );
 CREATE TABLE IF NOT EXISTS `site_not_found_pages` (
+  `workspace_id` text,
   `site_id` text PRIMARY KEY NOT NULL,
   `body` text NOT NULL,
   `updated_at` integer NOT NULL,
   FOREIGN KEY (`site_id`) REFERENCES `sites`(`id`)
 );
 CREATE TABLE IF NOT EXISTS `site_pages` (
+  `workspace_id` text,
   `site_id` text NOT NULL,
   `page_id` text NOT NULL,
   `position` integer NOT NULL,
@@ -5264,6 +5297,7 @@ CREATE TABLE IF NOT EXISTS `site_pages` (
   FOREIGN KEY (`site_id`) REFERENCES `sites`(`id`)
 );
 CREATE TABLE IF NOT EXISTS `site_redirects` (
+  `workspace_id` text,
   `site_id` text NOT NULL,
   `from_path` text NOT NULL,
   `to_path` text NOT NULL,
@@ -5273,6 +5307,7 @@ CREATE TABLE IF NOT EXISTS `site_redirects` (
   FOREIGN KEY (`site_id`) REFERENCES `sites`(`id`)
 );
 CREATE TABLE IF NOT EXISTS `site_search_docs` (
+  `workspace_id` text,
   `site_id` text NOT NULL,
   `slug` text NOT NULL,
   `title` text NOT NULL,
@@ -5408,6 +5443,7 @@ CREATE TABLE IF NOT EXISTS `sq3r_sessions` (
 );
 CREATE TABLE IF NOT EXISTS `srl_sessions` (
   `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text,
   `owner_id` text NOT NULL,
   `challenge_id` text NOT NULL,
   `goal_orientation` text NOT NULL,
@@ -5486,6 +5522,7 @@ CREATE TABLE IF NOT EXISTS `study_plans` (
 );
 CREATE TABLE IF NOT EXISTS `study_session_edits` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `session_id` text NOT NULL,
   `before_json` text NOT NULL,
   `after_json` text NOT NULL,
@@ -5495,6 +5532,7 @@ CREATE TABLE IF NOT EXISTS `study_session_edits` (
 );
 CREATE TABLE IF NOT EXISTS `study_sessions` (
   `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text,
   `block_id` text,
   `course_id` integer,
   `deck_id` integer,
@@ -5977,6 +6015,7 @@ CREATE TABLE IF NOT EXISTS `tutor_declines` (
 );
 CREATE TABLE IF NOT EXISTS `tutor_practice_sessions` (
   `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text,
   `owner_id` text NOT NULL,
   `card_id` integer,
   `topic_key` text NOT NULL,
@@ -6189,6 +6228,7 @@ CREATE TABLE IF NOT EXISTS `user_world_settings` (
 );
 CREATE TABLE IF NOT EXISTS `vacations` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `started_at` integer NOT NULL,
   `return_date` text NOT NULL,
   `ended_at` integer
@@ -6286,6 +6326,7 @@ CREATE TABLE IF NOT EXISTS `warning_dismissals` (
 );
 CREATE TABLE IF NOT EXISTS `weakness_snapshots` (
   `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text,
   `owner_id` text NOT NULL,
   `day` text NOT NULL,
   `taken_at` text NOT NULL,
@@ -6341,7 +6382,9 @@ CREATE TABLE IF NOT EXISTS `widget_presets` (
 );
 CREATE TABLE IF NOT EXISTS `workspace_audit_log` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-  `workspace_id` text NOT NULL,
+  `workspace_id` text,
+  `scope` text NOT NULL DEFAULT 'workspace',
+  `scope_key` text NOT NULL DEFAULT '',
   `actor` text NOT NULL,
   `action` text NOT NULL,
   `target` text NOT NULL,
@@ -7343,8 +7386,8 @@ CREATE INDEX IF NOT EXISTS `webhook_deliveries_retry_idx` ON `webhook_deliveries
 CREATE INDEX IF NOT EXISTS `webhook_endpoints_workspace_idx` ON `webhook_endpoints` (`workspace_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `widget_presets_preset_id_uq` ON `widget_presets` (`preset_id`);
 CREATE INDEX IF NOT EXISTS `widget_presets_widget_idx` ON `widget_presets` (`widget`, `position`);
-CREATE INDEX IF NOT EXISTS `workspace_audit_log_ws_at_idx` ON `workspace_audit_log` (`workspace_id`, `at`);
-CREATE INDEX IF NOT EXISTS `workspace_audit_log_ws_action_idx` ON `workspace_audit_log` (`workspace_id`, `action`, `at`);
+CREATE INDEX IF NOT EXISTS `workspace_audit_log_chain_at_idx` ON `workspace_audit_log` (`scope`, `scope_key`, `at`);
+CREATE INDEX IF NOT EXISTS `workspace_audit_log_chain_action_idx` ON `workspace_audit_log` (`scope`, `scope_key`, `action`, `at`);
 CREATE INDEX IF NOT EXISTS `workspace_blocks_page_parent_pos_idx` ON `workspace_blocks` (`page_id`, `parent_id`, `position`);
 CREATE INDEX IF NOT EXISTS `workspace_blocks_page_deleted_idx` ON `workspace_blocks` (`page_id`, `deleted_at`);
 CREATE INDEX IF NOT EXISTS `workspace_canvases_workspace_idx` ON `workspace_canvases` (`workspace_id`, `deleted_at`);

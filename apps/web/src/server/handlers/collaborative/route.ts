@@ -35,7 +35,7 @@ const postCollaborativeBodySchema = z.discriminatedUnion('action', [
 ])
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.read' })
   // A member reads with a seat in the workspace they joined; the owner already has one everywhere.
   if (!principal.isOwner) requireWorkspaceMember(principal, principal.workspaceId ?? '')
   return Response.json({

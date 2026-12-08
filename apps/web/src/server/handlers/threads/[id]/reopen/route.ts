@@ -7,7 +7,7 @@ import { notFound, requirePageAccess, routeId, type IdContext } from '../../../p
 const access = { public: false, scope: 'workspace-member', capability: 'content.comment' } as const
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.comment' })
   const id = await routeId(ctx)
   // LH-AUTH: as on resolve, the seat is checked on the thread's own workspace before the write.
   const existing = findCommentThreadAnywhere(id)

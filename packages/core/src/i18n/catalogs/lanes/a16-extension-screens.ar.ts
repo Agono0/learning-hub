@@ -93,7 +93,8 @@ export const ar: Record<string, string> = {
   'capture.ext.popup.notSavedFix': 'لم يُحفظ. صحّح الحقل المميّز وحاول مرة أخرى.',
   'capture.ext.popup.portRange': 'يجب أن يكون المنفذ رقمًا بين {min} و{max}.',
   'capture.ext.popup.portReplaced': 'المنفذ {typed} غير صالح لهذا الإصدار، لذا يُستخدم {used}.',
-  'capture.ext.popup.staleOne': 'مقتطف محفوظ واحد أقدم من {days} يومًا وينتظر. أرسله؟',
+  'capture.ext.popup.staleOne':
+    'مقتطف محفوظ واحد أقدم من {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} وينتظر. أرسله؟',
   'capture.ext.popup.staleQueued': 'في قائمة الانتظار. يُرسل عندما يستجيب التطبيق.',
   'capture.ext.popup.statusActive': 'قفل التركيز مُفعَّل',
   'capture.ext.popup.statusIdle': 'لا قفل تركيز',

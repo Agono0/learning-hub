@@ -44,7 +44,7 @@ type Caller = ReturnType<typeof requirePrincipal>
  * is not a secret.
  */
 function scopedWorkspace(req: Request, workspaceId: string): Caller {
-  const principal = requirePrincipal(req, { allowMember: true, workspaceId })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.read', workspaceId })
   const workspace = listPageWorkspaces().find(
     (row) => row.id === workspaceId && row.deletedAt === null,
   )

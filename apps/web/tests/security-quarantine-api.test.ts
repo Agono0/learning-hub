@@ -194,6 +194,19 @@ describe('results', () => {
     expect(row?.state).toBe('pending')
   })
 
+  it('refuses a result for a row that carries no workspace', async () => {
+    // A row queued without a workspace has no seat to check, so there is nobody the result can be
+    // held to. The route refuses it rather than writing blind: the alternative is a scan result that
+    // lands on a row no workspace owns, and `clean` is the state that un-holds a file.
+    const db = await import('@learning-hub/db')
+    db.queueFileScan({ fileId: 'file-no-workspace', workspaceId: null })
+    const res = await H.quarantine.POST(
+      Req(url('/api/security/quarantine'), post({ fileId: 'file-no-workspace', state: 'clean' })),
+    )
+    expect(res.status).toBe(403)
+    expect(await readJson(res)).toMatchObject({ code: 'wrong_workspace' })
+  })
+
   it('refuses a file that was never queued', async () => {
     const res = await H.quarantine.POST(
       Req(url('/api/security/quarantine'), post({ fileId: 'ghost', state: 'clean' })),

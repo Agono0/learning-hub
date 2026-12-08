@@ -77,7 +77,7 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   // LH-AUTH: the caller is settled before the body is read, on both methods. A body parsed first
   // answers a refusal question with a 400 about the shape of an unauthenticated request.
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.comment' })
   const body = await readJson(req, bodySchema)
   const existing = findCommentThreadAnywhere(body.threadId)
   if (!existing) return Response.json({ ok: false, error: 'thread not found' }, { status: 404 })

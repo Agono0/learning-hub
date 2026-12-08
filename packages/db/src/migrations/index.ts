@@ -483,6 +483,7 @@ import { plannedBlockMovedMarkerMigration } from './763-planned-block-moved-mark
 import { savedSearchRunsMigration } from './765-saved-search-runs'
 import { focusSessionWorkspaceScopeMigration } from './768-focus-session-workspace-scope'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
+import { offlineExamPacksWorkspaceMigration } from './769-offline-exam-packs-workspace'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1193,6 +1194,11 @@ export const MIGRATIONS: readonly Migration[] = [
   // the install and stays readable exactly as it was. Number 768: 766 is the content expand
   // (#7337) and 767 the audit chain's, both ahead of this one. Recorded in docs/migrations/reserved.md.
   focusSessionWorkspaceScopeMigration,
+
+  // Offline exam packs family: a nullable workspace_id on the forty-one tables that hold a
+  // person's own rows (#2421, MIG-002 expand step). Number 769: 766 is the content expand,
+  // 767 the audit chain's and 768 the focus-session record's.
+  offlineExamPacksWorkspaceMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

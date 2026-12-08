@@ -100,6 +100,7 @@ import {
   checkLesson,
   type ExternalResult,
 } from '@learning-hub/core/authoring/link-check'
+import { hasCapability, type Principal } from '@learning-hub/core/auth/index'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { BoundedFetchError, boundedFetchText } from '@/server/bounded-fetch'
@@ -286,12 +287,12 @@ const bodySchema = z.discriminatedUnion('action', [
 function requestScope(
   req: Request,
   opts: { allowMember?: boolean } = {},
-): { workspaceId: string; actorId: string; isOwner: boolean } {
+): { principal: Principal; workspaceId: string; actorId: string; isOwner: boolean } {
   const principal = requirePrincipal(req, opts)
   const workspaceId = new URL(req.url).searchParams.get('workspaceId') ?? ''
   if (!WORKSPACE_ID.test(workspaceId)) throw new ApiError(400, 'A valid workspaceId is required')
   requireWorkspaceMember(principal, workspaceId)
-  return { workspaceId, actorId: principal.actorId, isOwner: principal.isOwner }
+  return { principal, workspaceId, actorId: principal.actorId, isOwner: principal.isOwner }
 }
 
 /** The language the caller reads, from the header the browser already sends. */
@@ -405,7 +406,10 @@ export const GET = withRoute(async (req: Request) => {
   // raw parameter is read before the schema so an anonymous caller is still refused for its
   // identity (401) before its parameters are judged (400).
   const learnerView = new URL(req.url).searchParams.get('view') === 'learner'
-  const { workspaceId, actorId, isOwner } = requestScope(req, { allowMember: learnerView })
+  // Both sides admit a member, and the capability is what tells them apart (#6115): the learner
+  // reads their own rows, which is the baseline and needs no capability, and the author's side
+  // asks `courses.staff` below before a course is even named.
+  const { principal, workspaceId, actorId, isOwner } = requestScope(req, { allowMember: true })
   const query = readQuery(req, querySchema)
   const locale = localeOf(req)
 
@@ -417,6 +421,11 @@ export const GET = withRoute(async (req: Request) => {
     }))
     return Response.json({ notes, outcomes })
   }
+
+  // The author's side. `assertAuthor` below answers "is this your course"; this answers "may you
+  // author at all", and a member whose role carries no `courses.staff` is refused here.
+  if (!isOwner && !hasCapability(principal, 'courses.staff'))
+    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
 
   if (!query.courseId || !query.edition) {
     return Response.json({ courses: authoredCourses(actorId) })
