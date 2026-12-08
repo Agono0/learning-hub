@@ -6,7 +6,7 @@
   "reasons": {},
   "unscopableUntilSchema": {
     "$comment": "Each table here has no workspace, actor, owner or creator column and no foreign key that reaches one, so there is nothing for a row predicate to compare against. Scoping these rows is a schema step, not a route change.",
-    "count": 20,
+    "count": 19,
     "tables": {
       "chatSessions": {
         "reason": "a chat session belongs to a browser session, not a workspace: the table has no workspace, actor or owner column at this sha, so a predicate has nothing to compare against.",
@@ -74,12 +74,6 @@
         "reason": "a highlight row and its trash row carry no owner column; the id names a highlight inside a document, and the document is the scope.",
         "pairs": [
           "POST /api/reading/highlights"
-        ]
-      },
-      "focusSessionNotes": {
-        "reason": "a focus-session note row carries no owner column; the session it attaches to is the caller's own session id.",
-        "pairs": [
-          "POST /api/sessions"
         ]
       },
       "seasonalProgress": {
