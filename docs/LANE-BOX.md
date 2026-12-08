@@ -16,8 +16,9 @@ A plain `npm ci` is OOM-killed on these boxes part way through, with no useful m
 without scripts and without optional packages instead:
 
 1. `npm ci --ignore-scripts --omit=optional --no-audit --no-fund`
-   752 packages in about 19s (61s measured on a slower box). The tree is complete for lint, tests
-   and typechecking.
+   752 packages in about 19s (61s measured on a slower box; 753 in 20s on 2026-12-08). The tree is
+   complete for lint. It is not complete for typechecking or for tests: `--omit=optional` strips the
+   platform binaries, and there are two of them, one for each, in steps 2 and 3.
 
 2. **The optional packages include the native compiler.** Step 1 exits 0 and looks finished, and
    then the closure check dies with:
@@ -34,7 +35,23 @@ without scripts and without optional packages instead:
 
    About 7s, after which the closure runs.
 
-3. Scripts that import `tsx` (`check-i18n-parity`, `i18n-coverage`, `check-i18n-keys-used`) also
+3. **The optional packages include rollup's native binary, which vitest needs.** A door that runs
+   tests and types from one install needs this, and without it every test run reports the same
+   failure before it collects anything:
+
+   ```
+   Cannot find module '@rollup/rollup-linux-x64-gnu'
+       requireStack: [ '.../node_modules/rollup/dist/native.js' ]
+   ```
+
+   `npm i --no-save --ignore-scripts @rollup/rollup-linux-x64-gnu`
+
+   29 packages, 8s measured 2026-12-08, and the suite that had failed to load then ran: `npx vitest
+   run packages/core/tests/access-audit-chain.test.ts` - 1 file, 18 tests, 18 passed, 4.6s. A door
+   that reports CANNOT RUN for every sibling test on a typecheck-shaped tree has quietly stopped
+   running half its checks, so the two binaries belong in the same recipe.
+
+4. Scripts that import `tsx` (`check-i18n-parity`, `i18n-coverage`, `check-i18n-keys-used`) also
    need `typescript` itself. If `npm i --no-save typescript` is killed like `npm ci` was, fetch the
    tarball straight into the tree:
 
