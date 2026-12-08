@@ -220,14 +220,17 @@ describe('the classification matches what the handlers do', () => {
         .filter(([, row]) => row === 'none' || row === 'unrecognised')
         .map(([method]) => `${method} ${path}`),
     )
-    // 45, read from the committed table. This line said 42, which is what the table held when this
+    // 46, read from the committed table. This line said 42, which is what the table held when this
     // file landed in 763a907d; `0b8753f7` regenerated it to 45 and the number was not brought along.
-    // The three rows that arrived are `GET /api/auth/seat`, which asks for no capability and answers
-    // one bit, and the planner day store's `GET` and `PUT`, which are a defect in the table rather
-    // than a hole: both name their capability inside `dayStoreScope`, which the generator does not
-    // read, so it records them as identity-only. A count that is not moved when the table is
-    // regenerated is a number nobody measured, so it is written against the table here.
-    expect(identityOnly.length).toBe(45)
+    // The rows that arrived after that are `GET /api/auth/seat`, which asks for no capability and
+    // answers one bit, and the planner day store's `GET` and `PUT`, which are a defect in the table
+    // rather than a hole: both name their capability inside `dayStoreScope`, which the generator
+    // does not read, so it records them as identity-only. The 46th arrived with `23ba3093`, the
+    // landing that carried this file: that commit's regeneration added
+    // `GET /api/admin/ownership/courses`, which reads `refuse` because its handler asks for an
+    // identity and names no capability. A count that is not moved when the table is regenerated is a
+    // number nobody measured, so it is written against the table here.
+    expect(identityOnly.length).toBe(46)
     expect(refusedEveryKey.length).toBe(25)
     expect(committed.counts.refuse).toBe(identityOnly.length + refusedEveryKey.length)
     // 1, and the row is `GET /share/channels/[channelId]/manifest` - the route this file already
