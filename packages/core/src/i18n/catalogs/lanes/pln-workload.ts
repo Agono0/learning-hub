@@ -33,6 +33,9 @@ export const en: Record<string, string> = {
   'pln.blocks.nothingMoved': 'Moved. No other block needed to change.',
   'pln.blocks.unscheduled':
     '{n, plural, one {# block no longer fits today and stays on your list} other {# blocks no longer fit today and stay on your list}}.',
+  'pln.reschedule.moved': 'Task {task} moved from {from} to {to}',
+  'pln.reschedule.unscheduled':
+    'Task {task}: {minutes, plural, one {# minute} other {# minutes}} found no room and stay on the task list',
   'pln.blocks.undo': 'Undo',
   'pln.blocks.undone': 'Undone.',
   'pln.blocks.note': 'Blocks never move into the past or onto a pinned block.',

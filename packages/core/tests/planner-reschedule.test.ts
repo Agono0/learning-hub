@@ -46,7 +46,7 @@ describe('PLN-112 conflict', () => {
     expect(r.moved[0]!.id).toBe('b2')
     expect(r.blocks.find((b) => b.id === 'b2')).toMatchObject({ startMinute: 720, endMinute: 780 })
     expect(noOverlap(r.blocks)).toBe(true)
-    expect(r.summary[0]).toContain('moved')
+    expect(r.summary[0]).toMatchObject({ key: 'planner.reschedule.moved' })
   })
 
   it('never moves a meeting or a pinned block', () => {

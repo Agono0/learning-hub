@@ -31,6 +31,9 @@ export const ar: Record<string, string> = {
   'pln.blocks.nothingMoved': 'تم النقل. لم تحتج أي حصة أخرى إلى تغيير.',
   'pln.blocks.unscheduled':
     '{n, plural, zero {كل الحصص تناسب اليوم} one {حصة واحدة لم تعد تناسب اليوم وتبقى في قائمتك} two {حصتان لم تعودا تناسبان اليوم وتبقيان في قائمتك} few {# حصص لم تعد تناسب اليوم وتبقى في قائمتك} many {# حصة لم تعد تناسب اليوم وتبقى في قائمتك} other {# حصة لم تعد تناسب اليوم وتبقى في قائمتك}}.',
+  'pln.reschedule.moved': 'انتقلت مهمة {task} من {from} إلى {to}',
+  'pln.reschedule.unscheduled':
+    'مهمة {task}: {minutes, plural, zero {لم تجد أي دقيقة مكانًا} one {دقيقة واحدة لم تجد مكانًا} two {دقيقتان لم تجدا مكانًا} few {# دقائق لم تجد مكانًا} many {# دقيقة لم تجد مكانًا} other {# دقيقة لم تجد مكانًا}}، وتبقى في قائمة المهام',
   'pln.blocks.undo': 'تراجع',
   'pln.blocks.undone': 'تم التراجع.',
   'pln.blocks.note': 'لا تنتقل الحصص إلى الماضي ولا فوق حصة مثبّتة.',
