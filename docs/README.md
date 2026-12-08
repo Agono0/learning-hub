@@ -41,6 +41,8 @@ they go stale.
 | [accessibility.md](accessibility.md)                               | The a11y standards: 44px law, focus ring, skip link, motion                                             |
 | [decisions/DECISIONS.md](decisions/DECISIONS.md)                   | The append-only decision record both sides write to                                                     |
 | [guards-not-in-the-merge-path.md](guards-not-in-the-merge-path.md) | The night a feature shipped past every guard, and the rule that follows                                 |
+| [generated-artefacts.md](generated-artefacts.md)                   | The committed files a script owns, and which gate catches each one going stale                          |
+| [landing-audit-method.md](landing-audit-method.md)                 | Did the landing land: the ancestry check, and the shapes that look wrong and are not                    |
 | [known-red-baseline.md](known-red-baseline.md)                     | The failures one full run recorded, so a new one can be told apart                                      |
 
 ## Plans
