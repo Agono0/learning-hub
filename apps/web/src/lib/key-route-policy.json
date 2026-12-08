@@ -2084,7 +2084,7 @@
     },
     "/api/admin/members": {
       "GET": "capability:members.read",
-      "PATCH": "capability:members.invite"
+      "PATCH": "capability:members.role"
     },
     "/api/admin/ownership/transfer": {
       "POST": "capability:members.role"
