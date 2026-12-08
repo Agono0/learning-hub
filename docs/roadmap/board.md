@@ -289,4 +289,33 @@ Six things are not a lane's call. Each is stated with the two readings and what 
 - **No task here carries a date.** Sizes describe the PR, not a schedule.
 - **Section 5's own "what I could not verify" list stands** and is carried at the end of its comment: where a number there is an estimate, the task that depends on it says so.
 
+### What is done in this section, and what the record is worth
 
+The sixteen ticks below were kept in a comment on #2065 (the old body) while this file carried one. They
+are carried here after checking each one against the tree at `67c2691b5`, because a tick is what the next
+reader acts on and an unverifiable one is worse than an empty box. Where a tick did not trace, the task is
+open again and says what was looked for and what was found.
+
+Carried, with the evidence that carries them:
+
+- [x] SET-2 - `packages/core/src/state/` holds all seven modules (`apply`, `announce`, `depend`, `restore`, `revert`, `sync`, `wording`) and the settings components read them (`components/settings/SettingRowMeta.tsx`, `UnsavedChanges.tsx`, `SettingsStateShell.tsx`).
+- [x] SRCH-1 - `packages/core/src/search/` holds `attachment-text.ts`, `highlights.ts` and `ink.ts` beside the library search.
+- [x] PAGE-1 - `packages/core/src/blocks/clipboard.ts`, `paste.ts` and `autoformat/index.ts` all exist.
+- [x] PAGE-2 - `packages/core/src/pages/tree-selection.ts`, `bulk-plan.ts` and `change-count.ts` all exist.
+- [x] WS-2 - `packages/core/src/admin/backups.ts` and `duplicate-workspace.ts` exist beside the invitations, limits, offboarding and retention modules.
+- [x] LEARN-2 - `apps/web/app/curriculum/` carries the authoring route and its lanes.
+- [x] INK-1 - `packages/core/src/penhints/pressure.ts` and `hover.ts` exist.
+- [x] INK-2 - `packages/core/src/local-sync/` exists and `components/NearbyPanel.tsx` reads it.
+- [x] LIB-1 - `apps/web/app/share/plan/page.tsx` exists: a study plan can be shared and opened.
+- [x] DEF-1 - `components/exam-profiles/ExamSelfCheck.tsx` now uses `border-danger-strong`; the unbaselined `border-rose-500` the task named is gone.
+- [x] CONV-1 - `components/capture/ConversionReport.tsx` exists.
+- [x] MOTION-1 - the legacy names are gone from `apps/web/src/lib/motion.tsx`, and the file says so in its own header.
+
+Open again, because the tick did not trace:
+
+- [ ] PRINT-1 - never built. No `DeckPrintSheet` and no `deck-print` file exists anywhere in `apps` or `packages`, and `git log -S DeckPrintSheet` returns only the roadmap document that names it. The task's own premise was that the file does not exist; the tick said it had been built.
+- [ ] PLAT-1 - built and then removed. The guard landed at `4f2042c2f` (#1981), and `apps/web/src/proxy.ts` - the file the task says should import the core guard - was deleted in `6f4f102f5` (#2088), the section-6 PR that also carried this tick. So the rule may live somewhere else now, but the change the task names cannot have landed as written, and the file it named is gone.
+- [ ] DEF-2 - half-true, and the half that is wrong is the one the task named. `apps/web/app/print/page.tsx` exists, but `components/AppShell.tsx` still renders its nav with `print:hidden` (lines 307, 447, 701, 751), so the `navigation` landmark the task says `print-shots.spec.ts` finds is still in the DOM on `/print`. The screen exists; the defect is still there.
+- [ ] LIB-2 - not verified in this pass: the onboarding-a-shared-workspace flow the task describes was not found as a surface, and I would rather leave the box empty than carry a tick I did not check.
+
+The board now carries seventeen ticks in one place: these sixteen and C1.
