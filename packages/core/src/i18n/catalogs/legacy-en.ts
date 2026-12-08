@@ -1338,6 +1338,8 @@ export const LEGACY_EN: Record<string, string> = {
   'notes.tags.renameTo': 'New tag name',
   'notes.tags.renameGo': 'Rename tag',
   'notes.tags.renamed': 'Tag renamed in your notes.',
+  'notes.tags.renamedMerged':
+    'Tag renamed in your notes, and the two tags are now one.',
   'notes.tags.renameLocked': 'Locked notes were left as they are.',
   'notes.search.save': 'Save this search',
   'notes.search.saveName': 'Name for this search',
