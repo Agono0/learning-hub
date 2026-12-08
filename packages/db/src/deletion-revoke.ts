@@ -69,6 +69,12 @@ export interface AccountRevocation {
   readonly grantsRevoked: number
   /** Access grants the account created for other people: the row stays, the creator is replaced. */
   readonly grantsAnonymised: number
+  /** Page shares that named the account as their principal: a working grant with nobody to hold it. */
+  readonly shareGrantsRevoked: number
+  /** Collection shares that named the account as their principal, same rule. */
+  readonly collectionSharesRevoked: number
+  /** Grant-change rows whose subject or actor was the account: both columns replaced, row kept. */
+  readonly grantChangesAnonymised: number
   readonly buddyPairingsEnded: number
   readonly presenceRowsRemoved: number
 }
@@ -176,13 +182,13 @@ export function revokeAccountAccess(
       ...[...memberIds].map((id) => id.toLowerCase()),
     ]),
   ]
+  const grantPlaceholders = grantNames.map(() => '?').join(', ')
   if (grantNames.length > 0) {
-    const placeholders = grantNames.map(() => '?').join(', ')
     grantsRevoked += Number(
       c
         .prepare(
           `DELETE FROM access_grants
-            WHERE principal_kind = 'user' AND lower(principal_id) IN (${placeholders})`,
+            WHERE principal_kind = 'user' AND lower(principal_id) IN (${grantPlaceholders})`,
         )
         .run(...grantNames).changes ?? 0,
     )
@@ -190,6 +196,47 @@ export function revokeAccountAccess(
   grantsAnonymised += Number(
     c
       .prepare('UPDATE access_grants SET created_by = ? WHERE created_by = ?')
+      .run(accountRef(accountId), accountId).changes ?? 0,
+  )
+
+  // 0c. Shares and grant history whose principal is an address rather than an actor id (#8172). Same
+  // rule as the grants above: the value is not the id the run binds, so these are matched against
+  // every identifier the account is known by. A share that names it goes, because a share with nobody
+  // left to administer it is a working grant; the change log keeps its shape with both person columns
+  // replaced, because it is history a page's admins read and removing it would hide that a permission
+  // ever changed.
+  let shareGrantsRevoked = 0
+  let collectionSharesRevoked = 0
+  let grantChangesAnonymised = 0
+  if (grantNames.length > 0) {
+    shareGrantsRevoked += Number(
+      c
+        .prepare(
+          `DELETE FROM page_share_grants
+            WHERE principal_kind = 'user' AND lower(principal_id) IN (${grantPlaceholders})`,
+        )
+        .run(...grantNames).changes ?? 0,
+    )
+    collectionSharesRevoked += Number(
+      c
+        .prepare(
+          `DELETE FROM collection_shares
+            WHERE principal_kind = 'user' AND lower(principal_id) IN (${grantPlaceholders})`,
+        )
+        .run(...grantNames).changes ?? 0,
+    )
+    grantChangesAnonymised += Number(
+      c
+        .prepare(
+          `UPDATE page_grant_changes SET principal_id = ?
+            WHERE lower(principal_id) IN (${grantPlaceholders})`,
+        )
+        .run(accountRef(accountId), ...grantNames).changes ?? 0,
+    )
+  }
+  grantChangesAnonymised += Number(
+    c
+      .prepare('UPDATE page_grant_changes SET actor_id = ? WHERE actor_id = ?')
       .run(accountRef(accountId), accountId).changes ?? 0,
   )
 
@@ -333,6 +380,9 @@ export function revokeAccountAccess(
     workspacesLeftOwnerless,
     grantsRevoked,
     grantsAnonymised,
+    shareGrantsRevoked,
+    collectionSharesRevoked,
+    grantChangesAnonymised,
     buddyPairingsEnded,
     presenceRowsRemoved,
   }

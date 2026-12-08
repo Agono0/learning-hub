@@ -49,6 +49,25 @@ beforeAll(async () => {
   grant.run('g-unrelated', 'user', 'friend@example.test', 'u-stay')
   // A group grant whose id looks like the account's address is not a person and must not match.
   grant.run('g-group', 'group', 'gone@example.com', 'u-stay')
+  // The same column in the tables whose value is an address rather than an actor id (#8172): a share
+  // naming the account goes, and the change log keeps its rows with both person columns replaced.
+  c.prepare(
+    `INSERT INTO page_share_grants
+       (page_id, principal_id, level, role, scope, effect, principal_kind, created_at)
+     VALUES ('page-1', ?, 'view', 'viewer', 'page', 'allow', 'user', '2026-10-01T00:00:00.000Z')`,
+  ).run('gone@example.com')
+  c.prepare(
+    `INSERT INTO collection_shares
+       (id, workspace_id, collection_id, principal_kind, principal_id, role, created_at, updated_at)
+     VALUES ('cs-1', 'ws-1', 'col-1', 'user', ?, 'view', '2026-10-01T00:00:00.000Z',
+             '2026-10-01T00:00:00.000Z')`,
+  ).run('gone@example.com')
+  const change = c.prepare(
+    `INSERT INTO page_grant_changes (id, page_id, principal_id, actor_id, kind, at)
+     VALUES (?, 'page-1', ?, ?, 'grant', '2026-10-01T00:00:00.000Z')`,
+  )
+  change.run('chg-subject', 'gone@example.com', 'u-stay')
+  change.run('chg-actor', 'friend@example.test', 'u-gone')
   c.prepare('PRAGMA foreign_keys = ON').run()
 })
 
@@ -65,6 +84,17 @@ describe('access grants when the account is deleted', () => {
   it('leaves a grant between two other people alone', () => {
     const row = q("SELECT * FROM access_grants WHERE id = 'g-unrelated'")[0]
     expect(row).toMatchObject({ principal_id: 'friend@example.test', created_by: 'u-stay' })
+  })
+
+  it('removes a share that names the account and keeps the change log with both columns replaced', () => {
+    expect(q('SELECT * FROM page_share_grants')).toEqual([])
+    expect(q('SELECT * FROM collection_shares')).toEqual([])
+    const subject = q("SELECT * FROM page_grant_changes WHERE id = 'chg-subject'")[0]
+    const actor = q("SELECT * FROM page_grant_changes WHERE id = 'chg-actor'")[0]
+    expect(subject.principal_id).toBe(accountRef('u-gone'))
+    expect(actor.actor_id).toBe(accountRef('u-gone'))
+    // The row a page's admins read stays: only the person columns are replaced.
+    expect(subject.actor_id).toBe('u-stay')
   })
 
   it('does not treat a group grant as the person, even with the same id', () => {

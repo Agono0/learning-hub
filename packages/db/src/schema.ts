@@ -7,6 +7,13 @@
  * every import site (`./schema`, `@learning-hub/db/schema`) and the runtime DDL in
  * ./schema-ddl still see the complete set, while a repo that queries two tables
  * only loads the modules that own them.
+ *
+ * A new table that carries a personal key column (`user_id`, `owner_id`, `account_id`,
+ * `owner_principal_id`, `created_by`, `principal_id`) turns
+ * `packages/db/tests/deletion-inventory.test.ts` red until it has a line in
+ * `DELETION_INVENTORY` or a stated reason in `OPERATIONAL_TABLES`, both in
+ * ./deletion-inventory.ts. That is deliberate: the inventory is a decision about every table that
+ * can name a person, so it is part of adding the table rather than a document that follows later.
  */
 export * from './schema/01-content'
 export * from './schema/02-memory-systems'
