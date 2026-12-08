@@ -122,6 +122,7 @@
     "check:plural-args": "tsx scripts/check-plural-args.mjs",
     "check:plural-calls": "tsx scripts/check-plural-calls.mjs",
     "check:plural:test": "node --test scripts/check-plural-forms.test.mjs",
+    "check:plural-coverage": "tsx scripts/check-plural-coverage.mjs --strict",
     "check:plural-args:test": "node --test scripts/check-plural-args.test.mjs",
     "check:plural-calls:test": "node --test scripts/check-plural-calls.test.mjs",
     "check:hardcoded-plurals": "node scripts/check-hardcoded-plurals.mjs",

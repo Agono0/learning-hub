@@ -143,6 +143,7 @@
         "check:plural-args:test",
         "check:plural-calls",
         "check:plural-calls:test",
+        "check:plural-coverage",
         "check:plural-coverage:test",
         "check:plural:test",
         "check:preview-entries",
@@ -439,6 +440,7 @@
         "check:plural-args:test",
         "check:plural-calls",
         "check:plural-calls:test",
+        "check:plural-coverage",
         "check:plural-coverage:test",
         "check:plural:test",
         "check:preview-entries",
@@ -1047,8 +1049,10 @@
     },
     {
       "path": "scripts/check-plural-coverage.mjs",
-      "sha256": "540304b3d523bfb56645c6c2bf1888039a6195ddb301beed748a082f85fc5026",
-      "directScriptReferences": []
+      "sha256": "0cb3d39fdfb461579beebf6144cbe2a1ff69d039aac66be137c71c98686fac02",
+      "directScriptReferences": [
+        "check:plural-coverage"
+      ]
     },
     {
       "path": "scripts/check-plural-forms.mjs",
@@ -2560,6 +2564,18 @@
     {
       "name": "check:plural-calls:test",
       "command": "node --test scripts/check-plural-calls.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:plural-coverage",
+      "command": "tsx scripts/check-plural-coverage.mjs --strict",
       "groups": [
         "members"
       ],
