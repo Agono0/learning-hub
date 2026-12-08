@@ -653,6 +653,16 @@ function checkTemplateGates() {
     { label: 'check:i18n-keys-used', script: 'scripts/check-i18n-keys-used.mjs', runner: 'tsx', when: true },
     { label: 'check:copy-literals', script: 'scripts/check-copy-literals.mjs', when: true },
     { label: 'check:i18n-parity', script: 'scripts/check-i18n-parity.mjs', runner: 'tsx', when: true },
+    // The closure typecheck, one program per changed file. A mixed set in one program is killed for
+    // memory and a type error is a different outcome from a kill, so the script keeps exit 1 and exit
+    // 2 apart and prints both counts. Files whose closure cannot fit are listed with their measured
+    // reason in scripts/typecheck-closure-unchecked.json and report NOT CHECKED rather than passing.
+    {
+      label: 'typecheck:closure',
+      script: 'scripts/typecheck-changed.mjs',
+      when: true,
+      args: ['--changed-since', from],
+    },
   ]
   // tsx is a dev dependency the repo already has; the two TypeScript gates need it because they
   // import the lane modules themselves rather than a built copy. A missing binary is a
