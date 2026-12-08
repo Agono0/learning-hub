@@ -19,7 +19,7 @@
  * English text: `empty-query`, `empty-result`, `all-excluded`, `cap-too-high`, `cap-too-low`,
  * `unknown-search`, plus zod's `bad-body`.
  */
-import { inArray } from 'drizzle-orm'
+import { and, eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
 import { searchAll } from '@learning-hub/db/repos/search'
 import { cards } from '@learning-hub/db/schema/01-content'
@@ -51,6 +51,11 @@ export const POST = withRoute(async (req: Request) => {
   // `editor` for the review surface's sake, and the queue below is overlaid with the seat's row.
   const principal = requirePrincipal(req, { capability: 'study.state', allowMember: true })
   const seat = seatScope(principal)
+  // The queue is built from the caller's own workspace. A search that is not narrowed answers with
+  // every workspace's cards, and a session built from those persists, which is worse than a read
+  // that answers wide (#7867). An unpinned owner (a null workspace) keeps the install-wide read it
+  // has always had, rather than being narrowed to the rows that carry no workspace.
+  const workspaceId = principal.workspaceId
   const body = await readJson(req, bodySchema)
 
   // The stored row is the source of truth for the query; a caller-supplied query is the
@@ -76,7 +81,10 @@ export const POST = withRoute(async (req: Request) => {
 
   // The queue is the query's answer this time. Only card hits matter here, and the hit order is the
   // search engine's relevance order, which the session then replaces with its own stated order.
-  const found = searchAll(db, query, HIT_LIMIT, { kind: 'card' })
+  const found = searchAll(db, query, HIT_LIMIT, {
+    kind: 'card',
+    workspaceId: workspaceId ?? undefined,
+  })
   const hitIds = found.hits.map((hit) => hit.id)
   const hitRows = hitIds.length
     ? await db
@@ -90,7 +98,11 @@ export const POST = withRoute(async (req: Request) => {
           buryUntil: cards.buryUntil,
         })
         .from(cards)
-        .where(inArray(cards.id, hitIds))
+        .where(
+          workspaceId === null
+            ? inArray(cards.id, hitIds)
+            : and(inArray(cards.id, hitIds), eq(cards.workspaceId, workspaceId)),
+        )
     : []
   // The session's count and its order read the schedule, so a member plans over their own row
   // rather than the install's (#6794): a card the owner put months out is still new to them.

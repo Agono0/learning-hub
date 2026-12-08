@@ -107,6 +107,12 @@ export interface SearchResult {
   hits: SearchHit[]
   /** which engine answered — surfaced in the UI for honesty */
   mode: 'fts5' | 'like'
+  /**
+   * Kinds the call asked for by omission - no `kind`, no `kinds` - that a workspace scope cannot
+   * reach, and which were therefore not searched (#7867). Present only when something was dropped,
+   * so a surface that presents itself as "everything" can say what it did not cover.
+   */
+  unscopedKinds?: SearchKind[]
 }
 
 const PER_KIND = 8
@@ -359,16 +365,26 @@ export function searchAll(
         ? [options.kind]
         : null
   const scoped = kindList !== null
-  const specs = kindList === null ? visible : visible.filter((spec) => kindList.includes(spec.kind))
+  let specs = kindList === null ? visible : visible.filter((spec) => kindList.includes(spec.kind))
   // A scoped call over a kind that cannot be scoped would answer with every workspace's rows and
-  // look correct, so it is refused instead (#7867).
+  // look correct. A caller that NAMED the kind is asking for those rows, so it is refused. A caller
+  // that named nothing is asking for everything it can see, so the kinds with no workspace path are
+  // dropped and reported in `unscopedKinds` instead of failing the whole search (#7867): refusing
+  // would turn a scoping fix into a broken feature, and the next person to hit it would widen the
+  // scope to make search work again.
   const workspaceId = options?.workspaceId
-  if (workspaceId !== undefined && workspaceId !== '') {
-    const refused = specs.filter((spec) => !SCOPE_PREDICATES[spec.kind]).map((spec) => spec.kind)
-    if (refused.length > 0) {
-      throw new Error(
-        `searchAll: cannot scope ${refused.join(', ')} to a workspace: no workspace_id and no path to one (#7867)`,
-      )
+  const scoping = workspaceId !== undefined && workspaceId !== ''
+  let unscopedKinds: SearchKind[] = []
+  if (scoping) {
+    const unscopable = specs.filter((spec) => !SCOPE_PREDICATES[spec.kind]).map((spec) => spec.kind)
+    if (unscopable.length > 0) {
+      if (kindList !== null) {
+        throw new Error(
+          `searchAll: cannot scope ${unscopable.join(', ')} to a workspace: no workspace_id and no path to one (#7867)`,
+        )
+      }
+      unscopedKinds = unscopable
+      specs = specs.filter((spec) => SCOPE_PREDICATES[spec.kind] !== undefined)
     }
   }
   /** The workspace predicate for one kind, or null when the call is not scoped. */
@@ -382,14 +398,18 @@ export function searchAll(
       ? Math.max(0, Math.min(5000, Math.floor(options!.offset ?? 0)))
       : 0
   const page = (hits: SearchHit[], mode: SearchResult['mode']): SearchResult => {
-    if (!scoped) return { hits: hits.slice(0, boundedLimit), mode }
-    const hasMore = hits.length > boundedLimit && offset + boundedLimit <= 5000
-    return {
-      hits: hits.slice(0, boundedLimit),
-      mode,
-      hasMore,
-      nextOffset: hasMore ? offset + boundedLimit : null,
-    }
+    const result: SearchResult = !scoped
+      ? { hits: hits.slice(0, boundedLimit), mode }
+      : (() => {
+          const hasMore = hits.length > boundedLimit && offset + boundedLimit <= 5000
+          return {
+            hits: hits.slice(0, boundedLimit),
+            mode,
+            hasMore,
+            nextOffset: hasMore ? offset + boundedLimit : null,
+          }
+        })()
+    return unscopedKinds.length > 0 ? { ...result, unscopedKinds } : result
   }
   const take = scoped ? boundedLimit + 1 : PER_KIND
   // A NUL (or other C0 control) in the term makes SQLite fail with "unterminated string" (500).
@@ -487,7 +507,7 @@ export function searchAll(
 export function countAll(
   db: LearningHubDB,
   query: string,
-  options?: { matchExpression?: string; limitPerKind?: number },
+  options?: { matchExpression?: string; limitPerKind?: number; workspaceId?: string },
 ): Record<SearchKind, number> {
   const counts = Object.fromEntries(SEARCH_KINDS.map((kind) => [kind, 0])) as Record<
     SearchKind,
@@ -506,19 +526,46 @@ export function countAll(
   }
   const match = ftsAvailable ? (options?.matchExpression ?? ftsExpression(q)) : ''
   const like = `%${q.replace(/[%_]/g, '')}%`
+  const workspaceId = options?.workspaceId
+  const scoping = workspaceId !== undefined && workspaceId !== ''
   for (const spec of SPECS) {
     try {
+      // A kind with no workspace path is not searched at all under a scope, so it counts zero: the
+      // number a group shows has to be the number a scoped search returns (#7867).
+      const predicate = scoping ? SCOPE_PREDICATES[spec.kind] : undefined
+      if (scoping && predicate === undefined) {
+        counts[spec.kind] = 0
+        continue
+      }
+      // The predicate is written against the alias the query gives the source table: `s` in the FTS
+      // join, `x` in the LIKE subquery, exactly as `searchAll` hands it.
+      const scoped =
+        predicate === undefined ? null : (alias: string) => predicate(alias, workspaceId as string)
       if (ftsAvailable && match) {
+        const scope = scoped?.('s') ?? null
         const exists = db.all<{ name: string }>(
           sql`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ${spec.fts}`,
         )
         if (exists.length === 0) continue
-        const [row] = db.all<{ n: number }>(
-          sql`SELECT count(*) AS n FROM ${sql.raw(spec.fts)} WHERE ${sql.raw(spec.fts)} MATCH ${match}`,
-        )
+        // The predicate reads the source table, so a scoped count joins the same row set the search
+        // reads; the unscoped count keeps the historical query byte for byte.
+        const [row] =
+          scope === null
+            ? db.all<{ n: number }>(
+                sql`SELECT count(*) AS n FROM ${sql.raw(spec.fts)} WHERE ${sql.raw(spec.fts)} MATCH ${match}`,
+              )
+            : db.all<{ n: number }>(
+                sql`SELECT count(*) AS n FROM ${sql.raw(spec.fts)} f JOIN (${spec.title}) s ON s.id = f.ref WHERE ${sql.raw(spec.fts)} MATCH ${match} AND (${scope})`,
+              )
         counts[spec.kind] = Number(row?.n ?? 0)
       } else {
-        const [row] = db.all<{ n: number }>(sql`SELECT count(*) AS n FROM (${spec.like(like)}) x`)
+        const scope = scoped?.('x') ?? null
+        const [row] =
+          scope === null
+            ? db.all<{ n: number }>(sql`SELECT count(*) AS n FROM (${spec.like(like)}) x`)
+            : db.all<{ n: number }>(
+                sql`SELECT count(*) AS n FROM (${spec.like(like)}) x WHERE ${scope}`,
+              )
         counts[spec.kind] = Number(row?.n ?? 0)
       }
     } catch {
@@ -763,6 +810,8 @@ export function searchAllParsed(
     extraFilters?: readonly { key: string; value: string; negated?: boolean }[]
     /** Clock for relative date expressions; tests pin it. */
     now?: number
+    /** The workspace a search must stay inside (#7867); see {@link ScopedSearchOptions}. */
+    workspaceId?: string
   },
 ): ParsedSearchResult {
   const now = options?.now ?? Date.now()
@@ -772,9 +821,17 @@ export function searchAllParsed(
     .filter((f) => f.key === 'kind')
     .map((f) => f.value)
     .filter((value): value is SearchKind => (SEARCH_KINDS as readonly string[]).includes(value))
+  // A `kind:` operator can name a kind with no workspace path. Under a scope those are dropped and
+  // reported rather than thrown, for the same reason the engine drops them when nothing is named: a
+  // query a person typed must not turn into a failed search (#7867).
+  const parsedScope = options?.workspaceId !== undefined && options?.workspaceId !== ''
+  const unscopableNamed = parsedScope ? kinds.filter((kind) => !SCOPE_PREDICATES[kind]) : []
+  const scopeKinds =
+    unscopableNamed.length === 0 ? kinds : kinds.filter((kind) => SCOPE_PREDICATES[kind])
   const journalOn = isJournalSearchEnabled(db)
   const visible = journalOn ? SPECS : SPECS.filter((spec) => spec.kind !== 'journal')
-  const specs = kinds.length === 0 ? visible : visible.filter((spec) => kinds.includes(spec.kind))
+  const specs =
+    scopeKinds.length === 0 ? visible : visible.filter((spec) => scopeKinds.includes(spec.kind))
 
   // Per filter: which kinds answer it. Unanswered kinds are excluded from its
   // results and disclosed, never silently dropped.
@@ -809,22 +866,38 @@ export function searchAllParsed(
 
   if (!match) return { hits: [], mode: 'fts5', unsupported }
 
-  if (kinds.length === 0) {
-    const result = searchAll(db, text, limit, { matchExpression: match, idClause })
+  if (scopeKinds.length === 0 && unscopableNamed.length > 0) {
+    // Every kind the query named is one a scope cannot reach, so nothing is searched and the answer
+    // says which kinds those were instead of looking like an empty index.
+    return { hits: [], mode: 'fts5', unsupported, unscopedKinds: unscopableNamed }
+  }
+
+  if (scopeKinds.length === 0) {
+    const result = searchAll(db, text, limit, {
+      matchExpression: match,
+      idClause,
+      workspaceId: options?.workspaceId,
+    })
     return { ...result, unsupported }
   }
 
-  const perKind = Math.max(1, Math.ceil(limit / kinds.length))
+  const perKind = Math.max(1, Math.ceil(limit / scopeKinds.length))
   const hits: SearchHit[] = []
   let mode: SearchResult['mode'] = 'fts5'
-  for (const kind of kinds) {
+  for (const kind of scopeKinds) {
     const result = searchAll(db, text, perKind, {
       kind,
       matchExpression: match,
       idClause,
+      workspaceId: options?.workspaceId,
     })
     mode = result.mode
     hits.push(...result.hits)
   }
-  return { hits: hits.slice(0, limit), mode, unsupported }
+  return {
+    hits: hits.slice(0, limit),
+    mode,
+    unsupported,
+    ...(unscopableNamed.length > 0 ? { unscopedKinds: unscopableNamed } : {}),
+  }
 }
