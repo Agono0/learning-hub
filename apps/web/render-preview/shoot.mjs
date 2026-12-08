@@ -32,6 +32,7 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright'
+import { createHash } from 'node:crypto'
 import { PRESETS } from './presets.mjs'
 import { lintPreset, readRecordedCalls, unbackedWrites } from './write-proofs.mjs'
 
@@ -393,6 +394,8 @@ async function shootOne(browser, job, preset, state, size, theme) {
   // photographed before it entered the viewport and comes out blank.
   if (fullPage) await revealDeferredSurfaces(page, job.settle)
   const png = await page.screenshot({ path: file, fullPage })
+  // The bytes, so two states that drew the same screen can be caught instead of published.
+  const hash = createHash('md5').update(png).digest('hex')
   // The frame's own colours, read back from the picture the shot just produced.
   const frame = await sampleFrame(page, png, probe.panelBox ?? null, fullPage)
 
@@ -446,7 +449,7 @@ async function shootOne(browser, job, preset, state, size, theme) {
   if (errors.length) console.log(`  errors: ${JSON.stringify(errors.slice(0, 4))}`)
   for (const failure of failures) console.log(`  FAIL  ${failure}`)
 
-  return { label, file, probe, errors, pageErrors, failures }
+  return { label, file, hash, state: state.label || pagePath, probe, errors, pageErrors, failures }
 }
 
 async function runJob(job, preset = {}) {
@@ -468,6 +471,23 @@ async function runJob(job, preset = {}) {
     }
   } finally {
     await browser.close()
+  }
+  // Two states of one preset that produced byte-identical pictures are not two pictures. The first
+  // one is almost always the state the preset failed to leave, and a reviewer reading the pair as
+  // evidence would be reading the same frame twice (issue: the wrap-up pair that agreed by being one
+  // file). This fails the run rather than printing a note, because a shot that cannot differ from
+  // another is a capture step that cannot fail.
+  const firstByHash = new Map()
+  for (const row of rows) {
+    if (!row.hash) continue
+    const seen = firstByHash.get(row.hash)
+    if (seen && seen !== row.label) {
+      problems += 1
+      row.failures.push(`identical to ${seen}: both frames are ${row.hash.slice(0, 12)}`)
+      console.log(`  FAIL  ${row.label} is the same picture as ${seen} (${row.hash.slice(0, 12)})`)
+    } else if (!seen) {
+      firstByHash.set(row.hash, row.label)
+    }
   }
   if (job.resultsFile) {
     fs.writeFileSync(job.resultsFile, JSON.stringify(rows, null, 2))
