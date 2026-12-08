@@ -396,6 +396,15 @@ export function capabilityForDestination(path: string): CapabilityId | null {
  *
  * `held` is null when the viewer's powers are not known yet (or there is no workspace in scope):
  * an unknown answer is not a yes, so a gated destination stays out until the powers arrive.
+ *
+ * A destination with no row and no prefix asks for nothing and is offered to every seat. That is
+ * the one place absence answers yes, and it is deliberate: the nav offers 196 destinations and 9 of
+ * them resolve to a capability, so the other 187 are the personal study and settings screens whose
+ * routes refuse a member session at the gate. Failing closed here would need a second table naming
+ * all 187, and a new screen missing from that table would disappear from its own seats - a worse
+ * failure than the one it prevents. A gated destination that nobody registers therefore still
+ * appears, with its route as the backstop; the console panels above are the closed set, and they
+ * fail closed.
  */
 export function destinationVisible(held: readonly string[] | null, href: string): boolean {
   const needed = capabilityForDestination(href)
@@ -435,7 +444,12 @@ export const CONSOLE_PANEL_CAPABILITIES: Readonly<Record<string, readonly Capabi
  */
 export function consolePanelVisible(held: readonly string[] | null, panel: string): boolean {
   const needed = CONSOLE_PANEL_CAPABILITIES[panel]
-  if (!needed) return true
+  // A panel with no row is not a yes. The console's tabs are a CLOSED set (`ADMIN_TABS`), and every
+  // key it draws has a row here, so a key with no row is a tab someone added without saying who may
+  // open it - and answering yes showed that panel to every seat, with its own route as the only
+  // refusal. The destinations table below cannot answer this way: it is open-ended by design, and
+  // the note on `destinationVisible` says why.
+  if (needed === undefined) return false
   return held !== null && needed.every((id) => held.includes(id))
 }
 

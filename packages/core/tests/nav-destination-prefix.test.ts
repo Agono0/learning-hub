@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest'
 import {
   BUILTIN_ROLE_CAPABILITIES,
   capabilityForDestination,
+  consolePanelVisible,
   destinationVisible,
 } from '../src/workspace/capabilities'
 
@@ -86,5 +87,30 @@ describe('destinationVisible', () => {
   it('is not a yes when the seat powers are unknown', () => {
     expect(destinationVisible(null, '/admin/members')).toBe(false)
     expect(destinationVisible(null, '/review')).toBe(true)
+  })
+
+  it('offers a destination that asks nothing, which is the recorded reason it is open', () => {
+    // 187 of the nav's 196 destinations resolve to no capability: the study and personal settings
+    // screens, whose routes refuse a member session at the gate. A gated destination that nobody
+    // registers is the known cost of that, and the console panels below are the closed set that
+    // does fail closed.
+    expect(destinationVisible(['content.read'], '/no-such-screen')).toBe(true)
+  })
+})
+
+describe('consolePanelVisible', () => {
+  it('does not offer a panel that has no row', () => {
+    // Fails closed: the console's tabs are a closed set and every one of them has a row, so a key
+    // with no row is a tab someone added without saying who may open it.
+    expect(consolePanelVisible(['*'], 'no-such-panel')).toBe(false)
+  })
+
+  it('offers a registered panel to a seat that holds it, and not one that does not', () => {
+    expect(consolePanelVisible(['members.read'], 'members')).toBe(true)
+    expect(consolePanelVisible(['members.read'], 'danger')).toBe(false)
+  })
+
+  it('is not a yes when the seat powers are unknown', () => {
+    expect(consolePanelVisible(null, 'members')).toBe(false)
   })
 })
