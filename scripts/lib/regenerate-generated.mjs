@@ -233,7 +233,11 @@ export function regenerateGeneratedFiles({
     // in its diff. Node 22 strips types itself, and the repo's own resolver hook loads the
     // extensionless imports the catalogs use, so tsx is the last rung and only where it exists.
     const HOOK = join(scratch, 'scripts', 'lib', 'ts-extensionless.mjs')
-    const preload = existsSync(HOOK) ? ['--import', HOOK] : []
+    const PACKAGES = join(scratch, 'scripts', 'lib', 'workspace-packages.mjs')
+    const preload = [
+      ...(existsSync(HOOK) ? ['--import', HOOK] : []),
+      ...(existsSync(PACKAGES) ? ['--import', PACKAGES] : []),
+    ]
     const tsx = join(scratch, 'node_modules', '.bin', 'tsx')
     const rungs = [
       {
