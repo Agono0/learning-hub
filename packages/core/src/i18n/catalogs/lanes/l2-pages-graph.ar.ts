@@ -274,6 +274,27 @@ export const ar: Record<string, string> = {
   'graph.history.counts':
     '{nodes, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} · {links, plural, zero {صفر رابط} one {رابط واحد} two {رابطين} few {# روابط} many {# رابطًا} other {# رابط}}',
   'search.scope.label': 'ابحث في',
+
+  // /search kind chips: one label per hit kind, the same map on the palette, /search and the
+  // scope selector's fallback (SEARCH_KIND_LABELS in core stays the English fallback).
+  'search.kind.task': 'مهام',
+  'search.kind.note': 'ملاحظات',
+  'search.kind.card': 'بطاقات',
+  'search.kind.lesson': 'دروس',
+  'search.kind.highlight': 'تظليلات',
+  'search.kind.idea': 'أفكار',
+  'search.kind.journal': 'يوميات',
+  'search.kind.quote': 'اقتباسات',
+  'search.kind.source': 'قراءات',
+  'search.kind.project': 'مشاريع',
+  'search.kind.mindmap': 'خرائط ذهنية',
+  'search.kind.canvas': 'لوحات',
+  'search.kind.palace': 'قصور',
+  'search.kind.goal': 'أهداف',
+  'search.kind.habit': 'عادات',
+  'search.kind.capture': 'التقاطات',
+  'search.kind.sq3r': 'أسئلة SQ3R',
+  'search.kind.chat': 'محادثات المعلّم',
   // /search scope names (#2573)
   'search.scope.all': 'الكل',
   'search.scope.all-kinds': 'نظرة عامة على كل الأنواع',

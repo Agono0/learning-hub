@@ -1,5 +1,5 @@
 import type { Translator } from '@learning-hub/core/i18n'
-import { SEARCH_KIND_LABELS } from './search-kinds'
+import { searchKindLabel } from './search-kinds'
 
 /** The selector's words (QRY-006 rule 5): the scope names the group, not a kind. */
 export const SCOPE_LABELS: Record<string, string> = {
@@ -89,7 +89,7 @@ export function searchScopeLabel(scope: string, t?: Translator['t']): string {
   if (scope === 'all') return t ? t('search.scope.all-kinds') : 'All kinds overview'
   const key = SCOPE_LABEL_KEYS[scope]
   if (t && key) return t(key)
-  return SCOPE_LABELS[scope] ?? SEARCH_KIND_LABELS[scope] ?? scope
+  return SCOPE_LABELS[scope] ?? searchKindLabel(scope, t)
 }
 /**
  * A scoped request (QRY-006 rule 6): the scope names a group of kinds, the server answers 25 hits a
