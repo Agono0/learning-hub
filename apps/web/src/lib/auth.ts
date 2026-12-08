@@ -270,7 +270,9 @@ export function requireWorkspaceMember(principal: Principal, workspaceId: string
   // answers for the key's owner, who may hold a seat in many workspaces (and, for the install
   // owner, every page workspace), so without this a key could act outside the one it was made
   // for. A key principal always carries a pin; one with none is refused rather than let through.
-  // Sessions carry no pin and are not touched by this.
+  // A member session may carry a pin too, but this check is not where it is read: a session's
+  // reach is its seat, which is the lookup below, and `requirePrincipal` is what holds its pin to
+  // the workspace the request names.
   if (principal.via === 'api_key' && principal.workspaceId !== workspaceId)
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   if (!principalLookup().actorOwnsOrBelongs(principal.actorId, workspaceId))
