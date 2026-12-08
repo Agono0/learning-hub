@@ -330,14 +330,19 @@ export interface PowersView {
 export function powersFor(input: { role: BuiltinRole | null; archived?: boolean }): PowersView {
   const role = input.role
   const held: CapabilityId[] = []
+  // Only a labelled capability is listed. A capability with no label is one no person is asked to
+  // grant (see `CapabilityDef.label`), so listing it showed a raw id on a screen that promises
+  // plain words, and `missing` named a power nobody can hand over. The six unlabelled ids stay in
+  // the catalog and stay held through `ALL`; they are just not described to a person (#2736).
   for (const cap of CAPABILITIES) {
+    if (!('label' in cap)) continue
     const can = role !== null && roleCan({ baseRole: role }, cap.id)
     if (!can) continue
     if (input.archived && !ARCHIVED_KEPT.includes(cap.id)) continue
     held.push(cap.id)
   }
   const missing = CAPABILITIES.filter(
-    (cap) => !held.includes(cap.id) && !isOwnerExclusive(cap.id),
+    (cap) => 'label' in cap && !held.includes(cap.id) && !isOwnerExclusive(cap.id),
   ).map((cap) => cap.id)
   return {
     held,
