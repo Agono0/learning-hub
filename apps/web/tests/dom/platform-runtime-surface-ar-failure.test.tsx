@@ -90,7 +90,9 @@ it('leaves no raw key or English heading on the page', async () => {
     expect(text).toContain(c6Ar[key])
     expect(text).not.toContain(c6En[key])
   }
-  expect(screen.queryByLabelText('Refresh report')).toBeNull()
+  // #7156's key owns the refresh label now: the Arabic one is what a reader hears, the English not.
+  expect(screen.getByLabelText(c6Ar['c6.platform.runtime.refreshReport'])).toBeTruthy()
+  expect(screen.queryByLabelText(c6En['c6.platform.runtime.refreshReport'])).toBeNull()
 })
 
 it('words the connection badge in Arabic when the report loads', async () => {
