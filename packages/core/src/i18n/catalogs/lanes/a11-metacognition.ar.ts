@@ -81,4 +81,26 @@ export const ar: Record<string, string> = {
   'mtc.calib.drill.grade': 'كيف كان أداؤك؟',
   'mtc.calib.drill.missed': 'أخطأت',
   'mtc.calib.drill.recalled': 'تذكّرت',
+  'metacog.live.label': 'المعايرة من سجل مراجعتك',
+  'metacog.live.title': 'من سجل مراجعتك',
+  'metacog.live.reloadLabel': 'إعادة تحميل ملف المعايرة',
+  'metacog.live.reload': 'إعادة التحميل',
+  'metacog.live.loading': 'جارٍ قراءة سجل مراجعتك…',
+  'metacog.live.notEnough': 'لا بيانات كافية بعد: لا تُعرض درجة معايرة.',
+  'metacog.live.sampleFloor':
+    '{sampleSize} من {floor, plural, zero {صفر مراجعة} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}} بتقييم ثقة. قيّم ثقتك في بضع مراجعات أخرى ليظهر الملف هنا.',
+  'metacog.live.metric.index': 'مؤشر المعايرة',
+  'metacog.live.metric.brier': 'مؤشر بريير',
+  'metacog.live.metric.gamma': 'جاما',
+  'metacog.live.metric.bias': 'الانحياز',
+  'metacog.live.sampleLine':
+    '{count, plural, zero {صفر مراجعة} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}} · الدقة {accuracy} · الثقة {confidence}',
+  'metacog.live.drillsWaiting':
+    '{count, plural, zero {لا إخفاقات واثقة في انتظار تدريب تصحيح} one {إخفاق واثق واحد في انتظار تدريب تصحيح} two {إخفاقان واثقان في انتظار تدريب تصحيح} few {# إخفاقات واثقة في انتظار تدريب تصحيح} many {# إخفاقًا واثقًا في انتظار تدريب تصحيح} other {# إخفاق واثق في انتظار تدريب تصحيح}}',
+  'metacog.live.status.noEvidence': 'لا دليل بعد',
+  'metacog.live.status.expertlyCalibrated': 'معايرة خبيرة',
+  'metacog.live.status.mildOverconfidence': 'ثقة زائدة خفيفة',
+  'metacog.live.status.severeFluencyIllusion': 'وهم طلاقة شديد',
+  'metacog.live.status.underconfident': 'ثقة ناقصة (تحيّز المحتال)',
+  'metacog.live.status.uncalibrated': 'تخمين غير معاير',
 }
