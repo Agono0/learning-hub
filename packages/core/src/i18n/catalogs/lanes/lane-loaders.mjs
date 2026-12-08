@@ -314,6 +314,7 @@ export const LANE_LOADERS = {
   's6l-billing-snapshot': () => import('./s6l-billing-snapshot'),
   's6m-inbox': () => import('./s6m-inbox'),
   'settings-pause-precheck': () => import('./settings-pause-precheck'),
+  'settings-updates': () => import('./settings-updates'),
   'share-recipient-pages-S52': () => import('./share-recipient-pages-S52'),
   'skill-graph': () => import('./skill-graph'),
   'sync-queue': () => import('./sync-queue'),
