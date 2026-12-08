@@ -24,6 +24,7 @@ import {
 import { ApiError, withRoute } from '@/lib/api'
 import { enrolmentOf } from '@learning-hub/db/repos/enrollments'
 import { isCourseStaff } from '@/server/classroom'
+import { requireCourseStanding } from '@/server/course-scope'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 import { writeScope } from '@/server/write-scope'
@@ -32,7 +33,10 @@ import { writeScope } from '@/server/write-scope'
 export const access = {
   public: false,
   scope: 'actor',
-  capabilities: ['content.read', 'courses.staff'],
+  // #7580: pinning a course's bank is course staff work, and course staff is a seat on the course,
+  // not the install-wide capability. The route asks `isCourseStaff` below; the declaration says
+  // what it needs to reach that question.
+  capabilities: ['content.read'],
 } as const
 
 const pinSchema = z.object({
@@ -78,10 +82,14 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
-  const body = await readCourseJson(req, pinSchema, 'courses.staff')
-  const actor = await courseActor(req, 'courses.staff')
+  const body = await readCourseJson(req, pinSchema, 'content.read')
+  const actor = await courseActor(req, 'content.read')
   if (!id) return notFound('course')
-  if (actor.role === 'learner') {
+  // #7580: the gate names the course. `actor.role === 'learner'` answered for a capability the
+  // caller happened to hold, so a rostered teacher of this course was refused and a capability
+  // holder who does not teach it was not.
+  requireCourseStanding(actor, id)
+  if (!isCourseStaff(actor, id)) {
     throw new ApiError(403, 'Course staff only', undefined, 'staff_only')
   }
   const res = pinCourseBank(writeScope(actor.principal), {
@@ -96,9 +104,10 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
-  const actor = await courseActor(req, 'courses.staff')
+  const actor = await courseActor(req, 'content.read')
   if (!id) return notFound('course')
-  if (actor.role === 'learner') {
+  requireCourseStanding(actor, id)
+  if (!isCourseStaff(actor, id)) {
     throw new ApiError(403, 'Course staff only', undefined, 'staff_only')
   }
   unpinCourseBank(writeScope(actor.principal), id)
