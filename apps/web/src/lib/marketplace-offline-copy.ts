@@ -10,6 +10,7 @@ export type OfflineLang = 'en' | 'ar'
 const EN = {
   offlineLine: 'You are offline. Showing the page you saved {age}.',
   noPageSaved: 'You are offline and this page was never saved. It will load when you reconnect.',
+  justNow: 'just now',
   pending: 'Waiting for a connection',
   queueInstall: 'Install when online',
   queued: 'Install queued. It runs when you reconnect.',
@@ -66,6 +67,7 @@ const AR_AGE = {
 const AR = {
   offlineLine: 'أنت غير متصل. تظهر الصفحة التي حفظتها {age}.',
   noPageSaved: 'أنت غير متصل ولم تُحفظ هذه الصفحة من قبل. ستُحمَّل عند عودة الاتصال.',
+  justNow: 'الآن',
   pending: 'بانتظار الاتصال',
   queueInstall: 'ثبّت عند عودة الاتصال',
   queued: 'أُضيف التثبيت إلى الانتظار. سيعمل عند عودة الاتصال.',
@@ -131,6 +133,8 @@ export function offlineCopy(lang: OfflineLang) {
     text,
     /** "3 hours ago" / "قبل 3 ساعات", with Arabic's own singular form for one. */
     age(parts: AgeParts): string {
+      // A page saved in this same minute is not a minute old.
+      if (parts.count === 0) return text('justNow')
       if (lang === 'ar') {
         const f = AR_AGE[parts.unit]
         const n = parts.count
