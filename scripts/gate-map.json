@@ -872,7 +872,7 @@
     },
     {
       "path": "scripts/check-key-route-ratchet.mjs",
-      "sha256": "38fd07cf7c067992c71d982087e214e4077bc3ab637ddb9be17a5128308ac751",
+      "sha256": "67c562bccce36f761fece1cf93e8721d1908073bdbf72acf48f15b8090e6c515",
       "directScriptReferences": [
         "check:key-routes"
       ]
@@ -914,7 +914,7 @@
     },
     {
       "path": "scripts/check-migration-collisions.mjs",
-      "sha256": "bec5c4af685c28ec63c6542c0af3206c026c79d865af80f4575e540d0bd2261d",
+      "sha256": "dda5d930977da784f4b94da1fcf51eb2ccbf4065ed02994d9c16eeee143ee3d9",
       "directScriptReferences": [
         "check:migration-collisions"
       ]
