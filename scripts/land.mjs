@@ -924,6 +924,22 @@ export function regeneratedNote(lines) {
 }
 
 /**
+ * What the landing comment says about the generators that could not run. A skip that only reached the
+ * lane's console would be a skip nobody reading the pull request can see, and the difference between
+ * "the artefacts were current" and "the artefacts were never checked" is the whole point of the line.
+ */
+export function regenerationSkipNote(lines) {
+  if (!lines.length) return []
+  return [
+    `The landing door regenerates ten class A artefacts before it commits, and ${lines.length} of them could not run on the checkout that landed this:`,
+    ...lines.map((line) => `- ${line}`),
+    '',
+    'A generator that could not run is named rather than assumed. A generator that ran and still disagreed with its own output, or whose output would have deleted a line this branch wrote, refuses the landing instead - that distinction is the whole of this paragraph.',
+    '',
+  ]
+}
+
+/**
  * A `land-ready` verdict is a statement about one tree: the merge of this branch onto one base. When
  * main moves under a landing, the next attempt builds a different tree, so the verdict only carries
  * over if nothing main gained could change what the check would say about this branch.
@@ -1142,6 +1158,13 @@ export async function land({
   let commit = ''
   let pushed = ''
   let regenerated = []
+  let regenerationSkipped = []
+  // The verdict the gate returns, and the skip line it prints. Declared here rather than inside the
+  // attempt loop: the landing comment reads it after the loop, and a `let` scoped to the loop body
+  // made every successful landing throw `gateSkips is not defined` at the comment - after the push,
+  // so the commit was on main and the pull request never got its record (#8230's shape, one level
+  // down). `scripts/land.test.mjs` caught it as one red on main.
+  let gateSkips = null
   const attemptLog = []
   let landedOnAttempt = 0
   let lockHeld = false
@@ -1194,8 +1217,9 @@ export async function land({
       // it refused on that inconsistency instead of on its own diff. Do not move this call below the
       // commit or below `assertLandReady` because it looks tidier there.
       regenerated = []
+      regenerationSkipped = []
       if (!cheapNext) {
-        ;({ tree } = regenerate({
+        ;({ tree, skipped: regenerationSkipped = [] } = regenerate({
           repo,
           tree,
           mainSha,
@@ -1209,6 +1233,9 @@ export async function land({
         log(
           'traffic:rebase-only - the commits main gained touch nothing a generator reads, so the artefacts are still current',
         )
+      }
+      if (regenerationSkipped.length) {
+        log(`artefacts: ${regenerationSkipped.length} generator(s) could not run: ${regenerationSkipped.join('; ')}`)
       }
       phase('artefacts regenerated')
 
@@ -1260,7 +1287,7 @@ export async function land({
         log,
       })
       lockHeld = true
-      let gateSkips = null
+      gateSkips = null
       if (!cheapNext) {
         phase('gate starting')
         try {
@@ -1429,6 +1456,7 @@ export async function land({
       : []),
     '',
     ...regeneratedNote(regenerated),
+    ...regenerationSkipNote(regenerationSkipped),
     gateSkips
       ? `The landing door could not run ${gateSkips.replace(/^land-ready: skipped - /, '')}. Each one is named rather than assumed, and each returns to the refusing set the moment the toolchain that runs it is installed - this line is the record that they did not answer for this landing.`
       : 'Every template gate in the landing door ran on this tree.', 
