@@ -107,7 +107,7 @@ export const ar: Record<string, string> = {
   'billing.records.refusal.currency-no-price':
     'لا يوجد في دفتر الأسعار سعر لهذه الخطة بتلك العملة.',
   'billing.records.refusal.currency-window':
-    'تغيير العملة مسموح مرة كل {months} شهرًا؛ الموعد التالي {from}.',
+    'تغيير العملة مسموح مرة كل {months, plural, zero {صفر أشهر} one {شهر واحد} two {شهرين} few {# أشهر} many {# شهرًا} other {# شهر}}؛ الموعد التالي {from}.',
   'billing.records.refusal.plan-owner-already':
     'المالك يغيّر الخطة بنفسه؛ الطلب لمن لا يستطيع من الأعضاء.',
   'billing.records.refusal.plan-limit': 'يذكر الطلب الحد الذي أوقفك.',

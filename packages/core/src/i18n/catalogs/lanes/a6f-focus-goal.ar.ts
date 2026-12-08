@@ -16,7 +16,7 @@ export const ar: Record<string, string> = {
   'focusGoal.offTitle': 'لا يوجد هدف يومي',
   'focusGoal.offBody': 'حدّد هدفًا لعرض تقدم اليوم وعدد كتل التركيز المتبقية.',
   'focusGoal.weekHeading': 'هذا الأسبوع',
-  'focusGoal.weekSummary': '{met} من {days} أيام تحققت · {minutes} من {goal} دقيقة',
+  'focusGoal.weekSummary': '{met} من {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} تحققت · {minutes} من {goal} دقيقة',
   'focusGoal.weekRest': 'راحة',
   'focusGoal.weekAhead': 'قادم',
   'focusGoal.formHeading': 'هدفك',
