@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-08",
-  "unreachable": 436,
+  "unreachable": 435,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/access/expiry-notice.ts",
@@ -133,7 +133,6 @@
     "packages/core/src/fragments/types.ts",
     "packages/core/src/fragments/usage.ts",
     "packages/core/src/habits/reminder-schedule.ts",
-    "packages/core/src/history-rules/activity-log.ts",
     "packages/core/src/history/undo.ts",
     "packages/core/src/i18n/collation.ts",
     "packages/core/src/i18n/dates.ts",

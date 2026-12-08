@@ -2726,7 +2726,6 @@
     "packages/core/src/freshStart.ts",
     "packages/core/src/habits/index.ts",
     "packages/core/src/habits/reminder-schedule.ts",
-    "packages/core/src/history-rules/activity-log.ts",
     "packages/core/src/history/conflict.ts",
     "packages/core/src/history/undo.ts",
     "packages/core/src/i18n/rtl-audit.ts",
