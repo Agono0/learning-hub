@@ -71,6 +71,9 @@ export const en: Record<string, string> = {
   'l9.shared.enrolFailed': 'The course did not start',
   'l9.shared.enrolFailedBody':
     'Nothing was changed, so you can try again. If you are not signed in, sign in first.',
+  'l9.shared.requested': 'Your request is in',
+  'l9.shared.requestedBody':
+    'This course takes enrolments by approval, so the request is with the course team. You are not enrolled until they accept it.',
 
   'l9.harness.run': 'Run the checks',
   'l9.harness.counts': '{pass} pass, {warn} warn, {fail} fail, {skipped} skipped',

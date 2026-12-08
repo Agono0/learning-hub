@@ -158,11 +158,6 @@
     },
     {
       "method": "POST",
-      "route": "/api/courses/shared/[token]/enrol",
-      "reason": "reads the share link row and answers for it: whether the caller may enrol, the course id and the source. The chain below it reads the link and validates it, and the route stores nothing."
-    },
-    {
-      "method": "POST",
       "route": "/api/curiosity",
       "reason": "runtime-neutral handler for the Epistemic Curiosity & Information Gap Studio. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
     },
