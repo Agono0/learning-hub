@@ -121,6 +121,7 @@ export const LANE_LOADERS = {
   'foc-week': () => import('./foc-week'),
   'foc-writeback': () => import('./foc-writeback'),
   'fpf-forms-prefill': () => import('./fpf-forms-prefill'),
+  'games': () => import('./games'),
   'history-cap-S6-X': () => import('./history-cap-S6-X'),
   'history-company-S6-X': () => import('./history-company-S6-X'),
   'insights-method': () => import('./insights-method'),

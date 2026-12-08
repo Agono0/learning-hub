@@ -11,9 +11,11 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+import { en as en_games } from '@learning-hub/core/i18n/catalogs/lanes/games'
 import { en as en_l9_duels_local } from '@learning-hub/core/i18n/catalogs/lanes/l9-duels-local'
 
 registerLaneCatalogs({
   'failure-what': en_failure_what,
+  'games': en_games,
   'l9-duels-local': en_l9_duels_local,
 })
