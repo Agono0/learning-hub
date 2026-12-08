@@ -99,7 +99,7 @@ describe('a deck in another workspace', () => {
 
   it('takes no note', async () => {
     const r = await route('@/server/handlers/notes/route')
-    const res = await r.POST!(post('/api/notes', { title: 'A note', deckId: deckElsewhere }))
+    const res = await r.POST!(post('/api/notes', { title: 'Note body for the deck check', deckId: deckElsewhere }))
     expect(res.status).toBe(403)
     expect(await res.json()).toMatchObject({ code: 'deck_not_in_workspace' })
   })
@@ -156,7 +156,7 @@ describe('a deck in another workspace', () => {
 describe("the install's own deck", () => {
   it('still takes a note', async () => {
     const r = await route('@/server/handlers/notes/route')
-    const res = await r.POST!(post('/api/notes', { title: 'A note', deckId: deckInInstall }))
+    const res = await r.POST!(post('/api/notes', { title: 'Note body for the deck check', deckId: deckInInstall }))
     expect(res.status).toBeLessThan(300)
   })
 })
