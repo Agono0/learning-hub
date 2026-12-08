@@ -48,6 +48,16 @@ const wrapUp = (over: Partial<WrapUpSummary> = {}): WrapUpSummary => ({
   ...over,
 })
 
+it('renders the guild XP plural with its number, and loses the number when handed a string', () => {
+  // /online passed formatNumber(...) here - a string into a plural block (check:plural-calls,
+  // online/page.tsx:1717). The Arabic line is a plural and the English one is not, so an English
+  // render says nothing about this: the block resolves `other` and the number is simply absent from
+  // the sentence the reader sees. The number goes in and the translator writes it.
+  expect(ar.t('rooms.guild.memberXp', { xp: 1234 })).toContain('1234')
+  expect(ar.t('rooms.guild.memberXp', { xp: 1234 })).toContain('نقطة خبرة')
+  expect(ar.t('rooms.guild.memberXp', { xp: '1,234' })).not.toMatch(/\d/)
+})
+
 describe('Arabic plural guards', () => {
   it('renders the planner block count in Arabic, where that message is a plural', () => {
     const out = plain(
