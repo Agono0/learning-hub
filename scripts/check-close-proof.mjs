@@ -47,6 +47,8 @@
  */
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const args = process.argv.slice(2)
 const issues = []
@@ -125,6 +127,39 @@ function pathsIn(text) {
 }
 
 /**
+ * Closes whose landing commit did not name the issue.
+ *
+ * The third assertion below is that the cited commit's message names the issue. A landing that
+ * forgot it leaves an issue that is genuinely fixed with no honest way to close it: a hand close
+ * reds this gate, and a commit whose only content is the number is a cosmetic commit that teaches
+ * the wrong thing about what a close is worth. So the exception is data a reviewer can read - one
+ * row per close, naming the commit on main and the reason - rather than a loosened rule. Keep the
+ * file small: a row is deleted once the close it explains is old enough that nobody will re-audit
+ * it, and a row naming a commit that is not the one this close rests on does not excuse anything.
+ *
+ * `CLOSE_PROOF_ALLOW` points the gate at another file, which is how its own cases test this path.
+ */
+const ALLOW_FILE =
+  process.env.CLOSE_PROOF_ALLOW ??
+  join(dirname(fileURLToPath(import.meta.url)), 'close-proof-allow.json')
+
+function allowlistEntry(number, landed) {
+  let rows
+  try {
+    rows = JSON.parse(readFileSync(ALLOW_FILE, 'utf8')).allow ?? []
+  } catch {
+    return null
+  }
+  const row = rows.find((r) => Number(r.issue) === number)
+  if (!row || typeof row.reason !== 'string' || !row.reason.trim()) return null
+  // The comment may cite a short sha and the row names the full one, so either being a prefix of the
+  // other is the same commit; anything else is a different commit and excuses nothing.
+  const named = String(row.commit ?? '').toLowerCase()
+  const cited = landed.toLowerCase()
+  return named && (cited.startsWith(named) || named.startsWith(cited)) ? row : null
+}
+
+/**
  * The verdict for one close, from the comment body alone plus the local git objects. No network, no
  * token: this is the half that a test can hold still.
  */
@@ -162,6 +197,14 @@ function verdictFor(number, body) {
     message = ''
   }
   if (!new RegExp(`(?:#|\\()${number}(?!\\d)`).test(message)) {
+    const allowed = allowlistEntry(number, landed)
+    if (allowed) {
+      return {
+        number,
+        verdict: 'ok-allowlisted',
+        detail: `${landed.slice(0, 9)} is on main; its message does not name #${number} and ${ALLOW_FILE.split('/').pop()} accepts it: ${allowed.reason}`,
+      }
+    }
     return {
       number,
       verdict: 'commit-does-not-name-issue',

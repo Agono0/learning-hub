@@ -55,6 +55,15 @@ const ALLOWED_LOOPS = new Set([
   'glass-field-drift-1',
   'glass-field-drift-2',
   'glass-field-drift-3',
+  // The ambient mesh (apps/web/app/globals.css, `.ambient-mesh::before`): one 44s drift, a
+  // transform on an oversized pseudo-element, so it is compositor work and nothing repaints per
+  // frame. It carries no text, it is the substrate the render bench's glass samples are shot on
+  // (apps/web/render-preview/glass-bench-entry.tsx, the only thing that mounts the class), and the
+  // `@media (prefers-reduced-motion: reduce)` block beside it sets `animation: none`. Same class of
+  // layer as the glass field above, and it is named here with that reason rather than renumbered:
+  // the decision is that a decorative, compositor-only, reduced-motion-honouring loop is allowed
+  // to run slowly, and a loop that is none of those is still a finding.
+  'ambient-mesh-drift',
 ])
 
 /**
