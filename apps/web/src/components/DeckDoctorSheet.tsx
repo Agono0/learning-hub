@@ -53,7 +53,7 @@ export function DeckDoctorSheet({
   })
 
   const applyActionsMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your deck fix'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.deckFix'),
     mutationFn: (actions: DoctorAction[]) =>
       apiSend<{ ok: boolean; appliedCount: number }>('/api/decks/doctor', 'POST', {
         deckId,

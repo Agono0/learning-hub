@@ -128,7 +128,7 @@ export function TaskRemindersDialog({
   }
 
   const add = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your reminder'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.reminder'),
     mutationFn: () => {
       const error = validateReminderForm(type, remindAt, offsetMs)
       if (error !== '') throw new Error(error)
@@ -147,13 +147,13 @@ export function TaskRemindersDialog({
   })
 
   const remove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your reminder'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.reminder'),
     mutationFn: (id: number) => apiSend(`/api/tasks-reminders/${id}`, 'DELETE'),
     onSuccess: invalidate,
   })
 
   const setGlobal = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your reminder'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.reminder'),
     mutationFn: (patch: Partial<ReminderGlobals>) => apiSend('/api/settings', 'PUT', patch),
     onSuccess: invalidate,
   })

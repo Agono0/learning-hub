@@ -706,7 +706,7 @@ export function SessionNotesList({
         return
       }
       // The note is still there, so offering undo would be a lie.
-      reportWriteFailure(err, 'that note delete')
+      reportWriteFailure(err, 'failure.what.noteDelete')
       return
     }
     setUndo(row.id)
@@ -729,7 +729,7 @@ export function SessionNotesList({
     try {
       await apiSend(`/api/session-notes/${undo}`, 'PATCH', { restore: true })
     } catch (err) {
-      reportWriteFailure(err, 'that note restore')
+      reportWriteFailure(err, 'failure.what.noteRestore')
       return
     }
     setUndo(null)

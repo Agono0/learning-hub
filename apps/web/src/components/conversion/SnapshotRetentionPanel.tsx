@@ -68,14 +68,14 @@ export function SnapshotRetentionPanel({ workspaceId }: { workspaceId?: string }
     mutationFn: (keepSource: boolean) =>
       apiSend('/api/snapshots', 'POST', { action: 'set-keep', keepSource }),
     onSuccess: () => void query.refetch(),
-    onError: (err) => reportWriteFailure(err, 'that retention setting'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.retentionSetting'),
   })
 
   const remove = useMutation({
     mutationFn: (captureId: number) =>
       apiSend('/api/snapshots', 'POST', { action: 'delete', captureId }),
     onSuccess: () => void query.refetch(),
-    onError: (err) => reportWriteFailure(err, 'that capture delete'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.captureDelete'),
   })
 
   if (query.isLoading) return <Skeleton className="h-20 w-full" />

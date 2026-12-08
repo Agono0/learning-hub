@@ -163,7 +163,7 @@ export function TaskPlannerBoard() {
   }
 
   const scheduleM = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your task board'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.taskBoard'),
     mutationFn: (args: { id: number; due: string }) =>
       apiSend(`/api/tasks/${args.id}`, 'PATCH', { due: args.due, dueWithTime: false }),
     onSuccess: invalidate,

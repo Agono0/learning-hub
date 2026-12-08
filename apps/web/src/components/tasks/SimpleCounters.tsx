@@ -74,26 +74,26 @@ function CounterCard({
     queryFn: () => apiGet<CounterDetailResponse>(`/api/tasks-counters/${counter.id}`),
   })
   const tapM = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your counter'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.counter'),
     mutationFn: () =>
       apiSend(`/api/tasks-counters/${counter.id}/increment`, 'POST', { day: today }),
     onSuccess: onChanged,
   })
   const undoM = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your counter'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.counter'),
     mutationFn: () =>
       apiSend(`/api/tasks-counters/${counter.id}/increment`, 'POST', { day: today, by: -1 }),
     onSuccess: onChanged,
   })
   const archiveM = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your counter'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.counter'),
     mutationFn: () => apiSend(`/api/tasks-counters/${counter.id}`, 'PATCH', { archived: true }),
     onSuccess: onChanged,
   })
   const { ask, confirmDialog } = useConfirm()
 
   const deleteM = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your counter'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.counter'),
     mutationFn: () => apiSend(`/api/tasks-counters/${counter.id}`, 'DELETE'),
     onSuccess: onChanged,
   })

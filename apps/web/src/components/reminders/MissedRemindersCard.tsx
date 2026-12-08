@@ -145,7 +145,7 @@ export function MissedRemindersCard() {
       if (payload?.plan) qc.setQueryData(KEY, payload)
       void qc.invalidateQueries({ queryKey: KEY })
     },
-    onError: (err) => reportWriteFailure(err, 'that reminder dismiss'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.reminderDismiss'),
   })
 
   // A read that failed is not "nothing came due". Without this the card renders nothing at all, and

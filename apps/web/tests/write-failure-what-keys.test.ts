@@ -24,8 +24,14 @@ const WEB_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SCANNED = ['app', 'src'].map((d) => join(WEB_ROOT, d))
 
 /** Both factories take `(err, what)`: the noun is the second argument. */
-const FACTORIES = ['writeFailureText', 'loadFailureText']
+const FACTORIES = ['writeFailureText', 'loadFailureText', 'reportWriteFailure']
 const KEY_ARG = /^'failure\.what\.[A-Za-z0-9]+'$/
+/**
+ * A bare identifier is a pass-through: `databaseRefusalText` forwards its own `what` to the factory,
+ * and the call sites that pass into it are scanned here too, so the noun is still policed one level
+ * up. Everything else - a literal, a `t()` call, a template - has to be a key.
+ */
+const PASS_THROUGH = /^[A-Za-z_$][\w$]*$/
 
 function sourceFiles(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -115,7 +121,7 @@ describe('the noun in a failure sentence is a catalog key', () => {
   })
 
   it('every call site passes a failure.what.* key', () => {
-    const offenders = ALL.filter((s) => !KEY_ARG.test(s.what))
+    const offenders = ALL.filter((s) => !KEY_ARG.test(s.what) && !PASS_THROUGH.test(s.what))
     expect(
       offenders,
       `${offenders.length} sites still pass a noun that is not a key:\n${report(offenders)}`,

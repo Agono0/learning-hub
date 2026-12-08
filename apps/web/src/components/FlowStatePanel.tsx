@@ -69,7 +69,7 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
   })
 
   const gradeMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your focus state'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.focusState'),
     mutationFn: (input: { strain: number }) =>
       apiSend<{ ok: boolean; flow: FlowStateEvaluation }>('/api/cognitive/flow-state', 'POST', {
         accuracy: accuracyRatio,

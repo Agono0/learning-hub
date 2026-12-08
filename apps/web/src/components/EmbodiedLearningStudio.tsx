@@ -155,7 +155,7 @@ export function EmbodiedLearningStudio() {
         id,
       })
     } catch (err) {
-      reportWriteFailure(err, t('s4m.embodiedlearning.36'))
+      reportWriteFailure(err, 'failure.what.scenario')
       return
     }
     setScenario(res.scenario)
@@ -177,7 +177,7 @@ export function EmbodiedLearningStudio() {
         coreElements,
       })
     } catch (err) {
-      reportWriteFailure(err, t('s4m.embodiedlearning.37'))
+      reportWriteFailure(err, 'failure.what.planCheck')
       return
     }
     setPlanReport(report)
@@ -200,7 +200,7 @@ export function EmbodiedLearningStudio() {
         samples,
       })
     } catch (err) {
-      reportWriteFailure(err, t('s4m.embodiedlearning.38'))
+      reportWriteFailure(err, 'failure.what.mismatchCheck')
       return
     }
     setMismatchReport(report)

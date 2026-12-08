@@ -45,7 +45,7 @@ export function SharedPlanPage() {
     mutationFn: () =>
       apiSend<{ plan: CopiedPlan }>('/api/share/plan/copy', 'POST', { token, today }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['plan-copies'] }),
-    onError: (err) => reportWriteFailure(err, 'that plan copy'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.planCopy'),
   })
   const copyState: CopyState = copy.isPending
     ? 'busy'

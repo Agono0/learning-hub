@@ -78,7 +78,7 @@ export function EvaluationSheet({ day, onSaved }: EvaluationSheetProps) {
   }, [existing.data, day])
 
   const save = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your evaluation'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.evaluation'),
     mutationFn: () =>
       apiSend<{ day: MetricDayRow }>('/api/tasks-metrics', 'POST', {
         day,

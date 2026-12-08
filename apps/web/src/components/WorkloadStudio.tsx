@@ -81,7 +81,7 @@ export function WorkloadStudio() {
 
   // Balance reviews mutation
   const balanceMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your workload plan'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.workloadPlan'),
     mutationFn: () =>
       apiSend<WorkloadResponse>('/api/workload', 'POST', {
         action: 'balance',
@@ -105,7 +105,7 @@ export function WorkloadStudio() {
 
   // Backlog catch-up mutation
   const catchUpMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your workload plan'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.workloadPlan'),
     mutationFn: () =>
       apiSend<WorkloadResponse>('/api/workload', 'POST', {
         action: 'catch_up',

@@ -155,7 +155,7 @@ export function UniversalIngestStudio() {
   }, [decks.data, deckId])
 
   const ingestMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your import'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.import'),
     mutationFn: () =>
       apiSend<IngestResponse>('/api/ingest/multimodal', 'POST', {
         kind: KIND_MAP[media],
@@ -178,7 +178,7 @@ export function UniversalIngestStudio() {
   })
 
   const saveMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your import'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.import'),
     mutationFn: (cardsToSave: EditableIngestedCard[]) => {
       const tagList = customTags
         .split(',')
