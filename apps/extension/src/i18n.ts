@@ -15,6 +15,12 @@
  *    the options page and the blocked page are all bundled by esbuild, so the catalog is a build
  *    question, not a network one. Only the four lanes below are imported, not the merged catalog:
  *    the merged Arabic catalog is ~1.8 MB and none of it belongs in a popup.
+ *
+ * The `ext-render` lane these imports used to name is gone: it carried no keys, and a lane that
+ * carries no copy was removed from the tree (#5403, `fead55f7d`). Importing it was a TS2307 with
+ * nothing behind it, so the import is gone too. The copy the popup, the options page and the
+ * blocked page ask for is a separate gap, filed as its own issue; this module still falls back to
+ * the key, which is how a missing sentence shows up instead of blanking a line.
  */
 import { en as screensEn } from '@learning-hub/core/i18n/catalogs/lanes/a16-extension-screens'
 import { ar as screensAr } from '@learning-hub/core/i18n/catalogs/lanes/a16-extension-screens.ar'
@@ -22,8 +28,6 @@ import { en as siteAccessEn } from '@learning-hub/core/i18n/catalogs/lanes/a16-s
 import { ar as siteAccessAr } from '@learning-hub/core/i18n/catalogs/lanes/a16-site-access.ar'
 import { en as captureSettingsEn } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-settings'
 import { ar as captureSettingsAr } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-settings.ar'
-import { en as renderEn } from '@learning-hub/core/i18n/catalogs/lanes/ext-render'
-import { ar as renderAr } from '@learning-hub/core/i18n/catalogs/lanes/ext-render.ar'
 import { en as a11yEn } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-accessibility'
 import { ar as a11yAr } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-accessibility.ar'
 
@@ -40,8 +44,8 @@ export const LOCALE_OVERRIDE_KEY = 'localeOverride'
  * merges them (a later lane wins), and no key is in two of them (tests/i18n-lanes.test.ts).
  */
 export const EXTENSION_CATALOGS: Record<ExtensionLocale, Record<string, string>> = {
-  en: { ...siteAccessEn, ...captureSettingsEn, ...a11yEn, ...screensEn, ...renderEn },
-  ar: { ...siteAccessAr, ...captureSettingsAr, ...a11yAr, ...screensAr, ...renderAr },
+  en: { ...siteAccessEn, ...captureSettingsEn, ...a11yEn, ...screensEn },
+  ar: { ...siteAccessAr, ...captureSettingsAr, ...a11yAr, ...screensAr },
 }
 
 /** Arabic for anything starting `ar` (`ar`, `ar-EG`, `ar_SA`); English otherwise. */
