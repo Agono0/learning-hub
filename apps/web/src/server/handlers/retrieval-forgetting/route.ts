@@ -7,6 +7,7 @@
 import { z } from 'zod'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardInWorkspace } from '@/server/deck-scope'
 import {
   RifLimitError,
   dismissRifCard,
@@ -71,7 +72,7 @@ function guardLimit<T>(fn: () => T): T {
 
 /** POST /api/retrieval-forgetting { action: save | dismiss | restore | plan }. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   switch (body.action) {
     case 'save': {
@@ -80,10 +81,13 @@ export const POST = withRoute(async (req: Request) => {
       return Response.json({ id, atRisk: audit.atRisk, watch: audit.watch }, { status: 201 })
     }
     case 'dismiss':
+      // Dismissing and restoring both change one card, and that card is the caller's (#2421).
+      requireCardInWorkspace(body.cardId, principal.workspaceId)
       if (!guardLimit(() => dismissRifCard(body.cardId, body.reason)))
         throw new ApiError(404, 'Card not found')
       return Response.json({ ok: true })
     case 'restore':
+      requireCardInWorkspace(body.cardId, principal.workspaceId)
       return Response.json({ ok: restoreRifCard(body.cardId) })
     case 'plan':
       return Response.json(

@@ -43,6 +43,8 @@ describe('/api/focus/allowlists', () => {
     repo.listFocusAllowlists.mockReturnValue([{ id: 1, name: 'preset-zq1' }])
     const res = await GET(get('/api/focus/allowlists'), {})
     expect(requirePrincipal.mock.calls[0]![1]).toEqual({ capability: 'content.read' })
+    // The list read is the caller's own: the route passes the principal's actor, not a bare call.
+    expect(repo.listFocusAllowlists).toHaveBeenCalledWith({ actorId: 'test-actor' })
     expect(await res.json()).toEqual({ ok: true, allowlists: [{ id: 1, name: 'preset-zq1' }] })
   })
 
@@ -50,12 +52,10 @@ describe('/api/focus/allowlists', () => {
     repo.createFocusAllowlist.mockReturnValue({ id: 7, name: 'Deep work' })
     const res = await POST(post('/api/focus/allowlists', { name: '  Deep work  ' }), {})
     expect(requirePrincipal.mock.calls[0]![1]).toEqual({ capability: 'study.state' })
-    expect(repo.createFocusAllowlist).toHaveBeenCalledWith({
-      name: 'Deep work',
-      domains: [],
-      apps: [],
-      isDefault: false,
-    })
+    expect(repo.createFocusAllowlist).toHaveBeenCalledWith(
+      { name: 'Deep work', domains: [], apps: [], isDefault: false },
+      { actorId: 'test-actor' },
+    )
     expect(res.status).toBe(201)
   })
 
@@ -105,6 +105,7 @@ describe('/api/focus/allowlists/[id]', () => {
     const res = await PUT(put({ name: 'renamed' }), ctx('1'))
     expect(res.status).toBe(200)
     expect(repo.updateFocusAllowlist.mock.calls[0]![0]).toBe(1)
+    expect(repo.updateFocusAllowlist.mock.calls[0]![2]).toEqual({ actorId: 'test-actor' })
   })
 
   it('PUT and DELETE answer 404 for a preset that does not exist', async () => {
@@ -117,7 +118,7 @@ describe('/api/focus/allowlists/[id]', () => {
   it('DELETE answers ok when it removed one', async () => {
     repo.deleteFocusAllowlist.mockReturnValue(true)
     const res = await DELETE(del(), ctx('3'))
-    expect(repo.deleteFocusAllowlist).toHaveBeenCalledWith(3)
+    expect(repo.deleteFocusAllowlist).toHaveBeenCalledWith(3, { actorId: 'test-actor' })
     expect(await res.json()).toEqual({ ok: true })
   })
 })

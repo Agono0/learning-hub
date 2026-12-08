@@ -28,6 +28,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 import { LoadFailure } from '@/ui/LoadFailure'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 interface Row {
   id: string
@@ -232,7 +233,7 @@ export function FormResponses({
       ) : null}
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {ratingFields.length > 0 ? (
-        <section aria-labelledby="fr-ratings" className="panel space-y-3">
+        <GlassPanel as="section" radius={18} aria-labelledby="fr-ratings" className="space-y-3 p-4">
           <h3 id="fr-ratings" className="font-semibold">
             {tr.t('l7.forms.rating.summary.title')}
           </h3>
@@ -282,10 +283,10 @@ export function FormResponses({
             )
           })}
           <p className="text-xs text-tertiary">{tr.t('l7.forms.rating.summary.loaded')}</p>
-        </section>
+        </GlassPanel>
       ) : null}
       {linked ? (
-        <section aria-labelledby="fr-linked" className="panel space-y-2">
+        <GlassPanel as="section" radius={18} aria-labelledby="fr-linked" className="space-y-2 p-4">
           <h3 id="fr-linked" className="font-semibold">
             {tr.t('l7.forms.response.linked.title')}
           </h3>
@@ -313,7 +314,7 @@ export function FormResponses({
           <Button variant="ghost" onClick={() => setLinked(null)}>
             {tr.t('l7.forms.response.linked.close')}
           </Button>
-        </section>
+        </GlassPanel>
       ) : null}
       {linkedMissing ? <p className="text-sm">{tr.t('l7.forms.response.linked.gone')}</p> : null}
       {loaded && rows.length === 0 ? <p>{tr.t('l7.forms.responses.empty')}</p> : null}

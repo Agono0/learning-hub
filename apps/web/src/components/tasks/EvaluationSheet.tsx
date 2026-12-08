@@ -18,6 +18,7 @@ import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import './tasks-lane-catalogs'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 /** Impact scale (SP parity: 1 = drift, 4 = deep meaningful progress). */
 export const IMPACT_SCALE: ReadonlyArray<{ value: 1 | 2 | 3 | 4; label: string }> = [
@@ -102,7 +103,7 @@ export function EvaluationSheet({ day, onSaved }: EvaluationSheetProps) {
   }
 
   return (
-    <div className="panel space-y-4">
+    <GlassPanel radius={18} className="space-y-4 p-4">
       <p className="label flex items-center gap-2">
         <Sparkles className="h-4 w-4 text-indigo-400" /> How did {day} land?
       </p>
@@ -175,7 +176,7 @@ export function EvaluationSheet({ day, onSaved }: EvaluationSheetProps) {
           </span>
         )}
       </div>
-    </div>
+    </GlassPanel>
   )
 }
 

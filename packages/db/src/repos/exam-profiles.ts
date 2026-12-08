@@ -10,7 +10,7 @@
  * - an attempt stores the config snapshot and the assembled paper, so history
  *   never changes when the profile does.
  */
-import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import {
   buildPaper,
   canHardDelete,
@@ -35,6 +35,7 @@ import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import {
   cards,
+  decks,
   examAttempts,
   examDates,
   examPacks,
@@ -467,16 +468,32 @@ export function getExamProfileVersion(
  * rubric) are left out, so a section that asks for them reports a shortfall
  * instead of scoring the learner on something it cannot mark.
  */
+export interface ExamPoolOptions extends ExamProfileOptions {
+  /**
+   * The workspace the paper is drawn for, required on purpose: a deck id from a request body says
+   * which deck, never whose, so without this a caller could be examined on another workspace's
+   * cards. `null` is the install's own content, which is what a single-device install has.
+   */
+  workspaceId: string | null
+}
+
 export function examPoolForDecks(
   deckIds: readonly number[],
-  opts: ExamProfileOptions = {},
+  opts: ExamPoolOptions,
 ): ExamPoolCard[] {
   if (deckIds.length === 0) return []
   const db = opts.db ?? getDb()
+  // A deck in the caller's workspace, or an install-level one, which is content the install shares
+  // with everyone on it. A deck in another workspace is not in the pool however it was named.
+  const scope =
+    opts.workspaceId === null
+      ? isNull(decks.workspaceId)
+      : or(isNull(decks.workspaceId), eq(decks.workspaceId, opts.workspaceId))
   const rows = db
     .select({ id: cards.id, type: cards.type, content: cards.content })
     .from(cards)
-    .where(and(inArray(cards.deckId, [...deckIds]), eq(cards.suspended, false)))
+    .innerJoin(decks, eq(cards.deckId, decks.id))
+    .where(and(inArray(cards.deckId, [...deckIds]), eq(cards.suspended, false), scope))
     .all()
   return rows.flatMap((row) => {
     const pool = poolCardFromRow(row)
@@ -540,7 +557,7 @@ export function startExamAttempt(
   const profile = getExamProfile(input.profileId, opts)
   if (!profile) throw new ValidationError('Exam profile not found')
   if (profile.archivedAt) throw new ValidationError('This profile is archived')
-  const pool = examPoolForDecks(input.deckIds, { db })
+  const pool = examPoolForDecks(input.deckIds, { db, workspaceId: opts.workspaceId })
   const paper = buildPaper(profile.config, pool, {
     seed: input.seed,
     sourceCount: input.deckIds.length,
@@ -701,7 +718,7 @@ export function startDrillAttempt(
       message: 'Choose the decks to drill from: the sitting did not record its own.',
     }
   }
-  const pool = examPoolForDecks(input.deckIds, { db })
+  const pool = examPoolForDecks(input.deckIds, { db, workspaceId: opts.workspaceId })
   if (pool.length === 0) {
     return {
       ok: false,

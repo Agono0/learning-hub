@@ -23,6 +23,7 @@ import {
 } from '@learning-hub/db/repos/planned-blocks'
 import { getSavedStudyPlan } from '@learning-hub/db/repos/study-plan'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
@@ -54,7 +55,7 @@ const placeSchema = z.object({
 
 /** GET /api/planner/blocks?from=&to= */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const { from, to } = readQuery(req, rangeSchema)
   if (to < from) throw new ApiError(400, 'to must not be before from')
   const blocks = listPlannedBlocks({ from, to })
@@ -66,7 +67,11 @@ export const GET = withRoute(async (req: Request) => {
     days.set(block.date, day)
   }
   // Focused seconds whose block is gone, per day (F15): shown as "not on a block", never recreated.
-  const unassigned = unassignedSecondsByDay({ from, to })
+  // The caller's records only (#5493).
+  const unassigned = unassignedSecondsByDay(
+    { from, to },
+    { workspaceId: writeScope(principal).workspaceId },
+  )
   return Response.json({ ok: true, from, to, blocks, days: [...days.values()], unassigned })
 })
 

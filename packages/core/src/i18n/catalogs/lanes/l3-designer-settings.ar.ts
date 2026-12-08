@@ -1471,6 +1471,9 @@ export const ar: Record<string, string> = {
   'settings.read.blocked.failed': 'الحفظ متوقف: تعذّر تحميل إعداداتك المخزّنة.',
   'settings.lock.title': 'الإعدادات مقفلة أثناء الجلسة',
   'settings.lock.body': 'جلسة مقفلة قيد التشغيل — إعدادات هذا الجهاز مجمدة حتى تنتهي. اخرج من الجلسة من Focus Studio لإجراء تغييرات.',
+  'settings.lock.unknown.title': 'تعذّر التحقق من قفل جلسة التركيز',
+  'settings.lock.unknown.body':
+    'جلسة التركيز القصوى ترفض تغييرات الإعدادات أثناء عملها. التحقق الذي يبلّغ عن وجودها لم يُجب، لذا يبقى الحفظ متوقفًا بدل عرض حفظ سترفضه الجلسة.',
   'settings.ai.heading': 'مزوّد الذكاء الاصطناعي',
   'settings.ai.provider.none': 'بدون (وضع يدوي)',
   'settings.ai.provider.google': 'Google Gemini',
@@ -2228,7 +2231,7 @@ export const ar: Record<string, string> = {
   'permission.notifications.title':
     'الإشعارات',
   'permission.notifications.summary':
-    'يتيح لـ Learning HUB إظهار تذكيرات المراجعة واكتمال مؤقت التركيز وتنبيهات السلسلة خارج التطبيق.',
+    'يتيح لـ Learning HUB إظهار تذكيرات المراجعة وتنبيهات انتهاء مؤقت التركيز وتنبيهات السلسلة خارج التطبيق.',
   'permission.notifications.denied.0': 'لا تظهر تذكيرات المراجعة وأنت بعيد عن التطبيق',
   'permission.notifications.denied.1': 'لا يصلك تنبيه عند انتهاء مؤقت التركيز في الخلفية',
   'permission.notifications.denied.2': 'تقتصر تنبيهات حفظ السلسلة على لافتات داخل التطبيق',

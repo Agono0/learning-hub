@@ -79,6 +79,7 @@ export const MEMBERS = [
   // never been typechecked; off the barrel the same file completes at 1,102 MB. The gate is what
   // keeps the 25th route file from buying the whole surface back.
   'check:server-barrel-imports',
+  'check:web-barrel-imports',
   // A close is only as good as the commit it names: this gate reads the comment an issue close
   // rested on and checks the commit it cites is an ancestor of fetched origin/main. Landed with
   // its test and nothing calling either (#2370's class).
@@ -275,6 +276,14 @@ export const MEMBERS = [
   'test:perf-budget',
   'check:plural',
   'check:plural:test',
+  // The coverage instrument shipped with its own test and no gate: `check:plural-coverage` was in
+  // neither this list nor NOT_IN_RUNNER, and no npm script ran it, so an exemption that no longer
+  // described its string could not fail a build (#6311). It runs --strict against a baseline the
+  // instrument writes itself, because the allowlist held far more stale exemptions than a wall could
+  // pass, and a gate that cannot pass is one nobody can keep green. The ratchet fails a stale
+  // exemption the baseline does not record and prints the ones that have cleared, so the number it
+  // names can only fall.
+  'check:plural-coverage',
   'check:glossary',
   'check:glossary:test',
   // check:plural-calls and its test existed, passed, and were in no list: not a runner step, and
@@ -293,6 +302,13 @@ export const MEMBERS = [
   // can see a file no include matches. This asks each package's own runner and holds the answer
   // against the tree. It spawns vitest per package, so it belongs here and not in check:tooling.
   'check:uncollected-tests',
+  // The other end of the same question: a workspace whose `test` script is bare `vitest run`
+  // reports the files it reached and never the files its config selects, so its green says nothing
+  // about the ones it missed. Six workspaces ran that way, 600 test files between them (#7094);
+  // apps/web and packages/core already went through the collection wrapper. This reads ten
+  // package.json files and each workspace's own config, so it costs nothing to run on a landing.
+  'check:suite-wiring',
+  'check:suite-wiring:test',
   'check:hooks',
   'check:hooks:test',
   'check:route-handlers',
@@ -356,6 +372,8 @@ export const MEMBERS = [
   // plants an identity-only POST and proves the gate names it rather than passing.
   'check:key-routes',
   'check:key-routes:test',
+  'check:row-scope',
+  'check:row-scope:test',
   // Ten px font sizes sat in four files and nothing failed, because this gate existed and nothing
   // ran it: no npm script, no member, no CI step. It refuses a font size in apps/web that ignores
   // the reader's text-size setting, which works by changing <html>'s font-size, so a `text-[11px]`
@@ -382,6 +400,14 @@ export const MEMBERS = [
   'check:i18n-keys:test',
   'check:plural-coverage:test',
   'check:preview-entries:test',
+  // A gate for gates that contradict each other, as a ratchet: the pairs that can collide are
+  // recorded in scripts/cross-gate-pairs.json with a witness, and the collisions that exist today are
+  // seeded in scripts/cross-gate-baseline.json with the issue that owns them. A new collision fails,
+  // a seeded one that stops reproducing fails, and a record whose rule text has moved fails as drift.
+  // It is green on main: the pair that was live there was retired when 8455ab3f1 removed the rule that
+  // asked for lang="en", and the other collision was a duplicate import in ExamResultView.tsx.
+  'check:cross-gate-pairs',
+  'check:cross-gate-pairs:test',
   // A branch that moves a surface has to regenerate the subsets under it in the same PR. This gate
   // existed and was invoked by nothing - no npm script, no member - so the rule was enforced by
   // nobody. It resolves the base itself now (the merge base with origin/main, then main, the way

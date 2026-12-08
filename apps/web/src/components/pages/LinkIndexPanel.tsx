@@ -17,6 +17,7 @@ import type { DiagnosticsAction } from '@learning-hub/core/link-index/diagnostic
 import { QUARANTINE_DAYS } from '@learning-hub/core/link-index/recovery'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
+import { formatMessage } from '@learning-hub/core/i18n/plural'
 
 export interface CorruptionView {
   total: number
@@ -46,7 +47,7 @@ const FALLBACK: Record<string, string> = {
   'diagnostics.rebuild': 'Rebuild the index',
   'diagnostics.rebuild-progress': '{done} of {total} pages',
   'diagnostics.rebuild-done':
-    'Built {done} pages: {changed} changed, {skipped} skipped, {failed} failed, {rows} rows.',
+    'Built {done, plural, one {# page} other {# pages}}: {changed} changed, {skipped} skipped, {failed} failed, {rows, plural, one {# row} other {# rows}}.',
   'diagnostics.rebuild-failed': 'The rebuild did not finish.',
   'diagnostics.resolution': 'How links resolved',
   'diagnostics.resolution-page-id': 'By page id: {count}',
@@ -60,7 +61,7 @@ const FALLBACK: Record<string, string> = {
   'diagnostics.repair-alias-removed':
     'The alias {alias} no longer exists, so a link to it is unresolved.',
   'diagnostics.stale':
-    '{pages} pages changed since the last full build, the oldest {seconds}s ago.',
+    '{pages, plural, one {# page} other {# pages}} changed since the last full build, the oldest {seconds}s ago.',
   'diagnostics.stale-now': 'The index matches the pages.',
   'diagnostics.corruption': 'Damaged index rows',
   'diagnostics.corruption-none': 'The index rows are consistent.',
@@ -70,7 +71,7 @@ const FALLBACK: Record<string, string> = {
   'diagnostics.corruption-count-mismatch': '{count} counts disagree with the row table',
   'diagnostics.corruption-foreign-key': '{count} rows fail a foreign key',
   'diagnostics.repair-index': 'Repair the affected pages',
-  'diagnostics.repair-done': 'Repaired {pages} pages, content untouched.',
+  'diagnostics.repair-done': 'Repaired {pages, plural, one {# page} other {# pages}}, content untouched.',
   'diagnostics.repair-full': 'The damage is not localised, so the whole index was rebuilt.',
   'diagnostics.repair-none': 'Nothing to repair.',
   'diagnostics.repair-failed': 'The repair did not finish.',
@@ -106,11 +107,9 @@ const FALLBACK: Record<string, string> = {
 
 const t0: Translate = (key, params) => {
   const text = FALLBACK[key] ?? key
-  if (!params) return text
-  return Object.entries(params).reduce(
-    (acc, [name, value]) => acc.replace(`{${name}}`, String(value)),
-    text,
-  )
+  // The fallback copy carries the same plural blocks as the catalog, so it renders through the
+  // same formatter: a naive placeholder replace would print the block instead of choosing a form.
+  return params ? formatMessage(text, params, 'en') : text
 }
 
 /** Findings grouped by kind, so the panel shows one line per kind instead of fifty rows. */

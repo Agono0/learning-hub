@@ -31,6 +31,7 @@ import type { Announcement } from '../../use-designer-history'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../designer-lane-catalogs'
 import type { MessageParams } from '@learning-hub/core/i18n/index'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 const KIND: Record<string, 'chart' | 'gauge' | 'text' | 'list' | 'progress' | 'timer' | 'unknown'> =
   {
@@ -82,9 +83,9 @@ export function WidgetSettingsHost({
 
   if (!widget) {
     return (
-      <div dir={dir} className="panel rounded-2xl p-4 text-sm text-secondary">
+      <GlassPanel radius={16} dir={dir} className="p-4 text-sm text-secondary">
         {t('designerPanels.settings.noSelection')}
-      </div>
+      </GlassPanel>
     )
   }
 

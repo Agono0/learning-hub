@@ -16,6 +16,7 @@ import { and, asc, eq, gte, isNotNull, isNull, lte, sql } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
 import { focusSessionRecords, plannedBlocks, type PlannedBlockRow } from '../schema'
+import { sessionScope } from './sessions'
 
 interface BlockState {
   status: string | null
@@ -78,6 +79,25 @@ export function replacePlannedBlocks(
     // A row a person moved is not the template's to delete. It stays where it was moved to, and the
     // rebuild fills the rest of that day around it rather than putting the block back.
     const movedSlots = new Set<string>()
+    // A block moved out of this range is not in `inRange`, so nothing below would keep the template
+    // out of the slot it left (#5598): a block moved to another week comes back here as a second
+    // copy. Its origin is honoured wherever the row now sits.
+    const origins = tx
+      .select()
+      .from(plannedBlocks)
+      .where(
+        and(
+          isNotNull(plannedBlocks.movedFromDate),
+          gte(plannedBlocks.movedFromDate, range.from),
+          lte(plannedBlocks.movedFromDate, range.to),
+        ),
+      )
+      .all()
+    for (const row of origins) {
+      const origin = row.movedFromDate
+      if (origin !== null && row.movedFromStartMinute !== null)
+        movedSlots.add(stateKey(origin, row.movedFromStartMinute))
+    }
     for (const row of tx.select().from(plannedBlocks).where(inRange).all()) {
       if (row.movedFromDate !== null) {
         // Both slots matter: the one the row now occupies (the template must not place a second
@@ -231,7 +251,7 @@ export function movePlannedBlock(
  */
 export function blockSessionTotals(
   blockId: number,
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; workspaceId?: string | null } = {},
 ): { seconds: number; anyFullLength: boolean } {
   const db = opts.db ?? getDb()
   const rows = db
@@ -241,7 +261,13 @@ export function blockSessionTotals(
     })
     .from(focusSessionRecords)
     .where(
-      and(eq(focusSessionRecords.blockId, String(blockId)), isNull(focusSessionRecords.deletedAt)),
+      and(
+        eq(focusSessionRecords.blockId, String(blockId)),
+        isNull(focusSessionRecords.deletedAt),
+        // A block's totals are the caller's records on it (#5493). `planned_blocks` carries no
+        // workspace column yet, so the block itself is not scoped here; the records it sums are.
+        sessionScope(opts.workspaceId ?? null),
+      ),
     )
     .all()
   return {
@@ -257,7 +283,7 @@ export function blockSessionTotals(
  */
 export function unassignedSecondsByDay(
   range: { from: string; to: string },
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; workspaceId?: string | null } = {},
 ): { date: string; seconds: number }[] {
   const db = opts.db ?? getDb()
   return db
@@ -272,6 +298,7 @@ export function unassignedSecondsByDay(
         isNull(focusSessionRecords.deletedAt),
         gte(focusSessionRecords.localDate, range.from),
         lte(focusSessionRecords.localDate, range.to),
+        sessionScope(opts.workspaceId ?? null),
         sql`not exists (select 1 from ${plannedBlocks} where cast(${plannedBlocks.id} as text) = ${focusSessionRecords.blockId})`,
       ),
     )

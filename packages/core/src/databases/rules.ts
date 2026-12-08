@@ -232,8 +232,20 @@ export function assertRowValid(
     const violations = validateRules(property, value)
     if (violations.length > 0) throw new DatabaseError('rule_violation', violations[0]!.message)
   }
-  // Uniqueness is the one hard rejection among these (DBS-465 rule 3): a silent duplicate corrupts
-  // identity, so a commit surface refuses it and names the row that already holds the value.
+  assertRowUnique(properties, rows, row)
+}
+
+/**
+ * The uniqueness constraint alone (DBS-465 rule 3), for the surfaces that write rows without going
+ * through {@link assertRowValid}: a batched grid commit writes many rows in one transaction and has
+ * no draft-or-commit surface of its own, but a silent duplicate still corrupts identity, so it runs
+ * this per touched row against the rows as they stand at the end of that transaction.
+ */
+export function assertRowUnique(
+  properties: readonly DatabaseProperty[],
+  rows: readonly DatabaseRow[],
+  row: DatabaseRow,
+): void {
   for (const property of properties) {
     if (property.deletedAt !== null || property.config.unique !== true) continue
     const conflict = uniqueConflict(

@@ -1,0 +1,43 @@
+{
+  "why": "Every check in this repo reads the tree; none reads another check. So a contradiction between two rules never appears as a failure - it appears as a baseline that grows, or as a branch turned red by the gate that did not cause it. This file is the record of pairs that cannot both be satisfied for one input, and scripts/check-cross-gate-contradictions.mjs is what reads it. A pair is live when both recorded rule statements are still in their files and the witness shows the collision in the tree; a pair whose rule text has moved is a stale record and fails; a pair with no witness is dormant and says so. One pair has been retired rather than fixed: a11y-english-name-needs-lang recorded a rule in apps/web/src/lib/a11y-rules.ts that asked for lang=\"en\" on an English accessible name while check:a11y-labels forbids it. 8455ab3f1 removed that rule - one owner for the language of a name - so the collision cannot fire any more, and the pair and its 18-file seed went with it.",
+  "pairs": [
+    {
+      "id": "hooks-suppression-idioms",
+      "requires": {
+        "file": "scripts/check-hooks.mjs",
+        "pattern": "useExhaustiveDependencies",
+        "summary": "useExhaustiveDependencies is enforced by Biome, not by eslint-plugin-react-hooks"
+      },
+      "forbids": {
+        "file": "eslint.config.mjs",
+        "pattern": "reportUnusedDisableDirectives: 'error'",
+        "summary": "a disable directive that suppresses nothing fails the lint step"
+      },
+      "witness": {
+        "kind": "occurrence",
+        "dir": "apps/web/src",
+        "pattern": "eslint-disable-next-line react-hooks/exhaustive-deps"
+      },
+      "owner": "none filed: the cheap fix is naming the Biome directive in the hooks gate's message"
+    },
+    {
+      "id": "dupbind-vs-load-failure",
+      "requires": {
+        "file": "scripts/check-duplicate-bindings.mjs",
+        "pattern": "Duplicate top-level bindings",
+        "summary": "a name imported twice in one module fails check:dupbind"
+      },
+      "forbids": {
+        "file": "scripts/check-load-failure-adoption.mjs",
+        "pattern": "LocalizedLoadFailure",
+        "summary": "every file that builds the load-failure sentence by hand must adopt LocalizedLoadFailure"
+      },
+      "witness": {
+        "kind": "double-import",
+        "dir": "apps/web/src",
+        "pattern": "LocalizedLoadFailure"
+      },
+      "owner": "none: the collision is a property of the two rules, not of the file that hit it (LibraryPanels.tsx, fixed in 7e64bd41e)"
+    }
+  ]
+}

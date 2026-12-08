@@ -247,7 +247,7 @@ function MatchingGameSection() {
 /* Generation Matrix Ladder Section (Slamecka & Graf 1978)                   */
 /* ========================================================================= */
 
-function GenerationLadderSection() {
+export function GenerationLadderSection() {
   const [tier, setTier] = useState<GenerationTier>('stem_completion')
   const [concept, setConcept] = useState('Active Recall')
   const [explanation, setExplanation] = useState(
@@ -256,8 +256,14 @@ function GenerationLadderSection() {
   const [evaluationResult, setEvaluationResult] = useState<GenerationEvaluationResult | null>(null)
   const [startTime, setStartTime] = useState(Date.now())
 
+  // The ladder is a pure function of (concept, explanation, tier): the route parses the body and
+  // calls createGenerationLadder, which writes nothing and charges nothing. So it is cached for the
+  // life of the mount instead of being asked for again on a remount past the default staleTime or
+  // on every reconnect - each of those is another POST for a value that cannot have changed.
   const { data } = useQuery<{ ok?: boolean; ladder: GenerationLadder }>({
     queryKey: ['generation-ladder', concept, explanation, tier],
+    staleTime: Infinity,
+    refetchOnReconnect: false,
     queryFn: () =>
       apiSend<{ ok?: boolean; ladder: GenerationLadder }>('/api/cognitive/generation', 'POST', {
         concept,
