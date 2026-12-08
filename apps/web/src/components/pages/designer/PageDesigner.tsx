@@ -28,6 +28,7 @@ import { lockBlock, unlockBlock } from '@learning-hub/core/blocks/locked'
 import type { PageFind, PageTextMatch } from '@learning-hub/core/blocks/long-page'
 import type { AddBlockTarget } from '@learning-hub/core/pages/add-block-shortcut'
 import type { ShortcutOverrides } from '@learning-hub/core/tasks/shortcuts'
+import { blockAppearance } from '@learning-hub/core/design-tokens/block-appearance'
 import {
   arrowMove,
   captionOf,
@@ -46,6 +47,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
 import { pagesRequest } from '@/lib/pages-api'
+import { BlockAppearanceControls } from './BlockAppearance'
 import { BlockTextLine } from './BlockTextLine'
 import { BlockKindPicker, type DesignerKindChoice } from './BlockKindPicker'
 import { BlockLockEntry } from './BlockLockEntry'
@@ -108,6 +110,8 @@ export function PageDesigner() {
   const [pageId, setPageId] = useState('')
   const [page, setPage] = useState<Page | null>(null)
   const [blocks, setBlocks] = useState<Block[]>([])
+  /** Which block's appearance controls are open, if any. One at a time, so the row stays a row. */
+  const [appearanceFor, setAppearanceFor] = useState<string | null>(null)
   const [loaded, setLoaded] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -532,6 +536,16 @@ export function PageDesigner() {
               <button
                 type="button"
                 className={btn}
+                aria-pressed={appearanceFor === block.id}
+                aria-label={t('designer.appearance.title')}
+                title={t('designer.appearance.title')}
+                onClick={() => setAppearanceFor(appearanceFor === block.id ? null : block.id)}
+              >
+                {t('designer.appearance.title')}
+              </button>
+              <button
+                type="button"
+                className={btn}
                 aria-label={t('editor.block.delete')}
                 title={t('editor.block.delete')}
                 disabled={block.props.locked === true}
@@ -539,6 +553,16 @@ export function PageDesigner() {
               >
                 {t('designer.blocks.deleteShort')}
               </button>
+            </div>
+          ) : null}
+          {appearanceFor === block.id ? (
+            <div className="mt-2 rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border)">
+              <BlockAppearanceControls
+                value={blockAppearance(props)}
+                gap={typeof props.gap === 'string' ? props.gap : ''}
+                onChange={(patch) => updateProps(block, { ...patch })}
+                onGap={(gap) => updateProps(block, { gap })}
+              />
             </div>
           ) : null}
         </div>
