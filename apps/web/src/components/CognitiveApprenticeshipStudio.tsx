@@ -481,11 +481,10 @@ export function CognitiveApprenticeshipStudio() {
           <div>
             <h2 className="text-xl font-bold tracking-tight text-strong flex items-center gap-2">
               <Compass className="h-6 w-6 text-ac-text dark:text-indigo-400" />
-              Cognitive Apprenticeship &amp; Expert Modeling Studio
+              {t('s4m.apprenticeship.header.title')}
             </h2>
             <p className="text-xs text-tertiary mt-0.5">
-              Allan Collins, John Seely Brown &amp; Susan Newman (1989) • Jean Lave &amp; Etienne
-              Wenger (1991) LPP
+              {t('s4m.apprenticeship.header.citations')}
             </p>
           </div>
 
@@ -509,7 +508,7 @@ export function CognitiveApprenticeshipStudio() {
               ))}
             </select>
 
-            <Button variant="ghost" onClick={handleReset} title="Reset session">
+            <Button variant="ghost" onClick={handleReset} title={t('s4m.apprenticeship.reset')}>
               <RotateCcw className="h-4 w-4" />
             </Button>
           </div>
@@ -527,7 +526,7 @@ export function CognitiveApprenticeshipStudio() {
           <div className="flex items-center justify-between">
             <span className="font-semibold text-strong flex items-center gap-1.5">
               <Users className="h-3.5 w-3.5 text-ac-text dark:text-indigo-400" />
-              Master Modeler Persona: {suite.expertPersona}
+              {t('s4m.apprenticeship.persona', { persona: suite.expertPersona })}
             </span>
             <Badge className="bg-indigo-500/10 text-ac-text dark:text-indigo-400 border-indigo-500/20 text-10">
               {suite.domain}
@@ -535,7 +534,7 @@ export function CognitiveApprenticeshipStudio() {
           </div>
           <p className="text-tertiary">{suite.problemContext}</p>
           <p className="text-11 text-ac-text dark:text-indigo-400 font-medium">
-            Target Outcome: {suite.targetMasteryOutcome}
+            {t('s4m.apprenticeship.target', { outcome: suite.targetMasteryOutcome })}
           </p>
         </div>
 
@@ -657,11 +656,11 @@ export function CognitiveApprenticeshipStudio() {
                     </span>
                     {observedTraceIds.has(currentTrace.id) ? (
                       <Badge className="bg-emerald-500/10 text-status-success-text border-emerald-500/30 text-10">
-                        Observed
+                        {t('s4m.apprenticeship.trace.observed')}
                       </Badge>
                     ) : (
                       <Badge className="bg-amber-500/10 text-status-warning-text border-amber-500/30 text-10">
-                        Pending Observation
+                        {t('s4m.apprenticeship.trace.pending')}
                       </Badge>
                     )}
                   </div>
@@ -675,7 +674,7 @@ export function CognitiveApprenticeshipStudio() {
                     className="px-2.5 py-1 text-xs"
                   >
                     <Eye className="me-1.5 h-3.5 w-3.5" />
-                    Mark as Observed
+                    {t('s4m.apprenticeship.trace.mark')}
                   </Button>
                 )}
               </div>
@@ -686,7 +685,7 @@ export function CognitiveApprenticeshipStudio() {
                 <div className="panel-inset p-4 space-y-2">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-strong">
                     <Eye className="h-4 w-4 text-blue-500" />
-                    Observable External Action
+                    {t('s4m.apprenticeship.trace.action')}
                   </div>
                   <p className="text-xs text-tertiary leading-relaxed">
                     {currentTrace.observableAction}
@@ -697,7 +696,7 @@ export function CognitiveApprenticeshipStudio() {
                 <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-4 space-y-2">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-ac-text dark:text-indigo-400">
                     <Brain className="h-4 w-4" />
-                    Invisible Expert Tacit Heuristic (Think-Aloud)
+                    {t('s4m.apprenticeship.trace.tacit')}
                   </div>
                   <p className="panel-inset text-xs text-strong leading-relaxed font-mono p-2.5 border-indigo-500/20">
                     {currentTrace.tacitHeuristic}
@@ -709,7 +708,7 @@ export function CognitiveApprenticeshipStudio() {
               <div className="space-y-2">
                 <span className="text-xs font-semibold text-strong flex items-center gap-1.5">
                   <Wrench className="h-3.5 w-3.5 text-status-warning-text" />
-                  Active Tradeoffs Weighed by Master Modeler
+                  {t('s4m.apprenticeship.trace.tradeoffs')}
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   {currentTrace.tradeoffsConsidered.map((t, i) => (
@@ -726,7 +725,7 @@ export function CognitiveApprenticeshipStudio() {
                 <div className="space-y-2">
                   <span className="text-xs font-semibold text-danger-text dark:text-danger-text flex items-center gap-1.5">
                     <AlertTriangle className="h-3.5 w-3.5" />
-                    Rejected Naive Alternatives &amp; Why They Fail
+                    {t('s4m.apprenticeship.trace.rejected')}
                   </span>
                   <div className="space-y-2 text-xs">
                     {currentTrace.rejectedAlternatives.map((rej, i) => (
@@ -735,10 +734,10 @@ export function CognitiveApprenticeshipStudio() {
                         className="rounded-lg border border-rose-500/20 bg-rose-50 dark:bg-rose-950/20 p-3 space-y-1 text-xs"
                       >
                         <div className="font-semibold text-danger-text dark:text-danger-text">
-                          Alternative: {rej.alternative}
+                          {t('s4m.apprenticeship.trace.alternative', { alternative: rej.alternative })}
                         </div>
                         <div className="text-secondary leading-relaxed">
-                          Fatal Reason: {rej.reason}
+                          {t('s4m.apprenticeship.trace.fatal', { reason: rej.reason })}
                         </div>
                       </div>
                     ))}
@@ -751,10 +750,10 @@ export function CognitiveApprenticeshipStudio() {
                 <div className="panel-inset p-3.5 space-y-1.5 text-xs">
                   <div className="font-semibold text-strong flex items-center gap-1.5">
                     <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />
-                    Metacognitive Self-Correction &amp; Boundary Guard
+                    {t('s4m.apprenticeship.trace.correction')}
                   </div>
                   <p className="text-tertiary leading-relaxed italic">
-                    "{currentTrace.metacognitiveSelfCorrection}"
+                    {t('s4m.apprenticeship.trace.quoted', { note: currentTrace.metacognitiveSelfCorrection })}
                   </p>
                 </div>
               )}
@@ -768,12 +767,10 @@ export function CognitiveApprenticeshipStudio() {
             <div className="panel p-4 text-xs space-y-1">
               <span className="font-semibold text-strong flex items-center gap-1.5">
                 <Brain className="h-4 w-4 text-ac-text dark:text-indigo-400" />
-                Collins-Brown Method 4: Articulation
+                {t('s4m.apprenticeship.articulation.title')}
               </span>
               <p dir="auto" className="text-tertiary">
-                Verbalize and isolate the implicit heuristics witnessed during expert modeling.
-                Choosing the deep diagnostic rationale unlocks permanent tacit principles in your
-                mastery ledger.
+                {t('s4m.apprenticeship.articulation.body')}
               </p>
             </div>
 
@@ -858,7 +855,7 @@ export function CognitiveApprenticeshipStudio() {
                         className="text-11 font-semibold text-tertiary flex items-center gap-1"
                       >
                         <BookOpen className="h-3 w-3 text-ac-text dark:text-indigo-400" />
-                        Free-Form Articulation Scaffold:
+                        {t('s4m.apprenticeship.articulation.scaffold')}
                       </label>
                       <textarea
                         id={`open-art-${p.id}`}
@@ -884,11 +881,10 @@ export function CognitiveApprenticeshipStudio() {
             <div className="panel-inset p-4 text-xs space-y-1">
               <span className="font-semibold text-strong flex items-center gap-1.5">
                 <Compass className="h-4 w-4 text-ac-text dark:text-indigo-400" />
-                Collins-Brown Method 5: Reflection
+                {t('s4m.apprenticeship.reflection.title')}
               </span>
               <p dir="auto" className="text-secondary">
-                Compare your mental models directly against those of the expert. Notice the shift
-                from operational procedural execution to invariant structural reasoning.
+                {t('s4m.apprenticeship.reflection.body')}
               </p>
             </div>
 
@@ -901,14 +897,14 @@ export function CognitiveApprenticeshipStudio() {
                     <div className="flex items-center justify-between border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-2.5">
                       <h4 className="text-sm font-bold text-strong flex items-center gap-2">
                         <Sparkles className="h-4 w-4 text-status-warning-text" />
-                        Reflection: {rc.aspect}
+                        {t('s4m.apprenticeship.reflection.aspect', { aspect: rc.aspect })}
                       </h4>
                       <Button
                         variant={isDone ? 'secondary' : 'primary'}
                         onClick={() => handleToggleReflection(rc.id)}
                         className="px-2.5 py-1 text-xs"
                       >
-                        {isDone ? 'Completed' : 'Mark Reflected'}
+                        {isDone ? t('s4m.apprenticeship.reflection.completed') : t('s4m.apprenticeship.reflection.mark')}
                       </Button>
                     </div>
 
@@ -917,7 +913,7 @@ export function CognitiveApprenticeshipStudio() {
                       <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 space-y-1.5">
                         <span className="font-semibold text-status-warning-text flex items-center gap-1">
                           <Users className="h-3.5 w-3.5" />
-                          Common Novice Intuition
+                          {t('s4m.apprenticeship.reflection.novice')}
                         </span>
                         <p className="text-secondary leading-relaxed">{rc.noviceApproach}</p>
                       </div>
@@ -925,7 +921,7 @@ export function CognitiveApprenticeshipStudio() {
                       <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 space-y-1.5">
                         <span className="font-semibold text-status-success-text flex items-center gap-1">
                           <Brain className="h-3.5 w-3.5" />
-                          Master Modeler Approach
+                          {t('s4m.apprenticeship.reflection.expert')}
                         </span>
                         <p className="text-strong leading-relaxed font-medium">
                           {rc.expertApproach}
@@ -936,7 +932,7 @@ export function CognitiveApprenticeshipStudio() {
                     {/* Underlying Mental Model Shift */}
                     <div className="panel-inset p-3 text-xs space-y-1">
                       <span className="font-semibold text-strong">
-                        Underlying Mental Model Shift:
+                        {t('s4m.apprenticeship.reflection.shift')}
                       </span>
                       <p className="text-secondary">{rc.underlyingMentalModel}</p>
                     </div>
@@ -945,7 +941,7 @@ export function CognitiveApprenticeshipStudio() {
                     <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/5 p-3 text-xs space-y-1">
                       <span className="font-bold text-ac-text dark:text-indigo-400 flex items-center gap-1">
                         <Sparkles className="h-3.5 w-3.5" />
-                        Golden Heuristic Insight:
+                        {t('s4m.apprenticeship.reflection.golden')}
                       </span>
                       <p className="text-strong font-mono">{rc.goldenInsight}</p>
                     </div>
@@ -964,10 +960,13 @@ export function CognitiveApprenticeshipStudio() {
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-strong flex items-center gap-1.5">
                   <Brain className="h-4 w-4 text-ac-text dark:text-indigo-400" />
-                  Tacit Principle Mastery Ledger
+                  {t('s4m.apprenticeship.deck.ledger')}
                 </span>
                 <span className="text-tertiary">
-                  {unlockedPrincipleIds.size} of {suite.principles.length} Unlocked
+                  {t('s4m.apprenticeship.deck.unlocked', {
+                    unlocked: unlockedPrincipleIds.size,
+                    total: suite.principles.length,
+                  })}
                 </span>
               </div>
 
@@ -988,11 +987,11 @@ export function CognitiveApprenticeshipStudio() {
                         <span className="font-bold text-strong">{pr.name}</span>
                         {isUnlocked ? (
                           <Badge className="bg-emerald-500/10 text-status-success-text border-emerald-500/30 text-10">
-                            Unlocked
+                            {t('s4m.apprenticeship.deck.unlockedBadge')}
                           </Badge>
                         ) : (
                           <Badge className="bg-neutral-100 dark:bg-neutral-800 text-tertiary border-neutral-200 dark:border-(--hub-border) text-10">
-                            Locked
+                            {t('s4m.apprenticeship.deck.lockedBadge')}
                           </Badge>
                         )}
                       </div>
@@ -1011,17 +1010,16 @@ export function CognitiveApprenticeshipStudio() {
               <div>
                 <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
                   <Layers className="h-4 w-4 text-ac-text dark:text-indigo-400" />
-                  FSRS-6 Tacit Heuristic Flashcards ({exportedCards.length} Cards)
+                  {t('s4m.apprenticeship.deck.title', { count: exportedCards.length })}
                 </h3>
                 <p dir="auto" className="text-xs text-secondary">
-                  Spaced repetition prompts engineered to consolidate expert tacit models into
-                  durable long-term schemas.
+                  {t('s4m.apprenticeship.deck.body')}
                 </p>
               </div>
 
               <Button variant="secondary" onClick={handleCopyDeck} className="px-2.5 py-1 text-xs">
                 <Copy className="me-1.5 h-3.5 w-3.5" />
-                Copy Deck JSON
+                {t('s4m.apprenticeship.deck.copy')}
               </Button>
             </div>
 
@@ -1032,12 +1030,14 @@ export function CognitiveApprenticeshipStudio() {
                   <div className="flex items-center justify-between text-10 text-tertiary border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-1.5">
                     <span className="font-mono">{card.id}</span>
                     <Badge className="bg-indigo-500/10 text-ac-text dark:text-indigo-400 border-indigo-500/20 text-10">
-                      S₀ Multiplier: {card.recommendedStabilityMultiplier}x
+                      {t('s4m.apprenticeship.deck.multiplier', {
+                        factor: card.recommendedStabilityMultiplier,
+                      })}
                     </Badge>
                   </div>
 
                   <div className="space-y-1">
-                    <span className="font-semibold text-strong">Front Prompt:</span>
+                    <span className="font-semibold text-strong">{t('s4m.apprenticeship.deck.front')}</span>
                     <p className="panel-inset text-secondary p-2 whitespace-pre-line font-mono text-11">
                       {card.prompt}
                     </p>
@@ -1045,16 +1045,16 @@ export function CognitiveApprenticeshipStudio() {
 
                   <div className="space-y-1">
                     <span className="font-semibold text-ac-text dark:text-indigo-400">
-                      Expert Think-Aloud Quote:
+                      {t('s4m.apprenticeship.deck.quote')}
                     </span>
                     <p className="text-strong italic bg-indigo-500/5 p-2 rounded border border-indigo-500/20">
-                      "{card.expertThinkAloudQuote}"
+                      {t('s4m.apprenticeship.deck.quoted', { quote: card.expertThinkAloudQuote })}
                     </p>
                   </div>
 
                   <div className="space-y-1">
                     <span className="font-semibold text-danger-text dark:text-danger-text">
-                      Novice Intuition Trap:
+                      {t('s4m.apprenticeship.deck.trap')}
                     </span>
                     <p className="text-secondary text-11">{card.commonNoviceTrap}</p>
                   </div>
