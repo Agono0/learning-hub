@@ -22,7 +22,17 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
       row:
         input.action === 'restore'
           ? deleteStoredDatabaseRow(id, databaseScope(req), rowId, false)
-          : updateStoredDatabaseCell(id, databaseScope(req), rowId, input.propertyId, input.value),
+          : updateStoredDatabaseCell(
+              id,
+              databaseScope(req),
+              rowId,
+              input.propertyId,
+              input.value,
+              undefined,
+              // An inline edit from this route commits: it is the row panel and the grid's
+              // single-cell write, and the row policy gate runs on it.
+              'commit',
+            ),
     }),
   )
 })

@@ -31,7 +31,7 @@ registerLaneCatalogs({
     "s5.reading-callers.error.code.invalid_id": "That id is not valid.",
     "s5.reading-callers.error.code.invalid_page": "That page number is not valid.",
     "s5.reading-callers.error.code.invalid_query": "That search is not valid.",
-    "s5.reading-callers.error.code.invalid_snooze": "Pick {days} days.",
+    "s5.reading-callers.error.code.invalid_snooze": "Pick {days, plural, one {# day} other {# days}}.",
     "s5.reading-callers.error.code.invalid_youtube_url": "That is not a YouTube link this reader can open.",
     "s5.reading-callers.error.code.malformed_form": "That form could not be read. Try again.",
     "s5.reading-callers.error.code.no_readable_text": "No readable text was found in that.",

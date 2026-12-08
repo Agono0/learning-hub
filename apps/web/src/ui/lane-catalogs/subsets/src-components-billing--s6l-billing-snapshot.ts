@@ -11,7 +11,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "s6l-billing-snapshot": {
     "s6l.billing.cancel": "Cancel renewal",
-    "s6l.billing.daysLeft": "{count, plural, zero {The next charge is today} one {The next charge is tomorrow} other {The next charge is in # days}}",
+    "s6l.billing.daysLeft": "{count, plural, =0 {The next charge is today} one {The next charge is tomorrow} other {The next charge is in # days}}",
     "s6l.billing.loadFailed": "The subscription could not be loaded.",
     "s6l.billing.noRenewal": "No paid period is open, so nothing will be charged.",
     "s6l.billing.pauseNote": "Reading and exporting never stop while paused. Paid-only writing stops, and so does anything that costs money.",

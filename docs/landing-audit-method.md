@@ -21,7 +21,7 @@ curl -s -H "Authorization: token $T" \
 Compare `changed_files`, additions and deletions. Equal is not the end of it: also compare the
 per-file list, because the totals can match while the files do not.
 
-## Four things that look wrong and are not
+## Five things that look wrong and are not
 
 ### 1. A landed diff smaller than the pull request's claim is not a partial landing
 
@@ -65,6 +65,27 @@ Real case: a 127-file pull request looked like 27 unclaimed files. It was the pa
 Main moves under a branch. If another pull request edited the same file between this branch's base
 and its merge, the squash result carries main's newer content, so `git diff S prh/N -- file` is not
 empty even when this branch's change landed intact.
+
+### 5. The compare API's `main...head` measures main, not the branch
+
+`GET /compare/main...head` answers "what does main have that this branch lacks". That is the right
+call for `behind_by` and the wrong call for size, because everything main gained since the merge base
+is counted as a deletion on the branch. A small branch then reads as enormous.
+
+Real case, 2026-12-08: a two-commit branch changing 22 files, `+241 -188` against its merge base,
+reported 7,411 files and 769,892 deletions through this call. Nothing was wrong with the branch. It was
+1,611 commits behind.
+
+Two measurements, two different questions:
+
+- `GET /compare/main...head` -> `behind_by`: how far main has moved since the branch's base. It is a
+  distance, and it decides whether the branch needs a rebase before its files are trusted.
+- `git diff $(git merge-base main <head>) <head> --shortstat`: what the branch itself changes. This is
+  the only number to quote as a branch's size, and the only one to read when deciding whether the
+  branch is worth starting.
+
+Quote the second as a branch's size, always. Quoting the first as a size makes a two-commit branch look
+like a wrecked one and costs whoever reads it the time to find out.
 
 ## The check that actually settles it
 

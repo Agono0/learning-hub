@@ -45,6 +45,7 @@ registerLaneCatalogs({
     "access.overview.power.capture.organize": "Organize captured items in bulk",
     "access.overview.power.capture.read": "Read the capture inbox, review list and tags",
     "access.overview.power.capture.rules": "Run and undo capture rules",
+    "access.overview.power.channel.moderate": "Close reports on a share channel",
     "access.overview.power.collab.edit": "Edit a page with other people in real time",
     "access.overview.power.content.comment": "Comment on shared pages",
     "access.overview.power.content.create": "Create pages, cards and collections",

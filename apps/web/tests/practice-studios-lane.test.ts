@@ -25,6 +25,9 @@ sources.push(
     readFileSync(join(__dirname, '../app', route, 'page.tsx'), 'utf8'),
   ),
 )
+// `fbStudio.methods.installed` is read by the blueprint studio, not by the two studios above: it is
+// the aria-label on that page's method tabs, so the key is used and this scan has to look there.
+sources.push(readFileSync(join(dir, 'blueprints', 'BlueprintStudio.tsx'), 'utf8'))
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
 
 describe('l48-practice-studios lane', () => {

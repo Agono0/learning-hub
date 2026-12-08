@@ -149,4 +149,34 @@ describe('the answer', () => {
     expect(res.status).toBeGreaterThanOrEqual(400)
     expect(raised.verdict.challenge).toBe(false)
   })
+
+  it('refuses that session on its next call, not only in the reply', async () => {
+    // The reply says the session ended. This is the request that proves it: the owner's own cookie,
+    // run through the same check every route runs.
+    const { makeTestOwner } = await import('./helpers/principal')
+    const { resolvePrincipal } = await import('@/lib/auth')
+    const owner = await makeTestOwner()
+    const before = resolvePrincipal(owner.request('/api/x'))
+    if (!before.ok) throw new Error(`the owner session was refused: ${before.refusal}`)
+    const sessionId = before.principal.sessionId!
+    await H.region.POST(new Request(url('/api/auth/session-region'), post({ sessionId, ...cairo })))
+    const raised = await readJson(
+      await H.region.POST(
+        new Request(url('/api/auth/session-region'), post({ sessionId, ...london })),
+      ),
+    )
+    const body = await readJson(
+      await H.confirm.POST(
+        new Request(
+          url('/api/auth/session-region/confirm'),
+          post({ challengeId: raised.challenge.id, outcome: 'failed' }),
+        ),
+      ),
+    )
+    expect(body).toMatchObject({ sessionEnds: true, revokedReason: 'suspicious' })
+    expect(resolvePrincipal(owner.request('/api/x'))).toMatchObject({
+      ok: false,
+      refusal: 'session_revoked',
+    })
+  })
 })

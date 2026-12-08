@@ -26,6 +26,7 @@ export const COMPONENT_FOCUS_LANES = [
   'foc-end',
   'foc-notes',
   'foc-phone',
+  'foc-room',
   'foc-start',
   'foc-strip',
   'foc-week',

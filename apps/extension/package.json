@@ -8,7 +8,7 @@
   "scripts": {
     "build": "node build.mjs",
     "typecheck": "node ../../scripts/tsc-native.mjs --noEmit",
-    "test": "vitest run",
+    "test": "node ../../scripts/check-test-collection.mjs",
     "shots": "node render/shoot-extension.mjs"
   },
   "dependencies": {

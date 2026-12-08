@@ -1517,21 +1517,27 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                     />
                   </div>
 
-                  {/* Allowlist Preset Picker */}
-                  <SelectField
-                    label="Allowlist preset"
-                    value={selectedPresetId ?? ''}
-                    onChange={(e) =>
-                      setSelectedPresetId(e.target.value ? Number(e.target.value) : undefined)
-                    }
-                  >
-                    {allowlists.data?.allowlists.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name} ({p.domains.length} domains, {p.apps.length} apps)
-                        {p.isDefault ? ' — Default' : ''}
-                      </option>
-                    ))}
-                  </SelectField>
+                  {/* Allowlist Preset Picker. The list is the read: with it failed, the select
+                      used to render with no options, which reads as "you have no presets" rather
+                      than as a read that did not land. */}
+                  <ReadGate query={allowlists} what={tShared('failure.what.allowlistPresets')}>
+                    {(answer) => (
+                      <SelectField
+                        label="Allowlist preset"
+                        value={selectedPresetId ?? ''}
+                        onChange={(e) =>
+                          setSelectedPresetId(e.target.value ? Number(e.target.value) : undefined)
+                        }
+                      >
+                        {answer.allowlists.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} ({p.domains.length} domains, {p.apps.length} apps)
+                            {p.isDefault ? ' — Default' : ''}
+                          </option>
+                        ))}
+                      </SelectField>
+                    )}
+                  </ReadGate>
 
                   {/* Extra Domains */}
                   <div>
@@ -1639,11 +1645,19 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                     </div>
                   </div>
 
-                  {/* Start Button — gated on the explicit confirm */}
+                  {/* Start Button — gated on the explicit confirm, and on the allowlist read.
+                      A Max session freezes an allowlist for hours, so starting one while that read
+                      has failed would lock a person behind a list they were never shown: the
+                      presets cannot be picked and the precheck above can only draw the defaults.
+                      The read's own failure, with its retry, is the reason on screen. */}
                   <Button
                     variant="primary"
                     className="w-full py-2.5 text-sm font-bold shadow-lg"
-                    disabled={startMaxSessionMutation.isPending || !precheckConfirmed}
+                    disabled={
+                      startMaxSessionMutation.isPending ||
+                      !precheckConfirmed ||
+                      allowlists.isError
+                    }
                     onClick={() => startMaxSessionMutation.mutate()}
                   >
                     <Shield className="h-4 w-4 me-1.5" />

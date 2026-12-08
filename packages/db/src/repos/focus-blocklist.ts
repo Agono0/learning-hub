@@ -13,7 +13,7 @@
  *   surface outside the extension worker made, so a block can be explained
  *   afterwards.
  */
-import { desc, eq, sql } from 'drizzle-orm'
+import { and, desc, eq, isNull, sql } from 'drizzle-orm'
 import { parseBlockEntry, type BlockEntry } from '@learning-hub/core/focus-lock'
 import {
   focusBlocklist,
@@ -37,14 +37,31 @@ export interface BlockEntryInput {
 }
 
 /** The stored list, most recently added first. */
-export function listBlockEntries(database?: LearningHubDB): FocusBlocklistRow[] {
-  const conn = database ?? getDb()
-  return conn.select().from(focusBlocklist).orderBy(desc(focusBlocklist.createdAt)).all()
+/**
+ * Who a blocklist entry belongs to (#2421). `null` is the install's own list, which is what every
+ * row written before this scope existed is, and it matches null rather than matching nothing.
+ */
+export interface BlocklistScope {
+  actorId: string | null
+  db?: LearningHubDB
+}
+
+const blockScope = (actorId: string | null) =>
+  actorId === null ? isNull(focusBlocklist.actorId) : eq(focusBlocklist.actorId, actorId)
+
+export function listBlockEntries(scope: BlocklistScope): FocusBlocklistRow[] {
+  const conn = scope.db ?? getDb()
+  return conn
+    .select()
+    .from(focusBlocklist)
+    .where(blockScope(scope.actorId))
+    .orderBy(desc(focusBlocklist.createdAt))
+    .all()
 }
 
 /** The stored list as core `BlockEntry` values, for `decideNavigation`. */
-export function listBlockRules(database?: LearningHubDB): BlockEntry[] {
-  return listBlockEntries(database).map((row) => ({
+export function listBlockRules(scope: BlocklistScope): BlockEntry[] {
+  return listBlockEntries(scope).map((row) => ({
     id: row.id,
     pattern: row.pattern,
     scope: row.scope,
@@ -61,18 +78,19 @@ export function listBlockRules(database?: LearningHubDB): BlockEntry[] {
  */
 export function addBlockEntry(
   input: BlockEntryInput,
-  database?: LearningHubDB,
+  owner: BlocklistScope,
 ): { ok: true; entry: FocusBlocklistRow } | { ok: false; error: string } {
   const parsed = parseBlockEntry(input.pattern, input.note)
   if (!parsed.ok) return { ok: false, error: parsed.error ?? 'invalid' }
-  const scope = input.scope ?? parsed.scope
-  const conn = database ?? getDb()
+  const entryScope = input.scope ?? parsed.scope
+  const conn = owner.db ?? getDb()
   const nowIso = new Date().toISOString()
   const inserted = conn
     .insert(focusBlocklist)
     .values({
+      actorId: owner.actorId,
       pattern: parsed.pattern,
-      scope,
+      scope: entryScope,
       note: parsed.note ?? null,
       createdAt: nowIso,
       updatedAt: nowIso,
@@ -89,10 +107,14 @@ export function addBlockEntry(
 export function updateBlockEntry(
   id: number,
   input: Partial<BlockEntryInput>,
-  database?: LearningHubDB,
+  owner: BlocklistScope,
 ): { ok: true; entry: FocusBlocklistRow } | { ok: false; error: string } {
-  const conn = database ?? getDb()
-  const existing = conn.select().from(focusBlocklist).where(eq(focusBlocklist.id, id)).get()
+  const conn = owner.db ?? getDb()
+  const existing = conn
+    .select()
+    .from(focusBlocklist)
+    .where(and(eq(focusBlocklist.id, id), blockScope(owner.actorId)))
+    .get()
   if (!existing) return { ok: false, error: 'missing' }
   const patch: Partial<FocusBlocklistRow> = { updatedAt: new Date().toISOString() }
   if (input.pattern !== undefined) {
@@ -119,9 +141,12 @@ export function updateBlockEntry(
 }
 
 /** Removes one entry. False when it was already gone. */
-export function deleteBlockEntry(id: number, database?: LearningHubDB): boolean {
-  const conn = database ?? getDb()
-  const res = conn.delete(focusBlocklist).where(eq(focusBlocklist.id, id)).run()
+export function deleteBlockEntry(id: number, owner: BlocklistScope): boolean {
+  const conn = owner.db ?? getDb()
+  const res = conn
+    .delete(focusBlocklist)
+    .where(and(eq(focusBlocklist.id, id), blockScope(owner.actorId)))
+    .run()
   return (res?.changes ?? 0) > 0
 }
 
@@ -132,9 +157,9 @@ export function deleteBlockEntry(id: number, database?: LearningHubDB): boolean 
  */
 export function replaceBlockEntries(
   entries: BlockEntryInput[],
-  database?: LearningHubDB,
+  owner: BlocklistScope,
 ): { ok: true; entries: FocusBlocklistRow[] } | { ok: false; errors: string[] } {
-  const conn = database ?? getDb()
+  const conn = owner.db ?? getDb()
   const parsed: { pattern: string; scope: 'host' | 'suffix'; note: string | null }[] = []
   const errors: string[] = []
   const seen = new Set<string>()
@@ -153,14 +178,15 @@ export function replaceBlockEntries(
   if (errors.length > 0) return { ok: false, errors }
   const nowIso = new Date().toISOString()
   withTransaction((tx) => {
-    tx.delete(focusBlocklist).run()
+    // Replacing is the caller's list only: another person's entries are not this save's to delete.
+    tx.delete(focusBlocklist).where(blockScope(owner.actorId)).run()
     for (const entry of parsed) {
       tx.insert(focusBlocklist)
-        .values({ ...entry, createdAt: nowIso, updatedAt: nowIso })
+        .values({ ...entry, actorId: owner.actorId, createdAt: nowIso, updatedAt: nowIso })
         .run()
     }
   }, conn)
-  return { ok: true, entries: listBlockEntries(conn) }
+  return { ok: true, entries: listBlockEntries(owner) }
 }
 
 /**

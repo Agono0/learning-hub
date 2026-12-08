@@ -1,7 +1,7 @@
 // Run: node --test scripts/static-check-verdict.test.mjs
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compare, renderVerdict } from './static-check-verdict.mjs'
+import { NEVER_INHERITED, compare, renderVerdict } from './static-check-verdict.mjs'
 
 const rows = (pairs) => pairs.map(([name, state]) => ({ name, state }))
 const BASE_SHA = '8d78d2b38'
@@ -154,4 +154,45 @@ test('with no ledger there is no ratchet, and the inherited reds still pass', ()
   const r = compare({ head, base: head, baseSha: BASE_SHA })
   assert.equal(r.failed, false)
   assert.deepEqual(r.problems, [])
+})
+
+// Ruled 2026-12-08: a red whose fix is mechanical and inside the branch already open has no business
+// being inherited. One member, `check:surface-catalogs`, and nothing else in the suite.
+test('a never-inherited red is NEW even when the base is red too', () => {
+  const both = rows([
+    ['check:surface-catalogs', 'FAIL'],
+    ['check:hooks', 'FAIL'],
+  ])
+  const r = compare({ head: both, base: both, baseSha: BASE_SHA })
+  assert.equal(
+    r.failed,
+    true,
+    "a stale subset is the branch author's to regenerate, not the next merger's",
+  )
+  assert.equal(r.rows.find((x) => x.name === 'check:surface-catalogs').verdict, 'NEW')
+  assert.match(
+    r.problems.join(' '),
+    /check:surface-catalogs is FAIL and was FAIL on the base: this check is never inherited/,
+  )
+  // The rest of the suite still inherits: this is a ruling about one member, not about inheritance.
+  assert.equal(r.rows.find((x) => x.name === 'check:hooks').verdict, 'inherited')
+  assert.equal(r.rows.filter((x) => x.verdict === 'inherited').length, 1)
+  assert.match(
+    renderVerdict(r, BASE_SHA),
+    /reported not failed: check:hooks\./,
+    'the inherited line names only the check that still inherits',
+  )
+})
+
+test('a green never-inherited check passes, so a branch that does not touch it sees no new red', () => {
+  const both = rows([['check:surface-catalogs', 'pass']])
+  const r = compare({ head: both, base: both, baseSha: BASE_SHA })
+  assert.equal(r.failed, false)
+  assert.equal(r.rows[0].verdict, 'pass')
+  assert.deepEqual(r.problems, [])
+})
+
+test('the never-inherited set names one member and the command that clears it', () => {
+  assert.deepEqual([...NEVER_INHERITED.keys()], ['check:surface-catalogs'])
+  assert.match(NEVER_INHERITED.get('check:surface-catalogs'), /gen-surface-catalogs\.mjs/)
 })
