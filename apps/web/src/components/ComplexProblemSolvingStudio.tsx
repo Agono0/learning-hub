@@ -1,5 +1,8 @@
 'use client'
 
+// The lanes this studio paints, one subset module per lane rather than the shared registry.
+import '@/ui/lane-catalogs/subsets/src-components--s4-ar-studios'
+import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useState, useMemo } from 'react'
 import {
@@ -198,14 +201,16 @@ export function ComplexProblemSolvingStudio() {
             <AlertOctagon className="h-6 w-6 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
             <div className="space-y-1">
               <h3 className="text-base font-bold text-rose-700 dark:text-rose-400">
-                Systemic Catastrophic Collapse in Decision Cycle #{state.currentCycle}
+                {t('s4m.complexproblemsolving.collapse.title', { cycle: state.currentCycle })}
               </h3>
               <p className="text-xs text-rose-600 dark:text-rose-300 leading-relaxed font-medium">
                 {state.collapseReason ||
-                  'A critical safety variable breached its operational limits.'}
+                  t('s4m.complexproblemsolving.collapse.reason')}
               </p>
               <div className="text-xs text-secondary pt-2">
-                <span className="font-semibold text-strong">Canonical Failure Mode: </span>
+                <span className="font-semibold text-strong">
+                  {t('s4m.complexproblemsolving.failure.mode')}
+                </span>
                 {activeScenario.canonicalFailureMode.trapDescription}
               </div>
               <div className="text-xs text-emerald-700 dark:text-emerald-400 pt-1">
@@ -227,14 +232,14 @@ export function ComplexProblemSolvingStudio() {
               <div>
                 <h3 className="text-sm font-bold text-strong flex items-center gap-2">
                   <Activity className="h-4 w-4 text-cyan-500" />
-                  System State Variables & Safety Envelopes
+                  {t('s4m.complexproblemsolving.vars.title')}
                 </h3>
                 <p dir="auto" className="text-xs text-tertiary">
                   {t('studios.cps.params')}
                 </p>
               </div>
               <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-[var(--hub-sunken)] border border-neutral-200 dark:border-[var(--hub-border)] text-secondary">
-                Cycle #{state.currentCycle}
+                {t('s4m.complexproblemsolving.vars.cycle', { cycle: state.currentCycle })}
               </span>
             </div>
 
@@ -261,12 +266,12 @@ export function ComplexProblemSolvingStudio() {
                           <span className="text-xs font-bold text-strong">{variable.name}</span>
                           {variable.isCritical && (
                             <span className="px-1.5 py-0.5 text-10 font-semibold rounded bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
-                              Critical
+                              {t('s4m.complexproblemsolving.vars.critical')}
                             </span>
                           )}
                           {!variable.isObservable && (
                             <span className="px-1.5 py-0.5 text-10 font-semibold rounded bg-amber-500/10 text-status-warning-text dark:text-amber-400 border border-amber-500/20">
-                              Latent
+                              {t('s4m.complexproblemsolving.vars.latent')}
                             </span>
                           )}
                         </div>
@@ -288,7 +293,10 @@ export function ComplexProblemSolvingStudio() {
                           <span className="text-11 font-normal text-tertiary">{variable.unit}</span>
                         </div>
                         <div className="text-10 text-tertiary">
-                          Safe: {variable.minSafe} – {variable.maxSafe}
+                          {t('s4m.complexproblemsolving.vars.safe', {
+                            min: variable.minSafe,
+                            max: variable.maxSafe,
+                          })}
                         </div>
                       </div>
                     </div>
@@ -298,8 +306,8 @@ export function ComplexProblemSolvingStudio() {
                       <span className="text-tertiary flex items-center gap-1">
                         <Eye className="h-3 w-3 text-cyan-500" />
                         {isInspected
-                          ? 'Observed in Feedback'
-                          : 'Uninspected (Risk of Ballistic Action)'}
+                          ? t('s4m.complexproblemsolving.vars.observed')
+                          : t('s4m.complexproblemsolving.vars.uninspected')}
                       </span>
                       {!isInspected && (
                         <button
@@ -323,7 +331,7 @@ export function ComplexProblemSolvingStudio() {
               <div>
                 <h3 className="text-sm font-bold text-strong flex items-center gap-2">
                   <Layers className="h-4 w-4 text-cyan-500" />
-                  Policy Interventions (Select for Cycle #{state.currentCycle})
+                  {t('s4m.complexproblemsolving.policy.title', { cycle: state.currentCycle })}
                 </h3>
                 <p dir="auto" className="text-xs text-tertiary">
                   {t('studios.cps.interventions')}
@@ -377,7 +385,7 @@ export function ComplexProblemSolvingStudio() {
                           </span>
                           {policy.isSustainable && (
                             <span className="text-10 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">
-                              Sustainable Causal Remedy
+                              {t('s4m.complexproblemsolving.policy.sustainable')}
                             </span>
                           )}
                         </div>
@@ -386,10 +394,16 @@ export function ComplexProblemSolvingStudio() {
 
                       <div className="text-end shrink-0">
                         <div className="text-xs font-bold text-cyan-600 dark:text-cyan-400">
-                          Direct:{' '}
-                          {policy.directDelta > 0 ? `+${policy.directDelta}` : policy.directDelta}
+                          {t('s4m.complexproblemsolving.policy.direct', {
+                            delta:
+                              policy.directDelta > 0 ? `+${policy.directDelta}` : policy.directDelta,
+                          })}
                         </div>
-                        <div className="text-11 text-tertiary">Cost: {policy.costResource} pts</div>
+                        <div className="text-11 text-tertiary">
+                          {t('s4m.complexproblemsolving.policy.cost', {
+                            points: policy.costResource,
+                          })}
+                        </div>
                       </div>
                     </div>
 
@@ -398,11 +412,16 @@ export function ComplexProblemSolvingStudio() {
                       <div className="mt-2.5 pt-2 border-t border-[var(--border-subtle)] space-y-1 text-11">
                         <div className="font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
                           <Clock className="h-3 w-3" />
-                          Delayed Cascades ({policy.delayedSideEffects.length}):
+                          {t('s4m.complexproblemsolving.policy.cascades', {
+                            count: policy.delayedSideEffects.length,
+                          })}
                         </div>
                         {policy.delayedSideEffects.map((se, idx) => (
                           <div key={idx} className="text-secondary ps-4">
-                            • In +{se.delayPeriods} cycle(s): {se.description}
+                            {t('s4m.complexproblemsolving.policy.cascadeItem', {
+                              cycles: se.delayPeriods,
+                              description: se.description,
+                            })}
                           </div>
                         ))}
                       </div>
@@ -420,7 +439,7 @@ export function ComplexProblemSolvingStudio() {
           <Panel className="space-y-3">
             <h3 className="text-sm font-bold text-strong flex items-center gap-2 border-b border-neutral-200 dark:border-[var(--hub-border)] pb-2">
               <Clock className="h-4 w-4 text-amber-500" />
-              Active Delayed Side-Effects Queue
+              {t('s4m.complexproblemsolving.delays.title')}
             </h3>
             {state.activeDelays.length === 0 ? (
               <div className="p-4 rounded-lg bg-neutral-100/50 dark:bg-[var(--hub-sunken)]/50 border border-dashed border-neutral-200 dark:border-[var(--hub-border)] text-center text-xs text-tertiary">
@@ -436,10 +455,14 @@ export function ComplexProblemSolvingStudio() {
                     <div className="flex items-center justify-between text-xs font-semibold">
                       <span className="text-status-warning-text dark:text-amber-400 flex items-center gap-1">
                         <Clock className="h-3.5 w-3.5" />
-                        Matures in {delay.cyclesRemaining} cycle(s)
+                        {t('s4m.complexproblemsolving.delays.matures', {
+                          count: delay.cyclesRemaining,
+                        })}
                       </span>
                       <span className="font-bold text-strong">
-                        Delta: {delay.delta > 0 ? `+${delay.delta}` : delay.delta}
+                        {t('s4m.complexproblemsolving.delays.delta', {
+                          delta: delay.delta > 0 ? `+${delay.delta}` : delay.delta,
+                        })}
                       </span>
                     </div>
                     <p className="text-11 text-secondary leading-normal">{delay.description}</p>
@@ -453,7 +476,7 @@ export function ComplexProblemSolvingStudio() {
           <Panel className="space-y-3">
             <h3 className="text-sm font-bold text-strong flex items-center gap-2 border-b border-neutral-200 dark:border-[var(--hub-border)] pb-2">
               <ArrowRight className="h-4 w-4 text-cyan-500 rtl:-scale-x-100" />
-              Cycle Feedback Log
+              {t('s4m.complexproblemsolving.feedback.title')}
             </h3>
             {lastFeedback.length === 0 ? (
               <div className="p-4 rounded-lg bg-neutral-100/50 dark:bg-[var(--hub-sunken)]/50 border border-dashed border-neutral-200 dark:border-[var(--hub-border)] text-center text-xs text-tertiary">

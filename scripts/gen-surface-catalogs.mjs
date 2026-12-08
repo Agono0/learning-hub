@@ -40,7 +40,7 @@ import { basename, dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import './lib/ts-extensionless.mjs'
 const { LANE_FILES } = await import('../packages/core/src/i18n/catalogs/lanes/files.ts')
-import { templateKeyStem } from './lib/i18n-key-args.mjs'
+import { findStaticKeyCalls, templateKeyStem } from './lib/i18n-key-args.mjs'
 
 // LH_GATE_ROOT lets a test point this generator at a scratch tree.
 const root = process.env.LH_GATE_ROOT ?? dirname(dirname(fileURLToPath(import.meta.url)))
@@ -225,6 +225,12 @@ function collectKeys(text, lanes, set) {
       if (spec.kind === 'key') addKey(spec.value)
       else addPrefix(spec.value)
     }
+  }
+  // A call whose key is written in the same file but not at the call: a ternary with literal
+  // branches, or a read into a file-local map of string literals. 76 call sites in the tree were
+  // invisible to the collection above, and their subsets dropped the keys they paint.
+  for (const call of findStaticKeyCalls(text)) {
+    for (const key of call.keys) addKey(key)
   }
   for (const name of translatorNames(text)) {
     if (name === 't') continue

@@ -10,6 +10,8 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l11b-planner-day": {
+    "planner.day.blocksCount": "{count} blocks, {minutes} min planned",
+    "planner.day.blocksCountOne": "{count} block, {minutes} min planned",
     "planner.day.blocksDeleteLabel": "Delete {label}",
     "planner.day.blocksEmpty": "Nothing planned for today.",
     "planner.day.blocksEmptyHint": "Build a weekly plan and its blocks appear here.",
@@ -26,6 +28,8 @@ registerLaneCatalogs({
     "planner.day.closeDeferred": "{count} items do not fit and moved to tomorrow",
     "planner.day.closeDone": "Done",
     "planner.day.closeEmpty": "Nothing is left open today.",
+    "planner.day.closeFlagged": "Carried {count} times: split it or drop it",
+    "planner.day.closeFlaggedOne": "Carried once: split it or drop it",
     "planner.day.closeNoPlan": "No plan for today, so there is no adherence figure.",
     "planner.day.closePartial": "Partly done",
     "planner.day.closePending": "Not started",

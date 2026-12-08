@@ -86,6 +86,10 @@ registerLaneCatalogs({
     "s39.pw.refusal.minLength": "The minimum length is between {min} and {max}.",
     "s39.pw.refusal.ownerOnly": "Only the workspace owner can change the password policy.",
     "s39.pw.refusal.reuseHorizon": "The reuse horizon is between {min} and {max}.",
+    "s39.sec.enforcingLine": "{count, plural, one {# member still has} other {# members still have}} no second factor and cannot reach this workspace.",
+    "s39.sec.graceLine": "{count, plural, one {# member still needs} other {# members still need}} a second factor. The grace period ends on {date}.",
     "s39.sec.lostFactor": "Recover your account through account recovery. Break-glass access is for a workspace locked out of itself, not for a lost phone.",
+    "s39.sec.state.enforcing": "enforcing",
+    "s39.sec.state.grace": "grace",
   },
 })

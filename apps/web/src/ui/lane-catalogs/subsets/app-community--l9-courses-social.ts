@@ -10,6 +10,9 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l9-courses-social": {
+    "l9.raid.loading": "Loading the raid",
+    "l9.raid.missing": "That raid is not here. It may have been closed.",
+    "l9.raid.noId": "No raid is selected. Open one from the community list.",
     "l9.raid.title": "The raid",
   },
 })

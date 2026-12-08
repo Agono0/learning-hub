@@ -83,6 +83,10 @@ registerLaneCatalogs({
     "nearby.session.done": "Sync with {name} finished in {duration}. {changes} changes merged.",
     "nearby.session.duration": "{seconds} seconds",
     "nearby.session.error": "The sync did not go through. Try again.",
+    "nearby.session.failedNoRetry": "Sync with {name} stopped while {stage}. Check the sync log before trying again.",
+    "nearby.session.failedRetry": "Sync with {name} stopped while {stage}. You can try again.",
+    "nearby.session.hosting": "Waiting for {name} to connect. This device is announcing itself on the network.",
+    "nearby.session.hostingNoAnnounce": "Ready for {name}, but nothing is announcing this device on the network yet. Open the app on that device on the same network.",
     "nearby.session.join": "Join",
     "nearby.session.limited": "That device tried again too soon after the last sync. Try again in a minute.",
     "nearby.session.queued": "Waiting to sync with {name}. Place {n} in the queue.",
@@ -109,5 +113,7 @@ registerLaneCatalogs({
     "nearby.title": "Nearby devices",
     "pairing.failed.help": "Still not working? Check that both devices are on the same network, then try again.",
     "pairing.fallback.qr": "If typing is the problem, scan the code from the other device instead.",
+    "pairing.retry.newCode": "Show a new code to start again.",
+    "pairing.retry.sameCode": "The code still works. Try it again.",
   },
 })

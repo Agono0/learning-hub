@@ -8,7 +8,16 @@
  * the generator and the ratchet gate share one definition instead of two that drift:
  *
  *   templateKeyStem   the namespace a template literal paints from (the generator's half)
- *   findDynamicKeyCalls  every t() call whose first argument is not a string literal (the gate's)
+ *   staticKeyValues   the keys a non-literal argument still names statically: a ternary with literal
+ *                     branches, or a read into a file-local map whose values are all string literals
+ *   findStaticKeyCalls   the calls staticKeyValues can resolve, for the generator to collect
+ *   findDynamicKeyCalls  every t() call whose first argument is not a string literal AND does not
+ *                     resolve statically (the gate's)
+ *
+ * A resolved call is not a gap. `t(kind === 'a' ? 'x.a' : 'x.b')` and `t(LABELS[kind])` over a
+ * literal map name keys that are in the file, so the generator can collect them and the ratchet
+ * should not count them. 76 call sites in the tree were counted as invisible while their keys sat
+ * three lines above them.
  */
 
 /**
@@ -243,11 +252,168 @@ export function findDynamicKeyCalls(source) {
     if (value === '') continue
     const args = splitArguments(value)
     if (isStringLiteral(args[0] ?? '')) continue
+    // A call the generator can resolve is not part of the population it cannot see.
+    if (staticKeyValues(args[0] ?? '', text) !== null) {
+      CALL.lastIndex = arg.end
+      continue
+    }
     if (isParameterForward(text, match.index, arg.end, args)) {
       CALL.lastIndex = arg.end
       continue
     }
     found.push({ callee: match[1], argument: value, shape: shapeOf(value) })
+    CALL.lastIndex = arg.end
+  }
+  return found
+}
+
+/**
+ * The text with a wrapping pair of parentheses removed, repeatedly.
+ *
+ * `a ? (b ? 'x' : 'y') : 'z'` puts the inner ternary in parentheses, and the branches are compared
+ * as text. Without this the inner branch starts with a paren and resolves to nothing, which would
+ * make a nested ternary look like a half-visible one.
+ */
+function unparenthesised(text) {
+  let out = text
+  for (;;) {
+    if (!out.startsWith('(') || !out.endsWith(')')) return out
+    let depth = 0
+    let state = null
+    let wraps = true
+    for (let i = 0; i < out.length; i += 1) {
+      const c = out[i]
+      if (state !== null) {
+        if (c === '\\') i += 1
+        else if (c === state) state = null
+        continue
+      }
+      if (c === "'" || c === '"' || c === '`') state = c
+      else if (c === '(') depth += 1
+      else if (c === ')') {
+        depth -= 1
+        if (depth === 0 && i !== out.length - 1) {
+          wraps = false
+          break
+        }
+      }
+    }
+    if (!wraps) return out
+    out = out.slice(1, -1).trim()
+  }
+}
+
+/** The two sides of a `cond ? a : b` argument, or null when the argument is not one. */
+function ternaryBranches(argument) {
+  let depth = 0
+  let state = null
+  let question = -1
+  let nested = 0
+  for (let i = 0; i < argument.length; i += 1) {
+    const c = argument[i]
+    if (state !== null) {
+      if (c === '\\') i += 1
+      else if (c === state) state = null
+      continue
+    }
+    if (c === "'" || c === '"' || c === '`') state = c
+    else if (c === '(' || c === '[' || c === '{') depth += 1
+    else if (c === ')' || c === ']' || c === '}') depth -= 1
+    else if (depth === 0 && c === '?') {
+      // `??` and `?.` are not the ternary's question mark.
+      const next = argument[i + 1]
+      if (next === '?' || next === '.') {
+        i += 1
+        continue
+      }
+      if (question === -1) question = i
+      else nested += 1
+    } else if (depth === 0 && c === ':' && question !== -1) {
+      if (nested === 0) {
+        return [argument.slice(question + 1, i).trim(), argument.slice(i + 1).trim()]
+      }
+      nested -= 1
+    }
+  }
+  return null
+}
+
+/**
+ * The values of a `const NAME = { ... }` in the same file, or null when NAME is not one or when any
+ * value is not a string literal.
+ *
+ * A map is only read when the call site reads it, so a map of message ids, routes or flags is
+ * harmless: the generator checks every value against the lane catalogs before it adds anything, and
+ * the ratchet only stops counting calls whose argument this function resolves. The strictness here is
+ * about honesty rather than safety - a map with one computed value is not a map of literals, and
+ * saying it is would hide the calls that really are invisible.
+ */
+function mapValues(source, name) {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const declared = new RegExp('\\bconst\\s+' + escaped + '\\s*(?::[^=]*)?=\\s*\\{([\\s\\S]*?)\\}\\s*(?:as const)?')
+  const match = declared.exec(source)
+  if (!match) return null
+  const body = match[1]
+  const pair = /(?:'[^']*'|"[^"]*"|[A-Za-z_$][\w$]*)\s*:\s*(?:'([^'\\]*)'|"([^"\\]*)")/g
+  const values = []
+  let m
+  while ((m = pair.exec(body)) !== null) values.push(m[1] ?? m[2])
+  if (values.length === 0) return null
+  const entries = body
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter((entry) => entry !== '')
+  if (entries.length !== values.length) return null
+  return values
+}
+
+/**
+ * The keys an argument names without being a bare string literal, or null when it names none.
+ *
+ * Two shapes, both readable from the file alone: a ternary whose every branch is a literal (or
+ * another such ternary), and an index or dotted read into a file-local map of string literals. A
+ * template is not here on purpose - it names a namespace, and `templateKeyStem` already reads it.
+ */
+export function staticKeyValues(argument, source) {
+  const text = unparenthesised(argument.trim())
+  if (text === '') return null
+  if (isStringLiteral(text)) return [text.slice(1, -1)]
+  const branches = ternaryBranches(text)
+  if (branches) {
+    const whenTrue = staticKeyValues(branches[0], source)
+    const whenFalse = staticKeyValues(branches[1], source)
+    if (!whenTrue || !whenFalse) return null
+    return [...new Set([...whenTrue, ...whenFalse])]
+  }
+  const read = /^([A-Za-z_$][\w$]*)\s*(?:\[[^\]]*\]|\.[A-Za-z_$][\w$]*)$/.exec(text)
+  if (read) return mapValues(source, read[1])
+  return null
+}
+
+/**
+ * Every `t()`-family call whose first argument resolves statically, with the keys it names.
+ *
+ * The generator collects these the same way it collects a literal call, because that is what they
+ * are: the key is in the file, just not at the call. Comments are skipped and a call inside a string
+ * is not a call, the same rules the ratchet uses.
+ */
+export function findStaticKeyCalls(source) {
+  const { text, inString } = scrub(source)
+  const found = []
+  CALL.lastIndex = 0
+  let match
+  while ((match = CALL.exec(text)) !== null) {
+    if (inString[match.index] === 1) continue
+    const arg = argumentAt(text, match.index + match[0].length)
+    if (!arg) continue
+    const args = splitArguments(arg.text.trim())
+    const first = args[0] ?? ''
+    if (first === '' || isStringLiteral(first)) {
+      CALL.lastIndex = arg.end
+      continue
+    }
+    const keys = staticKeyValues(first, text)
+    if (keys) found.push({ callee: match[1], argument: first, keys })
     CALL.lastIndex = arg.end
   }
   return found

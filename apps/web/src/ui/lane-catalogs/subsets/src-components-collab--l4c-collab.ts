@@ -42,6 +42,8 @@ registerLaneCatalogs({
     "collab.queue.chip": "{count, plural, =0 {All edits are synced} one {1 edit waiting to sync} other {# edits waiting to sync}}",
     "collab.queue.dropped": "{count, plural, one {1 edit was dropped because its block no longer exists.} other {# edits were dropped because their block no longer exists.}}",
     "collab.queue.empty": "All edits are synced.",
+    "collab.queue.readonly-bytes": "Read-only here: the offline queue is at its size limit. Sync or export to keep editing.",
+    "collab.queue.readonly-ops": "Read-only here: the offline queue holds its maximum number of edits. Sync or export to keep editing.",
     "collab.queue.stale": "{count, plural, one {1 edit is over a week old. Review it before it syncs.} other {# edits are over a week old. Review them before they sync.}}",
     "collab.queue.title": "Offline edits",
   },

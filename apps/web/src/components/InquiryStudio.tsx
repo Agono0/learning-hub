@@ -44,6 +44,9 @@ import {
   Target,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+// The lanes this studio paints, one subset module per lane rather than the shared registry.
+import '@/ui/lane-catalogs/subsets/src-components--s4-ar-studios'
+import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function InquiryStudio() {
@@ -326,7 +329,7 @@ export function InquiryStudio() {
                 className="text-xs px-4 py-2 flex items-center gap-1.5 bg-teal-700 hover:bg-teal-800 text-white"
               >
                 <Play className="w-3.5 h-3.5" />
-                Execute Simulation Trial #{trials.length + 1}
+                {t('s4m.inquiry.trial.execute', { number: trials.length + 1 })}
               </Button>
             </div>
           </Panel>
@@ -378,7 +381,7 @@ export function InquiryStudio() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="font-mono font-bold px-2 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) text-strong">
-                          Trial #{trial.trialIndex + 1}
+                          {t('s4m.inquiry.trial.number', { number: trial.trialIndex + 1 })}
                         </span>
                         {idx > 0 && (
                           <span
@@ -396,7 +399,9 @@ export function InquiryStudio() {
                             ) : (
                               <>
                                 <AlertTriangle className="w-3.5 h-3.5" />
-                                Confounded ({trial.confoundingVariableIds.length} variables altered)
+                                {t('s4m.inquiry.trial.confounded', {
+                                  count: trial.confoundingVariableIds.length,
+                                })}
                               </>
                             )}
                           </span>
@@ -622,11 +627,12 @@ export function InquiryStudio() {
                 <div>
                   <h3 className="text-xs font-bold text-strong flex items-center gap-1.5">
                     <BookOpen className="w-3.5 h-3.5 text-status-success-text" />
-                    Calibrated FSRS-6 Review Cards ({calibratedCards.length})
+                    {t('s4m.inquiry.cards.title', { count: calibratedCards.length })}
                   </h3>
                   <p className="text-11 text-secondary">
-                    Initial stability and difficulty scaled by Scientific Discovery Index (
-                    {metrics.scientificDiscoveryIndex} SDI)
+                    {t('s4m.inquiry.cards.note', {
+                      index: metrics.scientificDiscoveryIndex,
+                    })}
                   </p>
                 </div>
                 <div className="flex max-w-56 flex-col items-end gap-1">
@@ -641,11 +647,10 @@ export function InquiryStudio() {
                     className="text-xs px-3 py-1.5 flex items-center gap-1.5 bg-teal-700 hover:bg-teal-800 text-white"
                   >
                     <Download className="w-3 h-3" />
-                    Export to Spaced Repetition
+                    {t('s4m.inquiry.cards.export')}
                   </Button>
                   <p id="inquiry-export-note" className="text-10 text-secondary text-end">
-                    Not available yet: nothing here reaches the review decks, so this stays off
-                    rather than claiming a sync.
+                    {t('s4m.inquiry.cards.exportNote')}
                   </p>
                 </div>
               </div>
@@ -663,18 +668,26 @@ export function InquiryStudio() {
                     </div>
 
                     <div className="space-y-1">
-                      <span className="text-10 font-bold uppercase text-secondary">Front:</span>
+                      <span className="text-10 font-bold uppercase text-secondary">
+                        {t('s4m.inquiry.card.front')}
+                      </span>
                       <p className="text-strong font-medium leading-relaxed">{card.front}</p>
                     </div>
 
                     <div className="space-y-1 pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
-                      <span className="text-10 font-bold uppercase text-secondary">Back:</span>
+                      <span className="text-10 font-bold uppercase text-secondary">
+                        {t('s4m.inquiry.card.back')}
+                      </span>
                       <p className="text-secondary leading-relaxed">{card.back}</p>
                     </div>
 
                     <div className="flex items-center justify-between text-10 text-tertiary pt-2 border-t border-neutral-200 dark:border-(--hub-border) font-mono">
-                      <span>Stability: {card.initialStabilityDays}d</span>
-                      <span>Difficulty: {card.initialDifficulty}</span>
+                      <span>
+                        {t('s4m.inquiry.card.stability', { days: card.initialStabilityDays })}
+                      </span>
+                      <span>
+                        {t('s4m.inquiry.card.difficulty', { difficulty: card.initialDifficulty })}
+                      </span>
                     </div>
                   </div>
                 ))}

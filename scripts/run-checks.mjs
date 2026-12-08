@@ -115,6 +115,8 @@ export const MEMBERS = [
   // dotted key in English as well as Arabic. It is a ratchet: the ceiling is today's population and
   // only a rise fails, because a gate that refused the whole class would be red on main and ignored.
   'check:i18n-dynamic-keys',
+  'test:i18n-key-args',
+  'test:surface-key-args',
   // The ratchet's own cases: what a template names, and that a call in a comment or a string is not
   // a call.
   'check:i18n-dynamic-keys:test',
@@ -162,6 +164,12 @@ export const MEMBERS = [
   // catalog with Arabic lane maps.
   'check:lane-registrations',
   'check:lane-registrations:test',
+  // check:lane-registrations checks the tags a registerLaneCatalogs call passes; this checks the
+  // import that makes the call happen at all. A component can paint a lane's keys and import
+  // nothing that registers that lane - three studios shipped that way, rendering English until
+  // some other module on the route happened to load the lane, and dotted keys where none did.
+  'check:lane-imports',
+  'check:lane-imports:test',
   'check:route-baseline',
   'check:honest-refusal',
   'check:anonymous-refusal',

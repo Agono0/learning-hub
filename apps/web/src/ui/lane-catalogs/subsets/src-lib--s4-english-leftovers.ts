@@ -22,6 +22,7 @@ registerLaneCatalogs({
     "s4.el.failure.recovery.unauthorized": "Sign in again, then continue where you left off.",
     "s4.el.failure.recovery.unknown": "If it repeats, copy the details below and report it.",
     "s4.el.failure.recovery.validation": "Check the highlighted fields and try again.",
+    "s4.el.failure.writeTitle": "Couldn't save {what}.",
     "s4.el.freeRecall.handoff.add": "Explain the {count, plural, one {# gap} other {# gaps}} (add to Elaborative Interrogation)",
     "s4.el.freeRecall.handoff.sent": "Added to Elaborative Interrogation",
     "s4.el.freeRecall.wait.hours": "{count, plural, one {# h} other {# h}}",

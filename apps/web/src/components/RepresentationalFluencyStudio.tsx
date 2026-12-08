@@ -29,6 +29,7 @@ import { apiSend } from '@/lib/transport'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import { ArrowRight, Check, ChevronRight, Copy, Lightbulb, X } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import '@/ui/lane-catalogs/subsets/src-components--s4-ar-studios'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
 
@@ -448,11 +449,15 @@ export function RepresentationalFluencyStudio() {
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="flex items-center gap-2">
                   <Badge tone="accent">
-                    Primary: {CANONICAL_MODALITY_CATALOG[primaryModality].label}
+                    {t('s4m.reprfluency.primary', {
+                      label: CANONICAL_MODALITY_CATALOG[primaryModality].label,
+                    })}
                   </Badge>
                 </div>
                 <span dir="auto" className="text-11 text-tertiary">
-                  Lesh Mode: {CANONICAL_MODALITY_CATALOG[primaryModality].leshEquivalent}
+                  {t('s4m.reprfluency.lesh', {
+                    mode: CANONICAL_MODALITY_CATALOG[primaryModality].leshEquivalent,
+                  })}
                 </span>
               </div>
 
@@ -505,11 +510,15 @@ export function RepresentationalFluencyStudio() {
                 <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                   <div className="flex items-center gap-2">
                     <Badge tone="violet">
-                      Contrast: {CANONICAL_MODALITY_CATALOG[secondaryModality].label}
+                      {t('s4m.reprfluency.contrast', {
+                        label: CANONICAL_MODALITY_CATALOG[secondaryModality].label,
+                      })}
                     </Badge>
                   </div>
                   <span dir="auto" className="text-11 text-tertiary">
-                    Lesh Mode: {CANONICAL_MODALITY_CATALOG[secondaryModality].leshEquivalent}
+                    {t('s4m.reprfluency.lesh', {
+                    mode: CANONICAL_MODALITY_CATALOG[secondaryModality].leshEquivalent,
+                  })}
                   </span>
                 </div>
 
@@ -568,8 +577,10 @@ export function RepresentationalFluencyStudio() {
               <div className="flex items-center gap-2 mb-1">
                 <Badge tone="violet">{t('studios.repr.richard_lesh_1987')}</Badge>
                 <span dir="auto" className="text-xs text-secondary">
-                  Cross-Modal Translation Isomorphisms ({correctChallengeIds.length}/
-                  {problem.translationChallenges.length})
+                  {t('s4m.reprfluency.challenges.title', {
+                    done: correctChallengeIds.length,
+                    total: problem.translationChallenges.length,
+                  })}
                 </span>
               </div>
               <h2 dir="auto" className="text-lg font-bold text-strong">
@@ -613,12 +624,14 @@ export function RepresentationalFluencyStudio() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                     <div className="flex items-center gap-2">
                       <span dir="auto" className="text-xs font-bold text-strong">
-                        Challenge #{idx + 1}:
+                        {t('s4m.reprfluency.challenge.number', { number: idx + 1 })}
                       </span>
                       <Badge tone="accent">
                         {src.label} ➔ {tgt.label}
                       </Badge>
-                      <Badge tone="neutral">DeFT: {challenge.deftFunction}</Badge>
+                      <Badge tone="neutral">
+                        {t('s4m.reprfluency.challenge.deft', { mode: challenge.deftFunction })}
+                      </Badge>
                     </div>
 
                     <span dir="auto" className="text-11 text-tertiary">
@@ -709,7 +722,7 @@ export function RepresentationalFluencyStudio() {
               <div className="flex items-center gap-2 mb-1">
                 <Badge tone="success">{t('studios.repr.fsrs_6_cross_modal')}</Badge>
                 <span dir="auto" className="text-xs text-secondary">
-                  Spaced Repetition Translation Cards ({translationDeck.length} generated)
+                  {t('s4m.reprfluency.deck.title', { count: translationDeck.length })}
                 </span>
               </div>
               <h2 dir="auto" className="text-lg font-bold text-strong">
@@ -780,7 +793,7 @@ export function RepresentationalFluencyStudio() {
                     {card.targetModality.replace(/_/g, ' ')}
                   </Badge>
                   <span dir="auto" className="text-11 text-tertiary">
-                    Card #{idx + 1}
+                    {t('s4m.reprfluency.card.number', { number: idx + 1 })}
                   </span>
                 </div>
 

@@ -440,6 +440,8 @@ registerLaneCatalogs({
     "studios.srl.phase2.tactic": "Volitional Intervention Tactic:",
     "studios.srl.phase2.title": "Zimmerman Phase 2: Volitional Execution & Control",
     "studios.srl.phase3.expert": "Expert Self-Reflection Guidance:",
+    "studios.srl.phase3.external": "external",
+    "studios.srl.phase3.internal": "internal",
     "studios.srl.phase3.locus": "Locus: {locus}",
     "studios.srl.phase3.subtitle": "Bernard Weiner Causal Attribution & Standard Evaluation",
     "studios.srl.phase3.title": "Zimmerman Phase 3: Self-Reflection & Adaptation",

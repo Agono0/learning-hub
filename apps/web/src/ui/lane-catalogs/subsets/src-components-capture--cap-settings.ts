@@ -46,6 +46,8 @@ registerLaneCatalogs({
     "capture.settings.nextCapture": "A change applies to the next capture, not one in progress.",
     "capture.settings.noAttempts": "No attempts waiting or failed on this device.",
     "capture.settings.noDestinations": "No destinations yet.",
+    "capture.settings.notifications.turnOff": "Turn notifications off",
+    "capture.settings.notifications.turnOn": "Turn notifications on",
     "capture.settings.pin": "Pin",
     "capture.settings.pinned": "Pinned.",
     "capture.settings.previewNeedsLossyMode": "The preview can be turned off only for a bookmark or simplified text, because those lose the page.",

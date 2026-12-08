@@ -16,6 +16,8 @@ registerLaneCatalogs({
     "l6.search.matched.author": "matched in the author",
     "l6.search.matched.body": "matched in the text",
     "l6.search.matched.title": "matched in the title",
+    "l6.search.state.idle": "Search your library",
     "l6.search.state.no-match": "Nothing matched. Try titles only, or search inside one document.",
+    "l6.search.state.too-short": "Type at least three characters.",
   },
 })
