@@ -137,13 +137,46 @@ export interface TrueRetention {
   retention_pct: number | null
 }
 
-/** True retention (never an editable number — computed by SQL over revlog). */
+/**
+ * True retention (never an editable number — computed by SQL over revlog).
+ *
+ * Without a scope this reads `v_true_retention` itself, which is what the CLI, the headless server,
+ * MCP and the digest ask for. With a scope it runs the same aggregate inline, because the view has no
+ * workspace column to filter on: the three expressions below are the view's own definition
+ * (`packages/db/src/client.ts`, the `CREATE VIEW v_true_retention` statement) plus the scope
+ * predicate, so a scoped number and the install-wide one are the same rule over different rows.
+ *
+ * The scope became answerable once migration 786 backfilled `revlog.workspace_id` from the card each
+ * row graded (#7771). Before it, scoping here would have dropped every pre-expand row and made a
+ * member's retention quietly smaller than the truth.
+ */
 export function getTrueRetention(options: StatsQueryOptions = {}): TrueRetention {
   const db = options.database ?? getDb()
-  const rows = db.all<{ total: number; retained: number; retention_pct: number }>(
-    sql`SELECT total, retained, retention_pct FROM v_true_retention`,
-  )
-  return rows[0] ?? { total: 0, retained: 0, retention_pct: null }
+  const scope = options.scope
+  if (!scope) {
+    const rows = db.all<{ total: number; retained: number; retention_pct: number }>(
+      sql`SELECT total, retained, retention_pct FROM v_true_retention`,
+    )
+    return rows[0] ?? { total: 0, retained: 0, retention_pct: null }
+  }
+  const [row] = db.all<{ total: number | null; retained: number | null; retention_pct: number | null }>(sql`
+    SELECT count(*) AS total,
+           sum(CASE WHEN rating > 1 THEN 1 ELSE 0 END) AS retained,
+           round(100.0 * sum(CASE WHEN rating > 1 THEN 1 ELSE 0 END) / count(*), 1) AS retention_pct
+    FROM revlog
+    WHERE state >= 2
+      AND ${notUndoneReview(sql`revlog.id`)}
+      AND ${
+        scope.workspaceId === null
+          ? sql`revlog.workspace_id IS NULL`
+          : sql`revlog.workspace_id = ${scope.workspaceId}`
+      }
+  `)
+  return {
+    total: Number(row?.total ?? 0),
+    retained: Number(row?.retained ?? 0),
+    retention_pct: row?.retention_pct ?? null,
+  }
 }
 
 /** The 30-day due forecast (`forecastNext30Days` over unsuspended card due dates). */

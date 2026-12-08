@@ -496,6 +496,7 @@ import { skillsCatalogKeysMigration } from './782-skills-catalog-keys'
 
 import { courseStaffGrantsMigration } from './777-course-staff-grants'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
+import { revlogWorkspaceBackfillMigration } from './786-revlog-workspace-backfill'
 import { journalEntryOwnerMigration } from './783-journal-entry-owner'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { offlineExamPacksWorkspaceMigration } from './769-offline-exam-packs-workspace'
@@ -1292,6 +1293,12 @@ export const MIGRATIONS: readonly Migration[] = [
   // wrote it and is shown to nobody rather than attributed by guess. Recorded in
   // docs/migrations/reserved.md.
   journalEntryOwnerMigration,
+
+  // 786: the revlog workspace backfill (#7771). Data only, no DDL: a review row written before
+  // `revlog.workspace_id` existed takes the workspace of the card it graded (the card's own, else the
+  // card's deck's - the same COALESCE the review service resolves when it inserts), and stays NULL
+  // when neither names one. Recorded in docs/migrations/reserved.md.
+  revlogWorkspaceBackfillMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
