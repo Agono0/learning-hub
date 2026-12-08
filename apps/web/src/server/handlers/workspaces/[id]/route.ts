@@ -47,7 +47,11 @@ const post = z.object({ action: z.literal('restore') }).strict()
 
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
   const { id } = await ctx.params
-  const actor = requirePrincipal(req, { capability: 'settings.workspace', workspaceId: id }).actorId
+  const actor = requirePrincipal(req, {
+    capability: 'settings.workspace',
+    workspaceId: id,
+    allowMember: true,
+  }).actorId
   const body = await readJson(req, patch)
   return pageAction(() => {
     const before = assertStoredWorkspace(id)
@@ -58,7 +62,9 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
       body.name === undefined
         ? null
         : renameWorkspace({
-            actorIsOwner: true,
+            // The gate above asked for `settings.workspace` and admitted a member seat, so the answer
+            // is the gate's, not a hardcoded yes (#8315).
+            canRename: true,
             actorId: actor,
             at,
             current: { name: before.name, slug: '', iconUrl: before.icon ?? null },

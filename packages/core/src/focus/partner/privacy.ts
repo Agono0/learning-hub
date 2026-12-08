@@ -6,6 +6,15 @@
 /** Rule 7: the payload contains these fields and nothing else. */
 export const PAIRING_PAYLOAD_FIELDS = ['running', 'ended', 'plannedEndMs'] as const
 
+/**
+ * Why the list above is closed, written where the list is: **a fourth field is a new decision, not a
+ * new line.** A transport that already carries this frame makes adding to it look free, and it is
+ * not - every field here crosses to another person. A session moving between one person's own two
+ * devices needs `subject`, `elapsedSeconds` and a break rhythm, and that is a different fact going
+ * to a different audience: it gets its own endpoint and its own frame, never this one (F20's
+ * transport, F22's move).
+ */
+
 /** Rule 1 and rule 2: everything that never crosses. */
 export const NEVER_SHARED = [
   'sceneId',

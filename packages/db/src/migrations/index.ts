@@ -512,6 +512,13 @@ import { savedExamPlanLearnerMigration } from './805-saved-exam-plan-learner'
 import { examPlanAcceptLearnerMigration } from './806-exam-plan-accept-learner'
 import { plannedBlockLearnerMigration } from './807-planned-block-learner'
 import { personalActivityOwnerMigration } from './808-personal-activity-owner'
+import { focusPairingsMigration } from './809-focus-pairings'
+import { localWorkspaceBackfillMigration } from './810-local-workspace-backfill'
+import { focusSessionMovesMigration } from './812-focus-session-moves'
+import { xpEventsOwnerMigration } from './813-xp-events-owner'
+import { streaksLearnerMigration } from './814-streaks-learner'
+import { focusSessionMovesPlannedMinutesMigration } from './815-focus-session-moves-planned-minutes'
+import { courseProjectStageProgressMigration } from './811-course-project-stage-progress'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { captureMailAddressOwnerMigration } from './789-capture-mail-address-owner'
@@ -1432,6 +1439,49 @@ export const MIGRATIONS: readonly Migration[] = [
   examPlanAcceptLearnerMigration,
   plannedBlockLearnerMigration,
   personalActivityOwnerMigration,
+
+  // 809: the pairing between two people (spec 08 file 36, F20). One table holding who invited whom,
+  // who has confirmed, whether it is running and the planned end - and no fourth fact, no stored
+  // expiry and no history, because the frame is fixed at three fields, the window stays one constant
+  // and an end leaves nothing behind. Recorded in docs/migrations/reserved.md.
+  focusPairingsMigration,
+
+  // 810: the install's own rows stop being spelled 'local' (#8304). One spelling, `null`, so a
+  // filter no longer has to know two and a miss stops being invisible. Only the 126 nullable
+  // `workspace_id` columns are rewritten here; the 112 NOT NULL ones need a table rebuild and are
+  // the contract step's work (816). Recorded in docs/migrations/reserved.md.
+  localWorkspaceBackfillMigration,
+
+  // 811: a project stage's tick state belongs to one learner (#7072). One table keyed on the stage
+  // and the learner, because the stage row is course content rewritten from the course file on every
+  // import, and a learner column there would have the reconcile Map keep one learner's row and the
+  // delete-by-id take the others. Recorded in docs/migrations/reserved.md.
+  courseProjectStageProgressMigration,
+
+  // 812: the session a person moves to their other device (spec 08 file 29, F22). One table holding
+  // the four facts MovedSession carries - elapsed, subject, break rhythm - and no scene, sound or
+  // note, which stay on the device that made them. Keyed on the actor, since both devices in a move
+  // are one person's; the claim instant is what stops a second device taking the same move, and
+  // there is no expiry because the offer stays good. Recorded in docs/migrations/reserved.md.
+  focusSessionMovesMigration,
+
+  // 813: XP belongs to the learner who earned it (#8276). One nullable `owner_id` and the one
+  // install-wide dedupe key split into two, because the old index made a second learner's lesson
+  // completion a silent no-op while the route still answered with the points. No backfill: a row
+  // written before the column is the install's own, and guessing from `meta` would put one person's
+  // points on another's profile. Recorded in docs/migrations/reserved.md.
+  xpEventsOwnerMigration,
+
+  // 814: a streak belongs to a person (#8276's sibling). One nullable `learner_id` on the single-row
+  // `streaks` table and a unique index over the seats, so one member's review day stops advancing
+  // another member's current count and spending their freezes. No backfill: the one existing row is a
+  // blend and nothing on it says whose day advanced it. Recorded in docs/migrations/reserved.md.
+  streaksLearnerMigration,
+
+  // 815: the session's own length travels with a move (F22). One nullable `planned_minutes`, because
+  // the receiving device's draft length made a 25-minute block come back as a 50-minute one. Null only
+  // on a row published before the column; nothing writes null. Recorded in docs/migrations/reserved.md.
+  focusSessionMovesPlannedMinutesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

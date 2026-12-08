@@ -7,6 +7,7 @@ import type { AttachmentRow, DocumentRow, HighlightRow } from '@learning-hub/cor
 import { getDb, type LearningHubDB } from '../client'
 import { highlights, pageSearchIndex, sitePages, sources } from '../schema'
 import { listStoredPages } from './pages'
+import { installScopeMatches } from './install-scope'
 
 type Opts = { db?: LearningHubDB }
 
@@ -17,7 +18,7 @@ type Opts = { db?: LearningHubDB }
  * join to its source is the only thing standing between two workspaces, which is why the filter is
  * on that join and not optional.
  */
-type ScopedOpts = { workspaceId: string; db?: LearningHubDB }
+type ScopedOpts = { workspaceId: string | null; db?: LearningHubDB }
 
 /** The most documents one search reads, so a very large shelf cannot make a keystroke expensive. */
 export const MAX_SEARCH_DOCUMENTS = 5000
@@ -33,7 +34,7 @@ export function listSearchableDocuments(opts: ScopedOpts): DocumentRow[] {
       addedAt: sources.addedAt,
     })
     .from(sources)
-    .where(eq(sources.workspaceId, opts.workspaceId))
+    .where(installScopeMatches(sources.workspaceId, opts.workspaceId))
     .orderBy(asc(sources.id))
     .limit(MAX_SEARCH_DOCUMENTS)
     .all()
@@ -55,7 +56,7 @@ export function listSearchableHighlights(opts: ScopedOpts): HighlightRow[] {
     })
     .from(highlights)
     .innerJoin(sources, eq(sources.id, highlights.sourceId))
-    .where(eq(sources.workspaceId, opts.workspaceId))
+    .where(installScopeMatches(sources.workspaceId, opts.workspaceId))
     .orderBy(asc(highlights.id))
     .all()
     .map((row) => ({
@@ -69,7 +70,7 @@ export function listSearchableHighlights(opts: ScopedOpts): HighlightRow[] {
 
 /** Attachment rows of one workspace's index, with the title of the page each sits on. Trash only when asked. */
 export function listAttachmentIndexRows(
-  input: { workspaceId: string; siteId?: string; includeTrash?: boolean },
+  input: { workspaceId: string | null; siteId?: string; includeTrash?: boolean },
   opts: Opts = {},
 ): AttachmentRow[] {
   const db = opts.db ?? getDb()
@@ -88,7 +89,7 @@ export function listAttachmentIndexRows(
   return db
     .select()
     .from(pageSearchIndex)
-    .where(eq(pageSearchIndex.workspaceId, input.workspaceId))
+    .where(installScopeMatches(pageSearchIndex.workspaceId, input.workspaceId))
     .all()
     .filter((row) => row.kind === 'attachment')
     .filter((row) => (input.includeTrash === true ? true : !row.trashed))

@@ -24,6 +24,29 @@ export const en: Record<string, string> = {
     '{n, plural, one {# card edited in the browser} other {# cards edited in the browser}}',
   'l11b.history.rename': 'Renamed from {from} to {to}',
   'l11b.history.settings': 'Scheduling setting changed: {field}',
+  // A row written before the log carried its own words stores the key instead of the sentence, and
+  // the facts that filled it were never persisted (#3332). These say what kind of change it was,
+  // from the kind the row does carry, and claim nothing about the detail that was lost.
+  'l11b.history.recorded.import': 'An import was recorded',
+  'l11b.history.recorded.source-update': 'A source update was recorded',
+  'l11b.history.recorded.move-in': 'Cards were moved into this deck',
+  'l11b.history.recorded.move-out': 'Cards were moved out of this deck',
+  'l11b.history.recorded.copy': 'Cards were copied in from another deck',
+  'l11b.history.recorded.reset': 'Cards were reset',
+  'l11b.history.recorded.bulk-edit': 'A bulk edit was recorded',
+  'l11b.history.recorded.rename': 'The deck was renamed',
+  'l11b.history.recorded.settings': 'A scheduling setting was changed',
+
+  // Rows written before this log carried its own words keep the count and lose every other fact,
+  // so a repaired line says how many cards when the row recorded a number above zero. `rename` and
+  // `settings` count nothing and have no block here.
+  'l11b.history.recordedCount.import': '{n, plural, one {# card imported} other {# cards imported}}',
+  'l11b.history.recordedCount.source-update': '{n, plural, one {# card updated from a source} other {# cards updated from a source}}',
+  'l11b.history.recordedCount.move-in': '{n, plural, one {# card moved in} other {# cards moved in}}',
+  'l11b.history.recordedCount.move-out': '{n, plural, one {# card moved out} other {# cards moved out}}',
+  'l11b.history.recordedCount.copy': '{n, plural, one {# card copied in from another deck} other {# cards copied in from another deck}}',
+  'l11b.history.recordedCount.reset': '{n, plural, one {# card reset to new} other {# cards reset to new}}',
+  'l11b.history.recordedCount.bulk-edit': '{n, plural, one {# card edited in the browser} other {# cards edited in the browser}}',
   'l11b.history.originImport': 'Created by importing {source}',
   'l11b.history.originCopy': 'Duplicated from {source}',
   'l11b.history.originFresh': 'Created empty',

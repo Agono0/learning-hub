@@ -16,6 +16,9 @@ const labels = {
   empty: t.t('l11b.history.empty'),
   loadMore: t.t('l11b.history.loadMore'),
   actor: (actor: string) => t.t('l11b.history.actorLabel', { actor }),
+  // A row that already holds its words keeps them: the default is the pass-through case, and the
+  // stored-key case below supplies its own line.
+  recorded: () => null,
 }
 
 const line = (over: Partial<DeckHistoryLine> = {}): DeckHistoryLine => ({
@@ -51,6 +54,30 @@ describe('DeckHistoryList', () => {
     expect(out).toContain('182 cards imported from biology.apkg')
     expect(out).toContain('Jan 1, 2026')
     expect(out).toContain('by Mariam')
+  })
+
+  it('replaces a stored key with the kind of change it was (#3332)', () => {
+    const out = render({
+      lines: [line({ kind: 'rename', summary: 'l11b.history.rename' })],
+      labels: {
+        ...labels,
+        recorded: (_kind: string, summary: string) =>
+          summary === 'l11b.history.rename' ? t.t('l11b.history.recorded.rename') : null,
+      },
+    })
+    expect(out).toContain('The deck was renamed')
+    expect(out).not.toContain('l11b.history.rename')
+  })
+
+  it('hands the row count to the recorded line, so a repaired row can say how many (#3332)', () => {
+    const out = render({
+      lines: [line({ kind: 'import', summary: 'l11b.history.import', count: 31 })],
+      labels: {
+        ...labels,
+        recorded: (_kind: string, _summary: string, count: number) => `count:${count}`,
+      },
+    })
+    expect(out).toContain('count:31')
   })
 
   it('shows no actor column at all for a solo learner', () => {

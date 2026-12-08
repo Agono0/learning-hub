@@ -7,12 +7,13 @@
  * where the principal is known, and it refuses by code rather than by pretending the deck does not
  * exist - a caller in the wrong workspace and a caller naming a deleted deck are different mistakes.
  */
-import { eq, isNull } from 'drizzle-orm'
+import { eq, isNull, or } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { ApiError } from '@/lib/api'
 import { requireSeat, requireWorkspaceMember, type Principal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
+import { LOCAL_WORKSPACE_ID, isInstallScope } from '@learning-hub/db/repos/plans-usage'
 
 /**
  * The decks that belong to the caller's workspace, for a lookup by name or for "the first deck".
@@ -20,7 +21,9 @@ import { writeScope } from '@/server/write-scope'
  * `eq(column, null)` would compile and never match, which is the quiet way to lose a row.
  */
 export function sameDeckWorkspace(workspaceId: string | null) {
-  return workspaceId === null ? isNull(decks.workspaceId) : eq(decks.workspaceId, workspaceId)
+  return isInstallScope(workspaceId)
+    ? or(isNull(decks.workspaceId), eq(decks.workspaceId, LOCAL_WORKSPACE_ID))
+    : eq(decks.workspaceId, workspaceId)
 }
 
 /**
@@ -35,7 +38,12 @@ export function inCallerWorkspace(
   column: Parameters<typeof isNull>[0],
   workspaceId: string | null,
 ) {
-  return workspaceId === null ? isNull(column) : eq(column, workspaceId)
+  // The install's own scope answers to two spellings while the backfill is pending: `null`, and the
+  // `'local'` sentinel the reading and exam families still write. Matching only one of them loses
+  // every row written in the other, so the install arm matches both (#8304).
+  return isInstallScope(workspaceId)
+    ? or(isNull(column), eq(column, LOCAL_WORKSPACE_ID))
+    : eq(column, workspaceId)
 }
 
 /**

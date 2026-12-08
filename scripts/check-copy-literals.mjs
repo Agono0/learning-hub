@@ -67,6 +67,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { loadTypeScript } from './lib/typescript-tool.mjs'
 import {
   buildRenderedIndex,
   fragmentHit,
@@ -338,6 +339,23 @@ export function isCopyShaped(text) {
 }
 
 /** String literals in a test file, with the line they start on. */
+/**
+ * Syntax errors in a source file, as `{ line, message }`.
+ *
+ * The scanner below is per line, so it cannot tell a closed string from one a bare apostrophe ended
+ * early: `describe('the page's own footnotes')` reads as the literal `the page`, which can match a
+ * catalog value and be reported as a copy decision. A file that does not parse has no literals to
+ * read, so the gate asks the compiler instead of guessing.
+ */
+export async function syntaxErrors(src, file = 'input.ts') {
+  const ts = await loadTypeScript()
+  const source = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  return (source.parseDiagnostics ?? []).map((d) => {
+    const { line } = source.getLineAndCharacterOfPosition(d.start)
+    return { line: line + 1, message: ts.flattenDiagnosticMessageText(d.messageText, ' ') }
+  })
+}
+
 export function literalsIn(src) {
   const out = []
   const stripped = stripComments(src)
@@ -743,6 +761,23 @@ async function main(argv) {
         'copy-literals: 0 changed test files, so this run says nothing about the tree; the baseline check below still covers it',
       )
     }
+  }
+
+  // A file that does not parse is not a copy finding. Before anything is read for literals, ask the
+  // compiler whether each changed file parses; if one does not, nothing here has been measured, and
+  // the run says so with exit 2 rather than reporting a fragment of a broken string as copy.
+  const broken = []
+  for (const f of files) {
+    const errors = await syntaxErrors(readFileSync(join(REPO, f), 'utf8'), f)
+    if (errors.length > 0) broken.push({ file: f, errors })
+  }
+  if (broken.length > 0) {
+    for (const { file, errors } of broken)
+      for (const e of errors) console.error(`${file}:${e.line}: does not parse - ${e.message}`)
+    console.error(
+      `copy-literals: ${broken.length} changed file(s) do not parse, so no literal was compared. Fix the syntax and run again.`,
+    )
+    return 2
   }
 
   const findings = files.flatMap((f) =>

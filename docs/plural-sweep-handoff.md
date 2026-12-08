@@ -23,6 +23,10 @@ In the first run the share left alone was 1 of 31 (capture), 8 of 48 (l9), 2 of 
 
 **Which variable the ratchet accepts as the selector.** Only these argument names are counted: `count`, `n`, `total`, `num` (`COUNT_ARGS` in `scripts/plural-rules.mjs`). A message is clean only when that variable itself carries the plural block. A block on any other variable does not satisfy it. Duration arguments (`minutes`, `days`, `hours`) are not counted at all (see section 4).
 
+**Where the counted noun sits in English.** The ratchet finds a count by shape as well as by name: a word ending in `s` sitting immediately after the placeholder, not a function word (`besidePluralNoun`, `scripts/plural-rules.mjs`). So write `{threshold} pages blocked`, not `{threshold} blocked pages`. An adjective between the number and its noun makes the key invisible to the gate, and an invisible defect looks exactly like a decision nobody made: `path.bottleneck-threshold` was written the second way and sat unflagged for as long as it has existed.
+
+This is a convention for new strings, not a licence to sweep the ones already written the other way. The matcher is deliberately one token wide, because a rule that skips one adjective to find the noun is wrong on two and fails in the same silence.
+
 **Per batch:**
 
 1. Edit the lane `.ar.ts` entries.

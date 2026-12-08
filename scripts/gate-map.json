@@ -683,7 +683,7 @@
     },
     {
       "path": "scripts/check-authorize-and-discard.mjs",
-      "sha256": "4517fce0c872bb6a0bceec757406ece8af4abbb2283ea16bcb1b6667a3c602b4",
+      "sha256": "d0d885bfcf32573367d51acb7877597f9dd495d164f7439b7c34c669798b42d5",
       "directScriptReferences": [
         "check:authorize-and-discard"
       ]
@@ -711,7 +711,7 @@
     },
     {
       "path": "scripts/check-binding-errors.mjs",
-      "sha256": "75da2d8e357e269accec8e6cf669202b3e493df91a031d036e190284ea6f9a04",
+      "sha256": "d8abb567039003a81c89fe965a1f7df5292393599a583cb5a6e8f7df3f918dbc",
       "directScriptReferences": [
         "check:binding-errors"
       ]
@@ -781,7 +781,7 @@
     },
     {
       "path": "scripts/check-copy-literals.mjs",
-      "sha256": "390a4f764b8c355c29c8044d36d4dd6639e643143ddff9622e20daa1ec0ae9ed",
+      "sha256": "0794f52ff8b3b58ed1e76ee0bdd9a37537816ce55e9b8fba0301e9b014d92b5f",
       "directScriptReferences": [
         "check:copy-literals"
       ]
@@ -1145,7 +1145,7 @@
     },
     {
       "path": "scripts/check-plural-forms.mjs",
-      "sha256": "60acf254c9a9fbf809348100a5c1da80f0b7567a69be68da9052d8f4e854324d",
+      "sha256": "9cb41db9efef0c88f1c6b1bfbe2857ff59ec24a94e86ab27a29913dfd45666b3",
       "directScriptReferences": [
         "check:plural"
       ]

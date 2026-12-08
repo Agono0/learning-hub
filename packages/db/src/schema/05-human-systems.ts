@@ -5,10 +5,14 @@ import {
   index,
   integer,
   real,
-  sql,
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
+// `sql` is the template tag, and it comes from `drizzle-orm`. `drizzle-orm/sqlite-core` exports a
+// `sql` NAMESPACE (sqlite-specific helpers), so importing it from there and calling it as a tag
+// throws `import_sqlite_core.sql is not a function` while the table definition is evaluated - which
+// is at module import, so every process that loads the schema dies before it reads a row.
+import { sql } from 'drizzle-orm'
 import { tags } from './54-capture-inbox-rules-l6-spec-17-25-rls-001-00'
 import type { IdeaLinkType, IdeaStage } from '@learning-hub/core/types'
 

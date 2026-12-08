@@ -15,6 +15,7 @@ import {
   deletionPlanFor,
   fileDeletionRequest,
   toDomain,
+  unownedCoursesWithLearners,
   type DeletionRequestRow,
 } from '@learning-hub/db/repos/account-deletion'
 import {
@@ -22,7 +23,7 @@ import {
   noLegalHoldStatement,
   DEFAULT_BACKUP_WINDOW_DAYS,
 } from '@learning-hub/core/deletion/restore'
-import { pauseStatement } from '@learning-hub/core/deletion/pauses'
+import { pauseStatement, unownedCoursesLine } from '@learning-hub/core/deletion/pauses'
 import { planTotals, type DeletionPlan } from '@learning-hub/core/deletion/registry'
 import {
   DELETION_SCOPES,
@@ -68,6 +69,8 @@ export interface DeletionStatePayload {
   readonly plan: DeletionPlanPayload
   readonly scheduledLine: string | null
   readonly pauseStatement: readonly string[]
+  /** #3991: courses that record no owner pause nothing, and the statement says so rather than leaving it unsaid. */
+  readonly unownedCoursesLine: string | null
   readonly pause: { reason: string; raisedAt: string; resolveAfter: string } | null
   readonly backupStatement: string
   readonly noLegalHold: string
@@ -86,6 +89,7 @@ export const GET = withRoute(async (req: Request) => {
     scheduledLine:
       request && request.state === 'scheduled' ? scheduledLine(toDomain(request)) : null,
     pauseStatement: pauseStatement(),
+    unownedCoursesLine: unownedCoursesLine(unownedCoursesWithLearners()),
     pause: pause
       ? { reason: pause.reason, raisedAt: pause.raisedAt, resolveAfter: pause.resolveAfter }
       : null,

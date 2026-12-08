@@ -15,6 +15,7 @@ registerLaneCatalogs({
     "failure.what.distractions": "your distraction list",
     "failure.what.entry": "your entry",
     "failure.what.history": "your history",
+    "failure.what.pluginWidgets": "these plugin widgets",
     "failure.what.projectTasks": "the tasks in this project",
     "failure.what.reflectionAnswers": "your saved reflection answers",
     "failure.what.tagTasks": "the tasks with this tag",

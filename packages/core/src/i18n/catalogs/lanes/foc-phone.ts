@@ -12,6 +12,16 @@ export const en: Record<string, string> = {
   'focPhone.draft.taskPlaceholder': 'One task only (task-player mode): what will you finish?',
   'focPhone.summary.seconds': '{seconds} s',
   'focPhone.moved.line': 'This session moved to another device.',
+  'focPhone.move.continue': 'Continue on another device',
+  'focPhone.move.pending': 'A session is already waiting for your other device.',
+  'focPhone.move.failed': 'That did not go through.',
+  'focPhone.move.gone': 'That session is no longer waiting.',
+  'focPhone.move.waitingTitle': 'A session is waiting on your other device',
+  'focPhone.move.waitingHint':
+    'It carries the time you have done, the subject and the break rhythm. The scene and the sound stay on the other device.',
+  'focPhone.move.resume': 'Continue here',
+  'focPhone.move.notNow': 'Not now',
+  'focPhone.move.breaks': 'Breaks on this device are used for the rest of this session.',
 
   'focPhone.protocol.title': 'Pre-session phone protocol',
   'focPhone.protocol.phone_away': 'Phone in another room (not just face-down)',
@@ -62,4 +72,21 @@ export const en: Record<string, string> = {
   'focPhone.history.emptyBody':
     'Your finished blocks will show up here, with how many times you switched tabs.',
   'focPhone.dialer.open.aria': 'Open the phone dialer',
+  'focPhone.pair.title': 'Study with someone',
+  'focPhone.pair.hint':
+    'One other person and one start moment. The only thing that crosses is whether you are running, whether you ended, and when you planned to stop.',
+  'focPhone.pair.pick': 'Choose someone from your workspace',
+  'focPhone.pair.invite': 'Invite',
+  'focPhone.pair.confirm': 'Start together',
+  'focPhone.pair.invitedBy': 'Invited by {name}',
+  'focPhone.pair.scope':
+    'Only whether you are running, whether you ended, and when you planned to stop cross between you. No shared goal, no streak, no history of the other person.',
+  'focPhone.pair.sharedNoPick':
+    'This is a shared device, so names stay hidden. Invite someone from your own device.',
+  'focPhone.pair.confirmedWaiting': 'Confirmed. Waiting for the other person',
+  'focPhone.pair.running': 'You are both in it',
+  'focPhone.pair.ended': 'The pairing ended.',
+  'focPhone.pair.end': 'End for both',
+  'focPhone.pair.empty': 'Nobody else is in this workspace yet.',
+  'focPhone.pair.failed': 'That did not go through.',
 }

@@ -41,6 +41,23 @@ import { withTransaction } from '../transaction'
 /** The local app has one workspace row; hosted rows join by id later. */
 export const LOCAL_WORKSPACE_ID = 'local'
 
+/**
+ * Whether a workspace value names the INSTALL's own scope.
+ *
+ * The install's content is written under two spellings while the backfill is pending: `null` where
+ * the writer takes `writeScope`'s answer, and `'local'` in the reading and exam families, whose
+ * scope helpers still answer the sentinel. They are one scope, so a reader that tests for one
+ * spelling misses every row written in the other - a row that exists, looks right, and is invisible.
+ *
+ * This is the one predicate for the question. Every reader asks it; the writers and the backfill
+ * that removes the second spelling are a separate change (#8304).
+ */
+export function isInstallScope(
+  workspaceId: string | null | undefined,
+): workspaceId is null | undefined | typeof LOCAL_WORKSPACE_ID {
+  return workspaceId === null || workspaceId === undefined || workspaceId === LOCAL_WORKSPACE_ID
+}
+
 export interface EntitlementInputs {
   workspaceId: string
   planId: string

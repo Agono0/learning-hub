@@ -29,6 +29,7 @@ import {
   type ExamProfileOptions,
   type ExamWorkspaceOptions,
 } from './exam-profiles'
+import { installScopeMatches } from './install-scope'
 
 export interface ExamBlueprintOptions {
   db?: LearningHubDB
@@ -62,7 +63,7 @@ export function listExamBlueprints(
 ): ExamBlueprint[] {
   const db = opts.db ?? getDb()
   const scope =
-    opts.workspaceId === undefined ? undefined : eq(examBlueprints.workspaceId, opts.workspaceId)
+    opts.workspaceId === undefined ? undefined : installScopeMatches(examBlueprints.workspaceId, opts.workspaceId)
   const where = opts.includeRetired
     ? scope
     : scope
@@ -82,7 +83,7 @@ export function getExamBlueprint(
   const where =
     opts.workspaceId === undefined
       ? eq(examBlueprints.id, id)
-      : and(eq(examBlueprints.id, id), eq(examBlueprints.workspaceId, opts.workspaceId))
+      : and(eq(examBlueprints.id, id), installScopeMatches(examBlueprints.workspaceId, opts.workspaceId))
   const row = db.select().from(examBlueprints).where(where).get()
   return row ? toBlueprint(row) : null
 }
@@ -211,7 +212,7 @@ export function examBlueprintNameTaken(nameEn: string, opts: ExamBlueprintOption
           isNull(examBlueprints.retiredAt),
           ...(opts.workspaceId === undefined
             ? []
-            : [eq(examBlueprints.workspaceId, opts.workspaceId)]),
+            : [installScopeMatches(examBlueprints.workspaceId, opts.workspaceId)]),
         ),
       )
       .get() !== undefined

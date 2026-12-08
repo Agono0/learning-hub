@@ -54,16 +54,6 @@ export const tracks = table(
   {
     /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
     workspaceId: text('workspace_id'),
-    /**
-     * Whose mastery this row is (#7072). Null is the row that predates the column: one blended value
-     * for the whole install, or for the workspace once `workspace_id` was filled. The contract step
-     * makes it required, and what happens to the blended rows is the data owner's decision, so
-     * nothing here guesses at an owner.
-     *
-     * The same identity as `revlog.actor_id` (migration 778, #6794): one person, named for what the
-     * row says about them. A join between the two is a join on one identity, not on two.
-     */
-    learnerId: text('learner_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     slug: text('slug'), // LHCF track key (slugified track name); null for legacy rows
     title: text('title').notNull(),
@@ -307,6 +297,16 @@ export const mastery = table(
   {
     /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
     workspaceId: text('workspace_id'),
+    /**
+     * Whose mastery this row is (#7072). Null is the row that predates the column: one blended value
+     * for the whole install, or for the workspace once `workspace_id` was filled. The contract step
+     * makes it required, and what happens to the blended rows is the data owner's decision, so
+     * nothing here guesses at an owner.
+     *
+     * The same identity as `revlog.actor_id` (migration 778, #6794): one person, named for what the
+     * row says about them. A join between the two is a join on one identity, not on two.
+     */
+    learnerId: text('learner_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     skillId: integer('skill_id')
       .notNull()
@@ -505,6 +505,44 @@ export const courseProjectStages = table(
     index('course_project_stages_course_idx').on(t.courseId),
     uniqueIndex('course_project_stages_key_idx').on(t.courseId, t.projectSlug, t.stageSlug),
   ],
+)
+
+/**
+ * One learner's tick state on a project stage (#7072, per-learner stage progress).
+ *
+ * The stage row is course content: `curriculum.ts` rewrites it from the course file on every import,
+ * reconciling by `projectSlug/stageSlug` and deleting the ids that are no longer live. The ticks are
+ * not content, they are one person's work, so they live here keyed on the stage and the learner, the
+ * way `lesson_progress` keeps a lesson's completion off the `lessons` row.
+ *
+ * `learner_id` is NOT NULL because this table is new: there is no row written before the column to
+ * attribute, and a nullable learner here would be a blended row waiting to be written.
+ *
+ * `course_project_stages.checked` and `.completed_at` stop being written and stay for the readers
+ * that predate this table; the reads that decide anything for a learner use this row.
+ */
+export const courseProjectStageProgress = table(
+  'course_project_stage_progress',
+  {
+    /** The workspace that owns this row: the stage's own, taken from the write scope. */
+    workspaceId: text('workspace_id'),
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    stageId: integer('stage_id')
+      .notNull()
+      .references(() => courseProjectStages.id, { onDelete: 'cascade' }),
+    /** The learner whose ticks these are. */
+    learnerId: text('learner_id').notNull(),
+    /** Ticked checklist items, parallel to the stage's `checklist`. */
+    checked: text('checked', { mode: 'json' }).$type<boolean[]>().notNull().default([]),
+    /** When the learner completed the stage, or null while it is unfinished. */
+    completedAt: text('completed_at'),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  // One row per learner per stage: a stage's ticks are one person's, and a second row for the same
+  // pair would be a second answer to the same question.
+  (t) => [uniqueIndex('course_project_stage_progress_learner_uq').on(t.stageId, t.learnerId)],
 )
 
 /** Final-exam attempts of an LHCF course (append-only). */

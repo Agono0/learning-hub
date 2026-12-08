@@ -379,7 +379,7 @@ export function assertTreeChanges(tree, mainTree, number) {
  * A deletion counts: a file the branch deletes is in its own diff, so a file this landing deletes
  * that the branch did not is the same finding.
  */
-export function assertOnlyClaimedFiles({ repo, mainSha, headSha, commit }) {
+export function assertOnlyClaimedFiles({ repo, mainSha, headSha, commit, generated = [] }) {
   const mergeBase = git(['merge-base', mainSha, headSha], { cwd: repo })
   const claimed = new Set(
     git(['diff', '--name-only', mergeBase, headSha], { cwd: repo }).split('\n').filter(Boolean),
@@ -387,7 +387,15 @@ export function assertOnlyClaimedFiles({ repo, mainSha, headSha, commit }) {
   const landed = git(['diff', '--name-only', mainSha, commit], { cwd: repo })
     .split('\n')
     .filter(Boolean)
-  const unclaimed = landed.filter((file) => !claimed.has(file))
+  // The door regenerates artefacts into this same tree a few steps before the commit is written, so a
+  // file it wrote itself is in the landing's diff without being in the pull request's. Accepting those
+  // is not a loosening: `generated` is the set the landing's own regeneration reported writing, so a
+  // branch cannot put a path in it, and every other unclaimed path is still refused by name. The
+  // refusal below used to fire on the door's own output, which cost one landing attempt every time a
+  // generated file moved (#8373, #8364, #8380 all paid it).
+  const regenerated = new Set(generated)
+  const excused = landed.filter((file) => !claimed.has(file) && regenerated.has(file))
+  const unclaimed = landed.filter((file) => !claimed.has(file) && !regenerated.has(file))
   if (unclaimed.length > 0) {
     throw new Error(
       `the landing changes ${unclaimed.length} file(s) the pull request does not: ${unclaimed.slice(0, 10).join(', ')}${
@@ -395,7 +403,7 @@ export function assertOnlyClaimedFiles({ repo, mainSha, headSha, commit }) {
       }. A file the branch never touched is in the merge result because the merge resolved it, and pushing it overwrites what main has. Re-cut the branch from main, or merge main into it and resolve those files by hand, then land.`,
     )
   }
-  return { claimed: claimed.size, landed: landed.length, unclaimed }
+  return { claimed: claimed.size, landed: landed.length, unclaimed, excused }
 }
 
 /**
@@ -1170,6 +1178,7 @@ export async function land({
   let commit = ''
   let pushed = ''
   let regenerated = []
+  let regeneratedDetail = []
   let regenerationSkipped = []
   // The verdict the gate returns, and the skip line it prints. Declared here rather than inside the
   // attempt loop: the landing comment reads it after the loop, and a `let` scoped to the loop body
@@ -1230,7 +1239,7 @@ export async function land({
       // commit or below `assertLandReady` because it looks tidier there.
       regenerated = []
       if (!cheapNext) {
-        ;({ tree, skipped: regenerationSkipped = [] } = regenerate({
+        ;({ tree, regenerated: regeneratedDetail = [], skipped: regenerationSkipped = [] } = regenerate({
           repo,
           tree,
           mainSha,
@@ -1276,8 +1285,20 @@ export async function land({
 
       // The tree is the merge of this branch onto this main, so a file the pull request never touched
       // can only be in it because the merge got something wrong. Last cheap look before the lock.
-      const claim = assertOnlyClaimedFiles({ repo, mainSha, headSha, commit })
-      log(`claim: ${claim.landed} file(s) change, all of them the pull request's own`)
+      const claim = assertOnlyClaimedFiles({
+        repo,
+        mainSha,
+        headSha,
+        commit,
+        generated: regeneratedDetail.map((entry) => entry.file),
+      })
+      log(
+        `claim: ${claim.landed} file(s) change, all of them the pull request's own${
+          claim.excused.length
+            ? ` or the door's own regeneration (${claim.excused.join(', ')})`
+            : ''
+        }`,
+      )
 
       // And the last content gate before main moves: the tree that is about to be pushed, checked out
       // and checked, so a red stops the landing rather than reporting on one that already happened.

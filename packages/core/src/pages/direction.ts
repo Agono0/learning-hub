@@ -10,37 +10,30 @@
  * AS-BUILT: `../i18n/index.ts` derives direction from the locale (`directionFor`), and
  * `../layout-engine/grid.ts` mirrors boxes (`mirrorBox`). This module is the page-level resolution
  * those two need, including content detection.
+ *
+ * AMENDED: rule 2 used to measure what share of the first 200 characters' letters were Arabic script
+ * and switch at sixty percent. That turned an Arabic page left to right whenever Latin outweighed
+ * the Arabic - a command, a filename, an English term - while the block editor beside it read the
+ * same text right to left, so one page could draw two ways. The rule is now the first strong letter,
+ * the single rule the editor already used; the case that decided it is in
+ * `packages/core/tests/pages-direction.test.ts`.
  */
+
+import { firstStrongDirection } from '../editor/direction'
 
 export type Direction = 'ltr' | 'rtl'
 export type DirectionSetting = Direction | 'auto'
 
 /** Logical grid width; x counts from the inline start edge (rule 3). */
 export const DIRECTION_GRID_COLUMNS = 12
-/** Detection samples the first 200 characters of the body (rule 2). */
-export const DETECTION_SAMPLE_CHARS = 200
-/** ... and switches to RTL only when at least 60 percent of letters are Arabic script (rule 2). */
-export const ARABIC_LETTER_THRESHOLD = 0.6
-
-const ARABIC_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/u
-const LETTER = /\p{L}/u
-
-/** Share of letters in `text` that are Arabic script; digits and punctuation are not letters. */
-export function arabicLetterShare(text: string): number {
-  let letters = 0
-  let arabic = 0
-  for (const char of text) {
-    if (!LETTER.test(char)) continue
-    letters += 1
-    if (ARABIC_SCRIPT.test(char)) arabic += 1
-  }
-  return letters === 0 ? 0 : arabic / letters
-}
-
-/** Content detection over the first 200 characters (rule 2). */
+/**
+ * Content detection (rule 2, amended): the first strong letter of the body decides, and digits and
+ * punctuation state no direction, so a body that opens with a number keeps the direction of the
+ * words around it. This is the rule the block editor and its segments already read text with
+ * (`../editor/direction`), so a page container and the blocks inside it can no longer disagree.
+ */
 export function detectDirection(content: string): Direction {
-  const sample = [...content].slice(0, DETECTION_SAMPLE_CHARS).join('')
-  return arabicLetterShare(sample) >= ARABIC_LETTER_THRESHOLD ? 'rtl' : 'ltr'
+  return firstStrongDirection(content) ?? 'ltr'
 }
 
 export interface DirectionInput {

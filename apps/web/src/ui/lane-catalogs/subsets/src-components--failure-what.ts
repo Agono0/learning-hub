@@ -16,6 +16,7 @@ registerLaneCatalogs({
     "failure.what.courseStaff": "the course staff",
     "failure.what.decks": "your decks",
     "failure.what.digestStatus": "the digest status",
+    "failure.what.examPacks": "your exam packs",
     "failure.what.exemplarSets": "your example sets",
     "failure.what.forecast": "your forecast",
     "failure.what.history": "your history",

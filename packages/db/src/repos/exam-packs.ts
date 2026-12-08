@@ -23,12 +23,13 @@ import {
 import type { ExamPaper, ExamProfileConfig } from '@learning-hub/core/exam-profiles'
 import { getDb, type LearningHubDB } from '../client'
 import { examPacks, examProfiles } from '../schema'
+import { installScopeMatches } from './install-scope'
 
 export interface ExamPackOptions {
   db?: LearningHubDB
   now?: Date
   /** The workspace the pack belongs to. Every statement below names it. */
-  workspaceId: string
+  workspaceId: string | null
 }
 
 const nowIso = (opts: ExamPackOptions) => (opts.now ?? new Date()).toISOString()
@@ -103,14 +104,14 @@ export function listExamPacks(
     db
       .select({ id: examProfiles.id, version: examProfiles.version })
       .from(examProfiles)
-      .where(eq(examProfiles.workspaceId, opts.workspaceId))
+      .where(installScopeMatches(examProfiles.workspaceId, opts.workspaceId))
       .all()
       .map((r) => [r.id, r.version]),
   )
   return db
     .select()
     .from(examPacks)
-    .where(eq(examPacks.workspaceId, opts.workspaceId))
+    .where(installScopeMatches(examPacks.workspaceId, opts.workspaceId))
     .orderBy(asc(examPacks.id))
     .all()
     .map((row) => {
@@ -131,7 +132,7 @@ export function getExamPack(id: number, opts: ExamPackOptions): ExamPack | null 
   const row = db
     .select()
     .from(examPacks)
-    .where(and(eq(examPacks.id, id), eq(examPacks.workspaceId, opts.workspaceId)))
+    .where(and(eq(examPacks.id, id), installScopeMatches(examPacks.workspaceId, opts.workspaceId)))
     .get()
   return row ? toPack(row) : null
 }
@@ -143,7 +144,7 @@ export function markExamPackStarted(id: number, opts: ExamPackOptions): boolean 
     db
       .update(examPacks)
       .set({ state: 'started' satisfies ExamPackState, startedAt: nowIso(opts) })
-      .where(and(eq(examPacks.id, id), eq(examPacks.workspaceId, opts.workspaceId)))
+      .where(and(eq(examPacks.id, id), installScopeMatches(examPacks.workspaceId, opts.workspaceId)))
       .returning({ id: examPacks.id })
       .all().length > 0
   )
@@ -159,7 +160,7 @@ export function markExamPackSynced(id: number, opts: ExamPackOptions): boolean {
     db
       .update(examPacks)
       .set({ state: 'synced' satisfies ExamPackState, syncedAt: nowIso(opts), paper: null })
-      .where(and(eq(examPacks.id, id), eq(examPacks.workspaceId, opts.workspaceId)))
+      .where(and(eq(examPacks.id, id), installScopeMatches(examPacks.workspaceId, opts.workspaceId)))
       .returning({ id: examPacks.id })
       .all().length > 0
   )
@@ -170,7 +171,7 @@ export function deleteExamPack(id: number, opts: ExamPackOptions): boolean {
   return (
     db
       .delete(examPacks)
-      .where(and(eq(examPacks.id, id), eq(examPacks.workspaceId, opts.workspaceId)))
+      .where(and(eq(examPacks.id, id), installScopeMatches(examPacks.workspaceId, opts.workspaceId)))
       .returning({ id: examPacks.id })
       .all().length > 0
   )
@@ -192,12 +193,12 @@ export function sweepExpiredExamPacks(opts: ExamPackOptions): number[] {
       startedAt: examPacks.startedAt,
     })
     .from(examPacks)
-    .where(eq(examPacks.workspaceId, opts.workspaceId))
+    .where(installScopeMatches(examPacks.workspaceId, opts.workspaceId))
     .all()
   const ids = sweepablePackIds(rows, nowMs)
   for (const id of ids)
     db.delete(examPacks)
-      .where(and(eq(examPacks.id, id), eq(examPacks.workspaceId, opts.workspaceId)))
+      .where(and(eq(examPacks.id, id), installScopeMatches(examPacks.workspaceId, opts.workspaceId)))
       .run()
   return ids
 }

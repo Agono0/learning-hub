@@ -94,9 +94,75 @@ const contentSchemas = {
   exercise: exerciseSchema,
 }
 
-/** Result of card-content validation (wrapped CardContent or issue strings). */
+/**
+ * One validator issue in a form a reader can word (#7903): the code decides the sentence, `params`
+ * fills it, and `message` is the validator's own English so an uncovered code still says something
+ * true instead of rendering a raw key. `path` is machine text (`basic.front`), never prose.
+ */
+export interface CardIssue {
+  path: string
+  code: string
+  params?: Record<string, string | number>
+  message: string
+}
+
+/**
+ * The issue codes this validator emits and a reader's catalog is expected to word. Both spellings of
+ * the renamed string and enum codes are listed so the set holds across a zod upgrade; the enumeration
+ * test fails when a payload produces a code that is not here, which is the only thing standing between
+ * a zod release and English text in an Arabic screen.
+ */
+export const CARD_ISSUE_CODES = [
+  'custom',
+  'invalid_enum_value',
+  'invalid_format',
+  'invalid_string',
+  'invalid_type',
+  'invalid_union',
+  'invalid_value',
+  'too_big',
+  'too_small',
+  'unknown_format',
+] as const
+
+/** The param fields a sentence can use, copied only when the issue carries them. */
+const ISSUE_PARAM_KEYS = [
+  'minimum',
+  'maximum',
+  'expected',
+  'received',
+  'inclusive',
+  'format',
+  'validation',
+  'options',
+] as const
+
+function issueParams(issue: object): Record<string, string | number> | undefined {
+  const bag = issue as Record<string, unknown>
+  const out: Record<string, string | number> = {}
+  for (const key of ISSUE_PARAM_KEYS) {
+    const value = bag[key]
+    if (typeof value === 'string' || typeof value === 'number') out[key] = value
+  }
+  return Object.keys(out).length > 0 ? out : undefined
+}
+
+function issueCode(issue: object): string {
+  const code = (issue as { code?: unknown }).code
+  return typeof code === 'string' ? code : 'unknown_format'
+}
+
+function issueMessage(issue: object, format: string): string {
+  const bag = issue as { path?: unknown; message?: unknown }
+  const path = Array.isArray(bag.path) ? bag.path.join('.') : ''
+  const message = typeof bag.message === 'string' ? bag.message : 'invalid'
+  return `${path || format}: ${message}`
+}
+
+/** Result of card-content validation (wrapped CardContent, issue strings and the same issues keyed). */
 export type ValidatedContent =
-  { ok: true; data: CardContent; errors: [] } | { ok: false; data: null; errors: string[] }
+  | { ok: true; data: CardContent; errors: []; issues: [] }
+  | { ok: false; data: null; errors: string[]; issues: CardIssue[] }
 
 /** Validate card content for a format; returns zod issue strings on failure. */
 /** Type guard: `v` names a card format this build can validate and render. */
@@ -106,7 +172,21 @@ export function isCardFormat(v: unknown): v is CardFormat {
 
 export function validateCardContent(format: CardFormat, content: unknown): ValidatedContent {
   const schema = contentSchemas[format]
-  if (!schema) return { ok: false, data: null, errors: [`unknown format: ${format}`] }
+  if (!schema) {
+    return {
+      ok: false,
+      data: null,
+      errors: [`unknown format: ${format}`],
+      issues: [
+        {
+          path: '',
+          code: 'unknown_format',
+          params: { format },
+          message: `unknown format: ${format}`,
+        },
+      ],
+    }
+  }
   // Unroll if content is already wrapped in { [format]: payload } (e.g. CardContent)
   const raw =
     content && typeof content === 'object' && format in (content as Record<string, unknown>)
@@ -114,12 +194,18 @@ export function validateCardContent(format: CardFormat, content: unknown): Valid
       : content
   const result = schema.safeParse(raw)
   if (result.success) {
-    return { ok: true, data: { [format]: result.data } as CardContent, errors: [] }
+    return { ok: true, data: { [format]: result.data } as CardContent, errors: [], issues: [] }
   }
   return {
     ok: false,
     data: null,
-    errors: result.error.issues.map((i) => `${i.path.join('.') || format}: ${i.message}`),
+    errors: result.error.issues.map((i) => issueMessage(i, format)),
+    issues: result.error.issues.map((i) => ({
+      path: i.path.join('.'),
+      code: issueCode(i),
+      params: issueParams(i),
+      message: issueMessage(i, format),
+    })),
   }
 }
 

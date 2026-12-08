@@ -18,6 +18,9 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+// ExamPaceLines paints the course link with `a14.authoring.panel.course` (#8018), so this surface
+// declares that lane and carries it like the rest.
+import { en as en_a14_hand_marks } from '@learning-hub/core/i18n/catalogs/lanes/a14-hand-marks'
 import { en as en_pln_export } from '@learning-hub/core/i18n/catalogs/lanes/pln-export'
 import { en as en_pln_import } from '@learning-hub/core/i18n/catalogs/lanes/pln-import'
 import { en as en_pln_workload } from '@learning-hub/core/i18n/catalogs/lanes/pln-workload'
@@ -32,6 +35,7 @@ import { en as en_axs_planner_keyboard } from '@learning-hub/core/i18n/catalogs/
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
+  'a14-hand-marks': en_a14_hand_marks,
   'failure-what': en_failure_what,
   'axs-planner-keyboard': en_axs_planner_keyboard,
   'foc-block-start': en_foc_block_start,

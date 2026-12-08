@@ -32,6 +32,7 @@ import {
   examDates,
 } from '../schema'
 import { pendingKeyChangeTombstone } from '../sync'
+import { installScopeMatches } from './install-scope'
 
 export interface ExamDateOptions {
   db?: LearningHubDB
@@ -40,17 +41,16 @@ export interface ExamDateOptions {
 
 /** Workspace is required on routes so every date query binds row identity to its scope. */
 export interface ExamDateWorkspaceOptions extends ExamDateOptions {
-  workspaceId: string
+  workspaceId: string | null
 }
 
 const nowIso = (opts: ExamDateOptions) => (opts.now ?? new Date()).toISOString()
 
-function workspacePredicate(workspaceId: string) {
-  // Rows created before workspaces were introduced have no scope. Keep them
-  // in the install's default workspace only, never in a pinned workspace.
-  return workspaceId === 'local'
-    ? or(eq(examDates.workspaceId, workspaceId), isNull(examDates.workspaceId))
-    : eq(examDates.workspaceId, workspaceId)
+function workspacePredicate(workspaceId: string | null) {
+  // The install's own scope answers to two spellings - `null` and the `'local'` sentinel - and rows
+  // created before workspaces were introduced have no scope at all. All three are the install's, and
+  // `installScopeMatches` is the one rule that says so (#8304).
+  return installScopeMatches(examDates.workspaceId, workspaceId)
 }
 
 function toExamDate(row: typeof examDates.$inferSelect): ExamDate {
