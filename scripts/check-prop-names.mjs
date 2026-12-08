@@ -332,6 +332,21 @@ const ALWAYS_VALID = /^(data-|aria-)/
 const ICON_LIBS =
   /^(lucide-react|react-icons|@heroicons|@radix-ui\/react-icons|react-feather|@tabler\/icons-react)/
 const findings = []
+
+/**
+ * What the verdict could not judge, counted where the skip happens rather than derived afterwards:
+ * a count computed by subtraction drifts the first time a path is added. The summary prints it so
+ * "0 hit(s)" carries the number of call sites behind it - without a denominator a resolution
+ * regression moves sites from judged to skipped and the output is byte-identical.
+ */
+const coverage = {
+  judged: 0,
+  skippedIncompleteChain: 0,
+  skippedNoDeclaration: 0,
+  skippedLocalVariable: 0,
+  skippedIconImport: 0,
+  skippedNotPlainTag: 0,
+}
 for (const file of files) {
   if (!file.endsWith('.tsx')) continue
   const source = sf(file)
@@ -367,7 +382,10 @@ for (const file of files) {
       if (ts.isIdentifier(tag)) {
         const name = tag.getText()
         const from = importedFrom.get(name)
-        if (from && ICON_LIBS.test(from)) return
+        if (from && ICON_LIBS.test(from)) {
+          coverage.skippedIconImport += 1
+          return
+        }
         let defs = components.get(name)
         // A component defined in this file wins over any namesake: the call site cannot mean another
         // module's component unless it imports it, and a local one shadows that import anyway.
@@ -392,10 +410,15 @@ for (const file of files) {
         }
         // `const Widget = w.component` then <Widget />: a variable holding a component, whose props
         // live in the registry rather than in a declaration here.
-        if (localVars.has(name) && !(defs ?? []).some((d) => d.file === file)) return
+        if (localVars.has(name) && !(defs ?? []).some((d) => d.file === file)) {
+          coverage.skippedLocalVariable += 1
+          return
+        }
         if (defs) {
           const members = new Set()
           let known = false
+          let sawIncomplete = false
+          let sawUnknown = false
           for (const d of defs) {
             if (d.literal) {
               for (const m of d.literal) members.add(m)
@@ -406,12 +429,14 @@ for (const file of files) {
             if (r.known && r.complete) {
               for (const m of r.members) members.add(m)
               known = true
-            }
+            } else if (r.known) sawIncomplete = true
+            else sawUnknown = true
           }
           const attrs = node.attributes.properties
             .filter((a) => ts.isJsxAttribute(a))
             .map((a) => a.name.getText())
           if (known) {
+            coverage.judged += 1
             for (const a of attrs) {
               if (IGNORE.has(a) || ALWAYS_VALID.test(a) || members.has(a)) continue
               const line = source.getLineAndCharacterOfPosition(node.getStart()).line + 1
@@ -430,8 +455,16 @@ for (const file of files) {
                 severity,
               })
             }
-          }
+          } else if (sawIncomplete) coverage.skippedIncompleteChain += 1
+          else if (sawUnknown) coverage.skippedNoDeclaration += 1
+          else coverage.skippedNoDeclaration += 1
+        } else {
+          // Nothing declares this tag locally: there is no props type to judge the site against.
+          coverage.skippedNoDeclaration += 1
         }
+      } else {
+        // <Foo.Bar /> - a member expression, not a name this check can resolve to a declaration.
+        coverage.skippedNotPlainTag += 1
       }
     }
     ts.forEachChild(node, visit)
@@ -523,7 +556,11 @@ const bySeverity = findings.reduce((acc, f) => {
 }, {})
 
 console.log(
-  `prop names: ${files.length} files, ${components.size} components, ${findings.length} hit(s) ` +
+  `prop names: ${files.length} files, ${components.size} components, ${coverage.judged} call site(s) judged, ` +
+    `${coverage.skippedIncompleteChain + coverage.skippedNoDeclaration + coverage.skippedLocalVariable + coverage.skippedIconImport + coverage.skippedNotPlainTag} skipped ` +
+    `(${coverage.skippedIncompleteChain} incomplete chain, ${coverage.skippedNoDeclaration} no declaration, ` +
+    `${coverage.skippedLocalVariable} local variable, ${coverage.skippedIconImport} icon import, ` +
+    `${coverage.skippedNotPlainTag} not a plain tag), ${findings.length} hit(s) ` +
     `(${
       Object.entries(bySeverity)
         .map(([k, v]) => `${k} ${v}`)
