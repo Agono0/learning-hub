@@ -1560,6 +1560,28 @@ export const ar: Record<string, string> = {
     'ما اتكشفتش أي مخالفة. الشيفرة بتستوفي القواعد الهندسية الصارمة التمانتاشر في AGENTS.md (مفيش fetch خام، وحياد وقت التشغيل، وثوابت التقييم في القاعدة 7، وتعقيم ماركداون غير موثوق).',
   's4m.skills.48':
     'المخالفات المكتشفة للثوابت الصارمة ({n, plural, zero {لا مخالفات} one {مخالفة واحدة} two {مخالفتين} few {# مخالفات} many {# مخالفة} other {# مخالفة}}):',
+  's4m.skills.rule.header': 'قاعدة {id}: {name}',
+  's4m.skills.rule.line': 'السطر {line}',
+  's4m.skills.rule1.message':
+    'في fetch(...) خام في كومبوننت واجهة. ده بيكسر التطبيقات الأصلية من غير ما حد ياخد باله.',
+  's4m.skills.rule1.name': 'مفيش fetch خام في كود الواجهة',
+  's4m.skills.rule1.remedy':
+    'استورد واستخدم apiGet أو apiSend أو apiUpload أو apiStream من @/lib/transport.',
+  's4m.skills.rule11.message':
+    'في dangerouslySetInnerHTML. ده بيخرق شرط تعقيم المحتوى غير الموثوق.',
+  's4m.skills.rule11.name': 'المحتوى غير الموثوق ما بيتعرضش كـ HTML خام',
+  's4m.skills.rule11.remedy':
+    'استخدم مُعقّم <Markdown> من @/ui (ReactMarkdown من غير HTML خطير).',
+  's4m.skills.rule2.message':
+    'في import ساكن لموديول Node.js مدمج (node:* أو better-sqlite3) جوه هاندلر المفروض يبقى مستقل عن الرانتايم.',
+  's4m.skills.rule2.name': 'الهاندلرز ما بتعتمدش على رانتايم معيّن',
+  's4m.skills.rule2.remedy':
+    'استخدم تبعيات محقونة، أو import() ديناميكي بعد فحص الرانتايم، أو تجريد في الكور.',
+  's4m.skills.rule7.message':
+    'في تحديث مباشر لـ stability أو difficulty بتاعة الكارت من برّه review-service.',
+  's4m.skills.rule7.name': 'مسار تقييم واحد',
+  's4m.skills.rule7.remedy':
+    'قيّم الكروت من خلال executeReview أو executeBatchReview في @learning-hub/db وبس.',
   's4m.threshold.01': 'مؤشر التذبذب',
   's4m.threshold.oscillation.turbulent': 'مضطرب',
   's4m.threshold.oscillation.drifting': 'منجرف',
