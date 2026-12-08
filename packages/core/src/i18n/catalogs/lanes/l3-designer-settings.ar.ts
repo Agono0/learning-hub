@@ -1577,7 +1577,7 @@ export const ar: Record<string, string> = {
   'settings.haptics.label': 'الاهتزاز',
   'settings.haptics.description': 'ملاحظات اهتزازية عند التقييم وحدود الجلسات. إيقاف = صمت تام.',
   'settings.fsrs.heading': 'مُحسِّن أوزان FSRS-6 والمعايرة',
-  'settings.fsrs.badge.personalized': 'مخصصة (21 و)',
+  'settings.fsrs.badge.personalized': 'مخصصة (٢١ كلمة)',
   'settings.fsrs.badge.default': 'FSRS-6 الافتراضية',
   'settings.fsrs.intro':
     'يدرّب أوزان FSRS-6 ذات المعاملات الـ{weights} مباشرة على سجل مراجعاتك المحلي (تنظيم MAP نحو افتراضيات المجتمع؛ يتطلب {minReviews} مراجعة متباعدة على الأقل).',
