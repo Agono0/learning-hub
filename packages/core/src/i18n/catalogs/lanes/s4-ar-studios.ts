@@ -2011,7 +2011,7 @@ export const en: Record<string, string> = {
     'No recent cards queued. Review items in the regular review session to mint nocturnal earcons.',
   's4m.sleepconsolidation.28': 'Whisper Volume Ceiling',
   's4m.sleepconsolidation.29':
-    'Target cap under {dba} dBA so playback stays in whisper range. Nothing on this device measures the room; the number is a target, not a reading.',
+    'Target cap under {dba} decibels so playback stays in whisper range. Nothing on this device measures the room; the number is a target, not a reading.',
   's4m.mindmap.01': 'Interactive radial concept editor with automated flashcard mining',
   's4m.mindmap.02': 'Save Map',
   's4m.mindmap.03': 'Reset',
