@@ -184,7 +184,7 @@ export const ar: Record<string, string> = {
     'حتى مع اختيار «لا شيء» ستُبلَّغ عندما يغيّر تعديل في الدورة ما وُعدت به. تبقى الإعلانات دائمًا في هذه الصفحة.',
   'l9.ann.delivery': 'التسليم',
   'l9.ann.delivery.counts':
-    'التسليم: {sent} أُرسل، {held} مؤجل، {inApp} داخل التطبيق فقط، {suppressed} لم يُرسل. هذه أعداد تسليم وليست أعداد قرّاء.',
+    'التسليم: أُرسل {sent}، وأُجّل {held}، وداخل التطبيق فقط {inApp}، ولم يُرسل {suppressed}. هذه أعداد تسليم وليست أعداد قرّاء.',
   'l9.ann.recipientsAtPost':
     'وصل إلى {count, plural, zero {صفر متعلم} one {متعلم واحد} two {متعلمين} few {# متعلمين} many {# متعلمًا} other {# متعلم}} عند النشر. العدد مأخوذ قبل أي سحب.',
   'l9.invites.title': 'الدعوات',
@@ -1717,7 +1717,7 @@ export const ar: Record<string, string> = {
   'l9.outline.preview.run': 'عرض التغييرات',
   'l9.outline.preview.running': 'جارٍ القراءة',
   'l9.outline.preview.error': 'تعذّرت قراءة المخطط. راجعه وحاول مرة أخرى.',
-  'l9.outline.preview.diff': '{added} مضاف، {removed} محذوف، {moved} منقول، {recounted} معدّل العدّ.',
+  'l9.outline.preview.diff': 'أُضيف {added}، حُذف {removed}، نُقل {moved}، وأُعيد عدّ {recounted}.',
   'l9.outline.preview.same': 'لن يتغيّر شيء.',
   'l9.outline.preview.readonly': 'معاينة فقط. لم يُحفظ شيء.',
   'l9.outline.print': 'مخطط قابل للطباعة',

@@ -9,8 +9,10 @@
 import { and, asc, eq, isNull } from 'drizzle-orm'
 import { BUILTIN_SCENES } from '@learning-hub/core/ambient/builtin-scenes'
 import {
+  SCENE_LIMITS,
   SLOT_BOUNDARY_MINUTES,
   assignSortOrders,
+  canAddScene,
   moveScene,
   type SceneSlot,
   type SlotBoundaries,
@@ -161,6 +163,31 @@ export function saveScene(
     return { ok: false, errors: [`${scene.id} is a built-in scene and cannot be saved over`] }
   }
   const nowIso = new Date().toISOString()
+  // The workspace's live rows, built-ins included: they take a slot like any other (AMB-4900 rule 4),
+  // and a tombstone is not one (rule 3 - removing a scene frees its slot immediately).
+  const installed = conn
+    .select({ sortOrder: scenes.sortOrder })
+    .from(scenes)
+    .where(and(eq(scenes.workspaceId, opts.workspaceId), isNull(scenes.deletedAt)))
+    .all()
+  // AMB-4900 rule 2 and AMB-1206 rule 4: the 61st scene is refused, with the cap and the count in the
+  // refusal. Only an install is counted - a save over a scene that is already installed is an edit,
+  // and a save that revives a tombstoned row is an install, because that row has no slot right now.
+  if (!existing || existing.deletedAt) {
+    const fit = canAddScene(installed.length)
+    if (!fit.ok) {
+      return {
+        ok: false,
+        errors: [`scene-limit: ${installed.length} of ${SCENE_LIMITS.maxScenes} installed`],
+      }
+    }
+  }
+  // AMB-6600 rule 5: a newly installed scene goes to the end of the list. The column defaults to 0,
+  // which sorts ahead of every scene that has ever been reordered, so an install used to land at the
+  // top of the picker. An update keeps the position it has: the conflict branch below does not set
+  // this column.
+  const nextSortOrder =
+    installed.reduce((highest, row) => Math.max(highest, row.sortOrder), 0) + SCENE_LIMITS.sortStep
   // The conflict target is `(workspace_id, id)` since 771 (#7052), so a save can only reach a row
   // in the caller's own workspace: another workspace's scene of the same id is a different row and
   // is left alone. The guard stays as the second half of that promise (#6955), naming the composite
@@ -179,6 +206,7 @@ export function saveScene(
       name: scene.name,
       document: scene,
       builtIn: opts.builtIn ?? false,
+      sortOrder: nextSortOrder,
       createdAt: nowIso,
       updatedAt: nowIso,
       workspaceId: opts.workspaceId,
