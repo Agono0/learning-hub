@@ -17,6 +17,7 @@ import {
 } from '@learning-hub/core/billing/invoice-list'
 import { paymentState } from '@learning-hub/core/billing/invoice-state'
 import { workspaceSettingDef } from '@learning-hub/core/workspace/settings'
+import { disputedInvoiceIds } from '@learning-hub/db/repos/charge-disputes'
 import { handSettledDays } from '@learning-hub/db/repos/invoice-settlements'
 import {
   asListable,
@@ -67,6 +68,9 @@ export const GET = withRoute(async (req: Request) => {
   })
 
   const handSettled = handSettledDays(workspaceId)
+  // CBK-001: the mark comes from the dispute rows. `invoices.dispute_open` was read here and written
+  // by nothing, so this list said "not disputed" for every invoice that ever carried one.
+  const disputed = disputedInvoiceIds(workspaceId)
   const byNumber = new Map(rows.map((row) => [row.number, row]))
   const now = new Date().toISOString()
   return Response.json({
@@ -91,7 +95,7 @@ export const GET = withRoute(async (req: Request) => {
         issuedAt: stored?.issuedAt ?? null,
         dueOn: stored?.dueAt ? stored.dueAt.slice(0, 10) : null,
         kind: stored?.kind ?? 'invoice',
-        disputeOpen: stored?.disputeOpen ?? false,
+        disputeOpen: stored ? disputed.has(stored.id) : false,
         invoiceId: stored?.id ?? null,
         handSettledOn: stored ? (handSettled.get(stored.id) ?? null) : null,
         paymentState: state ? { state: state.state, daysOverdue: state.daysOverdue } : null,

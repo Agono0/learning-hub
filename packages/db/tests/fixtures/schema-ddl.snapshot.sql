@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 629 CREATE TABLE, 697 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
+-- schema-ddl snapshot: 630 CREATE TABLE, 699 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -803,6 +803,26 @@ CREATE TABLE IF NOT EXISTS `channel_proposals` (
   `accepted_version` integer,
   `created_at` text NOT NULL,
   `decided_at` text
+);
+CREATE TABLE IF NOT EXISTS `charge_disputes` (
+  `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text NOT NULL,
+  `invoice_id` text NOT NULL,
+  `provider_event_id` text NOT NULL,
+  `charge_reference` text NOT NULL,
+  `amount_minor` integer NOT NULL,
+  `currency` text NOT NULL,
+  `reason_category` text NOT NULL,
+  `state` text NOT NULL,
+  `opened_on` text NOT NULL,
+  `evidence_deadline_on` text NOT NULL,
+  `refund_or_credit_in_flight` integer NOT NULL DEFAULT false,
+  `repeat_flag` integer NOT NULL DEFAULT false,
+  `outcome` text,
+  `money` text,
+  `closed_by` text,
+  `closed_at` text,
+  `created_at` text NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `chat_sessions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -6917,6 +6937,8 @@ CREATE INDEX IF NOT EXISTS `certificate_history_code_idx` ON `certificate_histor
 CREATE UNIQUE INDEX IF NOT EXISTS `certificates_course_user_idx` ON `certificates` (`course_id`, `user_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `certificates_code_idx` ON `certificates` (`code`);
 CREATE INDEX IF NOT EXISTS `channel_proposals_channel_idx` ON `channel_proposals` (`channel_id`, `status`);
+CREATE UNIQUE INDEX IF NOT EXISTS `charge_disputes_event_idx` ON `charge_disputes` (`provider_event_id`);
+CREATE INDEX IF NOT EXISTS `charge_disputes_invoice_idx` ON `charge_disputes` (`workspace_id`, `invoice_id`);
 CREATE INDEX IF NOT EXISTS `circadian_audio_sessions_mode_idx` ON `circadian_audio_sessions` (`session_mode`);
 CREATE UNIQUE INDEX IF NOT EXISTS `circadian_audio_sessions_request_uq` ON `circadian_audio_sessions` (`request_id`);
 CREATE INDEX IF NOT EXISTS `circadian_audio_sessions_created_idx` ON `circadian_audio_sessions` (`created_at`);
