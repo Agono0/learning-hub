@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-08",
-  "unreachable": 464,
+  "unreachable": 462,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/access/expiry-notice.ts",
@@ -10,8 +10,6 @@
     "packages/core/src/ambient/fallbacks.ts",
     "packages/core/src/ambient/image-provenance.ts",
     "packages/core/src/ambient/image-rules.ts",
-    "packages/core/src/ambient/presets.ts",
-    "packages/core/src/ambient/scene-engine.ts",
     "packages/core/src/ambient/scene-meta.ts",
     "packages/core/src/ambient/storage-budget.ts",
     "packages/core/src/analytics-retention.ts",
