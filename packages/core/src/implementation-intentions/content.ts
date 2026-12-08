@@ -6,7 +6,6 @@
  * calibrated to Lally et al. (2009).
  */
 
-import { z } from 'zod'
 import type { TriggerKind } from './ii-engine'
 
 /* ==========================================================================
@@ -369,22 +368,62 @@ export const AUTOMATICITY_CURVE_DEFAULTS = {
  * VALIDATED EXPORTS
  * ========================================================================== */
 
-const TemplateSchema = z.object({
-  id: z.string().min(1),
-  domain: z.string().min(1),
-  habitName: z.string().min(1),
-  triggerKind: z.enum(['time', 'place', 'event', 'internal_state']),
-  triggerFrame: z.string().min(1),
-  actionFrame: z.string().min(1),
-  commonObstacle: z.string().min(1),
-  obstacleResponseFrame: z.string().min(1),
-  complexityFactor: z.number().min(0.25).max(3),
-})
+/** The trigger kinds `TriggerKind` names. A new member of that union belongs here too. */
+const TRIGGER_KINDS: readonly TriggerKind[] = ['time', 'place', 'event', 'internal_state']
+
+/** The factor window the automaticity curve was calibrated for. */
+const COMPLEXITY_MIN = 0.25
+const COMPLEXITY_MAX = 3
+
+function requiredText(value: unknown, field: string): string {
+  if (typeof value !== 'string' || value.length === 0) {
+    throw new Error(`plan template ${field}: expected a non-empty string`)
+  }
+  return value
+}
+
+/**
+ * The template schema, written out: every text field non-empty, the trigger kind
+ * one of the four, the complexity factor from 0.25 to 3. It runs at import, so a
+ * malformed template fails loudly instead of rendering a plan nobody can fill.
+ */
+function parseTemplate(raw: unknown): PlanTemplate {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    throw new Error('plan template: expected an object')
+  }
+  const template = raw as Record<string, unknown>
+  const triggerKind = template.triggerKind
+  if (
+    typeof triggerKind !== 'string' ||
+    !(TRIGGER_KINDS as readonly string[]).includes(triggerKind)
+  ) {
+    throw new Error(`plan template triggerKind: expected one of ${TRIGGER_KINDS.join(', ')}`)
+  }
+  const complexityFactor = template.complexityFactor
+  if (typeof complexityFactor !== 'number' || Number.isNaN(complexityFactor)) {
+    throw new Error('plan template complexityFactor: expected a number')
+  }
+  if (complexityFactor < COMPLEXITY_MIN || complexityFactor > COMPLEXITY_MAX) {
+    throw new Error(
+      `plan template complexityFactor: expected ${COMPLEXITY_MIN} to ${COMPLEXITY_MAX}`,
+    )
+  }
+  return {
+    id: requiredText(template.id, 'id'),
+    domain: requiredText(template.domain, 'domain'),
+    habitName: requiredText(template.habitName, 'habitName'),
+    triggerKind: triggerKind as TriggerKind,
+    triggerFrame: requiredText(template.triggerFrame, 'triggerFrame'),
+    actionFrame: requiredText(template.actionFrame, 'actionFrame'),
+    commonObstacle: requiredText(template.commonObstacle, 'commonObstacle'),
+    obstacleResponseFrame: requiredText(template.obstacleResponseFrame, 'obstacleResponseFrame'),
+    complexityFactor,
+  }
+}
 
 /** Validated template bank (fails fast at import if malformed). */
-export const VALIDATED_PLAN_TEMPLATES: readonly PlanTemplate[] = CANONICAL_PLAN_TEMPLATES.map((t) =>
-  TemplateSchema.parse(t),
-)
+export const VALIDATED_PLAN_TEMPLATES: readonly PlanTemplate[] =
+  CANONICAL_PLAN_TEMPLATES.map(parseTemplate)
 
 /** Look up one template by id (undefined when unknown). */
 export function getPlanTemplateById(id: string): PlanTemplate | undefined {
