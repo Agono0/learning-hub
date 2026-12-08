@@ -104,3 +104,28 @@ it('words the connection badge in Arabic when the report loads', async () => {
   expect(text).not.toContain(c6En['c6.platform.runtime.connection.online'])
   expect(text).toContain(c6Ar['c6.platform.runtime.battery'])
 })
+
+it("words the report's known values in Arabic and passes an unknown one through", async () => {
+  vi.mocked(apiGet).mockResolvedValue({
+    ...envelope,
+    input: { ...envelope.input, thermal: 'serious', locale: 'ar' },
+  })
+
+  render(<PlatformRuntimeSurfacePanel />)
+  await screen.findByText(c6Ar['c6.platform.runtime.connection.online'])
+
+  const text = document.body.textContent ?? ''
+  expect(text).toContain(c6Ar['c6.platform.runtime.thermalState.serious'])
+  expect(text).not.toContain(c6En['c6.platform.runtime.thermalState.serious'])
+  expect(text).toContain(c6Ar['c6.platform.runtime.localeName.ar'])
+  expect(text).not.toContain(c6En['c6.platform.runtime.localeName.ar'])
+
+  // A state the map has never met prints itself, which is what the panel did before the map existed.
+  cleanup()
+  vi.mocked(apiGet).mockResolvedValue({
+    ...envelope,
+    input: { ...envelope.input, thermal: 'toasty' },
+  })
+  render(<PlatformRuntimeSurfacePanel />)
+  expect(await screen.findByText(/toasty/)).toBeTruthy()
+})

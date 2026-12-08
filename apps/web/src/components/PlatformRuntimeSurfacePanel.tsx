@@ -31,6 +31,30 @@ const PlatformOutboxSection = dynamic(
   { ssr: false, loading: () => <Skeleton className="h-40" /> },
 )
 
+/**
+ * The values the report carries that have a known set, worded in the reader's language.
+ *
+ * Each map falls back to the value itself, so a state the app has not met yet still prints something
+ * true instead of an empty gap, which is also what the panel did before these maps existed.
+ */
+const THERMAL_KEY: Record<string, string> = {
+  nominal: 'c6.platform.runtime.thermalState.nominal',
+  fair: 'c6.platform.runtime.thermalState.fair',
+  serious: 'c6.platform.runtime.thermalState.serious',
+  critical: 'c6.platform.runtime.thermalState.critical',
+}
+
+const LOCALE_KEY: Record<string, string> = {
+  en: 'c6.platform.runtime.localeName.en',
+  ar: 'c6.platform.runtime.localeName.ar',
+}
+
+/** A report value through its map, or the value itself when the map has no row for it. */
+function worded(t: (key: string) => string, map: Record<string, string>, value: string): string {
+  const key = map[value]
+  return key ? t(key) : value
+}
+
 /** The report's connection state, which the badge prints: an enum from the server, worded here. */
 const CONNECTION_KEY: Record<RuntimeEnvelope['connection'], string> = {
   online: 'c6.platform.runtime.connection.online',
@@ -231,8 +255,8 @@ export function PlatformRuntimeSurfacePanel() {
             ? t('c6.platform.runtime.unknown')
             : formatAppNumber(report.input.batteryLevel)}
           % ·{' '}
-          {t('c6.platform.runtime.thermal')} {report.input.thermal} ·{' '}
-          {t('c6.platform.runtime.locale')} {report.input.locale}
+          {t('c6.platform.runtime.thermal')} {worded(t, THERMAL_KEY, report.input.thermal)} ·{' '}
+          {t('c6.platform.runtime.locale')} {worded(t, LOCALE_KEY, report.input.locale)}
         </p>
       ) : null}
 

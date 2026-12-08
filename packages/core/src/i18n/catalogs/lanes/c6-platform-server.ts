@@ -154,6 +154,12 @@ export const en: Record<string, string> = {
   'c6.platform.runtime.connection.online': 'online',
   'c6.platform.runtime.connection.offline': 'offline',
   'c6.platform.runtime.connection.serverDown': 'server down',
+  'c6.platform.runtime.thermalState.nominal': 'nominal',
+  'c6.platform.runtime.thermalState.fair': 'fair',
+  'c6.platform.runtime.thermalState.serious': 'serious',
+  'c6.platform.runtime.thermalState.critical': 'critical',
+  'c6.platform.runtime.localeName.en': 'English',
+  'c6.platform.runtime.localeName.ar': 'Arabic',
 }
 
 
