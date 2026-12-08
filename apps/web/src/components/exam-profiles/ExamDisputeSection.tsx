@@ -17,7 +17,10 @@ import type { Dispute, QuestionFlag } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Button, Callout, EmptyState, Panel, SelectField, Skeleton, TextArea } from '@/ui'
+import { Button } from '@/ui/Button'
+import { Callout, EmptyState, Skeleton } from '@/ui/Feedback'
+import { SelectField, TextArea } from '@/ui/Field'
+import { Panel } from '@/ui/Panel'
 import './exam-profiles-lane-catalogs'
 
 interface DisputesView {
