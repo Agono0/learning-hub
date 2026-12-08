@@ -22,6 +22,7 @@ import {
 } from '@learning-hub/db/repos/course-teachers'
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
+import { requireCourseStanding } from '@/server/course-scope'
 
 export const access = {
   public: false,
@@ -62,6 +63,7 @@ export const GET = withRoute(async (req: Request) => {
   if (raw === null || !Number.isInteger(id) || id <= 0) {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
+  requireCourseStanding(actor, id)
   const line = teachingLineFor(id)
   return Response.json({
     ok: true,
@@ -79,6 +81,7 @@ export const POST = withRoute(async (req: Request) => {
   if (actor.role !== 'publisher') {
     throw new ApiError(403, 'Only course staff can change who teaches a course')
   }
+  requireCourseStanding(actor, body.courseId)
   const fail = (code: string) =>
     Response.json({ ok: false, error: code }, { status: STATUS[code] ?? 400 })
   if (body.action === 'add') {

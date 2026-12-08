@@ -33,6 +33,7 @@ import {
 } from '@learning-hub/core/courses'
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
+import { requireCourseStanding } from '@/server/course-scope'
 import { callerRefusal } from '@/server/authority'
 import { courseDeleteResponse } from '@/server/course-delete'
 
@@ -149,6 +150,7 @@ export const GET = withRoute(async (req: Request) => {
     })
   }
   const courseId = Number(params.get('courseId'))
+  if (Number.isInteger(courseId) && courseId > 0) requireCourseStanding(actor, courseId)
   if (Number.isInteger(courseId) && courseId > 0 && params.get('records') === '1') {
     return Response.json({ ok: true, records: courseRecords(courseId) })
   }
@@ -175,6 +177,7 @@ export const POST = withRoute(async (req: Request) => {
   const body = await readCourseJson(req, bodySchema, 'content.read')
   const refusal = callerRefusal(req)
   if (refusal) return refusal
+  requireCourseStanding(await courseActor(req, 'content.read'), body.courseId)
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },

@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { getPassMarkView, percentToFraction, setPassMark } from '@learning-hub/db/repos/pass-marks'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
+import { requireCourseStanding } from '@/server/course-scope'
 
 export const access = {
   public: false,
@@ -36,6 +37,7 @@ export const GET = withRoute(async (req: Request) => {
   if (!Number.isInteger(id) || id <= 0) {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
+  requireCourseStanding(actor, id)
   const view = getPassMarkView(id)
   if (!view) return Response.json({ ok: false, error: 'unknown_course' }, { status: 404 })
   const staff = actor.role === 'publisher'
@@ -48,6 +50,7 @@ export const POST = withRoute(async (req: Request) => {
     throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
   }
   const body = await readJson(req, bodySchema)
+  requireCourseStanding(actor, body.courseId)
   const mark = body.percent === null ? null : percentToFraction(body.percent)
   const res = setPassMark(body.courseId, mark, { id: actor.actorId, role: actor.role })
   if (res.ok) return Response.json({ ok: true, result: res.value })
