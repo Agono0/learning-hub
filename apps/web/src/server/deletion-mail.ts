@@ -15,11 +15,7 @@
 import { createPinnedMailTransport } from '@learning-hub/core/node/mail-post'
 import type { MailTransport } from '@learning-hub/core/deletion/mail'
 
-export {
-  createDeletionMailNotifier,
-  type MailMessage as DeletionMailMessage,
-  type MailTransport,
-} from '@learning-hub/core/deletion/mail'
+export { createDeletionMailNotifier } from '@learning-hub/core/deletion/mail'
 
 /**
  * The provider adapter for this process, or null when the environment configures none.
