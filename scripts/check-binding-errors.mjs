@@ -26,8 +26,11 @@
  *   (`function Row({\n  t,\n}: Props)`) is not recognised, so its `t` reads as unbound. On this tree
  *   that one shape is most of the list: 9,668 candidates on this tree, `t` alone 2,803, `T` 991.
  *   That is why the candidate pass is off by default and why it is not a gate.
- * - **Any binding anywhere in the file silences a name.** A `const t` inside one function makes
- *   every unbound `t(` in that file invisible to it.
+ * - **Scope is read from braces, not from the language.** A binding is visible in the block that
+ *   encloses it, a parameter in the body that follows its list, and an import or a top-level
+ *   declaration in the whole file. A binding this rule gives too wide a scope is a false negative;
+ *   one it gives too narrow a scope is a false positive. A `const t` inside one function no longer
+ *   silences a `t(` outside it, which was the shape that hid real ones.
  * - **It only looks at call targets and JSX tags** (`name(` and `<Name`), because that is where
  *   the unbound-translator class lives and both are readable without a parser. A bare identifier
  *   in an expression is not examined.
@@ -281,6 +284,50 @@ function parameterNames(code) {
   return found
 }
 
+/** The innermost `{` open at every offset, so a binding can be given the block it belongs to. */
+function innermostBlocks(code) {
+  const out = new Array(code.length)
+  const stack = []
+  for (let i = 0; i < code.length; i += 1) {
+    out[i] = stack.length ? stack[stack.length - 1] : -1
+    if (code[i] === '{') stack.push(i)
+    else if (code[i] === '}') stack.pop()
+  }
+  return out
+}
+
+/** The offset of the `}` that closes the `{` at `open`, or the end of the file. */
+function closingBrace(code, open) {
+  let depth = 0
+  for (let i = open; i < code.length; i += 1) {
+    if (code[i] === '{') depth += 1
+    else if (code[i] === '}') {
+      depth -= 1
+      if (depth === 0) return i
+    }
+  }
+  return code.length - 1
+}
+
+/** The `{` that opens the body after a parameter list starting at `open`, or -1. */
+function bodyAfter(code, open) {
+  let depth = 0
+  for (let i = open; i < code.length; i += 1) {
+    if (code[i] === '(') depth += 1
+    else if (code[i] === ')') {
+      depth -= 1
+      if (depth === 0) {
+        for (let j = i + 1; j < code.length; j += 1) {
+          if (code[j] === '{') return j
+          if (code[j] === ';' || code[j] === '\n') return -1
+        }
+        return -1
+      }
+    }
+  }
+  return -1
+}
+
 export function scanSource(text, file = 'source.ts') {
   const code = blankNonCode(text)
   const depth = depths(code)
@@ -308,17 +355,37 @@ export function scanSource(text, file = 'source.ts') {
     duplicates.push({ file, name, lines: bindings.map((b) => lineAt(code, b.index)) })
   }
 
-  const bound = new Set([
-    ...imports.map((i) => i.name),
-    ...declarations.map((d) => d.name),
-    ...parameterNames(code).map((p) => p.name),
-    ...destructuredNames(code).map((d) => d.name),
-  ])
+  // Scope, not a file-wide set. A `const t` inside one function used to silence every unbound `t(`
+  // in the file, which is how a real one stayed invisible. Each binding now carries the range it is
+  // visible in: the whole file for an import or a top-level declaration, and the enclosing block for
+  // anything declared inside one. A parameter is visible in the body that follows its list.
+  const blocks = innermostBlocks(code)
+  const scopes = new Map()
+  const bind = (name, index, body) => {
+    const open = body ?? blocks[index] ?? -1
+    const range = open < 0 ? [0, code.length - 1] : [open, closingBrace(code, open)]
+    if (!scopes.has(name)) scopes.set(name, [])
+    scopes.get(name).push(range)
+  }
+  for (const binding of imports) bind(binding.name, binding.index, -1)
+  for (const binding of topLevelDeclarations(code, depth)) bind(binding.name, binding.index, -1)
+  for (const binding of declarationNames(code)) bind(binding.name, binding.index)
+  for (const binding of destructuredNames(code)) bind(binding.name, binding.index)
+  for (const binding of parameterNames(code)) {
+    const open = code.indexOf('(', binding.index)
+    const body = open < 0 ? -1 : bodyAfter(code, open)
+    bind(binding.name, binding.index, body === -1 ? undefined : body)
+  }
+
+  /** Whether `name` is bound at `index` by a binding whose scope covers it. */
+  const visible = (name, index) =>
+    (scopes.get(name) ?? []).some(([from, to]) => index >= from && index <= to)
 
   const unbound = []
   const report = (name, index) => {
-    if (bound.has(name) || GLOBALS.has(name) || KEYWORDS.has(name)) return
+    if (GLOBALS.has(name) || KEYWORDS.has(name)) return
     if (!/^[A-Za-z_$][\w$]*$/.test(name)) return
+    if (visible(name, index)) return
     unbound.push({ file, name, line: lineAt(code, index) })
   }
 

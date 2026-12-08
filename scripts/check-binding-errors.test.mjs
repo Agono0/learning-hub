@@ -91,6 +91,39 @@ test('a nested shadow is not a duplicate', () => {
   assert.deepEqual(names('function f(a: number) {\n  const a = 1\n}\n'), [])
 })
 
+test('a binding inside one function does not silence a call outside it', () => {
+  // The shape that hid real findings: any `const t` anywhere in the file made every `t(` invisible.
+  const source = [
+    'function row(map: Map<string, number>) {',
+    '  return map.forEach((t) => t(1))',
+    '}',
+    'export const outside = t("key")',
+  ].join('\n')
+  const { unbound } = scanSource(source)
+  assert.deepEqual(
+    unbound.map((u) => u.line),
+    [4],
+    'only the call outside the function is a candidate',
+  )
+})
+
+test('a destructured translator inside one function does not silence another function', () => {
+  const source = [
+    'function one() {',
+    '  const { t } = useAppTranslator()',
+    '  return t("a")',
+    '}',
+    'function two() {',
+    '  return t("b")',
+    '}',
+  ].join('\n')
+  const { unbound } = scanSource(source)
+  assert.deepEqual(
+    unbound.map((u) => `${u.name}@${u.line}`),
+    ['useAppTranslator@2', 't@6'],
+  )
+})
+
 test('a side-effect import twice binds nothing, so it is not a duplicate', () => {
   assert.deepEqual(names("import './catalogs'\nimport './catalogs'\n"), [])
 })
