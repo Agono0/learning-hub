@@ -57,7 +57,14 @@ describe('a member session on a curriculum route', () => {
   })
 
   it('refuses a member whose role does not hold it, on the capability and not at the door', async () => {
-    const res = await GRADEBOOK.GET(member.request('/api/curriculum/gradebook?courseId=1'))
+    // The door admits a member here (`courseActor` passes `allowMember`), so what answers is the
+    // capability: `viewer` holds `content.read`, which the GET above uses, and not
+    // `content.delete`, which the POST asks for. The gradebook cannot answer this: its access is
+    // the course's teaching roster (`classroomStaff`), so a non-rostered member is refused
+    // `not_on_roster` there, which is a different rule and the case below covers it.
+    const res = await EXPORT.POST(
+      member.request('/api/curriculum/learner-export', { method: 'POST', json: {} }),
+    )
     expect(res.status).toBe(403)
     const body = (await res.json()) as { code?: string }
     expect(body.code).toBe('capability_missing')
@@ -128,7 +135,7 @@ describe('the curriculum routes that refused a member at the door', () => {
     expect(((await publish.json()) as { code?: string }).code).toBe('not_owner')
   })
 
-  it('refuses a key the learner actions, which are the caller's own', async () => {
+  it("refuses a key the learner actions, which are the caller's own", async () => {
     const { makeTestOwner } = await import('./helpers/principal')
     const { mintRestrictedKey } = await import('./helpers/restricted-principal')
     const owner = await makeTestOwner()
@@ -146,7 +153,7 @@ describe('the curriculum routes that refused a member at the door', () => {
     expect(((await res.json()) as { code?: string }).code).toBe('session_required')
   })
 
-  it('lets a member ask for their own result and not another learner's', async () => {
+  it("lets a member ask for their own result and not another learner's", async () => {
     const missing = await RESULT.GET(member.request('/api/curriculum/result'))
     expect(missing.status).toBe(400)
 
