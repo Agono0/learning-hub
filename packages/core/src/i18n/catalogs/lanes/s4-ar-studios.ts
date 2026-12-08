@@ -260,7 +260,7 @@ export const en: Record<string, string> = {
   's4m.desirabledifficulty.55': 'Key Empirical Findings',
   's4m.desirabledifficulty.56': '1. The Fluency Paradox:',
   's4m.desirabledifficulty.57':
-    'Students who restudy predict they will remember far more than students who test themselves, yet at 1 week the testing group outperforms restudying by',
+    'Students who restudy predict they will remember far more than students who test themselves, yet at 1 week the testing group outperforms restudying.',
   's4m.desirabledifficulty.58': '2. Desirable Difficulty Invariant:',
   's4m.desirabledifficulty.59':
     'Conditions that make learning feel easy in the short term often produce superficial encoding. Conditions that introduce difficulty and friction (generation, spacing, interleaving) enhance long-term retention.',
