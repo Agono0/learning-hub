@@ -19,7 +19,7 @@ import {
   type InfReview,
   type PairDecision,
 } from '@learning-hub/core/interference'
-import { inCurriculumWorkspace } from './curriculum-scope'
+import { inReadScope } from './content-scope'
 import { getDb, type LearningHubDB } from '../client'
 import { cards, interferenceDrills, interferencePairs, revlog, revlogUndos } from '../schema'
 import type { Transaction } from '../transaction'
@@ -66,7 +66,15 @@ export interface InterferenceRun {
   report: InfReport
 }
 
-/** Cards that can be compared: not suspended, with a usable cue and target. Ordered by id and cut at maxCards + 1 so the audit can say it truncated. */
+/**
+ * Cards that can be compared: not suspended, with a usable cue and target. Ordered by id and cut at
+ * maxCards + 1 so the audit can say it truncated.
+ *
+ * The workspace filter is the read half of the scope (`inReadScope`), not an equality (#8494). Every
+ * card on a single-device install carries a null workspace and `sourcesWorkspace` answers 'local' for
+ * its owner, so an equality filter matched none of the person's own cards and the audit answered
+ * empty on the commonest install there is.
+ */
 export function loadInfCards(deckId?: number, database?: Db, workspaceId?: string): InfCard[] {
   const db = database ?? getDb()
   const rows = db
@@ -76,7 +84,7 @@ export function loadInfCards(deckId?: number, database?: Db, workspaceId?: strin
       and(
         eq(cards.suspended, false),
         deckId === undefined ? undefined : eq(cards.deckId, deckId),
-        workspaceId === undefined ? undefined : inCurriculumWorkspace(cards.workspaceId, workspaceId),
+        workspaceId === undefined ? undefined : inReadScope(cards.workspaceId, workspaceId),
       ),
     )
     .orderBy(asc(cards.id))
