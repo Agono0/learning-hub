@@ -41,12 +41,12 @@ export const en: Record<string, string> = {
   'chunks.empty.body':
     'Set a page count and cut the document. Every part then tracks its own progress, summary and highlights.',
   'chunks.progress.heading': 'Progress',
-    'chunks.progress.line':
+  'chunks.progress.line':
     '{done} of {total, plural, zero {no parts} one {# part} two {# parts} few {# parts} many {# parts} other {# parts}} done, {percent}% of the pages read',
   'chunks.progress.next': 'The next part to read is {name} (pages {start} to {end}).',
   'chunks.progress.first': 'First part',
   'chunks.progress.planText': 'Plan as text',
-    'chunks.progress.files':
+  'chunks.progress.files':
     '{count, plural, zero {no files} one {# file} two {# files} few {# files} many {# files} other {# files}}: {names}',
   'chunks.part.pages': 'pages {start} to {end}',
   'chunks.part.due': 'due {day}',
@@ -57,7 +57,7 @@ export const en: Record<string, string> = {
   'chunks.part.noSummary': 'No summary yet.',
   'chunks.part.highlights':
     '{count, plural, one {# highlight} other {# highlights}}, export name {file}',
-    'chunks.highlights.heading':
+  'chunks.highlights.heading':
     'Highlights ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
   'chunks.highlights.page': 'Page',
   'chunks.highlights.passage': 'Passage',
@@ -95,7 +95,7 @@ export const en: Record<string, string> = {
   'resurface.discard': 'Discard',
   'resurface.suggest.label': '{label}: {count}',
   'resurface.suggest.keep': 'Keep: {text}',
-    'resurface.suggest.ticked':
+  'resurface.suggest.ticked':
     '{count, plural, zero {none ticked} one {# ticked} two {# ticked} few {# ticked} many {# ticked} other {# ticked}}',
   'resurface.suggest.none': 'Tick one to save it',
   'resurface.suggest.save': 'Save ticked',
