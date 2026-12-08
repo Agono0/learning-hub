@@ -117,7 +117,7 @@ async function attemptId(ctx: IdContext): Promise<number | null> {
   return Number.isInteger(id) && id > 0 ? id : null
 }
 
-function loadAttempt(id: number, workspaceId: string) {
+function loadAttempt(id: number, workspaceId: string | null) {
   return db
     .select({
       id: examAttempts.id,
@@ -132,7 +132,7 @@ function loadAttempt(id: number, workspaceId: string) {
     .get()
 }
 
-function rowsFor(id: number, workspaceId: string) {
+function rowsFor(id: number, workspaceId: string | null) {
   return db
     .select()
     .from(examOralAnswers)
@@ -329,7 +329,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 /** The summary the screen re-reads after every write, so counts are never guessed. */
-function summaryOf(id: number, workspaceId: string) {
+function summaryOf(id: number, workspaceId: string | null) {
   return oralSummary(
     rowsFor(id, workspaceId).map((row) => ({
       cardId: row.cardId,

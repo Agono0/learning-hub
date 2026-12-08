@@ -114,7 +114,7 @@ async function importDeckText(
   params: URLSearchParams,
   format: ExamQuestionTextFormat,
   preview: boolean,
-  workspaceId: string,
+  workspaceId: string | null,
 ): Promise<Response> {
   const profileId = Number(params.get('profileId'))
   if (!Number.isInteger(profileId) || profileId <= 0) {

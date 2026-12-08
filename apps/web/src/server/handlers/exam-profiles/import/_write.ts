@@ -23,7 +23,7 @@ export function writeImportedProfile(
     passages: readonly PortablePassage[]
     presetLink: string | null
   },
-  workspaceId: string,
+  workspaceId: string | null,
 ) {
   return withTransaction((tx) => {
     const handle = tx as unknown as LearningHubDB
