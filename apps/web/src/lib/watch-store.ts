@@ -159,16 +159,25 @@ export function recordImports(
  * keeps the items. This surface never deletes an imported capture - the panel does not hold the item
  * list, and the module's own safe choice is to keep them.
  */
-export function removeStoredWatch(state: StoredWatch): {
+export function removeStoredWatch(
+  state: StoredWatch,
+  options: { deletePaths?: readonly string[] } = {},
+): {
   state: StoredWatch
   remaining: number
 } {
   const removal = afterRemoval(state.records, state.watch.id)
   removeWatch()
+  // The caller's removal plan names the records that go. Without a plan every record goes, which is
+  // what a watch's own records are; a plan that names only some of them keeps the rest.
+  const deleted = new Set(options.deletePaths ?? [])
   return {
     state: {
       ...state,
-      records: [],
+      records:
+        options.deletePaths === undefined
+          ? []
+          : state.records.filter((record) => !deleted.has(record.path)),
       health: { ...healthyWatch(), state: 'off' },
       watch: { ...state.watch, enabled: false },
     },

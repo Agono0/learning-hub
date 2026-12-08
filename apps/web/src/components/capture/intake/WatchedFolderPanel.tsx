@@ -41,6 +41,9 @@ import {
   classify,
   dedupe,
   failureLine,
+  watchRemovalCounts,
+  watchRemovalPlan,
+  type RemovalCounts,
   scanSummary,
   type DedupeVerdict,
   type FailureKind,
@@ -214,6 +217,8 @@ export function WatchedFolderPanel() {
   const [failure, setFailure] = useState<FailureKind | null>(null)
   const [status, setStatus] = useState<'idle' | 'reading' | 'importing' | 'done' | 'failed'>('idle')
   const [imported, setImported] = useState(0)
+  /** WFD-006: the counts the question shows, null until somebody asks to remove the watch. */
+  const [removal, setRemoval] = useState<RemovalCounts | null>(null)
 
   /** The stored watch, readable from callbacks without making them depend on the render that saw it. */
   const storedRef = useRef<StoredWatch | null>(null)
@@ -490,11 +495,23 @@ export function WatchedFolderPanel() {
     })()
   }
 
-  /** Removing the watch stops the reading and keeps the imported captures, which is the module's rule. */
+  /**
+   * Removing the watch stops the reading and keeps the imported captures, which is the module's rule.
+   * `watchRemovalPlan` decides which file records go with it - the records are the watch's own, so the
+   * plan names all of them, and anything it does not name is kept rather than cleared blindly.
+   */
   const remove = () => {
     const current = storedRef.current
     if (current !== null) {
-      removeStoredWatch(current)
+      const plan = watchRemovalPlan(
+        'remove',
+        current.records.map((record) => ({
+          id: record.path,
+          edited: false,
+          source: 'watch' as const,
+        })),
+      )
+      removeStoredWatch(current, { deletePaths: plan.deleteItems })
       void clearWatchHandle(current.watch.id)
     }
     handleRef.current = null
@@ -502,6 +519,7 @@ export function WatchedFolderPanel() {
     setCandidates(null)
     setSummary(null)
     setFailure(null)
+    setRemoval(null)
     setStatus('idle')
   }
 
@@ -547,14 +565,45 @@ export function WatchedFolderPanel() {
               {t('a16.watch.action.pause')}
             </Button>
           )}
-          <Button variant="danger" onClick={remove}>
+          {/* WFD-006: the danger control asks first. The counts are the module's, not this file's. */}
+          <Button
+            variant="danger"
+            onClick={() =>
+              setRemoval(watchRemovalCounts((stored?.records ?? []).map(() => ({ edited: false }))))
+            }
+          >
             {t('a16.watch.action.remove')}
           </Button>
         </div>
       )}
 
-      {failure === null && stored !== null && (
+      {failure === null && stored !== null && removal === null && (
         <p className="mt-1 text-xs opacity-70">{t('a16.watch.remove.keeps')}</p>
+      )}
+
+      {stored !== null && removal !== null && (
+        <Callout tone="danger">
+          <p className="mt-2 font-medium">{t('a16.watch.remove.question')}</p>
+          <p className="mt-1 text-sm">{t('a16.watch.remove.kept', { count: removal.items })}</p>
+          <p className="mt-1 text-sm">{t('a16.watch.remove.records', { count: removal.items })}</p>
+          {(stored.records ?? []).length > 0 && (
+            // The files this watch imported, so the question is about something the person can see.
+            // The counts above carry the total; this is the first few of them, not a second count.
+            <ul className="mt-2 space-y-1 text-xs opacity-80">
+              {(stored.records ?? []).slice(0, 8).map((record) => (
+                <li key={record.path}>{record.path.split('/').pop() ?? record.path}</li>
+              ))}
+            </ul>
+          )}
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => setRemoval(null)}>
+              {t('a16.watch.remove.keep')}
+            </Button>
+            <Button variant="danger" onClick={remove}>
+              {t('a16.watch.remove.confirm')}
+            </Button>
+          </div>
+        </Callout>
       )}
 
       {failure === null && candidates === null && (

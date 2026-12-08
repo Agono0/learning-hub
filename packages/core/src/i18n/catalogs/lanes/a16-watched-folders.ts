@@ -31,6 +31,15 @@ export const en: Record<string, string> = {
   'a16.watch.action.remove': 'Remove the watch',
   'a16.watch.remove.keeps':
     'Removing the watch stops the scanning and keeps everything it already imported.',
+  // WFD-006: the question the danger control asks, with the counts stated before anything happens.
+  // The counts are the imported files this watch made; the items themselves stay in the library.
+  'a16.watch.remove.question': 'Remove this watch?',
+  'a16.watch.remove.kept':
+    '{count, plural, zero {No imported files} one {# imported file} other {# imported files}} from this folder stay in your library.',
+  'a16.watch.remove.records':
+    'The folder is let go and {count, plural, zero {no file records} one {# file record} other {# file records}} are forgotten, so adding the folder again imports those files as new.',
+  'a16.watch.remove.keep': 'Keep the watch',
+  'a16.watch.remove.confirm': 'Remove the watch',
   // The two failure states a person actually reaches, each with the sentence that says what the
   // state means for their files. The headline above each stays the module's own wording.
   'a16.watch.failure.permissionRevokedDetail':
