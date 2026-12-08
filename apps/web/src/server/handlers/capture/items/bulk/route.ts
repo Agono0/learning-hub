@@ -15,7 +15,7 @@ import { z } from 'zod'
 import { deferCapture, discardCapture } from '@learning-hub/db/repos/capture-inbox'
 import { planBulkTriage } from '@learning-hub/core/capture/bulk'
 import { requirePrincipal } from '@/lib/auth'
-import { captureOwnerGuardAll } from '../owner-guard'
+import { captureOwnerGuardAll } from '../../owner-guard'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
 export const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
