@@ -109,6 +109,10 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'course.completion_rule.changed',
   // An exam attempt is the learner's record: the row is keyed to the learner, not to a course.
   'exam_attempt.recorded',
+  'exam_attempt.deleted',
+  'exam_attempt.delete_undone',
+  // The retake rules are course policy, like the completion rule: the row is keyed to the course.
+  'course.retake_rules.changed',
 ] as const
 
 export type WorkspaceAuditAction = (typeof WORKSPACE_AUDIT_ACTIONS)[number]
