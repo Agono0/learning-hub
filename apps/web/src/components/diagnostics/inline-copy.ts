@@ -189,7 +189,6 @@ export const INLINE_COPY_SOURCES: readonly InlineCopySource[] = [
   { path: 'src/components/pages/LinksPanel.tsx', count: 2 },
   { path: 'src/components/pages/MentionPicker.tsx', count: 1 },
   { path: 'src/components/pages/NoteGraphView.tsx', count: 1 },
-  { path: 'src/components/pages/ShareDialog.tsx', count: 13 },
   { path: 'src/components/PeerInstructionStudio.tsx', count: 45 },
   { path: 'src/components/planner/DailyTargetCard.tsx', count: 1 },
   { path: 'src/components/planner/ExamPaceLines.tsx', count: 1 },

@@ -23,13 +23,19 @@ export interface ShareState {
   people: SharePerson[]
 }
 
-/** The role a refusal names, in the dialog's own words (PRM-084 rule 2). */
-const ROLE_LABEL: Record<string, string> = {
-  owner: 'Full access',
-  admin: 'Full access',
-  editor: 'Can edit',
-  commenter: 'Can comment',
-  viewer: 'Can view',
+/**
+ * The role a refusal names, as the key that says it (PRM-084 rule 2).
+ *
+ * A map of sentences here is the case a screen cannot test: a value that is a key and a value that is
+ * a sentence look identical until the page is not English. The name carries KEY so the subset
+ * generator sees these values, and every one resolves through `share.level.*`.
+ */
+const ROLE_LABEL_KEY: Record<string, string> = {
+  owner: 'share.level.full',
+  admin: 'share.level.full',
+  editor: 'share.level.edit',
+  commenter: 'share.level.comment',
+  viewer: 'share.level.view',
 }
 
 /** A refusal the server sent with a code and the parent it came from (PRM-084). */
@@ -39,17 +45,17 @@ export interface InheritanceRefusal {
   parentPageId: string | null
 }
 
-const LEVEL_LABEL: Record<ShareLevel, string> = {
-  full: 'Full access',
-  edit: 'Can edit',
-  comment: 'Can comment',
-  view: 'Can view',
+const LEVEL_LABEL_KEY: Record<ShareLevel, string> = {
+  full: 'share.level.full',
+  edit: 'share.level.edit',
+  comment: 'share.level.comment',
+  view: 'share.level.view',
 }
 
-const LINK_LABEL: Record<LinkState, string> = {
-  off: 'Only people you share with',
-  workspace: 'Anyone in this workspace with the link',
-  anyone: 'Anyone with the link',
+const LINK_LABEL_KEY: Record<LinkState, string> = {
+  off: 'm1.share.dialog.link.off',
+  workspace: 'm1.share.dialog.link.workspace',
+  anyone: 'm1.share.dialog.link.anyone',
 }
 
 /** The address the dialog shows for the link, or null while the link is off. */
@@ -110,6 +116,7 @@ export function ShareDialogView({
   needsRestoreConfirm: boolean
   busy: boolean
 }) {
+  const { t } = useAppTranslator()
   const [adding, setAdding] = useState('')
   const [newLevel, setNewLevel] = useState<ShareLevel>('comment')
   const rootRef = useRef<HTMLDivElement | null>(null)
@@ -124,7 +131,7 @@ export function ShareDialogView({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Share this page"
+        aria-label={t('m1.share.dialog.title')}
         data-testid="share-dialog"
         className="w-full max-w-lg rounded-2xl border border-white/60 bg-white/90 p-5 shadow-xl outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/30 dark:focus-visible:ring-white/30 backdrop-blur dark:border-neutral-700/60 dark:bg-neutral-900/90"
       >
@@ -132,13 +139,13 @@ export function ShareDialogView({
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-base font-medium text-neutral-900 dark:text-neutral-100">
-                Share this page
+                {t('m1.share.dialog.title')}
               </h2>
               {state ? (
                 <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
                   {state.broken
-                    ? 'This page has its own permissions and no longer follows its parent.'
-                    : 'This page follows the permissions of the page above it.'}
+                    ? t('m1.share.dialog.broken')
+                    : t('m1.share.dialog.inherited')}
                 </p>
               ) : null}
             </div>
@@ -147,7 +154,7 @@ export function ShareDialogView({
               onClick={onClose}
               className="min-h-11 rounded-xl px-3 text-sm text-neutral-600 hover:bg-neutral-900/5 dark:text-neutral-300 dark:hover:bg-white/10"
             >
-              Close
+              {t('m1.share.dialog.close')}
             </button>
           </div>
 
@@ -157,20 +164,23 @@ export function ShareDialogView({
               data-testid="share-inheritance-refusal"
               className="mt-3 text-sm text-rose-600 dark:text-rose-400"
             >
-              {refusal.code === 'above_parent'
-                ? `A page cannot give more than the page above it gives. The page above gives ${
-                    refusal.parentRole
-                      ? (ROLE_LABEL[refusal.parentRole] ?? refusal.parentRole)
-                      : 'nothing'
-                  }.`
-                : 'The page above denies this person, so this page cannot allow them.'}{' '}
+              {refusal.code === 'above_parent' ? (
+                <>
+                  {t('m1.share.dialog.refusal.above')}{' '}
+                  {refusal.parentRole && ROLE_LABEL_KEY[refusal.parentRole]
+                    ? `${t('m1.share.dialog.refusal.gives')} ${t(ROLE_LABEL_KEY[refusal.parentRole])}.`
+                    : t('m1.share.dialog.refusal.givesNothing')}
+                </>
+              ) : (
+                t('m1.share.dialog.refusal.denied')
+              )}{' '}
               {refusal.parentPageId && onOpenParent ? (
                 <button
                   type="button"
                   onClick={() => onOpenParent(refusal.parentPageId!)}
                   className="underline underline-offset-2"
                 >
-                  Open the page above
+                  {t('m1.share.dialog.refusal.openParent')}
                 </button>
               ) : null}
             </p>
@@ -186,7 +196,7 @@ export function ShareDialogView({
               aria-live="polite"
               className="mt-4 text-sm text-neutral-500"
             >
-              Loading who can open this page
+              {t('m1.share.dialog.loading')}
             </p>
           ) : null}
 
@@ -195,7 +205,7 @@ export function ShareDialogView({
               <ul data-testid="share-people" className="mt-4 space-y-2">
                 {state.people.length === 0 ? (
                   <li className="text-sm text-neutral-500 dark:text-neutral-400">
-                    Nobody else can open this page yet.
+                    {t('m1.share.dialog.people.empty')}
                   </li>
                 ) : (
                   state.people.map((person) => (
@@ -207,13 +217,13 @@ export function ShareDialogView({
                         {person.displayName}
                         {person.isOwner ? (
                           <span className="ms-2 text-xs text-neutral-500 dark:text-neutral-400">
-                            Owner
+                            {t('m1.share.dialog.people.owner')}
                           </span>
                         ) : null}
                       </span>
                       <span className="flex items-center gap-2">
                         <label className="sr-only" htmlFor={`level-${person.id}`}>
-                          Level for {person.displayName}
+                          {t('m1.share.dialog.people.levelFor')} {person.displayName}
                         </label>
                         <select
                           id={`level-${person.id}`}
@@ -224,9 +234,9 @@ export function ShareDialogView({
                           }
                           className="min-h-9 rounded-lg border border-neutral-200/80 bg-white/80 px-2 text-sm text-neutral-800 dark:border-neutral-700/70 dark:bg-neutral-900/70 dark:text-neutral-100"
                         >
-                          {(Object.keys(LEVEL_LABEL) as ShareLevel[]).map((level) => (
+                          {(Object.keys(LEVEL_LABEL_KEY) as ShareLevel[]).map((level) => (
                             <option key={level} value={level}>
-                              {LEVEL_LABEL[level]}
+                              {t(LEVEL_LABEL_KEY[level])}
                             </option>
                           ))}
                         </select>
@@ -236,7 +246,7 @@ export function ShareDialogView({
                           disabled={busy}
                           className="min-h-9 rounded-lg px-2 text-sm text-neutral-500 hover:bg-neutral-900/5 dark:text-neutral-400 dark:hover:bg-white/10"
                         >
-                          Remove
+                          {t('m1.share.dialog.people.remove')}
                         </button>
                       </span>
                     </li>
@@ -255,17 +265,17 @@ export function ShareDialogView({
                 }}
               >
                 <label htmlFor="share-add" className="sr-only">
-                  Person or email to add
+                  {t('m1.share.dialog.add.label')}
                 </label>
                 <input
                   id="share-add"
                   value={adding}
                   onChange={(event) => setAdding(event.target.value)}
-                  placeholder="Add a person"
+                  placeholder={t('m1.share.dialog.add.placeholder')}
                   className="min-h-11 flex-1 rounded-xl border border-neutral-200/80 bg-white/80 px-3 text-sm text-start text-neutral-800 placeholder:text-neutral-400 dark:border-neutral-700/70 dark:bg-neutral-900/70 dark:text-neutral-100"
                 />
                 <label htmlFor="share-add-level" className="sr-only">
-                  Level for the person you add
+                  {t('m1.share.dialog.add.level')}
                 </label>
                 <select
                   id="share-add-level"
@@ -273,9 +283,9 @@ export function ShareDialogView({
                   onChange={(event) => setNewLevel(event.target.value as ShareLevel)}
                   className="min-h-11 rounded-xl border border-neutral-200/80 bg-white/80 px-2 text-sm dark:border-neutral-700/70 dark:bg-neutral-900/70"
                 >
-                  {(Object.keys(LEVEL_LABEL) as ShareLevel[]).map((level) => (
+                  {(Object.keys(LEVEL_LABEL_KEY) as ShareLevel[]).map((level) => (
                     <option key={level} value={level}>
-                      {LEVEL_LABEL[level]}
+                      {t(LEVEL_LABEL_KEY[level])}
                     </option>
                   ))}
                 </select>
@@ -284,14 +294,14 @@ export function ShareDialogView({
                   disabled={busy || adding.trim().length === 0}
                   className="min-h-11 rounded-xl bg-neutral-900 px-4 text-sm font-medium text-white disabled:opacity-40 dark:bg-white dark:text-neutral-900"
                 >
-                  Add
+                  {t('m1.share.dialog.add.submit')}
                 </button>
               </form>
 
               <section className="mt-5 rounded-xl border border-neutral-200/70 p-3 dark:border-neutral-700/60">
-                <h3 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">Link</h3>
+                <h3 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">{t('m1.share.dialog.link.title')}</h3>
                 <label htmlFor="share-link-state" className="sr-only">
-                  Who the link lets in
+                  {t('m1.share.dialog.link.who')}
                 </label>
                 <select
                   id="share-link-state"
@@ -302,14 +312,14 @@ export function ShareDialogView({
                 >
                   {state.linkStates.map((option) => (
                     <option key={option.state} value={option.state} disabled={!option.enabled}>
-                      {LINK_LABEL[option.state]}
+                      {t(LINK_LABEL_KEY[option.state])}
                     </option>
                   ))}
                 </select>
                 {state.link.state !== 'off' ? (
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <label htmlFor="share-link-level" className="sr-only">
-                      What the link allows
+                      {t('m1.share.dialog.link.allows')}
                     </label>
                     <select
                       id="share-link-level"
@@ -320,14 +330,14 @@ export function ShareDialogView({
                       }
                       className="min-h-11 rounded-xl border border-neutral-200/80 bg-white/80 px-2 text-sm dark:border-neutral-700/70 dark:bg-neutral-900/70"
                     >
-                      <option value="view">Can view</option>
-                      <option value="comment">Can comment</option>
+                      <option value="view">{t('share.level.view')}</option>
+                      <option value="comment">{t('share.level.comment')}</option>
                     </select>
                     <code
                       data-testid="share-link-url"
                       className="min-w-0 flex-1 truncate rounded-lg bg-neutral-900/[0.04] px-2 py-2 text-xs text-neutral-600 dark:bg-white/5 dark:text-neutral-300"
                     >
-                      {shareUrl(state.link.address) ?? 'The link is being created'}
+                      {shareUrl(state.link.address) ?? t('m1.share.dialog.link.creating')}
                     </code>
                     <button
                       type="button"
@@ -335,7 +345,7 @@ export function ShareDialogView({
                       disabled={busy}
                       className="min-h-11 rounded-xl px-3 text-sm text-neutral-600 hover:bg-neutral-900/5 dark:text-neutral-300 dark:hover:bg-white/10"
                     >
-                      Revoke
+                      {t('m1.share.dialog.link.revoke')}
                     </button>
                   </div>
                 ) : null}
@@ -344,8 +354,8 @@ export function ShareDialogView({
               <div className="mt-5 flex items-center justify-between gap-3">
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">
                   {state.broken
-                    ? 'Restoring makes this page follow its parent again, and drops the people added here.'
-                    : 'Breaking lets this page keep its own people and link.'}
+                    ? t('m1.share.dialog.restore.why')
+                    : t('m1.share.dialog.break.why')}
                 </p>
                 <button
                   type="button"
@@ -353,7 +363,9 @@ export function ShareDialogView({
                   disabled={busy}
                   className="min-h-11 rounded-xl border border-neutral-300/80 px-3 text-sm text-neutral-800 dark:border-neutral-600/80 dark:text-neutral-200"
                 >
-                  {state.broken ? 'Restore inheritance' : 'Stop inheriting'}
+                  {state.broken
+                    ? t('m1.share.dialog.restore.action')
+                    : t('m1.share.dialog.break.action')}
                 </button>
               </div>
               {needsRestoreConfirm ? (
@@ -362,7 +374,7 @@ export function ShareDialogView({
                   data-testid="share-restore-confirm"
                   className="mt-2 text-sm text-amber-700 dark:text-amber-400"
                 >
-                  Restoring removes the people added to this page. Choose Restore again to confirm.
+                  {t('m1.share.dialog.restore.confirm')}
                 </p>
               ) : null}
             </>
