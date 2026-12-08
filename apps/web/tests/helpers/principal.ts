@@ -18,6 +18,7 @@ import '@learning-hub/db/migrations'
 import { getDb } from '@learning-hub/db/client'
 import { issueDevicePairing, issuePairing, redeemPairing } from '@learning-hub/db/repos/owner-auth'
 import { getOwnerActorId } from '@learning-hub/db/repos/owner-auth'
+import { armMoneyStepUp } from './step-up'
 
 export interface TestOwner {
   actorId: string
@@ -53,6 +54,8 @@ export async function makeTestOwner(
         )
   const r = redeemPairing({ secret: issued.secret, kind: 'browser', deviceLabel: 'test' }, { db })
   if (!r.ok) throw new Error(`test owner pairing failed: ${r.refusal}`)
+  // B3: the money writes sit behind a fresh proof now, and this is the row a proof would be.
+  armMoneyStepUp(r.actorId)
   return sessionOwner(r.actorId, r.token, opts.origin)
 }
 
@@ -111,6 +114,8 @@ export function ownerHeaders(origin = 'http://localhost'): Record<string, string
     : issuePairing({ owner: { mode: 'fresh' }, issuedVia: 'cli' }, { db })
   const r = redeemPairing({ secret: issued.secret, kind: 'browser', deviceLabel: 'test' }, { db })
   if (!r.ok) throw new Error(`test owner pairing failed: ${r.refusal}`)
+  // B3: the money writes sit behind a fresh proof now, and this is the row a proof would be.
+  armMoneyStepUp(r.actorId)
   const headers = {
     cookie: `lh_session=${encodeURIComponent(r.token)}`,
     host: new URL(origin).host,

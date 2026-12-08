@@ -17,9 +17,10 @@ import './subscription-lane-catalogs'
  * What protects a money write here in 0.1: the seat in the workspace and the owner role from
  * `resolveBillingWorkspace`, `requireKeyHolds(principal, 'billing.manage')` for a key, the rule
  * module's own decision for the action, and the audit row the write appends in its transaction.
- * There is no fresh proof of identity in front of these writes: step-up is out of 0.1 because
- * nothing in this tree can verify a credential (#3127), and it returns as its own piece when
- * something can.
+ * A fresh proof of identity sits in front of all four actions (`requireStepUp`, action
+ * `billing.subscription`). Nothing in this tree can verify a credential yet (#3127), so all four are
+ * refused with `stepup.required` and the screen can say why: that is the refusal this route owes
+ * while the proof cannot be produced, and it replaces a write that trusted a session cookie.
  *
  * Two honest gaps, stated rather than papered over:
  * - There is no payment provider in this tree, so a pause is executed by our own scheduling
@@ -59,6 +60,7 @@ import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
 import { withTransaction } from '@learning-hub/db/transaction'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireStepUp } from '@/server/step-up-gate'
 import { resolveBillingWorkspace } from '../workspace'
 
 export const access = { public: false, scope: 'actor', capability: 'billing.manage' } as const
@@ -192,6 +194,10 @@ export const POST = withRoute(async (req: Request) => {
       'billing.subscription.none',
     )
   }
+  // All four actions move when the next charge lands, so all four sit behind one proof key
+  // (`billing.subscription`, SUB-1 and B3). Asked after the seat check, so a caller who may not write
+  // here is refused for that reason first.
+  requireStepUp(principal, 'billing.subscription')
   const actorIsOwner = role === 'owner'
 
   if (input.action === 'cancel') {

@@ -24,9 +24,11 @@
  * explicit yes on the screen; it is not proof of identity. What protects the two writes that change
  * money state, `void` and `correct`, in 0.1: the seat and owner role from `resolveBillingWorkspace`,
  * `requireKeyHolds(principal, 'billing.manage')` for a key, the `confirmed` yes, `void`'s own
- * `reauthenticated` assertion, and the audit row each write appends in its transaction. Step-up is
- * out of 0.1 because nothing in this tree can verify a credential (#3127); it returns as its own
- * piece when something can.
+ * `reauthenticated` assertion, the audit row each write appends in its transaction, and a fresh proof
+ * of identity in front of `void` and `correct` (`requireStepUp`, actions `billing.void` and
+ * `billing.correct`). Nothing in this tree can verify a credential yet (#3127), so those two are
+ * refused with `stepup.required` and the screen can say why; `issue` is not gated because it records
+ * a document and charges nothing.
  */
 import { z } from 'zod'
 import { disputedInvoiceIds } from '@learning-hub/db/repos/charge-disputes'
@@ -58,6 +60,7 @@ import { getWorkspaceSettings, listMembers } from '@learning-hub/db/repos/worksp
 import { workspaceSettingDef } from '@learning-hub/core/workspace/settings'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireStepUp } from '@/server/step-up-gate'
 import { resolveBillingWorkspace } from '../workspace'
 
 export const access = { public: false, scope: 'actor', capability: 'billing.manage' } as const
@@ -266,6 +269,11 @@ export const POST = withRoute(async (req: Request) => {
     throw new ApiError(403, 'Not allowed', undefined, 'billing.records.owner_only')
   if (!body.confirmed)
     throw new ApiError(422, 'Confirm the change first', undefined, 'billing.records.unconfirmed')
+  // `issue` records a document and charges nothing, so the proof is asked for the two actions that
+  // change money state, each with its own key: a proof for a void cannot authorize a correction
+  // (PRM-351 rule 4, B3).
+  if (body.action === 'void') requireStepUp(principal, 'billing.void')
+  if (body.action === 'correct') requireStepUp(principal, 'billing.correct')
 
   const input = recordsInput(workspaceId, role)
 

@@ -16,9 +16,11 @@
  * What protects a write here in 0.1: the caller's seat in the workspace and the owner role
  * (`resolveBillingWorkspace`), `requireKeyHolds(principal, 'billing.manage')` so a narrower key
  * cannot mark an invoice paid, `confirmed: true` in the body, and the audit row the write appends
- * in its own transaction. There is no fresh proof of identity in front of these two writes: step-up
- * is out of 0.1 because nothing in this tree can verify a credential (#3127), and it returns as its
- * own piece when something can.
+ * in its own transaction, and a fresh proof of identity in front of both writes (`requireStepUp`,
+ * actions `billing.settle` and `billing.reverse`). Nothing in this tree can verify a credential yet
+ * (#3127), so both writes are refused with `stepup.required` and the screen can say why: that is the
+ * refusal this route owes while the proof cannot be produced, and it replaces a write that trusted a
+ * session cookie.
  */
 import { z } from 'zod'
 import { SETTLEMENT_METHODS } from '@learning-hub/core/billing/settle-by-hand'
@@ -32,6 +34,7 @@ import type { LearningHubDB } from '@learning-hub/db/client'
 import { withTransaction } from '@learning-hub/db/transaction'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireStepUp } from '@/server/step-up-gate'
 import { resolveBillingWorkspace } from '../workspace'
 
 export const access = { public: false, scope: 'actor', capability: 'billing.manage' } as const
@@ -97,6 +100,10 @@ export const POST = withRoute(async (req: Request) => {
   )
   if (role !== 'owner')
     throw new ApiError(403, 'Not allowed', undefined, 'billing.settlements.owner_only')
+  // A settlement and a reversal are two money writes with two proof keys, so a proof for one cannot
+  // authorize the other (PRM-351 rule 4, B3). Asked after the seat and owner checks, so a caller who
+  // may not write here at all is refused for that reason rather than this one.
+  requireStepUp(principal, body.action === 'mark' ? 'billing.settle' : 'billing.reverse')
 
   if (body.action === 'mark') {
     // The mark and the audit row it appends are one transaction, so a failure while writing the
