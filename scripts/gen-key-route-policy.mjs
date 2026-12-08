@@ -251,6 +251,12 @@ export const KEY_CHECKS = [
   // key gets that far: that is a bound, and it is not a capability the table can name.
   { name: 'requireSessionPrincipal', kind: 'scopes' },
   { name: 'requireSessionOnly', kind: 'scopes' },
+  // `requireOwnerPrincipal(req, { capability })` - nearby/access.ts - forwards its options to
+  // `requireSessionOnly` first, and only asks for the capability on the session that survives that
+  // door. For a key the bound is therefore the refusal and not the capability: a key is turned away
+  // before anything about the route's own requirements is read. The entry says that in the word the
+  // table already uses for the helper it delegates to.
+  { name: 'requireOwnerPrincipal', kind: 'scopes' },
   // Seat and pin checks answer for the key's OWNER or for its workspace pin, and read nothing about
   // its scopes. A seat-only route is not a bound at all, and the table says so instead of counting it
   // as safe.
