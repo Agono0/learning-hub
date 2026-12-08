@@ -30,6 +30,7 @@ import {
   listDelayedFeedbackCorrections,
   type DelayedFeedbackCorrection,
 } from '@learning-hub/db/repos/delayed-feedback'
+import { inReadScope } from '@learning-hub/db/repos/content-scope'
 import {
   latestActiveRevlogByCard,
   recentRatingsForDecks,
@@ -130,8 +131,6 @@ export const GET = withRoute(async (req: Request) => {
   const singleSeat = installHoldsOneSeat(db)
   const upperIso = new Date(now.getTime() + 7 * DAY_MS).toISOString()
 
-  const filters = [eq(cards.suspended, false)]
-
   // A deck id in the query is an id from the request, so `content.read` says nothing about it
   // (#6433): the queue is built only over decks this caller can read. Reads resolve their
   // workspace through the reading family's rule - the install's own content carries a null
@@ -140,6 +139,14 @@ export const GET = withRoute(async (req: Request) => {
   // check (requireCardInWorkspace): a write may be stricter than a read, a read may not be
   // narrower than the rest of the app.
   const workspaceId = sourcesWorkspace(principal)
+  // The same admission rule, over the cards themselves rather than only over a deck the query
+  // names (#7089). `requireDeckInReadingWorkspace` answers for a deck id in the request and for
+  // nothing else, so a session that named no deck and no course read every workspace's cards, front
+  // and back included. `inReadScope` is the tree's read rule and not a stricter one: a null
+  // workspace is the install's own content and matches, so shared curriculum stays in a member's
+  // queue. This is the one place the predicate is written; the candidate query and the explicit
+  // card list both filter through `filters`, so neither can drift from the other.
+  const filters = [eq(cards.suspended, false), inReadScope(cards.workspaceId, workspaceId)]
 
   // Multi-deck request support (interleaved queue across selected decks)
   const requestedDeckIds = deckIdsParam
