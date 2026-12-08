@@ -135,22 +135,30 @@ describe('the curriculum routes that refused a member at the door', () => {
     expect(((await publish.json()) as { code?: string }).code).toBe('not_owner')
   })
 
-  it("refuses a key the learner actions, which are the caller's own", async () => {
+  it("refuses a key the learner actions, whatever scope it carries", async () => {
     const { makeTestOwner } = await import('./helpers/principal')
     const { mintRestrictedKey } = await import('./helpers/restricted-principal')
     const owner = await makeTestOwner()
-    // `page:read` carries `content.read`, so the capability is not what answers here: the rule that
-    // an own-row action is a session's is, and it is the same refusal the nearby and me routes give.
-    const key = mintRestrictedKey(owner, { scopes: ['page:read'], origin: 'http://localhost:3000' })
-    const res = await ENROL.POST(
-      new Request('http://localhost:3000/api/curriculum/enrolments', {
-        method: 'POST',
-        headers: { ...key.headers, 'content-type': 'application/json' },
-        body: JSON.stringify({ action: 'enrol', courseId: 1 }),
-      }),
-    )
-    expect(res.status).toBe(403)
-    expect(((await res.json()) as { code?: string }).code).toBe('session_required')
+    // Two keys, chosen for what they carry: `page:read` carries `content.read`, and `automation:read`
+    // carries nothing this route reads. The check names no capability, so both must get the same
+    // answer. A gate that named one would answer them differently, and the second key would be told
+    // to go and mint a scope that does not exist - which is the signpost this route must not give.
+    const answers: unknown[] = []
+    for (const scope of ['page:read', 'automation:read']) {
+      const key = mintRestrictedKey(owner, { scopes: [scope], origin: 'http://localhost:3000' })
+      const res = await ENROL.POST(
+        new Request('http://localhost:3000/api/curriculum/enrolments', {
+          method: 'POST',
+          headers: { ...key.headers, 'content-type': 'application/json' },
+          body: JSON.stringify({ action: 'enrol', courseId: 1 }),
+        }),
+      )
+      const body = (await res.json()) as { code?: string }
+      expect(res.status).toBe(403)
+      expect(body.code).toBe('session_required')
+      answers.push(body)
+    }
+    expect(answers[1]).toEqual(answers[0])
   })
 
   it("lets a member ask for their own result and not another learner's", async () => {

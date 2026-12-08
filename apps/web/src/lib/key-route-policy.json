@@ -5,9 +5,9 @@
     "methods": 1748,
     "refuse": 0,
     "public": 2,
-    "scopes": 307,
+    "scopes": 312,
     "seat": 81,
-    "capability": 1227,
+    "capability": 1222,
     "none": 131
   },
   "bounds": {
@@ -3004,12 +3004,12 @@
       "POST": "capability:content.create"
     },
     "/api/curriculum/learner-export": {
-      "GET": "capability:content.read",
-      "POST": "capability:content.delete"
+      "GET": "scopes:requireSessionOnly",
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/curriculum/learner-record": {
-      "GET": "capability:content.read",
-      "POST": "capability:study.state"
+      "GET": "scopes:requireSessionOnly",
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/curriculum/lessons/[id]": {
       "GET": "capability:content.read",
@@ -3024,7 +3024,7 @@
       "POST": "capability:courses.staff"
     },
     "/api/curriculum/my-certificates": {
-      "GET": "capability:exam.read"
+      "GET": "scopes:requireSessionOnly"
     },
     "/api/curriculum/outlines/health": {
       "GET": "capability:content.read"

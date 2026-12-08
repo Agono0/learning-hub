@@ -64,14 +64,6 @@
     "method": "POST"
   },
   {
-    "file": "curriculum/learner-export/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "curriculum/learner-record/route.ts",
-    "method": "POST"
-  },
-  {
     "file": "curriculum/pass-mark/route.ts",
     "method": "POST"
   },
