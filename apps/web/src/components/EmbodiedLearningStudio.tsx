@@ -15,6 +15,7 @@ import { readEmbodiedDraft, writeEmbodiedDraft } from '@/lib/embodied-draft'
 import { Badge, Button, Callout, Panel, StatCard, Tabs, TextArea, TextField } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface GestureSpec {
   element: string
@@ -71,6 +72,7 @@ interface EnactmentReport {
 }
 
 export function EmbodiedLearningStudio() {
+  const { t } = useAppTranslator()
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['embodied-learning'],
     queryFn: () => apiGet<LibraryResponse>('/api/embodied-learning'),
@@ -238,7 +240,7 @@ export function EmbodiedLearningStudio() {
   return (
     <div className="space-y-4">
       <Tabs
-        label="Studio phases"
+        label={t('s4m.embodiedlearning.01')}
         value={tab}
         onChange={setTab}
         items={(
@@ -273,7 +275,7 @@ export function EmbodiedLearningStudio() {
                   <div className="flex items-center gap-2">
                     <Badge tone="neutral">{s.domain}</Badge>
                     <Button variant="secondary" onClick={() => void loadScenario(s.id)}>
-                      Open
+                      {t('s4m.embodiedlearning.02')}
                     </Button>
                   </div>
                 </li>
@@ -286,14 +288,14 @@ export function EmbodiedLearningStudio() {
       {tab === 'ground' && scenario && (
         <Panel>
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold">Ground the concept in the body</h3>
+            <h3 className="text-sm font-semibold">{t('s4m.embodiedlearning.03')}</h3>
             <Callout tone="accent">{scenario.whyEmbodied}</Callout>
             <div>
-              <p className="text-xs font-medium uppercase text-neutral-500">Tracing exercise</p>
+              <p className="text-xs font-medium uppercase text-neutral-500">{t('s4m.embodiedlearning.04')}</p>
               <p className="text-sm text-neutral-700">{scenario.tracingExercise}</p>
             </div>
             <div>
-              <p className="text-xs font-medium uppercase text-neutral-500">Sources</p>
+              <p className="text-xs font-medium uppercase text-neutral-500">{t('s4m.embodiedlearning.05')}</p>
               <ul className="list-disc ps-5 text-xs text-neutral-500">
                 {scenario.citations.map((c) => (
                   <li key={c}>{c}</li>
@@ -301,7 +303,7 @@ export function EmbodiedLearningStudio() {
               </ul>
             </div>
             <Button variant="primary" onClick={() => setTab('gesture')}>
-              Continue to gesture plan
+              {t('s4m.embodiedlearning.06')}
             </Button>
           </div>
         </Panel>
@@ -310,7 +312,7 @@ export function EmbodiedLearningStudio() {
       {tab === 'gesture' && scenario && (
         <Panel>
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold">Gesture plan</h3>
+            <h3 className="text-sm font-semibold">{t('s4m.embodiedlearning.07')}</h3>
             <ul className="space-y-2">
               {scenario.gesturePlan.map((g) => (
                 <li key={g.element} className="rounded-lg border border-neutral-200 p-3">
@@ -324,14 +326,14 @@ export function EmbodiedLearningStudio() {
               ))}
             </ul>
             <TextArea
-              label="Core elements to cover (one per line)"
+              label={t('s4m.embodiedlearning.08')}
               value={elementsText}
               onChange={(e) => setElementsText(e.target.value)}
               rows={4}
-              placeholder="One concept element per line"
+              placeholder={t('s4m.embodiedlearning.09')}
             />
             <Button variant="primary" onClick={() => void runPlanEvaluation()}>
-              Evaluate plan coverage
+              {t('s4m.embodiedlearning.10')}
             </Button>
             {planReport && (
               <Callout tone={planReport.missingElements.length === 0 ? 'success' : 'warning'}>
@@ -349,13 +351,13 @@ export function EmbodiedLearningStudio() {
       {tab === 'mismatch' && scenario && (
         <Panel>
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold">Gesture-speech mismatch check</h3>
+            <h3 className="text-sm font-semibold">{t('s4m.embodiedlearning.11')}</h3>
             <p className="text-sm text-neutral-600">
               Explain the concept aloud while gesturing, then record what you said and what your
               hands showed, one pair per line, separated by a pipe: said | showed.
             </p>
             <TextArea
-              label="Explanation samples (said | showed)"
+              label={t('s4m.embodiedlearning.12')}
               value={mismatchText}
               onChange={(e) => setMismatchText(e.target.value)}
               rows={5}
@@ -364,30 +366,30 @@ export function EmbodiedLearningStudio() {
               }
             />
             <Button variant="primary" onClick={() => void runMismatch()}>
-              Analyze mismatch
+              {t('s4m.embodiedlearning.13')}
             </Button>
             {mismatchReport && (
               <div className="space-y-3">
                 <div className="grid grid-cols-3 gap-3">
                   <StatCard
-                    label="Aligned"
+                    label={t('s4m.embodiedlearning.14')}
                     value={mismatchReport.alignedCount}
                     icon={<Hand className="h-4 w-4" />}
                   />
                   <StatCard
-                    label="Mismatched"
+                    label={t('s4m.embodiedlearning.15')}
                     value={mismatchReport.mismatchCount}
                     icon={<Activity className="h-4 w-4" />}
                   />
                   <StatCard
-                    label="Mismatch rate"
+                    label={t('s4m.embodiedlearning.16')}
                     value={`${formatAppPercent(mismatchReport.mismatchRate)}`}
                     icon={<Layers className="h-4 w-4" />}
                   />
                 </div>
                 <Callout tone={mismatchReport.transitional ? 'accent' : 'neutral'}>
                   {mismatchReport.transitional && (
-                    <Badge tone="accent">Transitional state: prime moment for instruction</Badge>
+                    <Badge tone="accent">{t('s4m.embodiedlearning.17')}</Badge>
                   )}
                   <ul className="mt-1 list-disc ps-5 text-sm">
                     {mismatchReport.coaching.map((c) => (
@@ -404,7 +406,7 @@ export function EmbodiedLearningStudio() {
       {tab === 'fade' && scenario && (
         <Panel>
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold">Concreteness-fading ladder</h3>
+            <h3 className="text-sm font-semibold">{t('s4m.embodiedlearning.18')}</h3>
             <ol className="space-y-2">
               {scenario.ladder.rungs.map((rung, i) => (
                 <li key={i} className="rounded-lg border border-neutral-200 p-3">
@@ -420,7 +422,7 @@ export function EmbodiedLearningStudio() {
               ))}
             </ol>
             <Button variant="secondary" onClick={() => void runLadderCheck()}>
-              Validate ladder structure
+              {t('s4m.embodiedlearning.19')}
             </Button>
           </div>
         </Panel>
@@ -429,57 +431,57 @@ export function EmbodiedLearningStudio() {
       {tab === 'enact' && scenario && (
         <Panel>
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold">Enactment practice</h3>
+            <h3 className="text-sm font-semibold">{t('s4m.embodiedlearning.20')}</h3>
             <div className="grid gap-3 md:grid-cols-2">
               <Callout tone="neutral">
-                <p className="text-xs font-medium uppercase">Verbal version</p>
+                <p className="text-xs font-medium uppercase">{t('s4m.embodiedlearning.21')}</p>
                 <p className="text-sm">{scenario.enactmentTask.verbalVersion}</p>
               </Callout>
               <Callout tone="accent">
-                <p className="text-xs font-medium uppercase">Enacted version</p>
+                <p className="text-xs font-medium uppercase">{t('s4m.embodiedlearning.22')}</p>
                 <p className="text-sm">{scenario.enactmentTask.enactedVersion}</p>
               </Callout>
             </div>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               <TextField
-                label="Enacted tasks"
+                label={t('s4m.embodiedlearning.23')}
                 value={enactedTotal}
                 onChange={(e) => setEnactedTotal(e.target.value)}
               />
               <TextField
-                label="Enacted recalled"
+                label={t('s4m.embodiedlearning.24')}
                 value={enactedHits}
                 onChange={(e) => setEnactedHits(e.target.value)}
               />
               <TextField
-                label="Verbal tasks"
+                label={t('s4m.embodiedlearning.25')}
                 value={verbalTotal}
                 onChange={(e) => setVerbalTotal(e.target.value)}
               />
               <TextField
-                label="Verbal recalled"
+                label={t('s4m.embodiedlearning.26')}
                 value={verbalHits}
                 onChange={(e) => setVerbalHits(e.target.value)}
               />
             </div>
             <Button variant="primary" onClick={() => void runEnactment()}>
-              Score session
+              {t('s4m.embodiedlearning.27')}
             </Button>
             {enactmentReport && (
               <div className="space-y-3">
                 <div className="grid grid-cols-3 gap-3">
                   <StatCard
-                    label="Enacted recall"
+                    label={t('s4m.embodiedlearning.28')}
                     value={`${formatAppPercent(enactmentReport.enactedRecall)}`}
                     icon={<Footprints className="h-4 w-4" />}
                   />
                   <StatCard
-                    label="Verbal recall"
+                    label={t('s4m.embodiedlearning.29')}
                     value={`${formatAppPercent(enactmentReport.verbalRecall)}`}
                     icon={<Hand className="h-4 w-4" />}
                   />
                   <StatCard
-                    label="Enactment advantage"
+                    label={t('s4m.embodiedlearning.30')}
                     value={`${Math.round(enactmentReport.enactmentAdvantage * 100)} pts`}
                     icon={<Activity className="h-4 w-4" />}
                   />
@@ -490,7 +492,7 @@ export function EmbodiedLearningStudio() {
               </div>
             )}
             <div>
-              <p className="text-xs font-medium uppercase text-neutral-500">Reflection</p>
+              <p className="text-xs font-medium uppercase text-neutral-500">{t('s4m.embodiedlearning.31')}</p>
               <ul className="list-disc ps-5 text-sm text-neutral-700">
                 {scenario.reflectionPrompts.map((p) => (
                   <li key={p}>{p}</li>

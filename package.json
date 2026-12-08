@@ -33,6 +33,8 @@
     "check:ink-on-fill": "node scripts/check-ink-on-fill.mjs",
     "test:ink-on-fill": "node --test scripts/check-ink-on-fill.test.mjs",
     "check:a11y-labels:test": "node --test scripts/check-aria-labels.test.mjs",
+    "check:i18n-coverage": "node scripts/check-i18n-coverage.mjs",
+    "check:i18n-coverage:test": "node --test scripts/check-i18n-coverage.test.mjs",
     "check:unrun-tests": "node scripts/check-unrun-tests.mjs",
     "check:bundle-budget": "node scripts/check-bundle-budget.mjs",
     "check:i18n-keys": "node scripts/check-i18n-keys.mjs --strict",
