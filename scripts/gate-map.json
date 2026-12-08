@@ -711,7 +711,7 @@
     },
     {
       "path": "scripts/check-binding-errors.mjs",
-      "sha256": "0e8c4a36dcb4db1c7232cda77c8e7ecb10f4cadf42e19d2f1db37ec8e7f357ca",
+      "sha256": "344cd94f043b142798cbed3b735b13a076c91f54b98aca50dadcd3eff6599c16",
       "directScriptReferences": [
         "check:binding-errors"
       ]
