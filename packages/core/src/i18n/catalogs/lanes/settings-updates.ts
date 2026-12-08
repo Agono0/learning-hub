@@ -50,4 +50,58 @@ export const en: Record<string, string> = {
   'settingsUpdates.facts.downgrade.accepted': 'Accepted: the same version or newer.',
   'settingsUpdates.facts.downgrade.rejected':
     'Rejected: an older package never installs, and nothing downgrades automatically.',
+  // The `apply` group's own lines (#7556). Same rule as `facts.verify.*`: one key per label and
+  // per value, numbers as ICU `{n, number}`, and no locale pinned in the module.
+  'settingsUpdates.facts.session.labelOpen':
+    'A session is open',
+  'settingsUpdates.facts.session.labelNone':
+    'No session open',
+  'settingsUpdates.facts.session.now':
+    'Applies now.',
+  'settingsUpdates.facts.session.waits':
+    'Waits: it applies when the session ends, without downloading again ({second, select, needed {a second download would be needed} none {no second download}}), and the download itself may continue ({continues, select, yes {it may} no {it may not}}).',
+  'settingsUpdates.facts.metered.labelMetered':
+    'Metered connection',
+  'settingsUpdates.facts.metered.labelUnmetered':
+    'Unmetered connection',
+  'settingsUpdates.facts.metered.runs':
+    'Background download runs.',
+  'settingsUpdates.facts.metered.held':
+    'Held while the connection is metered.',
+  'settingsUpdates.facts.delta.label':
+    'A delta that does not apply',
+  'settingsUpdates.facts.delta.applied':
+    'Applied.',
+  'settingsUpdates.facts.delta.fallsBack':
+    'Falls back to the full download automatically.',
+  'settingsUpdates.facts.corruptDownload.label':
+    '{count, plural, one {Corrupt download, # re-fetch so far} other {Corrupt download, # re-fetches so far}}',
+  'settingsUpdates.facts.corruptDownload.discarded':
+    'Discarded and fetched once more.',
+  'settingsUpdates.facts.corruptDownload.surfaces':
+    'Surfaces the error instead of fetching again.',
+  'settingsUpdates.facts.retryPause.label':
+    '{count, plural, one {# failure in a row} other {# failures in a row}}',
+  'settingsUpdates.facts.retryPause.pauses':
+    'Auto-retry pauses after {threshold, number} in a row; the failure is named, not generic ({named, number} named states).',
+  'settingsUpdates.facts.retryPause.continues':
+    'Auto-retry continues; it pauses after {threshold, number} in a row.',
+  'settingsUpdates.facts.forced.label':
+    '{kind} update',
+  'settingsUpdates.facts.forced.now':
+    'Applies at a {point}, explained plainly.',
+  'settingsUpdates.facts.forced.offered':
+    'Never forced; it is offered. Deferral {deferral, select, allowed {allowed} refused {refused}}.',
+  'settingsUpdates.facts.forced.offeredSecurity':
+    'Never forced; it is offered. Deferral {deferral, select, allowed {allowed} refused {refused}} (security updates escalate after {days, number} days).',
+  'settingsUpdates.facts.checkInterval.label':
+    'When it looks for an update',
+  'settingsUpdates.facts.checkInterval.value':
+    'At launch, then every {hours, number} hours; never per keystroke.',
+  'settingsUpdates.facts.notification.label':
+    'The ready notice',
+  'settingsUpdates.facts.notification.sentOnce':
+    'Sent once for this version, not again.',
+  'settingsUpdates.facts.notification.alreadySent':
+    'Already sent for this version.',
 }

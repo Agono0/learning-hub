@@ -238,110 +238,101 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
       key: 'session',
       group: 'apply',
       label: input.sessionActive
-        ? pair('A session is open', 'توجد جلسة مفتوحة')
-        : pair('No session open', 'لا توجد جلسة مفتوحة'),
+        ? t('settingsUpdates.facts.session.labelOpen')
+        : t('settingsUpdates.facts.session.labelNone'),
       value: applyNow
-        ? pair('Applies now.', 'يُطبَّق الآن.')
-        : pair(
-            `Waits: it applies when the session ends, without downloading again (${queuedApplyNeedsSecondDownload() ? 'a second download would be needed' : 'no second download'}), and the download itself may continue (${downloadAllowedDuringSession() ? 'it may' : 'it may not'}).`,
-            `ينتظر: يُطبَّق عند انتهاء الجلسة دون تنزيل جديد (${queuedApplyNeedsSecondDownload() ? 'يلزم تنزيل ثانٍ' : 'لا يلزم تنزيل ثانٍ'})، ويمكن أن يستمر التنزيل نفسه (${downloadAllowedDuringSession() ? 'نعم' : 'لا'}).`,
-          ),
+        ? t('settingsUpdates.facts.session.now')
+        : t('settingsUpdates.facts.session.waits', {
+            second: queuedApplyNeedsSecondDownload() ? 'needed' : 'none',
+            continues: downloadAllowedDuringSession() ? 'yes' : 'no',
+          }),
       rule: 'platform-updater: canApplyUpdate, PLAT-124',
     },
     {
       key: 'metered',
       group: 'apply',
       label: input.metered
-        ? pair('Metered connection', 'اتصال محدود الباقة')
-        : pair('Unmetered connection', 'اتصال غير محدود الباقة'),
+        ? t('settingsUpdates.facts.metered.labelMetered')
+        : t('settingsUpdates.facts.metered.labelUnmetered'),
       value: backgroundDownloadAllowed(input.metered)
-        ? pair('Background download runs.', 'يعمل التنزيل في الخلفية.')
-        : pair('Held while the connection is metered.', 'يتوقف ما دام الاتصال محدود الباقة.'),
+        ? t('settingsUpdates.facts.metered.runs')
+        : t('settingsUpdates.facts.metered.held'),
       rule: 'platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4',
     },
     {
       key: 'delta',
       group: 'apply',
-      label: pair('A delta that does not apply', 'تحديث جزئي لا ينطبق'),
+      label: t('settingsUpdates.facts.delta.label'),
       value:
         deltaOutcome(input.deltaApplies) === 'applied'
-          ? pair('Applied.', 'يُطبَّق.')
-          : pair('Falls back to the full download automatically.', 'يعود تلقائيًا إلى التنزيل الكامل.'),
+          ? t('settingsUpdates.facts.delta.applied')
+          : t('settingsUpdates.facts.delta.fallsBack'),
       rule: 'platform-updater: deltaOutcome, PLAT-590 rule 1',
     },
     {
       key: 'corrupt-download',
       group: 'apply',
-      label: pair(
-        `Corrupt download, ${input.refetchesSoFar} re-fetch${input.refetchesSoFar === 1 ? '' : 'es'} so far`,
-        `تنزيل تالف، عدد مرات إعادة الجلب حتى الآن: ${num(ar, input.refetchesSoFar)}`,
-      ),
+      label: t('settingsUpdates.facts.corruptDownload.label', { count: input.refetchesSoFar }),
       value:
         corruptDownloadAction(input.refetchesSoFar) === 'refetch'
-          ? pair('Discarded and fetched once more.', 'يُتجاهل ويُجلب مرة أخرى.')
-          : pair('Surfaces the error instead of fetching again.', 'يُظهر الخطأ بدل أن يجلب من جديد.'),
+          ? t('settingsUpdates.facts.corruptDownload.discarded')
+          : t('settingsUpdates.facts.corruptDownload.surfaces'),
       rule: 'platform-updater: corruptDownloadAction, PLAT-586 rule 2',
     },
     {
       key: 'retry-pause',
       group: 'apply',
-      label: pair(
-        `${input.failuresInARow} failure${input.failuresInARow === 1 ? '' : 's'} in a row`,
-        `عدد الإخفاقات المتتالية: ${num(ar, input.failuresInARow)}`,
-      ),
+      label: t('settingsUpdates.facts.retryPause.label', { count: input.failuresInARow }),
       value: autoRetryPaused(input.failuresInARow)
-        ? pair(
-            `Auto-retry pauses after ${FAILURE_PAUSE_THRESHOLD} in a row; the failure is named, not generic (${UPDATE_FAILURES.length} named states).`,
-            `تتوقف إعادة المحاولة التلقائية بعد ${num(ar, FAILURE_PAUSE_THRESHOLD)} إخفاقات متتالية، ويُسمّى الإخفاق باسمه لا بعبارة عامة (${num(ar, UPDATE_FAILURES.length)} حالة مسمّاة).`,
-          )
-        : pair(
-            `Auto-retry continues; it pauses after ${FAILURE_PAUSE_THRESHOLD} in a row.`,
-            `تستمر إعادة المحاولة التلقائية، وتتوقف بعد ${num(ar, FAILURE_PAUSE_THRESHOLD)} إخفاقات متتالية.`,
-          ),
+        ? t('settingsUpdates.facts.retryPause.pauses', {
+            threshold: FAILURE_PAUSE_THRESHOLD,
+            named: UPDATE_FAILURES.length,
+          })
+        : t('settingsUpdates.facts.retryPause.continues', {
+            threshold: FAILURE_PAUSE_THRESHOLD,
+          }),
       rule: 'platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4',
     },
     {
       key: 'forced',
       group: 'apply',
-      label: pair(`${input.updateKind} update`, `تحديث ${kindName}`),
+      // Two arguments for one word: the English line names the kind by its code ('regular') and the
+      // Arabic by its name ('عادي'), so each half reads the argument it was written with.
+      label: t('settingsUpdates.facts.forced.label', {
+        kind: input.updateKind,
+        kindLabel: kindName,
+      }),
       value: forcedUpdateAllowed(
         input.updateKind === 'critical-security' ? 'critical-security' : 'regular',
       )
-        ? pair(
-            `Applies at a ${forcedInstallPoint()}, explained plainly.`,
-            `يُطبَّق عند ${word(forcedInstallPoint())} مع شرح بسيط.`,
-          )
-        : pair(
-            `Never forced; it is offered. Deferral ${defer ? 'allowed' : 'refused'}${
-              input.updateKind === 'security'
-                ? ` (security updates escalate after ${SECURITY_DEFERRAL_WINDOW_DAYS} days)`
-                : ''
-            }.`,
-            `لا يُفرض أبدًا، بل يُعرض. التأجيل ${defer ? 'مسموح' : 'مرفوض'}${
-              input.updateKind === 'security'
-                ? ` (تتصاعد التحديثات الأمنية بعد ${days(ar, SECURITY_DEFERRAL_WINDOW_DAYS)})`
-                : ''
-            }.`,
-          ),
+        ? t('settingsUpdates.facts.forced.now', {
+            point: forcedInstallPoint(),
+            pointLabel: word(forcedInstallPoint()),
+          })
+        : input.updateKind === 'security'
+          ? t('settingsUpdates.facts.forced.offeredSecurity', {
+              deferral: defer ? 'allowed' : 'refused',
+              days: SECURITY_DEFERRAL_WINDOW_DAYS,
+            })
+          : t('settingsUpdates.facts.forced.offered', {
+              deferral: defer ? 'allowed' : 'refused',
+            }),
       rule: 'platform-updater: forcedUpdateAllowed, deferralAllowed, PLAT-588, PLAT-592',
     },
     {
       key: 'check-interval',
       group: 'apply',
-      label: pair('When it looks for an update', 'متى يبحث عن تحديث'),
-      value: pair(
-        `At launch, then every ${HOURS} hours; never per keystroke.`,
-        `عند التشغيل، ثم كل ${num(ar, HOURS)} ساعة، ولا يبحث أبدًا مع كل ضغطة مفتاح.`,
-      ),
+      label: t('settingsUpdates.facts.checkInterval.label'),
+      value: t('settingsUpdates.facts.checkInterval.value', { hours: HOURS }),
       rule: 'platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4',
     },
     {
       key: 'notification',
       group: 'apply',
-      label: pair('The ready notice', 'إشعار الجاهزية'),
+      label: t('settingsUpdates.facts.notification.label'),
       value: readyNotificationAllowed(String(input.offeredVersion), String(input.runningVersion))
-        ? pair('Sent once for this version, not again.', 'يُرسل مرة واحدة لهذه النسخة، ولا يتكرر.')
-        : pair('Already sent for this version.', 'أُرسل من قبل لهذه النسخة.'),
+        ? t('settingsUpdates.facts.notification.sentOnce')
+        : t('settingsUpdates.facts.notification.alreadySent'),
       rule: 'platform-updater: readyNotificationAllowed, PLAT-126 rule 2',
     },
     {
