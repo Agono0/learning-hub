@@ -226,7 +226,7 @@ export function ThresholdStudio() {
               >
                 {concepts.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.title} ({c.discipline.split('&')[0].trim()})
+                    {t(c.titleKey)} ({t(c.disciplineKey).split('&')[0].trim()})
                   </option>
                 ))}
               </select>
@@ -237,7 +237,7 @@ export function ThresholdStudio() {
               <div className="panel-inset p-4 space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-                    {currentConcept.discipline}
+                    {t(currentConcept.disciplineKey)}
                   </span>
                   <Badge tone="accent">
                     {t('s4m.threshold.42')}{' '}
@@ -245,18 +245,18 @@ export function ThresholdStudio() {
                   </Badge>
                 </div>
 
-                <h4 className="text-lg font-bold text-strong">{currentConcept.title}</h4>
+                <h4 className="text-lg font-bold text-strong">{t(currentConcept.titleKey)}</h4>
                 <p className="text-xs text-secondary leading-relaxed">
-                  {currentConcept.portalDescription}
+                  {t(currentConcept.portalKey)}
                 </p>
 
                 <div className="panel-inset p-3 space-y-2">
                   <div className="text-xs font-semibold text-strong flex items-center gap-1.5">
                     <AlertTriangle className="h-3.5 w-3.5 text-status-warning-text" />
-                    {t('s4m.threshold.43', { name: currentConcept.troublesomeType })}
+                    {t('s4m.threshold.43', { name: t(currentConcept.troublesomeTypeKey) })}
                   </div>
                   <p className="text-xs text-secondary italic">
-                    {currentConcept.troublesomeNature}
+                    {t(currentConcept.natureKey)}
                   </p>
                 </div>
 
@@ -332,14 +332,14 @@ export function ThresholdStudio() {
                 </p>
 
                 <div className="space-y-2">
-                  {currentConcept.unlockedDownstreamConcepts.map((item, idx) => (
+                  {currentConcept.downstreamKeys.map((key, idx) => (
                     <div
                       key={idx}
                       className="panel-inset flex items-center justify-between p-3 text-xs"
                     >
                       <div className="flex items-center gap-2">
                         <Unlock className="h-4 w-4 text-status-success-text shrink-0" />
-                        <span className="font-semibold text-strong">{item}</span>
+                        <span className="font-semibold text-strong">{t(key)}</span>
                       </div>
                       <Badge tone="neutral">{t('s4m.threshold.08')}</Badge>
                     </div>
@@ -348,7 +348,7 @@ export function ThresholdStudio() {
 
                 <div className="pt-3 border-t border-neutral-200 dark:border-(--hub-border) text-xs text-secondary">
                   <span className="font-semibold text-strong">{t('s4m.threshold.09')} </span>
-                  {currentConcept.prerequisiteConcepts.join(', ')}
+                  {currentConcept.prerequisiteKeys.map((key) => t(key)).join(', ')}
                 </div>
               </div>
             </div>
