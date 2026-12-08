@@ -512,6 +512,7 @@ import { savedExamPlanLearnerMigration } from './805-saved-exam-plan-learner'
 import { examPlanAcceptLearnerMigration } from './806-exam-plan-accept-learner'
 import { plannedBlockLearnerMigration } from './807-planned-block-learner'
 import { personalActivityOwnerMigration } from './808-personal-activity-owner'
+import { focusPairingsMigration } from './809-focus-pairings'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { captureMailAddressOwnerMigration } from './789-capture-mail-address-owner'
@@ -1432,6 +1433,12 @@ export const MIGRATIONS: readonly Migration[] = [
   examPlanAcceptLearnerMigration,
   plannedBlockLearnerMigration,
   personalActivityOwnerMigration,
+
+  // 809: the pairing between two people (spec 08 file 36, F20). One table holding who invited whom,
+  // who has confirmed, whether it is running and the planned end - and no fourth fact, no stored
+  // expiry and no history, because the frame is fixed at three fields, the window stays one constant
+  // and an end leaves nothing behind. Recorded in docs/migrations/reserved.md.
+  focusPairingsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
