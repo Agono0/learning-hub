@@ -526,14 +526,14 @@ export function importCurriculum(
         const key = stageKey(project.slug, stage.slug)
         liveStages.add(key)
         const prev = stageByKey.get(key)
-        const sameChecklist =
-          prev && JSON.stringify(prev.checklist) === JSON.stringify(stage.checklist)
+        // `checked` is not written here any more: the ticks belong to a learner in
+        // `course_project_stage_progress`, and the stage row's column was one learner's ticks for
+        // everyone in the workspace. Importing a course changes the definition, never a person's work.
         const values = {
           projectTitle: project.title,
           title: stage.title,
           description: stage.description,
           checklist: stage.checklist,
-          checked: sameChecklist ? prev!.checked : stage.checklist.map(() => false),
           order: stageOrder++,
         }
         if (prev) {

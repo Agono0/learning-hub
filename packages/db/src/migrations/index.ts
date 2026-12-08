@@ -512,6 +512,7 @@ import { savedExamPlanLearnerMigration } from './805-saved-exam-plan-learner'
 import { examPlanAcceptLearnerMigration } from './806-exam-plan-accept-learner'
 import { plannedBlockLearnerMigration } from './807-planned-block-learner'
 import { personalActivityOwnerMigration } from './808-personal-activity-owner'
+import { courseProjectStageProgressMigration } from './811-course-project-stage-progress'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { captureMailAddressOwnerMigration } from './789-capture-mail-address-owner'
@@ -1432,6 +1433,7 @@ export const MIGRATIONS: readonly Migration[] = [
   examPlanAcceptLearnerMigration,
   plannedBlockLearnerMigration,
   personalActivityOwnerMigration,
+  courseProjectStageProgressMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

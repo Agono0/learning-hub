@@ -140,10 +140,10 @@ describe('learner journey', () => {
     const stage = getCourseOverview({ workspaceId: null }, courseId, 'me', db)!.projects[0]!
       .stages[0]!
     expect(
-      setStageChecks({ workspaceId: null }, stage.id, [true, true, false], db)!.completedAt,
+      setStageChecks({ workspaceId: null }, stage.id, 'me', [true, true, false], db)!.completedAt,
     ).toBeNull()
     expect(
-      setStageChecks({ workspaceId: null }, stage.id, [true, true, true], db)!.completedAt,
+      setStageChecks({ workspaceId: null }, stage.id, 'me', [true, true, true], db)!.completedAt,
     ).not.toBeNull()
   })
 
@@ -157,6 +157,7 @@ describe('learner journey', () => {
         setStageChecks(
           { workspaceId: null },
           s.id,
+          'me',
           s.checklist.map(() => true),
           db,
         )
@@ -188,6 +189,7 @@ describe('learner journey', () => {
         setStageChecks(
           { workspaceId: null },
           s.id,
+          'me',
           s.checklist.map(() => true),
           db,
         )

@@ -18,6 +18,7 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
   if (!id) return notFound('stage')
   const { checked } = await readJson(req, checksSchema)
-  const stage = setStageChecks(writeScope(principal), id, checked)
+  // The learner is the caller, never the body: a stage's ticks are one person's work (#7072).
+  const stage = setStageChecks(writeScope(principal), id, principal.actorId, checked)
   return stage ? Response.json({ stage }) : notFound('stage')
 })
