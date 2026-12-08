@@ -9,7 +9,7 @@
  */
 import { z } from 'zod'
 import { buildCurriculumPrompt, buildImproveCurriculumPrompt } from '@learning-hub/core/curriculum'
-import { exportCurriculum } from '@learning-hub/db/repos/curriculum'
+import { courseWorkspaceId, exportCurriculum } from '@learning-hub/db/repos/curriculum'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { classroomStaff } from '@/server/classroom'
@@ -65,7 +65,10 @@ export const POST = withRoute(async (req: Request) => {
   // owner-only route before the capability was read (#5163). `post` is the authoring power: a
   // co-teacher holds it and an assistant does not.
   await classroomStaff(req, body.courseId, 'post')
-  const course = exportCurriculum(body.courseId)
+  const course = exportCurriculum(
+    { workspaceId: courseWorkspaceId(body.courseId) },
+    body.courseId,
+  )
   if (!course) return Response.json({ error: 'course not found' }, { status: 404 })
   return Response.json({
     prompt: buildImproveCurriculumPrompt(JSON.stringify(course, null, 2), body.request),

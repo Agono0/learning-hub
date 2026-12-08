@@ -26,6 +26,8 @@ import {
 import { itemsSinceLastPublish } from '@learning-hub/core/authoring/log'
 import { getDb, type LearningHubDB } from '../client'
 import { appendAuthoringLog, listAuthoringLog } from './authoring-log'
+import { requireContentScope, type ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
 import { courses, enrollments } from '../schema'
 import { courseIsUnstaffed, unstaffedCourseIds } from './course-teachers'
 
@@ -270,7 +272,7 @@ export function listLearnerCourses(
 }
 
 /** The catalogue a learner browses: published, not archived, so a draft course never appears. */
-export function listEnrolableCourses(database?: LearningHubDB): {
+export function listEnrolableCourses(scope: ContentScope, database?: LearningHubDB): {
   courseId: number
   title: string
   availability: EnrolmentAvailability
@@ -281,6 +283,12 @@ export function listEnrolableCourses(database?: LearningHubDB): {
   return db
     .select()
     .from(courses)
+    .where(
+      inCurriculumWorkspace(
+        courses.workspaceId,
+        requireContentScope(scope, 'listEnrolableCourses'),
+      ),
+    )
     .orderBy(desc(courses.publishedAt))
     .all()
     .filter((row) => row.publishedAt !== null && row.archivedAt === null)

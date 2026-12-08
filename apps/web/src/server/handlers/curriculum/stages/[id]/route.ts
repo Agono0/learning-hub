@@ -7,16 +7,17 @@ import { setStageChecks } from '@learning-hub/db/repos/learning'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../_shared'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
 
 const checksSchema = z.object({ checked: z.array(z.boolean()).max(30) })
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   const id = await routeId(ctx)
   if (!id) return notFound('stage')
   const { checked } = await readJson(req, checksSchema)
-  const stage = setStageChecks(id, checked)
+  const stage = setStageChecks(writeScope(principal), id, checked)
   return stage ? Response.json({ stage }) : notFound('stage')
 })

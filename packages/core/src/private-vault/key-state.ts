@@ -34,8 +34,8 @@ export function canOpenItem(cached: CachedKeyState, itemEpoch: number): Verdict<
 }
 
 /** The message a refusal shows: a connection is needed. */
-export function epochRefusalTemplate(): 'privatevault.offline.needsConnection' {
-  return 'privatevault.offline.needsConnection'
+export function epochRefusalTemplate(): 'secrets.offline.needsConnection' {
+  return 'secrets.offline.needsConnection'
 }
 
 /** ENC-431 rule 3: the device never claims to be active while it cannot reach the service. */
@@ -49,10 +49,10 @@ export function claimsActive(): false {
 
 /** ENC-431 rule 7: the person sees one line about the unknown status. */
 export function unknownStatusLine(): {
-  template: 'privatevault.offline.deviceStatusUnknown'
+  template: 'secrets.offline.deviceStatusUnknown'
   once: true
 } {
-  return { template: 'privatevault.offline.deviceStatusUnknown', once: true }
+  return { template: 'secrets.offline.deviceStatusUnknown', once: true }
 }
 
 /** ENC-431 rule 4: a local write records the epoch it used. */

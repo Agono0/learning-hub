@@ -20,6 +20,7 @@ import {
 } from '@learning-hub/core/course-path'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -32,7 +33,7 @@ export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
   const filters = parseCatalogueQuery(url.search)
 
-  const courses: CatalogueCourse[] = listCourses(principal.actorId).map((course) => ({
+  const courses: CatalogueCourse[] = listCourses(writeScope(principal), principal.actorId).map((course) => ({
     id: course.id,
     slug: course.slug ?? '',
     title: course.title,

@@ -105,7 +105,7 @@ describe('GET /api/tasks — list scopes', () => {
     expect(tasks.length).toBeGreaterThan(0)
     for (const t of tasks) {
       expect(t.isDone).toBe(false)
-      expect(t.wonthado).toBe(false)
+      expect(t.wontDo).toBe(false)
     }
   })
 

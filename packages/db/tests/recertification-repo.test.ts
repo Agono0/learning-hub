@@ -42,7 +42,7 @@ async function seedCourse(title: string) {
     { minLessonCompletion: 1, requireFinalExam: false, examPassScore: 0.7, requireProjects: false },
     staff,
   )
-  R.issueCertificate(courseId, 'staff')
+  R.issueCertificate({ workspaceId: null }, courseId, 'staff')
   return { courseId, unitId: unit.id }
 }
 

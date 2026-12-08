@@ -487,6 +487,7 @@ import { savedSearchRunsMigration } from './765-saved-search-runs'
 import { focusSessionWorkspaceScopeMigration } from './768-focus-session-workspace-scope'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { offlineExamPacksWorkspaceMigration } from './769-offline-exam-packs-workspace'
+import { curriculumTenancyExpandMigration } from './770-curriculum-tenancy-expand'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1206,6 +1207,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // person's own rows (#2421, MIG-002 expand step). Number 769: 766 is the content expand,
   // 767 the audit chain's and 768 the focus-session record's.
   offlineExamPacksWorkspaceMigration,
+  // A curriculum row says which workspace owns it, so a read of the tree can name one (#7074).
+  curriculumTenancyExpandMigration,
   // A built-in scene is one row per workspace, so the key is `(workspace_id, id)` and the same for
   // the slot and hidden tables (#7052). Number 771: 770 is the curriculum expand on its own branch.
   sceneBuiltinsPerWorkspaceMigration,

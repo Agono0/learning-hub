@@ -55,11 +55,11 @@ beforeAll(async () => {
   )
   db.insert(lessons).values({ unitId: u[0]!.id, title: 'First lesson', order: 0 }).run()
   db.insert(lessons).values({ unitId: u[1]!.id, title: 'Second lesson', order: 0 }).run()
-  const bank = createBank({ ownerId: 'author', title: 'B' })
-  addBankItem(bank.id, mcq('one', 1, 'q1'), 'author')
-  addBankItem(bank.id, mcq('two', 2, 'q2'), 'author')
-  addBankItem(bank.id, mcq(null, 0, 'exam question'), 'author')
-  pinCourseBank({ courseId, bankId: bank.id, by: 'author' })
+  const bank = createBank({ workspaceId: null }, { ownerId: 'author', title: 'B' })
+  addBankItem({ workspaceId: null }, bank.id, mcq('one', 1, 'q1'), 'author')
+  addBankItem({ workspaceId: null }, bank.id, mcq('two', 2, 'q2'), 'author')
+  addBankItem({ workspaceId: null }, bank.id, mcq(null, 0, 'exam question'), 'author')
+  pinCourseBank({ workspaceId: null }, { courseId, bankId: bank.id, by: 'author' })
 })
 
 const url = (path: string) => `/api/onboarding/placement${path}?courseId=${courseId}`

@@ -19,6 +19,7 @@ import { courses } from '@learning-hub/db/schema/04-curriculum'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.create' } as const
 
@@ -59,9 +60,12 @@ export const POST = withRoute(async (req: Request) => {
   // until the author links it. No placeholder course is ever created. Bank references resolve
   // once the question bank tables land (LMS-210); until then every bank name counts as unknown
   // and its exercises are copied from the document, which never blocks publishing.
+  // Only the caller's own courses can satisfy a prerequisite: an install-wide set would let a
+  // document link to a course the caller cannot see.
   const knownSlugs = db
     .select({ slug: courses.slug })
     .from(courses)
+    .where(inCurriculumWorkspace(courses.workspaceId, writeScope(principal).workspaceId))
     .all()
     .map((r) => r.slug)
     .filter((slug): slug is string => Boolean(slug))
@@ -90,6 +94,6 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (body.dryRun) return Response.json(common)
-  const report = importCurriculum({ workspaceId: null }, course, undefined, principal.actorId)
+  const report = importCurriculum(writeScope(principal), course, undefined, principal.actorId)
   return Response.json({ ...common, report, dependencies })
 })

@@ -367,7 +367,7 @@ note('exam date', ids.examDate, 'upserted')
 
 // ─── Payloads the entries import ─────────────────────────────────────────────
 const lessonId = ids.lesson[2]! // the middle lesson, so prev and next both exist
-const view = getLessonView(lessonId, 'harness-learner')
+const view = getLessonView({ workspaceId: null }, lessonId, 'harness-learner')
 if (!view)
   throw new Error(
     `getLessonView returned null for lesson ${lessonId}, which this script just wrote`,

@@ -8,6 +8,7 @@ import { computePace, type PaceResult } from '@learning-hub/core/exam-prep/pace'
 import { getDb, type LearningHubDB } from '../client'
 import { cards, examDates, lessons, studyPlans, units } from '../schema'
 import { listCourses } from './learning'
+import { inCurriculumWorkspace } from './curriculum-scope'
 
 export type StudyPlanRow = typeof studyPlans.$inferSelect
 
@@ -20,12 +21,18 @@ export interface SaveStudyPlanInput {
 /**
  * Fetch active courses and exam deadlines shaped for the study planner.
  */
-export function getPlanCourses(opts: { learner: string; db?: LearningHubDB }): PlanCourse[] {
+export function getPlanCourses(opts: {
+  learner: string
+  /** The caller's workspace (#7074): the planner lists the courses that workspace holds. */
+  workspaceId: string | null
+  db?: LearningHubDB
+}): PlanCourse[] {
   const db = opts.db ?? getDb()
-  const catalog = listCourses(opts.learner, opts.db)
+  const catalog = listCourses({ workspaceId: opts.workspaceId }, opts.learner, opts.db)
   const exams = db
     .select({ courseId: examDates.courseId, date: examDates.date })
     .from(examDates)
+    .where(inCurriculumWorkspace(examDates.workspaceId, opts.workspaceId))
     .all()
   const examByCourse = new Map<number, string>()
   for (const e of exams) {
@@ -91,10 +98,10 @@ export function saveStudyPlan(
  */
 export function generateAndSaveStudyPlan(
   input: { weeklyMinutes: number; restDay?: number | null },
-  opts: { learner: string; db?: LearningHubDB },
+  opts: { learner: string; workspaceId: string | null; db?: LearningHubDB },
 ): { plan: WeeklyPlan; record: StudyPlanRow } {
   const db = opts.db ?? getDb()
-  const courses = getPlanCourses({ learner: opts.learner, db })
+  const courses = getPlanCourses({ learner: opts.learner, workspaceId: opts.workspaceId, db })
   const plan = buildStudyPlan(courses, input)
   const record = saveStudyPlan(
     { weeklyMinutes: input.weeklyMinutes, restDay: input.restDay, plan },
@@ -126,10 +133,15 @@ export interface CoursePace extends PaceResult {
  */
 export function getCoursePaces(
   input: { today: string; weeklyMinutes: number; restDay: number | null },
-  opts: { db?: LearningHubDB } = {},
+  opts: { workspaceId: string | null; db?: LearningHubDB },
 ): CoursePace[] {
   const db = opts.db ?? getDb()
-  const exams = db.select().from(examDates).orderBy(asc(examDates.date)).all()
+  const exams = db
+    .select()
+    .from(examDates)
+    .where(inCurriculumWorkspace(examDates.workspaceId, opts.workspaceId))
+    .orderBy(asc(examDates.date))
+    .all()
   const nearest = new Map<number, (typeof exams)[number]>()
   for (const e of exams) {
     if (e.courseId == null || e.date < input.today) continue
@@ -141,7 +153,13 @@ export function getCoursePaces(
       .select({ estMinutes: lessons.estMinutes, completedAt: lessons.completedAt })
       .from(lessons)
       .innerJoin(units, eq(lessons.unitId, units.id))
-      .where(eq(units.courseId, courseId))
+      .where(
+        and(
+          eq(units.courseId, courseId),
+          inCurriculumWorkspace(lessons.workspaceId, opts.workspaceId),
+          inCurriculumWorkspace(units.workspaceId, opts.workspaceId),
+        ),
+      )
       .all()
     const pace = computePace({
       lessons: rows.map((r) => ({ estMinutes: r.estMinutes, completed: r.completedAt !== null })),

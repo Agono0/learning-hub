@@ -286,7 +286,7 @@ export function MetacognitionStudio({
             }`}
           >
             <Target className="h-4 w-4" />
-            <span>Epistemic Crucible</span>
+            <span>{t('mtc.studio.tab.crucible')}</span>
             <Badge tone="neutral" className="ms-1 px-1.5 py-0 text-10">
               <bdi dir="ltr">
                 {state.currentProblemIndex + 1}/{state.problemIds.length}
@@ -304,7 +304,7 @@ export function MetacognitionStudio({
             }`}
           >
             <BarChart3 className="h-4 w-4" />
-            <span>Calibration Curve</span>
+            <span>{t('mtc.studio.tab.curve')}</span>
           </button>
 
           <button
@@ -317,7 +317,7 @@ export function MetacognitionStudio({
             }`}
           >
             <Flame className="h-4 w-4 text-status-warning-text" />
-            <span>Hypercorrection Lab</span>
+            <span>{t('mtc.studio.tab.lab')}</span>
             {profile.hypercorrectionCount > 0 && (
               <Badge tone="warning" className="ms-1 px-1.5 py-0 text-10">
                 {profile.hypercorrectionCount}
@@ -335,7 +335,7 @@ export function MetacognitionStudio({
             }`}
           >
             <Layers className="h-4 w-4" />
-            <span>FSRS Flashcards</span>
+            <span>{t('mtc.studio.tab.deck')}</span>
             {generatedCards.length > 0 && (
               <Badge tone="neutral" className="ms-1 px-1.5 py-0 text-10">
                 {generatedCards.length}
@@ -363,7 +363,7 @@ export function MetacognitionStudio({
           className="flex items-center gap-1.5 rounded-xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/60 dark:bg-(--hub-panel)/60 px-3 py-1.5 text-xs text-tertiary hover:text-strong transition-[color,background-color,border-color,opacity]"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          <span>Reset Session</span>
+          <span>{t('mtc.studio.reset')}</span>
         </button>
       </div>
 
@@ -380,7 +380,10 @@ export function MetacognitionStudio({
                 <h4 className="text-base font-semibold text-strong">{currentProblem.title}</h4>
               </div>
               <div className="text-xs text-tertiary">
-                Question {state.currentProblemIndex + 1} of {state.problemIds.length}
+                {t('mtc.studio.progress', {
+                  current: state.currentProblemIndex + 1,
+                  total: state.problemIds.length,
+                })}
               </div>
             </div>
 
@@ -395,15 +398,14 @@ export function MetacognitionStudio({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs font-semibold text-ac-text">
                     <Brain className="h-4 w-4" />
-                    <span>Prospective Judgment of Learning (Nelson & Narens 1990)</span>
+                    <span>{t('mtc.studio.jol.title')}</span>
                   </div>
                   <span className="text-sm font-bold text-strong">
                     {formatAppPercent(prospectiveJOL)}
                   </span>
                 </div>
                 <p className="text-xs text-tertiary">
-                  Before inspecting the options, estimate your probability of knowing the precise
-                  scientific mechanism:
+                  {t('mtc.studio.jol.body')}
                 </p>
                 <input
                   type="range"
@@ -415,12 +417,12 @@ export function MetacognitionStudio({
                   className="w-full accent-primary"
                 />
                 <div className="flex justify-between text-10 text-tertiary">
-                  <span>0% (No Idea)</span>
-                  <span>50% (Unsure)</span>
-                  <span>100% (Certain)</span>
+                  <span>{t('mtc.studio.jol.tick0')}</span>
+                  <span>{t('mtc.studio.jol.tick50')}</span>
+                  <span>{t('mtc.studio.jol.tick100')}</span>
                 </div>
                 <Button variant="primary" onClick={handleProspectiveSubmit} className="w-full mt-2">
-                  Reveal Options & Test Hypothesis
+                  {t('mtc.studio.jol.submit')}
                 </Button>
               </div>
             )}
@@ -429,7 +431,7 @@ export function MetacognitionStudio({
             {(isPhaseOption || isPhaseConfidence || isPhaseFeedback) && (
               <div className="space-y-2.5 pt-2">
                 <div className="text-xs font-semibold text-tertiary">
-                  Select your theoretical conclusion:
+                  {t('mtc.studio.options.select')}
                 </div>
                 <div className="space-y-2">
                   {currentProblem.options.map((opt: CrucibleOption) => {
@@ -495,15 +497,14 @@ export function MetacognitionStudio({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs font-semibold text-status-info-text dark:text-status-info-text">
                     <Sparkles className="h-4 w-4" />
-                    <span>Retrospective Confidence Judgment (RCJ)</span>
+                    <span>{t('mtc.studio.rcj.title')}</span>
                   </div>
                   <span className="text-sm font-bold text-strong">
                     {formatAppPercent(retrospectiveConfidence)}
                   </span>
                 </div>
                 <p className="text-xs text-tertiary">
-                  How confident are you in this specific response? (Scores ≥ 70% with an error
-                  trigger the Butterfield Hypercorrection Effect)
+                  {t('mtc.studio.rcj.body')}
                 </p>
                 <input
                   type="range"
@@ -520,32 +521,32 @@ export function MetacognitionStudio({
                     onClick={() => setRetrospectiveConfidence(0.25)}
                     className="hover:underline"
                   >
-                    25% (Guess)
+                    {t('mtc.studio.rcj.guess')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setRetrospectiveConfidence(0.5)}
                     className="hover:underline"
                   >
-                    50% (Toss-up)
+                    {t('mtc.studio.rcj.tossup')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setRetrospectiveConfidence(0.75)}
                     className="hover:underline"
                   >
-                    75% (Confident)
+                    {t('mtc.studio.rcj.confident')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setRetrospectiveConfidence(0.95)}
                     className="hover:underline"
                   >
-                    95% (Certain)
+                    {t('mtc.studio.rcj.certain')}
                   </button>
                 </div>
                 <Button variant="primary" onClick={handleConfidenceSubmit} className="w-full mt-2">
-                  Submit & Evaluate Cognitive Calibration
+                  {t('mtc.studio.rcj.submit')}
                 </Button>
               </div>
             )}
@@ -573,14 +574,16 @@ export function MetacognitionStudio({
                   <div>
                     <div className="font-bold">
                       {lastFeedback.isCorrect
-                        ? 'Accurate Metacognitive Affirmation'
+                        ? t('mtc.studio.feedback.affirm')
                         : lastFeedback.isHypercorrection
-                          ? 'Hypercorrection Event: High-Confidence Epistemic Prediction Error!'
-                          : 'Incorrect Intuition'}
+                          ? t('mtc.studio.feedback.hyper')
+                          : t('mtc.studio.feedback.incorrect')}
                     </div>
                     <div className="text-11 opacity-90">
-                      Reported Confidence: {formatAppPercent(retrospectiveConfidence)} | Epistemic
-                      Surprise: {formatAppPercent(lastFeedback.surpriseScore)}
+                      {t('mtc.studio.feedback.reported', {
+                        confidence: formatAppPercent(retrospectiveConfidence),
+                        surprise: formatAppPercent(lastFeedback.surpriseScore),
+                      })}
                     </div>
                   </div>
                 </div>
@@ -588,7 +591,7 @@ export function MetacognitionStudio({
                 {/* Canonical Scientific Reality */}
                 <div className="space-y-1">
                   <div className="text-xs font-bold text-strong">
-                    Canonical Scientific Explanation:
+                    {t('mtc.studio.feedback.canonical')}
                   </div>
                   <div className="text-xs text-tertiary leading-relaxed">
                     <Markdown>{currentProblem.canonicalScientificExplanation}</Markdown>
@@ -598,7 +601,7 @@ export function MetacognitionStudio({
                 {/* Counter-Evidence & Proof */}
                 <div className="panel-inset space-y-1 p-3">
                   <div className="text-xs font-semibold text-ac-text">
-                    Empirical Proof & Counter-Evidence:
+                    {t('mtc.studio.feedback.proof')}
                   </div>
                   <div className="text-xs text-tertiary leading-relaxed">
                     {currentProblem.counterEvidence}
@@ -608,7 +611,7 @@ export function MetacognitionStudio({
                 {/* Sub-Goal Chunking Derivation */}
                 <div className="space-y-1.5">
                   <div className="text-xs font-bold text-strong">
-                    Sub-Goal Chunking Derivation (Catrambone 1998):
+                    {t('mtc.studio.feedback.chunking')}
                   </div>
                   <div className="space-y-1">
                     {currentProblem.subGoalChunking.map((step: string, idx: number) => (
@@ -629,7 +632,7 @@ export function MetacognitionStudio({
                   onClick={handleNextProblem}
                   className="w-full flex items-center justify-center gap-1.5"
                 >
-                  <span>Advance to Next Problem</span>
+                  <span>{t('mtc.studio.feedback.next')}</span>
                   <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
                 </Button>
               </div>
@@ -645,14 +648,14 @@ export function MetacognitionStudio({
             <div className="flex items-center justify-between border-b border-neutral-200/50 dark:border-(--hub-border)/50 pb-3">
               <div>
                 <h4 className="text-base font-semibold text-strong">
-                  5-Bin Calibration Curve & Reliability Partition
+                  {t('mtc.studio.curve.title')}
                 </h4>
                 <p className="text-xs text-tertiary">
-                  Murphy (1973) Brier Partition: Reliability (Error) vs Resolution (Discrimination)
+                  {t('mtc.studio.curve.subtitle')}
                 </p>
               </div>
               <Badge tone="neutral">
-                {profile.sampleSize} Trial{profile.sampleSize !== 1 ? 's' : ''} Analyzed
+                {t('mtc.studio.curve.trialsAnalyzed', { count: profile.sampleSize })}
               </Badge>
             </div>
 
@@ -668,14 +671,14 @@ export function MetacognitionStudio({
                     <div className="flex items-center justify-between font-medium">
                       <span>{bin.label}</span>
                       <span className="text-tertiary">
-                        {bin.trialCount} trial{bin.trialCount !== 1 ? 's' : ''}
+                        {t('mtc.studio.curve.trialCount', { count: bin.trialCount })}
                       </span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <div className="flex justify-between text-10 text-tertiary mb-1">
-                          <span>Mean Confidence</span>
+                          <span>{t('mtc.studio.curve.meanConfidence')}</span>
                           <span className="font-bold text-strong">{confPercent}%</span>
                         </div>
                         <ProgressBar value={confPercent / 100} className="h-1.5" />
@@ -683,7 +686,7 @@ export function MetacognitionStudio({
 
                       <div>
                         <div className="flex justify-between text-10 text-tertiary mb-1">
-                          <span>Observed Accuracy</span>
+                          <span>{t('mtc.studio.curve.observedAccuracy')}</span>
                           <span className="font-bold text-strong">{accPercent}%</span>
                         </div>
                         <ProgressBar value={accPercent / 100} className="h-1.5" />
@@ -692,7 +695,7 @@ export function MetacognitionStudio({
 
                     {bin.trialCount > 0 && (
                       <div className="text-10 text-tertiary">
-                        Calibration Gap:{' '}
+                        {t('mtc.studio.curve.gap')}{' '}
                         <span
                           className={
                             isOverconfident
@@ -701,8 +704,12 @@ export function MetacognitionStudio({
                           }
                         >
                           {isOverconfident
-                            ? `+${confPercent - accPercent}% overconfident`
-                            : `${accPercent - confPercent}% well-calibrated`}
+                            ? t('mtc.studio.curve.overconfident', {
+                                delta: confPercent - accPercent,
+                              })
+                            : t('mtc.studio.curve.wellCalibrated', {
+                                delta: accPercent - confPercent,
+                              })}
                         </span>
                       </div>
                     )}
@@ -714,27 +721,27 @@ export function MetacognitionStudio({
             {/* Murphy Decomposition Summary */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
               <div className="panel-inset p-3 text-xs">
-                <span className="text-tertiary">Reliability (Error):</span>
+                <span className="text-tertiary">{t('mtc.studio.curve.reliability')}</span>
                 <div className="text-sm font-bold text-strong mt-0.5">
                   {profile.murphyDecomposition.reliability.toFixed(3)}
                 </div>
-                <p className="text-10 text-tertiary mt-0.5">Lower is better (0 = ideal)</p>
+                <p className="text-10 text-tertiary mt-0.5">{t('mtc.studio.curve.lowerBetter')}</p>
               </div>
 
               <div className="panel-inset p-3 text-xs">
-                <span className="text-tertiary">Resolution (Discrimination):</span>
+                <span className="text-tertiary">{t('mtc.studio.curve.resolution')}</span>
                 <div className="text-sm font-bold text-strong mt-0.5">
                   {profile.murphyDecomposition.resolution.toFixed(3)}
                 </div>
-                <p className="text-10 text-tertiary mt-0.5">Higher is better</p>
+                <p className="text-10 text-tertiary mt-0.5">{t('mtc.studio.curve.higherBetter')}</p>
               </div>
 
               <div className="panel-inset p-3 text-xs">
-                <span className="text-tertiary">Base Uncertainty:</span>
+                <span className="text-tertiary">{t('mtc.studio.curve.uncertainty')}</span>
                 <div className="text-sm font-bold text-strong mt-0.5">
                   {profile.murphyDecomposition.uncertainty.toFixed(3)}
                 </div>
-                <p className="text-10 text-tertiary mt-0.5">Task inherent variance</p>
+                <p className="text-10 text-tertiary mt-0.5">{t('mtc.studio.curve.inherent')}</p>
               </div>
             </div>
 
@@ -742,7 +749,7 @@ export function MetacognitionStudio({
             <div className="rounded-lg border border-(--ac-strong)/20 bg-indigo-600/5 p-3 space-y-2">
               <div className="text-xs font-bold text-ac-text flex items-center gap-1.5">
                 <Brain className="h-4 w-4" />
-                <span>Metacognitive Recommendations:</span>
+                <span>{t('mtc.studio.curve.recommendations')}</span>
               </div>
               <ul className="list-disc ps-4 space-y-1 text-xs text-tertiary">
                 {profile.recommendations.map((rec, i) => (
@@ -761,22 +768,20 @@ export function MetacognitionStudio({
             <div className="flex items-center justify-between border-b border-neutral-200/50 dark:border-(--hub-border)/50 pb-3">
               <div>
                 <h4 className="text-base font-semibold text-strong">
-                  Hypercorrection Diagnostic Crucible
+                  {t('mtc.studio.lab.title')}
                 </h4>
                 <p className="text-xs text-tertiary">
-                  High-confidence errors repaired via Butterfield & Metcalfe (2001) attention surge
+                  {t('mtc.studio.lab.subtitle')}
                 </p>
               </div>
               <Badge tone="warning">
-                {profile.hypercorrectionCount} High-Confidence Error
-                {profile.hypercorrectionCount !== 1 ? 's' : ''}
+                {t('mtc.studio.lab.errorCount', { count: profile.hypercorrectionCount })}
               </Badge>
             </div>
 
             {profile.hypercorrectionCount === 0 ? (
               <div className="rounded-xl border border-dashed border-neutral-200/70 dark:border-(--hub-border)/70 p-8 text-center text-sm text-tertiary">
-                No high-confidence errors recorded yet! Complete crucible problems with subjective
-                confidence ≥ 70% to trigger hypercorrection diagnostics.
+                {t('mtc.studio.lab.empty')}
               </div>
             ) : (
               <div className="space-y-3">
@@ -795,26 +800,28 @@ export function MetacognitionStudio({
                         <div className="flex items-center justify-between">
                           <span className="font-semibold text-strong">{item.title}</span>
                           <Badge tone="danger">
-                            Confidence: {formatAppPercent(trial.retrospectiveConfidence)}
+                            {t('mtc.studio.lab.confidence', {
+                              value: formatAppPercent(trial.retrospectiveConfidence),
+                            })}
                           </Badge>
                         </div>
 
                         <div className="text-tertiary italic">"{item.stem}"</div>
 
                         <div className="panel-inset p-2 text-danger-text dark:text-danger-text">
-                          <span className="font-semibold">Intuitive Error Chosen: </span>
+                          <span className="font-semibold">{t('mtc.studio.lab.chosen')} </span>
                           {selectedOpt?.text}
                         </div>
 
                         {selectedOpt?.misconceptionRationale && (
                           <div className="text-xs text-tertiary">
-                            <span className="font-semibold text-strong">Root Illusion: </span>
+                            <span className="font-semibold text-strong">{t('mtc.studio.lab.illusion')} </span>
                             {selectedOpt.misconceptionRationale}
                           </div>
                         )}
 
                         <div className="rounded border border-emerald-500/30 bg-emerald-500/10 p-2 text-emerald-800 dark:text-status-success-text">
-                          <span className="font-semibold">Correct Scientific Reality: </span>
+                          <span className="font-semibold">{t('mtc.studio.lab.reality')} </span>
                           {item.canonicalScientificExplanation}
                         </div>
                       </div>
@@ -833,11 +840,10 @@ export function MetacognitionStudio({
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/50 dark:border-(--hub-border)/50 pb-3">
               <div>
                 <h4 className="text-base font-semibold text-strong">
-                  FSRS Spaced Repetition Hypercorrection Bridge
+                  {t('mtc.studio.deck.title')}
                 </h4>
                 <p className="text-xs text-tertiary">
-                  Cards generated with boosted initial stability (S = 3.5+) to capitalize on
-                  attention surge
+                  {t('mtc.studio.deck.subtitle')}
                 </p>
               </div>
 
@@ -849,15 +855,16 @@ export function MetacognitionStudio({
                   className="flex items-center gap-1.5"
                 >
                   <Sparkles className="h-4 w-4" />
-                  <span>{exportedSuccess ? 'Cards Exported!' : 'Export to FSRS Review Deck'}</span>
+                  <span>
+                    {exportedSuccess ? t('mtc.studio.deck.exported') : t('mtc.studio.deck.export')}
+                  </span>
                 </Button>
               </div>
             </div>
 
             {generatedCards.length === 0 ? (
               <div className="rounded-xl border border-dashed border-neutral-200/70 dark:border-(--hub-border)/70 p-8 text-center text-sm text-tertiary">
-                No error cards generated. Solve crucible problems to export targeted misconception
-                cards.
+                {t('mtc.studio.deck.empty')}
               </div>
             ) : (
               <div className="space-y-3">
@@ -872,7 +879,9 @@ export function MetacognitionStudio({
                         ))}
                       </div>
                       <Badge tone="success" className="text-10">
-                        Initial Stability: {card.suggestedInitialStability}d
+                        {t('mtc.studio.deck.stability', {
+                          days: card.suggestedInitialStability,
+                        })}
                       </Badge>
                     </div>
 

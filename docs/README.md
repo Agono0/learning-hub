@@ -29,6 +29,7 @@ they go stale.
 
 | Doc                                                                | What it is                                                                                              |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| [checks-without-install.md](checks-without-install.md)             | The checks that run with no install, their times, and the tools that really need one                    |
 | [working-on-this-repo.md](working-on-this-repo.md)                 | The commands that work today, the typecheck that fits a small box, the generated files that bite        |
 | [verifying-your-work.md](verifying-your-work.md)                   | The traps: the test command that never loads the file, the typecheck the box kills, the wildcard delete |
 | [lane-catalogs.md](lane-catalogs.md)                               | Where a string is authored, and which catalog files are generated rather than written                   |

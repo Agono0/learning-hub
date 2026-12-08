@@ -25,6 +25,7 @@ import { ApiError, withRoute } from '@/lib/api'
 import { enrolmentOf } from '@learning-hub/db/repos/enrollments'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { notFound, routeId, type IdContext } from '../../../_shared'
+import { writeScope } from '@/server/write-scope'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = {
@@ -39,10 +40,10 @@ const pinSchema = z.object({
 })
 
 function view(courseId: number) {
-  const pin = courseBankPin(courseId)
+  const pin = courseBankPin(writeScope(actor.principal), courseId)
   if (!pin) return null
-  const bank = getBank(pin.bankId)
-  const frozen = examItemsForCourse(courseId)
+  const bank = getBank(writeScope(actor.principal), pin.bankId)
+  const frozen = examItemsForCourse(writeScope(actor.principal), courseId)
   if (!bank) return null
   return {
     bankId: pin.bankId,
@@ -82,7 +83,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   if (actor.role === 'learner') {
     throw new ApiError(403, 'Course staff only', undefined, 'staff_only')
   }
-  const res = pinCourseBank({
+  const res = pinCourseBank(writeScope(actor.principal), {
     courseId: id,
     bankId: body.bankId,
     version: body.version,
@@ -99,6 +100,6 @@ export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   if (actor.role === 'learner') {
     throw new ApiError(403, 'Course staff only', undefined, 'staff_only')
   }
-  unpinCourseBank(id)
+  unpinCourseBank(writeScope(actor.principal), id)
   return Response.json({ ok: true, pin: view(id) })
 })

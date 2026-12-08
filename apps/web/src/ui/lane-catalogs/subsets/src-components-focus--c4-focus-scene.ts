@@ -74,6 +74,7 @@ registerLaneCatalogs({
     "c4.scene.window.afternoon": "Afternoon",
     "c4.scene.window.evening": "Evening",
     "c4.scene.window.invalid": "Each of the four hours must be a whole hour from 0 to 23, and no two may match.",
+    "c4.scene.window.label": "Time of day display setting",
     "c4.scene.window.morning": "Morning",
     "c4.scene.window.night": "Night",
     "c4.scene.window.now": "Now: {window}",

@@ -20,11 +20,11 @@ export interface ErrorCopy {
 export function errorCopy(kind: OutageKind): ErrorCopy {
   switch (kind) {
     case 'network':
-      return { kind, template: 'privatevault.error.network', nextStep: 'wait' }
+      return { kind, template: 'secrets.error.network', nextStep: 'wait' }
     case 'service':
-      return { kind, template: 'privatevault.error.service', nextStep: 'retry' }
+      return { kind, template: 'secrets.error.service', nextStep: 'retry' }
     case 'refused':
-      return { kind, template: 'privatevault.error.refused', nextStep: 'contact-support' }
+      return { kind, template: 'secrets.error.refused', nextStep: 'contact-support' }
   }
 }
 
@@ -42,7 +42,7 @@ export const HEALTH_CACHE_MS = 60_000
 export type HealthState = 'ok' | 'trouble' | 'unknown'
 
 export interface StatusLine {
-  template: 'privatevault.status.serviceTrouble'
+  template: 'secrets.status.serviceTrouble'
   source: 'health'
   state: HealthState
 }
@@ -50,7 +50,7 @@ export interface StatusLine {
 /** ENC-433 rule 3: the status line is sourced from the health endpoint's own state. */
 export function statusLine(state: HealthState): StatusLine | null {
   return state === 'trouble'
-    ? { template: 'privatevault.status.serviceTrouble', source: 'health', state }
+    ? { template: 'secrets.status.serviceTrouble', source: 'health', state }
     : null
 }
 

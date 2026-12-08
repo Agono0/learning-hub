@@ -23,7 +23,7 @@ describe('capture protection note (ENC-093)', () => {
 
   it('promises nothing impossible', () => {
     const words = ['impossible', 'cannot be captured', 'can never be captured', 'fully protected']
-    for (const key of ['privatevault.capture.intro', ...captureLimitKeys()]) {
+    for (const key of ['secrets.capture.intro', ...captureLimitKeys()]) {
       for (const word of words) expect(en[key].toLowerCase()).not.toContain(word)
     }
   })

@@ -28,6 +28,7 @@ import { courseActor } from '@/server/curriculum-identity'
 import { courseRoleForWrite, courseRoleOf } from '@/server/classroom'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { keyedRandom, publicExercise } from '@/server/exam-public'
+import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -36,7 +37,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   // an owner-only route before `content.read` is ever read.
   const actor = await courseActor(req, 'content.read')
   const id = await routeId(ctx)
-  const view = getLessonView(id, actor.actorId)
+  const view = getLessonView(writeScope(actor), id, actor.actorId)
   if (!view) return notFound('lesson')
   // A lesson is its course's content, and `content.read` is not course-scoped: the course decides
   // whether the caller is on it, as one of its teachers or an enrolled learner.
@@ -74,24 +75,24 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   // like anyone else.
   const principal = requireSessionOnly(req, { allowMember: true })
   const id = await routeId(ctx)
-  const view = id ? getLessonView(id, principal.actorId) : null
+  const view = id ? getLessonView(writeScope(actor), id, principal.actorId) : null
   if (!id || !view) return notFound('lesson')
   courseRoleForWrite({ principal, actorId: principal.actorId }, view.course.id)
   const body = await readJson(req, actionSchema)
 
   if (body.action === 'start' || body.action === 'time') {
-    startLesson(id, principal.actorId)
+    startLesson(writeScope(actor), id, principal.actorId)
     return Response.json({ ok: true })
   }
   if (body.action === 'reflect') {
-    saveLessonReflections(id, principal.actorId, body.reflections ?? [])
+    saveLessonReflections(writeScope(actor), id, principal.actorId, body.reflections ?? [])
     return Response.json({ ok: true, status: 'saved' })
   }
   if (body.action === 'reopen') {
-    reopenLesson(id, principal.actorId)
+    reopenLesson(writeScope(actor), id, principal.actorId)
     return Response.json({ ok: true, status: 'in_progress' })
   }
-  const firstTime = completeLesson(id, principal.actorId, { reflections: body.reflections })
+  const firstTime = completeLesson(writeScope(actor), id, principal.actorId, { reflections: body.reflections })
   if (firstTime) {
     // Rule 7: XP via the canonical awardXp path (repos/xp.ts). Keyed per lesson, so a lesson
     // reopened and completed again is still one award.

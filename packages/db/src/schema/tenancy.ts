@@ -25,6 +25,39 @@ export type TenancyDecision =
  * the nullable `workspace_id` column because the family was given one column at a time, but no writer
  * fills it, and the check fails if one ever starts to.
  */
+/**
+ * The curriculum family (#7074). Every table here belongs to a workspace, including the four levels
+ * of the tree and the rows that hang off them: a course is taught inside one workspace, and its
+ * units, lessons, skills, mastery, exams, certificates and question banks are that course's. Nothing
+ * in this family is the install's own offering the way a deck preset or an image is, so there is no
+ * `global` decision below - a row with no workspace is a row from before the expand step, and the
+ * backfill in 768 gives it one wherever the install can say whose it is.
+ */
+export const CURRICULUM_TENANCY_DECISIONS: Readonly<Record<string, TenancyDecision>> = {
+  tracks: { owns: 'workspace' },
+  courses: { owns: 'workspace' },
+  course_teaching_adaptations: { owns: 'workspace' },
+  units: { owns: 'workspace' },
+  lessons: { owns: 'workspace' },
+  skills: { owns: 'workspace' },
+  skill_edges: { owns: 'workspace' },
+  mastery: { owns: 'workspace' },
+  exam_dates: { owns: 'workspace' },
+  exam_date_reminder_settings: { owns: 'workspace' },
+  exam_date_reminders: { owns: 'workspace' },
+  lesson_progress: { owns: 'workspace' },
+  course_project_stages: { owns: 'workspace' },
+  course_exam_attempts: { owns: 'workspace' },
+  question_banks: { owns: 'workspace' },
+  question_bank_items: { owns: 'workspace' },
+  question_bank_versions: { owns: 'workspace' },
+  course_question_bank_pins: { owns: 'workspace' },
+  certificates: { owns: 'workspace' },
+  course_certificate_validity: { owns: 'workspace' },
+  certificate_history: { owns: 'workspace' },
+  projects: { owns: 'workspace' },
+}
+
 export const TENANCY_DECISIONS: Readonly<Record<string, TenancyDecision>> = {
   notes: { owns: 'workspace' },
   note_links: { owns: 'workspace' },
@@ -48,6 +81,7 @@ export const TENANCY_DECISIONS: Readonly<Record<string, TenancyDecision>> = {
     owns: 'global',
     reason: 'The image registry stores bytes referenced by cards in any workspace; the card carries the ownership, not the file.',
   },
+  ...CURRICULUM_TENANCY_DECISIONS,
 }
 
 /**
@@ -55,7 +89,7 @@ export const TENANCY_DECISIONS: Readonly<Record<string, TenancyDecision>> = {
  * every table in it, so the check closes one family at a time instead of failing on the 474 tables
  * that have not been decided yet.
  */
-export const LANDED_FAMILIES: readonly string[] = ['01-content.ts']
+export const LANDED_FAMILIES: readonly string[] = ['01-content.ts', '04-curriculum.ts']
 
 /**
  * Tables that have no decision yet, and the family that has to make it.
@@ -85,6 +119,6 @@ export const PENDING_DECISIONS: Readonly<
  */
 export const TENANCY_COUNTS = {
   tables: 625,
-  withWorkspace: 203,
-  withoutWorkspace: 422,
+  withWorkspace: 224,
+  withoutWorkspace: 401,
 } as const

@@ -1,7 +1,11 @@
 # Page render sweep
 
-Photographs **every page** in `apps/web/app`, at 360 and 1280, in light and dark, and records what
-each one did. It exists because a page can bundle and still be broken: `/online` shipped
+Photographs every page in `apps/web/app` that this harness can mount (216 of 296 today), at 360 and
+1280, in light and dark, and records what each one did. The 80 it cannot mount are server
+components: no client root, so nothing to render into a div. They get a `server-component` row and
+no frame, never a silent drop.
+
+It exists because a page can bundle and still be broken: `/online` shipped
 `<InstalledThemesPanel />` with no import, `/planner` shipped `useEffect` and `hydratePlannerDay`
 with no import. esbuild bundles all of that happily. A render does not.
 
@@ -74,6 +78,11 @@ node render-preview/sweep/sweep.cjs --claim=RV-3 --shoot
 
 A baseline row written that way carries `claim: "<id>"`, so nobody has to guess which preset
 produced a picture.
+
+`--plan` counts shots only on pages the harness can render, and prints `routes` next to `mount` for
+that reason: the difference is the part of a claim no frame will answer. Below the table it lists
+those routes per claim. `verdicts/section-5-renders.md` section 5 keeps the same list with what it
+costs, so the gap is written down rather than found later.
 
 ## Output
 

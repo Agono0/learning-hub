@@ -307,21 +307,21 @@ export const ar: Record<string, string> = {
     'التعلم ذو المعنى يدمج المفاهيم في قضايا هرمية بدلاً من ارتباطات آلية.',
   's54.concept-schema.counts': '{nodes} مفهوم • {props} قضية',
   's54.flowstate.title': 'جاهزية التدفّق',
-  's54.flowstate.minutes.label': 'دقائق التركيز في الجلسة دي',
+  's54.flowstate.minutes.label': 'دقائق التركيز في هذه الجلسة',
   's54.flowstate.minutes.aria': 'دقائق التركيز',
   's54.flowstate.minutes.value':
     '{minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   's54.flowstate.accuracy.label': 'دقة آخر فترة',
   's54.flowstate.accuracy.aria': 'نسبة الدقة',
-  's54.flowstate.notStated': 'لسه ما اتقالتش',
-  's54.flowstate.handSet': 'مبنية على القيم اللي في المنزلقين دول، مش على بيانات مراجعة مقيسة.',
+  's54.flowstate.notStated': 'لم يُذكر بعد',
+  's54.flowstate.handSet': 'مبنية على القيم في هذين المنزلقين، لا على بيانات مراجعة مقيسة.',
   's54.flowstate.nothingMeasured':
-    'لسه مفيش قياس. حدّد القيمتين اللي فوق والكارت ده هيقيّم الجلسة؛ لحد ساعتها مش هيعرض منطقة ولا درجة ولا توصية.',
-  's54.flowstate.phaseLine': 'طور الموجة فوق اليومية: {phase} · فاضل {minutes} دقيقة في الجلسة',
+    'لا يوجد قياس بعد. حدّد القيمتين أعلاه، وستقيّم هذه البطاقة الجلسة؛ وحتى ذلك الحين لن تعرض منطقة ولا درجة ولا توصية.',
+  's54.flowstate.phaseLine': 'طور الموجة فوق اليومية: {phase} · يتبقى {minutes} دقيقة في الجلسة',
   's54.flowstate.suggested': 'المقترح: {action}',
   's54.flowstate.ratio': ' (نسبة التحدي للمهارة {ratio})',
   's54.flowstate.strain': 'قيّم الإجهاد {strain}/5',
-  's54.flowstate.failed': 'تعذّر تحميل تقييم التدفّق — راجع الاتصال وحاول تاني.',
+  's54.flowstate.failed': 'تعذّر تحميل تقييم التدفّق — راجع الاتصال وحاول مرة أخرى.',
   's54.flowstate.zone.flow': 'في التدفّق',
   's54.flowstate.zone.boredom': 'أسهل من مستواك',
   's54.flowstate.zone.anxiety': 'أصعب من مستواك',
@@ -329,18 +329,18 @@ export const ar: Record<string, string> = {
   's54.flowstate.phase.peak_focus': 'ذروة التركيز',
   's54.flowstate.phase.sustained_effort': 'مجهود متواصل',
   's54.flowstate.phase.restorative_break_due': 'الوقت مناسب لراحة',
-  's54.flowstate.action.continue': 'كمّل زي ما إنت',
-  's54.flowstate.action.increase_difficulty': 'زوّد الصعوبة',
+  's54.flowstate.action.continue': 'واصل كما أنت',
+  's54.flowstate.action.increase_difficulty': 'ارفع الصعوبة',
   's54.flowstate.action.ease_difficulty': 'خفّف الصعوبة',
-  's54.flowstate.action.take_rest': 'خد راحة',
+  's54.flowstate.action.take_rest': 'خذ راحة',
   's54.flowstate.recommend.rest-due':
-    'قعدت على الشغل ده كفاية والذاكرة العاملة بتمتلي. راحة ربع ساعة دلوقتي هتعمل للجلسة الجاية أكتر من إنك تكمّل بالعافية.',
+    'مكثت في هذا العمل بما يكفي، والذاكرة العاملة تمتلئ. راحة ربع ساعة الآن ستفيد الجلسة القادمة أكثر من المتابعة بالإكراه.',
   's54.flowstate.recommend.ease-off':
-    'الشغل بيطلب أكتر من اللي تقدر تسترجعه دلوقتي. هدّي سرعة التدريبات، أو ارجع راجع البطاقات اللي عارفها.',
+    'العمل يطلب أكثر مما تستطيع استرجاعه الآن. أبطئ وتيرة التدريبات، أو ارجع إلى مراجعة البطاقات التي تعرفها.',
   's54.flowstate.recommend.ramp-up':
-    'بتجاوب بسرعة وصح، ومعنى ده إن الشغل ده بطّل يعلّمك. زوّد الصعوبة، أو اختبر نفسك في إنك تجمّع اللي اتعلمته.',
+    'أنت تجيب بسرعة وبصواب، ومعنى ذلك أن هذا العمل لم يعد يعلّمك. ارفع الصعوبة، أو اختبر نفسك في تجميع ما تعلمته.',
   's54.flowstate.recommend.hold-flow':
-    'الصعوبة ومهارتك متساويين: دي الحالة اللي الحاجة بتثبت فيها. خليك عليها.',
+    'الصعوبة ومهارتك متساويتان: هذه هي الحالة التي يثبت فيها التعلّم. ابقَ عليها.',
   's54.feedback.quality.aria': 'مقاييس جودة الملاحظات',
 }
 

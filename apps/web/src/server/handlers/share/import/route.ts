@@ -23,6 +23,7 @@ import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { withTransaction } from '@learning-hub/db/transaction'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { requireDeckInWorkspace, sameDeckWorkspace } from '@/server/deck-scope'
 
 export const access = {
@@ -190,7 +191,7 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
 
-  const report = importCurriculum({ workspaceId: null }, parsed.course)
+  const report = importCurriculum(writeScope(principal), parsed.course)
   return Response.json({
     ok: true,
     type: 'course',

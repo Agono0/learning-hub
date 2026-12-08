@@ -38,21 +38,21 @@ describe('the recovery key is mounted on the vault screen', () => {
 
   it('the limit sentence is rendered where the key is shown, not only in a comment', () => {
     const studio = read(STUDIO)
-    expect(studio).toMatch(/limit=\{t\('privatevault\.recovery\.limit'\)\}/)
+    expect(studio).toMatch(/limit=\{t\('secrets\.recovery\.limit'\)\}/)
     expect(read(DIALOG)).toMatch(/data-recovery-limit/)
     expect(read(DIALOG)).toMatch(/\{limit\}/)
   })
 
   it('the limit sentence says what the key does not protect', () => {
     const catalog = read(CATALOG)
-    const line = catalog.match(/'privatevault\.recovery\.limit':\s*\n?\s*'([^']+)'/)?.[1] ?? ''
+    const line = catalog.match(/'secrets\.recovery\.limit':\s*\n?\s*'([^']+)'/)?.[1] ?? ''
     expect(line).toContain('forget your passphrase')
     expect(line).toMatch(/does not bring the vault back/)
     expect(line).toMatch(/device is lost/)
     expect(line).toMatch(/this device only/)
     // Both locales carry it: English in this file, Arabic in the lane's .ar.ts sibling.
     const both = read(CATALOG) + read(CATALOG_AR)
-    expect(both.split("'privatevault.recovery.limit'").length - 1).toBe(2)
+    expect(both.split("'secrets.recovery.limit'").length - 1).toBe(2)
   })
 
   it('the lost-key copy says what happens, and does not send anyone to a control that is not there', () => {
@@ -68,7 +68,7 @@ describe('the recovery key is mounted on the vault screen', () => {
     const sources = read(STUDIO) + read(DIALOG)
     const catalog = read(CATALOG) + read(CATALOG_AR)
     const used = new Set(
-      [...sources.matchAll(/'(privatevault\.recovery\.[a-zA-Z]+)'/g)].map((m) => m[1]),
+      [...sources.matchAll(/'(secrets\.recovery\.[a-zA-Z]+)'/g)].map((m) => m[1]),
     )
     expect(used.size).toBeGreaterThan(4)
     for (const key of used) {

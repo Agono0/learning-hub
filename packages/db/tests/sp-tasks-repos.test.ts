@@ -206,10 +206,10 @@ describe('task items CRUD', () => {
   it('refuses to complete a won\u2019t-do task and reopens instead', () => {
     const task = createTaskItem({ title: 'Cancel me' })
     const flipped = bulkApplyTaskItems([task.id], { op: 'wontdo' })
-    expect(flipped.applied[0]!.wonthado).toBe(true)
+    expect(flipped.applied[0]!.wontDo).toBe(true)
     expect(() => completeTaskItem(task.id)).toThrow(/won.t do/)
     const reopened = reopenTaskItem(task.id)!
-    expect(reopened.wonthado).toBe(false)
+    expect(reopened.wontDo).toBe(false)
     expect(reopened.isDone).toBe(false)
   })
 

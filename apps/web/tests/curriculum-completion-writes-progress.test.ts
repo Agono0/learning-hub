@@ -63,7 +63,7 @@ describe('curriculum page completion', () => {
       .all()
       .find((p) => p.lessonId === lessonId && p.userId === owner.actorId)
     expect(row?.status).toBe('completed')
-    expect(getLessonView(lessonId, owner.actorId)?.status).toBe('completed')
+    expect(getLessonView({ workspaceId: null }, lessonId, owner.actorId)?.status).toBe('completed')
   })
 
   it('awards once across tick, untick and tick again', async () => {
@@ -72,9 +72,9 @@ describe('curriculum page completion', () => {
     expect((await tick(lessonId, true)).status).toBe(200)
     expect(xpTotal() - before).toBe(XP_REWARDS.lesson)
     expect((await tick(lessonId, false)).status).toBe(200)
-    expect(getLessonView(lessonId, owner.actorId)?.status).not.toBe('completed')
+    expect(getLessonView({ workspaceId: null }, lessonId, owner.actorId)?.status).not.toBe('completed')
     expect((await tick(lessonId, true)).status).toBe(200)
-    expect(getLessonView(lessonId, owner.actorId)?.status).toBe('completed')
+    expect(getLessonView({ workspaceId: null }, lessonId, owner.actorId)?.status).toBe('completed')
     expect(xpTotal() - before).toBe(XP_REWARDS.lesson)
   })
 })

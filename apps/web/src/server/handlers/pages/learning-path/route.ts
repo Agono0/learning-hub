@@ -50,11 +50,12 @@ export interface PageGraphInput {
 }
 
 /** Skill mastery by normalised skill name, the lookup a page title is matched against. */
-function skillMasteryByName(): Map<string, number> {
+function skillMasteryByName(workspaceId: string): Map<string, number> {
   const rows = db
     .select({ name: skills.name, pKnown: mastery.pKnown })
     .from(skills)
     .innerJoin(mastery, eq(mastery.skillId, skills.id))
+    .where(inCurriculumWorkspace(skills.workspaceId, workspaceId))
     .all()
   const byName = new Map<string, number>()
   for (const row of rows) {
@@ -71,7 +72,7 @@ function skillMasteryByName(): Map<string, number> {
 export function pageConcepts(workspaceId: string): PageGraphInput {
   const pages = listStoredPages(workspaceId)
   const ids = new Set(pages.map((p) => p.id))
-  const byName = skillMasteryByName()
+  const byName = skillMasteryByName(workspaceId)
   let mastered = 0
   const concepts: ConceptRecord[] = pages.map((page) => {
     const pKnown = byName.get(page.title.trim().toLocaleLowerCase())

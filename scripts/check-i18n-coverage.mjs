@@ -40,7 +40,7 @@ const BASELINE = join(ROOT, 'scripts/i18n-coverage-baseline.json')
  * - Prose that continues after an inline `<strong>` starts lowercase, and the capital-start rule
  *   skipped it - the tail of the sentence stayed English while the head was keyed.
  */
-const TEXT_NODE = />\s*([A-Z][^<>{}]{3,}?)\s*</g
+const TEXT_NODE = /(?<![=)])>\s*([A-Z][^<>{}]{3,}?)\s*</g
 /** The tail of a sentence after an inline element closes: `... </strong> continues past the tag<`. */
 const FRAGMENT = /<\/[a-z]+>\s*([a-z][^<>{}]{3,}?)\s*</g
 /** A sentence with a value in the middle: `>Deck ({n} Cards)<`. */
@@ -73,14 +73,17 @@ function studioFiles(dir, out = []) {
 }
 
 function measure(file) {
-  const src = readFileSync(file, 'utf8')
+  const raw = readFileSync(file, 'utf8')
+  // Comments never render: a docblock arrow (`->`) followed later by a brace reads as an
+  // interpolation, and a commented-out element reads as copy. Measure the code only.
+  const src = raw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
   const calls = (src.match(/\bt\(/g) ?? []).length
   const strings =
     count(TEXT_NODE, src) +
     count(FRAGMENT, src) +
     count(INTERPOLATED, src) +
     count(COPY_ATTRIBUTE, src)
-  return { file: relative(ROOT, file), lines: src.split('\n').length, calls, strings }
+  return { file: relative(ROOT, file), lines: raw.split('\n').length, calls, strings }
 }
 
 function table() {

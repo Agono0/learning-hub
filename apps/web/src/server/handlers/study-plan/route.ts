@@ -23,6 +23,7 @@ import { dayKey } from '@learning-hub/core/streaks'
 import { type WeeklyPlan } from '@learning-hub/core/study-plan'
 import { readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = {
   public: false,
@@ -77,17 +78,20 @@ export const GET = withRoute(async (req: Request) => {
     })
   }
 
-  const courses = getPlanCourses({ learner: actorId })
+  const courses = getPlanCourses({ learner: actorId, workspaceId: writeScope(principal).workspaceId })
   const liveWeeklyMinutes = saved?.weeklyMinutes ?? 180
   // PLN-121: pace per course against its nearest exam. `tz` is the client's getTimezoneOffset().
   const tz = Number(url.searchParams.get('tz'))
   const offset = Number.isFinite(tz) ? Math.max(-840, Math.min(840, tz)) : 0
   const today = dayKey(new Date(), offset)
-  const paces = getCoursePaces({
-    today,
-    weeklyMinutes: liveWeeklyMinutes,
-    restDay: saved?.restDay ?? null,
-  })
+  const paces = getCoursePaces(
+    {
+      today,
+      weeklyMinutes: liveWeeklyMinutes,
+      restDay: saved?.restDay ?? null,
+    },
+    { workspaceId: writeScope(principal).workspaceId },
+  )
   // PLN-130: today's target, recomputed on every read from stored inputs (nothing is saved).
   const dayStart = Date.parse(`${today}T00:00:00Z`) + offset * 60_000
   const reviewDue = countReviewsDueBy(new Date(dayStart + 86_400_000 - 1).toISOString())
@@ -122,7 +126,7 @@ export const POST = withRoute(async (req: Request) => {
       weeklyMinutes: body.weeklyMinutes,
       restDay: body.restDay ?? null,
     },
-    { learner: actorId },
+    { learner: actorId, workspaceId: writeScope(principal).workspaceId },
   )
   return Response.json({ ok: true, plan })
 })

@@ -33,6 +33,7 @@ import {
 import { getDb, type LearningHubDB } from '../client'
 import { requireContentScope, type ContentScope } from './content-scope'
 import { appendAuthoringLog } from './authoring-log'
+import { inCurriculumWorkspace } from './curriculum-scope'
 import type { Transaction } from '../transaction'
 import {
   assignments,
@@ -142,13 +143,17 @@ export function unretireCourse(
 
 /** Discovery lists only live courses; a direct link reads the course whatever its state. */
 export function discoverableCourses(
+  scope: ContentScope,
   trackId: number | null = null,
   db: LearningHubDB = getDb(),
 ): { id: number; title: string; slug: string | null }[] {
+  const workspaceId = requireContentScope(scope, 'discoverableCourses')
   const rows = db
     .select()
     .from(courses)
-    .where(isNull(courses.retiredAt))
+    .where(
+      and(isNull(courses.retiredAt), inCurriculumWorkspace(courses.workspaceId, workspaceId)),
+    )
     .orderBy(asc(courses.order))
     .all()
   return rows
@@ -178,7 +183,11 @@ export function copyCourse(
 ): CopyResult | ({ ok: false } & LifecycleFailure) {
   const workspaceId = requireContentScope(scope, 'copyCourse')
   const source = db.select().from(courses).where(eq(courses.id, sourceId)).all()[0]
-  if (!source) return { ok: false, code: 'not_found' }
+  // A copy is the caller's own: a source in another workspace answers not_found rather than being
+  // cloned into this one, which would move its text across a boundary the caller cannot see over.
+  if (!source || (source.workspaceId ?? null) !== workspaceId) {
+    return { ok: false, code: 'not_found' }
+  }
   const existingSlugs = db
     .select({ slug: courses.slug })
     .from(courses)
@@ -215,6 +224,7 @@ export function copyCourse(
     const created = tx
       .insert(courses)
       .values({
+        workspaceId,
         trackId: source.trackId,
         title: plan.title,
         slug: plan.slug,
@@ -256,6 +266,7 @@ export function copyCourse(
       const newUnit = tx
         .insert(units)
         .values({
+          workspaceId,
           courseId: created.id,
           title: unit.title,
           order: unit.order,
@@ -268,6 +279,7 @@ export function copyCourse(
       for (const lesson of rows) {
         tx.insert(lessons)
           .values({
+            workspaceId,
             unitId: newUnit.id,
             title: lesson.title,
             type: lesson.type,
@@ -452,10 +464,23 @@ function parseDate(value: string | null | undefined): number {
  * each course, who retired it, and when it last changed.
  */
 export function teacherCourseList(
+  scope: ContentScope,
   db: LearningHubDB = getDb(),
 ): (TeacherCourseRow & { actions: string[] })[] {
-  const rows = db.select().from(courses).all()
-  const learners = db.select().from(enrollments).all()
+  const workspaceId = requireContentScope(scope, 'teacherCourseList')
+  const rows = db
+    .select()
+    .from(courses)
+    .where(inCurriculumWorkspace(courses.workspaceId, workspaceId))
+    .all()
+  // Enrollments carry no workspace of their own: they are the course's, so the courses in scope say
+  // which of them belong in this list.
+  const inScope = new Set(rows.map((row) => row.id))
+  const learners = db
+    .select()
+    .from(enrollments)
+    .all()
+    .filter((row) => inScope.has(row.courseId))
   return rows.map((row) => {
     const state = stateOf(row)
     return {
@@ -492,7 +517,13 @@ export function learnerRetirement(
   const certificate = db
     .select()
     .from(certificates)
-    .where(and(eq(certificates.courseId, courseId), eq(certificates.userId, userId)))
+    .where(
+      and(
+        eq(certificates.courseId, courseId),
+        eq(certificates.userId, userId),
+        inCurriculumWorkspace(certificates.workspaceId, course.workspaceId ?? null),
+      ),
+    )
     .all()[0]
   return learnerRetirementView({
     retiredAt: course.retiredAt ?? null,
@@ -567,7 +598,16 @@ export function courseRecords(
             .length,
     // One row per learner per course: the certificates issued for this course, not the courses.
     certificates: count(
-      db.select().from(certificates).where(eq(certificates.courseId, courseId)).all(),
+      db
+        .select()
+        .from(certificates)
+        .where(
+          and(
+            eq(certificates.courseId, courseId),
+            inCurriculumWorkspace(certificates.workspaceId, course?.workspaceId ?? null),
+          ),
+        )
+        .all(),
     ),
     submissions: count(
       db
@@ -581,7 +621,13 @@ export function courseRecords(
       db
         .select()
         .from(courseExamAttempts)
-        .where(and(eq(courseExamAttempts.courseId, courseId), isNull(courseExamAttempts.deletedAt)))
+        .where(
+          and(
+            eq(courseExamAttempts.courseId, courseId),
+            isNull(courseExamAttempts.deletedAt),
+            inCurriculumWorkspace(courseExamAttempts.workspaceId, course?.workspaceId ?? null),
+          ),
+        )
         .all(),
     ),
     learners: count(db.select().from(enrollments).where(eq(enrollments.courseId, courseId)).all()),

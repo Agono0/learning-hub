@@ -21,7 +21,6 @@ export const en: Record<string, string> = {
 
   // The port rule the popup words itself: the a11y sentence names a fallback port, and the popup
   // has already decided one by the time it shows the message (popup.ts PAIRING_ERROR_KEYS).
-  'capture.ext.popup.portRange': 'Port must be a number from {min} to {max}.',
 
   // The first run block, the Save page access ask and the capability table (popup-access.ts).
 

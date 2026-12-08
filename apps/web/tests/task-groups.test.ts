@@ -28,7 +28,7 @@ function task(overrides: Partial<TaskItem> & { id: number }): TaskItem {
     order: 0,
     isDone: false,
     doneAt: null,
-    wonthado: false,
+    wontDo: false,
     timeSpentOnDay: {},
     createdAt: '2026-12-01T00:00:00.000Z',
     updatedAt: '2026-12-01T00:00:00.000Z',

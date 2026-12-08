@@ -181,7 +181,7 @@ export function planCommand(args: string[]): void {
     const restDay = optNumFlag(restStr, '--rest-day', { int: true, min: 0, max: 6 }) ?? null
     const { plan } = generateAndSaveStudyPlan(
       { weeklyMinutes, restDay },
-      { learner: LOCAL_LEARNER },
+      { learner: LOCAL_LEARNER, workspaceId: null },
     )
     console.log(
       `✔ Generated and saved study plan template: ${plan.weeklyMinutes} min/week over ${plan.weeks} estimated weeks.`,

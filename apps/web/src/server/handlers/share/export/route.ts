@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { createShareEnvelope, encodeShareString } from '@learning-hub/core/share'
 import { DECK_EXPORT_REFUSED, mayExportDeck } from '@learning-hub/core/decks/export-policy'
 import { db } from '@learning-hub/db/client'
-import { exportCurriculum } from '@learning-hub/db/repos/curriculum'
+import { courseWorkspaceId, exportCurriculum } from '@learning-hub/db/repos/curriculum'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
@@ -60,7 +60,7 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   // Course export
-  const course = exportCurriculum(body.id)
+  const course = exportCurriculum({ workspaceId: courseWorkspaceId(body.id) }, body.id)
   if (!course) throw new ApiError(404, 'Course not found')
 
   const envelope = createShareEnvelope({

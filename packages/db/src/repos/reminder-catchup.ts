@@ -37,7 +37,7 @@ const DUE_ROWS_SQL = `
     FROM task_reminders r
     JOIN task_items t ON t.id = r.task_id
    WHERE t.is_done = 0
-     AND t.wonthado = 0
+     AND t.wontDo = 0
    ORDER BY r.id ASC
 `
 

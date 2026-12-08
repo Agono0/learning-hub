@@ -5,13 +5,15 @@
  * mark a lesson complete (awards lesson XP).
  */
 import { safeMessage } from '../errors'
-import { desc, eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
 import { completeLesson, reopenLesson } from '@learning-hub/db/repos/learning'
+import { listCurriculumTree } from '@learning-hub/db/repos/curriculum'
+import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
 import { getSource } from '@learning-hub/db/repos/reading'
 import { awardXp } from '@learning-hub/db/repos/xp'
-import { courses, lessons, tracks, units } from '@learning-hub/db/schema/04-curriculum'
+import { lessons } from '@learning-hub/db/schema/04-curriculum'
 import {
   generateCoursePrompt,
   generatedCourseSchema,
@@ -23,6 +25,7 @@ import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { ApiError, aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { insertGeneratedCourse } from '@/lib/curriculum-server'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { sourcesWorkspace } from '../reading/_workspace'
 
 export const access = {
@@ -77,16 +80,11 @@ function groupBy<T, K>(rows: readonly T[], key: (row: T) => K | null | undefined
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  // Four independent reads, started together, then bucketed by parent once each. The tree used to
-  // re-filter the whole lesson list inside the unit loop and the whole unit list inside the course
-  // loop, so one page cost T x C x U x L comparisons over every row in the database.
-  const [trackRows, courseRows, unitRows, lessonRows] = await Promise.all([
-    db.select().from(tracks).orderBy(desc(tracks.createdAt)),
-    db.select().from(courses),
-    db.select().from(units).orderBy(units.order),
-    db.select().from(lessons).orderBy(lessons.order),
-  ])
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // The caller's workspace, not the install's tree (#7074). The four reads still run together and are
+  // still bucketed by parent once each; what changed is that every one of them names a workspace, so a
+  // caller from another workspace gets nothing back at any level.
+  const { trackRows, courseRows, unitRows, lessonRows } = listCurriculumTree(writeScope(principal))
   const coursesByTrack = groupBy(courseRows, (c) => c.trackId)
   const unitsByCourse = groupBy(unitRows, (u) => u.courseId)
   const lessonsByUnit = groupBy(lessonRows, (l) => l.unitId)
@@ -112,7 +110,7 @@ export const POST = withRoute(async (req: Request) => {
   const language = statedLanguage(body.language)
   if (body.manual !== undefined) {
     const parsed = parseGeneratedCourse(body.manual)
-    const ids = await insertGeneratedCourse(parsed, principal.actorId, language)
+    const ids = await insertGeneratedCourse(writeScope(principal), parsed, principal.actorId, language)
     return Response.json({ ok: true, mode: 'manual', ...ids, course: parsed })
   }
 
@@ -159,14 +157,26 @@ export const POST = withRoute(async (req: Request) => {
     return aiErrorResponse(e)
   }
   const parsed = parseGeneratedCourse(raw)
-  const ids = await insertGeneratedCourse(parsed, principal.actorId, language)
+  const ids = await insertGeneratedCourse(writeScope(principal), parsed, principal.actorId, language)
   return Response.json({ ok: true, ...ids, course: parsed })
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  const { actorId } = requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  const { actorId } = principal
   const body = await readJson(req, patchLessonSchema)
-  const [lesson] = await db.select().from(lessons).where(eq(lessons.id, body.lessonId)).limit(1)
+  // A lesson is reached by id only inside the caller's workspace (#7074): another workspace's lesson
+  // is a 404 here rather than a tick on somebody else's progress.
+  const [lesson] = await db
+    .select()
+    .from(lessons)
+    .where(
+      and(
+        eq(lessons.id, body.lessonId),
+        inCurriculumWorkspace(lessons.workspaceId, writeScope(principal).workspaceId),
+      ),
+    )
+    .limit(1)
   if (!lesson) return Response.json({ error: 'lesson not found' }, { status: 404 })
   // The checkbox on this page used to write only `lessons.completedAt`, the mirror the aggregate
   // counters read, and never the learner's own `lesson_progress` row. The page that ticked it then
@@ -174,10 +184,10 @@ export const PATCH = withRoute(async (req: Request) => {
   // `firstTime` read the mirror the first tick had set. Completion goes through the same two
   // writers the lesson route uses, so the learner row is written and the mirror follows it.
   if (body.complete === false) {
-    reopenLesson(lesson.id, actorId)
+    reopenLesson(writeScope(principal), lesson.id, actorId)
     return Response.json({ ok: true, completed: false })
   }
-  const firstTime = completeLesson(lesson.id, actorId)
+  const firstTime = completeLesson(writeScope(principal), lesson.id, actorId)
   if (firstTime) {
     // Rule 7: XP via the canonical awardXp path (repos/xp.ts), keyed per lesson so a reopen and a
     // second completion are still one award.

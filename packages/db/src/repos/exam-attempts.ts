@@ -25,6 +25,8 @@ import { appendAuditEvent } from './workspace-audit-trail'
 import { withTransaction } from '../transaction'
 import { examItemsAtVersion, examItemsForCourse } from './question-banks'
 import { certificates, courseExamAttempts, courseExamSettings, courses } from '../schema'
+import { courseWorkspaceId } from './curriculum'
+import { inCurriculumWorkspace } from './curriculum-scope'
 
 const MIN = 60_000
 const DAY = 86_400_000
@@ -132,7 +134,11 @@ function unattributedInViewOf(learner: string | null | undefined, db: LearningHu
  * own view and the staff read (see `unattributedInViewOf`).
  */
 function storedAttempts(courseId: number, db: LearningHubDB, learner?: string | null) {
-  const where = [eq(courseExamAttempts.courseId, courseId), isNull(courseExamAttempts.deletedAt)]
+  const where = [
+    eq(courseExamAttempts.courseId, courseId),
+    isNull(courseExamAttempts.deletedAt),
+    inCurriculumWorkspace(courseExamAttempts.workspaceId, courseWorkspaceId(courseId, db)),
+  ]
   if (learner) {
     if (unattributedInViewOf(learner, db)) {
       // `or` is typed `SQL | undefined`; with two conditions it is always defined, and the guard keeps
@@ -171,7 +177,13 @@ export function courseAttemptResults(
       bankVersion: courseExamAttempts.bankVersion,
     })
     .from(courseExamAttempts)
-    .where(and(eq(courseExamAttempts.courseId, courseId), isNull(courseExamAttempts.deletedAt)))
+    .where(
+      and(
+        eq(courseExamAttempts.courseId, courseId),
+        isNull(courseExamAttempts.deletedAt),
+        inCurriculumWorkspace(courseExamAttempts.workspaceId, courseWorkspaceId(courseId, db)),
+      ),
+    )
     .all()
 }
 
@@ -270,14 +282,14 @@ export function getExamAttempts(
  * to name, and a position is honest about that.
  */
 function reviewLookup(
-  row: { bankId: number | null; bankVersion: number | null; results: number[] },
+  row: { workspaceId: number | null; bankId: number | null; bankVersion: number | null; results: number[] },
   courseId: number,
   db: LearningHubDB,
 ): { ids: (string | null)[]; unitOf: (key: string) => string | null; inBank: (key: string) => boolean } {
   const graded = (items: BankItem[] | null): BankItem[] => (items ? examEligible(items) : [])
   const snapshot =
     row.bankId !== null && row.bankVersion !== null
-      ? graded(examItemsAtVersion(row.bankId, row.bankVersion, db))
+      ? graded(examItemsAtVersion({ workspaceId: row.workspaceId }, row.bankId, row.bankVersion, db))
       : []
   if (snapshot.length === 0) {
     const current = (db.select().from(courses).where(eq(courses.id, courseId)).all()[0]?.spec as
@@ -294,7 +306,9 @@ function reviewLookup(
   }
   // "Removed" means the current exam no longer holds the item, so membership is read from the
   // course's pin now; an attempt whose course has no pin left is measured against its own snapshot.
-  const current = graded(examItemsForCourse(courseId, db)?.items ?? null)
+  const current = graded(
+    examItemsForCourse({ workspaceId: courseWorkspaceId(courseId, db) }, courseId, db)?.items ?? null,
+  )
   const inBank = new Set((current.length > 0 ? current : snapshot).map((i) => i.key))
   return {
     ids: row.results.map((_, i) => snapshot[i]?.key ?? null),
@@ -383,6 +397,7 @@ export function previewExamAttemptDeletion(
           eq(certificates.courseId, courseId),
           eq(certificates.userId, learner),
           eq(certificates.state, 'issued'),
+          inCurriculumWorkspace(certificates.workspaceId, courseWorkspaceId(courseId, db)),
         ),
       )
       .all().length > 0
@@ -432,7 +447,13 @@ export function deleteExamAttempts(
   withTransaction((tx) => {
     tx.update(courseExamAttempts)
       .set({ deletedAt: new Date(now).toISOString() })
-      .where(and(eq(courseExamAttempts.courseId, courseId), inArray(courseExamAttempts.id, ids)))
+      .where(
+        and(
+          eq(courseExamAttempts.courseId, courseId),
+          inArray(courseExamAttempts.id, ids),
+          inCurriculumWorkspace(courseExamAttempts.workspaceId, courseWorkspaceId(courseId, db)),
+        ),
+      )
       .run()
     // A learner's record disappearing with no row is the thing the chain exists to prevent. The row
     // is keyed to the learner and says which attempts went, what the best score was before and after,
@@ -479,7 +500,13 @@ export function undoDeleteExamAttempts(
   const rows = db
     .select()
     .from(courseExamAttempts)
-    .where(and(eq(courseExamAttempts.courseId, courseId), inArray(courseExamAttempts.id, ids)))
+    .where(
+      and(
+        eq(courseExamAttempts.courseId, courseId),
+        inArray(courseExamAttempts.id, ids),
+        inCurriculumWorkspace(courseExamAttempts.workspaceId, courseWorkspaceId(courseId, db)),
+      ),
+    )
     .all()
   const visible = learner
     ? unattributedInViewOf(learner, db)
@@ -493,7 +520,11 @@ export function undoDeleteExamAttempts(
     tx.update(courseExamAttempts)
       .set({ deletedAt: null })
       .where(
-        and(eq(courseExamAttempts.courseId, courseId), inArray(courseExamAttempts.id, restored)),
+        and(
+          eq(courseExamAttempts.courseId, courseId),
+          inArray(courseExamAttempts.id, restored),
+          inCurriculumWorkspace(courseExamAttempts.workspaceId, courseWorkspaceId(courseId, db)),
+        ),
       )
       .run()
     // An undo that leaves no trace is indistinguishable from a delete that never happened, which is

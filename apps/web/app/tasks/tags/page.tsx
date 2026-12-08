@@ -44,7 +44,7 @@ interface TasksResponse {
     projectId: number | null
     tagIds: number[]
     isDone: boolean
-    wonthado: boolean
+    wontDo: boolean
     due: string | null
     timeSpentOnDay: Record<string, number>
   }>

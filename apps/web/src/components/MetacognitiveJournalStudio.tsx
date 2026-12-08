@@ -147,7 +147,7 @@ export function MetacognitiveJournalStudio({
           }`}
         >
           <RefreshCw className="h-4 w-4" />
-          <span>Gibbs Reflective Cycle</span>
+          <span>{t('s4m.metacognitivejournal.tab.gibbs')}</span>
         </button>
 
         <button
@@ -160,7 +160,7 @@ export function MetacognitiveJournalStudio({
           }`}
         >
           <Zap className="h-4 w-4" />
-          <span>Cognitive Friction Audit</span>
+          <span>{t('s4m.metacognitivejournal.tab.friction')}</span>
         </button>
 
         <button
@@ -173,7 +173,7 @@ export function MetacognitiveJournalStudio({
           }`}
         >
           <Gauge className="h-4 w-4" />
-          <span>JOL Calibration Radar</span>
+          <span>{t('s4m.metacognitivejournal.tab.jol')}</span>
         </button>
       </div>
 
@@ -181,23 +181,23 @@ export function MetacognitiveJournalStudio({
       {weeklyStats && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="panel-inset p-3">
-            <span className="text-10 uppercase font-semibold text-faint">Reviews Done</span>
+            <span className="text-10 uppercase font-semibold text-faint">{t('s4m.metacognitivejournal.stats.reviews')}</span>
             <div className="text-xl font-bold text-strong mt-0.5">{weeklyStats.totalReviews}</div>
           </div>
           <div className="panel-inset p-3">
-            <span className="text-10 uppercase font-semibold text-faint">Deep Focus</span>
+            <span className="text-10 uppercase font-semibold text-faint">{t('s4m.metacognitivejournal.stats.focus')}</span>
             <div className="text-xl font-bold text-strong mt-0.5">
               {weeklyStats.totalFocusMinutes}m
             </div>
           </div>
           <div className="panel-inset p-3">
-            <span className="text-10 uppercase font-semibold text-faint">Habit Streaks</span>
+            <span className="text-10 uppercase font-semibold text-faint">{t('s4m.metacognitivejournal.stats.streaks')}</span>
             <div className="text-xl font-bold text-strong mt-0.5">
-              {weeklyStats.habitsDone} check-ins
+              {t('s4m.metacognitivejournal.stats.checkins', { count: weeklyStats.habitsDone })}
             </div>
           </div>
           <div className="panel-inset p-3">
-            <span className="text-10 uppercase font-semibold text-faint">Avg Mood</span>
+            <span className="text-10 uppercase font-semibold text-faint">{t('s4m.metacognitivejournal.stats.mood')}</span>
             <div className="text-xl font-bold text-strong mt-0.5">
               {weeklyStats.moodAvg ? `${weeklyStats.moodAvg}/5` : '—'}
             </div>
@@ -211,13 +211,13 @@ export function MetacognitiveJournalStudio({
           title={
             <div className="flex items-center gap-2">
               <RefreshCw className="h-4 w-4 text-indigo-400" />
-              <span>Gibbs Experiential Reflective Cycle (1988)</span>
+              <span>{t('s4m.metacognitivejournal.gibbs.title')}</span>
             </div>
           }
         >
           <div className="space-y-4">
             <p className="text-xs text-faint">
-              Transform passive experience into active insight across 6 guided stages.
+              {t('s4m.metacognitivejournal.gibbs.intro')}
             </p>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -302,20 +302,19 @@ export function MetacognitiveJournalStudio({
           title={
             <div className="flex items-center gap-2">
               <Zap className="h-4 w-4 text-status-warning-text" />
-              <span>Cognitive Friction Audit & Habit Loop Dismantling</span>
+              <span>{t('s4m.metacognitivejournal.friction.title')}</span>
             </div>
           }
         >
           <div className="space-y-4">
             <p className="text-xs text-faint">
-              Pinpoint the exact moment cognitive friction or distraction occurred and establish a
-              micro-intervention.
+              {t('s4m.metacognitivejournal.friction.intro')}
             </p>
 
             <div className="space-y-3">
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-secondary">
-                  Friction Trigger Point
+                  {t('s4m.metacognitivejournal.friction.trigger')}
                 </label>
                 <input
                   type="text"
@@ -329,7 +328,7 @@ export function MetacognitiveJournalStudio({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-secondary">
-                    Cognitive Bottleneck
+                    {t('s4m.metacognitivejournal.friction.bottleneck')}
                   </label>
                   <input
                     type="text"
@@ -344,7 +343,7 @@ export function MetacognitiveJournalStudio({
 
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-secondary">
-                    Emotional Arousal State
+                    {t('s4m.metacognitivejournal.friction.arousal')}
                   </label>
                   <input
                     type="text"
@@ -358,7 +357,7 @@ export function MetacognitiveJournalStudio({
 
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-secondary">
-                  Micro-Intervention (2-Minute Rule)
+                  {t('s4m.metacognitivejournal.friction.micro')}
                 </label>
                 <input
                   type="text"
@@ -371,7 +370,7 @@ export function MetacognitiveJournalStudio({
 
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-secondary">
-                  Accountability Anchor
+                  {t('s4m.metacognitivejournal.friction.anchor')}
                 </label>
                 <input
                   type="text"
@@ -393,21 +392,20 @@ export function MetacognitiveJournalStudio({
           title={
             <div className="flex items-center gap-2">
               <Gauge className="h-4 w-4 text-status-success-text" />
-              <span>Judgment of Learning (JOL) Calibration Radar</span>
+              <span>{t('s4m.metacognitivejournal.jol.title')}</span>
             </div>
           }
         >
           <div className="space-y-4">
             <p className="text-xs text-faint">
-              Calibrate your subjective confidence against objective performance (Dunlosky &
-              Metcalfe 2009).
+              {t('s4m.metacognitivejournal.jol.intro')}
             </p>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="panel p-4 space-y-3">
                 <div className="flex justify-between items-center">
                   <label htmlFor={predScoreId} className="text-xs font-semibold text-secondary">
-                    Predicted Score / Subjective Confidence
+                    {t('s4m.metacognitivejournal.jol.predicted')}
                   </label>
                   <span className="text-sm font-bold font-mono text-indigo-400">
                     {predictedScore}%
@@ -427,7 +425,7 @@ export function MetacognitiveJournalStudio({
               <div className="panel p-4 space-y-3">
                 <div className="flex justify-between items-center">
                   <label htmlFor={actScoreId} className="text-xs font-semibold text-secondary">
-                    Actual Objective Score
+                    {t('s4m.metacognitivejournal.jol.actual')}
                   </label>
                   <span className="text-sm font-bold font-mono text-status-success-text">
                     {actualScore}%
@@ -450,7 +448,7 @@ export function MetacognitiveJournalStudio({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Brain className="h-5 w-5 text-indigo-400" />
-                  <span className="text-sm font-bold text-strong">Calibration Verdict</span>
+                  <span className="text-sm font-bold text-strong">{t('s4m.metacognitivejournal.jol.verdict')}</span>
                 </div>
 
                 <Badge
@@ -494,20 +492,19 @@ export function MetacognitiveJournalStudio({
         title={
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-indigo-400" />
-            <span>Convert Reflection to Spaced Action Flashcard</span>
+            <span>{t('s4m.metacognitivejournal.card.title')}</span>
           </div>
         }
       >
         <div className="space-y-3">
           <p className="text-xs text-faint">
-            Immortalize your metacognitive breakthrough by turning it into an active recall card in
-            your deck.
+            {t('s4m.metacognitivejournal.card.intro')}
           </p>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <label className="text-xs font-semibold text-secondary">
-                Identified Cognitive Trap
+                {t('s4m.metacognitivejournal.card.trap')}
               </label>
               <input
                 type="text"
@@ -519,7 +516,7 @@ export function MetacognitiveJournalStudio({
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-secondary">Committed Action Rule</label>
+              <label className="text-xs font-semibold text-secondary">{t('s4m.metacognitivejournal.card.rule')}</label>
               <input
                 type="text"
                 className="input w-full text-xs"
@@ -545,7 +542,7 @@ export function MetacognitiveJournalStudio({
               disabled={!actionTakeaway.trim() || !actionRule.trim()}
             >
               <Plus className="h-4 w-4 me-1.5" />
-              Create Flashcard
+              {t('s4m.metacognitivejournal.card.create')}
             </Button>
           </div>
         </div>
