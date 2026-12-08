@@ -827,7 +827,7 @@
     },
     {
       "path": "scripts/check-duplicate-keys.mjs",
-      "sha256": "2d9f4091877b7d214fd84de5f1236ade32a4caaa7d3eb331f4d5b8e13ee51688",
+      "sha256": "619fed0ef481495bedb0d8d67d1de94b556d548105e414d1b335dbaaf553c4ba",
       "directScriptReferences": [
         "check:dupe-keys"
       ]
