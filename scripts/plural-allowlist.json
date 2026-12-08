@@ -635,6 +635,7 @@
   "pln.mx.block": "an ordinal identifier (\"Block #3\"): the number names which block, it does not count blocks, so no Arabic noun agrees with it",
   "pln.mx.blockMeta": "an ordinal identifier (\"Block #3\") beside a counted duration; the duration is pluralised, the block number names which block",
   "related.reason.tags-more": "an adjective for a suppressed non-human plural (\"تشترك في {tags} و{count} أخرى\"); the noun it agrees with is not in the sentence, and such an adjective stays feminine singular at every count",
+  "related.show-all": "a bare tally in parentheses; no counted noun",
   "report.capped": "a bare number, a size, or a tally of numbers followed by participles, with no counted noun",
   "rooms.guild.totalXp": "a bare number with no counted noun after it",
   "rooms.timer.label": "a name, id or label substituted into the sentence; no counted noun",

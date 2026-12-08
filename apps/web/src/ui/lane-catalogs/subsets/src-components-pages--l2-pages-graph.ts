@@ -30,7 +30,7 @@ registerLaneCatalogs({
     "duplicate.error.not-found": "That page is gone.",
     "duplicate.error.target-not-found": "The chosen place is gone.",
     "duplicate.error.too-deep": "The copy would sit too deep in the page tree.",
-    "duplicate.error.too-large": "More than {limit} pages cannot be duplicated at once.",
+    "duplicate.error.too-large": "More than {limit, plural, one {# page} other {# pages}} cannot be duplicated at once.",
     "duplicate.item.attachments": "Attachments (shared, not stored twice)",
     "duplicate.item.blocks": "Content",
     "duplicate.item.bookmarks": "Bookmarks",
