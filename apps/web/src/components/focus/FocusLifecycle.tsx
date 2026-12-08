@@ -384,12 +384,11 @@ export function FocusLifecycle({
   const [restoreOffer, setRestoreOffer] = useState<PersistedSession | null>(null)
   const restoreCheckedRef = useRef(false)
   // F22: the move the other device is holding, whether a request is in flight, and the one line this
-  // tab says about it. `moveCheckedRef` keeps the poll to one per mount.
+  // tab says about it.
   const [moveOffer, setMoveOffer] = useState<MoveFrame | null>(null)
   const [moveBusy, setMoveBusy] = useState(false)
   const [moveLine, setMoveLine] = useState<string | null>(null)
   const [moveBreakNote, setMoveBreakNote] = useState(false)
-  const moveCheckedRef = useRef(false)
   // Session notes (slice 5k): ids written this session, the open panel,
   // the start time for per-note offsets, and the end reflection.
   const noteIdsRef = useRef<string[]>([])
@@ -873,22 +872,36 @@ export function FocusLifecycle({
     await closeRestored(saved, Date.now(), 'wrap-up')
   }, [restoreOffer, closeRestored])
 
-  // F22: one poll while this tab is idle. A move the person's other device published becomes an
-  // offer here, and nothing is claimed until they say so: a claim is permanent, so a tab that
-  // grabbed the session on load could take it from the device they meant to use.
+  // F22: the read that finds a move, once on arrival and again whenever the person comes back to
+  // this tab. A move published by the other device while this one sat open in the draft state would
+  // otherwise never be offered - the one poll this used to make ran before the move existed.
+  //
+  // Nothing is claimed by it: a claim is permanent, so a tab that grabbed the session on load could
+  // take it from the device the person meant to use. This only makes the offer appear.
   useEffect(() => {
-    if (moveCheckedRef.current) return
     if (phase !== 'draft') return
-    moveCheckedRef.current = true
-    void apiGet<{ move?: MoveFrame | null }>('/api/focus/moves')
-      .then((answer) => {
-        const move = answer?.move
-        if (!move) return
-        setMoveOffer(move)
-      })
-      .catch(() => {
-        /* no answer is not a move: the offer stays away */
-      })
+    let alive = true
+    const check = () => {
+      void apiGet<{ move?: MoveFrame | null }>('/api/focus/moves')
+        .then((answer) => {
+          const move = answer?.move
+          if (!alive || !move) return
+          // An offer already on screen is the same fact: keep it rather than replacing it mid-press.
+          setMoveOffer((current) => current ?? move)
+        })
+        .catch(() => {
+          /* no answer is not a move: the offer stays away */
+        })
+    }
+    check()
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') check()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      alive = false
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [phase])
 
   /** F22: continue the session the other device handed over, at the position it left off. */
