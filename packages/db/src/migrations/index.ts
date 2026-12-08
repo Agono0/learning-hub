@@ -512,6 +512,7 @@ import { savedExamPlanLearnerMigration } from './805-saved-exam-plan-learner'
 import { examPlanAcceptLearnerMigration } from './806-exam-plan-accept-learner'
 import { plannedBlockLearnerMigration } from './807-planned-block-learner'
 import { personalActivityOwnerMigration } from './808-personal-activity-owner'
+import { focusPairingsMigration } from './809-focus-pairings'
 import { courseProjectStageProgressMigration } from './811-course-project-stage-progress'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
@@ -1433,6 +1434,17 @@ export const MIGRATIONS: readonly Migration[] = [
   examPlanAcceptLearnerMigration,
   plannedBlockLearnerMigration,
   personalActivityOwnerMigration,
+
+  // 809: the pairing between two people (spec 08 file 36, F20). One table holding who invited whom,
+  // who has confirmed, whether it is running and the planned end - and no fourth fact, no stored
+  // expiry and no history, because the frame is fixed at three fields, the window stays one constant
+  // and an end leaves nothing behind. Recorded in docs/migrations/reserved.md.
+  focusPairingsMigration,
+
+  // 811: a project stage's tick state belongs to one learner (#7072). One table keyed on the stage
+  // and the learner, because the stage row is course content rewritten from the course file on every
+  // import, and a learner column there would have the reconcile Map keep one learner's row and the
+  // delete-by-id take the others. Recorded in docs/migrations/reserved.md.
   courseProjectStageProgressMigration,
 ]
 
