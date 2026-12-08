@@ -1,8 +1,8 @@
 export const ar: Record<string, string> = {
   'capture.settings.previewOffConsequence':
     'تُحفظ اللقطات مباشرة في صندوقك، فتراها بعد الحفظ لا قبله.',
-  'capture.settings.previewFailed': 'تعذّر عرض المعاينة. لم تُحفظ صفحتك.',
-  'capture.settings.previewOffFailed': 'فشلت هذه اللقطة. لم يُحفظ شيء.',
+  'capture.settings.previewFailed': 'ما قدرناش نعرض المعاينة. صفحتك ما اتحفظتش.',
+  'capture.settings.previewOffFailed': 'اللقطة دي فشلت. ما اتحفظش حاجة.',
   'capture.settings.needs.screen': 'اسمح بلقطة الشاشة لاستخدام هذا كإعداد افتراضي.',
   'capture.settings.needs.page': 'اسمح بالوصول إلى الصفحة لاستخدام هذا كإعداد افتراضي.',
   'capture.settings.rotationWarning':
@@ -14,10 +14,10 @@ export const ar: Record<string, string> = {
     'قراءة كل المواقع تعني أن الإضافة يمكنها رؤية عنوان أي صفحة تفتحها. شغّلها فقط إن أردت الالتقاط من أي مكان.',
   'capture.console.noError': 'لا خطأ',
   'capture.console.parked': 'بانتظارك',
-  'capture.console.discarded': 'تم التجاهل. لم يُحفظ شيء.',
+  'capture.console.discarded': 'اتجاهل. ما اتحفظش حاجة.',
   'capture.console.code.offline': 'أنت غير متصل',
   'capture.console.code.server': 'حدثت مشكلة في الخادم',
-  'capture.console.code.not_found': 'لم يعد العنصر موجودًا',
+  'capture.console.code.not_found': 'العنصر مابقاش موجود',
   'capture.console.code.validation': 'يحتاج هذا إلى تعديل صغير',
   'capture.console.code.tooLarge': 'أكبر من أن يُرسل',
   'capture.console.code.unauthorized': 'تحتاج إلى تسجيل الدخول من جديد',
@@ -62,14 +62,14 @@ export const ar: Record<string, string> = {
   'capture.console.server.badge': 'على الخادم',
   'capture.console.server.open': 'افتح',
   'capture.console.server.retried': 'نُقلت إلى مقدمة قائمة الخادم.',
-  'capture.console.server.retryFailed': 'لم يقبل الخادم إعادة المحاولة. جرّب مرة أخرى.',
+  'capture.console.server.retryFailed': 'الخادم ما قبلش إعادة المحاولة. جرّب تاني.',
   // عنوان الالتقاط وعناوينه البديلة وقوائم المرسلين والبريد المحتفظ به (CST-005، EML-001..004).
   'capture.mail.title': 'عنوان الالتقاط',
   'capture.mail.consequence':
     'ما يُرسل إلى هذا العنوان يصبح لقطة. لا يُشارك أي شيء آخر في حسابك معه.',
   'capture.mail.loading': 'جارٍ التحميل…',
   'capture.mail.loadFailed': 'تعذّر تحميل عنوان الالتقاط.',
-  'capture.mail.actionFailed': 'لم ينجح ذلك. حاول مرة أخرى.',
+  'capture.mail.actionFailed': 'ما نجحش. جرّب تاني.',
   'capture.mail.noAddress': 'لا يوجد عنوان بعد. أنشئ واحدًا لتبدأ استقبال البريد.',
   'capture.mail.off':
     'استقبال البريد متوقف في هذا النشر. ما يُرسَل إلى عنوان هنا لن يصل، لذلك لا يوجد عنوان تنسخه بعد.',
@@ -77,7 +77,7 @@ export const ar: Record<string, string> = {
   'capture.mail.copied': 'نُسخ',
   'capture.mail.maskedHint': 'يُعرض جزء من العنوان فقط. النسخ يأخذ العنوان كاملًا.',
   'capture.mail.aliases': 'العناوين البديلة',
-  'capture.mail.aliasLimit': 'يمكنك أن تملك {max, plural, zero {صفر عنوان} one {عنوان واحد} two {عنوانين} few {# عناوين} many {# عنوانًا} other {# عنوان}}. أوقف واحدًا لتضيف غيره.',
+  'capture.mail.aliasLimit': 'تقدر تملك {max, plural, zero {صفر عنوان} one {عنوان واحد} two {عنوانين} few {# عناوين} many {# عنوان} other {# عنوان}}. وقّف واحد عشان تضيف غيره.',
   'capture.mail.aliasLabel': 'اسم هذا العنوان',
   'capture.mail.addAlias': 'أضف عنوانًا بديلًا',
   'capture.mail.aliasDestination': 'يُحفظ في',
@@ -94,7 +94,7 @@ export const ar: Record<string, string> = {
   'capture.mail.allowTitle': 'المرسلون المسموح لهم',
   'capture.mail.allowHint':
     'المرسل المسموح يمرّ حتى في يوم مزدحم، ويصلك تنبيه مرة واحدة عند بلوغ الحد.',
-  'capture.mail.addressWarning': 'يمكن لأي شخص يملك هذا العنوان أن يضيف عناصر إلى مكتبتك.',
+  'capture.mail.addressWarning': 'أي حد عنده العنوان ده يقدر يضيف عناصر لمكتبتك.',
   'capture.mail.previousAddress': 'العنوان القديم {address} يتوقف عن استقبال البريد في {time}.',
   'capture.mail.afterGrace':
     'بعد ذلك يُرفض أي بريد يُرسل إلى العنوان القديم ولا يُحفظ منه شيء، فأبلغ من يراسله بالعنوان الجديد.',
