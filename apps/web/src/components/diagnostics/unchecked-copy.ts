@@ -35,6 +35,7 @@ export interface UncheckedCopySource {
  */
 export const UNCHECKED_COPY_SOURCES: readonly UncheckedCopySource[] = [
   { path: 'app/settings/sections/pause-precheck-copy.ts', shape: 'en-ar-properties' },
+  { path: 'src/components/backup/legacy-scan-strings.ts', shape: 'en-ar-properties' },
   { path: 'src/components/backup/safety-strings.ts', shape: 'en-ar-properties' },
   { path: 'src/components/course-authoring/PublishCheckPanel.tsx', shape: 'en-ar-properties' },
   { path: 'src/components/course-authoring/ReportWrongAnswer.tsx', shape: 'en-ar-properties' },

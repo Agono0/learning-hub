@@ -80,6 +80,7 @@ import { en as en_audio_packs_S6_AC } from './audio-packs-S6-AC'
 import { en as en_aue_quota } from './aue-quota'
 import { en as en_aue_usage } from './aue-usage'
 import { en as en_axs_planner_keyboard } from './axs-planner-keyboard'
+import { en as en_backup_legacy_scan } from './backup-legacy-scan'
 import { en as en_bil_documents } from './bil-documents'
 import { en as en_bil_integrity } from './bil-integrity'
 import { en as en_bulk_share_S6_U } from './bulk-share-S6-U'
@@ -308,6 +309,7 @@ import { en as en_s6f_operator_console } from './s6f-operator-console'
 import { en as en_s6j_product_areas } from './s6j-product-areas'
 import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
 import { en as en_s6m_inbox } from './s6m-inbox'
+import { en as en_settings_pause_precheck } from './settings-pause-precheck'
 import { en as en_share_recipient_pages_S52 } from './share-recipient-pages-S52'
 import { en as en_skill_graph } from './skill-graph'
 import { en as en_sync_queue } from './sync-queue'
@@ -407,6 +409,7 @@ import { ar as ar_audio_packs_S6_AC } from './audio-packs-S6-AC.ar'
 import { ar as ar_aue_quota } from './aue-quota.ar'
 import { ar as ar_aue_usage } from './aue-usage.ar'
 import { ar as ar_axs_planner_keyboard } from './axs-planner-keyboard.ar'
+import { ar as ar_backup_legacy_scan } from './backup-legacy-scan.ar'
 import { ar as ar_bil_documents } from './bil-documents.ar'
 import { ar as ar_bil_integrity } from './bil-integrity.ar'
 import { ar as ar_bulk_share_S6_U } from './bulk-share-S6-U.ar'
@@ -635,6 +638,7 @@ import { ar as ar_s6f_operator_console } from './s6f-operator-console.ar'
 import { ar as ar_s6j_product_areas } from './s6j-product-areas.ar'
 import { ar as ar_s6l_billing_snapshot } from './s6l-billing-snapshot.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
+import { ar as ar_settings_pause_precheck } from './settings-pause-precheck.ar'
 import { ar as ar_share_recipient_pages_S52 } from './share-recipient-pages-S52.ar'
 import { ar as ar_skill_graph } from './skill-graph.ar'
 import { ar as ar_sync_queue } from './sync-queue.ar'
@@ -745,6 +749,7 @@ export const LANE_FILES: Record<
   'aue-quota': { en: en_aue_quota, ar: ar_aue_quota },
   'aue-usage': { en: en_aue_usage, ar: ar_aue_usage },
   'axs-planner-keyboard': { en: en_axs_planner_keyboard, ar: ar_axs_planner_keyboard },
+  'backup-legacy-scan': { en: en_backup_legacy_scan, ar: ar_backup_legacy_scan },
   'bil-documents': { en: en_bil_documents, ar: ar_bil_documents },
   'bil-integrity': { en: en_bil_integrity, ar: ar_bil_integrity },
   'bulk-share-S6-U': { en: en_bulk_share_S6_U, ar: ar_bulk_share_S6_U },
@@ -973,6 +978,7 @@ export const LANE_FILES: Record<
   's6j-product-areas': { en: en_s6j_product_areas, ar: ar_s6j_product_areas },
   's6l-billing-snapshot': { en: en_s6l_billing_snapshot, ar: ar_s6l_billing_snapshot },
   's6m-inbox': { en: en_s6m_inbox, ar: ar_s6m_inbox },
+  'settings-pause-precheck': { en: en_settings_pause_precheck, ar: ar_settings_pause_precheck },
   'share-recipient-pages-S52': {
     en: en_share_recipient_pages_S52,
     ar: ar_share_recipient_pages_S52,
