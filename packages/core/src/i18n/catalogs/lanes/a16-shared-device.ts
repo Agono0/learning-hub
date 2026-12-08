@@ -53,6 +53,12 @@ export const en: Record<string, string> = {
   'capacity.featureFlags.unavailable': 'Not read: the flag readout could not be loaded.',
   'capacity.featureFlags.storeUnreachable':
     'The flag store could not be read, so this is not a list of flags that are off - it is a list nobody could read. Nothing has been decided from it.',
+  'capacity.featureFlags.reason.noSnapshot': 'No snapshot has been read yet, so the flag is off.',
+  'capacity.featureFlags.reason.notInSnapshot': 'The flag is not in the snapshot, so it is off.',
+  'capacity.featureFlags.reason.offForEveryone': 'The flag is off for everyone.',
+  'capacity.featureFlags.reason.onForEveryone': 'The flag is on for everyone.',
+  'capacity.featureFlags.reason.rollout':
+    'This workspace sits at {bucket} in a {percent} percent rollout.',
 
   'outbound.intro':
     'What every request leaving the app is checked against before it leaves: which addresses are refused, which URLs are never followed, and why.',
