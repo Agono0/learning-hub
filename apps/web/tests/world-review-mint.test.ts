@@ -207,3 +207,25 @@ describe('the export checks both kinds of link', () => {
     expect(body.transactions.some((t) => !t.signature.startsWith('v2:'))).toBe(true)
   })
 })
+
+describe('a review from another named workspace', () => {
+  it('is refused like a review that is not there, and pays nothing', async () => {
+    // The review service writes the review's workspace from the card's deck, so the caller cannot
+    // steer it. A named workspace that is not the caller's is refused; the install's own null pool
+    // is admitted, which the cases above exercise.
+    const revlogId = recordReview({ rating: 4, timeMs: 5000 })
+    getDb()
+      .update(revlog)
+      .set({ workspaceId: 'ws-somebody-else' })
+      .where(eq(revlog.id, revlogId))
+      .run()
+    const row = getDb().select().from(revlog).where(eq(revlog.id, revlogId)).get()!
+    const before = M.db.getCoinBalance(LOCAL_LEARNER)
+    const res = await mintReview({ cardId: row.cardId, revlogId })
+    expect(res.status).toBe(200)
+    expect(res.body.valid).toBe(false)
+    expect(res.body.coinsAwarded).toBe(0)
+    expect(res.body.reason).toBe('No such review for this card')
+    expect(M.db.getCoinBalance(LOCAL_LEARNER)).toBe(before)
+  })
+})

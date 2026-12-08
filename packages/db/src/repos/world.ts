@@ -201,11 +201,24 @@ export function resolvePayableReview(
   cardId: number,
   userId: string,
   now = Date.now(),
+  opts: { workspaceId?: string | null } = {},
 ): PayableReview {
   if (!revlogId) return { ok: false, reason: 'No review to pay for' }
   const db = getDb()
   const row = db.select().from(revlog).where(eq(revlog.id, revlogId)).get()
   if (!row || row.cardId !== cardId) return { ok: false, reason: 'No such review for this card' }
+  // The review belongs to the workspace whose deck the card sits in: the review service writes
+  // `revlog.workspaceId` from the card's deck, so a caller cannot steer it. A null workspace is the
+  // install's own shared pool rather than a tenant, so it is admitted - refusing it would stop a
+  // workspace-pinned learner being paid for every review of an install-deck card. A named workspace
+  // that is not the caller's is answered exactly like a review that is not there (#2421).
+  if (
+    opts.workspaceId !== undefined &&
+    row.workspaceId !== null &&
+    row.workspaceId !== opts.workspaceId
+  ) {
+    return { ok: false, reason: 'No such review for this card' }
+  }
   const undone = db.select().from(revlogUndos).where(eq(revlogUndos.revlogId, revlogId)).get()
   if (undone) return { ok: false, reason: 'That review was undone' }
   if (now - row.id > REVIEW_CLAIM_WINDOW_MS || row.id > now + 60_000) {
