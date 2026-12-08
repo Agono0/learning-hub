@@ -48,6 +48,7 @@ import {
 import { extractHighlightCandidates, SNOOZE_DAYS } from '@learning-hub/core/reading'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardInNamedWorkspace } from '@/server/deck-scope'
 import { sourcesWorkspace } from '../_workspace'
 
 const resurfaceParamsSchema = z.object({
@@ -204,7 +205,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.edit' }))
   const body = await readJson(req, z.union([linkSchema, triageSchema, snoozeSchema]))
 
   if ('snoozeDays' in body) {
@@ -225,6 +226,10 @@ export const PATCH = withRoute(async (req: Request) => {
   }
 
   if (!('action' in body)) {
+    // Linking a highlight to a card reads that card's text into the highlight, so a card in another
+    // workspace is refused. The reading family's own workspace is the string `local`, and a deck
+    // written before decks carried a workspace is install content every workspace already has.
+    if (typeof body.cardId === 'number') requireCardInNamedWorkspace(body.cardId, workspaceId)
     const next = updateHighlightLink(body.id, { cardId: body.cardId, note: body.note })
     if (next === 'not-found')
       return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })

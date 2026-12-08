@@ -22,6 +22,7 @@ import { type TutorSessionTurn } from '@learning-hub/core/tutor-practice/session
 import { requireAI } from '@/lib/ai'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardInWorkspace } from '@/server/deck-scope'
 
 const voiceTurnSchema = z.object({
   action: z.enum(['start', 'turn']).default('turn'),
@@ -82,8 +83,11 @@ const HINT_REGEX = /\b(hint|clue|stuck|don'?t know|no idea|just tell|give up|ans
 
 async function resolveGroundedContext(
   body: z.infer<typeof voiceTurnSchema>,
+  workspaceId: string | null,
 ): Promise<SocraticCardContext> {
   if (body.cardId) {
+    // The card's own text grounds the tutor's turn, so it is the caller's card or nothing (#2421).
+    requireCardInWorkspace(body.cardId, workspaceId)
     const [card] = await db.select().from(cards).where(eq(cards.id, body.cardId)).limit(1)
     if (card) {
       const cardContent =
@@ -171,7 +175,7 @@ export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'ai:invoke' })
   const body = await readJson(req, voiceTurnSchema)
   const isHintRequest = HINT_REGEX.test(body.userTranscript)
-  const context = await resolveGroundedContext(body)
+  const context = await resolveGroundedContext(body, principal.workspaceId)
 
   const offlineTurn = evaluateSocraticTurn({
     context,

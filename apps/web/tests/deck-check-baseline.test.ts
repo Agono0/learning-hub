@@ -28,7 +28,7 @@ const HANDLERS = join(process.cwd(), 'src/server/handlers')
 
 const TAKES = /body\.\w*([Dd]eckId|[Cc]ardId)|body as \{[^}]*([Dd]eckId|[Cc]ardId)/
 const CHECKS =
-  /requireDeckInWorkspace|requireDeckInReadingWorkspace|requireCardInWorkspace|requireWorkspaceMember/
+  /requireDeckIn\w*Workspace|requireCardIn\w*Workspace|requireWorkspaceMember/
 const COMPARES = /workspaceId\s*!==|!==\s*\w+\.workspaceId/
 
 type Reason = 'checked inline' | 'documented install-level' | 'read only' | 'gated' | 'open' | 'unverified'
@@ -37,23 +37,17 @@ const BASELINE: Record<string, Reason> = {
   'ai/feynman/grade/route.ts': 'open',
   'cards/bullet/route.ts': 'checked inline',
   'cards/route.ts': 'checked inline',
-  'curriculum/practice/route.ts': 'open',
   'exam-attempts/[id]/oral/route.ts': 'gated',
   'exam-attempts/disputes/route.ts': 'gated',
-  'exam-attempts/drill/route.ts': 'open',
   'exam-packs/route.ts': 'open',
   'exam-prep/plan/route.ts': 'open',
-  'exam-profiles/[id]/attempts/route.ts': 'open',
   'fsrs/optimize/route.ts': 'open',
-  'games/route.ts': 'open',
   'interference/route.ts': 'open',
   'online/library/bundle/route.ts': 'documented install-level',
-  'reading/highlights/route.ts': 'open',
   'reading/exposure/route.ts': 'checked inline',
   'retention-planner/route.ts': 'open',
   'social/community-items/route.ts': 'documented install-level',
   'social/shared-decks/route.ts': 'documented install-level',
-  'tutor/voice-session/route.ts': 'open',
   'workload/route.ts': 'open',
   'world/verify/review/route.ts': 'gated',
 }
@@ -99,17 +93,11 @@ describe('a body deck or card id is checked, or it is on the list', () => {
       .sort()
     expect(open).toEqual([
       'ai/feynman/grade/route.ts',
-      'curriculum/practice/route.ts',
-      'exam-attempts/drill/route.ts',
       'exam-packs/route.ts',
       'exam-prep/plan/route.ts',
-      'exam-profiles/[id]/attempts/route.ts',
       'fsrs/optimize/route.ts',
-      'games/route.ts',
       'interference/route.ts',
-      'reading/highlights/route.ts',
       'retention-planner/route.ts',
-      'tutor/voice-session/route.ts',
       'workload/route.ts',
     ])
 })
