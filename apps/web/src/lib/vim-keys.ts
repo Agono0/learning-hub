@@ -19,7 +19,7 @@ const ITEM_SELECTOR =
   'main a[href], main button:not([disabled]), main [role="option"], main [role="treeitem"], main [role="row"][tabindex]'
 
 /** True when typing would land somewhere: the layer must stay out of the way. */
-export function isTextFieldTarget(target: EventTarget | null): boolean {
+function isTextFieldTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
   if (target.isContentEditable) return true
   const tag = target.tagName
@@ -63,7 +63,7 @@ function pressDelete(): void {
 }
 
 /** Carries out a command id from the layer; returns false for one this screen has no answer to. */
-export function runVimCommand(commandId: string): boolean {
+function runVimCommand(commandId: string): boolean {
   switch (commandId) {
     case 'list.down':
       move(1)

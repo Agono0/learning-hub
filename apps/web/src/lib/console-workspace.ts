@@ -19,7 +19,7 @@ import { ACTIVE_WORKSPACE_KEY } from '@/lib/active-workspace'
 import { apiGet } from '@/lib/transport'
 
 export const WORKSPACES_KEY = ['admin-console', 'workspaces'] as const
-export const VIEWER_POWERS_KEY = ['access', 'viewer-powers'] as const
+const VIEWER_POWERS_KEY = ['access', 'viewer-powers'] as const
 
 /**
  * The capabilities this person's seat holds in a workspace, from the one overview the routes answer

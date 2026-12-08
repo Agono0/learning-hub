@@ -105,7 +105,7 @@ function unitWord(t: Translate, unit: ByteUnit): string {
  * sentence instead of being glued on by the call site. Nothing here reads the browser, so a test
  * can hand it any estimate.
  */
-export function storageRow(
+function storageRow(
   estimate: { usage?: number; quota?: number } | null,
   t: Translate,
   /** The percent formatter comes in as a parameter: a percentage is the formatter's job (#6951). */
@@ -217,7 +217,7 @@ export function scanRows(
 }
 
 /** The share outbox as attempts: kind, size and a code, with no content (CAP-010 rule 1). */
-export function outboxAttempts(
+function outboxAttempts(
   items: { clientId: string; path: string; body: unknown; state: string; tries: number }[],
 ): Attempt[] {
   return items.map((item) => ({

@@ -29,12 +29,12 @@ type T = (key: string, params?: Record<string, string | number>) => string
 const EMPTY = (section: SettingsSection): ResetPlan => ({ section, entries: [], count: 0 })
 
 /** What resetting this section would change right now. */
-export function planForSection(section: SettingsSection): ResetPlan {
+function planForSection(section: SettingsSection): ResetPlan {
   return sectionResetPlan(SETTINGS_REGISTRY, section, (def) => readStoredSetting(def.id))
 }
 
 /** Applies a plan; returns how many settings took the new value. */
-export function applyPlan(plan: ResetPlan): number {
+function applyPlan(plan: ResetPlan): number {
   let written = 0
   for (const entry of plan.entries) {
     if (writeStoredSetting(entry.id, entry.to)) written += 1

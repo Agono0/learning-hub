@@ -39,7 +39,7 @@ export interface AnnouncementRow {
 }
 
 /** The teacher's delivery line. The word is delivery, and it says it does not count readers. */
-export function DeliveryLine({ counts, t }: { counts: DeliveryCounts; t: Translator }) {
+function DeliveryLine({ counts, t }: { counts: DeliveryCounts; t: Translator }) {
   return (
     <p className="text-xs text-faint" data-testid="announcement-delivery">
       {t.t('l9.ann.delivery.counts', {

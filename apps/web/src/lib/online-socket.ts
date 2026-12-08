@@ -16,7 +16,7 @@ export type ConnectionStatus =
   | 'gave_up'
 
 /** Retries before the socket gives up and tells the UI. */
-export const MAX_RECONNECT_ATTEMPTS = 5
+const MAX_RECONNECT_ATTEMPTS = 5
 
 /** What the room object tells a socket about itself right after a successful join. */
 export interface WelcomeFrame {

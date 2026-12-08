@@ -18,7 +18,7 @@ export function classifyUpdateError(err: unknown): UpdateFailureKind {
 }
 
 /** The catalog key for a failure kind (lanes/l8-platform-a11y.ts). */
-export function updateFailureKey(kind: UpdateFailureKind): string {
+function updateFailureKey(kind: UpdateFailureKind): string {
   return `update.fail.${kind}`
 }
 

@@ -108,7 +108,7 @@ function Row({
   )
 }
 
-export function EmbedTreeView({
+function EmbedTreeView({
   tree,
   titles,
   lang,

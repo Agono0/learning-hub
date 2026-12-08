@@ -71,7 +71,7 @@ export function applyAccess(
  * answers a level for a page; a workspace answer carries only the role, and the role is what the
  * level is derived from there.
  */
-export function accessSnapshot(state: AccessState | null): AccessSnapshot | null {
+function accessSnapshot(state: AccessState | null): AccessSnapshot | null {
   if (!state?.role) return null
   const level: ShareLevel =
     state.role === 'owner'

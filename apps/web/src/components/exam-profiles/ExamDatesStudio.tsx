@@ -152,7 +152,7 @@ function fireTime(iso: string, locale: string): string {
  * What will fire and when, and what already settled, for one exam date
  * (ARE-158 rule 2, ARE-426 rule 4). Pure: the container owns the queries.
  */
-export function ExamReminderSummary({
+function ExamReminderSummary({
   data,
   t,
   locale,
@@ -203,7 +203,7 @@ export function ExamReminderSummary({
 }
 
 /** The cadence editor: milestone checkboxes, morning-of and its time. Pure. */
-export function ExamReminderForm({
+function ExamReminderForm({
   value,
   onChange,
   onSave,
