@@ -5,40 +5,49 @@ import type { HistoryEntry } from '@/lib/journal-history'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './journal-lane-catalogs'
 
+/** The top of the mood scale, passed as a value so the digit follows the reader's numerals. */
+const MOOD_SCALE = 5
+
 /** Parent keys by entry identity so reveal never follows selection to another day. */
 export function JournalHistoryEntry({ entry }: { entry: HistoryEntry }) {
   const { t } = useAppTranslator()
   const [showWorry, setShowWorry] = useState(false)
+  const notRecorded = t('worklog.history.entry.notRecorded')
   return (
-    <article className="panel min-w-0 space-y-4" aria-label={`Saved reflection ${entry.date}`}>
-      <h2 className="font-semibold">Saved reflection: {entry.date}</h2>
-      <p className="text-xs text-secondary">
-        Read-only. This view does not change today's entry or award rewards.
+    <article
+      className="panel min-w-0 space-y-4"
+      aria-label={t('worklog.history.entry.aria', { date: entry.date })}
+    >
+      <h2 className="font-semibold">{t('worklog.history.entry.title', { date: entry.date })}</h2>
+      <p className="text-xs text-secondary">{t('worklog.history.entry.readOnly')}</p>
+      <p>
+        {t('worklog.history.entry.mood')}:{' '}
+        {entry.mood === null
+          ? notRecorded
+          : t('worklog.history.entry.moodValue', { mood: entry.mood, scale: MOOD_SCALE })}
       </p>
-      <p>Mood: {entry.mood === null ? 'Not recorded' : `${entry.mood} of 5 (recorded)`}</p>
       <section aria-label={t('worklog.history.wins')}>
-        <h3 className="font-semibold">Small wins</h3>
-        <p className="whitespace-pre-wrap break-words">{entry.smallWins || 'Not recorded'}</p>
+        <h3 className="font-semibold">{t('worklog.history.entry.wins')}</h3>
+        <p className="whitespace-pre-wrap break-words">{entry.smallWins || notRecorded}</p>
       </section>
       <section aria-label={t('worklog.history.gratitude')}>
-        <h3 className="font-semibold">Gratitude</h3>
-        <p className="whitespace-pre-wrap break-words">{entry.gratitude || 'Not recorded'}</p>
+        <h3 className="font-semibold">{t('worklog.history.entry.gratitude')}</h3>
+        <p className="whitespace-pre-wrap break-words">{entry.gratitude || notRecorded}</p>
       </section>
       <section aria-label={t('worklog.history.worry')} className="space-y-2">
-        <h3 className="font-semibold">Worry text</h3>
-        <p className="text-xs text-secondary">
-          Hidden for display only, not encryption or access control. Month search includes this
-          field.
-        </p>
+        <h3 className="font-semibold">{t('worklog.history.entry.worry')}</h3>
+        <p className="text-xs text-secondary">{t('worklog.history.entry.worryNote')}</p>
         <button
           className="btn-ghost"
           aria-expanded={showWorry}
           onClick={() => setShowWorry((value) => !value)}
         >
-          {showWorry ? 'Hide worry text' : 'Reveal worry text'}
+          {showWorry
+            ? t('worklog.history.entry.hideWorry')
+            : t('worklog.history.entry.revealWorry')}
         </button>
         {showWorry && (
-          <p className="whitespace-pre-wrap break-words">{entry.worryDump || 'Not recorded'}</p>
+          <p className="whitespace-pre-wrap break-words">{entry.worryDump || notRecorded}</p>
         )}
       </section>
     </article>

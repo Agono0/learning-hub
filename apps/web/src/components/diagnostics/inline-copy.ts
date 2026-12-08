@@ -152,8 +152,6 @@ export const INLINE_COPY_SOURCES: readonly InlineCopySource[] = [
   { path: 'src/components/ink/InkRegions.tsx', count: 1 },
   { path: 'src/components/InquiryStudio.tsx', count: 1 },
   { path: 'src/components/InterleavingSchedulerModal.tsx', count: 12 },
-  { path: 'src/components/journal/JournalHistoryEntry.tsx', count: 3 },
-  { path: 'src/components/journal/JournalHistoryPanel.tsx', count: 13 },
   { path: 'src/components/journal/StudyLogPanel.tsx', count: 4 },
   { path: 'src/components/MaxFocusDisclosures.tsx', count: 11 },
   { path: 'src/components/metrics/FocusMetricsSection.tsx', count: 3 },
