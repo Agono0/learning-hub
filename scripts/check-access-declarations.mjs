@@ -73,6 +73,13 @@ import { fileURLToPath } from 'node:url'
  *   `courseActor`                        -> requirePrincipal
  *   `callerRefusal`                      -> 401, then the staff capability
  *
+ * A guard that takes the capability as an ARGUMENT is not in that pattern's reach by name:
+ * `sourceFor(principal, id, 'content.edit')` and `resolveBillingWorkspace(principal, id)` refuse on
+ * a capability the call names in its arguments, and this check read those files as though they
+ * asked for nothing, so their declarations could disagree with their code and stay green. They are
+ * read by `ARGUMENT_GUARDS` below, which only adds capabilities: the caller and scope rules, and
+ * the one-hop helper rule, are unchanged.
+ *
  * The token families are a different kind of gate: the token in the path, the body or the query is
  * the credential, and a dead or unpublished one answers the same 404 as a missing record. Only the
  * helpers that RESOLVE or VALIDATE a token are here: a parser such as `publicIdParam` reads an id
@@ -329,12 +336,88 @@ export function methodsOf(src) {
  */
 const HELPER_CAPABILITIES = { databaseScope: 'database' }
 
+/**
+ * Guards that ask for their capability as an argument, so the name in the call says nothing about
+ * it and the pattern above cannot see them: `sourceFor(principal, id, 'content.edit')` refuses a
+ * caller who does not hold `content.edit`, and this check read the file as though it refused
+ * nothing. `at` is the zero-based argument that carries the id; `fallback` is what the helper asks
+ * when the call omits it, because a defaulted parameter refuses exactly as a passed one does -
+ * `resolveBillingWorkspace(principal, id)` is a `billing.view` route.
+ *
+ * These only ADD capabilities. They never decide `caller` or `scope`, and they are read from the
+ * route's own text rather than followed into a helper one hop down: a route whose guard lives
+ * inside a server helper is left as this check found it rather than newly charged for it.
+ */
+const ARGUMENT_GUARDS = {
+  sourceFor: { at: 2, fallback: 'content.read' },
+  resolveBillingWorkspace: { at: 2, fallback: 'billing.view' },
+  readCourseJson: { at: 2 },
+  // The capability is the last argument, after a `getDb()` the gate pattern's `[^)]*` stops at,
+  // so a call to this one contributed nothing at all before.
+  requireCapability: { at: 3 },
+}
+
+/** One call to a guard above, with its arguments, tolerating the single level of nesting they use. */
+const ARGUMENT_GUARD_CALL = new RegExp(
+  `\\b(${Object.keys(ARGUMENT_GUARDS).join('|')})\\s*\\(((?:[^()]|\\([^()]*\\))*)\\)`,
+  'g',
+)
+
+/**
+ * `hasCapability` answers a question instead of refusing, so the same call computes a display flag
+ * in one handler (`collab/presence` assigns `canEdit` from it) and a refusal in another
+ * (`admin/audit` and the grader branch of `exam-attempts/disputes/[id]`). Only a call in a position
+ * that decides the response counts - an `if` condition or a `return` - because that is the shape of
+ * a refusal; a call assigned to a variable or used as a filter predicate is how a route reports
+ * what it could do, and demanding a declaration for that would be a false finding.
+ */
+const DECIDING_HAS_CAPABILITY = [
+  /\bif\s*\(([^;{}]*?)\bhasCapability\s*\(((?:[^()]|\([^()]*\))*)\)/g,
+  /\breturn\b([^;\n]*?)\bhasCapability\s*\(((?:[^()]|\([^()]*\))*)\)/g,
+]
+
+/** The capability a guard argument names: a quoted id, or a constant this file declares or imports. */
+function capabilityFromArgument(argument, constants) {
+  const literal = /^\s*'([^']+)'\s*$/.exec(argument)
+  if (literal) return literal[1]
+  const constant = /^\s*((?:[A-Z][A-Z0-9_]*)?CAPABILITY)\s*$/.exec(argument)
+  return constant ? (constants[constant[1]] ?? null) : null
+}
+
+/**
+ * Every capability the argument guards in this source ask for. `constants` are the capability
+ * constants the file declares or imports, so a guard that passes `PRINT_CAPABILITY` is read the
+ * same as one that passes the literal.
+ */
+export function argumentGuardCapabilities(src, constants) {
+  const out = new Set()
+  for (const m of src.matchAll(ARGUMENT_GUARD_CALL)) {
+    const rule = ARGUMENT_GUARDS[m[1]]
+    const args = m[2]
+      .split(',')
+      .map((a) => a.trim())
+      .filter((a) => a !== '')
+    if (args.length > rule.at) {
+      const id = capabilityFromArgument(args[rule.at], constants)
+      if (id) out.add(id)
+    } else if (rule.fallback) out.add(rule.fallback)
+  }
+  for (const pattern of DECIDING_HAS_CAPABILITY)
+    for (const m of src.matchAll(pattern)) {
+      const id = capabilityFromArgument(m[2], constants)
+      if (id) out.add(id)
+    }
+  return out
+}
+
 /** Every capability id these gates ask for: literals, constants and the helper rules together. */
 export function capabilitiesFor(gates, file) {
   const out = new Set(capabilitiesOf(gates))
   const table = routeCapabilityTable()
   const constants = capabilityConstants(file, table)
-  const methods = methodsOf(readFileSync(file, 'utf8'))
+  const src = readFileSync(file, 'utf8')
+  const methods = methodsOf(src)
+  for (const id of argumentGuardCapabilities(src, constants)) out.add(id)
   for (const gate of gates) {
     const name = gate.slice(0, gate.indexOf('('))
     const args = gate.slice(gate.indexOf('(') + 1, -1)
