@@ -4,6 +4,8 @@
  * Solo boss battles derived from revlog, and decentralized Gist friend connections.
  */
 import { and, desc, eq, gt, gte, sql } from 'drizzle-orm'
+import type { ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
 import { notUndoneReview } from './cards'
 import { BOSS_ROSTER, calculateCombatTurn } from '@learning-hub/core/boss'
 import { computeLevel } from '@learning-hub/core/motivation'
@@ -188,7 +190,10 @@ export function deleteFriend(id: number, database?: LearningHubDB): boolean {
   return true
 }
 
-export function generateUserStatsEnvelope(database?: LearningHubDB): FriendStats {
+export function generateUserStatsEnvelope(
+  database?: LearningHubDB,
+  scope?: ContentScope,
+): FriendStats {
   const conn = database ?? getDb()
   const now = new Date()
   const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString()
@@ -197,7 +202,9 @@ export function generateUserStatsEnvelope(database?: LearningHubDB): FriendStats
   const [totalRow] = conn
     .select({ count: sql<number>`count(*)` })
     .from(revlog)
-    .where(notUndone)
+    .where(
+      and(notUndone, scope ? inCurriculumWorkspace(revlog.workspaceId, scope.workspaceId) : undefined),
+    )
     .all()
   const totalReviews = totalRow?.count ?? 0
 

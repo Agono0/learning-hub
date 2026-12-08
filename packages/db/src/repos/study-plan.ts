@@ -9,6 +9,7 @@ import { getDb, type LearningHubDB } from '../client'
 import { cards, examDates, lessons, studyPlans, units } from '../schema'
 import { listCourses } from './learning'
 import { inCurriculumWorkspace } from './curriculum-scope'
+import type { ContentScope } from './content-scope'
 
 export type StudyPlanRow = typeof studyPlans.$inferSelect
 
@@ -177,12 +178,23 @@ export function getCoursePaces(
  * PLN-130 rule 2: reviews due by `endIso` (end of the learner's local day), overdue included.
  * Unseen new cards and suspended cards are not on the calendar.
  */
-export function countReviewsDueBy(endIso: string, opts: { db?: LearningHubDB } = {}): number {
+export function countReviewsDueBy(
+  endIso: string,
+  /** `scope` counts one workspace's due cards (#7089). Omit to count every workspace. */
+  opts: { db?: LearningHubDB; scope?: ContentScope } = {},
+): number {
   const db = opts.db ?? getDb()
   const [row] = db
     .select({ n: sql<number>`count(*)` })
     .from(cards)
-    .where(and(eq(cards.suspended, false), ne(cards.state, 0), lte(cards.due, endIso)))
+    .where(
+      and(
+        eq(cards.suspended, false),
+        ne(cards.state, 0),
+        lte(cards.due, endIso),
+        opts.scope ? inCurriculumWorkspace(cards.workspaceId, opts.scope.workspaceId) : undefined,
+      ),
+    )
     .all()
   return Number(row?.n ?? 0)
 }

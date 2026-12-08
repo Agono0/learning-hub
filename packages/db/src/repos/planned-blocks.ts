@@ -17,6 +17,8 @@ import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
 import { focusSessionRecords, plannedBlocks, type PlannedBlockRow } from '../schema'
 import { sessionScope } from './sessions'
+import type { ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
 
 interface BlockState {
   status: string | null
@@ -150,15 +152,23 @@ export function replacePlannedBlocks(
 }
 
 /** The blocks of a day-key range, in day and start order. */
+/** `scope` narrows the week to one workspace (#7089). Omit to read every workspace. */
 export function listPlannedBlocks(
   range: { from: string; to: string },
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; scope?: ContentScope } = {},
 ): PlannedBlockRow[] {
   const db = opts.db ?? getDb()
   return db
     .select()
     .from(plannedBlocks)
-    .where(and(gte(plannedBlocks.date, range.from), lte(plannedBlocks.date, range.to)))
+    .where(
+      and(
+        gte(plannedBlocks.date, range.from),
+        lte(plannedBlocks.date, range.to),
+        // A calendar is one workspace's week: another's blocks are not the caller's time (#7089).
+        opts.scope ? inCurriculumWorkspace(plannedBlocks.workspaceId, opts.scope.workspaceId) : undefined,
+      ),
+    )
     .orderBy(asc(plannedBlocks.date), asc(plannedBlocks.startMinute))
     .all()
 }

@@ -94,7 +94,9 @@ export const GET = withRoute(async (req: Request) => {
   )
   // PLN-130: today's target, recomputed on every read from stored inputs (nothing is saved).
   const dayStart = Date.parse(`${today}T00:00:00Z`) + offset * 60_000
-  const reviewDue = countReviewsDueBy(new Date(dayStart + 86_400_000 - 1).toISOString())
+  const reviewDue = countReviewsDueBy(new Date(dayStart + 86_400_000 - 1).toISOString(), {
+    scope: writeScope(principal),
+  })
   const todayTarget = computeDailyTarget({
     plan: saved ? (saved.plan as unknown as WeeklyPlan) : null,
     weekday: new Date(`${today}T00:00:00Z`).getUTCDay(),

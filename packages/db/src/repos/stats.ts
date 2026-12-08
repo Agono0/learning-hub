@@ -17,6 +17,7 @@ import { forecastNext30Days } from '@learning-hub/core/fsrs'
 import { getDb, type LearningHubDB } from '../client'
 import type { ContentScope } from './content-scope'
 import { cards, decks, streaks, xpEvents } from '../schema'
+import { inCurriculumWorkspace } from './curriculum-scope'
 
 /** Options every function here accepts (tests may inject a database handle). */
 export interface StatsQueryOptions {
@@ -319,6 +320,7 @@ export function getDeckSummaries(options: StatsQueryOptions = {}): DeckSummary[]
     })
     .from(decks)
     .leftJoin(cards, eq(cards.deckId, decks.id))
+    .where(options.scope ? inCurriculumWorkspace(decks.workspaceId, options.scope.workspaceId) : undefined)
     .groupBy(decks.id)
     .orderBy(asc(decks.name))
     .all()
