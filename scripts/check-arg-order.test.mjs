@@ -116,6 +116,12 @@ test('a baselined call passes, and the same entry goes stale when the call is fi
 
 test('a baseline entry naming a file that does not exist fails', () => {
   const root = scratch({
+    // A call in the tree, so the scan reads something before it reaches the baseline. Without one
+    // the gate stops at "nothing was found under apps/, packages/" with exit 2, which is why this
+    // case has been red since that guard landed: it asserts the missing-file verdict, not the guard's.
+    'apps/web/src/server/handlers/notes/route.ts': route(
+      'export function post(scope: NoteScope, input: CreateNoteInput) {\n  return createNote(scope, input)\n}\n',
+    ),
     'scripts/arg-order-baseline.json': JSON.stringify({
       entries: [
         {
