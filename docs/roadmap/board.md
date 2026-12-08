@@ -488,4 +488,13 @@ Open again, because the tick did not trace:
 - [ ] DEF-2 - half-true, and the half that is wrong is the one the task named. `apps/web/app/print/page.tsx` exists, but `components/AppShell.tsx` still renders its nav with `print:hidden` (lines 307, 447, 701, 751), so the `navigation` landmark the task says `print-shots.spec.ts` finds is still in the DOM on `/print`. The screen exists; the defect is still there.
 - [ ] LIB-2 - not verified in this pass: the onboarding-a-shared-workspace flow the task describes was not found as a surface, and I would rather leave the box empty than carry a tick I did not check.
 
-The board now carries seventeen ticks in one place: these sixteen and C1.
+The board now carries twenty-five ticks in one place: these sixteen, C1, and the eight the Start-here re-rank found, below.
+
+- [x] CAP-1 - the share handoff is a bounded on-disk container, ten items and 20 MB with the oldest dropped first (`apps/web/app/capture/share-target/route.ts:5`, `:88-118`). Landed in `8591fc622`.
+- [x] CAP-4 - the outbox is IndexedDB, one store keyed by `clientId`, and the old `lh.capture.outbox.v1` value is migrated in and deleted (`apps/web/src/lib/capture-outbox-idb.ts:2-8`). Landed in `81782741e`.
+- [x] CAP-5 - the storage warning is the `storageRow` in the settings home (`apps/web/src/components/capture/CaptureSettingsPanel.tsx`). Landed in `81782741e`.
+- [x] CAP-9 - the manifest declares POST, `multipart/form-data` and a `files` field accepting `image/*` and more (`apps/web/public/manifest.webmanifest:31-44`). Landed in `81782741e`.
+- [x] CAP-18 - `release-held` turns a held message into a capture and marks the row released with the capture id (`apps/web/src/server/handlers/capture/mail/settings/route.ts:13`). Landed in `232daf7c0`.
+- [x] CAP-30 - the settings home takes each row's label from the catalog instead of rendering the key, as its own docblock now says (`apps/web/src/components/capture/CaptureSettingsPanel.tsx:7-8`). Landed in `5b6c27d7e`.
+- [x] A1 - the automation quota fails closed on an unreadable limit: `{ limit: null, unreadable: true }` becomes `limit_unreadable` and the drop is recorded (`packages/db/src/repos/automation-quota.ts:36-37`, `packages/db/src/automation-engine.ts:197`). Landed in `9f91cf5be`.
+- [x] D1 - a device records its wrap through `POST /api/vault/epoch`, so the revocation audit has wraps to audit (`apps/web/src/server/handlers/vault/epoch/route.ts:10-14`). Landed in `9f91cf5be`.
