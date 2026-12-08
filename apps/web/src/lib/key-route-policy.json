@@ -1981,6 +1981,9 @@
     "/api/access/overview": {
       "GET": "seat:requireWorkspaceMember"
     },
+    "/api/access/review": {
+      "GET": "capability:members.read"
+    },
     "/api/access/workspace-grants": {
       "GET": "capability:members.read"
     },
