@@ -24,7 +24,7 @@ import { withTransaction } from '@learning-hub/db/transaction'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
-import { requireDeckInWorkspace, sameDeckWorkspace } from '@/server/deck-scope'
+import { requireDeckInCallerScope, sameDeckWorkspace } from '@/server/deck-scope'
 
 export const access = {
   public: false,
@@ -79,7 +79,7 @@ export const POST = withRoute(async (req: Request) => {
 
     // A deck the share names is the caller's, or the import is refused (#2421).
     if (body.targetDeckId !== undefined)
-      requireDeckInWorkspace(body.targetDeckId, principal.workspaceId)
+      requireDeckInCallerScope(body.targetDeckId, principal)
 
     // Filled inside the transaction, read after it commits: a rolled-back import leaves no line
     // claiming it happened. A holder object, so the binding is never reassigned.

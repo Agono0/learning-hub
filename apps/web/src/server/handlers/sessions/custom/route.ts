@@ -18,7 +18,7 @@ import { db } from '@learning-hub/db/client'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireDeckInWorkspace, sameDeckWorkspace } from '@/server/deck-scope'
+import { requireDeckInCallerScope, sameDeckWorkspace } from '@/server/deck-scope'
 
 export const access = {
   public: false,
@@ -40,7 +40,7 @@ export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, requestSchema)
 
   // A deck the builder names is the caller's (#2421).
-  for (const deckId of body.deckIds ?? []) requireDeckInWorkspace(deckId, principal.workspaceId)
+  for (const deckId of body.deckIds ?? []) requireDeckInCallerScope(deckId, principal)
 
   // And the cards the builder counts are the caller's: a card belongs to a deck, so the deck's
   // workspace is the scope. Before this the read took every card in the install.

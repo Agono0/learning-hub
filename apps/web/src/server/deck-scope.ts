@@ -87,6 +87,29 @@ export function requireDeckRowInCallerWorkspace(
 }
 
 /**
+ * A deck named by its own id, checked against the caller's SCOPE rather than their workspace label.
+ *
+ * `requireDeckInWorkspace(deckId, principal.workspaceId)` compares the deck's workspace to the label
+ * the session was minted with. That refuses an API key pinned elsewhere, which is most of the
+ * traffic, and it does not ask for a seat: a session whose workspace label outlived the member row
+ * that made it a seat still matched its own label and reached the deck (#7625). This reads the
+ * deck's workspace and hands it to {@link requireDeckRowInCallerWorkspace}, which compares against
+ * `writeScope(principal).workspaceId` and then calls `requireSeat` - so the answer is the seat's.
+ *
+ * The refusal codes are the ones the deck family already answers: `deck_not_found` for an id that
+ * names no deck, and `deck_not_in_workspace` (from the helper) for a deck in another workspace.
+ */
+export function requireDeckInCallerScope(deckId: number, principal: Principal): void {
+  const deck = db
+    .select({ workspaceId: decks.workspaceId })
+    .from(decks)
+    .where(eq(decks.id, deckId))
+    .get()
+  if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
+  requireDeckRowInCallerWorkspace(principal, deck.workspaceId)
+}
+
+/**
  * A deck named by a request whose workspace is resolved as a string rather than as the principal's
  * own workspace - the reading family, where the install's own content is `local` and every read
  * and write names it explicitly.

@@ -46,7 +46,7 @@ import { decks } from '@learning-hub/db/schema/01-content'
 import { eq } from 'drizzle-orm'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireDeckInWorkspace } from '@/server/deck-scope'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
 import { writeScope } from '@/server/write-scope'
 
 export const access = {
@@ -302,7 +302,7 @@ export const POST = withRoute(async (req: Request) => {
   // this the first check is the update's foreign key inside the transaction, which throws out of it
   // and reaches the caller as `{"error":"Internal error"}` with a 500 (#2215's class, same table).
   if (body.action.action === 'move-deck') {
-    requireDeckInWorkspace(body.action.deckId, principal.workspaceId)
+    requireDeckInCallerScope(body.action.deckId, principal)
   }
 
   const written = applyCardBulk(resolved.ids, body.action as CardBulkRequest, {
