@@ -70,6 +70,7 @@
         "check:build",
         "check:bundle-budget",
         "check:callers",
+        "check:catalog-parse",
         "check:client-graph",
         "check:client-graph:test",
         "check:close-proof",
@@ -245,7 +246,7 @@
     },
     {
       "path": ".github/workflows/landing-stamp.yml",
-      "sha256": "858ed08d82af7b9f22a7b60ec6d7616bb8abc0519493e75e61e2eb32bf304dff",
+      "sha256": "d2ab32cdf3a2b9ef9c3bafaacfbd9c10d69d646cd33236688abe3112c5b3584e",
       "directScripts": [],
       "directScriptPaths": [],
       "scriptClosure": []
@@ -295,7 +296,7 @@
     },
     {
       "path": ".github/workflows/pr-checks.yml",
-      "sha256": "317edcb5feec9194455baf69d27173288975b4d88967afc01833dfb2ce953cdb",
+      "sha256": "00b7595473edd8c311e37627bb2c55fbd86db031a30723c598f3b4b07c807760",
       "directScripts": [
         "--filter"
       ],
@@ -387,6 +388,7 @@
         "check:build",
         "check:bundle-budget",
         "check:callers",
+        "check:catalog-parse",
         "check:client-graph",
         "check:client-graph:test",
         "check:close-proof",
@@ -708,8 +710,15 @@
       ]
     },
     {
+      "path": "scripts/check-binding-errors.mjs",
+      "sha256": "0e8c4a36dcb4db1c7232cda77c8e7ecb10f4cadf42e19d2f1db37ec8e7f357ca",
+      "directScriptReferences": [
+        "check:binding-errors"
+      ]
+    },
+    {
       "path": "scripts/check-body-row-scope.mjs",
-      "sha256": "73f34fbd73680205f3e85c9ed18faef0ffca92ba8311c4c43ee4176673b8cb7c",
+      "sha256": "928d61048983b1e13e03ca8ac522cd01ce345004267ffc7d867e11bf7c0e6bd3",
       "directScriptReferences": [
         "check:body-row-scope"
       ]
@@ -726,6 +735,13 @@
       "sha256": "8be08281512e68b4696a39cb75881a23424a4f82aa40386997097a70224dde4e",
       "directScriptReferences": [
         "check:bundle-budget"
+      ]
+    },
+    {
+      "path": "scripts/check-catalog-parse.mjs",
+      "sha256": "d724379909d7207d47f94248ae25598727fa6b95cdd1ea20b235ad3845d7734c",
+      "directScriptReferences": [
+        "check:catalog-parse"
       ]
     },
     {
@@ -961,7 +977,7 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "604c8ec85adc2b4e395c136d51d1fc3122afbc0cd946c8a022c471edaa8104f8",
+      "sha256": "1e652ada9d6a297617dcb60a3b3fb471cc9fe8093479afdc225df70ecc4a4126",
       "directScriptReferences": [
         "check:land-ready"
       ]
@@ -1640,6 +1656,20 @@
       ]
     },
     {
+      "name": "check:binding-errors",
+      "command": "node scripts/check-binding-errors.mjs",
+      "groups": [],
+      "exclusionReason": null,
+      "workflowReferences": []
+    },
+    {
+      "name": "check:binding-errors:test",
+      "command": "node --test scripts/check-binding-errors.test.mjs",
+      "groups": [],
+      "exclusionReason": null,
+      "workflowReferences": []
+    },
+    {
       "name": "check:body-row-scope",
       "command": "node scripts/check-body-row-scope.mjs",
       "groups": [
@@ -1667,7 +1697,7 @@
       "name": "check:branch-base",
       "command": "node scripts/check-branch-base.mjs",
       "groups": [],
-      "exclusionReason": null,
+      "exclusionReason": "a pre-PR check by design, and AGENTS.md tells a lane to run it before opening one: it refuses a branch that is behind origin/main, and in CI that is the normal state of every branch whose base has moved since it was cut, so a step here would redden most pull requests for a condition nobody can keep at zero. The branch-versus-main question CI can answer is check:stale-deletions, which runs in the `added` job of pr-checks.yml",
       "workflowReferences": []
     },
     {
@@ -1711,6 +1741,18 @@
     {
       "name": "check:callers",
       "command": "tsx scripts/module-callers.mjs --ratchet --strict",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:catalog-parse",
+      "command": "tsx scripts/check-catalog-parse.mjs",
       "groups": [
         "members"
       ],
@@ -2543,7 +2585,7 @@
       "name": "check:merged-content",
       "command": "node scripts/check-merged-content.mjs",
       "groups": [],
-      "exclusionReason": null,
+      "exclusionReason": "needs a GitHub token and a schedule: it reads the newest merged pull requests over the API (--token-file) and asks whether the lines they added are on main. No automated workflow in this tree has both - nightly.yml is manual-only on purpose (\"releases are built on request\") and ci.yml runs per push on one commit, not an audit of what already merged. Its home is a scheduled audit workflow, which is an owner decision rather than a workflow edit. Tracked in #8054",
       "workflowReferences": []
     },
     {
@@ -3029,7 +3071,7 @@
       "groups": [
         "members"
       ],
-      "exclusionReason": null,
+      "exclusionReason": "not a member until its baseline is regenerated: the baseline was written at 456d94016 (2026-12-08 03:48) and two member-serving routes were added after it - apps/web/src/server/handlers/auth/seat/route.ts and billing/quotes/route.ts, both allowMember: true - which the 130-entry baseline does not carry, so the gate exits 1 on main today. Wiring it first turns check:members red on the first run. The decision it needs is the two-member case each converted route is meant to carry (docs/design/member-seats.md). Tracked in #8054",
       "workflowReferences": [
         ".github/workflows/ci.yml",
         ".github/workflows/release-ci.yml"
@@ -3241,7 +3283,7 @@
     },
     {
       "name": "check:tooling",
-      "command": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./scripts/lib/harness-death-reporter.mjs --test-reporter-destination=stdout scripts/ui-shard-plan.test.mjs scripts/check-bundle-budget.test.mjs scripts/hub-worker-lazy-registry.test.mjs scripts/check-prerender-raw-keys.test.mjs scripts/check-jsx-entities.test.mjs scripts/check-handler-reachability.test.mjs scripts/check-stray-python.test.mjs scripts/check-test-hygiene.test.mjs scripts/check-test-collection.test.mjs scripts/lib/test-collection.test.mjs scripts/check-seat-surface.test.mjs scripts/check-hardcoded-plurals.test.mjs scripts/check-supply-chain.test.mjs scripts/check-backfill-verification.test.mjs scripts/check-logical-direction.test.mjs scripts/run-checks.test.mjs scripts/check-duplicate-exports.test.mjs scripts/check-duplicate-keys.test.mjs scripts/check-duplicate-bindings.test.mjs scripts/check-export-ambiguity.test.mjs scripts/check-barrel-imports.test.mjs scripts/check-core-barrel-imports.test.mjs scripts/check-server-barrel-imports.test.mjs scripts/module-callers.test.mjs scripts/i18n-placeholders.test.mjs scripts/check-i18n-namespaces.test.mjs scripts/new-locale.test.mjs scripts/perf/compare.test.mjs scripts/lib/quarantine-rules.test.mjs scripts/lib/flake-report.test.mjs scripts/lib/migration-collisions.test.mjs scripts/route-bytes-domains.test.mjs scripts/check-motion-numbers.test.mjs scripts/check-load-failure-adoption.test.mjs scripts/format-check-changed.test.mjs scripts/check-plural-args.test.mjs scripts/check-plural-calls.test.mjs scripts/gates-fail-on-findings.test.mjs scripts/gates-need-their-tools.test.mjs scripts/check-scope-order.test.mjs scripts/check-migration-order.test.mjs scripts/check-commit-identity.test.mjs scripts/check-copy-literals.test.mjs scripts/check-percent-signs.test.mjs scripts/check-source-literals.test.mjs scripts/check-jsx-scope.test.mjs scripts/check-number-formatting.test.mjs scripts/check-package-scripts.test.mjs scripts/check-unrun-tests.test.mjs scripts/check-close-proof.test.mjs scripts/check-workflow-routing.test.mjs scripts/cross-branch-collisions.test.mjs scripts/motion-notes-bundle.test.mjs scripts/run-node-tests.test.mjs scripts/static-check-verdict.test.mjs scripts/check-aria-labels.test.mjs scripts/check-mutating-route-capability.test.mjs scripts/check-baseline-quantity.test.mjs scripts/ux-shots.test.mjs scripts/typecheck-closure.test.mjs scripts/typescript-tool.test.mjs scripts/project-partition-tsc.test.mjs scripts/check.test.mjs scripts/tsc-native.test.mjs scripts/check-surface-lanes.test.mjs scripts/check-workflow-shape.test.mjs scripts/check-plan-shape.test.mjs scripts/lib/baseline-slack.test.mjs scripts/check-arabic-quality.test.mjs scripts/check-test-runners.test.mjs scripts/surface-lane-keys.test.mjs scripts/route-smoke/run.test.mjs scripts/lib/migration-file-ids.test.mjs scripts/opaque-document-init.test.mjs scripts/check-unused-ratchet.test.mjs scripts/land.test.mjs scripts/enforcement-wiring.test.mjs scripts/generated-paths.test.mjs scripts/check-pr-doors.test.mjs scripts/check-access-declarations.test.mjs scripts/gen-key-route-policy.test.mjs scripts/check-arg-order.test.mjs scripts/lib/regenerate-generated.test.mjs scripts/check-stale-deletions.test.mjs scripts/gen-could-not-run.test.mjs scripts/lib/harness-death-reporter.test.mjs scripts/check-web-barrel-imports.test.mjs",
+      "command": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./scripts/lib/harness-death-reporter.mjs --test-reporter-destination=stdout scripts/ui-shard-plan.test.mjs scripts/check-bundle-budget.test.mjs scripts/hub-worker-lazy-registry.test.mjs scripts/check-prerender-raw-keys.test.mjs scripts/check-jsx-entities.test.mjs scripts/check-handler-reachability.test.mjs scripts/check-stray-python.test.mjs scripts/check-test-hygiene.test.mjs scripts/check-test-collection.test.mjs scripts/lib/test-collection.test.mjs scripts/check-seat-surface.test.mjs scripts/check-hardcoded-plurals.test.mjs scripts/check-supply-chain.test.mjs scripts/check-backfill-verification.test.mjs scripts/check-logical-direction.test.mjs scripts/run-checks.test.mjs scripts/check-duplicate-exports.test.mjs scripts/check-duplicate-keys.test.mjs scripts/check-duplicate-bindings.test.mjs scripts/check-export-ambiguity.test.mjs scripts/check-barrel-imports.test.mjs scripts/check-core-barrel-imports.test.mjs scripts/check-server-barrel-imports.test.mjs scripts/module-callers.test.mjs scripts/i18n-placeholders.test.mjs scripts/check-i18n-namespaces.test.mjs scripts/new-locale.test.mjs scripts/perf/compare.test.mjs scripts/lib/quarantine-rules.test.mjs scripts/lib/flake-report.test.mjs scripts/lib/migration-collisions.test.mjs scripts/route-bytes-domains.test.mjs scripts/check-motion-numbers.test.mjs scripts/check-load-failure-adoption.test.mjs scripts/format-check-changed.test.mjs scripts/check-plural-args.test.mjs scripts/check-plural-calls.test.mjs scripts/gates-fail-on-findings.test.mjs scripts/gates-need-their-tools.test.mjs scripts/check-scope-order.test.mjs scripts/check-migration-order.test.mjs scripts/check-commit-identity.test.mjs scripts/check-copy-literals.test.mjs scripts/check-percent-signs.test.mjs scripts/check-source-literals.test.mjs scripts/check-jsx-scope.test.mjs scripts/check-number-formatting.test.mjs scripts/check-package-scripts.test.mjs scripts/check-unrun-tests.test.mjs scripts/check-close-proof.test.mjs scripts/check-workflow-routing.test.mjs scripts/cross-branch-collisions.test.mjs scripts/motion-notes-bundle.test.mjs scripts/run-node-tests.test.mjs scripts/static-check-verdict.test.mjs scripts/check-aria-labels.test.mjs scripts/check-mutating-route-capability.test.mjs scripts/check-baseline-quantity.test.mjs scripts/ux-shots.test.mjs scripts/typecheck-closure.test.mjs scripts/typescript-tool.test.mjs scripts/project-partition-tsc.test.mjs scripts/check.test.mjs scripts/tsc-native.test.mjs scripts/check-surface-lanes.test.mjs scripts/check-workflow-shape.test.mjs scripts/check-plan-shape.test.mjs scripts/lib/baseline-slack.test.mjs scripts/check-arabic-quality.test.mjs scripts/check-test-runners.test.mjs scripts/surface-lane-keys.test.mjs scripts/route-smoke/run.test.mjs scripts/lib/migration-file-ids.test.mjs scripts/opaque-document-init.test.mjs scripts/check-unused-ratchet.test.mjs scripts/land.test.mjs scripts/enforcement-wiring.test.mjs scripts/generated-paths.test.mjs scripts/check-pr-doors.test.mjs scripts/check-access-declarations.test.mjs scripts/gen-key-route-policy.test.mjs scripts/check-arg-order.test.mjs scripts/lib/regenerate-generated.test.mjs scripts/check-stale-deletions.test.mjs scripts/gen-could-not-run.test.mjs scripts/lib/harness-death-reporter.test.mjs scripts/check-web-barrel-imports.test.mjs scripts/check-gitignore-credentials.test.mjs",
       "groups": [
         "members"
       ],
