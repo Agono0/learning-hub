@@ -9,7 +9,7 @@
  * (`apps/web/src/lib/database-refusal.ts`, #3391).
  *
  * Every refusal in `./properties.ts` that a person can reach from a cell editor or from a
- * property's config carries a key here. The sixteen that do not are the ones only a malformed wire
+ * property's config carries a key here. The fifteen that do not are the ones only a malformed wire
  * body produces - a date that is not text, a timestamp that is not an integer, a config that is not
  * an object - and they stay keyless on purpose: keying one would put a developer diagnostic in
  * front of a translator and in a catalog a person might one day read.

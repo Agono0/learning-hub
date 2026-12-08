@@ -107,7 +107,7 @@ function date(value: unknown) {
     try {
       new Intl.DateTimeFormat('en', { timeZone: d.tz })
     } catch {
-      invalid('Invalid timezone')
+      invalid('Invalid timezone', DATABASE_REFUSAL_KEYS.timezoneNotKnown)
     }
   }
 }

@@ -121,6 +121,31 @@ describe('bulkRefusalText', () => {
   })
 })
 
+describe('a date cell whose timezone the app does not know', () => {
+  /** The refusal the core raises for a zone name `Intl` will not take. */
+  function zoneRefusal(): DatabaseError {
+    try {
+      validateCell(DATE_PROPERTY, {
+        start: '2026-03-02T10:00:00Z',
+        hasTime: true,
+        tz: 'Mars/Olympus',
+      })
+    } catch (err) {
+      if (err instanceof DatabaseError) return err
+      throw err
+    }
+    throw new Error('the core accepted a timezone it does not know')
+  }
+
+  it('carries the key, so the reader is told in their own language', () => {
+    const err = zoneRefusal()
+    expect(databaseRefusalText(err, WHAT, 'ar')).toBe(ar[DATABASE_REFUSAL_KEYS.timezoneNotKnown])
+    expect(databaseRefusalText(err, WHAT, 'en')).toBe(
+      databasesEn[DATABASE_REFUSAL_KEYS.timezoneNotKnown],
+    )
+  })
+})
+
 describe('DATABASE_REFUSAL_KEYS', () => {
   it('has a sentence in both catalogs for every refusal a person can reach', () => {
     for (const key of Object.values(DATABASE_REFUSAL_KEYS)) {
