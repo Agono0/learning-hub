@@ -331,3 +331,27 @@ test('an export the module does not have is a finding, not a zero', () => {
   assert.equal(code, 1)
   assert.match(stdout, /no export named GONE_BASELINE/)
 })
+
+test('--write leaves no recorded total behind, because the rows derive it', () => {
+  // The writer and the check disagreed about the same file: `--write` refreshed
+  // `aggregate.recorded` from the rows, and the check reports an entry that carries one as a
+  // finding. A re-baseline therefore wrote a number the next run failed on.
+  const root = fixture(
+    {
+      'scripts/a-baseline.json': entry(3, '2026-01-01', {
+        shape: 'map',
+        path: 'routes',
+        aggregate: { path: 'routes', unit: 'bytes' },
+      }),
+    },
+    { 'scripts/a-baseline.json': { routes: { '/a': 10, '/b': 20 } } },
+  )
+  const wrote = run(root, '--write')
+  assert.equal(wrote.code, 0, wrote.stdout)
+  assert.doesNotMatch(wrote.stdout, /aggregate/)
+  const written = registryOf(root)['scripts/a-baseline.json']
+  assert.equal(written.count, 2)
+  assert.equal('recorded' in written.aggregate, false)
+  const after = run(root)
+  assert.equal(after.code, 0, after.stdout)
+})

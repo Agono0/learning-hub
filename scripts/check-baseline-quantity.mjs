@@ -64,9 +64,9 @@
  * changed - a number that changed was measured by definition. It refuses to run when a baseline
  * file has no entry, an entry's `measuredBy` is missing, or an entry has no `command`: refreshing a
  * number nobody can re-measure would record a measurement that cannot be repeated. It prints every
- * entry it changed, so the diff is reviewable. The aggregate is refreshed here because it is the
- * other half of a re-baseline: a writer that rewrites 294 rows and leaves the recorded total alone
- * leaves the registry describing the previous tree, which is the drift this check exists to name.
+ * entry it changed, so the diff is reviewable. It writes no aggregate: the total is derived from
+ * the rows on every run, so an entry that recorded one is a finding, and a writer that refreshed one
+ * would write a number this check then reports.
  *
  * `--restamp` is the only way a date moves while the number stays the same, and it says so out
  * loud: a person ran that entry's recorded command today and the number came back identical.
@@ -443,28 +443,14 @@ if (process.argv.includes('--write') || restamp.length) {
       )
       continue
     }
-    // The aggregate is refreshed from the rows the file holds, in the same pass as the count: a
-    // writer that rewrites the rows and leaves the recorded total alone leaves the registry
-    // describing the previous tree. A path that is not a map of numbers is refused, not written as
-    // zero, because a total this cannot read is not a total of nothing.
-    const aggregateTotal = entry.aggregate ? aggregateOf(data, entry) : null
-    if (entry.aggregate && aggregateTotal === null) {
-      unrunnable.push(
-        `${file}: COULD-NOT-RUN - aggregate path "${entry.aggregate.path}" is not a map of numbers, so the total it names cannot be refreshed`,
+    // No aggregate is written here. The total is derived from the rows on every run, and an entry
+    // that records one is a finding, so a writer that refreshed `aggregate.recorded` would write a
+    // number this check reports on its next pass - a re-baseline failing on its own output.
+    if (actual !== entry.count) {
+      changed.push(
+        `${file}: ${entry.count} -> ${actual} ${entry.unit}, measured ${entry.measured ?? 'none'} -> ${today}`,
       )
-      continue
-    }
-    const aggregateMoved = aggregateTotal !== null && aggregateTotal !== entry.aggregate.recorded
-    if (actual !== entry.count || aggregateMoved) {
-      const moved = []
-      if (actual !== entry.count) moved.push(`${entry.count} -> ${actual} ${entry.unit}`)
-      if (aggregateMoved)
-        moved.push(
-          `aggregate ${entry.aggregate.recorded} -> ${aggregateTotal} ${entry.aggregate.unit ?? 'units'}`,
-        )
-      changed.push(`${file}: ${moved.join(', ')}, measured ${entry.measured ?? 'none'} -> ${today}`)
       entry.count = actual
-      if (aggregateMoved) entry.aggregate.recorded = aggregateTotal
       entry.measured = today
     } else if (restamp.includes(file)) {
       changed.push(
