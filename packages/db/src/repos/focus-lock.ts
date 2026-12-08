@@ -999,7 +999,18 @@ export interface FinishFocusSessionResult {
  */
 export function finishFocusSession(
   sessionId: number,
-  opts: { actualMinutes?: number; now?: Date; tzOffsetMinutes?: number; db?: LearningHubDB } = {},
+  opts: {
+    actualMinutes?: number
+    now?: Date
+    tzOffsetMinutes?: number
+    /**
+     * The seat finishing it (#8396). The session's own `actor_id` wins when it has one: a block names
+     * the person who ran it from the moment it starts, and the CLI and the native worker that call
+     * this have no request to take a principal from. Omitted and unset is the install's own row.
+     */
+    actorId?: string | null
+    db?: LearningHubDB
+  } = {},
 ): FinishFocusSessionResult {
   const conn = opts.db ?? getDb()
 
@@ -1026,7 +1037,13 @@ export function finishFocusSession(
     // Focus work counts toward the streak exactly like the web completion route. The day is the
     // learner's (#5654): a caller that knows the client's offset passes it, and one that does not
     // (the CLI, the native worker) states the UTC bucket here instead of inheriting it by default.
-    updateStreakInTx(tx, now, opts.tzOffsetMinutes ?? 0)
+    updateStreakInTx(
+      tx,
+      now,
+      opts.tzOffsetMinutes ?? 0,
+      now,
+      existing.actorId ?? opts.actorId ?? null,
+    )
 
     return { session: row!, xpAwarded: XP_REWARDS.focusSession }
   }, conn)

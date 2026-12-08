@@ -59,6 +59,7 @@ import { readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/ap
 import { answersSchema } from '../exam-profiles/schema'
 import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { seatActor } from '@/server/seat-scope'
 import { examWorkspace } from '../exam-profiles/_shared'
 
 export const access = {
@@ -266,7 +267,8 @@ const submitSchema = answersSchema.extend({ tzOffset: tzOffsetSchema.default(0) 
 
 /** POST /api/exam-attempts?id=N { answers, diacriticsPolicy?, tzOffset? } - submit. */
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = examWorkspace(requireSessionOnly(req, { capability: 'exam.sit' }))
+  const principal = requireSessionOnly(req, { capability: 'exam.sit' })
+  const workspaceId = examWorkspace(principal)
   const id = attemptId(req)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const attempt = examProfilesRepo.getExamAttempt(id, { workspaceId })
@@ -297,7 +299,9 @@ export const POST = withRoute(async (req: Request) => {
   // abandoned never reaches it (rule 2). The day boundary and the "counts once" arithmetic belong to
   // `recordActivity` inside the shared helper - the same one focus, habits and reviews use.
   withTransaction((tx) => {
-    updateStreakInTx(tx, new Date(), body.tzOffset)
+    // The sitting counts toward the seat that sat it (#8396), taken from the session and never from
+    // the body: `tzOffset` is the request's, the seat is the caller's.
+    updateStreakInTx(tx, new Date(), body.tzOffset, new Date(), seatActor(principal))
   })
   return Response.json({
     attempt: {

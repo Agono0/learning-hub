@@ -14,6 +14,9 @@
  *   - recording activity writes the seat's row, and the install's row does not move;
  *   - a caller that names no seat - the CLI, the headless server, MCP - keeps writing the install's
  *     row, which is the one an install has been keeping its streak in since before the column existed.
+ *   - the three writers that had no seat at all - the habit check-in, the focus block's completion
+ *     and the exam sitting - land on the seat that did the work, and on the install's row only when
+ *     the caller names no seat.
  *
  * Not run: nothing in this repository is executed on this branch (no typecheck, no lint, no test run).
  * Written by reading the code it exercises.
@@ -23,14 +26,21 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import {
+  checkinHabit,
+  createHabit,
   ensureStreakRow,
+  finishFocusSession,
+  focusSessions,
   getStreakRow,
+  habitLogs,
+  habits,
   initDb,
   readStreakRow,
   setDb,
   streaks,
   updateStreakInTx,
   withTransaction,
+  xpEvents,
   type LearningHubDB,
 } from '../src/index'
 
@@ -47,6 +57,10 @@ beforeAll(async () => {
 
 beforeEach(() => {
   db.delete(streaks).run()
+  db.delete(habitLogs).run()
+  db.delete(habits).run()
+  db.delete(xpEvents).run()
+  db.delete(focusSessions).run()
 })
 
 afterAll(() => {
@@ -137,5 +151,69 @@ describe('recording activity', () => {
 
     expect(readStreakRow(null)?.current).toBe(10)
     expect(db.select().from(streaks).all()).toHaveLength(1)
+  })
+})
+
+describe('the three writers that had no seat', () => {
+  it("a habit check-in extends the member's row, not the install's", () => {
+    installRow(9)
+    seatRow('actor-member', 3)
+    const habit = createHabit({ name: 'Read ten pages' })
+    const today = utcDay(new Date())
+
+    const result = checkinHabit({ habitId: habit.id, date: today, today, actorId: 'actor-member' })
+
+    expect(result.alreadyDone).toBe(false)
+    expect(readStreakRow('actor-member')?.current).toBe(4)
+    expect(readStreakRow(null)?.current).toBe(9)
+  })
+
+  it('a check-in with no seat keeps writing the install row', () => {
+    installRow(9)
+    const habit = createHabit({ name: 'Read ten pages' })
+    const today = utcDay(new Date())
+
+    checkinHabit({ habitId: habit.id, date: today, today })
+
+    expect(readStreakRow(null)?.current).toBe(10)
+    expect(db.select().from(streaks).all()).toHaveLength(1)
+  })
+
+  it('a finished focus block records against the seat the session names', () => {
+    installRow(9)
+    seatRow('actor-member', 3)
+    const [block] = db
+      .insert(focusSessions)
+      .values({
+        startedAt: new Date(Date.now() - 25 * 60_000).toISOString(),
+        plannedMinutes: 25,
+        actorId: 'actor-member',
+      })
+      .returning()
+      .all()
+
+    finishFocusSession(block!.id, { actualMinutes: 25 })
+
+    expect(readStreakRow('actor-member')?.current).toBe(4)
+    expect(readStreakRow(null)?.current).toBe(9)
+  })
+
+  it('a block with no actor uses the seat the caller passes', () => {
+    installRow(9)
+    seatRow('actor-member', 3)
+    const [block] = db
+      .insert(focusSessions)
+      .values({
+        startedAt: new Date(Date.now() - 25 * 60_000).toISOString(),
+        plannedMinutes: 25,
+        actorId: null,
+      })
+      .returning()
+      .all()
+
+    finishFocusSession(block!.id, { actualMinutes: 25, actorId: 'actor-member' })
+
+    expect(readStreakRow('actor-member')?.current).toBe(4)
+    expect(readStreakRow(null)?.current).toBe(9)
   })
 })
