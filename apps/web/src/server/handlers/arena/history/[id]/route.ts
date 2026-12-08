@@ -24,16 +24,20 @@ import {
 } from '@learning-hub/core/arena'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { worldUserId } from '@/server/handlers/world/owner'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const id = Number(new URL(req.url).pathname.split('/').pop())
   if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'invalid run id')
 
+  // The id comes from the address, so the capability says nothing about this row: a run that belongs
+  // to another seat answers the same 404 as a missing one, and its grade log is never read (#7720).
+  const userId = worldUserId(principal)
   const run = getArenaRun(id)
-  if (!run) throw new ApiError(404, 'arena run not found')
+  if (!run || run.userId !== userId) throw new ApiError(404, 'arena run not found')
 
   // The session row holds the accepted grade log; runs recorded before
   // server-issued sessions existed (or failed validations) may not have

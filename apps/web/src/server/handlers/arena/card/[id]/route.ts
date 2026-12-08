@@ -15,6 +15,7 @@ import { ARENA_GRADE_LOG_WINDOW, buildCardTimeline } from '@learning-hub/core/ar
 import { cardFormatLabel, cardFrontText } from '@learning-hub/core/cards-text'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { worldUserId } from '@/server/handlers/world/owner'
 import { requireCardReachable } from '@/server/deck-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
@@ -37,7 +38,12 @@ export const GET = withRoute(async (req: Request) => {
   // are never read.
   requireCardReachable(principal, id)
 
-  const timeline = buildCardTimeline(listSettledGradeLogs({ limit: ARENA_GRADE_LOG_WINDOW }), id)
+  // The grades are the caller's own runs (#7720): the card check above says the card is reachable,
+  // and this says whose history of it is read.
+  const timeline = buildCardTimeline(
+    listSettledGradeLogs({ userId: worldUserId(principal), limit: ARENA_GRADE_LOG_WINDOW }),
+    id,
+  )
   if (timeline.attempts.length === 0) throw new ApiError(404, 'card has no arena history')
 
   const row = (await db.select().from(cards).where(eq(cards.id, id)).limit(1))[0]
