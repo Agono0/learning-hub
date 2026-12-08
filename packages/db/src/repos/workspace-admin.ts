@@ -1746,13 +1746,18 @@ export function resendInvite(
       .get()
     if (!invite) throw new ValidationError(`no invite ${input.inviteId}`)
     const dayStart = now.slice(0, 10)
+    // The workspace cap counts RESENDS, not sends. Creation stamps `lastSentAt`, so counting the
+    // invites sent today counted every invite created today as a resend: twenty invites made this
+    // morning blocked every resend until tomorrow, with a refusal that said the workspace had
+    // resent twenty (#7822). The audit log is where a resend is recorded, one row per resend.
     const resentToday = tx
-      .select({ id: workspaceInvites.id })
-      .from(workspaceInvites)
+      .select({ id: workspaceAuditLog.id })
+      .from(workspaceAuditLog)
       .where(
         and(
-          eq(workspaceInvites.workspaceId, input.workspaceId),
-          gt(workspaceInvites.lastSentAt, dayStart),
+          eq(workspaceAuditLog.workspaceId, input.workspaceId),
+          eq(workspaceAuditLog.action, 'invite.resent'),
+          gt(workspaceAuditLog.at, dayStart),
         ),
       )
       .all().length
