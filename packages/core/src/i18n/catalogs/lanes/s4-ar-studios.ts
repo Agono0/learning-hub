@@ -966,6 +966,13 @@ export const en: Record<string, string> = {
   's4m.argumentation.31': 'Explain the causal mechanism linking your evidence to the claim...',
   's4m.argumentation.32':
     'Dismantle the counter-argument by explaining why their evidence is flawed, limited, or explained by an alternate mechanism...',
+  's4m.argumentation.domain': 'Domain:',
+  's4m.argumentation.difficulty': 'Difficulty:',
+  's4m.argumentation.selected': 'Selected',
+  's4m.argumentation.reliability': 'Reliability:',
+  's4m.argumentation.methodology': 'Methodology:',
+  's4m.argumentation.mechanism': 'Mechanism:',
+  's4m.argumentation.opposingPosition': 'Opposing Position',
   's4m.reciprocal.01': 'Reset Session',
   's4m.reciprocal.02': 'Core Causal Thesis',
   's4m.reciprocal.03': 'Constituent Mechanisms (Palincsar Cognitive Pillars):',

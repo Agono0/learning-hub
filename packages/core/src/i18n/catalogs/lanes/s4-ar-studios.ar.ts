@@ -960,6 +960,13 @@ export const ar: Record<string, string> = {
   's4m.argumentation.31': 'اشرح الآلية السببية التي تربط دليلك بالادعاء...',
   's4m.argumentation.32':
     'فكّك الحجة المضادة بشرح سبب خلل دليلها أو محدوديته أو تفسيره بآلية بديلة...',
+  's4m.argumentation.domain': 'المجال:',
+  's4m.argumentation.difficulty': 'الصعوبة:',
+  's4m.argumentation.selected': 'مختار',
+  's4m.argumentation.reliability': 'الموثوقية:',
+  's4m.argumentation.methodology': 'المنهجية:',
+  's4m.argumentation.mechanism': 'الآلية:',
+  's4m.argumentation.opposingPosition': 'الموقف المعارض',
   's4m.reciprocal.01': 'إعادة ضبط الجلسة',
   's4m.reciprocal.02': 'الأطروحة السببية الأساسية',
   's4m.reciprocal.03': 'الآليات المكوّنة (أعمدة بالينكسار المعرفية):',

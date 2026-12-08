@@ -256,7 +256,8 @@ export function ArgumentationStudio() {
                 <div className="min-w-0 sm:flex-1 sm:basis-2/3">
                   <h3 className="text-base font-semibold text-strong">{currentDebate.title}</h3>
                   <p className="text-xs text-secondary capitalize">
-                    Domain: {currentDebate.domain.replace('_', ' ')} • Difficulty:{' '}
+                    {t('s4m.argumentation.domain')} {currentDebate.domain.replace('_', ' ')} •{' '}
+                    {t('s4m.argumentation.difficulty')}{' '}
                     {currentDebate.difficulty}
                   </p>
                 </div>
@@ -324,7 +325,7 @@ export function ArgumentationStudio() {
                       >
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-semibold text-strong">{claim.theorist}</span>
-                          {isSelected && <Badge tone="accent">Selected</Badge>}
+                          {isSelected && <Badge tone="accent">{t('s4m.argumentation.selected')}</Badge>}
                         </div>
                         <p className="text-xs text-strong leading-snug">"{claim.claim}"</p>
                         <p className="text-11 text-secondary">{claim.summary}</p>
@@ -426,12 +427,12 @@ export function ArgumentationStudio() {
                           {ev.type.replace('_', ' ')}
                         </Badge>
                         <span className="font-mono text-11 text-secondary">
-                          Reliability: {ev.reliabilityScore}%
+                          {t('s4m.argumentation.reliability')} {ev.reliabilityScore}%
                         </span>
                       </div>
                       <p className="text-xs text-strong leading-snug">{ev.description}</p>
                       <p className="text-11 text-secondary italic">
-                        Methodology: {ev.methodologicalNote}
+                        {t('s4m.argumentation.methodology')} {ev.methodologicalNote}
                       </p>
                     </div>
 
@@ -523,7 +524,7 @@ export function ArgumentationStudio() {
                       </div>
                       <p className="text-xs text-secondary font-mono">{pr.domainAxiom}</p>
                       <p className="text-11 text-secondary">
-                        <span className="font-medium text-strong">Mechanism: </span>
+                        <span className="font-medium text-strong">{t('s4m.argumentation.mechanism')}{' '}</span>
                         {pr.connectsMechanism}
                       </p>
                     </div>
@@ -583,7 +584,7 @@ export function ArgumentationStudio() {
 
               <div className="text-xs text-secondary space-y-1">
                 <p className="font-medium text-strong">
-                  Opposing Position ({counterArg.counterTheorist}):
+                  {t('s4m.argumentation.opposingPosition')} ({counterArg.counterTheorist}):
                 </p>
                 <p className="italic bg-white/80 dark:bg-(--hub-panel)/80 p-2.5 rounded border border-neutral-200 dark:border-(--hub-border)">
                   "{counterArg.rebuttalChallenge}"
