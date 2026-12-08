@@ -9,6 +9,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ensureCatalog } from '../../../packages/core/src/i18n/catalogs/registry'
 import focus_goals from '../app/focus/goals/page'
@@ -61,11 +62,13 @@ const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
 void (async () => {
   if (q.get('lang') === 'ar') await ensureCatalog('ar')
+  // The route this entry stands in for, so the shell highlights it (#8002).
+  setHarnessPathname('/focus/goals')
   createRoot(document.getElementById('root') as HTMLElement).render(
-    <QueryClientProvider client={qc}>
+    <LayoutTree>
       <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
         {Page ? <Page /> : <p>no page {slug}</p>}
       </div>
-    </QueryClientProvider>,
+    </LayoutTree>,
   )
 })()

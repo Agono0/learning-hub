@@ -10,7 +10,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
 import SubProcessorsPage from '../app/settings/sub-processors/page'
 
@@ -67,14 +67,14 @@ document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
 document.body.className =
   'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
 
-const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-
 void ensureCatalog(lang).then(() => {
+  // The route this entry stands in for, so the shell highlights it (#8002).
+  setHarnessPathname('/settings/sub-processors')
   createRoot(document.getElementById('root') as HTMLElement).render(
-    <QueryClientProvider client={client}>
+    <LayoutTree>
       <main className="mx-auto w-full max-w-3xl px-4 py-6">
         <SubProcessorsPage />
       </main>
-    </QueryClientProvider>,
+    </LayoutTree>,
   )
 })

@@ -10,7 +10,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import BoardsPage from '../app/boards/page'
 import { ensureAllLanes, ensureCatalog } from '@learning-hub/core/i18n'
 import {
@@ -159,7 +159,6 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   return json({ ok: true })
 }
 
-const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const params = new URLSearchParams(window.location.search)
 if (params.get('lang') === 'ar') {
   document.documentElement.lang = 'ar'
@@ -176,10 +175,12 @@ document.documentElement.dir = params.get('lang') === 'ar' ? 'rtl' : 'ltr'
 const boot = async (): Promise<void> => {
   await ensureAllLanes().catch(() => undefined)
   if (params.get('lang') === 'ar') await ensureCatalog('ar').catch(() => undefined)
+  // The route this entry stands in for, so the shell highlights it (#8002).
+  setHarnessPathname('/boards')
   createRoot(document.getElementById('root') as HTMLElement).render(
-    <QueryClientProvider client={client}>
+    <LayoutTree>
       <BoardsPage />
-    </QueryClientProvider>,
+    </LayoutTree>,
   )
 }
 

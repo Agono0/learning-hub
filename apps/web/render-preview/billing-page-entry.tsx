@@ -15,7 +15,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { ToastProvider } from '@/ui/Toast'
 import BillingPage from '../app/billing/page'
 
@@ -221,12 +221,14 @@ window.fetch = (async (input: RequestInfo | URL) =>
     headers: { 'content-type': 'application/json' },
   })) as typeof window.fetch
 
+// The route this entry stands in for, so the shell highlights it (#8002).
+setHarnessPathname('/billing')
 createRoot(document.getElementById('root') as HTMLElement).render(
-  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+  <LayoutTree>
     <ToastProvider>
       <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
         <BillingPage />
       </div>
     </ToastProvider>
-  </QueryClientProvider>,
+  </LayoutTree>,
 )

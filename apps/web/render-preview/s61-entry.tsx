@@ -1,7 +1,7 @@
 /** S4-S61 host: ?view=contrasting|arena|nemesis|weakness mounts one surface whose ProgressBar callers moved. Seeded fixtures. */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { ar as arabicCatalog } from '@learning-hub/core/i18n/catalogs/ar'
 import { registerCatalog } from '@learning-hub/core/i18n/catalogs/registry'
 import {
@@ -111,9 +111,9 @@ function Surface(): React.ReactElement {
   if (view === 'nemesis') return <NemesisPanel />
   if (view === 'weakness')
     return (
-      <QueryClientProvider client={new QueryClient()}>
+      <LayoutTree>
         <WeaknessRadarPage />
-      </QueryClientProvider>
+      </LayoutTree>
     )
   const set = CANONICAL_CONTRASTING_SETS[0]!
   const evaluation = evaluateContrastingAttempt(set, {
@@ -135,6 +135,8 @@ function Surface(): React.ReactElement {
   })
   return <ContrastingCasesHUD evaluation={evaluation} activeSetTitle={set.title} />
 }
+// The route this entry stands in for, so the shell highlights it (#8002).
+setHarnessPathname('/weakness')
 createRoot(document.getElementById('root')!).render(
   <div className="mx-auto max-w-4xl p-3">
     <Surface />
