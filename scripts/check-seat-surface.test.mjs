@@ -176,6 +176,34 @@ test('customRoleOnly without the capability names nothing, so it fails', () => {
   assert.match(failures[0], /names no capability/)
 })
 
+test('a builtinMember row must carry its case id, or say pending', () => {
+  const { failures } = evaluate({
+    ...noNav,
+    routes: oneMember,
+    baseline: {
+      memberServingRoutes: ['/api/me'],
+      routeRows: { '/api/me': { serves: 'builtinMember', capability: ['content.read'] } },
+      navMismatches: {},
+    },
+  })
+  assert.equal(failures.length, 1)
+  assert.match(failures[0], /builtinMember with no case/)
+})
+
+test('a pending case passes the default run and fails under --strict', () => {
+  const baseline = {
+    memberServingRoutes: ['/api/me'],
+    routeRows: {
+      '/api/me': { serves: 'builtinMember', capability: ['content.read'], case: 'pending' },
+    },
+    navMismatches: {},
+  }
+  assert.deepEqual(evaluate({ ...noNav, routes: oneMember, baseline }).failures, [])
+  const strict = evaluate({ ...noNav, routes: oneMember, baseline, strict: true })
+  assert.equal(strict.failures.length, 1)
+  assert.match(strict.failures[0], /case is still pending/)
+})
+
 test('a row left behind for a route that stopped serving members fails', () => {
   const { failures } = evaluate({
     ...noNav,

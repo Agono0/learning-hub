@@ -203,7 +203,12 @@ row says which mechanism lets a member in:
 
 - `builtinMember` - every capability the guard names is held by a built-in member role (`editor`,
   `commenter` or `viewer`), so a member whose role carries it reaches the route. **A two-member case
-  is required for these, and only these**: the row is the claim, the case is the proof.
+  is required for these, and only these**: the row is the claim, the case is the proof. The row
+  carries a `case` field - the id of the case that proves it, or `pending` while it is owed -
+  because a claim without its test should be visible in the artefact rather than in a paragraph.
+  `pending` passes the default run and fails under `node scripts/check-seat-surface.mjs --strict`;
+  the runner does not pass `--strict` yet, and turning it on is one flag in `package.json` once the
+  cases land.
 - `customRoleOnly` - the guard names a capability no built-in member role holds (`billing.view`,
   `members.read`, `audit.read`, `study.state`). A member passes the member arm and is refused
   `capability_missing` on the next line, so the arm serves nobody until a custom role is granted the

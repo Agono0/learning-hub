@@ -51,6 +51,10 @@
  *
  * Usage:
  *   node scripts/check-seat-surface.mjs            # check, exit 1 on a new mismatch
+ *   node scripts/check-seat-surface.mjs --strict   # also fail on a builtinMember row whose two-member
+ *                                                  # case is still `pending`. The switch is off in the
+ *                                                  # runner until the cases land; turning it on is one
+ *                                                  # flag in package.json and is the point of the field.
  *   node scripts/check-seat-surface.mjs --write    # rewrite the baseline from the tree (never in CI)
  */
 import { readFileSync, existsSync, readdirSync, statSync, writeFileSync } from 'node:fs'
@@ -195,7 +199,7 @@ export function endpointsForHref(root, href) {
 
 export const SERVES = ['builtinMember', 'customRoleOnly', 'handlerChecked']
 
-export function evaluate({ routes, items, endpointsOf, baseline }) {
+export function evaluate({ routes, items, endpointsOf, baseline, strict = false }) {
   const failures = []
   const memberRoutes = Object.entries(routes)
     .filter(([, k]) => k === 'member')
@@ -236,6 +240,20 @@ export function evaluate({ routes, items, endpointsOf, baseline }) {
       failures.push(
         `${api} says handlerChecked and names no check. Name the mechanism (pageScope, databaseScope, courseActor, seatActor, requireRaidSeat, requireWorkspaceMember, memberActions, hasCapability, seatRead) or self for a route keyed on principal.actorId.`,
       )
+    } else if (row.serves === 'builtinMember') {
+      // A builtinMember row is a claim that a member reaches the route, and the two-member case is the
+      // proof. The row carries the case's id, or `pending` while it is owed, so the debt is in the
+      // artefact instead of in a paragraph: a rule that lives in a note survives only until the next
+      // --write. `pending` passes the default run and fails under --strict.
+      if (typeof row.case !== 'string' || row.case.length === 0) {
+        failures.push(
+          `${api} is builtinMember with no case. The row carries the id of the two-member case that proves it, or "pending" while it is owed.`,
+        )
+      } else if (row.case === 'pending' && strict) {
+        failures.push(
+          `${api} is builtinMember and its two-member case is still pending. --strict is the run that refuses to let a claim stand without its test.`,
+        )
+      }
     }
   }
   for (const api of Object.keys(rows)) {
@@ -291,6 +309,7 @@ function main() {
     items,
     endpointsOf: (href) => endpointsForHref(root, href),
     baseline,
+    strict: process.argv.includes('--strict'),
   })
 
   if (process.argv.includes('--write')) {
@@ -359,6 +378,12 @@ function main() {
   const rows = baseline.routeRows ?? {}
   const byServes = SERVES.map((s) => `${Object.values(rows).filter((r) => r.serves === s).length} ${s}`).join(', ')
   console.log(`seat surface: member routes by how they serve a member - ${byServes}`)
+  const pending = Object.values(rows).filter(
+    (r) => r.serves === 'builtinMember' && r.case === 'pending',
+  ).length
+  console.log(
+    `seat surface: ${pending} builtinMember row(s) whose two-member case is still pending${process.argv.includes('--strict') ? ' (--strict: each one fails)' : ' (--strict fails on them; the runner does not pass it yet)'}`,
+  )
   console.log(
     `seat surface: not covered — ${Object.keys(uncovered).length} destinations with no /api/ literal, ` +
       `${uncoveredEndpoints.length} endpoints whose request shape the sweep could not form, ${partialCount} routes that serve a member some methods and not others (treated as owner-only here), and any scoping that lives inside a repository`,

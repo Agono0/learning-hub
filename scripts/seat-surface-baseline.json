@@ -215,14 +215,16 @@
       "capability": [
         "content.edit",
         "ai:invoke"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/assignments/[id]/submissions": {
       "serves": "handlerChecked",
       "check": "pageScope"
     },
     "/api/auth/seat": {
-      "serves": "builtinMember"
+      "serves": "builtinMember",
+      "case": "pending"
     },
     "/api/billing/invoices": {
       "serves": "customRoleOnly",
@@ -323,7 +325,8 @@
       "serves": "builtinMember",
       "capability": [
         "content.read"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/course-authoring": {
       "serves": "handlerChecked",
@@ -340,13 +343,15 @@
       "serves": "builtinMember",
       "capability": [
         "content.read"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/curriculum/courses": {
       "serves": "builtinMember",
       "capability": [
         "content.read"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/curriculum/courses/[id]/slug": {
       "serves": "handlerChecked",
@@ -356,19 +361,22 @@
       "serves": "builtinMember",
       "capability": [
         "content.read"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/curriculum/discussion/search": {
       "serves": "builtinMember",
       "capability": [
         "content.read"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/curriculum/enrolments": {
       "serves": "builtinMember",
       "capability": [
         "content.read"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/curriculum/learner-export": {
       "serves": "handlerChecked",
@@ -390,13 +398,15 @@
       "serves": "builtinMember",
       "capability": [
         "content.read"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/curriculum/result": {
       "serves": "builtinMember",
       "capability": [
         "content.read"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/databases/[id]/calendar": {
       "serves": "handlerChecked",
@@ -451,7 +461,8 @@
       "capability": [
         "content.read",
         "content.create"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/graph/filters": {
       "serves": "handlerChecked",
@@ -581,7 +592,8 @@
       "serves": "builtinMember",
       "capability": [
         "content.read"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/note-properties": {
       "serves": "handlerChecked",
@@ -604,7 +616,8 @@
       "capability": [
         "content.read",
         "content.create"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/notifications/digest": {
       "serves": "handlerChecked",
@@ -622,7 +635,8 @@
       "serves": "builtinMember",
       "capability": [
         "content.edit"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/pages": {
       "serves": "handlerChecked",
@@ -652,7 +666,8 @@
       "serves": "builtinMember",
       "capability": [
         "content.edit"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/pages/[id]/blocks": {
       "serves": "handlerChecked",
@@ -827,7 +842,8 @@
       "capability": [
         "content.read",
         "content.edit"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/preferences": {
       "serves": "handlerChecked",
@@ -841,13 +857,15 @@
       "serves": "builtinMember",
       "capability": [
         "content.edit"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/raids/[id]/leave": {
       "serves": "builtinMember",
       "capability": [
         "content.edit"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/raids/[id]/result": {
       "serves": "handlerChecked",
@@ -869,21 +887,24 @@
       "capability": [
         "reading.read",
         "reading.write"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/reader/documents/[id]/pages": {
       "serves": "builtinMember",
       "capability": [
         "reading.read",
         "reading.write"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/reader/documents/[id]/pages/[page]/order": {
       "serves": "builtinMember",
       "capability": [
         "content.read",
         "content.edit"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/reader/documents/[id]/position": {
       "serves": "handlerChecked",
@@ -893,13 +914,15 @@
       "serves": "builtinMember",
       "capability": [
         "reading.read"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/reader/documents/[id]/text-layers": {
       "serves": "builtinMember",
       "capability": [
         "reading.write"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/reader/highlights": {
       "serves": "builtinMember",
@@ -907,7 +930,8 @@
         "content.read",
         "content.edit",
         "content.delete"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/reading/[id]": {
       "serves": "builtinMember",
@@ -915,19 +939,22 @@
         "content.read",
         "content.edit",
         "content.delete"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/reading/[id]/literature-note": {
       "serves": "builtinMember",
       "capability": [
         "reading.read"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/reading/notes/[noteId]/quotes": {
       "serves": "builtinMember",
       "capability": [
         "reading.write"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/resurface": {
       "serves": "handlerChecked",
@@ -981,7 +1008,8 @@
       "serves": "builtinMember",
       "capability": [
         "content.read"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/share/bulk": {
       "serves": "handlerChecked",
@@ -1010,14 +1038,16 @@
       "capability": [
         "content.read",
         "content.edit"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/srl/sessions": {
       "serves": "builtinMember",
       "capability": [
         "content.read",
         "content.edit"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/submissions/[id]/withdraw": {
       "serves": "handlerChecked",
@@ -1027,19 +1057,22 @@
       "serves": "builtinMember",
       "capability": [
         "content.comment"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/threads/[id]/resolve": {
       "serves": "builtinMember",
       "capability": [
         "content.comment"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/tutor/voice-session": {
       "serves": "builtinMember",
       "capability": [
         "ai:invoke"
-      ]
+      ],
+      "case": "pending"
     },
     "/api/vault/epoch": {
       "serves": "handlerChecked",
