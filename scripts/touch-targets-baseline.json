@@ -1,7 +1,6 @@
 {
   "apps/web/app/courses/course/page.tsx": 1,
   "apps/web/app/courses/new/new-course-parts.tsx": 1,
-  "apps/web/app/focus/page.tsx": 1,
   "apps/web/app/graph/page.tsx": 1,
   "apps/web/app/inbox/page.tsx": 1,
   "apps/web/src/components/ambient/MixerPanel.tsx": 1,

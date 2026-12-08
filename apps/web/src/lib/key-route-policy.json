@@ -4775,10 +4775,10 @@
       "POST": "capability:content.edit"
     },
     "/api/raids/[id]/result": {
-      "GET": "seat:requireWorkspaceMember"
+      "GET": "seat:requireRaidSeat"
     },
     "/api/raids/[id]": {
-      "GET": "seat:requireWorkspaceMember"
+      "GET": "seat:requireRaidSeat"
     },
     "/api/raids": {
       "POST": "capability:content.edit"

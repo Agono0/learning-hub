@@ -346,10 +346,10 @@
       "quantity": "files with a control under the 44px touch minimum",
       "unit": "files",
       "shape": "map",
-      "count": 0,
+      "count": 28,
       "measuredBy": "scripts/check-touch-targets.mjs",
       "command": "npx tsx scripts/check-touch-targets.mjs",
-      "measured": "2026-12-07",
+      "measured": "2026-12-08",
       "compared": "per-entry",
       "aggregate": {
         "path": "",
