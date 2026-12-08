@@ -26,7 +26,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { loadFeedCache, loadSubscriptions, type CalendarFeedCache } from '@/lib/calendar-feeds'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import {
-  hhmmOfStudyMinute,
+  studyMinuteToWallMinute,
   moveSessionToNextDay,
   sessionStateLabel,
   type SessionState,
@@ -475,7 +475,7 @@ export default function SchedulePage() {
                       {d.sessions.map((s) => (
                         <li key={s.id} className="flex items-center gap-1.5 text-xs">
                           <span className="font-medium tabular-nums text-body">
-                            {hhmmOfStudyMinute(s.startMinute, dayStartHour)}
+                            {formatAppClock(studyMinuteToWallMinute(s.startMinute, dayStartHour))}
                           </span>
                           <span dir="auto" className="min-w-0 flex-1 truncate text-tertiary">
                             {s.title}
