@@ -13,7 +13,7 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'appr-api-')), 'ap
 
 const MEMBER = 'actor-reviewer-1'
 /** A session for a member, the way the app issues one: a real row and a real token. */
-function memberHeaders(workspaceId: string, actorId = MEMBER): Record<string, string> {
+function memberHeaders(workspaceId: string | null, actorId = MEMBER): Record<string, string> {
   const session = createVerifiedSession({
     actorId,
     kind: 'browser',
@@ -210,7 +210,7 @@ describe('/api/reviews/rules and /api/reviews/approvals', () => {
         ),
       )
     expect((await post(memberHeaders(workspaceOf(scope)))).status).toBe(403)
-    const outsider = memberHeaders(workspaceOf(scope), 'actor-outsider')
+    const outsider = memberHeaders(null, 'actor-outsider')
     expect([403, 404]).toContain((await post(outsider)).status)
   })
 

@@ -50,7 +50,7 @@ const req = (path: string, method = 'GET', body?: unknown, headers: Record<strin
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 
 /** A session for the member, the way the app issues one: a real row and a real token. */
-function memberHeaders(workspaceId: string, actorId = MEMBER): Record<string, string> {
+function memberHeaders(workspaceId: string | null, actorId = MEMBER): Record<string, string> {
   const session = createVerifiedSession({
     actorId,
     kind: 'browser',
@@ -109,7 +109,7 @@ it('lets a member read a page their seat alone gives them', async () => {
 
 it('refuses a member with no seat in the page workspace', async () => {
   const { workspaceId, shared } = await workspaceWithPages()
-  const res = await read(workspaceId, shared, memberHeaders(workspaceId, 'actor-outsider'))
+  const res = await read(workspaceId, shared, memberHeaders(null, 'actor-outsider'))
   expect(res.status).toBe(403)
   expect((await res.json()).code).toBe('wrong_workspace')
 })

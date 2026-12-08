@@ -92,7 +92,7 @@ async function sendNote(
 const MEMBER = 'actor-authoring-member'
 
 /** A session for a member, the way the app issues one: a real row and a real token. */
-function memberHeaders(actorId: string, workspaceId: string): Record<string, string> {
+function memberHeaders(actorId: string, workspaceId: string | null): Record<string, string> {
   const session = createVerifiedSession({
     actorId,
     kind: 'browser',
@@ -549,7 +549,7 @@ it('lets a member take the learner actions, and only those', async () => {
 
 it('refuses a member with no seat here, even for a learner action', async () => {
   const workspaceId = await workspace('Authoring outsiders')
-  const outsider = memberHeaders('actor-authoring-outsider', workspaceId)
+  const outsider = memberHeaders('actor-authoring-outsider', null)
   const refused = await H.authoring.POST(
     req(
       path(workspaceId, ''),

@@ -48,7 +48,7 @@ beforeAll(async () => {
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 
 /** A session for a member, the way the app issues one: a real row and a real token. */
-const memberHeaders = (actorId: string, workspaceId: string): Record<string, string> => {
+const memberHeaders = (actorId: string, workspaceId: string | null): Record<string, string> => {
   const session = createVerifiedSession({
     actorId,
     kind: 'browser',
@@ -105,9 +105,12 @@ async function room(name: string) {
 }
 type Room = Awaited<ReturnType<typeof room>>
 
+// The outsider holds no seat anywhere, so its session stays unpinned like the seatless ones.
+const pinFor = (r: Room, as: string) => (as === OUTSIDER ? null : r.workspaceId)
+
 const post = (r: Room, as: string, body: Record<string, unknown>, id = assignment) =>
   H.submissions.POST(
-    req(`assignments/${id}/submissions?${r.scope}`, 'POST', memberHeaders(as, r.workspaceId), body),
+    req(`assignments/${id}/submissions?${r.scope}`, 'POST', memberHeaders(as, pinFor(r, as)), body),
     ctx(id),
   )
 
@@ -118,7 +121,7 @@ const turnIn = (r: Room, as: string, pageId: string) => post(r, as, { action: 't
 
 const withdraw = (r: Room, as: string, id: string) =>
   H.withdraw.POST(
-    req(`submissions/${id}/withdraw?${r.scope}`, 'POST', memberHeaders(as, r.workspaceId), {}),
+    req(`submissions/${id}/withdraw?${r.scope}`, 'POST', memberHeaders(as, pinFor(r, as)), {}),
     ctx(id),
   )
 
@@ -129,7 +132,7 @@ const listFor = async (r: Room, as: string, asTeacher = false) =>
         req(
           `assignments/${assignment}/submissions?${r.scope}${asTeacher ? '&asTeacher=1' : ''}`,
           'GET',
-          memberHeaders(as, r.workspaceId),
+          memberHeaders(as, pinFor(r, as)),
         ),
         ctx(assignment),
       )
