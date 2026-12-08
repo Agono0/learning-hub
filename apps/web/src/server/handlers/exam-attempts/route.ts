@@ -15,8 +15,9 @@
  *       a timeline by month and a year heatmap on the reader's day (ARE-282,
  *       ARE-283).
  * PATCH /api/exam-attempts?id=N - store the answers saved so far.
- * POST  /api/exam-attempts?id=N - submit: grade on the server with the profile
- *       snapshot the sitting was opened under, then close it.
+ * POST  /api/exam-attempts?id=N { answers, diacriticsPolicy?, tzOffset? } - submit:
+ *       grade on the server with the profile snapshot the sitting was opened under,
+ *       close it, and count the sitting as activity for the streak (ARE-148 rule 1).
  *
  * The review also carries `timeUse` (where the clock went, ARE-145/ARE-407),
  * `changes` (how the changed answers ended, ARE-409), `trend` (this paper's
@@ -30,6 +31,8 @@
  * since the sitting would otherwise turn the learner's practice set into a 400.
  */
 import { db } from '@learning-hub/db/client'
+import { updateStreakInTx } from '@learning-hub/db/review-service'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { cards } from '@learning-hub/db/schema/01-content'
 import * as examDatesRepo from '@learning-hub/db/repos/exam-dates'
 import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
@@ -52,7 +55,7 @@ import {
   type MissedReason,
   type PracticeUnavailableReason,
 } from '@learning-hub/core/exam-profiles'
-import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
+import { readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
 import { answersSchema } from '../exam-profiles/schema'
 import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
@@ -254,7 +257,14 @@ export const PATCH = withRoute(async (req: Request) => {
   return Response.json({ saved: body.answers.length })
 })
 
-/** POST /api/exam-attempts?id=N { answers, diacriticsPolicy? } - submit. */
+/**
+ * Submit carries the learner's own offset, the way the focus completion does (#5654): the streak's
+ * day boundary is the learner's midnight, not UTC's, so a sitting finished at 01:30 in Cairo lands
+ * on that day. A body that omits it takes 0, which is what a client that means UTC is saying.
+ */
+const submitSchema = answersSchema.extend({ tzOffset: tzOffsetSchema.default(0) })
+
+/** POST /api/exam-attempts?id=N { answers, diacriticsPolicy?, tzOffset? } - submit. */
 export const POST = withRoute(async (req: Request) => {
   const workspaceId = examWorkspace(requireSessionOnly(req, { capability: 'exam.sit' }))
   const id = attemptId(req)
@@ -264,7 +274,7 @@ export const POST = withRoute(async (req: Request) => {
   if (attempt.status !== 'running') {
     return Response.json({ error: 'Sitting is already closed' }, { status: 409 })
   }
-  const body = await readJson(req, answersSchema)
+  const body = await readJson(req, submitSchema)
   const endsAtMs = new Date(attempt.endsAt).getTime()
   const diacriticsPolicy = body.diacriticsPolicy ?? 'ignore-diacritics'
   const graded = gradePaper(attempt.configSnapshot, attempt.paper, body.answers, {
@@ -282,6 +292,13 @@ export const POST = withRoute(async (req: Request) => {
     },
     { workspaceId },
   )
+  // ARE-148 rule 1: a completed sitting is activity, counted once. The `status !== 'running'` guard
+  // above refuses a second submit, so this runs exactly once per sitting, and a sitting that was
+  // abandoned never reaches it (rule 2). The day boundary and the "counts once" arithmetic belong to
+  // `recordActivity` inside the shared helper - the same one focus, habits and reviews use.
+  withTransaction((tx) => {
+    updateStreakInTx(tx, new Date(), body.tzOffset)
+  })
   return Response.json({
     attempt: {
       id,
