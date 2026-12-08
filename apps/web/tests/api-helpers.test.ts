@@ -7,6 +7,8 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { z } from 'zod'
 import { RepoError } from '@learning-hub/db/repo-error'
 import { PageError } from '@learning-hub/core/pages/index'
+import { SiteError } from '@learning-hub/core/sites'
+import { WebhookError } from '@learning-hub/core/webhooks'
 import {
   ApiError,
   aiErrorResponse,
@@ -176,6 +178,34 @@ describe('withRoute', () => {
     const res = await handler(new Request('http://localhost/api/test'), undefined)
     expect(res.status).toBe(500)
     expect(((await res.json()) as { error: string }).error).toBe('Internal error')
+  })
+
+  it('answers a coded site refusal with the status its own guard gives (#6601)', async () => {
+    const handler = withRoute(async () => {
+      throw new SiteError('not_found', 'That site is not here')
+    })
+    const res = await handler(new Request('http://localhost/api/test'), undefined)
+    expect(res.status).toBe(404)
+    const body = (await res.json()) as { error: string; code?: string }
+    expect(body.code).toBe('not_found')
+  })
+
+  it('answers an L7 refusal with the 422 the lane guard gives it (#6601)', async () => {
+    const handler = withRoute(async () => {
+      throw new WebhookError('url_invalid', 'That address cannot be called')
+    })
+    const res = await handler(new Request('http://localhost/api/test'), undefined)
+    expect(res.status).toBe(422)
+    expect(((await res.json()) as { code?: string }).code).toBe('url_invalid')
+  })
+
+  it('leaves a code two classes disagree about on the 500 path (#6601)', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const handler = withRoute(async () => {
+      throw new SiteError('invalid', 'not a shape the table names')
+    })
+    const res = await handler(new Request('http://localhost/api/test'), undefined)
+    expect(res.status).toBe(500)
   })
 
   it('jsonError omits the detail key when absent', () => {
