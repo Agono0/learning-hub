@@ -210,5 +210,18 @@ export const en: Record<string, string> = {
   'taskspanels.trackreminder.close': 'Close',
   'taskspanels.trackreminder.later': 'Later',
   'taskspanels.skipDate.add.aria': 'Add a skip date',
+  // Task summary table (S3-46): per-task totals and the per-project rollup.
+  'taskspanels.summary.tasksCaption': 'Tracked time per task',
+  'taskspanels.summary.projectsCaption': 'Tracked time per project',
+  'taskspanels.summary.task': 'Task',
+  'taskspanels.summary.sessions': 'Sessions',
+  'taskspanels.summary.tracked': 'Tracked',
+  'taskspanels.summary.share': 'Share',
+  'taskspanels.summary.project': 'Project',
+  'taskspanels.summary.taskCount': 'Tasks',
+  'taskspanels.summary.empty': 'No tracked sessions in this window yet.',
+  'taskspanels.summary.noProject': 'No project',
+  'taskspanels.summary.taskFallback': 'Task #{id}',
+  'taskspanels.summary.projectFallback': 'Project #{id}',
 }
 

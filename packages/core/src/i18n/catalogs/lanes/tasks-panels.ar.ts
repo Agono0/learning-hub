@@ -217,5 +217,18 @@ export const ar: Record<string, string> = {
   'taskspanels.trackreminder.close': 'إغلاق',
   'taskspanels.trackreminder.later': 'لاحقًا',
   'taskspanels.skipDate.add.aria': 'أضف تاريخ تخطٍّ',
+  // جدول ملخص المهام (S3-46): إجماليات كل مهمة وتجميع المشاريع.
+  'taskspanels.summary.tasksCaption': 'الوقت المتتبع لكل مهمة',
+  'taskspanels.summary.projectsCaption': 'الوقت المتتبع لكل مشروع',
+  'taskspanels.summary.task': 'المهمة',
+  'taskspanels.summary.sessions': 'الجلسات',
+  'taskspanels.summary.tracked': 'المتتبع',
+  'taskspanels.summary.share': 'النسبة',
+  'taskspanels.summary.project': 'المشروع',
+  'taskspanels.summary.taskCount': 'المهام',
+  'taskspanels.summary.empty': 'لسه مفيش جلسات متتبعة في الفترة دي.',
+  'taskspanels.summary.noProject': 'من غير مشروع',
+  'taskspanels.summary.taskFallback': 'مهمة رقم {id}',
+  'taskspanels.summary.projectFallback': 'مشروع رقم {id}',
 }
 

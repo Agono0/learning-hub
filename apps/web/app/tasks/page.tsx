@@ -543,7 +543,7 @@ export default function TasksPage() {
           groups={groups}
           emptyLabel={
             viewSettings.groupBy === 'project'
-              ? 'No project'
+              ? t('taskspanels.summary.noProject')
               : viewSettings.groupBy === 'tag'
                 ? 'Untagged'
                 : viewSettings.groupBy === 'due'
