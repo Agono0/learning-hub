@@ -475,7 +475,7 @@ import { primingSessionsMigration } from './755-priming-sessions'
 import { captureAddressFormatMigration } from './756-capture-address-format'
 import { deckNamePerWorkspaceMigration } from './757-deck-name-per-workspace'
 import { scenesWorkspaceDimensionMigration } from './760-scenes-workspace-dimension'
-import { sourcesWordCountMigration } from './761-sources-word-count'
+import { sourcesWordCountMigration } from './762-sources-word-count'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1154,8 +1154,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // NULL needs every function in `repos/scenes.ts` to take a required scope first.
   scenesWorkspaceDimensionMigration,
   // The length of a reading source in words, stored on the row so the shelf can show a size
-  // without reading every document body (#5806). Number 761: 760 is the scenes workspace
-  // dimension above and nothing held 761 when this was cut.
+  // without reading every document body (#5806). Number 762: 761 is skipped because 760's own
+  // comment refers to `feature_flags` taking it and another lane was about to take it for the
+  // `planned_blocks` marker; a contested number is worse than a skipped one.
   sourcesWordCountMigration,
 ]
 

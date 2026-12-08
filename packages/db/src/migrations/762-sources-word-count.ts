@@ -33,7 +33,7 @@ function rowCount(ctx: MigrationContext): number {
 }
 
 export const sourcesWordCountMigration: Migration = {
-  id: 761,
+  id: 762,
   name: 'sources-word-count',
   up(ctx) {
     beforeCounts.delete(ctx)
