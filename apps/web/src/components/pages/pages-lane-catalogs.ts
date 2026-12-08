@@ -48,6 +48,8 @@ import { en as en_a3_pages_workspace } from '@learning-hub/core/i18n/catalogs/la
 import { en as en_l7_forms_export } from '@learning-hub/core/i18n/catalogs/lanes/l7-forms-export'
 import { en as en_m1_state_messages } from '@learning-hub/core/i18n/catalogs/lanes/m1-state-messages'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
+import { en as en_p2_page_building } from '@learning-hub/core/i18n/catalogs/lanes/p2-page-building'
 
 registerLaneCatalogs({
   'a3-pages-workspace': en_a3_pages_workspace,
@@ -71,8 +73,10 @@ registerLaneCatalogs({
   'l4c-collab': en_l4c_collab,
   'l4d-p10-collab': en_l4d_p10_collab,
   'l5-security-vault': en_l5_security_vault,
+  'l6-learning-capture': en_l6_learning_capture,
   'l7-forms-export': en_l7_forms_export,
   'm1-state-messages': en_m1_state_messages,
+  'p2-page-building': en_p2_page_building,
   'relation-edges-S6-X': en_relation_edges_S6_X,
   'relations-S6-X': en_relations_S6_X,
   's4-english-leftovers': en_s4_english_leftovers,
