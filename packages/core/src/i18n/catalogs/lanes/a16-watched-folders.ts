@@ -20,4 +20,15 @@ export const en: Record<string, string> = {
   'a16.watch.panel.title': 'Watched folders',
   'a16.watch.panel.hint':
     'Point at a folder and see which files it would pick up. Nothing is imported until you say so, and a folder that cannot be read says why.',
+  // The watch that persists (`apps/web/src/lib/watch-store.ts`, `watch-handle.ts`): what it promises
+  // about its cadence, the paused state, the empty scan, and the two controls the module's rules
+  // give a person over a watch they already made.
+  'a16.watch.panel.openOnly':
+    'A watch scans while this page is open. Closing the tab stops it.',
+  'a16.watch.state.paused': 'This watch is paused.',
+  'a16.watch.scan.none': 'Nothing new since the last scan.',
+  'a16.watch.action.resume': 'Resume the watch',
+  'a16.watch.action.remove': 'Remove the watch',
+  'a16.watch.remove.keeps':
+    'Removing the watch stops the scanning and keeps everything it already imported.',
 }
