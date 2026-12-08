@@ -9,10 +9,16 @@
  * checks each surface's *manifest*; this checks what the surface actually registers, which is the
  * half that was unguarded.
  *
- * Three findings, all of them silent at runtime:
- *   duplicate-tag    two files register the same lane tag
+ * Four findings, all of them silent at runtime:
+ *   duplicate-tag    two files register the same lane tag from different sources
  *   unknown-tag      the tag has no `packages/core/src/i18n/catalogs/lanes/<tag>.ts`
  *   mismatched-map   the tag and the module it is registered from name different lanes
+ *   orphan-tag       a generated subset registers a tag its own path does not name
+ *
+ * A generated subset is a projection, not a registration: `apps/web/src/ui/lane-catalogs/subsets/
+ * <surface>--<lane>.ts` carries a slice of one lane's catalog and never introduces a tag of its
+ * own, so its entries belong to the lane its path names. Counting a projection as a source of its
+ * own made every subset look like a second registrant for a tag its lane already owns.
  *
  * Two spellings of one module are one source: `@learning-hub/core/i18n/catalogs/lanes/x` and a
  * relative `../../../packages/core/src/i18n/catalogs/lanes/x` resolve to the same file, so a test
@@ -22,12 +28,15 @@
  * Usage: node scripts/check-lane-registrations.mjs [--json]
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 
 const ROOT = process.env.LH_GATE_ROOT ? resolve(process.env.LH_GATE_ROOT) : process.cwd()
 const LANES = 'packages/core/src/i18n/catalogs/lanes'
+const SUBSETS = 'apps/web/src/ui/lane-catalogs/subsets/'
 const SCAN = ['apps/web', 'packages']
 const SKIP = new Set(['node_modules', '.next', 'dist', 'build', '.git', 'coverage'])
+/** A test fixture registers a tag that names no lane file on purpose, to exercise the runtime guard. */
+const TEST_PATH = /(?:^|\/)(?:tests|__tests__|fixtures)\//
 
 /** Every .ts/.tsx under the scan roots, minus the generated lane folder itself. */
 function walk(dir, out = []) {
@@ -50,68 +59,75 @@ function skipString(src, i) {
   return src.length
 }
 
-/** The object literal handed to the first `registerLaneCatalogs(` call in `src`, as source text. */
-function registrationLiteral(src) {
-  const call = src.indexOf('registerLaneCatalogs(')
-  if (call === -1) return undefined
-  const open = src.indexOf('{', call)
-  if (open === -1) return undefined
-  let depth = 0
-  for (let i = open; i < src.length; i++) {
-    const c = src[i]
-    if (c === "'" || c === '"' || c === '`') {
-      i = skipString(src, i) - 1
-      continue
-    }
-    if (c === '{') depth++
-    else if (c === '}') {
-      depth--
-      if (depth === 0) return src.slice(open + 1, i)
+/**
+ * Every object literal handed to a `registerLaneCatalogs(` call in `src`, as source text.
+ *
+ * The first version read `src.indexOf('registerLaneCatalogs(')`, so a file with two calls had its
+ * second one checked by nothing.
+ */
+function registrationLiterals(src) {
+  const literals = []
+  for (const call of src.matchAll(/registerLaneCatalogs\s*\(/g)) {
+    const open = src.indexOf('{', call.index)
+    if (open === -1) continue
+    let depth = 0
+    for (let i = open; i < src.length; i++) {
+      const c = src[i]
+      if (c === "'" || c === '"' || c === '`') {
+        i = skipString(src, i) - 1
+        continue
+      }
+      if (c === '{') depth++
+      else if (c === '}') {
+        depth--
+        if (depth === 0) {
+          literals.push(src.slice(open + 1, i))
+          break
+        }
+      }
     }
   }
-  return undefined
+  return literals
 }
 
-/** `{ 'tag': en_x, ... }` at the literal's own depth, as [tag, identifier] pairs. */
+/**
+ * `{ 'tag': en_x, 'tag': { 'lane.key': 'text' } }` at the literal's own depth, as
+ * [tag, identifier or undefined] pairs.
+ *
+ * The first version kept only a key whose value was a bare identifier, because the identifier is
+ * what resolves to a lane module. That dropped every generated subset, which registers the map
+ * inline: 549 files and 578 registrations were invisible, and the tag count in the summary was the
+ * count of what this function could see rather than the count of what the tree registers.
+ */
 function entriesOf(literal) {
   const pairs = []
   let depth = 0
-  let i = 0
-  while (i < literal.length) {
+  for (let i = 0; i < literal.length; i++) {
     const c = literal[i]
     if (c === "'" || c === '"' || c === '`') {
-      i = skipString(literal, i)
+      const end = skipString(literal, i)
+      const key = literal.slice(i + 1, end - 1)
+      if (depth === 0 && literal[end] === ':') {
+        const rest = literal.slice(end + 1)
+        const id = rest.match(/^\s*([A-Za-z_$][\w$]*)/)
+        pairs.push([key, id ? id[1] : undefined])
+      }
+      i = end - 1
       continue
     }
     if (c === '{' || c === '(' || c === '[') depth++
     else if (c === '}' || c === ')' || c === ']') depth--
-    else if (depth === 0 && (c === "'" || c === '"')) {
-      /* handled above */
-    }
-    if (depth === 0 && (c === "'" || c === '"')) {
-      /* unreachable */
-    }
-    i++
-  }
-  // Second pass: quoted key at depth 0 followed by ':' and an identifier.
-  depth = 0
-  for (let j = 0; j < literal.length; j++) {
-    const ch = literal[j]
-    if (ch === "'" || ch === '"') {
-      const end = skipString(literal, j)
-      const key = literal.slice(j + 1, end - 1)
-      if (depth === 0 && literal[end] === ':') {
-        const rest = literal.slice(end + 1)
-        const id = rest.match(/^\s*([A-Za-z_$][\w$]*)/)
-        if (id) pairs.push([key, id[1]])
-      }
-      j = end - 1
-      continue
-    }
-    if (ch === '{' || ch === '(' || ch === '[') depth++
-    else if (ch === '}' || ch === ')' || ch === ']') depth--
   }
   return pairs
+}
+
+/** The lane a generated subset projects: `<surface>--<lane>.ts`, where a surface slug may end in a dash. */
+function subsetLane(file) {
+  if (!file.includes(SUBSETS)) return undefined
+  const stem = basename(file).replace(/\.ts$/, '')
+  const cut = stem.lastIndexOf('--')
+  if (cut === -1) return undefined
+  return stem.slice(cut).replace(/^-+/, '') || undefined
 }
 
 /** `import { en as en_x } from '<path>'` in the same file, identifier -> module specifier. */
@@ -161,29 +177,48 @@ const laneFiles = new Set(
 
 const findings = []
 const byTag = new Map()
+const checkedTags = new Set()
 
 for (const file of SCAN.flatMap((d) => walk(join(ROOT, d)))) {
   const src = readFileSync(file, 'utf8')
   if (!src.includes('registerLaneCatalogs(')) continue
-  const literal = registrationLiteral(src)
-  if (!literal) continue
+  const literals = registrationLiterals(src)
+  if (literals.length === 0) continue
   const imports = importsOf(src)
-  for (const [tag, id] of entriesOf(literal)) {
-    const spec = imports.get(id)
-    const where = relative(ROOT, file)
-    if (!laneFiles.has(tag)) findings.push({ kind: 'unknown-tag', where, tag })
-    if (spec) {
-      const moduleName = spec
-        .split('/')
-        .pop()
-        ?.replace(/\.(tsx?|mts|cts)$/, '')
-      if (moduleName && moduleName !== tag) {
-        findings.push({ kind: 'mismatched-map', where, tag, module: spec })
+  const where = relative(ROOT, file)
+  const projection = subsetLane(file)
+  const fixture = TEST_PATH.test(where)
+  for (const literal of literals) {
+    for (const [tag, id] of entriesOf(literal)) {
+      const spec = id ? imports.get(id) : undefined
+      // A projection is not a source: a generated subset carries a slice of one lane's catalog and
+      // never introduces a tag of its own, so its entries belong to the lane its path names. Count
+      // them against that lane and `inline` stops being a source, which is what kept every subset
+      // looking like a second registrant for a tag its own lane already owns.
+      const from = projection
+        ? `${LANES}/${projection}`
+        : spec
+          ? resolveSpecifier(spec, file)
+          : 'inline'
+      if (!fixture) {
+        checkedTags.add(tag)
+        if (projection && tag !== projection)
+          findings.push({ kind: 'orphan-tag', where, tag, lane: projection })
+        else if (!laneFiles.has(tag)) findings.push({ kind: 'unknown-tag', where, tag })
+        if (spec && !projection) {
+          const moduleName = spec
+            .split('/')
+            .pop()
+            ?.replace(/\.(tsx?|mts|cts)$/, '')
+          if (moduleName && moduleName !== tag) {
+            findings.push({ kind: 'mismatched-map', where, tag, module: spec })
+          }
+        }
       }
+      const seen = byTag.get(tag) ?? []
+      seen.push({ where, from })
+      byTag.set(tag, seen)
     }
-    const seen = byTag.get(tag) ?? []
-    seen.push({ where, from: spec ? resolveSpecifier(spec, file) : 'inline' })
-    byTag.set(tag, seen)
   }
 }
 
@@ -203,16 +238,18 @@ for (const [tag, seen] of byTag) {
 }
 
 if (process.argv.includes('--json')) {
-  console.log(JSON.stringify({ findings, tags: byTag.size }, null, 2))
+  console.log(JSON.stringify({ findings, tags: checkedTags.size }, null, 2))
 } else if (findings.length === 0) {
-  console.log(`lane registrations: ${byTag.size} tags, no findings`)
+  console.log(`lane registrations: ${checkedTags.size} tags, no findings`)
 } else {
   for (const f of findings) {
     if (f.kind === 'duplicate-tag')
       console.log(`duplicate-tag ${f.tag}: ${f.sources.join(' vs ')} (${f.files.join(', ')})`)
+    else if (f.kind === 'orphan-tag')
+      console.log(`orphan-tag ${f.tag} in ${f.where}: the subset path names ${f.lane}`)
     else if (f.kind === 'unknown-tag') console.log(`unknown-tag ${f.tag} in ${f.where}`)
     else console.log(`mismatched-map ${f.tag} in ${f.where}: registers ${f.module}`)
   }
-  console.log(`\n${findings.length} finding(s) across ${byTag.size} tags`)
+  console.log(`\n${findings.length} finding(s) across ${checkedTags.size} tags`)
   process.exitCode = 1
 }
