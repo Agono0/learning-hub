@@ -9,6 +9,7 @@
 import { classifyError } from '@learning-hub/core/errors'
 import '../ui/lane-catalogs/subsets/src-lib--s4-english-leftovers'
 import type { Translator } from '@learning-hub/core/i18n'
+import { seatRefusalOf } from '@/lib/seat-refusal'
 
 export function localizedFailureText(
   kind: 'load' | 'write',
@@ -17,6 +18,14 @@ export function localizedFailureText(
   t: Translator['t'],
   remedy?: string,
 ): string {
+  // A seat refusal is not a failure (#7592): it names whose data it is, and offers no recovery
+  // because none exists for the caller.
+  const seat = seatRefusalOf(err)
+  if (seat !== null) {
+    return seat === 'owner'
+      ? t('s4.failure.seat.ownerOnly', { what })
+      : t('s4.failure.seat.capability', { what })
+  }
   const title = t(kind === 'load' ? 's4.el.failure.loadTitle' : 's4.el.failure.writeTitle', {
     what,
   })
