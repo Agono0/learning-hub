@@ -34,6 +34,7 @@ import {
 import { Badge, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatAppClock } from '@/lib/format'
 import { NextSessionCard } from '@/components/schedule/NextSessionCard'
 import { cx } from '@/ui/cx'
 import { reportWriteFailure } from '@/lib/write-failure'
@@ -256,7 +257,7 @@ export default function SchedulePage() {
       {/* The day the rows are built on, so a wrong zone is visible instead of
           silently shifting every row. */}
       <p className="mb-3 text-xs text-tertiary">
-        {prefs.zone} · a study day starts {String(dayStartHour).padStart(2, '0')}:00
+        {prefs.zone} · a study day starts {formatAppClock(dayStartHour * 60)}
         {totals ? ` · ${totals.dueToday} due today` : ''}
         {totals && totals.missed > 0 ? ` · ${totals.missed} missed` : ''}
         {totals && totals.overlaps > 0 ? ` · ${totals.overlaps} overlapping` : ''}

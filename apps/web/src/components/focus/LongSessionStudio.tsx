@@ -46,6 +46,7 @@ import {
   extensionList,
 } from '@learning-hub/core/focus/long/extension'
 import { plannedAndActual, timerDisplay } from '@learning-hub/core/focus/long/overtime'
+import { formatAppElapsed } from '@/lib/format'
 import {
   PROMPT_TEXT,
   type PromptState,
@@ -102,12 +103,9 @@ interface EndedSession {
   extensions: Extension[]
 }
 
-/** mm:ss, used only for the clock face. */
+/** mm:ss, used only for the clock face, in the reader's own digits. */
 function clockText(totalSeconds: number): string {
-  const total = Math.max(0, Math.ceil(totalSeconds))
-  const minutes = Math.floor(total / 60)
-  const seconds = total % 60
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+  return formatAppElapsed(Math.max(0, Math.ceil(totalSeconds)))
 }
 
 export function LongSessionStudio() {

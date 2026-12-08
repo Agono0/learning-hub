@@ -5,6 +5,7 @@ import React from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { timerView } from '@learning-hub/core/exam-sim/timing'
 import { useStoredSetting } from '@/lib/settings-store'
+import { formatAppElapsed } from '@/lib/format'
 import Link from 'next/link'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
@@ -306,11 +307,8 @@ export default function ExamSimulatorPage() {
     }
   }, [timerActive, secondsRemaining, gradeExamMutation])
 
-  const formatTimer = (totalSeconds: number) => {
-    const mins = Math.floor(totalSeconds / 60)
-    const secs = totalSeconds % 60
-    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
-  }
+  // The countdown is a quantity: its digits follow the stored numerals preference.
+  const formatTimer = (totalSeconds: number) => formatAppElapsed(totalSeconds)
 
   const bloomLabel = (level: 'remember' | 'understand' | 'apply') => t(`examsim.bloom.${level}`)
 

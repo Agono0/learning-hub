@@ -8,6 +8,7 @@ import { dayKey } from '@learning-hub/core/src/streaks'
 import { AROUSAL_UNRATED_ADVICE, SHORT_SLEEP_MAX_H } from '@learning-hub/core/src/physio'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { apiGet, apiSend } from '@/lib/transport'
+import { formatAppClock } from '@/lib/format'
 import { PageHeader } from '@/ui'
 import { CardiacCoherenceHUD } from '@/ui/CardiacCoherenceHUD'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
@@ -454,7 +455,7 @@ export default function PhysiologyPage() {
               <p className="text-sm text-body">
                 {lastCutoff != null
                   ? t('physiology.log.lastCutoff', {
-                      time: `${String(lastCutoff).padStart(2, '0')}:00`,
+                      time: formatAppClock(lastCutoff * 60),
                     })
                   : failed
                     ? '—'

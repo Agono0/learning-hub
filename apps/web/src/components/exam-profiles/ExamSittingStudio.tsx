@@ -17,7 +17,7 @@
  * stored number, so a throttled or sleeping tab cannot make the sitting run
  * long (ARE-024), and the countdown is compared against the server's `endsAt`.
  */
-import { formatAppPercent } from '@/lib/format'
+import { formatAppElapsed, formatAppPercent } from '@/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
@@ -150,10 +150,7 @@ function isAnswered(record: ExamAnswerRecord | undefined): boolean {
 }
 
 function formatClock(ms: number): string {
-  const total = Math.max(0, Math.ceil(ms / 1000))
-  const minutes = Math.floor(total / 60)
-  const seconds = total % 60
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+  return formatAppElapsed(Math.max(0, Math.ceil(ms / 1000)))
 }
 
 /** What the history endpoint returns, narrowed to what this screen reads. */

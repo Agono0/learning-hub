@@ -21,6 +21,7 @@ import { pagesRequest } from '@/lib/pages-api'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatAppClock } from '@/lib/format'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import '@/ui/lane-catalogs/subsets/src-components--l4c-collab'
@@ -91,7 +92,7 @@ async function activeWorkspaceId(): Promise<string | null> {
 
 const digestUrl = (ws: string) => `/api/notifications/prefs?workspaceId=${ws}`
 
-const hourLabel = (hour: number) => `${String(hour).padStart(2, '0')}:00`
+const hourLabel = (hour: number) => formatAppClock(hour * 60)
 
 export function DigestPanel({
   prefs,

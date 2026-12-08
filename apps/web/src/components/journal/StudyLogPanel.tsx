@@ -17,6 +17,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { secondsToDisplayMinutes } from '@learning-hub/core/focus/stats-rules'
 import { apiGet, apiSend } from '@/lib/transport'
+import { formatAppClock } from '@/lib/format'
 import { ReadOutcome } from '@/components/ReadOutcome'
 import { readResultOf } from '@/lib/read-state'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -46,10 +47,10 @@ function formatFocused(seconds: number): string {
   return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, '0')} min`
 }
 
-/** HH:MM from an ISO timestamp in the viewer's locale-independent clock. */
+/** HH:MM from an ISO timestamp, in the reader's own digits. */
 function startTime(iso: string): string {
   const d = new Date(iso)
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+  return formatAppClock(d.getHours() * 60 + d.getMinutes())
 }
 
 const RATING_LABELS = ['', 'rough', 'ok', 'good', 'great', 'flow'] as const

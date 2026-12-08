@@ -9,7 +9,13 @@
  */
 
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
-import { formatDate, formatMinutes, formatTime } from '@learning-hub/core/i18n/format-dates'
+import {
+  formatClockMinute,
+  formatDate,
+  formatElapsed,
+  formatMinutes,
+  formatTime,
+} from '@learning-hub/core/i18n/format-dates'
 import { formatPercent } from '@learning-hub/core/i18n/index'
 import { readStoredSetting, useStoredSetting } from '@/lib/settings-store'
 
@@ -85,6 +91,22 @@ export function formatAppMinutes(totalMinutes: number): string {
   return formatMinutes(totalMinutes, currentLocale(), currentNumerals())
 }
 
+/**
+ * A wall-clock time from minutes since midnight, in the reader's digits: 555 -> "09:15" in English,
+ * "٠٩:١٥" for an Arabic-Indic reader.
+ *
+ * The one clock a surface reaches for. Building `${hh}:${mm}` at the call site wrote Latin digits on
+ * an Arabic screen, and `padStart` put a Western zero in front of a single Arabic-Indic digit.
+ */
+export function formatAppClock(minute: number): string {
+  return formatClockMinute(minute, currentLocale(), currentNumerals())
+}
+
+/** An elapsed time as a timer reads it (mm:ss, or h:mm:ss past an hour), in the reader's digits. */
+export function formatAppElapsed(seconds: number): string {
+  return formatElapsed(seconds, currentLocale(), currentNumerals())
+}
+
 export function formatAppDate(date: Date, options?: Intl.DateTimeFormatOptions): string {
   return formatAppDateTime(date, options)
 }
@@ -132,6 +154,8 @@ export function useAppFormatters() {
     percent: (fraction: number, options?: { fractionDigits?: number }) =>
       formatPercent(fraction, locale, options, numerals),
     minutes: (totalMinutes: number) => formatMinutes(totalMinutes, locale, numerals),
+    clock: (minute: number) => formatClockMinute(minute, locale, numerals),
+    elapsed: (seconds: number) => formatElapsed(seconds, locale, numerals),
     date: (date: Date, options?: Intl.DateTimeFormatOptions) =>
       formatDate(date, locale, { calendar: cal, ...options }, numerals),
     time: (date: Date, options?: Intl.DateTimeFormatOptions) =>

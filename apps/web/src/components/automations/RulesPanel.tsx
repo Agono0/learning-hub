@@ -7,6 +7,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
+import { formatAppClock } from '@/lib/format'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import {
   Badge,
@@ -539,7 +540,7 @@ function RuleSheet({
             >
               {Array.from({ length: 24 }, (_, h) => (
                 <option key={h} value={String(h)}>
-                  {`${String(h).padStart(2, '0')}:00`}
+                  {formatAppClock(h * 60)}
                 </option>
               ))}
             </SelectField>
