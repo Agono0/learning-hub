@@ -16,7 +16,7 @@ export const ar: Record<string, string> = {
   'nav.recent.removeNote': 'الإزالة تمسحه من هذه القائمة فقط. لا يُحذف أي شيء.',
   'nav.recent.copyLink': 'نسخ رابط {title}',
   'nav.recent.copied': 'تم نسخ الرابط',
-  'nav.recent.full': 'يمكنك تثبيت {max} عنصرًا كحد أقصى. ألغِ تثبيت عنصر أولًا.',
+  'nav.recent.full': 'يمكنك تثبيت {max, plural, zero {صفر عناصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}} كحد أقصى. ألغِ تثبيت عنصر أولًا.',
   'nav.recent.item': '{kind} {id}',
   'nav.link.notFound': 'هذا العنصر لم يعد موجودًا أو أن الرابط خاطئ. جرّب البحث.',
   'nav.link.noAccess': 'قد لا تملك صلاحية الوصول إلى هذا العنصر.',
