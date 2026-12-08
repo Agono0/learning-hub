@@ -10,7 +10,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { courses, enrolments, getDb, lessons, tracks, units } from '@learning-hub/db'
+import { courses, enrollments, getDb, lessons, tracks, units } from '@learning-hub/db'
 import { makeTestMember, type TestMember } from './helpers/member-session'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 
@@ -48,7 +48,7 @@ beforeAll(async () => {
     .all()[0]!
   const unit = db.insert(units).values({ courseId: course.id, title: 'Line' }).returning().all()[0]!
   lessonId = db.insert(lessons).values({ unitId: unit.id, title: 'A line' }).returning().all()[0]!.id
-  db.insert(enrolments)
+  db.insert(enrollments)
     .values({ courseId: course.id, userId: enrolled.actorId, state: 'active' })
     .run()
 })

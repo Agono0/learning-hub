@@ -12,7 +12,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Principal } from '@learning-hub/core/auth'
-import { cards, courses, decks, enrolments, getDb, lessons, tracks, units } from '@learning-hub/db'
+import { cards, courses, decks, enrollments, getDb, lessons, tracks, units } from '@learning-hub/db'
 import { courseRoleForWrite } from '@/server/classroom'
 import { COURSE_STAFF_CAPABILITY } from '@/server/curriculum-identity'
 import { rows } from './helpers/exercise-rows'
@@ -86,7 +86,7 @@ beforeAll(async () => {
       content: { cardIds: [cardId] },
     } as never)
     .run()
-  db.insert(enrolments)
+  db.insert(enrollments)
     .values({ courseId: course.id, userId: enrolled.actorId, state: 'active' })
     .run()
 })

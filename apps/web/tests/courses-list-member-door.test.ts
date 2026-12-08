@@ -11,7 +11,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { courses, enrolments, getDb, tracks } from '@learning-hub/db'
+import { courses, enrollments, getDb, tracks } from '@learning-hub/db'
 import { makeTestMember, type TestMember } from './helpers/member-session'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 
@@ -37,7 +37,7 @@ beforeAll(async () => {
     .values({ trackId: track.id, title: 'Drawing', language: 'en' })
     .returning()
     .all()[0]!.id
-  db.insert(enrolments).values({ courseId, userId: enrolled.actorId, state: 'active' }).run()
+  db.insert(enrollments).values({ courseId, userId: enrolled.actorId, state: 'active' }).run()
 })
 
 describe('GET /api/curriculum/courses', () => {
