@@ -22,6 +22,11 @@
  *   file imports, and a call through another name is a call to something it cannot resolve.
  * - **A swap where neither name resembles either parameter.** `f(body, row)` into `(scope, input)`
  *   passes here. The rule needs one of the two names to say which slot it belongs in.
+ * - **A member chain in the wrong slot.** `f(row.id, other)` into `(to, id)` passes here: a chain's
+ *   last segment names a field, so the scan reads plain identifiers only and never flags a chain
+ *   (#8320). Reading the chain's last segment as an argument name instead flagged every correct
+ *   `inReadScope(<table>.workspaceId, scope.workspaceId)` in the tree, which is what that change
+ *   removed.
  * - **Anything that needs types.** Whether `{ db }` is assignable to the second parameter at all is a
  *   question only a typechecker answers; this reads names.
  * - **A binding it cannot tie to one declaration**: a name exported by more than one module and
@@ -301,23 +306,46 @@ export function resolveSpecifier(fromFile, specifier, root = ROOT) {
   return null
 }
 
+/** The two shapes an argument can say something with: a variable, or a field of one. */
+const PLAIN_IDENTIFIER = /^[A-Za-z_$][\w$]*$/
+const MEMBER_CHAIN = /^[A-Za-z_$][\w$]*(?:\??\.[A-Za-z_$][\w$]*)+$/
+
 /**
- * What an argument says about itself: an identifier, the last segment of a member chain, or nothing
- * when it is an object literal, a literal, or an expression.
+ * The argument as the value it passes: `input as never`, `(input)` and `row satisfies Row` all strip
+ * to the name, because the cast and the parentheses do not change which value is being passed and
+ * this codebase writes both at call sites.
  */
-export function argName(text) {
+function stripCasts(text) {
   let flat = text.trim()
-  // `input as never`, `(input)`, `row satisfies Row` — the cast and the parentheses do not change
-  // which value is being passed, and this codebase writes both at call sites.
   for (;;) {
     const before = flat
     flat = flat.replace(/^\s*\(([\s\S]*)\)\s*$/, '$1').trim()
     flat = flat.replace(/\s+(?:as|satisfies)\s+[\s\S]+$/, '').trim()
     if (flat === before) break
   }
-  if (/^[A-Za-z_$][\w$]*$/.test(flat)) return flat
-  if (/^[A-Za-z_$][\w$]*(?:\??\.[A-Za-z_$][\w$]*)+$/.test(flat))
-    return flat.split('.').pop().replace(/\?/g, '')
+  return flat
+}
+
+/**
+ * True when the argument is a member chain (`t1.variableSettings`, `prevTrial?.variableSettings`).
+ *
+ * A chain's last segment names a field, not the variable the call passes, so it says nothing about
+ * which slot the value belongs in: `inReadScope(ideas.workspaceId, scope.workspaceId)` passes the
+ * column in the column slot and read as a swap for as long as the scan took that last segment for
+ * an argument name (#8320).
+ */
+export function isMemberChain(text) {
+  return MEMBER_CHAIN.test(stripCasts(text))
+}
+
+/**
+ * What an argument says about itself: an identifier, the last segment of a member chain, or nothing
+ * when it is an object literal, a literal, or an expression.
+ */
+export function argName(text) {
+  const flat = stripCasts(text)
+  if (PLAIN_IDENTIFIER.test(flat)) return flat
+  if (MEMBER_CHAIN.test(flat)) return flat.split('.').pop().replace(/\?/g, '')
   return null
 }
 
@@ -402,6 +430,9 @@ export function scanFile(file, text, decls) {
     const line = code.slice(0, call.index).split('\n').length
     const params = binding.params
     for (let index = 0; index < args.length; index += 1) {
+      // Only a plain identifier can name the slot it fills. A member chain is a field (#8320), so it
+      // is skipped here rather than compared by its last segment.
+      if (isMemberChain(args[index])) continue
       const name = argName(args[index])
       if (!name) continue
       const own = params[index]

@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { argName, blankNonCode, keyOf, parseParam, splitTop } from './check-arg-order.mjs'
+import { argName, blankNonCode, isMemberChain, keyOf, parseParam, splitTop } from './check-arg-order.mjs'
 
 const scripts = dirname(fileURLToPath(import.meta.url))
 const GATE = join(scripts, 'check-arg-order.mjs')
@@ -238,4 +238,46 @@ test('keyOf is the file, the function, the argument and the slot, and nothing th
   const finding = { file: 'a.ts', line: 12, fn: 'f', arg: 'x', slot: 'y' }
   assert.equal(keyOf(finding), 'a.ts|f|x|y')
   assert.equal(keyOf({ ...finding, line: 99 }), keyOf(finding))
+})
+
+/** `inReadScope(column, workspaceId)` — the declaration the whole-tree blind spot was called against. */
+const SCOPED = `export function inReadScope(column: unknown, workspaceId: string | null) {
+  return [column, workspaceId]
+}
+`
+
+test('a member chain is a field, not an argument name, so a column call passes (#8320)', () => {
+  const root = scratch({
+    'packages/db/src/repos/scoped.ts': SCOPED,
+    'apps/web/src/server/handlers/scoped/route.ts': `import { inReadScope } from '@learning-hub/db/repos/scoped'
+const ideas = { workspaceId: 'ws-a' }
+export function read(scope: { workspaceId: string | null }) {
+  return inReadScope(ideas.workspaceId, scope.workspaceId)
+}
+`,
+  })
+  const { status, out } = run(root)
+  rmSync(root, { recursive: true })
+  assert.equal(status, 0, out)
+})
+
+test('a plain identifier in another parameter\'s slot still fails', () => {
+  const root = scratch({
+    'packages/db/src/repos/scoped.ts': SCOPED,
+    'apps/web/src/server/handlers/scoped/route.ts': `import { inReadScope } from '@learning-hub/db/repos/scoped'
+export function read(column: unknown, workspaceId: string | null) {
+  return inReadScope(workspaceId, column)
+}
+`,
+  })
+  const { status, out } = run(root)
+  rmSync(root, { recursive: true })
+  assert.equal(status, 1, out)
+})
+
+test('isMemberChain tells a field from a variable', () => {
+  assert.equal(isMemberChain('ideas.workspaceId'), true)
+  assert.equal(isMemberChain('prevTrial?.variableSettings'), true)
+  assert.equal(isMemberChain('input as never'), false)
+  assert.equal(isMemberChain('scope'), false)
 })
