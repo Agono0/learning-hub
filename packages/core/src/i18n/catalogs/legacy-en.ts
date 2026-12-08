@@ -258,7 +258,9 @@ export const LEGACY_EN: Record<string, string> = {
   'breathing.grounding.done': 'Done',
   'focus.summary.title': 'Before you start',
   'focus.summary.length': 'Length',
-  'focus.summary.minutes': 'min',
+  // The unit beside the length field, whose number is already in the input: the plural block prints
+  // the word only, the way the Arabic one does, so the row does not read "25 25 mins".
+  'focus.summary.minutes': '{n, plural, one {min} other {mins}}',
   'focus.summary.scene': 'Scene',
   'focus.summary.sceneNone': 'No scene',
   'focus.summary.sound': 'Sound',
