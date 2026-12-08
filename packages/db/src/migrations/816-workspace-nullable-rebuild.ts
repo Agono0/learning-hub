@@ -93,6 +93,10 @@ function childrenOf(ctx: MigrationContext, table: string): string[] {
 export const workspaceNullableRebuildMigration: Migration = {
   id: 816,
   name: MIGRATION,
+  // Six tables reference `sources` and the exam tables are referenced too: the rebuild drops the
+  // parent, which cascades into children while foreign keys are on. The runner turns them off around
+  // this step and restores them after it.
+  foreignKeysOff: true,
   up(ctx: MigrationContext) {
     const rebuilt: Rebuilt[] = []
     const foreignKeysOn =
@@ -220,6 +224,12 @@ export const workspaceNullableRebuildMigration: Migration = {
       if (!workspace || workspace.notnull === 1) {
         throw new Error(`816 left "${table}" with workspace_id NOT NULL`)
       }
+    }
+    const broken = ctx.raw.pragma('foreign_key_check') as { table?: string }[]
+    if (broken.length > 0) {
+      throw new Error(
+        `${MIGRATION} left ${broken.length} broken foreign key reference(s), first in "${broken[0]?.table ?? 'unknown'}"`,
+      )
     }
     const ranAt = new Date().toISOString()
     return {

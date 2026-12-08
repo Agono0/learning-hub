@@ -82,7 +82,8 @@ export function rebuildWorkspaceNullable(
     if (children.length > 0) {
       throw new Error(
         `${migration} cannot rebuild "${table}" with PRAGMA foreign_keys ON while ${children.join(', ')} ` +
-          `reference it: the drop would cascade. Rebuild with foreign keys off.`,
+          `reference it: the drop would cascade. Declare \`foreignKeysOff: true\` on the migration so the ` +
+          `runner turns them off around the step - SQLite ignores the pragma inside a transaction.`,
       )
     }
   }

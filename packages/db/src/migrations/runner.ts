@@ -62,6 +62,16 @@ export interface Migration {
    * surviving the rollback because the runner writes it after the transaction has ended.
    */
   verify?(ctx: MigrationContext): BackfillRun
+  /**
+   * True when the step rebuilds a table other tables reference.
+   *
+   * SQLite performs an implicit `DELETE FROM` before a `DROP TABLE` when foreign keys are on, so a
+   * rebuild of a parent cascades into its children. `PRAGMA foreign_keys` is ignored inside a
+   * transaction, and the runner owns the transaction, so the runner turns it off around the step and
+   * restores it in a `finally`, the same way `client.ts` does around its own rebuild: a connection
+   * must never be left running without FK checks because a migration threw.
+   */
+  foreignKeysOff?: boolean
 }
 
 /** Result of a run — which migrations were applied just now. */
@@ -180,6 +190,8 @@ export function runMigrations(
 
   for (const migration of migrations) {
     if (done.has(migration.id)) continue
+    const fkBefore = (raw.pragma('foreign_keys') as { foreign_keys: number }[])[0]?.foreign_keys === 1
+    if (migration.foreignKeysOff && fkBefore) raw.pragma('foreign_keys = OFF')
     try {
       const appliedNow = raw
         .transaction((): boolean => {
@@ -206,6 +218,14 @@ export function runMigrations(
         recordBackfillResult(raw, err.run)
       }
       throw err
+    } finally {
+      if (migration.foreignKeysOff && fkBefore) {
+        raw.pragma('foreign_keys = ON')
+        const restored = (raw.pragma('foreign_keys') as { foreign_keys: number }[])[0]?.foreign_keys
+        if (restored !== 1) {
+          throw new Error(`foreign_keys pragma failed to restore after migration ${migration.id}`)
+        }
+      }
     }
   }
 
