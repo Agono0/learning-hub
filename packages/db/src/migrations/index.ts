@@ -514,6 +514,7 @@ import { plannedBlockLearnerMigration } from './807-planned-block-learner'
 import { personalActivityOwnerMigration } from './808-personal-activity-owner'
 import { focusPairingsMigration } from './809-focus-pairings'
 import { localWorkspaceBackfillMigration } from './810-local-workspace-backfill'
+import { workspaceNullableRebuildMigration } from './816-workspace-nullable-rebuild'
 import { focusSessionMovesMigration } from './812-focus-session-moves'
 import { xpEventsOwnerMigration } from './813-xp-events-owner'
 import { streaksLearnerMigration } from './814-streaks-learner'
@@ -1482,6 +1483,13 @@ export const MIGRATIONS: readonly Migration[] = [
   // the receiving device's draft length made a 25-minute block come back as a 50-minute one. Null only
   // on a row published before the column; nothing writes null. Recorded in docs/migrations/reserved.md.
   focusSessionMovesPlannedMinutesMigration,
+
+  // 816: the seven reading and exam tables accept NULL for the install's own rows (#8304). SQLite
+  // has no DROP NOT NULL, so each is rebuilt from its own CREATE TABLE with the constraint and the
+  // default gone, its rows copied with 'local' rewritten to NULL in the same statement, and its
+  // indexes, triggers and views recreated verbatim. Guarded on `workspace_id` still being NOT NULL,
+  // so it is a no-op on a database already through it. Recorded in docs/migrations/reserved.md.
+  workspaceNullableRebuildMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
