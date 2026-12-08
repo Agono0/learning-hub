@@ -93,6 +93,26 @@ function tooManyIds(): ApiError {
   )
 }
 
+/**
+ * The list's cursor: the sort key of the last card a page returned, as `created_at|id`. The id breaks
+ * ties between cards written in the same millisecond, so the next page continues after the last row
+ * instead of counting rows past it (#2815). Plain text, not encoded: this handler is runtime-neutral
+ * and has no Buffer.
+ */
+function encodeCursor(row: { createdAt: string; id: number }): string {
+  return `${row.createdAt}|${row.id}`
+}
+
+function parseCursor(raw: string | null): { createdAt: string; id: number } | null {
+  if (!raw) return null
+  const at = raw.lastIndexOf('|')
+  if (at <= 0) return null
+  const createdAt = raw.slice(0, at)
+  const id = Number(raw.slice(at + 1))
+  if (!Number.isInteger(id) || id <= 0 || Number.isNaN(Date.parse(createdAt))) return null
+  return { createdAt, id }
+}
+
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
@@ -122,8 +142,12 @@ export const GET = withRoute(async (req: Request) => {
   // that holds ids but not their page (the palace builder's attached cards) labelled the missing
   // ones with a stand-in. `limit` and `offset` page the ordinary filtered list, never a named one.
   const named = ids.length > 0
+  // A cursor continues after the last row of the previous page (#2815). It names the same thing an
+  // offset does, but a card written while the reader is paging shifts an offset and not a cursor, so
+  // a cursor wins when a caller sends both. A named-id read is already the whole page.
+  const cursor = named ? null : parseCursor(url.searchParams.get('cursor'))
+  const pageOffset = named || cursor ? 0 : offset
   const pageLimit = named ? ids.length : limit
-  const pageOffset = named ? 0 : offset
 
   const filters: SQL[] = []
   if (deckId) filters.push(eq(cards.deckId, Number(deckId)))
@@ -144,6 +168,23 @@ export const GET = withRoute(async (req: Request) => {
     }
   }
 
+  // The whole filtered set's size, which is what lets a screen say how many of how many it shows. It
+  // counts the filters without the cursor: a page's total is the list's total, not its remainder.
+  const [countRow] = await db
+    .select({ n: sql<number>`count(*)` })
+    .from(cards)
+    .where(filters.length ? and(...filters) : undefined)
+    .all()
+  const total = Number(countRow?.n ?? 0)
+
+  // The cursor narrows the read to the rows after the last one served, in the created order only: the
+  // text order is computed in memory over the whole filtered set and pages by offset.
+  if (cursor && sortKey === 'created') {
+    filters.push(
+      sql`(${cards.createdAt} < ${cursor.createdAt} OR (${cards.createdAt} = ${cursor.createdAt} AND ${cards.id} < ${cursor.id}))`,
+    )
+  }
+
   // A text order has to see the whole filtered set before it can page it, so it reads up to
   // the row guard's ceiling and says when it hit it; the created order keeps the small read.
   const readLimit =
@@ -155,8 +196,7 @@ export const GET = withRoute(async (req: Request) => {
     .orderBy(desc(cards.createdAt))
     .limit(readLimit)
 
-  const total = rows.length
-  const truncated = sortKey === 'text' && total >= MAX_ROW_LIMIT
+  const truncated = sortKey === 'text' && rows.length >= MAX_ROW_LIMIT
 
   if (sortKey === 'text') {
     const ordered = sortCardsByText(
@@ -168,7 +208,20 @@ export const GET = withRoute(async (req: Request) => {
     rows = rows.slice(pageOffset, pageOffset + pageLimit)
   }
 
-  return Response.json({ cards: rows, sort: { key: sortKey, dir: direction }, total, truncated })
+  // Where the next page starts, or null when this page ends the list. The text order has none: it
+  // pages by offset.
+  const nextCursor =
+    sortKey === 'created' && rows.length > 0 && pageOffset + rows.length < total
+      ? encodeCursor(rows[rows.length - 1]!)
+      : null
+
+  return Response.json({
+    cards: rows,
+    sort: { key: sortKey, dir: direction },
+    total,
+    nextCursor,
+    truncated,
+  })
 })
 
 export const POST = withRoute(async (req: Request) => {
