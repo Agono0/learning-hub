@@ -16,6 +16,7 @@ import { enrollments } from '@learning-hub/db/schema/48-community-library-items-
 import { canChangeSlug } from '@learning-hub/core/authoring/slug'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '@/server/handlers/reading/_workspace'
 import { z } from 'zod'
 
 export const access = { public: false, scope: 'actor', capability: 'courses.staff' } as const
@@ -23,7 +24,7 @@ export const access = { public: false, scope: 'actor', capability: 'courses.staf
 const bodySchema = z.object({ slug: z.string().min(1) })
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'courses.staff' })
+  const principal = requirePrincipal(req, { capability: 'courses.staff' })
   const { id } = await ctx.params
   const courseId = Number(id)
   if (!Number.isInteger(courseId) || courseId <= 0)
@@ -33,6 +34,18 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   const db = getDb()
   const row = db.select().from(courses).where(eq(courses.id, courseId)).get()
   if (!row) return Response.json({ error: 'not_found' }, { status: 404 })
+  // The course id comes from the path, and `courses.staff` says what the caller may do rather than
+  // whose course this is (#6433): the slug is the address learners hold links to, so the row's
+  // workspace has to be the caller's before it is written. Install content carries a null workspace
+  // and belongs to every workspace on the install.
+  const workspaceId = sourcesWorkspace(principal)
+  if (row.workspaceId !== null && row.workspaceId !== workspaceId)
+    throw new ApiError(
+      403,
+      'That course is not in this workspace',
+      undefined,
+      'course_not_in_workspace',
+    )
 
   // A learner holds a link to the slug, so any enrolment at all is enough to refuse the change.
   const learners = db
