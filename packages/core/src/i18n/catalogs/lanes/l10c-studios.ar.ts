@@ -1,9 +1,4 @@
 export const ar: Record<string, string> = {
-  's4m.spatialcognition.disparity': 'التباين',
-  's4m.spatialcognition.interactiveModel': 'النموذج التفاعلي',
-  's4m.spatialcognition.of': 'من',
-  's4m.spatialcognition.piecemealStep': 'الخطوة',
-  's4m.spatialcognition.referenceFrame': 'الإطار المرجعي',
   'studios.notes.count': '{count} / {max}',
   'studios.notes.left': 'متبقي {left} حرفًا',
   'studios.notes.atLimit': 'بلغت الحد. تتسع الملاحظة لـ {max} حرف، وما زاد عنه يُقتطع.',
@@ -64,6 +59,10 @@ export const ar: Record<string, string> = {
   'studios.spatial.uttal_et_al_2013':
     'أوتال وآخرون (2013): تنتقل مهارات التصور المكاني إلى مجالات العلوم والتقنية والهندسة والرياضيات (d ≈ 0.47).',
   'studios.spatial.interactive_orbit_yaw': 'الدوران التفاعلي الأفقي:',
+  'studios.spatial.interactiveModel': 'النموذج التفاعلي',
+  'studios.spatial.of': 'من',
+  'studios.spatial.referenceFrame': 'الإطار المرجعي',
+  'studios.spatial.step': 'الخطوة',
   'studios.spatial.spatial_verification_questions': 'أسئلة التحقق المكاني:',
   'studios.spatial.rationale': 'التفسير:',
   'studios.spatial.spatial_spaced_repetition_fsrs':

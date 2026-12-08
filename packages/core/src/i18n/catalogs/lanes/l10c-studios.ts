@@ -4,13 +4,6 @@
  * catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  // The spatial-cognition screen's five labels, named with the s4m. prefix its call sites use:
-  // they resolve here because this is the lane that screen's subset carries.
-  's4m.spatialcognition.disparity': 'Disparity',
-  's4m.spatialcognition.interactiveModel': 'Interactive model',
-  's4m.spatialcognition.of': 'of',
-  's4m.spatialcognition.piecemealStep': 'Step',
-  's4m.spatialcognition.referenceFrame': 'Reference frame',
   'studios.notes.count': '{count} / {max}',
   'studios.notes.left': '{left} characters left',
   'studios.notes.atLimit':
@@ -74,6 +67,10 @@ export const en: Record<string, string> = {
   'studios.spatial.uttal_et_al_2013':
     'Uttal et al. (2013): Spatial visualization skills transfer powerfully across STEM fields (d ≈ 0.47).',
   'studios.spatial.interactive_orbit_yaw': 'Interactive Orbit (Yaw):',
+  'studios.spatial.interactiveModel': 'Interactive model',
+  'studios.spatial.of': 'of',
+  'studios.spatial.referenceFrame': 'Reference frame',
+  'studios.spatial.step': 'Step',
   'studios.spatial.spatial_verification_questions': 'Spatial Verification Questions:',
   'studios.spatial.rationale': 'Rationale:',
   'studios.spatial.spatial_spaced_repetition_fsrs':
