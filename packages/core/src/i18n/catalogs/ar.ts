@@ -7,8 +7,7 @@
 import { LANE_AR } from './lanes/ar'
 
 export const ar: Record<string, string> = {
-  'common.refresh-failed':
-    'تعذّر تحديث القائمة، فقد تكون قديمة.',
+  'common.refresh-failed': 'تعذّر تحديث القائمة، فقد تكون قديمة.',
   'database.timeline.title': 'المخطط الزمني',
   'database.timeline.property': 'خاصية تاريخ المخطط',
   'database.timeline.choose': 'اختر',
@@ -251,14 +250,18 @@ export const ar: Record<string, string> = {
   'breathing.grounding.done': 'تم',
   'focus.summary.title': 'قبل أن تبدأ',
   'focus.summary.length': 'المدة',
-  'focus.summary.minutes': 'دقيقة',
+  'focus.summary.minutes':
+    '{n, plural, zero {دقيقة} one {دقيقة} two {دقيقتين} few {دقائق} many {دقيقة} other {دقيقة}}',
   'focus.summary.scene': 'المشهد',
   'focus.summary.sceneNone': 'لا مشهد',
   'focus.summary.sound': 'الصوت',
   'focus.summary.soundDefault': 'المزيج المدمج',
   'focus.summary.breaks': 'الاستراحات',
   'focus.summary.breaksOff': 'بدون استراحات',
-  'focus.summary.breakRhythm': 'كل {interval} دقيقة، استراحة {length} دقيقة',
+  'focus.summary.breakRhythm':
+    'كل {interval, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}، استراحة {length, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'focus.summary.breakOpenRhythm':
+    'كل {interval, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}، استراحة مفتوحة',
   'focus.summary.breakOpen': 'مفتوحة',
   'focus.summary.breakInterval': 'فترة الاستراحة',
   'focus.summary.breakLength': 'طول الاستراحة',
@@ -1350,8 +1353,7 @@ export const ar: Record<string, string> = {
   'notes.tags.renameTo': 'اسم الوسم الجديد',
   'notes.tags.renameGo': 'أعد تسمية الوسم',
   'notes.tags.renamed': 'أُعيدت تسمية الوسم في ملاحظاتك.',
-  'notes.tags.renamedMerged':
-    'أُعِيدَت تسمية الوسم في ملاحظاتك، وصار الوسمان وسمًا واحدًا.',
+  'notes.tags.renamedMerged': 'أُعِيدَت تسمية الوسم في ملاحظاتك، وصار الوسمان وسمًا واحدًا.',
   'notes.tags.renameLocked': 'تُركت الملاحظات المقفلة كما هي.',
   'notes.search.save': 'احفظ هذا البحث',
   'notes.search.saveName': 'اسم هذا البحث',

@@ -44,6 +44,12 @@ interface Props {
   onChange(next: SessionDraft): void
   /** Keeps the page's own task state in step with the field, so the legacy start carries it. */
   onTask?(task: string): void
+  /**
+   * The task field is off when the page's block card above already owns it: two inputs writing one
+   * value, one of them showing the other's text, is the kind of thing that makes a screen read as
+   * complicated. The card's field mirrors into the draft, so the summary does not need its own.
+   */
+  showTask?: boolean
   locale: string
 }
 
@@ -53,22 +59,25 @@ export function SessionStartSummary({
   soundSummary,
   onChange,
   onTask,
+  showTask = true,
   locale,
 }: Props) {
   const { t } = useAppTranslator(locale)
 
   // The rule states the shape of the break line; the catalog states its words.
   const breakShape = breakRhythmText(draft.breakIntervalMin, draft.breakLengthMin)
+  // Two counted numbers, so both go through the catalog's plural block rather than being pasted
+  // into a sentence: Arabic wants دقائق for 3-10 and دقيقة for 11 and up, and a fixed word is wrong
+  // for half the settings a person can choose.
   const breakText =
     breakShape === 'No breaks'
       ? t('focus.summary.breaksOff')
-      : t('focus.summary.breakRhythm', {
-          interval: String(draft.breakIntervalMin),
-          length:
-            draft.breakLengthMin === null
-              ? t('focus.summary.breakOpen')
-              : String(draft.breakLengthMin),
-        })
+      : draft.breakLengthMin === null
+        ? t('focus.summary.breakOpenRhythm', { interval: draft.breakIntervalMin })
+        : t('focus.summary.breakRhythm', {
+            interval: draft.breakIntervalMin,
+            length: draft.breakLengthMin,
+          })
 
   const rows: Record<SummaryLineId, ReactNode> = {
     length: (
@@ -89,7 +98,9 @@ export function SessionStartSummary({
             className="input w-20"
             aria-label={t('focus.summary.length')}
           />
-          <span className="text-tertiary">{t('focus.summary.minutes')}</span>
+          <span className="text-tertiary">
+            {t('focus.summary.minutes', { n: draft.plannedMinutes })}
+          </span>
         </label>
       </li>
     ),
@@ -174,18 +185,25 @@ export function SessionStartSummary({
         {/* The one thing the block is for (#2256). Start is the block card's button now, so the
             field takes the slot the button used to hold: last in DOM order and last on screen,
             with the lines it belongs to above it. */}
-        <input
-          className="input order-[9998] w-full"
-          placeholder={t('focPhone.draft.taskPlaceholder')}
-          aria-label={t('focPhone.draft.taskPlaceholder')}
-          value={draft.taskLabel ?? ''}
-          onChange={(e) => {
-            onChange({ ...draft, taskLabel: e.target.value || undefined })
-            onTask?.(e.target.value)
-          }}
-        />
+        {showTask && (
+          <input
+            className="input order-[9998] w-full"
+            placeholder={t('focPhone.draft.taskPlaceholder')}
+            aria-label={t('focPhone.draft.taskPlaceholder')}
+            value={draft.taskLabel ?? ''}
+            onChange={(e) => {
+              onChange({ ...draft, taskLabel: e.target.value || undefined })
+              onTask?.(e.target.value)
+            }}
+          />
+        )}
 
-        <ul className="order-first mb-3 space-y-2 text-sm">
+        {/* Two columns once the panel is wide enough to read as a table with missing columns: at
+            1280 the card is the whole content width, and a label at the left edge with its control
+            at the right edge is nine hundred pixels of nothing between them. The pair stays close
+            in a column instead, and the order is still the rule's: the grid wraps DOM order rather
+            than rearranging it. Below lg it is the single column a phone already reads well. */}
+        <ul className="order-first mb-3 grid gap-x-8 gap-y-2 text-sm lg:grid-cols-2">
           {SUMMARY_LINE_ORDER.map((id) => (
             <Fragment key={id}>
               {rows[id]}

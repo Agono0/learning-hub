@@ -10,14 +10,15 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "foc-phone": {
-    "focPhone.block.more": "Everything else on this page",
+    "focPhone.block.more": "More tools",
+    "focPhone.block.moreHint": "Scene, sound and session rules, then the device tools: flow readiness, limits, long sessions and the report.",
     "focPhone.draft.immersive": "Immersive scene",
     "focPhone.draft.pacer": "Breathing pacer",
     "focPhone.max.active": "Session locked",
     "focPhone.max.engage": "Lock {minutes} minutes",
     "focPhone.max.engaged": "Locked in",
     "focPhone.max.engagedBody": "Locked for {minutes} minutes.",
-    "focPhone.page.tabMax": "Locked session",
+    "focPhone.page.tabMax": "Locked mode",
     "focPhone.page.tabStandard": "Standard Focus",
     "focPhone.protocol.grayscale": "Screen grayscale to kill the color pull",
     "focPhone.protocol.notifications_off": "Notifications off on every visible device",
@@ -32,5 +33,12 @@ registerLaneCatalogs({
     "focPhone.running.sanctuary": "3D Sanctuary →",
     "focPhone.running.tabSwitches": "tab switches:",
     "focPhone.running.tabSwitchesNote": "(honest count via Page Visibility)",
+    "focPhone.setup.rules": "Rules",
+    "focPhone.setup.rulesHint": "What the app does when you get interrupted.",
+    "focPhone.setup.scene": "Scene",
+    "focPhone.setup.sceneHint": "What plays behind the block.",
+    "focPhone.setup.sound": "Sound",
+    "focPhone.setup.soundHint": "Background audio while you work.",
+    "focPhone.tools.title": "Breaks and tools",
   },
 })

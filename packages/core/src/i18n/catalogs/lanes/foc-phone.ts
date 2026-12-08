@@ -37,9 +37,18 @@ export const en: Record<string, string> = {
   'focPhone.block.afterStart':
     'Tab switches are counted, and leaving early asks you why before it lets you go.',
   'focPhone.block.endsAt': 'Ends {time}',
-  'focPhone.block.more': 'Everything else on this page',
+  'focPhone.block.more': 'More tools',
+  'focPhone.block.moreHint':
+    'Scene, sound and session rules, then the device tools: flow readiness, limits, long sessions and the report.',
+  'focPhone.tools.title': 'Breaks and tools',
+  'focPhone.setup.scene': 'Scene',
+  'focPhone.setup.sceneHint': 'What plays behind the block.',
+  'focPhone.setup.sound': 'Sound',
+  'focPhone.setup.soundHint': 'Background audio while you work.',
+  'focPhone.setup.rules': 'Rules',
+  'focPhone.setup.rulesHint': 'What the app does when you get interrupted.',
   'focPhone.page.tabStandard': 'Standard Focus',
-  'focPhone.page.tabMax': 'Locked session',
+  'focPhone.page.tabMax': 'Locked mode',
   'focPhone.page.hintStandard': 'One timed block. Once it starts, this page becomes the clock.',
   'focPhone.page.hintMax':
     'Only the sites and apps you allow stay open. Leaving early takes a 60-second wait, a written reason and your PIN.',
@@ -55,4 +64,3 @@ export const en: Record<string, string> = {
     'Your finished blocks will show up here, with how many times you switched tabs.',
   'focPhone.dialer.open.aria': 'Open the phone dialer',
 }
-
