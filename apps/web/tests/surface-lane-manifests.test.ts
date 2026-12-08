@@ -7,9 +7,13 @@
  *
  *  - each manifest is derived from its own files, not guessed: the list equals the lanes those files
  *    mention, so a lane the surface pays for and never paints fails here,
- *  - a key that no lane and no legacy entry defines fails here rather than being skipped, because
- *    the gate skips those on purpose (they are `check-i18n-keys-used.mjs`'s business) and a silent
- *    skip would make the first check vacuous,
+ *  - a key that no lane, no legacy entry and no catalog of the surface's own defines fails here
+ *    rather than being skipped, because the gate skips those on purpose (they are
+ *    `check-i18n-keys-used.mjs`'s business) and a silent skip would make the first check vacuous.
+ *    A surface catalog is found by the convention that script already reads - a `strings.ts`,
+ *    `*-strings.ts` or `*-copy.ts` beside the components, or a module that layers catalogs itself -
+ *    and its keys belong to the surface whose manifest directory owns it, so a catalog in a
+ *    directory with no manifest owns nothing and a call site painting its keys still fails,
  *  - the tags are real lanes, once each, in order, and never an eager one, which the registry loads
  *    anyway,
  *  - every manifest loads through `ensureLanes` without rejecting, so a name the gate accepts is a
@@ -30,6 +34,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { codeWithoutComments } from '../../../scripts/lib/surface-lane-keys.mjs'
 import { resolveSurfaceRegistrations } from '../../../scripts/lib/surface-lane-registrations.mjs'
+import { isSurfaceCatalog, surfaceCatalogKeys } from '../../../scripts/lib/i18n-surface-catalog.mjs'
 // The fixture below registers this lane, and it names the real module rather than a bare `en`: a
 // registration the source scan cannot resolve to a module is a second source for the tag, which is
 // what `check:lane-registrations` refuses.
@@ -202,6 +207,28 @@ for (const file of manifests) {
 }
 
 /**
+ * Keys a surface declares in a catalog of its own, by the convention `check-i18n-keys-used.mjs`
+ * reads: a `strings.ts`, a `*-strings.ts` or a `*-copy.ts` beside the components, or a module that
+ * layers catalogs itself. The keys belong to the surface whose manifest directory owns the module,
+ * which is `owner`'s answer and not the module's own directory, so `practice-studio/strings.ts`
+ * answers for `src/components` and a catalog under a directory with no manifest owns nothing at all.
+ * Ownership is the whole guard: a key declared here classifies for that surface and for no other,
+ * so a catalog cannot be parked somewhere and painted from anywhere.
+ */
+const localCatalogKeys = new Map<string, Set<string>>()
+for (const file of scanned) {
+  const text = readFileSync(file, 'utf8')
+  if (!isSurfaceCatalog(file, text)) continue
+  const surfaceDir = owner(file)
+  if (!surfaceDir) continue
+  const keys = surfaceCatalogKeys(text, (key) => KEY.test(key))
+  if (keys.size === 0) continue
+  const owned = localCatalogKeys.get(surfaceDir) ?? new Set<string>()
+  for (const key of keys) owned.add(key)
+  localCatalogKeys.set(surfaceDir, owned)
+}
+
+/**
  * Does this reason name anything the tree carries: a file by name, a path that exists, or an
  * identifier that appears in a file the scan already read. Loose on purpose - it is here to catch a
  * reason that names nothing at all ("kept pending owner review"), not to judge whether the thing it
@@ -359,16 +386,25 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
       expect(uncovered).toEqual([])
     })
 
-    it('classifies every key its files call as a lane key or a legacy key', () => {
+    it('classifies every key its files call as a lane key, a legacy key or a key of its own catalog', () => {
       // The pre-widening pattern on purpose. Widening `KEY` above is about which lanes a surface
       // declares; this assertion is about a key existing in a catalog at all, which is
       // check-i18n-keys-used.mjs's job. Widening it here would turn a surface-lane gate into a
       // missing-translation gate and hide the missing keys behind a lane baseline.
+      //
+      // A catalog the surface keeps itself is the one addition, and it is not a widening of that
+      // kind: the key is defined, just not in a lane, and the reading is the one the surface makes
+      // at runtime - its own translator layers the catalog before the screen paints. The keys are
+      // this surface's alone (see `localCatalogKeys`), so a key declared next door still fails.
       const CLASSIFIED = /^[a-z][a-z0-9]*(\.[a-z0-9][a-z0-9_-]*)+$/
+      const own = localCatalogKeys.get(surface.dir) ?? new Set<string>()
       const unclassified = [...surface.called.keys()].filter(
-        (key) => CLASSIFIED.test(key) && !lanesOfKey.has(key) && !legacy.has(key),
+        (key) => CLASSIFIED.test(key) && !lanesOfKey.has(key) && !legacy.has(key) && !own.has(key),
       )
-      expect(unclassified, 'a key no lane and no legacy entry defines').toEqual([])
+      expect(
+        unclassified,
+        'a key no lane, no legacy entry and no catalog of this surface defines',
+      ).toEqual([])
     })
 
     it('loads through the registry without rejecting', async () => {
