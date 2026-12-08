@@ -1,7 +1,6 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { Providers } from '@/components/Providers'
-import { AppShell } from '@/components/AppShell'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import CataloguePage from '../app/courses/catalogue/page'
 import {
   COURSE_LEVELS,
@@ -57,10 +56,12 @@ const response = {
 window.fetch = async (input: RequestInfo | URL) =>
   String(input).includes('/api/curriculum/courses/catalogue') ? json(response) : json({})
 
+// The route this entry stands in for, so the shell highlights it (#8002).
+setHarnessPathname('/courses/catalogue')
 createRoot(document.getElementById('root')!).render(
-  <Providers>
-    <AppShell>
+  <LayoutTree>
+    <>
       <CataloguePage />
-    </AppShell>
-  </Providers>,
+    </>
+  </LayoutTree>,
 )

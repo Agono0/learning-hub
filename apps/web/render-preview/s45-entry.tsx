@@ -8,6 +8,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ar as arabicCatalog } from '@learning-hub/core/i18n/catalogs/ar'
 import { registerCatalog } from '@learning-hub/core/i18n/catalogs/registry'
@@ -201,10 +202,14 @@ window.fetch = async (input: any, init?: any) => {
 const route = decodeURIComponent(location.hash.replace(/^#/, '')) || '/'
 const Page = PAGES[route]
 const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+// The route this entry stands in for, so the shell highlights it (#8002).
+setHarnessPathname('/equilibrium')
 createRoot(document.getElementById('root') as HTMLElement).render(
-  <QueryClientProvider client={qc}>
-    <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
-      {Page ? <Page params={Promise.resolve({ id: 'fixture' })} /> : <p>no page for {route}</p>}
-    </div>
-  </QueryClientProvider>,
+  <LayoutTree>
+    <QueryClientProvider client={qc}>
+      <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
+        {Page ? <Page params={Promise.resolve({ id: 'fixture' })} /> : <p>no page for {route}</p>}
+      </div>
+    </QueryClientProvider>
+  </LayoutTree>,
 )

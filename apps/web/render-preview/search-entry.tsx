@@ -10,6 +10,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
 import SearchPage from '../app/search/page'
@@ -88,11 +89,15 @@ const root = createRoot(document.getElementById('root')!)
 // The Arabic shot is only worth taking with the Arabic catalog actually loaded, so the render waits
 // for it: an RTL document full of English strings proves nothing.
 void ensureCatalog(lang).then(() => {
+  // The route this entry stands in for, so the shell highlights it (#8002).
+  setHarnessPathname('/search')
   root.render(
-    <QueryClientProvider client={client}>
-      <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6" data-harness-state={state}>
-        <SearchPage />
-      </div>
-    </QueryClientProvider>,
+    <LayoutTree>
+      <QueryClientProvider client={client}>
+        <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6" data-harness-state={state}>
+          <SearchPage />
+        </div>
+      </QueryClientProvider>
+    </LayoutTree>,
   )
 })

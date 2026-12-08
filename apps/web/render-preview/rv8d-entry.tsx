@@ -1,6 +1,7 @@
 /** RV-8 slice S31 harness: real page.tsx of 11 routes inside the AppShell box, every /api call answers 404 (so load-failed/empty states, never invented data). Route by hash (#/weekly). */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import P0 from '../app/voice-tutor/page'
 import P1 from '../app/weakness/page'
@@ -36,10 +37,14 @@ window.fetch = async () =>
 const route = decodeURIComponent(location.hash.replace(/^#/, '')) || '/'
 const Page = PAGES[route]
 const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+// The route this entry stands in for, so the shell highlights it (#8002).
+setHarnessPathname('/voice-tutor')
 createRoot(document.getElementById('root') as HTMLElement).render(
-  <QueryClientProvider client={qc}>
-    <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
-      {Page ? <Page /> : <p>no page for {route}</p>}
-    </div>
-  </QueryClientProvider>,
+  <LayoutTree>
+    <QueryClientProvider client={qc}>
+      <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
+        {Page ? <Page /> : <p>no page for {route}</p>}
+      </div>
+    </QueryClientProvider>
+  </LayoutTree>,
 )

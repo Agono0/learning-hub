@@ -9,7 +9,7 @@
  * <html>). Network answers come from a fetch stub, the outbox from the real IndexedDB store, so the
  * panels render what they render for a person, not a fixture-shaped copy.
  *
- * Every screen is wrapped in a `QueryClientProvider` built from the app's own `QUERY_DEFAULTS` (the
+ * Every screen mounts inside the app's own tree (`LayoutTree`), which brings `Providers` and the shell (the
  * client `components/Providers.tsx` creates), the way `s64-entry.tsx` does it. Without it `/ingest`
  * threw "No QueryClient set" on mount and every one of its shots was a blank page, which is what
  * made all of the committed /ingest images worthless as evidence.
@@ -18,6 +18,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import CaptureSharePage from '../app/capture/share/page'
 import UniversalIngestPage from '../app/ingest/page'
@@ -27,7 +28,6 @@ import { ToastProvider } from '../src/ui/Toast'
 import { CaptureQueuePanel } from '../src/components/capture/CaptureQueuePanel'
 import { WatchedFolderPanel } from '../src/components/capture/intake/WatchedFolderPanel'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
-import { QUERY_DEFAULTS } from '@/lib/query-policy'
 import { localOutboxStore } from '../src/lib/capture-outbox-store'
 
 const params = new URLSearchParams(window.location.search)
@@ -248,27 +248,13 @@ async function seedOutbox() {
   for (const row of rows) await localOutboxStore.put(row as never)
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      id="screen"
-      className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6"
-      data-screen={screen}
-      data-state={state}
-    >
-      {children}
-    </div>
-  )
-}
-
 const root = createRoot(document.getElementById('root')!)
-// The app's own query defaults, so a screen that reads through `useQuery` mounts the way it does in
-// the app instead of throwing "No QueryClient set" and photographing an error boundary.
-const queryClient = new QueryClient({ defaultOptions: { queries: { ...QUERY_DEFAULTS } } })
 void Promise.all([seedOutbox(), ensureCatalog(lang)]).then(() => {
+  // The route this entry stands in for, so the shell highlights it (#8002).
+  setHarnessPathname('/capture/share')
   root.render(
-    <QueryClientProvider client={queryClient}>
-      <Shell>
+    <LayoutTree>
+      <>
         {screen === 'ingest' ? (
           <UniversalIngestPage />
         ) : screen === 'watch' ? (
@@ -284,7 +270,7 @@ void Promise.all([seedOutbox(), ensureCatalog(lang)]).then(() => {
         ) : (
           <CaptureSharePage />
         )}
-      </Shell>
-    </QueryClientProvider>,
+      </>
+    </LayoutTree>,
   )
 })
