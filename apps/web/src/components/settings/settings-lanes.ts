@@ -16,6 +16,7 @@
 export const COMPONENT_SETTINGS_LANES = [
   'a16-discover',
   'a16-settings-state',
+  'a16-watched-folders',
   'a7-history-settings',
   'failure-what',
   'history-cap-S6-X',

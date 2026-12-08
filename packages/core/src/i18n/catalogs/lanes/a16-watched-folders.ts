@@ -33,5 +33,5 @@ export const en: Record<string, string> = {
   'a16.watch.remove.remove': 'Remove the watch',
   'a16.watch.files.label': 'Watched folder records',
   'a16.watch.files.description':
-    'The {cap} most recent files this device imported from a watched folder. When it fills, the oldest record goes.',
+    'The {cap, number} most recent files this device imported from a watched folder. When it fills, the oldest record goes.',
 }
