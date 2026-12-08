@@ -7,8 +7,16 @@
 /** Rule 1: the shared count each device renders itself. */
 export const PAIRING_COUNTDOWN_SECONDS = 3
 
-/** Rule 6: an unconfirmed pairing expires and is not retried. */
-export const INVITE_EXPIRY_MINUTES = 5
+/**
+ * Rule 6: an unconfirmed pairing expires and is not retried.
+ *
+ * Ten minutes, not five. The pairing decision in
+ * `docs/roadmap/area-4-focus-sessions-and-notes.md:297-299` (F20, 2026-12-08) sets the window,
+ * because an invite accepted forty minutes later pairs two people at two different moments and
+ * the shared start instant would count to a time one of them had already passed. That decision
+ * is the later one and it wins over this module's older default: do not "fix" it back to five.
+ */
+export const INVITE_EXPIRY_MINUTES = 10
 
 /** Rule 1: the shared start second, from the moment both are ready. */
 export function sharedStartMs(readyAtMs: number): number {
