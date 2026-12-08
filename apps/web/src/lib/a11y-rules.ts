@@ -3,6 +3,16 @@
  * rule list is data. A rule that cannot pass yet goes in KNOWN_EXCEPTIONS with
  * a reason and a date, and the list is capped so it cannot grow into a
  * permanent allow list. Source-level only: it complements the rendered axe run.
+ *
+ * One class of finding is deliberately not a rule here: the language of an accessible name, which
+ * `scripts/check-aria-labels.mjs` owns. The rule in one sentence, in the words #6857 gave this file:
+ * prose in an accessible name is a catalog key, and a name that must stay English is a brand name
+ * and belongs in the BRAND_ALLOWLIST with its reason. An attribute cannot carry the nested
+ * `<span lang="en">` that visible prose uses, so a name that must stay English is finished as a
+ * catalog value in Latin script with no language tag, and `lang="en"` on an English name is a
+ * finding rather than a fix (#5244). A rule here asking for that attribute on the same elements made
+ * the two gates contradict each other, and eighteen files sat in BASELINE holding the contradiction
+ * in place. The rule is gone; translating those names is #6778.
  */
 export interface A11yRule {
   id: string
@@ -201,42 +211,6 @@ export const A11Y_RULES: readonly A11yRule[] = [
       return /FocusTrap|useModalOverlay/.test(s) ? [] : out
     },
   },
-  {
-    id: 'english-name-needs-lang',
-    summary:
-      'An aria-label written in English on a plain element carries lang="en", so an Arabic screen reader switches voice for the name instead of reading it as Arabic. Translated names (a braced expression or t(...)) are not scanned; neither are kit components, which have to forward the attribute themselves.',
-    check: (s) =>
-      [
-        'button',
-        'div',
-        'section',
-        'span',
-        'input',
-        'select',
-        'textarea',
-        'svg',
-        'canvas',
-        'a',
-        'ul',
-        'ol',
-        'li',
-        'form',
-        'table',
-        'nav',
-        'aside',
-        'main',
-        'header',
-        'footer',
-        'figure',
-        'label',
-        'p',
-        'dialog',
-        'img',
-      ]
-        .flatMap((tag) => tagBlocks(s, tag))
-        .filter((b) => /aria-label\s*=\s*"[A-Za-z][^"]*"/.test(b.text) && !/\blang\s*=/.test(b.text))
-        .map((b) => lineOf(s, b.index)),
-  },
 ]
 
 export interface KnownException {
@@ -260,29 +234,4 @@ export const KNOWN_EXCEPTIONS: readonly KnownException[] = []
 export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>> = {
   'src/components/designer/EntityPicker.tsx': { 'click-needs-keyboard': 1 },
   'src/components/designer/SettingsSearch.tsx': { 'click-needs-keyboard': 1 },
-  // English accessible names that stay English. `check:a11y-labels` forbids `lang="en"` on an
-  // element that already has an accessible name - its remedy is a catalog key, or a BRAND_ALLOWLIST
-  // entry with the reason the name must stay English - and that gate already baselines each of these
-  // literals in scripts/aria-label-baseline.json. Removing the attribute therefore satisfied one
-  // gate and made `english-name-needs-lang` fire on the same element, which is how this list grew
-  // from two entries to twenty in one landing. Recording them here is the measurement, not the fix:
-  // the fix is to translate these names, and it is tracked in #6778.
-  'src/components/CalendarSubscriptions.tsx': { 'english-name-needs-lang': 1 },
-  'src/components/DualCodingAnalyzer.tsx': { 'english-name-needs-lang': 1 },
-  'src/components/EmergencyDialerTile.tsx': { 'english-name-needs-lang': 1 },
-  'src/components/MaxFocusReportCard.tsx': { 'english-name-needs-lang': 2 },
-  'src/components/PlatformCapabilitiesPanel.tsx': { 'english-name-needs-lang': 4 },
-  'src/components/PlatformLinksPanel.tsx': { 'english-name-needs-lang': 1 },
-  'src/components/PretestingLab.tsx': { 'english-name-needs-lang': 2 },
-  'src/components/TonightConsolidationPanel.tsx': { 'english-name-needs-lang': 3 },
-  'src/components/VaultSearch.tsx': { 'english-name-needs-lang': 1 },
-  'src/components/journal/StudyLogPanel.tsx': { 'english-name-needs-lang': 5 },
-  'src/components/pages/ShareDialog.tsx': { 'english-name-needs-lang': 1 },
-  'src/components/share/AdvancedPanel.tsx': { 'english-name-needs-lang': 3 },
-  'src/ui/FeedbackStudioHUD.tsx': { 'english-name-needs-lang': 1 },
-  'src/ui/LeitnerBox.tsx': { 'english-name-needs-lang': 1 },
-  'src/ui/MetacognitiveCalibrationLivePanel.tsx': { 'english-name-needs-lang': 1 },
-  'app/elaborative-interrogation/page.tsx': { 'english-name-needs-lang': 1 },
-  'app/graph/page.tsx': { 'english-name-needs-lang': 1 },
-  'app/palace-3d/page.tsx': { 'english-name-needs-lang': 1 },
 }
