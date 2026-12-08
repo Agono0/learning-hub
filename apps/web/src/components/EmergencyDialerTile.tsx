@@ -19,7 +19,7 @@ import { EMERGENCY_DIALER_URI } from '@learning-hub/core/focus-lock/emergency'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function EmergencyDialerTile(): ReactElement {
-  const t = useAppTranslator()
+  const t = useAppTranslator().t
   return (
     <a
       href={EMERGENCY_DIALER_URI}

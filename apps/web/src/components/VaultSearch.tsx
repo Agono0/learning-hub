@@ -36,7 +36,7 @@ export function VaultSearch({
   initialSearchInside = false,
   onOpen,
 }: VaultSearchProps) {
-  const t = useAppTranslator()
+  const t = useAppTranslator().t
   const [query, setQuery] = useState(initialQuery)
   const [searchInside, setSearchInside] = useState(initialSearchInside)
   const index = useMemo(

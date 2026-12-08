@@ -47,7 +47,7 @@ export function reportDurationMinutes(data: MaxFocusReportData): number | null {
 }
 
 export function MaxFocusReportCard() {
-  const t = useAppTranslator()
+  const t = useAppTranslator().t
   const [report, setReport] = useState<MaxFocusReportData | null>(null)
 
   useEffect(() => {

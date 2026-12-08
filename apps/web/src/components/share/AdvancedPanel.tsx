@@ -13,7 +13,7 @@ import { writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function AdvancedPanel() {
-  const t = useAppTranslator()
+  const t = useAppTranslator().t
   const [itemsJson, setItemsJson] = useState('')
   const [channelId, setChannelId] = useState('')
   const [title, setTitle] = useState('')

@@ -109,7 +109,7 @@ function Field({
 }
 
 export function PlatformCapabilitiesPanel() {
-  const t = useAppTranslator()
+  const t = useAppTranslator().t
   const [data, setData] = useState<CapabilityEnvelope | null>(null)
   const [error, setError] = useState<{ cause: unknown } | null>(null)
   const [busy, setBusy] = useState(false)

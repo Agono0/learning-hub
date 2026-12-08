@@ -72,7 +72,7 @@ export function MetacognitiveCalibrationLivePanel({
   state,
   onRefresh,
 }: MetacognitiveCalibrationLivePanelProps) {
-  const t = useAppTranslator()
+  const t = useAppTranslator().t
   return (
     <section
       aria-label={t('a11.calibration.live.aria')}

@@ -115,7 +115,7 @@ const COLORS: Record<
 const errorText = (e: unknown) => writeFailureText(e, 'failure.what.change')
 
 export default function Palace3dPage() {
-  const t = useAppTranslator()
+  const t = useAppTranslator().t
   const queryClient = useQueryClient()
   const mountRef = useRef<HTMLDivElement>(null)
   const sceneHandleRef = useRef<PalaceWalkHandle | null>(null)
