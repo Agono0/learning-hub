@@ -27,24 +27,25 @@ they go stale.
 
 ## Engineering reference
 
-| Doc                                                                | What it is                                                                                              |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| [checks-without-install.md](checks-without-install.md)             | The checks that run with no install, their times, and the tools that really need one                    |
-| [working-on-this-repo.md](working-on-this-repo.md)                 | The commands that work today, the typecheck that fits a small box, the generated files that bite        |
-| [verifying-your-work.md](verifying-your-work.md)                   | The traps: the test command that never loads the file, the typecheck the box kills, the wildcard delete |
-| [lane-catalogs.md](lane-catalogs.md)                               | Where a string is authored, and which catalog files are generated rather than written                   |
-| [ENGINE-REFERENCE.md](ENGINE-REFERENCE.md)                         | API details: review pipeline, repos, event bus                                                          |
-| [TEST_INFRA.md](TEST_INFRA.md)                                     | The test pyramid: unit, dual-driver DB, opaque-box E2E tiers                                            |
-| [contracts.md](contracts.md)                                       | The stable interface contracts (deps, repos, handlers, transport, AI, plugins)                          |
-| [tech-debt.md](tech-debt.md)                                       | The Architect's prioritized, evidence-backed debt register                                              |
-| [adr/](adr/README.md)                                              | Architecture decision records (one codebase, migrations, LHCF)                                          |
-| [search.md](search.md)                                             | Search: FTS5 surfaces, card corpus, LIKE fallback, ⌘K recents                                           |
-| [accessibility.md](accessibility.md)                               | The a11y standards: 44px law, focus ring, skip link, motion                                             |
-| [decisions/DECISIONS.md](decisions/DECISIONS.md)                   | The append-only decision record both sides write to                                                     |
-| [guards-not-in-the-merge-path.md](guards-not-in-the-merge-path.md) | The night a feature shipped past every guard, and the rule that follows                                 |
-| [generated-artefacts.md](generated-artefacts.md)                   | The committed files a script owns, and which gate catches each one going stale                          |
-| [landing-audit-method.md](landing-audit-method.md)                 | Did the landing land: the ancestry check, and the shapes that look wrong and are not                    |
-| [known-red-baseline.md](known-red-baseline.md)                     | The failures one full run recorded, so a new one can be told apart                                      |
+| Doc                                                                | What it is                                                                                                          |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| [checks-without-install.md](checks-without-install.md)             | The checks that run with no install, their times, and the tools that really need one                                |
+| [working-on-this-repo.md](working-on-this-repo.md)                 | The commands that work today, the typecheck that fits a small box, the generated files that bite                    |
+| [verifying-your-work.md](verifying-your-work.md)                   | The traps: the test command that never loads the file, the typecheck the box kills, the wildcard delete             |
+| [lane-catalogs.md](lane-catalogs.md)                               | Where a string is authored, and which catalog files are generated rather than written                               |
+| [ENGINE-REFERENCE.md](ENGINE-REFERENCE.md)                         | API details: review pipeline, repos, event bus                                                                      |
+| [TEST_INFRA.md](TEST_INFRA.md)                                     | The test pyramid: unit, dual-driver DB, opaque-box E2E tiers                                                        |
+| [contracts.md](contracts.md)                                       | The stable interface contracts (deps, repos, handlers, transport, AI, plugins)                                      |
+| [tech-debt.md](tech-debt.md)                                       | The Architect's prioritized, evidence-backed debt register                                                          |
+| [adr/](adr/README.md)                                              | Architecture decision records (one codebase, migrations, LHCF)                                                      |
+| [search.md](search.md)                                             | Search: FTS5 surfaces, card corpus, LIKE fallback, ⌘K recents                                                       |
+| [accessibility.md](accessibility.md)                               | The a11y standards: 44px law, focus ring, skip link, motion                                                         |
+| [decisions/DECISIONS.md](decisions/DECISIONS.md)                   | The append-only decision record both sides write to                                                                 |
+| [guards-not-in-the-merge-path.md](guards-not-in-the-merge-path.md) | The night a feature shipped past every guard, and the rule that follows                                             |
+| [generated-artefacts.md](generated-artefacts.md)                   | The committed files a script owns, and which gate catches each one going stale                                      |
+| [landing-audit-method.md](landing-audit-method.md)                 | Did the landing land: the ancestry check, and the shapes that look wrong and are not                                |
+| [known-red-baseline.md](known-red-baseline.md)                     | The failures one full run recorded, so a new one can be told apart                                                  |
+| [CORE-MODULES-WITH-NO-READER.md](CORE-MODULES-WITH-NO-READER.md)   | Every `packages/core/src` module with tests and no reader, sorted by what wiring it would take (companion to #8000) |
 
 ## Plans
 
