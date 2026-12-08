@@ -255,7 +255,7 @@ export function RepresentationalFluencyStudio() {
               onClick={() => setSelectedProblemId(pr.id)}
               className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${
                 pr.id === selectedProblemId
-                  ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/40 text-status-info-text dark:text-status-info-text shadow-xs'
+                  ? 'border-sky-500 bg-sky-500/10 text-status-info-text dark:text-status-info-text shadow-xs'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-secondary hover:text-strong'
               }`}
             >
@@ -283,7 +283,7 @@ export function RepresentationalFluencyStudio() {
           onClick={() => setView('multimodal_explorer')}
           className={`p-3 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             view === 'multimodal_explorer'
-              ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20 ring-1 ring-sky-500/40'
+              ? 'border-sky-500 bg-sky-500/10 ring-1 ring-sky-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg)'
           }`}
         >
@@ -705,7 +705,7 @@ export function RepresentationalFluencyStudio() {
           </div>
 
           {/* Deep Synthesis Banner */}
-          <div className="p-4 rounded-xl bg-sky-50/50 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900/30 text-xs text-secondary leading-relaxed space-y-1">
+          <div className="p-4 rounded-xl bg-sky-500/10 border border-sky-500/30 text-xs text-secondary leading-relaxed space-y-1">
  <div className="font-bold text-strong text-status-info-text">
               {t('studios.repr.goldstone_son_2005_concreteness')}
             </div>

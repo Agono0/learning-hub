@@ -521,7 +521,7 @@ export function DualProcessStudio() {
           }}
           className={`p-3 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             stage === 'stage_2_forcing'
-              ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20 ring-1 ring-sky-500/40'
+              ? 'border-sky-500 bg-sky-500/10 ring-1 ring-sky-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg)'
           }`}
         >

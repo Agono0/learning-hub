@@ -86,7 +86,7 @@ export function CognitiveLoadBannerCheck({ input }: { input: BannerCheckInput })
           </p>
         )}
         {state.kind === 'done' && state.text && (
- <p className="rounded-xl border border-sky-300/50 bg-sky-50/60 px-3 py-2 text-xs text-status-info-text dark:border-sky-400/30 dark:bg-sky-950/30">
+ <p className="rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs text-status-info-text">
             {state.text}
           </p>
         )}
