@@ -143,6 +143,19 @@ function translator(locale: string): Translator {
 }
 
 /**
+ * The kind a stored summary is a key for, or null when the stored value is already a sentence.
+ *
+ * Rows written before this module carried its own words stored the catalog key instead of the
+ * rendered line (#3332). The row keeps `kind`, so the display can still say what kind of change it
+ * was - but it cannot rebuild the sentence: `deck_change_log` stores no `from`, `to`, `source` or
+ * `target`, so the facts the template interpolated are gone. A backfill cannot recover them either.
+ */
+export function storedSummaryKind(summary: string): DeckChangeKind | null {
+  for (const kind of DECK_CHANGE_KINDS) if (KIND_KEY[kind] === summary) return kind
+  return null
+}
+
+/**
  * Renders one plain-words line. `count` defaults to 0, which reads as "no cards" for the kinds
  * that count cards and is simply unused by rename and settings.
  */
