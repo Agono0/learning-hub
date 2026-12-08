@@ -58,8 +58,15 @@ vi.mock('@/lib/transport', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/transport')>()
   return {
     ...actual,
+    // The page reads its seat first (#7701), and this test is about the owner's page.
     apiGet: (url: string) =>
-      Promise.resolve(url === '/api/settings' ? { settings: h.settings } : {}),
+      Promise.resolve(
+        url === '/api/settings'
+          ? { settings: h.settings }
+          : url === '/api/me'
+            ? { isOwner: true }
+            : {},
+      ),
     apiSend: h.apiSend,
   }
 })

@@ -19,6 +19,16 @@ export const en: Record<string, string> = {
   'settings.appearance.imageDimming.option.soft': 'Soft',
   'settings.appearance.imageDimming.option.strong': 'Strong',
 
+  'settings.member.ownerLine':
+    'Workspace and install settings are managed by the workspace owner.',
+  'settings.member.heading': 'Your preferences',
+  'settings.member.body': 'These follow your account, on every device you sign in on.',
+  'settings.member.theme.label': 'Theme',
+  'settings.member.haptics.label': 'Haptics',
+  'settings.member.haptics.description': 'A short vibration when you press something that acts.',
+  'settings.member.saved': 'Saved',
+  'settings.member.saveFailed': 'The preference could not be saved. Try again.',
+
   'settings.study.readingTypography.open': 'Reading text',
   'settings.study.readingPreview.eyebrow': 'Live preview',
   'settings.study.readingPreview.heading': 'Reading is a rhythm',

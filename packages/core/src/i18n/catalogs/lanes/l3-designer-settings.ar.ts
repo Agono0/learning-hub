@@ -14,6 +14,15 @@ export const ar: Record<string, string> = {
   'settings.appearance.imageDimming.option.soft': 'خفيف',
   'settings.appearance.imageDimming.option.strong': 'قوي',
 
+  'settings.member.ownerLine': 'إعدادات مساحة العمل والتثبيت يديرها مالك مساحة العمل.',
+  'settings.member.heading': 'تفضيلاتك',
+  'settings.member.body': 'هذه التفضيلات مرتبطة بحسابك على كل جهاز تسجّل الدخول منه.',
+  'settings.member.theme.label': 'المظهر',
+  'settings.member.haptics.label': 'الاهتزاز',
+  'settings.member.haptics.description': 'اهتزاز قصير عند الضغط على ما ينفّذ إجراءً.',
+  'settings.member.saved': 'تم الحفظ',
+  'settings.member.saveFailed': 'تعذّر حفظ التفضيل. حاول مرة أخرى.',
+
   'settings.study.readingTypography.open': 'نص القراءة',
   'settings.study.readingPreview.eyebrow': 'معاينة حيّة',
   'settings.study.readingPreview.heading': 'القراءة إيقاع',
