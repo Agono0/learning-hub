@@ -1,0 +1,90 @@
+# A scoped read is never used as a check anywhere except on decks
+
+Written 2026-12-08 while working #2421. Read on `origin/main` `eef305d46`.
+
+That sentence is the whole finding. `requireDeckInWorkspace` in `apps/web/src/server/deck-scope.ts`
+is the only place a request's own id is compared against the caller's workspace on the read side,
+and it is called by the deck family and by the writers that learned to call it. Everywhere else a
+route reads a row by id and then decides. When it forgets to decide, nothing in the type system, the
+tests or the schema notices, because a card written into another workspace's deck carries that
+deck's workspace: the row looks scoped in the tenancy data.
+
+This file records what the two scans found, what was fixed, and what is left.
+
+## The read side: no empty screen
+
+A workspace predicate on a read exists in exactly two places in the tree: `decks`, through
+`sameDeckWorkspace`, and `scenes`, through its repo (own rows plus the built-ins). No other content
+table is read through its workspace column. That is why a read-side census comes out at zero: the
+routes do not filter by workspace, they refuse by it.
+
+The thirteen workspace-scoped reads and what an empty result does:
+
+| site | on empty |
+| --- | --- |
+| `curriculum/skills/weakness-v2:175` | creates a "Decomposed Cards" deck |
+| `decks/route:43` | the name is free, create |
+| `self-explanation/cards:62` | find-or-create the deck |
+| `dual-coding/cards:56` | find-or-create the deck |
+| `representations/translation-deck:55` | find-or-create the deck |
+| `ai/feynman/grade:109` | find-or-create "Teach-backs" |
+| `import:127` | unique-name probe |
+| `share/import:82`, `:89` | find-or-create the deck |
+| `reading/exposure:77` | `resolveDeckId` null, then 404 `deck_not_found` |
+| `reading/exposure:84` | first deck, else create "Vocabulary" |
+| `exam-attempts/[id]/oral:131` | behind a scoped attempt read that 404s; empty answers are true |
+| `packages/db/src/repos/scenes.ts:52` | collection read, empty is legitimate |
+
+None of them shows a person an empty screen where a refusal belongs. Two answer an error, one is
+gated by a scoped read that errors, one is a collection where empty is the truth.
+
+### The find-or-create group, nine sites
+
+The nine rows above that create a deck when the lookup finds nothing are a class of their own, and
+not a defect of this one. A scoped find-or-create does not refuse and does not answer empty: it
+invents a target. A caller naming a deck that is not theirs gets a *new* deck, silently, instead of
+an answer about the one they named. Whether that is right depends on the surface - for a
+learner-facing "add a card" it is a convenience, for an import it hides a wrong id - so it is
+recorded and counted here rather than changed.
+
+## The write side: fifteen routes that never asked
+
+A handler that takes a deck id or a card id from the request body and writes through it, without
+checking that id against the caller, is the hole this work found. Fifteen were fixed:
+
+| routes | what they wrote | PR |
+| --- | --- | --- |
+| `curriculum/skills/weakness-v2` (two ids) | cards into a deck named by `deckId` or by `originalCardId` | #7304 |
+| `highlights/cards`, `notes`, `curriculum/exam/simulator`, `cards/bulk-replace`, `import/undo`, `mindmaps/[id]/cards`, `exam-prep/accept` | cards, a note, a replace, an undo, an import, a plan | #7306 |
+| `review`, `review/undo`, `review/attempt-image`, `cognitive/dual-coding`, `retrieval-forgetting`, `audio/tmr/cues`, `cognitive/load` | a grade, an undo, an attempt image, an analysis, a dismissal, a cue, a telemetry row | #7307 |
+
+The card routes go through `requireCardInWorkspace`, added in #7307. It answers 404
+`card_not_found` for a card in another workspace and for a card that does not exist, because a 403
+for the first and a 404 for the second would tell a stranger which ids are real.
+
+## What is left, and the gate
+
+`apps/web/tests/deck-check-baseline.test.ts` scans every `route.ts` under
+`apps/web/src/server/handlers` for a body deck or card id and for the check, and fails when a
+handler that skips the check is not on its list. The list can only shrink: a row that stops being an
+offender fails the second test, and the third test names the open holes so the count cannot grow
+quietly.
+
+Twenty-seven handlers are on it today. Each carries a written reason, one of: `checked inline` (the
+handler compares the workspace itself), `documented install-level` (the community layer's own string
+id, or a copy that is install-level by a comment naming #2421), `read only` (the id selects rows for
+a count or a plan), `gated` (behind a scoped read that refuses), `open` (a real hole), `unverified`
+(not read yet, and it says so).
+
+One is `open`: `ai/feynman/grade:45`. It reads a deck named by the body, and writes cards into it
+when the read finds one. The same shape as #7304, on a route that came out of a different slice.
+
+The `unverified` rows are the next pass. They are not claimed safe here; they are claimed unknown,
+which is a smaller and truer thing to say.
+
+## How to re-run the scans
+
+The check scan is the gate: `npx vitest run tests/deck-check-baseline.test.ts` from `apps/web`.
+
+The scoped-read scan is a source grep: a `select(` chain whose `where` mentions `workspaceId`, over
+`apps/web/src/server/handlers`, twelve sites, plus the scenes repo.
