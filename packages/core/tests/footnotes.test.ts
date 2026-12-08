@@ -61,7 +61,7 @@ describe('FTR-001 markers and notes, FTR-008 counts', () => {
 describe('FTR-002 endnotes, FTR-003 the back stack', () => {
   it('links back to the marker and keeps the numbering', () => {
     const doc = readFootnotes(body, notes)
-    const entries = endnotes(doc)
+    const entries = endnotes(doc, 'latn')
     expect(entries.map((e) => e.label)).toEqual(['1', '2', '3'])
     expect(entries[1]!.returnTo).toBe(body.indexOf('[2]'))
     expect(numberingPreserved(doc)).toBe(true)
