@@ -1,4 +1,4 @@
-import { and, eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray, isNull } from 'drizzle-orm'
 import type { AnnotationRecord } from '@learning-hub/core/annotations/types'
 import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, highlights, sources } from '../schema'
@@ -14,9 +14,22 @@ import { withTransaction } from '../transaction'
 /** Hard ceiling on one bulk request, so a runaway client cannot rewrite the whole table. */
 export const MAX_BULK_IDS = 1000
 
-export function listAnnotations(opts: { db?: LearningHubDB } = {}): AnnotationRecord[] {
+/**
+ * The workspace filter for a read over highlights.
+ *
+ * A highlight carries no workspace of its own: its source does, so the comparison happens through
+ * `sources`. `null` is the install's own content, and `eq(column, null)` compiles and never matches,
+ * which is the quiet way to lose every row.
+ */
+function inWorkspace(column: Parameters<typeof isNull>[0], workspaceId: string | null) {
+  return workspaceId === null ? isNull(column) : eq(column, workspaceId)
+}
+
+export function listAnnotations(
+  opts: { db?: LearningHubDB; workspaceId?: string | null } = {},
+): AnnotationRecord[] {
   const db = opts.db ?? getDb()
-  return db
+  const query = db
     .select({
       id: highlights.id,
       sourceId: highlights.sourceId,
@@ -32,8 +45,12 @@ export function listAnnotations(opts: { db?: LearningHubDB } = {}): AnnotationRe
     })
     .from(highlights)
     .innerJoin(sources, eq(sources.id, highlights.sourceId))
-    .orderBy(highlights.id)
-    .all()
+  // A caller that names a workspace only sees the highlights whose source it owns (#6433).
+  const scoped =
+    opts.workspaceId === undefined
+      ? query
+      : query.where(inWorkspace(sources.workspaceId, opts.workspaceId))
+  return scoped.orderBy(highlights.id).all()
 }
 
 export type BulkAnnotationAction = 'keep' | 'discard'
@@ -49,19 +66,34 @@ export interface BulkAnnotationResult {
 export function bulkTriageAnnotations(
   ids: number[],
   action: BulkAnnotationAction,
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; workspaceId?: string | null } = {},
 ): BulkAnnotationResult {
   const unique = [...new Set(ids)]
   if (unique.length > MAX_BULK_IDS)
     throw new RangeError(`at most ${MAX_BULK_IDS} highlights per request`)
   const target = action === 'keep' ? 1 : 2
   return withTransaction((tx) => {
+    // The ids come from the request and `triaged` is a write, so a caller that names a workspace
+    // reaches only the highlights whose source it owns (#6433). An unscoped caller keeps the read
+    // it had: its table is the whole install by contract.
     const rows = unique.length
-      ? tx
-          .select({ id: highlights.id, triaged: highlights.triaged })
-          .from(highlights)
-          .where(inArray(highlights.id, unique))
-          .all()
+      ? opts.workspaceId === undefined
+        ? tx
+            .select({ id: highlights.id, triaged: highlights.triaged })
+            .from(highlights)
+            .where(inArray(highlights.id, unique))
+            .all()
+        : tx
+            .select({ id: highlights.id, triaged: highlights.triaged })
+            .from(highlights)
+            .innerJoin(sources, eq(sources.id, highlights.sourceId))
+            .where(
+              and(
+                inArray(highlights.id, unique),
+                inWorkspace(sources.workspaceId, opts.workspaceId),
+              ),
+            )
+            .all()
       : []
     const found = new Set(rows.map((r) => r.id))
     const changed = rows
@@ -81,14 +113,37 @@ export function bulkTriageAnnotations(
 export function undoBulkTriage(
   changed: Array<{ id: number; previous: number }>,
   action: BulkAnnotationAction,
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; workspaceId?: string | null } = {},
 ): number {
   if (changed.length > MAX_BULK_IDS)
     throw new RangeError(`at most ${MAX_BULK_IDS} highlights per request`)
   const target = action === 'keep' ? 1 : 2
   return withTransaction((tx) => {
+    // The ids in an undo come back from the client, so an undo is scoped the same way the triage
+    // was (#6433).
+    const reachable =
+      opts.workspaceId === undefined || changed.length === 0
+        ? null
+        : new Set(
+            tx
+              .select({ id: highlights.id })
+              .from(highlights)
+              .innerJoin(sources, eq(sources.id, highlights.sourceId))
+              .where(
+                and(
+                  inArray(
+                    highlights.id,
+                    changed.map((c) => c.id),
+                  ),
+                  inWorkspace(sources.workspaceId, opts.workspaceId),
+                ),
+              )
+              .all()
+              .map((r) => r.id),
+          )
     let restored = 0
     for (const c of changed) {
+      if (reachable && !reachable.has(c.id)) continue
       const res = tx
         .update(highlights)
         .set({ triaged: c.previous as never })
