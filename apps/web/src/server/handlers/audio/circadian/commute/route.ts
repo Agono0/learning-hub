@@ -29,6 +29,7 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
 import { requireCardInWorkspace, requireDeckInCallerScope } from '@/server/deck-scope'
+import { seatActor } from '@/server/seat-scope'
 
 export const access = {
   public: false,
@@ -114,6 +115,8 @@ export const POST = withRoute(async (req: Request) => {
       await executeReview({
         cardId: input.cardId,
         grade: input.grade,
+        // The seat whose commute this was, so the review row is attributable (#6794).
+        actorId: seatActor(principal),
         // latency is the learner's real response time; clamp to sane review bounds
         timeMs: Math.min(600_000, Math.max(0, Math.round(input.latencyMs))),
         // `today` deliberately omitted: the client timestamp is an unvalidated

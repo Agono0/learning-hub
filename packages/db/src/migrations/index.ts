@@ -489,6 +489,7 @@ import { focusSessionNoteWorkspaceScopeMigration } from './773-focus-session-not
 import { masteryKeyWorkspaceMigration } from './774-mastery-key-workspace'
 import { promotedProjectWorkspaceBackfillMigration } from './775-promoted-project-workspace-backfill'
 import { billingQuotesMigration } from './776-billing-quotes'
+import { revlogActorAttributionMigration } from './778-revlog-actor-attribution'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { offlineExamPacksWorkspaceMigration } from './769-offline-exam-packs-workspace'
 import { curriculumTenancyExpandMigration } from './770-curriculum-tenancy-expand'
@@ -1245,6 +1246,13 @@ export const MIGRATIONS: readonly Migration[] = [
   // 776: written quotes, on its own table and its own number, taken because 775 is the promotion
   // backfill above (#7636, landed first). Additive and idempotent.
   billingQuotesMigration,
+  // Who graded a card, so a member seat's review is its own (#6794). One nullable `actor_id` on
+  // `revlog` and on `revlog_undos`, never backfilled: a row written before the column is not
+  // attributable and stays NULL. Number 778: this first went up as 774, then 776, and each was
+  // taken by another lane while the pull request was open - 774 by the mastery key (#7072) and 776
+  // by the written quotes (#7626); 775 is the promoted-project backfill and 777 is the
+  // mastery-learner expand that consumes this column. Recorded in docs/migrations/reserved.md.
+  revlogActorAttributionMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

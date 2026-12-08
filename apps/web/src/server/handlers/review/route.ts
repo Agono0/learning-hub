@@ -70,6 +70,7 @@ import { ensureEnginesLoaded } from '@/server/engine'
 import { sourcesWorkspace } from '@/server/handlers/reading/_workspace'
 import { parseCardIds } from './card-ids'
 import { isCorrectGrade } from '@learning-hub/core/grades'
+import { seatActor } from '@/server/seat-scope'
 
 export const access = {
   public: false,
@@ -448,7 +449,9 @@ export const POST = withRoute(async (req: Request) => {
   // Not the learner gate: that admits member sessions (`allowMember: true`), and this route
   // is owner-only today, like its own GET above. Widening who may grade is a different change with
   // its own question (which learner a member's grade belongs to), so this gate keeps the caller set
-  // exactly as it is and only narrows what a key can reach.
+  // exactly as it is and only narrows what a key can reach. The revlog row this write creates does
+  // record which seat graded (#6794); that is attribution, and it changes nothing about who may
+  // grade.
   const principal = requirePrincipal(req, { capability: 'study.state' })
   ensureEnginesLoaded()
   const body = await readJson(req, reviewBodySchema)
@@ -462,6 +465,8 @@ export const POST = withRoute(async (req: Request) => {
     // The offset is not only for the response `day` any more: the engine records it on the revlog
     // row and buckets the streak by it, so the streak runs on the learner's calendar (#5654).
     zoneOffsetMinutes: body.tzOffset,
+    // The seat that graded, so the review row is attributable (#6794).
+    actorId: seatActor(principal),
   }
   const now = new Date()
 
