@@ -332,6 +332,10 @@ export const SKIP_TABLES = new Set([
   'file_scan_states',
   'step_up_proofs',
   'step_up_failures',
+  // The password a step-up proof is verified against (migration 818, #8506): a credential belongs
+  // to the device it was set on, and merging another device's hash would overwrite this one's and
+  // lock the person out of the money screens on the device they actually use.
+  'auth_passwords',
   // Region challenges (migration 092): a challenge is issued to the session on this device
   // and dies with it, and the last region row is this device's own reading (PRM-352).
   'session_regions',

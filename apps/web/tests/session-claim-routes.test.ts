@@ -110,7 +110,7 @@ describe("another actor's session", () => {
 })
 
 describe("the caller's own session", () => {
-  it('does not take a proof either: the route refuses until one can be verified', async () => {
+  it('does not take a proof without a password, and says which step is missing', async () => {
     const res = await stepUp.POST(
       owner.request('/api/auth/step-up', {
         method: 'POST',
@@ -121,10 +121,11 @@ describe("the caller's own session", () => {
         },
       }),
     )
-    // Ownership is not the reason here: this is the caller's own session, and the answer is still
-    // no, because nothing in this repo can check the password the body would be claiming.
-    expect(res.status).toBe(501)
-    expect(await res.json()).toMatchObject({ code: 'stepup.verification_unavailable' })
+    // Ownership is not the reason here: this is the caller's own session. The body carried no
+    // password, so the route answers with the setup step rather than a wrong-password attempt, and
+    // records nothing - the proof is what the gate reads, so a refused call must leave it unproven.
+    expect(res.status).toBe(422)
+    expect(await res.json()).toMatchObject({ code: 'stepup.password_required' })
     expect(dbm.checkStepUp({ sessionId: ownSessionId, action: 'data.export' }).allowed).toBe(false)
   })
 

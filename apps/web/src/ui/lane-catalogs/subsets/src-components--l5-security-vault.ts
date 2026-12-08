@@ -421,7 +421,7 @@ registerLaneCatalogs({
     "stepup.pick.session": "Session",
     "stepup.pick.sessionHint": "There is no sign-in yet, so paste the session id to check. Nothing else on this screen changes a session.",
     "stepup.pick.sessionPlaceholder": "session id",
-    "stepup.scope.note": "As built: the window, the lock and the per-action rule are live, and a proof would be recorded here, but nothing in this build can verify a credential, so no proof can be taken. Step-up is out of 0.1 (#3127): the billing routes that settle, reverse, void, correct or change a subscription act on the workspace seat, the owner role and the confirmed yes, and they come back to this gate when a verifier exists. Any other route that needs a proof must call it.",
+    "stepup.scope.note": "Five minutes, one action, and the password you set with `learning-hub auth password`. A wrong password costs one of three attempts; the third locks that one action for half an hour and leaves everything else working. The billing routes that settle, reverse, void, correct or change a subscription ask this gate before they write.",
     "stepup.state.allowed": "Proved, {n} minutes left",
     "stepup.state.locked": "Locked until {time}",
     "stepup.state.needs": "Needs proof",
