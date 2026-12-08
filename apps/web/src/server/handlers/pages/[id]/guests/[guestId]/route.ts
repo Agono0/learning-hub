@@ -20,13 +20,17 @@ type Context = { params: Promise<{ id: string; guestId: string }> }
 
 export const DELETE = withRoute(async (req: Request, ctx: Context) => {
   const { id: pageId, guestId } = await ctx.params
+  // LH-AUTH: the guard proves the caller may share THIS page in the workspace the query names. The
+  // guest row written below must belong to that same workspace, or the guard covered a page this
+  // call never touches: `removePageGuest` filters on the workspace for that reason, and answers
+  // false for a guest of another one, which lands as the 404 below (#7936).
   const workspaceId = pageScope(req, 'sharing.invite')
   return pageAction(() => {
     // Ending a guest's access is a removal of a grant, so the log records who lost what, in the
     // same transaction as the removal itself.
     const removed = withTransaction((tx) => {
       const db = tx as unknown as LearningHubDB
-      const gone = removePageGuest(guestId, { db })
+      const gone = removePageGuest({ id: guestId, workspaceId }, { db })
       if (!gone) return false
       appendAuditEvent(db, {
         workspaceId,
