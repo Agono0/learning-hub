@@ -14,7 +14,11 @@
  *   cannot be written under an old preview (the `core/import/dryrun.ts` rule).
  */
 import type { CardContent } from '../types'
-import { parseAnkiTxt } from '../anki'
+// `parseAnkiTxt` is defined in `anki-core` (:553) and re-exported by `anki` (:12), so importing it from
+// `anki` dragged the .apkg half - the module that lazily imports better-sqlite3 - into everything that
+// reaches this file, and so into the core barrel's client graph (#6289). The text parser has no
+// dependency on that half.
+import { parseAnkiTxt } from '../anki-core'
 import { parseHubDeckJson } from '../anki-export'
 import { fnv1a64 } from '../export/hash'
 import { normaliseProvenance } from '../exam-attribution'
