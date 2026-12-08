@@ -4,6 +4,8 @@ import { Badge } from './Feedback'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+// The lane this box paints, registered where the box is imported (see ./lane-catalogs/l7-review-flow).
+import './lane-catalogs/l7-review-flow'
 
 export interface LeitnerBoxData {
   /** Box level (typically 1 to 5) */

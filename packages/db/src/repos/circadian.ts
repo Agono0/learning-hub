@@ -44,6 +44,64 @@ export function recordCircadianAudioSession(
   return row!
 }
 
+/**
+ * Claim a commute POST's id before anything is graded. Returns the new session row when the id was
+ * free, and the stored row with `duplicate: true` when an earlier POST already claimed it. The
+ * unique index decides, so two concurrent resends cannot both claim it. `cardsReviewed` starts at 0
+ * and `settleCircadianAudioSession` writes the graded count once the reviews are done.
+ */
+export function claimCircadianAudioSession(
+  data: {
+    requestId: string
+    sessionMode: 'commute' | 'sleep_tmr' | 'wind_down'
+    deckId?: number
+    durationSeconds: number
+    binauralMode?: BinauralMode
+    handsFreeInputs?: HandsFreeGradeEvent[]
+  },
+  database?: LearningHubDB,
+): { row: typeof circadianAudioSessions.$inferSelect; duplicate: boolean } {
+  const db = database ?? getDb()
+  const [row] = db
+    .insert(circadianAudioSessions)
+    .values({
+      requestId: data.requestId,
+      sessionMode: data.sessionMode,
+      deckId: data.deckId,
+      cardsReviewed: 0,
+      durationSeconds: data.durationSeconds,
+      binauralMode: data.binauralMode ?? 'none',
+      handsFreeInputs: data.handsFreeInputs ?? [],
+      createdAt: new Date().toISOString(),
+    })
+    .onConflictDoNothing({ target: circadianAudioSessions.requestId })
+    .returning()
+    .all()
+  if (row) return { row, duplicate: false }
+  const [existing] = db
+    .select()
+    .from(circadianAudioSessions)
+    .where(eq(circadianAudioSessions.requestId, data.requestId))
+    .all()
+  return { row: existing!, duplicate: true }
+}
+
+/** Write the graded count on a session row claimed by `claimCircadianAudioSession`. */
+export function settleCircadianAudioSession(
+  id: number,
+  cardsReviewed: number,
+  database?: LearningHubDB,
+): typeof circadianAudioSessions.$inferSelect {
+  const db = database ?? getDb()
+  const [row] = db
+    .update(circadianAudioSessions)
+    .set({ cardsReviewed })
+    .where(eq(circadianAudioSessions.id, id))
+    .returning()
+    .all()
+  return row!
+}
+
 export function listCircadianAudioSessions(
   limit = 20,
   database?: LearningHubDB,

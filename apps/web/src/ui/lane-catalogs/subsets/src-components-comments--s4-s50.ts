@@ -10,7 +10,6 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "s4-s50": {
-    "s4.failure.retry": "Try again",
     "s4.failure.what.commentInbox": "your comment inbox",
     "s4.failure.what.orphans": "the orphaned comments",
   },

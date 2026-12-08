@@ -13,7 +13,7 @@ import { pickerOrder, type DestinationEntry } from '@learning-hub/core/capture/d
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 
 const KEY = 'lh.capture.destinations.v1'
-export const DESTINATION_PREFS_EVENT = 'lh-capture-destinations-changed'
+const DESTINATION_PREFS_EVENT = 'lh-capture-destinations-changed'
 
 export interface DestinationPref {
   pinned?: boolean

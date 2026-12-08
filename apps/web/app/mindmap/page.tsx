@@ -83,10 +83,11 @@ export default function MindmapPage() {
   const mindmapsData = mindmaps.data
 
   // Fetch decks for export target
-  const { data: decksData } = useQuery<{ decks: DeckRow[] }>({
+  const decksQuery = useQuery<{ decks: DeckRow[] }>({
     queryKey: queryKeys.decks,
     queryFn: () => apiGet('/api/decks'),
   })
+  const decksData = decksQuery.data
 
   // Parse markdown into mindmap tree
   const mindmap = useMemo<MindmapData>(() => {
@@ -575,18 +576,28 @@ export default function MindmapPage() {
             <label className="text-xs font-semibold text-secondary block">
               Select target deck:
             </label>
-            <select
-              className="input text-xs"
-              value={selectedDeckId ?? ''}
-              onChange={(e) => setSelectedDeckId(Number(e.target.value) || null)}
-            >
-              <option value="">-- Choose deck --</option>
-              {decksData?.decks?.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name} ({d.cardCount} cards)
-                </option>
-              ))}
-            </select>
+            {decksQuery.isError ? (
+              // A deck list that never answered draws nothing in a select, which reads as "you have no
+              // decks" and leaves Generate Cards disabled with no reason given.
+              <LoadFailure
+                error={decksQuery.error}
+                what="failure.what.decks"
+                onRetry={() => void decksQuery.refetch()}
+              />
+            ) : (
+              <select
+                className="input text-xs"
+                value={selectedDeckId ?? ''}
+                onChange={(e) => setSelectedDeckId(Number(e.target.value) || null)}
+              >
+                <option value="">-- Choose deck --</option>
+                {decksData?.decks?.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name} ({d.cardCount} cards)
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
           {exportResult && (

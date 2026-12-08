@@ -88,7 +88,7 @@ function text(value: unknown, max: number): string | null {
  * Exported so a test can drive the narrowing directly; the store functions
  * below are the only production callers.
  */
-export function narrowBookmark(value: unknown): ProjectBookmark | null {
+function narrowBookmark(value: unknown): ProjectBookmark | null {
   if (!isRecord(value)) return null
   const id = text(value.id, 64)
   const bookmarkValue = text(value.value, 2000)

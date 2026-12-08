@@ -85,7 +85,7 @@ export interface NotesTransferApi {
 }
 
 /** The real transport. Every path here is a registered hub route, not a bare handler. */
-export const transportApi: NotesTransferApi = {
+const transportApi: NotesTransferApi = {
   async preview(format, fileName, files) {
     const body =
       format === 'csv'
@@ -162,7 +162,7 @@ const FORMATS: { format: TransferFormat; label: string; icon: typeof FileArchive
   { format: 'csv', label: 'notes.transfer.export.csv', icon: Table2 },
 ]
 
-export function NotesTransferView({
+function NotesTransferView({
   phase,
   report,
   fileName,

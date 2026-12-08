@@ -72,38 +72,77 @@ const here = dirname(fileURLToPath(import.meta.url))
 const defaultRoot = resolve(here, '..')
 
 /**
- * Route-methods that resolve an identity without needing one, because the credential is in the
- * request itself.
+ * Where `public` comes from.
  *
- * The generator reads calls, not intent: a handler that calls `resolvePrincipal` and then asks
- * nothing of the caller reads as `refuse`, the table's word for a key admitted on identity alone.
- * For a share link that is backwards. The token in the address is the whole credential, and the
- * caller's identity only decides whether an invite share opens for the owner - a signed-out reader
- * and a key read the same payload (#3478). `public` says that, and stops the table reporting a
- * finding about a route that refuses nobody.
+ * `packages/core/src/permissions/guard.ts` already declares the routes that are public by design, and
+ * each one carries the sentence a reader needs to check it. That list is the authority, and this file
+ * reads it: the table says `public` for a route core lists, not for a route seeded here by hand.
  *
- * The map is a claim the file checks: a seeded pair the code no longer reads as `refuse` or `none`
- * fails the build, so a route that starts bounding keys has to lose its seed instead of keeping a
- * `public` nobody re-read. Each entry carries the one line a reader needs to check it.
+ * It used to be a hand map of two entries, both of which core already listed. The other 37 routes
+ * core declares public read `unrecognised` in the table, so the document contradicted the authority
+ * it names in 41 method entries and nothing failed: the one cross-check looked for `refuse` only.
+ *
+ * A route core lists that the code reads as bounded is a disagreement, not something to override.
+ * Either the handler started gating a public route, or the bound answers one conditional question
+ * about the caller instead of requiring one. The second kind is named in `CONDITIONAL_ON_PUBLIC` with
+ * its reason; anything else is reported and fails the build.
+ *
+ * Two small maps cover what core does not:
+ *
+ * - `PUBLIC_NOT_IN_CORE`: routes the table calls public that `PUBLIC_ROUTES` does not list, each with
+ *   the line a reader needs. A `public` with neither core nor one of these behind it fails the build.
+ * - `NOT_EXPRESSIBLE`: methods that stay `unrecognised` because the table has no word for what bounds
+ *   them, each with the reason. An `unrecognised` with no entry here fails the build, so the word
+ *   means "cannot be written down here" and never "nobody looked".
  */
-export const PUBLIC_BY_DESIGN = new Map([
+export const PUBLIC_NOT_IN_CORE = new Map([
   [
-    'GET /api/share/plan/view',
-    'the share token is the whole credential; `resolvePrincipal` only decides whether an invite share opens for the owner (#3478)',
-  ],
-  [
-    'POST /api/f/[publicId]/submit',
-    "a submission to a published form, sent by whoever holds the form link; the form's own schema decides what it accepts. The route refuses an API key before it reads the body (`key_route_ungated`), so the publicId is the only credential and a key is told so",
+    'GET /offline',
+    'the page the service worker serves when a navigation fails: the whole answer is a constant rendered from core, with no session, no database and no request read (`apps/web/app/offline/route.ts`)',
   ],
 ])
 
-/** The verdict for one method, once the by-design claim above is applied. */
-function publicByDesign(method, path, read) {
-  const why = PUBLIC_BY_DESIGN.get(`${method} ${path}`)
-  if (why === undefined) return read
-  // Only the two answers that say nothing bounds the caller can be overridden. A method the code now
-  // bounds keeps what the code says, and the seed is reported as stale at the end of the build.
-  return read === 'refuse' || read === 'unrecognised' ? 'public' : read
+export const NOT_EXPRESSIBLE = new Map([
+  [
+    'GET /share/channels/[channelId]/manifest',
+    'a hosted channel manifest: an invite-only channel serves it only to a live invite and every other channel serves it to anyone. The credential is an `x-lh-invite-token` header, not a principal, a scope, a seat or a key, and the decision is made inside `serveHostedChannelManifest` (`@learning-hub/db/share-channel-serve`), which this table has no word for',
+  ],
+])
+
+export const CONDITIONAL_ON_PUBLIC = new Map([
+  [
+    'GET /api/share/plan/view',
+    'the share token is the whole credential; `resolvePrincipal` only decides whether an invite share opens for the owner, and a signed-out reader and a key read the same payload (#3478)',
+  ],
+  [
+    'POST /api/f/[publicId]/submit',
+    "a submission to a published form, sent by whoever holds the form link; the form's own schema decides what it accepts. The route reads a principal to answer one question - the form's one-response rule - and refuses an API key before it reads the body (`key_route_ungated`), so the publicId is the only credential",
+  ],
+  [
+    'GET /api/public/pages/[token]',
+    'core lists it public and says the seat read is conditional: a session, when one is sent, answers one question - does this reader hold a seat in the publishing workspace - and a reader without one is still served unless the workspace serves members only. The generator sees the seat read and calls it a bound',
+  ],
+])
+
+/** The verdict for one method, once core's list and the maps above are applied. */
+function publicByDesign(method, path, read, declaredPublic) {
+  const key = `${method} ${path}`
+  const listed = declaredPublic?.has(path.replace(/^\//, '')) ?? false
+  // `unrecognised` is this file failing to read the route's shape, and on a route core calls public that
+  // is the reading to correct: the 41 entries this rule was written for all read `unrecognised`.
+  // `refuse` is different - the handler does call for a principal and asks nothing more - so on a
+  // core-public route it is a disagreement between the code and core's sentence, and the table does
+  // not settle it by saying public.
+  const unread = read === 'unrecognised' || read === 'none'
+  if (listed || PUBLIC_NOT_IN_CORE.has(key)) {
+    if (unread) return 'public'
+    // `refuse` means the handler does call for a principal and asks nothing more, and a positive bound
+    // means it asks for something. On a route core calls public both are disagreements with core's
+    // sentence, unless the entry above says the read answers one conditional question - which is what
+    // the share token, the form's one-response rule and the published page's seat question do.
+    if (CONDITIONAL_ON_PUBLIC.has(key)) return 'public'
+  }
+  return read
 }
 
 export const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']
@@ -129,6 +168,10 @@ const CAPABILITY_CALLS = [
   'courseActor',
   'readCourseJson',
   'bindCourseActor',
+  // The forms family's door: `formInScope(req, 'content.read')` hands the name to `requirePrincipal`
+  // and then loads the row in the workspace the request names, so a forms route that calls it is
+  // `capability:<name>` and not a key admitted on identity.
+  'formInScope',
 ]
 
 /**
@@ -257,6 +300,11 @@ export const KEY_CHECKS = [
   // the body alone it says `capability:` with no name, because the name is the helper's parameter,
   // which is why the four vault history writes were classified `refuse` while refusing every key.
   { name: 'requireVaultHistoryScope', capability: 1 },
+  // `formInScope(req, need)` - handlers/forms/guard.ts hands `need` to `requirePrincipal` and then
+  // loads the row in the workspace the request names, so a forms route that calls it is bounded by
+  // the capability its call site names. Read from the body alone it says `capability:` with no name,
+  // because the name is the helper's parameter.
+  { name: 'formInScope', capability: 1 },
   // `pageScope(req, need)` - pages/route.ts:83 - does read the key's capabilities, through
   // `requirePageAccess` -> `requireKeyCapability`, but the bound is two things at once: the page need
   // the call site names, and a `content.edit` floor the method decides, so a POST needs a key that
@@ -727,7 +775,11 @@ function keyBoundReason(body, where = {}) {
 
 /** The policy string for one bound. */
 function verdictOf(bound) {
-  if (bound.kind !== 'capability') return `${bound.kind}:${bound.reason}`
+  // A bound with no reason of its own is the plain kind: `refuse` is what the table says when a body
+  // resolves an identity and nothing reads the key's scopes, and a helper that does that adds no
+  // reason a reader could check.
+  if (bound.kind !== 'capability')
+    return bound.reason ? `${bound.kind}:${bound.reason}` : bound.kind
   return bound.capability ? `capability:${bound.capability}` : 'capability'
 }
 
@@ -745,7 +797,20 @@ function boundOf(body, name, helperBody, where = {}) {
     return checkVerdict(check, callArguments(body, name), { root: where.root, from, helperBody })
   }
   const inner = keyBoundReason(helperBody, { root: where.root, from: where.defineIn })
-  if (!inner) return null
+  if (!inner) {
+    // A helper that hands the capability to a door of its own: `staffActor` calls
+    // `courseActor(req, 'courses.staff')` and `ownBank` calls it too, so the capability is named one
+    // level below the wrapper the route calls. Reading only the wrapper's own body made those routes
+    // `unrecognised` while their handlers refused for want of that capability (#7044's sweep).
+    const named = capabilityNamedByCall(helperBody)
+    if (named) return { kind: 'capability', capability: named }
+    // A helper that resolves an identity and reads nothing else bounds the key no further than the
+    // same call written inline would, which is `refuse`. `workspaceOf` in the billing handler and
+    // `courseDeleteResponse` in the curriculum one are this shape.
+    if (IDENTITY_CALLS.some((call) => helperBody.includes(call)))
+      return { kind: 'refuse', reason: null }
+    return null
+  }
   // A wrapper that reaches a capability check is a capability line. One that reaches a scope read or
   // a seat check keeps the wrapper's own name, because that is the call the route itself makes.
   return inner.kind === 'capability' ? inner : { kind: inner.kind, reason: name }
@@ -923,9 +988,12 @@ export function capabilityBoundsInOrder(body, root, handlerFile, depth = 0) {
     const source = readFileSync(handlerFile, 'utf8')
     const imported = [...source.matchAll(/import\s*\{([^}]*)\}\s*from\s*'[^']+'/g)]
       .flatMap((m) =>
-        m[1]
-          .split(',')
-          .map((n) => n.trim().split(/\s+as\s+/).pop()),
+        m[1].split(',').map((n) =>
+          n
+            .trim()
+            .split(/\s+as\s+/)
+            .pop(),
+        ),
       )
       .filter(Boolean)
     const follow = (name, module, helperBody) => {
@@ -1058,11 +1126,30 @@ function publicRoutesInCore(root) {
   if (start === -1 || end === -1) {
     throw new Error(`gen-key-route-policy: cannot read PUBLIC_ROUTES in ${file}`)
   }
-  const keys = [...source.slice(start, end).matchAll(/^ {2}'([^']+)':/gm)].map((m) => m[1])
+  const block = source.slice(start, end)
+  const keys = [...block.matchAll(/^ {2}'([^']+)':/gm)].map((m) => ({
+    path: m[1],
+    at: m.index,
+  }))
   if (keys.length === 0) {
     throw new Error(`gen-key-route-policy: PUBLIC_ROUTES in ${file} parsed to no routes`)
   }
-  return new Set(keys)
+  // The sentence is the reason, and it is what a stale or conflicting claim quotes back at the reader.
+  // Each entry is one string literal, sometimes on the line after the key; a value split over several
+  // literals is joined rather than half-read.
+  const sentences = new Map()
+  keys.forEach(({ path, at }, index) => {
+    const until = index + 1 < keys.length ? keys[index + 1].at : block.length
+    const segment = block.slice(at + path.length + 4, until)
+    const literals = [...segment.matchAll(/(["'])((?:\\.|(?!\1)[\s\S])*)\1/g)].map((m) => m[2])
+    if (literals.length === 0) {
+      throw new Error(
+        `gen-key-route-policy: no sentence for PUBLIC_ROUTES entry ${path} in ${file}`,
+      )
+    }
+    sentences.set(path, literals.join('').replace(/^PUBLIC_BY_DESIGN:\s*/, ''))
+  })
+  return sentences
 }
 
 /**
@@ -1123,7 +1210,12 @@ export function buildKeyRoutePolicy(root = defaultRoot) {
         unreadable.push(`${path} ${method}`)
         continue
       }
-      const verdict = publicByDesign(method, path, policyOfBody(body, root, handler))
+      const verdict = publicByDesign(
+        method,
+        path,
+        policyOfBody(body, root, handler),
+        declaredPublic,
+      )
       policy[method] = verdict
       // A row that names more than one bound counts once for each: the counts say how many bounds
       // the table names, and a method requiring two names two.
@@ -1135,11 +1227,10 @@ export function buildKeyRoutePolicy(root = defaultRoot) {
     routes[path] = policy
     counts.routes += 1
   }
-  // A seed whose route moved, or whose method the code now bounds, is a claim about code that is no
-  // longer there. It is reported rather than dropped: a `public` that outlived its reason is the
-  // table telling the next reader a route refuses nobody when it may have started refusing keys.
+  // Every claim the table makes about being public, and every method it leaves unreadable, is a claim
+  // this build has to be able to check in both directions.
   const staleSeeds = []
-  for (const [key, why] of PUBLIC_BY_DESIGN) {
+  for (const [key, why] of PUBLIC_NOT_IN_CORE) {
     const space = key.indexOf(' ')
     const method = key.slice(0, space)
     const path = key.slice(space + 1)
@@ -1149,18 +1240,58 @@ export function buildKeyRoutePolicy(root = defaultRoot) {
         `${key} is seeded public (${why}), but the table reads ${read ?? 'no such route'}`,
       )
     }
-    if (declaredPublic && !declaredPublic.has(path.replace(/^\//, ''))) {
+    if (declaredPublic?.has(path.replace(/^\//, ''))) {
       staleSeeds.push(
-        `${key} is seeded public here, but PUBLIC_ROUTES in packages/core/src/permissions/guard.ts does not list it`,
+        `${key} is seeded public here, but PUBLIC_ROUTES in packages/core/src/permissions/guard.ts lists it too, so the entry duplicates the authority and should go`,
       )
     }
   }
-  // The gap the seed leaves on purpose, printed rather than fixed: a route core already calls public
-  // whose method still reads `refuse` is the next one to seed, and the number says how many there are.
-  const unseededPublic = [...(declaredPublic ?? [])].filter((path) =>
-    Object.values(routes[`/${path}`] ?? {}).includes('refuse'),
-  )
-  return { routes, counts, bounds, unresolved, unreadable, staleSeeds, unseededPublic }
+  // The other direction: a `public` the table cannot point at an authority for.
+  for (const [path, methods] of Object.entries(routes)) {
+    for (const [method, read] of Object.entries(methods)) {
+      if (read !== 'public') continue
+      const key = `${method} ${path}`
+      if (declaredPublic?.has(path.replace(/^\//, '')) || PUBLIC_NOT_IN_CORE.has(key)) continue
+      staleSeeds.push(
+        `${key} reads public, but PUBLIC_ROUTES in packages/core/src/permissions/guard.ts does not list ${path} and PUBLIC_NOT_IN_CORE has no entry for it`,
+      )
+    }
+  }
+  // An `unrecognised` the file cannot explain is the table saying nobody looked.
+  const unexplained = []
+  for (const [path, methods] of Object.entries(routes)) {
+    for (const [method, read] of Object.entries(methods)) {
+      if (read !== 'unrecognised') continue
+      const key = `${method} ${path}`
+      if (NOT_EXPRESSIBLE.has(key)) continue
+      unexplained.push(key)
+    }
+  }
+  for (const [key, why] of NOT_EXPRESSIBLE) {
+    const space = key.indexOf(' ')
+    const method = key.slice(0, space)
+    const path = key.slice(space + 1)
+    const read = routes[path]?.[method]
+    if (read === 'unrecognised') continue
+    staleSeeds.push(
+      `${key} is recorded as not expressible (${why}), but the table now reads ${read ?? 'no such route'}: the file can read it now, so the entry should go`,
+    )
+  }
+  // Core calls it public and the handler bounds it. Either the handler started gating a public route
+  // or the bound answers a conditional question, and the second kind has to be named above.
+  const conflicts = []
+  // `declaredPublic` is a Map, so iterate its keys: `for...of` over the Map itself yields [path, sentence]
+  // pairs, which matched no route and made this loop report zero whatever the table said.
+  for (const path of declaredPublic?.keys() ?? []) {
+    for (const [method, read] of Object.entries(routes[`/${path}`] ?? {})) {
+      if (read === 'public') continue
+      const key = `${method} /${path}`
+      conflicts.push(
+        `${key} is public by design in core ("${declaredPublic.get(path)}"), but the handler reads ${read}${CONDITIONAL_ON_PUBLIC.has(key) ? '' : ' and CONDITIONAL_ON_PUBLIC does not name it'}`,
+      )
+    }
+  }
+  return { routes, counts, bounds, unresolved, unreadable, staleSeeds, unexplained, conflicts }
 }
 
 /** Order-insensitive stringify, so a comparison is about the content and not about key order. */
@@ -1191,11 +1322,23 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error('gen-key-route-policy: --write and --check are different jobs; ask for one.')
     process.exit(2)
   }
-  const { routes, counts, bounds, unresolved, unreadable, staleSeeds, unseededPublic } =
+  const { routes, counts, bounds, unresolved, unreadable, staleSeeds, unexplained, conflicts } =
     buildKeyRoutePolicy()
   if (staleSeeds.length > 0) {
     console.error(
       `gen-key-route-policy: ${staleSeeds.length} by-design claim(s) no longer match the code, so the table will not say \`public\` on their word:\n  ${staleSeeds.join('\n  ')}`,
+    )
+    process.exit(1)
+  }
+  if (conflicts.length > 0) {
+    console.error(
+      `gen-key-route-policy: ${conflicts.length} route-method(s) core declares public that the code bounds, so the table will not call them public on core's word:\n  ${conflicts.join('\n  ')}`,
+    )
+    process.exit(1)
+  }
+  if (unexplained.length > 0) {
+    console.error(
+      `gen-key-route-policy: ${unexplained.length} route-method(s) read \`unrecognised\` with no sentence in NOT_EXPRESSIBLE, so the table would be saying nobody looked:\n  ${unexplained.join('\n  ')}`,
     )
     process.exit(1)
   }
@@ -1239,7 +1382,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   console.log(JSON.stringify(counts))
   console.log(
-    `public by design in core but still reading refuse here: ${unseededPublic.length} ${unseededPublic.join(' ')}`,
+    `public by design in core, not reading public here: ${conflicts.length} ${conflicts.join(' ')}`,
   )
   console.log(`page bounds: ${Object.keys(bounds).length} methods`)
   console.log(`unresolved handlers: ${unresolved.length} ${unresolved.slice(0, 5).join(' ')}`)

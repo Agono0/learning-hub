@@ -2,6 +2,7 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { eq } from 'drizzle-orm'
 import { beforeAll, describe, expect, it } from 'vitest'
 import type * as Repo from '../src/repos/completion-audits'
 import type * as Schema from '../src/schema'
@@ -163,5 +164,64 @@ describe('completion audits', () => {
   it('does not find an audit through another course', () => {
     const a = repo.latestAudit(courseId, db)!
     expect(repo.getAudit(emptyId, a.id, db)).toBeNull()
+  })
+})
+
+/**
+ * The completion rule decides who a course calls complete, so it goes on the course's own chain
+ * (migration 767). A run of the audit does not: it measures a learner against the rule that is
+ * already recorded and changes no learner state, so a row per run would make the chain a record of
+ * requests rather than of decisions. The second case is that boundary, held rather than assumed.
+ */
+describe('the rule and the run on the course chain', () => {
+  const chainOf = (id: number) =>
+    db
+      .select()
+      .from(schema.workspaceAuditLog)
+      .where(eq(schema.workspaceAuditLog.scopeKey, String(id)))
+      .orderBy(schema.workspaceAuditLog.id)
+      .all()
+
+  function freshCourse(title: string) {
+    const track = db
+      .insert(schema.tracks)
+      .values({ title: `T ${title}` })
+      .returning()
+      .all()[0]!
+    return db.insert(schema.courses).values({ trackId: track.id, title }).returning().all()[0]!.id
+  }
+
+  it('records a rule change with the whole rule on both sides', () => {
+    const id = freshCourse('Ruled')
+    repo.setCompletionRule(id, RULE, me, 9000, db)
+    repo.setCompletionRule(id, { ...RULE, examPassScore: 0.9 }, me, 9100, db)
+    const rows = chainOf(id)
+    expect(rows.map((r) => r.action)).toEqual([
+      'course.completion_rule.changed',
+      'course.completion_rule.changed',
+    ])
+    expect(rows[0]).toMatchObject({
+      scope: 'content',
+      workspaceId: null,
+      actor: 'owner',
+      target: String(id),
+      targetTitle: 'Ruled',
+    })
+    // No rule before the first change, and the rule in full after it: four numbers that only mean
+    // something together.
+    expect(rows[0]!.oldValue).toBeNull()
+    expect(rows[0]!.newValue).toEqual({ version: 1, ...RULE })
+    expect(rows[1]!.oldValue).toEqual({ version: 1, ...RULE })
+    expect(rows[1]!.newValue).toEqual({ version: 2, ...RULE, examPassScore: 0.9 })
+    expect(rows[1]!.prevHash).not.toBe(rows[0]!.prevHash)
+  })
+
+  it('records no row for a run, which measures and does not decide', () => {
+    const id = freshCourse('Measured')
+    repo.setCompletionRule(id, RULE, me, 9200, db)
+    const before = chainOf(id).length
+    repo.runAudit(id, me, 9300, db)
+    repo.runAudit(id, me, 9400, db)
+    expect(chainOf(id).length).toBe(before)
   })
 })

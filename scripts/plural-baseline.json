@@ -1,7 +1,6 @@
 {
   "a11.weakness.forecast.calloutBody": "count-not-plural: {d30} reads as a fixed form",
   "a11.weaknessHistory.threshold": "count-not-plural: {threshold} reads as a fixed form",
-  "a14.hand.noteLimit": "count-not-plural: {max} reads as a fixed form",
   "about.assets.count": "count-not-plural: {count} reads as a fixed form",
   "about.assets.folder": "count-not-plural: {count} reads as a fixed form",
   "access.overview.export.warning": "count-not-plural: {cap} reads as a fixed form",

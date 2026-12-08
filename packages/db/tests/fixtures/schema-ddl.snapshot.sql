@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 624 CREATE TABLE, 684 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
+-- schema-ddl snapshot: 624 CREATE TABLE, 687 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -819,6 +819,7 @@ CREATE TABLE IF NOT EXISTS `circadian_audio_sessions` (
   `duration_seconds` integer NOT NULL DEFAULT 0,
   `binaural_mode` text,
   `hands_free_inputs` text,
+  `request_id` text,
   `created_at` text NOT NULL,
   FOREIGN KEY (`deck_id`) REFERENCES `decks`(`id`) ON DELETE set null
 );
@@ -2237,6 +2238,8 @@ CREATE TABLE IF NOT EXISTS `file_scan_states` (
 );
 CREATE TABLE IF NOT EXISTS `focus_allowlists` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
+  `actor_id` text,
   `name` text NOT NULL,
   `domains` text NOT NULL,
   `apps` text NOT NULL,
@@ -2246,6 +2249,8 @@ CREATE TABLE IF NOT EXISTS `focus_allowlists` (
 );
 CREATE TABLE IF NOT EXISTS `focus_blocklist` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
+  `actor_id` text,
   `pattern` text NOT NULL,
   `scope` text NOT NULL DEFAULT 'suffix',
   `note` text,
@@ -2540,6 +2545,7 @@ CREATE TABLE IF NOT EXISTS `friends` (
 );
 CREATE TABLE IF NOT EXISTS `goals` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `wish` text NOT NULL,
   `outcome` text,
   `obstacle` text,
@@ -2811,6 +2817,7 @@ CREATE TABLE IF NOT EXISTS `habit_plans` (
 );
 CREATE TABLE IF NOT EXISTS `habits` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `name` text NOT NULL,
   `cue` text,
   `cue_type` text,
@@ -2889,6 +2896,7 @@ CREATE TABLE IF NOT EXISTS `idea_links` (
 );
 CREATE TABLE IF NOT EXISTS `ideas` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `title` text NOT NULL,
   `content` text NOT NULL DEFAULT '',
   `stage` text NOT NULL DEFAULT 'seed',
@@ -4232,6 +4240,7 @@ CREATE TABLE IF NOT EXISTS `palace_items` (
 );
 CREATE TABLE IF NOT EXISTS `palaces` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `name` text NOT NULL,
   `description` text,
   `layout` text,
@@ -4614,6 +4623,7 @@ CREATE TABLE IF NOT EXISTS `quote_of_day` (
 );
 CREATE TABLE IF NOT EXISTS `quotes` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `text` text NOT NULL,
   `author` text NOT NULL,
   `context` text,
@@ -6759,6 +6769,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `certificates_course_user_idx` ON `certificate
 CREATE UNIQUE INDEX IF NOT EXISTS `certificates_code_idx` ON `certificates` (`code`);
 CREATE INDEX IF NOT EXISTS `channel_proposals_channel_idx` ON `channel_proposals` (`channel_id`, `status`);
 CREATE INDEX IF NOT EXISTS `circadian_audio_sessions_mode_idx` ON `circadian_audio_sessions` (`session_mode`);
+CREATE UNIQUE INDEX IF NOT EXISTS `circadian_audio_sessions_request_uq` ON `circadian_audio_sessions` (`request_id`);
 CREATE INDEX IF NOT EXISTS `circadian_audio_sessions_created_idx` ON `circadian_audio_sessions` (`created_at`);
 CREATE INDEX IF NOT EXISTS `cognitive_telemetry_card_idx` ON `cognitive_telemetry_events` (`card_id`);
 CREATE INDEX IF NOT EXISTS `cognitive_telemetry_created_idx` ON `cognitive_telemetry_events` (`created_at`);
@@ -6915,8 +6926,10 @@ CREATE INDEX IF NOT EXISTS `external_link_checks_host_idx` ON `external_link_che
 CREATE UNIQUE INDEX IF NOT EXISTS `feedback_submission_idx` ON `feedback` (`submission_id`);
 CREATE INDEX IF NOT EXISTS `file_scan_states_state_idx` ON `file_scan_states` (`state`, `queued_at`);
 CREATE INDEX IF NOT EXISTS `file_scan_states_ws_idx` ON `file_scan_states` (`workspace_id`);
-CREATE UNIQUE INDEX IF NOT EXISTS `focus_allowlist_name_idx` ON `focus_allowlists` (`name`);
-CREATE UNIQUE INDEX IF NOT EXISTS `focus_blocklist_pattern_uq` ON `focus_blocklist` (`pattern`, `scope`);
+CREATE UNIQUE INDEX IF NOT EXISTS `focus_allowlist_name_install_uq` ON `focus_allowlists` (`name`) WHERE "workspace_id" IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS `focus_allowlist_name_scope_uq` ON `focus_allowlists` (`workspace_id`, `name`) WHERE "workspace_id" IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS `focus_blocklist_pattern_install_uq` ON `focus_blocklist` (`pattern`, `scope`) WHERE "workspace_id" IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS `focus_blocklist_pattern_scope_uq` ON `focus_blocklist` (`workspace_id`, `pattern`, `scope`) WHERE "workspace_id" IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS `focus_blocklist_hits_host_uq` ON `focus_blocklist_hits` (`host`);
 CREATE INDEX IF NOT EXISTS `focus_mint_refusals_session_idx` ON `focus_mint_refusals` (`session_id`);
 CREATE INDEX IF NOT EXISTS `focus_navigation_decisions_time_idx` ON `focus_navigation_decisions` (`decided_at`);

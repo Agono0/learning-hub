@@ -58,11 +58,11 @@ export interface ReviewState {
 }
 
 /** One page box for the comment layer: A4 in points, which is what a page without its own size uses. */
-export const COMMENT_PAGE_BOX: PageBox = { widthPt: 595, heightPt: 842 }
+const COMMENT_PAGE_BOX: PageBox = { widthPt: 595, heightPt: 842 }
 
-export const REVIEW_STORE_PREFIX = 'lh-review-v1:'
+const REVIEW_STORE_PREFIX = 'lh-review-v1:'
 
-export function reviewStoreKey(documentId: string): string {
+function reviewStoreKey(documentId: string): string {
   return `${REVIEW_STORE_PREFIX}${documentId}`
 }
 

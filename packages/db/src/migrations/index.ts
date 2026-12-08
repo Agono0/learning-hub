@@ -240,6 +240,7 @@ import { studySessionBreakMinutesMigration } from './746-study-session-break-min
 import { focusSessionProtocolMigration } from './748-focus-session-protocol'
 import { actorPreferencesMigration } from './749-actor-preferences'
 import { intakeOwnerMigration } from './750-intake-owner'
+import { commuteRequestIdMigration } from './764-commute-request-id'
 import { captureAutoTagPatternsMigration } from './327-capture-auto-tag-patterns'
 import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
 import { oneTimeSecretsMigration } from './329-one-time-secrets'
@@ -471,6 +472,7 @@ import { readingQueueWorkspaceUrlKeyMigration } from './751-reading-queue-worksp
 import { marketplaceListingOwnerMigration } from './752-marketplace-listing-owner'
 import { pageAssignmentsMigration } from './753-page-assignments'
 import { contentTenancyExpandMigration } from './754-content-tenancy-expand'
+import { actorContentExpandMigration } from './766-actor-content-expand'
 import { primingSessionsMigration } from './755-priming-sessions'
 import { captureAddressFormatMigration } from './756-capture-address-format'
 import { deckNamePerWorkspaceMigration } from './757-deck-name-per-workspace'
@@ -479,6 +481,7 @@ import { scenesWorkspaceDimensionMigration } from './760-scenes-workspace-dimens
 import { sourcesWordCountMigration } from './762-sources-word-count'
 import { plannedBlockMovedMarkerMigration } from './763-planned-block-moved-marker'
 import { savedSearchRunsMigration } from './765-saved-search-runs'
+import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1168,11 +1171,22 @@ export const MIGRATIONS: readonly Migration[] = [
   // where the person moved it instead of deleting it and placing the block back (#5598). Number 763:
   // 761 is skipped and 762 landed on main while this branch was open.
   plannedBlockMovedMarkerMigration,
+  // The id a commute POST carries so a resend of a round that already landed grades nothing
+  // (#2953). One nullable column and a unique index. Number 764: main holds 750 for
+  // `intake-owner`, so this takes the next free number above main's 762 and the row is in
+  // docs/migrations/reserved.md.
+  commuteRequestIdMigration,
   // The table that counts saved-search runs, so a saved search cannot be replayed without end
   // (#6819, COL-435, USE-001). Number 765: the draft carried 758, which main uses for
   // `merge-report-error-code`; 763 and 764 were free and this took the number the batch plan
   // recorded, so no head can be holding it in a conversation.
   savedSearchRunsMigration,
+  // One nullable `workspace_id` on the seven tables that hold a person's own rows (goals, habits,
+  // quotes, ideas, palaces, focus_allowlists, focus_blocklist), and a nullable `actor_id` on the two
+  // focus tables, which follow focus_sessions (#2421, MIG-002 expand step). Number 766, the ledger's
+  // next free number above 765.
+  actorContentExpandMigration,
+  auditChainScopeMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

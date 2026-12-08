@@ -10,12 +10,12 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l5v-vault-erase": {
-    "vault.erase.action": "Erase the vault",
-    "vault.erase.body": "Erasing destroys the key. Nothing in this vault opens again, on this device or from a copy of it.",
-    "vault.erase.done": "The vault key was destroyed. {n} key rows were removed.",
+    "vault.erase.action": "Erase Secrets",
+    "vault.erase.body": "Erasing destroys the key. Nothing in Secrets opens again, on this device or from a copy of it.",
+    "vault.erase.done": "The key to your secrets was destroyed. {n} key rows were removed.",
     "vault.erase.error.body": "Try again in a moment. Nothing changed in the meantime.",
     "vault.erase.error.title": "Could not read the erase history",
-    "vault.erase.failed": "The vault was not erased. Nothing changed; try again.",
+    "vault.erase.failed": "Secrets were not erased. Nothing changed; try again.",
     "vault.erase.field": "Type {word} to confirm",
     "vault.erase.limit": "The key is destroyed. The storage medium is not erased, so a flash device may still hold old bytes that can no longer be opened.",
     "vault.erase.limit.title": "What this cannot do",
@@ -23,8 +23,8 @@ registerLaneCatalogs({
     "vault.erase.log.empty": "No erase has run on this device.",
     "vault.erase.log.failed": "Failed",
     "vault.erase.log.title": "Erase history",
-    "vault.erase.log.unnamed": "Unnamed vault",
-    "vault.erase.subtitle": "Destroy the key that opens every note in this vault.",
-    "vault.erase.title": "Erase this vault",
+    "vault.erase.log.unnamed": "Unnamed secrets",
+    "vault.erase.subtitle": "Destroy the key that opens every note in Secrets.",
+    "vault.erase.title": "Erase Secrets",
   },
 })

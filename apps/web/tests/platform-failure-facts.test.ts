@@ -5,6 +5,7 @@
  * it, and below it.
  */
 import { describe, expect, it } from 'vitest'
+import { en as platformCopy } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform'
 import {
   defaultFailureCase,
   failureFacts,
@@ -12,12 +13,28 @@ import {
   standingFailureRules,
   versionFloor,
   type FailureCase,
+  type VersionSupportCopy,
 } from '@/lib/platform-failure-facts'
 
 const base: FailureCase = defaultFailureCase('2026-12-03')
 
-const value = (input: FailureCase, key: string): string =>
-  failureFacts(input).find((fact) => fact.key === key)?.value ?? ''
+const value = (input: FailureCase, key: string, copy?: VersionSupportCopy): string =>
+  failureFacts(input, copy).find((fact) => fact.key === key)?.value ?? ''
+
+/** The shipped English for a key, with its placeholder filled, so an expected line is never a copy. */
+const catalog = (key: string, platform?: string): string =>
+  (platformCopy[key] ?? key).replace('{platform}', platform ?? '')
+
+/** The copy the panel hands in, resolved from that catalog, with the platform name it names. */
+const copy: VersionSupportCopy = {
+  noPlatform: platformCopy['platform.failure.fact.versionSupport.value.noPlatform']!,
+  noVersion: (platform) =>
+    catalog(
+      'platform.failure.fact.versionSupport.value.noVersion',
+      platformCopy[`platform.failure.option.${platform}`],
+    ),
+  unreported: platformCopy['platform.failure.fact.versionSupport.value.unreported']!,
+}
 
 describe('failureFacts', () => {
   it('escalates a refused permission once, then links to Settings, then goes quiet', () => {
@@ -117,6 +134,37 @@ describe('failureFacts', () => {
     )
     expect(value({ ...base, platform: 'android', version: 27 }, 'version-support')).toContain(
       'this is the final version for this platform',
+    )
+  })
+
+  it('asks the catalog for the three answers a reader meets before naming a device', () => {
+    // Without a translator the sentences above are the English that used to be the only copy here.
+    // With one, each answer is the catalog's, including the platform name the second one fills in:
+    // a name from the same lane as the panel's own platform choices, not the floor label.
+    expect(value(base, 'version-support', copy)).toBe(
+      catalog('platform.failure.fact.versionSupport.value.noPlatform'),
+    )
+    expect(value({ ...base, platform: 'ios' }, 'version-support', copy)).toBe(
+      catalog(
+        'platform.failure.fact.versionSupport.value.noVersion',
+        platformCopy['platform.failure.option.ios'],
+      ),
+    )
+    // The third answer, `unreported`, is the one a version the platform could not measure gets.
+    // `versionSupport` answers `unknown` for that, but `failureFacts` never reaches it: a version
+    // that is not a number has no floor either, so it is answered as "no version set" above. The
+    // key and the branch that reads it are carried for the state; no case here can drive it.
+    expect(
+      value({ ...base, platform: 'android', version: Number.NaN }, 'version-support', copy),
+    ).toBe(
+      catalog(
+        'platform.failure.fact.versionSupport.value.noVersion',
+        platformCopy['platform.failure.option.android'],
+      ),
+    )
+    // The copied summary carries the same words, because the copy button is the same answer.
+    expect(failureSummary(base, copy)).toContain(
+      catalog('platform.failure.fact.versionSupport.value.noPlatform'),
     )
   })
 

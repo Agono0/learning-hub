@@ -514,6 +514,16 @@ function checkGenerators() {
     // member, so the red arrives after the landing. It renders from the schema sources and needs no
     // database; measured at 1.0s on a lane box.
     { label: 'schema ddl snapshot', script: 'scripts/gen-schema-ddl-snapshot.ts', via: 'tsx' },
+    // Nothing ran this one: not package.json, not a workflow. It reads the tree and needs no build,
+    // so the door is the only place it can bite before a merge. The unreadable ratchet it carries
+    // (scripts/api-flows-unreadable-baseline.json) is what turns an unreadable call into a cost;
+    // measured at 1.1s on a lane box.
+    { label: 'api flows', script: 'scripts/check-api-flows.mjs', via: 'node', args: [] },
+    // The curriculum artifacts are rendered from the LHCF schema in `packages/core`, and a schema
+    // change that does not regenerate them reached main with nothing in the merge path to notice:
+    // `docs/curriculum/lhcf.schema.json` and `PROMPT.md` said whatever they last said. The generator
+    // writes by default, so it is given `--check` by the default below (#6509).
+    { label: 'curriculum docs', script: 'scripts/gen-curriculum-docs.ts', via: 'tsx' },
     // Not a generator, but the same shape of drift: the map records what runs where, and a gate
     // added, dropped or re-pointed reaches main with nothing in the merge path to notice. Its default
     // mode compares and exits non-zero on a structural change; a moved gate-script hash is tolerated

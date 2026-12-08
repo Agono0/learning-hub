@@ -9,12 +9,14 @@
 import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { checkRetake, drillMark, publicPaper } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { examProfileId, examRequest, type IdContext } from '../../_shared'
+import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { examProfileId, examWorkspace, type IdContext } from '../../_shared'
 import { startAttemptSchema } from '../../schema'
 
 /** GET /api/exam-profiles/[id]/attempts. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requirePrincipal(req, { capability: 'exam.read' }))
   const id = await examProfileId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   return Response.json({
@@ -31,7 +33,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 
 /** POST /api/exam-profiles/[id]/attempts { deckIds, seed?, smallPool?, minutes? }. */
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requireSessionOnly(req, { capability: 'exam.sit' }))
   const id = await examProfileId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const profile = examProfilesRepo.getExamProfile(id, { workspaceId })

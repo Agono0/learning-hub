@@ -12,7 +12,7 @@
 import type { ListsState } from './lists/use-lists'
 
 export const READING_STATE_KIND = 'learning-hub.reading-state'
-export const READING_STATE_VERSION = 1
+const READING_STATE_VERSION = 1
 
 export interface ReadingStateFile {
   kind: typeof READING_STATE_KIND

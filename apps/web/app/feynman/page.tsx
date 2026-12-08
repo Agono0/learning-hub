@@ -104,11 +104,12 @@ export default function FeynmanPage() {
   const [savedCards, setSavedCards] = useState<number | null>(null)
   const [followUps, setFollowUps] = useState(0)
 
-  const { data: decksData } = useQuery<{ decks: { id: number; name: string }[] }>({
+  const decksQuery = useQuery<{ decks: { id: number; name: string }[] }>({
     queryKey: ['decks-for-teachback'],
     queryFn: () => apiGet<{ decks: { id: number; name: string }[] }>('/api/decks'),
     enabled: manual && started,
   })
+  const decksData = decksQuery.data
   const [deckId, setDeckId] = useState<number | ''>('')
   const [initialConfidence, setInitialConfidence] = useState(4)
   const [feynmanReport, setFeynmanReport] = useState<FeynmanDiagnosticReport | null>(null)
@@ -134,8 +135,15 @@ export default function FeynmanPage() {
   }
 
   const handleSaveCard = async (card: { front: string; back: string; tags: string[] }) => {
+    const dId = deckForSave(deckId, decksData?.decks)
+    if (dId === null) {
+      // No deck can be chosen, so nothing is saved: a card filed into a deck nobody chose is worse than
+      // a save that did not happen, because only one of them can be noticed (#2953).
+      const error = decksQuery.error ?? new Error('no deck to save into')
+      setFailure({ error, what: 'your deck list', onRetry: () => void decksQuery.refetch() })
+      throw error
+    }
     try {
-      const dId = typeof deckId === 'number' ? deckId : (decksData?.decks?.[0]?.id ?? 1)
       await apiSend('/api/cards?bulk=1', 'PUT', {
         deckId: dId,
         items: [
@@ -146,8 +154,10 @@ export default function FeynmanPage() {
           },
         ],
       })
-    } catch {
-      // ignore
+      setFailure(null)
+    } catch (e) {
+      setFailure({ error: e, what: 'saving that card', onRetry: () => void handleSaveCard(card) })
+      throw e
     }
   }
 

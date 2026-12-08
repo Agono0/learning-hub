@@ -20,7 +20,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import './ambient-lane-catalogs'
 
 /** The transport reports a room that closed while this device was offline with this event. */
-export const ROOM_CLOSED_OFFLINE_EVENT = 'room.closed-offline'
+const ROOM_CLOSED_OFFLINE_EVENT = 'room.closed-offline'
 
 interface RoomState {
   room: RoomSceneState

@@ -35,7 +35,7 @@ export interface PublicField {
  * What the page needs to fill a form from a link (FPF-001). Choice fields carry
  * their option ids only: a link names an option by id, never by its label.
  */
-export function prefillTargets(fields: PublicField[]): PrefillTarget[] {
+function prefillTargets(fields: PublicField[]): PrefillTarget[] {
   return fields.map((f) => ({
     id: f.id,
     propertyType: f.type,

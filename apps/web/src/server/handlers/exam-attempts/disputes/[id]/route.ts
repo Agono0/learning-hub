@@ -18,7 +18,8 @@ import { hasCapability } from '@learning-hub/core/auth/principal'
 import { z } from 'zod'
 import { CREDIT_MAX, CREDIT_MIN, type DisputeAction } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { examRequest } from '../../../exam-profiles/_shared'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { examWorkspace } from '../../../exam-profiles/_shared'
 
 const bodySchema = z.object({
   action: z.enum(['begin_review', 'withdraw', 'decide', 'escalate']),
@@ -32,7 +33,8 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const { principal, workspaceId } = await examRequest(req)
+  const principal = requireSessionOnly(req, { capability: 'exam.sit' })
+  const workspaceId = examWorkspace(principal)
   const raw = Number((await ctx.params).id)
   if (!Number.isInteger(raw) || raw <= 0) throw new ApiError(400, 'Invalid id')
   const body = await readJson(req, bodySchema)

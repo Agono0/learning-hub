@@ -125,6 +125,7 @@ export function updateStoredDatabaseCell(
   propertyId: string,
   value: CellValue,
   db: LearningHubDB = getDb(),
+  surface: WriteSurface = 'draft',
 ) {
   return withTransaction((tx) => {
     const handle = tx as unknown as LearningHubDB
@@ -133,6 +134,10 @@ export function updateStoredDatabaseCell(
     assertRowEditAllowed(id, 'edit_cell', handle)
     const after = setCell(state, rowId, propertyId, value, Date.now())
     const row = after.rows.find((r) => r.id === rowId)!
+    // The same edge policy row creation runs: a commit surface refuses a cell edit that empties a
+    // required property or duplicates a value in a unique one, inside the transaction; a draft
+    // surface saves the row and the grid marks it incomplete (DBS-464, DBS-465).
+    assertRowValid(state.properties, row, surface, after.rows)
     // The page layer checks both row and ancestor locks before any value write.
     updateStoredPage(
       row.pageId,

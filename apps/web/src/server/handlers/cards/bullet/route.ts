@@ -11,7 +11,7 @@ import { and, eq, ne } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
 import { linkNoteBulletCard } from '@learning-hub/db/repos/notes'
-import { cards, noteBullets } from '@learning-hub/db/schema/01-content'
+import { cards, decks, noteBullets } from '@learning-hub/db/schema/01-content'
 import { lintCard, type LintResult } from '@learning-hub/core/linter'
 import { syncBulletCard, validateCardContent } from '@learning-hub/core/cards'
 import { readJson, withRoute } from '@/lib/api'
@@ -57,10 +57,19 @@ export const POST = withRoute(async (req: Request) => {
       .returning()
   }
   if (!card) {
+    // The card's workspace is its deck's, the same rule the repo applies in `addBasicCard`. The
+    // deck is read here rather than assumed from the body: `body.deckId` says which deck, not which
+    // workspace, and an unknown deck still reaches the insert's foreign key exactly as before.
+    const deck = db
+      .select({ workspaceId: decks.workspaceId })
+      .from(decks)
+      .where(eq(decks.id, body.deckId))
+      .get()
     ;[card] = await db
       .insert(cards)
       .values({
         deckId: body.deckId,
+        workspaceId: deck?.workspaceId ?? null,
         noteId: body.noteId,
         bulletId: body.bulletId,
         type,

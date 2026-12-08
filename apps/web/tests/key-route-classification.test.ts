@@ -174,24 +174,30 @@ describe('the ratchet is empty on this tree', () => {
         .filter(([, row]) => row === 'refuse')
         .map(([method]) => `${method} ${path}`),
     )
-    // 81 now, and they are the routes the identity doors made measurable rather than new writes:
+    // 78 now, and they are the routes the identity doors made measurable rather than new writes:
     // the table at the merge base could not classify them, so it counted them as unmeasured. The
     // mutating ones among them are recorded in scripts/key-route-ratchet-baseline.json (#5078).
-    expect(identityOnly.length).toBe(81)
+    // Three left this count when the authority helper joined the doors the generator resolves
+    // (#7211): a method that gates through it names a capability instead of reading identity-only.
+    // Thirty-six more left with #7258, where the exam family put its capability literal at each
+    // call site instead of behind examRequest: those methods now name exam.read or exam.sit.
+    expect(identityOnly.length).toBe(42)
   })
 
   it('and the baseline carries only the routes the doors made measurable', () => {
-    // 43 mutating methods read identity-only now, and every one of them was in the table at the
+    // 42 mutating methods read identity-only now, and every one of them was in the table at the
     // merge base under the unmeasured bucket: the identity doors this change adds are what named
     // them (#5078). Each row carries the reason it was recorded under, and the set is still one a
-    // new write may not join - the ratchet refuses a raise.
+    // new write may not join - the ratchet refuses a raise. The count fell from 43 with the same
+    // change that took the line above to 78: the baseline is rewritten by
+    // `check-key-route-ratchet.mjs --write-baseline`, so it holds the pairs the table still reads.
     const baseline = JSON.parse(source('scripts/key-route-ratchet-baseline.json')) as {
       count: number
       mutating: string[]
       reasons: Record<string, string>
     }
-    expect(baseline.count).toBe(43)
-    expect(baseline.mutating.length).toBe(43)
+    expect(baseline.count).toBe(42)
+    expect(baseline.mutating.length).toBe(42)
     expect(Object.keys(baseline.reasons).sort()).toEqual([...baseline.mutating].sort())
     expect(new Set(Object.values(baseline.reasons))).toEqual(new Set(['#5078']))
   })

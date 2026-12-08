@@ -3,6 +3,12 @@
  * nowhere else. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'platform.failure.fact.versionSupport.value.noPlatform':
+    'No platform set, so no support claim is made. Reading and export keep working.',
+  'platform.failure.fact.versionSupport.value.noVersion':
+    'No version set for {platform}, so no support claim is made. Reading and export keep working.',
+  'platform.failure.fact.versionSupport.value.unreported':
+    'No version reported, so no support claim is made. Reading and export keep working.',
   'platform.intake.title': 'Links and imports',
   'platform.intake.subtitle':
     'What this device turned away or set aside: bad links, shares it could not take, and imports that stopped. No link text and no file contents are kept.',
@@ -527,6 +533,4 @@ export const en: Record<string, string> = {
   'platform.browser.fact.tooling.value': 'Store uploads come from {source}, and the CLI {cli}.',
   'platform.browser.summary.heading': 'What the browser install and the extension do',
   'platform.browser.summary.line': '{label}: {value} ({rule})',
-  'platform.browser.phrase.size':
-    '{count, plural, one {#} other {#}}',
 }

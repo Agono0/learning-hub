@@ -1,4 +1,10 @@
 export const ar: Record<string, string> = {
+  'platform.failure.fact.versionSupport.value.noPlatform':
+    'لم تُحدَّد منصّة، لذا لا يُقدَّم أي ادّعاء بالدعم. القراءة والتصدير يعملان.',
+  'platform.failure.fact.versionSupport.value.noVersion':
+    'لم يُحدَّد إصدار لـ{platform}، لذا لا يُقدَّم أي ادّعاء بالدعم. القراءة والتصدير يعملان.',
+  'platform.failure.fact.versionSupport.value.unreported':
+    'لم يُبلَّغ عن أي إصدار، لذا لا يُقدَّم أي ادّعاء بالدعم. القراءة والتصدير يعملان.',
   'platform.intake.title': 'الروابط والاستيراد',
   'platform.intake.subtitle':
     'ما رفضه هذا الجهاز أو أجّله: روابط غير صالحة، ومشاركات لم يقبلها، وعمليات استيراد توقفت. لا يُحفظ نص الرابط ولا محتوى الملفات.',
@@ -521,6 +527,4 @@ export const ar: Record<string, string> = {
   'platform.browser.fact.tooling.value': 'رفع المتجر بييجي من {source}، والـ CLI {cli}.',
   'platform.browser.summary.heading': 'التثبيت والإضافة بيعملوا إيه',
   'platform.browser.summary.line': '{label}: {value} ({rule})',
-  'platform.browser.phrase.size':
-    '{count, plural, zero {#} one {#} two {#} few {#} many {#} other {#}}',
 }

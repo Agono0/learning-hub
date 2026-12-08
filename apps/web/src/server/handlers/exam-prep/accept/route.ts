@@ -22,6 +22,7 @@ import { acceptExamPlan, getPlanAcceptance } from '@learning-hub/db/repos/exam-p
 import { runExamPrep } from '@learning-hub/db/repos/exam-prep'
 import { listPlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckInWorkspace } from '@/server/deck-scope'
 import { readJson, withRoute } from '@/lib/api'
 
 const bodySchema = z.object({
@@ -40,8 +41,10 @@ function fail(status: number, body: Record<string, unknown>) {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
+  // Every deck the plan is built over is the caller's (#2421).
+  for (const deckId of body.deckIds ?? []) requireDeckInWorkspace(deckId, principal.workspaceId)
 
   const run = await runExamPrep({
     examId: body.examId,

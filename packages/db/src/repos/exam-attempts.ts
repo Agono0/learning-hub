@@ -21,6 +21,8 @@ import type { LhcfCourse } from '@learning-hub/core/curriculum'
 import { getDb, type LearningHubDB } from '../client'
 import { getOwnerActorId } from './owner-auth'
 import { effectivePassMark } from './pass-marks'
+import { appendAuditEvent } from './workspace-audit-trail'
+import { withTransaction } from '../transaction'
 import { examItemsAtVersion, examItemsForCourse } from './question-banks'
 import { certificates, courseExamAttempts, courseExamSettings, courses } from '../schema'
 
@@ -50,7 +52,12 @@ export function setRetakeRules(
   now: number = Date.now(),
   db: LearningHubDB = getDb(),
 ): { ok: true } | { ok: false; error: ExamSettingsFailure } {
-  if (!db.select({ id: courses.id }).from(courses).where(eq(courses.id, courseId)).all()[0]) {
+  const course = db
+    .select({ title: courses.title })
+    .from(courses)
+    .where(eq(courses.id, courseId))
+    .all()[0]
+  if (!course) {
     return { ok: false, error: { code: 'unknown_course' } }
   }
   const { cooldownMinutes, maxAttempts } = input
@@ -67,10 +74,35 @@ export function setRetakeRules(
     return { ok: false, error: { code: 'bad_setting', field: 'maxAttempts' } }
   }
   const values = { cooldownMinutes, maxAttempts, updatedAt: now, updatedBy: actorId }
-  db.insert(courseExamSettings)
-    .values({ courseId, ...values })
-    .onConflictDoUpdate({ target: courseExamSettings.courseId, set: values })
-    .run()
+  const before =
+    db
+      .select()
+      .from(courseExamSettings)
+      .where(eq(courseExamSettings.courseId, courseId))
+      .all()[0] ?? null
+  withTransaction((tx) => {
+    tx.insert(courseExamSettings)
+      .values({ courseId, ...values })
+      .onConflictDoUpdate({ target: courseExamSettings.courseId, set: values })
+      .run()
+    // A retake rule decides whether a learner may sit the exam again, so it is course policy and
+    // belongs on the course chain beside the completion rule. Both sides are on the row: "how many
+    // attempts" only means something against what it was.
+    appendAuditEvent(tx as unknown as LearningHubDB, {
+      scope: 'content',
+      scopeKey: String(courseId),
+      workspaceId: null,
+      actor: actorId,
+      action: 'course.retake_rules.changed',
+      target: String(courseId),
+      targetTitle: course.title,
+      oldValue: {
+        cooldownMinutes: before?.cooldownMinutes ?? null,
+        maxAttempts: before?.maxAttempts ?? null,
+      },
+      newValue: { cooldownMinutes, maxAttempts },
+    })
+  }, db)
   return { ok: true }
 }
 
@@ -396,16 +428,38 @@ export function deleteExamAttempts(
   const found = previewExamAttemptDeletion(courseId, attemptId, db, learner)
   if (!found.ok) return found
   const ids = found.preview.deleting.map((d) => d.id)
-  db.update(courseExamAttempts)
-    .set({ deletedAt: new Date(now).toISOString() })
-    .where(and(eq(courseExamAttempts.courseId, courseId), inArray(courseExamAttempts.id, ids)))
-    .run()
+  const undoUntil = now + UNDO_WINDOW_MS
+  withTransaction((tx) => {
+    tx.update(courseExamAttempts)
+      .set({ deletedAt: new Date(now).toISOString() })
+      .where(and(eq(courseExamAttempts.courseId, courseId), inArray(courseExamAttempts.id, ids)))
+      .run()
+    // A learner's record disappearing with no row is the thing the chain exists to prevent. The row
+    // is keyed to the learner and says which attempts went, what the best score was before and after,
+    // and how long the delete can be taken back.
+    if (learner) {
+      appendAuditEvent(tx as unknown as LearningHubDB, {
+        scope: 'principal',
+        scopeKey: learner,
+        workspaceId: null,
+        actor: learner,
+        action: 'exam_attempt.deleted',
+        target: String(courseId),
+        oldValue: { bestScore: found.preview.bestBefore },
+        newValue: {
+          attemptIds: ids,
+          bestScore: found.preview.bestAfter,
+          undoUntil,
+        },
+      })
+    }
+  }, db)
   return {
     ok: true,
     ids,
     bestBefore: found.preview.bestBefore,
     bestAfter: found.preview.bestAfter,
-    undoUntil: now + UNDO_WINDOW_MS,
+    undoUntil,
   }
 }
 
@@ -434,17 +488,28 @@ export function undoDeleteExamAttempts(
     : rows
   const inWindow = visible.filter((r) => r.deletedAt !== null && r.deletedAt >= since)
   if (inWindow.length === 0) return { ok: false, error: 'window_passed' }
-  db.update(courseExamAttempts)
-    .set({ deletedAt: null })
-    .where(
-      and(
-        eq(courseExamAttempts.courseId, courseId),
-        inArray(
-          courseExamAttempts.id,
-          inWindow.map((r) => r.id),
-        ),
-      ),
-    )
-    .run()
+  const restored = inWindow.map((r) => r.id)
+  withTransaction((tx) => {
+    tx.update(courseExamAttempts)
+      .set({ deletedAt: null })
+      .where(
+        and(eq(courseExamAttempts.courseId, courseId), inArray(courseExamAttempts.id, restored)),
+      )
+      .run()
+    // An undo that leaves no trace is indistinguishable from a delete that never happened, which is
+    // exactly the reading a dispute must not be able to make.
+    if (learner) {
+      appendAuditEvent(tx as unknown as LearningHubDB, {
+        scope: 'principal',
+        scopeKey: learner,
+        workspaceId: null,
+        actor: learner,
+        action: 'exam_attempt.delete_undone',
+        target: String(courseId),
+        oldValue: { deleted: restored },
+        newValue: { deleted: [], restored: restored.length },
+      })
+    }
+  }, db)
   return { ok: true, restored: inWindow.length }
 }

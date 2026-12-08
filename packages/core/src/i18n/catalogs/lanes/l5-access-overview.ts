@@ -99,6 +99,7 @@ export const en: Record<string, string> = {
   'access.overview.power.danger.transfer-ownership': 'Transfer workspace ownership',
   'access.overview.power.danger.delete-workspace': 'Delete the workspace',
   'access.overview.power.marketplace.moderate': 'Hide, remove or take down marketplace items',
+  'access.overview.power.channel.moderate': 'Close reports on a share channel',
   'access.overview.power.backup.read': 'Read this install\'s backups',
   'access.overview.power.backup.restore': 'Restore this install from a backup',
   'access.overview.power.calendar.feeds': 'Manage this install\'s calendar feeds',

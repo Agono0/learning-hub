@@ -55,7 +55,7 @@ import {
 } from '@learning-hub/core/platform-pwa-edge'
 
 /** The sixteen questions this panel answers, in the order it answers them. */
-export type BrowserFactKey =
+type BrowserFactKey =
   | 'install-prompt'
   | 'manifest'
   | 'worker'
@@ -74,7 +74,7 @@ export type BrowserFactKey =
   | 'tooling'
 
 /** Why the install prompt is allowed or refused, as a token the copy turns into a sentence. */
-export type InstallPromptReason = 'allowed' | 'installed' | 'dismissed' | 'visits'
+type InstallPromptReason = 'allowed' | 'installed' | 'dismissed' | 'visits'
 
 /** One line of the answer: the values it interpolates, and which rule decided it. */
 export interface BrowserFact {

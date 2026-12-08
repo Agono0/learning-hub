@@ -37,7 +37,7 @@ export interface ShareReaderView {
 }
 
 /** One chip per capability the route says this visitor holds, and what it does not hold yet. */
-export function ShareCapabilityBar({
+function ShareCapabilityBar({
   view,
   t,
 }: {
@@ -98,7 +98,7 @@ function blockText(record: Record<string, unknown>): string {
  * heading, code keeps its shape, a divider divides. Any type this reader does not know falls back to
  * its text and then to its children, so a new block type shows its words instead of disappearing.
  */
-export function ShareBlocks({ blocks }: { blocks: unknown[] }): React.ReactElement | null {
+function ShareBlocks({ blocks }: { blocks: unknown[] }): React.ReactElement | null {
   const nodes: React.ReactNode[] = []
   const walk = (input: unknown, key: string): void => {
     if (typeof input === 'string') {

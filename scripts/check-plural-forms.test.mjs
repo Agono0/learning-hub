@@ -11,6 +11,7 @@ import {
   scanValue,
   scannedCount,
   unclassifiedFindings,
+  placeholderBeforeWord,
 } from './plural-rules.mjs'
 
 const AR =
@@ -205,5 +206,20 @@ describe('a counted noun and the clause it lives in', () => {
     const en = { k: 'It takes {min} more visits before the prompt.' }
     const ar = { k: 'محتاج {min} زيارات.' }
     assert.deepEqual(Object.keys(unclassifiedFindings(ar, en)), ['k'])
+  })
+})
+
+describe('a placeholder followed by punctuation is not a count', () => {
+  // The unclassified list counts the counts the noun rule cannot see. A value whose placeholder is
+  // followed by a full stop, a comma or nothing at all has no counted noun beside it, and counting
+  // it made the list hold down allowlist entries whose stated reasons had stopped being true.
+  it('does not count a placeholder at the end of a clause', () => {
+    assert.equal(placeholderBeforeWord('{outcome}. وتعرض الميزة {feature}.'), false)
+    assert.equal(placeholderBeforeWord('الحجب بيستخدم {mechanism}؛ والصفحة المحجوبة {shames}.'), false)
+  })
+
+  it('still counts a placeholder with a word after it in the same clause', () => {
+    assert.equal(placeholderBeforeWord('محتاج {min} زيارات.'), true)
+    assert.equal(placeholderBeforeWord('عرض أول {count} من {total}'), true)
   })
 })
