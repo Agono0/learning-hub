@@ -32,7 +32,15 @@ function run(root) {
  * A tree with two rule files, a witness directory, and a seed. `seed` is the file list the baseline
  * records; `null` writes no baseline at all.
  */
-function plant({ requires = 'REQUIRE_MARK', forbids = 'FORBID_MARK', witness, files = {}, seed = [], baselineSeeds } = {}) {
+function plant({
+  requires = 'REQUIRE_MARK',
+  forbids = 'FORBID_MARK',
+  manifestRequires = requires,
+  witness,
+  files = {},
+  seed = [],
+  baselineSeeds,
+} = {}) {
   const root = mkdtempSync(join(tmpdir(), 'cross-gate-'))
   mkdirSync(join(root, 'scripts'), { recursive: true })
   mkdirSync(join(root, 'src'), { recursive: true })
@@ -47,7 +55,7 @@ function plant({ requires = 'REQUIRE_MARK', forbids = 'FORBID_MARK', witness, fi
     pairs: [
       {
         id: 'fixture-pair',
-        requires: { file: 'a.ts', pattern: requires, summary: 'requires it' },
+        requires: { file: 'a.ts', pattern: manifestRequires, summary: 'requires it' },
         forbids: { file: 'b.mjs', pattern: forbids, summary: 'forbids it' },
         witness: witness ?? { kind: 'occurrence', dir: 'src', pattern: 'witness-token' },
         owner: '#0',
@@ -102,7 +110,7 @@ test('a pair with both sides and no collision passes, and says dormant rather th
 })
 
 test('a record whose rule text has moved fails as drift', () => {
-  const root = plant({ requires: 'REQUIRE_MARK_THAT_IS_NOT_THERE', files: CLEAN, seed: [] })
+  const root = plant({ requires: 'REQUIRE_MARK', manifestRequires: 'REQUIRE_MARK_THAT_IS_NOT_THERE', files: CLEAN, seed: [] })
   const { status, stdout } = run(root)
   assert.equal(status, 1)
   assert.match(stdout, /DRIFT\s+fixture-pair/)
@@ -140,12 +148,16 @@ test('a missing manifest is exit 2, not a pass', () => {
   assert.match(stderr, /cross-gate-pairs\.json could not be read/)
 })
 
-test('this repository: the a11y pair is seeded at 18 and the run passes', () => {
+test('this repository: the pairs that remain are dormant and the run passes', () => {
+  // The a11y pair was retired here, not seeded: 8455ab3f1 removed the rule in a11y-rules.ts that
+  // asked for lang="en" while check:a11y-labels forbids it, so that collision cannot fire any more.
+  // What is left is two pairs whose rules both stand and whose collision no file is in today - and a
+  // collision that is not in the tree has to pass, or the gate is a red nobody can fix.
   const { status, stdout } = run(null)
-  assert.equal(status, 0)
-  assert.match(stdout, /seeded\s+a11y-english-name-needs-lang/)
-  assert.match(stdout, /18 file\(s\) seeded/)
-  assert.match(stdout, /18 seeded file\(s\), none new/)
+  assert.equal(status, 0, stdout)
+  assert.match(stdout, /dormant\s+hooks-suppression-idioms/)
+  assert.match(stdout, /dormant\s+dupbind-vs-load-failure/)
+  assert.match(stdout, /0 seeded file\(s\), none new/)
 })
 
 test('the gate is excluded from the runner for a stated reason, not wired and not silently absent', () => {

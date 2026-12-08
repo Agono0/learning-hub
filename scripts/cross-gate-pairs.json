@@ -1,28 +1,6 @@
 {
-  "why": "Every check in this repo reads the tree; none reads another check. So a contradiction between two rules never appears as a failure - it appears as a baseline that grows, or as a branch turned red by the gate that did not cause it. This file is the record of pairs that cannot both be satisfied for one input, and scripts/check-cross-gate-contradictions.mjs is what reads it. A pair is live when both recorded rule statements are still in their files and the witness shows the collision in the tree; a pair whose rule text has moved is a stale record and fails; a pair with no witness is dormant and says so.",
+  "why": "Every check in this repo reads the tree; none reads another check. So a contradiction between two rules never appears as a failure - it appears as a baseline that grows, or as a branch turned red by the gate that did not cause it. This file is the record of pairs that cannot both be satisfied for one input, and scripts/check-cross-gate-contradictions.mjs is what reads it. A pair is live when both recorded rule statements are still in their files and the witness shows the collision in the tree; a pair whose rule text has moved is a stale record and fails; a pair with no witness is dormant and says so. One pair has been retired rather than fixed: a11y-english-name-needs-lang recorded a rule in apps/web/src/lib/a11y-rules.ts that asked for lang=\"en\" on an English accessible name while check:a11y-labels forbids it. 8455ab3f1 removed that rule - one owner for the language of a name - so the collision cannot fire any more, and the pair and its 18-file seed went with it.",
   "pairs": [
-    {
-      "id": "a11y-english-name-needs-lang",
-      "requires": {
-        "file": "apps/web/src/lib/a11y-rules.ts",
-        "pattern": "id: 'english-name-needs-lang'",
-        "summary": "an aria-label written in English on a plain element carries lang=\"en\""
-      },
-      "forbids": {
-        "file": "scripts/check-aria-labels.mjs",
-        "pattern": "lang=\"en\" on <",
-        "summary": "lang=\"en\" on an element that carries an accessible name"
-      },
-      "witness": {
-        "kind": "shared-baseline",
-        "fileA": "apps/web/src/lib/a11y-rules.ts",
-        "entryPattern": "english-name-needs-lang",
-        "pathPrefix": "apps/web/",
-        "fileB": "scripts/aria-label-baseline.json",
-        "fileField": "file"
-      },
-      "owner": "#6778 (the list of names that must stay English), #5244 (who owns the language of an accessible name)"
-    },
     {
       "id": "hooks-suppression-idioms",
       "requires": {
