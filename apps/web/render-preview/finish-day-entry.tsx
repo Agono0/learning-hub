@@ -46,7 +46,7 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
 
 void ensureCatalog(lang).then(() =>
   // The route this entry stands in for, so the shell highlights it (#8002).
-  setHarnessPathname('/tasks/finish-day')
+  setHarnessPathname('/tasks/finish-day') &&
   createRoot(document.getElementById('root')!).render(
     <LayoutTree>
       <FinishDayPage />
