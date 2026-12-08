@@ -1,7 +1,7 @@
 // Run: node --test scripts/check-hooks.test.mjs
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { describe as describeKey, findingsFrom, regressions, staleEntries } from './hooks-rules.mjs'
+import { describe as describeKey, entriesForPaths, findingsFrom, regressions, scopeDecision, staleEntries } from './hooks-rules.mjs'
 
 const dep = (path, message, line = 10) => ({
   category: 'lint/correctness/useExhaustiveDependencies',
@@ -103,5 +103,81 @@ describe('ratchet', () => {
     assert.deepEqual(Object.keys(found), [
       'b.tsx|lint/correctness/useHookAtTopLevel|This hook is being called conditionally',
     ])
+  })
+})
+
+describe('scope', () => {
+  const exists = () => true
+
+  it('scopes to the landing own files when nothing else can change the answer', () => {
+    const decision = scopeDecision({ changed: ['apps/web/src/a.tsx'], exists })
+    assert.equal(decision.scoped, true)
+  })
+
+  it('reads the whole tree when one of the gate own scripts changed', () => {
+    for (const file of [
+      'scripts/hooks-baseline.json',
+      'scripts/hooks-allowlist.json',
+      'scripts/hooks-rules.mjs',
+      'scripts/gen-surface-catalogs.mjs',
+      'scripts/check-land-ready.mjs',
+    ]) {
+      const decision = scopeDecision({ changed: ['apps/web/src/a.tsx', file], exists })
+      assert.equal(decision.scoped, false, file)
+      assert.match(decision.reason, new RegExp(file.replace(/\./g, '\\.')))
+    }
+  })
+
+  it('reads the whole tree when the rule set or the toolchain moved', () => {
+    for (const file of ['biome.json', 'package.json', 'bun.lock']) {
+      assert.equal(scopeDecision({ changed: [file], exists }).scoped, false, file)
+    }
+  })
+
+  it('reads the whole tree when anything was deleted, because a baseline entry can only go stale that way', () => {
+    const decision = scopeDecision({ changed: ['apps/web/src/a.tsx'], deleted: ['apps/web/src/gone.tsx'], exists })
+    assert.equal(decision.scoped, false)
+    assert.match(decision.reason, /gone\.tsx/)
+  })
+
+  it('reads the whole tree when a baseline entry names a file the tree does not have', () => {
+    const baseline = { 'apps/web/src/missing.tsx|lint/correctness/useHookAtTopLevel|m': 1 }
+    const decision = scopeDecision({
+      changed: ['apps/web/src/a.tsx'],
+      baseline,
+      exists: (path) => path !== 'apps/web/src/missing.tsx',
+    })
+    assert.equal(decision.scoped, false)
+    assert.match(decision.reason, /apps\/web\/src\/missing\.tsx/)
+  })
+
+  it('reads the whole tree when the landing is wider than the cap', () => {
+    const changed = Array.from({ length: 251 }, (_, i) => `apps/web/src/f${i}.ts`)
+    assert.equal(scopeDecision({ changed, exists }).scoped, false)
+    assert.equal(scopeDecision({ changed: changed.slice(0, 250), exists }).scoped, true)
+  })
+
+  it('keeps the baseline entries for files a scoped run read, and only those', () => {
+    const baseline = {
+      'a.tsx|lint/correctness/useHookAtTopLevel|m': 1,
+      'b.tsx|lint/correctness/useHookAtTopLevel|m': 2,
+    }
+    assert.deepEqual(Object.keys(entriesForPaths(baseline, ['a.tsx'])), [
+      'a.tsx|lint/correctness/useHookAtTopLevel|m',
+    ])
+    assert.deepEqual(entriesForPaths(baseline, null), baseline)
+  })
+
+  it('does not read an untouched baseline entry as stale, which is the failure scoping could cause', () => {
+    const baseline = {
+      'a.tsx|lint/correctness/useHookAtTopLevel|m': 1,
+      'b.tsx|lint/correctness/useHookAtTopLevel|m': 2,
+    }
+    const scoped = entriesForPaths(baseline, ['a.tsx'])
+    assert.deepEqual(staleEntries({}, scoped), [
+      { key: 'a.tsx|lint/correctness/useHookAtTopLevel|m', was: 1, now: 0 },
+    ])
+    // The whole-tree run still reports both, so the scoped run is not hiding b.tsx.
+    assert.equal(staleEntries({}, baseline).length, 2)
   })
 })

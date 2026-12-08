@@ -758,7 +758,7 @@
     },
     {
       "path": "scripts/check-hooks.mjs",
-      "sha256": "431e8526269b58fe39be13dfe13239d0edf796f65e181198dcc30f0885e019f6",
+      "sha256": "25008c03855fb4ab20c23277f701f714102c0d3515910ecd41332ea9cd28a19f",
       "directScriptReferences": [
         "check:hooks"
       ]
@@ -854,7 +854,7 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "e2c0892f97890d04b532aa8369831fdd96da853dc21b8e31d36da2d2dfb21924",
+      "sha256": "4be45ba876c6421acd36074f80d8e72d2794d6a86189575a6d3651694bf7a231",
       "directScriptReferences": [
         "check:land-ready"
       ]
