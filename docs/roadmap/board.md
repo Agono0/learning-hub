@@ -565,6 +565,34 @@ The board now carries twenty-eight ticks in one place: these sixteen, C1, and th
 | C9 | built | the drill is on the hub (`apps/web/app/exam-sim/page.tsx:1012`), the resume banner is mounted (`apps/web/app/exam-sim/page.tsx:28`, `profiles/page.tsx:10`), and `apps/web/app/api/exam-attempts/drill/route.ts` exists. |
 | C10 | built | `/exam-sim/result` exists with `page.tsx` and `print.css`, and certificates have their own route (`apps/web/app/api/exam-attempts/certificates/route.ts`). |
 | D2 | built | the epoch section the row asked for is on the removal screen: `apps/web/app/settings/vault-erasure/vault-epoch-section.tsx`, mounted at `page.tsx:2`, listing the epoch, the wraps per person and device, and the four limits. |
+| F1 | built | one start: `FocusBlockCard`'s `onStart` goes through `begin()`, `startSession.mutate(` appears once in `onRequestLegacyStart`, and `apps/web/tests/focus-start-summary.test.ts:86` asserts it. |
+| F2 | built | the draft is the payload: `apps/web/app/focus/page.tsx` passes `draft.plannedMinutes` and `draft.taskLabel` into `startSession.mutate`; asserted at `focus-start-summary.test.ts:99`. |
+| F3 | built | `interrupted-end.ts` has readers now: `apps/web/src/components/focus/FocusLifecycle.tsx` and `SessionOverlays.tsx` import `wrapUpWording`. |
+| F4 | built | `continueOffer` is called from `FocusLifecycle.tsx`, so the remaining minutes are offered rather than lost. |
+| F5 | built | `discardPlan` at `FocusLifecycle.tsx:1257` receives `inRoom`, `lockRunning` and `lockStrict` from props, and the refusal is rendered at `if (!plan.allowed)`. |
+| F6 | built | `note-subject.ts` is read by `apps/web/src/components/focus/SessionNotes.tsx`. |
+| F7 | built | `nextPrompt` and `promptAt` are imported at `FocusLifecycle.tsx:81` and chosen per break at `:702`. |
+| F8 | built | `note-sync.ts` is read by `SessionNotes.tsx`. |
+| F9 | built | `shared-device-notes.ts` is read by `SessionNotes.tsx`. |
+| F10 | built | `restore-notes.ts` is read by `FocusLifecycle.tsx`. |
+| F11 | built | `degraded-start.ts` is read by `FocusLifecycle.tsx` and `apps/web/src/lib/focus-start-problems.ts`. |
+| F12 | built | `weekly-review.ts` is read by `apps/web/src/components/focus/WeeklyReviewCard.tsx`. |
+| F13 | built | the link exists: `blockId` and its index at `packages/db/src/schema/25-ambient-focus-bundle-5.ts:65,71`, migration `628-focus-block-link.ts`, and `blockId` carried through `packages/db/src/repos/sessions.ts:80,203`. |
+| F14 | built | `plan-start.ts` and `planner-handoff.ts` are read by `FocusLifecycle.tsx`, `apps/web/app/focus/page.tsx` and `apps/web/src/lib/focus-plan.ts`. |
+| F15 | built | `write-back.ts` is read by `FocusLifecycle.tsx`, and `PlannedVersusDone.tsx` shows planned against actual. |
+| F16 | built | the strip shipped under another name: `apps/web/src/components/focus/FocusPlanStrip.tsx`, with `ambient-read` and `plan-cap` read through `apps/web/src/lib/focus-plan.ts`. |
+| F17 | built | `plan-changes.ts` is read by `apps/web/src/lib/focus-plan.ts`. |
+| F18 | built | `FocusPlanSuggestion` in `FocusPlanStrip.tsx`, with `apps/web/tests/focus-suggestion.test.ts` behind it. |
+| F19 | built, shots owed | `packages/core/src/focus/plan-handoff/weekly-view.ts`, `PlannedVersusDone.tsx` mounted at `apps/web/app/focus/review/page.tsx`, nav entry at `apps/web/src/components/nav.ts:631`; the two `focus-review` states are registered in `scripts/ux-shots.mjs` and no frame exists yet. |
+| F20 | built | the pairing surface exists: `apps/web/app/pair/`, `PairingFlow.tsx`, `PairedDevicesPanel.tsx`, and `apps/web/src/server/handlers/focus/pairings/` with `[id]/end`. |
+| F21 | missing | still true, and it is the one real feature left here: `apps/web/src/components/rooms/RoomScreen.tsx` never reads `room.timer`, and no caller sends `roomId` on a session record. |
+| F22 | missing | the display half is built and nothing feeds it: `MovedSessionNotice.tsx:17` reads and clears `MOVE_NOTICE_KEY`, and no writer sets that flag anywhere in `apps/web`. |
+| F23 | needs a run | its claim is what the 390 and Arabic shots show, and no frame exists. |
+| F24 | needs a run | same: a render of the start screen at 390 with one primary action. |
+| F25 | built | the four states are in `apps/web/tests/ui/focus-session-states.spec.ts` at 315, 326, 342 and 356. |
+| CAP-1 to CAP-22 | built, already ticked | every row in `area-5-capture-outbox-and-share-sheet.md` already carries a tick in this board's tick list with a file and line behind it (`CAP-1` at `apps/web/app/capture/share-target/route.ts:5,88-118`, `CAP-4` at `apps/web/src/lib/capture-outbox-idb.ts:2-8`, `CAP-30` at `CaptureSettingsPanel.tsx:7-8`); the section has nothing open, so it is recorded here as one line rather than twenty-two. |
+
+**Section 4 is complete: twenty-one built, two missing, two needing a run.** The missing pair are siblings: F21 is a room that is not a session (no screen reads the room's own timer, and nothing sends `roomId` on a record), and F22 is the notice for a moved session that nothing writes. **Section 5 is complete and has nothing open**: all twenty-two of its rows already carry ticks with a file and line, which is what a finished section looks like on this board - and what sections 1 to 3 should have looked like and did not.
 
 **Section 3 is complete: fifteen built, one needs a run** (E1, whose claim is a set of 360 shots). One caveat belongs with it: C2 to C10 each count rules against a spec folder that is no longer in the tree, so what these verdicts settle is that the surface each row says is absent now exists. Whether every rule in each block is answered is a different question, and answering it means reading the recovered page rather than counting ids.
 
