@@ -25,7 +25,7 @@ const envelope = {
       { id: 'security', title: 'Security', summary: 's', items: [] },
       { id: 'locale', title: 'Locale', summary: 's', items: [] },
       { id: 'print', title: 'Print', summary: 's', items: [] },
-      { id: 'notifications', title: 'Notifications', summary: 's', items: [] },
+      { id: 'notifications', title: 'Notification delivery', summary: 's', items: [] },
       { id: 'input', title: 'Input', summary: 's', items: [] },
     ],
   },

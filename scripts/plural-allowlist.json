@@ -661,7 +661,7 @@
   "pln.page.subs.report.unsupported": "a list of feature names with their counts, joined before substitution; no counted noun here",
   "pln.page.subs.unreachable": "a feed name substituted into the sentence; no counted noun",
   "region.jump": "a distance and a duration (\"{km} \u0643\u0645 \u0641\u064a {minutes} \u062f\u0642\u064a\u0642\u0629\"); the distance is an abbreviation and the duration stays a fixed form",
-  "region.policy": "the days are pluralised; the remaining argument is a duration in minutes, which stays a fixed form"
+  "region.policy": "the days are pluralised; the remaining argument is a duration in minutes, which stays a fixed form",
   "related.duplicates": "an adjective for a suppressed non-human plural (\"{count} أخرى ظاهرة في قسم سابق\"); the noun it agrees with is not in the sentence, and such an adjective stays feminine singular at every count",
   "related.reason.tags-more": "an adjective for a suppressed non-human plural (\"تشترك في {tags} و{count} أخرى\"); the noun it agrees with is not in the sentence, and such an adjective stays feminine singular at every count",
   "report.capped": "a bare number, a size, or a tally of numbers followed by participles, with no counted noun",

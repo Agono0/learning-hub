@@ -16,6 +16,7 @@ import { Activity, Scale, ShieldCheck, Target } from 'lucide-react'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './lane-catalogs/subsets/src-ui--lms-feedback'
 
 export interface FeedbackStudioHUDProps {
   /** Feedback Quality Index, 0-100. */
