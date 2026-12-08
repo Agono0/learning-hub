@@ -135,7 +135,7 @@ export const ar: Record<string, string> = {
   'workspaceWelcome.memberRole.assistant': 'المساعد',
   'sharedChannels.title': 'المواد المشتركة',
   'sharedChannels.subtitle':
-    'شارك بطاقات دراسية برابط. عند نشر تحديث، يدمج كل من يتابعه التغيير دون أن يفقد ملاحظاته أو تقدمه أو جدولته.',
+    'شارك مجموعة دراسية برابط. عند نشر تحديث، يدمج كل من يتابعه التغيير دون أن يفقد ملاحظاته أو تقدمه أو جدولته.',
   'sharedChannels.planLink': 'شارك خطة دراسة برابط واحد',
   'sharedDetail.loadingTitle': 'جارٍ تحميل القناة',
   'sharedDetail.loading': 'جارٍ التحميل…',

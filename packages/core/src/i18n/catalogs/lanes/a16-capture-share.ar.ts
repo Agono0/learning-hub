@@ -1,7 +1,7 @@
 export const ar: Record<string, string> = {
   'capture.share.summary': 'جارٍ حفظ {kind} من {source}.',
   'capture.share.empty': 'لا يوجد ما يُحفظ. لم يُحتفظ بشيء.',
-  'capture.share.destination.readOnly': 'لا يمكنك الإضافة إلى هذا الرصيف. اختر وجهة أخرى.',
+  'capture.share.destination.readOnly': 'لا يمكنك الإضافة إلى هذه المجموعة. اختر وجهة أخرى.',
   'capture.share.slowOpen': 'استغرق فتح نافذة المشاركة وقتًا أطول من المعتاد.',
   'capture.share.waiting':
     '{count, plural, zero {لا عناصر بانتظار الحفظ.} one {عنصر واحد بانتظار الحفظ.} two {عنصرين بانتظار الحفظ.} few {# عناصر بانتظار الحفظ.} many {# عنصرًا بانتظار الحفظ.} other {# عنصر بانتظار الحفظ.}}',

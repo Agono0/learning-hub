@@ -28,7 +28,7 @@ export const ar: Record<string, string> = {
   'studios.spatial.shepard_metzler_crucible': 'بوتقة شيبرد ومتزلر',
   'studios.spatial.hegarty_kinematics': 'حركيات هيغارتي',
   'studios.spatial.stem_spatial_lab': 'مختبر التصور المكاني للعلوم',
-  'studios.spatial.fsrs_spatial_deck': 'بطاقات مكانية بتكرار متباعد',
+  'studios.spatial.fsrs_spatial_deck': 'مجموعة مكانية بتكرار متباعد',
   'studios.spatial.3d_mental_rotation_chiral': 'تحدي الدوران الذهني ثلاثي الأبعاد والتناظر المرآتي',
   'studios.spatial.roger_shepard_jacqueline_metzler':
     'شيبرد ومتزلر (1971): زمن الاستجابة دالة خطية في فرق الزاوية (RT = α + β·θ).',
@@ -62,7 +62,7 @@ export const ar: Record<string, string> = {
   'studios.spatial.spatial_verification_questions': 'أسئلة التحقق المكاني:',
   'studios.spatial.rationale': 'التفسير:',
   'studios.spatial.spatial_spaced_repetition_fsrs':
-    'بطاقات الاحتفاظ المكاني بالتكرار المتباعد (FSRS-6)',
+    'مجموعة الاحتفاظ المكاني بالتكرار المتباعد (FSRS-6)',
   'studios.spatial.long_term_spatial_consolidation':
     'ترسيخ المهارات المكانية على المدى الطويل ببطاقات فحص النماذج والحركة المجدولة.',
   'studios.spatial.session_progress': 'تقدم الجلسة:',
@@ -107,7 +107,7 @@ export const ar: Record<string, string> = {
   'studios.dual.active_operational_phase': 'المرحلة الحالية:',
   'studios.dual.previous_step': 'الخطوة السابقة',
   'studios.dual.all_process_steps': 'كل خطوات العملية',
-  'studios.dual.fsrs_dual_coded_flashcard': 'بطاقات الترميز المزدوج بتكرار متباعد',
+  'studios.dual.fsrs_dual_coded_flashcard': 'مجموعة بطاقات الترميز المزدوج',
   'studios.dual.cards_generated_with_initial':
     'بطاقات يبدأ ثباتها بقيمة معدّلة وفق معامل بايفيو الإضافي.',
   'studios.dual.copy_json': 'نسخ JSON',
@@ -141,7 +141,7 @@ export const ar: Record<string, string> = {
   'studios.repr.ainsworth_complementary_views': 'منظورات آينسورث المتكاملة',
   'studios.repr.2_translation_crucible': '2. تحدي التحويل بين التمثيلات',
   'studios.repr.lesh_cross_modal_isomorphisms': 'التقابل البنيوي بين الأنماط وفق ليش',
-  'studios.repr.3_fsrs_translation_deck': '3. بطاقات التحويل المتباعدة',
+  'studios.repr.3_fsrs_translation_deck': '3. مجموعة التحويل المتباعدة',
   'studios.repr.spaced_isomorphism_practice': 'تدريب متباعد على التقابل البنيوي',
   'studios.repr.shaaron_ainsworth_2006': 'شارون آينسورث (2006)',
   'studios.repr.deft_cognitive_coordination': 'التنسيق المعرفي وفق DeFT',
@@ -155,7 +155,7 @@ export const ar: Record<string, string> = {
   'studios.repr.map_structural_components_between':
     'طابق العناصر البنيوية بين أنماط التمثيل المختلفة لتجاوز فجوة التنسيق وتحقيق الطلاقة في التمثيلات المتعددة.',
   'studios.repr.back_to_explorer': 'العودة إلى المستكشف',
-  'studios.repr.view_translation_deck': 'عرض بطاقات التحويل',
+  'studios.repr.view_translation_deck': 'عرض مجموعة التحويل',
   'studios.repr.ainsworth_structural_translation_isomorphism':
     'التقابل البنيوي بين التمثيلات وفق آينسورث:',
   'studios.repr.goldstone_son_2005_concreteness':
@@ -187,7 +187,7 @@ export const ar: Record<string, string> = {
   'studios.repr.action_0': 'مؤشرات الطلاقة في التمثيلات',
   'studios.repr.action_1': 'اختبار التحويلات',
   'studios.repr.action_2': 'المسألة التالية',
-  'studios.repr.action_3': 'تم نسخ البطاقات',
+  'studios.repr.action_3': 'تم نسخ المجموعة',
   'studios.repr.action_4': 'نسخ البطاقات',
   'studios.repr.action_5': 'أُضيفت إلى مجموعتي',
   'studios.repr.action_6': 'تعذرت الإضافة، حاول مجددًا',

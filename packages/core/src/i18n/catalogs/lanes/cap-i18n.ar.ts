@@ -322,7 +322,7 @@ export const ar: Record<string, string> = {
     'يتوقف التفريغ عند الحد ويُحفظ الصوت. إيقاف المزوّد يُبقي النصوص التي كُتبت.',
   'capture.i18n.voice.capUsed': '{used} / {cap} دقيقة',
   'capture.i18n.voice.clock': '{secs} ث / {mins} د',
-  'capture.i18n.voice.destDeck': 'عرض',
+  'capture.i18n.voice.destDeck': 'مجموعة',
   'capture.i18n.voice.destPage': 'صفحة',
   'capture.i18n.voice.destTrash': 'المهملات',
   'capture.i18n.voice.eightyPercent': 'استُخدم ثمانون بالمئة من حد التفريغ الشهري.',
