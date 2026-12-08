@@ -34,6 +34,8 @@ import { PageHeader } from '@/ui'
 import { Tabs, type TabItem } from '@/ui/Tabs'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { useStudyDays } from '@/components/planner/use-study-days'
+import { readResultOf } from '@/lib/read-state'
 import { tabPanelProps } from '@/lib/control-a11y'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -186,6 +188,12 @@ export default function PlannerPage() {
     queryKey: ['study-plan'],
     queryFn: () => apiGet<PlannerData>('/api/study-plan', { tz: new Date().getTimezoneOffset() }),
   })
+
+  // The ledger seven cards below share (CloseOutCard, CatchUpCard, WorkloadCard, WeekSuggestionsCard,
+  // PlannerDayActions, MonthCard, RebalanceCard). None of them can say it failed: without it they
+  // draw nothing or leave their own reads disabled, so the page says it once, here (#8001).
+  const { ledger } = useStudyDays()
+  const ledgerState = readResultOf(ledger)
 
   // Exam windows: the learner's own list, and today's blocks read against it (AMB-506).
   const [windows, setWindows] = usePlannerWindows()
@@ -428,6 +436,14 @@ export default function PlannerPage() {
           error={error}
           what={t('planner.failure.what')}
           onRetry={() => void refetch()}
+        />
+      )}
+
+      {ledgerState.status === 'failed' && (
+        <LocalizedLoadFailure
+          error={ledgerState.error}
+          what={t('planner.failure.what')}
+          onRetry={() => void ledger.refetch()}
         />
       )}
 
