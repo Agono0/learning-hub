@@ -234,6 +234,10 @@ export function regenerateGeneratedFiles({
     // extensionless imports the catalogs use, so tsx is the last rung and only where it exists.
     const HOOK = join(scratch, 'scripts', 'lib', 'ts-extensionless.mjs')
     const PACKAGES = join(scratch, 'scripts', 'lib', 'workspace-packages.mjs')
+    // Loud when the tree carries the resolver hook and not this one: a scratch tree without either is a
+    // planted one, and a scratch tree with one and not the other is a broken checkout (#8531).
+    if (existsSync(HOOK) && !existsSync(PACKAGES))
+      throw new Error(`the workspace-package hook is missing: ${PACKAGES}`)
     const preload = [
       ...(existsSync(HOOK) ? ['--import', HOOK] : []),
       ...(existsSync(PACKAGES) ? ['--import', PACKAGES] : []),
