@@ -47,6 +47,8 @@ export const ar: Record<string, string> = {
   'physiology.log.noExercise': 'لم يُسجَّل تمرين بعد',
   'physiology.log.card.caffeine': 'حدّ الكافيين',
   'physiology.log.lastCutoff': 'آخر حدّ مسجَّل: {time}',
+  'physiology.log.caffeineAdvice':
+    'آخر قهوة حتى {cutoff}، وهذا يترك فسحة الثماني ساعات قبل نومك في {bedtime} (نصف العمر نحو خمس إلى ست ساعات).',
   'physiology.log.history': 'السجل',
   'physiology.log.loading': 'جارٍ التحميل…',
   'physiology.log.empty': 'لا سجلات بعد — احفظ أرقام اليوم.',

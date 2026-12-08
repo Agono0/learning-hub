@@ -460,6 +460,14 @@ export default function PhysiologyPage() {
                     ? '—'
                     : t('physiology.log.noCutoff')}
               </p>
+              {lastCutoff != null && data.data?.bedtimeHour != null ? (
+                <p className="text-xs text-tertiary">
+                  {t('physiology.log.caffeineAdvice', {
+                    cutoff: `${String(lastCutoff).padStart(2, '0')}:00`,
+                    bedtime: `${String(data.data.bedtimeHour).padStart(2, '0')}:00`,
+                  })}
+                </p>
+              ) : null}
               <p className="text-xs text-tertiary">{t('physiology.log.ownRecord')}</p>
             </div>
             <div className="panel space-y-2">

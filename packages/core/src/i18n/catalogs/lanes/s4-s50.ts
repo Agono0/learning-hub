@@ -52,6 +52,8 @@ export const en: Record<string, string> = {
   'physiology.log.noExercise': 'no exercise logged yet',
   'physiology.log.card.caffeine': 'Caffeine cutoff',
   'physiology.log.lastCutoff': 'Last logged cutoff: {time}',
+  'physiology.log.caffeineAdvice':
+    'Last caffeine by {cutoff}, which leaves the eight-hour buffer before your {bedtime} bedtime (half-life about five to six hours).',
   'physiology.log.history': 'History',
   'physiology.log.loading': 'Loading…',
   'physiology.log.empty': 'No logs yet — save today’s numbers.',
