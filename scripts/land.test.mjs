@@ -31,6 +31,7 @@ import {
   land, trailingNumberIsIssue,
   lockBreakReason,
   readLandingLock,
+  releaseLandingLock,
   LOCK_MAX_AGE_MS,
   landingTrailers,
   assertOnlyDoorTrailers,
@@ -653,4 +654,37 @@ test('a branch may carry only the four trailers the door writes', () => {
   )
   // A colon in prose is not a trailer, and refusing it would refuse most real commit messages.
   assert.doesNotThrow(() => assertOnlyDoorTrailers({ commits: [commit('a subject\n\nNote: this is prose')] }))
+})
+
+test('a dead socket on the lock release is retried, so the lock ref does not stay behind', async () => {
+  let deletes = 0
+  const api = async (_token, path, init = {}) => {
+    assert.equal(path.endsWith(`/git/refs/heads/landing-lock`), true)
+    assert.equal(init.method, 'DELETE')
+    deletes += 1
+    // The first release dies on a socket the server had already closed, which is the shape that
+    // killed the reads before this was fixed.
+    if (deletes === 1) throw new TypeError('fetch failed')
+    return {}
+  }
+  const log = []
+  await releaseLandingLock({ api, token: 't', log: (line) => log.push(line) })
+  // The release happened, on the second attempt, without anyone breaking a stale lock afterwards.
+  assert.equal(deletes, 2)
+  assert.match(log.join('\n'), /released landing-lock/)
+})
+
+test('a release that never connects names the DELETE, the URL and the cause', async () => {
+  const api = async () => {
+    const err = new TypeError('fetch failed')
+    err.cause = { code: 'ECONNRESET' }
+    throw err
+  }
+  const log = []
+  await releaseLandingLock({ api, token: 't', log: (line) => log.push(line) })
+  const line = log.join('\n')
+  // The lock may stay behind, but the line says which call died and why, and it does not mask the
+  // landing that just happened by throwing.
+  assert.match(line, /could not release landing-lock/)
+  assert.match(line, /DELETE \/repos\/\S+\/git\/refs\/heads\/landing-lock failed: fetch failed \(ECONNRESET\) after 3 attempts/)
 })
