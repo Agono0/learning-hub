@@ -28,6 +28,14 @@ import {
 
 export const WATCH_STORAGE_KEY = 'lh.capture.watch.v1'
 
+/**
+ * How many file records a watch keeps. The records are what stop a second scan importing the same
+ * file twice, and they live in the one stored value, so an uncapped list would grow with every file
+ * the folder ever held. The oldest record goes first: it is the one whose file is least likely to
+ * still be in the folder, and losing it costs at most one duplicate import of a file that came back.
+ */
+export const WATCH_RECORD_CAP = 500
+
 export interface StoredWatch {
   watch: WatchConfig
   health: WatchHealth
@@ -151,7 +159,10 @@ export function recordImports(
 ): StoredWatch {
   const known = new Map(state.records.map((record) => [record.path, record]))
   for (const record of records) known.set(record.path, record)
-  return { ...state, records: [...known.values()], watch: { ...state.watch, lastScanAt: now } }
+  const kept = [...known.values()]
+    .sort((a, b) => b.importedAt - a.importedAt)
+    .slice(0, WATCH_RECORD_CAP)
+  return { ...state, records: kept, watch: { ...state.watch, lastScanAt: now } }
 }
 
 /**

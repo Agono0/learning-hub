@@ -10,6 +10,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  WATCH_RECORD_CAP,
   WATCH_STORAGE_KEY,
   clearStoredWatch,
   markScanFailed,
@@ -141,6 +142,30 @@ describe('the watch store', () => {
     expect(removed.state.records).toEqual([])
     expect(removed.state.health.state).toBe('off')
     expect(removed.state.watch.enabled).toBe(false)
+  })
+
+  it('keeps at most the record cap, dropping the oldest file first', () => {
+    let state = startWatch({ id: 'watch-1', pathLabel: 'Course notes', now: NOW })
+    for (let index = 0; index <= WATCH_RECORD_CAP; index += 1) {
+      state = recordImports(
+        state,
+        [
+          {
+            watchId: 'watch-1',
+            path: `Course notes/${index}.md`,
+            hash: `h${index}`,
+            documentId: `doc-${index}`,
+            importedAt: NOW + index,
+          },
+        ],
+        NOW + index,
+      )
+    }
+    expect(state.records).toHaveLength(WATCH_RECORD_CAP)
+    expect(state.records.some((record) => record.path === 'Course notes/0.md')).toBe(false)
+    expect(state.records.some((record) => record.path === `Course notes/${WATCH_RECORD_CAP}.md`)).toBe(
+      true,
+    )
   })
 
   it('round trips through the device store, and reads a broken value as no watch', () => {
