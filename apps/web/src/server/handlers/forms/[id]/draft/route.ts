@@ -1,10 +1,11 @@
 /**
  * POST /api/forms/:id/draft — save a draft for save-and-resume (FFM-004):
  * the answers live server-side for the stated period and the server issues the
- * token; the browser keeps it and sends it back (rule 4). A caller that brings
- * its own token keeps that contract, and a token bound to another form is
- * refused. POST /api/forms/draft resumes a draft, with the token in the body: a
- * token in a path segment would reach access logs and referrer headers, so the
+ * token; the browser keeps it and sends it back (rule 4). A caller that brings a
+ * token may only bring one a previous save answered with: one the server never
+ * issued is refused (#3518 item 2), and so is one bound to another form.
+ * POST /api/forms/draft resumes a draft, with the token in the body: a token in a
+ * path segment would reach access logs and referrer headers, so the
  * read never takes one from the URL.
  */
 import { z } from 'zod'
@@ -22,8 +23,9 @@ export const access = {
 
 // The token is optional: when a caller brings none the server issues one, so no
 // request has to name a draft it was not given (#3518). A caller that does bring
-// one keeps the older contract, including the refusal when the token belongs to
-// another form.
+// one is resuming, so that token must already name a row; one the server never
+// issued is refused rather than stored (#3518 item 2), and one bound to another
+// form is refused too.
 const bodySchema = z.object({
   token: z.string().trim().min(16).max(300).optional(),
   answers: z.record(z.string(), z.unknown()),
@@ -50,12 +52,18 @@ export const POST = withRoute(async (req: Request) => {
   // A token already bound to another form is refused, not rewritten (#3518),
   // and a save with no token is refused only when no fresh one could be issued.
   if (!saved.ok)
-    return saved.reason === 'draft_token_taken'
-      ? errorJson({ error: 'That draft token is already in use', code: 'draft_token_taken' }, 409)
-      : errorJson(
-          { error: 'A draft token could not be issued', code: 'draft_token_unavailable' },
-          503,
-        )
+    return errorJson(
+      {
+        error:
+          saved.reason === 'draft_token_taken'
+            ? 'That draft token is already in use'
+            : saved.reason === 'draft_token_unknown'
+              ? 'That draft token was not issued for this form'
+              : 'A draft token could not be issued',
+        code: saved.reason,
+      },
+      saved.reason === 'draft_token_unavailable' ? 503 : 409,
+    )
   return Response.json(
     { saved: true, token: saved.token, retentionDays: FORM_LIMITS.draftRetentionDays },
     { status: 201 },

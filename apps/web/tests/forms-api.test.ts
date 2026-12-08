@@ -49,6 +49,7 @@ type Handlers = {
   publicForm: typeof import('@/server/handlers/f/[publicId]/route')
   submit: typeof import('@/server/handlers/f/[publicId]/submit/route')
   draft: typeof import('@/server/handlers/forms/[id]/draft/route')
+  publicDraft: typeof import('@/server/handlers/f/[publicId]/draft/route')
   draftToken: typeof import('@/server/handlers/forms/draft/route')
   submissionToken: typeof import('@/server/handlers/forms/submission/[token]/route')
 }
@@ -83,6 +84,7 @@ beforeAll(async () => {
     publicForm: await import('@/server/handlers/f/[publicId]/route'),
     submit: await import('@/server/handlers/f/[publicId]/submit/route'),
     draft: await import('@/server/handlers/forms/[id]/draft/route'),
+    publicDraft: await import('@/server/handlers/f/[publicId]/draft/route'),
     draftToken: await import('@/server/handlers/forms/draft/route'),
     submissionToken: await import('@/server/handlers/forms/submission/[token]/route'),
   }
@@ -262,40 +264,35 @@ describe('the public form and submit (FFM-003, FRS-001/004/005)', () => {
 describe('drafts and the submitter token (FFM-004, FRS-009)', () => {
   it('saves and resumes a draft from the body, and submitting deletes it', async () => {
     const { formId, publicId, nameFieldId } = await makePublishedForm()
-    await H.draft.POST(
-      Req(
-        url(`/api/forms/${formId}/draft`),
-        post({ token: 'draft-token-0001', answers: { [nameFieldId]: 'half' } }),
-      ),
+    const saved = await H.draft.POST(
+      Req(url(`/api/forms/${formId}/draft`), post({ answers: { [nameFieldId]: 'half' } })),
     )
+    expect(saved.status).toBe(201)
+    // The token is the server's, not the caller's (#3518 item 2).
+    const token = (await readJson(saved)).token as string
     const resumed = await readJson(
-      await H.draftToken.POST(Req(url('/api/forms/draft'), post({ token: 'draft-token-0001' }))),
+      await H.draftToken.POST(Req(url('/api/forms/draft'), post({ token }))),
     )
     expect(resumed.formId).toBe(formId)
     expect((resumed.answers as Record<string, string>)[nameFieldId]).toBe('half')
     await H.submit.POST(
       Req(
         url(`/api/f/${publicId}/submit`),
-        post({ answers: { [nameFieldId]: 'Done' }, draftToken: 'draft-token-0001' }),
+        post({ answers: { [nameFieldId]: 'Done' }, draftToken: token }),
       ),
     )
-    const after = await H.draftToken.POST(
-      Req(url('/api/forms/draft'), post({ token: 'draft-token-0001' })),
-    )
+    const after = await H.draftToken.POST(Req(url('/api/forms/draft'), post({ token })))
     expect(after.status).toBe(404)
   })
 
   it('keeps the read bound to the form the token saved for (#3518, #4208)', async () => {
     const first = await makePublishedForm()
     const second = await makePublishedForm()
-    const token = 'draft-token-bound-0001'
     const saved = await H.draft.POST(
-      Req(
-        url(`/api/forms/${first.formId}/draft`),
-        post({ token, answers: { [first.nameFieldId]: 'first' } }),
-      ),
+      Req(url(`/api/forms/${first.formId}/draft`), post({ answers: { [first.nameFieldId]: 'first' } })),
     )
     expect(saved.status).toBe(201)
+    const token = (await readJson(saved)).token as string
     const resumed = await readJson(
       await H.draftToken.POST(Req(url('/api/forms/draft'), post({ token }))),
     )
@@ -316,6 +313,35 @@ describe('drafts and the submitter token (FFM-004, FRS-009)', () => {
     )
     expect(stillFirst.formId).toBe(first.formId)
     expect((stillFirst.answers as Record<string, string>)[first.nameFieldId]).toBe('first')
+  })
+
+  it('refuses a draft token the server never issued (#3518 item 2)', async () => {
+    const { formId, publicId, nameFieldId } = await makePublishedForm()
+    // A string nobody issued names no row, so there is nothing to resume; storing it
+    // would let the caller pick the only credential that reads the answers back.
+    const refused = await H.draft.POST(
+      Req(
+        url(`/api/forms/${formId}/draft`),
+        post({ token: 'caller-chosen-token-1', answers: { [nameFieldId]: 'x' } }),
+      ),
+    )
+    expect(refused.status).toBe(409)
+    expect((await readJson(refused)).code).toBe('draft_token_unknown')
+    // The public save refuses it the same way, so a respondent cannot choose the
+    // credential either.
+    const refusedPublic = await H.publicDraft.POST(
+      Req(
+        url(`/api/f/${publicId}/draft`),
+        post({ token: 'caller-chosen-token-1', answers: { [nameFieldId]: 'x' } }),
+      ),
+    )
+    expect(refusedPublic.status).toBe(409)
+    expect((await readJson(refusedPublic)).code).toBe('draft_token_unknown')
+    // And nothing was stored under that string.
+    const resumed = await H.draftToken.POST(
+      Req(url('/api/forms/draft'), post({ token: 'caller-chosen-token-1' })),
+    )
+    expect(resumed.status).toBe(404)
   })
 
   it('issues a token when the caller brings none, and that token resumes the draft', async () => {

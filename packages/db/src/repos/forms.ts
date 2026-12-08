@@ -780,15 +780,18 @@ function newDraftToken(): string {
 /** Save a draft (rule 5): kept 30 days (`proposal`), identified by a hashed
  * token; the answers never live in the browser token (rule 4).
  *
- * The token is issued here, not chosen by the caller (#3518): the server is the
- * only party that can guarantee a fresh one, so a save with no token gets a new
- * token and a collision is retried instead of detected. A caller that still
- * supplies a token is served as before - the token is used, and a token already
- * bound to another form is refused rather than rewritten - so a legacy client or
- * a replayed body cannot take over another form's draft. */
+ * The token is issued here and only here (#3518 item 2): a save that brings none
+ * is issued a fresh 192-bit token, and a save that brings one is a resume, so that
+ * token must already name a row. A token that names nothing is refused
+ * (`draft_token_unknown`) instead of being stored, because storing it would let the
+ * caller choose the only credential that reads the answers back, and the resume
+ * route's reason ("random, stored only as a sha256 hash") would be true of the
+ * server and false of the tree. A token already bound to another form is refused
+ * too (`draft_token_taken`) rather than rewriting that form's answers (#3518 item
+ * 3), and a fresh-token collision is retried instead of detected. */
 export type SaveFormDraftResult =
   | { ok: true; token: string }
-  | { ok: false; reason: 'draft_token_taken' | 'draft_token_unavailable' }
+  | { ok: false; reason: 'draft_token_taken' | 'draft_token_unknown' | 'draft_token_unavailable' }
 
 export function saveFormDraft(
   formId: string,
@@ -803,14 +806,11 @@ export function saveFormDraft(
     const existing = db.select().from(formDrafts).where(eq(formDrafts.tokenHash, tokenHash)).get()
     // A token belongs to the form it first saved for (#3518 item 3): the same
     // token sent for another form must not rewrite this form's answers.
-    if (existing && existing.formId !== formId) return { ok: false, reason: 'draft_token_taken' }
-    if (existing) {
-      db.update(formDrafts).set({ answers, expiresAt }).where(eq(formDrafts.id, existing.id)).run()
-      return { ok: true, token: requestedToken }
-    }
-    db.insert(formDrafts)
-      .values({ id: newId('fd'), formId, tokenHash, answers, createdAt: nowIso(), expiresAt })
-      .run()
+    // A token names a row this function issued. One that names nothing is refused
+    // rather than stored (#3518 item 2): otherwise the caller picks the credential.
+    if (!existing) return { ok: false, reason: 'draft_token_unknown' }
+    if (existing.formId !== formId) return { ok: false, reason: 'draft_token_taken' }
+    db.update(formDrafts).set({ answers, expiresAt }).where(eq(formDrafts.id, existing.id)).run()
     return { ok: true, token: requestedToken }
   }
   for (let attempt = 0; attempt < 5; attempt += 1) {
