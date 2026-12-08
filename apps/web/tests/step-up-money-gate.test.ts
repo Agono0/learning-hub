@@ -3,9 +3,10 @@
  * its own action goes through.
  *
  * The refusal is the point of the change. Before it, `POST /api/billing/settlements`,
- * `/api/billing/records` and `/api/billing/subscription` trusted the session cookie and a
+ * `/api/billing/records` and `POST /api/billing/subscription` trusted the session cookie and a
  * `confirmed: true` in the body; now each write asks the step-up gate first, and the answer carries
- * which of `no_proof`, `stale_proof` or `locked` it was so a screen can say it.
+ * which of `no_proof`, `stale_proof` or `locked` it was so a screen can say it, plus whether this
+ * account has a password at all.
  */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -54,7 +55,9 @@ it('refuses a money write that has no proof, and says which refusal it is', () =
   const refused = refusal(() => requireStepUp(principal(), 'billing.settle'))
   expect(refused.code).toBe('stepup.required')
   expect(refused.detail?.reason).toBe('no_proof')
-  expect(refused.detail?.verification).toBe('stepup.verification_unavailable')
+  // The one fact that changes what the person does next: with no password the CLI command is the
+  // answer, and with one the dialog is.
+  expect(refused.detail?.passwordSet).toBe(false)
 })
 
 it('lets the write through once that action has a fresh proof', () => {
