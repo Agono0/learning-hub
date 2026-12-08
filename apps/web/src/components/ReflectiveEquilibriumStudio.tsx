@@ -376,7 +376,7 @@ export function ReflectiveEquilibriumStudio({
                   </div>
 
                   {/* Conflict Diagnostic */}
-                  <div className="rounded-lg border border-rose-500/20 bg-rose-50 dark:bg-rose-950/20 p-3 text-xs text-rose-800 dark:text-rose-200 leading-relaxed">
+                  <div className="rounded-lg border border-rose-500/20 bg-rose-50 dark:bg-rose-950/20 p-3 text-xs text-danger-text leading-relaxed">
                     <strong>{t('s4m.reflectiveequilibrium.10')}</strong> {triad.conflictDescription}
                   </div>
 

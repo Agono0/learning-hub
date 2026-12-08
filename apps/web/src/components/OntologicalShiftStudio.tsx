@@ -634,10 +634,10 @@ export function OntologicalShiftStudio() {
                         }`}
                       >
                         <div className="flex items-center justify-between mb-1">
-                          <span className="text-xs font-bold text-emerald-900 dark:text-status-success-text">
+                          <span className="text-xs font-bold text-status-success-text">
                             {emergentMeta.label}
                           </span>
-                          <span className="text-10 text-status-success-text dark:text-status-success-text font-semibold">
+                          <span className="text-10 text-status-success-text font-semibold">
                             {t('s4m.ontologicalshift.14')}
                           </span>
                         </div>
@@ -710,7 +710,7 @@ export function OntologicalShiftStudio() {
                 <span className="text-10 text-tertiary block mb-1">
                   {t('s4m.ontologicalshift.21')}
                 </span>
-                <span className="text-11 font-semibold text-danger-text dark:text-danger-text">
+                <span className="text-11 font-semibold text-danger-text">
                   {t('s4m.ontologicalshift.22')}
                 </span>
               </div>
@@ -770,7 +770,7 @@ export function OntologicalShiftStudio() {
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-emerald-950 dark:text-emerald-200">
+                <span className="text-xs font-bold text-status-success-text">
                   {t('s4m.ontologicalshift.26')}
                 </span>
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
@@ -782,7 +782,7 @@ export function OntologicalShiftStudio() {
                 <span className="text-10 text-tertiary block mb-1">
                   {t('s4m.ontologicalshift.27')}
                 </span>
-                <span className="text-11 font-semibold text-status-success-text dark:text-status-success-text">
+                <span className="text-11 font-semibold text-status-success-text">
                   {t('s4m.ontologicalshift.28')}
                 </span>
               </div>
@@ -967,7 +967,7 @@ export function OntologicalShiftStudio() {
           {/* Scientific Emergent Target Schema Card */}
           <div className="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-900/50 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-emerald-950 dark:text-emerald-200 flex items-center gap-1.5">
+              <span className="text-xs font-bold text-status-success-text flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-status-success-text" />
                 {t('s4m.ontologicalshift.38')}
               </span>
@@ -1062,14 +1062,14 @@ export function OntologicalShiftStudio() {
                 </div>
 
                 <div className="p-2.5 rounded-lg bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/30">
-                  <span className="text-10 font-bold text-danger-text dark:text-danger-text block mb-0.5">
+                  <span className="text-10 font-bold text-danger-text block mb-0.5">
                     {t('s4m.ontologicalshift.46')}
                   </span>
                   <p className="text-11 text-secondary leading-snug">{card.naiveTrap}</p>
                 </div>
 
                 <div className="p-2.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/30">
-                  <span className="text-10 font-bold text-status-success-text dark:text-status-success-text block mb-0.5">
+                  <span className="text-10 font-bold text-status-success-text block mb-0.5">
                     {t('s4m.ontologicalshift.47')}
                   </span>
                   <p className="text-11 text-secondary leading-relaxed whitespace-pre-line">

@@ -30,7 +30,7 @@ export function DatabaseMappingMemory({ memory, t }: { memory: MappingRecallResu
     <div
       role="status"
       data-testid="mapping-stale"
-      className="space-y-1 rounded-lg border border-rose-700 p-2 text-xs text-rose-800 dark:border-rose-300 dark:text-rose-200"
+      className="space-y-1 rounded-lg border border-rose-700 p-2 text-xs text-danger-text dark:border-rose-300 dark:text-rose-200"
     >
       <p>{t('database.mapping.stale')}</p>
       <ul className="list-disc ps-5">
@@ -115,7 +115,7 @@ export function DatabaseMappingList({
           </button>
         )}
         {error && (
-          <p dir="auto" role="alert" className="break-words text-rose-800 dark:text-rose-200">
+          <p dir="auto" role="alert" className="break-words text-danger-text">
             {error}
           </p>
         )}

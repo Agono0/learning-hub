@@ -217,7 +217,7 @@ export function StepUpStudio() {
                 ) : null}
 
                 {open && tone === 'locked' ? (
-                  <div className="mt-3 flex items-start gap-2 rounded-2xl bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-300">
+                  <div className="mt-3 flex items-start gap-2 rounded-2xl bg-rose-500/10 p-3 text-xs text-danger-text">
                     <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
                     <div>
                       <p className="font-medium">{t('stepup.locked.title')}</p>

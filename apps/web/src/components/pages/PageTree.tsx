@@ -416,7 +416,7 @@ export function PageTree({
           ))}
         </div>
       </div>
-      <p role="status" aria-live="polite" className="px-3 text-xs text-rose-700 dark:text-rose-400">
+      <p role="status" aria-live="polite" className="px-3 text-xs text-danger-text">
         {drop?.refusal ? t(`pagesWs.tree.refuse.${drop.refusal}`, { max: MAX_PAGE_DEPTH }) : ''}
       </p>
       {rows.length === 0 && (

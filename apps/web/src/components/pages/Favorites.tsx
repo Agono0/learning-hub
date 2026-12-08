@@ -62,7 +62,7 @@ export function Favorites({
         </button>
       </h2>
       {failure && (
-        <p role="status" className="text-xs text-rose-700 dark:text-rose-400">
+        <p role="status" className="text-xs text-danger-text">
           {t(failure, { max: MAX_PINS })}
           {collapsed && (
             <button type="button" className="ms-2 min-h-11 underline" onClick={() => toggle(false)}>

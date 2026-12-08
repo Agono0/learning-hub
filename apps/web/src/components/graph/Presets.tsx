@@ -93,7 +93,7 @@ export function Presets(props: PresetsProps) {
         )}
       </div>
       {props.error && (
-        <p dir="auto" className="mt-1 text-xs text-rose-600" role="alert">
+        <p dir="auto" className="mt-1 text-xs text-danger-text" role="alert">
           {props.error}
         </p>
       )}

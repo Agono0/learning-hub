@@ -54,8 +54,8 @@ const CHIP: Record<StatusColor, string> = {
   amber:
     'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200',
   emerald:
-    'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-200',
-  rose: 'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-200',
+    'border-emerald-300 bg-emerald-50 text-status-success-text dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-200',
+  rose: 'border-rose-300 bg-rose-50 text-danger-text dark:border-rose-700 dark:bg-rose-950 dark:text-rose-200',
   violet:
     'border-violet-300 bg-violet-50 text-violet-800 dark:border-violet-700 dark:bg-violet-950 dark:text-violet-200',
 }
@@ -172,7 +172,7 @@ export function PageWorkflow({
 
   if (failed)
     return wrap(
-      <div role="alert" className="text-sm text-rose-600 dark:text-rose-400">
+      <div role="alert" className="text-sm text-danger-text">
         <p>{t('workflow.error.load')}</p>
         <button type="button" className={`${BUTTON} mt-2`} onClick={() => void load()}>
           {t('workflow.retry')}
@@ -218,7 +218,7 @@ export function PageWorkflow({
         {data.verified.state === 'verified' && data.verified.until ? (
           <span
             data-testid="verified-badge"
-            className="inline-flex items-center gap-1 rounded-full border border-emerald-300 px-2 py-0.5 text-xs text-emerald-800 dark:border-emerald-700 dark:text-emerald-200"
+            className="inline-flex items-center gap-1 rounded-full border border-emerald-300 px-2 py-0.5 text-xs text-status-success-text dark:border-emerald-700 dark:text-emerald-200"
           >
             <BadgeCheck className="h-3.5 w-3.5" aria-hidden />
             {t('workflow.verified.until', { date: when(data.verified.until) })}
@@ -460,7 +460,7 @@ export function PageWorkflow({
       </div>
       <PageReviewRequests workspaceId={workspaceId} pageId={pageId} readOnly={readOnly} t={t} />
       {message ? (
-        <p role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+        <p role="alert" className="mt-2 text-xs text-danger-text">
           {message}
         </p>
       ) : null}

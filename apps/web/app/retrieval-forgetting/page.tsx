@@ -64,7 +64,7 @@ function auditResponseSchema(): Promise<ZodType<Record<string, unknown>>> {
 }
 
 const BAND_STYLE: Record<string, string> = {
-  high: 'bg-rose-100 text-rose-800',
+  high: 'bg-rose-100 text-danger-text',
   watch: 'bg-amber-100 text-amber-800',
   low: 'bg-neutral-100 text-neutral-700',
 }
@@ -202,7 +202,7 @@ export default function RetrievalForgettingPage() {
             </select>
           </label>
           {decksFailed ? (
-            <p role="alert" className="flex items-center gap-2 text-xs text-rose-600">
+            <p role="alert" className="flex items-center gap-2 text-xs text-danger-text">
               {t('rfg.decks.error')}
               <button type="button" className={btn} onClick={loadDecks}>
                 {t('rfg.decks.retry')}
@@ -245,7 +245,7 @@ export default function RetrievalForgettingPage() {
         />
       ) : null}
       {error ? (
-        <p dir="auto" role="alert" className="text-sm text-rose-600">
+        <p dir="auto" role="alert" className="text-sm text-danger-text">
           {t('rfg.actionError')}
         </p>
       ) : null}

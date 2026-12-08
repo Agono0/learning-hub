@@ -307,7 +307,7 @@ export default function StorageSettingsPage() {
             </>
           ) : (
             <>
-              <p role="alert" className="font-medium text-rose-600 dark:text-rose-400">
+              <p role="alert" className="font-medium text-danger-text">
                 {t('settings.packs.importFailed')}
               </p>
               <ul className="list-disc ps-5 text-xs text-tertiary">

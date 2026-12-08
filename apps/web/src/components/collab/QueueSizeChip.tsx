@@ -24,7 +24,7 @@ const TONE: Record<'ok' | 'waiting' | 'blocked', string> = {
   waiting:
     'border-amber-300/70 bg-amber-50 text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200',
   blocked:
-    'border-rose-300/70 bg-rose-50 text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200',
+    'border-rose-300/70 bg-rose-50 text-danger-text dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200',
 }
 
 export function QueueSizeChip({ facts, t = t0 }: { facts: QueueFacts | null; t?: Translate }) {

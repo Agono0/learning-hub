@@ -249,7 +249,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
             {t('audio.mixer.title')}
           </span>
           {activeCount > 0 && (
-            <span className="inline-flex items-center rounded bg-emerald-100 px-1.5 py-0.5 text-10 font-medium text-emerald-800 dark:bg-emerald-950/60 dark:text-status-success-text">
+            <span className="inline-flex items-center rounded bg-emerald-100 px-1.5 py-0.5 text-10 font-medium text-status-success-text dark:bg-emerald-950/60">
               <bdi dir="ltr">
                 {formatNumber(activeCount, locale, undefined, currentNumerals())}/
                 {formatNumber(MIXER_LIMITS.maxChannels, locale, undefined, currentNumerals())}
@@ -510,7 +510,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                       title={t(generator.descriptionKey)}
                       className={`rounded-lg px-2.5 py-1.5 text-start text-xs transition-colors ${
                         used
-                          ? 'cursor-default bg-emerald-500/10 font-medium text-emerald-700 dark:text-emerald-300'
+                          ? 'cursor-default bg-emerald-500/10 font-medium text-status-success-text'
                           : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-secondary dark:hover:bg-neutral-700'
                       }`}
                     >

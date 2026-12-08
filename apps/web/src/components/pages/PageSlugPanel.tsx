@@ -93,7 +93,7 @@ export function PageSlugView({
         </button>
       </div>
       {notice === null ? null : (
-        <p role="status" className="mt-2 text-xs text-emerald-700 dark:text-emerald-400">
+        <p role="status" className="mt-2 text-xs text-status-success-text">
           {notice}
         </p>
       )}
@@ -171,7 +171,7 @@ export function PageSlugPanel({
 
   if (failed)
     return (
-      <p role="alert" className="mt-4 text-xs text-rose-600 dark:text-rose-400">
+      <p role="alert" className="mt-4 text-xs text-danger-text">
         {translate('slug.failed')}
       </p>
     )

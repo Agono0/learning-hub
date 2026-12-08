@@ -35,7 +35,7 @@ const MATURITY_CONFIG: Record<
 > = {
   linear_reductionist: {
     label: 's57.systemdynamicshud.01',
-    tone: 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30',
+    tone: 'bg-rose-500/10 text-danger-text border-rose-500/30',
     description: 's57.systemdynamicshud.02',
   },
   feedback_aware: {
@@ -50,7 +50,7 @@ const MATURITY_CONFIG: Record<
   },
   leverage_strategist: {
     label: 's57.systemdynamicshud.07',
-    tone: 'bg-emerald-500/10 text-emerald-700 dark:text-status-success-text border-emerald-500/30',
+    tone: 'bg-emerald-500/10 text-status-success-text border-emerald-500/30',
     description: 's57.systemdynamicshud.08',
   },
 }
@@ -197,7 +197,7 @@ export function SystemDynamicsHUD({
           ) : mappingState === 'mapped' ? (
             <div
               data-mapping-state="mapped"
-              className="rounded border border-emerald-500/20 bg-emerald-500/10 p-3 flex items-start gap-2 text-xs text-emerald-800 dark:text-status-success-text"
+              className="rounded border border-emerald-500/20 bg-emerald-500/10 p-3 flex items-start gap-2 text-xs text-status-success-text"
             >
               <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
               <span>{t('s57.systemdynamicshud.16')}</span>

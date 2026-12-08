@@ -567,16 +567,16 @@ export function GenerationPracticeModal({
                 <div
                   className={`p-4 rounded-xl border animate-scale-in ${
                     evaluation.isCorrect
-                      ? 'bg-emerald-50/80 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800/50 text-emerald-900 dark:text-emerald-100'
-                      : 'bg-rose-50/80 dark:bg-rose-950/20 border-rose-300 dark:border-rose-800/50 text-rose-900 dark:text-rose-100'
+                      ? 'bg-emerald-50/80 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800/50 text-status-success-text'
+                      : 'bg-rose-50/80 dark:bg-rose-950/20 border-rose-300 dark:border-rose-800/50 text-danger-text'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-2">
                       {evaluation.isCorrect ? (
-                        <CheckCircle2 className="h-5 w-5 text-status-success-text dark:text-status-success-text shrink-0" />
+                        <CheckCircle2 className="h-5 w-5 text-status-success-text shrink-0" />
                       ) : (
-                        <AlertCircle className="h-5 w-5 text-danger-text dark:text-danger-text shrink-0" />
+                        <AlertCircle className="h-5 w-5 text-danger-text shrink-0" />
                       )}
                       <div>
                         <h4 className="text-sm font-semibold">
@@ -592,7 +592,7 @@ export function GenerationPracticeModal({
                       <div className="text-xs font-mono font-bold">
                         {formatAppPercent(evaluation.similarityScore)} match
                       </div>
-                      <div className="text-11 font-mono text-status-success-text dark:text-status-success-text">
+                      <div className="text-11 font-mono text-status-success-text">
                         +{evaluation.retentionMultiplier.toFixed(2)}x boost
                       </div>
                     </div>

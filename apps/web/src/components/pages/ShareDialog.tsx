@@ -156,7 +156,7 @@ export function ShareDialogView({
             <p
               role="alert"
               data-testid="share-inheritance-refusal"
-              className="mt-3 text-sm text-rose-600 dark:text-rose-400"
+              className="mt-3 text-sm text-danger-text"
             >
               {refusal.code === 'above_parent'
                 ? `A page cannot give more than the page above it gives. The page above gives ${
@@ -176,7 +176,7 @@ export function ShareDialogView({
               ) : null}
             </p>
           ) : error ? (
-            <p dir="auto" role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
+            <p dir="auto" role="alert" className="mt-3 text-sm text-danger-text">
               {error}
             </p>
           ) : null}

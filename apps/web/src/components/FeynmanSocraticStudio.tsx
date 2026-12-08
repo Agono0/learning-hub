@@ -376,7 +376,7 @@ export function FeynmanSocraticStudio({
             className={cx(
               'mt-1 text-xl font-mono font-bold',
               report.fleschKincaidGradeLevel <= audienceCfg.maxGrade
-                ? 'text-status-success-text dark:text-status-success-text'
+                ? 'text-status-success-text'
                 : 'text-status-warning-text',
             )}
           >
@@ -509,7 +509,7 @@ export function FeynmanSocraticStudio({
               {decksError ? (
                 <span
                   role="alert"
-                  className="flex flex-wrap items-center gap-2 text-11 text-rose-600 dark:text-rose-400"
+                  className="flex flex-wrap items-center gap-2 text-11 text-danger-text"
                 >
                   {t('s4m.feynman.gaps.deckError')}
                   <button
@@ -588,7 +588,7 @@ export function FeynmanSocraticStudio({
                       disabled={isSaved || isSaving}
                       className={`px-2.5 py-1 text-xs font-medium rounded-lg flex items-center gap-1 transition ${
                         isSaved
-                          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-status-success-text dark:text-status-success-text border border-emerald-300 dark:border-emerald-800'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-status-success-text border border-emerald-300 dark:border-emerald-800'
                           : 'bg-white dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-600 hover:border-amber-500'
                       } h-6 [@media(pointer:coarse)]:min-h-11`}
                     >

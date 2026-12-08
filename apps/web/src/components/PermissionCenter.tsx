@@ -185,7 +185,7 @@ export function PermissionCenter() {
                 </p>
               </div>
               <ShieldCheck
-                className={`h-6 w-6 shrink-0 ${readiness.grantedCount === readiness.applicableCount ? 'text-emerald-600' : 'text-tertiary'}`}
+                className={`h-6 w-6 shrink-0 ${readiness.grantedCount === readiness.applicableCount ? 'text-status-success-text' : 'text-tertiary'}`}
                 aria-hidden
               />
             </div>

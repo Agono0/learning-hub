@@ -357,12 +357,12 @@ export function LinksPanel({
   return (
     <div className="mt-6 space-y-6 border-t pt-4" data-testid="links-panel">
       {failed && (
-        <p role="alert" className="text-sm text-rose-600">
+        <p role="alert" className="text-sm text-danger-text">
           Links could not be loaded.
         </p>
       )}
       {linkError && (
-        <p role="alert" className="text-sm text-rose-600">
+        <p role="alert" className="text-sm text-danger-text">
           {linkError}
         </p>
       )}

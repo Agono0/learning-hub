@@ -197,7 +197,7 @@ export function PrintView() {
         </div>
       ) : null}
       {error && (
-        <p dir="auto" role="alert" className="mb-3 text-rose-800 print:hidden dark:text-rose-200">
+        <p dir="auto" role="alert" className="mb-3 text-danger-text print:hidden dark:text-rose-200">
           {error}
         </p>
       )}

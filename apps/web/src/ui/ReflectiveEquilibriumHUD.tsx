@@ -154,7 +154,7 @@ export function ReflectiveEquilibriumHUD({
 
       {/* Equilibrium Status Banner */}
       {evaluation.isEquilibriumAchieved ? (
-        <div className="flex items-start gap-3 rounded-lg border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 p-3 text-xs leading-relaxed text-emerald-800 dark:text-emerald-200">
+        <div className="flex items-start gap-3 rounded-lg border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 p-3 text-xs leading-relaxed text-status-success-text">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-status-success-text" />
           <div>
             <span className="font-bold uppercase tracking-wider text-status-success-text">

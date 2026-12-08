@@ -61,7 +61,7 @@ export function ExamPaceLines({
               <span className="text-xs text-tertiary">
                 {p.examTitle} · {examDateLabel(p.examDate, calendar, locale)}
               </span>
-              <p dir="auto" className={line.tone === 'warn' ? 'text-rose-600' : undefined}>
+              <p dir="auto" className={line.tone === 'warn' ? 'text-danger-text' : undefined}>
                 {line.text}{' '}
                 <Link href={`/courses/course?id=${p.courseId}`} className="underline">
                   Course

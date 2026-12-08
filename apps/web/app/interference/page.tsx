@@ -38,7 +38,7 @@ interface Response {
 }
 
 const BAND_CLASS: Record<PairReport['band'], string> = {
-  high: 'text-rose-600',
+  high: 'text-danger-text',
   watch: 'text-amber-600',
   low: 'text-neutral-500',
 }
@@ -126,7 +126,7 @@ export default function InterferencePage() {
         />
       ) : null}
       {error ? (
-        <p dir="auto" role="alert" className="text-sm text-rose-600">
+        <p dir="auto" role="alert" className="text-sm text-danger-text">
           {error}
         </p>
       ) : null}

@@ -50,9 +50,9 @@ const TONE_BOX: Record<CalloutKindMeta['tone'], string> = {
 const TONE_TEXT: Record<CalloutKindMeta['tone'], string> = {
   neutral: 'text-neutral-600 dark:text-secondary',
   accent: 'text-indigo-700 dark:text-indigo-300',
-  success: 'text-emerald-700 dark:text-status-success-text',
+  success: 'text-status-success-text',
   warning: 'text-amber-700 dark:text-status-warning-text',
-  danger: 'text-rose-700 dark:text-danger-text',
+  danger: 'text-danger-text',
   violet: 'text-violet-700 dark:text-violet-300',
  cyan: 'text-status-info-text',
 }

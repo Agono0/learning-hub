@@ -534,7 +534,7 @@ export function PeerInstructionStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text">
                   {t('s4m.peerinstruction.step3.kicker')}
                 </span>
                 <h2 className="text-base font-bold text-strong">
@@ -665,7 +665,7 @@ export function PeerInstructionStudio() {
 
                 {/* Instructor Explanation */}
                 <div className="p-4 rounded-xl bg-emerald-50/30 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40 text-xs space-y-1.5">
-                  <span className="font-bold text-emerald-800 dark:text-status-success-text flex items-center gap-1.5">
+                  <span className="font-bold text-status-success-text flex items-center gap-1.5">
                     <GraduationCap className="w-4 h-4" />
                     {t('s4m.peerinstruction.step3.instructor')}
                   </span>

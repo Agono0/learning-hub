@@ -269,7 +269,7 @@ export function HighlightList() {
     <GlassPanel as="section" radius={18} aria-label={t('l6.hlist.title')} className="p-4">
       <div className="label mb-2">{t('s5rv5y.hl.all')}</div>
       {error && (
-        <p dir="auto" role="alert" className="mb-2 text-sm text-rose-600">
+        <p dir="auto" role="alert" className="mb-2 text-sm text-danger-text">
           {error}
         </p>
       )}

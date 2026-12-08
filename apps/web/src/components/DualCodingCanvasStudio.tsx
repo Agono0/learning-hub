@@ -576,7 +576,7 @@ export function DualCodingCanvasStudio({
           <span dir="auto" className="font-semibold text-neutral-600 dark:text-faint block">
             {t('s4m.dualcodingcanvas.18')}
           </span>
-          <div className="text-lg font-mono font-bold text-status-success-text dark:text-status-success-text">
+          <div className="text-lg font-mono font-bold text-status-success-text">
             {formatAppPercent(analysis.compositeRetention)}
           </div>
           <span dir="auto" className="text-11 text-tertiary">
@@ -863,7 +863,7 @@ export function DualCodingCanvasStudio({
           {decksError ? (
             <div
               role="alert"
-              className="flex flex-wrap items-center gap-2 text-xs text-rose-600 dark:text-rose-400"
+              className="flex flex-wrap items-center gap-2 text-xs text-danger-text"
             >
               <span dir="auto">{t('s4m.dualcodingcanvas.33')}</span>
               <button
@@ -891,7 +891,7 @@ export function DualCodingCanvasStudio({
 
         <div className="flex items-center gap-2">
           {saveError && (
-            <span dir="auto" role="alert" className="text-xs text-rose-600">
+            <span dir="auto" role="alert" className="text-xs text-danger-text">
               {saveError}
             </span>
           )}

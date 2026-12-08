@@ -218,7 +218,7 @@ export function CognitiveFlexibilityHUD({
 
       {/* Cognitive Rigidity Alert Banner */}
       {evaluation.cognitiveRigidityWarning && (
-        <div className="flex items-start gap-3 rounded-lg border border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs leading-relaxed text-rose-800 dark:text-rose-200">
+        <div className="flex items-start gap-3 rounded-lg border border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs leading-relaxed text-danger-text">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger-text" />
           <div>
             <span className="font-bold uppercase tracking-wider text-danger-text">

@@ -121,7 +121,7 @@ export function PageApprovals({
 
   if (failed)
     return wrap(
-      <div role="alert" className="text-sm text-rose-600 dark:text-rose-400">
+      <div role="alert" className="text-sm text-danger-text">
         <p>{t('approvals.ui.loadError')}</p>
         <button type="button" className={`${BUTTON} mt-2`} onClick={() => void load()}>
           {t('approvals.ui.retry')}
@@ -147,7 +147,7 @@ export function PageApprovals({
           role="status"
           className={`rounded-full border px-2 py-0.5 text-xs ${
             status.satisfied
-              ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-200'
+              ? 'border-emerald-300 bg-emerald-50 text-status-success-text dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-200'
               : 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200'
           }`}
         >
@@ -187,7 +187,7 @@ export function PageApprovals({
           ) : null}
           {status.blocksPublish ? <p>{t('approvals.ui.blocks')}</p> : null}
           {status.rejected.map((r) => (
-            <p key={r.reviewerId} className="text-rose-700 dark:text-rose-300">
+            <p key={r.reviewerId} className="text-danger-text">
               {t('approvals.ui.rejectedBy', { name: r.reviewerId })}
               {r.comment ? `: ${r.comment}` : ''}
             </p>
@@ -316,7 +316,7 @@ export function PageApprovals({
         </form>
       ) : null}
       {message ? (
-        <p role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+        <p role="alert" className="mt-2 text-xs text-danger-text">
           {message}
         </p>
       ) : null}

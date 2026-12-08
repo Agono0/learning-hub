@@ -402,7 +402,7 @@ export function CourseTeachingSystemPanel({
           <Button onClick={() => void clearAdaptation()} disabled={saving}>
             {t.t('tch.clear')}
           </Button>
-          {saved ? <span className="text-xs text-emerald-700">{t.t('tch.saved')}</span> : null}
+          {saved ? <span className="text-xs text-status-success-text">{t.t('tch.saved')}</span> : null}
         </div>
         <p className="text-xs text-neutral-500">{t.t('tch.onlySelf')}</p>
       </section>

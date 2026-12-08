@@ -499,7 +499,7 @@ export function CognitiveFlexibilityStudio({
                       </div>
                     )}
                     {currentHatAnalysis.generativeInsight && (
-                      <div className="rounded-lg border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 p-3 text-xs text-emerald-800 dark:text-emerald-200">
+                      <div className="rounded-lg border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 p-3 text-xs text-status-success-text">
                         <strong>{t('s4m.cognitiveflexibility.15')}</strong>{' '}
                         {currentHatAnalysis.generativeInsight}
                       </div>
@@ -596,7 +596,7 @@ export function CognitiveFlexibilityStudio({
                       <span className="text-11 font-bold text-status-success-text uppercase tracking-wider">
                         {t('s4m.cognitiveflexibility.21')}
                       </span>
-                      <p className="text-xs text-emerald-800 dark:text-emerald-100/90 leading-relaxed">
+                      <p className="text-xs text-status-success-text dark:text-emerald-100/90 leading-relaxed">
                         {trap.nuancedReality}
                       </p>
                     </div>
