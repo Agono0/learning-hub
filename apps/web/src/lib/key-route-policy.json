@@ -5,9 +5,9 @@
     "methods": 1750,
     "refuse": 89,
     "public": 2,
-    "scopes": 316,
+    "scopes": 321,
     "seat": 71,
-    "capability": 1253,
+    "capability": 1248,
     "unrecognised": 50
   },
   "bounds": {
@@ -5438,13 +5438,13 @@
       "POST": "capability:content.edit"
     },
     "/api/tags/[id]": {
-      "GET": "capability:content.read",
-      "PATCH": "capability:content.edit",
-      "DELETE": "capability:content.delete"
+      "GET": "scopes:requireSessionOnly",
+      "PATCH": "scopes:requireSessionOnly",
+      "DELETE": "scopes:requireSessionOnly"
     },
     "/api/tags": {
-      "GET": "capability:content.read",
-      "POST": "capability:content.edit"
+      "GET": "scopes:requireSessionOnly",
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/task-templates/[id]/export": {
       "GET": "capability:content.read"
