@@ -720,7 +720,11 @@ function assertLandReady(commit, base, log, repo) {
     if (result.status === 0) {
       const ok = output.split('\n').filter((line) => line.includes('land-ready: ok'))[0]
       log(`land-ready: ${(ok || 'ok').replace(/^land-ready: /, '')}`)
-      return
+      // The gates that could not run, so the caller can put them on the pull request instead of
+      // leaving them in one lane's scrollback. A named skip is a decision; a silent one is not.
+      const skipped = output.split('\n').find((line) => line.includes('land-ready: skipped'))
+      if (skipped) log(skipped.trim())
+      return skipped ? skipped.trim() : null
     }
     const lines = output
       .split('\n')
@@ -1254,10 +1258,11 @@ export async function land({
         log,
       })
       lockHeld = true
+      let gateSkips = null
       if (!cheapNext) {
         phase('gate starting')
         try {
-          gate(commit, mainSha, log, repo)
+          gateSkips = gate(commit, mainSha, log, repo)
           phase('gate passed')
         } catch (err) {
           if (!gateOnly) throw err
@@ -1422,6 +1427,9 @@ export async function land({
       : []),
     '',
     ...regeneratedNote(regenerated),
+    gateSkips
+      ? `The landing door could not run ${gateSkips.replace(/^land-ready: skipped - /, '')}. Each one is named rather than assumed, and each returns to the refusing set the moment the toolchain that runs it is installed - this line is the record that they did not answer for this landing.`
+      : 'Every template gate in the landing door ran on this tree.', 
     message.stripped
       ? `${message.stripped} commit${message.stripped === 1 ? '' : 's'} in this pull request carried a \`Co-authored-by\` line; it was removed from the landed message.`
       : 'No commit in this pull request carried a `Co-authored-by` line.',
