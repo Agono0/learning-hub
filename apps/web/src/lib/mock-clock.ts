@@ -24,11 +24,6 @@ export function mockClock(limitMinutes: number, startedAt: number, now: number):
   }
 }
 
-/** "m:ss", with the seconds always two digits. */
-export function formatMockClock(c: MockClock): string {
-  return `${c.minutes}:${String(c.seconds).padStart(2, '0')}`
-}
-
 /** How many more characters the worry dump needs before the timer may start. */
 export const WORRY_DUMP_MIN_CHARS = 40
 export function worryDumpShortfall(text: string): number {
