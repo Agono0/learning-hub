@@ -110,6 +110,33 @@ describe('check-perf-budget', () => {
     assert.equal(status, 0, out)
   })
 
+  it('does not treat an on-demand import as an eager edge', () => {
+    // The exclusion that says `import('x')` breaks the eager chain lives in the shape of FROM_RE
+    // and BARE_RE, not in a named rule, and nothing tested it: a later edit to either regex - to
+    // catch `export * from` spellings, say - would re-admit every route that lazy-loads a heavy
+    // package as a finding, with nothing failing to say why. This case is the rule. The page
+    // reaches zod only through an on-demand specifier, so the gate must report no zod finding.
+    const ON_DEMAND_PAGE = [
+      "const load = async () => (await import('zod')).z",
+      'export default function P() {',
+      '  return load',
+      '}',
+      '',
+    ].join('\n')
+    const root = tree({
+      pages: { alpha: ON_DEMAND_PAGE },
+      coreModule: 'export const b = 1\n',
+      accepted: { routes: 0 },
+      routeSets: [],
+      packageAccepted: { files: 0, importers: [] },
+    })
+    const { status, out } = run(root)
+    rmSync(root, { recursive: true })
+    assert.match(out, /package tree: \d+ file\(s\)/, `the walk has to have run:\n${out}`)
+    assert.doesNotMatch(out, /zod \(direct/, `an on-demand import is not an eager edge:\n${out}`)
+    assert.equal(status, 0, out)
+  })
+
   it('names the routes that joined and left when the reach grows', () => {
     const root = tree({
       pages: { alpha: CORE_PAGE, beta: CORE_PAGE },
