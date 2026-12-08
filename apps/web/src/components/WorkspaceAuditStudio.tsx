@@ -510,7 +510,7 @@ export function WorkspaceAuditStudio() {
           <>
             <p className="text-xs text-faint">
               {pager.canLoadMore
-                ? t('audit.countMore', { n: rows.length })
+                ? t('audit.countMore', { n: rows.length ?? 0 })
                 : t('audit.count', { n: rows.length })}
             </p>
             <div className="space-y-6">
