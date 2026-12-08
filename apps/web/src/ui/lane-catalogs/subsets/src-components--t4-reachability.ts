@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "t4-reachability": {
+    "reachabilityBanner.expired": "{count, plural, one {# edit waited more than a week and was not sent. Open it and save it again.} other {# edits waited more than a week and were not sent. Open them and save them again.}}",
     "reachabilityBanner.offline": "You are offline. Page saves are kept and sent when the connection comes back. Anything else fails until it does.",
     "reachabilityBanner.offline.waiting": "{count, plural, one {You are offline. # change is waiting and will be sent when the connection comes back.} other {You are offline. # changes are waiting and will be sent when the connection comes back.}}",
     "reachabilityBanner.sending": "{count, plural, one {Sending # waiting change…} other {Sending # waiting changes…}}",
