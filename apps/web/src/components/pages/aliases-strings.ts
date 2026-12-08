@@ -58,7 +58,7 @@ export const ALIAS_STRINGS: Record<AliasLocale, Record<string, string>> = {
     count: '{n} من {max} اسماً',
     added: 'أُضيف الاسم.',
     removed: 'حُذف الاسم.',
-    pending: 'لا يزال {n} رابطاً مكتوباً بهذا الاسم بلا صفحة.',
+    pending: 'لا تزال {n} من الروابط المكتوبة بهذا الاسم بلا صفحة.',
     keptLinks: 'الروابط التي تشير إلى هذه الصفحة لا تتأثر.',
     hint: 'الاسم لا يغيّر العنوان، وحذفه لا يكسر رابطاً محفوظاً.',
     'refused.empty': 'اكتب اسماً أولاً.',
