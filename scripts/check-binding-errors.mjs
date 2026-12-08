@@ -345,6 +345,77 @@ function typeNames(code) {
   return found
 }
 
+/** The names a destructuring pattern binds, given the text inside its braces or brackets. */
+function patternNames(inner) {
+  const names = []
+  for (const raw of inner.split(',')) {
+    const part = raw.trim().replace(/^\.\.\./, '')
+    if (!part) continue
+    const after = part.includes(':') ? part.split(':').pop().trim() : part
+    const name = after.split('=')[0].trim()
+    if (/^[A-Za-z_$][\w$]*$/.test(name)) names.push(name)
+  }
+  return names
+}
+
+/**
+ * The names a function declaration binds from its parameter list, destructuring included.
+ *
+ * `function RateTable({ t, title, rows }: { t: T; title: string })` is the shape the other readers
+ * miss: the type after the colon holds braces, so a regex that stops at the first `{` never reaches
+ * the parameters, and `t` read as unbound in thousands of places on this tree. The list is found by
+ * matching parentheses instead of by pattern, so the type can be anything.
+ */
+function functionParameterBindings(code) {
+  const found = []
+  const re = /function\s*\*?\s*[A-Za-z_$][\w$]*\s*\(/g
+  let m
+  while ((m = re.exec(code)) !== null) {
+    const open = m.index + m[0].length - 1
+    let depth = 0
+    let close = -1
+    for (let i = open; i < code.length; i += 1) {
+      if (code[i] === '(') depth += 1
+      else if (code[i] === ')') {
+        depth -= 1
+        if (depth === 0) {
+          close = i
+          break
+        }
+      }
+    }
+    if (close < 0) continue
+    const list = code.slice(open + 1, close)
+    const parts = []
+    let current = ''
+    let braces = 0
+    for (const char of list) {
+      if (char === '{' || char === '[' || char === '(') braces += 1
+      else if (char === '}' || char === ']' || char === ')') braces -= 1
+      if (char === ',' && braces === 0) {
+        parts.push(current)
+        current = ''
+        continue
+      }
+      current += char
+    }
+    parts.push(current)
+    for (const part of parts) {
+      const trimmed = part.trim()
+      if (!trimmed) continue
+      if (/^[{[]/.test(trimmed)) {
+        const closeIndex = trimmed[0] === '{' ? trimmed.indexOf('}') : trimmed.indexOf(']')
+        if (closeIndex < 0) continue
+        for (const name of patternNames(trimmed.slice(1, closeIndex))) found.push({ name, index: open })
+        continue
+      }
+      const name = trimmed.replace(/^\.\.\./, '').split(/[:=?]/)[0].trim()
+      if (/^[A-Za-z_$][\w$]*$/.test(name)) found.push({ name, index: open })
+    }
+  }
+  return found
+}
+
 export function scanSource(text, file = 'source.ts') {
   const code = blankNonCode(text)
   const depth = depths(code)
@@ -392,6 +463,9 @@ export function scanSource(text, file = 'source.ts') {
     const open = code.indexOf('(', binding.index)
     const body = open < 0 ? -1 : bodyAfter(code, open)
     bind(binding.name, binding.index, body === -1 ? undefined : body)
+  }
+  for (const binding of functionParameterBindings(code)) {
+    bind(binding.name, binding.index, bodyAfter(code, binding.index))
   }
 
   /** Whether `name` is bound at `index` by a binding whose scope covers it. */
