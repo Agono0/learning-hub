@@ -42,6 +42,8 @@ export interface InviteForAccept {
   expiresAt: string
   acceptedAt: string | null
   acceptedBy: string | null
+  /** The account the seat was given to, when the row records one (#3934). */
+  acceptedByActorId?: string | null
   revokedAt: string | null
   inviterName: string
   workspaceName: string
@@ -72,6 +74,8 @@ export type AcceptDecision =
 export function decideInviteAccept(input: {
   invite: InviteForAccept
   signedInEmail: string | null
+  /** The account the request is signed in as, or null when there is none to name. */
+  callerActorId?: string | null
   now: string
   alreadyMemberUnderAnotherAddress: boolean
 }): AcceptDecision {
@@ -83,9 +87,12 @@ export function decideInviteAccept(input: {
     return { ok: false, reason: 'this invite was revoked by the workspace' }
   }
   if (invite.acceptedAt) {
-    // PRM-021 rule 5: a second accept by the SAME address is idempotent and
-    // returns the same grant; a second accept by anyone else says who joined.
-    if (input.signedInEmail && input.signedInEmail.toLowerCase() === invite.email.toLowerCase()) {
+    // PRM-021 rule 5: a second accept by the SAME account is idempotent and returns the same grant;
+    // a second accept by anyone else says who joined. The account is what the repeat is judged on,
+    // because the account is what a member session is issued for (#7844). An address is not a
+    // substitute: it comes from the request body, so a caller who sent the invited address reached
+    // this branch and left with a session bound to the row the first acceptor created.
+    if (input.callerActorId && invite.acceptedByActorId === input.callerActorId) {
       return {
         ok: true,
         outcome: 'already-accepted',
