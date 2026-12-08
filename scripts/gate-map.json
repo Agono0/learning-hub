@@ -166,6 +166,7 @@
         "check:surface-lane-manifests",
         "check:surface-lanes",
         "check:surface-manifests",
+        "check:surface-subsets",
         "check:sweep-baseline",
         "check:tests",
         "check:text-scale",
@@ -193,6 +194,7 @@
         "format:check",
         "lint",
         "next",
+        "test:api-flows",
         "test:conflict-markers",
         "test:dom",
         "test:hardcoded-white",
@@ -454,6 +456,7 @@
         "check:surface-lane-manifests",
         "check:surface-lanes",
         "check:surface-manifests",
+        "check:surface-subsets",
         "check:sweep-baseline",
         "check:tests",
         "check:text-scale",
@@ -481,6 +484,7 @@
         "db:seed",
         "next",
         "test",
+        "test:api-flows",
         "test:conflict-markers",
         "test:dom",
         "test:hardcoded-white",
@@ -1159,8 +1163,10 @@
     },
     {
       "path": "scripts/check-surface-subsets-against-base.mjs",
-      "sha256": "03c0bef86bbe4cf9c043353eea1228b50765e88dbf710fbc76ec95bf8d77e0a8",
-      "directScriptReferences": []
+      "sha256": "4c63d5f8651c25f64ce25d0c5a9b399fa6ec8021dc98be992d2548484a3fbf87",
+      "directScriptReferences": [
+        "check:surface-subsets"
+      ]
     },
     {
       "path": "scripts/check-test-collection.mjs",
@@ -2774,6 +2780,18 @@
       ]
     },
     {
+      "name": "check:surface-subsets",
+      "command": "node scripts/check-surface-subsets-against-base.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "check:sweep-baseline",
       "command": "node --test scripts/sweep-baseline.test.mjs",
       "groups": [
@@ -3047,6 +3065,18 @@
     {
       "name": "ci:changes:test",
       "command": "node --test scripts/ci-changes.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "test:api-flows",
+      "command": "node --test scripts/check-api-flows.test.mjs",
       "groups": [
         "members"
       ],

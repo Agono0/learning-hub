@@ -145,3 +145,86 @@ test('a manifest change with the regenerated subset passes', () => {
   assert.equal(status, 0, `a branch that regenerated is not refused, got ${status}:\n${output}`)
   assert.match(output, /surface subsets: ok - 1 surface file\(s\) touched against [0-9a-f]{9}, and every subset is current/)
 })
+
+/**
+ * The base is resolved when it is not passed, and neither a missing base nor a dead generator is a
+ * pass. Both were reachable before this: no `--base` refused, but nothing supplied one, so the gate
+ * could not be a runner step at all; and a generator that exited 1 without naming a stale subset was
+ * read as "every subset is current" and exited 0.
+ */
+const gitIn = (root, ...args) =>
+  execFileSync('git', ['-c', 'user.name=fixture', '-c', 'user.email=fixture@example.com', ...args], {
+    cwd: root,
+    encoding: 'utf8',
+  }).trim()
+
+const fixtureRepo = () => {
+  const root = mkdtempSync(join(tmpdir(), 'subset-base-'))
+  gitIn(root, 'init', '-q', '-b', 'trunk')
+  writeFileSync(join(root, 'README.md'), 'fixture\n')
+  gitIn(root, 'add', '.')
+  gitIn(root, 'commit', '-q', '-m', 'fixture')
+  return root
+}
+
+const runWithoutBase = (root) => {
+  const result = spawnSync(process.execPath, [join(here, 'check-surface-subsets-against-base.mjs')], {
+    cwd: root,
+    encoding: 'utf8',
+    env: { ...process.env, LH_GATE_ROOT: root },
+  })
+  return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
+}
+
+test('with no --base and no merge base it refuses, and says how to get one', () => {
+  const { status, output } = runWithoutBase(fixtureRepo())
+  assert.equal(status, 2)
+  assert.match(output, /no merge base with origin\/main or main/)
+  assert.match(output, /git fetch --unshallow/)
+})
+
+test('with no --base it judges the branch against the merge base with origin/main', () => {
+  const root = fixtureRepo()
+  gitIn(root, 'update-ref', 'refs/remotes/origin/main', gitIn(root, 'rev-parse', 'HEAD'))
+  mkdirSync(join(root, 'apps/web/src/ui/lane-catalogs'), { recursive: true })
+  writeFileSync(join(root, 'apps/web/src/ui/lane-catalogs/s1-lanes.ts'), 'export const LANES = []\n')
+  mkdirSync(join(root, 'scripts'), { recursive: true })
+  // A generator that dies without naming a stale subset. Reaching this message at all means the base
+  // was resolved: without one the gate stops three lines earlier.
+  writeFileSync(join(root, 'scripts/gen-surface-catalogs.mjs'), 'process.exit(1)\n')
+  gitIn(root, 'add', '.')
+  gitIn(root, 'commit', '-q', '-m', 'touch a surface')
+
+  const { status, output } = runWithoutBase(root)
+  assert.doesNotMatch(output, /no merge base/)
+  assert.equal(status, 2)
+  assert.match(output, /the generator exited 1 without naming a stale subset/)
+})
+
+test('a generator that is not there is exit 2, not a pass', () => {
+  const root = fixtureRepo()
+  gitIn(root, 'update-ref', 'refs/remotes/origin/main', gitIn(root, 'rev-parse', 'HEAD'))
+  mkdirSync(join(root, 'apps/web/src/ui/lane-catalogs'), { recursive: true })
+  writeFileSync(join(root, 'apps/web/src/ui/lane-catalogs/s1-lanes.ts'), 'export const LANES = []\n')
+  gitIn(root, 'add', '.')
+  gitIn(root, 'commit', '-q', '-m', 'a surface, and no generator to regenerate it')
+
+  const { status, output } = runWithoutBase(root)
+  assert.equal(status, 2)
+  assert.match(output, /gen-surface-catalogs\.mjs is not in this tree, so nothing was compared/)
+})
+
+test('a surface touched against a resolved base with a generator that reports nothing stale is a pass', () => {
+  const root = fixtureRepo()
+  gitIn(root, 'update-ref', 'refs/remotes/origin/main', gitIn(root, 'rev-parse', 'HEAD'))
+  mkdirSync(join(root, 'apps/web/src/ui/lane-catalogs'), { recursive: true })
+  writeFileSync(join(root, 'apps/web/src/ui/lane-catalogs/s1-lanes.ts'), 'export const LANES = []\n')
+  mkdirSync(join(root, 'scripts'), { recursive: true })
+  writeFileSync(join(root, 'scripts/gen-surface-catalogs.mjs'), 'process.exit(0)\n')
+  gitIn(root, 'add', '.')
+  gitIn(root, 'commit', '-q', '-m', 'touch a surface')
+
+  const { status, output } = runWithoutBase(root)
+  assert.equal(status, 0)
+  assert.match(output, /every subset is current/)
+})

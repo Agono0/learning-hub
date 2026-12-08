@@ -88,6 +88,10 @@ export const MEMBERS = [
   'check:mounts',
   'check:scripts',
   'check:api',
+  // 47441bb99 added scripts/check-api-flows.test.mjs and wired it to nothing - no script the runner
+  // runs, no workflow step - so check:unrun-tests went red on main while the gate those cases cover
+  // kept running. The cases are the ratchet's own proof; they belong in the runner beside it.
+  'test:api-flows',
   // check:i18n is four scripts chained with &&; each is its own step so one that cannot start
   // does not hide the others. check:i18n-coverage arrived with #3001 and was never registered here,
   // so check:members failed on its absence and the coverage gate never ran in CI; it is a gate, not
@@ -378,6 +382,12 @@ export const MEMBERS = [
   'check:i18n-keys:test',
   'check:plural-coverage:test',
   'check:preview-entries:test',
+  // A branch that moves a surface has to regenerate the subsets under it in the same PR. This gate
+  // existed and was invoked by nothing - no npm script, no member - so the rule was enforced by
+  // nobody. It resolves the base itself now (the merge base with origin/main, then main, the way
+  // check:copy-literals resolves its own), and a generator that dies without naming a stale subset
+  // is exit 2 rather than the 'every subset is current' it used to print.
+  'check:surface-subsets',
 ]
 
 /** Not run on every push: needs a real `next build` and more memory than a small box has. */
