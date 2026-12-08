@@ -43,6 +43,26 @@ interface GradeResult {
   gaps: string[]
 }
 
+/**
+ * Why a gap card could not be saved: the decks read failed, or it answered with no decks. Shown
+ * where the save was pressed, because a save that quietly does nothing reads as a save that worked.
+ */
+function GapCardSaveFailure({
+  failure,
+}: {
+  failure: { error: unknown; onRetry: () => void } | { message: string }
+}) {
+  return (
+    <div className="mt-2">
+      {'message' in failure ? (
+        <p className="text-xs text-status-warning-text">{failure.message}</p>
+      ) : (
+        <LoadFailure error={failure.error} what="your decks" onRetry={failure.onRetry} />
+      )}
+    </div>
+  )
+}
+
 function useManualMode(feature: string, enabled: boolean, sessionId?: number | null) {
   return useQuery<{ manual: ManualModeInfo | null }>({
     queryKey: ['ai-transport-manual', feature, sessionId ?? null],
@@ -104,14 +124,22 @@ export default function FeynmanPage() {
   const [savedCards, setSavedCards] = useState<number | null>(null)
   const [followUps, setFollowUps] = useState(0)
 
-  const { data: decksData } = useQuery<{ decks: { id: number; name: string }[] }>({
-    queryKey: ['decks-for-teachback'],
-    queryFn: () => apiGet<{ decks: { id: number; name: string }[] }>('/api/decks'),
-    enabled: manual && started,
-  })
   const [deckId, setDeckId] = useState<number | ''>('')
   const [initialConfidence, setInitialConfidence] = useState(4)
   const [feynmanReport, setFeynmanReport] = useState<FeynmanDiagnosticReport | null>(null)
+  // Saving a gap card needs a deck from this read. It runs wherever that save can happen, not only
+  // inside the manual grade panel, so an answer exists by the time the card button is pressed.
+  const decksQuery = useQuery<{ decks: { id: number; name: string }[] }>({
+    queryKey: ['decks-for-teachback'],
+    queryFn: () => apiGet<{ decks: { id: number; name: string }[] }>('/api/decks'),
+    enabled: (manual && started) || Boolean(feynmanReport),
+  })
+  const decksData = decksQuery.data
+  // The gap-card save's own answer, when it could not choose a deck: the read failed, or it came
+  // back with none. Kept apart from `failure`, which belongs to the grading panel.
+  const [gapCardSaveFailure, setGapCardSaveFailure] = useState<
+    { error: unknown; onRetry: () => void } | { message: string } | null
+  >(null)
 
   const runEvaluation = async (c: string, e: string, conf: number) => {
     if (!c.trim() || !e.trim()) return
@@ -134,8 +162,25 @@ export default function FeynmanPage() {
   }
 
   const handleSaveCard = async (card: { front: string; back: string; tags: string[] }) => {
+    setGapCardSaveFailure(null)
+    // The chosen deck, or the first deck of an answer. `?? 1` used to stand behind this and put the
+    // card in deck 1 when the read never answered - a deck the person never chose, written to
+    // silently. Nothing is written now unless a read names the deck.
+    let dId = typeof deckId === 'number' ? deckId : decksData?.decks?.[0]?.id
+    if (dId === undefined) {
+      const retry = await decksQuery.refetch()
+      dId = retry.data?.decks?.[0]?.id
+      if (dId === undefined) {
+        const error = retry.error ?? decksQuery.error
+        setGapCardSaveFailure(
+          error
+            ? { error, onRetry: () => void decksQuery.refetch() }
+            : { message: 'No deck to save into yet. Create one, then save the card again.' },
+        )
+        return
+      }
+    }
     try {
-      const dId = typeof deckId === 'number' ? deckId : (decksData?.decks?.[0]?.id ?? 1)
       await apiSend('/api/cards?bulk=1', 'PUT', {
         deckId: dId,
         items: [
@@ -454,6 +499,7 @@ export default function FeynmanPage() {
         {viewMode !== 'studio' && feynmanReport && (
           <MotionSurface id="feynman.page" delayS={staggerDelay(2)}>
             <FeynmanExplanationCard report={feynmanReport} onSaveGapCard={handleSaveCard} />
+            {gapCardSaveFailure && <GapCardSaveFailure failure={gapCardSaveFailure} />}
           </MotionSurface>
         )}
       </div>
@@ -634,6 +680,7 @@ export default function FeynmanPage() {
                 onSaveGapCard={handleSaveCard}
               />
             )}
+            {gapCardSaveFailure && <GapCardSaveFailure failure={gapCardSaveFailure} />}
             <div className="flex items-center gap-4">
               <div className="text-4xl font-bold text-ac-text">
                 <CountUp value={grade.coverage} />%
@@ -695,6 +742,15 @@ export default function FeynmanPage() {
                     {saveGapCards.isPending ? 'Saving…' : 'Save gap-cards'}
                   </button>
                 </div>
+                {/* The picker has no options from a failed read, and Save needs a chosen deck, so
+                    without this the panel waits forever with nothing said. */}
+                {decksQuery.isError && (
+                  <LoadFailure
+                    error={decksQuery.error}
+                    what="your decks"
+                    onRetry={() => void decksQuery.refetch()}
+                  />
+                )}
                 {savedCards !== null && (
                   <p className="celebrate text-xs text-status-success-text">
                     {savedCards} card(s) created — scheduled for review.
