@@ -12,6 +12,7 @@ import {
   listRifAudits,
   listRifDismissed,
   planBalancedSession,
+  rescueRifCards,
   restoreRifCard,
   revlog,
   revlogUndos,
@@ -210,3 +211,41 @@ import { eq } from 'drizzle-orm'
 function eqId(id: number) {
   return eq(cards.id, id)
 }
+
+describe('rescueRifCards', () => {
+  const dueOf = (id: number) =>
+    db
+      .select()
+      .from(cards)
+      .all()
+      .find((c) => c.id === id)?.due
+
+  it('staggers the set across the window, and leaves a card that is already due sooner', () => {
+    // Three cards a month out, which is the state the audit warns about.
+    addCard(11, 'Apple', 'Fruit', 1, { due: daysAgo(-30) })
+    addCard(12, 'Banana', 'Fruit', 1, { due: daysAgo(-30) })
+    addCard(13, 'Cherry', 'Fruit', 1, { due: daysAgo(-30) })
+    // And one that is already due tomorrow: sooner than any slot it would be given.
+    addCard(14, 'Date', 'Fruit', 1, { due: daysAgo(-1) })
+
+    const { moved, unchanged } = rescueRifCards([11, 12, 13, 14], 20, NOW)
+
+    // Four cards over twenty days, one slot each: five, ten, fifteen, twenty days from now.
+    expect(moved.map((m) => m.cardId)).toEqual([11, 12, 13])
+    expect(moved.map((m) => Date.parse(m.due))).toEqual([
+      NOW.getTime() + 5 * 86_400_000,
+      NOW.getTime() + 10 * 86_400_000,
+      NOW.getTime() + 15 * 86_400_000,
+    ])
+    // The fourth keeps its own date rather than being pushed later by a rescue.
+    expect(unchanged).toBe(1)
+    expect(dueOf(14)).toBe(daysAgo(-1))
+  })
+
+  it('writes no review row: a rescue is a schedule nudge, not a review', () => {
+    addCard(21, 'Elderberry', 'Fruit', 1, { due: daysAgo(-40) })
+    const before = db.select().from(revlog).all().length
+    rescueRifCards([21], 20, NOW)
+    expect(db.select().from(revlog).all().length).toBe(before)
+  })
+})
