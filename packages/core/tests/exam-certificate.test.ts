@@ -73,6 +73,10 @@ describe('ARE-486 the code', () => {
 
   it('needs real randomness, not a short buffer', () => {
     expect(() => encodeVerificationCode(new Uint8Array(4))).toThrow(/16 random bytes/)
+    // 15 is the boundary the guard actually has to refuse: a `<` that became `<=` would still pass
+    // the four-byte case above and quietly accept a buffer that cannot fill 100 bits.
+    expect(() => encodeVerificationCode(new Uint8Array(15))).toThrow(/16 random bytes/)
+    expect(encodeVerificationCode(new Uint8Array(16))).toHaveLength(20)
   })
 
   it('folds what a person mistypes and prints in readable groups', () => {
