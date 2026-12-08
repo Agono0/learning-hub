@@ -581,7 +581,7 @@
     },
     {
       "path": "scripts/check-api-flows.mjs",
-      "sha256": "a64fba99d078e7ccb6a7127cd2166c24e63f156780fb350f48c6c34aeafb6ef8",
+      "sha256": "42f486b961afb512f731d2b8e4b23f7e583b0381c8f0e5abd9c25571edf5b432",
       "directScriptReferences": [
         "check:api"
       ]
@@ -638,7 +638,7 @@
     },
     {
       "path": "scripts/check-baseline-quantity.mjs",
-      "sha256": "762b3da0552cdd3f11d715355722cf554e4b6095f194fc409a7d16af65a68ad0",
+      "sha256": "204e321b8477bc3f3826612c26ef7cf141b0c6bb21130c783f8115dc065a4dca",
       "directScriptReferences": [
         "check:baseline-quantity"
       ]
@@ -879,7 +879,7 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "277431988d6d8f8473ffdc6c023463ccd768ced6793c26ad1db029167b7e7432",
+      "sha256": "85ce843791c423d3d2ae20de495c563ca4c43e06bf6a9f54ba6262d241ba051a",
       "directScriptReferences": [
         "check:land-ready"
       ]
@@ -1015,7 +1015,7 @@
     },
     {
       "path": "scripts/check-plural-forms.mjs",
-      "sha256": "2b908ed6563d2b5ae232f6974d69291dcd5ef0d34a802a58388420453cb64838",
+      "sha256": "5015a2e00d8a4c06dda8df27778837658df6d66409f150de9d7c14be04077a61",
       "directScriptReferences": [
         "check:plural"
       ]
@@ -1060,7 +1060,7 @@
     },
     {
       "path": "scripts/check-route-bytes.mjs",
-      "sha256": "4ae0f80b00ab0449cefa18e185ed6553ffb85739f1cc0617f8c95d970b26d90d",
+      "sha256": "1dabd0f8d43e3c560ccb6c9114c58814c2fdf9fba0d127314175f51d31e491ec",
       "directScriptReferences": [
         "check:route-bytes"
       ]
