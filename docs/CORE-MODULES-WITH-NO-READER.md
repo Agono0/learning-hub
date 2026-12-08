@@ -2,6 +2,8 @@
 
 This file is the record for #8000. That issue was the count, it is closed, and the numbers and the rules behind them live here now, so a reader who finds the closed issue knows where they went.
 
+The file is produced by a parser run outside the repository, so a durable sentence about it belongs in whatever produces it, not in the file: an edit made here survives until the next regeneration and then vanishes.
+
 It lists every module under `packages/core/src` that a test imports and nothing else does, and sorts each one by what wiring it would actually take. When this file and the code disagree, the code wins, then fix this file in the same change.
 
 Nothing here was measured by running a script in the repository: the lists come from parsing import statements across the tree at `origin/main` (`88166623f`), and the rules below say exactly how, so any row can be re-derived or contradicted.
@@ -56,6 +58,12 @@ Six modules in this population had a name arrive that way, and each is read in p
 - `watch/health.ts` - `watch/index.ts:5` is `export * from './health'`, and `apps/web/src/lib/watch-handle.ts:22` imports `FailureKind` from `@learning-hub/core/watch/index`.
 
 Those six are **not** in the lists below. The other 117 of the 310 are re-exported by some non-test barrel with no name arriving, so the barrel does not carry a reader to any of them. One consequence worth knowing before reading the graph: `packages/core/src/watch` is re-exported the same way and is live production code that `apps/web` calls, not dead code.
+
+### Two functions in a wired module that still have no caller
+
+`knowledge-space/closure.ts` left this list when #8110 wired it into the studio, and two of its exports left nothing behind: `computeStateInterior` and `isClosedKnowledgeState` are still called from nowhere. The interior answers "what is the largest valid state inside this set of items"; the closed check answers "is this set a state at all". Both need an item set the learner picks, and the studio has no picker.
+
+What would wire them is a picker over the learner's items. A lane that adds one should call these two rather than write a third version of the same predicate. That is a feature waiting, not a mystery.
 
 ## The three answers, and the rule behind each
 
