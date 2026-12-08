@@ -28,6 +28,8 @@ import { apiGet } from '@/lib/transport'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { hapticLight, hapticMedium } from '@/platform/haptics'
 import { Badge } from '@/ui/Feedback'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface InterleavingSchedulerModalProps {
   isOpen: boolean
@@ -80,6 +82,7 @@ export function InterleavingSchedulerModal({
   onClose,
   onStartSession,
 }: InterleavingSchedulerModalProps) {
+  const { t } = useAppTranslator()
   const router = useRouter()
   const [selectedDeckIds, setSelectedDeckIds] = useState<number[]>([])
   const [maxConsecutive, setMaxConsecutive] = useState<number>(1)
@@ -224,7 +227,7 @@ export function InterleavingSchedulerModal({
           </div>
 
           <IconButton
-            label="Close dialog"
+            label={t('l7.decks.closeDialog')}
             onClick={onClose}
             className="rounded-lg hover:bg-neutral-200/50 hover:text-neutral-700 dark:text-faint dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
           >

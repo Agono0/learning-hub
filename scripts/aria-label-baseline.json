@@ -145,19 +145,9 @@
     "text": "Minutes of"
   },
   {
-    "file": "apps/web/src/components/GenerationPracticeModal.tsx",
-    "rule": "prop",
-    "text": "Close dialog"
-  },
-  {
     "file": "apps/web/src/components/history/CompareView.tsx",
     "rule": "template",
     "text": "Changes from   to"
-  },
-  {
-    "file": "apps/web/src/components/InterleavingSchedulerModal.tsx",
-    "rule": "prop",
-    "text": "Close dialog"
   },
   {
     "file": "apps/web/src/components/journal/JournalHistoryEntry.tsx",
