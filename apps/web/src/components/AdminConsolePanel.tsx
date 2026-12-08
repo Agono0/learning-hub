@@ -347,6 +347,7 @@ interface DryRunPayload {
   rows: ImportRowResult[]
   counts: Record<string, number>
   wouldInvite: number
+  seatsRemaining: number | null
   seatNote: string
   createsNothing: true
   example: string
@@ -452,7 +453,16 @@ export function AdminMemberImportPanel({ locale }: { locale?: string }) {
                 </li>
               ))}
             </ul>
-            <p className="text-sm text-start">{dryRun.seatNote}</p>
+            <p className="text-sm text-start">
+              {dryRun.seatsRemaining === null
+                ? t('admin.import.seats.none')
+                : dryRun.wouldInvite <= dryRun.seatsRemaining
+                  ? t('admin.import.seats.fit', { count: dryRun.wouldInvite })
+                  : t('admin.import.seats.partial', {
+                      fit: dryRun.seatsRemaining,
+                      total: dryRun.wouldInvite,
+                    })}
+            </p>
             <p className="text-xs text-tertiary text-start">{t('admin.import.createsNothing')}</p>
             <table className="w-full text-sm">
               <thead>
