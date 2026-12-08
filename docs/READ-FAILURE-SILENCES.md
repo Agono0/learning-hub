@@ -97,42 +97,24 @@ Labelled from the two source lines the census artifact carries, not from reading
 
 | read                                       | names         |
 | ------------------------------------------ | ------------- |
-| `apps/web/app/boards/page.tsx`:207         | tasksQuery    |
 | `apps/web/app/boards/page.tsx`:219         | tagsQuery     |
 | `apps/web/app/boards/page.tsx`:223         | projectsQuery |
 | `apps/web/app/curriculum/page.tsx`:136     | tree          |
 | `apps/web/app/curriculum/page.tsx`:140     | skillData     |
 | `apps/web/app/curriculum/page.tsx`:162     | sourcesData   |
 | `apps/web/app/feynman/page.tsx`:107        | decksData     |
-| `apps/web/app/focus/page.tsx`:284          | list          |
 | `apps/web/app/focus/page.tsx`:556          | allowlists    |
 | `apps/web/app/focus/page.tsx`:561          | bridge        |
 | `apps/web/app/focus/page.tsx`:614          | planQuery     |
 | `apps/web/app/focus/page.tsx`:808          | detox         |
 | `apps/web/app/games/page.tsx`:185          | game          |
 | `apps/web/app/games/page.tsx`:259          | data          |
-| `apps/web/app/inbox/organize/page.tsx`:328 | staleQuery    |
-| `apps/web/app/journal/page.tsx`:148        | reflections   |
 | `apps/web/app/mindmap/page.tsx`:86         | decksData     |
 | `apps/web/app/palace/page.tsx`:107         | cards         |
 | `apps/web/app/planner/page.tsx`:264        | engagement    |
 | `apps/web/app/reading/page.tsx`:307        | detail        |
 | `apps/web/app/reading/page.tsx`:404        | exposureQuery |
-| `apps/web/app/review/page.tsx`:389         | settingsData  |
-| `apps/web/app/settings/page.tsx`:451       | fsrsQuery     |
 | `apps/web/app/voice-tutor/page.tsx`:56     | cardsData     |
-
-### apps/web/src/components/MaxFocusAllowlistEditor.tsx
-
-| read                                                     | names   |
-| -------------------------------------------------------- | ------- |
-| `apps/web/src/components/MaxFocusAllowlistEditor.tsx`:48 | presets |
-
-### apps/web/src/components/NotificationSnooze.tsx
-
-| read                                                 | names |
-| ---------------------------------------------------- | ----- |
-| `apps/web/src/components/NotificationSnooze.tsx`:100 | list  |
 
 ### apps/web/src/components/WorkloadStudio.tsx
 
@@ -165,23 +147,55 @@ Labelled from the two source lines the census artifact carries, not from reading
 | ------------------------------------------------------ | ------- |
 | `apps/web/src/components/focus/FocusPlanStrip.tsx`:194 | history |
 
-### apps/web/src/components/journal
-
-| read                                                   | names     |
-| ------------------------------------------------------ | --------- |
-| `apps/web/src/components/journal/StudyLogPanel.tsx`:71 | sessionsQ |
-
 ### apps/web/src/components/readiness
 
 | read                                                       | names |
 | ---------------------------------------------------------- | ----- |
 | `apps/web/src/components/readiness/ReadinessStudio.tsx`:31 | exams |
 
-### apps/web/src/components/search
+### Struck: already converted on main
 
-| read                                                   | names  |
-| ------------------------------------------------------ | ------ |
-| `apps/web/src/components/search/LibrarySearch.tsx`:132 | owners |
+Nine rows on this list were read and found already fixed, so they are struck rather than worked. Five came out of the table above and four out of tables of their own, which are gone with them. The list is shorter by these, not padded by them:
+
+- `apps/web/app/boards/page.tsx`:207 `tasksQuery` - the `isError` branch at `:441` draws the shared failure notice.
+- `apps/web/app/focus/page.tsx`:284 `list` - inside a `ReadGate`.
+- `apps/web/app/journal/page.tsx`:148 `reflections` - the `isError` branch at `:665` splits failed, not answered and list.
+- `apps/web/app/settings/page.tsx`:451 `fsrsQuery` - its own failure notice, named in the conversions table.
+- `apps/web/app/inbox/organize/page.tsx`:328 `staleQuery` - its own failure notice, named in the conversions table.
+- `apps/web/src/components/MaxFocusAllowlistEditor.tsx`:48 `presets` - inside a `ReadGate`.
+- `apps/web/src/components/NotificationSnooze.tsx`:100 `list` - `ReadGate` with `failure.what.snoozes`, an empty state and a retry, as the section above records.
+- `apps/web/src/components/journal/StudyLogPanel.tsx`:71 `sessionsQ` - inside a `ReadGate`.
+- `apps/web/src/components/search/LibrarySearch.tsx`:132 `owners` - the picker is drawn only on `isSuccess`.
+
+### Lower severity: a control loses its options
+
+Eleven rows are a picker whose options come from the read that failed. The picker draws with only its placeholder, so the person cannot choose and nothing on screen says why. Nothing false is claimed: an empty dropdown reads as empty, not as "you have no decks". These wait for a decision about the picker shape rather than taking the three-state fix, and they are recorded here so the list stays honest instead of being struck.
+
+- `apps/web/app/boards/page.tsx`:219 `tagsQuery`, `:223` `projectsQuery` - suggestion lists in the capture form.
+- `apps/web/app/curriculum/page.tsx`:162 `sourcesData` - source select in the track generator.
+- `apps/web/app/focus/page.tsx`:556 `allowlists` - preset select.
+- `apps/web/app/mindmap/page.tsx`:86 `decksData` - export target select.
+- `apps/web/app/palace/page.tsx`:107 `cards` - card picker; when the by-id fetch fails too, labels read "(card no longer available)".
+- `apps/web/app/voice-tutor/page.tsx`:56 `cardsData` - optional "ground from your due cards" select.
+- `apps/web/src/components/WorkloadStudio.tsx`:67 `decksQ` - forecast deck filter.
+- `apps/web/src/components/exam-prep/ExamPrepStudio.tsx`:62 `exams` - saved-exam select.
+- `apps/web/src/components/exam-profiles/ExamDatesStudio.tsx`:384 `profilesQ` - profile select inside the date sheet.
+- `apps/web/src/components/readiness/ReadinessStudio.tsx`:31 `exams` - saved-exam select; "or any date" still works.
+
+### Lower severity: a panel or a line is absent
+
+Ten rows lose a section, a line or a panel when the read fails, and say nothing about it. Nothing false is drawn either, so the three-state fix above does not fit: the defect here is the silence itself, which is real and is a different fix. Recorded, not worked, not struck.
+
+- `apps/web/app/curriculum/page.tsx`:140 `skillData` - recommendations and the radar panel are absent.
+- `apps/web/app/focus/page.tsx`:561 `bridge` - no native pairing token, so the desktop lock is neither applied nor released; nothing on screen.
+- `apps/web/app/focus/page.tsx`:614 `planQuery` - `firstVisit` turns true and the session-history panel is hidden.
+- `apps/web/app/focus/page.tsx`:808 `detox` - the one-time wizard is hidden.
+- `apps/web/app/games/page.tsx`:185 `game` - the board area is blank; its "no playable cards" claim is gated on the data.
+- `apps/web/app/games/page.tsx`:259 `data` - the generation-ladder panel is hidden.
+- `apps/web/app/planner/page.tsx`:264 `engagement` - the reminder-stats line is absent.
+- `apps/web/src/components/dashboard/widgets.tsx`:963 `contrib` - plugin widgets are absent from the dashboard.
+- `apps/web/src/components/exam-profiles/ExamContentPanel.tsx`:121 `templatesQ` - the section looks empty; its empty claim is gated on the data.
+- `apps/web/src/components/focus/FocusPlanStrip.tsx`:194 `history` - the suggestion falls back to a default; nothing claimed.
 
 ## Kept visible, not forced into the silence batch
 
@@ -206,5 +220,8 @@ Labelled from the two source lines the census artifact carries, not from reading
 | `apps/web/src/components/NotificationDigest.tsx`:106 | ws              |
 | `apps/web/src/components/dashboard/widgets.tsx`:643  | data, isLoading |
 | `apps/web/src/components/dashboard/widgets.tsx`:909  | data            |
+| `apps/web/app/review/page.tsx`:389                   | settingsData    |
 | `apps/web/src/components/reading/ReaderBook.tsx`:680 | marksQuery      |
 | `apps/web/src/components/rooms/RoomScreen.tsx`:79    | identity        |
+
+`apps/web/app/review/page.tsx`:389 `settingsData` was read and is not a defect: it only supplies the saved session size, guarded by `if (raw === undefined) return`, so a failed read leaves the synchronous default of 20 in the field. A preference that was not applied is not a statement about the person's data.
