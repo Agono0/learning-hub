@@ -5,6 +5,7 @@
  * language's digits and size units use its words.
  */
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { pluralCategory, type PluralCategory } from '@learning-hub/core/i18n/plural'
 
 export type FormLang = 'en' | 'ar'
 
@@ -114,6 +115,16 @@ const enNum = (n: number) => formatNumber(n, 'en')
 /** Arabic-Indic digits and the Arabic separators, which ar-EG resolves to. */
 const arNum = (n: number) => formatNumber(n, 'ar', undefined, 'arab')
 
+/**
+ * The counted noun, chosen by the CLDR category Arabic actually has (FMT-004). A
+ * `n === 1 ? singular : plural` ternary collapses six categories into two and is wrong twice
+ * over: two takes the dual ("ملفين", not "ملفات") and eleven and above take the singular
+ * accusative ("ملفًا"), which is the same word as one and the opposite of what a plural rule
+ * guesses. The number itself is written separately, in the reader's digits.
+ */
+type ArCountForms = Record<PluralCategory, string>
+const arCount = (n: number, forms: ArCountForms) => forms[pluralCategory('ar', n)]
+
 const en: FormStrings = {
   lang: 'en',
   dir: 'ltr',
@@ -190,6 +201,17 @@ const en: FormStrings = {
 }
 
 const arUnits: [string, string, string] = ['ميغابايت', 'كيلوبايت', 'بايت']
+/** The counted nouns this module states, one map per noun (FMT-004). */
+const arFiles = { zero: 'ملف', one: 'ملف', two: 'ملفين', few: 'ملفات', many: 'ملفًا', other: 'ملف' }
+const arErrors = { zero: 'خطأ', one: 'خطأ', two: 'خطآن', few: 'أخطاء', many: 'خطأ', other: 'خطأ' }
+const arMinutes = {
+  zero: 'دقيقة',
+  one: 'دقيقة',
+  two: 'دقيقتان',
+  few: 'دقائق',
+  many: 'دقيقة',
+  other: 'دقيقة',
+}
 const ar: FormStrings = {
   lang: 'ar',
   dir: 'rtl',
@@ -206,7 +228,7 @@ const ar: FormStrings = {
     count: 'وصل هذا النموذج إلى الحد الأقصى للردود.',
   },
   sensitive: 'يجمع هذا النموذج معلومات حساسة. شارك فقط ما ترتاح لمشاركته.',
-  errorsToFix: (n) => `${arNum(n)} ${n === 1 ? 'خطأ' : 'أخطاء'} للتصحيح`,
+  errorsToFix: (n) => `${arNum(n)} ${arCount(n, arErrors)} للتصحيح`,
   errorPrefix: 'خطأ',
   required: 'مطلوب',
   requiredMsg: (l) => `${l} مطلوب`,
@@ -239,8 +261,8 @@ const ar: FormStrings = {
   start: 'ابدأ',
   bytes: (n) => sizeText(n, arNum, arUnits),
   limits: (f, b, types) =>
-    `حتى ${arNum(f)} ${f === 1 ? 'ملف' : 'ملفات'}، ${sizeText(b, arNum, arUnits)} لكل ملف. المقبول: ${typeList(types, '، ')}.`,
-  timedTitle: (m) => `لهذا النموذج حد زمني ${m === 1 ? 'دقيقة واحدة' : `${arNum(m)} دقيقة`}`,
+    `حتى ${arNum(f)} ${arCount(f, arFiles)}، ${sizeText(b, arNum, arUnits)} لكل ملف. المقبول: ${typeList(types, '، ')}.`,
+  timedTitle: (m) => `لهذا النموذج حد زمني ${arNum(m)} ${arCount(m, arMinutes)}`,
   timedAtZero: 'عند انتهاء الوقت تُرسَل الإجابات التي كتبتها كما هي.',
   timedCannotPause: 'تبدأ الساعة عند أول إجابة ولا يمكن إيقافها مؤقتًا.',
   timedRemaining: (clock) => `الوقت المتبقي ${clock}`,
@@ -253,7 +275,7 @@ const ar: FormStrings = {
   timedStartFailed: 'تعذّر بدء الساعة. تحقق من الاتصال وأعد المحاولة.',
   refusal: {
     tooLarge: (b) => `حجم هذا الملف أكبر من ${sizeText(b, arNum, arUnits)}.`,
-    tooMany: (n) => `يمكنك إرفاق ${arNum(n)} ملفات كحد أقصى.`,
+    tooMany: (n) => `يمكنك إرفاق ${arNum(n)} ${arCount(n, arFiles)} كحد أقصى.`,
     typeNotAccepted: (t) => `نوع هذا الملف غير مقبول. استخدم ${typeList(t, '، ')}.`,
     markup: 'ملفات صفحات الويب وSVG غير مقبولة.',
     mismatch: 'الملف لا يطابق نوعه.',
