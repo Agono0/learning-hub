@@ -315,6 +315,16 @@ export const plannedBlocks = table(
     /** Who placed it: 'study-plan' (the weekly template), 'exam-prep' (a plan accepted for an exam) or 'import'. */
     source: text('source').notNull().default('study-plan'),
     /**
+     * The day the template put this block on, when a person moved it to another day. Null for a block
+     * nobody moved. A rebuild replaces a range from the template, so without this a move was undone by
+     * the next rebuild; `replacePlannedBlocks` keeps a row that carries it and fills the day around it.
+     */
+    movedFromDate: text('moved_from_date'),
+    /** The start minute the template placed it at, with `movedFromDate`. A rebuild skips that slot. */
+    movedFromStartMinute: integer('moved_from_start_minute'),
+    /** When the move happened. Set with `movedFromDate` and never cleared by a rebuild. */
+    movedAt: text('moved_at'),
+    /**
      * The UID the event carried in the file this block was imported from (spec 19.8 PLN-171), or null
      * for a block the app placed. Unique when set, so importing the same file twice finds the block it
      * made last time instead of adding a second one.
