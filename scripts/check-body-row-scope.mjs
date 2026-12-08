@@ -607,6 +607,37 @@ function main() {
     return 1
   }
   const gapMap = explainedMap(baseline)
+  const result = compare(scan.findings, baseline)
+  const detail = new Map(scan.findings.map((hit) => [keyOf(hit), hit.detail]))
+  // Printed before every verdict branch: this function used to return from three of them above the
+  // summary, so the check's main red - route-methods that select a row from the body id with no
+  // scope - printed its own detail and never said how many row selectors or route files it measured.
+  // Same shape and same fix as check-row-scope (#7738, #7806).
+  const explainedNow = [...gapMap.entries()].filter(([key]) => pairs.includes(key))
+  const schemaNow = explainedNow.filter(
+    ([, value]) => value.table !== NOT_A_ROW_SCOPE_GAP && value.table !== WRITER_GAP,
+  )
+  const writerNow = explainedNow.filter(([, value]) => value.table === WRITER_GAP)
+  const otherNow = explainedNow.filter(([, value]) => value.table === NOT_A_ROW_SCOPE_GAP)
+  const explainedTables = [...new Set(schemaNow.map(([, value]) => value.table))].sort()
+  console.log(
+    `body row scope: ${result.count} row selector(s) with no scope, baseline ${result.baselineCount}, ` +
+      `${schemaNow.length} explained as unscopable-until-schema ` +
+      `(${explainedTables.length} table(s)), ` +
+      `${writerNow.length} explained as a writer gap, ` +
+      `${otherNow.length} explained as not the caller's row, ` +
+      `scanned ${scan.files} route files at sha=${short(sha)}`,
+  )
+  for (const [key, value] of writerNow.sort((a, b) => a[0].localeCompare(b[0]))) {
+    console.log(`  = ${key}   ${value.reason}`)
+  }
+  for (const [key] of otherNow.sort((a, b) => a[0].localeCompare(b[0]))) console.log(`  = ${key}`)
+  if (result.verdict === 'lower') {
+    console.log(
+      `  ${result.cleared.length} pair(s) no longer a finding: the baseline can be lowered`,
+    )
+    for (const key of result.cleared) console.log(`  - ${key}`)
+  }
   const staleExplained = [...gapMap.keys()].filter((key) => !pairs.includes(key)).sort()
   if (staleExplained.length > 0) {
     console.log(
@@ -634,8 +665,6 @@ function main() {
     return 1
   }
 
-  const result = compare(scan.findings, baseline)
-  const detail = new Map(scan.findings.map((hit) => [keyOf(hit), hit.detail]))
   if (result.verdict === 'added') {
     console.log(
       `body row scope: ${result.added.length} route-method(s) select a row by an id from the body with no scope sha=${short(sha)}`,
@@ -652,31 +681,6 @@ function main() {
     )
     console.log('  whose signature carries the workspace')
     return 1
-  }
-  const explainedNow = [...gapMap.entries()].filter(([key]) => pairs.includes(key))
-  const schemaNow = explainedNow.filter(
-    ([, value]) => value.table !== NOT_A_ROW_SCOPE_GAP && value.table !== WRITER_GAP,
-  )
-  const writerNow = explainedNow.filter(([, value]) => value.table === WRITER_GAP)
-  const otherNow = explainedNow.filter(([, value]) => value.table === NOT_A_ROW_SCOPE_GAP)
-  const explainedTables = [...new Set(schemaNow.map(([, value]) => value.table))].sort()
-  console.log(
-    `body row scope: ${result.count} row selector(s) with no scope, baseline ${result.baselineCount}, ` +
-      `${schemaNow.length} explained as unscopable-until-schema ` +
-      `(${explainedTables.length} table(s)), ` +
-      `${writerNow.length} explained as a writer gap, ` +
-      `${otherNow.length} explained as not the caller's row, ` +
-      `scanned ${scan.files} route files at sha=${short(sha)}`,
-  )
-  for (const [key, value] of writerNow.sort((a, b) => a[0].localeCompare(b[0]))) {
-    console.log(`  = ${key}   ${value.reason}`)
-  }
-  for (const [key] of otherNow.sort((a, b) => a[0].localeCompare(b[0]))) console.log(`  = ${key}`)
-  if (result.verdict === 'lower') {
-    console.log(
-      `  ${result.cleared.length} pair(s) no longer a finding: the baseline can be lowered`,
-    )
-    for (const key of result.cleared) console.log(`  - ${key}`)
   }
   if (scan.unjudged.length > 0) {
     console.log(
