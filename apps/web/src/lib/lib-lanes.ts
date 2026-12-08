@@ -35,6 +35,7 @@ export const LIB_HELPER_LANES = [
   'l9b-tutor-attendance',
   'remedial-panel',
   's4-english-leftovers',
+  'settings-updates',
   't4-reachability',
   'transport-panel',
   'u1-duration-units',
