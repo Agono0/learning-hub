@@ -339,11 +339,11 @@ export function FocusScenePanel({
               <select
                 className="input w-20"
                 aria-label={windowName(name)}
-                value={value}
+                value={String(value)}
                 onChange={(event) => writeStoredSetting(id, Number(event.target.value))}
               >
                 {WINDOW_HOURS.map((hour) => (
-                  <option key={hour} value={hour}>
+                  <option key={hour} value={String(hour)}>
                     {formatAppNumber(hour)}
                   </option>
                 ))}
