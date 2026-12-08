@@ -343,4 +343,5 @@ export const en: Record<string, string> = {
   'billing.cap.paused': 'variable charges paused',
   'billing.cap.notPaused': 'variable charges running',
   'billing.cap.thresholds': 'Warnings at',
+  'billing.cap.spendIssue': 'What is missing, and why',
 }
