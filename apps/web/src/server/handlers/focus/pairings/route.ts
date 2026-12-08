@@ -12,11 +12,10 @@
  * plumbing. It arrives by changing `privacy.ts` and its test, which is the decision.
  *
  * The seat is checked, not assumed. `requirePrincipal` admits a member session here (`allowMember`),
- * and `memberActorId` is what turns the member row the client picked from the workspace roster into
- * the actor a pairing names: an id that is not a live member of this workspace has no answer, and
- * the invite is refused. The declaration below says `scope: 'actor'` because the table
- * `scripts/check-access-declarations.mjs` derives scope from does not list `memberActorId`; the
- * membership check is the line after the gate either way.
+ * and the invite names a **person**: the body carries the actor id the roster returned, and
+ * `memberIdForActor` is the check that the person holds a live seat in this workspace - no answer
+ * means no invite. Naming the actor rather than a member row is what lets an account with two seats
+ * be one person in the picker instead of two.
  */
 import { z } from 'zod'
 import {
@@ -32,16 +31,20 @@ import {
   expireStaleInvites,
   openPairingFor,
 } from '@learning-hub/db/repos/focus-pairings'
-import { memberActorId } from '@learning-hub/db/repos/workspace-admin'
+import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pairingScope } from './_shared'
 
-export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'study.state',
+} as const
 
 const inviteSchema = z.object({
-  /** The member row the client picked from this workspace's roster. Never an address. */
-  invitedMemberId: z.string().trim().min(1).max(120),
+  /** The person, by actor id - the id a pairing stores. Never an address, never a member row. */
+  invitedActorId: z.string().trim().min(1).max(200),
 })
 
 /**
@@ -80,8 +83,13 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'study.state', allowMember: true })
   const scope = pairingScope(principal)
   const body = await readJson(req, inviteSchema)
-  const invited = memberActorId(scope.workspaceId, body.invitedMemberId)
-  if (invited === undefined || invited === null) {
+  const invited = body.invitedActorId
+  if (invited === principal.actorId) {
+    throw new ApiError(400, 'You cannot pair with yourself', undefined, 'self_pairing')
+  }
+  // The seat check: a live seat in this workspace or no invite, which is the rule the invite has
+  // always enforced - asked of the person now rather than of a member row.
+  if (memberIdForActor(scope.workspaceId, invited) === null) {
     throw new ApiError(
       400,
       'That person is not a member of this workspace',
