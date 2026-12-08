@@ -2287,7 +2287,7 @@ export const ar: Record<string, string> = {
   's4m.interleaving.table.surface': 'السطح',
   's4m.interleaving.table.structure': 'البنية',
   's4m.interleaving.table.utility': 'فائدة التباين',
-  's4m.interleaving.deck.title': '{count, plural, zero {مجموعة تحديد الثابت في FSRS (لا بطاقات)}, one {مجموعة تحديد الثابت في FSRS (بطاقة واحدة)}, two {مجموعة تحديد الثابت في FSRS (بطاقتان)}, few {مجموعة تحديد الثابت في FSRS (# بطاقات)}, many {مجموعة تحديد الثابت في FSRS (# بطاقة)}, other {مجموعة تحديد الثابت في FSRS (# بطاقة)}}',
+  's4m.interleaving.deck.title': '{count, plural, zero {مجموعة تحديد الثابت في FSRS (لا بطاقات)} one {مجموعة تحديد الثابت في FSRS (بطاقة واحدة)} two {مجموعة تحديد الثابت في FSRS (بطاقتان)} few {مجموعة تحديد الثابت في FSRS (# بطاقات)} many {مجموعة تحديد الثابت في FSRS (# بطاقة)} other {مجموعة تحديد الثابت في FSRS (# بطاقة)}}',
   's4m.interleaving.deck.copy': 'انسخ المجموعة',
   's4m.interleaving.deck.export': 'صدّر إلى FSRS',
   's4m.interleaving.deck.body': 'بطاقة لكل مسألة: الوجه الأمامي هو القصة السطحية، والظهر يسمّي الثابت البنيوي العميق وتلميح التمييز والطعم السطحي. يُقاس الاستقرار الابتدائي المقترح بأقصى فائدة تباين للفئة — فالأزواج شديدة التباين تنتج استقراءً للمخطط أكثر رسوخًا.',
