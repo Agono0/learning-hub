@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
   COLUMN_MIN_RATIO,
+  columnBodyLineOffset,
   equalRatios,
   newColumnsMarkdown,
   normalizeRatios,
   parseColumns,
   resizeColumns,
   setColumnBody,
+  setColumnBodyKeepingShape,
   setColumnRatios,
   shouldDissolve,
 } from '../src/blocks/columns'
@@ -155,5 +157,46 @@ describe('setColumnBody', () => {
   it('ignores an index the list does not have', () => {
     expect(setColumnBody(REAL, 2, 'x')).toBe(REAL)
     expect(setColumnBody(REAL, -1, 'x')).toBe(REAL)
+  })
+})
+
+describe('setColumnBodyKeepingShape', () => {
+  it('writes the one column when the list still parses the same way', () => {
+    const parsed = parseColumns(REAL)!
+    expect(
+      setColumnBodyKeepingShape(REAL, 0, parsed.columns[0]!.body.replace('[ ]', '[x]')),
+    ).toBe(REAL.replace('- [ ] first task', '- [x] first task'))
+  })
+
+  it('refuses a body that would parse as one column more than the list has', () => {
+    // Bodies two spaces in: that is the indent a `column` carrier is read at, so the second line of
+    // this write lands where `parseColumns` would see a third column.
+    const shallow = [LIST, col(0.5), '  - a', '  - b', col(0.5), '  - c'].join('\n')
+    const carrier = '<!--lh:block {"type":"column","props":{"ratio":0.5}}-->'
+    expect(parseColumns(shallow)!.columns).toHaveLength(2)
+    expect(setColumnBodyKeepingShape(shallow, 0, `- a\n${carrier}`)).toBeNull()
+    expect(setColumnBodyKeepingShape(shallow, 0, '- changed\n- b')).toBe(
+      shallow.replace('  - a', '  - changed'),
+    )
+  })
+
+  it('refuses an index the list does not have, and a source that is not a list', () => {
+    expect(setColumnBodyKeepingShape(REAL, 2, 'x')).toBeNull()
+    expect(setColumnBodyKeepingShape('plain', 0, 'x')).toBeNull()
+  })
+})
+
+describe('columnBodyLineOffset', () => {
+  it('points at the first character of a body line', () => {
+    const offset = columnBodyLineOffset(REAL, 0, 0)!
+    expect(REAL.slice(offset).startsWith('> [!note] Read this')).toBe(true)
+    const last = columnBodyLineOffset(REAL, 1, 3)!
+    expect(REAL.slice(last).startsWith('Second paragraph')).toBe(true)
+  })
+
+  it('answers null for a line the column does not have, and for a source that is not a list', () => {
+    expect(columnBodyLineOffset(REAL, 0, 99)).toBeNull()
+    expect(columnBodyLineOffset(REAL, 5, 0)).toBeNull()
+    expect(columnBodyLineOffset('plain', 0, 0)).toBeNull()
   })
 })

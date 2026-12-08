@@ -21,6 +21,8 @@ import { pausedDeckIds } from './deck-pause'
 import { latestActiveRevlogByCard } from './review-recent'
 import { withTransaction } from '../transaction'
 import { FSRS_DEFAULT_RETENTION } from './fsrs-config'
+import type { ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
 
 /** Snapshot of card FSRS fields restored by an Undo operation. */
 export interface PreReviewSnapshot {
@@ -343,6 +345,17 @@ function assertValidSnapshot(cardId: number, snap: PreReviewSnapshot): void {
 }
 
 /**
+ * Who is undoing a review, in the shape the row layer needs (#6794).
+ *
+ * `workspace` is the owner's seat: the workspace's whole history is theirs to put back, including
+ * the rows written before a review carried an actor at all. `actor` is a member's seat: only a
+ * review that seat wrote may be undone, and only while it is still the card's newest - the card
+ * holds one schedule for the whole workspace, so undoing an older review of one's own would wipe a
+ * newer grade another seat made.
+ */
+export type UndoSeat = { kind: 'workspace' | 'actor'; actorId: string }
+
+/**
  * Atomically undo a card review: restores `cards` to `preReview` AND records an
  * append-only tombstone in `revlog_undos` (never runs `DELETE FROM revlog`,
  * strictly upholding Hard Rule #8).
@@ -361,7 +374,13 @@ function assertValidSnapshot(cardId: number, snap: PreReviewSnapshot): void {
  * the card row can never diverge from its active revlog.
  */
 export function undoCardReview(
-  payload: { cardId: number; revlogId?: number; preReview: PreReviewSnapshot },
+  payload: {
+    cardId: number
+    revlogId?: number
+    preReview: PreReviewSnapshot
+    /** Who is undoing. Omitted means the workspace's own seat, which is what every caller was. */
+    seat?: UndoSeat
+  },
   opts: { db?: LearningHubDB } = {},
 ): { card: typeof cards.$inferSelect; revlogUndone: boolean; revlogId: number | null } {
   const database = opts.db ?? getDb()
@@ -374,7 +393,12 @@ export function undoCardReview(
 
     const notUndone = notUndoneReview(revlog.id)
     const latestActive = tx
-      .select({ id: revlog.id, state: revlog.state, reviewedAt: revlog.reviewedAt })
+      .select({
+        id: revlog.id,
+        state: revlog.state,
+        reviewedAt: revlog.reviewedAt,
+        actorId: revlog.actorId,
+      })
       .from(revlog)
       .where(and(eq(revlog.cardId, payload.cardId), notUndone))
       .orderBy(desc(revlog.id))
@@ -382,6 +406,14 @@ export function undoCardReview(
       .get()
 
     if (!latestActive) throw new UndoConflictError('No active review to undo for this card')
+    // A member's undo reaches only their own review (#6794). The owner holds the workspace, so no
+    // check applies there - including to rows written before the column existed, which are the
+    // workspace's own. A row with no actor is nobody's but the workspace's, so a member is refused.
+    if (payload.seat?.kind === 'actor' && latestActive.actorId !== payload.seat.actorId) {
+      throw new UndoConflictError(
+        "that review was not yours to undo: this card's newest review was written by another seat",
+      )
+    }
     if (payload.revlogId !== undefined) {
       if (latestActive.id !== payload.revlogId) {
         throw new UndoConflictError(
@@ -436,6 +468,9 @@ export function undoCardReview(
         revlogId: targetRevlogId,
         cardId: payload.cardId,
         workspaceId: undoneDeck?.workspaceId ?? null,
+        // Null for the owner's undo: the workspace undid its own review, which is what a row with
+        // no actor has always meant here. A member's undo names them.
+        actorId: payload.seat?.kind === 'actor' ? payload.seat.actorId : null,
         undoneAt: new Date().toISOString(),
       })
       .onConflictDoNothing()
@@ -469,6 +504,11 @@ export interface DueQueueOptions {
   now?: Date
   /** Override the database handle (tests). */
   db?: LearningHubDB
+  /**
+   * Whose queue (#7089). Omitted means every workspace, which is what the CLI and MCP ask for because
+   * they have no request to take one from; a route passes the caller's scope.
+   */
+  scope?: ContentScope
 }
 
 /**
@@ -497,6 +537,7 @@ export function dueQueue(opts: DueQueueOptions = {}): (typeof cards.$inferSelect
     lte(cards.due, new Date(now.getTime() + 7 * DAY_MS).toISOString()),
   ]
   if (opts.deckId !== undefined) filters.push(eq(cards.deckId, opts.deckId))
+  if (opts.scope) filters.push(inCurriculumWorkspace(cards.workspaceId, opts.scope.workspaceId))
   // A paused deck is out of the queue for its span (spec 10.35 CFD-002): a filter, so no card row and
   // no due date is touched, and the deck rejoins by itself the day it comes back.
   const pausedIds = pausedDeckIds(todayKey(now), database)

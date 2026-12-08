@@ -96,6 +96,12 @@ export interface AccessOverviewViewProps {
   onRetry?: () => void
 }
 
+/** The id half of a limit key, so the call that paints it is a template the catalog generator sees. */
+function limitIdOf(key: string): string {
+  const prefix = 'access.overview.limit.'
+  return key.startsWith(prefix) ? key.slice(prefix.length) : key
+}
+
 export function AccessOverviewView({
   locale,
   data,
@@ -365,7 +371,12 @@ export function AccessOverviewView({
           </summary>
           <ul className="mt-2 space-y-1 text-sm text-faint">
             {data.limitKeys.map((key) => (
-              <li key={key}>{t(key)}</li>
+              // The family is written into the call as well as into the payload. This surface's
+              // subset is generated from the templates written straight into `t()`, so a key that
+              // arrives in a variable painted its own dotted name - in English as well as Arabic,
+              // because the fallback chain ends at the key. That is what this screen did until now:
+              // none of the seven were in its subset (#6012, the shape the powers hit).
+              <li key={key}>{t(`access.overview.limit.${limitIdOf(key)}`)}</li>
             ))}
           </ul>
         </details>

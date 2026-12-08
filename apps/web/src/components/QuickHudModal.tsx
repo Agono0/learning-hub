@@ -153,7 +153,7 @@ export function QuickHudModal() {
             confidence: 1,
             timeMs: 2500,
             tzOffset: new Date().getTimezoneOffset(),
-          }).catch((err) => reportWriteFailure(err, 'that grade'))
+          }).catch((err) => reportWriteFailure(err, 'failure.what.grade'))
           if (cardIdx + 1 < dueCards.length) {
             setCardIdx((i) => i + 1)
             setRevealed(false)
@@ -428,7 +428,7 @@ export function QuickHudModal() {
                                   confidence: 1,
                                   timeMs: 2000,
                                   tzOffset: new Date().getTimezoneOffset(),
-                                }).catch((err) => reportWriteFailure(err, 'that grade'))
+                                }).catch((err) => reportWriteFailure(err, 'failure.what.grade'))
                                 if (cardIdx + 1 < dueCards.length) {
                                   setCardIdx((i) => i + 1)
                                   setRevealed(false)

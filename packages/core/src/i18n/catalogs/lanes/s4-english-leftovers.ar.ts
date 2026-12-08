@@ -555,6 +555,8 @@ export const ar: Record<string, string> = {
   's4.el.failure.title.unknown': 'حدث أمر غير متوقع',
   's4.el.failure.reload': 'أعد تحميل الصفحة',
   's4.el.failure.retry': 'حاول مرة أخرى',
+  's4.failure.seat.ownerOnly': 'لا يستطيع تحميل {what} إلا مالك مساحة العمل.',
+  's4.failure.seat.capability': 'صلاحيات مقعدك لا تتيح تحميل {what}.',
   's4.el.failure.problemCode': 'رمز المشكلة: ⁨{code}⁩',
   's4.el.failure.reportIfRepeats': 'أبلغ عن هذا إن تكرر.',
 

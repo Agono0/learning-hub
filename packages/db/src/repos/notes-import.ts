@@ -17,6 +17,8 @@
  * outline rows.
  */
 import { and, desc, eq, inArray, ne } from 'drizzle-orm'
+import type { ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
 import {
   isIsoTimestamp,
   isNoteStatus,
@@ -41,6 +43,7 @@ import {
 } from '../schema'
 import { ValidationError } from '../review-service'
 import { withTransaction } from '../transaction'
+import { inCurriculumWorkspace } from './curriculum-scope'
 
 export type ImportJobRow = typeof importJobs.$inferSelect
 export type ImportMappingRow = typeof importMappings.$inferSelect
@@ -669,18 +672,34 @@ export interface NotesExportBundle {
  * so a restore cannot confuse it with a full one (XAR-001 rule 7).
  */
 export function collectNotesForExport(
-  opts: { noteId?: number; limit?: number; db?: LearningHubDB } = {},
+  opts: { noteId?: number; limit?: number; db?: LearningHubDB; scope?: ContentScope } = {},
 ): NotesExportBundle {
   const db = opts.db ?? getDb()
   const limit = opts.limit ?? 5000
   if (opts.noteId !== undefined) {
-    const noteRows = db.select().from(notes).where(eq(notes.id, opts.noteId)).limit(1).all()
+    const noteRows = db
+      .select()
+      .from(notes)
+      .where(
+        and(
+          eq(notes.id, opts.noteId),
+          opts.scope ? inCurriculumWorkspace(notes.workspaceId, opts.scope.workspaceId) : undefined,
+        ),
+      )
+      .limit(1)
+      .all()
     if (noteRows.length === 0) return { notes: [], bullets: [], links: [] }
     const bullets = db.select().from(noteBullets).where(eq(noteBullets.noteId, opts.noteId)).all()
     const links = db.select().from(noteLinks).where(eq(noteLinks.fromNoteId, opts.noteId)).all()
     return { notes: noteRows, bullets, links }
   }
-  const noteRows = db.select().from(notes).orderBy(notes.id).limit(limit).all()
+  const noteRows = db
+    .select()
+    .from(notes)
+    .where(opts.scope ? inCurriculumWorkspace(notes.workspaceId, opts.scope.workspaceId) : undefined)
+    .orderBy(notes.id)
+    .limit(limit)
+    .all()
   const ids = noteRows.map((row) => row.id)
   const bullets =
     ids.length === 0

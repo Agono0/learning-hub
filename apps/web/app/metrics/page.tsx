@@ -29,6 +29,7 @@ import { Badge, EmptyState, PageHeader } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { EvaluationSheet } from '@/components/tasks/EvaluationSheet'
 import { ImpactStars } from '@/components/tasks/ImpactStars'
+import { LazyChart } from '@/components/tasks/LazyChart'
 import { FocusMetricsSection } from '@/components/metrics/FocusMetricsSection'
 import {
   aggregateMetricDays,
@@ -280,11 +281,19 @@ export default function MetricsPage() {
                 <h3 className="mb-1 text-xs font-semibold text-secondary">
                   {t('s4.el.metrics.tracked.dailyTitle', { count: LINE_DAYS })}
                 </h3>
-                <LineChart
-                  points={trackedPoints}
-                  height={128}
-                  label={t('s4.el.metrics.lineChart')}
-                />
+                {/* S3-96: the tracked-time chart is the heavy SVG on this page, so it renders when
+                    the reader asks for it rather than on first paint. #5660 found LazyChart with
+                    nothing mounting it. */}
+                <LazyChart
+                  label={t('s4.el.metrics.tracked.dailyTitle', { count: LINE_DAYS })}
+                  ready={trackedPoints.length > 0}
+                >
+                  <LineChart
+                    points={trackedPoints}
+                    height={128}
+                    label={t('s4.el.metrics.lineChart')}
+                  />
+                </LazyChart>
               </div>
               <div>
                 <h3 className="mb-2 text-xs font-semibold text-secondary">

@@ -26,7 +26,7 @@ export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
 })
 
 export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const body = await readJson(req, schema)
   return databaseAction(() => {

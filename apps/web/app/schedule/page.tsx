@@ -28,16 +28,16 @@ import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import {
   studyMinuteToWallMinute,
   moveSessionToNextDay,
-  sessionStateLabel,
   type SessionState,
 } from '@learning-hub/core/study-calendar/index'
 import { Badge, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { formatAppClock } from '@/lib/format'
+import { formatAppClock, formatAppDate, formatAppNumber } from '@/lib/format'
 import { NextSessionCard } from '@/components/schedule/NextSessionCard'
 import { cx } from '@/ui/cx'
 import { reportWriteFailure } from '@/lib/write-failure'
+import './schedule-lane-catalogs'
 
 /** One timed session on a day, as the server places it (minutes from the study-day start). */
 interface DaySession {
@@ -49,6 +49,16 @@ interface DaySession {
   endMinute: number
   minutes: number
   trackedMinutes: number
+}
+
+/**
+ * The wall minute of a calendar event's start, read from the feed's own offset
+ * (`2026-12-03T10:00:00+02:00` -> 600). The offset belongs to the event, so this states the hour
+ * the feed says instead of converting it into the device's zone; the reader's digits come from
+ * formatAppClock where it is printed, which is why this is a minute and not an `HH:MM` string.
+ */
+function wallMinuteOf(iso: string): number {
+  return Number(iso.slice(11, 13)) * 60 + Number(iso.slice(14, 16))
 }
 
 /** Two sessions on one day whose minutes collide. */
@@ -95,7 +105,7 @@ interface ScheduleTotals {
 interface BacklogPlan {
   message: string
   hitHorizon: boolean
-  moves: Array<{ taskId: number; title: string; toDay: string; due: string; time: string }>
+  moves: Array<{ taskId: number; title: string; toDay: string; due: string; timeMinute: number }>
   leftOver: Array<{ taskId: number; title: string }>
 }
 
@@ -120,7 +130,13 @@ interface TasksResponse {
   tasks: Array<{ id: number; title: string; due: string | null }>
 }
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const
+/** The four session states as keys, so a state word never comes from core's English. */
+const SESSION_STATE_KEYS: Record<SessionState, string> = {
+  done: 't1s.state.done',
+  running: 't1s.state.running',
+  missed: 't1s.state.missed',
+  upcoming: 't1s.state.upcoming',
+}
 
 /** Colour for a session's state, so a missed block cannot read like a finished one. */
 const STATE_CLASS: Record<SessionState, string> = {
@@ -140,10 +156,27 @@ export function blockShare(estimateMs: number | null, dayTotalMs: number): numbe
   return Math.max(14, Math.min(100, Math.round((estimateMs / dayTotalMs) * 100)))
 }
 
-/** `Mon 09/03` label for a day key. */
+/**
+ * `Mon 09/03` label for a day key, in the reader's language and digits.
+ *
+ * The weekday name comes from the app's date formatter instead of a Latin array:
+ * an Arabic reader saw `Tue`/`Wed`/`Thu` on every row of an otherwise Arabic
+ * page. The two numbers are formatted from the day key's own parts, so the label
+ * keeps the `dd/mm` shape the row is sized for in whichever numerals the reader
+ * chose.
+ */
 export function dayLabel(day: string): string {
   const date = new Date(`${day}T12:00:00.000Z`)
-  return `${WEEKDAYS[date.getUTCDay()]} ${day.slice(8, 10)}/${day.slice(5, 7)}`
+  const weekday = formatAppDate(date, { weekday: 'short', timeZone: 'UTC' })
+  const dd = formatAppNumber(Number(day.slice(8, 10)), {
+    minimumIntegerDigits: 2,
+    useGrouping: false,
+  })
+  const mm = formatAppNumber(Number(day.slice(5, 7)), {
+    minimumIntegerDigits: 2,
+    useGrouping: false,
+  })
+  return `${weekday} ${dd}/${mm}`
 }
 
 export default function SchedulePage() {
@@ -234,7 +267,7 @@ export default function SchedulePage() {
   }
 
   const visibleEvents = useMemo(() => {
-    const out: Array<{ uid: string; title: string; day: string; time: string | null }> = []
+    const out: Array<{ uid: string; title: string; day: string; startMinute: number | null }> = []
     for (const feed of feedCache) {
       if (!visibleSubIds.has(feed.subscriptionId)) continue
       for (const event of feed.events) {
@@ -244,7 +277,7 @@ export default function SchedulePage() {
           uid: event.uid,
           title: event.title,
           day,
-          time: event.allDay ? null : event.start.slice(11, 16),
+          startMinute: event.allDay ? null : wallMinuteOf(event.start),
         })
       }
     }
@@ -253,14 +286,16 @@ export default function SchedulePage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pb-24 pt-4">
-      <PageHeader title="Schedule" subtitle="Yesterday and the next 30 days, sized by estimate" />
+      <PageHeader title={t('t1s.page.title')} subtitle={t('t1s.page.subtitle', { days: 30 })} />
       {/* The day the rows are built on, so a wrong zone is visible instead of
           silently shifting every row. */}
       <p className="mb-3 text-xs text-tertiary">
-        {prefs.zone} · a study day starts {formatAppClock(dayStartHour * 60)}
-        {totals ? ` · ${totals.dueToday} due today` : ''}
-        {totals && totals.missed > 0 ? ` · ${totals.missed} missed` : ''}
-        {totals && totals.overlaps > 0 ? ` · ${totals.overlaps} overlapping` : ''}
+        {prefs.zone} · {t('t1s.meta.dayStart', { clock: formatAppClock(dayStartHour * 60) })}
+        {totals ? ` · ${t('t1s.meta.dueToday', { count: totals.dueToday })}` : ''}
+        {totals && totals.missed > 0 ? ` · ${t('t1s.meta.missed', { count: totals.missed })}` : ''}
+        {totals && totals.overlaps > 0
+          ? ` · ${t('t1s.meta.overlapping', { count: totals.overlaps })}`
+          : ''}
       </p>
 
       {/* What to do next, sized from the learner's own review history (T1 done table). */}
@@ -279,7 +314,7 @@ export default function SchedulePage() {
           ) : (
             <ChevronRight className="size-4 rtl:-scale-x-100" aria-hidden />
           )}
-          Unscheduled ({tray.length}) — drag onto a day to schedule
+          {t('t1s.tray.toggle', { count: tray.length })}
         </button>
         {trayOpen && (
           <ul className="flex flex-wrap gap-1.5 border-t border-neutral-200 px-3 py-2 dark:border-(--hub-border)">
@@ -306,9 +341,7 @@ export default function SchedulePage() {
                 {t.title}
               </li>
             ))}
-            {tray.length === 0 && (
-              <li className="text-sm text-tertiary">Every open task has a day.</li>
-            )}
+            {tray.length === 0 && <li className="text-sm text-tertiary">{t('t1s.tray.empty')}</li>}
           </ul>
         )}
       </div>
@@ -327,8 +360,8 @@ export default function SchedulePage() {
             className="shrink-0 rounded-full bg-amber-500/20 px-3 py-1 text-sm font-medium text-status-warning-text disabled:opacity-60"
           >
             {applyBacklogM.isPending
-              ? 'Moving…'
-              : `Move ${backlog.moves.length} to the days with room`}
+              ? t('t1s.backlog.moving')
+              : t('t1s.backlog.move', { count: backlog.moves.length })}
           </button>
         </div>
       )}
@@ -337,7 +370,7 @@ export default function SchedulePage() {
         <div className="mb-4 rounded-xl border border-danger-text/40 bg-rose-600/10 px-3 py-2">
           <p className="flex items-center gap-1.5 text-sm font-semibold text-danger-text">
             <Clock className="size-4" aria-hidden />
-            From previous days ({overdue.length})
+            {t('t1s.overdue.title', { count: overdue.length })}
           </p>
           <ul className="mt-1 flex flex-wrap gap-1.5">
             {overdue.map((t) => (
@@ -353,14 +386,16 @@ export default function SchedulePage() {
                 >
                   {t.title}
                 </span>
-                <span className="shrink-0 text-xs text-tertiary">{t.daysLate}d late</span>
+                <span className="shrink-0 text-xs text-tertiary">
+                  {t('t1s.overdue.late', { count: t.daysLate })}
+                </span>
                 {today !== '' && (
                   <button
                     type="button"
                     onClick={() => scheduleM.mutate({ id: t.id, due: today })}
                     className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-(--ac-soft) px-3 text-xs font-medium text-(--ac-deep)"
                   >
-                    Move to today
+                    {t('t1s.overdue.moveToday')}
                   </button>
                 )}
               </li>
@@ -391,10 +426,9 @@ export default function SchedulePage() {
       ) : days.every((d) => d.blocks.length === 0) && tray.length === 0 ? (
         <EmptyState
           icon={<CalendarDays className="size-8" aria-hidden />}
-          title="Nothing scheduled yet"
+          title={t('t1s.empty.title')}
         >
-          Schedule a task from the tray above, or give one a due date from the Tasks page — it lands
-          here as a block sized by its estimate.
+          {t('t1s.empty.body')}
         </EmptyState>
       ) : (
         <ol className="flex flex-col gap-2">
@@ -425,16 +459,28 @@ export default function SchedulePage() {
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-semibold text-strong">
                       {dayLabel(d.day)}
-                      {d.day === today && <span className="text-tertiary"> · today</span>}
+                      {d.day === today && (
+                        <span className="text-tertiary"> · {t('t1s.day.today')}</span>
+                      )}
                     </p>
                     <div className="flex flex-wrap items-center justify-end gap-1">
-                      {d.dueCount > 0 && <Badge tone="accent">{d.dueCount} due</Badge>}
-                      {d.missedCount > 0 && <Badge tone="danger">{d.missedCount} missed</Badge>}
+                      {d.dueCount > 0 && (
+                        <Badge tone="accent">{t('t1s.badge.due', { count: d.dueCount })}</Badge>
+                      )}
+                      {d.missedCount > 0 && (
+                        <Badge tone="danger">
+                          {t('t1s.badge.missed', { count: d.missedCount })}
+                        </Badge>
+                      )}
                       {d.overlaps.length > 0 && (
-                        <Badge tone="warning">{d.overlaps.length} overlap</Badge>
+                        <Badge tone="warning">
+                          {t('t1s.badge.overlap', { count: d.overlaps.length })}
+                        </Badge>
                       )}
                       {d.trackedMs > 0 && (
-                        <Badge tone="neutral">{Math.round(d.trackedMs / 60_000)}m tracked</Badge>
+                        <Badge tone="neutral">
+                          {t('t1s.badge.tracked', { minutes: Math.round(d.trackedMs / 60_000) })}
+                        </Badge>
                       )}
                     </div>
                   </div>
@@ -453,22 +499,24 @@ export default function SchedulePage() {
                               : 'bg-neutral-100 text-body dark:bg-(--hub-panel-2)',
                             draggingTaskId === b.id && 'opacity-50',
                           )}
-                          title={`${b.title}${b.estimateMs !== null ? ` — ${Math.round(b.estimateMs / 60_000)}m estimate` : ''}`}
+                          title={`${b.title}${b.estimateMs !== null ? ` — ${t('t1s.block.estimate', { minutes: Math.round(b.estimateMs / 60_000) })}` : ''}`}
                         >
                           <span dir="auto" className="truncate font-medium">
                             {b.title}
                           </span>
                           {b.estimateMs !== null && (
                             <span className="truncate text-tertiary">
-                              {Math.round(b.estimateMs / 60_000)}m
-                              {b.deadline !== null && b.deadlinePassed ? ' · deadline passed' : ''}
+                              {t('t1s.minutes', { minutes: Math.round(b.estimateMs / 60_000) })}
+                              {b.deadline !== null && b.deadlinePassed
+                                ? ` · ${t('t1s.block.deadlinePassed')}`
+                                : ''}
                             </span>
                           )}
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="mt-1 text-xs text-tertiary">Open day</p>
+                    <p className="mt-1 text-xs text-tertiary">{t('t1s.day.open')}</p>
                   )}
                   {d.sessions.length > 0 && (
                     // Timed work, in its own hour. Two of these on the same hour
@@ -483,14 +531,16 @@ export default function SchedulePage() {
                           <span dir="auto" className="min-w-0 flex-1 truncate text-tertiary">
                             {s.title}
                           </span>
-                          <span className="shrink-0 text-tertiary">{s.minutes}m</span>
+                          <span className="shrink-0 text-tertiary">
+                            {t('t1s.minutes', { minutes: s.minutes })}
+                          </span>
                           <span
                             className={cx(
                               'shrink-0 text-10 font-semibold uppercase tracking-wide',
                               STATE_CLASS[d.states[s.id] ?? 'upcoming'],
                             )}
                           >
-                            {sessionStateLabel(d.states[s.id] ?? 'upcoming')}
+                            {t(SESSION_STATE_KEYS[d.states[s.id] ?? 'upcoming'])}
                           </span>
                         </li>
                       ))}
@@ -510,7 +560,7 @@ export default function SchedulePage() {
                             className="flex items-center gap-1.5 text-xs text-status-warning-text"
                           >
                             <span className="min-w-0 flex-1 truncate">
-                              {o.minutes}m overlap · {later.title} sits on another session
+                              {t('t1s.overlap.line', { minutes: o.minutes, title: later.title })}
                             </span>
                             <button
                               type="button"
@@ -522,7 +572,7 @@ export default function SchedulePage() {
                               }
                               className="shrink-0 rounded-full bg-amber-500/20 px-2 py-0.5 font-medium"
                             >
-                              Move to tomorrow
+                              {t('t1s.overlap.moveTomorrow')}
                             </button>
                           </li>
                         )
@@ -534,7 +584,9 @@ export default function SchedulePage() {
                       {dayEvents.map((ev) => (
                         <li key={ev.uid} className="flex items-center gap-1 text-xs text-tertiary">
                           <CalendarDays className="size-3 shrink-0" aria-hidden />
-                          {ev.time !== null && <span className="font-medium">{ev.time}</span>}
+                          {ev.startMinute !== null && (
+                            <span className="font-medium">{formatAppClock(ev.startMinute)}</span>
+                          )}
                           <span dir="auto" className="min-w-0 flex-1 truncate">
                             {ev.title}
                           </span>

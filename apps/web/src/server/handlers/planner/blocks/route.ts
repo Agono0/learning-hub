@@ -24,6 +24,7 @@ import {
 import { getSavedStudyPlan } from '@learning-hub/db/repos/study-plan'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
+import { writeScope } from '@/server/write-scope'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
@@ -58,7 +59,7 @@ export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.read' })
   const { from, to } = readQuery(req, rangeSchema)
   if (to < from) throw new ApiError(400, 'to must not be before from')
-  const blocks = listPlannedBlocks({ from, to })
+  const blocks = listPlannedBlocks({ from, to }, { scope: writeScope(principal) })
   const days = new Map<string, { date: string; minutes: number; blocks: typeof blocks }>()
   for (const block of blocks) {
     const day = days.get(block.date) ?? { date: block.date, minutes: 0, blocks: [] }

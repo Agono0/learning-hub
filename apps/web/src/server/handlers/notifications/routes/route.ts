@@ -35,7 +35,7 @@ const putBody = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   requireKeyHolds(principal, 'content.read')
   const query = readQuery(req, getQuery)
   return Response.json(
@@ -50,7 +50,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   requireKeyHolds(principal, 'content.edit')
   const body = await readJson(req, putBody)
   const route = collabNotificationRoutesRepo.setRoute({
@@ -63,7 +63,7 @@ export const PUT = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   requireKeyHolds(principal, 'content.delete')
   const query = readQuery(req, deleteQuery)
   const removed = collabNotificationRoutesRepo.clearRoute({

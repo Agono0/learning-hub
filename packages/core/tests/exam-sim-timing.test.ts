@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest'
 import {
   applyExpiryCutoff,
   buildQuestionMap,
-  formatExamClock,
   measureSkew,
   timerView,
 } from '../src/exam-sim'
@@ -19,7 +18,6 @@ describe('timer (ARE-024)', () => {
     expect(skew).toBe(90_000)
     const v = timerView({ endsAtMs: END, skewMs: skew }, END - 30 * MIN + 90_000)
     expect(v.remainingMs).toBe(30 * MIN)
-    expect(v.label).toBe('30:00')
     expect(v.phase).toBe('running')
   })
 
@@ -43,17 +41,10 @@ describe('timer (ARE-024)', () => {
     )
   })
 
-  it('at zero and after it the phase is expired and the label never goes negative', () => {
+  it('at zero and after it the phase is expired and the remaining time never goes negative', () => {
     expect(timerView({ endsAtMs: END, skewMs: 0 }, END).phase).toBe('expired')
     const late = timerView({ endsAtMs: END, skewMs: 0 }, END + 5 * MIN)
     expect(late.remainingMs).toBe(0)
-    expect(late.label).toBe('0:00')
-  })
-
-  it('formats hours and rounds a partial second up', () => {
-    expect(formatExamClock(3 * 3600_000 + 5 * MIN + 7_000)).toBe('3:05:07')
-    expect(formatExamClock(59_001)).toBe('1:00')
-    expect(formatExamClock(-5)).toBe('0:00')
   })
 
   it('a NaN skew is treated as 0', () => {

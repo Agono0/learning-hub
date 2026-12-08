@@ -28,7 +28,12 @@ vi.mock('@/lib/transport', () => ({
   },
 }))
 // A value, not a [value, setter] pair - see the note in exam-recent-sittings.test.ts.
-vi.mock('@/lib/settings-store', () => ({ useStoredSetting: () => 'en' }))
+vi.mock('@/lib/settings-store', () => ({
+  useStoredSetting: () => 'en',
+  // The panel formats its times through formatAppElapsed, which reads the settings directly, so the
+  // stub has to answer that too: without it the render throws instead of formatting in English.
+  readStoredSetting: () => 'en',
+}))
 
 import {
   ChangesPanel,

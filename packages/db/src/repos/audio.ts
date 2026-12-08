@@ -9,6 +9,8 @@ import { cardAnswerText, cardFrontText } from '@learning-hub/core/linter'
 import { type CardContent } from '@learning-hub/core/types'
 import { audioSessions, cards, decks } from '../schema'
 import { getDb, type LearningHubDB } from '../client'
+import type { ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
 
 export function recordAudioSession(
   session: {
@@ -80,6 +82,12 @@ export function getDueCardsForAudio(
   limit = 20,
   deckId?: number,
   database?: LearningHubDB,
+  /**
+   * Whose cards to speak (#7089). Omitted means every workspace, which is what the CLI asks for; a
+   * route passes the caller's scope. Positional rather than an options object because every existing
+   * caller already passes the first three, and the fourth is the only new one.
+   */
+  scope?: ContentScope,
 ): Array<{
   id: number
   front: string
@@ -96,6 +104,7 @@ export function getDueCardsForAudio(
   if (deckId) {
     conditions.push(eq(cards.deckId, deckId))
   }
+  if (scope) conditions.push(inCurriculumWorkspace(cards.workspaceId, scope.workspaceId))
 
   const rows = conn
     .select({

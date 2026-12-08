@@ -15,6 +15,7 @@ import { db } from '@learning-hub/db/client'
 import { listSettledGradeLogs } from '@learning-hub/db/repos/arena'
 import { cards } from '@learning-hub/db/schema/01-content'
 import { ARENA_GRADE_LOG_WINDOW } from '@learning-hub/core/arena/card-timeline'
+import { cardFrontText } from '@learning-hub/core/cards-text'
 import {
   analyzeCardPerformance,
   rankNemeses,
@@ -30,17 +31,7 @@ export const access = { public: false, scope: 'actor', capability: 'content.read
 const FRONT_MAX = 140
 
 function frontOf(content: unknown): string {
-  let text = ''
-  if (typeof content === 'string') text = content
-  else if (content && typeof content === 'object') {
-    const c = content as Record<string, unknown>
-    // Card content is keyed by format: { basic: { front } }, { cloze: { text } }, …
-    const inner = Object.values(c).find((v) => v && typeof v === 'object') as
-      Record<string, unknown> | undefined
-    const src = inner ?? c
-    text = String(src.front ?? src.text ?? src.prompt ?? src.question ?? '')
-  }
-  text = text.replace(/\s+/g, ' ').trim()
+  const text = cardFrontText(content) ?? ''
   return text.length > FRONT_MAX ? `${text.slice(0, FRONT_MAX - 1)}…` : text
 }
 

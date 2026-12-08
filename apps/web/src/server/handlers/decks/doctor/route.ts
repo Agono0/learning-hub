@@ -14,7 +14,7 @@ import { computeRecordNaturalKey, recordDeletionTombstone } from '@learning-hub/
 import { withTransaction } from '@learning-hub/db/transaction'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireDeckInWorkspace } from '@/server/deck-scope'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
 
 export const access = {
   public: false,
@@ -60,7 +60,7 @@ const BodySchema = z.object({
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.read' })
   const { deckId } = readQuery(req, QuerySchema)
-  requireDeckInWorkspace(deckId, principal.workspaceId)
+  requireDeckInCallerScope(deckId, principal)
 
   const [deck] = await db
     .select({
@@ -121,7 +121,7 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, BodySchema)
-  requireDeckInWorkspace(body.deckId, principal.workspaceId)
+  requireDeckInCallerScope(body.deckId, principal)
 
   const [deck] = await db.select().from(decks).where(eq(decks.id, body.deckId)).limit(1)
 

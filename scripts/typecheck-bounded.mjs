@@ -76,7 +76,6 @@ const PRESPLIT = (() => {
 })()
 /** A root joins the bucket that already holds the largest share of its closure and can still take
  *  the rest under the cap; it only opens a new program when no bucket can. */
-const MERGE_SHARE = 0
 const SKIP = new Set(['node_modules', '.next', 'dist', 'build', '.git', 'render-preview'])
 
 const args = process.argv.slice(2)

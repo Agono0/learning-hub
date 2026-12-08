@@ -7,7 +7,7 @@
 import { z } from 'zod'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireCardInWorkspace, requireDeckInWorkspace } from '@/server/deck-scope'
+import { requireCardInWorkspace, requireDeckInCallerScope } from '@/server/deck-scope'
 import {
   RifLimitError,
   dismissRifCard,
@@ -84,7 +84,7 @@ export const POST = withRoute(async (req: Request) => {
     case 'save': {
       // A deck named by the body is the caller's, whether the audit reads it or the row records it
       // (#2421).
-      if (body.deckId) requireDeckInWorkspace(body.deckId, principal.workspaceId)
+      if (body.deckId) requireDeckInCallerScope(body.deckId, principal)
       const { audit } = runRifAudit({ deckId: body.deckId, windowDays: body.windowDays })
       const id = saveRifAudit(audit, body.deckId ?? null)
       return Response.json({ id, atRisk: audit.atRisk, watch: audit.watch }, { status: 201 })
@@ -100,7 +100,7 @@ export const POST = withRoute(async (req: Request) => {
       return Response.json({ ok: restoreRifCard(body.cardId) })
     case 'plan':
       // The audit behind the plan reads the deck the body names, so that deck is the caller's too.
-      if (body.deckId) requireDeckInWorkspace(body.deckId, principal.workspaceId)
+      if (body.deckId) requireDeckInCallerScope(body.deckId, principal)
       return Response.json(
         planBalancedSession(body.dueIds, { deckId: body.deckId, budget: body.budget }),
       )

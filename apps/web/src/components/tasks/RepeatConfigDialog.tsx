@@ -118,7 +118,7 @@ export function RepeatConfigDialog({
   const valid = errors.interval === '' && errors.startDate === '' && errors.endDate === ''
 
   const save = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your repeat setting'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.repeatSetting'),
     mutationFn: (d: RepeatCfgDraft) => {
       const body = {
         title: d.title.trim() === '' ? null : d.title.trim(),

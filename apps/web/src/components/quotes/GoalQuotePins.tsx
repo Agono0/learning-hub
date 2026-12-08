@@ -39,7 +39,7 @@ export function GoalQuotePins({ goalId }: { goalId: number }) {
   })
 
   const pin = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your pinned quote'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.pinnedQuote'),
     mutationFn: (quoteId: number) => apiSend(`/api/goals/${goalId}/quotes`, 'POST', { quoteId }),
     onSuccess: () => {
       setChoice('')
@@ -48,7 +48,7 @@ export function GoalQuotePins({ goalId }: { goalId: number }) {
     },
   })
   const unpin = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your pinned quote'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.pinnedQuote'),
     mutationFn: (quoteId: number) => apiSend(`/api/goals/${goalId}/quotes`, 'DELETE', { quoteId }),
     onSettled: () => void qc.invalidateQueries({ queryKey: pinsKey }),
   })

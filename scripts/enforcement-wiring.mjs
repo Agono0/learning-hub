@@ -21,7 +21,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import * as prettier from 'prettier'
-import { join, relative } from 'node:path'
+import { join } from 'node:path'
 
 const ROOT = join(import.meta.dirname, '..')
 const OUT = 'packages/core/src/admin/enforcement-wiring.generated.ts'

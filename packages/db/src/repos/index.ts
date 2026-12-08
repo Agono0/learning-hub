@@ -283,6 +283,7 @@ export * as vaultKeysRepo from './vault-keys'
 export * as vaultAtRestRepo from './vault-at-rest'
 export * as workspaceVaultRepo from './workspace-vault-epochs'
 export * from './invoices'
+export * from './billing-quotes'
 export * from './invoice-settlements'
 export * from './tax-exemption-claims'
 // ==== lane A9 / spec 15 additions ================================================
@@ -424,6 +425,7 @@ export * from './data-integrity'
 // ==== AHMED-L36: duplicate rows that should not exist (22.9 REL-1003) ====
 export * from './duplicates'
 export * as accessOverviewRepo from './access-overview'
+export * as accessReviewRepo from './access-review'
 // ==== lane A9 / spec 15 deactivation ============================================
 export * from './member-deactivation'
 // ==== end lane A9 / spec 15 deactivation ========================================

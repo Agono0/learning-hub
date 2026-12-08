@@ -10,7 +10,7 @@
  * retries.json: { "records": [{ test, job, at, commit? }], "jobSeconds": {}, "owners": {} }
  */
 import { readFileSync } from 'node:fs'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { pathToFileURL } from 'node:url'
 import { buildFlakeReport } from './lib/flake-report.mjs'
 
 export function renderMarkdown(report, ranAt) {

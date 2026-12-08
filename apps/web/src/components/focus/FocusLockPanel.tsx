@@ -17,7 +17,6 @@
  * breaks it would be worse than one that stays quiet.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { formatClock } from '@learning-hub/core/focus-timer'
 import {
   EXIT_SHORTCUT,
   exitOutcome,
@@ -39,7 +38,7 @@ import {
 import { roomChip, roomExitPlan, roomLockModel } from '@learning-hub/core/focus-lock/room-lock'
 import type { LifecyclePhase } from '@/components/focus/FocusLifecycle'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
-import { formatAppMinutes } from '@/lib/format'
+import { formatAppElapsed, formatAppMinutes } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -335,7 +334,7 @@ export function FocusLockPanel({
           {/* The same mm:ss the page's own timer shows: "0:20" would read as
               twenty seconds on the one screen where the number is the message. */}
           <span className="font-mono text-base tabular-nums text-body">
-            {formatClock(remainingSeconds)}
+            {formatAppElapsed(remainingSeconds)}
           </span>
         </li>
         <li className="truncate text-base text-secondary" title={layout.taskTitle ?? undefined}>

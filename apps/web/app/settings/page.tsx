@@ -118,6 +118,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { seatRefusalOf } from '@/lib/seat-refusal'
 import { FsrsComparison } from '@/components/settings/FsrsComparison'
 import { PaletteContrastMarks } from '@/components/settings/PaletteContrastMarks'
 import { ChipPicker } from '@/components/ui/chip-picker'
@@ -761,7 +762,15 @@ export default function SettingsPage() {
         <PageHeader title={t('settings.page.title')} subtitle={t('settings.page.subtitle')} />
       </MotionSurface>
 
-      {submitBlock === 'failed' && (
+      {submitBlock === 'failed' && seatRefusalOf(settingsRead.error) !== null && (
+        // A member's own page (#7592): the settings row is the install's, so the read is refused by
+        // the seat rather than failing. The shared component says whose it is, with no retry.
+        <LocalizedLoadFailure
+          error={settingsRead.error}
+          what={t('failure.what.settings')}
+        />
+      )}
+      {submitBlock === 'failed' && seatRefusalOf(settingsRead.error) === null && (
         <Callout tone="danger" title={t('settings.read.failed.title')}>
           <p>{t('settings.read.failed.body')}</p>
           <Button onClick={() => void settingsRead.refetch()} loading={settingsRead.isFetching}>

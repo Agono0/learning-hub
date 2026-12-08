@@ -8,7 +8,7 @@
  * the core helpers are what apply it.
  */
 
-import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { formatNumber, formatSize } from '@learning-hub/core/i18n/format-options'
 import {
   formatClockMinute,
   formatDate,
@@ -65,26 +65,14 @@ export function formatAppPercent(fraction: number, options?: { fractionDigits?: 
 }
 
 /**
- * A byte count with its unit, in the active locale and numeral preference.
+ * A byte count with its unit, in the reader's digits.
  *
  * Every surface that showed a size grew its own helper, and each one printed Latin digits and a
- * hard-coded unit whatever the reader's numerals were set to. The unit steps stay (GB, MB, KB, B)
- * because a list of two files must be comparable; only the digits and the separator follow the
- * locale now.
+ * hard-coded unit whatever the reader's numerals were set to. The stepping and the digits are
+ * core's now (`formatSize`); this reads the two stored settings and hands them over.
  */
 export function formatAppSize(bytes: number): string {
-  const n = Number.isFinite(bytes) ? Math.max(0, bytes) : 0
-  const steps: [string, number][] = [
-    ['GB', 1024 * 1024 * 1024],
-    ['MB', 1024 * 1024],
-    ['KB', 1024],
-  ]
-  for (const [unit, size] of steps) {
-    if (n >= size) {
-      return `${formatNumber(n / size, currentLocale(), { maximumFractionDigits: 1 }, currentNumerals())} ${unit}`
-    }
-  }
-  return `${formatNumber(n, currentLocale(), { maximumFractionDigits: 0 }, currentNumerals())} B`
+  return formatSize(bytes, currentLocale(), currentNumerals())
 }
 
 export function formatAppMinutes(totalMinutes: number): string {
@@ -102,9 +90,12 @@ export function formatAppClock(minute: number): string {
   return formatClockMinute(minute, currentLocale(), currentNumerals())
 }
 
-/** An elapsed time as a timer reads it (mm:ss, or h:mm:ss past an hour), in the reader's digits. */
-export function formatAppElapsed(seconds: number): string {
-  return formatElapsed(seconds, currentLocale(), currentNumerals())
+/**
+ * An elapsed time as a timer reads it (mm:ss, or h:mm:ss past an hour), in the reader's digits.
+ * `{ padMinutes: false }` keeps an `m:ss` shape for a countdown that has always read that way.
+ */
+export function formatAppElapsed(seconds: number, options?: { padMinutes?: boolean }): string {
+  return formatElapsed(seconds, currentLocale(), currentNumerals(), options)
 }
 
 export function formatAppDate(date: Date, options?: Intl.DateTimeFormatOptions): string {

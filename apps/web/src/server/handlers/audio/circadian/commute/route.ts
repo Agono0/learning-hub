@@ -27,7 +27,9 @@ import {
 import { executeReview } from '@learning-hub/db/review-service'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireCardInWorkspace, requireDeckInWorkspace } from '@/server/deck-scope'
+import { writeScope } from '@/server/write-scope'
+import { requireCardInWorkspace, requireDeckInCallerScope } from '@/server/deck-scope'
+import { seatActor } from '@/server/seat-scope'
 
 export const access = {
   public: false,
@@ -45,8 +47,8 @@ export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.read' })
   const query = readQuery(req, commuteQuerySchema)
   // A deck named by the request is the caller's, or there are no cues (#2421).
-  if (query.deckId !== undefined) requireDeckInWorkspace(query.deckId, principal.workspaceId)
-  const cards = getDueCardsForAudio(query.limit, query.deckId)
+  if (query.deckId !== undefined) requireDeckInCallerScope(query.deckId, principal)
+  const cards = getDueCardsForAudio(query.limit, query.deckId, undefined, writeScope(principal))
 
   const cues = cards.map((c) => ({
     cardId: c.id,
@@ -71,7 +73,7 @@ export const POST = withRoute(async (req: Request) => {
 
   // The session is filed against a deck the request names, so the deck is checked before anything
   // is graded or claimed (#2421).
-  if (body.deckId !== undefined) requireDeckInWorkspace(body.deckId, principal.workspaceId)
+  if (body.deckId !== undefined) requireDeckInCallerScope(body.deckId, principal)
 
   // 0. A resend of a POST that already landed grades nothing. The id is claimed before any card is
   //    graded, so the answer to a lost response is the stored count, not a second review of every
@@ -113,6 +115,8 @@ export const POST = withRoute(async (req: Request) => {
       await executeReview({
         cardId: input.cardId,
         grade: input.grade,
+        // The seat whose commute this was, so the review row is attributable (#6794).
+        actorId: seatActor(principal),
         // latency is the learner's real response time; clamp to sane review bounds
         timeMs: Math.min(600_000, Math.max(0, Math.round(input.latencyMs))),
         // `today` deliberately omitted: the client timestamp is an unvalidated

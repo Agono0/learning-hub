@@ -91,6 +91,24 @@ export const en: Record<string, string> = {
   'mtc.calib.drill.recalled': 'Recalled',
   'a11.calibration.live.aria': 'Calibration from your review log',
   'a11.calibration.live.reload.aria': 'Reload the calibration profile',
+  'a11.calibration.live.title': 'From your review log',
+  'a11.calibration.live.reload': 'Reload',
+  'a11.calibration.live.loading': 'Reading your review log…',
+  'a11.calibration.live.empty.title': 'Not enough data yet: no calibration score is shown.',
+  'a11.calibration.live.empty.body':
+    '{sample} of {min} reviews with a confidence rating. Rate your confidence on a few more reviews and the profile appears here.',
+  'a11.calibration.live.index': 'Calibration index',
+  'a11.calibration.live.reviews':
+    '{count} reviews · accuracy {accuracy} · confidence {confidence}',
+  'a11.calibration.live.drills':
+    '{count, plural, one {# confident miss waiting for a correction drill} other {# confident misses waiting for a correction drill}}',
+  'a11.calibration.live.status.no_evidence': 'No evidence yet',
+  'a11.calibration.live.status.expertly_calibrated': 'Expertly calibrated',
+  'a11.calibration.live.status.mild_overconfidence': 'Mild overconfidence',
+  'a11.calibration.live.status.severe_fluency_illusion': 'Severe fluency illusion',
+  'a11.calibration.live.status.underconfident_impostor': 'Underconfident (impostor bias)',
+  'a11.calibration.live.status.uncalibrated_guessing': 'Uncalibrated guessing',
+
   'mtc.studio.tab.crucible': 'Epistemic Crucible',
   'mtc.studio.tab.curve': 'Calibration Curve',
   'mtc.studio.tab.lab': 'Hypercorrection Lab',

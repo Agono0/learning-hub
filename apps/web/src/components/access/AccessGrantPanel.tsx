@@ -213,7 +213,7 @@ export function AccessGrantPanel() {
     },
     // A revoke that did not land leaves the grant in place while the row disappears optimistically,
     // so the panel would show access removed that is still there.
-    onError: (err) => reportWriteFailure(err, 'that access revoke'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.accessRevoke'),
   })
 
   return (

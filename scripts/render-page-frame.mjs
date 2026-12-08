@@ -60,6 +60,9 @@ function pageFile(slug) {
   throw new Error(`no page at apps/web/app/${clean}/page.tsx`)
 }
 
+// Kept for its effect, not its value: pageFile() throws when the route has no page.tsx, so this
+// call is the existence check. Do not delete it to satisfy a linter.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const pagePath = pageFile(route)
 const importPath = `./app/${route.replace(/^\/+|\/+$/g, '')}/page`
 const stubs = stubsPath ? JSON.parse(readFileSync(resolve(stubsPath), 'utf8')) : {}

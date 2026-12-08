@@ -366,7 +366,7 @@ test('a file main moved after the branch was cut is a collision, with three line
     )
     assert.throws(
       () => assertBaseIsCurrent({ repo: dir, mainSha: 'main', headSha: 'feature' }),
-      /panel\.ts  base 3  branch 4  main 4/,
+      /panel\.ts {2}base 3 {2}branch 4 {2}main 4/,
     )
   } finally {
     rmSync(dir, { recursive: true, force: true })
@@ -420,7 +420,7 @@ test('a reconciled branch lands, and the override prints what it overrides and t
     const output = printed.join('\n')
     assert.match(output, /OVERRIDING the stale-base guard/)
     assert.match(output, /merged main into the branch by hand/)
-    assert.match(output, /panel\.ts  base 3  branch 4  main 4/)
+    assert.match(output, /panel\.ts {2}base 3 {2}branch 4 {2}main 4/)
     assert.match(output, /another lane lands on the same file/)
   } finally {
     rmSync(dir, { recursive: true, force: true })

@@ -80,7 +80,7 @@ export function BillingRecordsPanel({
 }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
-  const { money } = useBillingFormat()
+  const { money, day } = useBillingFormat()
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -341,7 +341,9 @@ export function BillingRecordsPanel({
                   <bdi dir="ltr" className="whitespace-nowrap">
                     {money(record.totalMinor, record.currency)}
                   </bdi>
-                  <span className="text-neutral-500 dark:text-secondary">{record.issuedOn}</span>
+                  <span className="text-neutral-500 dark:text-secondary">
+                    {day(record.issuedOn)}
+                  </span>
                   {deliveryByNumber.get(record.number) ? (
                     <span className="text-neutral-500 dark:text-secondary">
                       {snapshot.delivery.mailTransportConnected === false &&

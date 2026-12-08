@@ -39,6 +39,7 @@ import {
 import { DEFAULT_LOCALE } from '@learning-hub/core/i18n'
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
+import { requireCourseStanding } from '@/server/course-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -142,6 +143,7 @@ export const GET = withRoute(async (req: Request) => {
         ? getAssignment(numeric)
         : getAssignmentForLearner(numeric, actor.actorId)
     if (!assignment) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    requireCourseStanding(actor, assignment.courseId)
     const policy = latePolicyOf(assignment.courseId)
     const submissionCount = countAssignmentSubmissions(numeric)
     return Response.json({
@@ -169,6 +171,7 @@ export const GET = withRoute(async (req: Request) => {
     }
     const assignment = getAssignment(assignmentId)
     if (!assignment) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    requireCourseStanding(actor, assignment.courseId)
     const rows = listAssignmentSubmissions(assignmentId)
     const policy = latePolicyOf(assignment.courseId)
     return Response.json({
@@ -192,6 +195,7 @@ export const GET = withRoute(async (req: Request) => {
   if (!Number.isInteger(courseId) || courseId <= 0) {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
+  requireCourseStanding(actor, courseId)
   if (actor.role === 'publisher') {
     return Response.json({ ok: true, role: actor.role, assignments: listAssignments(courseId) })
   }
@@ -207,6 +211,17 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readCourseJson(req, bodySchema, 'courses.staff')
+  const actor = await courseActor(req, 'courses.staff')
+  // Every action names its target one way or another, and the target's course is what decides
+  // whether the caller may touch it, so it is resolved before any repo is called: `create` and
+  // `latePolicy` name the course, the rest name an assignment that carries one.
+  const target =
+    'courseId' in body
+      ? body.courseId
+      : 'id' in body
+        ? getAssignment(body.id)?.courseId
+        : getAssignment(body.assignmentId)?.courseId
+  if (target !== undefined) requireCourseStanding(actor, target)
   const now = Date.now()
   const fail = (error: { code: string }) =>
     Response.json(

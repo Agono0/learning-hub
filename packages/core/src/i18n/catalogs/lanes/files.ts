@@ -80,6 +80,8 @@ import { en as en_audio_packs_S6_AC } from './audio-packs-S6-AC'
 import { en as en_aue_quota } from './aue-quota'
 import { en as en_aue_usage } from './aue-usage'
 import { en as en_axs_planner_keyboard } from './axs-planner-keyboard'
+import { en as en_backup_legacy_scan } from './backup-legacy-scan'
+import { en as en_backup_safety } from './backup-safety'
 import { en as en_bil_documents } from './bil-documents'
 import { en as en_bil_integrity } from './bil-integrity'
 import { en as en_bulk_share_S6_U } from './bulk-share-S6-U'
@@ -96,6 +98,7 @@ import { en as en_cap_i18n } from './cap-i18n'
 import { en as en_cap_i18n_core } from './cap-i18n-core'
 import { en as en_cap_provenance } from './cap-provenance'
 import { en as en_cap_settings } from './cap-settings'
+import { en as en_changelog_feedback } from './changelog-feedback'
 import { en as en_cmd_palette } from './cmd-palette'
 import { en as en_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U'
 import { en as en_context_variability_page } from './context-variability-page'
@@ -253,12 +256,14 @@ import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
 import { en as en_p4_page_trash } from './p4-page-trash'
+import { en as en_pages_aliases } from './pages-aliases'
 import { en as en_pln_export } from './pln-export'
 import { en as en_pln_import } from './pln-import'
 import { en as en_pln_page } from './pln-page'
 import { en as en_pln_task_templates } from './pln-task-templates'
 import { en as en_pln_workload } from './pln-workload'
 import { en as en_pro_guest_reader } from './pro-guest-reader'
+import { en as en_quality_checks } from './quality-checks'
 import { en as en_quotes_library } from './quotes-library'
 import { en as en_relation_edges_S6_X } from './relation-edges-S6-X'
 import { en as en_relations_S6_X } from './relations-S6-X'
@@ -298,14 +303,18 @@ import { en as en_s6al_pause_notes } from './s6al-pause-notes'
 import { en as en_s6am_surgery_prefs } from './s6am-surgery-prefs'
 import { en as en_s6an_placement } from './s6an-placement'
 import { en as en_s6b_search_library } from './s6b-search-library'
+import { en as en_s6b_search_page } from './s6b-search-page'
 import { en as en_s6d_page_shell } from './s6d-page-shell'
 import { en as en_s6e_workspace_rules } from './s6e-workspace-rules'
 import { en as en_s6f_operator_console } from './s6f-operator-console'
 import { en as en_s6j_product_areas } from './s6j-product-areas'
 import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
 import { en as en_s6m_inbox } from './s6m-inbox'
+import { en as en_settings_pause_precheck } from './settings-pause-precheck'
 import { en as en_share_recipient_pages_S52 } from './share-recipient-pages-S52'
+import { en as en_skill_graph } from './skill-graph'
 import { en as en_sync_queue } from './sync-queue'
+import { en as en_t1_schedule_page } from './t1-schedule-page'
 import { en as en_t1_schedule_sitting } from './t1-schedule-sitting'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t2_plan_sharing } from './t2-plan-sharing'
@@ -401,6 +410,8 @@ import { ar as ar_audio_packs_S6_AC } from './audio-packs-S6-AC.ar'
 import { ar as ar_aue_quota } from './aue-quota.ar'
 import { ar as ar_aue_usage } from './aue-usage.ar'
 import { ar as ar_axs_planner_keyboard } from './axs-planner-keyboard.ar'
+import { ar as ar_backup_legacy_scan } from './backup-legacy-scan.ar'
+import { ar as ar_backup_safety } from './backup-safety.ar'
 import { ar as ar_bil_documents } from './bil-documents.ar'
 import { ar as ar_bil_integrity } from './bil-integrity.ar'
 import { ar as ar_bulk_share_S6_U } from './bulk-share-S6-U.ar'
@@ -417,6 +428,7 @@ import { ar as ar_cap_i18n } from './cap-i18n.ar'
 import { ar as ar_cap_i18n_core } from './cap-i18n-core.ar'
 import { ar as ar_cap_provenance } from './cap-provenance.ar'
 import { ar as ar_cap_settings } from './cap-settings.ar'
+import { ar as ar_changelog_feedback } from './changelog-feedback.ar'
 import { ar as ar_cmd_palette } from './cmd-palette.ar'
 import { ar as ar_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U.ar'
 import { ar as ar_context_variability_page } from './context-variability-page.ar'
@@ -574,12 +586,14 @@ import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
 import { ar as ar_p4_page_trash } from './p4-page-trash.ar'
+import { ar as ar_pages_aliases } from './pages-aliases.ar'
 import { ar as ar_pln_export } from './pln-export.ar'
 import { ar as ar_pln_import } from './pln-import.ar'
 import { ar as ar_pln_page } from './pln-page.ar'
 import { ar as ar_pln_task_templates } from './pln-task-templates.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
 import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
+import { ar as ar_quality_checks } from './quality-checks.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
 import { ar as ar_relation_edges_S6_X } from './relation-edges-S6-X.ar'
 import { ar as ar_relations_S6_X } from './relations-S6-X.ar'
@@ -619,14 +633,18 @@ import { ar as ar_s6al_pause_notes } from './s6al-pause-notes.ar'
 import { ar as ar_s6am_surgery_prefs } from './s6am-surgery-prefs.ar'
 import { ar as ar_s6an_placement } from './s6an-placement.ar'
 import { ar as ar_s6b_search_library } from './s6b-search-library.ar'
+import { ar as ar_s6b_search_page } from './s6b-search-page.ar'
 import { ar as ar_s6d_page_shell } from './s6d-page-shell.ar'
 import { ar as ar_s6e_workspace_rules } from './s6e-workspace-rules.ar'
 import { ar as ar_s6f_operator_console } from './s6f-operator-console.ar'
 import { ar as ar_s6j_product_areas } from './s6j-product-areas.ar'
 import { ar as ar_s6l_billing_snapshot } from './s6l-billing-snapshot.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
+import { ar as ar_settings_pause_precheck } from './settings-pause-precheck.ar'
 import { ar as ar_share_recipient_pages_S52 } from './share-recipient-pages-S52.ar'
+import { ar as ar_skill_graph } from './skill-graph.ar'
 import { ar as ar_sync_queue } from './sync-queue.ar'
+import { ar as ar_t1_schedule_page } from './t1-schedule-page.ar'
 import { ar as ar_t1_schedule_sitting } from './t1-schedule-sitting.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
@@ -733,6 +751,8 @@ export const LANE_FILES: Record<
   'aue-quota': { en: en_aue_quota, ar: ar_aue_quota },
   'aue-usage': { en: en_aue_usage, ar: ar_aue_usage },
   'axs-planner-keyboard': { en: en_axs_planner_keyboard, ar: ar_axs_planner_keyboard },
+  'backup-legacy-scan': { en: en_backup_legacy_scan, ar: ar_backup_legacy_scan },
+  'backup-safety': { en: en_backup_safety, ar: ar_backup_safety },
   'bil-documents': { en: en_bil_documents, ar: ar_bil_documents },
   'bil-integrity': { en: en_bil_integrity, ar: ar_bil_integrity },
   'bulk-share-S6-U': { en: en_bulk_share_S6_U, ar: ar_bulk_share_S6_U },
@@ -749,6 +769,7 @@ export const LANE_FILES: Record<
   'cap-i18n-core': { en: en_cap_i18n_core, ar: ar_cap_i18n_core },
   'cap-provenance': { en: en_cap_provenance, ar: ar_cap_provenance },
   'cap-settings': { en: en_cap_settings, ar: ar_cap_settings },
+  'changelog-feedback': { en: en_changelog_feedback, ar: ar_changelog_feedback },
   'cmd-palette': { en: en_cmd_palette, ar: ar_cmd_palette },
   'cognitive-prefs-S6-U': { en: en_cognitive_prefs_S6_U, ar: ar_cognitive_prefs_S6_U },
   'context-variability-page': { en: en_context_variability_page, ar: ar_context_variability_page },
@@ -906,12 +927,14 @@ export const LANE_FILES: Record<
   'p1-designer-panels': { en: en_p1_designer_panels, ar: ar_p1_designer_panels },
   'p2-page-building': { en: en_p2_page_building, ar: ar_p2_page_building },
   'p4-page-trash': { en: en_p4_page_trash, ar: ar_p4_page_trash },
+  'pages-aliases': { en: en_pages_aliases, ar: ar_pages_aliases },
   'pln-export': { en: en_pln_export, ar: ar_pln_export },
   'pln-import': { en: en_pln_import, ar: ar_pln_import },
   'pln-page': { en: en_pln_page, ar: ar_pln_page },
   'pln-task-templates': { en: en_pln_task_templates, ar: ar_pln_task_templates },
   'pln-workload': { en: en_pln_workload, ar: ar_pln_workload },
   'pro-guest-reader': { en: en_pro_guest_reader, ar: ar_pro_guest_reader },
+  'quality-checks': { en: en_quality_checks, ar: ar_quality_checks },
   'quotes-library': { en: en_quotes_library, ar: ar_quotes_library },
   'relation-edges-S6-X': { en: en_relation_edges_S6_X, ar: ar_relation_edges_S6_X },
   'relations-S6-X': { en: en_relations_S6_X, ar: ar_relations_S6_X },
@@ -951,17 +974,21 @@ export const LANE_FILES: Record<
   's6am-surgery-prefs': { en: en_s6am_surgery_prefs, ar: ar_s6am_surgery_prefs },
   's6an-placement': { en: en_s6an_placement, ar: ar_s6an_placement },
   's6b-search-library': { en: en_s6b_search_library, ar: ar_s6b_search_library },
+  's6b-search-page': { en: en_s6b_search_page, ar: ar_s6b_search_page },
   's6d-page-shell': { en: en_s6d_page_shell, ar: ar_s6d_page_shell },
   's6e-workspace-rules': { en: en_s6e_workspace_rules, ar: ar_s6e_workspace_rules },
   's6f-operator-console': { en: en_s6f_operator_console, ar: ar_s6f_operator_console },
   's6j-product-areas': { en: en_s6j_product_areas, ar: ar_s6j_product_areas },
   's6l-billing-snapshot': { en: en_s6l_billing_snapshot, ar: ar_s6l_billing_snapshot },
   's6m-inbox': { en: en_s6m_inbox, ar: ar_s6m_inbox },
+  'settings-pause-precheck': { en: en_settings_pause_precheck, ar: ar_settings_pause_precheck },
   'share-recipient-pages-S52': {
     en: en_share_recipient_pages_S52,
     ar: ar_share_recipient_pages_S52,
   },
+  'skill-graph': { en: en_skill_graph, ar: ar_skill_graph },
   'sync-queue': { en: en_sync_queue, ar: ar_sync_queue },
+  't1-schedule-page': { en: en_t1_schedule_page, ar: ar_t1_schedule_page },
   't1-schedule-sitting': { en: en_t1_schedule_sitting, ar: ar_t1_schedule_sitting },
   't1-study-sync': { en: en_t1_study_sync, ar: ar_t1_study_sync },
   't2-plan-sharing': { en: en_t2_plan_sharing, ar: ar_t2_plan_sharing },

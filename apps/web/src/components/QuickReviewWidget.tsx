@@ -89,7 +89,7 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
   queueSize.current = cards.length
 
   const gradeMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your review'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.review'),
     mutationFn: (input: { cardId: number; grade: Grade; timeMs: number }) =>
       apiSend('/api/review', 'POST', {
         cardId: input.cardId,

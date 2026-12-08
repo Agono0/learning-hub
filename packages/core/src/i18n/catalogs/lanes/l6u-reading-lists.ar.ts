@@ -24,7 +24,7 @@ export const ar: Record<string, string> = {
   'l6u.lists.dueDay': 'يوم الاستحقاق',
   'l6u.lists.dueHint': 'يوم لا وقت، في منطقتك. اليوم ليس متأخرًا أبدًا.',
   'l6u.lists.delete': 'حذف القائمة',
-  'l6u.lists.pages': '{read} من {total} صفحة',
+  'l6u.lists.pages': '{read} من {total, plural, zero {صفر صفحات} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}',
   'l6u.lists.missingDoc': 'مستند لم يعد على الرف',
   'l6u.lists.missingCount':
     '{count, plural, zero {لا مستندات} one {مستند واحد} two {مستندان} few {# مستندات} many {# مستندًا} other {# مستند}} في هذه القائمة لم تعد على الرف.',

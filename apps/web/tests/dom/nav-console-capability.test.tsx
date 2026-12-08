@@ -327,6 +327,17 @@ describe('the console says what it cannot show (#nav-capability)', () => {
       '/sessions',
       '/settings/security',
       '/file-quarantine',
+      // Five settings screens whose own routes admit no member session (a read of `requirePrincipal`
+      // in `handlers/workspaces`, `sync`, `telemetry/policy`, `vault/log-policy`,
+      // `vault/metadata-policy`). They are gated on ownership rather than on a capability row
+      // because the refusal is `not_owner` for every non-owner seat, admin included. The hand-marks
+      // studio is deliberately not here: it is client-only, it calls no route, and a gate on it
+      // would create the refusal rather than mirror one.
+      '/settings/developer',
+      '/settings/compliance',
+      '/settings/log-redaction',
+      '/settings/vault-metadata',
+      '/settings/telemetry',
     ]) {
       expect(gated.has(href), href).toBe(true)
     }

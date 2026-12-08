@@ -84,7 +84,7 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
     // wizard can offer a retry, and the failure is reported in the same place every other write
     // failure is; two onError keys in one object would have dropped the report.
     onError: (err, step) => {
-      reportWriteFailure(err, 'your detox setup')
+      reportWriteFailure(err, 'failure.what.detoxSetup')
       setLastAttempt(step)
     },
   })

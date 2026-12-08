@@ -578,7 +578,6 @@ export function staleEntries(baseline, catalogs, root = REPO, rendered) {
       continue
     }
     const file = entry.slice(0, sep)
-    const site = entry.slice(sep + 1)
     const text = entry.slice(bar + 1)
     if (!catalogs.has(text)) {
       out.push(entry)

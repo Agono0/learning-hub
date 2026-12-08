@@ -691,6 +691,10 @@ function checkTemplateGates() {
       runner: 'tsx',
       when: true,
     },
+    // The other half of the surface question: a surface that renders an @/ui component pays for
+    // the lanes that component registers itself. A source read with a ratchet baseline, so it
+    // runs whenever the landing touches apps/web and costs well under a second.
+    { label: 'check:ui-lane-reach', script: 'scripts/check-ui-lane-reach.mjs', when: touchedWeb },
   ]
   // tsx is a dev dependency the repo already has; the two TypeScript gates need it because they
   // import the lane modules themselves rather than a built copy. A missing binary is a
@@ -946,7 +950,7 @@ function checkLint(touched) {
     return
   }
   const files = touched
-    .filter((file) => /\.(ts|tsx|mts|cts)$/.test(file) && !file.endsWith('.d.ts'))
+    .filter((file) => /\.(ts|tsx|mts|cts|mjs|cjs)$/.test(file) && !file.endsWith('.d.ts'))
     .filter((file) => existsSync(join(root, file)))
   if (!files.length) {
     lines.push('eslint on the touched files: ok (0 file(s))')

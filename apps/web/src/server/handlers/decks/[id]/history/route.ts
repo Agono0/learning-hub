@@ -34,7 +34,7 @@ import { decks } from '@learning-hub/db/schema/01-content'
 import { workspaceMembers } from '@learning-hub/db/schema/26-workspace-tenancy-and-admin-bundle-9-slice-9'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireDeckInWorkspace } from '@/server/deck-scope'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
 
 export const access = {
   public: false,
@@ -75,7 +75,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   const caller = requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const deckId = parseId(id)
-  requireDeckInWorkspace(deckId, caller.workspaceId)
+  requireDeckInCallerScope(deckId, caller)
 
   const [deck] = await db.select({ id: decks.id }).from(decks).where(eq(decks.id, deckId)).limit(1)
   if (!deck) throw new ApiError(404, 'not found')

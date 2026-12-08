@@ -68,7 +68,7 @@ export function DeadlinesCard() {
   }, [zoneSetting])
 
   const check = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that deadline'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.deadline'),
     mutationFn: (d: Deadline[]) =>
       apiSend<Response>('/api/planner/deadlines', 'POST', { zone, deadlines: d }),
   })

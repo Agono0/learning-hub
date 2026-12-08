@@ -54,7 +54,7 @@ const schema = z.union([
 ])
 
 export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params,
     input = await readJson(req, schema)
   return databaseAction(() => {

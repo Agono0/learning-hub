@@ -48,7 +48,7 @@ export function PushSettingsPanel() {
   }, [subscribedAttempt])
 
   const enable = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your push settings'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.pushSettings'),
     mutationFn: async () => {
       const publicKey = vapid.data?.vapidPublicKey
       if (!publicKey) throw new Error(t('push.error.notConfigured'))

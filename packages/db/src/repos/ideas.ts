@@ -11,6 +11,8 @@ import { getDb, type LearningHubDB } from '../client'
 import { ideaLinks, ideas, projects } from '../schema'
 import { withTransaction } from '../transaction'
 import { awardXp } from './xp'
+import { requireContentScope, type ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
 
 export type IdeaRow = typeof ideas.$inferSelect
 export type IdeaLinkRow = typeof ideaLinks.$inferSelect
@@ -245,7 +247,14 @@ export function updateIdea(
         title: patch.title ?? existing.title,
         content: patch.content ?? existing.content,
       })
-      const [proj] = tx.insert(projects).values(fields).returning().all()
+      // The project belongs where the idea it grew from belongs. A row with no workspace is
+      // invisible to every scoped read, so a promotion that stamped nothing would create a project
+      // nobody could list (#7074).
+      const [proj] = tx
+        .insert(projects)
+        .values({ ...fields, workspaceId: existing.workspaceId ?? null })
+        .returning()
+        .all()
       createdProject = proj
       tx.update(ideas)
         .set({
@@ -451,9 +460,11 @@ export interface PromotedProject {
  * whose idea was deleted is still listed, with `idea: null`.
  */
 export function listPromotedProjects(
+  scope: ContentScope,
   opts: { limit?: number; db?: LearningHubDB } = {},
 ): PromotedProject[] {
   const db = opts.db ?? getDb()
+  const workspaceId = requireContentScope(scope, 'listPromotedProjects')
   const rows = db
     .select({
       project: projects,
@@ -463,7 +474,12 @@ export function listPromotedProjects(
     })
     .from(projects)
     .leftJoin(ideas, eq(ideas.id, projects.ideaId))
-    .where(sql`${projects.ideaId} is not null`)
+    .where(
+      and(
+        sql`${projects.ideaId} is not null`,
+        inCurriculumWorkspace(projects.workspaceId, workspaceId),
+      ),
+    )
     .orderBy(desc(projects.createdAt), desc(projects.id))
     .limit(rowLimit(opts.limit ?? 100))
     .all()

@@ -26,7 +26,7 @@ const schema = z
   .strict()
 /** Omitted fingerprint previews only. Commit requires an unchanged reviewed snapshot. */
 export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const { fingerprint, ...input } = await readJson(req, schema)
   return databaseAction(() =>

@@ -44,6 +44,16 @@ export interface StatsQueryOptions {
 const sameCardWorkspace = (workspaceId: string | null) =>
   workspaceId === null ? isNull(cards.workspaceId) : eq(cards.workspaceId, workspaceId)
 
+/**
+ * The decks that belong to a scope, by the same null rule: a deck written before decks carried a
+ * workspace belongs to the install, so null matches null rather than matching nothing.
+ *
+ * `getDeckSummaries` declared `scope` and never applied it, so a member's deck list was every
+ * workspace's decks while the option that would have separated them sat unread (#7089, #6794).
+ */
+const sameDeckWorkspace = (workspaceId: string | null) =>
+  workspaceId === null ? isNull(decks.workspaceId) : eq(decks.workspaceId, workspaceId)
+
 /** Count of unsuspended cards due at `now` (the due-queue size). */
 export function getDueCardCount(options: StatsQueryOptions = {}): number {
   const db = options.database ?? getDb()
@@ -319,6 +329,7 @@ export function getDeckSummaries(options: StatsQueryOptions = {}): DeckSummary[]
     })
     .from(decks)
     .leftJoin(cards, eq(cards.deckId, decks.id))
+    .where(options.scope ? sameDeckWorkspace(options.scope.workspaceId) : undefined)
     .groupBy(decks.id)
     .orderBy(asc(decks.name))
     .all()

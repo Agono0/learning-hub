@@ -1926,6 +1926,7 @@ registerLaneCatalogs({
     "s4m.workload.15": "Target Daily Review Cap:",
     "s4m.workload.16": "Spikes above this threshold will be smoothed within a safe +/- 5% interval fuzz window.",
     "s4m.workload.17": "Retention Invariant: Only shifts due dates by at most 2 days or 5% of interval (Rule 7 compliant).",
+    "s4n.a11y.correct": "Correct",
     "s4n.a11y.hint": "Hint {i} of {n} shown",
     "s4n.a11y.step": "Step {i} of {n}: {name}",
     "s4n.a11y.step.mediated": "mediated learning",

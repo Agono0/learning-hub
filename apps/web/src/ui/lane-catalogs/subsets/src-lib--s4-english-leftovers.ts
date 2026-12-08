@@ -27,5 +27,7 @@ registerLaneCatalogs({
     "s4.el.freeRecall.handoff.sent": "Added to Elaborative Interrogation",
     "s4.el.freeRecall.wait.hours": "{count, plural, one {# h} other {# h}}",
     "s4.el.freeRecall.wait.minutes": "{count, plural, one {# min} other {# min}}",
+    "s4.failure.seat.capability": "Your seat cannot load {what}.",
+    "s4.failure.seat.ownerOnly": "Only the workspace owner can load {what}.",
   },
 })

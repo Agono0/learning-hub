@@ -17,11 +17,11 @@ import { cardPreviewText } from '@learning-hub/core/cards'
 import { sortCardsByText } from '@learning-hub/core/cards/collation'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireDeckInWorkspace } from '@/server/deck-scope'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
 
 export const access = {
   public: false,
-  // The deck a write names is checked with requireDeckInWorkspace, which is a workspace gate.
+  // The deck a write names is checked with requireDeckInCallerScope, which is a workspace gate.
   scope: 'workspace-member',
   capabilities: ['content.create', 'content.delete', 'content.edit', 'content.read'],
 } as const
@@ -237,7 +237,7 @@ export const POST = withRoute(async (req: Request) => {
   // labelled the card with that workspace - a cross-tenant write that looked legitimate in the
   // tenancy data. This is the same guard the bulk path below uses, so both paths answer
   // `deck_not_in_workspace` rather than one refusing and the other writing.
-  requireDeckInWorkspace(body.deckId, principal.workspaceId)
+  requireDeckInCallerScope(body.deckId, principal)
   // The deck must exist before the insert. `cards.deck_id` does carry a foreign key
   // (schema.ts:258-260 references decks.id with onDelete cascade, and schema-ddl emits inline
   // references), so an unknown id is refused rather than written -- but it is the insert that
@@ -312,7 +312,7 @@ export const PUT = withRoute(async (req: Request) => {
   // The deck the body names has to be the caller's before the transaction opens (#2421): a paste
   // into another workspace's deck wrote every item into that workspace, with the cards labelled
   // from the deck so nothing downstream looked wrong.
-  requireDeckInWorkspace(body.deckId, principal.workspaceId)
+  requireDeckInCallerScope(body.deckId, principal)
   // The deck is checked before the transaction. `bulkSchema` only says the id is a positive
   // integer, so without this the first check is the insert's foreign key, which threw out of the
   // transaction and surfaced as `{"error":"Internal error"}` with a 500 (#2215).

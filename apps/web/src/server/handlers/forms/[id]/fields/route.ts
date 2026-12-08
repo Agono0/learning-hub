@@ -52,7 +52,17 @@ export const POST = withRoute(async (req: Request) => {
     const fields = listFormFields(id)
     const limit = limitReached(fields as never, 0)
     if (limit)
-      return Response.json({ error: `The form has reached the ${limit} limit` }, { status: 400 })
+      return Response.json(
+        {
+          // The sentence stays for the logs and for a client that reads only `error`. The code and
+          // the limit the check applied travel beside it, so a screen can name the number without
+          // repeating a limit of its own (#3946, FFM-009 rule 2).
+          error: `The form has reached the ${limit} limit`,
+          code: 'form_limit',
+          detail: { params: { what: limit, max: FORM_LIMITS[limit as keyof typeof FORM_LIMITS] } },
+        },
+        { status: 400 },
+      )
     assertValidField({
       ...body,
       propertyType: body.propertyType as PropertyType,

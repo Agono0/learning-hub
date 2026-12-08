@@ -7,7 +7,9 @@
  * owner's (IVL-003), no invoice recorded yet, no invoice matching the filters, a failed read with a
  * retry, and the list itself. The year's totals come from the stored rows through the core's
  * roll-up, so the screen and the invoices cannot disagree, and a correction or a dispute is its own
- * line instead of a silent adjustment.
+ * line instead of a silent adjustment. The roll-up hands back minor units with their currency and
+ * this screen formats each figure with the same formatter as an invoice row, so a total reads in the
+ * reader's digits and in the same shape as the row above it (spec 13.11).
  *
  * It is records only: no provider, no checkout, no card field anywhere, and the line under the title
  * says so before anyone goes looking for a Pay button.
@@ -18,7 +20,7 @@ import { useRouter } from 'next/navigation'
 import { Search, X } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { readDeviceStorage } from '@/lib/device-storage'
-import { formatAppNumber } from '@/lib/format'
+import { useBillingFormat } from '@/components/billing/billing-format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, SelectField, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -52,9 +54,10 @@ interface SummaryPayload {
         year: number
         subtotals: {
           currency: string
-          net: string
-          tax: string
-          gross: string
+          /** Minor units, with the currency: the digits are the reader's, so this screen formats them. */
+          netMinor: number
+          taxMinor: number
+          grossMinor: number
           invoiceCount: number
         }[]
         splitByCurrency: boolean
@@ -238,18 +241,15 @@ export function BillingScreen() {
     void load()
   }, [load])
 
-  // Through the app's number formatter, so the amount carries the reader's locale and their
-  // numeral preference instead of whatever this component constructs for itself.
-  const money = useCallback(
-    (minor: number, currency: string | null) => {
-      const code = currency ?? summary?.currency ?? 'USD'
-      try {
-        return formatAppNumber(minor / 100, { style: 'currency', currency: code })
-      } catch {
-        return `${(minor / 100).toFixed(2)} ${code}`
-      }
-    },
-    [summary?.currency],
+  // The billing formatter the records and settle panels already share, so this screen's rows and
+  // its totals cannot format an amount two ways: it carries the reader's locale and numeral
+  // preference, and the amount comes back isolated so a Latin currency code keeps its side of the
+  // number.
+  const { money, day } = useBillingFormat()
+  const amount = useCallback(
+    (minor: number, currency: string | null) =>
+      money(minor, currency ?? summary?.currency ?? 'USD'),
+    [money, summary?.currency],
   )
 
   // From this year down to the oldest invoice the workspace has, so a long-standing workspace can
@@ -369,7 +369,9 @@ export function BillingScreen() {
           </div>
           <div>
             <dt className="text-secondary">{t('billing.next-due')}</dt>
-            <dd className="font-medium">{summary?.nextDueOn ?? t('billing.next-due.none')}</dd>
+            <dd className="font-medium">
+              {summary?.nextDueOn ? day(summary.nextDueOn) : t('billing.next-due.none')}
+            </dd>
           </div>
           <div>
             <dt className="text-secondary">{t('billing.filter.status')}</dt>
@@ -455,15 +457,14 @@ export function BillingScreen() {
             <ul className="space-y-1 text-sm">
               {totals.subtotals.map((subtotal) => (
                 <li key={subtotal.currency} className="flex flex-wrap gap-4">
-                  <span className="text-secondary">{subtotal.currency}</span>
                   <span>
-                    {t('billing.totals.net')}: <bdi dir="auto">{subtotal.net}</bdi>
+                    {t('billing.totals.net')}: {amount(subtotal.netMinor, subtotal.currency)}
                   </span>
                   <span>
-                    {t('billing.totals.tax')}: <bdi dir="auto">{subtotal.tax}</bdi>
+                    {t('billing.totals.tax')}: {amount(subtotal.taxMinor, subtotal.currency)}
                   </span>
                   <span className="font-medium">
-                    {t('billing.totals.gross')}: <bdi dir="auto">{subtotal.gross}</bdi>
+                    {t('billing.totals.gross')}: {amount(subtotal.grossMinor, subtotal.currency)}
                   </span>
                 </li>
               ))}
@@ -548,7 +549,7 @@ export function BillingScreen() {
                         {row.number}
                       </td>
                       <td role="cell" data-label={t('billing.col.issued')} className={CELL}>
-                        {row.issuedOn}
+                        {day(row.issuedOn)}
                       </td>
                       <td role="cell" data-label={t('billing.col.status')} className={CELL}>
                         {row.paymentState
@@ -558,20 +559,20 @@ export function BillingScreen() {
                               })
                             : row.paymentState.state === 'paid'
                               ? row.handSettledOn
-                                ? t('billing.settle.badge', { date: row.handSettledOn })
+                                ? t('billing.settle.badge', { date: day(row.handSettledOn) })
                                 : t('billing.payment.paid')
                               : t('billing.payment.due')
                           : t(`billing.status.${row.status}`)}
                       </td>
                       <td role="cell" data-label={t('billing.col.due')} className={CELL}>
-                        {row.dueOn ?? '—'}
+                        {row.dueOn ? day(row.dueOn) : '—'}
                       </td>
                       <td
                         role="cell"
                         data-label={t('billing.col.amount')}
                         className={`${CELL} sm:text-end`}
                       >
-                        {money(row.amountMinor, row.currency)}
+                        {amount(row.amountMinor, row.currency)}
                       </td>
                     </tr>
                   ))}

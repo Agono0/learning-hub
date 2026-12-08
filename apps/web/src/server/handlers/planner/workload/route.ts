@@ -20,6 +20,7 @@ import {
   type DayLoad,
 } from '@learning-hub/core/study-plan-rules/session-breaks'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
@@ -33,9 +34,10 @@ const querySchema = z.object({
 
 /** GET /api/planner/workload */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
-  const blocks = listPlannedBlocks({ from: q.day, to: q.day })
+  const planScope = writeScope(principal)
+  const blocks = listPlannedBlocks({ from: q.day, to: q.day }, { scope: planScope })
   const logs = listTimeLogs({ day: q.day })
   const trackedMinutes = Math.round(logs.reduce((n, l) => n + l.sessionMs, 0) / 60_000)
   const plannedMinutes = blocks.reduce((n, b) => n + b.minutes, 0)
@@ -64,7 +66,7 @@ export const GET = withRoute(async (req: Request) => {
   // enough data rather than guessing.
   const windowStart = planDayAdd(q.day, -6)
   const plannedByDay = new Map<string, number>()
-  for (const b of listPlannedBlocks({ from: windowStart, to: q.day })) {
+  for (const b of listPlannedBlocks({ from: windowStart, to: q.day }, { scope: planScope })) {
     plannedByDay.set(b.date, (plannedByDay.get(b.date) ?? 0) + b.minutes)
   }
   const trackedByDay = new Map<string, number>()
@@ -88,10 +90,10 @@ export const GET = withRoute(async (req: Request) => {
   if (day.overcommitted) {
     const firstAhead = planDayAdd(q.day, 1)
     const ahead = new Map<string, number>()
-    for (const b of listPlannedBlocks({
-      from: firstAhead,
-      to: planDayAdd(q.day, LOOKAHEAD_DAYS),
-    })) {
+    for (const b of listPlannedBlocks(
+      { from: firstAhead, to: planDayAdd(q.day, LOOKAHEAD_DAYS) },
+      { scope: planScope },
+    )) {
       ahead.set(b.date, (ahead.get(b.date) ?? 0) + b.minutes)
     }
     const days: DayLoad[] = Array.from({ length: LOOKAHEAD_DAYS }, (_, i) => {

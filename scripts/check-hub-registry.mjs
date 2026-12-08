@@ -141,7 +141,7 @@ function walk(dir, out = []) {
  * and is not missing a registration - it is a different category, and the category is decided by
  * finding the route file that imports it, not by a name or a list.
  */
-function nonApiRoutedHandlers(root, handlerRoot) {
+function nonApiRoutedHandlers(root, _handlerRoot) {
   const appRoot = join(root, 'apps/web/app')
   const apiRoot = join(appRoot, 'api')
   const routed = new Set()

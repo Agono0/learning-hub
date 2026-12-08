@@ -12,8 +12,9 @@
 import React, { useRef } from 'react'
 import {
   COLUMN_MIN_RATIO,
+  columnBodyLineOffset,
   resizeColumns,
-  setColumnBody,
+  setColumnBodyKeepingShape,
   setColumnRatios,
 } from '@learning-hub/core/blocks/columns'
 import { replaceSegmentText, splitSegments } from '@learning-hub/core/blocks/live-preview'
@@ -40,6 +41,13 @@ export function ColumnsBlock({
   const box = useRef<HTMLDivElement>(null)
   if (meta.kind !== 'columns') return null
   const ratios = meta.columns.map((c) => c.ratio)
+  /**
+   * Where a nested segment's own line starts in the block's source, so a click on it puts the caret
+   * on that block rather than at the end of the column list (#4733). Null when the line has no
+   * offset in the source, and then the click is left to the container as it was before.
+   */
+  const atLine = (body: string, start: number, column: number): number | null =>
+    columnBodyLineOffset(source, column, body.slice(0, start).split('\n').length - 1)
   const commit = (next: number[]) => setSource?.(setColumnRatios(source, next))
   const drag = (index: number, e: React.PointerEvent<HTMLDivElement>) => {
     const width = box.current?.getBoundingClientRect().width ?? 0
@@ -84,25 +92,59 @@ export function ColumnsBlock({
                   <Markdown>{c.body}</Markdown>
                 ) : (
                   splitSegments(c.body).map((segment) => (
-                    <SegmentView
+                    <div
                       key={segment.index}
-                      segment={segment}
-                      dir={dir}
-                      renderers={renderers}
-                      readOnly
-                      placeholder=""
-                      taskLabel={t('editor.core.task.toggle')}
-                      activate={activate}
-                      // The column body is drawn inactive, so nothing in it edits in place, but a task
-                      // checkbox writes: it rewrites that one segment of the column body and that
-                      // column's lines in the block source, and leaves every other byte alone.
-                      taskCheckboxEditable={!readOnly && setSource !== undefined}
-                      setText={(next) =>
-                        setSource?.(
-                          setColumnBody(source, i, replaceSegmentText(c.body, segment.index, next)),
+                      // A click on a block inside a column edits that block, not the container (#4733):
+                      // the caret goes to that block's own line in the column list's source, and the
+                      // container's own click handler never sees it. A click on one of the block's own
+                      // controls is left alone - the renderers that own one stop the event themselves,
+                      // and this guard covers the rest.
+                      onMouseDown={(event) => {
+                        const target = event.target as HTMLElement
+                        if (
+                          target.closest(
+                            'input, textarea, select, button, a, label, [contenteditable="true"]',
+                          )
                         )
-                      }
-                    />
+                          return
+                        const at = atLine(c.body, segment.start, i)
+                        if (at === null) return
+                        event.preventDefault()
+                        event.stopPropagation()
+                        activate(at)
+                      }}
+                    >
+                      <SegmentView
+                        segment={segment}
+                        dir={dir}
+                        renderers={renderers}
+                        // A block inside a column edits itself, not the container (#4733): it gets the
+                        // page's own read-only state, so on an editable page its date picker, media
+                        // form, toggle, table cells and nested containers are live, and on a read-only
+                        // page every one of them is off. The one writer stays this column's `setText`:
+                        // it rewrites that one segment of the column body and that column's lines in the
+                        // block source, and leaves every other byte alone.
+                        readOnly={readOnly}
+                        placeholder=""
+                        taskLabel={t('editor.core.task.toggle')}
+                        activate={(inner) => {
+                          const at = atLine(c.body, segment.start, i)
+                          if (at === null) activate(inner)
+                          else activate(at + (inner ?? 0))
+                        }}
+                        taskCheckboxEditable={!readOnly && setSource !== undefined}
+                        setText={(next) => {
+                          // Refused when the write would change what the list parses to: the column
+                          // would no longer be the column this block is drawing.
+                          const written = setColumnBodyKeepingShape(
+                            source,
+                            i,
+                            replaceSegmentText(c.body, segment.index, next),
+                          )
+                          if (written !== null) setSource?.(written)
+                        }}
+                      />
+                    </div>
                   ))
                 )}
               </div>

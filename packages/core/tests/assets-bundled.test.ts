@@ -177,7 +177,7 @@ describe('creditGroups', () => {
 describe('collapseByFolder', () => {
   const at = (path: string, over: Partial<BundledAsset> = {}) => row({ path, hash: path, ...over })
 
-  it('turns a tree of one source into one credit at its shallowest uniform folder', () => {
+  it('turns a tree of one source into one credit at its asset root', () => {
     const rows = [
       at('res/mipmap-hdpi/a.png'),
       at('res/mipmap-hdpi/b.png'),
@@ -198,10 +198,9 @@ describe('collapseByFolder', () => {
       at('res/mipmap/monochrome.png', { source: 'Generated from icon.svg' }),
     ]
     const out = collapseByFolder(rows)
-    // One row for the folder, not four paths: a differing source is a second provenance line,
-    // not a reason to list the folder file by file. The fold happens at the leaf that holds the
-    // files (`res/mipmap`), not at `res`: a folder with subfolders only folds when every member
-    // shares one provenance, which is what keeps a whole tree from becoming one row.
+    // One row for the folder, not four paths: a differing source is a second provenance line, not a
+    // reason to list the folder file by file. The row is `res/mipmap`, the folder the files sit in,
+    // because `res` holds that one subfolder and nothing else, so it is a wrapper (#4221).
     expect(out.map((o) => [o.folder, o.count])).toEqual([['res/mipmap', 4]])
     expect(out[0]!.sources).toEqual([
       { source: 'commit 8373bef47' },
@@ -230,6 +229,31 @@ describe('collapseByFolder', () => {
       ['pack/a', 4],
       ['pack/b/1.png', 1],
     ])
+  })
+
+  it('folds at the folder holding the set, not at a wrapper above it (#4221)', () => {
+    // One density directory under one root: `res` has a single subfolder, so the row is the folder
+    // the files are actually in rather than the root above it.
+    const rows = [1, 2, 3, 4].map((n) => at(`res/mipmap-hdpi/${n}.png`))
+    expect(collapseByFolder(rows).map((o) => [o.folder, o.count])).toEqual([
+      ['res/mipmap-hdpi', 4],
+    ])
+  })
+
+  it('will not fold a folder above the ceiling, and folds it once the band allows (#4221)', () => {
+    const rows = [
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => at(`pack/a/${n}.png`)),
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => at(`pack/b/${n}.png`)),
+    ]
+    // 21 files: above the default ceiling of 20, so the shallow folder falls through and each
+    // density directory is its own row.
+    expect(collapseByFolder(rows).map((o) => [o.folder, o.count])).toEqual([
+      ['pack/a', 10],
+      ['pack/b', 11],
+    ])
+    // The same tree inside a wider band is one row for the set, which is the rule the ceiling
+    // bounds rather than replaces.
+    expect(collapseByFolder(rows, 4, 30).map((o) => [o.folder, o.count])).toEqual([['pack', 21]])
   })
 
   it('keeps every line when the folder is small', () => {

@@ -43,7 +43,13 @@ const summary = {
     ok: true,
     year: YEAR,
     subtotals: [
-      { currency: 'EGP', net: '12,000.00', tax: '1,680.00', gross: '13,680.00', invoiceCount: 4 },
+      {
+        currency: 'EGP',
+        netMinor: 1_200_000,
+        taxMinor: 168_000,
+        grossMinor: 1_368_000,
+        invoiceCount: 4,
+      },
     ],
     splitByCurrency: false,
     emptyLine: null,

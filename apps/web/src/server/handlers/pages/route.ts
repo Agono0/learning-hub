@@ -267,6 +267,18 @@ function requireKeyCapability(
   if (missing.length === 0) return
   const capability = missing[0]!
   const scopes = scopesGranting(capability)
+  // #2861: the key's own scopes and its holder's seat are two different walls, and this refusal
+  // named the first for both. A key whose scopes DO grant the capability is refused by the seat,
+  // so saying "it needs one of: page:read" to a key that already holds `page:read` sends the
+  // holder off to mint another key that will be refused identically.
+  if (hasCapability({ capabilities: principal.scopeCapabilities ?? [] }, capability)) {
+    throw new ApiError(
+      403,
+      `This key's scopes grant ${capability}, but the account it belongs to holds no seat here that allows it; a new key would be refused the same way`,
+      { capability, scopes, refusedBy: 'seat' },
+      'capability_missing',
+    )
+  }
   throw new ApiError(
     403,
     scopes.length === 0

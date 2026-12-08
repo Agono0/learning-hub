@@ -327,7 +327,7 @@ describe('moving a session out of an overlap', () => {
     expect(moveSessionToNextDay(session(), CAIRO)).toEqual({
       due: '2026-12-04T08:00:00.000Z',
       day: '2026-12-04',
-      time: '10:00',
+      timeMinute: 600,
     })
   })
 
@@ -338,7 +338,7 @@ describe('moving a session out of an overlap', () => {
     ).toEqual({
       due: '2026-12-03T00:00:00.000Z',
       day: '2026-12-03',
-      time: '02:00',
+      timeMinute: 120,
     })
   })
 
@@ -349,7 +349,7 @@ describe('moving a session out of an overlap', () => {
       'America/New_York',
     )
     expect(moved.day).toBe('2026-03-08')
-    expect(moved.time).toBe('10:00')
+    expect(moved.timeMinute).toBe(600)
     expect(moved.due).toBe('2026-03-08T14:00:00.000Z')
   })
 

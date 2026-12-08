@@ -76,6 +76,8 @@ The check that proves each step happened:
 | 4    | `npm run check:surface-lane-manifests`, `check:lane-registrations`                                                                                       |
 | 5    | `npm run check:surface-catalogs`, `check:surface-subsets` - a subset that does not match its lane fails here                                             |
 
-A component that translates through its own `COPY[locale]` map rather than a lane
-(`apps/web/src/components/course-authoring/ChangelogFeedbackStudio.tsx`) is a known shape, not a
-lane. It is not a gap in this recipe and it is not copy waiting to be moved.
+A component that translates through its own `COPY[locale]` map rather than a lane is a known shape,
+not a lane, and it is not a gap in this recipe. The changelog screen was that shape until lane
+`changelog-feedback` took its 61 keys; the files that still hold one are the ones
+`/diagnostics/translations` lists as unchecked copy, and migrating one is steps 1-5 with a rename at
+every call site.

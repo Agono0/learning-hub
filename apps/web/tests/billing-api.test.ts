@@ -151,7 +151,7 @@ it('reads the summary from the stored row once an invoice exists', async () => {
   expect(body.counts.due).toBe(1)
   expect(body.nextDueOn).toBe('2099-12-15')
   expect(body.summary.subtotals).toHaveLength(1)
-  expect(body.summary.subtotals[0]).toMatchObject({ currency: 'EGP', gross: '114.00 EGP' })
+  expect(body.summary.subtotals[0]).toMatchObject({ currency: 'EGP', grossMinor: 11_400 })
 
   // Once an invoice exists the currency is a support action, and the settings say so.
   const locked = await H.settings.POST(

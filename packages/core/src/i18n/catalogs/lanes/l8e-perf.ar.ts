@@ -37,8 +37,8 @@ export const ar: Record<string, string> = {
   'l8e.perf.heavy.allowedOn': 'مسموحة على {routes}',
   'l8e.perf.heavy.weightNote':
     'الحجم المنشور هو كامل حزمة npm، للترتيب فقط. الميزانية تُقارن ببايتات مقيسة في المتصفح، ولا تُقارن بهذا العمود أبدًا.',
-  'l8e.perf.scan.taken': 'مُسح في {date} على الالتزام {commit}، {pages} صفحة.',
-  'l8e.perf.scan.unknownCommit': 'مُسح في {date}، {pages} صفحة.',
+  'l8e.perf.scan.taken': 'مُسح في {date} على الالتزام {commit}، {pages, plural, zero {صفر صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}.',
+  'l8e.perf.scan.unknownCommit': 'مُسح في {date}، {pages, plural, zero {صفر صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}.',
   'l8e.perf.scan.missing': 'لا يوجد مسح محفوظ بعد. شغّل npm run check:perf لكتابة واحد.',
   'l8e.perf.record.note': 'سجل واحد لكل إصدار، بالجهاز وطريقة القياس، في docs/perf.',
   'l8e.perf.surface.study': 'المراجعة اليومية',

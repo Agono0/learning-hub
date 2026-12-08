@@ -24,6 +24,7 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-member-notify-
 let PREFS: typeof import('../src/server/handlers/notifications/prefs/route')
 let DIGEST: typeof import('../src/server/handlers/notifications/digest/route')
 let SETTINGS: typeof import('../src/server/handlers/notifications/digest/settings/route')
+let ROUTES: typeof import('../src/server/handlers/notifications/routes/route')
 let TEMPLATE: typeof import('../src/server/handlers/pages/[id]/apply-template/route')
 let member: TestMember
 let editor: TestMember
@@ -36,6 +37,7 @@ beforeAll(async () => {
   PREFS = await import('../src/server/handlers/notifications/prefs/route')
   DIGEST = await import('../src/server/handlers/notifications/digest/route')
   SETTINGS = await import('../src/server/handlers/notifications/digest/settings/route')
+  ROUTES = await import('../src/server/handlers/notifications/routes/route')
   TEMPLATE = await import('../src/server/handlers/pages/[id]/apply-template/route')
 })
 
@@ -87,6 +89,56 @@ describe('a member session on the notification routes', () => {
       }),
     )
     expect(saved.status).toBe(200)
+  })
+})
+
+describe('a member session on the per-content notification overrides', () => {
+  // The rows are keyed by the caller's own actor id on read, write and delete, the shape
+  // `/api/preferences` already admits a member for: own data, no capability asked at the door.
+  it('sets their own override, and another member does not see it', async () => {
+    const set = await ROUTES.PUT(
+      editor.request('/api/notifications/routes', {
+        method: 'PUT',
+        json: { contentKind: 'deck', contentKey: 'deck_member_reach', channel: 'none' },
+      }),
+    )
+    expect(set.status).toBe(200)
+
+    const mine = await ROUTES.GET(editor.request('/api/notifications/routes?contentKind=deck'))
+    expect(mine.status).toBe(200)
+    const mineBody = (await mine.json()) as { routes: { contentKey: string }[] }
+    expect(mineBody.routes.map((r) => r.contentKey)).toContain('deck_member_reach')
+
+    const theirs = await ROUTES.GET(member.request('/api/notifications/routes?contentKind=deck'))
+    expect(theirs.status).toBe(200)
+    const theirsBody = (await theirs.json()) as { routes: { contentKey: string }[] }
+    expect(theirsBody.routes.map((r) => r.contentKey)).not.toContain('deck_member_reach')
+  })
+
+  it('clears their own override', async () => {
+    const res = await ROUTES.DELETE(
+      editor.request('/api/notifications/routes?contentKind=deck&contentKey=deck_member_reach', {
+        method: 'DELETE',
+      }),
+    )
+    expect(res.status).toBe(200)
+    expect(((await res.json()) as { removed: boolean }).removed).toBe(true)
+  })
+
+  it('admits a viewer on their own override, and still keyed to them', async () => {
+    const set = await ROUTES.PUT(
+      member.request('/api/notifications/routes', {
+        method: 'PUT',
+        json: { contentKind: 'deck', contentKey: 'deck_viewer_own', channel: 'push' },
+      }),
+    )
+    expect(set.status).toBe(200)
+    const mine = await ROUTES.GET(member.request('/api/notifications/routes?contentKind=deck'))
+    const mineBody = (await mine.json()) as { routes: { contentKey: string }[] }
+    expect(mineBody.routes.map((r) => r.contentKey)).toContain('deck_viewer_own')
+    const others = await ROUTES.GET(editor.request('/api/notifications/routes?contentKind=deck'))
+    const othersBody = (await others.json()) as { routes: { contentKey: string }[] }
+    expect(othersBody.routes.map((r) => r.contentKey)).not.toContain('deck_viewer_own')
   })
 })
 

@@ -24,6 +24,7 @@ import {
 } from '@learning-hub/db/repos/exam-attempts'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
+import { requireCourseStanding } from '@/server/course-scope'
 
 export const access = {
   public: false,
@@ -66,6 +67,7 @@ export const GET = withRoute(async (req: Request) => {
   if (!Number.isInteger(courseId) || courseId <= 0) {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
+  requireCourseStanding(actor, courseId)
   const attemptRaw = url.searchParams.get('attemptId')
   // What a delete would cost, before anything is removed (LMS-228).
   if (url.searchParams.get('deletePreview') !== null) {
@@ -100,6 +102,7 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const actor = await courseActor(req, 'exam.sit')
   const body = await readJson(req, bodySchema)
+  requireCourseStanding(actor, body.courseId)
   if (body.action === 'undoDelete') {
     const undone = undoDeleteExamAttempts(body.courseId, body.ids, actor.actorId, Date.now())
     if (undone.ok) return Response.json({ ok: true, restored: undone.restored })
@@ -124,6 +127,7 @@ export const POST = withRoute(async (req: Request) => {
 export const DELETE = withRoute(async (req: Request) => {
   const actor = await courseActor(req, 'exam.sit')
   const body = await readJson(req, deleteSchema)
+  requireCourseStanding(actor, body.courseId)
   const res = deleteExamAttempts(body.courseId, body.attemptId ?? null, actor.actorId, Date.now())
   if (!res.ok) return Response.json({ ok: false, error: res.error }, { status: 404 })
   return Response.json({

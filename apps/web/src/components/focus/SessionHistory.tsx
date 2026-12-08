@@ -80,7 +80,7 @@ export function SessionHistory({ locale }: { locale: string }) {
       await apiSend(`/api/sessions/${id}`, 'DELETE')
     } catch (err) {
       // A delete that did not land leaves the session in the list; say so.
-      reportWriteFailure(err, 'that session delete')
+      reportWriteFailure(err, 'failure.what.sessionDelete')
       return
     }
     await load()
@@ -95,7 +95,7 @@ export function SessionHistory({ locale }: { locale: string }) {
       counted = await apiSend<{ count?: number }>(`/api/sessions?from=${from}&to=${to}`, 'DELETE')
     } catch (err) {
       // A failed delete is not an empty range: saying "nothing there" would be wrong.
-      reportWriteFailure(err, 'that range delete')
+      reportWriteFailure(err, 'failure.what.rangeDelete')
       return
     }
     const count = counted?.count ?? 0

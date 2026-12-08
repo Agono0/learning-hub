@@ -306,6 +306,12 @@ export const revlog = table(
     id: integer('id').primaryKey(), // epoch ms — like Anki
     /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
     workspaceId: text('workspace_id'),
+    /**
+     * The seat that graded (#6794): the actor whose review this was, owner or member. Null on rows
+     * written before the column existed (migration 774), which are not attributable to anyone. The
+     * card still holds the schedule, so this says who reviewed, not whose queue moved.
+     */
+    actorId: text('actor_id'),
     cardId: integer('card_id').notNull(),
     rating: integer('rating').notNull(), // 1 Again / 2 Hard / 3 Good / 4 Easy
     state: integer('state').notNull(), // state BEFORE review
@@ -318,7 +324,12 @@ export const revlog = table(
     /** The zone offset active at review time, so a day audit reads as recorded (TZX-001.6). */
     zoneOffsetMinutes: integer('zone_offset_minutes'),
   },
-  (t) => [index('revlog_card_idx').on(t.cardId), index('revlog_time_idx').on(t.reviewedAt)],
+  (t) => [
+    index('revlog_card_idx').on(t.cardId),
+    index('revlog_time_idx').on(t.reviewedAt),
+    // One seat's own history, newest first.
+    index('revlog_actor_idx').on(t.actorId, t.reviewedAt),
+  ],
 )
 
 /**
@@ -332,6 +343,8 @@ export const revlogUndos = table(
     id: integer('id').primaryKey({ autoIncrement: true }),
     /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
     workspaceId: text('workspace_id'),
+    /** The seat that undid the review (#6794); null when the workspace's owner undid it. */
+    actorId: text('actor_id'),
     revlogId: integer('revlog_id').notNull(),
     cardId: integer('card_id').notNull(),
     undoneAt: text('undone_at')

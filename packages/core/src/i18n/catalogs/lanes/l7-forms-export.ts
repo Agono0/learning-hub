@@ -925,6 +925,13 @@ export const en: Record<string, string> = {
   'l7.sites.waiting.body':
     'This site cannot publish yet. These pages need approval first. Editing is not blocked.',
   'l7.sites.waiting.page': '{title}: {have} of {need} approvals',
+  // The builder's limit refusals (FFM-009 rule 2, #3946): the server sends the limit it applied, so
+  // the sentence names that number instead of repeating one of its own. It sits in parentheses, so
+  // no counted noun has to agree with it in either language.
+  'l7.forms.limit.conditions': 'This form has reached its conditional-field limit ({max}).',
+  'l7.forms.limit.fields': 'This form has reached its field limit ({max}).',
+  'l7.forms.limit.fileFields': 'This form has reached its file-field limit ({max}).',
+  'l7.forms.limit.sections': 'This form has reached its section limit ({max}).',
   // Forms list search and sort (FLS-001, spec 14.113)
   'l7.forms.list.search.label': 'Search forms',
   'l7.forms.list.search.placeholder': 'Form name or page name',

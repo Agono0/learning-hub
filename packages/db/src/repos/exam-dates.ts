@@ -24,7 +24,13 @@ import {
 } from '@learning-hub/core/exam-dates'
 import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
-import { academicCalendarVersions, academicCalendars, academicPeriods, examDates } from '../schema'
+import {
+  academicCalendarVersions,
+  academicCalendars,
+  academicPeriods,
+  courses,
+  examDates,
+} from '../schema'
 import { pendingKeyChangeTombstone } from '../sync'
 
 export interface ExamDateOptions {
@@ -97,14 +103,35 @@ export function listExamDates(
   return rows.map(toExamDate)
 }
 
-export function getExamDate(id: number, opts: ExamDateWorkspaceOptions): ExamDate | null {
+/** A read of one date, by the seat asking as well as the workspace (#7089). */
+export interface ExamDateReadOptions extends ExamDateWorkspaceOptions {
+  /**
+   * The actor asking. A date whose course is theirs is theirs to read even when the row carries no
+   * workspace: a personal date is written with a null workspace, so a workspace predicate alone would
+   * hide a member's own exam from them. The workspace half of the rule is unchanged.
+   */
+  actorId?: string
+}
+
+export function getExamDate(id: number, opts: ExamDateReadOptions): ExamDate | null {
   const db = opts.db ?? getDb()
+  // The ownership that already exists decides it: the workspace the date was shared with, or the
+  // course it belongs to. No new column, because exam_dates already carries both relationships.
   const row = db
-    .select()
+    .select({ examDate: examDates })
     .from(examDates)
-    .where(and(eq(examDates.id, id), workspacePredicate(opts.workspaceId)))
+    .leftJoin(courses, eq(courses.id, examDates.courseId))
+    .where(
+      and(
+        eq(examDates.id, id),
+        or(
+          workspacePredicate(opts.workspaceId),
+          opts.actorId === undefined ? undefined : eq(courses.ownerActorId, opts.actorId),
+        ),
+      ),
+    )
     .get()
-  return row ? toExamDate(row) : null
+  return row ? toExamDate(row.examDate) : null
 }
 
 export function createExamDate(draft: ExamDateDraft, opts: ExamDateWorkspaceOptions): ExamDate {

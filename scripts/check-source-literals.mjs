@@ -690,8 +690,6 @@ export function errorConstructionLines(lines) {
   // cannot export or restore the database. Use a signed-in session.')` is the HTTP body a client
   // reads back (apps/web/src/lib/api.ts returns jsonError(err.status, err.message, ...)), so its
   // message is copy and stays a finding.
-  const OPEN =
-    /\bnew\s+(?:Error|TypeError|RangeError|ReferenceError|SyntaxError|URIError|EvalError|AggregateError)\s*\(/g
   for (const line of lines) {
     const inside = depth > 0
     const bare = line

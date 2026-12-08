@@ -65,7 +65,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
   })
 
   const balanceMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your workload plan'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.workloadPlan'),
     mutationFn: async () => {
       return apiSend<WorkloadResponse>('/api/workload', 'POST', {
         action: 'balance',
@@ -84,7 +84,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
   })
 
   const catchUpMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your workload plan'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.workloadPlan'),
     mutationFn: async () => {
       return apiSend<WorkloadResponse>('/api/workload', 'POST', {
         action: 'catch_up',
@@ -123,7 +123,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-2xl rounded-2xl border border-neutral-700 bg-neutral-900 p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto"
+        className="dark w-full max-w-2xl rounded-2xl border border-neutral-700 bg-neutral-900 p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto"
       >
         <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
           <div className="flex items-center gap-2">

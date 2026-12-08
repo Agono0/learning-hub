@@ -26,7 +26,8 @@ import {
 } from '@learning-hub/db/repos/saved-exam-plans'
 import { requirePrincipal } from '@/lib/auth'
 import { readJson, withRoute } from '@/lib/api'
-import { examInWorkspace } from '../_shared'
+import { writeScope } from '@/server/write-scope'
+import { examInWorkspace, examScope } from '../_shared'
 
 export const access = {
   public: false,
@@ -52,15 +53,19 @@ function fail(status: number, body: Record<string, unknown>) {
 }
 
 /** The marks for one saved plan, from what changed since it was computed. */
-function marksFor(examId: number, saved: { computedAt: string; assumptionsJson: string }) {
-  const exam = getReadinessExam(examId)
+function marksFor(
+  examId: number,
+  saved: { computedAt: string; assumptionsJson: string },
+  principal: Parameters<typeof examScope>[0],
+) {
+  const exam = getReadinessExam(examId, undefined, examScope(principal))
   const assumptions = JSON.parse(saved.assumptionsJson) as { plannedReviews?: number }
   return savedPlanMarks(
     {
       computedAt: saved.computedAt,
-      acceptedAt: getPlanAcceptance(examId)?.acceptedAt ?? null,
-      reviewsSince: countCardsReviewedSince(saved.computedAt),
-      cardsAddedSince: countCardsAddedSince(saved.computedAt),
+      acceptedAt: getPlanAcceptance(examId, { scope: examScope(principal) })?.acceptedAt ?? null,
+      reviewsSince: countCardsReviewedSince(saved.computedAt, { scope: writeScope(principal) }),
+      cardsAddedSince: countCardsAddedSince(saved.computedAt, { scope: writeScope(principal) }),
       examDay: exam ? exam.date.slice(0, 10) : null,
       today: dayKey(new Date()),
     },
@@ -74,9 +79,9 @@ export const GET = withRoute(async (req: Request) => {
   if (!Number.isInteger(examId) || examId <= 0) return fail(400, { error: 'examId is required' })
   // A plan is read only for an exam in the caller's workspace (#2421).
   if (!examInWorkspace(examId, principal)) return fail(404, { error: 'exam not found' })
-  const saved = getSavedExamPlan(examId)
+  const saved = getSavedExamPlan(examId, { scope: examScope(principal) })
   if (!saved) return Response.json({ ok: true, saved: null, marks: null })
-  return Response.json({ ok: true, saved, marks: marksFor(examId, saved) })
+  return Response.json({ ok: true, saved, marks: marksFor(examId, saved, principal) })
 })
 
 export const POST = withRoute(async (req: Request) => {
@@ -93,6 +98,7 @@ export const POST = withRoute(async (req: Request) => {
     maxReviewsPerCard: body.maxReviewsPerCard,
     restWeekdays: body.rest,
     deckIds: body.deckIds,
+    workspaceId: writeScope(principal).workspaceId,
   })
   if (!run.ok) return fail(run.status, { error: run.error })
 
@@ -123,9 +129,9 @@ export const POST = withRoute(async (req: Request) => {
     examId: body.examId,
     computedAt: new Date().toISOString(),
     assumptions,
-    acceptedAt: getPlanAcceptance(body.examId)?.acceptedAt ?? null,
+    acceptedAt: getPlanAcceptance(body.examId, { scope: examScope(principal) })?.acceptedAt ?? null,
   })
-  return Response.json({ ok: true, saved, marks: marksFor(body.examId, saved) })
+  return Response.json({ ok: true, saved, marks: marksFor(body.examId, saved, principal) })
 })
 
 export const DELETE = withRoute(async (req: Request) => {

@@ -37,7 +37,6 @@ import {
   failSearch,
   searchKey,
   searchRequest,
-  searchScopeLabel,
   canLoadMore,
   type SearchPageState,
 } from '@/lib/scoped-search'
@@ -146,10 +145,10 @@ function SearchResultRow({ hit, query }: { hit: SearchHit; query: string }) {
     >
       <div className="flex items-center justify-between gap-2">
         <span className="font-medium text-sm">
-          {hit.title || '(untitled)'}
+          {hit.title || t('srch.hit.untitled')}
           {hit.kind === 'task' && hit.done ? (
             <Badge tone="neutral" className="ms-2 align-middle">
-              done
+              {t('srch.hit.done')}
             </Badge>
           ) : null}
         </span>
@@ -498,15 +497,13 @@ function SearchPageInner() {
             shown.length > 0 ? (
               <div className="space-y-2">
                 <p className="text-xs text-tertiary">
-                  {shown.length} loaded result{shown.length === 1 ? '' : 's'} ·{' '}
-                  {searchScopeLabel(activeScope)}
-                  {data?.mode === 'like' ? ' · substring fallback (FTS unavailable)' : ''}
-                  {isFetching ? ' · loading…' : ''}
+                  {t('srch.results.count', { count: shown.length })} · {scopeLabel(activeScope, t)}
+                  {data?.mode === 'like' ? ` · ${t('srch.results.fallback')}` : ''}
+                  {isFetching ? ` · ${t('srch.results.loading')}` : ''}
                 </p>
                 {activeScope === 'all' && search.offset === 0 && (
                   <Callout tone="neutral">
-                    Capped overview: up to 24 knowledge hits plus 8 tasks, grouped by scope. Pick a
-                    scope, or use See all, to reach the matches this overview leaves out.
+                    {t('srch.results.capped', { hits: '24', tasks: '8' })}
                   </Callout>
                 )}
                 {activeScope === 'all' && (
@@ -545,7 +542,7 @@ function SearchPageInner() {
                     {shown.some((hit) => hit.kind === 'task') && (
                       <section className="space-y-2">
                         <h3 className="text-xs font-medium uppercase tracking-wide text-faint">
-                          Tasks
+                          {t('srch.tasks.heading')}
                         </h3>
                         <ResultList
                           hits={shown.filter((hit) => hit.kind === 'task')}
@@ -583,10 +580,10 @@ function SearchPageInner() {
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-medium text-sm">
-                              <Marked text={hit.title || '(untitled)'} />
+                              <Marked text={hit.title || t('srch.hit.untitled')} />
                               {hit.kind === 'task' && hit.done ? (
                                 <Badge tone="neutral" className="ms-2 align-middle">
-                                  done
+                                  {t('srch.hit.done')}
                                 </Badge>
                               ) : null}
                             </span>
@@ -603,9 +600,7 @@ function SearchPageInner() {
                   </MotionSurface>
                 )}
                 {!search.more && shown.length >= 5000 && (
-                  <Callout tone="neutral">
-                    You reached the browsing limit. Narrow the query to find more specific records.
-                  </Callout>
+                  <Callout tone="neutral">{t('srch.results.limit')}</Callout>
                 )}
                 {search.more && (
                   <button type="button" className="btn-secondary" onClick={search.loadMore}>
@@ -626,7 +621,7 @@ function SearchPageInner() {
               >
                 <p>
                   {t('search.empty.none.body', {
-                    scope: searchScopeLabel(activeScope),
+                    scope: scopeLabel(activeScope, t),
                     query: debounced,
                   })}
                 </p>

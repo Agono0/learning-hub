@@ -41,7 +41,12 @@ const req = (path: string, method = 'GET', body?: unknown, headers: Record<strin
   })
 
 function memberHeaders(actorId: string): Record<string, string> {
-  const session = createVerifiedSession({ actorId, kind: 'browser', deviceLabel: 'test' })
+  const session = createVerifiedSession({
+    actorId,
+    kind: 'browser',
+    deviceLabel: 'test',
+    workspaceId,
+  })
   return { cookie: `lh_session=${encodeURIComponent(session.token)}` }
 }
 

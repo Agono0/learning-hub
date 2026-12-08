@@ -38,7 +38,7 @@ export const ar: Record<string, string> = {
     'هذه نقاط بداية قابلة للتعديل وليست صيغ امتحانات رسمية. تحقق من القواعد المنشورة الحالية لجهة امتحانك قبل الاعتماد على الأرقام.',
   'exam.profiles.questions':
     '{count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}',
-  'exam.profiles.questionsRange': '{min}-{max} سؤال',
+  'exam.profiles.questionsRange': '{min}-{max, plural, zero {صفر أسئلة} one {سؤال واحد} two {سؤالين} few {# أسئلة} many {# سؤالًا} other {# سؤال}}',
   'exam.profiles.minutes':
     '{minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'exam.profiles.sections':
@@ -424,14 +424,14 @@ export const ar: Record<string, string> = {
   'note-graph.alt.untitled': 'بلا عنوان',
   'note-graph.alt.shortest': 'أقصر مسار',
   'note-graph.alt.alternate': 'المسار البديل {n}',
-  'note-graph.alt.hops': '{count} خطوة',
+  'note-graph.alt.hops': '{count, plural, zero {صفر خطوات} one {خطوة واحدة} two {خطوتان} few {# خطوات} many {# خطوة} other {# خطوة}}',
   'note-graph.alt.reason.pick': 'اختر ملاحظتين لترى المسارات بينهما.',
   'note-graph.alt.reason.ok': 'هذه هي المسارات بين الملاحظتين.',
   'note-graph.alt.reason.none': 'لم يُطلب مسار إضافي.',
   'note-graph.alt.reason.unreachable': 'لا يوجد مسار يصل بين هاتين الملاحظتين.',
   'note-graph.alt.reason.depth': 'المسار موجود لكنه يتجاوز ثماني خطوات.',
   'note-graph.alt.reason.limit':
-    'توقف البحث بعد {count} ملاحظة قبل أن يجيب. جرّب ملاحظتين أقرب إلى بعضهما.',
+    'توقف البحث بعد {count, plural, zero {صفر ملاحظات} one {ملاحظة واحدة} two {ملاحظتين} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}} قبل أن يجيب. جرّب ملاحظتين أقرب إلى بعضهما.',
   'note-graph.alt.reason.no-disjoint':
     'كل مسار آخر يعيد استخدام ملاحظة من مسار أعلاه، فلا يوجد طريق منفصل.',
   'notes.paths.title': 'مسارات الملاحظات',

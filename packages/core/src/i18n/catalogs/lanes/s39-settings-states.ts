@@ -95,6 +95,18 @@ export const en: Record<string, string> = {
   's39.dfp.tok.credential-manager': 'credential manager',
   's39.dfp.tok.webauthn-bridge': 'WebAuthn bridge',
   's39.dfp.tok.system-browser': 'system browser',
+  's39.offq.block.title': 'Outbox on this device',
+  's39.offq.block.reading': 'Reading the queue…',
+  's39.offq.block.waiting': '{count, plural, one {# waiting} other {# waiting}}',
+  's39.offq.block.refused': '{count, plural, one {# refused} other {# refused}}',
+  's39.offq.block.stale':
+    '{count, plural, one {# older than a month} other {# older than a month}}',
+  's39.offq.block.empty':
+    'Nothing is waiting. A write made while the connection is down appears here, with the reason it failed if the server refuses it.',
+  's39.offq.block.refusedReason': 'refused: {reason}',
+  's39.offq.block.staleBadge': 'older than a month',
+  's39.offq.state.pending': 'pending',
+  's39.offq.state.failed': 'failed',
   's39.offq.title': 'Waiting to be sent',
   's39.offq.intro':
     'Changes made while the server could not be reached are kept here and sent in the order you made them. Nothing on this list has reached the server yet.',

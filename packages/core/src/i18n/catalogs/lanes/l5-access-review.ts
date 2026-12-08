@@ -1,12 +1,16 @@
 /**
  * Message keys owned by the access review (spec 11.104, PRM-1080 to PRM-1089). Add this lane's keys
- * here, in both locales, and nowhere else. Integrated through ./en-lanes and ./ar-lanes like every
- * other lane; what it still needs is a screen.
+ * here, in both locales, and nowhere else. Integrated: `scripts/gen-lane-catalogs.mjs` reads this
+ * directory and writes the registry `files.ts` and the two maps `en-lanes.ts` and `ar-lanes.ts`, so a
+ * lane is added by adding its file and there is no line to add by hand. What this lane still needs is
+ * a screen.
  *
- * Marked, not deleted: nothing reads these keys yet. The only code that names any of them is
- * `permissions/review.ts`, which returns the seven limit sentences as message keys and is imported by
- * nothing but its own test, so the copy below ships in both locales with no component asking for it.
- * The spec area is unbuilt, not abandoned.
+ * Marked, not deleted: nothing renders these keys yet. The only code that names any of them is
+ * `packages/core/src/permissions/review.ts`, which returns the seven limit sentences as message keys
+ * and is imported by nothing but its own test, so the copy below ships in both locales with no
+ * component asking for it. The spec area is unbuilt, not abandoned. The screen is tracked as "The
+ * access review module is reachable from a route and a screen"
+ * (todo-01M99SBJCTF8NHTQBTXV5PG0V9).
  *
  * The seven limit sentences are separate keys on purpose: the spec asks for each limit to be its own
  * Arabic sentence so the list survives translation in order.

@@ -291,7 +291,7 @@ export function OnboardingWizard() {
   }
 
   const skipMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your setup'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.setup'),
     mutationFn: () =>
       apiSend('/api/settings', 'PUT', {
         onboardingCompleted: true,

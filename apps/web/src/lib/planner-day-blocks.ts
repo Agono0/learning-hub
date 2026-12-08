@@ -70,10 +70,10 @@ export function blockMinutes(block: Pick<PlannerBlock, 'startMinute' | 'endMinut
 /**
  * A minute of the day as a 24-hour clock: 555 -> "09:15", 1440 -> "24:00".
  *
- * The surfaces used to hand a minute count to the focus timer's `formatClock`, which takes seconds.
- * It read correctly only because minutes-to-hours and seconds-to-minutes are the same division; at
- * the end of the day it would have said "24:00" for the timer but "1440:00" was never a risk, the
- * intent was. This says what it means.
+ * The surfaces used to hand a minute count to a seconds clock, which read correctly only because
+ * minutes-to-hours and seconds-to-minutes are the same division; at the end of the day it would
+ * have said "24:00" for the timer but "1440:00" was never a risk, the intent was. This says what
+ * it means.
  */
 export function formatMinuteOfDay(minute: number): string {
   if (!Number.isFinite(minute)) return '00:00'
