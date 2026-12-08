@@ -343,6 +343,8 @@ export const en: Record<string, string> = {
   'l7.export.bundle.owner': 'Only the workspace owner can make full exports.',
   'l7.export.bundle.pinned': 'Kept',
   'l7.export.err.pin_limit': 'You can keep up to 3 exports. Stop keeping one first.',
+  'l7.export.err.over_storage_cap':
+    'This workspace is over its hosted storage limit, so the export did not run. Free some space and it runs at its next scheduled time.',
   'l7.export.err.expired': 'That export has expired. Run a new one.',
   'l7.export.err.not_found': 'That export no longer exists.',
   'l7.export.err.schedule_invalid': 'Check the day and hour for the schedule.',
