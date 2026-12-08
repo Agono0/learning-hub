@@ -50,6 +50,8 @@ import { TemplateUpdateError } from '@learning-hub/db/repos/template-updates'
 import { PresetError } from '@learning-hub/db/repos/graph-presets'
 import { MarketplaceGateError, MarketplaceStateError } from '@learning-hub/db/repos/marketplace'
 import { DesignConflictError, DesignLimitError } from '@learning-hub/db/repos/designs'
+import { ContextLimitError, ContextValidationError } from '@learning-hub/db/repos/context-variability'
+import { InterferenceLimitError, InterferenceValidationError } from '@learning-hub/db/repos/interference'
 import { recordRouteTiming } from '@/server/route-timing'
 import { principalOf } from './request-principal'
 import {
@@ -506,6 +508,13 @@ export function withRoute<C = unknown>(
       if (err instanceof MarketplaceStateError) return finish(jsonError(err.status, err.message))
       if (err instanceof MarketplaceGateError) return finish(jsonError(422, err.message))
       if (err instanceof DesignConflictError || err instanceof DesignLimitError)
+        return finish(jsonError(409, err.message))
+      // Two more pairs whose answer is uniform (#6601): the validation refusal is 400 and the cap is
+      // 409, exactly as the context and interference handlers answer them. Neither carries a machine
+      // code, and one invented here would have no consumer - a screen keys off the message today.
+      if (err instanceof ContextValidationError || err instanceof InterferenceValidationError)
+        return finish(jsonError(400, err.message))
+      if (err instanceof ContextLimitError || err instanceof InterferenceLimitError)
         return finish(jsonError(409, err.message))
       if (err instanceof CardNotFoundError) return finish(jsonError(404, err.message))
       // The code is additive (#2901 follow-up): a ValidationError without one answers exactly as it

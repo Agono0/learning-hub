@@ -13,6 +13,7 @@ import { DatabaseError } from '@learning-hub/core/databases/index'
 import { BlockOpError } from '@learning-hub/core/blocks/tree'
 import { PresetError } from '@learning-hub/db/repos/graph-presets'
 import { MarketplaceStateError } from '@learning-hub/db/repos/marketplace'
+import { ContextLimitError, ContextValidationError } from '@learning-hub/db/repos/context-variability'
 import {
   ApiError,
   aiErrorResponse,
@@ -255,6 +256,17 @@ describe('withRoute', () => {
       throw new MarketplaceStateError('Already installed.')
     })
     expect((await conflict(new Request('http://localhost/api/test'), undefined)).status).toBe(409)
+  })
+
+  it('answers the context refusals 400 and 409 as their handlers do (#6601)', async () => {
+    const invalid = withRoute(async () => {
+      throw new ContextValidationError('Place must be at least 2 characters.')
+    })
+    expect((await invalid(new Request('http://localhost/api/test'), undefined)).status).toBe(400)
+    const capped = withRoute(async () => {
+      throw new ContextLimitError('contexts', 50)
+    })
+    expect((await capped(new Request('http://localhost/api/test'), undefined)).status).toBe(409)
   })
 
   it('jsonError omits the detail key when absent', () => {
