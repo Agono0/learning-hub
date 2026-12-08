@@ -1252,8 +1252,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // `revlog` and on `revlog_undos`, never backfilled: a row written before the column is not
   // attributable and stays NULL. Number 778: this first went up as 774, then 776, and each was
   // taken by another lane while the pull request was open - 774 by the mastery key (#7072) and 776
-  // by the written quotes (#7626); 775 is the promoted-project backfill and 777 is the
-  // mastery-learner expand that consumes this column. Recorded in docs/migrations/reserved.md.
+  // by the written quotes (#7626); 775 is the promoted-project backfill and 780 is the
+  // mastery-learner expand that consumes this column, which moved off 777 when the course staff
+  // grants took that number. Recorded in docs/migrations/reserved.md.
   revlogActorAttributionMigration,
 
   // 777: a staff seat that names the courses it covers (#7580). One table, no backfill.
