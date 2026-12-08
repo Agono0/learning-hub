@@ -104,6 +104,12 @@ export function formatNumber(
 /**
  * A byte count with its unit: `512 B`, `1.5 KB`, `3 MB`.
  *
+ * This is TZN-005 rule 3 as the app actually ships it: stepping from GB down to B, one decimal from
+ * KB up, Latin unit letters, and digits and decimal separator from the numeral preference. The rule
+ * used to say a size is megabytes with one decimal, which never shipped - five call sites have
+ * stepped units, and a file of a few kilobytes has never read as `0.0 MB` - so the rule is corrected
+ * here rather than dropped, and the helper that implemented the old text is gone with it.
+ *
  * A size is a quantity on screen, so its digits and decimal separator follow the numeral
  * preference: an Arabic-Indic reader gets `٣ MB`, not `3 MB`. The unit steps stay (GB, MB, KB, B)
  * in Latin letters because two files in one list must be comparable, and `MB` is an abbreviation
