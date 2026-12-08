@@ -223,6 +223,14 @@ export const ar: Record<string, string> = {
   'billing.records.archive.preset.this-quarter': 'هذا الربع',
   'billing.records.archive.preset.last-quarter': 'الربع الماضي',
   'billing.records.archive.preset.all': 'كل الفترات',
+  'billing.claims.authority': 'معرّف الجهة المُصدِرة',
+  'billing.claims.empty': 'لم تُقدَّم أي مطالبة.',
+  'billing.claims.evidence': 'مرجع الإثبات',
+  'billing.claims.kind': 'نوع الإعفاء',
+  'billing.claims.owner-only': 'مالك المساحة وحده يرى المطالبات ويقدّمها.',
+  'billing.claims.pending-note': 'المطالبة المقدَّمة معلّقة ولا تغيّر ما تُحسب به الفواتير، إلا المطالبة المُوثَّقة ومن الفاتورة التالية.',
+  'billing.claims.submit': 'قدّم المطالبة',
+  'billing.claims.title': 'مطالبات الإعفاء الضريبي',
   'stepup.unavailable':
     'إثبات الهوية غير متاح في هذا الإصدار بعد، فلم يُسجَّل شيء ولم تُحسب أي محاولة.',
 }

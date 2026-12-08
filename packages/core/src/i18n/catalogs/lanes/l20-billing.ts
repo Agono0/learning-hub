@@ -240,6 +240,14 @@ export const en: Record<string, string> = {
   'billing.records.archive.preset.this-quarter': 'this quarter',
   'billing.records.archive.preset.last-quarter': 'last quarter',
   'billing.records.archive.preset.all': 'all time',
+  'billing.claims.authority': 'The issuing authority’s identifier',
+  'billing.claims.empty': 'No claim has been filed.',
+  'billing.claims.evidence': 'Evidence reference',
+  'billing.claims.kind': 'Exemption kind',
+  'billing.claims.owner-only': 'Only the workspace owner sees the claims, and only the owner files one.',
+  'billing.claims.pending-note': 'A filed claim is pending and changes nothing about what invoices charge. Only a verified claim does, and from the next invoice.',
+  'billing.claims.submit': 'File the claim',
+  'billing.claims.title': 'Tax-exemption claims',
   'stepup.unavailable':
     'Proving it is you is not available in this build yet, so nothing was recorded and no attempt was counted.',
 }

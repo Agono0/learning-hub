@@ -10,6 +10,14 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l20-billing": {
+    "billing.claims.authority": "The issuing authority's identifier",
+    "billing.claims.empty": "No claim has been filed.",
+    "billing.claims.evidence": "Evidence reference",
+    "billing.claims.kind": "Exemption kind",
+    "billing.claims.owner-only": "Only the workspace owner sees the claims, and only the owner files one.",
+    "billing.claims.pending-note": "A filed claim is pending and changes nothing about what invoices charge. Only a verified claim does, and from the next invoice.",
+    "billing.claims.submit": "File the claim",
+    "billing.claims.title": "Tax-exemption claims",
     "billing.records.archive.preset.all": "all time",
     "billing.records.archive.preset.last-quarter": "last quarter",
     "billing.records.archive.preset.last-year": "last year",
