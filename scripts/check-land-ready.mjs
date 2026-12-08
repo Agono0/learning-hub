@@ -582,7 +582,19 @@ function checkTemplateGates() {
     { label: 'check:scope-order', script: 'scripts/check-scope-order.mjs', when: touchedWeb },
     { label: 'check:arg-order', script: 'scripts/check-arg-order.mjs', when: true },
     { label: 'check:hooks', script: 'scripts/check-hooks.mjs', when: true },
+    // The catalogs. Without these a landing that edits Arabic copy reaches main with no gate
+    // reading a catalog at all: check:direction and check:scope-order read markup, not strings.
+    // Each one names its own file on failure, which is what lets the inherited-red rule below
+    // tell a red this landing caused from one it merely arrived on top of.
+    { label: 'check:arabic', script: 'scripts/check-arabic-quality.mjs', runner: 'tsx', when: true },
+    { label: 'check:i18n-keys-used', script: 'scripts/check-i18n-keys-used.mjs', runner: 'tsx', when: true },
+    { label: 'check:copy-literals', script: 'scripts/check-copy-literals.mjs', when: true },
+    { label: 'check:i18n-parity', script: 'scripts/check-i18n-parity.mjs', runner: 'tsx', when: true },
   ]
+  // tsx is a dev dependency the repo already has; the two TypeScript gates need it because they
+  // import the lane modules themselves rather than a built copy. A missing binary is a
+  // could-not-run, never a pass.
+  const tsx = join(root, 'node_modules', '.bin', 'tsx')
   let ran = 0
   const skipped = []
   const inherited = []
@@ -596,7 +608,13 @@ function checkTemplateGates() {
       failures.push(`${gate.label}: could not run - ${gate.script} is missing`)
       continue
     }
-    const result = run(process.execPath, [script], { env: { ...process.env, NODE_OPTIONS: GATE_NODE_OPTIONS } })
+    if (gate.runner === 'tsx' && !existsSync(tsx)) {
+      couldNotRun.push(`${gate.label}: could not run - node_modules/.bin/tsx is missing (${gate.script})`)
+      continue
+    }
+    const result = run(gate.runner === 'tsx' ? tsx : process.execPath, [script], {
+      env: { ...process.env, NODE_OPTIONS: GATE_NODE_OPTIONS },
+    })
     ran += 1
     if (result.status === 0) continue
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
@@ -873,6 +891,19 @@ if (args.includes('--touched-only')) {
   )
   for (const file of touched) console.log(`land-ready:   ${file}`)
   process.exit(0)
+}
+
+// A diagnostic mode for the template gates alone: no generator, no build, no lint. It is what
+// measures what the catalog gates cost the door, which is the number that decides whether they can
+// stay in the landing path at all.
+if (args.includes('--template-only')) {
+  const startedAt = Date.now()
+  checkTemplateGates()
+  for (const line of lines) console.log(`land-ready: ${line}`)
+  for (const failure of failures) console.error(`land-ready: FAIL ${failure}`)
+  for (const blocked of couldNotRun) console.error(`land-ready: COULD-NOT-RUN ${blocked}`)
+  console.log(`land-ready: template-only pass took ${((Date.now() - startedAt) / 1000).toFixed(1)}s`)
+  process.exit(failures.length ? 1 : couldNotRun.length ? 2 : 0)
 }
 
 checkGenerators()
