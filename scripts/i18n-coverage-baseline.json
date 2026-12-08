@@ -58,7 +58,7 @@
   "apps/web/src/components/SuccessiveRelearningStudio.tsx": 0,
   "apps/web/src/components/SystemDynamicsStudio.tsx": 2,
   "apps/web/src/components/ThresholdStudio.tsx": 0,
-  "apps/web/src/components/UniversalIngestStudio.tsx": 1,
+  "apps/web/src/components/UniversalIngestStudio.tsx": 0,
   "apps/web/src/components/VaultHealthStudio.tsx": 0,
   "apps/web/src/components/WorkedExampleStudio.tsx": 0,
   "apps/web/src/components/WorkloadStudio.tsx": 0,

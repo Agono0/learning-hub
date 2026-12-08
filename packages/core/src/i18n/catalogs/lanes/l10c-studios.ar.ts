@@ -521,6 +521,7 @@ export const ar: Record<string, string> = {
   'studios.ingest.savedTo':
     '{count, plural, zero {لم تُحفظ أي بطاقة في {deck}.} one {حُفظت بطاقة واحدة في {deck}.} two {حُفظت بطاقتان في {deck}.} few {حُفظت # بطاقات في {deck}.} many {حُفظت # بطاقة في {deck}.} other {حُفظت # بطاقة في {deck}.}}',
   'studios.ingest.selectedDeck': 'المجموعة المختارة',
+  'studios.ingest.cardLabel': 'بطاقة',
   'studios.share.intro':
     'اختر المجموعة التي تريد مشاركتها. يحصل المشتركون على نسخة يدرسونها، وتصلهم تحديثاتك اللاحقة دون المساس بملاحظاتهم أو تقدّمهم أو جدولهم.',
   'studios.share.whoCanJoin': 'من يستطيع الانضمام',

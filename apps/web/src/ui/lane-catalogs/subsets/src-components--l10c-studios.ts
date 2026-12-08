@@ -222,6 +222,7 @@ registerLaneCatalogs({
     "studios.igap.unprecedentedStimuli": "Encounter with completely unprecedented stimuli that do not fit existing memory taxonomies.",
     "studios.ingest.cardBack": "Answer / Back",
     "studios.ingest.cardFront": "Question / Front",
+    "studios.ingest.cardLabel": "Card",
     "studios.ingest.deckLabel": "Target Deck",
     "studios.ingest.deselectAll": "Deselect All",
     "studios.ingest.editCard": "Edit Card",
