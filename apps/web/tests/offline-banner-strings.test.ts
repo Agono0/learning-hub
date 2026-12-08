@@ -8,7 +8,9 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { offlineBannerAr, offlineBannerEn, offlineBannerTexts } from '@/ui/offline-banner-strings'
+import { en as offlineBannerEn } from '@learning-hub/core/i18n/catalogs/lanes/offline-banner'
+import { ar as offlineBannerAr } from '@learning-hub/core/i18n/catalogs/lanes/offline-banner.ar'
+import { offlineBannerTexts } from '@/ui/offline-banner-strings'
 import { fileURLToPath } from 'node:url'
 
 const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')

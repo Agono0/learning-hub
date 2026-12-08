@@ -2,39 +2,22 @@
  * The offline banner's words, in English and Arabic (spec 16.76 UIC-003 rule 6, acceptance
  * "the banner and dismiss label show in Arabic").
  *
- * Kept beside the component rather than in the shared catalogs so this change adds no line to a
- * file other work also edits, following the practice studio's pattern: `offlineBannerTranslator`
- * layers these over the shared catalogs, so a shared key still resolves and an Arabic miss falls
- * back to English. The banner splits its sentence in two because the first part is the strong one.
+ * They used to sit here as a local `{ en, ar }` pair, so no lane could lint them and the Arabic
+ * quality ratchet never saw them: `scripts/check-arabic-quality.mjs` walks the lanes, and this file
+ * is not one of the side-by-side modules that script names. The strings now live in the
+ * `offline-banner` lane (English) and its `.ar` sibling; this module is the view the banner reads,
+ * and it layers that lane over the shared catalogs so a shared key still resolves and an Arabic
+ * miss falls back to English. The banner splits its sentence in two because the first part is the
+ * strong one.
  */
 import { layerCatalogs, type Translator } from '@learning-hub/core/i18n/index'
+import { en as laneEn } from '@learning-hub/core/i18n/catalogs/lanes/offline-banner'
+import { ar as laneAr } from '@learning-hub/core/i18n/catalogs/lanes/offline-banner.ar'
 import { createAppTranslator } from '@/lib/app-translator'
-
-export const offlineBannerEn: Record<string, string> = {
-  'offlineBanner.title': "You're offline.",
-  'offlineBanner.body':
-    'Saved data still works. Changes that need the server will show an error until you reconnect.',
-  'offlineBanner.dismiss': 'Dismiss offline notice',
-  'offlineBanner.serverTitle': "The server isn't answering.",
-  'offlineBanner.serverBody':
-    "You're connected, but this app's server is not responding. Saved data still works; changes will fail until it answers again.",
-  'offlineBanner.serverDismiss': 'Dismiss server notice',
-}
-
-export const offlineBannerAr: Record<string, string> = {
-  'offlineBanner.title': 'أنت غير متصل بالإنترنت.',
-  'offlineBanner.body':
-    'البيانات المحفوظة تعمل كما هي. التغييرات التي تحتاج إلى الخادم ستظهر خطأً حتى تعود للاتصال.',
-  'offlineBanner.dismiss': 'إغلاق تنبيه عدم الاتصال',
-  'offlineBanner.serverTitle': 'الخادم لا يستجيب.',
-  'offlineBanner.serverBody':
-    'أنت متصل، لكن خادم هذا التطبيق لا يستجيب. البيانات المحفوظة تعمل كما هي، والتغييرات ستفشل حتى يستجيب مرة أخرى.',
-  'offlineBanner.serverDismiss': 'إغلاق تنبيه الخادم',
-}
 
 function offlineBannerTranslator(locale: string, numerals: string): Translator {
   return createAppTranslator(locale, numerals, {
-    catalogs: layerCatalogs({ en: offlineBannerEn, ar: offlineBannerAr }),
+    catalogs: layerCatalogs({ en: laneEn, ar: laneAr }),
   })
 }
 

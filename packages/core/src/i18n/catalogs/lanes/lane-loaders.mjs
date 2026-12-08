@@ -254,6 +254,7 @@ export const LANE_LOADERS = {
   'lms-feedback': () => import('./lms-feedback'),
   'm1-state-messages': () => import('./m1-state-messages'),
   'mindmap-page': () => import('./mindmap-page'),
+  'offline-banner': () => import('./offline-banner'),
   'onboarding-tips-S6-G': () => import('./onboarding-tips-S6-G'),
   'online-hub': () => import('./online-hub'),
   'p1-designer-panels': () => import('./p1-designer-panels'),
