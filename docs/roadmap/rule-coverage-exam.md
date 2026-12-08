@@ -1,0 +1,21 @@
+# Rule coverage, exam block (spec 24): what is genuinely unanswered
+
+**Why this file exists.** The board's exam rows (C2 to C10) each say "N of M rules have no code", and N and M were counted by searching the tree for rule ids. That search cannot be repeated: `docs/product-spec` was deleted at `97ddee95b`. So the row's number is a claim nobody can check, and the surface it says is missing now exists. What is left is the only question worth asking about these rows: **which individual rules does nothing answer, and which does something answer in a way that differs from the rule?**
+
+**Method.** For each spec page: `git show 97ddee95b^:docs/product-spec/24-arabic-regional-exams/<file>`, read every rule under every id, then read the module that would answer it and the surface that would show it. Nothing is run. Each entry below is one rule (or one tight group) that is not answered, with the file that would answer it and what is missing. A rule whose code exists but behaves differently is marked **different**, because that is the kind that reads as done and is not; a rule nothing touches is marked **absent**.
+
+---
+
+## 24/11 exam statistics (`11-exam-statistics.md`)
+
+The page exists and works for what it covers: `apps/web/src/server/handlers/exam-attempts/statistics/route.ts:40` builds the payload, `apps/web/app/exam-sim/statistics/page.tsx:4` renders it, the topic table is a real table (`ExamStatisticsStudio.tsx:141`), and the trend is `buildAttemptTrend` from `packages/core/src/exam-profiles/trend.ts` with its single-attempt state at `:187`. **Answered and not to be re-checked:** ARE-142 rules 1 to 3, ARE-143 rules 1 to 3, ARE-146 rules 1 to 4.
+
+| rule | verdict | where it belongs | what is missing |
+| --- | --- | --- | --- |
+| ARE-142 rule 4: "The page is reachable from the exam row and from the attempt history list." | absent | `apps/web/app/exam-sim/history/`, the profile row | nothing links to `/exam-sim/statistics`; the studio links out to profiles and sittings, and no nav entry names it. The page is reachable only by typing it. |
+| ARE-143 rule 4: "Tapping a section opens its card list filtered to weak cards." | absent | `ExamStatisticsStudio.tsx` topic rows | the studio renders `weakestTopicId` as a sentence (`:118-128`); no row is a link and no filtered card list exists to open. |
+| ARE-144 rules 1 to 4: confusion pairs inside an exam, scoped to the pool, both cards shown, single occurrences suppressed, capped at 20 with a count line. | **different** | `detectConfusionPairs` in `packages/core/src/weakness.ts` | the module is wired, but only account-wide: `apps/web/src/server/handlers/curriculum/skills/weakness-v2/route.ts:118` calls it over all revlog rows. Nothing scopes it to an exam pool, and the exam page shows no pairs. `REPEATED_MISS_CAP = 20` in `statistics.ts:40` caps repeated misses, which is a different feature. |
+| ARE-145 rules 1 to 4: time per section and per question type, rushed under 20 percent of the budget, stalled over 180, the panel hidden for untimed attempts, averages only from the third attempt. | absent | `packages/core/src/exam-profiles/statistics.ts`, `StatisticsSittingInput` | no threshold constant exists anywhere and the payload carries no per-section time, so there is nothing to flag. |
+| ARE-147 rules 1 to 4: retention forecast per exam section, the exam date as the target day, a staleness mark past 30 days, never shown as a predicted score. | **different** | `calculateTopicRetentionForecast` in `packages/core/src/weakness.ts` | called at `apps/web/src/server/handlers/curriculum/skills/weakness-v2/route.ts:121` for the account's topics. Nothing passes an exam's date or scopes the forecast to its sections, and the exam page does not show one. |
+| ARE-148 rule 1: "A simulation counts once on completion." | **different** | `recordActivity` in `packages/core/src/streaks.ts` | the only caller is the review path (`packages/db/src/review-service.ts:185`). A completed sitting records nothing for the streak, so exam work never counts as activity. |
+| ARE-149 rules 1 to 4: export as CSV with a UTF-8 BOM and as PDF using the table twins, header naming exam, profile version and generation time, own data only. | absent | a route beside `handlers/exam-attempts/statistics/` | no export exists: no CSV writer, no document, no route. |
