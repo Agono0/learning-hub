@@ -67,6 +67,7 @@ export const SHARED_COMPONENT_LANES = [
   'l5-access-review',
   'l5-owner-auth',
   'l5-security-vault',
+  'vlt-epoch',
   'l5c-permissions-audit',
   'l5d-invites',
   'l5e-principals',
