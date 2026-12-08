@@ -235,7 +235,7 @@ function ChannelDetail() {
         </ul>
         {(current?.items.length ?? 0) > 100 && (
           <p className="mt-2 text-xs text-neutral-500">
-            {t('sharedDetail.showingFirst', { shown: '100', : current!.items.length })}
+            {t('sharedDetail.showingFirst', { shown: '100', total: current!.items.length })}
           </p>
         )}
       </Panel>
