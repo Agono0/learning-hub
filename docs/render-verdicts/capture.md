@@ -30,6 +30,17 @@ languages, two widths, two themes). Full set of 64 is produced by the preset.
 - `/capture/share` with a scan result, a held item (`localOutboxStore.held()`), and offline. These need a
   click path or a service-worker state the harness does not drive. No verdict is claimed for them.
 - `/ingest` (camera panel, scan-to-cards): outside this slice's four screens.
+- **Superseded, and kept as the record rather than as current**: the two bullets above stopped being
+  true when the preset learned to reach those states by acting. They stay so a reader can tell a
+  claim that was corrected from one that was never made; the current statement is the bullet below.
+- `/capture/share` with a held item, a scan result and offline, and `/ingest` with the camera panel
+  and a page in it. All five states are in the preset now (`apps/web/render-preview/presets.mjs`:
+  `share-held`, `share-scan`, `share-offline`, `ingest-camera`, `ingest-pages`), each reached by the
+  click path a person takes: Save on a device with no room, Save with the capture request failing,
+  the Scan tab with a code typed into it, and a file picked in the camera panel. Each probe fails the
+  shot when the state was not reached, so a selector that stops matching is a finding rather than a
+  picture of the loaded screen. None of the five has been run yet, so no verdict is claimed for them
+  and no image is kept: they ride the same render run as the extension re-shoot.
 - A true light palette check for contrast: the light shots show the app's light surfaces; contrast
   numbers were not measured, only read by eye.
 
