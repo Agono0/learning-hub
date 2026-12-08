@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 625 CREATE TABLE, 691 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
+-- schema-ddl snapshot: 627 CREATE TABLE, 694 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -4573,6 +4573,37 @@ CREATE TABLE IF NOT EXISTS `projects` (
   `milestones` text NOT NULL DEFAULT '[]',
   `created_at` text NOT NULL
 );
+CREATE TABLE IF NOT EXISTS `promo_codes` (
+  `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text NOT NULL,
+  `code` text NOT NULL,
+  `offer_kind` text NOT NULL,
+  `offer_percent` integer,
+  `offer_amount_minor` integer,
+  `offer_periods` integer,
+  `eligible_plans` text NOT NULL,
+  `per_customer_limit` integer NOT NULL,
+  `total_limit` integer,
+  `expires_at` text NOT NULL,
+  `issued_by` text NOT NULL,
+  `revoked_at` text,
+  `revoked_reason` text,
+  `created_at` text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS `promo_redemptions` (
+  `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text NOT NULL,
+  `code_id` text NOT NULL,
+  `code` text NOT NULL,
+  `customer_id` text NOT NULL,
+  `plan_id` text NOT NULL,
+  `period_index` integer NOT NULL DEFAULT 0,
+  `gross_minor` integer NOT NULL,
+  `discount_minor` integer NOT NULL,
+  `net_minor` integer NOT NULL,
+  `free_until` text,
+  `redeemed_at` text NOT NULL
+);
 CREATE TABLE IF NOT EXISTS `prototype_exemplar_sessions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `set_id` text NOT NULL,
@@ -7257,6 +7288,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS `presence_sessions_tab_uq` ON `presence_sessio
 CREATE INDEX IF NOT EXISTS `presence_sessions_page_seen_idx` ON `presence_sessions` (`page_id`, `last_seen_at`);
 CREATE INDEX IF NOT EXISTS `priming_sessions_local_date_idx` ON `priming_sessions` (`local_date`);
 CREATE INDEX IF NOT EXISTS `projects_idea_idx` ON `projects` (`idea_id`);
+CREATE UNIQUE INDEX IF NOT EXISTS `promo_codes_workspace_code_idx` ON `promo_codes` (`workspace_id`, `code`);
+CREATE INDEX IF NOT EXISTS `promo_redemptions_code_customer_idx` ON `promo_redemptions` (`code_id`, `customer_id`);
+CREATE INDEX IF NOT EXISTS `promo_redemptions_workspace_idx` ON `promo_redemptions` (`workspace_id`, `redeemed_at`);
 CREATE INDEX IF NOT EXISTS `prototype_exemplar_sessions_created_idx` ON `prototype_exemplar_sessions` (`created_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `published_pages_token_hash_uq` ON `published_pages` (`token_hash`);
 CREATE INDEX IF NOT EXISTS `published_pages_workspace_idx` ON `published_pages` (`workspace_id`, `revoked_at`);

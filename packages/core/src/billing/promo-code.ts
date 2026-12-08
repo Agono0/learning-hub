@@ -15,8 +15,13 @@ export interface PromoCode {
   code: string
   offer: PromoOffer
   eligiblePlans: readonly string[]
-  /** Last instant the code can be redeemed; null means no expiry. */
-  expiresAt: string | null
+  /**
+   * Last instant the code can be redeemed. Required, and `missingIssueTerms` is why: a code with no
+   * end date is one nobody can stop by time, and `decideRevoke` has one lever fewer for no benefit.
+   * An evergreen offer carries a far-future date, which is a decision someone makes rather than a
+   * field nobody filled.
+   */
+  expiresAt: string
   perCustomerLimit: number
   totalLimit: number | null
   redemptions: number
@@ -52,8 +57,10 @@ export function validatePromo(
   })
   if (!code) return fail('unknown')
   if (code.revokedAt) return fail('revoked')
-  if (code.expiresAt && new Date(ctx.now).getTime() > new Date(code.expiresAt).getTime())
-    return fail('expired')
+  // No null branch: since migration 798 the column is NOT NULL and issuance requires a date, so a
+  // code without one cannot exist. This is not the rule about unwired code - that rule protects a
+  // feature that should ship, and this is a condition the schema makes impossible.
+  if (new Date(ctx.now).getTime() > new Date(code.expiresAt).getTime()) return fail('expired')
   if (!code.eligiblePlans.includes(ctx.planId)) return fail('ineligible-plan')
   if (ctx.customerRedemptions >= code.perCustomerLimit) return fail('customer-limit')
   if (code.totalLimit !== null && code.redemptions >= code.totalLimit) return fail('exhausted')
