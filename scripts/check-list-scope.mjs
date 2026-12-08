@@ -355,16 +355,8 @@ function main() {
   }
 
   const result = compare(scan.findings, baseline)
-  if (result.verdict === 'added') {
-    console.log(
-      `list scope: ${result.added.length} callee(s) take a scope and never spend it sha=${short(sha)}`,
-    )
-    for (const key of result.added) console.log(`  + ${key}`)
-    console.log(
-      '  put the scope in the where clause, or stop passing it and say why the rows are shared',
-    )
-    return 1
-  }
+  // Printed before the verdict branch: a gate that fails without saying what it measured makes its
+  // failure look smaller than it is, and the added-callee branch used to return above this line.
   console.log(
     `list scope: ${result.count} callee(s) take a scope and never spend it, baseline ${result.baselineCount}, ` +
       `${scan.unscoped} callee(s) in list routes take no scope at all (measured, not counted), ` +
@@ -375,6 +367,16 @@ function main() {
       `  ${result.cleared.length} pair(s) no longer a finding: the baseline can be lowered`,
     )
     for (const key of result.cleared) console.log(`  - ${key}`)
+  }
+  if (result.verdict === 'added') {
+    console.log(
+      `list scope: ${result.added.length} callee(s) take a scope and never spend it sha=${short(sha)}`,
+    )
+    for (const key of result.added) console.log(`  + ${key}`)
+    console.log(
+      '  put the scope in the where clause, or stop passing it and say why the rows are shared',
+    )
+    return 1
   }
   return 0
 }
