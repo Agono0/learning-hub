@@ -7,7 +7,7 @@
     "public": 2,
     "scopes": 305,
     "seat": 71,
-    "capability": 1230,
+    "capability": 1259,
     "unrecognised": 50
   },
   "bounds": {
@@ -2062,10 +2062,16 @@
       "POST": "capability:members.remove"
     },
     "/api/admin/members/import/commit": {
-      "POST": "capability:members.read"
+      "POST": [
+        "capability:members.read",
+        "capability:members.invite"
+      ]
     },
     "/api/admin/members/import": {
-      "POST": "capability:members.read"
+      "POST": [
+        "capability:members.read",
+        "capability:members.invite"
+      ]
     },
     "/api/admin/members/reactivate": {
       "POST": "capability:members.role"
@@ -2122,26 +2128,44 @@
       "GET": "capability:audit.read"
     },
     "/api/ai/ask": {
-      "POST": "capability:content.edit"
+      "POST": [
+        "capability:content.edit",
+        "capability:ai:invoke"
+      ]
     },
     "/api/ai/chat": {
-      "POST": "capability:content.edit"
+      "POST": [
+        "capability:content.edit",
+        "capability:ai:invoke"
+      ]
     },
     "/api/ai/chat/sessions": {
       "GET": "capability:content.read",
       "POST": "capability:content.edit"
     },
     "/api/ai/chat/summary": {
-      "POST": "capability:content.edit"
+      "POST": [
+        "capability:content.edit",
+        "capability:ai:invoke"
+      ]
     },
     "/api/ai/feynman/grade": {
-      "POST": "capability:content.edit"
+      "POST": [
+        "capability:content.edit",
+        "capability:ai:invoke"
+      ]
     },
     "/api/ai/generate": {
-      "POST": "capability:ai:invoke"
+      "POST": [
+        "capability:ai:invoke",
+        "capability:content.edit"
+      ]
     },
     "/api/ai/rubric": {
-      "POST": "capability:content.edit"
+      "POST": [
+        "capability:content.edit",
+        "capability:ai:invoke"
+      ]
     },
     "/api/ai/transport": {
       "GET": "capability:content.read",
@@ -2881,19 +2905,34 @@
       "POST": "capability:content.read"
     },
     "/api/curriculum/classroom/gradebook-csv": {
-      "GET": "capability:content.read"
+      "GET": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ]
     },
     "/api/curriculum/classroom/guardian-preview": {
-      "GET": "capability:content.read"
+      "GET": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ]
     },
     "/api/curriculum/classroom/learner": {
-      "GET": "capability:content.read"
+      "GET": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ]
     },
     "/api/curriculum/classroom/overview": {
-      "GET": "capability:content.read"
+      "GET": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ]
     },
     "/api/curriculum/classroom/queue": {
-      "GET": "capability:content.read"
+      "GET": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ]
     },
     "/api/curriculum/completion-audits": {
       "GET": "capability:content.read",
@@ -2946,18 +2985,27 @@
       "GET": "capability:content.read"
     },
     "/api/curriculum/discussion/moderate": {
-      "POST": "capability:courses.staff"
+      "POST": [
+        "capability:courses.staff",
+        "capability:content.read"
+      ]
     },
     "/api/curriculum/discussion": {
       "GET": "capability:content.read",
-      "POST": "capability:content.comment"
+      "POST": [
+        "capability:content.comment",
+        "capability:content.read"
+      ]
     },
     "/api/curriculum/discussion/search": {
       "GET": "capability:content.read"
     },
     "/api/curriculum/enrolments": {
       "GET": "capability:content.read",
-      "POST": "capability:study.state"
+      "POST": [
+        "capability:study.state",
+        "capability:content.read"
+      ]
     },
     "/api/curriculum/exam-attempts": {
       "GET": "capability:content.read",
@@ -2973,19 +3021,37 @@
       "POST": "capability:exam.sit"
     },
     "/api/curriculum/extensions": {
-      "GET": "capability:content.read",
-      "POST": "capability:courses.staff"
+      "GET": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ],
+      "POST": [
+        "capability:courses.staff",
+        "capability:content.read"
+      ]
     },
     "/api/curriculum/glossary": {
       "GET": "capability:content.read"
     },
     "/api/curriculum/gradebook": {
-      "GET": "capability:content.read",
-      "POST": "capability:courses.staff"
+      "GET": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ],
+      "POST": [
+        "capability:courses.staff",
+        "capability:content.read"
+      ]
     },
     "/api/curriculum/grading": {
-      "GET": "capability:content.read",
-      "POST": "capability:courses.staff"
+      "GET": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ],
+      "POST": [
+        "capability:courses.staff",
+        "capability:content.read"
+      ]
     },
     "/api/curriculum/graph/dependencies": {
       "GET": "capability:content.read",
@@ -3016,8 +3082,14 @@
       "POST": "capability:study.state"
     },
     "/api/curriculum/marks": {
-      "GET": "capability:content.read",
-      "POST": "capability:courses.staff"
+      "GET": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ],
+      "POST": [
+        "capability:courses.staff",
+        "capability:content.read"
+      ]
     },
     "/api/curriculum/moderation": {
       "GET": "refuse",
@@ -3765,7 +3837,10 @@
       "POST": "capability:content.edit"
     },
     "/api/ideas/council": {
-      "POST": "capability:content.edit"
+      "POST": [
+        "capability:content.edit",
+        "capability:ai:invoke"
+      ]
     },
     "/api/ideas/evolve": {
       "POST": "capability:content.edit"
@@ -3839,7 +3914,10 @@
     },
     "/api/journal/ai": {
       "GET": "capability:content.read",
-      "POST": "capability:content.edit",
+      "POST": [
+        "capability:content.edit",
+        "capability:ai:invoke"
+      ],
       "PUT": "capability:content.edit"
     },
     "/api/journal/privacy": {
@@ -3909,7 +3987,10 @@
       "GET": "scopes:pageScope"
     },
     "/api/marketplace/moderate": {
-      "POST": "capability:content.edit"
+      "POST": [
+        "capability:content.edit",
+        "capability:marketplace.moderate"
+      ]
     },
     "/api/marketplace/moderators": {
       "GET": "capability:marketplace.moderate",
@@ -4766,7 +4847,10 @@
     },
     "/api/reading/exposure": {
       "GET": "capability:content.read",
-      "POST": "capability:content.edit"
+      "POST": [
+        "capability:content.edit",
+        "capability:content.read"
+      ]
     },
     "/api/reading/highlights": {
       "GET": "capability:content.read",
@@ -5062,7 +5146,10 @@
       "POST": "scopes:pageScope"
     },
     "/api/share/export": {
-      "POST": "capability:content.read"
+      "POST": [
+        "capability:content.read",
+        "capability:content.export"
+      ]
     },
     "/api/share/import": {
       "POST": "capability:content.edit"

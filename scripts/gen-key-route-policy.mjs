@@ -807,8 +807,158 @@ function sameFileBounds(handlerFile, body, root) {
   return best
 }
 
+/**
+ * Every capability a body requires, in the order the body asks them, one entry per distinct bound.
+ *
+ * A handler can gate the same request more than once and the second gate is not decoration:
+ * `courseActor(req, 'content.read')` admits the caller, and `classroomStaff` then holds them to
+ * `courses.staff` - a capability it never names at the call site, because it asks
+ * `requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)` in its own body. Recording only the
+ * first gate says the route needs less than it does.
+ *
+ * The bounds are collected from every place a body can name one: `requirePrincipal` with a
+ * capability, a helper that takes the capability as an argument (`CAPABILITY_CALLS`), the inline
+ * `hasCapability` behind the api-key test, a helper that holds a capability itself (`KEY_CHECKS`),
+ * and a helper one import deep, read from its own body. Each is kept with the offset of the call
+ * that names it, so the list comes back in the order the handler reads rather than the order this
+ * file happens to look. Identical bounds collapse to the first, because a route that asks for the
+ * same capability twice requires it once.
+ *
+ * Only capability bounds are collected here. A page bound or a seat check is a weaker and different
+ * kind of statement, and a body that names no capability is still classified by those rules exactly
+ * as before, so no row changes shape for them.
+ */
+export function capabilityBoundsInOrder(body, root, handlerFile, depth = 0) {
+  const found = []
+  // A helper's own declaration is not a call to it: `function sourceFor(principal, id, need =
+  // 'content.read')` would otherwise read as a call passing `content.read`, which is the signature's
+  // default rather than a capability this body requires.
+  const isDeclaration = (at) =>
+    /(?:^|\n)[ \t]*(?:export\s+)?(?:async\s+)?function\s+$/.test(
+      // The match starts at the separator before the name, so include it.
+      body.slice(Math.max(0, at - 60), at + 1),
+    )
+  // Only a bound with a name is collected. An unnamed `capability` says a capability is read but not
+  // which one, and a list of those cannot be compared with anything; the fallback below still
+  // answers `capability` for a body whose only bound is unnamed.
+  const add = (at, verdict) => {
+    if (verdict && verdict !== 'capability') found.push({ at, verdict })
+  }
+
+  for (const call of body.matchAll(/requirePrincipal\([\s\S]*?\)/g)) {
+    const named = /capability:\s*'([^']+)'/.exec(call[0])?.[1]
+    if (named) add(call.index, `capability:${named}`)
+    else if (call[0].includes('capability:')) add(call.index, 'capability')
+  }
+
+  for (const name of CAPABILITY_CALLS) {
+    const re = new RegExp(`(?:^|[^.\\w])${name}\\(([^)]*)\\)`, 'g')
+    for (const call of body.matchAll(re)) {
+      if (isDeclaration(call.index)) continue
+      const quoted = [...call[1].matchAll(/'([a-z][\w]*(?:\.[\w]+)+)'/g)].map((m) => m[1])
+      add(call.index, quoted.length > 0 ? `capability:${quoted[quoted.length - 1]}` : 'capability')
+    }
+  }
+
+  if (body.includes("via === 'api_key'") && body.includes('hasCapability(')) {
+    const argument = callArguments(body, 'hasCapability')[1]
+    const named =
+      quotedCapability(argument) ?? constantCapability({ root, from: handlerFile }, argument)
+    add(body.indexOf('hasCapability('), named ? `capability:${named}` : 'capability')
+  }
+
+  for (const check of KEY_CHECKS) {
+    if (!check.capability) continue
+    const re = new RegExp(`(?:^|[^.\\w])${check.name}\\(`, 'g')
+    let at
+    while ((at = re.exec(body))) {
+      if (isDeclaration(at.index)) continue
+      const verdict = checkVerdict(check, allCallArguments(body, check.name)[0] ?? [], {
+        root,
+        from: handlerFile,
+      })
+      if (verdict) add(at.index, verdictOf(verdict))
+    }
+  }
+
+  // One import deep: a helper that holds a capability itself names it in its own body, not at the
+  // call site. `classroomStaff` is that helper for the course routes.
+  if (handlerFile && depth < 1) {
+    const source = readFileSync(handlerFile, 'utf8')
+    const imported = [...source.matchAll(/import\s*\{([^}]*)\}\s*from\s*'[^']+'/g)]
+      .flatMap((m) =>
+        m[1]
+          .split(',')
+          .map((n) => n.trim().split(/\s+as\s+/).pop()),
+      )
+      .filter(Boolean)
+    const follow = (name, module, helperBody) => {
+      const re = new RegExp(`(?:^|[^.\\w])${name}\\(`, 'g')
+      let at
+      while ((at = re.exec(body))) {
+        if (isDeclaration(at.index)) continue
+        for (const verdict of capabilityBoundsInOrder(helperBody, root, module, depth + 1)) {
+          add(at.index, verdict)
+        }
+      }
+    }
+    for (const name of imported) {
+      if (IDENTITY_NAMES.has(name)) continue
+      if (!callsHelper(body, name)) continue
+      const module = definingModule(root, handlerFile, name)
+      if (!module) continue
+      const helperBody = exportedBodies(readFileSync(module, 'utf8')).get(name)
+      if (!helperBody) continue
+      follow(name, module, helperBody)
+    }
+    for (const [name, helperBody] of exportedBodies(source)) {
+      if (METHODS.includes(name) || IDENTITY_NAMES.has(name)) continue
+      if (!callsHelper(body, name)) continue
+      follow(name, handlerFile, helperBody)
+    }
+  }
+
+  const seen = new Set()
+  return found
+    .sort((a, b) => a.at - b.at)
+    .map((entry) => entry.verdict)
+    .filter((verdict) => {
+      if (seen.has(verdict)) return false
+      seen.add(verdict)
+      return true
+    })
+}
+
+/**
+ * The bounds a row names, whichever shape the row is in.
+ *
+ * A row is a string when its method requires one bound, and an array when it requires more than one,
+ * in the order the handler asks them. Every reader of the table - the tests, the ratchet - goes
+ * through this instead of branching on the shape.
+ */
+export function rowBounds(value) {
+  if (value === undefined) return []
+  return Array.isArray(value) ? value : [value]
+}
+
 /** The policy one method's body declares. */
 export function policyOfBody(body, root = defaultRoot, handlerFile = null) {
+  const base = singleBoundOf(body, root, handlerFile)
+  // A row widens only where the body requires a second capability the base line does not name.
+  // Every other row keeps the single answer it had, so the table changes shape in as few places as
+  // the code allows: a page bound or a seat check is a different kind of statement and is not
+  // merged with a capability here.
+  if (typeof base === 'string' && base.startsWith('capability:')) {
+    const extra = capabilityBoundsInOrder(body, root, handlerFile).filter(
+      (verdict) => verdict !== base,
+    )
+    if (extra.length > 0) return [base, ...extra]
+  }
+  return base
+}
+
+/** The one bound a method's body names, by the rules the table has always used. */
+function singleBoundOf(body, root, handlerFile) {
   if (body === undefined) return 'unrecognised'
   const calls = body.match(/requirePrincipal\([\s\S]*?\)/g) ?? []
   const capability = calls.map((call) => /capability:\s*'([^']+)'/.exec(call)?.[1]).find(Boolean)
@@ -939,7 +1089,9 @@ export function buildKeyRoutePolicy(root = defaultRoot) {
       }
       const verdict = publicByDesign(method, path, policyOfBody(body, root, handler))
       policy[method] = verdict
-      counts[verdict.split(':')[0]] += 1
+      // A row that names more than one bound counts once for each: the counts say how many bounds
+      // the table names, and a method requiring two names two.
+      for (const one of rowBounds(verdict)) counts[one.split(':')[0]] += 1
       counts.methods += 1
       const bound = handler ? pageBoundOf(blocks.get(method), method, pageFloor) : null
       if (bound) bounds[`${method} ${path}`] = bound
