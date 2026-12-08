@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "failure-what": {
+    "failure.what.exposure": "your vocabulary ledger",
     "failure.what.readingSession": "your reading session",
   },
 })

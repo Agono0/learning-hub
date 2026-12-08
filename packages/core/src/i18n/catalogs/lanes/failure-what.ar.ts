@@ -43,6 +43,7 @@ export const ar: Record<string, string> = {
   'failure.what.course': 'دورتك',
   'failure.what.rule': 'قاعدتك',
   'failure.what.readingSession': 'جلسة قراءتك',
+  'failure.what.exposure': 'سجل مفرداتك',
   'failure.what.distractions': 'قائمة المشتتات بتاعتك',
   'failure.what.snoozes': 'التنبيهات المؤجلة بتاعتك',
   'failure.what.calendarPauses': 'فترات الإيقاف في التقويم بتاعتك',
