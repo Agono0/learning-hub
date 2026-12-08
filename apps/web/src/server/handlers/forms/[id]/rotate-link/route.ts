@@ -5,10 +5,28 @@
  */
 import { rotateFormLink } from '@learning-hub/db/repos/forms'
 import { withRoute } from '@/lib/api'
-import { formInScope, notFound } from '../../guard'
+import { formInScopeWithActor, notFound } from '../../guard'
+import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
+import { withTransaction } from '@learning-hub/db/transaction'
+import type { LearningHubDB } from '@learning-hub/db/client'
 
 export const POST = withRoute(async (req: Request) => {
-  const form = formInScope(req, 'content.edit')
-  if (!form) return notFound()
-  return Response.json({ publicId: rotateFormLink(form.id) })
+  const scoped = formInScopeWithActor(req, 'content.edit')
+  if (!scoped) return notFound()
+  const { form, actor } = scoped
+  const publicId = withTransaction((tx) => {
+    const db = tx as unknown as LearningHubDB
+    const next = rotateFormLink(form.id, db)
+    appendAuditEvent(db, {
+      workspaceId: form.workspaceId,
+      actor,
+      action: 'form.link_rotated',
+      target: form.id,
+      targetTitle: form.title,
+      oldValue: { publicId: form.publicId },
+      newValue: { publicId: next },
+    })
+    return next
+  })
+  return Response.json({ publicId })
 })

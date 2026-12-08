@@ -1,10 +1,19 @@
 /**
  * /api/notes/[id] — read (with backlinks + bullets), update (re-sync wikilink
  * links + bullet sync plan), delete.
+ *
+ * The id comes from the address, so the capability each method asks for says what the caller may do
+ * in their workspace and says nothing about this row. Read and delete therefore go through the
+ * scoped repository calls: a note in another workspace answers 404, the same as one that is not
+ * there, and the delete removes nothing (#7089).
  */
 import { z } from 'zod'
 import { logDeletion } from '@learning-hub/db/deletion-log'
-import { deleteNote, getNoteDetail, updateNote } from '@learning-hub/db/repos/notes'
+import {
+  deleteNoteInScope,
+  getNoteDetailInScope,
+  updateNoteInScope,
+} from '@learning-hub/db/repos/notes'
 import * as inkRegionsRepo from '@learning-hub/db/repos/ink-regions'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -22,10 +31,10 @@ const patchNoteSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const noteId = Number(id)
-  const detail = getNoteDetail(noteId)
+  const detail = getNoteDetailInScope(writeScope(principal), noteId)
   if (!detail) return Response.json({ error: 'not found' }, { status: 404 })
   return Response.json(detail)
 })
@@ -36,7 +45,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   const noteId = Number(id)
   const body = await readJson(req, patchNoteSchema)
 
-  const res = updateNote(writeScope(principal), noteId, body)
+  const res = updateNoteInScope(writeScope(principal), noteId, body)
   if (!res.note) return Response.json({ error: 'not found' }, { status: 404 })
 
   return Response.json({
@@ -47,12 +56,13 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await ctx.params
   const noteId = Number(id)
-  const detail = getNoteDetail(noteId)
+  const scope = writeScope(principal)
+  const detail = getNoteDetailInScope(scope, noteId)
   if (!detail) return Response.json({ error: 'not found' }, { status: 404 })
-  deleteNote(noteId)
+  deleteNoteInScope(scope, noteId)
   // ZNE-005 rule 2: no ink region keeps a link to the note that was just deleted.
   inkRegionsRepo.dropNoteLinks(String(noteId))
   // HIS-073: note deletes are hard deletes with no trash entry, so the row is permanent.

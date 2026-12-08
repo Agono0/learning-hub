@@ -204,13 +204,14 @@ export const POST = withRoute(async (req: Request) => {
         emoji: '📥',
         description: `Imported (${body.kind}) on ${due.slice(0, 10)}`,
       })
-      .returning({ id: decks.id })
+      .returning({ id: decks.id, workspaceId: decks.workspaceId })
       .all()
     for (let i = 0; i < valid.length; i += INSERT_CHUNK) {
       tx.insert(cards)
         .values(
           valid.slice(i, i + INSERT_CHUNK).map((c) => ({
             deckId: deck!.id,
+            workspaceId: deck!.workspaceId,
             type: c.type,
             content: c.content,
             tags: c.tags,

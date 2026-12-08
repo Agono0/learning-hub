@@ -60,8 +60,11 @@ import { en as en_wgt_home_widgets } from '@learning-hub/core/i18n/catalogs/lane
 import { en as en_u1_duration_units } from '@learning-hub/core/i18n/catalogs/lanes/u1-duration-units'
 import { en as en_vault_items } from '@learning-hub/core/i18n/catalogs/lanes/vault-items'
 
+import { en as en_t4_reachability } from '@learning-hub/core/i18n/catalogs/lanes/t4-reachability'
+
 registerLaneCatalogs({
   'u1-duration-units': en_u1_duration_units,
+  't4-reachability': en_t4_reachability,
   'a15-settings-a11y': en_a15_settings_a11y,
   'a16-capture-accessibility': en_a16_capture_accessibility,
   'a16-capture-quick': en_a16_capture_quick,

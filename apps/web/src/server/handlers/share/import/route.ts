@@ -109,11 +109,19 @@ export const POST = withRoute(async (req: Request) => {
         targetDeckId = newDeck!.id
       }
 
+      // The card's workspace is its deck's, whether the body named an existing deck or one was
+      // created above (#2421).
+      const targetDeck = tx
+        .select({ workspaceId: decks.workspaceId })
+        .from(decks)
+        .where(eq(decks.id, targetDeckId!))
+        .get()
       let count = 0
       for (const c of validCards) {
         tx.insert(cards)
           .values({
             deckId: targetDeckId,
+            workspaceId: targetDeck?.workspaceId ?? null,
             type: c.type,
             content: c.content,
             tags: c.tags,

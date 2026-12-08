@@ -231,7 +231,7 @@ export function PlatformRuntimeSurfacePanel() {
           variant="ghost"
           size="sm"
           onClick={() => void loadReport()}
-          aria-label={t('c6.platform.runtime.refresh.aria')}
+          aria-label={t('c6.platform.runtime.refreshReport')}
         >
           <RefreshCw className="size-4" aria-hidden /> {t('c6.platform.runtime.refresh')}
         </Button>

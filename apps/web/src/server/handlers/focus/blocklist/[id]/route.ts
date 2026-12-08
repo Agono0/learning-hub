@@ -15,14 +15,14 @@ const patchSchema = z.object({
 
 /** PATCH /api/focus/blocklist/:id — change the pattern, the scope or the note. */
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   const { id } = await ctx.params
   const numericId = Number(id)
   if (!Number.isInteger(numericId) || numericId <= 0) {
     return Response.json({ ok: false, error: 'invalid-id' }, { status: 400 })
   }
   const body = await readJson(req, patchSchema)
-  const result = updateBlockEntry(numericId, body)
+  const result = updateBlockEntry(numericId, body, { actorId: principal.actorId })
   if (!result.ok) {
     const status = result.error === 'missing' ? 404 : 400
     return Response.json({ ok: false, error: result.error }, { status })
@@ -32,13 +32,13 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 
 /** DELETE /api/focus/blocklist/:id — remove one entry. */
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   const { id } = await ctx.params
   const numericId = Number(id)
   if (!Number.isInteger(numericId) || numericId <= 0) {
     return Response.json({ ok: false, error: 'invalid-id' }, { status: 400 })
   }
-  const deleted = deleteBlockEntry(numericId)
+  const deleted = deleteBlockEntry(numericId, { actorId: principal.actorId })
   if (!deleted) return Response.json({ ok: false, error: 'missing' }, { status: 404 })
   return Response.json({ ok: true })
 })

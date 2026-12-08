@@ -17,6 +17,14 @@ test('the same name imported twice is a duplicate', () => {
   assert.deepEqual(names(source), ['sittingCopy'])
 })
 
+test('a name listed twice in one import declaration is a duplicate', () => {
+  // The shape a bad merge leaves: a specifier appended twice into the same braces. tsc reports it as
+  // a duplicate identifier and esbuild emits it anyway, so it builds and then fails the typecheck.
+  assert.deepEqual(names("import { type WriteSurface, type WriteSurface } from './a'\n"), [
+    'WriteSurface',
+  ])
+})
+
 test('an inline type modifier binds the name, not the word type', () => {
   const source = [
     "import { type Foo, bar } from './a'",

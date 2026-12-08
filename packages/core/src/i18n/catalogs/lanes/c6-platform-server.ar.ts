@@ -1,5 +1,6 @@
 export const ar: Record<string, string> = {
   'c6.platform.runtime': 'بيئة تشغيل المنصة',
+  'c6.platform.runtime.refreshReport': 'تحديث التقرير',
   'c6.digest.title': 'الملخّص الأسبوعي',
   'c6.digest.subtitle': 'ما يقوله ملخّص هذا الأسبوع، ولمن يُرسل، وماذا حدث لملخّص الأسبوع الماضي.',
   'c6.digest.plan': 'خطة التشغيل',
@@ -129,8 +130,6 @@ export const ar: Record<string, string> = {
     'كل سطر هو جواب وحدة القاعدة نفسها لهذا الجهاز. البطارية والاتصال يأتيان من المتصفح؛ ولا يُحفظ شيء هنا.',
   'c6.platform.runtime.refresh':
     'حدّث التقرير',
-  'c6.platform.runtime.refresh.aria':
-    'أعد تحميل تقرير التشغيل',
   'c6.platform.runtime.reportWhat':
     'تقرير المنصة',
   'c6.platform.runtime.battery':

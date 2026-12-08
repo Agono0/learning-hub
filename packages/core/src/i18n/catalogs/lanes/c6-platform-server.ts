@@ -7,6 +7,7 @@
  */
 export const en: Record<string, string> = {
   'c6.platform.runtime': 'Platform runtime',
+  'c6.platform.runtime.refreshReport': 'Refresh report',
   'c6.digest.title': 'Weekly digest',
   'c6.digest.subtitle':
     'What this week’s summary says, who it goes to, and what happened to last week’s.',
@@ -139,8 +140,6 @@ export const en: Record<string, string> = {
     'Each line is the rule module\'s own answer for this device. Battery and connection come from the browser; nothing here is stored.',
   'c6.platform.runtime.refresh':
     'Refresh the report',
-  'c6.platform.runtime.refresh.aria':
-    'Reload the runtime report',
   'c6.platform.runtime.reportWhat':
     'the platform report',
   'c6.platform.runtime.battery':

@@ -396,7 +396,6 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا شيء مستحق} one {واحد مستحق} two {اثنان مستحقان} few {# مستحقة} many {# مستحقًا} other {# مستحق}}',
   'l7.review.leitner.caughtUp': 'لا مستحق',
   'l7.review.leitner.retention': '{pct}% محتفظ به',
+  'l7.pretest.done.summary':
+    '{count, plural, zero {لم تشغّل أي بطاقة البروتوكول بنسبة {percent} من الالتزام الكامل.} one {شغّلت بطاقة واحدة البروتوكول بنسبة {percent} من الالتزام الكامل.} two {شغّلت بطاقتان البروتوكول بنسبة {percent} من الالتزام الكامل.} few {شغّلت # بطاقات البروتوكول بنسبة {percent} من الالتزام الكامل.} many {شغّلت # بطاقة البروتوكول بنسبة {percent} من الالتزام الكامل.} other {شغّلت # بطاقة البروتوكول بنسبة {percent} من الالتزام الكامل.}}',
 }
-
-
-

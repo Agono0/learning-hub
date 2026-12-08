@@ -102,7 +102,7 @@ registerLaneCatalogs({
     "c6.platform.runtime.localeName.ar": "Arabic",
     "c6.platform.runtime.localeName.en": "English",
     "c6.platform.runtime.refresh": "Refresh the report",
-    "c6.platform.runtime.refresh.aria": "Reload the runtime report",
+    "c6.platform.runtime.refreshReport": "Refresh report",
     "c6.platform.runtime.reportWhat": "the platform report",
     "c6.platform.runtime.subtitle": "Each line is the rule module's own answer for this device. Battery and connection come from the browser; nothing here is stored.",
     "c6.platform.runtime.thermal": "thermal",

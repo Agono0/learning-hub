@@ -392,7 +392,6 @@ export const en: Record<string, string> = {
   'l7.review.leitner.due': '{count, plural, one {# due} other {# due}}',
   'l7.review.leitner.caughtUp': 'caught up',
   'l7.review.leitner.retention': '{pct}% retained',
+  'l7.pretest.done.summary':
+    '{count, plural, one {# card ran the protocol with {percent} full compliance.} other {# cards ran the protocol with {percent} full compliance.}}',
 }
-
-
-

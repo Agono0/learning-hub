@@ -6,9 +6,10 @@
  * a sanitized 502 (raw upstream messages never reach the client).
  */
 import { safeMessage } from '../../errors'
+import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { getSource } from '@learning-hub/db/repos/reading'
-import { cards } from '@learning-hub/db/schema/01-content'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { withTransaction } from '@learning-hub/db/transaction'
 import { CLOZE_GENERATOR_SYSTEM, clozeGeneratorPrompt } from '@learning-hub/core/ai/prompts'
 import { clozeCardsSchema } from '@learning-hub/core/ai/transport'
@@ -79,11 +80,20 @@ export const POST = withRoute(async (req: Request) => {
     // one atomic insert batch for the generated card set
     const created: number[] = []
     withTransaction((tx) => {
+      // The card's workspace is its deck's, read in the same transaction as the write, the rule
+      // `addBasicCard` applies. A deck that is gone leaves the column null and still reaches the
+      // insert's foreign key, exactly as before.
+      const deck = tx
+        .select({ workspaceId: decks.workspaceId })
+        .from(decks)
+        .where(eq(decks.id, deckId))
+        .get()
       for (const c of out.cards.slice(0, 20)) {
         const [card] = tx
           .insert(cards)
           .values({
             deckId,
+            workspaceId: deck?.workspaceId ?? null,
             noteId: payload.noteId ? Number(payload.noteId) : null,
             type: 'cloze',
             content: { cloze: { text: c.text, answers: c.answers, mode: 'basic', hint: c.hint } },
