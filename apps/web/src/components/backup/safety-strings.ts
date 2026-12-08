@@ -50,7 +50,7 @@ export const SAFETY_STRINGS: Record<SafetyLocale, Record<string, string>> = {
     refusalUnknown: 'هذه ليست إحدى النسخ المحفوظة هنا. أعد تحميل الصفحة لترى القائمة.',
     refusalGone: 'هذه النسخة لم تعد هنا. أعد تحميل الصفحة لترى ما تبقّى.',
     refusalRefused: 'لم تُعَد النسخة. بياناتك الحالية كما هي.',
-    keep: 'نحتفظ بأحدث {n} نسخ.',
+    keep: 'نحتفظ بأحدث {n} من النسخ.',
   },
 }
 
