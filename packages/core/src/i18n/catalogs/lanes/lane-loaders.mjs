@@ -255,6 +255,7 @@ export const LANE_LOADERS = {
   'p1-designer-panels': () => import('./p1-designer-panels'),
   'p2-page-building': () => import('./p2-page-building'),
   'p4-page-trash': () => import('./p4-page-trash'),
+  'pages-aliases': () => import('./pages-aliases'),
   'pln-export': () => import('./pln-export'),
   'pln-import': () => import('./pln-import'),
   'pln-page': () => import('./pln-page'),

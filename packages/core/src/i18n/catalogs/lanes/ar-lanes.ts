@@ -251,6 +251,7 @@ import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
 import { ar as ar_p4_page_trash } from './p4-page-trash.ar'
+import { ar as ar_pages_aliases } from './pages-aliases.ar'
 import { ar as ar_pln_export } from './pln-export.ar'
 import { ar as ar_pln_import } from './pln-import.ar'
 import { ar as ar_pln_page } from './pln-page.ar'
@@ -574,6 +575,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_p1_designer_panels,
   ar_p2_page_building,
   ar_p4_page_trash,
+  ar_pages_aliases,
   ar_pln_export,
   ar_pln_import,
   ar_pln_page,
