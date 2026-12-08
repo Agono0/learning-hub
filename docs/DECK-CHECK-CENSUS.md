@@ -35,6 +35,11 @@ The thirteen workspace-scoped reads and what an empty result does:
 | `exam-attempts/[id]/oral:131` | behind a scoped attempt read that 404s; empty answers are true |
 | `packages/db/src/repos/scenes.ts:52` | collection read, empty is legitimate |
 
+**That zero was a scan artifact, and it is worth recording as one.** The scan looked for `select`
+chains whose `where` mentions `workspaceId`. The reads in the open list below never mention it at
+all - they take a deck id from the body and filter cards by it - so the scan could not see them. A
+zero from a scan that cannot see a shape is not evidence about that shape.
+
 None of them shows a person an empty screen where a refusal belongs. Two answer an error, one is
 gated by a scoped read that errors, one is a collection where empty is the truth.
 
