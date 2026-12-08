@@ -12,7 +12,7 @@ import {
 } from '@learning-hub/db/repos/annotations'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireDeckInWorkspace } from '@/server/deck-scope'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
 import { sourcesWorkspace } from '@/server/handlers/reading/_workspace'
 
 export const access = {
@@ -43,7 +43,7 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, schema)
   // The deck the body names is the caller's, or the request is refused (#2421).
-  requireDeckInWorkspace(body.deckId, principal.workspaceId)
+  requireDeckInCallerScope(body.deckId, principal)
   // The deck is checked against the caller's workspace; the highlight is checked against the
   // reading workspace its source lives in, which is where `local` names the install (#2421).
   const result = createCardsFromHighlights(body.deckId, body.items, {

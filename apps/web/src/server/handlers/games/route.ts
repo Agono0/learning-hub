@@ -17,7 +17,7 @@ import { cards } from '@learning-hub/db/schema/01-content'
 import { generateMatchingPairs, gradeForAccuracy } from '@learning-hub/core/games'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireCardInWorkspace, requireDeckInWorkspace } from '@/server/deck-scope'
+import { requireCardInWorkspace, requireDeckInCallerScope } from '@/server/deck-scope'
 
 export const access = {
   public: false,
@@ -32,7 +32,7 @@ export const GET = withRoute(async (req: Request) => {
   const maxPairs = queryInt(url.searchParams, 'maxPairs', { fallback: 8, min: 2, max: 12 })
   if (deckId === null) return Response.json({ error: 'deckId required' }, { status: 400 })
   // The pairs are made from the deck's cards, so the deck is checked before a card is read (#2421).
-  requireDeckInWorkspace(deckId, principal.workspaceId)
+  requireDeckInCallerScope(deckId, principal)
   const rows = await db
     .select()
     .from(cards)
@@ -71,7 +71,7 @@ export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, gameBodySchema)
   // Scheduling is a write on every card it touches: the deck and each played card are checked
   // against the caller before the batch grade is applied (#2421).
-  requireDeckInWorkspace(body.deckId, principal.workspaceId)
+  requireDeckInCallerScope(body.deckId, principal)
 
   const accuracy = body.correct / body.total
   const grade = gradeForAccuracy(accuracy)

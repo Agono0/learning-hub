@@ -23,7 +23,7 @@ import { runExamPrep } from '@learning-hub/db/repos/exam-prep'
 import { listPlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
-import { requireDeckInWorkspace } from '@/server/deck-scope'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
 import { readJson, withRoute } from '@/lib/api'
 import { examInWorkspace } from '../_shared'
 
@@ -53,7 +53,7 @@ export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
   // The exam is the caller's, and so is every deck the plan is built over (#2421).
   if (!examInWorkspace(body.examId, principal)) return fail(404, { error: 'exam not found' })
-  for (const deckId of body.deckIds ?? []) requireDeckInWorkspace(deckId, principal.workspaceId)
+  for (const deckId of body.deckIds ?? []) requireDeckInCallerScope(deckId, principal)
 
   const run = await runExamPrep({
     examId: body.examId,

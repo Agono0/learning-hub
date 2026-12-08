@@ -14,7 +14,7 @@ import { validateCardContent } from '@learning-hub/core/cards'
 import { contentChanged } from '@learning-hub/core/cards/versions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireCardReachable, requireDeckInWorkspace } from '@/server/deck-scope'
+import { requireCardReachable, requireDeckInCallerScope } from '@/server/deck-scope'
 
 export const access = {
   public: false,
@@ -73,7 +73,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   // A write to an id from the address needs the row's workspace, not only the capability (#7089).
   requireCardReachable(principal, cardId)
   const body = await readJson(req, patchCardSchema)
-  if (body.deckId !== undefined) requireDeckInWorkspace(body.deckId, principal.workspaceId)
+  if (body.deckId !== undefined) requireDeckInCallerScope(body.deckId, principal)
   const [existing] = await db.select().from(cards).where(eq(cards.id, cardId)).limit(1)
   if (!existing) return Response.json({ error: 'not found' }, { status: 404 })
 

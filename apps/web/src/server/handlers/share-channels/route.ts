@@ -16,7 +16,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireOwnerHandle, requirePrincipal } from '@/lib/auth'
 import { outboundFetch } from '@/server/bounded-fetch'
 import { allowManifestFetch, clientAddress, clientKey } from '@/server/public-limits'
-import { requireDeckInWorkspace } from '@/server/deck-scope'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
 import {
   fileCardReport,
   listCardReports,
@@ -852,7 +852,7 @@ export const POST = withRoute(async (req: Request) => {
       }
       // Publishing a deck copies its cards into a channel anybody can subscribe to, so the deck
       // has to be the caller's before a word of it leaves the workspace (#2421).
-      if (body.deckId !== undefined) requireDeckInWorkspace(body.deckId, principal.workspaceId)
+      if (body.deckId !== undefined) requireDeckInCallerScope(body.deckId, principal)
       /* The note is refused here rather than stored and trimmed later: a publisher who pasted a
          link is told so, and the version is not published with half of what they meant (UPN-001.3). */
       const prepared = prepareUpdateNote(body.note ?? null)
