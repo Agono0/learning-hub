@@ -280,6 +280,12 @@ export const MEMBERS = [
   // only source of a route's capability name.
   'check:hardcoded-plurals',
   'check:hardcoded-plurals:test',
+  // A test file that no vitest config collects never runs and never enters a count, so every gate
+  // stays green over work it claims to cover (#6770). check-test-collection asks the runner which
+  // files it selected and check-test-hygiene compares the tree's size against a baseline; neither
+  // can see a file no include matches. This asks each package's own runner and holds the answer
+  // against the tree. It spawns vitest per package, so it belongs here and not in check:tooling.
+  'check:uncollected-tests',
   'check:hooks',
   'check:hooks:test',
   'check:route-handlers',
