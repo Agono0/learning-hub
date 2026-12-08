@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07",
-  "unreachable": 475,
+  "generatedAt": "2026-12-08",
+  "unreachable": 472,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/a11y/settings.ts",
@@ -242,6 +242,7 @@
     "packages/core/src/penhints/index.ts",
     "packages/core/src/perf/record.ts",
     "packages/core/src/permissions/guard.ts",
+    "packages/core/src/permissions/review.ts",
     "packages/core/src/planner/block-conflicts.ts",
     "packages/core/src/planner/blocks.ts",
     "packages/core/src/planner/ceiling.ts",
