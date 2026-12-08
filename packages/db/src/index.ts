@@ -44,6 +44,7 @@ export * from './starter-catalog'
 export * from './repos'
 export * from './limits'
 /** Highest migration id in the list; declared in ./migrations so a consumer can skip this barrel. */
+export { RepoError, repoError, REPO_ERROR_STATUS, repoErrorStatus } from './repo-error'
 export { LATEST_MIGRATION_ID } from './migrations'
 export * from './automation-engine'
 export * from './webhook-delivery'
