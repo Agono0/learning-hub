@@ -4,6 +4,23 @@ A money write asks for a fresh proof of identity before it writes: marking an in
 a settlement, voiding or correcting a record, and cancelling, pausing, uncancelling or resuming a
 subscription. This is the credential behind that proof, and how to set it, replace it and reset it.
 
+## Before anything else: set it once
+
+**Until a password is set, all five money writes refuse.** Marking an invoice paid, reversing a
+settlement, voiding or correcting a record, and cancelling, pausing, uncancelling or resuming a
+subscription each answer `stepup.password_not_set` and name the command below in the same reply. That
+is not a fault and not a bug report: the gate cannot accept a proof nobody can give, so it says which
+step is missing instead of trusting the session cookie the way it used to.
+
+On an install that upgrades into this, run it once:
+
+```
+learning-hub auth password
+```
+
+Everything outside those five actions works without it. The refusal carries the command in its own
+detail, so a person who meets it before reading this page can still act on it.
+
 ## Why the CLI sets it and the app only checks it
 
 A step-up proof is a security fact a later gate reads, so it may only be written after something
