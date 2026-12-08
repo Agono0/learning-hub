@@ -188,7 +188,6 @@ export const NAV: NavGroup[] = [
         label: 'Hand marks',
         icon: PenTool,
         shortLabel: 'Marks',
-        ownerOnly: true,
       },
       { href: '/reading', label: 'Reading', icon: BookOpen },
       { href: '/bookmarks', label: 'Bookmarks', icon: BookOpen },
