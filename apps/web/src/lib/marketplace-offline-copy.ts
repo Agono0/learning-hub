@@ -56,6 +56,13 @@ const EN = {
   },
 }
 
+/** Arabic counted nouns: one, two (dual), 3 to 10 (plural), 11 and over (singular accusative). */
+const AR_AGE = {
+  minute: ['قبل دقيقة', 'قبل دقيقتين', 'قبل {n} دقائق', 'قبل {n} دقيقة'],
+  hour: ['قبل ساعة', 'قبل ساعتين', 'قبل {n} ساعات', 'قبل {n} ساعة'],
+  day: ['قبل يوم', 'قبل يومين', 'قبل {n} أيام', 'قبل {n} يومًا'],
+} as const
+
 const AR = {
   offlineLine: 'أنت غير متصل. تظهر الصفحة التي حفظتها {age}.',
   noPageSaved: 'أنت غير متصل ولم تُحفظ هذه الصفحة من قبل. ستُحمَّل عند عودة الاتصال.',
@@ -68,7 +75,7 @@ const AR = {
   limit: 'قائمة الانتظار تتسع لعشرة تثبيتات. انتظر اكتمال واحد أو ألغِ واحدًا.',
   duplicate: 'هذا الإصدار في الانتظار بالفعل.',
   noStorage: 'هذا المتصفح لا يستطيع حفظ قائمة الانتظار، لذلك لم يُضف التثبيت.',
-  flushed: 'انتهت التثبيتات المنتظرة: ثُبّت {done} وفشل {failed}.',
+  flushed: 'انتهت التثبيتات المنتظرة: نجح {done} وفشل {failed}.',
   dismiss: 'إخفاء',
   resultsTitle: 'التثبيتات المنتظرة',
   installed: 'تم التثبيت',
@@ -87,7 +94,7 @@ const AR = {
   storageAllNote: 'يزيل كل الصفحات المحفوظة ويلغي التثبيتات المنتظرة. تبقى التصاميم المثبَّتة مثبَّتة.',
   storageClear: 'امسح',
   storageClearAll: 'امسح الكل',
-  storageConfirmQueued: 'سيُلغى {n} تثبيتات منتظرة. هل تتابع؟',
+  storageConfirmQueued: 'سيُلغى {n} من التثبيتات المنتظرة. هل تتابع؟',
   storageConfirmQueuedOne: 'سيُلغى تثبيت واحد منتظر. هل تتابع؟',
   storageConfirm: 'نعم، امسح',
   storageBack: 'أبقِ',
@@ -96,18 +103,11 @@ const AR = {
   storageInstalledSafe: 'التصاميم المثبَّتة وصفحاتك لا تُحسب ولا تُزال هنا.',
   count: '{n}',
   unit: {
-    minute: ['قبل دقيقة', 'قبل {n} دقائق'],
-    hour: ['قبل ساعة', 'قبل {n} ساعات'],
-    day: ['قبل يوم', 'قبل {n} أيام'],
+    minute: [AR_AGE.minute[0], AR_AGE.minute[2]],
+    hour: [AR_AGE.hour[0], AR_AGE.hour[2]],
+    day: [AR_AGE.day[0], AR_AGE.day[2]],
   },
 }
-
-/** Arabic counted nouns: one, two (dual), 3 to 10 (plural), 11 and over (singular accusative). */
-const AR_AGE = {
-  minute: ['قبل دقيقة', 'قبل دقيقتين', 'قبل {n} دقائق', 'قبل {n} دقيقة'],
-  hour: ['قبل ساعة', 'قبل ساعتين', 'قبل {n} ساعات', 'قبل {n} ساعة'],
-  day: ['قبل يوم', 'قبل يومين', 'قبل {n} أيام', 'قبل {n} يومًا'],
-} as const
 
 type Copy = typeof EN
 type Key = Exclude<keyof Copy, 'unit'>
