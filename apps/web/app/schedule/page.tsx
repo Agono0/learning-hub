@@ -105,7 +105,7 @@ interface ScheduleTotals {
 interface BacklogPlan {
   message: string
   hitHorizon: boolean
-  moves: Array<{ taskId: number; title: string; toDay: string; due: string; time: string }>
+  moves: Array<{ taskId: number; title: string; toDay: string; due: string; timeMinute: number }>
   leftOver: Array<{ taskId: number; title: string }>
 }
 

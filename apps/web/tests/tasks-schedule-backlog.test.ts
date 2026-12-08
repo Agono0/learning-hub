@@ -73,7 +73,7 @@ function schedule(query = '?zone=UTC&days=3') {
 type Plan = {
   message: string
   hitHorizon: boolean
-  moves: Array<{ taskId: number; title: string; toDay: string; due: string; time: string }>
+  moves: Array<{ taskId: number; title: string; toDay: string; due: string; timeMinute: number }>
   leftOver: Array<{ taskId: number }>
 }
 
@@ -89,7 +89,7 @@ describe('the catch-up plan on GET /api/tasks-schedule', () => {
     const body = (await (await schedule()).json()) as { today: string; backlog: Plan }
     const move = body.backlog.moves.find((m) => m.taskId === missedId)
     expect(move).toBeDefined()
-    expect(move!.time).toBe('10:00')
+    expect(move!.timeMinute).toBe(600)
     // Never before the learner's today.
     expect(move!.toDay >= body.today).toBe(true)
     // The due the button will write is that day at the hour the session had.
@@ -121,7 +121,7 @@ describe('the catch-up plan on GET /api/tasks-schedule', () => {
     expect(body.days.length).toBe(31)
     const move = body.backlog.moves.find((m) => m.taskId === missedId)
     expect(move).toBeDefined()
-    expect(move!.time).toBe('10:00')
+    expect(move!.timeMinute).toBe(600)
   })
 
   it('applies the proposed move through the same write the page makes', async () => {

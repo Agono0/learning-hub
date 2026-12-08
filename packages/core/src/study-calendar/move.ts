@@ -29,19 +29,14 @@ export interface SessionMove {
   due: string
   /** The day the session lands on. */
   day: string
-  /** The wall-clock `HH:MM` it keeps (rule 1). */
-  time: string
-}
-
-/**
- * The wall time as `HH:MM`, for the `time` field a caller may pass on.
- *
- * It is a value, not text this tree prints: the schedule's rows format their own `startMinute`
- * through `formatAppClock`, and this string is Latin digits in every locale. A surface that ever
- * shows it takes the minute and formats it, the way the schedule does.
- */
-function hhmm(wallMinute: number): string {
-  return `${String(Math.floor(wallMinute / 60)).padStart(2, '0')}:${String(wallMinute % 60).padStart(2, '0')}`
+  /**
+   * The wall minute it keeps, counted from midnight (rule 1): 600 is 10:00.
+   *
+   * A minute, not a string. The hour a learner reads is printed by `formatAppClock` at the surface
+   * that shows it, so it follows their digits; a payload carrying `"10:00"` would be Latin digits
+   * on an Arabic screen the first time anything rendered it.
+   */
+  timeMinute: number
 }
 
 /**
@@ -67,7 +62,7 @@ export function moveSessionToDay(
     Math.floor(wall / 60),
     wall % 60,
   )
-  return { due: at.toISOString(), day: toDay, time: hhmm(wall) }
+  return { due: at.toISOString(), day: toDay, timeMinute: wall }
 }
 
 /**
