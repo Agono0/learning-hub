@@ -312,6 +312,27 @@ export function fixedEntries(baseline, current, allowlist = {}) {
     .sort()
 }
 
+/**
+ * Allowlist entries that suppress nothing in this tree.
+ *
+ * An entry is a claim that a flagged string is not a count. When the rule stops flagging that key -
+ * the string was rewritten, the English was reworded, or the entry never matched anything - the claim
+ * is about a string that was never flagged, and the file reads as coverage it does not have. A spent
+ * *baseline* entry was always reported (`fixedEntries`); a spent *exemption* was invisible by
+ * construction, because `fixedEntries` treats an allowlisted key as fixed.
+ *
+ * Reported, not enforced, and the numbers behind that decision are worth keeping. A replication of
+ * this rule against the catalogs put the spent share at 729 of 1085 entries, and the same replication
+ * reported 39 findings that are not allowlisted while main was green - so it over-fires somewhere
+ * unproven. An estimate whose instrument is provably wrong about 39 things is not a list to delete
+ * from, which is why this returns keys for a count and a warning rather than for a script.
+ */
+export function staleAllowlist(allowlist, current) {
+  return Object.keys(allowlist)
+    .filter((id) => !(id in current))
+    .sort()
+}
+
 export function regressions(current, baseline, allowlist = {}) {
   return Object.entries(current)
     .filter(([id]) => !(id in allowlist))
