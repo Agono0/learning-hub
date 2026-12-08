@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-08",
-  "unreachable": 436,
+  "unreachable": 435,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/access/expiry-notice.ts",
@@ -133,7 +133,6 @@
     "packages/core/src/fragments/types.ts",
     "packages/core/src/fragments/usage.ts",
     "packages/core/src/habits/reminder-schedule.ts",
-    "packages/core/src/history-rules/activity-log.ts",
     "packages/core/src/history/undo.ts",
     "packages/core/src/i18n/collation.ts",
     "packages/core/src/i18n/dates.ts",
@@ -507,10 +506,9 @@
     {
       "at": "7bbf5573",
       "prefixes": [
-        "packages/core/src/blocks/text-schema.ts",
         "packages/core/src/errors/schema.ts"
       ],
-      "why": "the two modules outside the removed domains that also lost their path in the same change: `blocks/text-schema.ts` is imported only by `pages/normalize.ts`, and `errors/schema.ts` by nothing outside its own package, so neither has a name-level path to a route or a page. Wire or delete."
+      "why": "the two modules outside the removed domains that also lost their path in the same change: `blocks/text-schema.ts` is imported only by `pages/normalize.ts`, and `errors/schema.ts` by nothing outside its own package, so neither has a name-level path to a route or a page. Wire or delete. `blocks/text-schema.ts` was deleted in 1760ddfc3, so its prefix covered nothing and is removed here; the reason keeps the one module it still covers."
     },
     {
       "at": "80aa3b694, d68c736e6, 9148c1fcf, 536265996",
@@ -535,20 +533,17 @@
     {
       "at": "427dbf14d",
       "prefixes": [
-        "packages/core/src/annotations/index.ts",
-        "packages/core/src/collaborative/session.ts",
-        "packages/core/src/history-rules/index.ts"
+        "packages/core/src/collaborative/session.ts"
       ],
-      "why": "check:callers was red on plain origin/main before this: measured at cb6cb8339 with six of these and at 427dbf14d with all seven, against a baseline last written at 7ae4602cc with 467 lines. Six are modules other files import but that no name-level path reaches a route or a page from. For two of them the root barrel deliberately does not carry the names - packages/core/src/index.ts says at line 175 and again at 240 that the private-vault lane's colliding names stay reachable only as '@learning-hub/core/private-vault', and the same note at line 186 keeps collaborative's seven colliding names on '@learning-hub/core/collaborative' - so a reader has to import the subpath and none does. The other four are re-exported through the barrel, and the caller list the report prints for them is identical to each other's, which is the shared-name limitation this script's header describes rather than six modules with the same seventy readers. The seventh is a different shape and not dead code: blocks/text-schema.schema.ts is the zod half of blocks/text-schema.ts, split out in #4254 (b35f5dac6) so a route reaching the logic does not pull zod in, and its only importer is packages/core/tests/obsidian-link-syntax.test.ts, which this gate does not count as a production caller. Wiring it means a route validating with it; nothing here is superseded. Each of the seven still needs its own decision - wire it to a reader or delete it - which is a pass of its own, not this one. packages/core/src/integrity/repair.ts left this group when the data-integrity diagnostics card (35c8b1b8c) began importing it from apps/web/src/server/handlers/diagnostics/data-integrity/route.ts:35. Its baseline line was left behind at that landing and is pruned here (#7406). packages/core/src/links/integrity.ts left the same group the same way: 34e5ac60 put checkLinkIndex on the data-integrity path (packages/db/src/repos/data-integrity.ts:40, reached from apps/web/src/server/handlers/diagnostics/data-integrity/route.ts:20), so its line is pruned in the same pass (#4859)."
+      "why": "check:callers was red on plain origin/main before this: measured at cb6cb8339 with six of these and at 427dbf14d with all seven, against a baseline last written at 7ae4602cc with 467 lines. Six are modules other files import but that no name-level path reaches a route or a page from. For two of them the root barrel deliberately does not carry the names - packages/core/src/index.ts says at line 175 and again at 240 that the private-vault lane's colliding names stay reachable only as '@learning-hub/core/private-vault', and the same note at line 186 keeps collaborative's seven colliding names on '@learning-hub/core/collaborative' - so a reader has to import the subpath and none does. The other four are re-exported through the barrel, and the caller list the report prints for them is identical to each other's, which is the shared-name limitation this script's header describes rather than six modules with the same seventy readers. The seventh is a different shape and not dead code: blocks/text-schema.schema.ts is the zod half of blocks/text-schema.ts, split out in #4254 (b35f5dac6) so a route reaching the logic does not pull zod in, and its only importer is packages/core/tests/obsidian-link-syntax.test.ts, which this gate does not count as a production caller. Wiring it means a route validating with it; nothing here is superseded. Each of the seven still needs its own decision - wire it to a reader or delete it - which is a pass of its own, not this one. packages/core/src/integrity/repair.ts left this group when the data-integrity diagnostics card (35c8b1b8c) began importing it from apps/web/src/server/handlers/diagnostics/data-integrity/route.ts:35. Its baseline line was left behind at that landing and is pruned here (#7406). packages/core/src/links/integrity.ts left the same group the same way: 34e5ac60 put checkLinkIndex on the data-integrity path (packages/db/src/repos/data-integrity.ts:40, reached from apps/web/src/server/handlers/diagnostics/data-integrity/route.ts:20), so its line is pruned in the same pass (#4859). Two prefixes here covered nothing and are removed: `annotations/index.ts` was deleted in 8f82876ba and `history-rules/index.ts` in 4735578f3. The reason keeps `collaborative/session.ts`, which is still in the tree."
     },
     {
       "at": "5b390830",
       "prefixes": [
         "packages/core/src/footnotes/",
-        "packages/core/src/fragments/",
-        "packages/core/src/annotations/index.ts"
+        "packages/core/src/fragments/"
       ],
-      "why": "Unmounted in production, not invisible readers. footnotes/ (spec 47 FTR-001..FTR-008) and fragments/ (spec 65 FRG-001..FRG-008) have nothing in apps or packages that mounts them in production. Checked three ways: no dynamic import of either subtree, no consumer of the @learning-hub/core/footnotes or /fragments subpath, and neither subtree is re-exported from packages/core/src/index.ts. The one importer of fragments/ and of annotations/index.ts is a test that imports the subtree's own index directly (packages/core/tests/fragments.test.ts from '../src/fragments', tests/annotations.test.ts from '../src/annotations'), which this gate does not count by design. Recorded rather than deleted because the alternatives are removing spec-covered code or building product surfaces, and that choice is the owner's. This group also carried packages/core/src/a11y/settings.ts until f84728257 mounted it, where settings/appearance.ts:130 imports TOGGLE_SPECS and resolveToggle and resolves motion, contrast, captions and srHints through it, and removed its line. The reason text kept naming it, which is the stale half #7406 recorded."
+      "why": "Unmounted in production, not invisible readers. footnotes/ (spec 47 FTR-001..FTR-008) and fragments/ (spec 65 FRG-001..FRG-008) have nothing in apps or packages that mounts them in production. Checked three ways: no dynamic import of either subtree, no consumer of the @learning-hub/core/footnotes or /fragments subpath, and neither subtree is re-exported from packages/core/src/index.ts. The one importer of fragments/ and of annotations/index.ts is a test that imports the subtree's own index directly (packages/core/tests/fragments.test.ts from '../src/fragments', tests/annotations.test.ts from '../src/annotations'), which this gate does not count by design. Recorded rather than deleted because the alternatives are removing spec-covered code or building product surfaces, and that choice is the owner's. This group also carried packages/core/src/a11y/settings.ts until f84728257 mounted it, where settings/appearance.ts:130 imports TOGGLE_SPECS and resolveToggle and resolves motion, contrast, captions and srHints through it, and removed its line. The reason text kept naming it, which is the stale half #7406 recorded. The third prefix, `annotations/index.ts`, was deleted in 8f82876ba and covered nothing; it is removed here and the reason keeps the two subtrees it still covers."
     },
     {
       "at": "fb7bcccbe",

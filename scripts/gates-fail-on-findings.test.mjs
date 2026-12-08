@@ -20,6 +20,11 @@
 // live one level down, in `literalOnlyLanes`). A gate whose baseline is a dict of per-file counts is
 // the case where "0 rows" and "20 allowances" are the same file.
 //
+// check-baseline-quantity is deliberately not registered here: its own test observes the failure path
+// at check-baseline-quantity.test.mjs:151, :162 and :170, where the real script is spawned through
+// LH_BASELINE_ROOT and its exit code is asserted. A case here would be a second copy of an observed
+// fact, and a short list is not an incomplete one.
+//
 // `stale` is optional. A gate that documents "fewer than the baseline is a pass" has no stale half to
 // test, and asserting one would invent a contract the gate never claimed: `check-logical-direction`
 // and `check-mount-count` are both like that, and both print the slack instead.
@@ -210,6 +215,31 @@ const GATES = [
     // 2026-12-07), so a baseline entry the tree no longer reaches is a report, not a failure.
     stale: null,
   },
+  {
+    name: 'check-list-scope',
+    script: 'check-list-scope.mjs',
+    baseline: [
+      'scripts/list-scope-baseline.json',
+      (entries) =>
+        JSON.stringify({ measuredAt: 'fixture', count: entries.length, unspent: entries, reasons: {} }),
+    ],
+    // A list route that hands its workspace to a repository function which puts it in the predicate.
+    clean: {
+      'apps/web/src/server/handlers/notes/route.ts':
+        "import { listNotes } from '@learning-hub/db/repos/notes'\n\nexport const GET = async () => Response.json(await listNotes('ws-1'))\n",
+      'packages/db/src/repos/notes.ts':
+        'export function listNotes(workspaceId: string) {\n  return db.select().from(notes).where(eq(notes.workspaceId, workspaceId))\n}\n',
+    },
+    // The same route with the predicate gone: the scope is an argument, not a filter, which is the
+    // `updateNote` class the gate exists for. This is the case a count-only gate would miss.
+    planted: {
+      'packages/db/src/repos/notes.ts':
+        'export function listNotes(workspaceId: string) {\n  return db.select().from(notes)\n}\n',
+    },
+    // A pair the tree no longer reaches prints "the baseline can be lowered" and exits 0, by the
+    // gate's own contract, so there is no stale half to assert here.
+    stale: null,
+  },
 ]
 
 for (const gate of GATES) {
@@ -311,4 +341,18 @@ test('check-load-failure-adoption: a baseline entry whose file renders the compo
   rmSync(root, { recursive: true })
   assert.notEqual(status, 0, `a baseline entry with no finding passed:\n${out}`)
   assert.match(out, /Ok\.tsx/)
+})
+
+test('check-list-scope: a tree with no list route exits 2 rather than passing', () => {
+  const gate = GATES.find((g) => g.name === 'check-list-scope')
+  assert.ok(gate, 'the list-scope gate is in GATES')
+  const [baselinePath, encode] = gate.baseline
+  // Nothing under the handler root: the scan compared nothing, which the gate calls "could not run"
+  // rather than a pass. A gate that reads no route and exits 0 is the shape this whole file exists
+  // to catch, so it is asserted here rather than left to the control case.
+  const root = scratch({ [baselinePath]: encode([]) })
+  const { status, out } = run(gate.script, root)
+  rmSync(root, { recursive: true })
+  assert.equal(status, 2, out)
+  assert.match(out, /nothing was compared: an empty scan is not a pass/)
 })

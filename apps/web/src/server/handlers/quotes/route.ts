@@ -20,6 +20,7 @@ import {
 } from '@learning-hub/db/repos/quotes'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = {
   public: false,
@@ -95,12 +96,17 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/quotes { text, author, context?, tags? } — add a user quote. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  // The library is the caller's (#8327). The scope comes from the principal and never from the body,
+  // so a quote cannot be filed into a workspace the caller does not hold; an install with no
+  // workspace to name writes null, which is the install's own library.
+  const { workspaceId } = writeScope(principal)
   const body = await readJson(req, createQuoteSchema)
   if (findDuplicateQuote(body.text, body.author)) {
     throw new ApiError(409, 'That quote is already in your library.')
   }
   const row = createQuote({
+    workspaceId,
     text: body.text,
     author: body.author,
     context: body.context,

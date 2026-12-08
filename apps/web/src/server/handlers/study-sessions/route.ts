@@ -18,6 +18,7 @@ import { correctedMinutes } from '@learning-hub/core/study-session/corrections'
 import { decideStart } from '@learning-hub/core/study-session/start'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { errorJson } from '../errors'
 
 export const access = {
@@ -51,7 +52,11 @@ const listSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  // The session belongs to the caller's workspace (#8327), taken from the principal and never from
+  // the body, so a start cannot be filed into a workspace the caller does not hold. An install with
+  // no workspace to name writes null, which is the install's own row.
+  const { workspaceId } = writeScope(principal)
   const body = await readJson(req, startSchema)
   const open = body.block ? studySessionsRepo.findOpenForBlock(body.block.id) : undefined
   const decision = decideStart({ ...body, openSessionForBlock: open ? { id: open.id } : null })
@@ -68,7 +73,7 @@ export const POST = withRoute(async (req: Request) => {
           : 'This block has no time left'
     return errorJson({ error: message, code: r.code, detail: r }, 422)
   }
-  const session = studySessionsRepo.startSession(decision.plan)
+  const session = studySessionsRepo.startSession(decision.plan, { workspaceId })
   return Response.json({ session, plan: decision.plan }, { status: 201 })
 })
 
