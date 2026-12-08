@@ -1043,5 +1043,8 @@ export const en: Record<string, string> = {
   'l6.graph.remedial.openCourses': 'Open courses',
   'l6.graph.remedial.prereqs': 'Prerequisites:',
   'l6.graph.remedial.noData': '{name} (no data)',
+  'l6.graph.remedial.belowBar': 'Prerequisite "{title}" mastery ({mastery}%) is below required {required}%.',
+  'l6.graph.remedial.lapses':
+    'Prerequisite "{title}" has {count, plural, one {# recent lapse} other {# recent lapses}}. Refresh this foundation before continuing.',
   'l6.palace.movement.aria': 'Movement controls',
 }

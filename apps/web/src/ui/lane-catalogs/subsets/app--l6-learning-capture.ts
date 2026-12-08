@@ -12,10 +12,12 @@ registerLaneCatalogs({
   "l6-learning-capture": {
     "l6.elaborative.exportedMarkdown.aria": "Exported Markdown",
     "l6.graph.concept.aria": "Concept to check",
+    "l6.graph.remedial.belowBar": "Prerequisite \"{title}\" mastery ({mastery}%) is below required {required}%.",
     "l6.graph.remedial.blurb": "Below 70% mastery on a prerequisite blocks the target until you refresh the foundation.",
     "l6.graph.remedial.check": "Check",
     "l6.graph.remedial.checking": "Checking prerequisites\u2026",
     "l6.graph.remedial.failed": "The check could not answer, so nothing was changed. Try again.",
+    "l6.graph.remedial.lapses": "Prerequisite \"{title}\" has {count, plural, one {# recent lapse} other {# recent lapses}}. Refresh this foundation before continuing.",
     "l6.graph.remedial.noChains": "No prerequisite chains registered yet \u2014 add dependencies above to enable remedial checks.",
     "l6.graph.remedial.noData": "{name} (no data)",
     "l6.graph.remedial.openCourses": "Open courses",
