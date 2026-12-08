@@ -825,8 +825,11 @@ export function navForViewer(
       (item) =>
         (adminConsoleReachable || item.ownerOnly !== true) &&
         // A gated destination is offered only to a viewer whose powers include its capability; the
-        // table lives in core and is the same one the screen's route asks.
-        (!item.capability || destinationVisible(held, item.href)),
+        // table lives in core and is the same one the screen's route asks. Asked for every entry,
+        // not only the ones that spell a capability out: the table carries area prefixes too
+        // (#6794), and `item.capability` is set on four entries while the areas it names are whole
+        // sections of the nav.
+        destinationVisible(held, item.href),
     ),
   })).filter((group) => group.items.length > 0)
 }
