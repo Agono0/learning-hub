@@ -6,7 +6,10 @@
  */
 import { describe, expect, it } from 'vitest'
 import { NAV, navForViewer } from '../src/components/nav'
-import { NAV_DESTINATION_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
+import {
+  BUILTIN_ROLE_CAPABILITIES,
+  NAV_DESTINATION_CAPABILITIES,
+} from '@learning-hub/core/workspace/capabilities'
 
 /** Every gated capability, so these cases are about the console entry, not the seat gates. */
 const ALL_POWERS = Object.values(NAV_DESTINATION_CAPABILITIES)
@@ -44,5 +47,29 @@ describe('nav entries that need the console to be reachable', () => {
 
   it('never renders a group it has emptied', () => {
     for (const section of navForViewer(false)) expect(section.items.length).toBeGreaterThan(0)
+  })
+})
+
+describe('nav entries an admin-shaped area gates (#6794)', () => {
+  const editor = hrefs(navForViewer(true, BUILTIN_ROLE_CAPABILITIES.editor))
+
+  it('does not offer a member seat the admin destinations', () => {
+    expect(editor).not.toContain('/workspace-members')
+    expect(editor).not.toContain('/workspace-roles')
+    expect(editor).not.toContain('/settings/vault-erasure')
+    expect(editor).not.toContain('/settings/security')
+    expect(editor).not.toContain('/settings/admin')
+  })
+
+  it('still offers that seat the study surfaces and the personal settings', () => {
+    expect(editor).toContain('/review')
+    expect(editor).toContain('/decks')
+    expect(editor).toContain('/settings/account')
+  })
+
+  it('offers the owner the admin destinations', () => {
+    const owner = hrefs(navForViewer(true, BUILTIN_ROLE_CAPABILITIES.owner))
+    expect(owner).toContain('/workspace-members')
+    expect(owner).toContain('/settings/vault-erasure')
   })
 })
