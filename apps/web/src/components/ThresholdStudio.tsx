@@ -36,6 +36,15 @@ type LiminalEvaluation = {
   notes: string
 }
 
+/**
+ * A concept's short name: the part before the ampersand. The seed titles are long
+ * ("Memory Indirection & Pointer Semantics") and a sentence that names two of them needs the short
+ * form. It is the same cut the concept picker makes with a discipline name.
+ */
+function shortConceptName(concept: { title?: string } | undefined): string {
+  return concept?.title ? concept.title.split('&')[0].trim() : ''
+}
+
 export function ThresholdStudio() {
   const { t } = useAppTranslator()
   const [activeTab, setActiveTab] = useState<
@@ -363,7 +372,10 @@ export function ThresholdStudio() {
 
             {currentProbes.length === 0 ? (
               <div className="p-6 text-center text-xs text-secondary">
-                {t('s4m.threshold.30')}
+                {t('s4m.threshold.30', {
+                  first: shortConceptName(concepts[0]),
+                  second: shortConceptName(concepts[1]),
+                })}
               </div>
             ) : (
               <div className="space-y-6">
