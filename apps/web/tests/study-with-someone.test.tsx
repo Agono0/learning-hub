@@ -61,9 +61,27 @@ function noPairing() {
   })
 }
 
-/** A live pairing in one of its three states. */
+/**
+ * A live pairing in one of its three states, with one other person in the workspace.
+ *
+ * The record route answers too: the card names the other side by joining that record to the roster,
+ * so a stub that answered only the poll would leave the name unreachable and the join untested.
+ */
 function pairingIn(status: 'invited' | 'running' | 'ended', plannedEndMs = 0) {
   stub.get.mockImplementation(async (path: string) => {
+    if (path === '/api/focus/pairings/members')
+      return { ok: true, members: [{ actorId: 'actor-9', name: 'Nour' }] }
+    if (path === '/api/focus/pairings/pairing-1')
+      return {
+        ok: true,
+        pairing: {
+          pairingId: 'pairing-1',
+          status,
+          invitedBy: 'actor-9',
+          peerActorId: 'actor-9',
+          startsAtMs: null,
+        },
+      }
     if (path !== '/api/focus/pairings') return { ok: true, members: [] }
     return {
       ok: true,
@@ -105,6 +123,17 @@ describe('the pairing card', () => {
     await waitFor(() =>
       expect(stub.send).toHaveBeenCalledWith('/api/focus/pairings/pairing-1/confirm', 'POST'),
     )
+  })
+
+  it('names the person who asked, from the invite record joined to the roster', async () => {
+    pairingIn('invited')
+    mountCard()
+    // The record is the invite's own, not a fourth fact on the poll frame, and the name comes from
+    // the roster - so the line only appears when both reads land and the ids match.
+    await waitFor(() =>
+      expect(stub.get).toHaveBeenCalledWith('/api/focus/pairings/pairing-1'),
+    )
+    expect(await screen.findByText('focPhone.pair.invitedBy')).toBeTruthy()
   })
 
   it('ends the pairing for both', async () => {
