@@ -57,6 +57,15 @@ export interface FormStrings {
   noScriptLink: string
   checkAnswers: string
   uploadFailedNetwork: string
+  /** FFM-004: the save control, what a save says, and what a returning device offers. */
+  draftSave: string
+  draftSaved: string
+  draftSaveFailed: string
+  draftClosed: string
+  draftFoundTitle: string
+  draftFoundBody: string
+  draftUse: string
+  draftDiscard: string
   /** RSF-001: the rating row. One point, announced as "4 of 5". */
   ratingPoint: (point: number, scale: number) => string
   ratingScale: (scale: number) => string
@@ -176,6 +185,15 @@ const en: FormStrings = {
   noScriptLink: 'Scripts are off. Open the version of this form that works without them.',
   checkAnswers: 'The form could not be sent. Check your answers.',
   uploadFailedNetwork: 'The file could not be uploaded. Check your connection and retry.',
+  draftSave: 'Save and finish later',
+  draftSaved: 'Saved on this device. You can carry on where you left off when you come back.',
+  draftSaveFailed: 'The draft could not be saved. Check your connection and try again.',
+  draftClosed: 'This form cannot save a draft.',
+  draftFoundTitle: 'You have saved answers',
+  draftFoundBody:
+    'This device has answers you saved for this form. Use them to carry on, or start again.',
+  draftUse: 'Use my saved answers',
+  draftDiscard: 'Start again',
   ratingPoint: (p, scale) => `${enNum(p)} of ${enNum(scale)}`,
   ratingScale: (scale) => `Out of ${enNum(scale)}`,
   start: 'Start',
@@ -262,6 +280,14 @@ const ar: FormStrings = {
   noScriptLink: 'السكربتات متوقفة. افتح نسخة النموذج التي تعمل بدونها.',
   checkAnswers: 'تعذّر إرسال النموذج. راجع إجاباتك.',
   uploadFailedNetwork: 'تعذّر رفع الملف. تحقق من الاتصال وأعد المحاولة.',
+  draftSave: 'حفظ ومتابعة لاحقًا',
+  draftSaved: 'حُفظت على هذا الجهاز. يمكنك المتابعة من حيث توقفت عند عودتك.',
+  draftSaveFailed: 'تعذّر حفظ المسودة. تحقق من الاتصال وأعد المحاولة.',
+  draftClosed: 'لا يمكن حفظ مسودة لهذا النموذج.',
+  draftFoundTitle: 'لديك إجابات محفوظة',
+  draftFoundBody: 'على هذا الجهاز إجابات حفظتها لهذا النموذج. تابع منها أو ابدأ من جديد.',
+  draftUse: 'استخدام إجاباتي المحفوظة',
+  draftDiscard: 'البدء من جديد',
   ratingPoint: (p, scale) => `${arNum(p)} من ${arNum(scale)}`,
   ratingScale: (scale) => `من أصل ${arNum(scale)}`,
   start: 'ابدأ',
