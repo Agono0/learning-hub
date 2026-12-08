@@ -573,6 +573,10 @@ import * as worldVerifyFocus from '../server/handlers/world/verify/focus/route'
 import * as focusBlocklist from '../server/handlers/focus/blocklist/route'
 import * as focusBlocklistId from '../server/handlers/focus/blocklist/[id]/route'
 import * as focusBlocklistCheck from '../server/handlers/focus/blocklist/check/route'
+import * as focusPairings from '../server/handlers/focus/pairings/route'
+import * as focusPairingsIdConfirm from '../server/handlers/focus/pairings/[id]/confirm/route'
+import * as focusPairingsIdLength from '../server/handlers/focus/pairings/[id]/length/route'
+import * as focusPairingsIdEnd from '../server/handlers/focus/pairings/[id]/end/route'
 import * as scenesOrder from '../server/handlers/scenes/order/route'
 import * as scenesSlots from '../server/handlers/scenes/slots/route'
 import * as ambientPresets from '../server/handlers/ambient/presets/route'
@@ -2000,6 +2004,10 @@ add('notifications/routes', notificationsRoutesRoute)
 // Lane A6 (spec 08 ambient focus, spec 37 site blocking): block list, scene
 // order and slots, saved mixer presets.
 add('focus/blocklist', focusBlocklist)
+add('focus/pairings', focusPairings)
+add('focus/pairings/[id]/confirm', focusPairingsIdConfirm)
+add('focus/pairings/[id]/length', focusPairingsIdLength)
+add('focus/pairings/[id]/end', focusPairingsIdEnd)
 add('focus/blocklist/[id]', focusBlocklistId)
 add('focus/blocklist/check', focusBlocklistCheck)
 add('scenes/order', scenesOrder)

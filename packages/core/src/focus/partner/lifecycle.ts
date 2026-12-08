@@ -83,6 +83,7 @@ export function openPairing(input: OpenInput): PairingRow | { refused: string } 
     invitedAtMs: input.nowMs,
     startsAtMs: null,
     plannedEndMs: 0,
+    endedAtMs: null,
   }
 }
 
