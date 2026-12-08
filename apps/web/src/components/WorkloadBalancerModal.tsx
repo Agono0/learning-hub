@@ -19,6 +19,8 @@ import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 interface ForecastItem {
   day: string
@@ -42,6 +44,7 @@ interface WorkloadBalancerModalProps {
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalancerModalProps) {
+  const { t } = useAppTranslator()
   const queryClient = useQueryClient()
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement | null>(null)
@@ -133,7 +136,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
             </h2>
           </div>
           <IconButton
-            label="Close dialog"
+            label={t('l7.decks.closeDialog')}
             onClick={onClose}
             className="rounded-lg text-faint hover:bg-neutral-800 hover:text-neutral-100"
           >
