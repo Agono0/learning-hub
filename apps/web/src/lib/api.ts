@@ -19,6 +19,7 @@ import { z, ZodError } from 'zod'
 // whole 2.6 MB catalog (ar + every Arabic lane) in the worker's boot payload. It moved to
 // `src/server/register-catalogs.ts`, which the Node server loads from `instrumentation.ts`; the
 // worker loads the same chunk on demand instead (see hub/worker.ts).
+import { redactText, redactValue } from '@learning-hub/core/permissions/redact'
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
 import {
   TZ_OFFSET_DEFAULT,
@@ -243,7 +244,16 @@ export function readQuery<T>(req: Request, schema: z.ZodType<T>): T {
   return parsed.data
 }
 
-/** JSON error response with a consistent `{ error, detail?, code? }` shape. */
+/**
+ * JSON error response with a consistent `{ error, detail?, code? }` shape.
+ *
+ * The message and the detail are redacted here, once, for the same reason
+ * `server/handlers/errors.ts` redacts: a caught error's message is written by whatever threw it - a
+ * driver, a fetch, a parser - and can carry a token, a session id or a passphrase to the client
+ * (PRM-078 rule 2). Doing it in the helper rather than at 51 call sites means a new caller inherits
+ * it, and a caller that already passed `safeMessage(err)` is unaffected because redacting redacted
+ * text changes nothing.
+ */
 export function jsonError(
   status: number,
   message: string,
@@ -252,8 +262,8 @@ export function jsonError(
 ): Response {
   return Response.json(
     {
-      error: message,
-      ...(detail !== undefined ? { detail } : {}),
+      error: redactText(message),
+      ...(detail !== undefined ? { detail: redactValue(detail) } : {}),
       ...(code !== undefined ? { code } : {}),
     },
     { status },
