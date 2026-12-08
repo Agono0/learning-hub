@@ -225,7 +225,7 @@ test('every claim has at least one route a shot can answer', () => {
   const tree = pages()
   const children = clientChildren()
   const mountable = (page) =>
-    children.includes(page) || USE_CLIENT.test(readFileSync(resolve(here, '..', page), 'utf8'))
+    children.includes(page) || USE_CLIENT.test(readFileSync(resolve(here, '..', 'apps', 'web', page), 'utf8'))
   for (const claim of claims) {
     const matched = tree.filter((page) => claim.routes.some((sel) => matchesRoute(page, sel)))
     const shootable = matched.filter(mountable)
