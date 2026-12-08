@@ -62,3 +62,72 @@ describe('writing a document', () => {
     expect(keys).toEqual(['plan', 'unicode'])
   })
 })
+
+/**
+ * One document per seat (#8197). The table held one row per key for the whole install, so a member's
+ * energy fit replaced the owner's and two workspaces shared one night guard. The rule these pin: a
+ * row is either the install's own or one seat's, a seat's write never touches the install's, and a
+ * seat that has never written a key reads the install's rather than nothing.
+ */
+describe('one document per seat', () => {
+  const SEAT = { workspaceId: 'ws-a', learnerId: 'actor-a' }
+  const OTHER_SEAT = { workspaceId: 'ws-b', learnerId: 'actor-b' }
+
+  it("keeps a seat's document out of the install's own", () => {
+    plannerDayStoreRepo.setPlannerDayValue('energyFit', '{"install":true}', { database: db })
+    plannerDayStoreRepo.setPlannerDayValue('energyFit', '{"seat":true}', {
+      database: db,
+      scope: SEAT,
+    })
+    expect(plannerDayStoreRepo.getPlannerDayValue('energyFit', { database: db })).toBe(
+      '{"install":true}',
+    )
+    expect(
+      plannerDayStoreRepo.getPlannerDayValue('energyFit', { database: db, scope: SEAT }),
+    ).toBe('{"seat":true}')
+  })
+
+  it('keeps two seats in different workspaces apart', () => {
+    plannerDayStoreRepo.setPlannerDayValue('windows', '[{"from":"09:00"}]', {
+      database: db,
+      scope: SEAT,
+    })
+    plannerDayStoreRepo.setPlannerDayValue('windows', '[{"from":"14:00"}]', {
+      database: db,
+      scope: OTHER_SEAT,
+    })
+    expect(
+      plannerDayStoreRepo.getPlannerDayValue('windows', { database: db, scope: SEAT }),
+    ).toBe('[{"from":"09:00"}]')
+    expect(
+      plannerDayStoreRepo.getPlannerDayValue('windows', { database: db, scope: OTHER_SEAT }),
+    ).toBe('[{"from":"14:00"}]')
+  })
+
+  it("answers a seat that has written nothing with the install's document, and null for a key nobody wrote", () => {
+    expect(
+      plannerDayStoreRepo.getPlannerDayValue('energyFit', { database: db, scope: OTHER_SEAT }),
+    ).toBe('{"install":true}')
+    expect(
+      plannerDayStoreRepo.getPlannerDayValue('guard', { database: db, scope: OTHER_SEAT }),
+    ).toBeNull()
+  })
+
+  it("lists the seat's documents over the install's, key by key", () => {
+    const rows = plannerDayStoreRepo.listPlannerDayStore({ database: db, scope: SEAT })
+    const byKey = new Map(rows.map((row) => [row.key, row.value]))
+    // The seat's own where it has one...
+    expect(byKey.get('energyFit')).toBe('{"seat":true}')
+    // ...and nothing invented for a key neither of them wrote.
+    expect(byKey.get('guard')).toBeUndefined()
+    expect(byKey.get('plan')).toBe('{"blocks":[]}')
+  })
+
+  it("lists only the install's own rows for the install itself", () => {
+    const keys = plannerDayStoreRepo
+      .listPlannerDayStore({ database: db })
+      .map((row) => row.key)
+      .sort()
+    expect(keys).toEqual(['energyFit', 'plan', 'unicode'])
+  })
+})

@@ -1384,12 +1384,43 @@ export type WeaknessSnapshotRow = typeof weaknessSnapshots.$inferSelect
  * exact JSON the client already wrote to localStorage, so the move off the device is a read and a
  * write in the same shape.
  */
-export const plannerDayStore = table('planner_day_store', {
-  workspaceId: text('workspace_id'),
-  key: text('key').primaryKey(),
-  value: text('value').notNull(),
-  updatedAt: text('updated_at').notNull(),
-})
+/**
+ * The three planner documents the day surfaces read and write whole (spec 08.05, AMB-501/504/506),
+ * one row per key per seat (#8197).
+ *
+ * The table was keyed on `key` alone, so the whole install held at most three rows and every
+ * workspace and every seat read and wrote the same ones: a write in a second workspace replaced the
+ * first's document, and the `workspace_id` column that would have said whose it was was written by
+ * nothing. `learner_id` is the seat, and the two partial indexes are the two shapes a row can have:
+ *
+ *  - no workspace and no learner: the install's own document, which is the row every install already
+ *    has, because an owner session holds no workspace to name it with;
+ *  - a learner id: one member's own document in their workspace.
+ *
+ * Two indexes rather than one key over all three columns because SQLite treats every NULL as
+ * distinct: a unique index over a nullable column does not constrain two NULLs, so each shape needs
+ * its own - the split 780, 782, 783 and 787 use.
+ */
+export const plannerDayStore = table(
+  'planner_day_store',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
+    /** The seat this document belongs to. NULL is the install's own seat, not a missing value. */
+    learnerId: text('learner_id'),
+    key: text('key').notNull(),
+    value: text('value').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('planner_day_store_own_uq')
+      .on(t.key)
+      .where(sql`"workspace_id" IS NULL AND "learner_id" IS NULL`),
+    uniqueIndex('planner_day_store_learner_uq')
+      .on(t.workspaceId, t.learnerId, t.key)
+      .where(sql`"learner_id" IS NOT NULL`),
+  ],
+)
 
 /**
  * Self-regulated learning sessions (migration 271, spec 46.01 MTC-107). One row per sitting of the SRL
