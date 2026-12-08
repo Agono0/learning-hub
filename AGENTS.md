@@ -174,6 +174,17 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     sent nothing at all. The merge succeeded, so nothing failed loudly; the only
     trace was the shape of the commit on `main`.
 
+    It happened twice in one day. `5b644f572` in the morning, from a `jq -n` whose program failed to
+    parse; `3883c5621` (#8183) in the afternoon, from a payload file that was never written at all -
+    the call that would have built it exited early on a stale head, and the retry sent `-d @path` at a
+    path that did not exist. So check the file, not the program that builds it, in the same line as
+    the call:
+
+    ```
+    test -s /tmp/merge.json && jq -e '.merge_method=="squash"' /tmp/merge.json >/dev/null && \
+      curl --fail-with-body -X PUT ... -d @/tmp/merge.json
+    ```
+
 25. **Set the repo-local identity before the first commit.** `/etc/gitconfig` on this box
     carries `Instinct Agent <agent@instinct.com>`, which `check-commit-identity` refuses. Amend
     to the owner address, and set it in the clone before the first commit rather than after the
@@ -188,6 +199,19 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     worse, not caught at all. Two lanes hit it in one afternoon and one nearly landed a refused
     commit.
 
+    Name it on the command as well, because a fresh clone has no local config and the default it
+    inherits is the one the check refuses:
+
+    ```
+    git -c user.name="Abdelrhman Mohamed" \
+        -c user.email="100796146+Agono0@users.noreply.github.com" commit -F /tmp/msg.txt
+    ```
+
+    Do not count on the hook to catch it. In this environment `GIT_CONFIG_PARAMETERS` sets
+    `core.hookspath=/dev/null` at command-line scope, and a repo-level `core.hooksPath` cannot
+    override that scope, so `.husky/*` runs nowhere until the variable is cleared for the command.
+    Nothing sits between the lane and a wrong commit.
+
 26. **Every landing carries the four `Landed-*` trailers and nothing else trailer-shaped.** The owner
     banned co-authors on 2026-12-01; in his words, never credit a placeholder co-author again, whatever
     name follows it. Nothing in this repository stops a breach: every workflow here is disabled, so the
@@ -195,7 +219,7 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     today. The procedure is the enforcement, and it is three steps, done every time:
     1. **Send an explicit `commit_message` on every merge.** Never let GitHub compose it. When no message
        is given it writes the title, the `(#<n>)` and a `Co-authored-by` naming the branch's commit
-       author, which is how 25 of the 77 landings in the first window came to be missing the trailer
+       author, which is how 26 of the 80 landings in the first window came to be missing the trailer
        set and carrying an extra trailer at the same time.
     2. **Author branch commits as `100796146+Agono0@users.noreply.github.com`**, the account-linked address
        `scripts/land.mjs:112` uses. An unlinked bot identity is the second author GitHub credits:
@@ -206,8 +230,8 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
        the last paragraph, and nothing else trailer-shaped anywhere - no `Co-authored-by`, `Signed-off-by`,
        `Reviewed-by`, `Change-Id`, and no `Closes #<the pull request itself>`.
     Do not audit these by author: every lane commits under that same address, so `git log --author=`
-    selects the whole repository. Count by merge path, meaning the absence of the trailers. 25 of the
-    77 landings in the first window were like that, naming 5 different commit identities between
+    selects the whole repository. Count by merge path, meaning the absence of the trailers. 26 of the
+    80 landings in the first window were like that, naming 5 different commit identities between
     them, so this is not one person's habit.
 
 ### A grep hit is a mention, not a fact
@@ -252,8 +276,8 @@ is absent.
 | 19   | Delete merged branches locally      | Post-merge local cleanup (`git branch -d`) after PR is merged on GitHub; never delete remote branch on GitHub                                   |
 | 20   | A filter can distinguish            | Code review: count what the filter matched before reading it as cleared                                                                         |
 | 21   | A folded close lands once           | Read the file, not the diff: exactly one of each returning block. A parse check proves it compiles, not that it runs                            |
-| 24   | Merge payload is a file, validated  | `jq -e` on the payload file before every `PUT /pulls/<n>/merge`; a squash merge's commit subject ends `(#<n>)`, a merge commit's starts `Merge pull request` |
-| 25   | Commit identity is the owner's      | `check-commit-identity` refuses the `Instinct Agent <agent@instinct.com>` default; `git config user.email` in the clone is the owner address |
+| 24   | Merge payload is a file, validated  | `test -s` and `jq -e` on the payload file before every `PUT /pulls/<n>/merge`; a squash merge's commit subject ends `(#<n>)`, a merge commit's starts `Merge pull request`. Two merge commits in one day (`5b644f572`, `3883c5621`) from a payload that was empty or missing |
+| 25   | Commit identity is the owner's      | `git -c user.email=100796146+Agono0@users.noreply.github.com` on every commit; `check-commit-identity` refuses the `Instinct Agent <agent@instinct.com>` default that `/etc/gitconfig` supplies, and the hooks that would run it are disabled by `GIT_CONFIG_PARAMETERS` |
 | 26   | Every landing carries the four trailers | `landing-stamp.yml` refuses a missing `Landed-*` set and any foreign trailer on every push to main; `scripts/land.mjs` refuses both at the door |
 
 ## 4. Workflow
