@@ -65,10 +65,13 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('the metadata note in Arabic', () => {
-  it('puts each of the five numbers inside its own isolate', async () => {
+  it('puts each number the note prints inside its own isolate', async () => {
     const text = await renderNote('ar', BYTES_AR)
-    // Two in the size sentence, three in the timing sentence. `.replace` produces none of them.
-    expect(isolatedNumbers(text)).toHaveLength(5)
+    // Four, not five: two in the size sentence, and in the timing sentence the batch interval and
+    // the jitter. The idle flush is 2 seconds, and the Arabic dual prints «ثانيتين» with no digit
+    // in front of it, so that value arrives as a word rather than a number. `.replace` isolates
+    // none of them.
+    expect(isolatedNumbers(text)).toHaveLength(4)
   })
 
   it('leaves no placeholder behind', async () => {
