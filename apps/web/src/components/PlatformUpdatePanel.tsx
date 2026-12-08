@@ -10,7 +10,6 @@
  */
 import { useCallback, useMemo, useState } from 'react'
 import { Copy } from 'lucide-react'
-import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui/Button'
 import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
@@ -23,7 +22,7 @@ import {
   type UpdateFact,
   type UpdateGroup,
 } from '@/lib/platform-update-facts'
-import { useAppTranslator } from '@/lib/use-app-translator'
+import type { Translator } from '@learning-hub/core/i18n'
 
 function FactList({ facts }: { facts: UpdateFact[] }) {
   return (
@@ -41,11 +40,12 @@ function FactList({ facts }: { facts: UpdateFact[] }) {
   )
 }
 
-export function PlatformUpdatePanel() {
-  const stored = useStoredSetting<string>('language.locale')
-  // The facts module speaks through the translator: it reads `locale` off it and nothing else, so
-  // the panel stops handing it a language name and hands it the thing the rest of the app uses.
-  const translator = useAppTranslator(stored)
+/**
+ * The translator comes from the route (`app/settings/updates/page.tsx`), which loads this surface's
+ * two lanes once and hands the same one to both panels. The panel does not call `useAppTranslator`
+ * itself: a bare call there would pull every English lane after mount.
+ */
+export function PlatformUpdatePanel({ translator }: { translator: Translator }) {
   const t = translator.t
   // Every key is a literal `t('...')` at the site that paints it, so the copy tooling sees the lane
   // keys this screen uses instead of a name it cannot follow.
