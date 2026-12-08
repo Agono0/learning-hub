@@ -22,7 +22,7 @@ import {
 import { cardPreviewText } from '@learning-hub/core/cards'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireDeckInWorkspace, sameDeckWorkspace } from '@/server/deck-scope'
+import { inCallerWorkspace, requireDeckInWorkspace, sameDeckWorkspace } from '@/server/deck-scope'
 
 function extractCardQandA(c: { id: number; type: string; content: unknown }): {
   front: string
@@ -65,8 +65,15 @@ function extractCardQandA(c: { id: number; type: string; content: unknown }): {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const deckRows = await db.select({ id: decks.id, name: decks.name }).from(decks)
+  // The door is deliberately shut here: `allowMember` is absent, so a member session is still refused
+  // as an owner-only route. What changes is the scope - every row below is somebody's content, and
+  // without a workspace predicate the radar blends every workspace's decks, cards and reviews into one
+  // answer. A key keeps its bound: the capability asked for is unchanged.
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const deckRows = await db
+    .select({ id: decks.id, name: decks.name })
+    .from(decks)
+    .where(sameDeckWorkspace(principal.workspaceId))
   const cardRows = await db
     .select({
       id: cards.id,
@@ -79,7 +86,9 @@ export const GET = withRoute(async (req: Request) => {
       lastReview: cards.lastReview,
     })
     .from(cards)
-    .where(eq(cards.suspended, false))
+    .where(
+      and(eq(cards.suspended, false), inCallerWorkspace(cards.workspaceId, principal.workspaceId)),
+    )
 
   const revlogRows = await db
     .select({
@@ -88,6 +97,7 @@ export const GET = withRoute(async (req: Request) => {
       createdAt: revlog.reviewedAt,
     })
     .from(revlog)
+    .where(inCallerWorkspace(revlog.workspaceId, principal.workspaceId))
     .orderBy(desc(revlog.id))
     .limit(1500)
 
