@@ -15,7 +15,8 @@ import { SUPERTAG_TEMPLATES, cornellLayout } from '@learning-hub/core/notes'
 import type { SupertagKey } from '@learning-hub/core/notes'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Callout, EmptyState, IconButton, PageHeader, RelatedPanel, Skeleton } from '@/ui'
+import { Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
+import { RelatedPanel } from '@/ui/RelatedPanel'
 import {
   AlertDialog,
   AlertDialogAction,

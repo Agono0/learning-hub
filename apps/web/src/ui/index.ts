@@ -7,7 +7,6 @@
  */
 export { Button, ButtonLink, type ButtonProps, type ButtonLinkProps } from './Button'
 export { IconButton, type IconButtonProps } from './IconButton'
-export { InfoHint, type InfoHintProps } from './InfoHint'
 export { Menu, type MenuItem, type MenuProps } from './Menu'
 export { Panel, type PanelProps } from './Panel'
 export { BentoGrid, BentoTile, type BentoSize, type BentoTileProps } from './Bento'
@@ -27,26 +26,15 @@ export { Scroller } from './Scroller'
 export { Sheet, type SheetProps } from './Sheet'
 export { EmptyState, Badge, Bidi, Callout, LoadingStatus, LtrBlock, Skeleton } from './Feedback'
 export { StatCard, type StatCardProps } from './StatCard'
-export {
-  MetacognitiveCalibrationCard,
-  type MetacognitiveCalibrationCardProps,
-} from './MetacognitiveCalibrationCard'
-export {
-  MetacognitiveCalibrationLivePanel,
-  type MetacognitiveCalibrationLivePanelProps,
-  type LiveCalibrationState,
-} from './MetacognitiveCalibrationLivePanel'
 
 export { ToastProvider, useToast, type ToastInput, type ToastTone } from './Toast'
 export { ProgressBar, ProgressRing } from './Progress'
 export { InkPad, type InkPadProps } from './InkPad'
-export { RelatedPanel } from './RelatedPanel'
 // Markdown is deliberately NOT re-exported here: it is the only thing in this barrel that reaches
 // the maths renderer (katex), and a barrel import from any of 500 files then pays for it. Import it
 // directly: `import { Markdown } from '@/ui/Markdown'`.
 export { cx } from './cx'
 export { ErrorBoundary } from './ErrorBoundary'
-export { OfflineBanner } from './OfflineBanner'
 
 // ── WCAG 2.2 AAA Accessibility Kit ──
 export { FocusTrap, type FocusTrapProps } from './FocusTrap'
@@ -60,9 +48,13 @@ export {
   type LiveRegionProps,
 } from './LiveAnnouncer'
 export { VisuallyHidden, type VisuallyHiddenProps } from './VisuallyHidden'
-export { KeyboardNavGroup, type KeyboardNavGroupProps } from './KeyboardNavGroup'
-export { AccessibleFlashcard, type AccessibleFlashcardProps } from './AccessibleFlashcard'
 export { Modal, type ModalProps } from './Modal'
-export { SkipLink, type SkipLinkProps } from './SkipLink'
 
+// Eight more entries are not re-exported, for the same reason: nothing imports them from the
+// barrel, and each one's own graph is 2 to 49 modules, so a barrel import carried them for no
+// reader. They are still imported directly from their modules by the files that use them, and
+// each stays where it is: InfoHint, KeyboardNavGroup, AccessibleFlashcard, SkipLink,
+// OfflineBanner, RelatedPanel, MetacognitiveCalibrationCard, MetacognitiveCalibrationLivePanel.
+// The barrel goes 143 -> 87 reachable modules with them out, and `/settings/accessibility`
+// 175 -> 129. (#6682)
 export { ErrorSummary, type ErrorSummaryProps } from './ErrorSummary'
