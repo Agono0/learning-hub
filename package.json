@@ -36,7 +36,7 @@
     "check:i18n-coverage": "tsx scripts/i18n-coverage.mjs",
     "check:i18n-coverage:test": "node --test scripts/check-i18n-coverage.test.mjs",
     "check:unrun-tests": "node scripts/check-unrun-tests.mjs",
-    "check:bundle-budget": "node scripts/check-bundle-budget.mjs",
+    "check:bundle-budget": "node scripts/check-bundle-budget.mjs --require-build",
     "check:i18n-keys": "node scripts/check-i18n-keys.mjs --strict",
     "check:dupe-keys": "node scripts/check-duplicate-keys.mjs",
     "check:dupbind": "node scripts/check-duplicate-bindings.mjs",

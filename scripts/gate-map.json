@@ -530,7 +530,7 @@
     },
     {
       "path": ".github/workflows/ui-shots.yml",
-      "sha256": "55d74cbe9d53b1125fe973be553762cf81aab1a2b407a892246f7f4b5e3dd323",
+      "sha256": "93a2b5a60520db1e10b01bc1fa30fd0cb3d829b65feb61e83425a2244da8a8c3",
       "directScripts": [
         "db:push",
         "db:seed",
@@ -539,6 +539,7 @@
       ],
       "directScriptPaths": [
         "scripts/build-hub-worker.mjs",
+        "scripts/check-bundle-budget.mjs",
         "scripts/flatten-barrels.mjs"
       ],
       "scriptClosure": [
@@ -629,7 +630,7 @@
     },
     {
       "path": "scripts/check-bundle-budget.mjs",
-      "sha256": "9e03e6229a0aec43d01c26dbcca9ab69590307087e72b184c009a1909a25b44d",
+      "sha256": "254faa32214b7c81fbbf278cea38a68d6b389bd746b0e4d5dcf4d1a85cea048c",
       "directScriptReferences": [
         "check:bundle-budget"
       ]
@@ -1419,14 +1420,15 @@
     },
     {
       "name": "check:bundle-budget",
-      "command": "node scripts/check-bundle-budget.mjs",
+      "command": "node scripts/check-bundle-budget.mjs --require-build",
       "groups": [
         "members"
       ],
       "exclusionReason": null,
       "workflowReferences": [
         ".github/workflows/ci.yml",
-        ".github/workflows/release-ci.yml"
+        ".github/workflows/release-ci.yml",
+        ".github/workflows/ui-shots.yml"
       ]
     },
     {
