@@ -45,7 +45,7 @@ export const ar: Record<string, string> = {
     'العناوين تكشف موضوع ملاحظاتك، لذلك تحتاج مربع اختيار مستقلاً لا يفعّله غيره.',
   'support.bundle.excluded': 'مستبعدة ما لم تختر العناوين: {items}.',
   'support.bundle.build': 'أنشئ الحزمة',
-  'support.bundle.size': '{lines} سطراً، {kb} ك.ب',
+  'support.bundle.size': '{lines, plural, zero {لا سطر} one {سطر واحد} two {سطران} few {# أسطر} many {# سطرًا} other {# سطر}}، {kb} ك.ب',
   'support.bundle.files': 'ملفات الحزمة: {files}',
   'support.bundle.unavailable': 'غير موجود في هذا الملف: {items}.',
   'support.bundle.savedLocally': 'تُحفظ حيث تختار. لا يُرفع شيء تلقائياً.',
