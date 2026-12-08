@@ -104,6 +104,9 @@ export const en: Record<string, string> = {
   's39.offq.block.empty':
     'Nothing is waiting. A write made while the connection is down appears here, with the reason it failed if the server refuses it.',
   's39.offq.block.refusedReason': 'refused: {reason}',
+  's39.offq.block.reason.too_large': 'the file is over the size limit',
+  's39.offq.block.reason.rejected': 'the server would not take it',
+  's39.offq.block.reason.offline_or_server_error': 'no connection, or the server did not answer',
   's39.offq.block.staleBadge': 'older than a month',
   's39.offq.state.pending': 'pending',
   's39.offq.state.failed': 'failed',
