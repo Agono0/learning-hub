@@ -1518,7 +1518,7 @@ export const en: Record<string, string> = {
   's4m.threshold.27': 'attempts. 0.00 is settled, 1.00 is turbulent.',
   's4m.threshold.28': 'Mastering this single portal unblocks comprehension across the following advanced curriculum domains:',
   's4m.threshold.29': 'Novices survive standard exams by mimicking textbook formulas. Altering the boundary conditions exposes whether their understanding is ritualized or truly transformed.',
-  's4m.threshold.30': 'No active probes for this concept yet. Select Memory Indirection or Opportunity Cost.',
+  's4m.threshold.30': 'No active probes for this concept yet. Select {first} or {second}.',
   's4m.threshold.31': 'Liminal Space Trajectory & Cognitive Oscillation Tracker',
   's4m.threshold.32': 'The suspended state of being stuck in the doorway between intuitive common sense and discipline mastery.',
   's4m.threshold.33': 'Everyday naive intuition. Unaware of the portal. Relies on common-sense metaphors that will soon break under formal stress.',
