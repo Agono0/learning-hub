@@ -28,18 +28,25 @@
  * back as `oklab()`, and an `rgb()` parser over it silently yields nothing), white composited over
  * the resolved colour. Re-measure rather than edit a number when a palette moves.
  *
- * What it reads besides a JSX `className`: a class map, because a fill does not stop being a fill
- * when it arrives through a lookup. `components/consistency/ConsistencyView.tsx:88` held
- * `amulet: 'bg-violet-500 text-white'` in a `Record<DayMark, string>`, which is 4.40:1 under white;
- * the sweep that fixed the 600 steps walked past it, and this header used to promise that the 23
- * runtime-built lists "were read by hand and are correct". That promise was wrong once, at that
- * line. So it is a mechanism now: every string literal in the initializer of a variable whose name
- * contains CLASS is read as a class list.
+ * What it reads besides a JSX `className`: every string literal that carries a fill and a white
+ * word, wherever it sits, because a fill does not stop being a fill when it arrives through a
+ * lookup. `components/consistency/ConsistencyView.tsx:88` held `amulet: 'bg-violet-500 text-white'`
+ * in a `Record<DayMark, string>`, which is 4.40:1 under white; the sweep that fixed the 600 steps
+ * walked past it, and this header used to promise that the 23 runtime-built lists "were read by
+ * hand and are correct". That promise was wrong once, at that line.
+ *
+ * The first mechanism that replaced it keyed on the variable's name: a map was read only when the
+ * name contained CLASS. That was the same promise in a smaller box. `const MARK_LABEL: Record<
+ * DayMark, string>` reads exactly like `const MARK_CLASS` to the compiler, and the gate stayed green
+ * on the fill inside it - the companion test asserted that silence until this change inverted it. A
+ * variable's name is not evidence about its contents, so the rule is the contents: a literal that
+ * carries a fill token and a white word is a class list, and the element it reports is the nearest
+ * enclosing declaration, so a reader lands on the entry that fails rather than on the declaration.
  *
  * What it still cannot see: a class list built by concatenation, a template literal with `${...}`
- * (the fill and the word cannot both be read from the source), a class string that arrives from
- * another module at runtime, and a map whose name does not say CLASS. That makes this gate a floor
- * on the count, not a claim that the count is zero.
+ * (the fill and the word cannot both be read from the source), and a class string that arrives from
+ * another module at runtime. That makes this gate a floor on the count, not a claim that the count
+ * is zero.
  *
  * The accent has a fill role of its own. `--ac-mid` is the identity colour - text, icons, rings and
  * washes - and `data-theme` re-values it per palette, so white on it measured 4.47:1 on the default
@@ -227,6 +234,22 @@ export function scanSource(text, fileName, ts) {
     ts.ScriptKind.TSX,
   )
   const found = []
+
+  /** The nearest declaration a reader can be pointed at: the variable, else the property. */
+  const enclosingName = (node) => {
+    let property = null
+    for (let cur = node.parent; cur; cur = cur.parent) {
+      if (ts.isVariableDeclaration(cur) && ts.isIdentifier(cur.name)) return cur.name.text
+      if (
+        !property &&
+        ts.isPropertyAssignment(cur) &&
+        (ts.isIdentifier(cur.name) || ts.isStringLiteral(cur.name))
+      )
+        property = cur.name.text
+    }
+    return property
+  }
+
   const walk = (node) => {
     if (ts.isJsxAttribute(node) && node.name.getText() === 'className' && node.initializer) {
       const element = node.parent?.parent
@@ -237,30 +260,22 @@ export function scanSource(text, fileName, ts) {
           found.push({ line: line + 1, ...hit, element: tag?.tagName?.getText(source) ?? '?' })
         }
       }
+      // The attribute's own literals were read above; descending would report each one twice.
+      return
     }
-    // A class map: `const MARK_CLASS: Record<DayMark, string> = { amulet: 'bg-violet-500
-    // text-white' }`. The fill and the word are both here, so the question is answerable - and it
-    // was answered wrongly by hand once, at ConsistencyView.tsx:88.
-    if (
-      ts.isVariableDeclaration(node) &&
-      node.name &&
-      ts.isIdentifier(node.name) &&
-      node.name.text.includes('CLASS') &&
-      node.initializer
-    ) {
-      // The line of the literal, not of the declaration: a map with forty entries has to point a
-      // reader at the one entry that fails.
-      const visit = (child) => {
-        if (ts.isStringLiteral(child) || ts.isNoSubstitutionTemplateLiteral(child)) {
-          for (const hit of findingsIn(child.text)) {
-            const { line } = source.getLineAndCharacterOfPosition(child.getStart(source))
-            found.push({ line: line + 1, ...hit, element: node.name.text })
-          }
-          return
-        }
-        ts.forEachChild(child, visit)
+    // Any other literal that carries a fill and a white word is a class list too: a map entry, a
+    // plain `const btn`, a ternary branch held in a variable. The name of the variable is not
+    // evidence - keying on it is what let a `Record<DayMark, string>` named MARK_LABEL stay green.
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      const hits = findingsIn(node.text)
+      if (hits.length > 0) {
+        // The line of the literal, not of the declaration: a map with forty entries has to point a
+        // reader at the one entry that fails.
+        const { line } = source.getLineAndCharacterOfPosition(node.getStart(source))
+        const element = enclosingName(node) ?? '?'
+        for (const hit of hits) found.push({ line: line + 1, ...hit, element })
       }
-      visit(node.initializer)
+      return
     }
     ts.forEachChild(node, walk)
   }
