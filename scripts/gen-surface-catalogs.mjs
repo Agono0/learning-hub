@@ -49,10 +49,12 @@
  *      surface calls it;
  *   4. change nothing else: the banner, the lane name and the closing `})` are fixed text.
  *
- * Nobody has to take that on trust. `--check` compares exact string equality, `check:surface-catalogs`
- * is a member of scripts/run-checks.mjs so a stale subset fails the build, and
- * scripts/check-surface-subsets-against-base.mjs names the stale files on a branch that moved a
- * manifest. A hand-written subset is a claim the door checks, not one it accepts.
+ * Nobody has to take that on trust. `--check` compares exact string equality. `check:surface-catalogs`
+ * is a member of scripts/run-checks.mjs, so a stale subset fails the build on every branch, and
+ * scripts/check-surface-subsets-against-base.mjs runs the same check at the door for a branch that
+ * moved a manifest or edited a subset, naming the stale files. The runner is the complete one and
+ * the door is the fast one: when they disagree, the runner is right. A hand-written subset is a
+ * claim the door checks, not one it accepts.
  */
 import {
   existsSync,
