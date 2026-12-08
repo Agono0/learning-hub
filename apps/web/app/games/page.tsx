@@ -176,6 +176,7 @@ const MatchingBoard = dynamic(() => import('@/components/games/MatchingBoard'), 
 })
 
 function MatchingGameSection() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [deckId, setDeckId] = useState<number | null>(null)
 
@@ -192,7 +193,7 @@ function MatchingGameSection() {
   return (
     <div className="space-y-4">
       <Panel>
-        <div className="label mb-2">Choose a deck to play its cards</div>
+        <div className="label mb-2">{t('games.deckPickerHeading')}</div>
         {decks.isError ? (
           /* The decks read failed: say so in the reader's language, with a retry, instead of an
              English callout that tells them to check whether a backend is running. */
