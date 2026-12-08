@@ -160,7 +160,8 @@ export const ar: Record<string, string> = {
     '{n, plural, zero {لا شيء صحيح} one {إجابة واحدة صحيحة} two {إجابتان صحيحتان} few {# إجابات صحيحة} many {# إجابة صحيحة} other {# إجابة صحيحة}}',
   's4l.weekly.mature':
     '{n, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}} لبطاقات راسخة · الهدف {target}٪',
-  's4l.weekly.streak': 'الأفضل {best} · {freezes} تجميد',
+  's4l.weekly.streak':
+    'الأفضل {best} · {freezes, plural, zero {صفر تجميدات} one {تجميد واحد} two {تجميدان} few {# تجميدات} many {# تجميدًا} other {# تجميد}}',
   's4l.weekly.atRisk': ' · في خطر اليوم!',
   's4l.weekly.dayTip': '{date}: {reviews} مراجعة، {correct} صحيحة',
   's4l.weekly.dueTip':
