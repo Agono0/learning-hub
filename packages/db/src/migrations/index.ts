@@ -517,6 +517,7 @@ import { localWorkspaceBackfillMigration } from './810-local-workspace-backfill'
 import { workspaceNullableRebuildMigration } from './816-workspace-nullable-rebuild'
 import { examWorkspaceNullableRebuildMigration } from './817-exam-workspace-nullable-rebuild'
 import { authPasswordMigration } from './818-auth-password'
+import { embeddingsWorkspaceMigration } from './820-embeddings-workspace'
 import { focusSessionMovesMigration } from './812-focus-session-moves'
 import { xpEventsOwnerMigration } from './813-xp-events-owner'
 import { streaksLearnerMigration } from './814-streaks-learner'
@@ -1502,6 +1503,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // 818: a password on the account, so a step-up proof can be verified (#8506, #3127). One row per
   // actor, per-row salt, scrypt cost recorded beside the hash. Recorded in docs/migrations/reserved.md.
   authPasswordMigration,
+
+  // 820: the embeddings cache carries the workspace of the row it points at (#8462) - one nullable
+  // column, its index, and a backfill that reads the source row. Recorded in docs/migrations/reserved.md.
+  embeddingsWorkspaceMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -5,11 +5,13 @@
  */
 import { isJournalSearchEnabled } from './journal-privacy'
 import { rowLimit } from '../limits'
-import { and, desc, eq, not, sql } from 'drizzle-orm'
+import { and, desc, eq, isNull, not, or, sql, type SQL } from 'drizzle-orm'
 import { cosineSimilarity } from '@learning-hub/core/embeddings'
 import { pendingTombstone } from '../sync'
 import { captureViewerWhere, type CaptureViewer } from './capture-viewer'
 import { getDb, type LearningHubDB } from '../client'
+import { installScopeMatches, installScopeValueMatches } from './install-scope'
+import { ScopeConflictError, assertScopeHeld } from './scope-guard'
 import { cardEmbeddings, cards, quickCaptures, embeddings } from '../schema'
 import { withTransaction } from '../transaction'
 
@@ -370,6 +372,92 @@ function tableFor(kind: EmbeddingKind): string {
   return `${kind}s`
 }
 
+/**
+ * The workspace column of each kind's source table, or `null` when the table has none (#8462).
+ *
+ * A vector's workspace is the workspace of the row it points at, so the writer reads it here rather
+ * than taking the caller's word for it: a `refId` is a number, and a caller naming another
+ * workspace's row would otherwise file a vector that row's owner can never reach. Four kinds have
+ * no workspace column - journal entries, mind maps, canvases and quick captures - and their rows are
+ * the install's own content, so a vector for one belongs to the install's scope and no tenant can
+ * claim it.
+ */
+const KIND_WORKSPACE_SQL: Record<EmbeddingKind, string | null> = {
+  note: 'workspace_id',
+  card: 'workspace_id',
+  lesson: 'workspace_id',
+  highlight: 'workspace_id',
+  journal: null,
+  source: 'workspace_id',
+  idea: 'workspace_id',
+  mindmap: null,
+  canvas: null,
+  palace: 'workspace_id',
+  goal: 'workspace_id',
+  capture: null,
+}
+
+/**
+ * The workspace of the row a vector points at, or `undefined` when there is no such row.
+ *
+ * `null` is a real answer - the install's own content - so "no workspace" and "no row" cannot share
+ * a value. A table that is missing on an old database answers `undefined` the same way a missing row
+ * does, which is what makes the writer skip the vector instead of storing a dead one.
+ */
+function sourceWorkspace(
+  db: Pick<LearningHubDB, 'all'>,
+  kind: EmbeddingKind,
+  refId: number,
+): string | null | undefined {
+  const column = KIND_WORKSPACE_SQL[kind]
+  const table = tableFor(kind)
+  try {
+    if (!column) {
+      const found = db.all<{ id: number }>(
+        sql`SELECT id FROM ${sql.raw(`"${table}"`)} WHERE id = ${Number(refId)}`,
+      )[0]
+      return found ? null : undefined
+    }
+    const row = db.all<{ workspaceId: string | null }>(
+      sql`SELECT ${sql.raw(`"${column}"`)} AS "workspaceId" FROM ${sql.raw(`"${table}"`)} WHERE id = ${Number(refId)}`,
+    )[0]
+    return row ? row.workspaceId : undefined
+  } catch {
+    return undefined // table missing on an old database
+  }
+}
+
+/**
+ * The vectors a caller may see (#8462): the ones in their own workspace, and the install's own,
+ * which every workspace on the install already has (#7089, #6433). Another named workspace's vectors
+ * are not theirs, and before the column existed the read had no way to tell them apart.
+ */
+function embeddingVisibleTo(scope: string | null): SQL {
+  return (
+    or(isNull(embeddings.workspaceId), installScopeMatches(embeddings.workspaceId, scope)) ??
+    isNull(embeddings.workspaceId)
+  )
+}
+
+/**
+ * Whether the row a vector would be written for is one the caller can reach (#8462).
+ *
+ * The write gate lives here rather than in `upsertEmbeddings` because the writer stamps the source
+ * row's workspace either way: this answers whether that row is the caller's to touch, and a route
+ * that skips a ref it does not own leaves the other workspace's vector alone instead of overwriting
+ * it. An install row (`null`) is content every workspace on the install already has, so it is
+ * admitted, which is the rule `requireCardInReadingWorkspace` and `courseReadable` already spell.
+ */
+export function embeddingRefVisible(
+  kind: EmbeddingKind,
+  refId: number,
+  scope: string | null,
+): boolean {
+  const owner = sourceWorkspace(getDb(), kind, refId)
+  if (owner === undefined) return false
+  return owner === null || installScopeValueMatches(owner, scope)
+}
+
 /** Source text expression per kind (what gets embedded). */
 const BODY_SQL: Record<EmbeddingKind, string> = {
   note: "title || ' ' || coalesce(content, '')",
@@ -403,10 +491,32 @@ export function upsertEmbeddings(items: UpsertEmbeddingItem[], model = 'all-Mini
     for (const item of items) {
       if (!KIND_META_SQL[item.kind as EmbeddingKind]) continue
       if (!Array.isArray(item.vector) || item.vector.length === 0) continue
+      // The workspace is the row's, not the caller's (#8462): a ref that is not there is skipped
+      // rather than stored, the way a related hit whose source row was deleted is dropped.
+      const workspaceId = sourceWorkspace(db, item.kind as EmbeddingKind, item.refId)
+      if (workspaceId === undefined) continue
+      // `(kind, refId)` is a global conflict target, so this write reaches whatever row already holds
+      // the pair - and that row carries a workspace. The workspace computed here comes from the same
+      // source row, so the two agree unless the content moved between workspaces; when they do not
+      // agree the row is not this write's to take (`scope-guard.ts`). Skipped per item rather than
+      // thrown for the batch: one moved row must not stop the rest of an index run.
+      try {
+        assertScopeHeld(db, {
+          table: embeddings,
+          tableName: 'embeddings',
+          key: and(eq(embeddings.kind, item.kind), eq(embeddings.refId, item.refId)),
+          column: embeddings.workspaceId,
+          expected: workspaceId,
+        })
+      } catch (err) {
+        if (err instanceof ScopeConflictError) continue
+        throw err
+      }
       tx.insert(embeddings)
         .values({
           kind: item.kind,
           refId: item.refId,
+          workspaceId,
           dim: item.vector.length,
           vector: item.vector,
           model: item.model ?? model,
@@ -433,6 +543,7 @@ export function getPendingEmbeddingTexts(
   kinds: EmbeddingKind[],
   limit = 120,
   db: LearningHubDB = getDb(),
+  scope?: string | null,
 ): Array<{ kind: EmbeddingKind; refId: number; text: string }> {
   const out: Array<{ kind: EmbeddingKind; refId: number; text: string }> = []
   // Journal text is not embedded until journal search is turned on (spec 33.05 JRA-503).
@@ -440,11 +551,16 @@ export function getPendingEmbeddingTexts(
   for (const kind of kinds) {
     if (!KIND_META_SQL[kind]) continue
     if (kind === 'journal' && !journalOn) continue
+    // This hands out text, not a count: a caller indexing its own workspace must not be given
+    // another workspace's rows to embed (#8462). A kind whose table has no workspace column is the
+    // install's own content and stays visible to every workspace on the install.
+    const column = KIND_WORKSPACE_SQL[kind]
+    const visible =
+      scope !== undefined && column
+        ? sql` AND ${or(isNull(sql.raw(`"${column}"`)), installScopeMatches(sql.raw(`"${column}"`), scope))}`
+        : sql``
     const rows = db.all<{ id: number; text: string }>(
-      sql.raw(
-        // Blank bodies are excluded in SQL (before LIMIT) so they can't crowd out real rows.
-        `SELECT id, substr(${BODY_SQL[kind]}, 1, 2000) AS text FROM "${tableFor(kind)}" WHERE id NOT IN (SELECT ref_id FROM embeddings WHERE kind = '${kind}') AND length(trim(coalesce(${BODY_SQL[kind]}, ''))) > 0 LIMIT ${Math.max(1, Math.floor(limit))}`,
-      ),
+      sql`SELECT id, substr(${sql.raw(BODY_SQL[kind])}, 1, 2000) AS text FROM ${sql.raw(`"${tableFor(kind)}"`)} WHERE id NOT IN (SELECT ref_id FROM embeddings WHERE kind = ${kind}) AND length(trim(coalesce(${sql.raw(BODY_SQL[kind])}, ''))) > 0${visible} LIMIT ${Math.max(1, Math.floor(limit))}`,
     )
     for (const r of rows) {
       if (r.text && r.text.trim().length > 0) out.push({ kind, refId: r.id, text: r.text })
@@ -460,7 +576,10 @@ export interface EmbeddingStatus {
 }
 
 /** Index coverage per kind (indexed vs total rows). */
-export function getEmbeddingStatus(db: LearningHubDB = getDb()): {
+export function getEmbeddingStatus(
+  db: LearningHubDB = getDb(),
+  scope?: string | null,
+): {
   model: string
   dims: number | null
   kinds: EmbeddingStatus[]
@@ -473,11 +592,21 @@ export function getEmbeddingStatus(db: LearningHubDB = getDb()): {
   const kinds: EmbeddingStatus[] = []
   for (const kind of EMBEDDING_KINDS) {
     try {
+      // Coverage is a count of the caller's own rows and the install's, so a member is not told how
+      // much another workspace holds (#8462).
+      const column = KIND_WORKSPACE_SQL[kind]
+      const visibleSource =
+        scope !== undefined && column
+          ? sql` WHERE ${or(isNull(sql.raw(`"${column}"`)), installScopeMatches(sql.raw(`"${column}"`), scope))}`
+          : sql``
+      const visibleVectors = scope === undefined ? sql`` : sql` AND ${embeddingVisibleTo(scope)}`
       const total =
-        db.all<{ c: number }>(sql.raw(`SELECT count(*) AS c FROM "${tableFor(kind)}"`))[0]?.c ?? 0
+        db.all<{ c: number }>(
+          sql`SELECT count(*) AS c FROM ${sql.raw(`"${tableFor(kind)}"`)}${visibleSource}`,
+        )[0]?.c ?? 0
       const indexed =
         db.all<{ c: number }>(
-          sql.raw(`SELECT count(*) AS c FROM embeddings WHERE kind = '${kind}'`),
+          sql`SELECT count(*) AS c FROM embeddings WHERE kind = ${kind}${visibleVectors}`,
         )[0]?.c ?? 0
       kinds.push({ kind, indexed, total })
     } catch {
@@ -504,12 +633,17 @@ export function findRelatedEmbeddings(
   refId: number,
   topK = 6,
   minScore = 0.25,
+  scope?: string | null,
 ): { found: boolean; hits: RelatedHit[] } {
   const db = getDb()
+  // A target in another workspace is not this caller's to read, so it answers `found: false` the way
+  // an id that names nothing does (#8462). Candidates are filtered by the same rule, which is what
+  // keeps another workspace's vector out of the neighbour list.
+  const visible = scope === undefined ? [] : [embeddingVisibleTo(scope)]
   const target = db
     .select({ vector: embeddings.vector, dim: embeddings.dim })
     .from(embeddings)
-    .where(sql`${embeddings.kind} = ${kind} AND ${embeddings.refId} = ${refId}`)
+    .where(and(eq(embeddings.kind, kind), eq(embeddings.refId, refId), ...visible))
     .get()
   if (!target) return { found: false, hits: [] }
   const journalOn = isJournalSearchEnabled(db)
@@ -520,7 +654,7 @@ export function findRelatedEmbeddings(
   const rows = db
     .select({ kind: embeddings.kind, refId: embeddings.refId, vector: embeddings.vector })
     .from(embeddings)
-    .where(not(and(eq(embeddings.kind, kind), eq(embeddings.refId, refId))!))
+    .where(and(not(and(eq(embeddings.kind, kind), eq(embeddings.refId, refId))), ...visible))
     .all()
 
   const scored: Array<{ kind: EmbeddingKind; refId: number; score: number }> = []
