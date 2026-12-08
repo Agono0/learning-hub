@@ -62,4 +62,16 @@ export const en: Record<string, string> = {
   'focPhone.history.emptyBody':
     'Your finished blocks will show up here, with how many times you switched tabs.',
   'focPhone.dialer.open.aria': 'Open the phone dialer',
+  'focPhone.pair.title': 'Study with someone',
+  'focPhone.pair.hint':
+    'One other person and one start moment. The only thing that crosses is whether you are running, whether you ended, and when you planned to stop.',
+  'focPhone.pair.pick': 'Choose someone from your workspace',
+  'focPhone.pair.invite': 'Invite',
+  'focPhone.pair.confirm': 'Start together',
+  'focPhone.pair.confirmedWaiting': 'Confirmed. Waiting for the other person',
+  'focPhone.pair.running': 'You are both in it',
+  'focPhone.pair.ended': 'The pairing ended',
+  'focPhone.pair.end': 'End for both',
+  'focPhone.pair.empty': 'Nobody else is in this workspace yet.',
+  'focPhone.pair.failed': 'That did not go through.',
 }
