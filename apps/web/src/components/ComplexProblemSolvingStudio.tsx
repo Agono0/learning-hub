@@ -312,7 +312,7 @@ export function ComplexProblemSolvingStudio() {
                         <button
                           type="button"
                           onClick={() => handleInspectVariable(variable.id)}
-                          className="text-cyan-600 dark:text-cyan-400 font-semibold hover:underline"
+                          className="text-status-info-text font-semibold hover:underline"
                         >
                           {t('s4m.chrome.inspectVariable')}
                         </button>
@@ -376,7 +376,7 @@ export function ComplexProblemSolvingStudio() {
                             type="checkbox"
                             checked={isSelected}
                             onChange={() => {}} // handled by parent onClick
-                            className="rounded border-neutral-200 dark:border-[var(--hub-border)] text-cyan-600 focus:ring-cyan-500 h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+                            className="rounded border-neutral-200 dark:border-[var(--hub-border)] text-status-info-text focus:ring-cyan-500 h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                           />
                           <span className="text-xs font-bold text-strong">{policy.name}</span>
                           <span className="text-10 px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] text-secondary border border-[var(--border-subtle)] uppercase">
@@ -392,7 +392,7 @@ export function ComplexProblemSolvingStudio() {
                       </div>
 
                       <div className="text-end shrink-0">
-                        <div className="text-xs font-bold text-cyan-600 dark:text-cyan-400">
+                        <div className="text-xs font-bold text-status-info-text">
                           {t('s4m.complexproblemsolving.policy.direct', {
                             delta:
                               policy.directDelta > 0
