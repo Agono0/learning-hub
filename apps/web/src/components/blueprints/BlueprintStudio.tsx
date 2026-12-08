@@ -51,6 +51,7 @@ export const BLUEPRINT_STORAGE_KEY = 'learning-hub.blueprints.v1'
 export const BLUEPRINT_STORAGE_KEY_V2 = 'learning-hub.blueprints.v2'
 
 function IssueList({ issues }: { issues: BlueprintIssue[] }) {
+  const { t } = useAppTranslator()
   return (
     <Callout tone="danger" title={t('fbStudio.issues.title')}>
       <ul className="list-disc ps-5" data-testid="blueprint-issues">
@@ -148,6 +149,7 @@ function SessionRunner({
   setLibrary: (lib: BlueprintLibrary) => void
   onSession: (blueprint: Blueprint, session: BlueprintSession) => void
 }) {
+  const { t } = useAppTranslator()
   const session = library.sessions[blueprint.id]
   const [score, setScore] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -270,6 +272,7 @@ export function StorageNotice({
   saveFailed: 'quota' | 'unavailable' | null
   onReset: () => void
 }) {
+  const { t } = useAppTranslator()
   return (
     <>
       {storage.unreadable && (
@@ -313,6 +316,7 @@ export function HistoryPanel({
   history: HistoryEntry[]
   onClear: () => void
 }) {
+  const { t } = useAppTranslator()
   const [confirm, setConfirm] = useState(false)
   if (history.length === 0)
     return (
