@@ -358,6 +358,7 @@ export default function PlannerPage() {
     return open ? { id: String(open.id), minutes: open.minutes } : null
   }, [todayBlocks])
   const moveBlockMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'failure.what.plannedBlock'),
     mutationFn: (args: { id: string; date: string }) =>
       apiSend<{ ok: boolean; block: { startMinute: number } }>(
         `/api/planner/blocks/${args.id}`,
