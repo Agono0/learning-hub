@@ -2221,12 +2221,14 @@ CREATE TABLE IF NOT EXISTS `external_link_checks` (
   PRIMARY KEY (`workspace_id`, `url`)
 );
 CREATE TABLE IF NOT EXISTS `feature_flags` (
-  `name` text PRIMARY KEY NOT NULL,
+  `name` text NOT NULL,
+  `workspace_id` text NOT NULL,
   `gates` text NOT NULL DEFAULT '',
   `owner_id` text NOT NULL,
   `created_at` text NOT NULL,
   `surfaces` text NOT NULL DEFAULT '',
-  `rollout_percent` integer NOT NULL DEFAULT 0
+  `rollout_percent` integer NOT NULL DEFAULT 0,
+  PRIMARY KEY (`workspace_id`, `name`)
 );
 CREATE TABLE IF NOT EXISTS `feedback` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
