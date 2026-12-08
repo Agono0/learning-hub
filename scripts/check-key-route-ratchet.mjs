@@ -94,7 +94,10 @@ export function mutatingRefusals(routes) {
   for (const [route, methods] of Object.entries(routes)) {
     for (const [method, policy] of Object.entries(methods)) {
       if (!MUTATING.includes(method)) continue
-      if (policy.split(':')[0] !== IDENTITY_ONLY) continue
+      // `refuse` alone is the identity-only bucket. `refuse:key-refused` is the opposite answer -
+      // the method throws for every key before it asks anything (#5530) - so a prefix match would
+      // count the strongest bound in the table as the hole this ratchet exists to measure.
+      if (policy !== IDENTITY_ONLY) continue
       hits.push({ route, method })
     }
   }
