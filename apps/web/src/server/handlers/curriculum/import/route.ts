@@ -10,7 +10,7 @@
  * Validation problems are a normal 200 response with `ok: false` and
  * path-addressed `errors` (they are the learner's to fix, not a server error).
  */
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { LHCF_MAX_SOURCE_CHARS, lhcfStats, parseCurriculum } from '@learning-hub/core/curriculum'
 import { importDependencyReport } from '@learning-hub/core/courses'
@@ -51,10 +51,18 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   const { course } = parsed
+  const scope = writeScope(principal)
+  // #7595: the preview says whether *this caller's* workspace already holds the slug, because that
+  // is the workspace the import upserts into. An install-wide lookup told the caller whether any
+  // workspace held it, which is an existence oracle over other workspaces' course addresses - a slug
+  // is the public address a learner holds a link to. A slug that exists elsewhere imports here as a
+  // new course, which is what the scoped upsert does and what the preview now says.
   const existing = db
     .select({ id: courses.id })
     .from(courses)
-    .where(eq(courses.slug, course.slug))
+    .where(
+      and(eq(courses.slug, course.slug), inCurriculumWorkspace(courses.workspaceId, scope.workspaceId)),
+    )
     .get()
   // LMS-213: a document may name prerequisite courses it needs. Whatever the app does not have
   // is reported by kind and name, and the course imports as a draft whose publish is refused
@@ -66,7 +74,7 @@ export const POST = withRoute(async (req: Request) => {
   const knownSlugs = db
     .select({ slug: courses.slug })
     .from(courses)
-    .where(inCurriculumWorkspace(courses.workspaceId, writeScope(principal).workspaceId))
+    .where(inCurriculumWorkspace(courses.workspaceId, scope.workspaceId))
     .all()
     .map((r) => r.slug)
     .filter((slug): slug is string => Boolean(slug))
@@ -95,6 +103,6 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (body.dryRun) return Response.json(common)
-  const report = importCurriculum(writeScope(principal), course, undefined, principal.actorId)
+  const report = importCurriculum(scope, course, undefined, principal.actorId)
   return Response.json({ ...common, report, dependencies })
 })
