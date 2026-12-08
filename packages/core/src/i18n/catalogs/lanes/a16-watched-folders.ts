@@ -14,4 +14,10 @@ export const en: Record<string, string> = {
   'a16.watch.failure.folderReplacedByFile': 'A file now sits where the watched folder was.',
   'a16.watch.action.chooseFolderAgain': 'Choose the folder again',
   'a16.watch.action.pause': 'Pause the watch',
+  // The panel itself (`components/capture/intake/WatchedFolderPanel.tsx`): the surface the six keys
+  // above are the failure half of. A heading and one sentence, because everything else the panel
+  // says is a count, a file name, or one of the folder-import lines it reuses.
+  'a16.watch.panel.title': 'Watched folders',
+  'a16.watch.panel.hint':
+    'Point at a folder and see which files it would pick up. Nothing is imported until you say so, and a folder that cannot be read says why.',
 }

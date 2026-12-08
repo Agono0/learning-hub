@@ -27,6 +27,7 @@ import { en as en_a16_capture_share } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_a16_capture_storage } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-storage'
 import { en as en_a16_capture_templates } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-templates'
 import { en as en_a16_conversion_fidelity } from '@learning-hub/core/i18n/catalogs/lanes/a16-conversion-fidelity'
+import { en as en_a16_watched_folders } from '@learning-hub/core/i18n/catalogs/lanes/a16-watched-folders'
 import { en as en_c1_capture_intake } from '@learning-hub/core/i18n/catalogs/lanes/c1-capture-intake'
 import { en as en_l6c_capture_surfaces } from '@learning-hub/core/i18n/catalogs/lanes/l6c-capture-surfaces'
 import { en as en_a16_capture_routing } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-routing'
@@ -52,6 +53,7 @@ registerLaneCatalogs({
   'a16-capture-storage': en_a16_capture_storage,
   'a16-capture-templates': en_a16_capture_templates,
   'a16-conversion-fidelity': en_a16_conversion_fidelity,
+  'a16-watched-folders': en_a16_watched_folders,
   'c1-capture-intake': en_c1_capture_intake,
   'cap-consent': en_cap_consent,
   'cap-i18n': en_cap_i18n,

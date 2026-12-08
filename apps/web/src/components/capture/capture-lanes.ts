@@ -25,6 +25,7 @@ export const COMPONENT_CAPTURE_LANES = [
   'a16-capture-storage',
   'a16-capture-templates',
   'a16-conversion-fidelity',
+  'a16-watched-folders',
   'c1-capture-intake',
   'cap-consent',
   'cap-i18n',
