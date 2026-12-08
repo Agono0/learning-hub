@@ -154,6 +154,28 @@ export function getGraphPreset(id: string, db: LearningHubDB = getDb()): GraphPr
   return toView(row)
 }
 
+/**
+ * The preset the id names, read inside the workspace the caller named (#8203).
+ *
+ * `getGraphPreset` answers by id alone, which is right for a caller that already holds an id it read
+ * inside a scope. A route holds the id from the address and the workspace from the request, so the
+ * two have to meet here: a preset in another workspace answers the same `not-found` a missing one
+ * does, and the two answers cannot be told apart.
+ */
+export function getGraphPresetInWorkspace(
+  id: string,
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+): GraphPresetView {
+  const row = db
+    .select()
+    .from(graphPresets)
+    .where(and(eq(graphPresets.id, id), eq(graphPresets.workspaceId, workspaceId)))
+    .get()
+  if (!row) throw new PresetError('not-found', 'Preset not found')
+  return toView(row)
+}
+
 export interface CreatePresetInput {
   workspaceId: string
   ownerId: string
@@ -217,10 +239,13 @@ export interface UpdatePresetInput {
 export function updateGraphPreset(
   id: string,
   ownerId: string,
+  workspaceId: string,
   patch: UpdatePresetInput,
   db: LearningHubDB = getDb(),
 ): GraphPresetView {
-  const current = getGraphPreset(id, db)
+  // The workspace first (#8203): a preset in another workspace is not found, not forbidden, so the
+  // refusal cannot be used to learn that the id exists somewhere else.
+  const current = getGraphPresetInWorkspace(id, workspaceId, db)
   if (current.ownerId !== ownerId)
     throw new PresetError('forbidden', 'Only the owner can edit a preset.')
   const name = patch.name !== undefined ? checkName(patch.name) : current.name
@@ -286,10 +311,11 @@ export function copyGraphPreset(
 export function setGraphPresetScope(
   id: string,
   ownerId: string,
+  workspaceId: string,
   scope: PresetScope,
   db: LearningHubDB = getDb(),
 ): GraphPresetView {
-  const current = getGraphPreset(id, db)
+  const current = getGraphPresetInWorkspace(id, workspaceId, db)
   if (current.ownerId !== ownerId)
     throw new PresetError('forbidden', 'Only the owner can share a preset.')
   if (scope !== 'personal' && scope !== 'workspace') {
@@ -312,10 +338,11 @@ export function setGraphPresetDefault(
   on: boolean,
   db: LearningHubDB = getDb(),
 ): GraphPresetView | null {
-  const current = getGraphPreset(id, db)
+  // The workspace first (#8203): a preset in another workspace answers not-found whatever its owner,
+  // so the refusal cannot say whether the id exists elsewhere.
+  const current = getGraphPresetInWorkspace(id, workspaceId, db)
   if (current.ownerId !== ownerId)
     throw new PresetError('forbidden', 'Only the owner sets a default.')
-  if (current.workspaceId !== workspaceId) throw new PresetError('not-found', 'Preset not found')
   db.update(graphPresets)
     .set(kind === 'graph' ? { isDefaultGraph: false } : { isDefaultLocal: false })
     .where(and(eq(graphPresets.ownerId, ownerId), eq(graphPresets.workspaceId, workspaceId)))
@@ -328,8 +355,13 @@ export function setGraphPresetDefault(
   return getGraphPreset(id, db)
 }
 
-export function deleteGraphPreset(id: string, ownerId: string, db: LearningHubDB = getDb()): void {
-  const current = getGraphPreset(id, db)
+export function deleteGraphPreset(
+  id: string,
+  ownerId: string,
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+): void {
+  const current = getGraphPresetInWorkspace(id, workspaceId, db)
   if (current.ownerId !== ownerId)
     throw new PresetError('forbidden', 'Only the owner can delete a preset.')
   db.delete(graphPresets).where(eq(graphPresets.id, id)).run()

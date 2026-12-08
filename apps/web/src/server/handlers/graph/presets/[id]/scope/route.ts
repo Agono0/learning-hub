@@ -31,7 +31,7 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
   const body = await readJson(req, bodySchema)
   try {
-    const preset = setGraphPresetScope(id, principal.actorId, body.scope)
+    const preset = setGraphPresetScope(id, principal.actorId, workspaceId, body.scope)
     appendPageAudit({
       workspaceId,
       pageId: id,
