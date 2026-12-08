@@ -132,6 +132,7 @@ import {
   FocusPlanSuggestion,
   planFloorNote,
 } from '@/components/focus/FocusPlanStrip'
+import './focus-lane-catalogs'
 
 // The 3D presentation canvas is optional during focus sessions — keep three.js
 // out of the focus route's critical path (same pattern as /world and the graph).
@@ -491,7 +492,11 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
   // The digits every number on the screen uses, the plan strip included (spec 13.11 FMT-001).
   const numeralsPref = useStoredSetting<string>('language.numerals') ?? 'auto'
   const privacy: DisplayPrivacy = { shared: sharedOn, hideTitle: hideTitleOn }
-  const { t: tShared, locale: activeLocale } = useAppTranslator(locale ?? undefined)
+  // This component reads its translator as `tShared` below, and also keeps the plain `t`: the
+  // surface lane gate and the catalog generator read `t('key')` literals, so a key called only
+  // through the alias is never attributed to a lane - the reset steps' label is called as `t`.
+  const { t, locale: activeLocale } = useAppTranslator(locale ?? undefined)
+  const tShared = t
   // Opened from a plan block or a course link (F14, F6): `?block=<id>` and `?course=<id>&label=<text>`.
   // Nothing starts from the link; it prefills the start screen and the learner still presses Start.
   const [blockId, setBlockId] = useState<number | null>(null)
@@ -1969,7 +1974,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                         className="text-xs"
                         onClick={() => detoxStep.mutate(s.id)}
                       >
-                        Mark done
+                        {tShared('motivation.goal.done')}
                       </Button>
                     )}
                   </li>
