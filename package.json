@@ -168,6 +168,8 @@
     "check:lane-registrations": "node scripts/check-lane-registrations.mjs",
     "check:lane-registrations:test": "node --test scripts/check-lane-registrations.test.mjs",
     "check:copy-literals": "node scripts/check-copy-literals.mjs",
+    "check:copy-modules": "node scripts/check-copy-modules.mjs",
+    "check:copy-modules:test": "node --test scripts/check-copy-modules.test.mjs",
     "check:copy-objects": "node scripts/check-copy-objects.mjs",
     "check:copy-objects:test": "node --test scripts/check-copy-objects.test.mjs",
     "check:percent-signs": "node scripts/check-percent-signs.mjs",

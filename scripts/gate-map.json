@@ -75,6 +75,8 @@
         "check:component-mocks:test",
         "check:conflict-markers",
         "check:copy-literals",
+        "check:copy-modules",
+        "check:copy-modules:test",
         "check:copy-objects",
         "check:copy-objects:test",
         "check:core-barrel-imports",
@@ -382,6 +384,8 @@
         "check:component-mocks:test",
         "check:conflict-markers",
         "check:copy-literals",
+        "check:copy-modules",
+        "check:copy-modules:test",
         "check:copy-objects",
         "check:copy-objects:test",
         "check:core-barrel-imports",
@@ -740,6 +744,13 @@
       "sha256": "b4b737b75f801b13109b3afce4a6737979b5a7fe814c5a7eeb27d1af8965590f",
       "directScriptReferences": [
         "check:copy-literals"
+      ]
+    },
+    {
+      "path": "scripts/check-copy-modules.mjs",
+      "sha256": "9157cf1b4cdb05f84bda8678364440623b74c3417b8389c30b8cedc1429ca3a9",
+      "directScriptReferences": [
+        "check:copy-modules"
       ]
     },
     {
@@ -1723,6 +1734,30 @@
     {
       "name": "check:copy-literals",
       "command": "node scripts/check-copy-literals.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:copy-modules",
+      "command": "node scripts/check-copy-modules.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:copy-modules:test",
+      "command": "node --test scripts/check-copy-modules.test.mjs",
       "groups": [
         "members"
       ],
