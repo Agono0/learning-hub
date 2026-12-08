@@ -10,7 +10,12 @@
  */
 import { z } from 'zod'
 import { listStoredPages } from '@learning-hub/db/repos/pages'
-import { blockedPageIds, importStoredVault, livePageIds } from '@learning-hub/db/repos/vault'
+import {
+  blockedPageIds,
+  importStoredVault,
+  livePageIds,
+  purgedPageIds,
+} from '@learning-hub/db/repos/vault'
 import {
   VaultReadError,
   planVaultImport,
@@ -44,8 +49,13 @@ const schema = z
   .strict()
 
 /** Trim the plan to what the preview shows; page bodies and file bytes stay on the server. */
-function previewOf(plan: ReturnType<typeof planVaultImport>) {
+function previewOf(plan: ReturnType<typeof planVaultImport>, purged: ReadonlySet<string>) {
   return {
+    // A page the person purged stays purged (#6092). The preview names what the write will leave out
+    // rather than counting pages the commit will not create.
+    purged: plan.pages
+      .filter((p) => purged.has(p.id))
+      .map((p) => ({ id: p.id, path: p.path, title: p.title })),
     fingerprint: plan.fingerprint,
     summary: summarizePlan(plan),
     links: plan.links,
@@ -98,7 +108,7 @@ export const POST = withRoute(async (req: Request) => {
       throw e
     }
     if (body.fingerprint === undefined)
-      return Response.json({ committed: false, preview: previewOf(plan) })
+      return Response.json({ committed: false, preview: previewOf(plan, purgedPageIds(workspaceId)) })
     if (body.fingerprint !== plan.fingerprint)
       throw new ApiError(
         409,

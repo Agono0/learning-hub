@@ -18,6 +18,7 @@ import { withTransaction } from '@learning-hub/db/transaction'
 import { markBackupRestored } from '@learning-hub/db/repos/backup-schedule'
 import { storedLinkGraph } from '@learning-hub/db/repos/page-graph'
 import { createStoredPage, getStoredPage, listStoredPages } from '@learning-hub/db/repos/pages'
+import { purgedTitleMatches } from '@learning-hub/db/restore-purges'
 import { writeAudit } from '@learning-hub/db/repos/workspace-admin'
 import {
   buildWorkspaceArchive,
@@ -275,10 +276,17 @@ export const POST = withRoute(async (req: Request) => {
   })
   // A restore restarts the backup reminder timer: this is the newest healthy point now.
   markBackupRestored(body.workspaceId, Date.now())
+  // New ids, so a purged page can only be reported, never recognised (#6092). See the workspace
+  // archive restore: reported, never enforced.
+  const purgedTitles = purgedTitleMatches(
+    body.workspaceId,
+    plan.pages.map((page) => page.title),
+  )
   return Response.json({
     restoredTo: decision.restoredTo,
     created: created.length,
     titles: plan.pages.map((page) => page.title),
+    purgedTitles,
     audit: decision.audit,
     memberBanner: decision.memberBanner,
     keptAfterRestore: snapshotsAfterRestore(

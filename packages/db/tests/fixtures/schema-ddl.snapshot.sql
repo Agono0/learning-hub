@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 624 CREATE TABLE, 688 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
+-- schema-ddl snapshot: 625 CREATE TABLE, 688 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -4019,6 +4019,14 @@ CREATE TABLE IF NOT EXISTS `page_permission_settings` (
   `link_address` text,
   `updated_at` integer NOT NULL,
   FOREIGN KEY (`page_id`) REFERENCES `workspace_pages`(`id`)
+);
+CREATE TABLE IF NOT EXISTS `page_purges` (
+  `workspace_id` text NOT NULL,
+  `page_id` text NOT NULL,
+  `title` text,
+  `operation_id` text,
+  `purged_at` text NOT NULL,
+  PRIMARY KEY (`workspace_id`, `page_id`)
 );
 CREATE TABLE IF NOT EXISTS `page_relation_edges` (
   `workspace_id` text NOT NULL,

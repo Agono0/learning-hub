@@ -478,6 +478,7 @@ import { captureAddressFormatMigration } from './756-capture-address-format'
 import { deckNamePerWorkspaceMigration } from './757-deck-name-per-workspace'
 import { mergeReportErrorCodeMigration } from './758-merge-report-error-code'
 import { scenesWorkspaceDimensionMigration } from './760-scenes-workspace-dimension'
+import { pagePurgeLedgerMigration } from './772-page-purge-ledger'
 import { sourcesWordCountMigration } from './762-sources-word-count'
 import { plannedBlockMovedMarkerMigration } from './763-planned-block-moved-marker'
 import { savedSearchRunsMigration } from './765-saved-search-runs'
@@ -1164,6 +1165,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // already held them, so this takes the number the integration lead allocated. Step 1 of two; NOT
   // NULL needs every function in `repos/scenes.ts` to take a required scope first.
   scenesWorkspaceDimensionMigration,
+  pagePurgeLedgerMigration,
   // The length of a reading source in words, stored on the row so the shelf can show a size
   // without reading every document body (#5806). Number 762: 761 is skipped because 760's own
   // comment refers to `feature_flags` taking it and another lane was about to take it for the

@@ -57,6 +57,7 @@ import {
 import { getDb, type LearningHubDB } from '../client'
 import { currentEpoch } from './workspace-vault-epochs'
 import {
+  pagePurges,
   vaultImportRuns,
   workspaceCanvases,
   workspaceFileBlobs,
@@ -561,11 +562,28 @@ export function blockedPageIds(workspaceId: string, db: LearningHubDB = getDb())
   )
 }
 
+/**
+ * The pages this workspace purged (#6092). A bundle can still hold one, and a purge is final, so the
+ * import leaves those out instead of writing them back.
+ */
+export function purgedPageIds(workspaceId: string, db: LearningHubDB = getDb()): Set<string> {
+  return new Set(
+    db
+      .select({ id: pagePurges.pageId })
+      .from(pagePurges)
+      .where(eq(pagePurges.workspaceId, workspaceId))
+      .all()
+      .map((row) => row.id),
+  )
+}
+
 export interface VaultImportResult {
   runId: string
   created: number
   overwritten: number
   skipped: number
+  /** Pages the plan held and this workspace had purged, left out on purpose (#6092). */
+  purged: string[]
   files: number
   canvases: number
 }
@@ -595,8 +613,17 @@ export function importStoredVault(
     const now = Math.max(Date.now(), ...[...pages.values()].map((p) => p.updatedAt))
     const created: string[] = []
     const overwritten: string[] = []
+    const purged: string[] = []
+    // A page the person purged does not come back out of a bundle that still holds it (#6092). The
+    // ledger is read inside the same transaction as the writes, so the import either honours it or
+    // writes nothing at all.
+    const purgedIds = purgedPageIds(workspaceId, handle)
     let skipped = 0
     for (const planned of plan.pages) {
+      if (purgedIds.has(planned.id)) {
+        purged.push(planned.id)
+        continue
+      }
       if (planned.action === 'skip') {
         skipped += 1
         continue
@@ -727,6 +754,7 @@ export function importStoredVault(
       created: created.length,
       overwritten: overwritten.length,
       skipped,
+      purged,
       files: plan.files.length,
       canvases: plan.canvases.length,
     }
