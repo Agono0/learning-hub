@@ -3,11 +3,11 @@
   "counts": {
     "routes": 1098,
     "methods": 1750,
-    "refuse": 89,
+    "refuse": 85,
     "public": 2,
     "scopes": 322,
     "seat": 69,
-    "capability": 1250,
+    "capability": 1254,
     "unrecognised": 49
   },
   "bounds": {
@@ -3467,12 +3467,12 @@
       "POST": "capability:content.edit"
     },
     "/api/exam-packs/[id]": {
-      "GET": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:study.state",
+      "DELETE": "capability:study.state"
     },
     "/api/exam-packs": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:study.state",
+      "POST": "capability:study.state"
     },
     "/api/exam-prep/accept": {
       "POST": "capability:content.edit"
