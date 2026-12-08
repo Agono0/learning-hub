@@ -10,6 +10,11 @@
       "issue": 6521,
       "commit": "b99b857e9f69827cb3e6cc25dd1e0c66c8ca8011",
       "reason": "fixed by this commit, which trimmed the mount baseline to 10 and gave the gate its stale half, and did not name the issue in its message"
+    },
+    {
+      "issue": 6625,
+      "commit": "53739ab7dd882619efeaa640038386776eef9da9",
+      "reason": "fixed by this commit, which made the check compare the half a checkout can answer and say which half ran, and did not name the issue in its message"
     }
   ]
 }
