@@ -5,6 +5,7 @@ import { CheckCircle2, Circle, Globe, Lock } from 'lucide-react'
 import { bestAvailableTier, TIER_PERMISSION_LABELS, tierChecklist } from '@learning-hub/core/focus-lock/tiers'
 import { type FocusSessionTier } from '@learning-hub/core/focus-lock'
 import { Toggle } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { deviceOwnerStatus } from '@/platform/device-owner'
 
 /**
@@ -79,18 +80,19 @@ export function MaxFocusPrecheck({
   }, [])
 
   const checklist = audit?.tier ? tierChecklist(audit.tier, audit.granted) : null
+  const { t } = useAppTranslator()
 
   return (
     <div className="space-y-3 rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)">
       <p className="label flex items-center gap-2">
-        <Lock className="h-3.5 w-3.5" /> Before you commit
+        <Lock className="h-3.5 w-3.5" /> {t('focus.precheck.title')}
       </p>
 
       {/* What will be blocked: everything except the resolved allowlist. */}
       <div className="space-y-1.5">
         <p className="text-xs text-secondary flex items-center gap-1.5">
           <Globe className="h-3.5 w-3.5 text-indigo-400" />
-          Only these stay reachable — every other site and desktop app is blocked:
+          {t('focus.precheck.reachable')}
         </p>
         <div className="flex flex-wrap gap-1.5">
           {allowedDomains.map((d) => (
@@ -106,20 +108,20 @@ export function MaxFocusPrecheck({
               key={`a-${a}`}
               className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs text-status-success-text"
             >
-              app: {a}
+              {t('focus.precheck.appPrefix', { name: a })}
             </span>
           ))}
           {allowedDomains.length === 0 && allowedApps.length === 0 && (
-            <span className="text-xs text-tertiary">No extras selected yet.</span>
+            <span className="text-xs text-tertiary">{t('focus.precheck.noExtras')}</span>
           )}
         </div>
       </div>
 
       {/* Permission audit — granted vs needed for the reachable tier (M2-32). */}
       <div className="space-y-1.5">
-        <p className="text-xs text-secondary">Permission audit:</p>
+        <p dir="auto" className="text-xs text-secondary">{t('focus.precheck.auditTitle')}</p>
         {!audit ? (
-          <p className="text-xs text-tertiary">Checking what this device can enforce…</p>
+          <p className="text-xs text-tertiary">{t('focus.precheck.checking')}</p>
         ) : audit.tier && checklist ? (
           <ul className="space-y-1">
             {checklist.rows.map((row) => (
@@ -132,23 +134,23 @@ export function MaxFocusPrecheck({
                 ) : (
                   <Circle className="h-3.5 w-3.5 shrink-0 text-tertiary" />
                 )}
-                <span>{TIER_PERMISSION_LABELS[row.permission] ?? row.permission}</span>
-                <span className="text-tertiary">{row.granted ? 'granted' : 'needed'}</span>
+                <span>{TIER_PERMISSION_LABELS[row.permission] ? t(`focus.precheck.perm.${row.permission}`) : row.permission}</span>
+                <span className="text-tertiary">{row.granted ? t('focus.precheck.granted') : t('focus.precheck.needed')}</span>
               </li>
             ))}
           </ul>
         ) : (
           <p className="text-xs text-tertiary">
             {audit.platform === 'web'
-              ? 'Web host: the browser extension is the only shield — no OS-level lock. Windows or Android unlocks the stronger tiers.'
-              : 'No enforcement tier is fully granted yet — provisioning steps above raise it.'}
+              ? t('focus.precheck.webOnly')
+              : t('focus.precheck.noTier')}
           </p>
         )}
       </div>
 
       {/* The explicit, deliberate confirm — the start button gates on it. */}
       <Toggle
-        label="I understand: this device stays locked until the timer ends or the 4-hour cap"
+        label={t('focus.precheck.confirm')}
         checked={confirmed}
         onChange={onConfirmedChange}
       />

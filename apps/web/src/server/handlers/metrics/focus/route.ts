@@ -18,6 +18,7 @@ import {
 import { dayKey } from '@learning-hub/core/streaks'
 import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 const querySchema = z.object({
   range: z.coerce
@@ -29,13 +30,15 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const tz = tzOffsetFromQuery(req)
   const todayKey = dayKey(new Date(), tz)
   const firstDayOfWeek = q.firstDayOfWeek ?? 1
   const days = q.range ?? 7
-  const records = listSessionRecords()
+  // The caller's records only (#5493): a total or a series that added another workspace's study
+  // time would be a number about somebody else's work.
+  const records = listSessionRecords(writeScope(principal).workspaceId)
   return Response.json({
     range: days,
     todayKey,

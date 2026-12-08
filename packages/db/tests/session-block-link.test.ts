@@ -32,6 +32,7 @@ const run = (hour: number, extra: Record<string, unknown> = {}) => ({
   plannedMinutes: 25,
   breaks: 0,
   localDate: '2026-03-10',
+  workspaceId: null,
   ...extra,
 })
 
@@ -39,19 +40,19 @@ describe('session block link', () => {
   it('stores and returns the block id', () => {
     const rec = insertSessionRecord({ ...run(9), blockId: '540-600' }, db)
     expect(rec?.blockId).toBe('540-600')
-    expect(getSessionRecord(rec!.id, db)?.blockId).toBe('540-600')
-    expect(listSessionRecords(db).find((r) => r.id === rec!.id)?.blockId).toBe('540-600')
+    expect(getSessionRecord(rec!.id, null, db)?.blockId).toBe('540-600')
+    expect(listSessionRecords(null, db).find((r) => r.id === rec!.id)?.blockId).toBe('540-600')
   })
 
   it('leaves block id null when none is given', () => {
     const rec = insertSessionRecord(run(10), db)
     expect(rec?.blockId).toBeUndefined()
-    expect(getSessionRecord(rec!.id, db)?.blockId).toBeNull()
+    expect(getSessionRecord(rec!.id, null, db)?.blockId).toBeNull()
   })
 
   it('keeps a caller-stated endedEarly and interruptionsUntracked', () => {
     const rec = insertSessionRecord(run(11, { endedEarly: true, interruptionsUntracked: true }), db)
-    const row = getSessionRecord(rec!.id, db)
+    const row = getSessionRecord(rec!.id, null, db)
     expect(row?.endedEarly).toBe(true)
     expect(row?.interruptionsUntracked).toBe(true)
   })
@@ -79,9 +80,9 @@ describe('interruptionsOn', () => {
       db,
     )
     expect(a).not.toBeNull()
-    const before = interruptionsOn('2026-03-10', db)
-    deleteSessionRecord(gone!.id, db)
-    expect(interruptionsOn('2026-03-10', db)).toBe(before - 5)
-    expect(interruptionsOn('2026-03-12', db)).toBe(0)
+    const before = interruptionsOn('2026-03-10', null, db)
+    deleteSessionRecord(gone!.id, null, db)
+    expect(interruptionsOn('2026-03-10', null, db)).toBe(before - 5)
+    expect(interruptionsOn('2026-03-12', null, db)).toBe(0)
   })
 })

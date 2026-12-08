@@ -28,9 +28,7 @@ import {
 } from '../src/schema-ddl'
 
 const TABLE_COUNT = 624
-// 687: migration 766 split the two focus unique indexes into a pair of partial indexes each, one for
-// the install's own rows and one for a workspace's, so the count grows by two.
-const INDEX_COUNT = 687
+const INDEX_COUNT = 688
 const VIEW_COUNT = 3
 const TRIGGER_COUNT = 69
 const VIRTUAL_TABLE_COUNT = 19

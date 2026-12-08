@@ -43,6 +43,7 @@ describe('GET /api/metrics/streak', () => {
         plannedMinutes: 25,
         breaks: 0,
         localDate: dayAgo(n),
+        workspaceId: null,
       })
     }
     const body = await (await get()).json()
