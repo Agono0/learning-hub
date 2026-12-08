@@ -10,20 +10,141 @@
  * and the end time, rather than a second model of the same thing. A stored state that fails validation
  * is refused on read instead of being repaired into something nobody wrote.
  */
-import { z } from 'zod'
 import { partyRaidStateSchema, type PartyRaidMember, type PartyRaidState } from '../online/index'
 
 /** The member limit a raid states before anyone joins (spec SOC-1404 rule 2, proposal 8). */
 export const PARTY_RAID_MEMBER_LIMIT = 8
 
 /** The stored shape: the raid state the app already knows, plus the event link, target and end time. */
-export const partyRaidRecordSchema = z.object({
-  eventId: z.string().nullable().default(null),
-  target: z.number().int().positive(),
-  endsAt: z.string().nullable().default(null),
-  state: partyRaidStateSchema,
-})
-export type PartyRaidRecord = z.infer<typeof partyRaidRecordSchema>
+export interface PartyRaidRecord {
+  /** The calendar event this raid belongs to, or null for a raid with no event. */
+  eventId: string | null
+  /** The shared target the members are working towards. */
+  target: number
+  /** When the raid closes, or null for one that closes only when its state says so. */
+  endsAt: string | null
+  /** The raid state itself, validated by `partyRaidStateSchema`. */
+  state: PartyRaidState
+}
+
+/** One validation problem: the field, and what is wrong with it. */
+export interface PartyRaidIssue {
+  path: readonly PropertyKey[]
+  message: string
+}
+
+export type PartyRaidParseResult<T> =
+  | { success: true; data: T }
+  | { success: false; error: { issues: PartyRaidIssue[] } }
+
+/**
+ * What every caller used on this schema: `parse` returns the value or throws,
+ * `safeParse` returns the issues. A zod schema satisfies this shape
+ * structurally, so a caller can pass either.
+ */
+export interface PartyRaidValidator<T> {
+  parse(raw: unknown): T
+  safeParse(raw: unknown): PartyRaidParseResult<T>
+}
+
+/**
+ * The part of a nested schema this record composes: its `safeParse`. The raid
+ * state is still a zod schema in `online/index.ts`, which waits on its own
+ * callers, so the record has to accept either kind of field.
+ */
+interface FieldSchema<T> {
+  safeParse(
+    raw: unknown,
+  ):
+    | { success: true; data: T }
+    | {
+        success: false
+        error: { issues: readonly { path: readonly PropertyKey[]; message: string }[] }
+      }
+}
+
+type Checked<T> = { ok: true; data: T } | { ok: false; issues: PartyRaidIssue[] }
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+/** A nullable string: `null` is a value here, `undefined` is not. */
+function nullableText(value: unknown, path: readonly PropertyKey[]): PartyRaidIssue[] {
+  if (value === null) return []
+  if (typeof value !== 'string') return [{ path, message: 'Expected a string or null' }]
+  return []
+}
+
+/** Run the raid state schema and re-root its issues under this field's path. */
+function field<T>(schema: FieldSchema<T>, raw: unknown, path: readonly PropertyKey[]): Checked<T> {
+  const result = schema.safeParse(raw)
+  if (result.success) return { ok: true, data: result.data }
+  return {
+    ok: false,
+    issues: result.error.issues.map((issue) => ({
+      path: [...path, ...issue.path],
+      message: issue.message,
+    })),
+  }
+}
+
+/**
+ * The record schema, written out: the event link and the end time default to
+ * null, the target is a positive integer, and the state is whatever the raid
+ * state schema accepts.
+ */
+function checkRecord(raw: unknown, path: readonly PropertyKey[]): Checked<PartyRaidRecord> {
+  if (!isPlainObject(raw)) return { ok: false, issues: [{ path, message: 'Expected an object' }] }
+  const issues: PartyRaidIssue[] = []
+  const eventId =
+    raw.eventId === undefined ? null : raw.eventId
+  if (raw.eventId !== undefined) {
+    issues.push(...nullableText(raw.eventId, [...path, 'eventId']))
+  }
+  const target = raw.target
+  if (typeof target !== 'number' || Number.isNaN(target)) {
+    issues.push({ path: [...path, 'target'], message: 'Expected a number' })
+  } else if (!Number.isInteger(target)) {
+    issues.push({ path: [...path, 'target'], message: 'Expected an integer' })
+  } else if (target <= 0) {
+    issues.push({ path: [...path, 'target'], message: 'Number must be greater than 0' })
+  }
+  if (raw.endsAt !== undefined) {
+    issues.push(...nullableText(raw.endsAt, [...path, 'endsAt']))
+  }
+  const state = field(partyRaidStateSchema, raw.state, [...path, 'state'])
+  if (!state.ok) issues.push(...state.issues)
+  if (issues.length > 0 || !state.ok) return { ok: false, issues }
+  return {
+    ok: true,
+    data: {
+      eventId: eventId as string | null,
+      target: target as number,
+      endsAt: (raw.endsAt === undefined ? null : raw.endsAt) as string | null,
+      state: state.data,
+    },
+  }
+}
+
+export const partyRaidRecordSchema: PartyRaidValidator<PartyRaidRecord> = {
+  parse(raw: unknown): PartyRaidRecord {
+    const result = checkRecord(raw, [])
+    if (!result.ok) {
+      const detail = result.issues
+        .map((issue) => `${issue.path.map(String).join('.') || '(root)'}: ${issue.message}`)
+        .join('; ')
+      throw new Error(detail)
+    }
+    return result.data
+  },
+  safeParse(raw: unknown): PartyRaidParseResult<PartyRaidRecord> {
+    const result = checkRecord(raw, [])
+    return result.ok
+      ? { success: true, data: result.data }
+      : { success: false, error: { issues: result.issues } }
+  },
+}
 
 export type RaidError =
   | { code: 'raid_full'; limit: number }
