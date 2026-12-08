@@ -28,7 +28,7 @@ import * as weaknessSnapshotsRepo from '@learning-hub/db/repos/weakness-snapshot
 import { notUndoneReview } from '@learning-hub/db/repos/cards'
 import { LEECH_LAPSE_THRESHOLD } from '@learning-hub/core/doctor'
 import { weaknessTrend } from '@learning-hub/core/weakness'
-import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
+import { inCallerWorkspace } from '@/server/deck-scope'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
@@ -90,7 +90,7 @@ export const POST = withRoute(async (req: Request) => {
   const [total] = await db
     .select({ n: sql<number>`count(*)` })
     .from(cards)
-    .where(and(eq(cards.suspended, false), inCurriculumWorkspace(cards.workspaceId, workspaceId)))
+    .where(and(eq(cards.suspended, false), inCallerWorkspace(cards.workspaceId, workspaceId)))
   const [leeches] = await db
     .select({ n: sql<number>`count(*)` })
     .from(cards)
@@ -98,7 +98,7 @@ export const POST = withRoute(async (req: Request) => {
       and(
         eq(cards.suspended, false),
         gte(cards.lapses, LEECH_LAPSE_THRESHOLD),
-        inCurriculumWorkspace(cards.workspaceId, workspaceId),
+        inCallerWorkspace(cards.workspaceId, workspaceId),
       ),
     )
   const [overconfident] = await db
@@ -112,7 +112,7 @@ export const POST = withRoute(async (req: Request) => {
         // misses are not this row's (#8234). A row written before migration 774 carries a null
         // `actor_id` and belongs to no seat, so it cannot be claimed as this caller's own.
         eq(revlog.actorId, principal.actorId),
-        inCurriculumWorkspace(revlog.workspaceId, workspaceId),
+        inCallerWorkspace(revlog.workspaceId, workspaceId),
         gte(revlog.reviewedAt, new Date(Date.now() - 4 * WEEK_MS).toISOString()),
         notUndoneReview(revlog.id),
       ),
