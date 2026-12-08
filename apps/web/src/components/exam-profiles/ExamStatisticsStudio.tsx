@@ -322,11 +322,16 @@ interface ProfileOption {
   nameAr: string
 }
 
-export function ExamStatisticsStudio() {
+export function ExamStatisticsStudio({
+  initialProfileId = null,
+}: {
+  /** The paper a link asked for (`?profileId=`), so the page opens on it rather than on the first. */
+  initialProfileId?: number | null
+} = {}) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   const arabic = locale.startsWith('ar')
-  const [profileId, setProfileId] = useState<number | null>(null)
+  const [profileId, setProfileId] = useState<number | null>(initialProfileId)
   const profilesQ = useQuery({
     queryKey: ['exam-profiles-options'],
     queryFn: () => apiGet<{ profiles: ProfileOption[] }>('/api/exam-profiles'),

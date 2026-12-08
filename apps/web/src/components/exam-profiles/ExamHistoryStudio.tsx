@@ -305,6 +305,8 @@ export function ExamHistoryStudio() {
     )
   }
   const profiles = profilesQ.data?.profiles ?? []
+  // The paper the list is showing: the filter if one is set, otherwise the only one there is.
+  const statsProfile = profileId ?? profiles[0]?.id ?? null
   return (
     <div className="container max-w-3xl space-y-5 py-6" data-testid="exam-history">
       {header}
@@ -325,6 +327,16 @@ export function ExamHistoryStudio() {
             ))}
           </select>
         </label>
+      )}
+      {statsProfile !== null && (
+        <Link
+          prefetch={false}
+          href={`/exam-sim/statistics?profileId=${statsProfile}`}
+          className="text-sm font-medium text-ac-text underline"
+          data-testid="exam-history-statistics"
+        >
+          {t('exam.history.statistics')}
+        </Link>
       )}
       {profilesQ.isError && (
         <Callout tone="warning">
