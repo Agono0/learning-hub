@@ -156,13 +156,13 @@ describe('write failures are reported', () => {
     const src = read('../src/components/focus/SessionNotes.tsx')
     const remove = src.slice(src.indexOf('const remove = async'))
     const body = remove.slice(0, remove.indexOf('const restore'))
-    expect(body).toContain("reportWriteFailure(err, 'that note delete')")
+    expect(body).toContain("reportWriteFailure(err, 'failure.what.noteDelete')")
     expect(body.indexOf('setUndo(row.id)')).toBeGreaterThan(body.indexOf('catch'))
   })
 
   it('a failed range delete is not reported as an empty range', () => {
     const src = read('../src/components/focus/SessionHistory.tsx')
-    expect(src).toContain("reportWriteFailure(err, 'that range delete')")
+    expect(src).toContain("reportWriteFailure(err, 'failure.what.rangeDelete')")
     // Treating the failure as "0 deleted" told the person there was nothing there.
     expect(src).not.toContain('.catch(() => null)')
   })
@@ -171,22 +171,22 @@ describe('write failures are reported', () => {
     const src = read('../src/components/QuickHudModal.tsx')
     expect([...src.matchAll(/void apiSend\('\/api\/review', 'POST'/g)]).toHaveLength(2)
     expect([
-      ...src.matchAll(/\.catch\(\(err\) => reportWriteFailure\(err, 'that grade'\)\)/g),
+      ...src.matchAll(/\.catch\(\(err\) => reportWriteFailure\(err, 'failure\.what\.grade'\)\)/g),
     ]).toHaveLength(2)
   })
 
   it('a share that did not save puts the toggle back', () => {
     const src = read('../src/components/StudyBuddiesPanel.tsx')
-    expect(src).toContain("reportWriteFailure(err, 'your share settings')")
+    expect(src).toContain("reportWriteFailure(err, 'failure.what.shareSettings')")
     expect(src).toContain('setShare(share)')
   })
 
   it('the studios report a write they could not complete', () => {
     expect(read('../src/components/EmbodiedLearningStudio.tsx')).toContain(
-      "reportWriteFailure(err, 'that plan check')",
+      "reportWriteFailure(err, 'failure.what.planCheck')",
     )
     expect(read('../src/components/marketplace/DesignEditor.tsx')).toContain(
-      "reportWriteFailure(err, 'that design fix')",
+      "reportWriteFailure(err, 'failure.what.designFix')",
     )
   })
 
