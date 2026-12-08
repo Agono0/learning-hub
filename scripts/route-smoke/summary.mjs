@@ -55,7 +55,12 @@ export function mergeVerdicts(files) {
     /** Every failure with the screenshot its shard took, so the summary is what a person reads first. */
     failures: results
       .filter((r) => r.verdict === 'fail')
-      .map((r) => ({ path: r.path, requested: r.requested, reason: r.reason, shot: r.shot ?? null })),
+      .map((r) => ({
+        path: r.path,
+        requested: r.requested,
+        reason: r.reason,
+        shot: r.shot ?? null,
+      })),
     results,
   }
 }
@@ -105,7 +110,9 @@ if (isMain) {
     console.log(`[route-smoke] ${failed.length} failing route(s):`)
     for (const f of failed) {
       const shot = f.shot ? `  ${f.shot}` : f.shotError ? '  (screenshot failed)' : ''
-      console.log(`  ${f.requested}  ${f.status}  ${f.reason ?? ''}  ${f.errorText ?? ''}${shot}`.trim())
+      console.log(
+        `  ${f.requested}  ${f.status}  ${f.reason ?? ''}  ${f.errorText ?? ''}${shot}`.trim(),
+      )
     }
   }
   console.log(`[route-smoke] wrote ${out}`)

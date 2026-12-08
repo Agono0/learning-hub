@@ -76,9 +76,12 @@ export function OneClockDial({
 }: OneClockDialProps) {
   const stillness = useStillness()
   const dialRef = useRef<HTMLDivElement>(null)
-  const dragging = useRef<{ pointerId: number; lastMin: number; lastAt: number; velocity: number } | null>(
-    null,
-  )
+  const dragging = useRef<{
+    pointerId: number
+    lastMin: number
+    lastAt: number
+    velocity: number
+  } | null>(null)
   // The lens angle is a motion value so the spring can run on the compositor; the value itself is
   // the prop, so there is one source of truth and the spring never owns it.
   const angle = useMotionValue((valueMin / DAY) * 360)
@@ -126,7 +129,12 @@ export function OneClockDial({
       }
       const target = event.currentTarget
       target.setPointerCapture(event.pointerId)
-      dragging.current = { pointerId: event.pointerId, lastMin: min, lastAt: performance.now(), velocity: 0 }
+      dragging.current = {
+        pointerId: event.pointerId,
+        lastMin: min,
+        lastAt: performance.now(),
+        velocity: 0,
+      }
       moveTo(min)
     },
     [blockAt, moveTo, onSelectBlock, pointToMin, selectedId],
@@ -159,7 +167,12 @@ export function OneClockDial({
         return
       }
       // Momentum, but only a little: the drag's own velocity decides how hard it lands.
-      animate(angle, target, { type: 'spring', stiffness: 220, damping: 26, velocity: velocity / 12 })
+      animate(angle, target, {
+        type: 'spring',
+        stiffness: 220,
+        damping: 26,
+        velocity: velocity / 12,
+      })
     },
     [angle, onChangeMin, onCommitMin, stepMin, stillness],
   )
@@ -252,7 +265,13 @@ export function OneClockDial({
       <motion.div
         aria-hidden
         className="pointer-events-none absolute start-1/2 top-1/2"
-        style={{ rotate: angle, width: size, height: size, marginInlineStart: -size / 2, marginTop: -size / 2 }}
+        style={{
+          rotate: angle,
+          width: size,
+          height: size,
+          marginInlineStart: -size / 2,
+          marginTop: -size / 2,
+        }}
       >
         <div
           className="liquid-glass absolute rounded-full"

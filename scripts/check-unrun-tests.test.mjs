@@ -24,7 +24,12 @@ const BODY = "import { test } from 'node:test'\ntest('planted', () => {})\n"
  * lines. The script defaults to a real MEMBERS entry, because a package.json script the runner does
  * not run is not a route and the gate says so.
  */
-function tree({ files = FILES, listed = files, workflows = '', scriptName = 'check:tooling' } = {}) {
+function tree({
+  files = FILES,
+  listed = files,
+  workflows = '',
+  scriptName = 'check:tooling',
+} = {}) {
   const root = mkdtempSync(join(tmpdir(), 'lh-unrun-'))
   mkdirSync(join(root, 'scripts'), { recursive: true })
   mkdirSync(join(root, '.github', 'workflows'), { recursive: true })
@@ -40,7 +45,9 @@ function tree({ files = FILES, listed = files, workflows = '', scriptName = 'che
   }
   writeFileSync(
     join(root, 'package.json'),
-    JSON.stringify({ scripts: { [scriptName]: `node --test ${names.slice(0, listed).join(' ')}` } }),
+    JSON.stringify({
+      scripts: { [scriptName]: `node --test ${names.slice(0, listed).join(' ')}` },
+    }),
   )
   if (workflows) writeFileSync(join(root, '.github', 'workflows', 'ci.yml'), workflows)
   return { root, names }
@@ -104,16 +111,16 @@ test(
   'a stated reason for a file that does not exist fails',
   { skip: Object.keys(REASONS).length === 0 && 'no waivers left to go stale' },
   () => {
-  const { root } = tree()
-  try {
-    const [first] = Object.keys(REASONS)
-    rmSync(join(root, first))
-    const { code, out } = run(root)
-    assert.equal(code, 1)
-    assert.match(out, new RegExp(`${first} has a stated reason but does not exist`))
-  } finally {
-    rmSync(root, { recursive: true, force: true })
-  }
+    const { root } = tree()
+    try {
+      const [first] = Object.keys(REASONS)
+      rmSync(join(root, first))
+      const { code, out } = run(root)
+      assert.equal(code, 1)
+      assert.match(out, new RegExp(`${first} has a stated reason but does not exist`))
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
   },
 )
 
@@ -138,7 +145,10 @@ test('a script with a stated reason is accepted, and the reason is printed', () 
   try {
     const { code, out } = run(root)
     assert.equal(code, 0, out)
-    assert.match(out, /named only by test:update-manifest, which states why it is not in the runner/)
+    assert.match(
+      out,
+      /named only by test:update-manifest, which states why it is not in the runner/,
+    )
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -161,7 +171,10 @@ test('a vitest file under scripts/ fails the gate even when a script names it', 
   // includes scripts/ and `node --test` cannot start it.
   const { root, names } = tree()
   try {
-    writeFileSync(join(root, names[0]), "import { test } from 'vitest'\ntest('planted', () => {})\n")
+    writeFileSync(
+      join(root, names[0]),
+      "import { test } from 'vitest'\ntest('planted', () => {})\n",
+    )
     const { code, out } = run(root)
     assert.equal(code, 1)
     assert.match(out, new RegExp(`${names[0]} asks vitest`))

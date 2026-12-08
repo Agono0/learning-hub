@@ -42,9 +42,7 @@ function noteScope(workspaceId: string | null): SQL {
  * exactly as it was. An id inside the caller's scope is the retry the upsert exists for.
  */
 export type SessionNoteCreate =
-  | { kind: 'created'; note: SessionNoteRow }
-  | { kind: 'blank' }
-  | { kind: 'id-taken' }
+  { kind: 'created'; note: SessionNoteRow } | { kind: 'blank' } | { kind: 'id-taken' }
 
 /** Creates a note. Returns `blank` when the text is blank (nothing to save). */
 export function createSessionNote(

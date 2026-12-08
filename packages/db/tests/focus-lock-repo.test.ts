@@ -90,12 +90,15 @@ describe('max focus lifecycle', () => {
   })
 
   it('starts a lock with a frozen, normalized allowlist snapshot', () => {
-    createFocusAllowlist({
-      name: 'Uni',
-      domains: ['https://www.My-Uni.edu/path'],
-      apps: ['Code.EXE'],
-      isDefault: true,
-    }, installScope)
+    createFocusAllowlist(
+      {
+        name: 'Uni',
+        domains: ['https://www.My-Uni.edu/path'],
+        apps: ['Code.EXE'],
+        isDefault: true,
+      },
+      installScope,
+    )
     const { session, lock } = start(30, { extraDomains: ['docs.rs'], task: 'Thesis' })
     expect(session.mode).toBe('max')
     expect(lock.exitState).toBe('locked')
@@ -103,7 +106,11 @@ describe('max focus lifecycle', () => {
     expect(lock.allowlist.apps).toEqual(['code.exe'])
 
     // later allowlist edits don't change the running lock
-    updateFocusAllowlist(listFocusAllowlists(installScope)[0]!.id, { domains: ['other.org'] }, installScope)
+    updateFocusAllowlist(
+      listFocusAllowlists(installScope)[0]!.id,
+      { domains: ['other.org'] },
+      installScope,
+    )
     expect(getActiveFocusLock().allowlist.domains).toContain('my-uni.edu')
     expect(getActiveFocusLock().task).toBe('Thesis')
   })
@@ -218,8 +225,14 @@ describe('open-session semantics (regressions)', () => {
 
 describe('allowlist CRUD', () => {
   it('keeps exactly one default, normalizes entries, and deletes', () => {
-    const a = createFocusAllowlist({ name: 'A', domains: ['A.com'], apps: [], isDefault: true }, installScope)
-    const b = createFocusAllowlist({ name: 'B', domains: [], apps: ['X.exe'], isDefault: true }, installScope)
+    const a = createFocusAllowlist(
+      { name: 'A', domains: ['A.com'], apps: [], isDefault: true },
+      installScope,
+    )
+    const b = createFocusAllowlist(
+      { name: 'B', domains: [], apps: ['X.exe'], isDefault: true },
+      installScope,
+    )
     const rows = listFocusAllowlists(installScope)
     expect(rows.filter((r) => r.isDefault).map((r) => r.id)).toEqual([b.id])
     expect(rows[0]!.id).toBe(b.id) // default sorts first

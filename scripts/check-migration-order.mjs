@@ -88,7 +88,9 @@ export function stripComments(source) {
 /** Every named import in the file, as identifier -> specifier. */
 export function importMap(source) {
   const map = new Map()
-  for (const match of source.matchAll(/\bimport\s+(?:type\s+)?\{([^}]*)\}\s+from\s+['"]([^'"]+)['"]/g)) {
+  for (const match of source.matchAll(
+    /\bimport\s+(?:type\s+)?\{([^}]*)\}\s+from\s+['"]([^'"]+)['"]/g,
+  )) {
     for (const part of match[1].split(',')) {
       const entry = part.trim()
       if (!entry) continue
@@ -184,7 +186,12 @@ export function checkRegistry({ root }) {
   try {
     source = readFileSync(file, 'utf8')
   } catch (error) {
-    return { ok: false, entries: [], problems: [`cannot read ${file}: ${error.message}`], offender: null }
+    return {
+      ok: false,
+      entries: [],
+      problems: [`cannot read ${file}: ${error.message}`],
+      offender: null,
+    }
   }
   const clean = stripComments(source)
   const imports = importMap(clean)
@@ -201,7 +208,11 @@ export function checkRegistry({ root }) {
       problems.push(`${identifier} is imported from ${specifier}, which is not a migration module`)
       continue
     }
-    const moduleFile = join(root, 'packages/db/src/migrations', `${specifier.replace(/^\.\//, '')}.ts`)
+    const moduleFile = join(
+      root,
+      'packages/db/src/migrations',
+      `${specifier.replace(/^\.\//, '')}.ts`,
+    )
     let moduleSource
     try {
       moduleSource = stripComments(readFileSync(moduleFile, 'utf8'))
@@ -219,7 +230,12 @@ export function checkRegistry({ root }) {
   if (problems.length) return { ok: false, entries, problems, offender: null }
   for (let i = 1; i < entries.length; i++) {
     if (entries[i].id <= entries[i - 1].id) {
-      return { ok: false, entries, problems: [], offender: { previous: entries[i - 1], current: entries[i] } }
+      return {
+        ok: false,
+        entries,
+        problems: [],
+        offender: { previous: entries[i - 1], current: entries[i] },
+      }
     }
   }
   return { ok: true, entries, problems: [], offender: null }
@@ -238,7 +254,9 @@ function main() {
     )
   }
   if (!result.ok) {
-    console.error('migration registry: the order could not be established, which is a failure, not a skip')
+    console.error(
+      'migration registry: the order could not be established, which is a failure, not a skip',
+    )
     process.exit(1)
   }
   const ids = result.entries.map((entry) => entry.id)

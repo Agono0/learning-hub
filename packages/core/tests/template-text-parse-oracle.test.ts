@@ -81,7 +81,10 @@ const CASES: unknown[] = [
   [{ text: 'a', b: 1, c: 2 }],
   [{ text: 'a', extra: 1, marks: marks({ type: 'bold', z: 2 }) }],
   [{ text: 1, lang: 2, marks: 'no', extra: 1 }],
-  [{ text: 'a', extra: 1, lang: 'zz_' }, { text: 'b', marks: marks({ type: 'nope' }) }],
+  [
+    { text: 'a', extra: 1, lang: 'zz_' },
+    { text: 'b', marks: marks({ type: 'nope' }) },
+  ],
   manyRuns(TEXT_LIMITS.maxRunsPerNode),
   manyRuns(TEXT_LIMITS.maxRunsPerNode + 1),
   [...manyRuns(TEXT_LIMITS.maxRunsPerNode), { text: 1 }],
@@ -97,8 +100,7 @@ describe('textRunsSchema conversion', () => {
       if (oracle.success) {
         expect(ours).toEqual({ data: oracle.data })
       } else {
-        const issues = (ours as { issues: { path: (string | number)[]; message: string }[] })
-          .issues
+        const issues = (ours as { issues: { path: (string | number)[]; message: string }[] }).issues
         expect(issues.map((i) => ({ path: i.path, message: i.message }))).toEqual(
           oracle.error.issues.map((i) => ({ path: i.path, message: i.message })),
         )

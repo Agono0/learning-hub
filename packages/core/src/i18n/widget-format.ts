@@ -51,4 +51,3 @@ export function formatWidgetCount(
   const label = (unit as Record<string, string | undefined>)[category] ?? unit.other
   return `${formatter(options).format(count)} ${label}`
 }
-

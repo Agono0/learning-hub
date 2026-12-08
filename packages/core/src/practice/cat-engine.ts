@@ -11,7 +11,12 @@
  */
 
 import type { AdaptiveQuestionItem } from './cat-engine.schema'
-export type { AdaptiveExamConfig, AdaptiveQuestionItem, BloomCognitiveLevel, IRTModelType } from './cat-engine.schema'
+export type {
+  AdaptiveExamConfig,
+  AdaptiveQuestionItem,
+  BloomCognitiveLevel,
+  IRTModelType,
+} from './cat-engine.schema'
 
 // TD-05: the calibrated adaptive question banks are CONTENT, not logic — they
 // live in ./content.ts so engine diffs stay about algorithms. This engine is
@@ -21,9 +26,6 @@ export type { AdaptiveExamConfig, AdaptiveQuestionItem, BloomCognitiveLevel, IRT
 export { CALIBRATED_QUESTION_BANKS } from './content'
 
 // ─── 1. IRT Parameter & Item Schemas ────────────────────────────────────────
-
-
-
 
 export const IRT_SCALING_CONSTANT_D = 1.702
 
@@ -123,5 +125,3 @@ export interface RemediationQueueItem {
   isMastered: boolean
   diagnosticNotes: string
 }
-
-

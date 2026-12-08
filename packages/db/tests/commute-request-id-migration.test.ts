@@ -40,8 +40,12 @@ it('adds the column, leaves old rows NULL, and refuses a repeated id', () => {
   add.run('req-1')
   expect(() => add.run('req-1')).toThrow(/UNIQUE/)
   // Rows with no id never collide with each other.
-  raw.exec("INSERT INTO circadian_audio_sessions (session_mode, created_at) VALUES ('commute', 'd')")
-  raw.exec("INSERT INTO circadian_audio_sessions (session_mode, created_at) VALUES ('commute', 'e')")
+  raw.exec(
+    "INSERT INTO circadian_audio_sessions (session_mode, created_at) VALUES ('commute', 'd')",
+  )
+  raw.exec(
+    "INSERT INTO circadian_audio_sessions (session_mode, created_at) VALUES ('commute', 'e')",
+  )
 })
 
 it('is idempotent', () => {

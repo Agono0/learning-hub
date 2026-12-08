@@ -48,7 +48,9 @@ function database(options: { workspaces?: string[]; seed?: boolean } = {}) {
 
 const rows = (sqlite: Database.Database) =>
   sqlite
-    .prepare('SELECT name, workspace_id, gates, owner_id, created_at, surfaces, rollout_percent FROM feature_flags ORDER BY name')
+    .prepare(
+      'SELECT name, workspace_id, gates, owner_id, created_at, surfaces, rollout_percent FROM feature_flags ORDER BY name',
+    )
     .all() as Array<{
     name: string
     workspace_id: string
@@ -135,12 +137,22 @@ describe('migration 761, the feature-flag workspace dimension', () => {
       const insert = sqlite.prepare(
         'INSERT INTO feature_flags (name, workspace_id, gates, owner_id, created_at, surfaces, rollout_percent) VALUES (?, ?, ?, ?, ?, ?, ?)',
       )
-      insert.run('delta', 'ws-other', 'the delta gate', 'owner-4', '2026-12-05T00:00:00.000Z', '', 10)
+      insert.run(
+        'delta',
+        'ws-other',
+        'the delta gate',
+        'owner-4',
+        '2026-12-05T00:00:00.000Z',
+        '',
+        10,
+      )
       expect(() =>
         insert.run('delta', 'ws-other', 'again', 'owner-4', '2026-12-05T00:00:00.000Z', '', 20),
       ).toThrow(/UNIQUE|PRIMARY KEY/i)
       const delta = sqlite
-        .prepare('SELECT workspace_id, rollout_percent FROM feature_flags WHERE name = ? ORDER BY workspace_id')
+        .prepare(
+          'SELECT workspace_id, rollout_percent FROM feature_flags WHERE name = ? ORDER BY workspace_id',
+        )
         .all('delta') as Array<{ workspace_id: string; rollout_percent: number }>
       expect(delta).toEqual([
         { workspace_id: 'ws-only', rollout_percent: 0 },

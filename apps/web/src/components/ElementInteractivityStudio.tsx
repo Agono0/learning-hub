@@ -295,9 +295,7 @@ export function ElementInteractivityStudio() {
             <CpuIcon className="h-6 w-6 text-ac-text" />
             {t('m1.interactivity.title')}
           </h2>
-          <p className="text-xs text-tertiary mt-0.5">
-            {t('m1.interactivity.credit')}
-          </p>
+          <p className="text-xs text-tertiary mt-0.5">{t('m1.interactivity.credit')}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 max-w-full">
@@ -398,9 +396,7 @@ export function ElementInteractivityStudio() {
                 <h3 className="text-base font-semibold text-strong">
                   {t('m1.interactivity.graph.title')}
                 </h3>
-                <p className="text-xs text-tertiary">
-                  {t('m1.interactivity.graph.body')}
-                </p>
+                <p className="text-xs text-tertiary">{t('m1.interactivity.graph.body')}</p>
               </div>
               <Badge tone="cyan">
                 {t('m1.interactivity.graph.density', {
@@ -607,9 +603,7 @@ export function ElementInteractivityStudio() {
                         {edge.sourceElementId} → {edge.targetElementId}
                       </span>
                       <Badge tone={isMastered ? 'success' : 'neutral'}>
-                        {isMastered
-                          ? t('m1.interactivity.coupled')
-                          : t('m1.interactivity.pending')}
+                        {isMastered ? t('m1.interactivity.coupled') : t('m1.interactivity.pending')}
                       </Badge>
                     </div>
                     <Badge tone="cyan">{edge.interactionType.replace('_', ' ')}</Badge>
@@ -626,9 +620,7 @@ export function ElementInteractivityStudio() {
             ) : (
               <div className="text-xs text-tertiary py-10 text-center space-y-2">
                 <Brain className="h-8 w-8 mx-auto text-faint" />
-                <p>
-                  {t('m1.interactivity.inspector.empty')}
-                </p>
+                <p>{t('m1.interactivity.inspector.empty')}</p>
               </div>
             )}
 
@@ -679,9 +671,7 @@ export function ElementInteractivityStudio() {
                 <h3 className="text-base font-semibold text-strong">
                   {t('m1.interactivity.scaffold.title')}
                 </h3>
-                <p className="text-xs text-tertiary">
-                  {t('m1.interactivity.scaffold.body')}
-                </p>
+                <p className="text-xs text-tertiary">{t('m1.interactivity.scaffold.body')}</p>
               </div>
               <Badge tone="accent">
                 {t('m1.interactivity.scaffold.current', {
@@ -694,7 +684,8 @@ export function ElementInteractivityStudio() {
             {currentPhase === 'isolated_elements' && (
               <div className="space-y-4">
                 <div className="rounded-lg bg-sky-500/10 border border-sky-500/20 p-3 text-xs text-status-info-text dark:text-status-info-text">
-                  <strong>{t('m1.interactivity.phase1.goal')}</strong> {t('m1.interactivity.phase1.body')}
+                  <strong>{t('m1.interactivity.phase1.goal')}</strong>{' '}
+                  {t('m1.interactivity.phase1.body')}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -747,7 +738,8 @@ export function ElementInteractivityStudio() {
             {currentPhase === 'pairwise_coupling' && (
               <div className="space-y-4">
                 <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3 text-xs text-status-warning-text dark:text-status-warning-text">
-                  <strong>{t('m1.interactivity.phase2.goal')}</strong> {t('m1.interactivity.phase2.body')}
+                  <strong>{t('m1.interactivity.phase2.goal')}</strong>{' '}
+                  {t('m1.interactivity.phase2.body')}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -803,7 +795,8 @@ export function ElementInteractivityStudio() {
             {currentPhase === 'systemic_synthesis' && (
               <div className="space-y-4">
                 <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/20 p-3 text-xs text-status-success-text dark:text-status-success-text">
-                  <strong>{t('m1.interactivity.phase3.goal')}</strong> {t('m1.interactivity.phase3.body')}
+                  <strong>{t('m1.interactivity.phase3.goal')}</strong>{' '}
+                  {t('m1.interactivity.phase3.body')}
                 </div>
 
                 <div className="space-y-4">
@@ -872,9 +865,7 @@ export function ElementInteractivityStudio() {
               <h3 className="text-base font-semibold text-strong">
                 {t('m1.interactivity.eff.title')}
               </h3>
-              <p className="text-xs text-tertiary">
-                {t('m1.interactivity.eff.body')}
-              </p>
+              <p className="text-xs text-tertiary">{t('m1.interactivity.eff.body')}</p>
             </div>
 
             {/* Mental Effort Slider */}
@@ -1027,9 +1018,7 @@ export function ElementInteractivityStudio() {
               <h3 className="text-base font-semibold text-strong">
                 {t('m1.interactivity.deck.title', { count: exportedCards.length })}
               </h3>
-              <p className="text-xs text-tertiary">
-                {t('m1.interactivity.deck.body')}
-              </p>
+              <p className="text-xs text-tertiary">{t('m1.interactivity.deck.body')}</p>
             </div>
 
             <div className="flex items-center gap-2">

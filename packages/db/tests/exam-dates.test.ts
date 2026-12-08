@@ -245,10 +245,13 @@ describe('listSharedExamDates (ARE-080 rule 3)', () => {
       db,
       workspaceId: 'ws-other',
     })
-    const kept = examDatesRepo.createExamDate(dateDraft({ title: 'Kept private', date: '2026-12-24' }), {
-      db,
-      workspaceId: 'ws-own',
-    })
+    const kept = examDatesRepo.createExamDate(
+      dateDraft({ title: 'Kept private', date: '2026-12-24' }),
+      {
+        db,
+        workspaceId: 'ws-own',
+      },
+    )
     // An unshared row is one no workspace owns. The repo cannot create one - every write names a
     // workspace - so this is the row a build older than the tenancy column left behind.
     db.$client.prepare('UPDATE exam_dates SET workspace_id = NULL WHERE id = ?').run(kept.id)

@@ -47,8 +47,7 @@ export interface PresenceIssue {
 }
 
 export type PresenceParse<T> =
-  | { success: true; data: T }
-  | { success: false; error: { issues: PresenceIssue[] } }
+  { success: true; data: T } | { success: false; error: { issues: PresenceIssue[] } }
 
 export interface PresenceValidator<T> {
   safeParse(raw: unknown): PresenceParse<T>

@@ -1056,7 +1056,8 @@ export function DesirableDifficultyStudio({
                           Tier {card.metadata.tier.replace('_', ' ').toUpperCase()}
                         </Badge>
                         <span className="font-mono text-xs font-bold text-status-success-text dark:text-status-success-text">
-                          {t('s4m.desirabledifficulty.initialStability')} {card.suggestedInitialStability}d
+                          {t('s4m.desirabledifficulty.initialStability')}{' '}
+                          {card.suggestedInitialStability}d
                         </span>
                       </div>
 

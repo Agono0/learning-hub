@@ -292,7 +292,8 @@ export function InterleavingStudio({
       key: 'contrast' as const,
       label: (
         <>
-          <Grid3X3 className="me-1.5 h-4 w-4 text-status-info-text" /> {t('s4m.interleaving.tab.matrix')}
+          <Grid3X3 className="me-1.5 h-4 w-4 text-status-info-text" />{' '}
+          {t('s4m.interleaving.tab.matrix')}
         </>
       ),
     },
@@ -300,7 +301,8 @@ export function InterleavingStudio({
       key: 'deck' as const,
       label: (
         <>
-          <Download className="me-1.5 h-4 w-4 text-ac-text" /> {t('s4m.interleaving.tab.deck', { count: deckCards.length })}
+          <Download className="me-1.5 h-4 w-4 text-ac-text" />{' '}
+          {t('s4m.interleaving.tab.deck', { count: deckCards.length })}
         </>
       ),
     },
@@ -455,15 +457,15 @@ export function InterleavingStudio({
                       ) : (
                         <>
                           <XCircle className="h-4 w-4 text-danger-text" />
-                          <span className="text-danger-text">
-                            {t('s4m.interleaving.lure')}
-                          </span>
+                          <span className="text-danger-text">{t('s4m.interleaving.lure')}</span>
                         </>
                       )}
                     </div>
                     <div className="mt-2 space-y-1.5 text-xs leading-relaxed text-tertiary">
                       <p>
-                        <span className="font-semibold text-strong">{t('s4m.interleaving.deepInvariant')}</span>{' '}
+                        <span className="font-semibold text-strong">
+                          {t('s4m.interleaving.deepInvariant')}
+                        </span>{' '}
                         {trueCat.deepPrinciple}
                       </p>
                       {answeredProblem.surfaceLure && (
@@ -475,7 +477,9 @@ export function InterleavingStudio({
                         </p>
                       )}
                       <p>
-                        <span className="font-semibold text-strong">{t('s4m.interleaving.hint')}</span>{' '}
+                        <span className="font-semibold text-strong">
+                          {t('s4m.interleaving.hint')}
+                        </span>{' '}
                         {trueCat.discriminationHint}
                       </p>
                     </div>
@@ -499,9 +503,13 @@ export function InterleavingStudio({
               <div className="flex flex-col gap-3">
                 <div className="flex items-center gap-2">
                   <Zap className="h-5 w-5 text-ac-text" />
-                  <h3 className="text-sm font-bold text-strong">{t('s4m.interleaving.complete.title')}</h3>
+                  <h3 className="text-sm font-bold text-strong">
+                    {t('s4m.interleaving.complete.title')}
+                  </h3>
                   <Badge tone={telemetry.accuracy >= 0.7 ? 'success' : 'warning'}>
-                    {t('s4m.interleaving.accuracy', { value: formatAppPercent(telemetry.accuracy) })}
+                    {t('s4m.interleaving.accuracy', {
+                      value: formatAppPercent(telemetry.accuracy),
+                    })}
                   </Badge>
                 </div>
                 <p className="text-xs leading-relaxed text-tertiary">
@@ -581,7 +589,10 @@ export function InterleavingStudio({
                             <span className="w-8 tabular-nums text-strong">
                               {cell.contrastUtility.toFixed(2)}
                             </span>
-                            <ProgressBar value={cell.contrastUtility} label={t('s4m.interleaving.table.utility')} />
+                            <ProgressBar
+                              value={cell.contrastUtility}
+                              label={t('s4m.interleaving.table.utility')}
+                            />
                           </div>
                         </td>
                       </tr>
@@ -682,9 +693,7 @@ export function InterleavingStudio({
       {/* Guiding heuristic */}
       <div className="panel-inset flex items-start gap-2 p-3 text-xs leading-relaxed text-tertiary">
         <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-text" />
-        <span>
-          {t('s4m.interleaving.howTo')}
-        </span>
+        <span>{t('s4m.interleaving.howTo')}</span>
       </div>
     </div>
   )

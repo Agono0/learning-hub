@@ -120,7 +120,7 @@ export function TonightConsolidationPanel({
   }, [maxAcousticDba, onCeilingChange])
 
   const planMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your consolidation'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.consolidation'),
     mutationFn: () =>
       apiSend<TonightPlanPayload>('/api/cognitive/tmr', 'POST', {
         bedtime,

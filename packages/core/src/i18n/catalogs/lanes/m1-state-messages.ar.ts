@@ -52,8 +52,7 @@ export const ar: Record<string, string> = {
   'm1.interactivity.coupled': 'مقترن',
   'm1.interactivity.pending': 'قيد الانتظار',
   'm1.interactivity.inspector.coupling': 'قوة الاقتران:',
-  'm1.interactivity.inspector.empty':
-    'اختر أي عقدة أو حافة تفاعل على اليسار لفحص تعقيدها المعرفي.',
+  'm1.interactivity.inspector.empty': 'اختر أي عقدة أو حافة تفاعل على اليسار لفحص تعقيدها المعرفي.',
   'm1.interactivity.compare.title': 'الحمل عند المبتدئ مقابل الخبير المُجزَّأ:',
   'm1.interactivity.compare.novice': 'مخطّط المبتدئ',
   'm1.interactivity.compare.expert': 'الخبير المُجزَّأ',
@@ -130,8 +129,7 @@ export const ar: Record<string, string> = {
   'm1.interactivity.toast.mastered': 'تم التحقق من إتقان العنصر الذرّي. الحمل الجوهري معزول.',
   'm1.interactivity.toast.incorrect': 'غير صحيح. راجع التعريف الذرّي قبل الاقتران.',
   'm1.interactivity.toast.coupled': 'استُوعب الاقتران التفاعلي الثنائي.',
-  'm1.interactivity.toast.misconception':
-    'رُصد خلل في فهم الاقتران. افحص وصف التفاعل السببي.',
+  'm1.interactivity.toast.misconception': 'رُصد خلل في فهم الاقتران. افحص وصف التفاعل السببي.',
   'm1.interactivity.toast.synthesized': 'تحقّق ثبات التتالية النظامية الكاملة. جُزّئ المخطّط.',
   'm1.interactivity.toast.predictFailed':
     'فشل توقّع اضطراب النظام. تتبّع حواف التغذية الراجعة العابرة.',

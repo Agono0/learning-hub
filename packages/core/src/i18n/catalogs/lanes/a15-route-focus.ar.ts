@@ -24,13 +24,15 @@ export const ar: Record<string, string> = {
   'focus.max.task': 'مهمة الدراسة المخصصة',
   'focus.max.taskPlaceholder': 'مثال: مراجعة الانتشار العكسي في الشبكات العصبية',
   'focus.max.preset': 'قالب القائمة المسموحة',
-  'focus.max.presetOption': '{name} ({domains, plural, zero {لا مواقع} one {موقع واحد} two {موقعين} few {# مواقع} many {# موقعًا} other {# موقع}}, {apps, plural, zero {لا تطبيقات} one {تطبيق واحد} two {تطبيقين} few {# تطبيقات} many {# تطبيقًا} other {# تطبيق}})',
+  'focus.max.presetOption':
+    '{name} ({domains, plural, zero {لا مواقع} one {موقع واحد} two {موقعين} few {# مواقع} many {# موقعًا} other {# موقع}}, {apps, plural, zero {لا تطبيقات} one {تطبيق واحد} two {تطبيقين} few {# تطبيقات} many {# تطبيقًا} other {# تطبيق}})',
   'focus.max.presetDefault': ' (افتراضي)',
   'focus.max.extraSites': 'مواقع إضافية مسموحة',
   'focus.max.extraSitesPlaceholder': 'مثال: github.com, stackoverflow.com',
   'focus.max.extraApps': 'تطبيقات سطح المكتب الإضافية المسموحة (ويندوز فقط)',
   'focus.max.extraAppsPlaceholder': 'مثال: Code.exe, Anki.exe',
-  'focus.max.minutes': '{minutes, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'focus.max.minutes':
+    '{minutes, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'focus.max.add': 'أضف',
   'focus.extension.title': 'إضافة كروم هي اللي بتحظر المواقع',
   'focus.extension.connected': 'متوصّلة',
@@ -41,6 +43,7 @@ export const ar: Record<string, string> = {
   'focus.extension.copy': 'انسخ',
   'focus.extension.copied': 'اتنسخ',
   'focus.max.sessionTitle': 'جلسة مقفلة',
-  'focus.max.sessionBody': 'المواقع والتطبيقات اللي مسموحش بيها بتتحظر، في كروم وعلى سطح المكتب. القفل بيفضل لحد ما المؤقت يخلص أو توصل أربع ساعات. والخروج بدري بياخد دقيقة وسبب.',
+  'focus.max.sessionBody':
+    'المواقع والتطبيقات اللي مسموحش بيها بتتحظر، في كروم وعلى سطح المكتب. القفل بيفضل لحد ما المؤقت يخلص أو توصل أربع ساعات. والخروج بدري بياخد دقيقة وسبب.',
   'focus.max.appPrefix': 'تطبيق: {name}',
 }

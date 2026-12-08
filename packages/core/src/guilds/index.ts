@@ -19,8 +19,7 @@ type Validated<T> = { data: T } | { issues: GuildIssue[] }
  * it, so these schemas can stop being zod without a caller changing.
  */
 export type GuildParseResult<T> =
-  | { success: true; data: T }
-  | { success: false; error: { issues: readonly GuildIssue[] } }
+  { success: true; data: T } | { success: false; error: { issues: readonly GuildIssue[] } }
 
 export interface GuildSchema<T> {
   safeParse(raw: unknown): GuildParseResult<T>

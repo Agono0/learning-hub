@@ -57,10 +57,22 @@ const HEARTBEAT_CASES: { label: string; input: unknown }[] = [
   },
   { label: 'cursor null', input: { ...OK, cursor: null } },
   { label: 'cursor not an object', input: { ...OK, cursor: 5 } },
-  { label: 'cursor unknown key', input: { ...OK, cursor: { blockId: 'b', anchor: 0, head: 0, x: 1 } } },
-  { label: 'cursor anchor too large', input: { ...OK, cursor: { blockId: 'b', anchor: 1_000_001, head: 0 } } },
-  { label: 'cursor anchor negative', input: { ...OK, cursor: { blockId: 'b', anchor: -1, head: 0 } } },
-  { label: 'cursor anchor fractional', input: { ...OK, cursor: { blockId: 'b', anchor: 0.5, head: 0 } } },
+  {
+    label: 'cursor unknown key',
+    input: { ...OK, cursor: { blockId: 'b', anchor: 0, head: 0, x: 1 } },
+  },
+  {
+    label: 'cursor anchor too large',
+    input: { ...OK, cursor: { blockId: 'b', anchor: 1_000_001, head: 0 } },
+  },
+  {
+    label: 'cursor anchor negative',
+    input: { ...OK, cursor: { blockId: 'b', anchor: -1, head: 0 } },
+  },
+  {
+    label: 'cursor anchor fractional',
+    input: { ...OK, cursor: { blockId: 'b', anchor: 0.5, head: 0 } },
+  },
   { label: 'cursor missing head', input: { ...OK, cursor: { blockId: 'b', anchor: 0 } } },
   { label: 'offline may not be reported', input: { ...OK, state: 'offline' } },
   { label: 'unknown state', input: { ...OK, state: 'busy' } },
@@ -78,9 +90,9 @@ type IssueLike = { path: readonly PropertyKey[]; message: string }
 type Answer = { success: true; data: unknown } | { success: false; issues: IssueLike[] }
 
 interface SchemaLike {
-  safeParse(raw: unknown):
-    | { success: true; data: unknown }
-    | { success: false; error: { issues: readonly IssueLike[] } }
+  safeParse(
+    raw: unknown,
+  ): { success: true; data: unknown } | { success: false; error: { issues: readonly IssueLike[] } }
 }
 
 interface ValidatorLike extends SchemaLike {

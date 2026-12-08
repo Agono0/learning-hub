@@ -49,8 +49,7 @@ function observeVitals(collect: (vitals: WebVitals) => void): () => void {
       if (paint.name === 'first-contentful-paint') vitals.fcp = paint.startTime
     }
     const navigation = performance.getEntriesByType('navigation')[0] as
-      | PerformanceNavigationTiming
-      | undefined
+      PerformanceNavigationTiming | undefined
     if (navigation) vitals.ttfb = navigation.responseStart
   } catch {
     // Navigation timing is not available in every shell; the two observers above still report.

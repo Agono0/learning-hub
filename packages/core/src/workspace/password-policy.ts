@@ -92,9 +92,7 @@ export type PolicyChangeDecision =
  * stands; `reasonKey` is for the one that translates.
  */
 export type PasswordPolicyRefusalKey =
-  | 's39.pw.refusal.ownerOnly'
-  | 's39.pw.refusal.minLength'
-  | 's39.pw.refusal.reuseHorizon'
+  's39.pw.refusal.ownerOnly' | 's39.pw.refusal.minLength' | 's39.pw.refusal.reuseHorizon'
 
 /** Set the policy. Owner only, bounds from the closed set (rule 1). */
 export function decidePasswordPolicy(input: {

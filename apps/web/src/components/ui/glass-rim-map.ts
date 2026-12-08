@@ -29,7 +29,6 @@ export type RimMapOptions = {
   dpr?: number
 }
 
-
 /**
  * How much of the bend a point gets, by its distance from the nearest corner.
  *
@@ -109,8 +108,10 @@ export function buildRimMapDataUrl({
       // The normal is the gradient of the signed distance field; one central difference per axis is
       // exact for a rounded box away from the arcs, and close enough on them.
       const eps = 1
-      const nx = sdRoundedBox(px + eps, py, halfW, halfH, r) - sdRoundedBox(px - eps, py, halfW, halfH, r)
-      const ny = sdRoundedBox(px, py + eps, halfW, halfH, r) - sdRoundedBox(px, py - eps, halfW, halfH, r)
+      const nx =
+        sdRoundedBox(px + eps, py, halfW, halfH, r) - sdRoundedBox(px - eps, py, halfW, halfH, r)
+      const ny =
+        sdRoundedBox(px, py + eps, halfW, halfH, r) - sdRoundedBox(px, py - eps, halfW, halfH, r)
       const len = Math.hypot(nx, ny) || 1
       // Falloff: full strength at the rim, zero at the inner edge of the band. Squared so the bend
       // concentrates where a lens would bend hardest.
@@ -191,9 +192,10 @@ export function buildRimFilterSvg({
   // follows an SVG reference, so the blur has to live inside the filter. Blurring before the
   // displacement is the useful order anyway: the band bends content that has no hard edge left in it,
   // which is what stops a bordered card behind the pane showing up as a stain in the rim.
-  const soft = preBlur > 0
-    ? `<feGaussianBlur in="SourceGraphic" stdDeviation="${preBlur}" result="soft" />`
-    : ''
+  const soft =
+    preBlur > 0
+      ? `<feGaussianBlur in="SourceGraphic" stdDeviation="${preBlur}" result="soft" />`
+      : ''
   const source = preBlur > 0 ? 'soft' : 'SourceGraphic'
   const pad = Math.ceil(gain * 2 + aberration * 2 + 8)
   const ab = Math.max(0, aberration)
@@ -355,8 +357,10 @@ export function buildRimLightDataUrl({
       }
       const depth = -sd
       const eps = 1
-      const nx = sdRoundedBox(px + eps, py, halfW, halfH, r) - sdRoundedBox(px - eps, py, halfW, halfH, r)
-      const ny = sdRoundedBox(px, py + eps, halfW, halfH, r) - sdRoundedBox(px, py - eps, halfW, halfH, r)
+      const nx =
+        sdRoundedBox(px + eps, py, halfW, halfH, r) - sdRoundedBox(px - eps, py, halfW, halfH, r)
+      const ny =
+        sdRoundedBox(px, py + eps, halfW, halfH, r) - sdRoundedBox(px, py - eps, halfW, halfH, r)
       const len = Math.hypot(nx, ny) || 1
       // Circular bevel: flat at the inner edge of the band, edge-on at the silhouette.
       const u = Math.max(0, 1 - depth / bandPx)

@@ -18,7 +18,11 @@ import {
   coachSuggestionsSchema,
   type AIEnvelope,
 } from '@learning-hub/core/ai'
-import { ruleBasedSuggestions, weeklyReportResponseSchema, type WeeklySuggestion } from '@learning-hub/core/weekly'
+import {
+  ruleBasedSuggestions,
+  weeklyReportResponseSchema,
+  type WeeklySuggestion,
+} from '@learning-hub/core/weekly'
 import { computeWeeklyReport } from '@/lib/weekly'
 import { getActiveAIClientFromDb } from '@/lib/ai'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'

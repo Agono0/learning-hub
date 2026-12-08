@@ -8,5 +8,3 @@ export const ar: Record<string, string> = {
   'focEnd.report.aria': 'انتهت جلسة Max Focus',
   'focEnd.report.dismiss.aria': 'أغلق تقرير الجلسة',
 }
-
-

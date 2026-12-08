@@ -335,16 +335,16 @@ describe('date.overlaps (DBS-115)', () => {
 
   it('reads a clause with no second day as a one-day window', () => {
     const s = ranged()
-    expect(rowIds(s, { propertyId: id(8), operator: 'date.overlaps', value: '2026-12-11' })).toEqual(
-      ['Inside'],
-    )
+    expect(
+      rowIds(s, { propertyId: id(8), operator: 'date.overlaps', value: '2026-12-11' }),
+    ).toEqual(['Inside'])
   })
 
   it('treats a start-only value as that single day', () => {
     const s = ranged()
-    expect(rowIds(s, { propertyId: id(8), operator: 'date.overlaps', value: '2026-12-25' })).toEqual(
-      ['Open end'],
-    )
+    expect(
+      rowIds(s, { propertyId: id(8), operator: 'date.overlaps', value: '2026-12-25' }),
+    ).toEqual(['Open end'])
   })
 
   // The same ruling, read through every mode. A value with a start and no end is one day, and that is

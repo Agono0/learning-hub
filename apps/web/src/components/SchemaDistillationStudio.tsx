@@ -546,8 +546,10 @@ export function SchemaDistillationStudio({
                             >
                               <div className="flex flex-col gap-1">
                                 <span className="text-10 text-faint font-mono">
-                                  {isOut ? t('s4m.schemadistillation.38') : t('s4m.schemadistillation.39')} (
-                                  {l.propositionType.replace('_', ' ')})
+                                  {isOut
+                                    ? t('s4m.schemadistillation.38')
+                                    : t('s4m.schemadistillation.39')}{' '}
+                                  ({l.propositionType.replace('_', ' ')})
                                 </span>
                                 <p className="text-11 text-slate-200">
                                   <strong className="text-white">{activeConcept.label}</strong>{' '}
@@ -584,9 +586,7 @@ export function SchemaDistillationStudio({
                     className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-ac-fill py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-ac-fill-hover transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] h-6 [@media(pointer:coarse)]:min-h-11"
                   >
                     <Plus className="h-3.5 w-3.5" />
-                    <span>
-                      {t('s4m.schemadistillation.40', { name: activeConcept.label })}
-                    </span>
+                    <span>{t('s4m.schemadistillation.40', { name: activeConcept.label })}</span>
                   </button>
                 </div>
               ) : (
@@ -864,9 +864,7 @@ export function SchemaDistillationStudio({
                 <span className="text-10 font-bold uppercase tracking-wider text-status-success-text block mb-1">
                   {t('s4m.schemadistillation.22')}
                 </span>
-                <p className="text-xs text-secondary">
-                  {t('s4m.schemadistillation.29')}
-                </p>
+                <p className="text-xs text-secondary">{t('s4m.schemadistillation.29')}</p>
               </div>
 
               <button

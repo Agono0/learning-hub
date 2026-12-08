@@ -1407,7 +1407,10 @@ function DuelsTab({
   const [answersText, setAnswersText] = useState('')
   const [playSlug, setPlaySlug] = useState<string | null>(null)
 
-  const openDuels = useMemo(() => (detail?.duels ?? []).filter((d) => d.status === 'open') ?? [], [detail])
+  const openDuels = useMemo(
+    () => (detail?.duels ?? []).filter((d) => d.status === 'open') ?? [],
+    [detail],
+  )
   const [stats, setStats] = useState<DuelPlayerStats[]>([])
   useEffect(() => {
     if (!selected) return

@@ -98,7 +98,10 @@ function audienceOf(
   entries: readonly { rootId: string }[],
 ) {
   const role = pageWorkspaceRole({ workspaceId, principalId: principal.actorId })
-  const deletedBy = trashedByForPages(workspaceId, entries.map((e) => e.rootId))
+  const deletedBy = trashedByForPages(
+    workspaceId,
+    entries.map((e) => e.rootId),
+  )
   return {
     who: { actorId: principal.actorId, isAdmin: role === 'owner' || role === 'admin' },
     deletedBy,

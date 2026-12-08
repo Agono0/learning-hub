@@ -39,7 +39,10 @@ test('every method opting in is member-serving', () => {
 })
 
 test('no guard at all is owner-only, because the default in auth.ts is', () => {
-  assert.equal(classifyRoute('export const GET = withRoute(async () => new Response("ok"))'), 'owner')
+  assert.equal(
+    classifyRoute('export const GET = withRoute(async () => new Response("ok"))'),
+    'owner',
+  )
 })
 
 test('navItems reads href, ownerOnly and capability from the item block', () => {
@@ -107,7 +110,9 @@ test('a listed mismatch passes, and fails again once it is fixed', () => {
   assert.deepEqual(evaluate({ routes, items, endpointsOf, baseline: listed }).failures, [])
   const fixedRoutes = { ...routes, '/api/review': 'member' }
   const { failures } = evaluate({ routes: fixedRoutes, items, endpointsOf, baseline: listed })
-  assert.ok(failures.some((f) => /\/review is listed as a known nav mismatch but no longer is one/.test(f)))
+  assert.ok(
+    failures.some((f) => /\/review is listed as a known nav mismatch but no longer is one/.test(f)),
+  )
 })
 
 test('a destination with no page module is reported, not judged', () => {

@@ -280,7 +280,7 @@ export function CardBrowser() {
   const canCreate = newDeckId !== null && front.trim() !== '' && back.trim() !== ''
 
   const preview = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that card change'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.cardChange'),
     mutationFn: (action: ActionDraft) =>
       apiSend<PreviewResponse>('/api/cards/bulk', 'POST', {
         mode: 'preview',
@@ -314,7 +314,7 @@ export function CardBrowser() {
   })
 
   const undoMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that card change'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.cardChange'),
     mutationFn: (record: BulkUndo) =>
       apiSend<UndoResponse>('/api/cards/bulk', 'POST', { mode: 'undo', undo: record }),
     onSuccess: (result) => {

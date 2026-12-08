@@ -49,7 +49,11 @@ import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 /** Status → badge tone, icon and text (icon+text so color is never the only signal). Exported for the wiring-contract test. */
 export const STATUS_PRESENTATION: Record<
   PermissionStatus,
-  { tone: 'success' | 'danger' | 'accent' | 'neutral' | 'warning'; icon: LucideIcon; labelKey: string }
+  {
+    tone: 'success' | 'danger' | 'accent' | 'neutral' | 'warning'
+    icon: LucideIcon
+    labelKey: string
+  }
 > = {
   granted: { tone: 'success', icon: CheckCircle2, labelKey: 'permission.status.granted' },
   denied: { tone: 'danger', icon: XCircle, labelKey: 'permission.status.denied' },

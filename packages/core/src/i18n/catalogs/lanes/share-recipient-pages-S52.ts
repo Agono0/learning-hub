@@ -4,8 +4,10 @@
  */
 export const en: Record<string, string> = {
   'share.join.title': 'Join a shared channel',
-  'share.join.subtitle': 'Preview what you would get, then join. Nothing is copied until you press Join.',
+  'share.join.subtitle':
+    'Preview what you would get, then join. Nothing is copied until you press Join.',
   'share.join.incomplete.title': 'This link is incomplete',
-  'share.join.incomplete.body': 'The link is missing its channel id. Ask the person who shared it for a fresh link.',
+  'share.join.incomplete.body':
+    'The link is missing its channel id. Ask the person who shared it for a fresh link.',
   'share.join.back': 'Back to Shared Materials',
 }

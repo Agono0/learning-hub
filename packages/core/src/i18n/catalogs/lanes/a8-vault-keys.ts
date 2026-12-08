@@ -43,4 +43,3 @@ export const en: Record<string, string> = {
   'vaultkeys.atrest.error.typed': 'Type the confirmation word exactly.',
   'vaultkeys.search.aria': 'Search your secrets',
 }
-

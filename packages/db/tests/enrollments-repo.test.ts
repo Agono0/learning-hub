@@ -90,7 +90,9 @@ describe('who may enrol', () => {
         unstaffed: false,
       },
     ])
-    expect(R.listEnrolableCourses({ workspaceId: null }, db).some((c) => c.courseId === draft)).toBe(false)
+    expect(
+      R.listEnrolableCourses({ workspaceId: null }, db).some((c) => c.courseId === draft),
+    ).toBe(false)
   })
 
   it('needs an invite for a course by invite', () => {

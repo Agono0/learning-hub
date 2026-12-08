@@ -51,9 +51,7 @@ function DeckView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
                 : c('dash.deck.also', 'Also waiting')}
             </span>
           </div>
-          <h2 className="mt-2.5 text-21 font-semibold leading-tight text-strong">
-            {active.title}
-          </h2>
+          <h2 className="mt-2.5 text-21 font-semibold leading-tight text-strong">{active.title}</h2>
           <p className="mt-1.5 text-13 leading-relaxed text-secondary">{active.detail}</p>
           <p className="mt-2.5 text-11 text-tertiary">{active.meta}</p>
           <div className="mt-3.5 flex items-center gap-2">

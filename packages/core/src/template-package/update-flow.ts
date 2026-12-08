@@ -15,11 +15,7 @@ import { computeLevel, compareVersions, parseVersion, type ReleaseLevel } from '
 import { mergeUpdate, type InstalledTemplate, type MergeConflict } from './merge'
 import { withUpdate, type StoredInstall } from './install-store'
 import { snapshotInstall, restoreSnapshot, type InstallSnapshot } from './snapshot'
-import {
-  summarizeDiff,
-  type ChangeLog,
-  type GeneratedSummary,
-} from './change-log'
+import { summarizeDiff, type ChangeLog, type GeneratedSummary } from './change-log'
 
 export interface PendingRelease {
   version: string
@@ -123,13 +119,23 @@ export function applyUpdateAtomically(input: {
   const { stored, release, now, snapshotId, store } = input
   const pending = pendingUpdate(stored.install, release)
   if (!pending)
-    return { ok: false, code: 'not-newer', message: 'this release is not newer than the copy', restored: true }
+    return {
+      ok: false,
+      code: 'not-newer',
+      message: 'this release is not newer than the copy',
+      restored: true,
+    }
 
   const snapshot = snapshotInstall(stored, snapshotId, now)
   try {
     store.snapshot(snapshot)
   } catch {
-    return { ok: false, code: 'write-failed', message: 'the backup could not be saved', restored: true }
+    return {
+      ok: false,
+      code: 'write-failed',
+      message: 'the backup could not be saved',
+      restored: true,
+    }
   }
 
   const merged = mergeUpdate(stored.install, { version: release.version, doc: release.doc })

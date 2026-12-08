@@ -471,4 +471,3 @@ function weekdayLabel(locale: string, weekday: number): string {
   const key = new Date(Date.UTC(2026, 0, 5 + (weekday - 1)))
   return new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(key)
 }
-

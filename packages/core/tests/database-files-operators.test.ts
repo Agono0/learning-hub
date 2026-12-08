@@ -38,7 +38,11 @@ const matches = (id: string, value: string[] | null, operand?: number): boolean 
 
 describe('files operators', () => {
   it('registers exactly the five ids the property type offers', () => {
-    expect(operatorsFor('files').map((entry) => entry.id).sort()).toEqual([
+    expect(
+      operatorsFor('files')
+        .map((entry) => entry.id)
+        .sort(),
+    ).toEqual([
       'files.count_eq',
       'files.count_gt',
       'files.count_lt',

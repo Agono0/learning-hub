@@ -18,7 +18,16 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Wind, Footprints, Play, Square } from 'lucide-react'
-import { BREATHING_LENGTHS_MIN, BREATHING_PATTERNS, BreathingExercise, buildCustomPattern, groundingStepKey, shortenToRemaining, type BreathingPattern, type BreathingSnapshot } from '@learning-hub/core/ambient/breathing'
+import {
+  BREATHING_LENGTHS_MIN,
+  BREATHING_PATTERNS,
+  BreathingExercise,
+  buildCustomPattern,
+  groundingStepKey,
+  shortenToRemaining,
+  type BreathingPattern,
+  type BreathingSnapshot,
+} from '@learning-hub/core/ambient/breathing'
 import { playChime } from '@/lib/audio-engine'
 import { isSpeechAvailable, speak, stopSpeaking } from '@/lib/speech'
 import { readDeviceStorage, removeDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
@@ -265,7 +274,12 @@ export function BreathingBreak({
 
   if (mode === 'done') {
     return (
-      <GlassPanel as="section" radius={18} className="space-y-3 p-6 text-center" aria-label={t('breathing.title')}>
+      <GlassPanel
+        as="section"
+        radius={18}
+        className="space-y-3 p-6 text-center"
+        aria-label={t('breathing.title')}
+      >
         <p className="text-lg">{t('breathing.done')}</p>
         <button
           type="button"
@@ -283,7 +297,12 @@ export function BreathingBreak({
     remainingBreakSeconds !== undefined &&
     shortenToRemaining(lengthMin * 60, remainingBreakSeconds).shortened
   return (
-    <GlassPanel as="section" radius={18} className="space-y-4 p-4" aria-label={t('breathing.title')}>
+    <GlassPanel
+      as="section"
+      radius={18}
+      className="space-y-4 p-4"
+      aria-label={t('breathing.title')}
+    >
       <h3 className="text-sm font-semibold text-strong">{t('breathing.title')}</h3>
 
       {/* Length: four fixed choices, no open-ended mode (rule 1). */}

@@ -55,7 +55,9 @@ export interface ItemsResponse {
 }
 
 const pct = (fraction: number | null): string =>
-  fraction === null || !Number.isFinite(fraction) ? '—' : isolate(formatAppNumber(fraction, { style: 'percent', maximumFractionDigits: 0 }))
+  fraction === null || !Number.isFinite(fraction)
+    ? '—'
+    : isolate(formatAppNumber(fraction, { style: 'percent', maximumFractionDigits: 0 }))
 
 const examName = (p: { nameEn: string; nameAr: string }, arabic: boolean): string =>
   (arabic ? p.nameAr : p.nameEn) || p.nameEn || p.nameAr

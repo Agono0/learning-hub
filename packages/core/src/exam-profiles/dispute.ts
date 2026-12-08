@@ -300,8 +300,7 @@ export interface DecisionInput {
 }
 
 export type DecideResult =
-  | { ok: true; dispute: Dispute; decision: DisputeDecision | null }
-  | DisputeRefusalResult
+  { ok: true; dispute: Dispute; decision: DisputeDecision | null } | DisputeRefusalResult
 
 const clamp01 = (n: number) => (Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0)
 

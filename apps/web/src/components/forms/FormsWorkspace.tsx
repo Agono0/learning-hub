@@ -286,7 +286,9 @@ export function FormsWorkspace() {
       ) : !form ? (
         // A pinned form the list did not return is not an empty database, and saying so would be a
         // claim the page cannot make.
-        formMissing || pinnedForm !== null ? null : <p>{t('s4.el.forms.empty')}</p>
+        formMissing || pinnedForm !== null ? null : (
+          <p>{t('s4.el.forms.empty')}</p>
+        )
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">

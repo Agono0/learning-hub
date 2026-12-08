@@ -233,7 +233,9 @@ export function importCurriculum(
     const existing = tx
       .select()
       .from(courses)
-      .where(and(eq(courses.slug, course.slug), inCurriculumWorkspace(courses.workspaceId, workspaceId)))
+      .where(
+        and(eq(courses.slug, course.slug), inCurriculumWorkspace(courses.workspaceId, workspaceId)),
+      )
       .get()
     const courseValues = {
       workspaceId,
@@ -253,7 +255,9 @@ export function importCurriculum(
     if (existing) {
       tx.update(courses)
         .set(courseValues)
-        .where(and(eq(courses.id, existing.id), inCurriculumWorkspace(courses.workspaceId, workspaceId)))
+        .where(
+          and(eq(courses.id, existing.id), inCurriculumWorkspace(courses.workspaceId, workspaceId)),
+        )
         .run()
       courseId = existing.id
     } else {
@@ -268,7 +272,9 @@ export function importCurriculum(
     if (existing?.deckId !== deckId)
       tx.update(courses)
         .set({ deckId })
-        .where(and(eq(courses.id, courseId), inCurriculumWorkspace(courses.workspaceId, workspaceId)))
+        .where(
+          and(eq(courses.id, courseId), inCurriculumWorkspace(courses.workspaceId, workspaceId)),
+        )
         .run()
 
     // LMS-167: an import is an authoring change, so it leaves one row: created or updated,
@@ -593,7 +599,9 @@ export function exportCurriculum(
     const courseUnits = tx
       .select()
       .from(units)
-      .where(and(eq(units.courseId, courseId), inCurriculumWorkspace(units.workspaceId, workspaceId)))
+      .where(
+        and(eq(units.courseId, courseId), inCurriculumWorkspace(units.workspaceId, workspaceId)),
+      )
       .orderBy(units.order)
       .all()
     const slugger = new Set<string>()
@@ -607,7 +615,9 @@ export function exportCurriculum(
       const rows = tx
         .select()
         .from(lessons)
-        .where(and(eq(lessons.unitId, u.id), inCurriculumWorkspace(lessons.workspaceId, workspaceId)))
+        .where(
+          and(eq(lessons.unitId, u.id), inCurriculumWorkspace(lessons.workspaceId, workspaceId)),
+        )
         .orderBy(lessons.order)
         .all()
       return {

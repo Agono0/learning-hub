@@ -118,7 +118,7 @@ export function RepeatConfigDialog({
   const valid = errors.interval === '' && errors.startDate === '' && errors.endDate === ''
 
   const save = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your repeat setting'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.repeatSetting'),
     mutationFn: (d: RepeatCfgDraft) => {
       const body = {
         title: d.title.trim() === '' ? null : d.title.trim(),
@@ -194,10 +194,10 @@ export function RepeatConfigDialog({
             value={draft.interval}
             onChange={(e) => patch({ interval: e.target.value })}
             error={
-                errors.interval === ''
-                  ? undefined
-                  : t(errors.interval, { min: REPEAT_INTERVAL_MIN, max: REPEAT_INTERVAL_MAX })
-              }
+              errors.interval === ''
+                ? undefined
+                : t(errors.interval, { min: REPEAT_INTERVAL_MIN, max: REPEAT_INTERVAL_MAX })
+            }
           />
         </div>
         <div className="grid grid-cols-2 gap-3">

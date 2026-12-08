@@ -92,9 +92,7 @@ export default function DiagnosticsPage() {
       ? honesty.data
       : undefined
   const capacityPayload =
-    capacity.data &&
-    Array.isArray(capacity.data.measurements) &&
-    Array.isArray(capacity.data.flags)
+    capacity.data && Array.isArray(capacity.data.measurements) && Array.isArray(capacity.data.flags)
       ? capacity.data
       : undefined
   const linksPayload = links.data?.summary ? links.data : undefined

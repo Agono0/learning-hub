@@ -39,7 +39,8 @@ export function QuickAccessPanel() {
   return (
     <GlassPanel
       as="section"
-      aria-labelledby="quick-access-title" data-quick-access
+      aria-labelledby="quick-access-title"
+      data-quick-access
       radius={18}
       className="p-4 space-y-3"
     >

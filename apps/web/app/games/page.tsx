@@ -707,7 +707,11 @@ function SocialLeaderboardSection() {
               ) : (
                 <Copy className="h-4 w-4" />
               )}
-              {copied ? 'Copied Stats JSON!' : copyFailed ? t('clipboard.copyFailed') : 'Copy Gist Payload'}
+              {copied
+                ? 'Copied Stats JSON!'
+                : copyFailed
+                  ? t('clipboard.copyFailed')
+                  : 'Copy Gist Payload'}
             </Button>
             <Button
               variant="ghost"
@@ -972,7 +976,6 @@ function DuelsArenaSection() {
             ? 'Ada Lovelace (Bot)'
             : 'Tie'
       setWinner(matchWinner)
-
     } else {
       setRound((r) => r + 1)
     }
@@ -1041,9 +1044,7 @@ function DuelsArenaSection() {
               Final score: <strong className="text-status-success-text">{playerScore}</strong> vs{' '}
               <strong className="text-danger-text">{botScore}</strong>
             </p>
-            <p className="text-xs text-secondary">
-              {t('duels.local.only')}
-            </p>
+            <p className="text-xs text-secondary">{t('duels.local.only')}</p>
             <div className="pt-2">
               <Button onClick={startNewDuel}>Rematch</Button>
             </div>

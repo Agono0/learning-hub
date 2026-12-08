@@ -17,6 +17,7 @@ import { z } from 'zod'
 import { acknowledgeWarning, getCourseRecord } from '@learning-hub/db/repos/learner-record'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor' } as const
 
@@ -39,7 +40,12 @@ export const GET = withRoute(async (req: Request) => {
   if (raw === null || !Number.isInteger(courseId) || courseId <= 0) {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
-  const record = getCourseRecord(courseId, principal.actorId)
+  // The record is the caller's own row, so what bounds the read is the workspace the course sits in:
+  // another named workspace's course id answers unknown_course, the same 404 as a course that is
+  // not there (#7089).
+  const record = getCourseRecord(courseId, principal.actorId, Date.now(), undefined, undefined, {
+    workspaceId: writeScope(principal).workspaceId,
+  })
   if (!record) return Response.json({ ok: false, error: 'unknown_course' }, { status: 404 })
   return Response.json({ ok: true, record })
 })

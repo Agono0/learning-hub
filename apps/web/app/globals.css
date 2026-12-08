@@ -877,7 +877,11 @@ html.theme-e-ink .panel-solid {
    The alpha is the trade: the lightest surface that still clears 4.5:1 on the worst row label and
    mutes the accent ring behind the header. Measured over /access, see the commit. */
 .palette-surface {
-  background-color: color-mix(in oklab, var(--bg-subtle) var(--palette-surface-alpha, 8%), transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--bg-subtle) var(--palette-surface-alpha, 8%),
+    transparent
+  );
 }
 
 /* The palette's search field: the one control that does not take the standard ring.
@@ -897,7 +901,7 @@ html.theme-e-ink .panel-solid {
    indicator. */
 
 .palette-search {
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.02));
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02));
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
 }
 .palette-search:focus-visible {
@@ -906,7 +910,7 @@ html.theme-e-ink .panel-solid {
     inset 0 0 0 1px var(--text-strong),
     inset 0 2px 7px -2px color-mix(in oklab, var(--text-strong) 42%, transparent),
     inset 0 1px 0 rgb(255 255 255 / 0.95),
-    inset 0 0 18px -2px rgb(255 255 255 / 0.30);
+    inset 0 0 18px -2px rgb(255 255 255 / 0.3);
 }
 
 /* celebration animation (tiny habits / streak milestones) */
@@ -1662,7 +1666,6 @@ html.theme-e-ink .glass-field {
     position: relative;
     z-index: 1;
   }
-
 }
 
 /* Liquid glass: the glass tokens, plus the two things a flat fill cannot do — it blurs and
@@ -2754,10 +2757,26 @@ html[data-lh-tier='off'] .lh-star-border {
   position: absolute;
   inset: -35%;
   background:
-    radial-gradient(38% 44% at 22% 18%, color-mix(in oklab, var(--aura-1) 88%, transparent) 0%, transparent 70%),
-    radial-gradient(34% 38% at 78% 26%, color-mix(in oklab, var(--aura-2) 76%, transparent) 0%, transparent 72%),
-    radial-gradient(46% 42% at 62% 78%, color-mix(in oklab, var(--aura-3) 58%, transparent) 0%, transparent 74%),
-    radial-gradient(30% 34% at 12% 84%, color-mix(in oklab, var(--aura-2) 62%, transparent) 0%, transparent 70%);
+    radial-gradient(
+      38% 44% at 22% 18%,
+      color-mix(in oklab, var(--aura-1) 88%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      34% 38% at 78% 26%,
+      color-mix(in oklab, var(--aura-2) 76%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      46% 42% at 62% 78%,
+      color-mix(in oklab, var(--aura-3) 58%, transparent) 0%,
+      transparent 74%
+    ),
+    radial-gradient(
+      30% 34% at 12% 84%,
+      color-mix(in oklab, var(--aura-2) 62%, transparent) 0%,
+      transparent 70%
+    );
   filter: blur(18px) saturate(1.15);
   will-change: transform;
   animation: ambient-mesh-drift 44s ease-in-out infinite alternate;
@@ -2787,7 +2806,6 @@ html[data-lh-tier='off'] .lh-star-border {
     animation: none;
   }
 }
-
 
 /* The rim light is white light. On a dark pane the same alpha is a bigger perceptual step than on a
    light one - measured 0.51 luminance against a 0.04 body, where the light theme measures 0.64 against

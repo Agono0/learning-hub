@@ -76,7 +76,6 @@ export interface GlassPanelOwnProps {
   children?: ReactNode
 }
 
-
 /**
  * The surface on its own: the library component, positioned as a layer behind whatever it is mounted
  * in, with nothing else. `GlassPanel` mounts it behind a call site's element; a component that is
@@ -146,7 +145,11 @@ function useDrivenSheen(ref: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    )
+      return
 
     let frame = 0
     const set = (x: number, y: number) => {

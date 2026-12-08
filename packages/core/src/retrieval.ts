@@ -65,8 +65,7 @@ export interface RetrievalIssue {
 }
 
 export type RetrievalParse<T> =
-  | { success: true; data: T }
-  | { success: false; error: { issues: RetrievalIssue[] } }
+  { success: true; data: T } | { success: false; error: { issues: RetrievalIssue[] } }
 
 export interface RetrievalValidator<T> {
   safeParse(raw: unknown): RetrievalParse<T>
@@ -165,14 +164,14 @@ function parseUntestedItem(raw: unknown, path: Path): Answer<UntestedMaterialIte
         : typeof f.id !== 'number' || Number.isNaN(f.id)
           ? no<number>([wrongType(at(p, 'id'), 'number', f.id)])
           : !Number.isInteger(f.id)
-            ? no<number>([{ path: at(p, 'id'), message: 'Invalid input: expected int, received number' }])
+            ? no<number>([
+                { path: at(p, 'id'), message: 'Invalid input: expected int, received number' },
+              ])
             : no<number>([{ path: at(p, 'id'), message: 'Too small: expected number to be >0' }])
     const title = stringField(f.title, at(p, 'title'), { min: 1 })
     // `null` is a value here; only an absent key is a type error.
     const lastOpenedAt =
-      f.lastOpenedAt === null
-        ? ok(null)
-        : stringField(f.lastOpenedAt, at(p, 'lastOpenedAt'))
+      f.lastOpenedAt === null ? ok(null) : stringField(f.lastOpenedAt, at(p, 'lastOpenedAt'))
     const excerpt = stringField(f.excerpt, at(p, 'excerpt'))
     const href = stringField(f.href, at(p, 'href'), { min: 1 })
     const issues = [
@@ -231,7 +230,10 @@ export const untestedMaterialResponseSchema: RetrievalValidator<UntestedMaterial
           : typeof f.notesExcluded === 'boolean'
             ? ok(f.notesExcluded)
             : no<boolean>([wrongType(at(p, 'notesExcluded'), 'boolean', f.notesExcluded)])
-      const issues = [...(items.ok ? [] : items.issues), ...(notesExcluded.ok ? [] : notesExcluded.issues)]
+      const issues = [
+        ...(items.ok ? [] : items.issues),
+        ...(notesExcluded.ok ? [] : notesExcluded.issues),
+      ]
       if (issues.length > 0) return no<UntestedMaterialResponse>(issues)
       return ok<UntestedMaterialResponse>({
         items: (items as { value: UntestedMaterialItem[] }).value,

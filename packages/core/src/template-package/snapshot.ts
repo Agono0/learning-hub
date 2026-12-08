@@ -69,7 +69,12 @@ export function restoreSnapshot(snapshot: InstallSnapshot, installId: string): R
     return { ok: false, code: 'unreadable', message: 'This snapshot cannot be read' }
   }
   const candidate = parsed as Partial<StoredInstall> | null
-  if (!candidate || typeof candidate !== 'object' || !candidate.install || candidate.id !== installId) {
+  if (
+    !candidate ||
+    typeof candidate !== 'object' ||
+    !candidate.install ||
+    candidate.id !== installId
+  ) {
     return { ok: false, code: 'unreadable', message: 'This snapshot cannot be read' }
   }
   return { ok: true, stored: candidate as StoredInstall }
@@ -117,7 +122,9 @@ export function applyWithSnapshot(
   id: string,
   now: number,
   apply: (current: StoredInstall) => StoredInstall,
-): { ok: true; stored: StoredInstall; snapshot: InstallSnapshot } | { ok: false; stored: StoredInstall; snapshot: InstallSnapshot; message: string } {
+):
+  | { ok: true; stored: StoredInstall; snapshot: InstallSnapshot }
+  | { ok: false; stored: StoredInstall; snapshot: InstallSnapshot; message: string } {
   const snapshot = snapshotInstall(stored, id, now, 'pre-update')
   try {
     const next = apply(stored)

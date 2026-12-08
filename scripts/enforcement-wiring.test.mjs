@@ -25,7 +25,10 @@ function plantedRepo(generatedText) {
   } catch {
     // Without it the run fails loudly on the import instead of passing quietly.
   }
-  writeFileSync(join(repo, 'packages/core/src/admin/enforcement-wiring.generated.ts'), generatedText)
+  writeFileSync(
+    join(repo, 'packages/core/src/admin/enforcement-wiring.generated.ts'),
+    generatedText,
+  )
   const git = (...args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8' })
   git('init', '-q')
   git('config', 'user.email', 'test@example.com')
@@ -36,10 +39,14 @@ function plantedRepo(generatedText) {
 }
 
 function runCheck(repo, args = ['--check']) {
-  const result = spawnSync(process.execPath, [join(repo, 'scripts/enforcement-wiring.mjs'), ...args], {
-    cwd: repo,
-    encoding: 'utf8',
-  })
+  const result = spawnSync(
+    process.execPath,
+    [join(repo, 'scripts/enforcement-wiring.mjs'), ...args],
+    {
+      cwd: repo,
+      encoding: 'utf8',
+    },
+  )
   return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
 }
 

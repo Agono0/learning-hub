@@ -6,7 +6,12 @@ import {
   normalizePhone,
   normalizeUrl,
 } from '../src/databases/filter-contact'
-import { defaultFilterContext, matchClause, operatorsFor, validateClause } from '../src/databases/operators'
+import {
+  defaultFilterContext,
+  matchClause,
+  operatorsFor,
+  validateClause,
+} from '../src/databases/operators'
 import type { DatabaseProperty, FilterCondition, FilterOperator } from '../src/databases/types'
 import { en } from '../src/i18n/catalogs/en'
 
@@ -38,13 +43,17 @@ function prop(type: 'url' | 'email' | 'text'): DatabaseProperty {
 
 describe('normalization rules (DBS-117)', () => {
   it('rule 1: lowercases the scheme and host, drops a default port and a bare trailing slash', () => {
-    expect(normalizeUrl('HTTPS://Example.COM:443/Path/A?x=1')).toBe('https://example.com/Path/A?x=1')
+    expect(normalizeUrl('HTTPS://Example.COM:443/Path/A?x=1')).toBe(
+      'https://example.com/Path/A?x=1',
+    )
     expect(normalizeUrl('http://Example.COM:80')).toBe('http://example.com')
     expect(normalizeUrl('https://Example.com/')).toBe('https://example.com')
   })
 
   it('rule 1: keeps the path, its case, a non-default port and the query', () => {
-    expect(normalizeUrl('https://Example.com:8443/Page?Q=1')).toBe('https://example.com:8443/Page?Q=1')
+    expect(normalizeUrl('https://Example.com:8443/Page?Q=1')).toBe(
+      'https://example.com:8443/Page?Q=1',
+    )
   })
 
   it('rule 2: lowercases the email domain and leaves the local part as typed', () => {
@@ -80,32 +89,62 @@ describe('contact operators (DBS-117, DBS-100)', () => {
 
   it('rule 4: contains compares the normalized stored form', () => {
     const url = prop('url')
-    const clause: FilterCondition = { propertyId: PROPERTY_ID, operator: 'contact.contains', value: EXAMPLE_HOST }
+    const clause: FilterCondition = {
+      propertyId: PROPERTY_ID,
+      operator: 'contact.contains',
+      value: EXAMPLE_HOST,
+    }
     expect(matchClause(url, 'https://Example.com/page', clause, ctx)).toBe(true)
     expect(matchClause(url, 'https://example.org/page', clause, ctx)).toBe(false)
   })
 
   it('rule 2: an email is equal across domain case and different in local-part case', () => {
     const email = prop('email')
-    const same: FilterCondition = { propertyId: PROPERTY_ID, operator: 'contact.is', value: 'Ahmed@example.COM' }
-    const different: FilterCondition = { propertyId: PROPERTY_ID, operator: 'contact.is', value: 'ahmed@example.com' }
+    const same: FilterCondition = {
+      propertyId: PROPERTY_ID,
+      operator: 'contact.is',
+      value: 'Ahmed@example.COM',
+    }
+    const different: FilterCondition = {
+      propertyId: PROPERTY_ID,
+      operator: 'contact.is',
+      value: 'ahmed@example.com',
+    }
     expect(matchClause(email, 'Ahmed@Example.com', same, ctx)).toBe(true)
     expect(matchClause(email, 'Ahmed@Example.com', different, ctx)).toBe(false)
   })
 
   it('rule 5: import junk still matches what a reader typed', () => {
     const url = prop('url')
-    const clause: FilterCondition = { propertyId: PROPERTY_ID, operator: 'contact.is', value: 'not a url' }
+    const clause: FilterCondition = {
+      propertyId: PROPERTY_ID,
+      operator: 'contact.is',
+      value: 'not a url',
+    }
     expect(matchClause(url, 'not a url', clause, ctx)).toBe(true)
   })
 
   it('rule 6: emptiness goes through the shared classifier', () => {
     const url = prop('url')
-    expect(matchClause(url, '   ', { propertyId: PROPERTY_ID, operator: 'contact.is_empty' }, ctx)).toBe(true)
-    expect(matchClause(url, 'https://example.com', { propertyId: PROPERTY_ID, operator: 'contact.is_empty' }, ctx)).toBe(false)
-    expect(matchClause(url, 'https://example.com', { propertyId: PROPERTY_ID, operator: 'contact.is_not_empty' }, ctx)).toBe(
-      true,
-    )
+    expect(
+      matchClause(url, '   ', { propertyId: PROPERTY_ID, operator: 'contact.is_empty' }, ctx),
+    ).toBe(true)
+    expect(
+      matchClause(
+        url,
+        'https://example.com',
+        { propertyId: PROPERTY_ID, operator: 'contact.is_empty' },
+        ctx,
+      ),
+    ).toBe(false)
+    expect(
+      matchClause(
+        url,
+        'https://example.com',
+        { propertyId: PROPERTY_ID, operator: 'contact.is_not_empty' },
+        ctx,
+      ),
+    ).toBe(true)
   })
 
   it('refuses a contact operator on a property that is not a contact type', () => {

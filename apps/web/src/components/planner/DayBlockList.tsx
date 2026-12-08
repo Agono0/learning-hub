@@ -186,9 +186,7 @@ export function DayBlockList({
                       type="button"
                       className="-my-1 shrink-0 rounded p-1 text-tertiary hover:text-status-danger-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
                       aria-label={t('planner.day.blocksDeleteLabel', {
-                        label: block.label?.trim()
-                          ? block.label
-                          : t('planner.day.blocksUntitled'),
+                        label: block.label?.trim() ? block.label : t('planner.day.blocksUntitled'),
                       })}
                       disabled={deletingId === block.id}
                       onClick={() => onDelete(block)}

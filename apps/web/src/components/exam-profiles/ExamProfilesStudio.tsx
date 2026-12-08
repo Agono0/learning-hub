@@ -149,7 +149,7 @@ export function ExamProfilesStudio() {
   })
 
   const save = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your exam profile'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.examProfile'),
     mutationFn: (input: { id: number | null; draft: ExamProfileDraft }) =>
       input.id === null
         ? apiSend('/api/exam-profiles', 'POST', { draft: input.draft })
@@ -161,7 +161,7 @@ export function ExamProfilesStudio() {
   })
 
   const usePreset = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your exam profile'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.examProfile'),
     mutationFn: (presetId: string) => apiSend('/api/exam-profiles', 'POST', { presetId }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['exam-profiles'] }),
   })
@@ -175,7 +175,7 @@ export function ExamProfilesStudio() {
     // One handler: the inline error the row shows, and the shared write-failure report the other
     // writes raise. Two onError keys would have silently dropped one of them.
     onError: (err) => {
-      reportWriteFailure(err, 'your exam profile')
+      reportWriteFailure(err, 'failure.what.examProfile')
       setActionError(t('exam.profiles.archive.failed'))
     },
   })
@@ -356,7 +356,9 @@ export function ExamProfilesStudio() {
                             max: formatNumber(range.max, locale),
                           })}{' '}
                       ·{' '}
-                      {t('exam.profiles.minutes', { minutes: profile.config.timing.totalMinutes ?? 0 })}
+                      {t('exam.profiles.minutes', {
+                        minutes: profile.config.timing.totalMinutes ?? 0,
+                      })}
                       {profile.regionTag && profile.regionTag !== 'any'
                         ? ` · ${profile.regionTag.toUpperCase()}`
                         : ''}
@@ -437,8 +439,10 @@ export function ExamProfilesStudio() {
                       {arabicUi ? preset.nameAr : preset.nameEn}
                     </p>
                     <p className="mt-1 text-xs text-tertiary">
-                      {t('exam.profiles.minutes', { minutes: preset.config.timing.totalMinutes ?? 0 })} ·{' '}
-                      {t('exam.profiles.sections', { count: preset.config.sections.length })}
+                      {t('exam.profiles.minutes', {
+                        minutes: preset.config.timing.totalMinutes ?? 0,
+                      })}{' '}
+                      · {t('exam.profiles.sections', { count: preset.config.sections.length })}
                     </p>
                     <p className="mt-1 text-xs text-faint" dir="auto">
                       {arabicUi ? preset.sourceNoteAr : preset.sourceNote}

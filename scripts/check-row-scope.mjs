@@ -465,7 +465,9 @@ export function baselineBody(pairs, measuredAt, previous, reason) {
   // explanation forward: a pair that left is reported by the run as one that left.
   const tables = {}
   for (const [table, entry] of Object.entries(previous?.unscopableUntilSchema?.tables ?? {})) {
-    const kept = (Array.isArray(entry?.pairs) ? entry.pairs : []).filter((key) => explained.includes(key))
+    const kept = (Array.isArray(entry?.pairs) ? entry.pairs : []).filter((key) =>
+      explained.includes(key),
+    )
     if (kept.length > 0) tables[table] = { reason: entry.reason, pairs: kept }
   }
   const kept = Object.values(tables).reduce((n, entry) => n + entry.pairs.length, 0)
@@ -483,7 +485,7 @@ export function baselineBody(pairs, measuredAt, previous, reason) {
     reasons,
     unscopableUntilSchema: {
       $comment:
-        "Each table here has no workspace, actor, owner or creator column and no foreign key that reaches one, so there is nothing for a row predicate to compare against. Scoping these rows is a schema step (a nullable workspace_id, the marker decks and cards already carry), not a route change.",
+        'Each table here has no workspace, actor, owner or creator column and no foreign key that reaches one, so there is nothing for a row predicate to compare against. Scoping these rows is a schema step (a nullable workspace_id, the marker decks and cards already carry), not a route change.',
       count: kept,
       tables,
     },

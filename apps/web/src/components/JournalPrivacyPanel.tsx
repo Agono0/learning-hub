@@ -27,7 +27,7 @@ export function JournalPrivacyPanel({ locale }: { locale?: string }) {
     queryFn: () => apiGet<JournalPrivacyState>('/api/journal/privacy'),
   })
   const save = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that privacy setting'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.privacySetting'),
     mutationFn: (searchEnabled: boolean) =>
       apiSend<JournalPrivacyState>('/api/journal/privacy', 'POST', { searchEnabled }),
     onSuccess: (state) => client.setQueryData(JOURNAL_PRIVACY_KEY, state),

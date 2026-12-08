@@ -89,7 +89,9 @@ function history(req: Request, workspaceId: string): Response {
       fraction: a.score?.fraction ?? null,
       passed: a.passed,
     }))
-  const examDays = examDatesRepo.listExamDates({ includeArchived: true, workspaceId }).map((d) => d.date)
+  const examDays = examDatesRepo
+    .listExamDates({ includeArchived: true, workspaceId })
+    .map((d) => d.date)
   return Response.json({
     timeline: buildExamTimeline(rows, { offsetMinutes }),
     heatmap: buildExamHeatmap(rows, { offsetMinutes, nowMs: Date.now(), examDays }),

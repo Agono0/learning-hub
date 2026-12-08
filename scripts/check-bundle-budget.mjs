@@ -76,7 +76,9 @@ function main(argv) {
       console.error(`bundle budget: NOT MEASURED - ${why}`)
       return 1
     }
-    console.log(`bundle budget: could not run - ${manifestPath} is absent (build did not produce it)`)
+    console.log(
+      `bundle budget: could not run - ${manifestPath} is absent (build did not produce it)`,
+    )
     return 2
   }
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))

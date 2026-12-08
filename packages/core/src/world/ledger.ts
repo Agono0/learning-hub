@@ -148,7 +148,9 @@ export function verifyLedgerChain(
    * carries no `v2:` row, so it verifies with this omitted, which is what keeps an older install's
    * export from reporting a break.
    */
-  opts: { verifyLink?: (entry: LedgerEntryPayload & { signature: string }, prev: string) => boolean | null } = {},
+  opts: {
+    verifyLink?: (entry: LedgerEntryPayload & { signature: string }, prev: string) => boolean | null
+  } = {},
 ): {
   valid: boolean
   brokenAtId?: number

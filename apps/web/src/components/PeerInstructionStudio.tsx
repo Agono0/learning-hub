@@ -273,7 +273,9 @@ export function PeerInstructionStudio() {
             {/* Confidence Slider */}
             <div className="panel-inset p-3.5 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-secondary">{t('s4m.peerinstruction.step1.confidence')}</span>
+                <span className="font-semibold text-secondary">
+                  {t('s4m.peerinstruction.step1.confidence')}
+                </span>
                 <span className="font-mono font-bold text-strong">
                   {q1InitialConfidence === 1
                     ? t('s4m.peerinstruction.confidence.1')
@@ -347,9 +349,7 @@ export function PeerInstructionStudio() {
                 <h2 className="text-base font-bold text-strong">
                   {t('s4m.peerinstruction.step2.title')}
                 </h2>
-                <p className="text-xs text-secondary">
-                  {t('s4m.peerinstruction.step2.subtitle')}
-                </p>
+                <p className="text-xs text-secondary">{t('s4m.peerinstruction.step2.subtitle')}</p>
               </div>
               <Badge tone="accent" className="text-xs">
                 {t('s4m.peerinstruction.step2.badge')}
@@ -394,9 +394,7 @@ export function PeerInstructionStudio() {
                 <Flame className="w-3.5 h-3.5 text-status-warning-text" />
                 {t('s4m.peerinstruction.step2.protocol')}
               </strong>
-              <p>
-                {t('s4m.peerinstruction.step2.protocolBody')}
-              </p>
+              <p>{t('s4m.peerinstruction.step2.protocolBody')}</p>
             </div>
           </Panel>
 
@@ -409,7 +407,9 @@ export function PeerInstructionStudio() {
                   <Users className="w-4 h-4 text-status-info-text" />
                   {t('s4m.peerinstruction.peer.title')}
                 </h3>
-                <span className="text-xs text-tertiary">{t('s4m.peerinstruction.peer.switch')}</span>
+                <span className="text-xs text-tertiary">
+                  {t('s4m.peerinstruction.peer.switch')}
+                </span>
               </div>
 
               <div className="flex gap-2">
@@ -456,12 +456,16 @@ export function PeerInstructionStudio() {
                         {t('s4m.peerinstruction.peer.argument')}
                       </span>
                       <p className="text-xs text-secondary italic leading-relaxed">
-                        {t('s4m.peerinstruction.peer.quote', { argument: activePeer.qualitativeArgument })}
+                        {t('s4m.peerinstruction.peer.quote', {
+                          argument: activePeer.qualitativeArgument,
+                        })}
                       </p>
                     </div>
 
                     <div className="text-11 space-y-1">
-                      <strong className="text-strong">{t('s4m.peerinstruction.peer.heuristic')} </strong>
+                      <strong className="text-strong">
+                        {t('s4m.peerinstruction.peer.heuristic')}{' '}
+                      </strong>
                       <span className="text-secondary">{activePeer.heuristicMentalModel}</span>
                     </div>
 
@@ -484,9 +488,7 @@ export function PeerInstructionStudio() {
                   <Lightbulb className="w-4 h-4 text-status-warning-text" />
                   {t('s4m.peerinstruction.synthesis.title')}
                 </h3>
-                <p className="text-xs text-secondary">
-                  {t('s4m.peerinstruction.synthesis.intro')}
-                </p>
+                <p className="text-xs text-secondary">{t('s4m.peerinstruction.synthesis.intro')}</p>
               </div>
 
               <div className="panel-inset p-3.5 space-y-2 text-xs">
@@ -506,9 +508,7 @@ export function PeerInstructionStudio() {
                     onChange={(e) => setDiscussionAcknowledged(e.target.checked)}
                     className="mt-0.5 rounded border-neutral-300 text-status-info-text focus:ring-sky-500"
                   />
-                  <span>
-                    {t('s4m.peerinstruction.synthesis.ack')}
-                  </span>
+                  <span>{t('s4m.peerinstruction.synthesis.ack')}</span>
                 </label>
               </div>
 
@@ -540,18 +540,20 @@ export function PeerInstructionStudio() {
                 <h2 className="text-base font-bold text-strong">
                   {t('s4m.peerinstruction.step3.title')}
                 </h2>
-                <p className="text-xs text-secondary">
-                  {t('s4m.peerinstruction.step3.subtitle')}
-                </p>
+                <p className="text-xs text-secondary">{t('s4m.peerinstruction.step3.subtitle')}</p>
               </div>
               <Badge tone="success" className="text-xs">
-                {t('s4m.peerinstruction.step3.gain', { value: metrics.hakeNormalizedGain.toFixed(2) })}
+                {t('s4m.peerinstruction.step3.gain', {
+                  value: metrics.hakeNormalizedGain.toFixed(2),
+                })}
               </Badge>
             </div>
 
             {/* Q1 Options Revote */}
             <div className="space-y-2.5">
-              <span className="text-xs font-semibold text-strong">{t('s4m.peerinstruction.step3.cast')}</span>
+              <span className="text-xs font-semibold text-strong">
+                {t('s4m.peerinstruction.step3.cast')}
+              </span>
               {suite.q1Options.map((opt) => {
                 const isSelected = q1Revote === opt.id
                 let optionStyle =
@@ -615,7 +617,9 @@ export function PeerInstructionStudio() {
             {/* Revote Confidence */}
             <div className="panel-inset p-3.5 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-secondary">{t('s4m.peerinstruction.step3.confidence')}</span>
+                <span className="font-semibold text-secondary">
+                  {t('s4m.peerinstruction.step3.confidence')}
+                </span>
                 <span className="font-mono font-bold text-strong">
                   {t('s4m.peerinstruction.step3.calibration', {
                     confidence: q1RevoteConfidence,
@@ -697,9 +701,7 @@ export function PeerInstructionStudio() {
                 <h2 className="text-base font-bold text-strong">
                   {t('s4m.peerinstruction.step4.title')}
                 </h2>
-                <p className="text-xs text-secondary">
-                  {t('s4m.peerinstruction.step4.subtitle')}
-                </p>
+                <p className="text-xs text-secondary">{t('s4m.peerinstruction.step4.subtitle')}</p>
               </div>
               <Badge tone="accent" className="text-xs">
                 {t('s4m.peerinstruction.step4.badge')}

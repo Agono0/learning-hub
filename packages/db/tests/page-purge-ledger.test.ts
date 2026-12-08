@@ -111,10 +111,18 @@ describe('the purge ledger', () => {
     // The page is gone again, so the read throws rather than returning it (#6092).
     expect(() => ctx.pages.getStoredPage(page.id, ctx.workspaceId, ctx.db)).toThrow()
     expect(
-      ctx.db.select().from(ctx.workspacePageBodies).all().filter((row) => row.pageId === page.id),
+      ctx.db
+        .select()
+        .from(ctx.workspacePageBodies)
+        .all()
+        .filter((row) => row.pageId === page.id),
     ).toHaveLength(0)
     expect(
-      ctx.db.select().from(ctx.workspacePages).all().filter((row) => row.id === page.id),
+      ctx.db
+        .select()
+        .from(ctx.workspacePages)
+        .all()
+        .filter((row) => row.id === page.id),
     ).toHaveLength(0)
   })
 
@@ -181,9 +189,9 @@ describe('the purge ledger', () => {
       ctx.db,
     )
     expect(recreated.id).not.toBe(page.id)
-    expect(
-      ctx.ledger.purgedTitleMatches(ctx.workspaceId, ['Draft', 'Unrelated'], ctx.db),
-    ).toEqual(['Draft'])
+    expect(ctx.ledger.purgedTitleMatches(ctx.workspaceId, ['Draft', 'Unrelated'], ctx.db)).toEqual([
+      'Draft',
+    ])
     expect(ctx.ledger.purgedTitleMatches(ctx.workspaceId, ['Unrelated'], ctx.db)).toEqual([])
   })
 })

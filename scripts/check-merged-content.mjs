@@ -55,13 +55,17 @@ const die = (message, code = 2) => {
   process.exit(code)
 }
 
-if (!TOKEN_FILE || !existsSync(TOKEN_FILE)) die('no --token-file, and GITHUB_TOKEN_FILE is not set to a readable file')
+if (!TOKEN_FILE || !existsSync(TOKEN_FILE))
+  die('no --token-file, and GITHUB_TOKEN_FILE is not set to a readable file')
 const token = readFileSync(TOKEN_FILE, 'utf8').trim()
 if (!token) die('the token file is empty')
 
 const git = (...argv) => {
   try {
-    return execFileSync('git', ['-C', ROOT, ...argv], { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] })
+    return execFileSync('git', ['-C', ROOT, ...argv], {
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+    })
   } catch {
     return ''
   }
@@ -79,7 +83,9 @@ const api = async (path) => {
   })
   if (res.status === 403 || res.status === 429) {
     const reset = res.headers.get('x-ratelimit-reset')
-    die(`the API refused with ${res.status}${reset ? `; the limit resets at ${new Date(Number(reset) * 1000).toISOString()}` : ''}`)
+    die(
+      `the API refused with ${res.status}${reset ? `; the limit resets at ${new Date(Number(reset) * 1000).toISOString()}` : ''}`,
+    )
   }
   if (!res.ok) die(`the API answered ${res.status} for ${path}`)
   return res.json()
@@ -99,12 +105,19 @@ const addedLines = (patch) =>
  */
 const fileVerdict = (file) => {
   const onMain = git('show', `${BASE}:${file.filename}`)
-  if (file.status === 'removed') return { present: onMain === '', added: 0, found: 0, kind: onMain ? 'not-deleted' : 'deleted' }
+  if (file.status === 'removed')
+    return { present: onMain === '', added: 0, found: 0, kind: onMain ? 'not-deleted' : 'deleted' }
   if (!onMain) {
     // The path is not in main's tree today. That is a deletion if main ever had it, and a change that
     // never arrived if it did not - two different findings, and only the second is about the PR.
     const deletedBy = git('log', '-1', '--format=%h %s', BASE, '--', file.filename).trim()
-    return { present: Boolean(deletedBy), added: 0, found: 0, kind: deletedBy ? 'deleted-later' : 'never-arrived', deletedBy }
+    return {
+      present: Boolean(deletedBy),
+      added: 0,
+      found: 0,
+      kind: deletedBy ? 'deleted-later' : 'never-arrived',
+      deletedBy,
+    }
   }
   const wanted = addedLines(file.patch)
   if (!wanted.length) return { present: true, added: 0, found: 0, kind: 'no-lines' }
@@ -129,7 +142,9 @@ const revertsFor = (path) => {
 
 const merged = []
 for (let page = 1; merged.length < LIMIT; page++) {
-  const batch = await api(`/pulls?state=closed&per_page=100&page=${page}&sort=updated&direction=desc`)
+  const batch = await api(
+    `/pulls?state=closed&per_page=100&page=${page}&sort=updated&direction=desc`,
+  )
   if (!batch.length) break
   merged.push(...batch.filter((pr) => pr.merged_at))
   if (batch.length < 100) break
@@ -149,17 +164,20 @@ for (const pr of merged.slice(0, LIMIT)) {
   // on its first real run and stops being read.
   // `reverted` is reserved for a file a Revert commit names. Lines that are simply not in main's copy
   // are `absent-no-revert`: the same measurement, a weaker claim, and the two lead to different work.
-  const verdict = gone.some((v) => (v.kind === 'lines-absent' || v.kind === 'not-deleted') && revertsFor(v.file.filename).length)
+  const verdict = gone.some(
+    (v) =>
+      (v.kind === 'lines-absent' || v.kind === 'not-deleted') && revertsFor(v.file.filename).length,
+  )
     ? 'reverted'
     : gone.some((v) => v.kind === 'lines-absent' || v.kind === 'not-deleted')
       ? 'absent-no-revert'
-    : gone.some((v) => v.kind === 'never-arrived')
-      ? 'flattened'
-      : gone.length
-        ? 'path-deleted-later'
-        : verdicts.some((v) => v.added && v.found < v.added)
-          ? 'superseded'
-          : 'present'
+      : gone.some((v) => v.kind === 'never-arrived')
+        ? 'flattened'
+        : gone.length
+          ? 'path-deleted-later'
+          : verdicts.some((v) => v.added && v.found < v.added)
+            ? 'superseded'
+            : 'present'
   counts[verdict] = (counts[verdict] || 0) + 1
   if (!gone.length) continue
   absent.push({
@@ -192,11 +210,14 @@ const summary = {
 if (AS_JSON) {
   console.log(JSON.stringify({ summary, absent }, null, 2))
 } else {
-  console.log(`merged PRs examined: ${summary.merged_prs_examined} (base ${BASE} at ${summary.base_sha})`)
+  console.log(
+    `merged PRs examined: ${summary.merged_prs_examined} (base ${BASE} at ${summary.base_sha})`,
+  )
   const byVerdict = counts
   summary.by_verdict = byVerdict
   console.log(`PRs with content absent from main: ${summary.absent_count}`)
-  for (const [verdict, count] of Object.entries(byVerdict).sort()) console.log(`  ${verdict}: ${count}`)
+  for (const [verdict, count] of Object.entries(byVerdict).sort())
+    console.log(`  ${verdict}: ${count}`)
   console.log(`method: ${summary.method}`)
   for (const pr of absent) {
     console.log(`\n#${pr.number} ${pr.title}`)
@@ -209,7 +230,9 @@ if (AS_JSON) {
           : file.kind === 'never-arrived'
             ? 'path never existed on main'
             : file.kind
-      const revert = file.reverts.length ? ` - reverted by ${file.reverts.map((r) => `${r.sha} ${r.subject}`).join('; ')}` : ''
+      const revert = file.reverts.length
+        ? ` - reverted by ${file.reverts.map((r) => `${r.sha} ${r.subject}`).join('; ')}`
+        : ''
       console.log(`  ${file.path} (${file.status}, ${file.kind}): ${lines}${revert}`)
     }
   }

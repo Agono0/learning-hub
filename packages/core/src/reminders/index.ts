@@ -24,8 +24,6 @@ export const REMINDER_KINDS = [
 
 export type ReminderKind = (typeof REMINDER_KINDS)[number]
 
-
-
 export interface ReminderCandidate {
   kind: ReminderKind
   title: string

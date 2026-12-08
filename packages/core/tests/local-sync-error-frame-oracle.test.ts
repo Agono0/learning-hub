@@ -18,7 +18,10 @@ const reference = z.object({
 })
 
 const FRAMES: { label: string; text: string }[] = [
-  { label: 'a known code', text: JSON.stringify({ type: 'error', sessionId: 's-1', code: 'busy' }) },
+  {
+    label: 'a known code',
+    text: JSON.stringify({ type: 'error', sessionId: 's-1', code: 'busy' }),
+  },
   {
     label: 'an unknown code',
     text: JSON.stringify({ type: 'error', sessionId: 's-1', code: 'mystery' }),
@@ -27,9 +30,15 @@ const FRAMES: { label: string; text: string }[] = [
     label: 'extra fields are ignored',
     text: JSON.stringify({ type: 'error', sessionId: 's-1', code: 'busy', detail: 'x' }),
   },
-  { label: 'a wrong type value', text: JSON.stringify({ type: 'notice', sessionId: 's', code: 'busy' }) },
+  {
+    label: 'a wrong type value',
+    text: JSON.stringify({ type: 'notice', sessionId: 's', code: 'busy' }),
+  },
   { label: 'a missing type', text: JSON.stringify({ sessionId: 's', code: 'busy' }) },
-  { label: 'an empty session id', text: JSON.stringify({ type: 'error', sessionId: '', code: 'busy' }) },
+  {
+    label: 'an empty session id',
+    text: JSON.stringify({ type: 'error', sessionId: '', code: 'busy' }),
+  },
   { label: 'an empty code', text: JSON.stringify({ type: 'error', sessionId: 's', code: '' }) },
   { label: 'a numeric code', text: JSON.stringify({ type: 'error', sessionId: 's', code: 7 }) },
   { label: 'a missing code', text: JSON.stringify({ type: 'error', sessionId: 's' }) },

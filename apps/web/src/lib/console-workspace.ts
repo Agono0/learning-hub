@@ -42,7 +42,6 @@ export function useViewerPowers(workspaceId: string | null): string[] | null {
   return Array.isArray(held) ? held : null
 }
 
-
 export interface WorkspaceList {
   workspaces: { id: string; name?: string }[]
 }

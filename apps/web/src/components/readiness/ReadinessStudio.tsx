@@ -129,9 +129,7 @@ export function ReadinessStudio() {
             data-testid="readiness-budget"
           />
         </div>
-        <p className="mt-2 text-xs opacity-70">
-          {t('s4m.readiness.exam.note')}
-        </p>
+        <p className="mt-2 text-xs opacity-70">{t('s4m.readiness.exam.note')}</p>
       </Panel>
 
       {!chosen && (
@@ -139,9 +137,7 @@ export function ReadinessStudio() {
           {t('s4m.readiness.empty.body')}
         </EmptyState>
       )}
-      {chosen && report.isLoading && (
-        <Callout tone="neutral">{t('s4m.readiness.loading')}</Callout>
-      )}
+      {chosen && report.isLoading && <Callout tone="neutral">{t('s4m.readiness.loading')}</Callout>}
       {chosen && report.isError && (
         <LocalizedLoadFailure
           error={report.error}
@@ -164,9 +160,7 @@ export function ReadinessStudio() {
             data-testid="readiness-summary"
           >
             {r.overall.cards - r.overall.unseen === 0 ? (
-              <Callout tone="warning">
-                {t('s4m.readiness.noCards')}
-              </Callout>
+              <Callout tone="warning">{t('s4m.readiness.noCards')}</Callout>
             ) : (
               <ReadinessGauge
                 baseline={r.overall.baselineRecall}
@@ -218,9 +212,7 @@ export function ReadinessStudio() {
                         date: r.target.date,
                       })}
               </p>
-              <p className="mt-1 text-xs opacity-70">
-                {t('s4m.readiness.gains.note')}
-              </p>
+              <p className="mt-1 text-xs opacity-70">{t('s4m.readiness.gains.note')}</p>
               <ol className="mt-2 space-y-1 text-sm">
                 {review.top.slice(0, 10).map((g) => (
                   <li
@@ -235,9 +227,7 @@ export function ReadinessStudio() {
                   </li>
                 ))}
               </ol>
-              <p className="mt-2 text-xs opacity-70">
-                {t('s4m.readiness.gains.advice')}
-              </p>
+              <p className="mt-2 text-xs opacity-70">{t('s4m.readiness.gains.advice')}</p>
               <div className="mt-3">
                 <Button variant="secondary" onClick={() => (window.location.href = '/review')}>
                   {t('s4m.readiness.gains.open')}

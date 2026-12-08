@@ -116,9 +116,7 @@ export default function ExamProfilesPage() {
         <Callout tone="danger">
           <p>{t('s4.el.examProfiles.reportTitle')}</p>
           <ul className="mt-2 list-disc ps-5">
-            {report.length === 0 ? (
-              <li>{t('s4.el.examProfiles.reportUnreadable')}</li>
-            ) : null}
+            {report.length === 0 ? <li>{t('s4.el.examProfiles.reportUnreadable')}</li> : null}
             {report.map((v, i) => (
               <li key={`${v.path}-${i}`}>
                 <code>{v.path}</code> - {t(v.messageKey)}

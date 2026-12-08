@@ -190,22 +190,28 @@ describe('focus-lock start/extend oracle', () => {
       'the 10 minute floor',
       { sessionId: 's1', startedAtMs: START_MS, minutes: 10, monoAnchorMs: ANCHOR_MS },
     ],
-    ['the hard cap', {
-      sessionId: 's1',
-      startedAtMs: START_MS,
-      minutes: MAX_FOCUS_HARD_CAP_MINUTES,
-      monoAnchorMs: ANCHOR_MS,
-    }],
+    [
+      'the hard cap',
+      {
+        sessionId: 's1',
+        startedAtMs: START_MS,
+        minutes: MAX_FOCUS_HARD_CAP_MINUTES,
+        monoAnchorMs: ANCHOR_MS,
+      },
+    ],
     [
       'below the floor',
       { sessionId: 's1', startedAtMs: START_MS, minutes: 5, monoAnchorMs: ANCHOR_MS },
     ],
-    ['above the cap', {
-      sessionId: 's1',
-      startedAtMs: START_MS,
-      minutes: MAX_FOCUS_HARD_CAP_MINUTES + 1,
-      monoAnchorMs: ANCHOR_MS,
-    }],
+    [
+      'above the cap',
+      {
+        sessionId: 's1',
+        startedAtMs: START_MS,
+        minutes: MAX_FOCUS_HARD_CAP_MINUTES + 1,
+        monoAnchorMs: ANCHOR_MS,
+      },
+    ],
     [
       'a fractional minute',
       { sessionId: 's1', startedAtMs: START_MS, minutes: 25.5, monoAnchorMs: ANCHOR_MS },

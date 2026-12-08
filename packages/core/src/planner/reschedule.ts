@@ -318,13 +318,11 @@ export function rescheduleOnConflict(
     },
     summary: [
       ...moved.map(noteOf),
-      ...unscheduled.map(
-        (u): RescheduleNote => ({
-          key: 'pln.reschedule.unscheduled',
-          taskId: u.taskId,
-          minutes: u.minutes,
-        }),
-      ),
+      ...unscheduled.map((u): RescheduleNote => ({
+        key: 'pln.reschedule.unscheduled',
+        taskId: u.taskId,
+        minutes: u.minutes,
+      })),
     ],
   }
 }

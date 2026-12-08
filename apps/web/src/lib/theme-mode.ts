@@ -38,4 +38,3 @@ export function paletteMode(id: string | null | undefined): PaletteMode {
   const known = id ? PALETTE_MODES[id] : undefined
   return known ?? PALETTE_MODES[DEFAULT_PALETTE_ID] ?? 'dark'
 }
-

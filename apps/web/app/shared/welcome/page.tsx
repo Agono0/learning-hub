@@ -77,7 +77,9 @@ function WelcomeInner() {
       <WorkspaceWelcome
         view={data.view}
         plan={
-          dismissed ? { ...data.plan, showChecklist: false, checklistHidden: 'dismissed' } : data.plan
+          dismissed
+            ? { ...data.plan, showChecklist: false, checklistHidden: 'dismissed' }
+            : data.plan
         }
         onDismiss={data.plan.showChecklist ? dismiss : undefined}
       />

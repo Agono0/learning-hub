@@ -6,8 +6,7 @@ export const ar: Record<string, string> = {
   'worklog.history.title': 'سجل اليوميات',
   'worklog.history.entry.aria': 'تأمّل محفوظ بتاريخ {date}',
   'worklog.history.entry.title': 'تأمّل محفوظ: {date}',
-  'worklog.history.entry.readOnly':
-    'للقراءة فقط: لا يغيّر هذا العرض مدخل اليوم ولا يمنح أي مكافأة.',
+  'worklog.history.entry.readOnly': 'للقراءة فقط: لا يغيّر هذا العرض مدخل اليوم ولا يمنح أي مكافأة.',
   'worklog.history.entry.mood': 'المزاج',
   'worklog.history.entry.moodValue': '{mood} من {scale} (مسجّل)',
   'worklog.history.entry.notRecorded': 'لم يُسجَّل',
@@ -80,8 +79,3 @@ export const ar: Record<string, string> = {
   'worklog.session.editRating.aria': 'عدّل التقييم',
   'worklog.session.delete.aria': 'احذف الجلسة',
 }
-
-
-
-
-

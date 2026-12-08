@@ -9,7 +9,14 @@
  * (AMB-900), and the note lands through the notes adapter (AMB-1601).
  */
 
-import { FocusSession, buildWrapUpSummary, type SessionDraft, type SessionOutcome, type SessionTickEvent, type WrapUpSummary } from '@learning-hub/core/focus/session'
+import {
+  FocusSession,
+  buildWrapUpSummary,
+  type SessionDraft,
+  type SessionOutcome,
+  type SessionTickEvent,
+  type WrapUpSummary,
+} from '@learning-hub/core/focus/session'
 import { type SessionInterruptionStats } from '@learning-hub/core/focus/session-record'
 
 export interface FocusSessionControllerAdapters {

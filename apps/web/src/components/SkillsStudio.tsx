@@ -92,7 +92,7 @@ export function SkillsStudio() {
     Error,
     { skillId: string; topic: string; context: string; filepath?: string }
   >({
-    onError: (err) => reportWriteFailure(err, t('s4m.skills.39')),
+    onError: (err) => reportWriteFailure(err, 'failure.what.skill'),
     mutationFn: async (payload) => {
       try {
         const res = await apiSend<{ ok: boolean; result: SkillExecutionResult }>(
@@ -110,7 +110,7 @@ export function SkillsStudio() {
       } catch (err) {
         // Say the server refused before falling back: an empty catch here made a 401, a
         // 500 and a network failure look exactly like a successful run.
-        reportWriteFailure(err, t('s4m.skills.39'))
+        reportWriteFailure(err, 'failure.what.skill')
       }
       return executeSkillSimulation(payload.skillId, {
         topic: payload.topic,
@@ -128,7 +128,7 @@ export function SkillsStudio() {
 
   // Card Creation Mutation (bridge to review decks)
   const saveCardsMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, t('s4m.skills.39')),
+    onError: (err) => reportWriteFailure(err, 'failure.what.skill'),
     mutationFn: async (cards: Array<{ front: string; back: string; tags: string[] }>) => {
       // Fetch default deck or first available deck
       const decksRes = await apiGet<{ decks: Array<{ id: number; name: string }> }>('/api/decks')
@@ -148,9 +148,7 @@ export function SkillsStudio() {
       return cards.length
     },
     onSuccess: (count) => {
-      setCardSaveStatus(
-        t('s4m.skills.40', { n: count }),
-      )
+      setCardSaveStatus(t('s4m.skills.40', { n: count }))
       setTimeout(() => setCardSaveStatus(null), 4000)
     },
   })
@@ -530,7 +528,11 @@ export function SkillsStudio() {
                       ) : (
                         <Copy className="h-3.5 w-3.5 me-1" />
                       )}
-                      {copied ? t('s4m.skills.32') : copyFailed ? t('s4m.skills.33') : t('s4m.skills.34')}
+                      {copied
+                        ? t('s4m.skills.32')
+                        : copyFailed
+                          ? t('s4m.skills.33')
+                          : t('s4m.skills.34')}
                     </Button>
                   </div>
                 </div>
@@ -682,7 +684,11 @@ export function SkillsStudio() {
                       ) : (
                         <Copy className="h-3.5 w-3.5 me-1" />
                       )}
-                      {copied ? t('s4m.skills.32') : copyFailed ? t('s4m.skills.33') : t('s4m.skills.38')}
+                      {copied
+                        ? t('s4m.skills.32')
+                        : copyFailed
+                          ? t('s4m.skills.33')
+                          : t('s4m.skills.38')}
                     </Button>
                     <Button variant="primary" onClick={handleDownloadSkillMd}>
                       <Download className="h-3.5 w-3.5 me-1" />

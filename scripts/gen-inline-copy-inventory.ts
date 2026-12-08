@@ -48,9 +48,15 @@ if (check) {
   const committed = [...INLINE_COPY_SOURCES].map((r) => ({ path: r.path, count: r.count }))
   const same = JSON.stringify(committed) === JSON.stringify(rows)
   if (!same) {
-    const missing = rows.filter((r) => !committed.some((c) => c.path === r.path && c.count === r.count))
-    const extra = committed.filter((c) => !rows.some((r) => r.path === c.path && r.count === c.count))
-    console.error(`inline-copy inventory is stale: ${missing.length} to add, ${extra.length} to drop`)
+    const missing = rows.filter(
+      (r) => !committed.some((c) => c.path === r.path && c.count === r.count),
+    )
+    const extra = committed.filter(
+      (c) => !rows.some((r) => r.path === c.path && r.count === c.count),
+    )
+    console.error(
+      `inline-copy inventory is stale: ${missing.length} to add, ${extra.length} to drop`,
+    )
     for (const r of missing) console.error(`  + ${r.path} ${r.count}`)
     for (const r of extra) console.error(`  - ${r.path} ${r.count}`)
     process.exit(1)

@@ -16,9 +16,6 @@ export function DependencyHeader() {
   const locale = useStoredSetting<string>('language.locale')
   const t = useAppTranslator(locale)
   return (
-    <PageHeader
-      title={t.t('cls.dependencies.title')}
-      subtitle={t.t('cls.dependencies.subtitle')}
-    />
+    <PageHeader title={t.t('cls.dependencies.title')} subtitle={t.t('cls.dependencies.subtitle')} />
   )
 }

@@ -40,7 +40,16 @@ const root =
 
 const MANIFEST = 'scripts/cross-gate-pairs.json'
 const BASELINE = 'scripts/cross-gate-baseline.json'
-const SKIP_DIRS = new Set(['node_modules', '.next', 'dist', 'build', 'out', '.git', 'coverage', '.turbo'])
+const SKIP_DIRS = new Set([
+  'node_modules',
+  '.next',
+  'dist',
+  'build',
+  'out',
+  '.git',
+  'coverage',
+  '.turbo',
+])
 const SOURCE = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/
 
 function couldNotRun(reason) {
@@ -63,7 +72,8 @@ if (pairs.length === 0) couldNotRun(`${MANIFEST} records no pairs`)
 const baseline = readJson(BASELINE)
 const seeds = new Map()
 for (const seed of Array.isArray(baseline?.seeds) ? baseline.seeds : []) {
-  if (!seed?.pair || !Array.isArray(seed.files)) couldNotRun(`${BASELINE} has a seed with no pair or no file list`)
+  if (!seed?.pair || !Array.isArray(seed.files))
+    couldNotRun(`${BASELINE} has a seed with no pair or no file list`)
   seeds.set(seed.pair, seed)
 }
 
@@ -164,8 +174,17 @@ for (const pair of pairs) {
   const requires = pair?.requires
   const forbids = pair?.forbids
   const witness = pair?.witness
-  if (!id || !requires?.file || !requires?.pattern || !forbids?.file || !forbids?.pattern || !witness?.kind) {
-    couldNotRun(`pair ${id ?? '(no id)'} is missing a side or a witness, so it could not be compared`)
+  if (
+    !id ||
+    !requires?.file ||
+    !requires?.pattern ||
+    !forbids?.file ||
+    !forbids?.pattern ||
+    !witness?.kind
+  ) {
+    couldNotRun(
+      `pair ${id ?? '(no id)'} is missing a side or a witness, so it could not be compared`,
+    )
   }
 
   const requiresText = read(requires.file)
@@ -173,8 +192,10 @@ for (const pair of pairs) {
   if (requiresText === null || forbidsText === null) continue
 
   const missing = []
-  if (!requiresText.includes(requires.pattern)) missing.push(`${requires.file} no longer says ${JSON.stringify(requires.pattern)}`)
-  if (!forbidsText.includes(forbids.pattern)) missing.push(`${forbids.file} no longer says ${JSON.stringify(forbids.pattern)}`)
+  if (!requiresText.includes(requires.pattern))
+    missing.push(`${requires.file} no longer says ${JSON.stringify(requires.pattern)}`)
+  if (!forbidsText.includes(forbids.pattern))
+    missing.push(`${forbids.file} no longer says ${JSON.stringify(forbids.pattern)}`)
   if (missing.length > 0) {
     grew += 1
     rows.push({ id, verdict: 'DRIFT', detail: missing.join('; '), owner: pair.owner })
@@ -201,9 +222,20 @@ for (const pair of pairs) {
       if (added.length > 0) grew += 1
       if (gone.length > 0) stale += 1
       const parts = [sides]
-      if (added.length > 0) parts.push(`${added.length} new: ${added.slice(0, 5).join(', ')}${added.length > 5 ? ', ...' : ''}`)
-      if (gone.length > 0) parts.push(`${gone.length} seeded and no longer reproducing, lower the seed: ${gone.slice(0, 5).join(', ')}${gone.length > 5 ? ', ...' : ''}`)
-      rows.push({ id, verdict: added.length > 0 ? 'GREW' : 'STALE-SEED', detail: parts.join('; '), owner: seed.issue })
+      if (added.length > 0)
+        parts.push(
+          `${added.length} new: ${added.slice(0, 5).join(', ')}${added.length > 5 ? ', ...' : ''}`,
+        )
+      if (gone.length > 0)
+        parts.push(
+          `${gone.length} seeded and no longer reproducing, lower the seed: ${gone.slice(0, 5).join(', ')}${gone.length > 5 ? ', ...' : ''}`,
+        )
+      rows.push({
+        id,
+        verdict: added.length > 0 ? 'GREW' : 'STALE-SEED',
+        detail: parts.join('; '),
+        owner: seed.issue,
+      })
       continue
     }
     rows.push({
@@ -226,10 +258,18 @@ for (const pair of pairs) {
     continue
   }
 
-  rows.push({ id, verdict: 'dormant', detail: `${sides}; no file in the collision now`, owner: pair.owner })
+  rows.push({
+    id,
+    verdict: 'dormant',
+    detail: `${sides}; no file in the collision now`,
+    owner: pair.owner,
+  })
 }
 
-if (unreadable.length > 0) couldNotRun(`could not read ${unreadable.slice(0, 3).join(', ')}${unreadable.length > 3 ? ', ...' : ''}`)
+if (unreadable.length > 0)
+  couldNotRun(
+    `could not read ${unreadable.slice(0, 3).join(', ')}${unreadable.length > 3 ? ', ...' : ''}`,
+  )
 if (rows.length === 0) couldNotRun('every pair was skipped, so nothing was compared')
 
 for (const row of rows) {
@@ -246,4 +286,6 @@ if (grew > 0 || stale > 0 || unseeded > 0) {
   process.exit(1)
 }
 const seededTotal = [...seeds.values()].reduce((sum, seed) => sum + seed.files.length, 0)
-console.log(`\ncross-gate contradictions: ${rows.length} pair(s) compared, ${seededTotal} seeded file(s), none new.`)
+console.log(
+  `\ncross-gate contradictions: ${rows.length} pair(s) compared, ${seededTotal} seeded file(s), none new.`,
+)

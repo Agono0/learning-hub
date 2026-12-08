@@ -39,7 +39,10 @@ const root = option('root', process.cwd())
 const asJson = flag('json')
 
 const git = (args) =>
-  execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+  execFileSync('git', ['-C', root, ...args], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  }).trim()
 
 function fail(message) {
   if (asJson) console.log(JSON.stringify({ ok: false, reason: message }))
@@ -47,7 +50,8 @@ function fail(message) {
   process.exit(2)
 }
 
-if (!Number.isInteger(allowAhead) || allowAhead < 0) fail(`--allow-ahead must be a whole number, got "${option('allow-ahead', '')}"`)
+if (!Number.isInteger(allowAhead) || allowAhead < 0)
+  fail(`--allow-ahead must be a whole number, got "${option('allow-ahead', '')}"`)
 
 if (flag('fetch')) {
   try {
@@ -60,7 +64,9 @@ if (flag('fetch')) {
 try {
   git(['rev-parse', '--verify', `${base}^{commit}`])
 } catch {
-  fail(`the base ref "${base}" does not resolve in ${root}; fetch it, or pass --base. A check that cannot see the base has not checked anything.`)
+  fail(
+    `the base ref "${base}" does not resolve in ${root}; fetch it, or pass --base. A check that cannot see the base has not checked anything.`,
+  )
 }
 try {
   git(['rev-parse', '--verify', `${branch}^{commit}`])
@@ -71,7 +77,8 @@ try {
 const count = (range) => Number(git(['rev-list', '--count', range]))
 const ahead = count(`${base}..${branch}`)
 const behind = count(`${branch}..${base}`)
-const aheadSubjects = ahead > 0 ? git(['log', '--oneline', '--no-decorate', `${base}..${branch}`]).split('\n') : []
+const aheadSubjects =
+  ahead > 0 ? git(['log', '--oneline', '--no-decorate', `${base}..${branch}`]).split('\n') : []
 
 const problems = []
 if (behind > 0) {
@@ -85,10 +92,21 @@ if (ahead > allowAhead) {
   )
 }
 
-const result = { ok: problems.length === 0, branch, base, ahead, behind, allowAhead, problems, commits: aheadSubjects }
+const result = {
+  ok: problems.length === 0,
+  branch,
+  base,
+  ahead,
+  behind,
+  allowAhead,
+  problems,
+  commits: aheadSubjects,
+}
 if (asJson) console.log(JSON.stringify(result, null, 2))
 else {
-  console.log(`${branch} against ${base}: ${ahead} ahead, ${behind} behind (allowed ahead: ${allowAhead})`)
+  console.log(
+    `${branch} against ${base}: ${ahead} ahead, ${behind} behind (allowed ahead: ${allowAhead})`,
+  )
   for (const line of aheadSubjects) console.log(`  ahead: ${line}`)
   for (const problem of problems) console.error(`refused: ${problem}`)
   if (problems.length === 0) console.log('the branch is a fair base for a PR')

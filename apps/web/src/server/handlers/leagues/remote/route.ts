@@ -56,7 +56,10 @@ export const access = { public: false, scope: 'actor', capability: 'leagues.remo
 function pinnedOrRefuse(): PinnedSender {
   const send = getPinnedSender()
   if (!send) {
-    throw new ApiError(503, 'The address-pinned transport is not registered, so this request was refused')
+    throw new ApiError(
+      503,
+      'The address-pinned transport is not registered, so this request was refused',
+    )
   }
   return send
 }

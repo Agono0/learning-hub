@@ -144,7 +144,9 @@ export function ResurfaceDirections(props: ResurfaceDirectionsProps) {
           </GlassPanel>
         )}
 
-        <GlassPanel as="div" radius={18} className="p-3">{addLine}</GlassPanel>
+        <GlassPanel as="div" radius={18} className="p-3">
+          {addLine}
+        </GlassPanel>
       </MotionSurface>
     )
   }
@@ -211,7 +213,9 @@ export function ResurfaceDirections(props: ResurfaceDirectionsProps) {
           </GlassPanel>
         )}
 
-        <GlassPanel as="div" radius={18} className="p-3">{addLine}</GlassPanel>
+        <GlassPanel as="div" radius={18} className="p-3">
+          {addLine}
+        </GlassPanel>
       </MotionSurface>
     )
   }
@@ -256,7 +260,9 @@ export function ResurfaceDirections(props: ResurfaceDirectionsProps) {
           <p className="mt-1 text-sm text-secondary">{c('c.emptyBody')}</p>
         </GlassPanel>
       )}
-      <GlassPanel as="div" radius={18} className="p-3">{addLine}</GlassPanel>
+      <GlassPanel as="div" radius={18} className="p-3">
+        {addLine}
+      </GlassPanel>
     </MotionSurface>
   )
 }

@@ -35,7 +35,8 @@ export function DeletePageUndo({
   }, [onExpire])
   return (
     <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center px-4" dir={dir}>
-      <GlassPanel radius={16}
+      <GlassPanel
+        radius={16}
         role="status"
         aria-live="polite"
         className="flex max-w-sm items-center gap-3 px-3 py-2"

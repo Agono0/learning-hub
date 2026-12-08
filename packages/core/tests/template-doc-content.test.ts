@@ -62,12 +62,12 @@ describe('text runs', () => {
       { text: 'ok', marks: [] },
     ])
     expect(checkRuns(runs)).toEqual([{ index: 0, message: expect.stringContaining('unsafe link') }])
-    expect(
-      'issues' in validateTextRuns([{ text: 'x'.repeat(TEXT_LIMITS.maxRunChars + 1) }]),
-    ).toBe(true)
-    expect(
-      'issues' in validateTextRuns(Array.from({ length: 101 }, () => ({ text: 'a' }))),
-    ).toBe(true)
+    expect('issues' in validateTextRuns([{ text: 'x'.repeat(TEXT_LIMITS.maxRunChars + 1) }])).toBe(
+      true,
+    )
+    expect('issues' in validateTextRuns(Array.from({ length: 101 }, () => ({ text: 'a' })))).toBe(
+      true,
+    )
   })
   it('detects direction for mixed text by first strong character', () => {
     expect(detectDirection('مرحبا hello')).toBe('rtl')

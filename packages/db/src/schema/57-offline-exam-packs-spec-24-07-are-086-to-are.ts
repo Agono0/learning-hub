@@ -625,7 +625,7 @@ export type PlatformIntakeLogRow = typeof platformIntakeLog.$inferSelect
  * `@learning-hub/core/platform-intake`. Device-local: on the sync skip list.
  */
 export const importManifests = table('import_manifests', {
-    workspaceId: text('workspace_id'),
+  workspaceId: text('workspace_id'),
   batchId: text('batch_id').primaryKey(),
   /** The principal the batch belongs to (migration 750). Null only on rows older than the column. */
   ownerId: text('owner_id'),
@@ -902,7 +902,7 @@ export type SiteSearchDocRow = typeof siteSearchDocs.$inferSelect
 
 /** The owner-written text a missing path shows (NAV-004), one row per site. */
 export const siteNotFoundPages = table('site_not_found_pages', {
-    workspaceId: text('workspace_id'),
+  workspaceId: text('workspace_id'),
   siteId: text('site_id')
     .primaryKey()
     .references(() => sites.id),
@@ -1385,7 +1385,7 @@ export type WeaknessSnapshotRow = typeof weaknessSnapshots.$inferSelect
  * write in the same shape.
  */
 export const plannerDayStore = table('planner_day_store', {
-    workspaceId: text('workspace_id'),
+  workspaceId: text('workspace_id'),
   key: text('key').primaryKey(),
   value: text('value').notNull(),
   updatedAt: text('updated_at').notNull(),

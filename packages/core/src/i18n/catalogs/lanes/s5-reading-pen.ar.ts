@@ -36,6 +36,5 @@ export const ar: Record<string, string> = {
   'pen.finger.title': 'عرض خط الإصبع والماوس',
   'pen.finger.constant': 'ثابت',
   'pen.finger.speed': 'حسب السرعة',
-  'pen.finger.note':
-    'حسب السرعة بيرسم أرفع لما تتحرك بسرعة. القلم دايمًا بيستخدم الضغط.',
+  'pen.finger.note': 'حسب السرعة بيرسم أرفع لما تتحرك بسرعة. القلم دايمًا بيستخدم الضغط.',
 }

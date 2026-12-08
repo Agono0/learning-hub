@@ -12,11 +12,7 @@
  * `tests/spatial-types-oracle.test.ts` keeps those schemas as the reference.
  */
 export type EnvironmentArchetype =
-  | 'roman_villa'
-  | 'modern_gallery'
-  | 'cyber_sanctum'
-  | 'renaissance_library'
-  | 'zen_monastery'
+  'roman_villa' | 'modern_gallery' | 'cyber_sanctum' | 'renaissance_library' | 'zen_monastery'
 
 export type LocusAssetType = 'pedestal_plaque' | 'wall_canvas' | 'holographic_orb'
 
@@ -59,8 +55,7 @@ export interface SpatialIssue {
 }
 
 export type SpatialParse<T> =
-  | { success: true; data: T }
-  | { success: false; error: { issues: SpatialIssue[] } }
+  { success: true; data: T } | { success: false; error: { issues: SpatialIssue[] } }
 
 export interface SpatialValidator<T> {
   safeParse(raw: unknown): SpatialParse<T>
@@ -198,12 +193,10 @@ function parseLocus(raw: unknown, path: Path): Answer<SpatialLocus> {
       f.cardId === undefined
         ? ok(undefined)
         : numberField(f.cardId, at(p, 'cardId'), { int: true, gt: 0 })
-    const title =
-      f.title === undefined
-        ? ok('Locus Anchor')
-        : stringField(f.title, at(p, 'title'))
+    const title = f.title === undefined ? ok('Locus Anchor') : stringField(f.title, at(p, 'title'))
     const position = parseVector3(f.position, at(p, 'position'))
-    const rotationY = f.rotationY === undefined ? ok(0) : numberField(f.rotationY, at(p, 'rotationY'))
+    const rotationY =
+      f.rotationY === undefined ? ok(0) : numberField(f.rotationY, at(p, 'rotationY'))
     const assetType =
       f.assetType === undefined
         ? ok('pedestal_plaque' as LocusAssetType)

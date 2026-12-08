@@ -1,7 +1,9 @@
 export const ar: Record<string, string> = {
   'comments.body.empty': 'هذا التعليق فارغ.',
-  'comments.body.limit': 'التعليق لا يزيد على {limit, plural, zero {# حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}.',
-  'comments.thread.limit': 'السلسلة لا تزيد على {limit, plural, zero {# تعليق} one {تعليق واحد} two {تعليقين} few {# تعليقات} many {# تعليقًا} other {# تعليق}}.',
+  'comments.body.limit':
+    'التعليق لا يزيد على {limit, plural, zero {# حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}.',
+  'comments.thread.limit':
+    'السلسلة لا تزيد على {limit, plural, zero {# تعليق} one {تعليق واحد} two {تعليقين} few {# تعليقات} many {# تعليقًا} other {# تعليق}}.',
   'comments.anchor.empty': 'اختر نصا للتعليق عليه.',
   'comments.deleted-stub': 'تم حذف هذا التعليق.',
   'comments.reply.missing': 'التعليق الذي ترد عليه لم يعد موجودا.',
@@ -393,7 +395,8 @@ export const ar: Record<string, string> = {
   'workflow.freshness.renew': 'تجديد',
   'workflow.freshness.outdated':
     '{count, plural, zero {تجاوزت موعد مراجعتها الآن.} one {تجاوزت موعد مراجعتها بيوم واحد.} two {تجاوزت موعد مراجعتها بيومين.} few {تجاوزت موعد مراجعتها بـ # أيام.} many {تجاوزت موعد مراجعتها بـ # يومًا.} other {تجاوزت موعد مراجعتها بـ # يوم.}}',
-  'collections.add-note.full': 'هذه المجموعة ممتلئة ({limit, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}}).',
+  'collections.add-note.full':
+    'هذه المجموعة ممتلئة ({limit, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}}).',
   'collections.add-note.invalid': 'لا يمكن إضافة هذه الملاحظة: إنها مفقودة أو في المهملات.',
   'collections.add-note.placeholder': 'ابحث عن ملاحظة لإضافتها…',
   'collections.cancel': 'إلغاء',
@@ -404,7 +407,8 @@ export const ar: Record<string, string> = {
   'collections.count.one': 'ملاحظة واحدة',
   'collections.delete': 'حذف المجموعة',
   'collections.delete.confirm': 'حذف',
-  'collections.description.too-long': 'الوصف {limit, plural, zero {# حرف} one {حرف واحد} two {حرفان} few {# أحرف} many {# حرفًا} other {# حرف}} كحد أقصى.',
+  'collections.description.too-long':
+    'الوصف {limit, plural, zero {# حرف} one {حرف واحد} two {حرفان} few {# أحرف} many {# حرفًا} other {# حرف}} كحد أقصى.',
   'collections.drag.hint': 'اسحب لإعادة ترتيب القائمة',
   'collections.empty': 'لا مجموعات بعد',
   'collections.empty.hint': 'أنشئ قائمة ثم أضف إليها ملاحظات من أي ملاحظة.',
@@ -415,7 +419,8 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا ملاحظات مخفية} one {ملاحظة واحدة لا يمكنك قراءتها} two {ملاحظتان لا يمكنك قراءتهما} few {# ملاحظات لا يمكنك قراءتها} many {# ملاحظة لا يمكنك قراءتها} other {# ملاحظة لا يمكنك قراءتها}}',
   'collections.loading': 'جار تحميل المجموعات…',
   'collections.name.empty': 'أعط المجموعة اسما.',
-  'collections.name.too-long': 'الاسم {limit, plural, zero {# حرف} one {حرف واحد} two {حرفان} few {# أحرف} many {# حرفًا} other {# حرف}} كحد أقصى.',
+  'collections.name.too-long':
+    'الاسم {limit, plural, zero {# حرف} one {حرف واحد} two {حرفان} few {# أحرف} many {# حرفًا} other {# حرف}} كحد أقصى.',
   'collections.new.button': 'مجموعة جديدة',
   'collections.new.description': 'الوصف (اختياري)',
   'collections.new.placeholder': 'اسم مجموعة جديدة…',
@@ -547,7 +552,8 @@ export const ar: Record<string, string> = {
   'duplicate.item.viewers': 'المشاهدون',
   'duplicate.error.not-found': 'هذه الصفحة لم تعد موجودة.',
   'duplicate.error.target-not-found': 'المكان المختار لم يعد موجودًا.',
-  'duplicate.error.too-large': 'لا يمكن تكرار أكثر من {limit, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} دفعة واحدة.',
+  'duplicate.error.too-large':
+    'لا يمكن تكرار أكثر من {limit, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} دفعة واحدة.',
   'duplicate.error.too-deep': 'ستكون النسخة عميقة جدًا في شجرة الصفحات.',
   'duplicate.error.generic': 'تعذّر تكرار الصفحة. لم يتغير شيء.',
   'insights.title': 'تحليلات الصفحة',

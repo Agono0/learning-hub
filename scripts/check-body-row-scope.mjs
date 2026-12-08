@@ -387,7 +387,8 @@ export function explainedGaps(baseline) {
   const listed = [...schemaGaps(baseline).keys()].length
   if (typeof declared === 'number' && declared !== listed) out.push('unscopableUntilSchema count')
   for (const [pair, reason] of otherExplanations(baseline)) if (reason.trim() === '') out.push(pair)
-  for (const [pair, reason] of writerExplanations(baseline)) if (reason.trim() === '') out.push(pair)
+  for (const [pair, reason] of writerExplanations(baseline))
+    if (reason.trim() === '') out.push(pair)
   const declaredOther = baseline?.explainedOtherwise?.count
   if (typeof declaredOther === 'number' && declaredOther !== otherExplanations(baseline).size) {
     out.push('explainedOtherwise count')
@@ -482,7 +483,7 @@ export function baselineBody(pairs, measuredAt, previous, reason) {
     reasons,
     unscopableUntilSchema: {
       $comment:
-        "Each table here has no workspace, actor, owner or creator column and no foreign key that reaches one, so there is nothing for a row predicate to compare against. Scoping these rows is a schema step, not a route change.",
+        'Each table here has no workspace, actor, owner or creator column and no foreign key that reaches one, so there is nothing for a row predicate to compare against. Scoping these rows is a schema step, not a route change.',
       count: kept,
       tables,
     },
@@ -494,7 +495,7 @@ export function baselineBody(pairs, measuredAt, previous, reason) {
     },
     writerGaps: {
       $comment:
-        "Findings that are about the writer, not the route: the handler cannot scope because the row is written with no owner at all. The sentence per pair says what the writer does and what would have to change first, so a reader can check the claim rather than trust it. A pair belongs here only while that sentence is true; when the writer starts recording an owner, the pair becomes fixable and leaves this section.",
+        'Findings that are about the writer, not the route: the handler cannot scope because the row is written with no owner at all. The sentence per pair says what the writer does and what would have to change first, so a reader can check the claim rather than trust it. A pair belongs here only while that sentence is true; when the writer starts recording an owner, the pair becomes fixable and leaves this section.',
       count: Object.keys(writerKept).length,
       pairs: writerKept,
     },
@@ -530,9 +531,7 @@ function main() {
     return at >= 0 ? (argv[at + 1] ?? '') : null
   }
   const root = resolve(flag('--root') ?? process.env.LH_GATE_ROOT ?? REPO_ROOT)
-  const baselinePath = resolve(
-    process.env.BODY_ROW_SCOPE_BASELINE ?? join(root, BASELINE_FILE),
-  )
+  const baselinePath = resolve(process.env.BODY_ROW_SCOPE_BASELINE ?? join(root, BASELINE_FILE))
   const baseRef = flag('--base') ?? 'origin/main'
   const writing = argv.includes('--write-baseline')
   const reason = flag('--reason')
@@ -654,7 +653,9 @@ function main() {
     return 1
   }
   const explainedNow = [...gapMap.entries()].filter(([key]) => pairs.includes(key))
-  const schemaNow = explainedNow.filter(([, value]) => value.table !== NOT_A_ROW_SCOPE_GAP && value.table !== WRITER_GAP)
+  const schemaNow = explainedNow.filter(
+    ([, value]) => value.table !== NOT_A_ROW_SCOPE_GAP && value.table !== WRITER_GAP,
+  )
   const writerNow = explainedNow.filter(([, value]) => value.table === WRITER_GAP)
   const otherNow = explainedNow.filter(([, value]) => value.table === NOT_A_ROW_SCOPE_GAP)
   const explainedTables = [...new Set(schemaNow.map(([, value]) => value.table))].sort()

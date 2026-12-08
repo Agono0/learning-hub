@@ -69,7 +69,7 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
   })
 
   const gradeMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your focus state'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.focusState'),
     mutationFn: (input: { strain: number }) =>
       apiSend<{ ok: boolean; flow: FlowStateEvaluation }>('/api/cognitive/flow-state', 'POST', {
         accuracy: accuracyRatio,
@@ -193,10 +193,12 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
                 action: t(`s54.flowstate.action.${flow.suggestedAction}`),
               })}
               {flow.latencyKnown
-                ? t('s54.flowstate.ratio', { ratio: formatAppNumber(flow.challengeSkillRatio, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  }) })
+                ? t('s54.flowstate.ratio', {
+                    ratio: formatAppNumber(flow.challengeSkillRatio, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    }),
+                  })
                 : null}
             </p>
             <div className="flex flex-wrap gap-2 pt-1">

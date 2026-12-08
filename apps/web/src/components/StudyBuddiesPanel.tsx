@@ -207,7 +207,7 @@ function PairingDetail({ pairing, t }: { pairing: BuddyPairingView; t: Translato
     } catch (err) {
       // The share looked saved because the toggle moved; put it back and say why.
       setShare(share)
-      reportWriteFailure(err, 'your share settings')
+      reportWriteFailure(err, 'failure.what.shareSettings')
     }
   }
 
@@ -237,7 +237,7 @@ function PairingDetail({ pairing, t }: { pairing: BuddyPairingView; t: Translato
         comment,
       })
     } catch (err) {
-      reportWriteFailure(err, 'your reply')
+      reportWriteFailure(err, 'failure.what.reply')
       return
     }
     await load()

@@ -34,7 +34,7 @@ export function SpFirstRunStep({ todayIso, onCreated }: SpFirstRunStepProps) {
   )
 
   const create = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your setup'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.setup'),
     mutationFn: async () => {
       if (projectTitle.trim().length > 0) {
         await apiSend('/api/tasks-projects', 'POST', { title: projectTitle.trim() })

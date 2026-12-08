@@ -346,7 +346,13 @@ function readColorChannels(
   }
   const before = issues.length
   const space = readEnum(raw.space, [...path, 'space'], issues, COLOR_SPACES)
-  const channels = readArray(raw.channels, [...path, 'channels'], issues, { exactly: 3 }, (item, itemPath, list) => readNumber(item, itemPath, list))
+  const channels = readArray(
+    raw.channels,
+    [...path, 'channels'],
+    issues,
+    { exactly: 3 },
+    (item, itemPath, list) => readNumber(item, itemPath, list),
+  )
   readUnknownKeys(raw, path, issues, ['space', 'channels'])
   if (issues.length !== before || !space || !channels) return undefined
   return { space, channels }
@@ -390,13 +396,20 @@ function readStyleValue(
     }
     case 'color': {
       const space = readEnum(raw.space, [...path, 'space'], issues, COLOR_SPACES)
-      const channels = readArray(raw.channels, [...path, 'channels'], issues, { exactly: 3 }, (item, itemPath, list) => readNumber(item, itemPath, list))
+      const channels = readArray(
+        raw.channels,
+        [...path, 'channels'],
+        issues,
+        { exactly: 3 },
+        (item, itemPath, list) => readNumber(item, itemPath, list),
+      )
       const alpha =
         raw.alpha === undefined
           ? 1
           : readNumber(raw.alpha, [...path, 'alpha'], issues, { min: 0, max: 1 })
       readUnknownKeys(raw, path, issues, ['type', 'space', 'channels', 'alpha'])
-      if (space && channels && alpha !== undefined) value = { type: 'color', space, channels, alpha }
+      if (space && channels && alpha !== undefined)
+        value = { type: 'color', space, channels, alpha }
       break
     }
     case 'keyword': {
@@ -566,7 +579,9 @@ function readStyleLayer(
           regexMessage: NODE_ID_MESSAGE,
         })
   const kind =
-    raw.kind === undefined ? undefined : readString(raw.kind, [...path, 'kind'], issues, { max: 60 })
+    raw.kind === undefined
+      ? undefined
+      : readString(raw.kind, [...path, 'kind'], issues, { max: 60 })
   const declarations = readArray(
     raw.declarations,
     [...path, 'declarations'],
@@ -575,12 +590,7 @@ function readStyleLayer(
     readDeclaration,
   )
   readUnknownKeys(raw, path, issues, ['id', 'type', 'name', 'nodeId', 'kind', 'declarations'])
-  if (
-    issues.length !== before ||
-    id === undefined ||
-    type === undefined ||
-    !declarations
-  ) {
+  if (issues.length !== before || id === undefined || type === undefined || !declarations) {
     return undefined
   }
   const layer: StyleLayer = { id, type, declarations }
@@ -591,9 +601,7 @@ function readStyleLayer(
 }
 
 export type BreakpointCondition =
-  | { type: 'none' }
-  | { type: 'minWidth'; px: number }
-  | { type: 'maxWidth'; px: number }
+  { type: 'none' } | { type: 'minWidth'; px: number } | { type: 'maxWidth'; px: number }
 
 export interface Breakpoint {
   id: string
@@ -727,9 +735,7 @@ function readAction(
   const event = readEnum(raw.event, [...path, 'event'], issues, ACTION_EVENTS)
   const action = readString(raw.action, [...path, 'action'], issues, { min: 1, max: 40 })
   const args =
-    raw.args === undefined
-      ? {}
-      : readRecord(raw.args, [...path, 'args'], issues, (value) => value)
+    raw.args === undefined ? {} : readRecord(raw.args, [...path, 'args'], issues, (value) => value)
   readUnknownKeys(raw, path, issues, ['event', 'action', 'args'])
   if (issues.length !== before || !event || action === undefined || !args) return undefined
   return { event, action, args }
@@ -778,11 +784,19 @@ function readNode(
   const styleRefs =
     raw.styleRefs === undefined
       ? []
-      : readArray(raw.styleRefs, [...path, 'styleRefs'], issues, {
-          max: TEMPLATE_LIMITS.maxStyleRefsPerNode,
-        }, readRecordIdString)
+      : readArray(
+          raw.styleRefs,
+          [...path, 'styleRefs'],
+          issues,
+          {
+            max: TEMPLATE_LIMITS.maxStyleRefsPerNode,
+          },
+          readRecordIdString,
+        )
   const label =
-    raw.label === undefined ? undefined : readString(raw.label, [...path, 'label'], issues, { max: 80 })
+    raw.label === undefined
+      ? undefined
+      : readString(raw.label, [...path, 'label'], issues, { max: 80 })
   const lock =
     raw.lock === undefined ? 'locked' : readEnum(raw.lock, [...path, 'lock'], issues, NODE_LOCKS)
   const hidden =
@@ -896,7 +910,9 @@ function readVariable(
       (value, valuePath, list) => readBoolean(value, valuePath, list),
       (value, valuePath, list) => readArray(value, valuePath, list, {}, (item) => item),
       (value, valuePath, list) =>
-        value === null ? null : (list.push({ path: valuePath, message: expected('null', value) }), undefined),
+        value === null
+          ? null
+          : (list.push({ path: valuePath, message: expected('null', value) }), undefined),
     ],
   )
   const renamedFrom =
@@ -1003,20 +1019,15 @@ function readBindingRecord(
   const fallback =
     raw.fallback === undefined
       ? null
-      : readUnion<string | number | boolean | null>(
-          raw.fallback,
-          [...path, 'fallback'],
-          issues,
-          [
-            (value, valuePath, list) => readString(value, valuePath, list),
-            (value, valuePath, list) => readNumber(value, valuePath, list),
-            (value, valuePath, list) => readBoolean(value, valuePath, list),
-            (value, valuePath, list) =>
-              value === null
-                ? null
-                : (list.push({ path: valuePath, message: expected('null', value) }), undefined),
-          ],
-        )
+      : readUnion<string | number | boolean | null>(raw.fallback, [...path, 'fallback'], issues, [
+          (value, valuePath, list) => readString(value, valuePath, list),
+          (value, valuePath, list) => readNumber(value, valuePath, list),
+          (value, valuePath, list) => readBoolean(value, valuePath, list),
+          (value, valuePath, list) =>
+            value === null
+              ? null
+              : (list.push({ path: valuePath, message: expected('null', value) }), undefined),
+        ])
   readUnknownKeys(raw, path, issues, ['id', 'nodeId', 'prop', 'expr', 'fallback'])
   if (
     issues.length !== before ||
@@ -1056,8 +1067,12 @@ function readMeta(
   const languages =
     raw.languages === undefined
       ? []
-      : readArray(raw.languages, [...path, 'languages'], issues, { max: 20 }, (item, itemPath, list) =>
-          readString(item, itemPath, list, { min: 2, max: 35 }),
+      : readArray(
+          raw.languages,
+          [...path, 'languages'],
+          issues,
+          { max: 20 },
+          (item, itemPath, list) => readString(item, itemPath, list, { min: 2, max: 35 }),
         )
   const minAppVersion =
     raw.minAppVersion === undefined
@@ -1179,10 +1194,16 @@ export function validateTemplateDocumentValue(
     min: 1,
     max: TEMPLATE_LIMITS.maxTitleLength,
   })
-  const pages = readArray(raw.pages, ['pages'], issues, {
-    min: 1,
-    max: TEMPLATE_LIMITS.maxPages,
-  }, readPage)
+  const pages = readArray(
+    raw.pages,
+    ['pages'],
+    issues,
+    {
+      min: 1,
+      max: TEMPLATE_LIMITS.maxPages,
+    },
+    readPage,
+  )
   const nodes = readRecord(raw.nodes, ['nodes'], issues, readNode)
   const styleLayers =
     raw.styleLayers === undefined
@@ -1194,10 +1215,16 @@ export function validateTemplateDocumentValue(
       : readRecord(raw.tokens, ['tokens'], issues, (value, valuePath, list) =>
           readString(value, valuePath, list),
         )
-  const breakpoints = readArray(raw.breakpoints, ['breakpoints'], issues, {
-    min: 1,
-    max: TEMPLATE_LIMITS.maxBreakpoints,
-  }, readBreakpoint)
+  const breakpoints = readArray(
+    raw.breakpoints,
+    ['breakpoints'],
+    issues,
+    {
+      min: 1,
+      max: TEMPLATE_LIMITS.maxBreakpoints,
+    },
+    readBreakpoint,
+  )
   const variables =
     raw.variables === undefined
       ? {}
@@ -1206,8 +1233,7 @@ export function validateTemplateDocumentValue(
     raw.bindings === undefined
       ? {}
       : readRecord(raw.bindings, ['bindings'], issues, readBindingRecord)
-  const parts =
-    raw.parts === undefined ? {} : readRecord(raw.parts, ['parts'], issues, readPart)
+  const parts = raw.parts === undefined ? {} : readRecord(raw.parts, ['parts'], issues, readPart)
   const assets =
     raw.assets === undefined ? {} : readRecord(raw.assets, ['assets'], issues, readAsset)
   const strings =
@@ -1263,8 +1289,7 @@ export function validateTemplateDocumentValue(
 export function parseTemplateDocument(
   input: unknown,
 ):
-  | { ok: true; doc: TemplateDocument }
-  | { ok: false; issues: { path: string; message: string }[] } {
+  { ok: true; doc: TemplateDocument } | { ok: false; issues: { path: string; message: string }[] } {
   let value = input
   if (typeof input === 'string') {
     if (new TextEncoder().encode(input).length > TEMPLATE_LIMITS.maxJsonBytes) {

@@ -155,7 +155,7 @@ export function EmbodiedLearningStudio() {
         id,
       })
     } catch (err) {
-      reportWriteFailure(err, t('s4m.embodiedlearning.36'))
+      reportWriteFailure(err, 'failure.what.scenario')
       return
     }
     setScenario(res.scenario)
@@ -177,7 +177,7 @@ export function EmbodiedLearningStudio() {
         coreElements,
       })
     } catch (err) {
-      reportWriteFailure(err, t('s4m.embodiedlearning.37'))
+      reportWriteFailure(err, 'failure.what.planCheck')
       return
     }
     setPlanReport(report)
@@ -200,7 +200,7 @@ export function EmbodiedLearningStudio() {
         samples,
       })
     } catch (err) {
-      reportWriteFailure(err, t('s4m.embodiedlearning.38'))
+      reportWriteFailure(err, 'failure.what.mismatchCheck')
       return
     }
     setMismatchReport(report)
@@ -230,7 +230,8 @@ export function EmbodiedLearningStudio() {
     setEnactmentReport(report)
   }
 
-  if (isLoading) return <p className="text-sm text-neutral-500">{t('s4m.embodiedlearning.loading')}</p>
+  if (isLoading)
+    return <p className="text-sm text-neutral-500">{t('s4m.embodiedlearning.loading')}</p>
   // Only `isLoading` was handled, so a failed read fell through to the tabs with `data` undefined
   // and every list rendered empty - a studio with no scenarios rather than a read that did not
   // happen (#5663).
@@ -289,11 +290,15 @@ export function EmbodiedLearningStudio() {
             <h3 className="text-sm font-semibold">{t('s4m.embodiedlearning.03')}</h3>
             <Callout tone="accent">{scenario.whyEmbodied}</Callout>
             <div>
-              <p className="text-xs font-medium uppercase text-neutral-500">{t('s4m.embodiedlearning.04')}</p>
+              <p className="text-xs font-medium uppercase text-neutral-500">
+                {t('s4m.embodiedlearning.04')}
+              </p>
               <p className="text-sm text-neutral-700">{scenario.tracingExercise}</p>
             </div>
             <div>
-              <p className="text-xs font-medium uppercase text-neutral-500">{t('s4m.embodiedlearning.05')}</p>
+              <p className="text-xs font-medium uppercase text-neutral-500">
+                {t('s4m.embodiedlearning.05')}
+              </p>
               <p className="text-xs font-medium uppercase text-neutral-500">
                 {t('s4m.embodiedlearning.04')}
               </p>
@@ -503,7 +508,9 @@ export function EmbodiedLearningStudio() {
               </div>
             )}
             <div>
-              <p className="text-xs font-medium uppercase text-neutral-500">{t('s4m.embodiedlearning.31')}</p>
+              <p className="text-xs font-medium uppercase text-neutral-500">
+                {t('s4m.embodiedlearning.31')}
+              </p>
               <p className="text-xs font-medium uppercase text-neutral-500">
                 {t('s4m.embodiedlearning.31')}
               </p>

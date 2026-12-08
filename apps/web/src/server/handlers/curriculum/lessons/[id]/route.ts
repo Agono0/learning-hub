@@ -92,7 +92,9 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     reopenLesson(writeScope(actor), id, principal.actorId)
     return Response.json({ ok: true, status: 'in_progress' })
   }
-  const firstTime = completeLesson(writeScope(actor), id, principal.actorId, { reflections: body.reflections })
+  const firstTime = completeLesson(writeScope(actor), id, principal.actorId, {
+    reflections: body.reflections,
+  })
   if (firstTime) {
     // Rule 7: XP via the canonical awardXp path (repos/xp.ts). Keyed per lesson, so a lesson
     // reopened and completed again is still one award.

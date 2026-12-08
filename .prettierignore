@@ -52,3 +52,10 @@ scripts/fixtures/partition-tsc/
 # exactly what check:gate-map tells a person to run whenever a script, a runner entry or a workflow
 # moves. The generated file is the output of its generator, not prose.
 scripts/gate-map.json
+
+# Generated, and regenerated rather than formatted: scripts/gen-surface-catalogs.mjs builds every
+# subset in memory and writes it only when the text differs (`writeFileSync(path, text)` at :497,
+# and the `--check` at :493 compares the same text), so a hand format is undone by the next
+# `node scripts/gen-surface-catalogs.mjs` and reported as stale in between. A generated file is the
+# output of its generator, not prose. Issue #3419.
+apps/web/src/ui/lane-catalogs/subsets/

@@ -1288,22 +1288,29 @@ export const ar: Record<string, string> = {
   's4m.dualprocess.47': 'الترياق والحل:',
   's4m.dualprocess.48': 'قاعدة كروسكيري:',
   's4m.dualprocess.49': 'كانمان · ستانوفيتش · كروسكيري',
-  's4m.dualprocess.50': 'بوابات ما وراء معرفية إلزامية مصممة لقطع الإغلاق التلقائي للنظام الأول، ومراجعة الإشباع في البحث، وفرض الفصل المعرفي.',
+  's4m.dualprocess.50':
+    'بوابات ما وراء معرفية إلزامية مصممة لقطع الإغلاق التلقائي للنظام الأول، ومراجعة الإشباع في البحث، وفرض الفصل المعرفي.',
   's4m.dualprocess.51': 'أوقف كل تنفيذ. اسأل: «ماذا عسى أن يكون هذا العرض أيضًا؟»',
-  's4m.dualprocess.52': 'يتجاهل النظام الأول الافتراضي الشواذ التي تخالف النظرية المفضّلة. انقر لتفحّص وتدقيق كل شاذة تشخيصية حرجة:',
-  's4m.dualprocess.53': 'بعد تطبيق الإجبار المعرفي وتفحّص الشواذ المتعارضة، ثبّت تشخيصك النهائي المعاير للنظام الثاني.',
-  's4m.dualprocess.54': 'احتفظ بدوال الإجبار عند كروسكيري وقواعد التكذيب البوبري في الذاكرة طويلة المدى بالاسترجاع المتباعد FSRS-6.',
+  's4m.dualprocess.52':
+    'يتجاهل النظام الأول الافتراضي الشواذ التي تخالف النظرية المفضّلة. انقر لتفحّص وتدقيق كل شاذة تشخيصية حرجة:',
+  's4m.dualprocess.53':
+    'بعد تطبيق الإجبار المعرفي وتفحّص الشواذ المتعارضة، ثبّت تشخيصك النهائي المعاير للنظام الثاني.',
+  's4m.dualprocess.54':
+    'احتفظ بدوال الإجبار عند كروسكيري وقواعد التكذيب البوبري في الذاكرة طويلة المدى بالاسترجاع المتباعد FSRS-6.',
   's4m.dualprocess.55': 'بطاقات الإجبار المعرفي بالتكرار المتباعد',
   's4m.dualprocess.56': 'مولَّدة',
   's4m.dualprocess.57': 'ث متبقية',
-  's4m.dualprocess.58': 'فكّك مصائد النظام الأول الاستكشافية، وشغّل الفصل المعرفي الخوارزمي، ونفّذ دوال الإجبار المعرفي المنظمة.',
+  's4m.dualprocess.58':
+    'فكّك مصائد النظام الأول الاستكشافية، وشغّل الفصل المعرفي الخوارزمي، ونفّذ دوال الإجبار المعرفي المنظمة.',
   's4m.dualprocess.59': 'الزمن المستغرق مسجَّل:',
   's4m.dualprocess.60': 'مستوى الثقة الحدسية الأولية: {n}',
   's4m.dualprocess.61': 'يقين مرتفع (خطر المرساة الاستكشافية)',
   's4m.dualprocess.62': 'يقين متوسط',
-  's4m.dualprocess.63': 'نقاط الإجبار النشطة ({done} من {total, plural, zero {لا نقاط} one {نقطة واحدة} two {نقطتين} few {# نقاط} many {# نقطة} other {# نقطة}})',
+  's4m.dualprocess.63':
+    'نقاط الإجبار النشطة ({done} من {total, plural, zero {لا نقاط} one {نقطة واحدة} two {نقطتين} few {# نقاط} many {# نقطة} other {# نقطة}})',
   's4m.dualprocess.64': 'يخفّف: {name}',
-  's4m.dualprocess.65': 'تنفيذ البوابة ({n, plural, zero {لا ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}})',
+  's4m.dualprocess.65':
+    'تنفيذ البوابة ({n, plural, zero {لا ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}})',
   's4m.dualprocess.66': 'انقر لفحص قياسات الشاذة التشخيصية...',
   's4m.dualprocess.67': 'يناقض الفرضية الافتراضية مباشرة («{id}»).',
   's4m.dualprocess.68': 'التناقضات:',
@@ -1365,20 +1372,28 @@ export const ar: Record<string, string> = {
   's4m.ontologicalshift.47': 'التحوّل العلمي:',
   's4m.ontologicalshift.48': 'ميشيلين تشي · ستيلا فوسنيادو · أندريا ديسيسا',
   's4m.ontologicalshift.49': 'محرك التغير المفاهيمي والنشوء',
-  's4m.ontologicalshift.50': 'أعِد إسناد المفاهيم العلمية الخاطئة الراسخة من مخططات العملية المباشرة / المادة الحدسية إلى نماذج النظام الناشئ اللامركزية عبر الاستيعاب البوزنري وتكذيب السمات.',
+  's4m.ontologicalshift.50':
+    'أعِد إسناد المفاهيم العلمية الخاطئة الراسخة من مخططات العملية المباشرة / المادة الحدسية إلى نماذج النظام الناشئ اللامركزية عبر الاستيعاب البوزنري وتكذيب السمات.',
   's4m.ontologicalshift.51': 'ثالثًا: دحض بوزنر',
   's4m.ontologicalshift.52': 'الشواذ والأوليات التصورية',
-  's4m.ontologicalshift.53': 'ينقل التحوّل الأنطولوجي الجذري المفهوم من فرع «العملية المباشرة» أو «المادة» إلى فرع «العملية الناشئة».',
-  's4m.ontologicalshift.54': 'مسار متسلسل مقصود يأمر به فاعل، حيث يُحدث الفاعل أثرًا متناسبًا في المتلقي.',
-  's4m.ontologicalshift.55': 'تفاعلات لامركزية متزامنة بين مكوّنات متجانسة بلا قائد تُنتج أنماطًا كلية إحصائية.',
-  's4m.ontologicalshift.56': 'تنبيه: إن تطعيم المصطلحات العلمية على مخطط الفاعل المباشر يُنتج هجينًا معيبًا. عليك أن تتخلى تمامًا عن افتراض وجود فاعل مركزي آمر!',
+  's4m.ontologicalshift.53':
+    'ينقل التحوّل الأنطولوجي الجذري المفهوم من فرع «العملية المباشرة» أو «المادة» إلى فرع «العملية الناشئة».',
+  's4m.ontologicalshift.54':
+    'مسار متسلسل مقصود يأمر به فاعل، حيث يُحدث الفاعل أثرًا متناسبًا في المتلقي.',
+  's4m.ontologicalshift.55':
+    'تفاعلات لامركزية متزامنة بين مكوّنات متجانسة بلا قائد تُنتج أنماطًا كلية إحصائية.',
+  's4m.ontologicalshift.56':
+    'تنبيه: إن تطعيم المصطلحات العلمية على مخطط الفاعل المباشر يُنتج هجينًا معيبًا. عليك أن تتخلى تمامًا عن افتراض وجود فاعل مركزي آمر!',
   's4m.ontologicalshift.57': 'الجزئي: مكوّنات مستقلة عشوائية · الكلي: نمط حالة مستقرة إحصائي',
   's4m.ontologicalshift.58': 'عدم الرضا · القابلية للفهم · المعقولية · الخصوبة',
-  's4m.ontologicalshift.59': 'يحدث الاستيعاب المفاهيمي عندما يشعر المتعلمون بعدم الرضا عن نموذجهم الساذج بعد مواجهة شواذ تجريبية لا تُنكر.',
+  's4m.ontologicalshift.59':
+    'يحدث الاستيعاب المفاهيمي عندما يشعر المتعلمون بعدم الرضا عن نموذجهم الساذج بعد مواجهة شواذ تجريبية لا تُنكر.',
   's4m.ontologicalshift.60': 'بطاقات الاسترجاع المتباعد',
   's4m.ontologicalshift.61': 'مولَّدة',
-  's4m.ontologicalshift.62': 'ثبّت قواعد التقابل الأنطولوجي الست عند تشي ودحوضات بوزنر في الذاكرة طويلة المدى بالتكرار المتباعد FSRS-6.',
-  's4m.ontologicalshift.63': 'مواد أو سوائل أو أجسام مادية موضعية (مثل سائل الحرارة السعرية، والكهرباء وقودًا، وجزيئات الحبر تسير كي تتنفّس).',
+  's4m.ontologicalshift.62':
+    'ثبّت قواعد التقابل الأنطولوجي الست عند تشي ودحوضات بوزنر في الذاكرة طويلة المدى بالتكرار المتباعد FSRS-6.',
+  's4m.ontologicalshift.63':
+    'مواد أو سوائل أو أجسام مادية موضعية (مثل سائل الحرارة السعرية، والكهرباء وقودًا، وجزيئات الحبر تسير كي تتنفّس).',
   's4m.ontologicalshift.64': 'أُثير عدم الرضا (+25%)',
   's4m.ontologicalshift.65': 'انقر لفحص الدحض',
   's4m.ontologicalshift.66': 'البُعد: {name}',
@@ -1423,7 +1438,8 @@ export const ar: Record<string, string> = {
   's4m.adaptiveexam.25': 'اختبار تكيّفي: علم الأعصاب واللدونة المشبكية',
   's4m.adaptiveexam.26': 'اختبار تكيّفي: الإجماع الموزّع وتحمل الأعطال',
   's4m.adaptiveexam.27': 'اختبار تكيّفي: المعمارية المعرفية وأنظمة الذاكرة',
-  's4m.adaptiveexam.28': 'خلافًا للاختبارات الثابتة، تتكيّف الأسئلة مع قدرتك الكامنة (θ) في الزمن الحقيقي بنموذج لوجستي ثلاثي المعامل IRT. وكل إجابة خاطئة تُوجَّه إلى مخزن تحقّق لإعادة التعلّم المتتالي.',
+  's4m.adaptiveexam.28':
+    'خلافًا للاختبارات الثابتة، تتكيّف الأسئلة مع قدرتك الكامنة (θ) في الزمن الحقيقي بنموذج لوجستي ثلاثي المعامل IRT. وكل إجابة خاطئة تُوجَّه إلى مخزن تحقّق لإعادة التعلّم المتتالي.',
   's4m.adaptiveexam.29': 'SEM ≤ {n} أو SPRT',
   's4m.adaptiveexam.30': 'بلوم: {level}',
   's4m.adaptiveexam.31': 'الصعوبة b = {b} · التمييز a = {a}',
@@ -1431,10 +1447,13 @@ export const ar: Record<string, string> = {
   's4m.adaptiveexam.33': 'إتقان معتمَد',
   's4m.adaptiveexam.34': 'نجاح مؤقت',
   's4m.adaptiveexam.35': 'يوصى بالمعالجة',
-  's4m.adaptiveexam.36': 'الفقرات المعلّقة ({pending, plural, zero {لا فقرات} one {فقرة واحدة} two {فقرتين} few {# فقرات} many {# فقرة} other {# فقرة}}) | السلاسل المتتالية ({done} من {target, plural, zero {لا سلاسل} one {سلسلة واحدة} two {سلسلتين} few {# سلاسل} many {# سلسلة} other {# سلسلة}})',
+  's4m.adaptiveexam.36':
+    'الفقرات المعلّقة ({pending, plural, zero {لا فقرات} one {فقرة واحدة} two {فقرتين} few {# فقرات} many {# فقرة} other {# فقرة}}) | السلاسل المتتالية ({done} من {target, plural, zero {لا سلاسل} one {سلسلة واحدة} two {سلسلتين} few {# سلاسل} many {# سلسلة} other {# سلسلة}})',
   's4m.adaptiveexam.37': 'الصعوبة b = {b}',
-  's4m.adaptiveexam.38': 'تم تصدير {n, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} معالجة موجّهة إلى مجموعتك!',
-  's4m.adaptiveexam.methodNote': 'الاختبار التكيفي المحوسب وإصلاح التعلّم المتتالي (راويسون ودونلوسكي ٢٠١١)',
+  's4m.adaptiveexam.38':
+    'تم تصدير {n, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} معالجة موجّهة إلى مجموعتك!',
+  's4m.adaptiveexam.methodNote':
+    'الاختبار التكيفي المحوسب وإصلاح التعلّم المتتالي (راويسون ودونلوسكي ٢٠١١)',
   's4m.adaptiveexam.correctRecall': 'استرجاع صحيح (+١ متتالية)',
   's4m.schemadistillation.01': 'نطاق المخطط:',
   's4m.schemadistillation.02': 'إعادة المخطط إلى الافتراضي',
@@ -1462,9 +1481,12 @@ export const ar: Record<string, string> = {
   's4m.schemadistillation.24': 'المطالبة:',
   's4m.schemadistillation.25': 'الرابط القضوي:',
   's4m.schemadistillation.26': 'اختر أي عقدة مفهوم لعرض روابط الاندراج والقضايا العلمية فيها.',
-  's4m.schemadistillation.27': 'يكشف الحشو الدائري، والاندراجات الهرمية المقلوبة، وجزر المفاهيم المعزولة، والروابط الفارغة. وإصلاح الشواذ يعيد السلامة المعرفية ويرفع مؤشر التعلم ذي المعنى.',
-  's4m.schemadistillation.28': 'يُظهر مخطط مفاهيمك اتساقًا هرميًا صارمًا، وحشوًا دائريًا معدومًا، وقضايا ذات مضمون علمي.',
-  's4m.schemadistillation.29': 'يصدّر القضايا إلى بطاقات مفاهيمية ثنائية الاتجاه وفقرات ملء ربط متكاملة للاحتفاظ طويل المدى.',
+  's4m.schemadistillation.27':
+    'يكشف الحشو الدائري، والاندراجات الهرمية المقلوبة، وجزر المفاهيم المعزولة، والروابط الفارغة. وإصلاح الشواذ يعيد السلامة المعرفية ويرفع مؤشر التعلم ذي المعنى.',
+  's4m.schemadistillation.28':
+    'يُظهر مخطط مفاهيمك اتساقًا هرميًا صارمًا، وحشوًا دائريًا معدومًا، وقضايا ذات مضمون علمي.',
+  's4m.schemadistillation.29':
+    'يصدّر القضايا إلى بطاقات مفاهيمية ثنائية الاتجاه وفقرات ملء ربط متكاملة للاحتفاظ طويل المدى.',
   's4m.schemadistillation.30': 'اختر المفهوم المصدر والمفهوم الهدف، واكتب عبارة ربط.',
   's4m.schemadistillation.31': 'تشغيل التغذية الصوتية',
   's4m.schemadistillation.32': 'كتم التغذية الصوتية',
@@ -1476,7 +1498,8 @@ export const ar: Record<string, string> = {
   's4m.schemadistillation.38': '→ صادر',
   's4m.schemadistillation.39': '← وارد',
   's4m.schemadistillation.40': 'اصنع قضية مع {name}',
-  's4m.schemadistillation.41': 'ابنِ قضايا ذات معنى تربط المفاهيم بأفعال ربط ميكانيكية دقيقة. وتجنّب الكلمات الفارغة (',
+  's4m.schemadistillation.41':
+    'ابنِ قضايا ذات معنى تربط المفاهيم بأفعال ربط ميكانيكية دقيقة. وتجنّب الكلمات الفارغة (',
   's4m.schemadistillation.42': ') التي لا تولّد اكتسابًا عميقًا للمخططات.',
   's4m.schemadistillation.43': '«هو»، «يملك»، «مرتبط بـ»',
   's4m.schemadistillation.44': 'مثل «يفرض قيودًا صلبة على السعة»، «مضمون رسميًا بـ»...',
@@ -1510,8 +1533,10 @@ export const ar: Record<string, string> = {
   's4m.skills.25': 'السياق والأفكار والعصف الذهني:',
   's4m.skills.26': 'جارٍ تنفيذ المهارة...',
   's4m.skills.27': 'تشغيل /{name}',
-  's4m.skills.28': 'التذاكر ({n, plural, zero {لا تذاكر} one {تذكرة واحدة} two {تذكرتين} few {# تذاكر} many {# تذكرة} other {# تذكرة}})',
-  's4m.skills.29': 'البطاقات ({n, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
+  's4m.skills.28':
+    'التذاكر ({n, plural, zero {لا تذاكر} one {تذكرة واحدة} two {تذكرتين} few {# تذاكر} many {# تذكرة} other {# تذكرة}})',
+  's4m.skills.29':
+    'البطاقات ({n, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
   's4m.skills.30': 'معاينة حيّة (شغّل المهارة للتوليد)',
   's4m.skills.31': 'أُنشئت في {time}',
   's4m.skills.32': 'تم النسخ',
@@ -1522,15 +1547,19 @@ export const ar: Record<string, string> = {
   's4m.skills.37': 'إضافة الكل إلى مجموعة المراجعة',
   's4m.skills.38': 'نسخ SKILL.md',
   's4m.skills.39': 'مهارتك',
-  's4m.skills.40': 'تم حفظ {n, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} تدريب متعمّد في مجموعة مراجعتك!',
+  's4m.skills.40':
+    'تم حفظ {n, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} تدريب متعمّد في مجموعة مراجعتك!',
   's4m.skills.41': 'كل المهارات',
   's4m.skills.42': 'الهندسة',
   's4m.skills.43': 'التربية',
   's4m.skills.44': 'ما وراء المعرفة',
   's4m.skills.45': 'المعمارية',
-  's4m.skills.46': 'بطاقات تدريب متعمّد مُركَّبة ({n, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
-  's4m.skills.47': 'لم تُكتشف أي مخالفة. الشيفرة تستوفي القواعد الهندسية الصارمة الثماني عشرة في AGENTS.md (لا fetch خام، وحياد وقت التشغيل، وثوابت التقييم في القاعدة 7، وتعقيم ماركداون غير موثوق).',
-  's4m.skills.48': 'المخالفات المكتشفة للثوابت الصارمة ({n, plural, zero {لا مخالفات} one {مخالفة واحدة} two {مخالفتين} few {# مخالفات} many {# مخالفة} other {# مخالفة}}):',
+  's4m.skills.46':
+    'بطاقات تدريب متعمّد مُركَّبة ({n, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
+  's4m.skills.47':
+    'لم تُكتشف أي مخالفة. الشيفرة تستوفي القواعد الهندسية الصارمة الثماني عشرة في AGENTS.md (لا fetch خام، وحياد وقت التشغيل، وثوابت التقييم في القاعدة 7، وتعقيم ماركداون غير موثوق).',
+  's4m.skills.48':
+    'المخالفات المكتشفة للثوابت الصارمة ({n, plural, zero {لا مخالفات} one {مخالفة واحدة} two {مخالفتين} few {# مخالفات} many {# مخالفة} other {# مخالفة}}):',
   's4m.threshold.01': 'مؤشر التذبذب',
   's4m.threshold.oscillation.turbulent': 'مضطرب',
   's4m.threshold.oscillation.drifting': 'منجرف',
@@ -1563,14 +1592,19 @@ export const ar: Record<string, string> = {
   's4m.threshold.25': 'ملاحظات تشخيصية تربوية:',
   's4m.threshold.26': 'متوسط انحراف الفجوة بين الثقة والأداء عبر',
   's4m.threshold.27': 'محاولات. أدنى قيمة تعني استقرارًا تامًا، وأعلاها اضطرابًا تامًا.',
-  's4m.threshold.28': 'إتقان هذه البوابة الواحدة يفتح الفهم عبر المجالات المنهجية المتقدمة التالية:',
-  's4m.threshold.29': 'ينجو المبتدئون في الاختبارات المعتادة بمحاكاة صيغ الكتاب. وتغيير شروط الحدود يكشف هل فهمهم طقسي أم متحوّل حقًا.',
+  's4m.threshold.28':
+    'إتقان هذه البوابة الواحدة يفتح الفهم عبر المجالات المنهجية المتقدمة التالية:',
+  's4m.threshold.29':
+    'ينجو المبتدئون في الاختبارات المعتادة بمحاكاة صيغ الكتاب. وتغيير شروط الحدود يكشف هل فهمهم طقسي أم متحوّل حقًا.',
   's4m.threshold.30': 'لا توجد مسابر نشطة لهذا المفهوم بعد. اختر «{first}» أو «{second}».',
   's4m.threshold.31': 'متتبّع مسار الفضاء العتبي والتذبذب المعرفي',
   's4m.threshold.32': 'الحالة المعلّقة للبقاء في عتبة بين الحس السليم الحدسي وإتقان التخصص.',
-  's4m.threshold.33': 'حدس ساذج يومي. لا يدرك البوابة. يعتمد على استعارات الحس السليم التي ستنهار قريبًا تحت الضغط الصوري.',
-  's4m.threshold.34': 'عالق في البوابة. تذبذب معرفي عالٍ بين الحدوس القديمة والقواعد الصورية. عُرضة للمحاكاة الطقسية.',
-  's4m.threshold.35': 'عُبِرت البوابة. يصبح المفهوم عدسة حدسية لإدراك التخصص بأكمله. التحوّل دائم ولا رجعة فيه.',
+  's4m.threshold.33':
+    'حدس ساذج يومي. لا يدرك البوابة. يعتمد على استعارات الحس السليم التي ستنهار قريبًا تحت الضغط الصوري.',
+  's4m.threshold.34':
+    'عالق في البوابة. تذبذب معرفي عالٍ بين الحدوس القديمة والقواعد الصورية. عُرضة للمحاكاة الطقسية.',
+  's4m.threshold.35':
+    'عُبِرت البوابة. يصبح المفهوم عدسة حدسية لإدراك التخصص بأكمله. التحوّل دائم ولا رجعة فيه.',
   's4m.threshold.36': 'بوابات العتبة التخصصية والمعرفة العسيرة',
   's4m.threshold.37': 'بوابات القياس المرجعي (Meyer & Land)',
   's4m.threshold.38': 'اختبارات المحاكاة مقابل التكامل',
@@ -1587,12 +1621,14 @@ export const ar: Record<string, string> = {
   's4m.threshold.phase.PRE_LIMINAL': 'ما قبل العتبي',
   's4m.threshold.phase.LIMINAL_OSCILLATING': 'عتبي (متذبذب)',
   's4m.threshold.phase.POST_LIMINAL_TRANSFORMED': 'ما بعد العتبي (متحوّل)',
-  's4m.threshold.remediation.preLiminal': 'ادرس المفاهيم التأسيسية السابقة قبل مواجهة بوابة العتبة.',
+  's4m.threshold.remediation.preLiminal':
+    'ادرس المفاهيم التأسيسية السابقة قبل مواجهة بوابة العتبة.',
   's4m.threshold.remediation.oscillating':
     'المتعلّم في الفضاء العتبي يعيش المحاكاة أو التذبذب؛ فكّك الصيغ السطحية واشتغل بتمارين دحض الحدود.',
   's4m.threshold.remediation.postLiminal':
     'عُبِرت بوابة العتبة بنجاح؛ التكامل المعرفي لا رجعة فيه ويصمد أمام اضطرابات الحدود.',
-  's4m.threshold.concept.tc_pointers_memory.title': 'الإشارة غير المباشرة في الذاكرة ودلالات المؤشرات',
+  's4m.threshold.concept.tc_pointers_memory.title':
+    'الإشارة غير المباشرة في الذاكرة ودلالات المؤشرات',
   's4m.threshold.concept.tc_pointers_memory.shortTitle': 'الإشارة غير المباشرة في الذاكرة',
   's4m.threshold.concept.tc_pointers_memory.discipline': 'أنظمة الحاسوب وهندسة البرمجيات',
   's4m.threshold.concept.tc_pointers_memory.portal':
@@ -1644,7 +1680,8 @@ export const ar: Record<string, string> = {
   's4m.threshold.concept.tc_entropy_irreversibility.prerequisite.1': 'حفظ الطاقة',
   's4m.threshold.concept.tc_entropy_irreversibility.prerequisite.2': 'الحالات المجهرية',
   's4m.threshold.concept.tc_entropy_irreversibility.prerequisite.3': 'النظرية الحركية',
-  's4m.threshold.concept.tc_entropy_irreversibility.downstream.1': 'القانون الثاني للديناميكا الحرارية',
+  's4m.threshold.concept.tc_entropy_irreversibility.downstream.1':
+    'القانون الثاني للديناميكا الحرارية',
   's4m.threshold.concept.tc_entropy_irreversibility.downstream.2': 'المحركات الحرارية وكفاءة كارنو',
   's4m.threshold.concept.tc_entropy_irreversibility.downstream.3': 'إنتروبيا المعلومات',
   's4m.threshold.concept.tc_entropy_irreversibility.downstream.4': 'سهم الزمن',
@@ -1660,7 +1697,8 @@ export const ar: Record<string, string> = {
   's4m.knownspace.03': '١. التقييم التكيّفي',
   's4m.knownspace.04': '٢. رسم المتطلبات السابقة',
   's4m.knownspace.05': '٣. شبكة الحالات والمسارات',
-  's4m.knownspace.06': '٤. مجموعة FSRS-6 المعايَرة ({total, plural, zero {مفيش بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
+  's4m.knownspace.06':
+    '٤. مجموعة FSRS-6 المعايَرة ({total, plural, zero {مفيش بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
   's4m.knownspace.07': '٥. إدخال المنهج',
   's4m.knownspace.08': 'مسبار',
   's4m.knownspace.09': 'مسبار تكيّفي',
@@ -1685,7 +1723,8 @@ export const ar: Record<string, string> = {
   's4m.knownspace.28': 'المتطلبات المباشرة:',
   's4m.knownspace.29': 'الانزلاق / التخمين:',
   's4m.knownspace.30': 'شبكات فضاءات التعلّم حسنة التدرّج',
-  's4m.knownspace.31': '{total, plural, zero {مفيش حالة صحيحة} one {حالة واحدة صحيحة} two {حالتين صحيحة} few {# حالات صحيحة} many {# حالة صحيحة} other {# حالة صحيحة}} • مغلقة تحت الاتحاد والتقاطع',
+  's4m.knownspace.31':
+    '{total, plural, zero {مفيش حالة صحيحة} one {حالة واحدة صحيحة} two {حالتين صحيحة} few {# حالات صحيحة} many {# حالة صحيحة} other {# حالة صحيحة}} • مغلقة تحت الاتحاد والتقاطع',
   's4m.knownspace.32': 'حسن التدرّج: صحيح',
   's4m.knownspace.33': 'معرّف الحالة',
   's4m.knownspace.34': 'المستوى |K|',
@@ -1694,7 +1733,8 @@ export const ar: Record<string, string> = {
   's4m.knownspace.37': 'الحالة',
   's4m.knownspace.38': 'الحالة المشخَّصة الحالية',
   's4m.knownspace.39': 'متاح',
-  's4m.knownspace.40': 'مجموعة مراجعة FSRS-6 المعايَرة ({total, plural, zero {مفيش بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
+  's4m.knownspace.40':
+    'مجموعة مراجعة FSRS-6 المعايَرة ({total, plural, zero {مفيش بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
   's4m.knownspace.41': 'الاستقرار الابتدائي S₀ والصعوبة D₀ محسوبين من عمق المتطلبات وموضع الحافة',
   's4m.knownspace.42': 'صدّر المجموعة',
   's4m.knownspace.43': 'إدخال المنهج وتدقيق فضاء التعلّم حسن التدرّج',
@@ -1802,7 +1842,8 @@ export const ar: Record<string, string> = {
   's4m.embodiedlearning.43': 'التلاشي',
   's4m.embodiedlearning.44': 'الأداء',
   's4m.embodiedlearning.loading': 'جارٍ التحميل…',
-  's4m.embodiedlearning.gestureInstruction': 'اشرح المفهوم بصوت مسموع مع الإيماء، ثم سجّل ما قلته وما أظهرته يداك، زوجًا في كل سطر يفصل بينهما خط عمودي: قال | أظهر.',
+  's4m.embodiedlearning.gestureInstruction':
+    'اشرح المفهوم بصوت مسموع مع الإيماء، ثم سجّل ما قلته وما أظهرته يداك، زوجًا في كل سطر يفصل بينهما خط عمودي: قال | أظهر.',
   's4m.modelinquiry.01': 'استوديو الاستقصاء القائم على النماذج والتجربة الذهنية',
   's4m.modelinquiry.02': 'منضدة محاكاة التجربة الذهنية',
   's4m.modelinquiry.03': 'السيناريو:',
@@ -1940,10 +1981,13 @@ export const ar: Record<string, string> = {
   's4m.systemdynamics.60': 'التالي: رسّخ نقاط الرافعة ومجموعة FSRS',
   's4m.systemdynamics.61': 'جارٍ تقييم القياسات...',
   's4m.systemdynamics.62': 'احسب التقييم النظامي الكامل',
-  's4m.systemdynamics.stockDefinition': 'إنّ {term} تراكمٌ يتكامل عبر الزمن (مثل الماء في حوض، أو الكربون في الغلاف الجوي، أو المال في خزان).',
-  's4m.systemdynamics.flowDefinition': 'و{term} معدّلٌ يغيّر المخزون في اللحظة لكل وحدة زمن (مثل الماء من الصنبور، أو الانبعاثات سنويًا).',
+  's4m.systemdynamics.stockDefinition':
+    'إنّ {term} تراكمٌ يتكامل عبر الزمن (مثل الماء في حوض، أو الكربون في الغلاف الجوي، أو المال في خزان).',
+  's4m.systemdynamics.flowDefinition':
+    'و{term} معدّلٌ يغيّر المخزون في اللحظة لكل وحدة زمن (مثل الماء من الصنبور، أو الانبعاثات سنويًا).',
   's4m.systemdynamics.classifyEach': 'صنّف كل عنصر في النظام:',
-  's4m.systemdynamics.leveragePrompt': 'صُغ مقترحك للرافعة النظامية. بيّنت دونيلا ميدوز أنّ دفع المعاملات (معدلات الضرائب، دولارات الدعم) رافعة منخفضة (الرتبة ١٢–١٠)؛ أمّا إعادة هيكلة حلقات التغذية الراجعة وقنوات المعلومات وقواعد النظام (الرتبة ٦–٤) فتمنح رافعة تحويلية متسارعة.',
+  's4m.systemdynamics.leveragePrompt':
+    'صُغ مقترحك للرافعة النظامية. بيّنت دونيلا ميدوز أنّ دفع المعاملات (معدلات الضرائب، دولارات الدعم) رافعة منخفضة (الرتبة ١٢–١٠)؛ أمّا إعادة هيكلة حلقات التغذية الراجعة وقنوات المعلومات وقواعد النظام (الرتبة ٦–٤) فتمنح رافعة تحويلية متسارعة.',
 
   // The four recall studios, written in Egyptian against docs/arabic-glossary.md.
   // A count followed by a noun carries an ICU block: the studios print every count.
@@ -1965,32 +2009,45 @@ export const ar: Record<string, string> = {
   's4m.successiverelearning.15': 'انسخ JSON المجموعة',
   's4m.successiverelearning.16': 'الإجابة:',
   's4m.successiverelearning.17': 'اتصفرت الجلسة ورجعت لحالة الاكتساب الأولية.',
-  's4m.successiverelearning.18': 'طابور مراجعة المعيار ({n, plural, zero {مفيش فاضل} one {فاضل واحد} two {فاضل اتنين} few {فاضل #} many {فاضل #} other {فاضل #}})',
-  's4m.successiverelearning.19': 'منحنى توفير Ebbinghaus ({n, plural, zero {# موجات} one {موجة واحدة} two {موجتين} few {# موجات} many {# موجة} other {# موجة}})',
-  's4m.successiverelearning.20': 'رادار العناصر الشاذة ({n, plural, zero {#} one {#} two {#} few {#} many {#} other {#}})',
-  's4m.successiverelearning.21': 'جسر تباعد FSRS ({n, plural, zero {# بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
-  's4m.successiverelearning.22': 'المعيار: {n, plural, zero {مفيش} one {استرجاع صح واحد} two {استرجاعين صح} few {# استرجاعات صح} many {# استرجاع صح} other {# استرجاع صح}} على التوالي',
-  's4m.successiverelearning.23': '• محاولات الجلسة: {n, plural, zero {مفيش} one {محاولة واحدة} two {محاولتين} few {# محاولات} many {# محاولة} other {# محاولة}}',
+  's4m.successiverelearning.18':
+    'طابور مراجعة المعيار ({n, plural, zero {مفيش فاضل} one {فاضل واحد} two {فاضل اتنين} few {فاضل #} many {فاضل #} other {فاضل #}})',
+  's4m.successiverelearning.19':
+    'منحنى توفير Ebbinghaus ({n, plural, zero {# موجات} one {موجة واحدة} two {موجتين} few {# موجات} many {# موجة} other {# موجة}})',
+  's4m.successiverelearning.20':
+    'رادار العناصر الشاذة ({n, plural, zero {#} one {#} two {#} few {#} many {#} other {#}})',
+  's4m.successiverelearning.21':
+    'جسر تباعد FSRS ({n, plural, zero {# بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
+  's4m.successiverelearning.22':
+    'المعيار: {n, plural, zero {مفيش} one {استرجاع صح واحد} two {استرجاعين صح} few {# استرجاعات صح} many {# استرجاع صح} other {# استرجاع صح}} على التوالي',
+  's4m.successiverelearning.23':
+    '• محاولات الجلسة: {n, plural, zero {مفيش} one {محاولة واحدة} two {محاولتين} few {# محاولات} many {# محاولة} other {# محاولة}}',
   's4m.successiverelearning.24': 'مرساة التذكير: {cue}',
-  's4m.successiverelearning.25': 'كل مفهوم مستهدف اتأكد لمعيار الاكتساب المطلوب: {n, plural, zero {مفيش استرجاعات صح} one {استرجاع صح واحد} two {استرجاعين صح} few {# استرجاعات صح} many {# استرجاع صح} other {# استرجاع صح}}. اتقدم علشان تجدول جلسة إعادة التعلّم المتتابعة الجاية.',
+  's4m.successiverelearning.25':
+    'كل مفهوم مستهدف اتأكد لمعيار الاكتساب المطلوب: {n, plural, zero {مفيش استرجاعات صح} one {استرجاع صح واحد} two {استرجاعين صح} few {# استرجاعات صح} many {# استرجاع صح} other {# استرجاع صح}}. اتقدم علشان تجدول جلسة إعادة التعلّم المتتابعة الجاية.',
   's4m.successiverelearning.26': 'اتقدم للموجة الجاية من إعادة التعلّم',
-  's4m.successiverelearning.27': 'بيحدد مقدار المحاولات اللي بتتوفر لما تعيد تعلّم المادة عبر الموجات المتباعدة: التوفير = ((T₁ - Tₙ) / T₁) × {scale}%.',
+  's4m.successiverelearning.27':
+    'بيحدد مقدار المحاولات اللي بتتوفر لما تعيد تعلّم المادة عبر الموجات المتباعدة: التوفير = ((T₁ - Tₙ) / T₁) × {scale}%.',
   's4m.successiverelearning.28': 'خلصت',
   's4m.successiverelearning.29': 'شغالة دلوقتي',
   's4m.successiverelearning.30': 'متوقعة',
-  's4m.successiverelearning.31': 'العناصر اللي بتاخد محاولات أكتر من اللازم للوصول للمعيار بتتعلّم بمراسي معالجة معرفية مخصوصة.',
+  's4m.successiverelearning.31':
+    'العناصر اللي بتاخد محاولات أكتر من اللازم للوصول للمعيار بتتعلّم بمراسي معالجة معرفية مخصوصة.',
   's4m.successiverelearning.32': 'معرّف العنصر: {id}',
-  's4m.successiverelearning.33': 'بطاقات تكرار متباعد معايرة على FSRS-6 ({n, plural, zero {# بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
-  's4m.successiverelearning.34': 'الثبات S₀ والصعوبة D متعايرين على طول من محاولات إعادة التعلّم المتتابعة الفعلية.',
+  's4m.successiverelearning.33':
+    'بطاقات تكرار متباعد معايرة على FSRS-6 ({n, plural, zero {# بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
+  's4m.successiverelearning.34':
+    'الثبات S₀ والصعوبة D متعايرين على طول من محاولات إعادة التعلّم المتتابعة الفعلية.',
   's4m.successiverelearning.35': 'الثبات S₀: {stab}d • الصعوبة: {diff}',
   's4m.successiverelearning.36': 'المعيار اتحقق! «{name}» خرج من الجلسة الشغالة.',
   's4m.successiverelearning.37': 'خلصت الموجة {done}! اتقدمنا لموجة إعادة التعلّم {next}.',
   's4m.successiverelearning.38': 'البطاقات المعايرة على FSRS اتنسخت للحافظة.',
   's4m.successiverelearning.39': 'استوديو إعادة التعلّم المتتابعة وتوفير Ebbinghaus',
-  's4m.successiverelearning.40': 'Rawson & Dunlosky (2011, 2012) • Hermann Ebbinghaus (1885) طريقة التوفير • Nelson & Leonesio (1988)',
+  's4m.successiverelearning.40':
+    'Rawson & Dunlosky (2011, 2012) • Hermann Ebbinghaus (1885) طريقة التوفير • Nelson & Leonesio (1988)',
   's4m.successiverelearning.41': 'غلطة أو جزئي (تصفير السلسلة وتدوير العنصر)',
   's4m.successiverelearning.42': 'استرجعت صح (+1 في السلسلة ناحية المعيار)',
-  's4m.successiverelearning.43': 'توقع التوفير الفعلي عند Ebbinghaus (Ebbinghaus 1885; Rawson 2012)',
+  's4m.successiverelearning.43':
+    'توقع التوفير الفعلي عند Ebbinghaus (Ebbinghaus 1885; Rawson 2012)',
   's4m.successiverelearning.44': 'التوفير (%)',
   's4m.successiverelearning.45': 'ثابت التلاشي (λ)',
   's4m.successiverelearning.46': 'رادار العناصر الشاذة (Nelson & Leonesio 1988)',
@@ -2019,7 +2076,8 @@ export const ar: Record<string, string> = {
   's4m.memorypalace.22': 'مضاعف طريقة المواقع:',
   's4m.memorypalace.23': 'تقليل النسيان:',
   's4m.memorypalace.24': 'تقدم المواقع:',
-  's4m.memorypalace.25': 'قصر ذاكرة مكاني ثلاثي الأبعاد وجولة مواقع غامرة بـ WebXR (Simonides 477 BC)',
+  's4m.memorypalace.25':
+    'قصر ذاكرة مكاني ثلاثي الأبعاد وجولة مواقع غامرة بـ WebXR (Simonides 477 BC)',
   // sleepconsolidation
   's4m.sleepconsolidation.01': 'معمل الليل لإعادة تنشيط الذاكرة المستهدفة (TMR)',
   's4m.sleepconsolidation.02': 'إعادة تشغيل موجات النوم البطيئة (SWS)',
@@ -2036,20 +2094,27 @@ export const ar: Record<string, string> = {
   's4m.sleepconsolidation.13': 'شغّل تثبيت الذاكرة في النوم بـ TMR',
   's4m.sleepconsolidation.14': 'اقفل فلتر الضوء الأزرق',
   's4m.sleepconsolidation.15': 'شغّل حماية الميلاتونين',
-  's4m.sleepconsolidation.16': 'نوافذ إعادة التشغيل في موجات النوم البطيئة (هدف النوم {n, plural, zero {# ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}})',
+  's4m.sleepconsolidation.16':
+    'نوافذ إعادة التشغيل في موجات النوم البطيئة (هدف النوم {n, plural, zero {# ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}})',
   's4m.sleepconsolidation.17': 'مكسب تشابكي متوقع +{pct}%',
   's4m.sleepconsolidation.18': 'ساعة الصفر (بداية النوم)',
-  's4m.sleepconsolidation.19': 'نغمات التذكير المصطفة لإعادة التشغيل ({n, plural, zero {# بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
-  's4m.sleepconsolidation.20': 'تثبيت ليلي بنغمات التذكير عند Rasch & Born (2007, 2013) من غير مجهود واعي.',
+  's4m.sleepconsolidation.19':
+    'نغمات التذكير المصطفة لإعادة التشغيل ({n, plural, zero {# بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
+  's4m.sleepconsolidation.20':
+    'تثبيت ليلي بنغمات التذكير عند Rasch & Born (2007, 2013) من غير مجهود واعي.',
   's4m.sleepconsolidation.21': 'بيشغّل نغمة التذكير',
   's4m.sleepconsolidation.22': 'اسمع نغمة التذكير',
   's4m.sleepconsolidation.23': 'ضوضاء بنية (1/f² عميقة)',
   's4m.sleepconsolidation.24': 'تعديل دلتا بتردد {hz} Hz',
-  's4m.sleepconsolidation.25': 'الهدف {n, plural, zero {#} one {#} two {#} few {#} many {#} other {#}} dBA (مش مقيس)',
-  's4m.sleepconsolidation.26': 'جلسة الليل شغالة • اتعاد تشغيل {n, plural, zero {مفيش نغمات} one {نغمة واحدة} two {نغمتين} few {# نغمات} many {# نغمة} other {# نغمة}} بأمان',
-  's4m.sleepconsolidation.27': 'مفيش بطاقات مصطفة قريب. راجع عناصرك في جلسة المراجعة العادية علشان تتولّد نغمات تذكير ليلية.',
+  's4m.sleepconsolidation.25':
+    'الهدف {n, plural, zero {#} one {#} two {#} few {#} many {#} other {#}} dBA (مش مقيس)',
+  's4m.sleepconsolidation.26':
+    'جلسة الليل شغالة • اتعاد تشغيل {n, plural, zero {مفيش نغمات} one {نغمة واحدة} two {نغمتين} few {# نغمات} many {# نغمة} other {# نغمة}} بأمان',
+  's4m.sleepconsolidation.27':
+    'مفيش بطاقات مصطفة قريب. راجع عناصرك في جلسة المراجعة العادية علشان تتولّد نغمات تذكير ليلية.',
   's4m.sleepconsolidation.28': 'سقف صوت الهمس',
-  's4m.sleepconsolidation.29': 'السقف المستهدف أقل من {dba, plural, zero {# ديسيبل} one {ديسيبل واحد} two {ديسيبلين} few {# ديسيبل} many {# ديسيبل} other {# ديسيبل}} علشان التشغيل يفضل في نطاق الهمس. مفيش حاجة على الجهاز ده بتقيس الأوضة؛ الرقم هدف مش قراية.',
+  's4m.sleepconsolidation.29':
+    'السقف المستهدف أقل من {dba, plural, zero {# ديسيبل} one {ديسيبل واحد} two {ديسيبلين} few {# ديسيبل} many {# ديسيبل} other {# ديسيبل}} علشان التشغيل يفضل في نطاق الهمس. مفيش حاجة على الجهاز ده بتقيس الأوضة؛ الرقم هدف مش قراية.',
   // mindmap
   's4m.mindmap.01': 'محرر مفاهيم شعاعي تفاعلي مع استخراج بطاقات أوتوماتيكي',
   's4m.mindmap.02': 'احفظ الخريطة',
@@ -2059,8 +2124,10 @@ export const ar: Record<string, string> = {
   's4m.mindmap.06': 'صدّر للمجموعة',
   's4m.mindmap.07': 'نص المخطط',
   's4m.mindmap.08': 'صيغة Markdown',
-  's4m.mindmap.09': 'مستخرج البطاقات ({n, plural, zero {#} one {#} two {#} few {#} many {#} other {#}})',
-  's4m.mindmap.10': 'البطاقات المستخرجة ({n, plural, zero {#} one {#} two {#} few {#} many {#} other {#}})',
+  's4m.mindmap.09':
+    'مستخرج البطاقات ({n, plural, zero {#} one {#} two {#} few {#} many {#} other {#}})',
+  's4m.mindmap.10':
+    'البطاقات المستخرجة ({n, plural, zero {#} one {#} two {#} few {#} many {#} other {#}})',
   's4m.peerinstruction.suite.label': 'مجموعة أسئلة المفهوم:',
   's4m.peerinstruction.suite.restart': 'أعد دورة أسئلة المفهوم',
   's4m.peerinstruction.tabs.label': 'مراحل التعلّم بين الأقران',
@@ -2083,14 +2150,14 @@ export const ar: Record<string, string> = {
   's4m.peerinstruction.confidence.5': '٥ - يقين تام',
   's4m.peerinstruction.step2.kicker': 'الخطوة الثانية: نافذة قرار مازور',
   's4m.peerinstruction.step2.title': 'توزيع تصويت الصف والتنافر المعرفي',
-  's4m.peerinstruction.step2.subtitle':
-    'دقة بين ٣٠٪ و٧٠٪ تُفعّل نقاشًا زوجيًا إلزاميًا بين الأقران',
+  's4m.peerinstruction.step2.subtitle': 'دقة بين ٣٠٪ و٧٠٪ تُفعّل نقاشًا زوجيًا إلزاميًا بين الأقران',
   's4m.peerinstruction.step2.badge': 'دقة أولية ٣٨٪ (نافذة مازور المثلى)',
   's4m.peerinstruction.step2.results': 'نتائج التصويت الأول في الصف:',
   's4m.peerinstruction.option': 'الخيار {label}',
   's4m.peerinstruction.step2.yourVote': 'تصويتك',
   's4m.peerinstruction.step2.protocol': 'بروتوكول مازور التربوي:',
-  's4m.peerinstruction.step2.protocolBody': 'لأن نسبة من أجابوا إجابة صحيحة في الصف بين ٣٠٪ و٧٠٪، تُؤجَّل المحاضرة المباشرة. أنت الآن مقترن بزميل يتبنّى منظورًا مخالفًا. ناقش تعليلك وأقنعه بنموذجك الذهني.',
+  's4m.peerinstruction.step2.protocolBody':
+    'لأن نسبة من أجابوا إجابة صحيحة في الصف بين ٣٠٪ و٧٠٪، تُؤجَّل المحاضرة المباشرة. أنت الآن مقترن بزميل يتبنّى منظورًا مخالفًا. ناقش تعليلك وأقنعه بنموذجك الذهني.',
   's4m.peerinstruction.peer.title': 'زميل النقاش',
   's4m.peerinstruction.peer.switch': 'بدّل زميل النقاش',
   's4m.peerinstruction.peer.advocating': 'يدافع عن الخيار {label} (الثقة: {confidence}/5)',
@@ -2101,7 +2168,8 @@ export const ar: Record<string, string> = {
   's4m.peerinstruction.synthesis.title': 'تركيب التشاور المعرفي',
   's4m.peerinstruction.synthesis.intro': 'تأمّل إن كانت حجّة زميلك قد شكّكت في حدسك الأول.',
   's4m.peerinstruction.synthesis.insight': 'ما أظهره ميشيل سميث وآخرون (Science 2009):',
-  's4m.peerinstruction.synthesis.body': 'في تجارب صفية شملت آلاف الطلاب، أسفر النقاش الزوجي بين الأقران عن إعادة بناء صحيحة للنموذج الذهني في أكثر من ٨٥٪ من الأزواج المتعارضة، حتى حين لم يكن أي من الطالبين واثقًا من الإجابة في البداية.',
+  's4m.peerinstruction.synthesis.body':
+    'في تجارب صفية شملت آلاف الطلاب، أسفر النقاش الزوجي بين الأقران عن إعادة بناء صحيحة للنموذج الذهني في أكثر من ٨٥٪ من الأزواج المتعارضة، حتى حين لم يكن أي من الطالبين واثقًا من الإجابة في البداية.',
   's4m.peerinstruction.synthesis.ack':
     'تشاورت مع زميلي، وقوّمت نموذجه الحدسي تقويمًا نقديًا، وأنا مستعد لإعادة التصويت.',
   's4m.peerinstruction.synthesis.next': 'انتقل إلى إعادة التصويت بعد النقاش (Q1′)',
@@ -2126,7 +2194,8 @@ export const ar: Record<string, string> = {
   's4m.peerinstruction.step4.deep': 'المطابقة البنيوية العميقة:',
   's4m.peerinstruction.step4.surface': 'تباين السياق السطحي:',
   's4m.peerinstruction.deck.kicker': 'التثبيت طويل الأمد',
-  's4m.peerinstruction.deck.title': '{count, plural, zero {لا بطاقات معايَرة} one {بطاقة FSRS-6 معايَرة (#)} two {بطاقتان FSRS-6 معايرتان (#)} few {# بطاقات FSRS-6 معايَرة} many {# بطاقة FSRS-6 معايَرة} other {# بطاقة FSRS-6 معايَرة}}',
+  's4m.peerinstruction.deck.title':
+    '{count, plural, zero {لا بطاقات معايَرة} one {بطاقة FSRS-6 معايَرة (#)} two {بطاقتان FSRS-6 معايرتان (#)} few {# بطاقات FSRS-6 معايَرة} many {# بطاقة FSRS-6 معايَرة} other {# بطاقة FSRS-6 معايَرة}}',
   's4m.peerinstruction.deck.stability': 'الاستقرار S₀ = {days} يوم | الصعوبة D₀ = {difficulty}',
   's4m.peerinstruction.deck.export': 'صدّر إلى مجموعة المراجعة',
   's4m.peerinstruction.deck.flip': 'انقر للقلب',
@@ -2141,7 +2210,8 @@ export const ar: Record<string, string> = {
   's4m.workedexample.audio.muteTitle': 'اكتم النغمات الدلالية',
   's4m.workedexample.tab.derivation': 'لوحة الاشتقاق والسقالات',
   's4m.workedexample.tab.explanation': 'مختبر الشرح الذاتي (تشي 1989)',
-  's4m.workedexample.tab.explanationDone': '{count, plural, zero {لم يُنجز أي شرح} one {أُنجز شرح واحد} two {أُنجز شرحان} few {أُنجزت # شروح} many {أُنجز # شرحًا} other {أُنجز # شرح}}',
+  's4m.workedexample.tab.explanationDone':
+    '{count, plural, zero {لم يُنجز أي شرح} one {أُنجز شرح واحد} two {أُنجز شرحان} few {أُنجزت # شروح} many {أُنجز # شرحًا} other {أُنجز # شرح}}',
   's4m.workedexample.tab.erroneous': 'بوتقة المثال الخاطئ (غروسه 2007)',
   's4m.workedexample.tab.deck': 'جسر بطاقات FSRS',
   's4m.workedexample.step.subgoal': 'وحدة الهدف الفرعي',
@@ -2156,22 +2226,26 @@ export const ar: Record<string, string> = {
   's4m.workedexample.step.targetPlaceholder': 'أدخل الهدف (مثل "{target}")...',
   's4m.workedexample.step.locked': 'الخطوة مقفلة حتى يتم التحقق من الخطوة {step}.',
   's4m.workedexample.complete.title': 'أُتقن الاشتقاق بالكامل!',
-  's4m.workedexample.complete.body': 'تقدّمت عبر متصل السقالات عند رينكل وأتكينسون، واستوعبت الثوابت النظرية الحاكمة، وحافظت على توازن سعة الذاكرة العاملة.',
+  's4m.workedexample.complete.body':
+    'تقدّمت عبر متصل السقالات عند رينكل وأتكينسون، واستوعبت الثوابت النظرية الحاكمة، وحافظت على توازن سعة الذاكرة العاملة.',
   's4m.workedexample.complete.next': 'انتقل إلى مختبر الشرح الذاتي',
   's4m.workedexample.complete.exportAll': 'صدّر كل الخطوات إلى مجموعة FSRS',
   's4m.workedexample.explanation.title': 'الشرح الذاتي القائم على المبادئ عند تشي وآخرين (1989)',
-  's4m.workedexample.explanation.body': 'الشرح الذاتي للأمثلة المحلولة يحفّز الحمل المعرفي المثمر بفرض توليد استدلالات المجال توليدًا نشطًا، وربط الخطوات الرياضية السطحية بالثوابت البنيوية العميقة.',
+  's4m.workedexample.explanation.body':
+    'الشرح الذاتي للأمثلة المحلولة يحفّز الحمل المعرفي المثمر بفرض توليد استدلالات المجال توليدًا نشطًا، وربط الخطوات الرياضية السطحية بالثوابت البنيوية العميقة.',
   's4m.workedexample.explanation.prompt': 'المطالبة #{number} ({type})',
   's4m.workedexample.explanation.target': 'الهدف: الخطوة {step}',
   's4m.workedexample.explanation.rubric': 'التغطية المطلوبة في المعيار:',
-  's4m.workedexample.explanation.placeholder': 'اكتب شرحك العميق القائم على المبادئ هنا (مثلًا: بيّن لماذا يضمن مبدأ برج الحمام أو مبدأ بيلمان للأمثلية هذا الانتقال)...',
+  's4m.workedexample.explanation.placeholder':
+    'اكتب شرحك العميق القائم على المبادئ هنا (مثلًا: بيّن لماذا يضمن مبدأ برج الحمام أو مبدأ بيلمان للأمثلية هذا الانتقال)...',
   's4m.workedexample.explanation.pending': 'جارٍ التقييم…',
   's4m.workedexample.explanation.evaluate': 'قيّم الشرح الذاتي',
   's4m.workedexample.explanation.rigor': 'درجة الصرامة: {score}٪',
   's4m.workedexample.explanation.coverage': 'تغطية الكلمات المفتاحية: {score}٪',
   's4m.workedexample.explanation.exemplar': 'المقارنة بالمثال المعتمد:',
   's4m.workedexample.erroneous.title': 'مختبر تشخيص المثال الخاطئ عند غروسه ورينكل (2007)',
-  's4m.workedexample.erroneous.body': 'تُظهر الأبحاث أن تنقيح الأمثلة الخاطئة إلى جانب الأمثلة الصحيحة يبني مخططات مفاهيمية عميقة ويحصّن ضد النقل السلبي.',
+  's4m.workedexample.erroneous.body':
+    'تُظهر الأبحاث أن تنقيح الأمثلة الخاطئة إلى جانب الأمثلة الصحيحة يبني مخططات مفاهيمية عميقة ويحصّن ضد النقل السلبي.',
   's4m.workedexample.erroneous.case': 'الحالة الخاطئة #{number}',
   's4m.workedexample.erroneous.intro':
     'طُرحت صيغة برهان معيبة. حدّد الخطوة المعيبة وصنّف المفهوم الخاطئ الجذري:',
@@ -2192,14 +2266,14 @@ export const ar: Record<string, string> = {
   's4m.workedexample.erroneous.verdictGood': 'الفئة والخطوة صحيحتان',
   's4m.workedexample.erroneous.verdictAdjust': 'التشخيص يحتاج تعديلًا',
   's4m.workedexample.deck.title': 'جسر بطاقات المراجعة المتباعدة FSRS v5',
-  's4m.workedexample.deck.body': 'صدّر كل خطوة مُتلاشية إلى بطاقات استدعاء نشط عالية المردود. تتضمن البطاقات تجزئة الهدف الفرعي، والتبريرات النظرية، ووسومًا مخصصة للاحتفاظ طويل الأمد.',
+  's4m.workedexample.deck.body':
+    'صدّر كل خطوة مُتلاشية إلى بطاقات استدعاء نشط عالية المردود. تتضمن البطاقات تجزئة الهدف الفرعي، والتبريرات النظرية، ووسومًا مخصصة للاحتفاظ طويل الأمد.',
   's4m.workedexample.deck.stepBadge': 'الخطوة {step} • {subgoal}',
   's4m.workedexample.deck.diff': 'الصعوبة: {difficulty}/10',
   's4m.workedexample.deck.front': 'وجه البطاقة:',
   's4m.workedexample.deck.back': 'ظهر البطاقة:',
   's4m.workedexample.deck.export': 'صدّر البطاقة',
-  's4m.workedexample.error.session':
-    'فشل إجراء الجلسة — {error}. حُفظ تقدّمك المحلي؛ حاول مرة أخرى.',
+  's4m.workedexample.error.session': 'فشل إجراء الجلسة — {error}. حُفظ تقدّمك المحلي؛ حاول مرة أخرى.',
   's4m.apprenticeship.header.title': 'استوديو التمهين المعرفي ونمذجة الخبير',
   's4m.apprenticeship.header.citations':
     'آلان كولينز وجون سيلي براون وسوزان نيومان (1989) • جان لاف وإتيان وينغر (1991) LPP',
@@ -2218,10 +2292,12 @@ export const ar: Record<string, string> = {
   's4m.apprenticeship.trace.correction': 'التصحيح الذاتي المعرفي وحارس الحدود',
   's4m.apprenticeship.trace.quoted': '«{note}»',
   's4m.apprenticeship.articulation.title': 'طريقة كولينز-براون الرابعة: التعبير اللفظي',
-  's4m.apprenticeship.articulation.body': 'عبّر لفظيًا واعزل الاستدلالات الضمنية التي شاهدتها أثناء نمذجة الخبير. اختيار التبرير التشخيصي العميق يفتح مبادئ ضمنية دائمة في سجل إتقانك.',
+  's4m.apprenticeship.articulation.body':
+    'عبّر لفظيًا واعزل الاستدلالات الضمنية التي شاهدتها أثناء نمذجة الخبير. اختيار التبرير التشخيصي العميق يفتح مبادئ ضمنية دائمة في سجل إتقانك.',
   's4m.apprenticeship.articulation.scaffold': 'سقالة التعبير الحر:',
   's4m.apprenticeship.reflection.title': 'طريقة كولينز-براون الخامسة: التأمل',
-  's4m.apprenticeship.reflection.body': 'قارن نماذجك الذهنية مباشرة بنماذج الخبير. لاحظ التحوّل من التنفيذ الإجرائي إلى الاستدلال البنيوي الثابت.',
+  's4m.apprenticeship.reflection.body':
+    'قارن نماذجك الذهنية مباشرة بنماذج الخبير. لاحظ التحوّل من التنفيذ الإجرائي إلى الاستدلال البنيوي الثابت.',
   's4m.apprenticeship.reflection.aspect': 'تأمل: {aspect}',
   's4m.apprenticeship.reflection.completed': 'مكتمل',
   's4m.apprenticeship.reflection.mark': 'علّمه كمتأمَّل',
@@ -2233,7 +2309,8 @@ export const ar: Record<string, string> = {
   's4m.apprenticeship.deck.unlocked': '{unlocked} من {total} مفتوح',
   's4m.apprenticeship.deck.unlockedBadge': 'مفتوح',
   's4m.apprenticeship.deck.lockedBadge': 'مقفل',
-  's4m.apprenticeship.deck.title': 'بطاقات FSRS-6 للاستدلال الضمني ({count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
+  's4m.apprenticeship.deck.title':
+    'بطاقات FSRS-6 للاستدلال الضمني ({count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
   's4m.apprenticeship.deck.body':
     'مطالبات مراجعة متباعدة مصممة لتثبيت نماذج الخبير الضمنية في مخططات طويلة الأمد راسخة.',
   's4m.apprenticeship.deck.copy': 'انسخ JSON للمجموعة',
@@ -2246,8 +2323,10 @@ export const ar: Record<string, string> = {
   's4m.analogy.base.entities': 'كيانات القاعدة ← طابقها بالهدف:',
   's4m.analogy.target.badge': 'الهدف المطلوب: {domain}',
   's4m.analogy.target.entities': 'كيانات النطاق الهدف:',
-  's4m.analogy.predicates.body': 'تقابلات النظير الحقيقية تحفظ منظومات المحمولات العلائقية (النتائج السببية، حدود العتبات) لا الأشياء المعزولة.',
-  's4m.analogy.predicates.placeholder': 'اذكر المبدأ الكامن بصياغة مجردة (مثلًا: «جزّئ القوة الكبيرة إلى كسور متعددة دون العتبة حتى لا تدمّر الوسط الفاصل، وزامنها لتتقارب على الهدف»)...',
+  's4m.analogy.predicates.body':
+    'تقابلات النظير الحقيقية تحفظ منظومات المحمولات العلائقية (النتائج السببية، حدود العتبات) لا الأشياء المعزولة.',
+  's4m.analogy.predicates.placeholder':
+    'اذكر المبدأ الكامن بصياغة مجردة (مثلًا: «جزّئ القوة الكبيرة إلى كسور متعددة دون العتبة حتى لا تدمّر الوسط الفاصل، وزامنها لتتقارب على الهدف»)...',
   's4m.analogy.confidence.prompt': 'ما مدى ثقتك في هذه المطابقة؟',
   's4m.analogy.evaluation.title': 'تقييم غنتنر:',
   's4m.analogy.evaluation.systematicity': 'الانتظام المنهجي: {score}/100',
@@ -2255,7 +2334,8 @@ export const ar: Record<string, string> = {
     'الثقة {confidence}/5 · فجوة المعايرة {gap} · {seconds} ثانية مستغرقة',
   's4m.analogy.evaluation.canonical': 'الحل المعتمد:',
   's4m.analogy.convergence.title': 'تركيب مخطط التقارب متعدد النظائر (غيك وهوليويك 1983)',
-  's4m.analogy.convergence.body': 'حين يفحص المتعلم نظيرًا واحدًا فقط، يحدث النقل التلقائي في ٣٠٪ من الحالات فقط. وحين يقارن نظيرين مختلفين، يقفز النقل التلقائي إلى أكثر من ٨٠٪ إذ تتساقط السرديات السطحية ويتبلور المخطط العلائقي المجرد.',
+  's4m.analogy.convergence.body':
+    'حين يفحص المتعلم نظيرًا واحدًا فقط، يحدث النقل التلقائي في ٣٠٪ من الحالات فقط. وحين يقارن نظيرين مختلفين، يقفز النقل التلقائي إلى أكثر من ٨٠٪ إذ تتساقط السرديات السطحية ويتبلور المخطط العلائقي المجرد.',
   's4m.analogy.convergence.base1': 'القاعدة ١: {domain}',
   's4m.analogy.convergence.base2': 'القاعدة ٢: {domain}',
   's4m.analogy.convergence.target': 'الهدف: {domain}',
@@ -2265,16 +2345,20 @@ export const ar: Record<string, string> = {
   's4m.analogy.schema.solution': 'الحل المجرد:',
   's4m.analogy.schema.invariant': 'الثابت الرياضي:',
   's4m.analogy.decoy.title': 'فاحص النظير الزائف (النقل السلبي عند نوفيك 1988)',
-  's4m.analogy.decoy.body': 'كثيرًا ما يقع المبتدئون في أفخاخ سطحية (مثل مطابقة كلمات كـ«المعدة» و«الطبيب» و«النسيج») حتى حين تكون البنية السببية العلائقية مكسورة تمامًا. افحص فخ النقل السلبي أدناه:',
+  's4m.analogy.decoy.body':
+    'كثيرًا ما يقع المبتدئون في أفخاخ سطحية (مثل مطابقة كلمات كـ«المعدة» و«الطبيب» و«النسيج») حتى حين تكون البنية السببية العلائقية مكسورة تمامًا. افحص فخ النقل السلبي أدناه:',
   's4m.analogy.decoy.badge': 'فخ النقل السلبي: {domain}',
   's4m.analogy.decoy.surface': 'المفردات السطحية التي تثير مطابقة زائفة:',
   's4m.analogy.decoy.breaks': 'لماذا تنهار المطابقة العلائقية:',
   's4m.analogy.decoy.trap': 'فخ معرفي عند المبتدئ:',
   's4m.analogy.deck.tab': 'مجموعة مخططات FSRS ({count})',
-  's4m.analogy.deck.body': 'بطاقات عبر النطاقات مولّدة من جلسات مطابقة البنية. تُضاعف ثبات الذاكرة بمقدار درجة الانتظام المنهجي عند غنتنر.',
+  's4m.analogy.deck.body':
+    'بطاقات عبر النطاقات مولّدة من جلسات مطابقة البنية. تُضاعف ثبات الذاكرة بمقدار درجة الانتظام المنهجي عند غنتنر.',
   's4m.analogy.deck.empty': 'لا مجموعات مُقيَّمة بعد',
-  's4m.analogy.deck.emptyBody': 'نفّذ مطابقة البنية في مرحلة المطابقة المتماثلة لتوليد بطاقات نقل عبر النطاقات بثبات ذاكرة أولي مرتفع.',
-  's4m.analogy.deck.stability': 'الثبات: {days, plural, zero {أقل من يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
+  's4m.analogy.deck.emptyBody':
+    'نفّذ مطابقة البنية في مرحلة المطابقة المتماثلة لتوليد بطاقات نقل عبر النطاقات بثبات ذاكرة أولي مرتفع.',
+  's4m.analogy.deck.stability':
+    'الثبات: {days, plural, zero {أقل من يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   's4m.analogy.deck.front': 'المطالبة الأمامية:',
   's4m.analogy.deck.back': 'الحل الخلفي:',
   's4m.selfexplanation.tab.workbench': 'ورشة الاشتقاق',
@@ -2292,7 +2376,8 @@ export const ar: Record<string, string> = {
   's4m.selfexplanation.subGoal': 'الهدف الفرعي الميكانيكي (كاترامبون ١٩٩٨):',
   's4m.selfexplanation.gaps': 'فجوات الاستدلال المحددة:',
   's4m.selfexplanation.primer.title': 'تمهيد الشرح الذاتي',
-  's4m.selfexplanation.primer.body': 'اختر القاعدة الحاكمة واشرح لماذا تصح هذه الخطوة. مجرد إعادة قراءة الصيغة يخلق وهم الكفاءة؛ أما التعبير عن المسلَّمة الكامنة فيبني مخططات ذهنية راسخة.',
+  's4m.selfexplanation.primer.body':
+    'اختر القاعدة الحاكمة واشرح لماذا تصح هذه الخطوة. مجرد إعادة قراءة الصيغة يخلق وهم الكفاءة؛ أما التعبير عن المسلَّمة الكامنة فيبني مخططات ذهنية راسخة.',
   's4m.selfexplanation.theorem': 'نص المبرهنة الكامل',
   's4m.selfexplanation.renkl': 'اختبار قلب المخطط عند ألكسندر رينكل (٢٠٠٢)',
   's4m.selfexplanation.boundaryTest': 'اختبر شروط الحدود: ما الذي ينهار إذا انتُهك الثابت الحاكم؟',
@@ -2309,7 +2394,8 @@ export const ar: Record<string, string> = {
   's4m.selfexplanation.copyJson': 'انسخ JSON',
   's4m.selfexplanation.export': 'صدّر إلى محرك المراجعة',
   's4m.selfexplanation.empty.title': 'لا بطاقات شرح بعد',
-  's4m.selfexplanation.empty.body': 'أكمل خطوات الاشتقاق والشروح الذاتية في ورشة الاشتقاق. كل خطوة مُقيَّمة تولّد بطاقة تسمية قاعدة وبطاقة قلب حدود!',
+  's4m.selfexplanation.empty.body':
+    'أكمل خطوات الاشتقاق والشروح الذاتية في ورشة الاشتقاق. كل خطوة مُقيَّمة تولّد بطاقة تسمية قاعدة وبطاقة قلب حدود!',
   's4m.selfexplanation.card.initialS': 'الاستقرار الابتدائي: {days} ي',
   's4m.selfexplanation.card.front': 'المثير الأمامي',
   's4m.selfexplanation.card.back': 'شرح الظهر',
@@ -2327,34 +2413,39 @@ export const ar: Record<string, string> = {
   's4m.interleaving.hint': 'تلميح التمييز:',
   's4m.interleaving.complete.title': 'انتهت الجلسة',
   's4m.interleaving.accuracy': 'دقة التمييز {value}',
-  's4m.interleaving.complete.body': 'تذكّر: دقة مرحلة التدريب تقلّل من تقدير الاحتفاظ بعيد المدى في التدريب المتداخل (روهير وتايلور ٢٠٠٧). صدّر المجموعة أدناه حتى يجدول FSRS بطاقات تحديد الثابت، ثم كرر جولة أخرى مخلوطة.',
+  's4m.interleaving.complete.body':
+    'تذكّر: دقة مرحلة التدريب تقلّل من تقدير الاحتفاظ بعيد المدى في التدريب المتداخل (روهير وتايلور ٢٠٠٧). صدّر المجموعة أدناه حتى يجدول FSRS بطاقات تحديد الثابت، ثم كرر جولة أخرى مخلوطة.',
   's4m.interleaving.restart':
     '{mode, select, interleaved {أعد الجولة المخلوطة} other {أعد الجولة المجمَّعة}}',
   's4m.interleaving.switchShuffled': 'انتقل إلى المخلوط',
   's4m.interleaving.reviewDeck': 'راجع مجموعة FSRS',
   's4m.interleaving.matrix.title': 'مصفوفة تباين الفئات (كارفالهو وجولدستون ٢٠١٤)',
-  's4m.interleaving.matrix.body': 'كل خلية تقارن بين فئتين من المسائل. المسافة السطحية — مدى اختلاف القصص ظاهريًا؛ المسافة البنيوية — مدى اختلاف ثوابت الحل. فائدة التباين العالية = مسائل متشابهة المظهر تُحل بطرق مختلفة: وهي بالضبط الأزواج التي يجب أن يفرض التدريب المخلوط جمعها.',
+  's4m.interleaving.matrix.body':
+    'كل خلية تقارن بين فئتين من المسائل. المسافة السطحية — مدى اختلاف القصص ظاهريًا؛ المسافة البنيوية — مدى اختلاف ثوابت الحل. فائدة التباين العالية = مسائل متشابهة المظهر تُحل بطرق مختلفة: وهي بالضبط الأزواج التي يجب أن يفرض التدريب المخلوط جمعها.',
   's4m.interleaving.table.pair': 'الزوج',
   's4m.interleaving.table.surface': 'السطح',
   's4m.interleaving.table.structure': 'البنية',
   's4m.interleaving.table.utility': 'فائدة التباين',
-  's4m.interleaving.deck.title': '{count, plural, zero {مجموعة تحديد الثابت في FSRS (لا بطاقات)} one {مجموعة تحديد الثابت في FSRS (بطاقة واحدة)} two {مجموعة تحديد الثابت في FSRS (بطاقتان)} few {مجموعة تحديد الثابت في FSRS (# بطاقات)} many {مجموعة تحديد الثابت في FSRS (# بطاقة)} other {مجموعة تحديد الثابت في FSRS (# بطاقة)}}',
+  's4m.interleaving.deck.title':
+    '{count, plural, zero {مجموعة تحديد الثابت في FSRS (لا بطاقات)} one {مجموعة تحديد الثابت في FSRS (بطاقة واحدة)} two {مجموعة تحديد الثابت في FSRS (بطاقتان)} few {مجموعة تحديد الثابت في FSRS (# بطاقات)} many {مجموعة تحديد الثابت في FSRS (# بطاقة)} other {مجموعة تحديد الثابت في FSRS (# بطاقة)}}',
   's4m.interleaving.deck.copy': 'انسخ المجموعة',
   's4m.interleaving.deck.export': 'صدّر إلى FSRS',
-  's4m.interleaving.deck.body': 'بطاقة لكل مسألة: الوجه الأمامي هو القصة السطحية، والظهر يسمّي الثابت البنيوي العميق وتلميح التمييز والطعم السطحي. يُقاس الاستقرار الابتدائي المقترح بأقصى فائدة تباين للفئة — فالأزواج شديدة التباين تنتج استقراءً للمخطط أكثر رسوخًا.',
+  's4m.interleaving.deck.body':
+    'بطاقة لكل مسألة: الوجه الأمامي هو القصة السطحية، والظهر يسمّي الثابت البنيوي العميق وتلميح التمييز والطعم السطحي. يُقاس الاستقرار الابتدائي المقترح بأقصى فائدة تباين للفئة — فالأزواج شديدة التباين تنتج استقراءً للمخطط أكثر رسوخًا.',
   's4m.interleaving.showInvariant': 'أظهر الثابت',
-  's4m.interleaving.howTo': 'كيف تستخدم هذا الاستوديو: اختر الفئة بسؤال «أي نوع من الحساب تتطلبه البنية؟» — لا «ماذا تذكر القصة؟». كل عائلة سطحية هنا (أنابيب البركة، السكة الحديد، آلات المكتب) تظهر تحت البنى الأربع جميعًا، لذا لا يمكن للقصة وحدها أن تدلّك على الجواب.',
+  's4m.interleaving.howTo':
+    'كيف تستخدم هذا الاستوديو: اختر الفئة بسؤال «أي نوع من الحساب تتطلبه البنية؟» — لا «ماذا تذكر القصة؟». كل عائلة سطحية هنا (أنابيب البركة، السكة الحديد، آلات المكتب) تظهر تحت البنى الأربع جميعًا، لذا لا يمكن للقصة وحدها أن تدلّك على الجواب.',
   's4m.metacognitivejournal.tab.gibbs': 'دورة جيبس التأملية',
   's4m.metacognitivejournal.tab.friction': 'تدقيق الاحتكاك المعرفي',
   's4m.metacognitivejournal.tab.jol': 'رادار معايرة الحكم على التعلّم',
   's4m.metacognitivejournal.stats.reviews': 'المراجعات المنجزة',
   's4m.metacognitivejournal.stats.focus': 'تركيز عميق',
   's4m.metacognitivejournal.stats.streaks': 'سلاسل الانتظام',
-  's4m.metacognitivejournal.stats.checkins': '{count, plural, zero {لا تسجيلات حضور} one {تسجيل حضور واحد} two {تسجيلا حضور} few {# تسجيلات حضور} many {# تسجيل حضور} other {# تسجيل حضور}}',
+  's4m.metacognitivejournal.stats.checkins':
+    '{count, plural, zero {لا تسجيلات حضور} one {تسجيل حضور واحد} two {تسجيلا حضور} few {# تسجيلات حضور} many {# تسجيل حضور} other {# تسجيل حضور}}',
   's4m.metacognitivejournal.stats.mood': 'متوسط المزاج',
   's4m.metacognitivejournal.gibbs.title': 'دورة جيبس التجريبية التأملية (١٩٨٨)',
-  's4m.metacognitivejournal.gibbs.intro':
-    'حوّل الخبرة السلبية إلى بصيرة فاعلة عبر ست مراحل موجَّهة.',
+  's4m.metacognitivejournal.gibbs.intro': 'حوّل الخبرة السلبية إلى بصيرة فاعلة عبر ست مراحل موجَّهة.',
   's4m.metacognitivejournal.friction.title': 'تدقيق الاحتكاك المعرفي وتفكيك حلقة العادة',
   's4m.metacognitivejournal.friction.intro':
     'حدّد اللحظة الدقيقة التي وقع فيها احتكاك معرفي أو تشتت، وأرسِ تدخلًا صغيرًا.',
@@ -2378,11 +2469,16 @@ export const ar: Record<string, string> = {
   's4m.coursepath.title': 'مسار الدورة',
   's4m.coursepath.subtitle': 'اعرف ما تدرسه تاليًا في دورة، وخطة تناسب موعدك النهائي.',
   's4m.coursepath.parse.title': 'تعذّرت قراءة هذه الدورة',
-  's4m.coursepath.parse.more': '{count, plural, zero {لا مشكلات أخرى غير معروضة.} one {مشكلة واحدة أخرى غير معروضة.} two {مشكلتان أخريان غير معروضتين.} few {# مشكلات أخرى غير معروضة.} many {# مشكلة أخرى غير معروضة.} other {# مشكلة أخرى غير معروضة.}}',
-  's4m.coursepath.levelsNote': 'المستويات تقديرك أنت، لا إتقانًا مقيسًا. المستوى "راسخ" وحده يعني معرفة المهارة: يبقى الدرس "أفضل لاحقًا" حتى تصبح المهارات التي يبني عليها راسخة، ولا يفتحه مستوى جديد أو قيد التعلم.',
-  's4m.coursepath.unlocker.train': '{name}: {count, plural, zero {لا يعتمد عليه درس لاحق} one {يعتمد عليه درس لاحق واحد} two {يعتمد عليه درسان لاحقان} few {يعتمد عليه # دروس لاحقة} many {يعتمد عليه # درسًا لاحقًا} other {يعتمد عليه # درس لاحق}}، ويحتاج تدريبًا نحو {minutes} دقيقة.',
-  's4m.coursepath.unlocker.noLesson': '{name}: {count, plural, zero {لا يعتمد عليه درس لاحق} one {يعتمد عليه درس لاحق واحد} two {يعتمد عليه درسان لاحقان} few {يعتمد عليه # دروس لاحقة} many {يعتمد عليه # درسًا لاحقًا} other {يعتمد عليه # درس لاحق}}، لكن لا درس متبقٍ في هذه الدورة يعلّمه.',
-  's4m.coursepath.minutes': '{minutes, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  's4m.coursepath.parse.more':
+    '{count, plural, zero {لا مشكلات أخرى غير معروضة.} one {مشكلة واحدة أخرى غير معروضة.} two {مشكلتان أخريان غير معروضتين.} few {# مشكلات أخرى غير معروضة.} many {# مشكلة أخرى غير معروضة.} other {# مشكلة أخرى غير معروضة.}}',
+  's4m.coursepath.levelsNote':
+    'المستويات تقديرك أنت، لا إتقانًا مقيسًا. المستوى "راسخ" وحده يعني معرفة المهارة: يبقى الدرس "أفضل لاحقًا" حتى تصبح المهارات التي يبني عليها راسخة، ولا يفتحه مستوى جديد أو قيد التعلم.',
+  's4m.coursepath.unlocker.train':
+    '{name}: {count, plural, zero {لا يعتمد عليه درس لاحق} one {يعتمد عليه درس لاحق واحد} two {يعتمد عليه درسان لاحقان} few {يعتمد عليه # دروس لاحقة} many {يعتمد عليه # درسًا لاحقًا} other {يعتمد عليه # درس لاحق}}، ويحتاج تدريبًا نحو {minutes} دقيقة.',
+  's4m.coursepath.unlocker.noLesson':
+    '{name}: {count, plural, zero {لا يعتمد عليه درس لاحق} one {يعتمد عليه درس لاحق واحد} two {يعتمد عليه درسان لاحقان} few {يعتمد عليه # دروس لاحقة} many {يعتمد عليه # درسًا لاحقًا} other {يعتمد عليه # درس لاحق}}، لكن لا درس متبقٍ في هذه الدورة يعلّمه.',
+  's4m.coursepath.minutes':
+    '{minutes, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   's4m.coursepath.lesson.needs': 'يحتاج أولًا: {skills}.',
   's4m.coursepath.lesson.startWith': ' ابدأ بـ{skills}.',
   's4m.coursepath.lesson.untrainable': ' لا درس متبقٍ في هذه الدورة يدرّب {skills}.',
@@ -2396,19 +2492,27 @@ export const ar: Record<string, string> = {
   's4m.coursepath.level.solid': 'راسخ',
   's4m.coursepath.plan.empty': 'لا خطة بعد',
   's4m.coursepath.plan.fits.title': 'هذا يناسب قبل الموعد النهائي',
-  's4m.coursepath.plan.fits.body': '{minutes, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} من الدروس على مدى {days, plural, zero {لا أيام دراسة} one {يوم دراسة واحد} two {يومَي دراسة} few {# أيام دراسة} many {# يوم دراسة} other {# يوم دراسة}}، مع {reviews, plural, zero {لا مراجعات مجدولة} one {مراجعة واحدة مجدولة} two {مراجعتين مجدولتين} few {# مراجعات مجدولة} many {# مراجعة مجدولة} other {# مراجعة مجدولة}}.',
+  's4m.coursepath.plan.fits.body':
+    '{minutes, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} من الدروس على مدى {days, plural, zero {لا أيام دراسة} one {يوم دراسة واحد} two {يومَي دراسة} few {# أيام دراسة} many {# يوم دراسة} other {# يوم دراسة}}، مع {reviews, plural, zero {لا مراجعات مجدولة} one {مراجعة واحدة مجدولة} two {مراجعتين مجدولتين} few {# مراجعات مجدولة} many {# مراجعة مجدولة} other {# مراجعة مجدولة}}.',
   's4m.coursepath.plan.noReviews.title': 'الدروس تناسب، لكن دون مراجعات فقط',
-  's4m.coursepath.plan.noReviews.body': 'لا مواعيد مراجعة مجدولة. هذه الخطة تُنهي الدروس، لكنها لا تعني أنك ستتذكرها. أضف وقت دراسة أو يومًا لاحقًا لإفساح مجال للمراجعات.',
+  's4m.coursepath.plan.noReviews.body':
+    'لا مواعيد مراجعة مجدولة. هذه الخطة تُنهي الدروس، لكنها لا تعني أنك ستتذكرها. أضف وقت دراسة أو يومًا لاحقًا لإفساح مجال للمراجعات.',
   's4m.coursepath.plan.noFit.title': 'هذا لا يناسب قبل الموعد النهائي',
-  's4m.coursepath.plan.noFit.body': '{minutes, plural, zero {لم تتبقَّ أي دقيقة} one {تبقّت دقيقة واحدة} two {تبقّت دقيقتان} few {تبقّت # دقائق} many {تبقّت # دقيقة} other {تبقّت # دقيقة}}. أضف وقت دراسة، أو حرّك الموعد النهائي، أو استبعد دروسًا.',
+  's4m.coursepath.plan.noFit.body':
+    '{minutes, plural, zero {لم تتبقَّ أي دقيقة} one {تبقّت دقيقة واحدة} two {تبقّت دقيقتان} few {تبقّت # دقائق} many {تبقّت # دقيقة} other {تبقّت # دقيقة}}. أضف وقت دراسة، أو حرّك الموعد النهائي، أو استبعد دروسًا.',
   's4m.coursepath.plan.unmet.title': 'بعض المتطلبات السابقة لا تغطيها هذه الدورة',
-  's4m.coursepath.plan.unmet.item': '{lesson} يبني على {prerequisite}، وهو ليس راسخًا بعد ولا درس متبقٍ يعلّمه.',
-  's4m.coursepath.plan.unmet.more': '{count, plural, zero {ولا غيرها} one {وواحد غيرها} two {واثنان غيرها} few {و# غيرها} many {و# غيرها} other {و# غيرها}}',
+  's4m.coursepath.plan.unmet.item':
+    '{lesson} يبني على {prerequisite}، وهو ليس راسخًا بعد ولا درس متبقٍ يعلّمه.',
+  's4m.coursepath.plan.unmet.more':
+    '{count, plural, zero {ولا غيرها} one {وواحد غيرها} two {واثنان غيرها} few {و# غيرها} many {و# غيرها} other {و# غيرها}}',
   's4m.coursepath.plan.unmet.order': 'تعذّر ترتيب {lesson} بعد متطلباته السابقة.',
-  's4m.coursepath.plan.reviewCounts': '{overdue, plural, zero {لا مراجعة} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}} لم تجد مجالًا، و{after, plural, zero {لا شيء} one {مراجعة واحدة تقع} two {مراجعتان تقعان} few {# مراجعات تقع} many {# مراجعة تقع} other {# مراجعة تقع}} بعد آخر يوم دراسة لك.',
-  's4m.coursepath.plan.defaults': '{count, plural, zero {لا دروس بلا تقدير زمني.} one {درس واحد بلا تقدير زمني ويُحسب ٢٠ دقيقة.} two {درسان بلا تقدير زمني ويُحسبان ٢٠ دقيقة.} few {# دروس بلا تقدير زمني وتُحسب ٢٠ دقيقة.} many {# درسًا بلا تقدير زمني ويُحسب ٢٠ دقيقة.} other {# درس بلا تقدير زمني ويُحسب ٢٠ دقيقة.}}',
+  's4m.coursepath.plan.reviewCounts':
+    '{overdue, plural, zero {لا مراجعة} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}} لم تجد مجالًا، و{after, plural, zero {لا شيء} one {مراجعة واحدة تقع} two {مراجعتان تقعان} few {# مراجعات تقع} many {# مراجعة تقع} other {# مراجعة تقع}} بعد آخر يوم دراسة لك.',
+  's4m.coursepath.plan.defaults':
+    '{count, plural, zero {لا دروس بلا تقدير زمني.} one {درس واحد بلا تقدير زمني ويُحسب ٢٠ دقيقة.} two {درسان بلا تقدير زمني ويُحسبان ٢٠ دقيقة.} few {# دروس بلا تقدير زمني وتُحسب ٢٠ دقيقة.} many {# درسًا بلا تقدير زمني ويُحسب ٢٠ دقيقة.} other {# درس بلا تقدير زمني ويُحسب ٢٠ دقيقة.}}',
   's4m.coursepath.plan.reviewPrefix': 'مراجعة: ',
-  's4m.coursepath.plan.entryMeta': ' · {minutes, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  's4m.coursepath.plan.entryMeta':
+    ' · {minutes, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   's4m.coursepath.plan.continues': ' (يتابع)',
   's4m.coursepath.plan.unfinished': 'لم يكتمل: {lessons}.',
   's4m.coursepath.lint.none': 'لم تُعثر على مشكلات في الدورة.',
@@ -2420,11 +2524,14 @@ export const ar: Record<string, string> = {
   's4m.coursepath.course.fileLabel': 'ملف الدورة (JSON أو YAML أو Markdown)',
   's4m.coursepath.course.loadExample': 'حمّل دورة المثال',
   's4m.coursepath.course.clear': 'امسح',
-  's4m.coursepath.course.storageNote': 'كل شيء يبقى في هذا المتصفح. مستويات المهارات والدروس المنجزة هي ما تدخله هنا.',
+  's4m.coursepath.course.storageNote':
+    'كل شيء يبقى في هذا المتصفح. مستويات المهارات والدروس المنجزة هي ما تدخله هنا.',
   's4m.coursepath.confirm.clear.title': 'أتمسح الدورة والمستويات والدروس المنجزة؟',
   's4m.coursepath.confirm.example.title': 'أتحمّل المثال فوق المستويات التي ضبطتها؟',
-  's4m.coursepath.confirm.clear.body': 'هذا يحذف كل ما كتبته في هذه الصفحة من هذا المتصفح، ولا يمكن التراجع عنه.',
-  's4m.coursepath.confirm.example.body': 'دورة المثال تحل محل المصدر وتعيد ضبط كل مستوى مهارة ودرس منجز.',
+  's4m.coursepath.confirm.clear.body':
+    'هذا يحذف كل ما كتبته في هذه الصفحة من هذا المتصفح، ولا يمكن التراجع عنه.',
+  's4m.coursepath.confirm.example.body':
+    'دورة المثال تحل محل المصدر وتعيد ضبط كل مستوى مهارة ودرس منجز.',
   's4m.coursepath.confirm.keep': 'أبقِ ما لديّ',
   's4m.coursepath.confirm.clear.do': 'امسحها',
   's4m.coursepath.confirm.example.do': 'حمّل المثال',
@@ -2459,11 +2566,15 @@ export const ar: Record<string, string> = {
   's4m.feynman.concept.label': 'المفهوم الذي تريد شرحه',
   's4m.feynman.concept.placeholder': 'مثال: التعلّم الهبي، البرهان بالاستقراء، حاويات دوكر...',
   's4m.feynman.confidence.label': 'ثقتك قبل الدراسة',
-  's4m.feynman.confidence.aria': '{count, plural, zero {لا ثقة} one {ثقة نجمة واحدة} two {ثقة نجمتين} few {ثقة # نجوم} many {ثقة # نجمة} other {ثقة # نجمة}}',
-  's4m.feynman.confidence.title': '{count, plural, zero {لا نجوم} one {نجمة واحدة} two {نجمتان} few {# نجوم} many {# نجمة} other {# نجمة}}',
+  's4m.feynman.confidence.aria':
+    '{count, plural, zero {لا ثقة} one {ثقة نجمة واحدة} two {ثقة نجمتين} few {ثقة # نجوم} many {ثقة # نجمة} other {ثقة # نجمة}}',
+  's4m.feynman.confidence.title':
+    '{count, plural, zero {لا نجوم} one {نجمة واحدة} two {نجمتان} few {# نجوم} many {# نجمة} other {# نجمة}}',
   's4m.feynman.explain.label': 'شرحك بأسلوب التعليم للغير (اشرح لـ{audience}):',
-  's4m.feynman.explain.placeholder': 'تخيّل أنك تتحدث إلى طالب. كيف يعمل؟ ولماذا؟ استخدم تشبيهات ولغة بسيطة...',
-  's4m.feynman.counts': '{words, plural, zero {لا كلمات} one {كلمة واحدة} two {كلمتان} few {# كلمات} many {# كلمة} other {# كلمة}} · {sentences, plural, zero {لا جمل} one {جملة واحدة} two {جملتان} few {# جمل} many {# جملة} other {# جملة}}',
+  's4m.feynman.explain.placeholder':
+    'تخيّل أنك تتحدث إلى طالب. كيف يعمل؟ ولماذا؟ استخدم تشبيهات ولغة بسيطة...',
+  's4m.feynman.counts':
+    '{words, plural, zero {لا كلمات} one {كلمة واحدة} two {كلمتان} few {# كلمات} many {# كلمة} other {# كلمة}} · {sentences, plural, zero {لا جمل} one {جملة واحدة} two {جملتان} few {# جمل} many {# جملة} other {# جملة}}',
   's4m.feynman.readingEase.label': 'سهولة القراءة',
   's4m.feynman.readingEase.per100': '/ ١٠٠',
   's4m.feynman.readingEase.target': 'الهدف: >={minEase} ({audience})',
@@ -2471,16 +2582,19 @@ export const ar: Record<string, string> = {
   's4m.feynman.grade.value': 'الصف {grade}',
   's4m.feynman.grade.max': 'الأقصى: الصف {grade}',
   's4m.feynman.causal.label': 'المؤشرات السببية',
-  's4m.feynman.causal.markers': '{count, plural, zero {لا مؤشرات} one {مؤشر واحد} two {مؤشران} few {# مؤشرات} many {# مؤشرًا} other {# مؤشر}}',
+  's4m.feynman.causal.markers':
+    '{count, plural, zero {لا مؤشرات} one {مؤشر واحد} two {مؤشران} few {# مؤشرات} many {# مؤشرًا} other {# مؤشر}}',
   's4m.feynman.causal.perSentence': '{density} لكل جملة',
   's4m.feynman.ioed.label': 'فجوة وهم المعرفة',
   's4m.feynman.ioed.pts': '-{points} نقطة',
   's4m.feynman.ioed.zero': 'لا فجوة',
   's4m.feynman.ioed.exposed': 'انكشف وهم الطلاقة',
   's4m.feynman.ioed.mastered': 'متقَن فعلًا',
-  's4m.feynman.jargon.title': 'مفردات أو مصطلحات معقدة مرصودة ({count, plural, zero {لا مصطلحات} one {مصطلح واحد} two {مصطلحان} few {# مصطلحات} many {# مصطلحًا} other {# مصطلح}}):',
+  's4m.feynman.jargon.title':
+    'مفردات أو مصطلحات معقدة مرصودة ({count, plural, zero {لا مصطلحات} one {مصطلح واحد} two {مصطلحان} few {# مصطلحات} many {# مصطلحًا} other {# مصطلح}}):',
   's4m.feynman.jargon.density': 'كثافة {percent}%',
-  's4m.feynman.jargon.tip': 'نصيحة: استبدل هذه الكلمات الطويلة بتشبيهات مادية محسوسة لتنجح في اختبار الطفل.',
+  's4m.feynman.jargon.tip':
+    'نصيحة: استبدل هذه الكلمات الطويلة بتشبيهات مادية محسوسة لتنجح في اختبار الطفل.',
   's4m.feynman.socratic.title': 'أسئلة الاستقصاء السقراطي ({count})',
   's4m.feynman.socratic.hint': 'استجوابات من نظير مبتدئ لكشف الافتراضات الخفية',
   's4m.feynman.socratic.addressed': 'معالَج',
@@ -2495,7 +2609,8 @@ export const ar: Record<string, string> = {
   's4m.feynman.card.back': 'الظهر (المعتمد)',
   's4m.feynman.card.saved': 'محفوظة',
   's4m.feynman.card.add': 'أضف بطاقة',
-  's4m.collaborative.provenance': 'كينج (١٩٩٧، ١٩٩٩) · فاينبرجر وفيشر (٢٠٠٦) · بيركوفيتش وجيبس (١٩٨٣)',
+  's4m.collaborative.provenance':
+    'كينج (١٩٩٧، ١٩٩٩) · فاينبرجر وفيشر (٢٠٠٦) · بيركوفيتش وجيبس (١٩٨٣)',
   's4m.collaborative.dilemma.title': 'المعضلة التشاركية المركزية',
   's4m.collaborative.dilemma.evidence': 'الدليل الرئيسي:',
   's4m.collaborative.dilemma.vulnerability': 'نقطة الضعف:',
@@ -2512,17 +2627,20 @@ export const ar: Record<string, string> = {
   's4m.collaborative.next.transfer': 'تابع إلى الانتقال البعيد',
   's4m.collaborative.transfer.title': 'الانتقال البعيد الفردي والاستدماج',
   's4m.collaborative.transfer.promptTitle': 'مطالبة الانتقال: تعميم على مجال جديد',
-  's4m.collaborative.transfer.question': 'كيف يحكم المبدأ المواءَم من «{title}» نظامًا تكيفيًا معقدًا مماثلًا تحت اضطراب شديد أو مقياس حدّي؟',
+  's4m.collaborative.transfer.question':
+    'كيف يحكم المبدأ المواءَم من «{title}» نظامًا تكيفيًا معقدًا مماثلًا تحت اضطراب شديد أو مقياس حدّي؟',
   's4m.collaborative.transfer.submit': 'سلّم الانتقال وأقفل',
   's4m.collaborative.deck.title': 'مجموعة الجدل التشاركي المعايَرة FSRS-6',
   's4m.collaborative.deck.generate': 'أنشئ بطاقات FSRS',
   's4m.collaborative.deck.name': 'المجموعة: {title}',
-  's4m.collaborative.deck.count': '{count, plural, zero {لا بطاقات معايَرة} one {بطاقة معايَرة واحدة} two {بطاقتان معايَرتان} few {# بطاقات معايَرة} many {# بطاقة معايَرة} other {# بطاقة معايَرة}}',
+  's4m.collaborative.deck.count':
+    '{count, plural, zero {لا بطاقات معايَرة} one {بطاقة معايَرة واحدة} two {بطاقتان معايَرتان} few {# بطاقات معايَرة} many {# بطاقة معايَرة} other {# بطاقة معايَرة}}',
   's4m.readiness.exam.panel': 'امتحانك',
   's4m.readiness.exam.saved': 'امتحان محفوظ',
   's4m.readiness.exam.choose': 'اختر موعد امتحان…',
   's4m.readiness.exam.anyDate': 'أو أي تاريخ',
-  's4m.readiness.exam.note': 'يُحسب التاريخ حتى نهاية ذلك اليوم. السيناريوهات افتراضية: تُظهر ما يمكن أن تفعله الخطة، لا ما سيحدث.',
+  's4m.readiness.exam.note':
+    'يُحسب التاريخ حتى نهاية ذلك اليوم. السيناريوهات افتراضية: تُظهر ما يمكن أن تفعله الخطة، لا ما سيحدث.',
   's4m.readiness.scenario.label': 'سيناريو المراجعة',
   's4m.readiness.scenario.perDay': 'بطاقات لكل يوم',
   's4m.readiness.scenario.target': 'الاستدعاء المستهدف (%)',
@@ -2531,21 +2649,28 @@ export const ar: Record<string, string> = {
   's4m.readiness.plan.capacity': 'راجع N بطاقة كحد أقصى في اليوم',
   's4m.readiness.plan.none': 'توقف عن المراجعة اليوم',
   's4m.readiness.empty.title': 'اختر موعد امتحان',
-  's4m.readiness.empty.body': 'اختر امتحانًا محفوظًا أو أي تاريخ لترى كم ستتذكر على الأرجح في ذلك اليوم.',
+  's4m.readiness.empty.body':
+    'اختر امتحانًا محفوظًا أو أي تاريخ لترى كم ستتذكر على الأرجح في ذلك اليوم.',
   's4m.readiness.loading': 'جارٍ الحساب…',
   's4m.readiness.badge.expired': 'انقضى الموعد',
-  's4m.readiness.badge.daysLeft': '{count, plural, zero {لم يتبقَّ يوم} one {بقي يوم واحد} two {بقي يومان} few {بقيت # أيام} many {بقيت # يومًا} other {بقي # يوم}}',
+  's4m.readiness.badge.daysLeft':
+    '{count, plural, zero {لم يتبقَّ يوم} one {بقي يوم واحد} two {بقي يومان} few {بقيت # أيام} many {بقيت # يومًا} other {بقي # يوم}}',
   's4m.readiness.noCards': 'لم تدرس أيًا من هذه البطاقات بعد، فلا شيء يمكن التنبؤ به.',
   's4m.readiness.table.decks': 'حسب المجموعة، الأضعف أولًا',
   's4m.readiness.table.skills': 'حسب المهارة، الأضعف أولًا',
   's4m.readiness.gains.panel': 'أين تفيد المراجعة أكثر',
-  's4m.readiness.gains.summary': 'يقدّر النموذج أنك لو راجعت أفضل {budget, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} اليوم وتذكرت كلًا منها، لانتقل متوسط الاستدعاء في {date} من {before} إلى {after}.',
-  's4m.readiness.gains.unreachable': 'بالافتراض نفسه، {target} في {date} غير قابل للوصول بمراجعة واحدة لكل بطاقة اليوم.',
+  's4m.readiness.gains.summary':
+    'يقدّر النموذج أنك لو راجعت أفضل {budget, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} اليوم وتذكرت كلًا منها، لانتقل متوسط الاستدعاء في {date} من {before} إلى {after}.',
+  's4m.readiness.gains.unreachable':
+    'بالافتراض نفسه، {target} في {date} غير قابل للوصول بمراجعة واحدة لكل بطاقة اليوم.',
   's4m.readiness.gains.alreadyThere': 'يقدّر النموذج بالفعل {target} أو أكثر في {date} إن توقفت.',
-  's4m.readiness.gains.needed': 'بالافتراض نفسه، يقدّر النموذج أن نحو {count, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}} اليوم لازمة للوصول إلى {target} في {date}.',
-  's4m.readiness.gains.note': 'تقدير لا وعد. يفترض أن كل بطاقة تُراجع مرة واحدة اليوم وتُجاب إجابتها صحيحة.',
+  's4m.readiness.gains.needed':
+    'بالافتراض نفسه، يقدّر النموذج أن نحو {count, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}} اليوم لازمة للوصول إلى {target} في {date}.',
+  's4m.readiness.gains.note':
+    'تقدير لا وعد. يفترض أن كل بطاقة تُراجع مرة واحدة اليوم وتُجاب إجابتها صحيحة.',
   's4m.readiness.gains.card': 'البطاقة #{id}',
-  's4m.readiness.gains.advice': 'هذه القائمة إرشادية فقط. الزر يفتح قائمة المراجعة المعتادة، وهي لا تتبع هذه القائمة ولا ترتيبها.',
+  's4m.readiness.gains.advice':
+    'هذه القائمة إرشادية فقط. الزر يفتح قائمة المراجعة المعتادة، وهي لا تتبع هذه القائمة ولا ترتيبها.',
   's4m.readiness.gains.open': 'افتح قائمة المراجعة',
   's4m.complexproblemsolving.collapse.title': 'انهيار كارثي في المنظومة عند دورة القرار #{cycle}',
   's4m.complexproblemsolving.collapse.reason': 'متغير سلامة حرج تجاوز حدوده التشغيلية.',
@@ -2562,18 +2687,23 @@ export const ar: Record<string, string> = {
   's4m.complexproblemsolving.policy.direct': 'مباشر: {delta}',
   's4m.complexproblemsolving.policy.cost': 'التكلفة: {points} نقطة',
   's4m.complexproblemsolving.policy.cascades': 'تتاليات مؤجلة ({count}):',
-  's4m.complexproblemsolving.policy.cascadeItem': '• بعد +{cycles, plural, zero {لا دورات} one {دورة واحدة} two {دورتين} few {# دورات} many {# دورة} other {# دورة}}: {description}',
+  's4m.complexproblemsolving.policy.cascadeItem':
+    '• بعد +{cycles, plural, zero {لا دورات} one {دورة واحدة} two {دورتين} few {# دورات} many {# دورة} other {# دورة}}: {description}',
   's4m.complexproblemsolving.delays.title': 'طابور الآثار الجانبية المؤجلة النشطة',
-  's4m.complexproblemsolving.delays.matures': 'يستحق بعد {count, plural, zero {لا دورات} one {دورة واحدة} two {دورتين} few {# دورات} many {# دورة} other {# دورة}}',
+  's4m.complexproblemsolving.delays.matures':
+    'يستحق بعد {count, plural, zero {لا دورات} one {دورة واحدة} two {دورتين} few {# دورات} many {# دورة} other {# دورة}}',
   's4m.complexproblemsolving.delays.delta': 'الفارق: {delta}',
   's4m.complexproblemsolving.feedback.title': 'سجل تغذية الدورة الراجعة',
   's4m.inquiry.trial.execute': 'نفّذ تجربة محاكاة #{number}',
   's4m.inquiry.trial.number': 'المحاولة #{number}',
-  's4m.inquiry.trial.confounded': 'مشوّشة ({count, plural, zero {لا متغيرات عُدّلت} one {متغير واحد عُدّل} two {متغيران عُدّلا} few {# متغيرات عُدّلت} many {# متغيرًا عُدّل} other {# متغير عُدّل}})',
+  's4m.inquiry.trial.confounded':
+    'مشوّشة ({count, plural, zero {لا متغيرات عُدّلت} one {متغير واحد عُدّل} two {متغيران عُدّلا} few {# متغيرات عُدّلت} many {# متغيرًا عُدّل} other {# متغير عُدّل}})',
   's4m.inquiry.cards.title': 'بطاقات مراجعة FSRS-6 المعايَرة ({count})',
-  's4m.inquiry.cards.note': 'الاستقرار والصعوبة الأوليان مقيّسان بمؤشر الاكتشاف العلمي ({index} SDI)',
+  's4m.inquiry.cards.note':
+    'الاستقرار والصعوبة الأوليان مقيّسان بمؤشر الاكتشاف العلمي ({index} SDI)',
   's4m.inquiry.cards.export': 'صدّر إلى المراجعة المتباعدة',
-  's4m.inquiry.cards.exportNote': 'غير متاح بعد: لا شيء هنا يصل إلى مجموعات المراجعة، لذا يبقى الزر معطّلًا بدلًا من ادعاء مزامنة.',
+  's4m.inquiry.cards.exportNote':
+    'غير متاح بعد: لا شيء هنا يصل إلى مجموعات المراجعة، لذا يبقى الزر معطّلًا بدلًا من ادعاء مزامنة.',
   's4m.inquiry.card.front': 'الوجه:',
   's4m.inquiry.card.back': 'الظهر:',
   's4m.inquiry.card.stability': 'الاستقرار: {days} ي',
@@ -2584,9 +2714,11 @@ export const ar: Record<string, string> = {
   's4m.reprfluency.challenges.title': 'تماثلات الترجمة بين الأنماط ({done}/{total})',
   's4m.reprfluency.challenge.number': 'التحدي #{number}:',
   's4m.reprfluency.challenge.deft': 'وظيفة DeFT: {mode}',
-  's4m.reprfluency.deck.title': 'بطاقات الترجمة للمراجعة المتباعدة ({count, plural, zero {لا بطاقات مولّدة} one {بطاقة واحدة مولّدة} two {بطاقتان مولّدتان} few {# بطاقات مولّدة} many {# بطاقة مولّدة} other {# بطاقة مولّدة}})',
+  's4m.reprfluency.deck.title':
+    'بطاقات الترجمة للمراجعة المتباعدة ({count, plural, zero {لا بطاقات مولّدة} one {بطاقة واحدة مولّدة} two {بطاقتان مولّدتان} few {# بطاقات مولّدة} many {# بطاقة مولّدة} other {# بطاقة مولّدة}})',
   's4m.reprfluency.card.number': 'البطاقة #{number}',
-  's4m.constellation.subtitle': 'رسم معرفي تفاعلي لأجسام متعددة بمدار سماوي ثلاثي الأبعاد واجتياز للمسار الأمثل',
+  's4m.constellation.subtitle':
+    'رسم معرفي تفاعلي لأجسام متعددة بمدار سماوي ثلاثي الأبعاد واجتياز للمسار الأمثل',
   's4m.constellation.physics.live': 'الفيزياء نشطة',
   's4m.constellation.physics.paused': 'الفيزياء متوقفة',
   's4m.constellation.physics.tuneTitle': 'اضبط معاملات الفيزياء',
@@ -2606,13 +2738,15 @@ export const ar: Record<string, string> = {
   's4m.cognitiveload.grade.hard': 'صعب (٢)',
   's4m.cognitiveload.grade.good': 'جيد (٣)',
   's4m.cognitiveload.grade.easy': 'سهل (٤)',
-  's4m.reciprocal.passage.meta': 'التخصص: {discipline} • الصعوبة: {difficulty} • {count, plural, zero {لا كلمات} one {كلمة واحدة} two {كلمتان} few {# كلمات} many {# كلمة} other {# كلمة}}',
+  's4m.reciprocal.passage.meta':
+    'التخصص: {discipline} • الصعوبة: {difficulty} • {count, plural, zero {لا كلمات} one {كلمة واحدة} two {كلمتان} few {# كلمات} many {# كلمة} other {# كلمة}}',
   's4m.reciprocal.badge.active': 'نشط',
   's4m.reciprocal.stem.target': 'الهدف: {target}',
   's4m.reciprocal.misc.misconception': 'فهم خاطئ: «{text}»',
   's4m.reciprocal.misc.clarification': 'التوضيح: ',
   's4m.reciprocal.misc.evidence': 'الدليل: ',
-  's4m.reciprocal.misc.draft': 'بخصوص الفهم الخاطئ «{text}»، يوضح النص أن {clarification} لأن {evidence}.',
+  's4m.reciprocal.misc.draft':
+    'بخصوص الفهم الخاطئ «{text}»، يوضح النص أن {clarification} لأن {evidence}.',
   's4m.reciprocal.turn.icap': 'مستوى ICAP: {level}',
   's4m.reciprocal.turn.score': 'النتيجة: {score}',
 }

@@ -154,7 +154,8 @@ export function buildLensFilterSvg({
   /** How far the filter region must reach past the element, in px, for the bend not to be clipped. */
   pad: number
 }): string {
-  const soft = frost > 0 ? `<feGaussianBlur in="SourceGraphic" stdDeviation="${frost}" result="soft" />` : ''
+  const soft =
+    frost > 0 ? `<feGaussianBlur in="SourceGraphic" stdDeviation="${frost}" result="soft" />` : ''
   const source = frost > 0 ? 'soft' : 'SourceGraphic'
   // Explicit user-space geometry, not percentages: `feImage` with width="100%" resolves against the
   // filter's primitive user space, which put the map in a 100px box in the corner and left a hard

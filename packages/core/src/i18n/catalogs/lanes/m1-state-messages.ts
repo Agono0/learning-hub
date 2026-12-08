@@ -58,8 +58,7 @@ export const en: Record<string, string> = {
   'm1.interactivity.compare.title': 'Novice vs Expert Chunked Load:',
   'm1.interactivity.compare.novice': 'Novice Schema',
   'm1.interactivity.compare.expert': 'Chunked Expert',
-  'm1.interactivity.compare.load':
-    '{count, plural, one {Load: # chunk} other {Load: # chunks}}',
+  'm1.interactivity.compare.load': '{count, plural, one {Load: # chunk} other {Load: # chunks}}',
   'm1.interactivity.compare.overloadYes': 'Overload: YES',
   'm1.interactivity.compare.overloadNo': 'Overload: NO',
   'm1.interactivity.scaffold.title': 'Pollock et al. (2002) 3-Phase Isolated-Elements Scaffold',
@@ -109,8 +108,7 @@ export const en: Record<string, string> = {
   'm1.interactivity.diag.optimal.body':
     'Excellent schema automation. Constituents have been chunked into long-term memory macro-structures, freeing up working memory for creative transfer.',
   'm1.interactivity.diag.overload.label': 'High Mental Effort with Sub-Par Performance:',
-  'm1.interactivity.diag.overload.head':
-    'Working memory threshold exceeded. Drop back to',
+  'm1.interactivity.diag.overload.head': 'Working memory threshold exceeded. Drop back to',
   'm1.interactivity.diag.overload.phase': 'Phase 1: Isolated Elements',
   'm1.interactivity.diag.overload.tail': 'immediately to avoid cognitive paralysis.',
   'm1.interactivity.diag.under.label': 'Low Effort with Low Performance:',
@@ -134,10 +132,12 @@ export const en: Record<string, string> = {
   'm1.interactivity.toast.coupled': 'Binary interaction coupling internalized!',
   'm1.interactivity.toast.misconception':
     'Coupling misconception detected. Inspect the causal interaction description.',
-  'm1.interactivity.toast.synthesized': 'Full systemic cascade invariance synthesized! Schema chunked.',
+  'm1.interactivity.toast.synthesized':
+    'Full systemic cascade invariance synthesized! Schema chunked.',
   'm1.interactivity.toast.predictFailed':
     'System perturbation prediction failed. Trace transitive feedback edges.',
   'm1.interactivity.toast.reset': 'Scaffold session reset to Phase 1: Isolated Elements.',
   'm1.interactivity.toast.copied': 'Copied decomposed FSRS deck JSON to clipboard!',
-  'm1.interactivity.toast.perturbed': 'Perturbation injected on {element}! Watch the cascade ripple.',
+  'm1.interactivity.toast.perturbed':
+    'Perturbation injected on {element}! Watch the cascade ripple.',
 }

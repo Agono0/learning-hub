@@ -190,7 +190,10 @@ export function ActionSurface({
           <span className="mt-1 block text-11 text-tertiary">{facts.meta}</span>
         </span>
         {!lit && shape !== 'card' && (
-          <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-tertiary rtl:-scale-x-100" aria-hidden />
+          <ChevronRight
+            className="mt-1 h-4 w-4 shrink-0 text-tertiary rtl:-scale-x-100"
+            aria-hidden
+          />
         )}
       </div>
       {lit && (

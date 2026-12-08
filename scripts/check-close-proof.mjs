@@ -214,7 +214,11 @@ function verdictFor(number, body) {
 
   const named = pathsIn(body)
   if (named.length === 0) {
-    return { number, verdict: 'ok-no-files-named', detail: `${landed.slice(0, 9)} is on main; no files named` }
+    return {
+      number,
+      verdict: 'ok-no-files-named',
+      detail: `${landed.slice(0, 9)} is on main; no files named`,
+    }
   }
 
   const unchanged = []
@@ -240,7 +244,11 @@ function verdictFor(number, body) {
       detail: `${landed.slice(0, 9)} is on main and names #${number}; not changed there: ${unchanged.join('; ')}`,
     }
   }
-  return { number, verdict: 'ok', detail: `${landed.slice(0, 9)} is on main and touches ${named.length} named file(s)` }
+  return {
+    number,
+    verdict: 'ok',
+    detail: `${landed.slice(0, 9)} is on main and touches ${named.length} named file(s)`,
+  }
 }
 
 function report(results) {
@@ -302,7 +310,8 @@ async function api(path) {
 
 async function audit(number) {
   const issue = await api(`/issues/${number}`)
-  if (!issue) return { number, verdict: 'could-not-read', detail: 'the API did not return the issue' }
+  if (!issue)
+    return { number, verdict: 'could-not-read', detail: 'the API did not return the issue' }
 
   const comments = (await api(`/issues/${number}/comments?per_page=100`)) ?? []
   let closing = null
@@ -313,7 +322,8 @@ async function audit(number) {
     // timeline's last `closed` event, and the claim is the last comment at or before it.
     const timeline = (await api(`/issues/${number}/timeline?per_page=100`)) ?? []
     const closedAt = [...timeline].reverse().find((e) => e.event === 'closed')?.created_at ?? null
-    if (!closedAt) return { number, verdict: 'no-close-event', detail: 'open, and no close in the timeline' }
+    if (!closedAt)
+      return { number, verdict: 'no-close-event', detail: 'open, and no close in the timeline' }
     closing = comments.filter((c) => c.created_at <= closedAt).at(-1) ?? null
   } else {
     return { number, verdict: 'not-closed', detail: 'the issue is open' }
@@ -325,8 +335,14 @@ async function audit(number) {
 let targets = issues
 if (targets.length === 0) {
   if (!since) cannotRun('no --issue, no --since and no --from: there is nothing to audit')
-  const closed = (await api(`/issues?state=closed&since=${encodeURIComponent(since)}&per_page=${Math.min(limit, 100)}`)) ?? []
-  targets = closed.filter((i) => !i.pull_request).map((i) => i.number).slice(0, limit)
+  const closed =
+    (await api(
+      `/issues?state=closed&since=${encodeURIComponent(since)}&per_page=${Math.min(limit, 100)}`,
+    )) ?? []
+  targets = closed
+    .filter((i) => !i.pull_request)
+    .map((i) => i.number)
+    .slice(0, limit)
 }
 
 const results = []

@@ -118,7 +118,7 @@ export default function MatchingBoard({
   }, [done])
 
   const submit = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your game result'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.gameResult'),
     mutationFn: async () => {
       const evaluation = evaluateMatchingGame({
         pairs: game.pairs.length,

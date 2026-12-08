@@ -25,7 +25,7 @@ export function RetentionPlannerStudio() {
   const budgetNum = Number(budget)
   const budgetOk = Number.isFinite(budgetNum) && budgetNum >= 1 && budgetNum <= 600
   const run = useMutation<PlannerResponse, Error, void>({
-    onError: (err) => reportWriteFailure(err, 'your retention plan'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.retentionPlan'),
     mutationFn: () =>
       apiSend<PlannerResponse>('/api/retention-planner', 'POST', {
         budgetMinutes: budgetNum,
@@ -51,7 +51,11 @@ export function RetentionPlannerStudio() {
             onChange={(e) => setBudget(e.target.value)}
             error={budgetOk ? undefined : t('rp.budgetInvalid')}
           />
-          <SelectField label={t('rp.horizon')} value={horizon} onChange={(e) => setHorizon(e.target.value)}>
+          <SelectField
+            label={t('rp.horizon')}
+            value={horizon}
+            onChange={(e) => setHorizon(e.target.value)}
+          >
             {HORIZONS.map((h) => (
               <option key={h} value={h}>
                 {t('rp.horizonDays', { h })}

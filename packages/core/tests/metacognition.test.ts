@@ -8,7 +8,6 @@ import {
 import { METACOGNITION_MIN_TRIALS } from '../src/metacognition/hypercorrection-engine'
 import { evaluateMetacognitiveCalibrationProfile } from '../src/metacognition/hypercorrection-engine.schema'
 
-
 describe('Metacognitive Reflection & Calibration Suite', () => {
   it('correctly diagnoses overconfidence and calibration bias', () => {
     // Expected 90%, actual 65% -> 25% bias

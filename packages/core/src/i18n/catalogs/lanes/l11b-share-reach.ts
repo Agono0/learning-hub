@@ -10,6 +10,3 @@ export const en: Record<string, string> = {
   'l11b.share.title.aria': 'Title',
   'l11b.share.handle.aria': 'Your public handle',
 }
-
-
-

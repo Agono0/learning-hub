@@ -188,7 +188,7 @@ export function DesignEditor({ t }: { t: T }) {
         id,
       })
     } catch (err) {
-      reportWriteFailure(err, 'that design')
+      reportWriteFailure(err, 'failure.what.design')
       return
     }
     dirty.current = false
@@ -253,7 +253,7 @@ export function DesignEditor({ t }: { t: T }) {
         { action: 'fix', doc },
       )
     } catch (err) {
-      reportWriteFailure(err, 'that design fix')
+      reportWriteFailure(err, 'failure.what.designFix')
       return
     }
     edit(res.design)
@@ -309,7 +309,7 @@ export function DesignEditor({ t }: { t: T }) {
         id: saved,
       })
     } catch (err) {
-      reportWriteFailure(err, 'that share link')
+      reportWriteFailure(err, 'failure.what.shareLink')
       return
     }
     setShareText(res.shareString ?? '')

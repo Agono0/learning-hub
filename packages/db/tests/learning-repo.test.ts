@@ -46,7 +46,10 @@ async function freshCourse(): Promise<{ db: LearningHubDB; courseId: number }> {
   const file = resolve(__dirname, '../../../curricula/examples/sql-essentials.yaml')
   const parsed = parseCurriculum(readFileSync(file, 'utf8'), { filename: file })
   if (!parsed.ok) throw new Error('fixture invalid')
-  return { db: fresh, courseId: importCurriculum({ workspaceId: null }, parsed.course, fresh).courseId }
+  return {
+    db: fresh,
+    courseId: importCurriculum({ workspaceId: null }, parsed.course, fresh).courseId,
+  }
 }
 
 beforeAll(async () => {
@@ -98,7 +101,8 @@ describe('learner journey', () => {
   })
 
   it('opens a lesson with theory and its exercise cards, plus neighbours', () => {
-    const first = getCourseOverview({ workspaceId: null }, courseId, 'me', db)!.modules[0]!.lessons[0]!
+    const first = getCourseOverview({ workspaceId: null }, courseId, 'me', db)!.modules[0]!
+      .lessons[0]!
     const view = getLessonView({ workspaceId: null }, first.id, 'me', db)!
     expect(view.status).toBe('not_started')
     expect(view.exercises.map((e) => e.exercise.type)).toEqual(['parsons', 'typein'])
@@ -108,7 +112,8 @@ describe('learner journey', () => {
   })
 
   it('tracks start, time, attempts and completion (XP flag only the first time)', () => {
-    const id = getCourseOverview({ workspaceId: null }, courseId, 'me', db)!.modules[0]!.lessons[0]!.id
+    const id = getCourseOverview({ workspaceId: null }, courseId, 'me', db)!.modules[0]!.lessons[0]!
+      .id
     startLesson({ workspaceId: null }, id, 'me', db)
     startLesson({ workspaceId: null }, id, 'me', db)
     recordLessonAttempt({ workspaceId: null }, id, true, 'me', db)
@@ -120,7 +125,9 @@ describe('learner journey', () => {
       attempts: 2,
       correct: 1,
     })
-    expect(completeLesson({ workspaceId: null }, id, 'me', { reflections: ['because'] }, db)).toBe(true)
+    expect(completeLesson({ workspaceId: null }, id, 'me', { reflections: ['because'] }, db)).toBe(
+      true,
+    )
     expect(completeLesson({ workspaceId: null }, id, 'me', {}, db)).toBe(false)
     expect(db.select().from(lessons).where(eq(lessons.id, id)).get()!.completedAt).not.toBeNull()
     expect(listCourses({ workspaceId: null }, 'me', db)[0]!.progress.completed).toBe(1)
@@ -130,25 +137,37 @@ describe('learner journey', () => {
   })
 
   it('completes project stages when every checklist item is ticked', () => {
-    const stage = getCourseOverview({ workspaceId: null }, courseId, 'me', db)!.projects[0]!.stages[0]!
-    expect(setStageChecks({ workspaceId: null }, stage.id, [true, true, false], db)!.completedAt).toBeNull()
-    expect(setStageChecks({ workspaceId: null }, stage.id, [true, true, true], db)!.completedAt).not.toBeNull()
+    const stage = getCourseOverview({ workspaceId: null }, courseId, 'me', db)!.projects[0]!
+      .stages[0]!
+    expect(
+      setStageChecks({ workspaceId: null }, stage.id, [true, true, false], db)!.completedAt,
+    ).toBeNull()
+    expect(
+      setStageChecks({ workspaceId: null }, stage.id, [true, true, true], db)!.completedAt,
+    ).not.toBeNull()
   })
 
   it('does not count an exam score as the learner own until the attempt names the learner', async () => {
     const { db, courseId } = await freshCourse()
     const o = getCourseOverview({ workspaceId: null }, courseId, 'me', db)!
-    for (const m of o.modules) for (const l of m.lessons) completeLesson({ workspaceId: null }, l.id, 'me', {}, db)
+    for (const m of o.modules)
+      for (const l of m.lessons) completeLesson({ workspaceId: null }, l.id, 'me', {}, db)
     for (const p of o.projects)
       for (const s of p.stages)
-        setStageChecks({ workspaceId: null },
+        setStageChecks(
+          { workspaceId: null },
           s.id,
           s.checklist.map(() => true),
           db,
         )
     // Lessons and projects are done and the course holds a passing attempt, yet nothing names a
     // learner on it, so the exam leg stays unmet. A deliberate regression: delayed beats wrong.
-    expect(recordExamAttempt({ workspaceId: null }, courseId, [1, 1, 1], 0.75, { database: db, questionCount: 3 }).passed).toBe(true)
+    expect(
+      recordExamAttempt({ workspaceId: null }, courseId, [1, 1, 1], 0.75, {
+        database: db,
+        questionCount: 3,
+      }).passed,
+    ).toBe(true)
     const result = issueCertificate({ workspaceId: null }, courseId, 'me', db)
     expect(result.issued).toBeNull()
     expect(result.missing).toEqual(['Take the final exam'])
@@ -162,10 +181,12 @@ describe('learner journey', () => {
     const o = getCourseOverview({ workspaceId: null }, courseId, 'me', db)!
     expect(issueCertificate({ workspaceId: null }, courseId, 'me', db).issued).toBeNull()
 
-    for (const m of o.modules) for (const l of m.lessons) completeLesson({ workspaceId: null }, l.id, 'me', {}, db)
+    for (const m of o.modules)
+      for (const l of m.lessons) completeLesson({ workspaceId: null }, l.id, 'me', {}, db)
     for (const p of o.projects)
       for (const s of p.stages)
-        setStageChecks({ workspaceId: null },
+        setStageChecks(
+          { workspaceId: null },
           s.id,
           s.checklist.map(() => true),
           db,
@@ -192,7 +213,9 @@ describe('learner journey', () => {
     expect(issued?.code).toMatch(/^LH-/)
     expect(issued?.snapshot).toMatchObject({ title: 'SQL Essentials', examScore: 1 })
     // idempotent: same certificate on a second call
-    expect(issueCertificate({ workspaceId: null }, courseId, 'me', db).issued?.code).toBe(issued?.code)
+    expect(issueCertificate({ workspaceId: null }, courseId, 'me', db).issued?.code).toBe(
+      issued?.code,
+    )
     expect(listCourses({ workspaceId: null }, 'me', db)[0]!.certified).toBe(true)
   })
 })

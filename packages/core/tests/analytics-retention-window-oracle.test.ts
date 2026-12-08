@@ -27,8 +27,7 @@ type IssueLike = { path: readonly PropertyKey[]; message: string }
 
 const answer = (schema: { safeParse: (v: unknown) => { success: boolean } }, input: unknown) => {
   const parsed = schema.safeParse(input) as
-    | { success: true; data: unknown }
-    | { success: false; error: { issues: readonly IssueLike[] } }
+    { success: true; data: unknown } | { success: false; error: { issues: readonly IssueLike[] } }
   return parsed.success
     ? { success: true as const, data: parsed.data }
     : {

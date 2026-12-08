@@ -94,7 +94,7 @@ export function StudyLogPanel() {
   })
 
   const remove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your study log'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.studyLog'),
     mutationFn: (id: string) => apiSend(`/api/sessions/${id}`, 'DELETE'),
     onSuccess: invalidate,
   })
@@ -208,9 +208,7 @@ export function StudyLogPanel() {
         what={t('failure.what.studySessions')}
         loading={<p className="text-sm text-tertiary">Loading…</p>}
         isEmpty={(answer) => answer.sessions.length === 0}
-        empty={
-          <p className="text-sm text-tertiary">{t('worklog.sessions.empty')}</p>
-        }
+        empty={<p className="text-sm text-tertiary">{t('worklog.sessions.empty')}</p>}
       >
         {(answer) => (
           <div className="overflow-x-auto">

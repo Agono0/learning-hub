@@ -37,11 +37,7 @@ export default function TasksError({
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
-      <LocalizedLoadFailure
-        error={error}
-        what={t('s4.failure.what.tasks')}
-        onRetry={reset}
-      />
+      <LocalizedLoadFailure error={error} what={t('s4.failure.what.tasks')} onRetry={reset} />
     </div>
   )
 }

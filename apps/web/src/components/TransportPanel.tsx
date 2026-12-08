@@ -132,7 +132,7 @@ export function TransportPanel({
       if (r.ok && onValidated) onValidated(r.data ?? r.result, r.kind ?? 'text')
     },
     onError: (err) => {
-      reportWriteFailure(err, 'your transport setting')
+      reportWriteFailure(err, 'failure.what.transportSetting')
       // A schema failure keeps the pasted text in the box and puts the cursor back in it (TRP-002).
       pasteRef.current?.focus()
     },

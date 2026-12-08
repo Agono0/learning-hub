@@ -123,7 +123,12 @@ export function StorageSizePanel() {
           </dl>
           <p className="text-xs opacity-80">
             {t('storage_size.freeShare', {
-              percent: formatNumber(report.freeShare * 100, locale, { maximumFractionDigits: 0 }, currentNumerals()),
+              percent: formatNumber(
+                report.freeShare * 100,
+                locale,
+                { maximumFractionDigits: 0 },
+                currentNumerals(),
+              ),
             })}
           </p>
           {report.vacuumWorthwhile && <p className="text-xs">{t('storage_size.vacuum')}</p>}

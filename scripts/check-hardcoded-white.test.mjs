@@ -143,7 +143,10 @@ test('an arbitrary hex surface is read by its luminance, both ways', () => {
 
 test('an inline background is a colour, for the element and for its children', () => {
   assert.equal(paintsInlineColour('{{ backgroundColor: c.color }}'), true)
-  assert.equal(paintsInlineColour("{{ background: g.color === 'gray' ? '#6b7280' : g.color }}"), true)
+  assert.equal(
+    paintsInlineColour("{{ background: g.color === 'gray' ? '#6b7280' : g.color }}"),
+    true,
+  )
   assert.equal(paintsInlineColour('{{ width: column.width, minWidth: column.width }}'), false)
   assert.equal(paintsInlineColour("{{ backgroundColor: 'transparent' }}"), false)
   assert.equal(paintsInlineColour("{coverStyle({ kind: 'gradient', value: name })}"), true)

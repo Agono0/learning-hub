@@ -81,9 +81,7 @@ export function ParseIssues({ errors }: { errors: Issue[] }) {
           </li>
         ))}
       </ul>
-      {errors.length > 8 && (
-        <p>{t('s4m.coursepath.parse.more', { count: errors.length - 8 })}</p>
-      )}
+      {errors.length > 8 && <p>{t('s4m.coursepath.parse.more', { count: errors.length - 8 })}</p>}
     </Callout>
   )
 }
@@ -373,10 +371,7 @@ export function CoursePathStudio() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-4">
-      <PageHeader
-        title={t('s4m.coursepath.title')}
-        subtitle={t('s4m.coursepath.subtitle')}
-      />
+      <PageHeader title={t('s4m.coursepath.title')} subtitle={t('s4m.coursepath.subtitle')} />
 
       {unreadable && (
         <Callout tone="warning" title={t('s4m.coursepath.unreadable.title')}>
@@ -400,9 +395,7 @@ export function CoursePathStudio() {
           </Button>
         </Callout>
       )}
-      {saveFailed && (
-        <Callout tone="warning">{t('s4m.coursepath.saveFailed')}</Callout>
-      )}
+      {saveFailed && <Callout tone="warning">{t('s4m.coursepath.saveFailed')}</Callout>}
 
       <Panel title={t('s4m.coursepath.course.panel')}>
         <TextArea
@@ -568,7 +561,10 @@ export function CoursePathStudio() {
               <legend className="text-sm">{t('s4m.coursepath.planPanel.daysOff')}</legend>
               <div className="mt-1 flex flex-wrap gap-3 text-sm">
                 {WEEKDAY_INDEXES.map((d) => (
-                  <label key={d} className="flex items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11">
+                  <label
+                    key={d}
+                    className="flex items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11"
+                  >
                     <input
                       type="checkbox"
                       checked={prefs.restWeekdays.includes(d)}

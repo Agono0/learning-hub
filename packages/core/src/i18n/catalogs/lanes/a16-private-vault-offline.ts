@@ -9,8 +9,7 @@ export const en: Record<string, string> = {
   'secrets.offline.mayHaveChanged': 'This may have changed since {when}.',
   'secrets.offline.rotationPending': 'This item is waiting on a key rotation.',
   'secrets.offline.needsConnection': 'Connect to open this item.',
-  'secrets.offline.deviceStatusUnknown':
-    'This device is unknown to Secrets until it reconnects.',
+  'secrets.offline.deviceStatusUnknown': 'This device is unknown to Secrets until it reconnects.',
   'secrets.queue.unsent': 'Not sent yet.',
   'secrets.error.network': 'No connection. Your changes are safe on this device.',
   'secrets.error.service': 'The service is not responding. Try again in a moment.',
