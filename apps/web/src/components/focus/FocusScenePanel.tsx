@@ -36,6 +36,9 @@ import './focus-lane-catalogs'
 const SCENE_BG = '#0b1220'
 const CLOCK_TEXT = '#e2e8f0'
 
+/** Every hour a window boundary may take, in the reader's digits. */
+const WINDOW_HOURS = Array.from({ length: 24 }, (_, hour) => hour)
+
 const GLASS =
   'rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 backdrop-blur-md'
 
@@ -329,16 +332,22 @@ export function FocusScenePanel({
           ).map(([name, value, id]) => (
             <label key={name} className="flex items-center gap-1.5 text-xs leading-5 text-tertiary">
               {windowName(name)}
-              <input
-                type="number"
-                min={0}
-                max={23}
-                className="input w-16"
-                value={value}
-                onChange={(event) =>
-                  writeStoredSetting(id, Math.min(23, Math.max(0, Number(event.target.value) || 0)))
-                }
-              />
+              {/* A native number input draws the browser's digits and never consults
+                  language.numerals, so an Arabic reader got 12 5 17 21 beside Arabic words.
+                  A select of the 24 hours, each formatted by formatAppNumber, keeps the
+                  digits the reader asked for. */}
+              <select
+                className="input w-20"
+                aria-label={windowName(name)}
+                value={String(value)}
+                onChange={(event) => writeStoredSetting(id, Number(event.target.value))}
+              >
+                {WINDOW_HOURS.map((hour) => (
+                  <option key={hour} value={String(hour)}>
+                    {formatAppNumber(hour)}
+                  </option>
+                ))}
+              </select>
             </label>
           ))}
         </div>
