@@ -79,7 +79,7 @@ node render-preview/sweep/sweep.cjs --claim=RV-3 --shoot
 A baseline row written that way carries `claim: "<id>"`, so nobody has to guess which preset
 produced a picture.
 
-`--plan` counts shots only on pages the harness can render, and prints `routes` next to `mount` for
+`--plan` counts frames only on pages the harness can render, and prints `routes` next to `mount` for
 that reason: the difference is the part of a claim no frame will answer. Below the table it lists
 those routes per claim. `verdicts/section-5-renders.md` section 5 keeps the same list with what it
 costs, so the gap is written down rather than found later.
