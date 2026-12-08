@@ -467,3 +467,47 @@ describe('reuseBlockIds', () => {
     expect(out[1].createdAt).not.toBe(prev[1].createdAt)
   })
 })
+
+/**
+ * The epoch on block rows, in both directions (#7990).
+ *
+ * This writer is the one that names the epoch itself: `applyOp` reads it (`epochForPage`,
+ * `blocks.ts:90`) and hands it to `blockToRow`, so the first assertion below would pass with both
+ * triggers dropped. It proves the writer reads the current epoch, which is a different claim from
+ * "the trigger filled the column", and it is the claim that matters for blocks because a row with a
+ * stated epoch is exactly the case the trigger is written to leave alone.
+ *
+ * The second assertion is the trigger's own claim: both block triggers are guarded on
+ * `NEW.vault_epoch = 1` (`622-vault-content-epoch.ts`), so a row that states another epoch keeps it.
+ * Remove that guard and the restore case below loses the epoch it came with.
+ */
+describe('the epoch on block rows (#7990)', () => {
+  it('carries the epoch in force, and leaves an epoch the writer states alone', async () => {
+    const ctx = await setup()
+    const { createStoredPage } = await import('../src/repos/pages')
+    const { bumpEpoch } = await import('../src/repos/workspace-vault-epochs')
+    const page = createStoredPage({ workspaceId: ctx.workspaceId, title: 'Epoch' }, ctx.db)
+    const bumped = bumpEpoch(
+      {
+        workspaceId: ctx.workspaceId,
+        actorId: 'me',
+        reason: 'rotation',
+        at: new Date().toISOString(),
+      },
+      { db: ctx.db },
+    )
+
+    insertPageBlock({ id: 'stamped', pageId: page.id, type: 'paragraph', text: [{ t: 'hi' }] }, {
+      db: ctx.db,
+    })
+    const stamped = rows(ctx.db, page.id).find((r) => r.id === 'stamped')!
+    expect(stamped.vaultEpoch).toBe(bumped.epoch)
+
+    // A restore that knows which epoch its content belongs to says so, and keeps its answer.
+    ctx.db
+      .insert(workspaceBlocks)
+      .values({ ...stamped, id: 'stated', vaultEpoch: 7 })
+      .run()
+    expect(rows(ctx.db, page.id).find((r) => r.id === 'stated')!.vaultEpoch).toBe(7)
+  })
+})
