@@ -1695,12 +1695,12 @@ export const ar: Record<string, string> = {
   'l9.outline.copied': 'تم النسخ',
   'l9.outline.download': 'تنزيل المخطط',
   'l9.outline.error': 'تعذّر تحميل المخطط. حاول بعد قليل.',
-  'l9.outline.finding.duplicate_lesson_title': '{title} مكرر، أول ظهور في الدرس {first}.'
-  'l9.outline.finding.empty_module': 'لا دروس في {title}.'
-  'l9.outline.finding.lesson_without_cards': 'لا كروت في {title}، فلا شيء يُعمل فيه.'
-  'l9.outline.finding.lesson_without_objective': '{title} بلا هدف مذكور.'
-  'l9.outline.finding.no_modules': 'لا وحدات في هذا المقرر، فلا مخطط دراسي بعد.'
-  'l9.outline.finding.untitled_module': 'الوحدة {position} بلا عنوان.'
+  'l9.outline.finding.duplicate_lesson_title': '{title} مكرر، أول ظهور في الدرس {first}.',
+  'l9.outline.finding.empty_module': 'لا دروس في {title}.',
+  'l9.outline.finding.lesson_without_cards': 'لا كروت في {title}، فلا شيء يُعمل فيه.',
+  'l9.outline.finding.lesson_without_objective': '{title} بلا هدف مذكور.',
+  'l9.outline.finding.no_modules': 'لا وحدات في هذا المقرر، فلا مخطط دراسي بعد.',
+  'l9.outline.finding.untitled_module': 'الوحدة {position} بلا عنوان.',
   'l9.outline.severity.blocking': 'مانع',
   'l9.outline.severity.warning': 'تنبيه',
   'l9.outline.severity.note': 'ملاحظة',
