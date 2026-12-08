@@ -269,7 +269,7 @@ export function KnowledgeSpaceStudio() {
           }`}
         >
           <span className="flex items-center justify-center gap-1.5">
-            <Activity className="w-4 h-4 text-teal-600" aria-hidden="true" />
+            <Activity className="w-4 h-4 text-status-success-text" aria-hidden="true" />
             {t('s4m.knownspace.03')}
           </span>
         </button>
@@ -339,7 +339,7 @@ export function KnowledgeSpaceStudio() {
             <Panel className="p-6 space-y-5">
               <div className="flex items-center justify-between border-b border-neutral-200/80 dark:border-neutral-800 pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-1 rounded bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 font-mono text-xs font-semibold">
+                  <span className="px-2.5 py-1 rounded bg-teal-100 dark:bg-teal-950 text-status-success-text font-mono text-xs font-semibold">
                     {t('s4m.knownspace.08')} {session?.step ? session.step + 1 : 1}
                   </span>
                   <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
@@ -353,11 +353,11 @@ export function KnowledgeSpaceStudio() {
 
               {session?.isTerminated ? (
                 <div className="p-6 rounded-xl bg-teal-50 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800 space-y-3">
-                  <div className="flex items-center gap-2 text-teal-800 dark:text-teal-200 font-semibold text-lg">
-                    <CheckCircle2 className="w-5 h-5 text-teal-600" />
+                  <div className="flex items-center gap-2 text-status-success-text font-semibold text-lg">
+                    <CheckCircle2 className="w-5 h-5 text-status-success-text" />
                     {t('s4m.knownspace.11')}
                   </div>
-                  <p className="text-sm text-teal-900 dark:text-teal-300">
+                  <p className="text-sm text-status-success-text">
                     {t('s4m.knownspace.12')}{' '}
                     <strong>
                       {diagnosis?.diagnosedState.stateId === '∅'
@@ -389,7 +389,7 @@ export function KnowledgeSpaceStudio() {
                           onClick={() => setSelectedOption(idx)}
                           className={`min-h-[44px] w-full text-left px-4 py-2.5 rounded-lg border text-sm transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                             selectedOption === idx
-                              ? 'border-teal-500 bg-teal-50/70 dark:bg-teal-950/40 font-medium text-teal-900 dark:text-teal-100'
+                              ? 'border-teal-500 bg-teal-50/70 dark:bg-teal-950/40 font-medium text-status-success-text'
                               : 'border-neutral-200 dark:border-neutral-700 bg-(--glass-bg) dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700/60'
                           }`}
                         >
@@ -460,7 +460,7 @@ export function KnowledgeSpaceStudio() {
           <div className="space-y-4">
             <Panel className="p-4 space-y-3">
               <h4 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
-                <Target className="w-4 h-4 text-teal-600" />
+                <Target className="w-4 h-4 text-status-success-text" />
                 {t('s4m.knownspace.19')}
               </h4>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -486,7 +486,7 @@ export function KnowledgeSpaceStudio() {
                         <span className="font-mono truncate max-w-[150px]">
                           {st.stateId === '∅' ? t('s4m.knownspace.21') : st.stateId}
                         </span>
-                        <span className="font-semibold text-teal-700 dark:text-teal-300">
+                        <span className="font-semibold text-status-success-text">
                           {pct}%
                         </span>
                       </div>
@@ -529,7 +529,7 @@ export function KnowledgeSpaceStudio() {
                 <div className="pt-2 border-t border-neutral-200/60 dark:border-neutral-700 text-xs space-y-1">
                   <div>
                     <span className="font-medium text-neutral-500">{t('s4m.knownspace.28')} </span>
-                    <span className="text-teal-700 dark:text-teal-400">
+                    <span className="text-status-success-text">
                       {item.skillsRequired.length > 0
                         ? item.skillsRequired.join(', ')
                         : t('s4m.knownspace.23')}
@@ -592,7 +592,7 @@ export function KnowledgeSpaceStudio() {
                       <td className="py-2.5 px-3 text-emerald-700 dark:text-emerald-400">
                         {st.itemIds.slice(0, 2).join(', ') || '∅'}
                       </td>
-                      <td className="py-2.5 px-3 text-teal-700 dark:text-teal-400 font-medium">
+                      <td className="py-2.5 px-3 text-status-success-text font-medium">
                         {(activeStructure?.domainItems ?? [])
                           .filter((i) => !st.itemIds.includes(i.id))
                           .slice(0, 2)
@@ -621,7 +621,7 @@ export function KnowledgeSpaceStudio() {
               <ul className="space-y-1.5">
                 {nextStepRows.map((row) => (
                   <li key={row.itemId} className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-mono text-teal-700 dark:text-teal-400">{row.itemId}</span>
+                    <span className="font-mono text-status-success-text">{row.itemId}</span>
                     <span className="text-neutral-500">
                       {t('s4m.knownspace.51', { state: row.stateId })}
                     </span>
@@ -706,10 +706,10 @@ export function KnowledgeSpaceStudio() {
           </div>
 
           <div className="p-4 rounded-xl bg-teal-50/60 dark:bg-teal-950/20 border border-teal-200 dark:border-teal-800 space-y-2 text-xs">
-            <div className="font-semibold text-teal-900 dark:text-teal-200 text-sm">
+            <div className="font-semibold text-status-success-text text-sm">
               {t('s4m.knownspace.46', { percent: percent(1) })}
             </div>
-            <p className="text-teal-800 dark:text-teal-300">{t('s4m.knownspace.47')}</p>
+            <p className="text-status-success-text">{t('s4m.knownspace.47')}</p>
           </div>
         </Panel>
       )}
