@@ -52,8 +52,23 @@ test('a step that ran to a test summary is FAIL, whatever its output quotes (#62
   assert.equal(classify({ exitCode: 1, output: 'Cannot find module ./fixture' }), 'NO-START')
 })
 
-test('a timeout is a failure', () => {
-  assert.equal(classify({ timedOut: true, exitCode: null, output: '' }), 'FAIL')
+test('a timeout is could-not-run, not a failure', () => {
+  assert.equal(classify({ timedOut: true, exitCode: null, output: '' }), 'COULD-NOT-RUN')
+  // A killed child still reports an exit code from the signal; the state must not follow it.
+  assert.equal(classify({ timedOut: true, exitCode: 137, output: 'warn: something' }), 'COULD-NOT-RUN')
+})
+
+test('a missing dependency is NO-TOOL, even when the step reached a summary', () => {
+  assert.equal(
+    classify({
+      exitCode: 1,
+      output:
+        "Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'vitest' imported from /repo/node_modules/.bin/x\n1..3\n# tests 3\n",
+    }),
+    'NO-TOOL',
+  )
+  // A broken import of a repository path is still a failure of the code under test.
+  assert.equal(classify({ exitCode: 1, output: 'Cannot find module ./fixture\n1..3\n# tests 3\n' }), 'FAIL')
 })
 
 test('the table counts the states apart', () => {
