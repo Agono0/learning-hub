@@ -54,7 +54,7 @@ import {
 } from '@/lib/database-selection'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './databases-lane-catalogs'
-import { writeFailureText } from '@/lib/write-failure'
+import { databaseRefusalText } from '@/lib/database-refusal'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { previousOffset } from '@/components/cards/pager'
 const control =
@@ -271,7 +271,7 @@ export function DatabaseWorkspace() {
       await fn()
       setRevision((r) => r + 1)
     } catch (e) {
-      setError(writeFailureText(e, 'failure.what.change'))
+      setError(databaseRefusalText(e, 'failure.what.change', locale))
     } finally {
       setBusy(false)
     }
@@ -317,7 +317,7 @@ export function DatabaseWorkspace() {
       setMergeUndo(outcome.result.undoToken)
       setRevision((n) => n + 1)
     } catch (failure) {
-      setError(writeFailureText(failure, 'failure.what.change'))
+      setError(databaseRefusalText(failure, 'failure.what.change', locale))
     } finally {
       setBusy(false)
     }
@@ -334,7 +334,7 @@ export function DatabaseWorkspace() {
       setMergeUndo(null)
       setRevision((n) => n + 1)
     } catch (failure) {
-      setError(writeFailureText(failure, 'failure.what.change'))
+      setError(databaseRefusalText(failure, 'failure.what.change', locale))
     } finally {
       setBusy(false)
     }
@@ -440,7 +440,7 @@ export function DatabaseWorkspace() {
       setOffset(0)
       setRevision((r) => r + 1)
     } catch (e) {
-      setError(writeFailureText(e, 'failure.what.change'))
+      setError(databaseRefusalText(e, 'failure.what.change', locale))
     }
   }
 
