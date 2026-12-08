@@ -44,11 +44,14 @@ export const REPO_ERROR_STATUS: Readonly<Record<string, number>> = {
   league_conflict: 409,
   duel_not_complete: 409,
   duel_complete: 409,
+  duel_conflict: 409,
   tournament_complete: 409,
+  tournament_conflict: 409,
   session_in_progress: 409,
   // The request's own values were refused.
   invalid_duel: 400,
   invalid_deck: 400,
+  invalid_tournament: 400,
 }
 
 /** The status a code answers with, or null when the code is not one a route may map. */
