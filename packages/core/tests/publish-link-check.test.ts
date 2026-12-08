@@ -23,6 +23,9 @@ describe('publishing checklist (LMS-062)', () => {
     const results = runChecklist(goodLesson)
     expect(results.map((r) => r.item)).toEqual([...CHECKLIST_ORDER])
     expect(results.every((r) => r.pass)).toBe(true)
+    // Every row names the code a reader's catalog words (#7903), so a row that reaches a screen in
+    // another language is a key and not this sentence.
+    expect(results.every((r) => typeof r.outcome === 'string' && r.outcome !== '')).toBe(true)
     expect(canPublish(goodLesson)).toEqual({ allowed: true, failures: [] })
   })
 
@@ -76,6 +79,8 @@ describe('publishing checklist (LMS-062)', () => {
     expect(result.find((r) => r.item === 'placeholder')).toEqual({
       item: 'placeholder',
       pass: false,
+      outcome: 'placeholders',
+      count: 2,
       reason: '2 unresolved placeholder(s)',
     })
   })
@@ -93,6 +98,7 @@ describe('publishing checklist (LMS-062)', () => {
     expect(freeText.find((r) => r.item === 'answers')).toEqual({
       item: 'answers',
       pass: true,
+      outcome: 'answersNotNeeded',
       reason: 'free text only, no answer key needed',
     })
   })

@@ -42,6 +42,26 @@ const COPY: Record<string, Record<string, string>> = {
     'publish_check.check.language': 'Language tag',
     'publish_check.check.placeholder': 'Unresolved placeholders',
     'publish_check.check.answers': 'Answer keys',
+    // Why an item passed or failed, from the checklist's own code (#7903). The count arrives
+    // beside the code, so a plural is the catalog's business and not the producer's.
+    'publish_check.outcome.titleMissing': 'There is no title.',
+    'publish_check.outcome.titleSet': 'The title is set.',
+    'publish_check.outcome.objectiveMissing': 'There is no learning objective.',
+    'publish_check.outcome.objectives': '{count, plural, one {# objective} other {# objectives}}',
+    'publish_check.outcome.itemMissing': 'There is no item or exercise.',
+    'publish_check.outcome.items': '{count, plural, one {# item} other {# items}}',
+    'publish_check.outcome.durationOutOfRange': 'The duration is outside the allowed range.',
+    'publish_check.outcome.duration': '{count, plural, one {# minute} other {# minutes}}',
+    'publish_check.outcome.languageMissing': 'The language tag is missing or not supported.',
+    'publish_check.outcome.languageMixed': 'The lesson is declared mixed.',
+    'publish_check.outcome.languageTag': 'The language tag is {tag}.',
+    'publish_check.outcome.placeholders':
+      '{count, plural, one {# unresolved placeholder} other {# unresolved placeholders}}',
+    'publish_check.outcome.placeholdersNone': 'There is no placeholder text.',
+    'publish_check.outcome.answersMissing':
+      'No correct answer on {count, plural, one {# exercise} other {# exercises}}.',
+    'publish_check.outcome.answersNotNeeded': 'Free text only, so no answer key is needed.',
+    'publish_check.outcome.answersComplete': 'Every exercise has an answer.',
     'publish_check.links.title': 'Links',
     'publish_check.links.none': 'This lesson names no links.',
     'publish_check.links.summary': '{checked} links checked, {notChecked} not checked.',
@@ -71,6 +91,27 @@ const COPY: Record<string, Record<string, string>> = {
     'publish_check.check.language': 'وسم اللغة',
     'publish_check.check.placeholder': 'نصوص مؤقتة لم تُستبدل',
     'publish_check.check.answers': 'مفاتيح الإجابات',
+    'publish_check.outcome.titleMissing': 'مفيش عنوان.',
+    'publish_check.outcome.titleSet': 'العنوان موجود.',
+    'publish_check.outcome.objectiveMissing': 'مفيش هدف تعلّم.',
+    'publish_check.outcome.objectives':
+      '{count, plural, zero {مفيش أهداف} one {هدف واحد} two {هدفين} few {# أهداف} many {# هدف} other {# هدف}}',
+    'publish_check.outcome.itemMissing': 'مفيش بند ولا تمرين.',
+    'publish_check.outcome.items':
+      '{count, plural, zero {مفيش بنود} one {بند واحد} two {بندين} few {# بنود} many {# بند} other {# بند}}',
+    'publish_check.outcome.durationOutOfRange': 'المدة برة المدى المسموح.',
+    'publish_check.outcome.duration':
+      '{count, plural, zero {صفر دقايق} one {دقيقة واحدة} two {دقيقتين} few {# دقايق} many {# دقيقة} other {# دقيقة}}',
+    'publish_check.outcome.languageMissing': 'وسم اللغة ناقص أو مش مدعوم.',
+    'publish_check.outcome.languageMixed': 'الدرس معرّف إنه مختلط.',
+    'publish_check.outcome.languageTag': 'وسم اللغة {tag}.',
+    'publish_check.outcome.placeholders':
+      '{count, plural, zero {مفيش نصوص مؤقتة} one {نص مؤقت واحد} two {نصين مؤقتين} few {# نصوص مؤقتة} many {# نص مؤقت} other {# نص مؤقت}}',
+    'publish_check.outcome.placeholdersNone': 'مفيش نصوص مؤقتة.',
+    'publish_check.outcome.answersMissing':
+      'مفيش إجابة صحيحة في {count, plural, zero {صفر تمارين} one {تمرين واحد} two {تمرينين} few {# تمارين} many {# تمرين} other {# تمرين}}.',
+    'publish_check.outcome.answersNotNeeded': 'التمارين كلها نص حر، فمش محتاجة مفتاح إجابة.',
+    'publish_check.outcome.answersComplete': 'كل تمرين له إجابة.',
     'publish_check.links.title': 'الروابط',
     'publish_check.links.none': 'لا يذكر هذا الدرس أي روابط.',
     'publish_check.links.summary': 'فُحص {checked} رابطًا، ولم يُفحص {notChecked}.',
@@ -88,6 +129,9 @@ const COPY: Record<string, Record<string, string>> = {
 interface ChecklistRow {
   item: string
   pass: boolean
+  outcome?: string
+  count?: number
+  tag?: string
   reason: string
 }
 
@@ -154,6 +198,48 @@ export function PublishCheckPanel({ course }: { course: LhcfCourse }) {
     }
   }
 
+  // Why an item passed or failed, from the code the checklist answers with (#7903). A row from a
+  // server that sends no code keeps its sentence, which is what every row showed before.
+  function outcomeText(row: ChecklistRow): string {
+    const count = row.count ?? 0
+    switch (row.outcome) {
+      case 'titleMissing':
+        return t('publish_check.outcome.titleMissing')
+      case 'titleSet':
+        return t('publish_check.outcome.titleSet')
+      case 'objectiveMissing':
+        return t('publish_check.outcome.objectiveMissing')
+      case 'objectives':
+        return t('publish_check.outcome.objectives', { count })
+      case 'itemMissing':
+        return t('publish_check.outcome.itemMissing')
+      case 'items':
+        return t('publish_check.outcome.items', { count })
+      case 'durationOutOfRange':
+        return t('publish_check.outcome.durationOutOfRange')
+      case 'duration':
+        return t('publish_check.outcome.duration', { count })
+      case 'languageMissing':
+        return t('publish_check.outcome.languageMissing')
+      case 'languageMixed':
+        return t('publish_check.outcome.languageMixed')
+      case 'languageTag':
+        return t('publish_check.outcome.languageTag', { tag: row.tag ?? '' })
+      case 'placeholders':
+        return t('publish_check.outcome.placeholders', { count })
+      case 'placeholdersNone':
+        return t('publish_check.outcome.placeholdersNone')
+      case 'answersMissing':
+        return t('publish_check.outcome.answersMissing', { count })
+      case 'answersNotNeeded':
+        return t('publish_check.outcome.answersNotNeeded')
+      case 'answersComplete':
+        return t('publish_check.outcome.answersComplete')
+      default:
+        return row.reason
+    }
+  }
+
   if (lessons.length === 0) return null
   const passing = check ? check.results.filter((row) => row.pass).length : 0
   const checked = links ? links.findings.filter((row) => row.state !== 'not-checked').length : 0
@@ -210,7 +296,7 @@ export function PublishCheckPanel({ course }: { course: LhcfCourse }) {
                 <span>
                   <span className="font-medium">{t(`publish_check.check.${row.item}`)}</span>
                   {': '}
-                  {row.reason}
+                  {outcomeText(row)}
                 </span>
               </li>
             ))}

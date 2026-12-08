@@ -98,14 +98,14 @@ describe('GET /api/review reads only what it needs', () => {
       cards: Array<{
         id: number
         content?: { basic?: { front?: string } }
-        previews?: Record<string, string>
+        intervals?: Record<string, unknown>
       }>
     }
     expect(body.ok).toBe(true)
     expect(body.cards).toHaveLength(5)
     for (const card of body.cards) {
       expect(card.content?.basic?.front).toMatch(/^card \d+$/)
-      expect(Object.keys(card.previews ?? {}).length).toBeGreaterThan(0)
+      expect(Object.keys(card.intervals ?? {}).length).toBeGreaterThan(0)
     }
   })
 })

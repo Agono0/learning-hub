@@ -711,7 +711,7 @@
     },
     {
       "path": "scripts/check-binding-errors.mjs",
-      "sha256": "75da2d8e357e269accec8e6cf669202b3e493df91a031d036e190284ea6f9a04",
+      "sha256": "d8abb567039003a81c89fe965a1f7df5292393599a583cb5a6e8f7df3f918dbc",
       "directScriptReferences": [
         "check:binding-errors"
       ]
@@ -984,7 +984,7 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "1e652ada9d6a297617dcb60a3b3fb471cc9fe8093479afdc225df70ecc4a4126",
+      "sha256": "02db90515c3d7dc3a9360fc7390b3f770d796a80c881ad53e8c95ad1283fe35a",
       "directScriptReferences": [
         "check:land-ready"
       ]
