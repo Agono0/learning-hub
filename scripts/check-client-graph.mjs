@@ -134,8 +134,10 @@ export function walk(entryFile) {
     let source
     try {
       source = readFileSync(file, 'utf8')
-    } catch {
-      continue
+    } catch (err) {
+      // Dropping the module would drop every finding whose chain runs through it, and the
+      // run would then report "no findings" for a graph it never finished walking.
+      throw new Error(`check-client-graph: could not read ${file}: ${err.message}`)
     }
     const { static: staticSpecs, dynamic: dynamicSpecs } = edgesOf(source)
 
