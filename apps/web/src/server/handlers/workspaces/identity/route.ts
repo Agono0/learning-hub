@@ -30,7 +30,15 @@ export const GET = withRoute(async (req: Request) => {
 export const PATCH = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, patchSchema)
-  requirePrincipal(req, { workspaceId: body.workspaceId })
+  // The db repo's `renameWorkspace` takes no owner flag, so this gate IS the rule, and it asked for
+  // nothing but a session: any signed-in caller could rename any workspace they named, and
+  // `requireKeyHolds` below only bounds a key. It now asks for `settings.workspace` on the workspace
+  // the body names, which the owner holds as `*` and an admin seat holds by capability (#8315).
+  requirePrincipal(req, {
+    capability: 'settings.workspace',
+    workspaceId: body.workspaceId,
+    allowMember: true,
+  })
   // Renaming the workspace changes its identity (SUS-001 rule 2).
   assertHostedWorkAllowed(body.workspaceId)
   requireKeyHolds(principal, 'settings.workspace')
