@@ -19,6 +19,7 @@ import {
   type InfReview,
   type PairDecision,
 } from '@learning-hub/core/interference'
+import { inCurriculumWorkspace } from './curriculum-scope'
 import { getDb, type LearningHubDB } from '../client'
 import { cards, interferenceDrills, interferencePairs, revlog, revlogUndos } from '../schema'
 import type { Transaction } from '../transaction'
@@ -53,6 +54,11 @@ export interface InterferenceQuery {
   deckId?: number
   windowDays?: number
   now?: Date
+  /**
+   * The workspace the audit answers for. Required by every route: without it the audit loaded every
+   * card in the install, which is a cross-tenant read when the install holds more than one workspace.
+   */
+  workspaceId?: string
 }
 
 export interface InterferenceRun {
@@ -61,15 +67,17 @@ export interface InterferenceRun {
 }
 
 /** Cards that can be compared: not suspended, with a usable cue and target. Ordered by id and cut at maxCards + 1 so the audit can say it truncated. */
-export function loadInfCards(deckId?: number, database?: Db): InfCard[] {
+export function loadInfCards(deckId?: number, database?: Db, workspaceId?: string): InfCard[] {
   const db = database ?? getDb()
   const rows = db
     .select()
     .from(cards)
     .where(
-      deckId === undefined
-        ? eq(cards.suspended, false)
-        : and(eq(cards.suspended, false), eq(cards.deckId, deckId)),
+      and(
+        eq(cards.suspended, false),
+        deckId === undefined ? undefined : eq(cards.deckId, deckId),
+        workspaceId === undefined ? undefined : inCurriculumWorkspace(cards.workspaceId, workspaceId),
+      ),
     )
     .orderBy(asc(cards.id))
     .limit(INF_DEFAULTS.maxCards + 1)
@@ -111,7 +119,7 @@ export function runInterferenceAuditDb(q: InterferenceQuery = {}, database?: Db)
   const now = q.now ?? new Date()
   const windowDays = q.windowDays ?? INF_DEFAULTS.windowDays
   const audit = runInterferenceAudit(
-    loadInfCards(q.deckId, database),
+    loadInfCards(q.deckId, database, q.workspaceId),
     loadInfReviews(windowDays, now, database),
     { now, windowDays, decisions: listPairDecisions(database) },
   )
