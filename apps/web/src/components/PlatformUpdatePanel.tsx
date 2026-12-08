@@ -24,45 +24,58 @@ import {
   type UpdateGroup,
   type UpdateLang,
 } from '@/lib/platform-update-facts'
+import { en as laneEn } from '@learning-hub/core/i18n/catalogs/lanes/settings-updates'
+import { ar as laneAr } from '@learning-hub/core/i18n/catalogs/lanes/settings-updates.ar'
 
 type Words = Record<UpdateLang, string>
 
+const PREFIX = 'settingsUpdates.'
+
+/** A lane map with the lane prefix off, which is the name this file's maps index by. */
+const short = (map: Record<string, string>): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(map).map(([key, value]) => [
+      key.startsWith(PREFIX) ? key.slice(PREFIX.length) : key,
+      value,
+    ]),
+  )
+
+const EN = short(laneEn)
+const AR = short(laneAr)
+
+/** The lane's words for one name, in the two-language shape this file's maps are written in. */
+const words = (name: string): Words => ({ en: EN[name] ?? name, ar: AR[name] ?? name })
+
 const GROUPS: Array<{ id: UpdateGroup; title: Words }> = [
-  { id: 'verify', title: { en: 'What it verifies', ar: 'ما يتحقق منه' } },
-  { id: 'apply', title: { en: 'When it may apply', ar: 'متى يجوز تطبيقه' } },
+  { id: 'verify', title: words('group.verify') },
+  { id: 'apply', title: words('group.apply') },
   {
     id: 'install',
-    title: { en: 'What an install or uninstall may touch', ar: 'ما قد يمسّه التثبيت أو إلغاؤه' },
+    title: words('group.install'),
   },
   {
     id: 'release',
-    title: { en: 'What a release has to satisfy', ar: 'ما يجب أن يستوفيه الإصدار' },
+    title: words('group.release'),
   },
 ]
 
 const KINDS: Array<{ id: UpdateCase['updateKind']; label: Words }> = [
-  { id: 'regular', label: { en: 'Regular', ar: 'عادي' } },
-  { id: 'security', label: { en: 'Security', ar: 'أمني' } },
-  { id: 'critical-security', label: { en: 'Critical security', ar: 'أمني حرج' } },
+  { id: 'regular', label: words('kind.regular') },
+  { id: 'security', label: words('kind.security') },
+  { id: 'critical-security', label: words('kind.critical-security') },
 ]
 
 const COPY: Record<string, Words> = {
-  title: { en: 'Updates', ar: 'التحديثات' },
-  copy: { en: 'Copy summary', ar: 'نسخ الملخص' },
-  intro: {
-    en: 'What the platform layer does with an update, and the rule behind each answer. Set the case below; nothing here installs anything, stores anything, or leaves the device.',
-    ar: 'ماذا تفعل طبقة المنصة بالتحديث، والقاعدة وراء كل إجابة. اضبط الحالة أدناه. لا شيء هنا يثبّت أي شيء أو يحفظه أو يغادر الجهاز.',
-  },
-  channel: { en: 'Channel', ar: 'القناة' },
-  stable: { en: 'stable', ar: 'مستقرة' },
-  nightly: { en: 'nightly', ar: 'ليلية' },
-  kind: { en: 'Kind of update', ar: 'نوع التحديث' },
-  always: { en: 'Whatever the case is', ar: 'أيًّا كانت الحالة' },
-  copied: { en: 'Summary copied.', ar: 'تم نسخ الملخص.' },
-  clipboard: {
-    en: 'The clipboard is unavailable here; select the lines above instead.',
-    ar: 'الحافظة غير متاحة هنا. حدّد الأسطر أعلاه ونسخها بنفسك.',
-  },
+  title: words('copy.title'),
+  copy: words('copy.copy'),
+  intro: words('copy.intro'),
+  channel: words('copy.channel'),
+  stable: words('copy.stable'),
+  nightly: words('copy.nightly'),
+  kind: words('copy.kind'),
+  always: words('copy.always'),
+  copied: words('copy.copied'),
+  clipboard: words('copy.clipboard'),
 }
 
 function FactList({ facts }: { facts: UpdateFact[] }) {
@@ -84,33 +97,33 @@ function FactList({ facts }: { facts: UpdateFact[] }) {
 const CHECKS: Array<{ key: keyof UpdateCase; label: Words }> = [
   {
     key: 'manifestSignatureOk',
-    label: { en: 'The manifest signature verified', ar: 'تم التحقق من توقيع قائمة الملفات' },
+    label: words('check.manifestSignatureOk'),
   },
-  { key: 'fileHashesOk', label: { en: 'Every file hash matched', ar: 'تطابقت بصمة كل ملف' } },
+  { key: 'fileHashesOk', label: words('check.fileHashesOk') },
   {
     key: 'sessionActive',
-    label: { en: 'A session with unsaved work is open', ar: 'توجد جلسة مفتوحة فيها عمل غير محفوظ' },
+    label: words('check.sessionActive'),
   },
-  { key: 'metered', label: { en: 'The connection is metered', ar: 'الاتصال محدود الباقة' } },
-  { key: 'deltaApplies', label: { en: 'The delta applies', ar: 'التحديث الجزئي ينطبق' } },
+  { key: 'metered', label: words('check.metered') },
+  { key: 'deltaApplies', label: words('check.deltaApplies') },
   {
     key: 'enterpriseDisablesDeferral',
-    label: { en: 'A managing policy forbids deferral', ar: 'سياسة إدارية تمنع التأجيل' },
+    label: words('check.enterpriseDisablesDeferral'),
   },
 ]
 
 const NUMBERS: Array<{ key: keyof UpdateCase; label: Words }> = [
-  { key: 'runningVersion', label: { en: 'Running version', ar: 'النسخة الحالية' } },
-  { key: 'offeredVersion', label: { en: 'Version on offer', ar: 'النسخة المعروضة' } },
+  { key: 'runningVersion', label: words('number.runningVersion') },
+  { key: 'offeredVersion', label: words('number.offeredVersion') },
   {
     key: 'refetchesSoFar',
-    label: { en: 'Corrupt downloads re-fetched', ar: 'مرات إعادة جلب التنزيل التالف' },
+    label: words('number.refetchesSoFar'),
   },
-  { key: 'failuresInARow', label: { en: 'Failures in a row', ar: 'الإخفاقات المتتالية' } },
-  { key: 'deferralAgeDays', label: { en: 'Deferred for (days)', ar: 'مدة التأجيل (بالأيام)' } },
+  { key: 'failuresInARow', label: words('number.failuresInARow') },
+  { key: 'deferralAgeDays', label: words('number.deferralAgeDays') },
   {
     key: 'certDaysRemaining',
-    label: { en: 'Signing certificate (days left)', ar: 'شهادة التوقيع (الأيام المتبقية)' },
+    label: words('number.certDaysRemaining'),
   },
 ]
 
