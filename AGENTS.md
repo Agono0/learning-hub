@@ -247,6 +247,26 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     on 2026-12-08; one landed five held-back edits inside a migration pull request, which put a writer
     answering `null` against a `NOT NULL` column on `main` until it was reverted two minutes later.
 
+28. **A table rebuild turns foreign keys off before `BEGIN`, and verifies they came back.** SQLite runs
+    an implicit `DELETE FROM` before a `DROP TABLE` when foreign keys are on, so a rebuild of a parent
+    cascades into its children - and it raises nothing. Measured on a scratch database with `sources`
+    and the six tables that reference it, rows in every one, `PRAGMA foreign_keys = ON` and
+    `defer_foreign_keys` inside the transaction:
+
+    ```
+    BEFORE (fk on, pragma inside): no error; counts
+      {'sources': 3, 'highlights': 0, 'reading_books': 0, 'reading_book_chapters': 0,
+       'reading_book_pages': 0, 'reading_positions': 0, 'sq3r_sessions': 0}
+    ```
+
+    Every child row gone, exit status zero. `PRAGMA foreign_keys` is ignored inside a transaction, so
+    it goes off **before** the transaction and back on in a `finally` - a migration that throws must
+    not leave the connection running without FK checks for its lifetime - and the restore is verified
+    rather than assumed. `Migration.foreignKeysOff` and `packages/db/src/migrations/rebuild-nullable.ts`
+    are the shapes; `client.ts` does the same around its own rebuild. **The one case where the default
+    is wrong:** a rebuild that relies on cascade behaviour to clean up rows does nothing with the pragma
+    off, so such a step must not declare `foreignKeysOff` and has to clean up explicitly.
+
 ### A grep hit is a mention, not a fact
 
 **Open the file and find the line that acts.** A string appearing where the answer was is not the
@@ -293,6 +313,7 @@ is absent.
 | 25   | Commit identity is the owner's      | `git -c user.email=100796146+Agono0@users.noreply.github.com` on every commit; `check-commit-identity` refuses the `Instinct Agent <agent@instinct.com>` default that `/etc/gitconfig` supplies, and the hooks that would run it are disabled by `GIT_CONFIG_PARAMETERS` |
 | 26   | Every landing carries the four trailers | `landing-stamp.yml` refuses a missing `Landed-*` set and any foreign trailer on every push to main; `scripts/land.mjs` refuses both at the door |
 | 27   | A ship script stages explicit paths | The script names its files and asserts that `git status --porcelain` equals exactly that list before it commits; no CI check catches a sweep, so the procedure is the enforcement |
+| 28   | A rebuild turns foreign keys off outside the transaction | `Migration.foreignKeysOff` makes `runMigrations` toggle `PRAGMA foreign_keys` around the step and restore it in a `finally`, verified; 816 and 817 run `PRAGMA foreign_key_check` in `verify` and throw naming the first broken table |
 
 ## 4. Workflow
 
