@@ -20,6 +20,7 @@ import {
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { isCourseStaff } from '@/server/classroom'
 import { courseActor } from '@/server/curriculum-identity'
+import { requireCourseStanding } from '@/server/course-scope'
 import { writeScope } from '@/server/write-scope'
 import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
@@ -27,7 +28,9 @@ import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 export const access = {
   public: false,
   scope: 'actor',
-  capabilities: ['content.read', 'study.state'],
+  // `study.state` was here and no branch asks for it since #7526 moved the course-changing actions
+  // onto the staff capability, which #7776 then replaced with the course question below.
+  capabilities: ['content.read'],
 } as const
 
 const courseId = z.number().int().positive()
@@ -115,7 +118,18 @@ export const POST = withRoute(async (req: Request) => {
       message:
         "An API key cannot change enrolment. Enrolling and leaving are the learner's own row, so they take a signed-in session, and no key scope makes one.",
     })
-  else requirePrincipal(req, { capability: 'courses.staff', allowMember: true })
+  else {
+    // #7776: the four actions that change a course ask the COURSE. The capability alone used to be
+    // the only gate, so a holder of `courses.staff` in another workspace could approve, re-mode,
+    // publish or archive any course id in the install. #7526 moved these actions onto the right
+    // capability and stopped before asking the right course; this is the other half, as #7580 did
+    // for the rest of the family.
+    const actor = await courseActor(req, 'content.read')
+    requireCourseStanding(actor, body.courseId)
+    if (!isCourseStaff(actor, body.courseId)) {
+      throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
+    }
+  }
   const LEARNER = (await courseActor(req, 'content.read')).actorId
   const now = Date.now()
   const fail = (code: string) =>
