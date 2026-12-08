@@ -4,9 +4,6 @@ export const ar: Record<string, string> = {
     'لوحة المفاتيح التي يفتحها حقل الأرقام. لوحة الكسور فيها مفتاح فاصل للأرقام التي تحمل كسرًا.',
   'settings.appearance.numericKeypad.option.numeric': 'أرقام صحيحة',
   'settings.appearance.numericKeypad.option.decimal': 'مع كسور',
-  'settings.appearance.keepScreenOn.label': 'إبقاء الشاشة مضاءة أثناء القراءة',
-  'settings.appearance.keepScreenOn.description':
-    'لا تنام الشاشة ما دام نص مفتوحًا، فلا تخفت الصفحة الطويلة في منتصف السطر.',
   'settings.appearance.imageDimming.label': 'تخفيت الصور في الوضع الداكن',
   'settings.appearance.imageDimming.description':
     'الصورة الساطعة على صفحة داكنة متعبة للعين. هذا يخفّت الصور في الوضع الداكن فقط.',
