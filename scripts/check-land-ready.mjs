@@ -611,6 +611,9 @@ function checkGenerators() {
     // The workspace-package hook is the second half: a generator that imports `@learning-hub/core` dies on
     // the package itself, which no relative-import retry answers.
     const PACKAGES = join(root, 'scripts', 'lib', 'workspace-packages.mjs')
+    // Loud when the sibling resolver hook is there and this one is not: see the note in the gate loop.
+    if (existsSync(HOOK) && !existsSync(PACKAGES))
+      throw new Error(`the workspace-package hook is missing: ${PACKAGES}`)
     const packages = existsSync(PACKAGES) ? ['--import', PACKAGES] : []
     const rungs = [
       { name: 'strip-types', command: process.execPath, args: ['--experimental-strip-types', '--import', HOOK, ...packages] },
@@ -811,10 +814,15 @@ function checkTemplateGates() {
     // The workspace-package hook is the second half: a gate that imports `@learning-hub/core` used to die
     // on the package, not on an extensionless import, and no relative-import retry answers that.
     const PACKAGES = join(root, 'scripts', 'lib', 'workspace-packages.mjs')
-    const preload = [
-      ...(existsSync(HOOK) ? ['--import', HOOK] : []),
-      ...(existsSync(PACKAGES) ? ['--import', PACKAGES] : []),
-    ]
+    // A hook that belongs in this tree and is not there fails loudly, and the test is its sibling: a tree
+    // that carries `ts-extensionless.mjs` is this repo, so a missing `workspace-packages.mjs` beside it is
+    // a defect. #8531 is why - an existsSync guard made the absence indistinguishable from success, so
+    // every gate behaved as before the fix while the commit message said the hook worked. A planted tree
+    // with neither file is not this repo, and stays quiet.
+    const hooks = existsSync(HOOK) ? ['--import', HOOK] : []
+    if (hooks.length && !existsSync(PACKAGES))
+      throw new Error(`the workspace-package hook is missing: ${PACKAGES}`)
+    const preload = [...hooks, ...(existsSync(PACKAGES) ? ['--import', PACKAGES] : [])]
     const rungs = [
       {
         name: 'strip-types',
