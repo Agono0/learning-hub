@@ -113,6 +113,33 @@ test('an id that repeats is not strictly increasing either', () => {
   })
 })
 
+test('an id that disagrees with its file name fails, naming both numbers', () => {
+  // `761-push-subscriptions.ts` declaring `id: 760` is what a hand-moved entry looks like: the file
+  // keeps the number it was written under, the id inside says another one, and the array can still
+  // be strictly increasing, so the order check alone reads it as fine.
+  const entries = [entry(760, 'pushSubscriptionsMigration', '761-push-subscriptions.ts')]
+  withRoot(build(entries), (root) => {
+    const result = run(root)
+    assert.equal(result.status, 1)
+    assert.match(
+      result.stderr,
+      /pushSubscriptionsMigration: 761-push-subscriptions\.ts declares id 760, but its file name says 761/,
+    )
+  })
+})
+
+test('a module whose file name carries no number fails instead of passing', () => {
+  const entries = [entry(760, 'pushSubscriptionsMigration', 'push-subscriptions.ts')]
+  withRoot(build(entries), (root) => {
+    const result = run(root)
+    assert.equal(result.status, 1)
+    assert.match(
+      result.stderr,
+      /pushSubscriptionsMigration: push-subscriptions\.ts carries no number in its file name/,
+    )
+  })
+})
+
 test('a registry file that is not there is a could-not-run, not a finding', () => {
   // Exit 2 says the gate did not measure. Exit 1 would tell a lane its diff broke something when
   // the only fault was a file this run could not open, and `run-checks.mjs:567` reports 2 as
