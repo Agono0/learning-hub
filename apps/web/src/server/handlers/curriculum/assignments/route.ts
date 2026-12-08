@@ -39,6 +39,7 @@ import {
 import { DEFAULT_LOCALE } from '@learning-hub/core/i18n'
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
+import { isCourseStaff } from '@/server/classroom'
 import { requireCourseStanding } from '@/server/course-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
@@ -214,8 +215,12 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema, 'courses.staff')
-  const actor = await courseActor(req, 'courses.staff')
+  // #7803: identity is settled on `content.read`, the capability the route's `access` already names,
+  // and the course question below decides who may write. Asking `courses.staff` here refused a
+  // teacher on the course's roster who does not hold the capability somewhere in the install,
+  // before the course they teach was ever read.
+  const body = await readCourseJson(req, bodySchema, 'content.read')
+  const actor = await courseActor(req, 'content.read')
   // Every action names its target one way or another, and the target's course is what decides
   // whether the caller may touch it, so it is resolved before any repo is called: `create` and
   // `latePolicy` name the course, the rest name an assignment that carries one.
@@ -225,7 +230,15 @@ export const POST = withRoute(async (req: Request) => {
       : 'id' in body
         ? getAssignment(body.id)?.courseId
         : getAssignment(body.assignmentId)?.courseId
-  if (target !== undefined) requireCourseStanding(actor, target)
+  if (target !== undefined) {
+    requireCourseStanding(actor, target)
+    // #7803: every action in the switch below is teacher work on the course the target names -
+    // create, update, publish, delete, grade, reopen, extension, latePolicy - so staff of THAT
+    // course is the question, which is what the capability used to answer for every course at once.
+    if (!isCourseStaff(actor, target)) {
+      throw new ApiError(403, 'Only course staff can do that', undefined, 'not_staff')
+    }
+  }
   const now = Date.now()
   const fail = (error: { code: string }) =>
     Response.json(
