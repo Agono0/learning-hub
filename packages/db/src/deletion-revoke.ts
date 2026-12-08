@@ -20,8 +20,16 @@
  * Rows are scrubbed, not hard-deleted, where the owner of the object is entitled to history (a
  * member row keeps its id so audit entries still point somewhere; an invite keeps its id and state).
  * The person's address, handle and name are replaced, so the row no longer names them.
+ *
+ * The workspace the account created is the same class (#6163): `workspaces.created_by` is not one of
+ * the personal key columns the inventory reads, so no registry line reaches it, and what to do with
+ * the row depends on who is still in it. Where other members remain, the creator is replaced with the
+ * ref an anonymised row carries and the workspace is otherwise untouched. Where the account was the
+ * last member, the row is left alone here: removing a workspace is a cascade across the tenancy
+ * tables, which is the open half of #6163 and not a guess this step may make.
  */
 import type { LearningHubDB } from './client'
+import { accountRef } from './deletion-ref'
 import { revokePlanAccessForDeletedAccount } from './repos/plan-shares'
 
 export interface AccountRevocation {
@@ -30,6 +38,8 @@ export interface AccountRevocation {
   /** Plan-share invites voided: ones it accepted on another person's share, and ones it issued. */
   readonly planInvitesRevoked: number
   readonly membershipsRemoved: number
+  /** Workspaces the account created that still hold another member: the creator was replaced. */
+  readonly workspacesAnonymised: number
   readonly buddyPairingsEnded: number
   readonly presenceRowsRemoved: number
 }
@@ -66,6 +76,34 @@ export function revokeAccountAccess(
     ownerAlias = normalizeHandle(alias && alias !== '' ? alias : accountId)
     handles.add(ownerAlias)
   }
+  // 0. Workspaces the account created (#6163). Other people's home stays, so the creator is replaced
+  // with the ref an anonymised row carries and nothing else about the workspace changes. The member
+  // rows of this account are still readable here, and they are counted out explicitly, because the
+  // question is who else is in the workspace rather than who created it.
+  let workspacesAnonymised = 0
+  const createdWorkspaces = c
+    .prepare('SELECT id FROM workspaces WHERE created_by = ?')
+    .all(accountId) as { id: string }[]
+  if (createdWorkspaces.length > 0) {
+    const othersLeft = c.prepare(
+      `SELECT COUNT(*) AS n FROM workspace_members
+       WHERE workspace_id = ? AND state <> 'deleted'${
+         memberIds.size > 0
+           ? ` AND id NOT IN (${[...memberIds].map(() => '?').join(', ')})`
+           : ''
+       }`,
+    )
+    const anonymiseCreator = c.prepare('UPDATE workspaces SET created_by = ? WHERE id = ?')
+    const creatorRef = accountRef(accountId)
+    for (const workspace of createdWorkspaces) {
+      const others = Number((othersLeft.get(workspace.id, ...memberIds) as { n: number }).n ?? 0)
+      // Last member: the workspace is this account's own object, and removing it is the purge design
+      // #6163 still owes. Leaving the row untouched is the honest half, not a silent no-op.
+      if (others === 0) continue
+      workspacesAnonymised += Number(anonymiseCreator.run(creatorRef, workspace.id).changes ?? 0)
+    }
+  }
+
   let invitesVoided = 0
 
   // 1. Workspace invites: ones the account accepted or was sent, and ones it issued and nobody used.
@@ -201,6 +239,7 @@ export function revokeAccountAccess(
     invitesVoided,
     planInvitesRevoked,
     membershipsRemoved,
+    workspacesAnonymised,
     buddyPairingsEnded,
     presenceRowsRemoved,
   }

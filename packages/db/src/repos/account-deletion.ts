@@ -14,7 +14,7 @@
  *     `accountRef(accountId)`, a one-way digest, so a restore can find the rows to remove again
  *     without this table becoming a list of who was deleted (REL-1905 rule 3).
  */
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import { and, asc, desc, eq, inArray, lte, sql } from 'drizzle-orm'
 
 import {
@@ -40,6 +40,7 @@ import {
   type DeletionPlan,
   type RegistryEntry,
 } from '@learning-hub/core/deletion/registry'
+import { accountRef } from '../deletion-ref'
 import { DELETION_INVENTORY } from '../deletion-inventory'
 import { getDb, type LearningHubDB } from '../client'
 import { revokeAccountAccess } from '../deletion-revoke'
@@ -68,10 +69,8 @@ export interface DeletionRequestRow {
   readonly completedAt: string | null
 }
 
-/** The one-way identifier an anonymised row and the audit row carry. */
-export function accountRef(accountId: string): string {
-  return `anon-${createHash('sha256').update(accountId).digest('hex').slice(0, 20)}`
-}
+/** The one-way identifier an anonymised row and the audit row carry (see `deletion-ref.ts`). */
+export { accountRef } from '../deletion-ref'
 
 const INVENTORY_TABLES = new Set(DELETION_INVENTORY.map((entry) => entry.table))
 const INVENTORY_KEYS = new Map(DELETION_INVENTORY.map((entry) => [entry.table, entry.key]))
