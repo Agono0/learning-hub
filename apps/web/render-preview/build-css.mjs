@@ -23,47 +23,65 @@ const sources = cssSources(web)
 
 const result = await postcss([tailwind()]).process(`${source}\n${sources}\n`, { from })
 
-// IBM Plex Sans Arabic. The app self-hosts it through next/font in app/layout.tsx, which fetches at
-// Next build time, so the repo holds no copy (and none may be committed). Every shell here links
-// panel.css, so the weights are fetched once into the git-ignored fonts/ and declared in panel.css,
-// the same way the section 6 harness does it (87e025b6). Without the real face Arabic renders in a
-// narrower system font and "no overflow in ar" under-reports; offline, say so instead of staying quiet.
+// The five faces app/layout.tsx asks next/font for, and the variable each one fills. The app
+// self-hosts them at Next build time, so the repo holds no copy (and none may be committed). Every
+// shell here links panel.css, so each weight is fetched once into the git-ignored fonts/ and declared
+// below. Without them a shot is fallback type: the dashboard's own frame was Sora headings and Inter
+// body, and the harness rendered both as the system sans, so any weight or width measured from it was
+// measured on a page the app never renders (#7915).
+//
+// A face that could not be fetched keeps its variable on the system stack and says so, rather than
+// staying quiet: an undefined --font-body invalidates the whole :lang(ar) font-family declaration.
 const fontsDir = path.join(import.meta.dirname, 'fonts')
 fs.mkdirSync(fontsDir, { recursive: true })
-const weights = [400, 500, 600, 700]
-const missing = weights.filter(
-  (w) => !fs.existsSync(path.join(fontsDir, `ibm-plex-sans-arabic-${w}.woff2`)),
-)
-try {
-  for (const w of missing) {
-    const res = await fetch(
-      `https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic@5/files/ibm-plex-sans-arabic-arabic-${w}-normal.woff2`,
-    )
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    fs.writeFileSync(
-      path.join(fontsDir, `ibm-plex-sans-arabic-${w}.woff2`),
-      Buffer.from(await res.arrayBuffer()),
+
+const FAMILIES = [
+  { pkg: 'sora', family: 'Sora', subset: 'latin', weights: [500, 600, 700], cssVar: '--font-heading', fallback: 'ui-sans-serif, system-ui, sans-serif' },
+  { pkg: 'inter', family: 'Inter', subset: 'latin', weights: [400, 500, 600, 700], cssVar: '--font-body', fallback: 'ui-sans-serif, system-ui, sans-serif' },
+  { pkg: 'newsreader', family: 'Newsreader', subset: 'latin', weights: [400, 500, 600], cssVar: '--font-serif', fallback: 'ui-serif, Georgia, serif' },
+  { pkg: 'ibm-plex-sans-arabic', family: 'IBM Plex Sans Arabic', subset: 'arabic', weights: [400, 500, 600, 700], cssVar: '--font-arabic', fallback: 'ui-sans-serif, system-ui, sans-serif' },
+  { pkg: 'noto-naskh-arabic', family: 'Noto Naskh Arabic', subset: 'arabic', weights: [400, 700], cssVar: '--font-arabic-naskh', fallback: 'ui-serif, Georgia, serif' },
+]
+
+const fontFile = (f, w) => path.join(fontsDir, `${f.pkg}-${w}.woff2`)
+
+for (const f of FAMILIES) {
+  const missing = f.weights.filter((w) => !fs.existsSync(fontFile(f, w)))
+  try {
+    for (const w of missing) {
+      const res = await fetch(
+        `https://cdn.jsdelivr.net/npm/@fontsource/${f.pkg}@5/files/${f.pkg}-${f.subset}-${w}-normal.woff2`,
+      )
+      if (!res.ok) throw new Error(`HTTP ${res.status} for weight ${w}`)
+      fs.writeFileSync(fontFile(f, w), Buffer.from(await res.arrayBuffer()))
+    }
+  } catch (err) {
+    console.warn(
+      `warn: ${f.family} could not be fetched (${err.message}); ${f.cssVar} falls back to the system stack and shots under-report type`,
     )
   }
-} catch (err) {
-  console.warn(
-    `warn: IBM Plex Sans Arabic could not be fetched (${err.message}); Arabic shots use the system face and under-report overflow`,
-  )
 }
-const fontCss = weights
-  .filter((w) => fs.existsSync(path.join(fontsDir, `ibm-plex-sans-arabic-${w}.woff2`)))
-  .map(
-    (w) =>
-      `@font-face { font-family: 'IBM Plex Sans Arabic'; src: url('fonts/ibm-plex-sans-arabic-${w}.woff2') format('woff2'); font-weight: ${w}; }`,
-  )
-  .join('\n')
-// next/font defines both variables in the app. An undefined --font-body invalidates the whole
-// :lang(ar) font-family declaration, so the harness defines them too.
-const fontVars = `:root { --font-arabic: 'IBM Plex Sans Arabic', sans-serif; --font-body: ui-sans-serif, system-ui, sans-serif; }`
+
+const fontCss = FAMILIES.flatMap((f) =>
+  f.weights
+    .filter((w) => fs.existsSync(fontFile(f, w)))
+    .map(
+      (w) =>
+        `@font-face { font-family: '${f.family}'; src: url('fonts/${f.pkg}-${w}.woff2') format('woff2'); font-weight: ${w}; font-display: swap; }`,
+    ),
+).join('\n')
+
+// next/font defines these five variables on <html>; the harness defines them on :root, and points
+// each at the real face when it was fetched.
+const fontVars = `:root { ${FAMILIES.map((f) => {
+  const have = f.weights.some((w) => fs.existsSync(fontFile(f, w)))
+  return `${f.cssVar}: ${have ? `'${f.family}', ` : ''}${f.fallback};`
+}).join(' ')} }`
+
 const css = `${result.css}\n${fontCss}\n${fontVars}\n`
 fs.writeFileSync(path.join(import.meta.dirname, 'panel.css'), css)
 console.log(
   'css bytes',
   css.length,
-  `plex weights ${weights.length - missing.length}/${weights.length} cached`,
+  `fonts ${FAMILIES.map((f) => `${f.family} ${f.weights.filter((w) => fs.existsSync(fontFile(f, w))).length}/${f.weights.length}`).join(', ')}`,
 )

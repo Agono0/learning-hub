@@ -7,6 +7,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { registerCatalog } from '@learning-hub/core/i18n'
 import { ar as arLms } from '@learning-hub/core/i18n/catalogs/lanes/lms-discussion.ar'
 import { LessonDiscussion } from '../app/courses/lesson/LessonDiscussion'
@@ -278,10 +279,13 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   return reply(method, path, sent, 404, { error: 'harness: no fixture' })
 }) as typeof window.fetch
 
+// A lesson's discussion panel, in the app's own tree rather than a hand-made page wrapper (#8002).
+setHarnessPathname('/courses/lesson')
+
 createRoot(document.getElementById('root') as HTMLElement).render(
-  <div className="min-h-screen bg-surface text-strong">
+  <LayoutTree>
     <div className="mx-auto max-w-3xl px-4 py-6">
       <LessonDiscussion courseId={12} lessonId={41} locale={lang} />
     </div>
-  </div>,
+  </LayoutTree>,
 )

@@ -8,6 +8,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import LessonPage from '../app/courses/lesson/page'
 import '../app/courses/courses-lane-catalogs'
@@ -142,12 +143,14 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
 
 const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
+// The route this entry stands in for, so the shell highlights it (#8002).
+setHarnessPathname('/courses/lesson')
 createRoot(document.getElementById('root')!).render(
-  <QueryClientProvider client={qc}>
+  <LayoutTree>
     <div className="mx-auto w-[390px]">
       <LessonPage />
     </div>
-  </QueryClientProvider>,
+  </LayoutTree>,
 )
 
 if (state === 'saved') {
