@@ -22,6 +22,7 @@ import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { courseRoleForWrite } from '@/server/classroom'
 import { notFound } from '../_shared'
 import { requireCardInWorkspace } from '@/server/deck-scope'
+import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'workspace-member' } as const
 
@@ -52,7 +53,7 @@ export const POST = withRoute(async (req: Request) => {
   // Answering a course's card is course work: the card's course decides whether the caller is on
   // it. A card that belongs to no course is a plain deck card, the caller's own review, and is left
   // to the deck's own scope.
-  const courseId = courseIdForCard(card.id)
+  const courseId = courseIdForCard(writeScope(principal), card.id)
   if (courseId !== null) courseRoleForWrite({ principal, actorId: principal.actorId }, courseId)
 
   const result = gradeExercise(exercise, restoreAnswer(exercise, body.answer))
@@ -76,8 +77,8 @@ export const POST = withRoute(async (req: Request) => {
     confidence: body.confidence ?? 1,
     timeMs: body.timeMs,
   })
-  const lessonId = lessonIdForCard(card.id)
-  if (lessonId !== null) recordLessonAttempt(lessonId, result.correct, principal.actorId)
+  const lessonId = lessonIdForCard(writeScope(principal), card.id)
+  if (lessonId !== null) recordLessonAttempt(writeScope(principal), lessonId, result.correct, principal.actorId)
 
   return Response.json({
     result,

@@ -43,7 +43,7 @@ function setup(opts: { published?: boolean } = {}) {
         .all()[0]!,
   )
   db.insert(S.lessons).values({ unitId: unitRows[0]!.id, title: 'Hello', order: 0 }).run()
-  const bank = R.createBank({ ownerId: 'author', title: 'Bank' })
+  const bank = R.createBank({ workspaceId: null }, { ownerId: 'author', title: 'Bank' })
   const items = [
     mcq('basics', 1, 'b1'),
     mcq('basics', 2, 'b2'),
@@ -52,8 +52,8 @@ function setup(opts: { published?: boolean } = {}) {
     mcq('functions', 1, 'f1'),
     mcq(null, 1, 'exam only'),
   ]
-  for (const ex of items) R.addBankItem(bank.id, ex, 'author', T0)
-  R.pinCourseBank({ courseId: course.id, bankId: bank.id, by: 'author' }, T0)
+  for (const ex of items) R.addBankItem({ workspaceId: null }, bank.id, ex, 'author', T0)
+  R.pinCourseBank({ workspaceId: null }, { courseId: course.id, bankId: bank.id, by: 'author' }, T0)
   return { courseId: course.id, units: unitRows }
 }
 

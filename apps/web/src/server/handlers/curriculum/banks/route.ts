@@ -12,6 +12,7 @@ import { z } from 'zod'
 import { createBank, listBanks } from '@learning-hub/db/repos/question-banks'
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
+import { writeScope } from '@/server/write-scope'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = { public: false, scope: 'actor', capability: 'courses.staff' } as const
@@ -23,7 +24,7 @@ const createSchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const actor = await courseActor(req, 'courses.staff')
-  return Response.json({ ok: true, banks: listBanks(actor.actorId) })
+  return Response.json({ ok: true, banks: listBanks(writeScope(actor.principal), actor.actorId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
@@ -32,7 +33,7 @@ export const POST = withRoute(async (req: Request) => {
   if (actor.role === 'learner') {
     throw new ApiError(403, 'Course staff only', undefined, 'staff_only')
   }
-  const bank = createBank({
+  const bank = createBank(writeScope(actor.principal), {
     ownerId: actor.actorId,
     title: body.title,
     description: body.description ?? null,

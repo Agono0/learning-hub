@@ -11,6 +11,8 @@ import { listConceptDependencies } from '@learning-hub/db/repos/knowledge-graph'
 import { mastery, skills } from '@learning-hub/db/schema/04-curriculum'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
+import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -59,7 +61,9 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  // The skill rows this matches a concept against are the caller's own: an unfiltered read let a
+  // second workspace's mastery answer for a name here.
+  const workspaceId = writeScope(requirePrincipal(req, { capability: 'content.read' })).workspaceId
   const url = new URL(req.url)
   const conceptId = url.searchParams.get('conceptId')
   if (!conceptId) {
@@ -80,7 +84,8 @@ export const GET = withRoute(async (req: Request) => {
     db
       .select({ name: skills.name, pKnown: mastery.pKnown, attempts: mastery.attempts })
       .from(skills)
-      .leftJoin(mastery, eq(mastery.skillId, skills.id)),
+      .leftJoin(mastery, eq(mastery.skillId, skills.id))
+      .where(inCurriculumWorkspace(skills.workspaceId, workspaceId)),
   ])
   // Names are matched trimmed and case-insensitively: a skill stored as "Recursion " is the same
   // prerequisite as the graph's "recursion", and an exact match would silently report no data.

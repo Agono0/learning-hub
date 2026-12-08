@@ -23,6 +23,17 @@ import {
 import { outcomeFrom } from '@learning-hub/core/elo'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
+import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
+
+/**
+ * The workspace these exam reads belong to: the caller's own, resolved the way a write resolves it.
+ * The newest exam date is not an install-wide fact, so a read without this returned another
+ * workspace's exam.
+ */
+function examScope(req: Request): string | null {
+  return writeScope(requirePrincipal(req)).workspaceId
+}
 
 export const access = {
   public: false,
@@ -55,12 +66,17 @@ const examPostSchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'exam.read' })
-  const [exam] = await db.select().from(examDates).orderBy(desc(examDates.date)).limit(1)
-  const plan = exam ? await buildPlan(exam) : null
+  const [exam] = await db
+    .select()
+    .from(examDates)
+    .where(inCurriculumWorkspace(examDates.workspaceId, examScope(req)))
+    .orderBy(desc(examDates.date))
+    .limit(1)
+  const plan = exam ? await buildPlan(exam, examScope(req)) : null
   return Response.json({ exam: exam ?? null, plan })
 })
 
-async function buildPlan(exam: { date: string; title: string }) {
+async function buildPlan(exam: { date: string; title: string }, workspaceId: string | null) {
   const rows = await db
     .select({
       skillId: skills.id,
@@ -70,6 +86,7 @@ async function buildPlan(exam: { date: string; title: string }) {
     })
     .from(skills)
     .leftJoin(mastery, eq(mastery.skillId, skills.id))
+    .where(inCurriculumWorkspace(skills.workspaceId, workspaceId))
   return {
     examTitle: exam.title,
     ...examCountdownPlan(
@@ -96,14 +113,19 @@ export const POST = withRoute(async (req: Request) => {
       .insert(examDates)
       .values({ title: body.title.trim(), date: body.date, courseId: body.courseId ?? null })
       .returning()
-    return Response.json({ ok: true, exam, plan: await buildPlan(exam) })
+    return Response.json({ ok: true, exam, plan: await buildPlan(exam, examScope(req)) })
   }
 
   if (action === 'plan') {
-    const [exam] = await db.select().from(examDates).orderBy(desc(examDates.date)).limit(1)
+    const [exam] = await db
+    .select()
+    .from(examDates)
+    .where(inCurriculumWorkspace(examDates.workspaceId, examScope(req)))
+    .orderBy(desc(examDates.date))
+    .limit(1)
     if (!exam)
       return Response.json({ error: 'no exam set — POST action:set first' }, { status: 404 })
-    return Response.json({ ok: true, plan: await buildPlan(exam) })
+    return Response.json({ ok: true, plan: await buildPlan(exam, examScope(req)) })
   }
 
   if (action === 'mock') {

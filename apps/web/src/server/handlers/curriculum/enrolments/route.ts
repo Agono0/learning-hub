@@ -19,6 +19,7 @@ import {
 } from '@learning-hub/db/repos/enrollments'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
+import { writeScope } from '@/server/write-scope'
 import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
@@ -60,7 +61,7 @@ export const GET = withRoute(async (req: Request) => {
   const now = Date.now()
   if (raw === null) {
     if (url.searchParams.get('browse') === '1') {
-      return Response.json({ ok: true, courses: listEnrolableCourses() })
+      return Response.json({ ok: true, courses: listEnrolableCourses(writeScope((await courseActor(req, 'content.read')).principal)) })
     }
     return Response.json({ ok: true, courses: listLearnerCourses(LEARNER, now) })
   }

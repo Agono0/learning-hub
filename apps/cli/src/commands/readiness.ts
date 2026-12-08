@@ -74,7 +74,7 @@ async function readinessCmd(args: string[]) {
   const asJson = args.includes('--json')
 
   if (sub === 'exams') {
-    const exams = listReadinessExams()
+    const exams = listReadinessExams({ workspaceId: null })
     if (asJson) return void console.log(JSON.stringify({ ok: true, exams }, null, 2))
     if (exams.length === 0)
       return void console.log('No saved exams. Use: readiness report --date YYYY-MM-DD')

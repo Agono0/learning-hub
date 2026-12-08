@@ -38,7 +38,7 @@ const generated = parseGeneratedCourse({
 
 describe('a generated course leaves one log row', () => {
   it('writes a created row naming the course and the actor', () => {
-    const ids = server.insertGeneratedCourse(generated, 'ann')
+    const ids = server.insertGeneratedCourse({ workspaceId: null }, generated, 'ann')
     const rows = db.listAuthoringLog(ids.courseId)
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({
@@ -50,7 +50,7 @@ describe('a generated course leaves one log row', () => {
   })
 
   it('writes no row when the caller has no verified actor', () => {
-    const ids = server.insertGeneratedCourse(generated)
+    const ids = server.insertGeneratedCourse({ workspaceId: null }, generated)
     expect(db.listAuthoringLog(ids.courseId)).toEqual([])
   })
 })
@@ -65,10 +65,10 @@ describe('a generated course records its owner (REL-1908)', () => {
     ).o
 
   it('writes the verified actor as the owner', () => {
-    expect(ownerOf(server.insertGeneratedCourse(generated, 'ann').courseId)).toBe('ann')
+    expect(ownerOf(server.insertGeneratedCourse({ workspaceId: null }, generated, 'ann').courseId)).toBe('ann')
   })
 
   it('leaves the owner NULL, unowned and unresolved, when the caller has no verified actor', () => {
-    expect(ownerOf(server.insertGeneratedCourse(generated).courseId)).toBeNull()
+    expect(ownerOf(server.insertGeneratedCourse({ workspaceId: null }, generated).courseId)).toBeNull()
   })
 })

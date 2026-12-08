@@ -37,22 +37,22 @@ afterAll(() => {
   rmSync(dir, { recursive: true, force: true })
 })
 
-const lessonsOf = () => getCourseOverview(courseId, 'me', db)!.modules.flatMap((m) => m.lessons)
+const lessonsOf = () => getCourseOverview({ workspaceId: null }, courseId, 'me', db)!.modules.flatMap((m) => m.lessons)
 
 describe('lesson position', () => {
   it('says where the lesson sits in the course', () => {
     const lessons = lessonsOf()
-    expect(getLessonView(lessons[0]!.id, 'me', db)!.position).toEqual({ index: 1, total: 4 })
-    expect(getLessonView(lessons[1]!.id, 'me', db)!.position).toEqual({ index: 2, total: 4 })
-    expect(getLessonView(lessons[3]!.id, 'me', db)!.position).toEqual({ index: 4, total: 4 })
+    expect(getLessonView({ workspaceId: null }, lessons[0]!.id, 'me', db)!.position).toEqual({ index: 1, total: 4 })
+    expect(getLessonView({ workspaceId: null }, lessons[1]!.id, 'me', db)!.position).toEqual({ index: 2, total: 4 })
+    expect(getLessonView({ workspaceId: null }, lessons[3]!.id, 'me', db)!.position).toEqual({ index: 4, total: 4 })
   })
 })
 
 describe('reflection answers', () => {
   it('are stored without completing the lesson', () => {
     const id = lessonsOf()[1]!.id
-    saveLessonReflections(id, 'me', ['because the order matters'], db)
-    const view = getLessonView(id, 'me', db)!
+    saveLessonReflections({ workspaceId: null }, id, 'me', ['because the order matters'], db)
+    const view = getLessonView({ workspaceId: null }, id, 'me', db)!
     expect(view.progress!.reflections).toEqual(['because the order matters'])
     expect(view.status).toBe('in_progress')
     expect(view.progress!.completedAt).toBeNull()
@@ -60,23 +60,23 @@ describe('reflection answers', () => {
 
   it('create the progress row for a lesson the learner never started', () => {
     const id = lessonsOf()[2]!.id
-    saveLessonReflections(id, 'me', ['typed before pressing start'], db)
-    const view = getLessonView(id, 'me', db)!
+    saveLessonReflections({ workspaceId: null }, id, 'me', ['typed before pressing start'], db)
+    const view = getLessonView({ workspaceId: null }, id, 'me', db)!
     expect(view.progress!.reflections).toEqual(['typed before pressing start'])
     expect(view.status).toBe('in_progress')
   })
 
   it('survive completion that does not send them again', () => {
     const id = lessonsOf()[2]!.id
-    completeLesson(id, 'me', {}, db)
-    expect(getLessonView(id, 'me', db)!.progress!.reflections).toEqual([
+    completeLesson({ workspaceId: null }, id, 'me', {}, db)
+    expect(getLessonView({ workspaceId: null }, id, 'me', db)!.progress!.reflections).toEqual([
       'typed before pressing start',
     ])
   })
 
   it('are replaced by a later save rather than appended to', () => {
     const id = lessonsOf()[1]!.id
-    saveLessonReflections(id, 'me', ['second thought'], db)
-    expect(getLessonView(id, 'me', db)!.progress!.reflections).toEqual(['second thought'])
+    saveLessonReflections({ workspaceId: null }, id, 'me', ['second thought'], db)
+    expect(getLessonView({ workspaceId: null }, id, 'me', db)!.progress!.reflections).toEqual(['second thought'])
   })
 })

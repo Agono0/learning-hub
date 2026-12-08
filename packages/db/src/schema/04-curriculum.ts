@@ -17,6 +17,8 @@ import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
 export const tracks = table(
   'tracks',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     slug: text('slug'), // LHCF track key (slugified track name); null for legacy rows
     title: text('title').notNull(),
@@ -33,6 +35,8 @@ export const tracks = table(
 export const courses = table(
   'courses',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     trackId: integer('track_id')
       .notNull()
@@ -121,6 +125,8 @@ export const courses = table(
 export const courseTeachingAdaptations = table(
   'course_teaching_adaptations',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     courseId: integer('course_id')
       .notNull()
@@ -140,6 +146,8 @@ export const courseTeachingAdaptations = table(
 export const units = table(
   'units',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     courseId: integer('course_id')
       .notNull()
@@ -156,6 +164,8 @@ export const units = table(
 export const lessons = table(
   'lessons',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     unitId: integer('unit_id')
       .notNull()
@@ -196,6 +206,8 @@ export type LessonContent = {
 export const skills = table(
   'skills',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     name: text('name').notNull(),
     description: text('description'),
@@ -211,6 +223,8 @@ export const skills = table(
 export const skillEdges = table(
   'skill_edges',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     fromSkillId: integer('from_skill_id')
       .notNull()
@@ -226,6 +240,8 @@ export const skillEdges = table(
 export const mastery = table(
   'mastery',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     skillId: integer('skill_id')
       .notNull()
@@ -248,6 +264,8 @@ export const mastery = table(
  * default, never the other way (ARE-426 rule 5).
  */
 export const examDateReminderSettings = table('exam_date_reminder_settings', {
+  /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
   examDateId: integer('exam_date_id').primaryKey(),
   /** Days-before milestones the learner picked, JSON number array. */
   milestones: text('milestones', { mode: 'json' }).$type<number[]>().notNull(),
@@ -272,6 +290,8 @@ export const examDateReminders = table(
   'exam_date_reminders',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     examDateId: integer('exam_date_id').notNull(),
     /** Stable id of the instance within the date: `milestone-7` or `morning-of`. */
     reminderKey: text('reminder_key').notNull(),
@@ -343,6 +363,8 @@ export const examDates = table(
 export const lessonProgress = table(
   'lesson_progress',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     /**
      * The learner this progress belongs to. Nullable only for rows written before migration 503 that
@@ -375,6 +397,8 @@ export const lessonProgress = table(
 export const courseProjectStages = table(
   'course_project_stages',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     courseId: integer('course_id')
       .notNull()
@@ -400,6 +424,8 @@ export const courseProjectStages = table(
 export const courseExamAttempts = table(
   'course_exam_attempts',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     courseId: integer('course_id')
       .notNull()
@@ -448,6 +474,8 @@ export const courseExamAttempts = table(
 export const questionBanks = table(
   'question_banks',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     /** The author who owns the bank. Sharing it with another author is an explicit act (rule 7). */
     ownerId: text('owner_id').notNull(),
@@ -465,6 +493,8 @@ export const questionBanks = table(
 export const questionBankItems = table(
   'question_bank_items',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     bankId: integer('bank_id')
       .notNull()
@@ -487,6 +517,8 @@ export const questionBankItems = table(
 export const questionBankVersions = table(
   'question_bank_versions',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     bankId: integer('bank_id')
       .notNull()
@@ -506,6 +538,8 @@ export const questionBankVersions = table(
 
 /** The version of a bank one course reads from. One bank per course; no row means no bank. */
 export const courseQuestionBankPins = table('course_question_bank_pins', {
+  /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
   courseId: integer('course_id')
     .primaryKey()
     .references(() => courses.id, { onDelete: 'cascade' }),
@@ -522,6 +556,8 @@ export const certificates = table(
   'certificates',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     courseId: integer('course_id')
       .notNull()
       .references(() => courses.id, { onDelete: 'cascade' }),
@@ -557,6 +593,8 @@ export const certificates = table(
 
 /** The optional validity period a course states for its certificate, in months (LMS-134). */
 export const courseCertificateValidity = table('course_certificate_validity', {
+  /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
   courseId: integer('course_id')
     .primaryKey()
     .references(() => courses.id, { onDelete: 'cascade' }),
@@ -570,6 +608,8 @@ export const certificateHistory = table(
   'certificate_history',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     certificateId: integer('certificate_id')
       .notNull()
       .references(() => certificates.id, { onDelete: 'cascade' }),
@@ -590,6 +630,8 @@ export const certificateHistory = table(
 export const projects = table(
   'projects',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     title: text('title').notNull(),
     description: text('description'),

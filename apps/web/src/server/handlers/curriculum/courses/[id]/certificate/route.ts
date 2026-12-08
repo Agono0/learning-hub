@@ -8,6 +8,7 @@ import { getCourseOverview, issueCertificate } from '@learning-hub/db/repos/lear
 import { withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = {
   public: false,
@@ -16,9 +17,10 @@ export const access = {
 } as const
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req, { capability: 'exam.read' })
+  const principal = requirePrincipal(req, { capability: 'exam.read' })
+  const { actorId } = principal
   const id = await routeId(ctx)
-  const overview = id ? getCourseOverview(id, actorId) : null
+  const overview = id ? getCourseOverview(writeScope(principal), id, actorId) : null
   if (!overview) return notFound('course')
   return Response.json({
     course: { title: overview.course.title, emoji: overview.course.emoji },
@@ -27,10 +29,11 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req, { capability: 'exam.sit' })
+  const principal = requirePrincipal(req, { capability: 'exam.sit' })
+  const { actorId } = principal
   const id = await routeId(ctx)
   if (!id) return notFound('course')
-  const result = issueCertificate(id, actorId)
+  const result = issueCertificate(writeScope(principal), id, actorId)
   if (result.missing.includes('Course not found')) return notFound('course')
   if (!result.issued)
     return Response.json({ error: 'Not eligible yet', missing: result.missing }, { status: 409 })

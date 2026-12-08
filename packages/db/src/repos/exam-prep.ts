@@ -23,6 +23,8 @@ export interface ExamPrepQuery {
   maxReviewsPerCard: number
   restWeekdays?: readonly number[]
   deckIds?: readonly number[]
+  /** Whose workspace may label the plan's cards. Omit for the install's own. */
+  workspaceId?: string | null
   /** 'cram' ranks by gain per minute and is refused outside its window (PLN-124). Default 'normal'. */
   mode?: 'normal' | 'cram'
   /** The learner's cram window in days. Default 3, capped at 14. */
@@ -107,7 +109,7 @@ export async function runExamPrep(
       : { ok: false, status: 400, error: 'date must be YYYY-MM-DD or an ISO timestamp' }
   }
   const now = opts.now ?? new Date()
-  const inputs = loadReadinessInputs({ deckIds: q.deckIds }, db)
+  const inputs = loadReadinessInputs({ deckIds: q.deckIds, workspaceId: q.workspaceId }, db)
   const shared = {
     perDay: q.perDay,
     minGain: q.minGain,

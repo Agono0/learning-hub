@@ -171,11 +171,11 @@ describe('exportCurriculum', () => {
   it('round-trips an imported course exactly', () => {
     const course = example('javascript-functions.json')
     const { courseId } = importCurriculum({ workspaceId: null }, course, db)
-    expect(exportCurriculum(courseId, db)).toEqual(course)
+    expect(exportCurriculum({ workspaceId: null }, courseId, db)).toEqual(course)
   })
 
   it('returns null for unknown courses', () => {
-    expect(exportCurriculum(999_999, db)).toBeNull()
+    expect(exportCurriculum({ workspaceId: null }, 999_999, db)).toBeNull()
   })
 })
 
@@ -185,13 +185,13 @@ describe('deleteCourse', () => {
     const { decks } = await import('../src/schema')
     const { courseId, deckId } = importCurriculum({ workspaceId: null }, example('learning-how-to-learn.md'), db)
     const skillsBefore = db.select().from(skills).all().length
-    expect(deleteCourse(courseId, db)).toBe(true)
+    expect(deleteCourse({ workspaceId: null }, courseId, db)).toBe(true)
     expect(db.select().from(courses).where(eq(courses.id, courseId)).get()).toBeUndefined()
     expect(db.select().from(decks).where(eq(decks.id, deckId)).get()).toBeUndefined()
     expect(
       db.select().from(cards).where(like(cards.sourceKey, 'lhcf:learning-how-to-learn/%')).all(),
     ).toHaveLength(0)
     expect(db.select().from(skills).all().length).toBe(skillsBefore)
-    expect(deleteCourse(courseId, db)).toBe(false)
+    expect(deleteCourse({ workspaceId: null }, courseId, db)).toBe(false)
   })
 })

@@ -146,7 +146,7 @@ export const learningPathTools: RegisteredTool[] = [
           weeklyMinutes: args.weeklyMinutes,
           restDay: args.restDay ?? null,
         },
-        { learner: LOCAL_LEARNER },
+        { learner: LOCAL_LEARNER, workspaceId: null },
       )
       return json({
         ok: true,

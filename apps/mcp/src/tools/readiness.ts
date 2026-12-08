@@ -13,7 +13,7 @@ export const readinessTools: RegisteredTool[] = [
     'readiness_exams',
     'List saved exam dates that readiness_report can use (read-only).',
     {},
-    () => json({ ok: true, exams: listReadinessExams() }),
+    () => json({ ok: true, exams: listReadinessExams({ workspaceId: null }) }),
   ),
   tool(
     'readiness_report',

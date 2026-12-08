@@ -19,6 +19,7 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../../_shared'
 import { classroomStaff } from '@/server/classroom'
+import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -37,7 +38,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   // refused the course they teach. `post` is the authoring power: a co-teacher holds it and an
   // assistant does not.
   const { actor } = await classroomStaff(req, id, 'post')
-  const overview = getCourseOverview(id, actor.actorId)
+  const overview = getCourseOverview(writeScope(actor), id, actor.actorId)
   if (!overview) return notFound('course')
   const { markdown } = await readJson(req, bodySchema)
 

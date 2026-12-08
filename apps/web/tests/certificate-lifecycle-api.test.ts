@@ -66,7 +66,7 @@ beforeAll(async () => {
     { minLessonCompletion: 1, requireFinalExam: false, examPassScore: 0.7, requireProjects: false },
     { id: 'x', role: 'publisher' },
   )
-  code = db.issueCertificate(courseId, ownerId).issued!.code
+  code = db.issueCertificate({ workspaceId: null }, courseId, ownerId).issued!.code
   L = await import('../src/server/handlers/curriculum/certificate-lifecycle/route')
   C = await import('../src/server/handlers/curriculum/certificate-check/route')
 })

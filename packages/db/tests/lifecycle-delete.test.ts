@@ -134,7 +134,7 @@ describe('every repository delete path', () => {
           .values({ courseId: id, score: 0.5, passed: false, results: [], takenAt: '2026-01-01' })
           .run()
       }
-      expect(deleteCourse(id, client)).toBe(false)
+      expect(deleteCourse({ workspaceId: null }, id, client)).toBe(false)
       expect(deps.deleteCourseGuarded(id, client).allowed).toBe(false)
       expect(life.lifecycleOf(id, client)).not.toBeNull()
     },
