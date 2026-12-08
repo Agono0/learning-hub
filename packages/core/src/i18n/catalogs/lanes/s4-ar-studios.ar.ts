@@ -1210,7 +1210,7 @@ export const ar: Record<string, string> = {
   's4m.knownspace.10': 'هدف التنصيف الأمثل',
   's4m.knownspace.11': 'خلص تقييم حالة المعرفة!',
   's4m.knownspace.12': 'توزيع الاعتقاد استقر على الحالة',
-  's4m.knownspace.13': 'بثقة بايزية {percent}%',
+  's4m.knownspace.13': 'بثقة بايزية {percent}',
   's4m.knownspace.14': 'اعرض بطاقات FSRS-6 المولّدة',
   's4m.knownspace.15': 'اختر أفضل إجابة:',
   's4m.knownspace.16': 'أرسل اختيار الإجابة',
@@ -1244,7 +1244,7 @@ export const ar: Record<string, string> = {
   's4m.knownspace.44':
     'يدقّق رسوم المنهج غير الدورية بحثًا عن دورات مسدودة ودروس عنق زجاجة وتدرّجات حسنة',
   's4m.knownspace.45': 'عقد LHCF',
-  's4m.knownspace.46': 'حالة تدقيق المنهج: {percent}% حسن التدرّج',
+  's4m.knownspace.46': 'حالة تدقيق المنهج: {percent} حسن التدرّج',
   's4m.knownspace.47':
     'رسم المنهج بيحقّق مسارات تعلّم جوردان-هولدر من غير أي طريق مسدود دائري. كل درس تقدر توصل له بخطوات تدريجية أحادية المهارة.',
   's4m.knownspace.48': 'صح! اتطبّق احتمال بايز للاستجابة. معامل الانزلاق β = {slip}.',
