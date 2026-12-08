@@ -513,6 +513,7 @@ import { examPlanAcceptLearnerMigration } from './806-exam-plan-accept-learner'
 import { plannedBlockLearnerMigration } from './807-planned-block-learner'
 import { personalActivityOwnerMigration } from './808-personal-activity-owner'
 import { focusPairingsMigration } from './809-focus-pairings'
+import { localWorkspaceBackfillMigration } from './810-local-workspace-backfill'
 import { focusSessionMovesMigration } from './812-focus-session-moves'
 import { xpEventsOwnerMigration } from './813-xp-events-owner'
 import { streaksLearnerMigration } from './814-streaks-learner'
@@ -1444,6 +1445,12 @@ export const MIGRATIONS: readonly Migration[] = [
   // expiry and no history, because the frame is fixed at three fields, the window stays one constant
   // and an end leaves nothing behind. Recorded in docs/migrations/reserved.md.
   focusPairingsMigration,
+
+  // 810: the install's own rows stop being spelled 'local' (#8304). One spelling, `null`, so a
+  // filter no longer has to know two and a miss stops being invisible. Only the 126 nullable
+  // `workspace_id` columns are rewritten here; the 112 NOT NULL ones need a table rebuild and are
+  // the contract step's work (816). Recorded in docs/migrations/reserved.md.
+  localWorkspaceBackfillMigration,
 
   // 811: a project stage's tick state belongs to one learner (#7072). One table keyed on the stage
   // and the learner, because the stage row is course content rewritten from the course file on every

@@ -8,7 +8,6 @@
  * a workspace owns, but not answer content, because the same reasoning that put `study.state` in
  * front of an offline pack applies to a sitting's review.
  */
-import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import type { Principal } from '@learning-hub/core/auth/index'
 import { ApiError } from '@/lib/api'
 
@@ -24,12 +23,17 @@ export async function examProfileId(ctx: IdContext): Promise<number | null> {
  * The workspace an exam request acts in.
  *
  * A principal pinned to a workspace (an API key, a session with one) acts in that workspace. The
- * install owner with no pin acts in the install's own workspace. Anyone else has no workspace to
- * act in and is refused, so a route that later admits members still cannot fall back to the
+ * install owner with no pin acts in the install's own rows, which answer `null` rather than a
+ * workspace name (#8304): `null` is the one spelling of "no workspace", so a row written from here
+ * no longer carries `'local'` and no filter has to know two spellings. Anyone else has no workspace
+ * to act in and is refused, so a route that later admits members still cannot fall back to the
  * install's rows.
+ *
+ * Every exam repo takes this as `string | null` and asks `installScopeMatches`, so `null` reads the
+ * install's rows under either spelling until migration 810 removes the other one.
  */
-export function examWorkspace(principal: Principal): string {
+export function examWorkspace(principal: Principal): string | null {
   if (principal.workspaceId) return principal.workspaceId
-  if (principal.isOwner) return examProfilesRepo.EXAM_WORKSPACE_DEFAULT
+  if (principal.isOwner) return null
   throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
 }
