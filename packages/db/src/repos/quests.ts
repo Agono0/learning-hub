@@ -14,6 +14,7 @@ import {
 import { dayKey } from '@learning-hub/core/streaks'
 import { type QuestItem } from '@learning-hub/core/types'
 import { getDb, type LearningHubDB } from '../client'
+import { masteryForLearner } from './mastery-scope'
 import {
   arenaRuns,
   achievements,
@@ -27,7 +28,6 @@ import {
   ideas,
   journalEntries,
   lessons,
-  mastery,
   palaces,
   quests,
   revlog,
@@ -292,6 +292,13 @@ export function getAchievementStats(
      * exists elsewhere.
      */
     workspaceId?: string | null
+    /**
+     * Whose mastery the `masteredSkills` figure counts (#7072). The mastery table is one row per skill
+     * per person now, so a count over the workspace multiplies the figure by the number of people who
+     * have graded. Omitted, only the blended rows are counted, which is what an install that has
+     * written no per-learner row yet holds.
+     */
+    learnerId?: string | null
   } = {},
 ): AchievementStats {
   const db = opts.db ?? getDb()
@@ -332,19 +339,12 @@ export function getAchievementStats(
     )`,
   )
 
-  const [mastered] = db
-    .select({ n: sql<number>`count(*)` })
-    .from(mastery)
-    .where(
-      and(
-        sql`${mastery.pKnown} >= 0.95 AND ${mastery.attempts} >= 5`,
-        // The mastery table is per workspace since #7074, so an unscoped count adds every
-        // workspace's rows together and reports another workspace's study as this one's (#7072).
-        // The same predicate the curriculum reads use, and null is the install's own rows.
-        inCurriculumWorkspace(mastery.workspaceId, opts.workspaceId ?? null),
-      ),
-    )
-    .all()
+  // Skills this learner has mastered (#7072). Counted from the same rows the curriculum reads, through
+  // the same rule, so another member's row is not in the number and a per-learner row is not counted
+  // once per person. The workspace predicate stays: an unscoped count adds every workspace's rows
+  // together and reports another workspace's study as this one's (#7074).
+  const mastered = [...masteryForLearner(db, opts.workspaceId ?? null, opts.learnerId ?? null).values()]
+    .filter((row) => row.pKnown >= 0.95 && row.attempts >= 5).length
 
   const [ideasCount] = db
     .select({ n: sql<number>`count(*)` })
@@ -412,7 +412,7 @@ export function getAchievementStats(
     focusSessions: focusCount?.n ?? 0,
     focusMinutes: focusMinutes?.minutes ?? 0,
     coursesCompleted: coursesCompleted[0]?.n ?? 0,
-    masteredSkills: mastered?.n ?? 0,
+    masteredSkills: mastered,
     ideasCaptured: ideasCount?.n ?? 0,
     ideasEvolved: ideasEvolved?.n ?? 0,
     journalEntries: journalCount?.n ?? 0,
@@ -439,11 +439,17 @@ export function evaluateAndUnlockAchievements(
     db?: LearningHubDB | Transaction
     /** Whose workspace the stats are for. Omit for the install's own. */
     workspaceId?: string | null
+    /** Whose mastery the stats count (#7072). Omit for the blended rows only. */
+    learnerId?: string | null
   } = {},
 ): UnlockedAchievementsResult {
   const db = opts.db ?? getDb()
   ensureAchievementCatalog({ db })
-  const stats = getAchievementStats({ db, workspaceId: opts.workspaceId })
+  const stats = getAchievementStats({
+    db,
+    workspaceId: opts.workspaceId,
+    learnerId: opts.learnerId,
+  })
   const unlockedNow = unlockedAchievementKeys(stats)
 
   const byKey = new Map(

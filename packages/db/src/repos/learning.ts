@@ -26,6 +26,7 @@ import {
   type AttemptError,
   type TeachingLine,
 } from '@learning-hub/core/courses'
+import { masteryForLearner } from './mastery-scope'
 import { effectivePassMark } from './pass-marks'
 import { appendAuditEvent } from './workspace-audit-trail'
 import type { Exercise } from '@learning-hub/core/practice'
@@ -40,7 +41,6 @@ import {
   courses,
   lessonProgress,
   lessons,
-  mastery,
   skillEdges,
   tracks,
   units,
@@ -132,8 +132,18 @@ function courseLessons(
   return { units: courseUnits, lessons: ordered }
 }
 
-/** Locked skill ids given the current mastery (whole skill graph). */
-function currentLockedSkills(db: LearningHubDB, workspaceId: string | null): Set<number> {
+/**
+ * Locked skill ids given this learner's mastery (whole skill graph, #7072).
+ *
+ * The mastery read is the learner's own rows: the workspace's rows for a skill are one per person
+ * once anyone has graded it, and a Map over all of them keeps whichever row came last, which is an
+ * arbitrary person's competence deciding what this person may open.
+ */
+function currentLockedSkills(
+  db: LearningHubDB,
+  workspaceId: string | null,
+  learner: string,
+): Set<number> {
   const prereqs = new Map<number, number[]>()
   for (const e of db
     .select()
@@ -143,12 +153,7 @@ function currentLockedSkills(db: LearningHubDB, workspaceId: string | null): Set
     prereqs.set(e.toSkillId, [...(prereqs.get(e.toSkillId) ?? []), e.fromSkillId])
   }
   const pKnown = new Map(
-    db
-      .select()
-      .from(mastery)
-      .where(inCurriculumWorkspace(mastery.workspaceId, workspaceId))
-      .all()
-      .map((m) => [m.skillId, m.pKnown]),
+    [...masteryForLearner(db, workspaceId, learner)].map(([skillId, row]) => [skillId, row.pKnown]),
   )
   return lockedSkills(prereqs, pKnown)
 }
@@ -272,7 +277,7 @@ export function listCourses(
 ): CatalogCourse[] {
   const db = database ?? getDb()
   const workspaceId = requireContentScope(scope, 'listCourses')
-  const locked = currentLockedSkills(db, workspaceId)
+  const locked = currentLockedSkills(db, workspaceId, learner)
   const certified = new Set(
     db
       .select({ courseId: certificates.courseId })
@@ -383,7 +388,7 @@ export function getCourseOverview(
     .where(and(eq(courses.id, courseId), inCurriculumWorkspace(courses.workspaceId, workspaceId)))
     .get()!
   const spec = row.spec as LhcfCourse | null
-  const locked = currentLockedSkills(db, workspaceId)
+  const locked = currentLockedSkills(db, workspaceId, learner)
   const { units: courseUnits, lessons: ls } = courseLessons(db, courseId, learner, workspaceId)
   const exerciseCount = new Map(
     db
@@ -577,7 +582,7 @@ export function getLessonView(
     module: { id: unit.id, title: unit.title },
     position: { index: index + 1, total: ls.length },
     status: facts.status,
-    locked: isLessonLocked(facts as LessonFacts, currentLockedSkills(db, workspaceId)),
+    locked: isLessonLocked(facts as LessonFacts, currentLockedSkills(db, workspaceId, learner)),
     exercises: cardIds
       .map((id) => byId.get(id))
       .filter((c): c is NonNullable<typeof c> => Boolean(c?.content.exercise) && !c!.suspended)

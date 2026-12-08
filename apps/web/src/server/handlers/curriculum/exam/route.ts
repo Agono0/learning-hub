@@ -233,6 +233,9 @@ export const POST = withRoute(async (req: Request) => {
             outcome,
             correct,
             workspaceId: examWorkspaceId,
+            // The learner is the caller (#7072). Without this the row written is the blended one that
+            // belongs to nobody, and every per-learner read of the same skill finds nothing.
+            learnerId: principal.actorId,
           })
           out.push({
             cardId: card.id,
