@@ -17,6 +17,7 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
 import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
+import { masteryForLearner } from '@learning-hub/db/repos/mastery-scope'
 import { notUndoneReview } from '@learning-hub/db/repos/cards'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
@@ -29,10 +30,9 @@ export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.read' })
   const workspaceId = writeScope(principal).workspaceId
   const { cards, revlog } = await import('@learning-hub/db/schema/01-content')
-  const { mastery, skills, skillEdges } = await import('@learning-hub/db/schema/04-curriculum')
-  // Three independent reads, started together, each carrying only the columns this page renders:
-  // the catalog and the mastery table are read whole, but not with every column they carry.
-  const [skillRows, edgeRows, masteryRows] = await Promise.all([
+  const { skills, skillEdges } = await import('@learning-hub/db/schema/04-curriculum')
+  // Two independent reads, started together, each carrying only the columns this page renders.
+  const [skillRows, edgeRows] = await Promise.all([
     db
       .select({
         id: skills.id,
@@ -46,17 +46,12 @@ export const GET = withRoute(async (req: Request) => {
       .select({ fromSkillId: skillEdges.fromSkillId, toSkillId: skillEdges.toSkillId })
       .from(skillEdges)
       .where(inCurriculumWorkspace(skillEdges.workspaceId, workspaceId)),
-    db
-      .select({
-        skillId: mastery.skillId,
-        pKnown: mastery.pKnown,
-        attempts: mastery.attempts,
-        correct: mastery.correct,
-        elo: mastery.elo,
-      })
-      .from(mastery)
-      .where(inCurriculumWorkspace(mastery.workspaceId, workspaceId)),
   ])
+  // The mastery on this page is the caller's own (#7072): a row that names nobody is the blended one
+  // written before the column existed, and it is read only on an install that holds one seat, where
+  // it is that person's own history. Reading every row in the workspace would put one member's
+  // competence on another member's skills page, and a Map keyed on the skill keeps whichever came last.
+  const masteryRows = [...masteryForLearner(db, workspaceId, principal.actorId).values()]
   const masteryInputs = masteryRows.map((m): MasteryInput => ({
     skillId: m.skillId,
     pKnown: m.pKnown,

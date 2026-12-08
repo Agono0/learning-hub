@@ -10,6 +10,7 @@ import {
   regressions,
   scanValue,
   scannedCount,
+  staleAllowlist,
   unclassifiedFindings,
   placeholderBeforeWord,
 } from './plural-rules.mjs'
@@ -132,6 +133,22 @@ it('a key with two counts is checked for both, not just the one Arabic happens t
   const found = scanValue('cls.courses.starterCounts', ar, en)
   const args = found.map((f) => f.arg).sort()
   assert.deepEqual(args, ['exercises', 'lessons'])
+})
+
+describe('staleAllowlist', () => {
+  it('names an entry whose key this run does not flag', () => {
+    assert.deepEqual(staleAllowlist({ 'a.b': 'a reason', 'c.d': 'a reason' }, { 'a.b': 'why' }), [
+      'c.d',
+    ])
+  })
+
+  it('leaves an entry alone while its key is still a finding', () => {
+    assert.deepEqual(staleAllowlist({ 'a.b': 'a reason' }, { 'a.b': 'why' }), [])
+  })
+
+  it('names every entry when nothing is flagged', () => {
+    assert.deepEqual(staleAllowlist({ b: 'r', a: 'r' }, {}), ['a', 'b'])
+  })
 })
 
 describe('fixedEntries', () => {

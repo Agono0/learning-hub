@@ -116,6 +116,13 @@ interface GlobalTimerApi {
     startedAt: string
     type?: 'pomodoro' | 'deep' | 'custom'
   }) => void
+  /**
+   * Start a block positioned at a past moment, with no server row (F22). The device that claimed a
+   * moved session continues one that is already under way: the clock has to show the time already
+   * done. The session's record is written once, by the lifecycle machine when it ends, so this
+   * deliberately creates nothing on the server - a row here would be a second record of one session.
+   */
+  startAt: (input: { minutes: number; task?: string | null; startedAtMs: number }) => void
 }
 
 const TimerContext = createContext<GlobalTimerApi | null>(null)
@@ -499,6 +506,37 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
     [queryClient, settleStopped],
   )
 
+  /**
+   * The local half of a claimed move (F22): the same engine, started at the position the other
+   * device left off, and no POST /api/focus - the server is not told about a session it will hear
+   * about once, at its end.
+   */
+  const startAt = useCallback(
+    (input: { minutes: number; task?: string | null; startedAtMs: number }) => {
+      const prev = stateRef.current
+      if (prev.phase === 'focusing' || prev.phase === 'breaking' || prev.phase === 'paused') {
+        settleStopped(prev)
+      }
+      setState((base) => {
+        const cleared =
+          base.phase === 'focusing' || base.phase === 'breaking' || base.phase === 'paused'
+            ? cancelTimer(base)
+            : base
+        return startFocus(
+          cleared,
+          {
+            plannedMinutes: Math.min(180, Math.max(1, Math.round(input.minutes))),
+            type: 'custom',
+            task: input.task ?? null,
+            serverSessionId: null,
+          },
+          new Date(input.startedAtMs),
+        )
+      })
+    },
+    [settleStopped],
+  )
+
   const pause = useCallback(() => setState((prev) => pauseTimer(prev, new Date())), [])
   const resume = useCallback(() => setState((prev) => resumeTimer(prev, new Date())), [])
   const cancel = useCallback(() => {
@@ -661,6 +699,7 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
       addLeak,
       end,
       adopt,
+      startAt,
     }),
     [
       state,
@@ -675,6 +714,7 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
       addLeak,
       end,
       adopt,
+      startAt,
     ],
   )
 

@@ -573,6 +573,13 @@ import * as worldVerifyFocus from '../server/handlers/world/verify/focus/route'
 import * as focusBlocklist from '../server/handlers/focus/blocklist/route'
 import * as focusBlocklistId from '../server/handlers/focus/blocklist/[id]/route'
 import * as focusBlocklistCheck from '../server/handlers/focus/blocklist/check/route'
+import * as focusPairings from '../server/handlers/focus/pairings/route'
+import * as focusPairingsIdConfirm from '../server/handlers/focus/pairings/[id]/confirm/route'
+import * as focusPairingsIdLength from '../server/handlers/focus/pairings/[id]/length/route'
+import * as focusPairingsIdEnd from '../server/handlers/focus/pairings/[id]/end/route'
+import * as focusPairingsMembers from '../server/handlers/focus/pairings/members/route'
+import * as focusMoves from '../server/handlers/focus/moves/route'
+import * as focusMovesClaim from '../server/handlers/focus/moves/[id]/claim/route'
 import * as scenesOrder from '../server/handlers/scenes/order/route'
 import * as scenesSlots from '../server/handlers/scenes/slots/route'
 import * as ambientPresets from '../server/handlers/ambient/presets/route'
@@ -623,6 +630,7 @@ import * as curriculumBanks from '../server/handlers/curriculum/banks/route'
 import * as curriculumBankById from '../server/handlers/curriculum/banks/[id]/route'
 import * as curriculumCourseBank from '../server/handlers/curriculum/courses/[id]/bank/route'
 import * as curriculumCourseCertificate from '../server/handlers/curriculum/courses/[id]/certificate/route'
+import * as curriculumCourseClaim from '../server/handlers/curriculum/courses/[id]/claim/route'
 import * as curriculumLessonId from '../server/handlers/curriculum/lessons/[id]/route'
 import * as curriculumPractice from '../server/handlers/curriculum/practice/route'
 import * as curriculumStageId from '../server/handlers/curriculum/stages/[id]/route'
@@ -722,6 +730,7 @@ import * as adminMembersRoleRoute from '../server/handlers/admin/members/role/ro
 import * as adminMembersRemoveRoute from '../server/handlers/admin/members/remove/route'
 import * as meAccessRoute from '../server/handlers/me/access/route'
 import * as adminRolesRoute from '../server/handlers/admin/roles/route'
+import * as adminOwnershipCoursesRoute from '../server/handlers/admin/ownership/courses/route'
 import * as adminOwnershipTransferRoute from '../server/handlers/admin/ownership/transfer/route'
 import * as adminSettingsRoute from '../server/handlers/admin/settings/route'
 import * as adminWorkspaceDeleteRoute from '../server/handlers/admin/workspace/delete/route'
@@ -1375,6 +1384,7 @@ add('curriculum/banks', curriculumBanks)
 add('curriculum/banks/[id]', curriculumBankById)
 add('curriculum/courses/[id]/bank', curriculumCourseBank)
 add('curriculum/courses/[id]/certificate', curriculumCourseCertificate)
+add('curriculum/courses/[id]/claim', curriculumCourseClaim)
 add('curriculum/lessons/[id]', curriculumLessonId)
 add('curriculum/practice', curriculumPractice)
 add('curriculum/stages/[id]', curriculumStageId)
@@ -1507,6 +1517,7 @@ import * as adminMembersReactivateRoute from '../server/handlers/admin/members/r
 add('admin/members/deactivate', adminMembersDeactivateRoute)
 add('admin/members/reactivate', adminMembersReactivateRoute)
 add('admin/roles', adminRolesRoute)
+add('admin/ownership/courses', adminOwnershipCoursesRoute)
 add('admin/ownership/transfer', adminOwnershipTransferRoute)
 add('admin/settings', adminSettingsRoute)
 add('admin/workspace/delete', adminWorkspaceDeleteRoute)
@@ -2000,6 +2011,13 @@ add('notifications/routes', notificationsRoutesRoute)
 // Lane A6 (spec 08 ambient focus, spec 37 site blocking): block list, scene
 // order and slots, saved mixer presets.
 add('focus/blocklist', focusBlocklist)
+add('focus/pairings', focusPairings)
+add('focus/pairings/[id]/confirm', focusPairingsIdConfirm)
+add('focus/pairings/[id]/length', focusPairingsIdLength)
+add('focus/pairings/[id]/end', focusPairingsIdEnd)
+add('focus/pairings/members', focusPairingsMembers)
+add('focus/moves', focusMoves)
+add('focus/moves/[id]/claim', focusMovesClaim)
 add('focus/blocklist/[id]', focusBlocklistId)
 add('focus/blocklist/check', focusBlocklistCheck)
 add('scenes/order', scenesOrder)

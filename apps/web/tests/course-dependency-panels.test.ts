@@ -85,7 +85,16 @@ describe('DeckReachPanel', () => {
 describe('TrackOrderPanel', () => {
   it('states the mismatch and shows the prerequisite first', () => {
     const out = html(React.createElement(TrackOrderPanel, { view, t }))
-    expect(out).toContain('comes before')
+    const mismatch = out.slice(
+      out.indexOf('track-order-mismatches'),
+      out.indexOf('track-order-list'),
+    )
+    expect(mismatch).toContain('Learners reach it first.')
+    // Both titles, inside the mismatch block only. The tail of the sentence is intact whether or
+    // not the placeholders were substituted, so the titles are what prove the substitution; the
+    // learner-order list below carries the same two names, which is why the slice stops there.
+    expect(mismatch).toContain('Basics')
+    expect(mismatch).toContain('Advanced')
     const list = out.slice(out.indexOf('track-order-list'))
     expect(list.indexOf('Advanced')).toBeLessThan(list.indexOf('Basics'))
   })

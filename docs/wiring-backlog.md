@@ -1366,6 +1366,47 @@ fail one.
 - "Same rule id also cited by" is a text match on spec ids such as `AMB-2701` in non-test source. It says a live file mentions the rule. It does not say the live file enforces all of it. Check before deleting.
 - Delete/keep calls are left to the group notes; no module here was removed or edited.
 
+## Ambient cluster, one reader and one duplicate gone (2026-12-08)
+
+AMB-3 of #2065 section 1. Measured on main at `1b2928054` with
+`node scripts/module-callers.mjs --dir packages/core/src/ambient --json`: **37 modules, 7 with no
+production reader**, not the four the ambient section above names. The three the older count does
+not have are `image-rules.ts`, `scene-engine.ts` and `storage-budget.ts`, so that count is stale in
+both directions: one of the four it names is a duplicate nothing would ever read, and three modules
+have joined them since it was written.
+
+**Resolved here (2).**
+
+- `ambient/presets.ts` deleted with its test. It was a second AMB-951 registry beside
+  `ambient/generated-presets.ts`: the same five presets, the same three bounded parameters, the same
+  30 fps and 1x pixel-ratio cap, the same tier rule. Every case in `ambient-presets.test.ts` is
+  covered by `ambient-generated-presets.test.ts` except `presetName`, which resolved a name from
+  `content-names`; the live registry resolves names through catalog keys (`nameKey`), so that
+  function had no user either. The AMB-951 rule stays with `generated-presets.ts`.
+- `ambient/scene-engine.ts` now has a reader on `/scene`:
+  `apps/web/app/scene/page.tsx` asks `planSceneTransition` + `isNoopTransition` whether the scene the
+  reader just picked changes anything audible, and keeps the scene it has when none of it does. That
+  is the use the module documents in its own header ("the UI uses it to skip a pointless 400 ms fade
+  when the user picks the scene that is already playing") and nothing had taken it up.
+
+**Left with the surface each one needs, named (5).** None of these can be wired today, and the
+instruction to wire two of them into `SceneSwitcher` and `BackgroundPicker` does not survive a read
+of those two files:
+
+- `ambient/fallbacks.ts` needs a scene asset cache. `sceneResourcePlan` takes a `cached` flag per
+  asset and `evictToFit` a list of cache entries; the web app has no scene asset cache at all (the
+  only ambient handler is `ambient/presets`, the mixer presets), so every image background would
+  read as not cached and the plan would turn all of them into gradients. `SceneSwitcher.tsx` has no
+  offline branch, and the one offline string in the catalogs (`ambient.offline.note`, in the t7
+  lane) is rendered nowhere.
+- `ambient/image-provenance.ts` and `ambient/image-rules.ts` need an image import path. There is
+  none: `BackgroundPicker.tsx` is the generated-preset picker, `SceneBackground.tsx` renders
+  `kind: 'image'` from an `assetHash` that nothing produces, and no ambient route accepts an upload.
+- `ambient/storage-budget.ts` needs a download path for scene assets and sample packs. Nothing
+  downloads them yet, so the caps and the cleanup order have no caller.
+- `ambient/scene-meta.ts` keeps the blocker it already had: there is no publish flow to run it in,
+  and the spec's own baseline says not to build one to give it a reader.
+
 ## Barrel exports make a module look reachable (Dec 4, 2026)
 
 `packages/core/src/capture/index.ts` re-exports its neighbours with `export *`, so every reader of the

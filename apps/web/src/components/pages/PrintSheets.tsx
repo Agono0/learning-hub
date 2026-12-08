@@ -10,6 +10,10 @@ import {
   type SheetNumeralsPreference,
 } from '@learning-hub/core/pages/index'
 
+import { collectFootnotes } from '@learning-hub/core/blocks/footnotes'
+import { splitSegments } from '@learning-hub/core/blocks/index'
+import { exportPageNotes, type ExportNote } from '@learning-hub/core/footnotes/export'
+
 import { useAppFormatters } from '@/lib/format'
 import { PagePrintSheet } from './PagePrintSheet'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -80,6 +84,31 @@ export function PrintSheets({
   // One read of the stored preference, through the seam every other surface formats numbers with.
   const { numerals: storedNumerals } = useAppFormatters()
   const digits = numerals ?? storedNumerals
+  // The foot of each sheet carries the page's own notes, once (FTR-007). The list is built from
+  // `collectFootnotes`, the editor's footnote model, and not from a FootnoteDocument: `readFootnotes`
+  // matches the `[^a]` inside each `[^a]: body` line as a marker too, so a document built that way
+  // would carry one extra marker per definition while still producing a correct-looking list.
+  const noteNumerals = digits === 'arab' ? 'arab' : 'latn'
+  const footNotes = useMemo<{ moveToFoot: boolean; notes: ExportNote[] }[]>(
+    () =>
+      pages.map((page) => {
+        const definitions = splitSegments(page.markdown).filter(
+          (segment) => segment.kind === 'footnote',
+        ).length
+        const entries = collectFootnotes(page.markdown)
+        // One segment per definition line, one entry per distinct label with a body: equal counts
+        // and no undefined body mean the two scans agree and the segments can be skipped. When they
+        // disagree - a reference with no definition, a label defined twice - the definitions stay
+        // inline, because a note that prints twice is visible and a note this filter dropped is not.
+        const moveToFoot =
+          definitions === entries.length && entries.every((entry) => entry.body !== null)
+        return {
+          moveToFoot,
+          notes: moveToFoot ? exportPageNotes(entries, 'end', noteNumerals).notes : [],
+        }
+      }),
+    [pages, noteNumerals],
+  )
   // Each page's own address and direction, and one stylesheet for the stack, so the numbers run
   // through the document rather than restarting per page (DSG-2803.2, DSG-2804.6).
   const articles = useMemo<PageSheetArticle[]>(
@@ -148,7 +177,24 @@ export function PrintSheets({
                 address={articles[i]?.address ?? ''}
                 dir={articles[i]?.dir ?? 'ltr'}
                 markdown={p.markdown}
+                skipFootnotes={footNotes[i]?.moveToFoot ?? false}
               />
+            )}
+            {footNotes[i] && footNotes[i]!.notes.length > 0 && (
+              // No heading: the list is the sheet's own notes, and a heading would be a sentence
+              // the page did not write. The label is the number the body shows, in the reader's
+              // numerals, so the reader finds note 3 by looking for 3.
+              <div
+                className="lh-psheet-notes mt-4 border-t border-neutral-300 pt-2 text-xs"
+                data-testid="print-sheet-notes"
+              >
+                {footNotes[i]!.notes.map((note) => (
+                  <p key={note.label} dir="auto" className="lh-psheet-note mb-1">
+                    <sup className="font-semibold">{note.display}</sup>{' '}
+                    <span>{note.parts.join(' ')}</span>
+                  </p>
+                ))}
+              </div>
             )}
             {i === last && (
               <PageFooterLine footer={pages[0]!.footer ?? null} locale={locale} surface="print" />

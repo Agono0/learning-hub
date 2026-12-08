@@ -9,6 +9,8 @@ import {
   movedSession,
   notesFollowSession,
   reconcileBreaks,
+  recordMove,
+  resumeFromMove,
 } from '../src/focus/resume/device-move'
 import { en as focPhoneEn } from '../src/i18n/catalogs/lanes/foc-phone'
 import { ar as focPhoneAr } from '../src/i18n/catalogs/lanes/foc-phone.ar'
@@ -86,8 +88,82 @@ describe('the tab that was resumed (F22)', () => {
     expect(moveNotice(null)).toBeNull()
   })
 
+  it('records the move once, and the reader says the line for what it wrote', () => {
+    const held = new Map<string, string>()
+    const store = {
+      getItem: (key: string) => held.get(key) ?? null,
+      setItem: (key: string, value: string) => void held.set(key, value),
+      removeItem: (key: string) => void held.delete(key),
+    }
+    // The writer is what was missing: the surface had a reader and no producer, so nothing in
+    // production could ever write this key. Reading first proves the silence is the store's, not
+    // the reader's.
+    expect(moveNotice(store.getItem(MOVE_NOTICE_KEY))).toBeNull()
+    expect(recordMove(store)).toBe('recorded')
+    expect(moveNotice(store.getItem(MOVE_NOTICE_KEY))).toBe(afterMove().note)
+    // A second move recorded before the tab was looked at is the same one fact.
+    expect(recordMove(store)).toBe('already-recorded')
+    expect(held.get(MOVE_NOTICE_KEY)).toBe('1')
+  })
+
   it('carries that one line in the catalog, in both locales', () => {
     expect(focPhoneEn['focPhone.moved.line']).toBe(afterMove().note)
     expect(focPhoneAr['focPhone.moved.line']).toBeTruthy()
+  })
+})
+
+describe('what the receiving device builds', () => {
+  it('resumes at the moved position, with this device\'s rhythm and its one note', () => {
+    const move = movedSession({
+      elapsedSeconds: 900,
+      subject: 'Read',
+      breakIntervalMin: 30,
+      breakLengthMin: 5,
+    })
+    const now = Date.UTC(2026, 11, 8, 12, 0, 0)
+    const resumed = resumeFromMove(move, { breakIntervalMin: 45, breakLengthMin: 10 }, now)
+    // A move carries a position, not a history: one segment, and it ends at the claim.
+    expect(resumed.snapshot.segments).toEqual([
+      { startedAt: new Date(now - 900_000).toISOString(), endedAt: new Date(now).toISOString() },
+    ])
+    expect(resumed.snapshot.phase).toBe('running')
+    expect(resumed.snapshot.paused).toBe(false)
+    // The next break is due one interval of focused time from the session's own start.
+    expect(resumed.snapshot.nextBreakAtFocused).toBe(45 * 60)
+    // Rule 4: the receiving device's rhythm wins for the rest of the session, and says so once.
+    expect(resumed.breaks).toEqual({ breakIntervalMin: 45, breakLengthMin: 10 })
+    expect(resumed.note).toBe(
+      reconcileBreaks(
+        { breakIntervalMin: 30, breakLengthMin: 5 },
+        { breakIntervalMin: 45, breakLengthMin: 10 },
+      ).note,
+    )
+  })
+
+  it('is silent when the rhythms already agree, and carries no break when breaks are off', () => {
+    const same = resumeFromMove(
+      movedSession({ elapsedSeconds: 60, subject: null, breakIntervalMin: 45, breakLengthMin: 5 }),
+      { breakIntervalMin: 45, breakLengthMin: 5 },
+      Date.now(),
+    )
+    expect(same.note).toBeNull()
+    expect(same.snapshot.nextBreakAtFocused).toBe(45 * 60)
+    const off = resumeFromMove(
+      movedSession({ elapsedSeconds: 60, subject: null, breakIntervalMin: 0, breakLengthMin: null }),
+      { breakIntervalMin: 0, breakLengthMin: null },
+      Date.now(),
+    )
+    // null, not Infinity: the snapshot is JSON on the way to storage.
+    expect(off.snapshot.nextBreakAtFocused).toBeNull()
+  })
+
+  it('carries the break note in the catalog, in both locales', () => {
+    expect(focPhoneEn['focPhone.move.breaks']).toBe(
+      reconcileBreaks(
+        { breakIntervalMin: 30, breakLengthMin: 5 },
+        { breakIntervalMin: 45, breakLengthMin: 10 },
+      ).note,
+    )
+    expect(focPhoneAr['focPhone.move.breaks']).toBeTruthy()
   })
 })

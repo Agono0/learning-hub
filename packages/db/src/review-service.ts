@@ -415,6 +415,10 @@ function executeReviewInTx(
       // The row this grades belongs to the deck's workspace, the same one the revlog row above
       // carries: a mastery row written with no workspace is invisible to every scoped read (#7072).
       workspaceId: cardDeck?.workspaceId ?? null,
+      // And it belongs to the seat that graded, which is the actor the revlog row above records
+      // (#7072). A caller with no seat - the CLI, a script - keeps the blended row, which is the row
+      // a one-seat install reads as its own.
+      learnerId: seat,
     })
 
     eloResult = {

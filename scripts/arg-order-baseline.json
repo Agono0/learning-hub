@@ -179,6 +179,14 @@
       "why": "inCurriculumWorkspace(mastery.workspaceId, workspaceId): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags it only because the column's own name ends in workspaceId and the second parameter carries that name."
     },
     {
+      "key": "apps/web/src/server/handlers/dashboard/route.ts|inReadScope|workspaceId|column",
+      "file": "apps/web/src/server/handlers/dashboard/route.ts",
+      "fn": "inReadScope",
+      "arg": "workspaceId",
+      "slot": "column",
+      "why": "inReadScope(lessonProgress.workspaceId, scope.workspaceId) and inReadScope(examDates.workspaceId, scope.workspaceId): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags them only because the column's own name ends in workspaceId and the second parameter carries that name. One entry covers both calls because the key is the file, the function and the two names."
+    },
+    {
       "key": "apps/web/src/server/handlers/databases/[id]/row-templates/[templateId]/route.ts|deleteStoredRowTemplate|id|databaseId",
       "file": "apps/web/src/server/handlers/databases/[id]/row-templates/[templateId]/route.ts",
       "fn": "deleteStoredRowTemplate",
@@ -235,12 +243,28 @@
       "why": "inCurriculumWorkspace(skillEdges.workspaceId, scope.workspaceId): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags it only because the column's own name ends in workspaceId and the second parameter carries that name."
     },
     {
+      "key": "apps/web/src/server/handlers/graph/route.ts|inReadScope|workspaceId|column",
+      "file": "apps/web/src/server/handlers/graph/route.ts",
+      "fn": "inReadScope",
+      "arg": "workspaceId",
+      "slot": "column",
+      "why": "inReadScope(<table>.workspaceId, scope.workspaceId): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags it only because the column's own name ends in workspaceId and the second parameter carries that name."
+    },
+    {
       "key": "apps/web/src/server/handlers/pages/learning-path/route.ts|inCurriculumWorkspace|workspaceId|column",
       "file": "apps/web/src/server/handlers/pages/learning-path/route.ts",
       "fn": "inCurriculumWorkspace",
       "arg": "workspaceId",
       "slot": "column",
       "why": "inCurriculumWorkspace(skills.workspaceId, workspaceId): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags it only because the column's own name ends in workspaceId and the second parameter carries that name."
+    },
+    {
+      "key": "apps/web/src/server/handlers/review/route.ts|inReadScope|workspaceId|column",
+      "file": "apps/web/src/server/handlers/review/route.ts",
+      "fn": "inReadScope",
+      "arg": "workspaceId",
+      "slot": "column",
+      "why": "inReadScope(cards.workspaceId, workspaceId): the first argument is the table's column and the second is the workspace id value, so the order is right. The scan flags it only because the column's own name ends in workspaceId and the second parameter carries that name."
     },
     {
       "key": "apps/web/src/server/handlers/settings/route.ts|inCurriculumWorkspace|workspaceId|column",

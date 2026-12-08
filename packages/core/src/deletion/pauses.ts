@@ -38,7 +38,7 @@ export const PAUSE_CASES: readonly PauseCase[] = [
     reason: 'course-with-learners-no-coauthor',
     fallback: 'unpublish',
     line: 'A course you teach has learners and no co-author, so it is unpublished rather than deleted, and the deletion waits for a person.',
-    detectable: false,
+    detectable: true,
   },
   {
     reason: 'group-with-members-no-coleader',
@@ -53,6 +53,24 @@ export const PAUSE_CASES: readonly PauseCase[] = [
     detectable: true,
   },
 ]
+
+/**
+ * The line the statement shows for courses that record no owner at all (#3991).
+ *
+ * A course made before `owner_actor_id` existed has NULL there. Nothing in this tree can say who
+ * made it with enough authority to pause a deletion on their behalf, so those courses pause nothing:
+ * the run proceeds, the course stays exactly as it is, and the statement says so rather than leaving
+ * the person to find out afterwards. Whoever can edit the course can claim it, and a claimed course
+ * pauses its owner's deletion from then on. This is a count about the install, not about the
+ * account, which is why it is not part of `AccountHoldings`.
+ */
+export function unownedCoursesLine(count: number): string | null {
+  if (count <= 0) return null
+  if (count === 1) {
+    return 'A course with learners has no recorded owner, so nothing pauses for it. It stays as it is until someone who can edit it claims it.'
+  }
+  return `${count} courses with learners have no recorded owner, so nothing pauses for them. They stay as they are until someone who can edit them claims them.`
+}
 
 /** What a run can read about an account before it deletes anything. */
 export interface AccountHoldings {

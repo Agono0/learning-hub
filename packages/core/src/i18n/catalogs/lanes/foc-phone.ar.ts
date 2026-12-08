@@ -10,6 +10,16 @@ export const ar: Record<string, string> = {
   'focPhone.draft.taskPlaceholder': 'مهمة واحدة فقط (وضع مشغّل المهمة): ما الذي ستُنجزه؟',
   'focPhone.summary.seconds': '{seconds} ث',
   'focPhone.moved.line': 'انتقلت هذه الجلسة إلى جهاز آخر.',
+  'focPhone.move.continue': 'أكمل على جهاز آخر',
+  'focPhone.move.pending': 'هناك جلسة بانتظار جهازك الآخر بالفعل.',
+  'focPhone.move.failed': 'لم يتم الأمر.',
+  'focPhone.move.gone': 'لم تعد تلك الجلسة في الانتظار.',
+  'focPhone.move.waitingTitle': 'جلسة بانتظار جهازك الآخر',
+  'focPhone.move.waitingHint':
+    'ينتقل معها الوقت الذي أنجزته والمادة وإيقاع الاستراحات. المشهد والصوت يبقيان على الجهاز الآخر.',
+  'focPhone.move.resume': 'أكمل هنا',
+  'focPhone.move.notNow': 'ليس الآن',
+  'focPhone.move.breaks': 'تُستخدم استراحات هذا الجهاز لبقية هذه الجلسة.',
 
   'focPhone.protocol.title': 'بروتوكول الهاتف قبل الجلسة',
   'focPhone.protocol.phone_away': 'الهاتف في غرفة أخرى (لا مجرد وجهه إلى الأسفل)',
@@ -63,4 +73,16 @@ export const ar: Record<string, string> = {
   'focPhone.max.active': 'الجلسة مقفلة',
   'focPhone.history.emptyBody': 'ستظهر هنا بلوكاتك المكتملة، مع عدد مرات تبديلك للتبويب.',
   'focPhone.dialer.open.aria': 'افتح لوحة الاتصال بالطوارئ',
+  'focPhone.pair.title': 'ادرس مع شخص آخر',
+  'focPhone.pair.hint':
+    'شخص آخر ولحظة بداية واحدة. لا يعبر بينكما سوى هل أنت في الجلسة، وهل أنهيتها، وموعد انتهائك المخطط.',
+  'focPhone.pair.pick': 'اختر شخصا من مساحة عملك',
+  'focPhone.pair.invite': 'دعوة',
+  'focPhone.pair.confirm': 'ابدأا معا',
+  'focPhone.pair.confirmedWaiting': 'تم التأكيد. بانتظار الشخص الآخر',
+  'focPhone.pair.running': 'كلاكما في الجلسة',
+  'focPhone.pair.ended': 'انتهت المشاركة',
+  'focPhone.pair.end': 'أنه للطرفين',
+  'focPhone.pair.empty': 'لا يوجد أحد آخر في مساحة العمل بعد.',
+  'focPhone.pair.failed': 'لم يتم الأمر.',
 }

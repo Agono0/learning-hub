@@ -28,6 +28,28 @@
  * compile error wherever the repo takes a `ContentScope` first argument - which is the durable rule
  * the issue asks for and the typechecker's job, not this script's.
  *
+ * ## The three shapes it clears (#7637)
+ *
+ * A file that would otherwise be a finding is cleared when it shows one of these, because each is the
+ * fixed shape rather than a discarded principal. Every one was added with a handler that proves it,
+ * and the scan prints which clearance fired so the drop is visible rather than silent.
+ *
+ * 1. **A scope helper that resolves the caller itself.** `pageScope(req, need)` calls `requirePrincipal`
+ *    inside and returns the workspace; a bare gate beside it is redundant, not discarded. Proved by
+ *    `pages/learning-path`, which reads `skills` filtered by the workspace `pageScope` returns.
+ * 2. **A scope resolved from the bound principal.** `writeScope(principal)`, `readScope(principal)`,
+ *    `ownerSeat(principal)` and the `inCallerWorkspace`/`inCurriculumWorkspace` predicates are how every
+ *    scoped read on this tree narrows. Proved by `curriculum/skills`, which binds the principal and
+ *    passes `inCurriculumWorkspace(..., writeScope(principal).workspaceId)` into each read.
+ * 3. **A read of an install singleton.** `user_settings` is one row by design, so there is no scope to
+ *    narrow it to and a handler whose every direct query is that table is not a finding. Proved by
+ *    `capture/settings/export`, `onboarding/detox` and `settings/capacity`, which read and update that
+ *    one row and nothing else.
+ *
+ * What stays a finding is the defect the gate was built for: a handler that gates, queries a table that
+ * carries `workspace_id` or an owner, and passes neither. `streaks` (`streaks`, `xpEvents`) and
+ * `reports/[id]/dismiss` (`cardReports`) are that shape today and are still in the baseline.
+ *
  * ## What this cannot see, so nobody reads a pass as proof
  *
  * - A gate reached through a helper: `withOwnerRoute(req, handler)` where the helper calls
@@ -37,6 +59,9 @@
  *   one is blind to it by construction.
  * - A read that is scoped to a workspace id taken from the request rather than from the principal.
  *   That is often correct, and judging it needs a read of the handler, not a scan.
+ * - The clearances are per file, like the finding is. A file that scopes one method with a helper and
+ *   leaves another method unscoped is cleared, and finding that needs a read of the handler. That is
+ *   the price of a scan that has to stay cheap enough to run on every change.
  *
  * ## Baseline
  *
@@ -63,6 +88,24 @@ const BASELINE = join(ROOT, 'scripts/authorize-and-discard-baseline.json')
 const GATES = ['requirePrincipal', 'courseActor', 'examRequest']
 /** A direct table access. Repo calls are deliberately out; see the header. */
 const DB_QUERY = /\bdb\s*\.\s*(select|insert|update|delete)\s*\(/g
+/**
+ * Calls that resolve a scope rather than discarding the principal: the first three take the principal
+ * (or the request, which they gate themselves) and the last two are the predicates every scoped read
+ * on this tree narrows with. A file that calls one of these is the fixed shape, not the defect.
+ */
+const SCOPE_HELPERS = [
+  'pageScope',
+  'writeScope',
+  'readScope',
+  'ownerSeat',
+  'seatActor',
+  'inCallerWorkspace',
+  'inCurriculumWorkspace',
+  'inReadScope',
+  'contentScope',
+]
+/** Tables that hold exactly one row for the install, so there is no scope to narrow them to. */
+const SINGLETON_TABLES = ['userSettings']
 
 function filesUnder(dir) {
   const out = []
@@ -82,12 +125,29 @@ function gateCalls(text, gate) {
   return { all: all.length, bare: bare.length }
 }
 
+/**
+ * Why this file is not a finding, or null when it is one.
+ *
+ * The singleton rule is tried first because it is the narrower statement: a file whose every direct
+ * query reads one row has nothing to scope. The helper rule is the wider one and comes second.
+ */
+function clearanceOf(text) {
+  const tables = [...text.matchAll(/\.from\(\s*([A-Za-z_$][\w$]*)\s*\)/g)].map((m) => m[1])
+  if (tables.length > 0 && tables.every((t) => SINGLETON_TABLES.includes(t))) {
+    return { kind: 'install-singleton', detail: [...new Set(tables)].join(', ') }
+  }
+  const helpers = SCOPE_HELPERS.filter((h) => new RegExp(`\\b${h}\\s*\\(`).test(text))
+  if (helpers.length > 0) return { kind: 'scope-helper', detail: helpers.join(', ') }
+  return null
+}
+
 export function scan(root = ROOT) {
   const handlers = join(root, 'apps/web/src/server/handlers')
   if (!existsSync(handlers)) {
     throw new Error(`no handlers directory at ${handlers}`)
   }
   const findings = []
+  const cleared = []
   let scanned = 0
   for (const file of filesUnder(handlers)) {
     scanned += 1
@@ -101,6 +161,11 @@ export function scan(root = ROOT) {
     if (discarded.length === 0) continue
     const queries = text.match(DB_QUERY) ?? []
     if (queries.length === 0) continue
+    const clearance = clearanceOf(text)
+    if (clearance !== null) {
+      cleared.push({ file: rel, gates: discarded, queries: queries.length, ...clearance })
+      continue
+    }
     findings.push({
       file: rel,
       gates: discarded,
@@ -109,7 +174,8 @@ export function scan(root = ROOT) {
     })
   }
   findings.sort((a, b) => a.file.localeCompare(b.file))
-  return { scanned, findings }
+  cleared.sort((a, b) => a.file.localeCompare(b.file))
+  return { scanned, findings, cleared }
 }
 
 function loadBaseline() {
@@ -126,7 +192,7 @@ function main() {
     console.error(`check-authorize-and-discard: ${err.message}`)
     process.exit(2)
   }
-  const { scanned, findings } = result
+  const { scanned, findings, cleared } = result
   const { entries } = loadBaseline()
   const accepted = new Map(entries.map((e) => [e.file, e]))
   const current = new Set(findings.map((f) => f.file))
@@ -143,9 +209,13 @@ function main() {
   for (const e of stale) {
     console.log(`${e.file}: baseline entry is stale, the handler no longer has a finding - remove the entry`)
   }
+  for (const c of cleared) {
+    console.log(`${c.file}: cleared by ${c.kind} (${c.detail}), not a discarded principal`)
+  }
 
   console.log(
     `check-authorize-and-discard: ${scanned} handlers, ${findings.length} finding(s), ` +
+      `${cleared.length} cleared by a known shape, ` +
       `${entries.length} accepted in the baseline, ${fresh.length} new, ${stale.length} stale`,
   )
   if (fresh.length || stale.length) process.exit(1)
