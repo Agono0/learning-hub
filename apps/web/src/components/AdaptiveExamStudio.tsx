@@ -290,7 +290,7 @@ export function AdaptiveExamStudio({
     if (onExportRemedialCards) {
       onExportRemedialCards(cards)
     }
-    setRelearningNotice(t('s4m.adaptiveexam.38', { n: cards.length }))
+    setRelearningNotice(t('s4m.adaptiveexam.38', { n: cards.length ?? 0 }))
     playAudioEarcon('complete')
     hapticMedium()
     setTimeout(() => setRelearningNotice(null), 4000)
@@ -714,9 +714,9 @@ export function AdaptiveExamStudio({
                     <div className="flex items-center justify-between">
                       <span className="text-10 font-bold uppercase tracking-wider text-faint">
                         {t('s4m.adaptiveexam.36', {
-                          pending: pendingRelearning.length,
+                          pending: pendingRelearning.length ?? 0,
                           done: activeRelearningItem.criterionConsecutiveSuccesses,
-                          target: activeRelearningItem.targetCriterion,
+                          target: activeRelearningItem.targetCriterion ?? 0,
                         })}
                       </span>
                       <span className="text-xs text-faint font-mono">
