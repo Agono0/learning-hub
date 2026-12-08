@@ -20,17 +20,17 @@ import { templateErrorResponse } from '../_shared'
 
 export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
-/** The import body: one `file` key holding the object the export route produced. */
-const importBodySchema = z.strictObject({ file: z.unknown() })
+/** The import body: one `file` key holding the object the export route produced, and nothing else. */
+const importBodySchema = z.strictObject({ file: z.unknown().optional() })
 
 /** POST /api/task-templates/import — 201 with the stored template, or 400 naming the field. */
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.edit' })
-  const body = await readJson(req, z.unknown())
-  const file =
-    typeof body === 'object' && body !== null && 'file' in body
-      ? (body as { file: unknown }).file
-      : undefined
+  // Strict, and wired: a field this route does not know is refused here rather than dropped, which
+  // is what the export route's comment promises (#7585). `file` is optional only so that a body
+  // without it reaches the named 400 below instead of a generic schema refusal.
+  const body = await readJson(req, importBodySchema)
+  const file = body.file
   if (file === undefined) {
     return errorJson(
       {
