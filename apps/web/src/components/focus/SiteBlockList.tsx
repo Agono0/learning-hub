@@ -180,7 +180,7 @@ export function SiteBlockList() {
           <p className="text-tertiary">{t('focus.block.empty.body')}</p>
         </div>
       ) : (
-        <ul className="divide-y divide-white/5">
+        <ul className="divide-y divide-neutral-200 dark:divide-white/5">
           {entries.map((row) => {
             const count = hits.get(row.pattern) ?? 0
             return (
