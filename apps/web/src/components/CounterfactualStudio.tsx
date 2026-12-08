@@ -628,6 +628,7 @@ export function CounterfactualStudio() {
                 <p className="text-xs text-secondary mt-0.5">
                   {t('s4m.counterfactual.24')}
                 </p>
+                <p className="text-xs text-secondary mt-0.5">{t('s4m.counterfactual.24')}</p>
               </div>
               <Button onClick={handleGradeAssessment}>
                 <CheckCircle2 className="h-4 w-4 me-1.5" />

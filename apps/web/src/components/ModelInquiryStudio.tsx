@@ -207,6 +207,7 @@ export function ModelInquiryStudio() {
           <h1 className="text-2xl font-extrabold text-strong mt-1">
             {t('s4m.modelinquiry.02')}
           </h1>
+          <h1 className="text-2xl font-extrabold text-strong mt-1">{t('s4m.modelinquiry.02')}</h1>
           <p className="text-sm text-secondary mt-1">
             {t('s4m.modelinquiry.48')}
           </p>
@@ -571,6 +572,15 @@ export function ModelInquiryStudio() {
                     </div>
                     <div className="p-2 rounded bg-neutral-100 dark:bg-[var(--hub-sunken)] text-secondary">
                       <span className="font-semibold text-tertiary">{t('s4m.modelinquiry.24')} </span>
+                      <span className="font-semibold text-tertiary">
+                        {t('s4m.modelinquiry.23')}{' '}
+                      </span>
+                      {step.causalMechanism}
+                    </div>
+                    <div className="p-2 rounded bg-neutral-100 dark:bg-[var(--hub-sunken)] text-secondary">
+                      <span className="font-semibold text-tertiary">
+                        {t('s4m.modelinquiry.24')}{' '}
+                      </span>
                       {step.expectedObservation}
                     </div>
                   </div>
@@ -652,6 +662,9 @@ export function ModelInquiryStudio() {
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-strong">{t('s4m.modelinquiry.30')}</span>
+                      <span className="text-xs font-bold text-strong">
+                        {t('s4m.modelinquiry.30')}
+                      </span>
                       {isSelected && <CheckCircle2 className="h-4 w-4 text-purple-500" />}
                     </div>
 

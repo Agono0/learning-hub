@@ -293,6 +293,15 @@ export function EmbodiedLearningStudio() {
             </div>
             <div>
               <p className="text-xs font-medium uppercase text-neutral-500">{t('s4m.embodiedlearning.05')}</p>
+              <p className="text-xs font-medium uppercase text-neutral-500">
+                {t('s4m.embodiedlearning.04')}
+              </p>
+              <p className="text-sm text-neutral-700">{scenario.tracingExercise}</p>
+            </div>
+            <div>
+              <p className="text-xs font-medium uppercase text-neutral-500">
+                {t('s4m.embodiedlearning.05')}
+              </p>
               <ul className="list-disc ps-5 text-xs text-neutral-500">
                 {scenario.citations.map((c) => (
                   <li key={c}>{c}</li>
@@ -355,6 +364,7 @@ export function EmbodiedLearningStudio() {
               Explain the concept aloud while gesturing, then record what you said and what your
               hands showed, one pair per line, separated by a pipe: said | showed.
             </p>
+            <p className="text-sm text-neutral-600">{t('s4m.embodiedlearning.33')}</p>
             <TextArea
               label={t('s4m.embodiedlearning.12')}
               value={mismatchText}
@@ -494,6 +504,9 @@ export function EmbodiedLearningStudio() {
             )}
             <div>
               <p className="text-xs font-medium uppercase text-neutral-500">{t('s4m.embodiedlearning.31')}</p>
+              <p className="text-xs font-medium uppercase text-neutral-500">
+                {t('s4m.embodiedlearning.31')}
+              </p>
               <ul className="list-disc ps-5 text-sm text-neutral-700">
                 {scenario.reflectionPrompts.map((p) => (
                   <li key={p}>{p}</li>
