@@ -19,7 +19,7 @@ export const PATCH = withRoute(async (req: Request) => {
   const { id } = formParams(req)
   if (!getOwnedForm(principal, id)) return notFound()
   const { actorId, decision } = await readJson(req, bodySchema)
-  assertClaim(principal, actorId)
+  assertClaim(principal, actorId, { required: true })
   const done = resolveDeletionRequest(id, segmentAfter(req, 'deletion-requests'), decision, actorId)
   if (!done) return notFound()
   return Response.json({ requestId: done.id, status: done.status })

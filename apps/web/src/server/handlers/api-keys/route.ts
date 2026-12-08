@@ -42,6 +42,8 @@ export const POST = withRoute(async (req: Request) => {
   requireSessionPrincipal(req)
   const b = await readJson(req, postSchema)
   const principal = requireSessionPrincipal(req, { workspaceId: b.workspaceId })
+  // Optional claim: the schema lets `actorId` be absent, and the route acts as the verified
+  // principal when it is, so an absent claim is not a mismatch here.
   assertClaim(principal, b.actorId)
   const actorId = principal.actorId
   const out = l7Guard(() =>

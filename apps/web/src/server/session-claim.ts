@@ -26,6 +26,6 @@ import { assertClaim } from '@/lib/auth'
 export function requireSessionOwner(principal: Principal, sessionId: string) {
   const session = getSession(sessionId)
   if (!session) return null
-  assertClaim(principal, session.actorId)
+  assertClaim(principal, session.actorId, { required: true })
   return session
 }

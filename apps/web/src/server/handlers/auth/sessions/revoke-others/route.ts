@@ -19,6 +19,6 @@ export const POST = withRoute(async (req: Request) => {
   if (principal.via === 'api_key')
     throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
   const body = await readJson(req, bodySchema)
-  assertClaim(principal, body.actorId)
+  assertClaim(principal, body.actorId, { required: true })
   return Response.json(revokeOtherSessions(body))
 })
