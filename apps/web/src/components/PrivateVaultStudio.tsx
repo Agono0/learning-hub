@@ -295,7 +295,7 @@ export function PrivateVaultStudio() {
         <RecoveryKeyDialog
           open
           recoveryKey={recoveryDisplay}
-          locale={locale ?? 'en'}
+          locale={fmt.locale}
           limit={t('secrets.recovery.limit')}
           onClose={({ confirmed }) => {
             if (confirmed) ctl.confirmRecovery()

@@ -18,7 +18,7 @@ export default function PublishedPage() {
     <PublicReader
       token={token}
       t={(key, values) => translator.t(key, values)}
-      locale={locale ?? 'en'}
+      locale={translator.locale}
     />
   )
 }

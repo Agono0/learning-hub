@@ -49,7 +49,7 @@ type PublishResult = {
 
 export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useAppTranslator(locale ?? 'en')
+  const { t, dir } = useAppTranslator(locale ?? undefined)
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
   const [deck, setDeck] = useState<DeckOptionView | null>(null)
   const [title, setTitle] = useState('')
