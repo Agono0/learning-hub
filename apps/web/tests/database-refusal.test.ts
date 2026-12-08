@@ -9,7 +9,7 @@ import { ar } from '@learning-hub/core/i18n/catalogs/ar'
 import { en as wholeEn } from '@learning-hub/core/i18n/catalogs/en'
 import { en as databasesEn } from '@learning-hub/core/i18n/catalogs/lanes/l1-editor-databases'
 import { en as s4En } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
-import { bulkRefusalText, databaseRefusalText } from '../src/lib/database-refusal'
+import { bulkRefusalText, databaseRefusalText, refusedPlanError } from '../src/lib/database-refusal'
 import { HubApiError } from '../src/lib/transport'
 import { writeFailureText } from '../src/lib/write-failure'
 
@@ -118,6 +118,40 @@ describe('bulkRefusalText', () => {
   it('keeps the message for an English reader, and for a language with no catalog', () => {
     expect(bulkRefusalText({ message: REASON, messageKey: KEY }, 'en')).toBe(REASON)
     expect(bulkRefusalText({ message: REASON, messageKey: KEY }, 'fr')).toBe(REASON)
+  })
+})
+
+describe('refusedPlanError', () => {
+  const KEY = DATABASE_REFUSAL_KEYS.dateRangeEndsBeforeStart
+
+  it('carries the plan\'s key, so the reason speaks the reader\'s language', () => {
+    const err = refusedPlanError([{ message: REASON, messageKey: KEY }])
+    expect(err).toBeInstanceOf(DatabaseError)
+    expect(databaseRefusalText(err, WHAT, 'ar')).toBe(ar[KEY])
+  })
+
+  it('keeps the joined messages for a plan whose refusals carry no key', () => {
+    const err = refusedPlanError([{ message: REASON }, { message: 'row 2' }])
+    expect(err).not.toBeInstanceOf(DatabaseError)
+    expect(err.message).toBe(`${REASON}; row 2`)
+    expect(databaseRefusalText(err, WHAT, 'ar')).toBe(writeFailureText(err, WHAT))
+  })
+
+  it('keeps the joined messages when the refused rows carry different keys', () => {
+    const err = refusedPlanError([
+      { message: REASON, messageKey: KEY },
+      { message: 'row 2', messageKey: DATABASE_REFUSAL_KEYS.textTooLong },
+    ])
+    expect(err).not.toBeInstanceOf(DatabaseError)
+    expect(databaseRefusalText(err, WHAT, 'ar')).toBe(writeFailureText(err, WHAT))
+  })
+
+  it('uses one key shared by every refused row', () => {
+    const err = refusedPlanError([
+      { message: REASON, messageKey: KEY },
+      { message: 'row 2', messageKey: KEY },
+    ])
+    expect(databaseRefusalText(err, WHAT, 'ar')).toBe(ar[KEY])
   })
 })
 

@@ -75,3 +75,24 @@ export function bulkRefusalText(
   const words = row.messageKey ? localizedCatalogText(row.messageKey, locale) : null
   return words ?? row.message
 }
+
+/**
+ * The error a refused bulk plan becomes where a view shows the answer as a failure.
+ *
+ * A plan that refused rows answers 200 with the rows it refused and why, and a view that shows that
+ * as a failure throws. Building the error from the messages alone dropped the key that came with
+ * them, so the surface had a plain error with no key and `databaseRefusalText` above fell back to
+ * the shared words: the reason reached the reader in English under an Arabic frame, which is the
+ * defect #3391 is about. The messages are still joined as before, and the key rides with them.
+ *
+ * One sentence stands for the whole action, so a key is used only when every refused row carries
+ * that same key. A plan with no key, or with rows refused for different reasons, stays the plain
+ * error it was and keeps the words that surface already had.
+ */
+export function refusedPlanError(refused: { message: string; messageKey?: string }[]): Error {
+  const message = refused.map((row) => row.message).join('; ')
+  const keys = new Set(refused.map((row) => row.messageKey ?? ''))
+  const [onlyKey] = [...keys]
+  if (keys.size !== 1 || !onlyKey) return new Error(message)
+  return new DatabaseError('invalid_value', message, onlyKey)
+}
