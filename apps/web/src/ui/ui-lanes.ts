@@ -21,6 +21,7 @@ export const UI_SURFACE_LANES = [
   'l10c-studios',
   'l3-designer-settings',
   'l6-learning-capture',
+  'lms-feedback',
   'l7-review-flow',
   'm1-state-messages',
   's4-ar-studios',
