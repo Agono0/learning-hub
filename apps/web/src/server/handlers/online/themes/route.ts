@@ -29,6 +29,7 @@ import {
 import type { OnlineThemeRow } from '@learning-hub/db/schema/57-offline-exam-packs-spec-24-07-are-086-to-are'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = {
   public: false,
@@ -110,8 +111,9 @@ function view(row: OnlineThemeRow) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const themes = listInstalledThemes().map(view)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // Themes carry a workspace (#7089): the list showed every workspace's installed themes.
+  const themes = listInstalledThemes(undefined, writeScope(principal)).map(view)
   return Response.json({ ok: true, themes })
 })
 
