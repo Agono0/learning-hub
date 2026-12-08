@@ -30,7 +30,11 @@ import { fileURLToPath } from 'node:url'
 import { codeWithoutComments } from './lib/surface-lane-keys.mjs'
 import { missingBaselinePaths } from './lib/baseline-paths.mjs'
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+// `LH_GATE_ROOT` points the scan at another tree, the way the other gates do, which is how
+// `gates-fail-on-findings.test.mjs` plants a studio component and reads this gate's exit code.
+const ROOT = process.env.LH_GATE_ROOT
+  ? resolve(process.env.LH_GATE_ROOT)
+  : resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const COMPONENTS = join(ROOT, 'apps/web/src/components')
 const BASELINE = join(ROOT, 'scripts/i18n-coverage-baseline.json')
 
