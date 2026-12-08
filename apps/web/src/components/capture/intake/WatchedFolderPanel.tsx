@@ -41,6 +41,7 @@ import {
   classify,
   dedupe,
   failureLine,
+  nameItem,
   watchRemovalCounts,
   watchRemovalPlan,
   type RemovalCounts,
@@ -98,6 +99,29 @@ interface Candidate {
   file: PickedFile
   hash: string
   decision: DedupeVerdict
+  /** WFD-003: the title the item will carry, computed by the module rather than by this file. */
+  title: string
+  tags: string[]
+}
+
+/**
+ * WFD-003: what the item will be called. The module owns the rules - the filename without its
+ * extension, a leading ISO date parsed only when it is unambiguous, a prefix rule turned into a tag -
+ * and this surface supplies only the facts it has. It has no metadata title to prefer (a text file
+ * carries none here) and no tag rules configured, so it passes null and an empty list rather than
+ * inventing either; `destinationId` is empty because a watched file's destination is the inbox this
+ * panel already sends to, not a deck.
+ */
+function nameForFile(file: PickedFile, now: number): { title: string; tags: string[] } {
+  const named = nameItem({
+    fileName: file.name,
+    metadataTitle: null,
+    tagRules: [],
+    destinationId: '',
+    fileDestinationId: null,
+    now,
+  })
+  return { title: named.title, tags: named.tags }
 }
 
 /**
@@ -259,7 +283,12 @@ export function WatchedFolderPanel() {
           if (!isText(entry.path)) continue
           if (!classify(scanFiles[index], options).import) continue
           const hash = await hashFile(entry)
-          next.push({ file: entry, hash, decision: dedupe(records, { path: entry.path, hash }) })
+          next.push({
+            file: entry,
+            hash,
+            decision: dedupe(records, { path: entry.path, hash }),
+            ...nameForFile(entry, now),
+          })
         }
         setCandidates(next)
         setSummary(scanSummary(scanFiles, options))
@@ -359,6 +388,7 @@ export function WatchedFolderPanel() {
           file,
           hash: '',
           decision: { action: 'import', movedFrom: null } as DedupeVerdict,
+          ...nameForFile(file, now),
         })),
     )
     setSummary(scanSummary(scanFiles, options))
@@ -424,7 +454,14 @@ export function WatchedFolderPanel() {
         const reply = await apiSend<{ id?: number | string; captureId?: number | string }>(
           '/api/hud/capture',
           'POST',
-          { text, sourceTitle: candidate.file.name },
+          {
+            text,
+            // `sourceTitle` is where the text came from; `title` is what the item is called. The
+            // route takes both, and only sends the second when the module actually named something.
+            sourceTitle: candidate.file.name,
+            ...(candidate.title === '' ? {} : { title: candidate.title }),
+            ...(candidate.tags.length === 0 ? {} : { tags: candidate.tags }),
+          },
         )
         count += 1
         const current = storedRef.current
@@ -626,7 +663,12 @@ export function WatchedFolderPanel() {
           {pending.length > 0 && (
             <ul className="space-y-1 text-xs opacity-80">
               {pending.slice(0, 10).map((candidate) => (
-                <li key={candidate.file.path}>{candidate.file.name}</li>
+                <li key={candidate.file.path}>
+                  {candidate.file.name}
+                  {candidate.title !== '' && candidate.title !== candidate.file.name && (
+                    <span className="opacity-70"> · {candidate.title}</span>
+                  )}
+                </li>
               ))}
             </ul>
           )}

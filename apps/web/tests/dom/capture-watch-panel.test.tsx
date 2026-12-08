@@ -105,9 +105,12 @@ describe('watched folder panel', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^Import$/i }))
 
     await waitFor(() => expect(apiSend).toHaveBeenCalledTimes(2))
+    // WFD-003: the item is named by the module - the filename without its extension - and
+    // `sourceTitle` still records where the text came from.
     expect(apiSend).toHaveBeenCalledWith('/api/hud/capture', 'POST', {
       text: '# one',
       sourceTitle: 'lecture-01.md',
+      title: 'lecture-01',
     })
   })
 })
