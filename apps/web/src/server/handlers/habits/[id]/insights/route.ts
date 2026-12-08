@@ -9,7 +9,7 @@ import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
-const access = { public: false, scope: 'actor' } as const
+const access = { public: false, scope: 'actor', capability: 'habits.read' } as const
 
 type Params = { params: Promise<{ id: string }> }
 

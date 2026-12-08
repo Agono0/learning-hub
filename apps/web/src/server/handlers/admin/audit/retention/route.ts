@@ -21,7 +21,11 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import type { Principal } from '@learning-hub/core/auth/index'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'workspace-member' } as const
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['audit.read', 'settings.workspace'],
+} as const
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -53,7 +57,7 @@ function need(workspaceId: string, actorId: string, capability: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'audit.read', allowMember: true })
   requireSessionOnly(principal)
   const q = readQuery(req, querySchema)
   need(q.workspaceId, principal.actorId, 'audit.read')
@@ -66,7 +70,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'settings.workspace', allowMember: true })
   requireSessionOnly(principal)
   const body = await readJson(req, querySchema)
   need(body.workspaceId, principal.actorId, 'settings.workspace')

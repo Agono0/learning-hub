@@ -33,7 +33,11 @@ import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourceFor } from '../../../../reading/guard'
 
-const access = { public: false, scope: 'actor' } as const
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.export', 'reading.read'],
+} as const
 
 const noStore = { 'cache-control': 'no-store' }
 
@@ -60,7 +64,10 @@ async function sha256(text: string): Promise<string> {
  * `content.read`) passes through.
  */
 export const GET = withRoute(async (req: Request, ctx: Params) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { capability: 'reading.read', allowMember: true })
+  // A document taken out as a file is egress: the read capability says who may open it,
+  // and this one says who may take it away.
+  requirePrincipal(req, { capability: 'content.export', allowMember: true })
   const { id } = await ctx.params
   const sourceId = Number(id)
   if (!Number.isInteger(sourceId) || sourceId < 1) {

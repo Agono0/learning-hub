@@ -43,7 +43,11 @@ import { workspaceNameOf } from '@/server/admin-console'
 import { appDataDir, nodeFs, nodePath } from '../../../backup-shared'
 import { pageAction, requireWorkspaceOwner } from '../../pages/route'
 
-const access = { public: false, scope: 'workspace-member' } as const
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['backup.read', 'backup.restore'],
+} as const
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -167,7 +171,7 @@ async function blastRadiusFor(
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'backup.read' })
   const { workspaceId } = readQuery(req, querySchema)
   requireWorkspaceOwner(req, workspaceId)
   const points = await listPoints(workspaceId)
@@ -193,7 +197,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'backup.restore' })
   const body = await readJson(req, bodySchema)
   requireWorkspaceOwner(req, body.workspaceId)
   const { writeFile, mkdir } = await nodeFs()
