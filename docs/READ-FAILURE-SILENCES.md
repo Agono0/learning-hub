@@ -135,7 +135,7 @@ Every row the earlier list carried was read on 2026-12-08, against `2208f70cf`. 
 - The reads that draw nothing at all on a failure moved to "Not a defect on reading" below.
 - One row, `apps/web/app/focus/page.tsx`:556 `allowlists`, was in class and is converted in #7338.
 
-The two shapes the sweep found outside this class are noted rather than fixed here: `apps/web/src/components/pages/usePageTreeActions.ts`:60 trashes a page and shows no notice at all, and `apps/web/src/components/pages/TagPane.tsx`:114 says "renamed" when the rename also merged duplicates. Silence after a destructive action and an action undersold are both worth their own change; neither is a read drawn as a fact.
+The two shapes the sweep found outside this class were noted rather than fixed here, and both are now taken on their own terms: `apps/web/src/components/pages/usePageTreeActions.ts`:60 sets a notice after a page is trashed (#8639), and `apps/web/src/components/pages/TagPane.tsx`:114 says the rename merged two tags when it did (`40d3c5d22`). Silence after a destructive action and an action undersold were both worth their own change, and neither was a read drawn as a fact.
 
 ## Kept visible, not forced into the silence batch
 
