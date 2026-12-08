@@ -20,11 +20,6 @@
     "text": "Edit card:"
   },
   {
-    "file": "apps/web/app/feynman/page.tsx",
-    "rule": "prop",
-    "text": "Send teach-back"
-  },
-  {
     "file": "apps/web/app/games/page.tsx",
     "rule": "prop",
     "text": "Game modes"
@@ -43,11 +38,6 @@
     "file": "apps/web/app/leagues/page.tsx",
     "rule": "template",
     "text": "Elo trajectory ending at"
-  },
-  {
-    "file": "apps/web/app/mindmap/page.tsx",
-    "rule": "prop",
-    "text": "Delete map"
   },
   {
     "file": "apps/web/app/palace-3d/page.tsx",
@@ -85,11 +75,6 @@
     "text": "Preview cue for card"
   },
   {
-    "file": "apps/web/app/tasks/page.tsx",
-    "rule": "template",
-    "text": "Section   — drop tasks here to assign"
-  },
-  {
     "file": "apps/web/app/tasks/projects/page.tsx",
     "rule": "template",
     "text": "Color"
@@ -125,19 +110,9 @@
     "text": "Remove"
   },
   {
-    "file": "apps/web/src/components/ConstellationStudio.tsx",
-    "rule": "prop",
-    "text": "Toggle Fullscreen"
-  },
-  {
     "file": "apps/web/src/components/course-authoring/panels.tsx",
     "rule": "template",
     "text": "Hide rule"
-  },
-  {
-    "file": "apps/web/src/components/course-authoring/panels.tsx",
-    "rule": "template",
-    "text": "Show rule   again"
   },
   {
     "file": "apps/web/src/components/DifficultyAuditStudio.tsx",
@@ -145,99 +120,14 @@
     "text": "Minutes of"
   },
   {
-    "file": "apps/web/src/components/history/CompareView.tsx",
-    "rule": "template",
-    "text": "Changes from   to"
-  },
-  {
-    "file": "apps/web/src/components/journal/JournalHistoryEntry.tsx",
-    "rule": "template",
-    "text": "Saved reflection"
-  },
-  {
     "file": "apps/web/src/components/journal/StudyLogPanel.tsx",
     "rule": "literal",
     "text": "actions"
   },
   {
-    "file": "apps/web/src/components/journal/StudyLogPanel.tsx",
-    "rule": "literal",
-    "text": "delete session"
-  },
-  {
-    "file": "apps/web/src/components/MaxFocusAllowlistEditor.tsx",
-    "rule": "template",
-    "text": "Edit preset"
-  },
-  {
-    "file": "apps/web/src/components/MemoryPalace3DStudio.tsx",
-    "rule": "prop",
-    "text": "Reset Position"
-  },
-  {
-    "file": "apps/web/src/components/MemoryPalace3DStudio.tsx",
-    "rule": "prop",
-    "text": "Strafe Left (A)"
-  },
-  {
-    "file": "apps/web/src/components/MemoryPalace3DStudio.tsx",
-    "rule": "prop",
-    "text": "Strafe Right (D)"
-  },
-  {
-    "file": "apps/web/src/components/MemoryPalace3DStudio.tsx",
-    "rule": "prop",
-    "text": "Toggle Spatial Audio"
-  },
-  {
-    "file": "apps/web/src/components/MemoryPalace3DStudio.tsx",
-    "rule": "prop",
-    "text": "Walk Backward (S)"
-  },
-  {
-    "file": "apps/web/src/components/MemoryPalace3DStudio.tsx",
-    "rule": "prop",
-    "text": "Walk Forward (W)"
-  },
-  {
     "file": "apps/web/src/components/pages/LinksPanel.tsx",
     "rule": "template",
     "text": "Create page"
-  },
-  {
-    "file": "apps/web/src/components/pages/NoteGraphView.tsx",
-    "rule": "template",
-    "text": ",   links"
-  },
-  {
-    "file": "apps/web/src/components/PeerInstructionStudio.tsx",
-    "rule": "prop",
-    "text": "Peer Instruction Phases"
-  },
-  {
-    "file": "apps/web/src/components/planner/DailyTargetCard.tsx",
-    "rule": "template",
-    "text": "% lessons,  % review"
-  },
-  {
-    "file": "apps/web/src/components/PlatformOutboxSection.tsx",
-    "rule": "literal",
-    "text": "Send the queued writes now"
-  },
-  {
-    "file": "apps/web/src/components/PlatformRuntimeSurfacePanel.tsx",
-    "rule": "literal",
-    "text": "Refresh report"
-  },
-  {
-    "file": "apps/web/src/components/ProductiveFailureStudio.tsx",
-    "rule": "prop",
-    "text": "Productive Failure Phases"
-  },
-  {
-    "file": "apps/web/src/components/retention-planner/RetentionCurve.tsx",
-    "rule": "template",
-    "text": "Modeled mean daily review minutes by retention.  . Budget   minutes."
   },
   {
     "file": "apps/web/src/components/ShareChannelsPanel.tsx",
@@ -270,24 +160,9 @@
     "text": "Remove reminder"
   },
   {
-    "file": "apps/web/src/components/TonightConsolidationPanel.tsx",
-    "rule": "template",
-    "text": "Model hypnogram:   stage segments"
-  },
-  {
     "file": "apps/web/src/components/ui/dialog.tsx",
     "rule": "prop",
     "text": "Close dialog"
-  },
-  {
-    "file": "apps/web/src/components/UpdateBanner.tsx",
-    "rule": "template",
-    "text": "Update to   available"
-  },
-  {
-    "file": "apps/web/src/components/WorkedExampleStudio.tsx",
-    "rule": "prop",
-    "text": "Export Step to FSRS Spaced Repetition Card"
   },
   {
     "file": "apps/web/src/components/WorkspacePrincipalsStudio.tsx",
@@ -318,16 +193,6 @@
     "file": "apps/web/src/ui/ItemPreviewModal.tsx",
     "rule": "template",
     "text": "Preview of"
-  },
-  {
-    "file": "apps/web/src/ui/LeitnerBox.tsx",
-    "rule": "template",
-    "text": "Box  ,  :   cards , every"
-  },
-  {
-    "file": "apps/web/src/ui/MetacognitiveCalibrationLivePanel.tsx",
-    "rule": "literal",
-    "text": "Reload the calibration profile"
   },
   {
     "file": "apps/web/src/ui/Toast.tsx",
