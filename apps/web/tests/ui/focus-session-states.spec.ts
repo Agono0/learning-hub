@@ -157,6 +157,7 @@ for (const look of LOOKS) {
     }) => {
       const api = newApi({ past: sixPastMornings() })
       await open(page, look, api)
+      await openMore(page)
 
       // Draft: the day has no block, so the strip is empty and the suggestion line sits above the summary.
       const suggestion = page.getByTestId('focus-suggestion')
@@ -218,6 +219,7 @@ for (const look of LOOKS) {
 
     test('open-ended break', async ({ page }) => {
       await open(page, look, newApi())
+      await openMore(page)
       await summaryOf(page).locator('select:has(option[value="open"])').selectOption('open')
       await startSession(page)
       await expect(runningBar(page)).toBeVisible({ timeout: 30_000 })
@@ -248,6 +250,7 @@ for (const look of LOOKS) {
     test('restore offer', async ({ page }) => {
       const api = newApi({ running: legacyRunning(30, 60) })
       await open(page, look, api, savedSession(30, 10 * 60, 60))
+      await openMore(page)
       await expect(page.locator('section.panel p[role="status"]').first()).toBeVisible({
         timeout: 30_000,
       })
@@ -257,6 +260,7 @@ for (const look of LOOKS) {
     test('short wrap-up: a restored session closed under two minutes', async ({ page }) => {
       const api = newApi({ running: legacyRunning(5, 60) })
       await open(page, look, api, savedSession(14 * 60, 90, 25))
+      await openMore(page)
       await expect(page.locator('section.panel.p-6').first()).toBeVisible({ timeout: 30_000 })
       await frame(page, 'wrap-up-short', look)
     })
@@ -266,6 +270,7 @@ for (const look of LOOKS) {
     }) => {
       const api = newApi({ running: legacyRunning(5, 60) })
       await open(page, look, api, savedSession(14 * 60, 12 * 60, 25))
+      await openMore(page)
       await expect(page.locator('[data-continue-offer]')).toBeVisible({ timeout: 30_000 })
       await frame(page, 'wrap-up-interrupted', look)
     })
@@ -287,6 +292,7 @@ for (const look of LOOKS) {
         ],
       })
       await open(page, look, api)
+      await openMore(page)
       await page
         .locator('details > summary')
         .filter({ hasText: /Session notes|ملاحظات الجلسات/ })
@@ -295,4 +301,88 @@ for (const look of LOOKS) {
       await frame(page, 'notes-list', look)
     })
   })
+}
+
+/**
+ * F25: the four empty and broken states. Each has a rule that says what it must not do - an empty
+ * area where a prompt would be a nag, words where a box would be a blank, the default scene named
+ * when the one the session was in is gone, and a session that keeps running when its block is
+ * deleted - and none of them had been rendered or shot.
+ */
+const EMPTY_LOOK: Look = { theme: 'dark', rtl: false, width: 390 }
+
+test.describe('the empty and broken states, 390', () => {
+  test('a day with no plan: no strip, no suggestion, and no prompt to plan', async ({ page }) => {
+    // Nothing planned today and no history to suggest from: both lines have nothing to say.
+    await open(page, EMPTY_LOOK, newApi())
+    await expect(page.getByTestId('focus-plan')).toHaveCount(0)
+    await expect(page.getByTestId('focus-suggestion')).toHaveCount(0)
+    // AMB-1800 rule 4: an empty area, never a prompt to plan.
+    const body = await page.evaluate(() => document.body.innerText.toLowerCase())
+    expect(body).not.toContain('plan your day')
+    await frame(page, 'no-plan', EMPTY_LOOK)
+  })
+
+  test('no notes and no history: both lists say so in words', async ({ page }) => {
+    await open(page, EMPTY_LOOK, newApi())
+    await openMore(page)
+    await page
+      .locator('details > summary')
+      .filter({ hasText: /Session notes|ملاحظات الجلسات/ })
+      .click()
+    await expect(page.getByText('Notes you write during a block land here.')).toBeVisible()
+    await page
+      .locator('details > summary')
+      .filter({ hasText: /Session history|سجل الجلسات/ })
+      .click()
+    await expect(page.getByText('Finished blocks land here')).toBeVisible()
+    await frame(page, 'empty-lists', EMPTY_LOOK)
+  })
+
+  test('a scene that no longer exists: the fallback is named, not silent', async ({ page }) => {
+    // The session was in a scene the app no longer has (F10, AMB-2900 rule 5).
+    await page.route(/\/api\/scenes(\?.*)?$/, (route) =>
+      route.fulfill({ json: { scenes: [{ name: 'Rain' }] } }),
+    )
+    const api = newApi({ running: legacyRunning(5, 60) })
+    await open(page, EMPTY_LOOK, api, savedSession(14 * 60, 90, 25, 'Vanished meadow'))
+    await openMore(page)
+    await expect(
+      page.getByText('That scene is no longer available. The default scene is playing.'),
+    ).toBeVisible({ timeout: 30_000 })
+    await frame(page, 'restore-scene-gone', EMPTY_LOOK)
+  })
+
+  test('a block deleted mid-session takes its line away and leaves the session running', async ({
+    page,
+  }) => {
+    const api = newApi({ blocks: [blockToday(41, 'Organic chemistry', 11, 1)] })
+    await open(page, EMPTY_LOOK, api)
+    await openMore(page)
+    await startSession(page)
+    await expect(runningBar(page)).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByTestId('focus-plan')).toBeVisible()
+    // The block is deleted in another tab (F17): the line goes, the session does not.
+    api.blocks = []
+    const refetched = page.waitForResponse((r) => /\/api\/planner\/blocks/.test(r.url()))
+    await page.clock.fastForward(6 * 60 * 1000)
+    await refetched
+    await expect(page.getByTestId('focus-plan')).toHaveCount(0)
+    await expect(runningBar(page)).toBeVisible()
+    await frame(page, 'plan-block-deleted', EMPTY_LOOK)
+  })
+})
+
+/**
+ * The session panel lives behind the page's own disclosure, so a state inside it is one click away.
+ * A shot of a state nobody opened is a shot of a closed box, which is how these states stayed
+ * unrendered in the first place.
+ */
+async function openMore(page: Page) {
+  const alreadyOpen = await page.evaluate(() => document.querySelector('details')?.open === true)
+  if (alreadyOpen) return
+  await page.locator('details > summary').first().click()
+  await expect
+    .poll(() => page.evaluate(() => document.querySelector('details')?.open === true))
+    .toBe(true)
 }
