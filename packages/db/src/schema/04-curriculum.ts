@@ -1,5 +1,6 @@
 /** Split from schema.ts — // ─── Curriculum ───────────────────────────────────────────────────────────── */
 
+import { sql } from 'drizzle-orm'
 import {
   sqliteTable as table,
   index,
@@ -254,7 +255,18 @@ export const mastery = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [uniqueIndex('mastery_skill_idx').on(t.skillId)],
+  // One row per skill inside a workspace, and one per skill for the install's own rows: a unique
+  // index over a nullable column does not constrain two NULLs, so the install scope keeps a key of
+  // its own. The same shape the focus allowlist uses (08-addiction-helper.ts:87-91), added by
+  // migration 774 (#7072).
+  (t) => [
+    uniqueIndex('mastery_skill_install_uq')
+      .on(t.skillId)
+      .where(sql`"workspace_id" IS NULL`),
+    uniqueIndex('mastery_skill_scope_uq')
+      .on(t.workspaceId, t.skillId)
+      .where(sql`"workspace_id" IS NOT NULL`),
+  ],
 )
 
 /**
