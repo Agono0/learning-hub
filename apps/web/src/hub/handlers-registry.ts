@@ -630,6 +630,7 @@ import * as curriculumBanks from '../server/handlers/curriculum/banks/route'
 import * as curriculumBankById from '../server/handlers/curriculum/banks/[id]/route'
 import * as curriculumCourseBank from '../server/handlers/curriculum/courses/[id]/bank/route'
 import * as curriculumCourseCertificate from '../server/handlers/curriculum/courses/[id]/certificate/route'
+import * as curriculumCourseClaim from '../server/handlers/curriculum/courses/[id]/claim/route'
 import * as curriculumLessonId from '../server/handlers/curriculum/lessons/[id]/route'
 import * as curriculumPractice from '../server/handlers/curriculum/practice/route'
 import * as curriculumStageId from '../server/handlers/curriculum/stages/[id]/route'
@@ -729,6 +730,7 @@ import * as adminMembersRoleRoute from '../server/handlers/admin/members/role/ro
 import * as adminMembersRemoveRoute from '../server/handlers/admin/members/remove/route'
 import * as meAccessRoute from '../server/handlers/me/access/route'
 import * as adminRolesRoute from '../server/handlers/admin/roles/route'
+import * as adminOwnershipCoursesRoute from '../server/handlers/admin/ownership/courses/route'
 import * as adminOwnershipTransferRoute from '../server/handlers/admin/ownership/transfer/route'
 import * as adminSettingsRoute from '../server/handlers/admin/settings/route'
 import * as adminWorkspaceDeleteRoute from '../server/handlers/admin/workspace/delete/route'
@@ -1382,6 +1384,7 @@ add('curriculum/banks', curriculumBanks)
 add('curriculum/banks/[id]', curriculumBankById)
 add('curriculum/courses/[id]/bank', curriculumCourseBank)
 add('curriculum/courses/[id]/certificate', curriculumCourseCertificate)
+add('curriculum/courses/[id]/claim', curriculumCourseClaim)
 add('curriculum/lessons/[id]', curriculumLessonId)
 add('curriculum/practice', curriculumPractice)
 add('curriculum/stages/[id]', curriculumStageId)
@@ -1514,6 +1517,7 @@ import * as adminMembersReactivateRoute from '../server/handlers/admin/members/r
 add('admin/members/deactivate', adminMembersDeactivateRoute)
 add('admin/members/reactivate', adminMembersReactivateRoute)
 add('admin/roles', adminRolesRoute)
+add('admin/ownership/courses', adminOwnershipCoursesRoute)
 add('admin/ownership/transfer', adminOwnershipTransferRoute)
 add('admin/settings', adminSettingsRoute)
 add('admin/workspace/delete', adminWorkspaceDeleteRoute)

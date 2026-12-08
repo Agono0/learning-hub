@@ -15,7 +15,7 @@
  *   are suspended first).
  * Everything happens in one transaction: an import fully lands or not at all.
  */
-import { and, desc, eq, inArray, like } from 'drizzle-orm'
+import { and, desc, eq, inArray, isNull, like } from 'drizzle-orm'
 import {
   isBloomVerb,
   slugify,
@@ -697,4 +697,88 @@ export function deleteCourse(
     if (course.deckId !== null) tx.delete(decks).where(eq(decks.id, course.deckId)).run()
     return true
   }, database)
+}
+
+/**
+ * Claim a course that records no owner (#3991).
+ *
+ * A course made before `owner_actor_id` existed has NULL there and nothing can say who made it. The
+ * person who can edit it can claim it, and from then on it has an owner: it appears in their
+ * holdings and pauses their deletion if it has learners and no co-author. The write is conditional
+ * in SQL (`WHERE owner_actor_id IS NULL`) so two claims racing cannot both win, and a course that
+ * already names an owner is refused rather than overwritten - ownership is what decides whose
+ * deletion pauses, so moving it silently would move that pause onto someone who never agreed to it.
+ */
+export type ClaimCourseResult =
+  | { ok: true; courseId: number }
+  | { ok: false; error: 'not_found' }
+  | { ok: false; error: 'already_owned'; ownerActorId: string | null }
+
+export function claimCourseOwner(
+  scope: ContentScope,
+  courseId: number,
+  actorId: string,
+  database?: LearningHubDB,
+): ClaimCourseResult {
+  const workspaceId = requireContentScope(scope, 'claimCourseOwner')
+  return withTransaction((tx) => {
+    const row = tx
+      .select({ id: courses.id, ownerActorId: courses.ownerActorId })
+      .from(courses)
+      .where(and(eq(courses.id, courseId), inCurriculumWorkspace(courses.workspaceId, workspaceId)))
+      .get()
+    if (!row) return { ok: false, error: 'not_found' } as const
+    if (row.ownerActorId !== null) {
+      return { ok: false, error: 'already_owned', ownerActorId: row.ownerActorId } as const
+    }
+    const changed = tx
+      .update(courses)
+      .set({ ownerActorId: actorId })
+      .where(and(eq(courses.id, courseId), isNull(courses.ownerActorId)))
+      .run().changes
+    if (changed === 0) {
+      const now = tx
+        .select({ ownerActorId: courses.ownerActorId })
+        .from(courses)
+        .where(eq(courses.id, courseId))
+        .get()
+      return { ok: false, error: 'already_owned', ownerActorId: now?.ownerActorId ?? null } as const
+    }
+    return { ok: true, courseId } as const
+  }, database)
+}
+
+/**
+ * How many live courses in a workspace record an owner, and how many do not (#3991). Read by an
+ * admin so the unowned ones are a number someone can act on rather than a fact nobody sees.
+ *
+ * The workspace match is `(? IS NULL OR workspace_id IS ?)`, the same rule as
+ * `inCurriculumWorkspace`: a null scope matches the install's own rows, never "no filter".
+ */
+export function courseOwnershipCounts(
+  workspaceId: string | null,
+  database?: LearningHubDB,
+): { owned: number; unowned: number; unownedWithLearners: number } {
+  const db = database ?? getDb()
+  const row = db.$client
+    .prepare(
+      `SELECT
+         sum(CASE WHEN c.owner_actor_id IS NULL THEN 0 ELSE 1 END) AS owned,
+         sum(CASE WHEN c.owner_actor_id IS NULL THEN 1 ELSE 0 END) AS unowned,
+         sum(CASE WHEN c.owner_actor_id IS NULL
+                   AND EXISTS (SELECT 1 FROM enrollments e WHERE e.course_id = c.id)
+                  THEN 1 ELSE 0 END) AS unowned_with_learners
+       FROM courses c
+       WHERE c.retired_at IS NULL AND (? IS NULL OR c.workspace_id IS ?)`,
+    )
+    .get(workspaceId, workspaceId) as {
+    owned: number | null
+    unowned: number | null
+    unowned_with_learners: number | null
+  }
+  return {
+    owned: row.owned ?? 0,
+    unowned: row.unowned ?? 0,
+    unownedWithLearners: row.unowned_with_learners ?? 0,
+  }
 }
