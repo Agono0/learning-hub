@@ -610,6 +610,12 @@ function checkTemplateGates() {
   const from = diffFrom()
   const gates = [
     { label: 'check:direction', script: 'scripts/check-logical-direction.mjs', when: true },
+    // An unresolved merge is the one class that makes every other gate's answer meaningless: the
+    // tree that would be pushed is not the tree anyone reviewed. b39e1c71c reached main carrying
+    // three markers in apps/web/app/focus/page.tsx and they stayed until 33f706ef7 removed them.
+    // The check has been in the runner since 2026-12-04 and reads every tracked file, so it costs
+    // a second and needs no base to compare against.
+    { label: 'check:conflict-markers', script: 'scripts/check-conflict-markers.mjs', when: true },
     { label: 'check:scope-order', script: 'scripts/check-scope-order.mjs', when: touchedWeb },
     { label: 'check:arg-order', script: 'scripts/check-arg-order.mjs', when: true },
     // The whole tree is 121s of the door, and both rules this gate enforces are per-file, so it
