@@ -1,5 +1,6 @@
 'use client'
 
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import {
@@ -77,6 +78,7 @@ export function MemoryPalace3DStudio({
   onRecordReview,
   className,
 }: MemoryPalace3DStudioProps) {
+  const { t } = useAppTranslator()
   const mountRef = useRef<HTMLDivElement>(null)
   const [archetype, setArchetype] = useState<EnvironmentArchetype>(initialArchetype)
 
@@ -656,19 +658,19 @@ export function MemoryPalace3DStudio({
             className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
           >
             <option value="roman_villa" className="bg-slate-900">
-              Roman Villa
+              {t('s4m.memorypalace.01')}
             </option>
             <option value="modern_gallery" className="bg-slate-900">
-              Modern Gallery
+              {t('s4m.memorypalace.02')}
             </option>
             <option value="cyber_sanctum" className="bg-slate-900">
-              Cyber Sanctum
+              {t('s4m.memorypalace.03')}
             </option>
             <option value="renaissance_library" className="bg-slate-900">
-              Renaissance Library
+              {t('s4m.memorypalace.04')}
             </option>
             <option value="zen_monastery" className="bg-slate-900">
-              Zen Monastery
+              {t('s4m.memorypalace.05')}
             </option>
           </select>
 
@@ -691,7 +693,7 @@ export function MemoryPalace3DStudio({
             ) : (
               <Play className="h-3.5 w-3.5 text-indigo-400" />
             )}
-            <span>{isTourActive ? 'Pause Tour' : 'Guided Tour'}</span>
+            <span>{isTourActive ? t('s4m.memorypalace.16') : t('s4m.memorypalace.17')}</span>
           </button>
 
           {/* Active Review Toggle */}
@@ -707,10 +709,10 @@ export function MemoryPalace3DStudio({
                 ? 'border-emerald-500/40 bg-emerald-600/30 text-status-success-text'
                 : 'border-white/10 bg-white/5 text-faint hover:text-white',
             )}
-            title="Toggle Active Review Mode"
+            title={t('s4m.memorypalace.06')}
           >
             <Sparkles className="h-3.5 w-3.5 text-status-success-text" />
-            <span>{isReviewActive ? 'Review Active' : 'Explore Mode'}</span>
+            <span>{isReviewActive ? t('s4m.memorypalace.18') : t('s4m.memorypalace.19')}</span>
           </button>
 
           {/* Optional Save Scene */}
@@ -722,16 +724,16 @@ export function MemoryPalace3DStudio({
                 hapticLight()
               }}
               className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-status-warning-text hover:bg-amber-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
-              title="Save Palace Scene"
+              title={t('s4m.memorypalace.07')}
             >
               <Save className="h-3.5 w-3.5" />
-              <span>Save</span>
+              <span>{t('s4m.memorypalace.08')}</span>
             </button>
           )}
 
           {/* Sound Toggle */}
           <IconButton
-            label="Toggle Spatial Audio"
+            label={t('s4m.memorypalace.09')}
             size="sm"
             onClick={() => setSoundEnabled((p) => !p)}
             className="rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white"
@@ -745,7 +747,7 @@ export function MemoryPalace3DStudio({
 
           {/* Reset Camera */}
           <IconButton
-            label="Reset Position"
+            label={t('s4m.memorypalace.10')}
             size="sm"
             onClick={() => {
               setCameraPos([0, 1.6, 5])
@@ -760,7 +762,7 @@ export function MemoryPalace3DStudio({
 
           {/* Fullscreen Button */}
           <IconButton
-            label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+            label={isFullscreen ? t('s4m.memorypalace.20') : t('s4m.memorypalace.21')}
             size="sm"
             onClick={() => setIsFullscreen((prev) => !prev)}
             className="rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white"
@@ -803,7 +805,7 @@ export function MemoryPalace3DStudio({
         {isTourActive && (
           <div className="absolute top-4 start-4 z-20 flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900/80 px-3 py-1.5 backdrop-blur-md text-xs text-slate-300">
             <Compass className="h-3.5 w-3.5 text-status-info-text animate-spin" />
-            <MetricText label="Tour Progress" value={Math.round(tourProgress * 100)} unit="%" />
+            <MetricText label={t('s4m.memorypalace.11')} value={Math.round(tourProgress * 100)} unit="%" />
             <span className="text-tertiary">|</span>
             <button
               type="button"
@@ -818,7 +820,7 @@ export function MemoryPalace3DStudio({
         {/* On-Screen Mobile / Desktop Walking Navigation Pad */}
         <div className="absolute bottom-4 start-4 z-20 flex flex-col items-center gap-1 rounded-2xl border border-white/10 bg-slate-900/80 p-2 backdrop-blur-md">
           <IconButton
-            label="Walk Forward (W)"
+            label={t('s4m.memorypalace.12')}
             size="sm"
             onClick={() => handleWalkButton('forward')}
             className="rounded-lg bg-white/5 text-secondary hover:bg-white/10 hover:text-white"
@@ -827,7 +829,7 @@ export function MemoryPalace3DStudio({
           </IconButton>
           <div className="flex items-center gap-1">
             <IconButton
-              label="Strafe Left (A)"
+              label={t('s4m.memorypalace.13')}
               size="sm"
               onClick={() => handleWalkButton('left')}
               className="rounded-lg bg-white/5 text-secondary hover:bg-white/10 hover:text-white"
@@ -835,7 +837,7 @@ export function MemoryPalace3DStudio({
               <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
             </IconButton>
             <IconButton
-              label="Walk Backward (S)"
+              label={t('s4m.memorypalace.14')}
               size="sm"
               onClick={() => handleWalkButton('backward')}
               className="rounded-lg bg-white/5 text-secondary hover:bg-white/10 hover:text-white"
@@ -843,7 +845,7 @@ export function MemoryPalace3DStudio({
               <ArrowDown className="h-4 w-4" />
             </IconButton>
             <IconButton
-              label="Strafe Right (D)"
+              label={t('s4m.memorypalace.15')}
               size="sm"
               onClick={() => handleWalkButton('right')}
               className="rounded-lg bg-white/5 text-secondary hover:bg-white/10 hover:text-white"
@@ -860,14 +862,14 @@ export function MemoryPalace3DStudio({
           <span className="flex items-center gap-1.5">
             <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />
             <span>
-              Method of Loci Multiplier:{' '}
+              {t('s4m.memorypalace.22')}{' '}
               <strong>{mnemonicStats.spatialRetentionMultiplier}x</strong>
             </span>
           </span>
           <span className="flex items-center gap-1.5">
             <Zap className="h-3.5 w-3.5 text-status-success-text" />
             <span>
-              Lapse Reduction:{' '}
+              {t('s4m.memorypalace.23')}{' '}
               <strong>
                 <bdi dir="ltr">-{mnemonicStats.estimatedLapseReductionPct}%</bdi>
               </strong>
@@ -877,7 +879,7 @@ export function MemoryPalace3DStudio({
 
         <div className="flex items-center gap-3">
           <span className="text-secondary font-semibold">
-            Loci Progress:{' '}
+            {t('s4m.memorypalace.24')}{' '}
             <bdi dir="ltr">
               {sessionStats.reviewed} / {sessionStats.total}
             </bdi>
