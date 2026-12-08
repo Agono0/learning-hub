@@ -28,10 +28,30 @@ const card = {
 }
 
 const preview = [
-  { grade: 1 as const, dueAt: '2026-02-01T00:00:00.000Z', scheduledDays: 1, label: '1d' },
-  { grade: 2 as const, dueAt: '2026-02-04T00:00:00.000Z', scheduledDays: 3, label: '3d' },
-  { grade: 3 as const, dueAt: '2026-02-12T00:00:00.000Z', scheduledDays: 11, label: '11d' },
-  { grade: 4 as const, dueAt: '2026-03-01T00:00:00.000Z', scheduledDays: 28, label: '1mo' },
+  {
+    grade: 1 as const,
+    dueAt: '2026-02-01T00:00:00.000Z',
+    scheduledDays: 1,
+    interval: { count: 1, unit: 'day' as const, lessThanOne: false },
+  },
+  {
+    grade: 2 as const,
+    dueAt: '2026-02-04T00:00:00.000Z',
+    scheduledDays: 3,
+    interval: { count: 3, unit: 'day' as const, lessThanOne: false },
+  },
+  {
+    grade: 3 as const,
+    dueAt: '2026-02-12T00:00:00.000Z',
+    scheduledDays: 11,
+    interval: { count: 11, unit: 'day' as const, lessThanOne: false },
+  },
+  {
+    grade: 4 as const,
+    dueAt: '2026-03-01T00:00:00.000Z',
+    scheduledDays: 28,
+    interval: { count: 1, unit: 'month' as const, lessThanOne: false },
+  },
 ]
 
 describe('PRC-001 practising leaves no trace', () => {
@@ -78,12 +98,12 @@ describe('PRC-001 practising leaves no trace', () => {
 })
 
 describe('PRC-002 the practice shows pretend intervals', () => {
-  it('marks every interval from previewGrades as pretend and keeps the real labels', () => {
+  it('marks every interval from previewGrades as pretend and keeps the real intervals', () => {
     const intervals = pretendIntervals(preview)
     expect(intervals).toHaveLength(preview.length)
     for (const [i, interval] of intervals.entries()) {
       expect(interval.pretend).toBe(true)
-      expect(interval.label).toBe(preview[i]!.label)
+      expect(interval.interval).toEqual(preview[i]!.interval)
       expect(interval.dueAt).toBe(preview[i]!.dueAt)
     }
   })
