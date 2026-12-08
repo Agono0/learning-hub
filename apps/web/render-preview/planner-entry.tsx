@@ -15,6 +15,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { GlobalTimerProvider } from '../src/lib/use-global-timer'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ar } from '@learning-hub/core/i18n/catalogs/ar'
@@ -109,10 +110,14 @@ function App() {
   )
 }
 
+// The route this entry stands in for, so the shell highlights it (#8002).
+setHarnessPathname('/planner')
 createRoot(document.getElementById('root') as HTMLElement).render(
-  <QueryClientProvider client={client}>
-    <GlobalTimerProvider>
-      <App />
-    </GlobalTimerProvider>
-  </QueryClientProvider>,
+  <LayoutTree>
+    <QueryClientProvider client={client}>
+      <GlobalTimerProvider>
+        <App />
+      </GlobalTimerProvider>
+    </QueryClientProvider>
+  </LayoutTree>,
 )

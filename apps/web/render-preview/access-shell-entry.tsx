@@ -17,8 +17,8 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import AccessPage from '../app/access/page'
-import { Providers } from '@/components/Providers'
 import { AppShell } from '@/components/AppShell'
 import { GlobalTimerProvider } from '@/lib/use-global-timer'
 import { AmbientAura } from '@/components/ui/card-aura'
@@ -150,14 +150,16 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
 }
 
 void ensureCatalog(lang).then(() => {
+  // The route this entry stands in for, so the shell highlights it (#8002).
+  setHarnessPathname('/access')
   createRoot(document.getElementById('root') as HTMLElement).render(
-    <Providers>
+    <LayoutTree>
       <GlobalTimerProvider>
         <AmbientAura />
-        <AppShell>
+        <>
           <AccessPage />
-        </AppShell>
+        </>
       </GlobalTimerProvider>
-    </Providers>,
+    </LayoutTree>,
   )
 })

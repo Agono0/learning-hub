@@ -9,6 +9,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ToastProvider } from '@/ui/Toast'
 import SettingsPage from '../app/settings/page'
@@ -22,16 +23,20 @@ document.documentElement.dir = ar ? 'rtl' : 'ltr'
 // The app loads the Arabic chunk on demand (LocaleBootstrap); do the same before
 // the first paint so no shot catches English strings on an Arabic screen.
 void (ar ? ensureCatalog('ar') : Promise.resolve(true)).then(() => {
+  // The route this entry stands in for, so the shell highlights it (#8002).
+  setHarnessPathname('/settings')
   createRoot(document.getElementById('root') as HTMLElement).render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
-      <ToastProvider>
-        <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
-          <SettingsPage />
-        </div>
-      </ToastProvider>
-    </QueryClientProvider>,
+    <LayoutTree>
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
+        <ToastProvider>
+          <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
+            <SettingsPage />
+          </div>
+        </ToastProvider>
+      </QueryClientProvider>
+    </LayoutTree>,
   )
   const section = params.get('section')
   // `center=1` centres the anchor instead of putting it at the top: the page's sticky chip bar

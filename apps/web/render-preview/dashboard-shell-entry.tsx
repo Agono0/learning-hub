@@ -16,9 +16,8 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import DashboardPage from '../app/page'
-import { Providers } from '@/components/Providers'
-import { AppShell } from '@/components/AppShell'
 import { GlobalTimerProvider } from '@/lib/use-global-timer'
 import { AmbientAura } from '@/components/ui/card-aura'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
@@ -224,17 +223,19 @@ document.body.className =
 
 void ensureCatalog(lang).then(() => {
   const root = createRoot(document.getElementById('root') as HTMLElement)
+  // The route this entry stands in for, so the shell highlights it (#8002).
+  setHarnessPathname('/')
   root.render(
-    <Providers>
+    <LayoutTree>
       <GlobalTimerProvider>
         <AmbientAura />
-        <AppShell>
+        <>
           <div className="mx-auto w-full max-w-5xl px-4 py-6">
             <DashboardPage />
           </div>
-        </AppShell>
+        </>
       </GlobalTimerProvider>
-    </Providers>,
+    </LayoutTree>,
   )
   // `?edit=1` opens the system's edit control the way a person would, so the shot shows the real
   // editing chrome rather than a forced flag.
