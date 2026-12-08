@@ -6,13 +6,13 @@ The file is produced by a parser run outside the repository, so a durable senten
 
 It lists every module under `packages/core/src` that a test imports and nothing else does, and sorts each one by what wiring it would actually take. When this file and the code disagree, the code wins, then fix this file in the same change.
 
-Nothing here was measured by running a script in the repository: the lists come from parsing import statements across the tree at `origin/main` (`88166623f`), and the rules below say exactly how, so any row can be re-derived or contradicted.
+Nothing here was measured by running a script in the repository: the lists come from parsing import statements across the tree at `origin/main` (`bcf60edfdbd15c3ad7a8ff7cafc18530cf375490`), and the rules below say exactly how, so any row can be re-derived or contradicted.
 
 ## How the population was found
 
 The unreachable set is the repository's own: `scripts/module-callers-baseline.json`, 464 modules, 457 of them under `packages/core/src`. The reader test is an import graph built from the import statements in 17,193 `.ts`, `.tsx`, `.mts`, `.cts`, `.mjs`, `.cjs`, `.js` and `.jsx` files, with every file under `tests/`, `__tests__/` or named `*.test.ts(x)` excluded from the reader set. A module is counted here when one of those test files imports it and nothing else does.
 
-Of the 457 core modules in that baseline, 310 have a test and no reader, 34 have a test and something outside tests imports them, 5 more are read through a barrel (below), and the remaining 108 have no test at all and are a different question. This is a floor, not a total: a module that is not in `module-callers-baseline.json` already has a name-level path to a route or a page and is outside this list by construction, `packages/db/src` and `packages/ai-adapters/src` are not swept, and a module with neither a test nor a reader is not counted here.
+Of the 457 core modules in that baseline, 307 have a test and no reader, 34 have a test and something outside tests imports them, 5 more are read through a barrel (below), and the remaining 111 have no test at all and are a different question. This is a floor, not a total: a module that is not in `module-callers-baseline.json` already has a name-level path to a route or a page and is outside this list by construction, `packages/db/src` and `packages/ai-adapters/src` are not swept, and a module with neither a test nor a reader is not counted here.
 
 ### Every import form in the tree, and whether the graph follows it
 
@@ -57,7 +57,7 @@ Six modules in this population had a name arrive that way, and each is read in p
 - `watch/dedupe.ts` - `watch/index.ts:4` is `export * from './dedupe'`, and `apps/web/src/components/capture/intake/WatchedFolderPanel.tsx:53` imports `dedupe` from `@learning-hub/core/watch/index`.
 - `watch/health.ts` - `watch/index.ts:5` is `export * from './health'`, and `apps/web/src/lib/watch-handle.ts:22` imports `FailureKind` from `@learning-hub/core/watch/index`.
 
-Those six are **not** in the lists below. The other 117 of the 310 are re-exported by some non-test barrel with no name arriving, so the barrel does not carry a reader to any of them. One consequence worth knowing before reading the graph: `packages/core/src/watch` is re-exported the same way and is live production code that `apps/web` calls, not dead code.
+Those six are **not** in the lists below. The rest of the 307 are re-exported by some non-test barrel with no name arriving, so the barrel does not carry a reader to any of them. The count of those is not printed here: it is hand-maintained and drifts, and a scan of the current tree that resolves every `export ... from` line finds 116, one short of the figure this line carried before the population moved. One consequence worth knowing before reading the graph: `packages/core/src/watch` is re-exported the same way and is live production code that `apps/web` calls, not dead code.
 
 ### Two functions in a wired module that still have no caller
 
@@ -99,23 +99,22 @@ A fifth thing to keep in mind: `exam-rules/transliterate.ts` returns objects and
 
 ## The counts
 
-- B, computes a record nothing stores: 216 modules, 27,603 lines.
-- C, a pure transform with no caller: 65 modules, 5,064 lines.
+- B, computes a record nothing stores: 214 modules, 27,354 lines.
+- C, a pure transform with no caller: 64 modules, 4,934 lines.
 - D, no exported function at all: 29 modules, 270 lines.
-- Total: 310 modules, 32,937 lines.
+- Total: 307 modules, 32,558 lines.
 
-**7 of those are fixtures or `test-support` modules, and they are not defects.** A fixture module imported only by tests is doing what it is for, so tests-import-it-and-nothing-else is correct there. They are listed separately below and the class proper is 303 modules and 32,048 lines.
+**7 of those are fixtures or `test-support` modules, and they are not defects.** A fixture module imported only by tests is doing what it is for, so tests-import-it-and-nothing-else is correct there. They are listed separately below and the class proper is 300 modules and 31,669 lines.
 
-**3 of the 310 are type-referenced and never called**, and they are inside the counts, not beside them: `billing/payment-links.ts`, `footnotes/notes.ts`, `observability/spec-registry.ts`.
+**3 of the 307 are type-referenced and never called**, and they are inside the counts, not beside them: `billing/payment-links.ts`, `footnotes/notes.ts`, `observability/spec-registry.ts`.
 
-## The fourteen modules that assert a record nothing writes
+## The thirteen modules that assert a record nothing writes
 
 These are the part that matters. Each returns, in its type and in the value it hands back, a claim that something was written, kept or audited, and nothing in the tree performs it: none of the modules on this page imports `@learning-hub/db`. A reader cannot tell them from working code, and their tests pass because the module's own behaviour is correct. The claim is about a world outside it.
 
 - `billing/dispute.ts` - 173 lines, bucket B, claims `keepsCharge`. Owner: billing lane.
 - `billing/refund-request.ts` - 155 lines, bucket B, claims `audit`, `keepsRecord`. Owner: billing lane.
 - `billing/payment-links.ts` - 136 lines, bucket B, claims `settlesInvoice`. Owner: billing lane. Type-referenced only, by `packages/core/src/billing/refund-request.ts`.
-- `billing/spending-cap.ts` - 114 lines, bucket B, claims `auditEntry`. Owner: billing lane.
 - `private-vault/deletion-record.ts` - 218 lines, bucket B, claims `auditProofIsTheIdAndTime`, `keepsTheLabel`. Owner: private-vault lane, #7995.
 - `private-vault/vault-export.ts` - 215 lines, bucket B, claims `keepsAPartOnlyWithItsManifestEntry`. Owner: private-vault lane, #7995.
 - `private-vault/generator.ts` - 200 lines, bucket B, claims `writesField`. Owner: private-vault lane, #7995.
@@ -127,7 +126,7 @@ These are the part that matters. Each returns, in its type and in the value it h
 - `private-vault/tags.ts` - 159 lines, bucket C, claims `keepsOlderUnlessChosen`. Owner: private-vault lane, #7995.
 - `private-vault/checklist.ts` - 157 lines, bucket B, claims `keepsEverythingInside`, `keepsNoOtherTrace`. Owner: private-vault lane, #7995.
 
-All fourteen are B or C. Four are billing and ten private-vault, and every one already has an owner, so none of them is claimed by the work below.
+All thirteen are B or C. Three are billing and ten private-vault, and every one already has an owner, so none of them is claimed by the work below.
 
 ## Every family, as a work order
 
@@ -147,11 +146,6 @@ Fixture and `test-support` modules are left out of these lists and named at the 
 - **B** (6): `exam-rules/transliterate.ts` 315L, `exam-rules/aids.ts` 182L, `exam-rules/packs.ts` 178L, `exam-rules/results.ts` 150L, `exam-rules/input-hints.ts` 73L, `exam-rules/search.ts` 46L
 - **C** (1): `exam-rules/numerals.ts` 89L
 
-### billing - 7 modules, 1,009 lines
-
-- **B** (6): `billing/dispute.ts` 173L (claims `keepsCharge`), `billing/standing-discount.ts` 172L, `billing/refund-request.ts` 155L (claims `audit`, `keepsRecord`), `billing/promo-code.ts` 143L, `billing/payment-links.ts` 136L (claims `settlesInvoice`) (type-referenced only), `billing/spending-cap.ts` 114L (claims `auditEntry`)
-- **C** (1): `billing/price-change.ts` 116L
-
 ### observability - 4 modules, 970 lines
 
 - **B** (2): `observability/spec-registry.ts` 736L (type-referenced only), `observability/docs-links.ts` 184L
@@ -161,14 +155,19 @@ Fixture and `test-support` modules are left out of these lists and named at the 
 
 - **B** (7): `ambient/scene-engine.ts` 299L, `ambient/storage-budget.ts` 150L, `ambient/image-rules.ts` 115L, `ambient/fallbacks.ts` 102L, `ambient/presets.ts` 97L, `ambient/scene-meta.ts` 82L, `ambient/image-provenance.ts` 79L
 
-### focus - 12 modules, 906 lines
+### focus - 12 modules, 914 lines
 
-- **B** (10): `focus/stats-breakdown.ts` 137L, `focus/ring.ts` 119L, `focus/session-integrity.ts` 99L, `focus/partner/pairing.ts` 79L, `focus/partner/timing.ts` 56L, `focus/partner/privacy.ts` 51L, `focus/partner/shared-device.ts` 50L, `focus/partner/early-end.ts` 48L, `focus/partner/membership.ts` 42L, `focus/breaks/room-breaks.ts` 39L
+- **B** (10): `focus/stats-breakdown.ts` 137L, `focus/ring.ts` 119L, `focus/session-integrity.ts` 99L, `focus/partner/pairing.ts` 79L, `focus/partner/timing.ts` 64L, `focus/partner/privacy.ts` 51L, `focus/partner/shared-device.ts` 50L, `focus/partner/early-end.ts` 48L, `focus/partner/membership.ts` 42L, `focus/breaks/room-breaks.ts` 39L
 - **C** (2): `focus/streak.ts` 135L, `focus/partner/claims.ts` 51L
 
 ### planner - 4 modules, 764 lines
 
 - **B** (4): `planner/blocks.ts` 271L, `planner/block-conflicts.ts` 224L, `planner/inputs.ts` 149L, `planner/learning.ts` 120L
+
+### billing - 5 modules, 752 lines
+
+- **B** (4): `billing/dispute.ts` 173L (claims `keepsCharge`), `billing/standing-discount.ts` 172L, `billing/refund-request.ts` 155L (claims `audit`, `keepsRecord`), `billing/payment-links.ts` 136L (claims `settlesInvoice`) (type-referenced only)
+- **C** (1): `billing/price-change.ts` 116L
 
 ### links - 4 modules, 734 lines
 
@@ -240,11 +239,6 @@ Fixture and `test-support` modules are left out of these lists and named at the 
 - **B** (2): `content/media-blocks.ts` 134L, `content/render.ts` 78L
 - **C** (1): `content/rules.ts` 257L
 
-### audio - 7 modules, 436 lines
-
-- **B** (6): `audio/layering/ducking.ts` 62L, `audio/pack-rules/harness.ts` 62L, `audio/layering/layers.ts` 52L, `audio/layering/boundary.ts` 48L, `audio/layering/levels.ts` 46L, `audio/layering/layering-statement.ts` 36L
-- **C** (1): `audio/catalogue.ts` 130L
-
 ### time - 4 modules, 409 lines
 
 - **B** (2): `time/toasts.ts` 126L, `time/session.ts` 122L
@@ -263,6 +257,10 @@ Fixture and `test-support` modules are left out of these lists and named at the 
 ### settings - 2 modules, 330 lines
 
 - **B** (2): `settings/shortcut-bindings.ts` 227L, `settings/calendar-feed.ts` 103L
+
+### audio - 6 modules, 306 lines
+
+- **B** (6): `audio/layering/ducking.ts` 62L, `audio/pack-rules/harness.ts` 62L, `audio/layering/layers.ts` 52L, `audio/layering/boundary.ts` 48L, `audio/layering/levels.ts` 46L, `audio/layering/layering-statement.ts` 36L
 
 ### template-doc - 1 modules, 284 lines
 
