@@ -446,7 +446,7 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
     'u1-duration-units':
       'the interval badge is built by formatIntervalParts (src/lib/interval-label), which picks unit.duration.* at runtime from the unit on the interval, so this surface holds no literal key the derivation can see (#3222)',
     'm1-state-messages':
-      "no m1 key is painted by any file reachable from this surface, and the lane's painters (src/components/comments/OrphanReviewSection.tsx, src/components/ElementInteractivityStudio.tsx) are rendered from elsewhere. The open question is #8486: a review panel was meant to render OrphanReviewSection, or this registration is a fossil that should go",
+      "no m1 key is painted by any file reachable from this surface, and the lane's painters (src/components/comments/OrphanReviewSection.tsx, src/components/ElementInteractivityStudio.tsx) are rendered from elsewhere: app/comments/page.tsx renders OrphanReviewSection, and its panel imports comments-lane-catalogs, which registers the lane, so the lane is alive and painted on that route. The open question is #8486: whether this surface needs the registration at all, or inherited it from the comments work",
   },
   'app/practice': {
     'u1-duration-units':
