@@ -24,7 +24,9 @@ character count of `document.body.innerText`, the horizontal overflow and any `p
 
 In the 29 Arabic frames: **no horizontal overflow, no `pageerror`, and no font stamp in
 `fallback`** - the stamp reads `real` wherever the entry sets one, which is the whole point of
-#8446. One confirmed defect: the kanban column headings stay English on `/boards` (#8447).
+#8446. The one apparent defect in these frames - kanban column headings in English on `/boards` -
+was already fixed on main at 15:17 (`e6f4647d7b`, #8448) and these frames predate it, so it is not
+a defect in this tree (#8447 is closed as fixed by that commit, not as verified).
 
 ## What this does not prove
 
