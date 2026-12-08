@@ -17,15 +17,26 @@ permissions:
   contents: read
 
 env:
-  BASELINE_SHA: 9f89e137ef
-  # This list is CLOSED. It holds commits that reached main before the trailer requirement reached
-  # the door that pushed them, and it exists so main can be green for a reason a reader can act on
-  # rather than red for one nobody can. It is not a place to park an unstamped commit: adding an
-  # entry means arguing against this sentence, not finding an empty slot.
-  # 7a015ec649: landed by our own door's verdict path before it wrote trailers. The cause is fixed -
-  # --from-verdict now rewrites the landing commit with the four trailers (#7158) - so this entry
-  # records a defect that no longer exists rather than excusing one that does.
-  KNOWN_BEFORE: "0aeb19e99eb68e200dc97eb10cd36871a61527ca f757a21c378f9c886030eb0641291457788c3e49 7a015ec649b9cbde88adeaed8100c61c94045ac7"
+  # CUTOVER_SHA is the moment the rule starts. Everything at or before it is exempt; every first-parent
+  # commit after it must carry the four trailers.
+  #
+  # The exemption is the record, not a gap: 497 of the 611 first-parent commits before this point
+  # carry no trailers, because they landed through GitHub's merge button instead of the lander that
+  # writes them. Requiring trailers on all of them made this job red on every push - a check that can
+  # never pass is the same defect as one that never runs, only louder, and it stops being read.
+  #
+  # Advance it only to a commit that carries the four trailers, never ahead of one. The line's whole
+  # value is that a reader can name the moment the rule began and check the commit that named it. An
+  # advance that skips a landing to make a red go away is the failure this sentence exists to stop.
+  #
+  # The bootstrap, in order, because "it should be fine" is how the last three gates got here:
+  #   1. this file lands through the lander, so its own commit is a squash with the four trailers;
+  #   2. the run on that push is red if any landing between this constant and that commit took the
+  #      GitHub merge road - it names those commits, and it does not name this one;
+  #   3. a one-line follow-up advances the constant to the landing commit from step 1, and lands
+  #      through the lander too. The run on that push starts at a stamped commit and is green unless
+  #      the push itself is unstamped. From there the only red is a landing that skipped the lander.
+  CUTOVER_SHA: 45e7c6884c1bc3fc6a0ae286d032d457f268110b
 
 jobs:
   stamp:
@@ -38,7 +49,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          base="${BASELINE_SHA}"
+          base="${CUTOVER_SHA}"
           git cat-file -e "${base}^{commit}"
           fail=0
           unstamped=""
@@ -57,12 +68,6 @@ jobs:
             [ -n "$landed_side" ] || missing="$missing Landed-Side"
             [ -n "$landed_pr" ] || missing="$missing Landed-PR"
             [ -n "$landed_head" ] || missing="$missing Landed-Head"
-            case " ${KNOWN_BEFORE} " in
-              *" ${sha} "*)
-                echo "known-before: ${sha} (${subject}) reached main before the trailer rule reached the door that pushed it; attested, not restamped"
-                continue
-                ;;
-            esac
             if [ -n "$missing" ]; then
               echo "::error::$sha ($subject) is on main without:$missing"
               unstamped="${unstamped} ${sha}"

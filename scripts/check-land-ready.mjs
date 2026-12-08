@@ -88,7 +88,13 @@ const timingOn = args.includes('--timing')
 const timings = []
 const sections = []
 function mark(label, startedAt) {
-  sections.push({ label, ms: Date.now() - startedAt })
+  const ms = Date.now() - startedAt
+  sections.push({ label, ms })
+  // A door that prints nothing until it finishes is indistinguishable from one that hung: a verdict
+  // that takes over a hundred seconds and one that will never return look the same from outside, and
+  // a run that is killed takes the name of the phase it died in with it. One line per phase, written
+  // as the phase ends, so the slow one names itself instead of being guessed at.
+  console.log(`land-ready: phase ${label}: ${(ms / 1000).toFixed(1)}s`)
 }
 function reportTiming() {
   if (!timingOn) return

@@ -353,6 +353,69 @@ export function assertTreeChanges(tree, mainTree, number) {
   }
 }
 
+/**
+ * The landing changes the files the pull request changes, and nothing else.
+ *
+ * The commit is built from a merge of this branch onto this main, so a file the pull request never
+ * touched can only be in its diff because the merge got something wrong: a strategy that preferred
+ * the branch's older copy, or a rebase that resolved a file the branch never meant to carry. Two
+ * rebases on 2026-12-07 would have reverted 26 handlers' access declarations and 71 lines of
+ * `auth.ts` that way, and every gate was green on the tree it was handed - the tree was the problem,
+ * and nothing was comparing it with what the pull request claimed.
+ *
+ * A deletion counts: a file the branch deletes is in its own diff, so a file this landing deletes
+ * that the branch did not is the same finding.
+ */
+export function assertOnlyClaimedFiles({ repo, mainSha, headSha, commit }) {
+  const mergeBase = git(['merge-base', mainSha, headSha], { cwd: repo })
+  const claimed = new Set(
+    git(['diff', '--name-only', mergeBase, headSha], { cwd: repo }).split('\n').filter(Boolean),
+  )
+  const landed = git(['diff', '--name-only', mainSha, commit], { cwd: repo })
+    .split('\n')
+    .filter(Boolean)
+  const unclaimed = landed.filter((file) => !claimed.has(file))
+  if (unclaimed.length > 0) {
+    throw new Error(
+      `the landing changes ${unclaimed.length} file(s) the pull request does not: ${unclaimed.slice(0, 10).join(', ')}${
+        unclaimed.length > 10 ? ` (+${unclaimed.length - 10} more)` : ''
+      }. A file the branch never touched is in the merge result because the merge resolved it, and pushing it overwrites what main has. Re-cut the branch from main, or merge main into it and resolve those files by hand, then land.`,
+    )
+  }
+  return { claimed: claimed.size, landed: landed.length, unclaimed }
+}
+
+/**
+ * Read the landing back off main by the object graph, not by the ref the push just advertised.
+ *
+ * The push and the `ls-remote` after it ask the same server the same question twice: a proxy, a
+ * cache, or a push that raced another writer can agree with itself and still leave the commit off
+ * main. This fetches main and asks git whether the commit is an ancestor of it, which is the fact a
+ * reader will check by hand anyway.
+ *
+ * It also refuses a landed commit with more than one parent. A landing here is a squash, and a
+ * two-parent commit on main is a landing that took the merge road and skipped every gate in this
+ * file - the shape that let #7611 land as a draft with no check behind it.
+ */
+export function assertLandedOnMain({ repo, remote = 'origin', creds = [], commit }) {
+  git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
+  const onMain = spawnSync('git', ['merge-base', '--is-ancestor', commit, 'refs/remotes/origin/main'], {
+    cwd: repo,
+  })
+  if (onMain.status !== 0) {
+    throw new Error(
+      `the push reported success but ${commit.slice(0, 10)} is not an ancestor of ${remote}/main after a fetch; the commit is not on main, whatever the ref advertisement said`,
+    )
+  }
+  const parents = git(['rev-list', '--parents', '-n', '1', commit], { cwd: repo }).split(' ').length - 1
+  if (parents !== 1) {
+    throw new Error(
+      `the landed commit ${commit.slice(0, 10)} has ${parents} parents. A landing is a squash with one; a two-parent commit on main is a landing that skipped this door`,
+    )
+  }
+  return { commit, parents }
+}
+
 /** A push is only a fast-forward if main is still where we built from. */
 export function assertMainUnmoved(builtFrom, current, remote = 'origin') {
   if (builtFrom !== current) {
@@ -1093,6 +1156,11 @@ export async function land({
     // without touching main.
     assertCommitIsOwner(git(['log', '-1', `--format=${record}`, commit], { cwd: repo }), 'the commit about to be pushed')
 
+    // The tree is the merge of this branch onto this main, so a file the pull request never touched
+    // can only be in it because the merge got something wrong. Last cheap look before the lock.
+    const claim = assertOnlyClaimedFiles({ repo, mainSha, headSha, commit })
+    log(`claim: ${claim.landed} file(s) change, all of them the pull request's own`)
+
     // And the last content gate before main moves: the tree that is about to be pushed, checked out
     // and checked, so a red stops the landing rather than reporting on one that already happened.
     // A gate-only run has to tell a refusal apart from a run that never finished: a refusal writes a
@@ -1156,6 +1224,9 @@ export async function land({
     git([...creds, 'push', '--quiet', remote, `${commit}:refs/heads/main`], { cwd: repo })
       pushed = git(['ls-remote', remote, 'refs/heads/main'], { cwd: repo }).split('\t')[0]
     if (pushed !== commit) throw new Error(`main is at ${pushed}, expected ${commit}`)
+    // The ref advertisement is not the answer: fetch main and ask the graph.
+    assertLandedOnMain({ repo, remote, creds, commit })
+    log(`read back: ${commit.slice(0, 10)} is on ${remote}/main, one parent`)
     await releaseLandingLock({ api, token, log })
     lockHeld = false
     // The push is verified: this is the attempt that landed, and the loop is done. Without this the
