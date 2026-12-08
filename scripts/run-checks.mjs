@@ -422,6 +422,11 @@ export const MEMBERS = [
   // check:copy-literals resolves its own), and a generator that dies without naming a stale subset
   // is exit 2 rather than the 'every subset is current' it used to print.
   'check:surface-subsets',
+  // The tree has to build. This runs the same in-memory esbuild bundle as the landing gate
+  // (check-land-ready.mjs section 1b): the hub worker's whole import graph, every handler module,
+  // writing nothing, about eight seconds, no cache and no network. It is a member so the tree's
+  // ability to build is named on every run of this runner, not only at the door.
+  'check:build',
 ]
 
 /** Not run on every push: needs a real `next build` and more memory than a small box has. */
