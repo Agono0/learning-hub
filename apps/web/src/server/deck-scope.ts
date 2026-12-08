@@ -38,22 +38,6 @@ export function inCallerWorkspace(
   return workspaceId === null ? isNull(column) : eq(column, workspaceId)
 }
 
-export function requireDeckInWorkspace(deckId: number, workspaceId: string | null): void {
-  const deck = db
-    .select({ workspaceId: decks.workspaceId })
-    .from(decks)
-    .where(eq(decks.id, deckId))
-    .get()
-  if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
-  if (deck.workspaceId !== workspaceId)
-    throw new ApiError(
-      403,
-      'That deck is not in this workspace',
-      undefined,
-      'deck_not_in_workspace',
-    )
-}
-
 /**
  * A deck addressed by its own id: the path carries the deck and nothing in the request names a
  * workspace, so `holdKeyToItsWorkspace` has no pin to compare and the route has to check the seat
@@ -99,10 +83,12 @@ export function requireDeckRowInCallerWorkspace(
 /**
  * A deck named by its own id, checked against the caller's SCOPE rather than their workspace label.
  *
- * `requireDeckInWorkspace(deckId, principal.workspaceId)` compares the deck's workspace to the label
- * the session was minted with. That refuses an API key pinned elsewhere, which is most of the
- * traffic, and it does not ask for a seat: a session whose workspace label outlived the member row
- * that made it a seat still matched its own label and reached the deck (#7625). This reads the
+ * The helper this replaced compared the deck's workspace to the label the session was minted with,
+ * and it is deleted rather than left beside this one: it encoded the comparison #8299 removed, and a
+ * function with the right name and the wrong comparison is how that 404 comes back. That comparison
+ * refused an API key pinned elsewhere, which is most of the traffic, and it did not ask for a seat:
+ * a session whose workspace label outlived the member row that made it a seat still matched its own
+ * label and reached the deck (#7625). This reads the
  * deck's workspace and hands it to {@link requireDeckRowInCallerWorkspace}, which compares against
  * `writeScope(principal).workspaceId` and then calls `requireSeat` - so the answer is the seat's.
  *
