@@ -322,6 +322,10 @@ export function purgeSource(trashId: number, opts: SourceWorkspaceOptions): bool
  * lift - `liftLegalHold` says retention resumes from the lift, and what expired during the hold
  * expires from then forward. A row whose workspace is 'local' has no workspace to ask, so it is
  * purged as it always was.
+ *
+ * No row is skipped in production today: a hold cannot be entered in this tree
+ * (`LEGAL_HOLD_HAS_WRITER` in `core/workspace/suspension`), so the paused set is empty and this
+ * filter cannot fire until a writer lands.
  */
 export function purgeSourceTrash(opts: { now?: Date; db?: LearningHubDB } = {}): number {
   const db = opts.db ?? getDb()

@@ -53,6 +53,11 @@ export function readSuspension(workspaceId: string, opts: Opts = {}): Suspension
     : null
 }
 
+/**
+ * The one hold row for a workspace, or null. Null is the only answer this tree can give in
+ * production: nothing writes `workspace_legal_holds` (`LEGAL_HOLD_HAS_WRITER` in
+ * `core/workspace/suspension`), so a row exists only where a test seeded it.
+ */
 export function readLegalHold(workspaceId: string, opts: Opts = {}): LegalHold | null {
   const db = opts.db ?? getDb()
   const row = db
@@ -77,6 +82,10 @@ export function readLegalHold(workspaceId: string, opts: Opts = {}): LegalHold |
  *
  * A hold with an end date stops pausing once that date has passed, and an open-ended hold pauses
  * until someone lifts it. Both are `retentionPaused`'s answer, not this file's.
+ *
+ * In production this set is always empty, because a hold row exists only where a test seeded one
+ * (`LEGAL_HOLD_HAS_WRITER`): the filter in `purgeSourceTrash` therefore skips nothing today. It
+ * stays because the day a writer lands, the sweep must already be asking.
  */
 export function workspacesWithRetentionPaused(nowMs: number, opts: Opts = {}): Set<string> {
   const db = opts.db ?? getDb()
