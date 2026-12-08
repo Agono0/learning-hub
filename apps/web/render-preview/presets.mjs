@@ -1649,20 +1649,37 @@ export const PRESETS = {
       { state: 'share-outbox-en', method: 'POST', path: '/api/hud/capture' },
       { state: 'share-outbox-ar', method: 'POST', path: '/api/hud/capture' },
     ],
+    // The three click-path share states never leave the page: `held` is refused by the storage guard
+    // before any write, `offline`'s capture request is rejected by the stub in `capture-entry.tsx`,
+    // and the scan state types a code and saves nothing. `/ingest` reads `/api/decks` and writes
+    // nothing until a person saves a card.
     page: 'capture.html',
     states: ['en', 'ar'].flatMap((lang) =>
       [
-        ['share', 'loaded'],
-        ['share', 'outbox'],
-        ['settings', 'loaded'],
-        ['settings', 'no-address'],
-        ['settings', 'held-mail'],
-        ['settings', 'rotated'],
-        ['queue', 'outbox'],
-        ['queue', 'server-rows'],
-      ].map(([screen, state]) => ({
+        ['share', 'loaded', ''],
+        ['share', 'outbox', ''],
+        // CAP-36: the three share states the harness could only build are reached by acting now,
+        // with the payload a real share carries in the address.
+        [
+          'share',
+          'held',
+          'text=The mitochondrion makes ATP through oxidative phosphorylation.&url=https%3A%2F%2Fexample.org%2Fmito&app=Chrome',
+        ],
+        ['share', 'scan', ''],
+        ['share', 'offline', 'text=Mitochondria make ATP through oxidative phosphorylation.'],
+        ['settings', 'loaded', ''],
+        ['settings', 'no-address', ''],
+        ['settings', 'held-mail', ''],
+        ['settings', 'rotated', ''],
+        ['queue', 'outbox', ''],
+        ['queue', 'server-rows', ''],
+        // /ingest is the fourth capture screen and had never been rendered: the camera panel it
+        // opens on, then a page in it from a file the person picked.
+        ['ingest', 'camera', ''],
+        ['ingest', 'pages', ''],
+      ].map(([screen, state, extra]) => ({
         label: `${screen}-${state}-${lang}`,
-        query: `screen=${screen}&state=${state}&lang=${lang}`,
+        query: `screen=${screen}&state=${state}&lang=${lang}${extra ? `&${extra}` : ''}`,
         vars: { lang },
       })),
     ),
@@ -1699,9 +1716,95 @@ export const PRESETS = {
           shellPadX: style ? style.paddingLeft : null,
         }
       }),
+    // CAP-36: the states that used to exist only as a preset are driven here the way a person
+    // reaches them, and each probe answers whether the state was actually reached. A selector that
+    // stops matching fails the shot instead of photographing the loaded screen and calling it a
+    // verdict.
+    interact: async (page, ctx) => {
+      const label = ctx.state.label
+      /** Rows the outbox holds, read from the store the app writes: no copy of the app's state. */
+      const outboxRows = () =>
+        page.evaluate(
+          () =>
+            new Promise((resolve) => {
+              const open = indexedDB.open('lh-capture-outbox')
+              open.onerror = () => resolve(-1)
+              open.onsuccess = () => {
+                const db = open.result
+                if (!db.objectStoreNames.contains('outbox')) return resolve(0)
+                const request = db.transaction('outbox', 'readonly').objectStore('outbox').count()
+                request.onsuccess = () => resolve(request.result)
+                request.onerror = () => resolve(-1)
+              }
+            }),
+        )
+      const screenText = () =>
+        page.evaluate(() => document.getElementById('screen')?.innerText || '')
+      const pressSave = () => page.getByRole('button', { name: /^(Save|حفظ)$/ }).first().click()
+
+      if (label.startsWith('share-held')) {
+        await pressSave()
+        await page.waitForTimeout(800)
+        const text = await screenText()
+        return {
+          probe: {
+            heldLine: /Not saved\./.test(text) || /لم يُحفظ/.test(text),
+            heldRetry: /Retry now/.test(text) || /أعد المحاولة الآن/.test(text),
+          },
+        }
+      }
+      if (label.startsWith('share-offline')) {
+        await pressSave()
+        await page.waitForTimeout(800)
+        return { probe: { queuedRows: await outboxRows() } }
+      }
+      if (label.startsWith('share-scan')) {
+        await page.getByRole('tab', { name: /Scan a code|امسح رمزًا/ }).first().click()
+        await page.waitForTimeout(250)
+        await page
+          .getByLabel(/Type or paste the code|اكتب الرمز|ألصق/)
+          .fill('https://example.org/a-printed-page')
+        await page.waitForTimeout(400)
+        const text = await screenText()
+        return {
+          probe: {
+            scanHost: /Host/.test(text) || /المضيف/.test(text),
+            scanPayload: text.includes('example.org'),
+          },
+        }
+      }
+      if (label.startsWith('ingest-pages')) {
+        // A page in the camera panel comes from a file the person picked, so the click path picks
+        // one: a 1x1 PNG is enough for the panel to list a page through its own upload path.
+        const png = Buffer.from(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+          'base64',
+        )
+        await page
+          .locator('input[type="file"]')
+          .first()
+          .setInputFiles({ name: 'page.png', mimeType: 'image/png', buffer: png })
+        await page.waitForTimeout(700)
+        const text = await screenText()
+        return { probe: { ingestPages: /page\.png/.test(text) || /1 page/.test(text) || /صفحة/.test(text) } }
+      }
+      return {}
+    },
     check: (probe) => [
       ...(probe.rootEmpty ? ['screen rendered nothing'] : []),
       ...(probe.rawKeys.length ? [`raw keys visible: ${probe.rawKeys.join(', ')}`] : []),
+      ...(probe.heldLine === false
+        ? ['the held state was not reached: no "Not saved" line after Save']
+        : []),
+      ...(typeof probe.queuedRows === 'number' && probe.queuedRows < 1
+        ? ['the offline state was not reached: nothing was queued after Save']
+        : []),
+      ...(probe.scanHost === false
+        ? ['the scan state was not reached: no host line after a code was typed']
+        : []),
+      ...(probe.ingestPages === false
+        ? ['the ingest page listed no page after a file was picked']
+        : []),
     ],
   },
   // #5752: the scanned-card rows at phone width. A row exists only after a candidate is accepted, so
