@@ -487,6 +487,7 @@ import { savedSearchRunsMigration } from './765-saved-search-runs'
 import { focusSessionWorkspaceScopeMigration } from './768-focus-session-workspace-scope'
 import { focusSessionNoteWorkspaceScopeMigration } from './773-focus-session-note-workspace-scope'
 import { masteryKeyWorkspaceMigration } from './774-mastery-key-workspace'
+import { promotedProjectWorkspaceBackfillMigration } from './775-promoted-project-workspace-backfill'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { offlineExamPacksWorkspaceMigration } from './769-offline-exam-packs-workspace'
 import { curriculumTenancyExpandMigration } from './770-curriculum-tenancy-expand'
@@ -1233,6 +1234,13 @@ export const MIGRATIONS: readonly Migration[] = [
   // install's own. Number 774: 773 is the session note's, landed. Recorded in
   // docs/migrations/reserved.md.
   masteryKeyWorkspaceMigration,
+  // A project promoted from an idea takes the workspace of that idea (#7636). Until the fix in the
+  // same change, the promotion wrote its `projects` row with no workspace at all, so a project grown
+  // from a workspace's idea was attributed to the install and vanished from that workspace's list.
+  // The row carries `idea_id`, and the idea carries its workspace, so the attribution is recovered
+  // rather than guessed; a project with no idea, or an idea with none, is left as it is. Number 775:
+  // 774 is the mastery key's, landed. Recorded in docs/migrations/reserved.md.
+  promotedProjectWorkspaceBackfillMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
