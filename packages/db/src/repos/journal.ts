@@ -120,9 +120,16 @@ export function searchJournalEntries(
   })
 }
 
-/** Sync identity of a journal row; the same key `computeRecordNaturalKey` gives the table. */
-function journalTombstoneKey(date: string): string {
-  return computeRecordNaturalKey('journal_entries', { date }) ?? `date:${date}:type:`
+/**
+ * Sync identity of a journal row: the day AND whose it is (#7775), because two people can journal on
+ * the same day. The tombstone a delete leaves carries the same key, so the once-per-day award is once
+ * per person per day, and one person's delete no longer suppresses another person's award.
+ */
+function journalTombstoneKey(date: string, userId: string): string {
+  return (
+    computeRecordNaturalKey('journal_entries', { date, user_id: userId }) ??
+    `date:${date}:owner:${userId}:type:`
+  )
 }
 
 /**
@@ -172,7 +179,7 @@ export function upsertJournalEntry(
       .all()
 
     // Canonical XP award (Rule 7), once per calendar day ever: a deleted day keeps its tombstone.
-    const key = journalTombstoneKey(input.date)
+    const key = journalTombstoneKey(input.date, owner)
     const database = opts.db?.$client ?? getRawDb()
     const paidBefore = listTombstones({ tableName: 'journal_entries', database }).some(
       (t) => t.recordKey === key,
@@ -195,15 +202,16 @@ export function deleteJournalEntry(
   opts: { userId?: string | null; db?: LearningHubDB } = {},
 ): { deleted: boolean } {
   return withTransaction((tx) => {
+    const owner = ownerOf(opts.userId)
     const res = tx
       .delete(journalEntries)
-      .where(and(eq(journalEntries.date, date), eq(journalEntries.userId, ownerOf(opts.userId))))
+      .where(and(eq(journalEntries.date, date), eq(journalEntries.userId, owner)))
       .returning()
       .all()
     if (res.length === 0) return { deleted: false }
     recordDeletionTombstone(
       'journal_entries',
-      journalTombstoneKey(date),
+      journalTombstoneKey(date, owner),
       opts.db?.$client ?? getRawDb(),
     )
     return { deleted: true }

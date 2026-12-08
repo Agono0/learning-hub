@@ -500,6 +500,7 @@ import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { revlogWorkspaceBackfillMigration } from './786-revlog-workspace-backfill'
 import { studyDayOwnerMigration } from './787-study-day-owner'
+import { journalTombstoneOwnerKeyMigration } from './790-journal-tombstone-owner-key'
 import { taskItemsWorkspaceMigration } from './788-task-items-workspace'
 import { journalEntryOwnerMigration } from './783-journal-entry-owner'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
@@ -1325,6 +1326,12 @@ export const MIGRATIONS: readonly Migration[] = [
   // task's project where the project names one, and left NULL otherwise - the install's own rows,
   // which no member's read matches. Recorded in docs/migrations/reserved.md.
   taskItemsWorkspaceMigration,
+
+  // 790: a journal tombstone remembers whose day it was (#7775). The once-per-day XP award was keyed
+  // on the date alone, so two people on one day shared one award and one person's delete suppressed
+  // the other's. The key names the owner, and this rewrites the tombstones already written onto it so
+  // the days that were paid stay paid. Data only, no DDL. Recorded in docs/migrations/reserved.md.
+  journalTombstoneOwnerKeyMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

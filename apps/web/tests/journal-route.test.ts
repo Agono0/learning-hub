@@ -157,7 +157,7 @@ describe('DELETE /api/journal', () => {
     const tomb = M.db
       .getRawDb()
       .prepare('SELECT COUNT(*) AS n FROM sync_tombstones WHERE table_name = ? AND record_key = ?')
-      .get('journal_entries', `date:${D0}:type:`) as { n: number }
+      .get('journal_entries', `date:${D0}:owner:default:type:`) as { n: number }
     expect(tomb.n).toBe(1)
     expect(journalXp()).toBe(xpBefore)
   })

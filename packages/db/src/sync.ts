@@ -433,7 +433,10 @@ export function computeRecordNaturalKey(
     case 'study_days':
       return `day:${str(row['day'])}`
     case 'journal_entries':
-      return `date:${str(row['date'])}:type:${str(row['type'])}`
+      // The day is not an identity on its own: two people can journal on the same day (#7736), so the
+      // key names the owner too (#7775). The delete tombstone uses this same key, which is what stops
+      // one person's delete from suppressing another person's once-per-day award.
+      return `date:${str(row['date'])}:owner:${str(row['user_id'])}:type:${str(row['type'])}`
     case 'quests':
       return `date:${str(row['date'])}`
     case 'achievements':
