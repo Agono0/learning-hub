@@ -28,7 +28,7 @@ const ABSENT = -1
 
 function rowCount(ctx: MigrationContext): number {
   const row = ctx.raw.prepare(`SELECT COUNT(*) AS n FROM "${TABLE}"`).get() as { n: number }
-  if (!Number.isSafeInteger(row.n) || row.n < 0) throw new Error('761: invalid row count')
+  if (!Number.isSafeInteger(row.n) || row.n < 0) throw new Error('762: invalid row count')
   return row.n
 }
 
@@ -55,10 +55,10 @@ export const sourcesWordCountMigration: Migration = {
     const before = beforeCounts.get(ctx)
     // Consume before reading anything that can throw. A second verify cannot reuse this capture.
     beforeCounts.delete(ctx)
-    if (before === undefined) throw new Error('761: missing pre-step count capture')
+    if (before === undefined) throw new Error('762: missing pre-step count capture')
     const ranAt = new Date().toISOString()
     if (before === ABSENT) {
-      if (ctx.hasTable(TABLE)) throw new Error('761: the table appeared while the step ran')
+      if (ctx.hasTable(TABLE)) throw new Error('762: the table appeared while the step ran')
       return {
         result: verifyBackfill({
           migration: 'sources-word-count',
