@@ -174,10 +174,13 @@ export function saveScene(
  * Soft-deletes a scene. Built-in scenes cannot be deleted (the UI hides them
  * instead); deleting one is a no-op that reports false.
  */
-export function deleteScene(id: string, database?: LearningHubDB): boolean {
+export function deleteScene(id: string, workspaceId: string, database?: LearningHubDB): boolean {
   const conn = database ?? getDb()
   const existing = conn.select().from(scenes).where(eq(scenes.id, id)).get()
   if (!existing || existing.builtIn || existing.deletedAt) return false
+  // The id is the document's, so the id alone is not the answer: a row another workspace holds is
+  // not this caller's to delete, and the refusal is the same false a missing row gives.
+  if (existing.workspaceId !== workspaceId) return false
   conn.update(scenes).set({ deletedAt: new Date().toISOString() }).where(eq(scenes.id, id)).run()
   return true
 }
