@@ -17,6 +17,8 @@ import { linkTypeMap, typeOfStep } from '../../_link-types'
 import { cachedGraphCompute } from '../_compute'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+
 const querySchema = z
   .object({
     workspaceId: z.string().optional(),

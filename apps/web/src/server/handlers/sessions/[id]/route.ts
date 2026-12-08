@@ -19,6 +19,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
 
+const access = { public: false, scope: 'actor', capability: 'session.manage' } as const
+
 const patchSessionSchema = z.object({
   endedAt: z.string().min(10).max(40).optional(),
   focusedSeconds: z

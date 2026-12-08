@@ -5,6 +5,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../../route'
 import { historyAction, parseVersion } from '../../route'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+
 const body = z.object({ name: z.string().max(60).nullable().optional() }).strict()
 type Context = { params: Promise<{ id: string; version: string }> }
 

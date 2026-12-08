@@ -9,6 +9,8 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope } from '../../databases/route'
 
+const access = { public: false, scope: 'workspace-member' } as const
+
 type TemplateContext = { params: Promise<{ templateId: string }> }
 
 /**

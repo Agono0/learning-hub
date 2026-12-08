@@ -9,6 +9,8 @@ import { CRASH_REDACTION_RULES, QUARTERLY_SAMPLE } from '@learning-hub/core/logg
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const PATHS = [
   { path: 'trace', allows: ['spanName', 'durationMs'], key: 'telemetry.path.trace' },
   {

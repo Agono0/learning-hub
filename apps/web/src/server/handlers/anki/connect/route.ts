@@ -8,6 +8,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireCardInWorkspace } from '@/server/deck-scope'
 
+const access = { public: false, scope: 'workspace-member', capability: 'anki.sync' } as const
+
 const ankiActionSchema = z.object({
   action: z.enum(['test_connection', 'sync_card', 'list_mappings']),
   cardId: z.number().int().positive().optional(),

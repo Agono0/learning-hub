@@ -19,6 +19,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const patchNoteSchema = z.object({
   title: z.string().optional(),
   content: z.string().optional(),

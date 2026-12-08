@@ -5,6 +5,12 @@ import { getPrimingSessions, recordPrimingSession } from '@learning-hub/db/repos
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** The reader's offset, held to the real range of UTC offsets, so "today" is their own day. */
 const tzOffsetSchema = z.coerce.number().int().min(-840).max(840)
 

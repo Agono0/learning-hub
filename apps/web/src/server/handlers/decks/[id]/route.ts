@@ -28,6 +28,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 import { createAppTranslator } from '@/lib/app-translator'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.create', 'content.delete'],
+} as const
+
 const patchDeckSchema = z.object({
   name: z.string().optional(),
   description: z.string().nullable().optional(),

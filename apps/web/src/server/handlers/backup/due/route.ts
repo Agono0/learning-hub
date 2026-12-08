@@ -12,6 +12,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/_collab'
 import { runDueBackups } from '../../../backup-due'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'settings.workspace',
+} as const
+
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const workspaceId = pageScope(req, 'settings.workspace')

@@ -7,6 +7,12 @@ import { claimSeasonReward, getSeasonalProgress } from '@learning-hub/db/repos/g
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 // No `add_xp` action. Season XP is a server-side quantity: it is earned by recorded study, and the
 // writer that credits it from a recorded session is the coin-mint path, which derives the amount from
 // the server's own record. An action that took `xp` from the body let any `content.edit` caller set its

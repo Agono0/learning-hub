@@ -30,6 +30,8 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { db } from '@/lib/db'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 export const GET = withRoute(async (req: Request) => {
   // The card and its deck are content, so the read needs `content.read` (the decks read uses the
   // same capability). An API key is bounded by its scopes; a session is unchanged.

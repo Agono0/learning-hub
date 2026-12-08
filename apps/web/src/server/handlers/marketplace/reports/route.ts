@@ -37,6 +37,8 @@ import { safeMessage } from '@/server/handlers/errors'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { moderationRefusal } from '../moderator'
 
+const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const postSchema = z.object({
   reportId: z.string().min(1).max(80),
   itemId: z.string().min(1).max(120),

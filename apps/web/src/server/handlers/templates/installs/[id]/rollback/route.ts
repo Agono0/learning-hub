@@ -21,6 +21,8 @@ import type { StoredInstall, UpdateRecord } from '@learning-hub/core/template-pa
 import { readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
+const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const bodySchema = z.object({ now: z.number().int().positive().optional() }).strict().default({})
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {

@@ -8,6 +8,8 @@ import { getFileScanWorkspace, queueFileScan } from '@learning-hub/db/repos/file
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { assertClaim, requireKeyHolds, requirePrincipal, requireSeat } from '@/lib/auth'
 
+const access = { public: false, scope: 'workspace-member', capability: 'security.staff' } as const
+
 const bodySchema = z.object({
   fileId: z.string().trim().min(1).max(200),
   workspaceId: z.string().trim().min(1).max(200),

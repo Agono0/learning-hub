@@ -9,6 +9,8 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../../../l7-errors'
 
+const access = { public: false, scope: 'actor', capability: 'webhooks.secrets' } as const
+
 const schema = z.object({ workspaceId: z.string().trim().min(1).max(200).optional() })
 
 export const POST = withRoute(async (req: Request) => {

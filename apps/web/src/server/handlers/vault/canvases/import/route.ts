@@ -11,6 +11,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../../pages/route'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.create' } as const
+
 /** 9 MiB of JSON text: JSON Canvas files are capped at 8 MiB by the reader. */
 const MAX_CANVAS_BODY_BYTES = 9 * 1024 * 1024
 

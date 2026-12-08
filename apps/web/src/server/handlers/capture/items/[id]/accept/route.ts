@@ -8,6 +8,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 
+const access = { public: false, scope: 'workspace-member', capability: 'capture.organize' } as const
+
 type Ctx = { params: Promise<{ id: string }> }
 
 const today = z

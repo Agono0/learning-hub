@@ -20,6 +20,8 @@ import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const querySchema = z.object({
   range: z.coerce
     .number()

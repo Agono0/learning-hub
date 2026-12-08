@@ -13,6 +13,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../_collab'
 import { pageConcepts } from '../route'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+
 const querySchema = z
   .object({ workspaceId: z.string().optional(), threshold: z.coerce.number().int().optional() })
   .strict()

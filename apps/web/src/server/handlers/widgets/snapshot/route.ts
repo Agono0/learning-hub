@@ -27,6 +27,8 @@ import {
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const query = z.object({
   surface: z.enum(['home', 'lock']).default('home'),
   theme: z.enum(['light', 'dark']).default('light'),

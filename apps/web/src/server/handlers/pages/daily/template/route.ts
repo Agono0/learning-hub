@@ -5,6 +5,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+
 /**
  * /api/pages/daily/template
  * GET  the template body and the four variable names it can use

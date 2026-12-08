@@ -28,6 +28,8 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
+const access = { public: false, scope: 'actor' } as const
+
 /** The ids a repair acts on stay on the server; the screen shows counts and reasons. */
 function publicReport(report: DataIntegrityReport) {
   return {

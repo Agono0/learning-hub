@@ -13,6 +13,8 @@ import { listMyCertificates } from '@learning-hub/db/repos/my-certificates'
 import { ApiError, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
+const access = { public: false, scope: 'actor' } as const
+
 /** What a key is told here, in one sentence, so it does not go looking for a scope. */
 const KEY_REFUSAL =
   "A learner's certificates are their own. Use a signed-in session; no key scope reaches them."

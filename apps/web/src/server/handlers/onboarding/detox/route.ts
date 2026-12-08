@@ -5,6 +5,12 @@ import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** The 10 one-time detox steps (dopamine-detox onboarding, stored in user_settings.detoxWizard). */
 export const DETOX_STEPS: { id: string; label: string; detail: string }[] = [
   {

@@ -22,6 +22,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { decodeBase64 } from '../../notes/import/base64'
 import { pageAction, pageScope } from '../../pages/route'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+
 /** 32 MiB of JSON: a zipped vault as base64, matching the notes import limit. */
 const MAX_VAULT_BODY_BYTES = 32 * 1024 * 1024
 

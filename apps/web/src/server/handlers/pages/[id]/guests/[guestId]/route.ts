@@ -10,6 +10,8 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { notFound, pageAction, pageScope } from '../../../_collab'
 
+const access = { public: false, scope: 'workspace-member', capability: 'sharing.invite' } as const
+
 type Context = { params: Promise<{ id: string; guestId: string }> }
 
 export const DELETE = withRoute(async (req: Request, ctx: Context) => {

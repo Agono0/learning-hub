@@ -12,6 +12,8 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { examWorkspace } from '../../../_shared'
 
+const access = { public: false, scope: 'actor', capability: 'exam.sit' } as const
+
 const startSchema = z.object({
   nameEn: z.string().trim().min(1).max(120),
   nameAr: z.string().trim().min(1).max(120),

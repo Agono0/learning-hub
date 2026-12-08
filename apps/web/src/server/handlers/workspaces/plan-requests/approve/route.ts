@@ -10,6 +10,8 @@ import * as planRequestsRepo from '@learning-hub/db/repos/plan-requests'
 import { readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'billing.manage' } as const
+
 const idPart = z.string().trim().min(1).max(200)
 
 export const POST = withRoute(async (req: Request) => {

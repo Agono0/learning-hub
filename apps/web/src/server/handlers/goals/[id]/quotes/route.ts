@@ -4,6 +4,12 @@ import { getQuote, listQuotesForGoal } from '@learning-hub/db/repos/quotes'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 type Params = { params: Promise<{ id: string }> }
 
 const pinSchema = z.object({ quoteId: z.coerce.number().int().min(1) })

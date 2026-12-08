@@ -18,6 +18,12 @@ import {
   recordFlag,
 } from '@/server/online-status'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const flagSchema = z.object({
   enabled: z.boolean(),
   reason: z.enum(['maintenance', 'incident', 'review']).nullable().default(null),

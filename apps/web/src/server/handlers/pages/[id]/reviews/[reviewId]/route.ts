@@ -15,6 +15,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../route'
 import { refusal } from '../../../_workflow'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+
 type Ctx = { params: Promise<{ id: string; reviewId: string }> }
 
 const schema = z.object({

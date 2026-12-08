@@ -20,6 +20,12 @@ import {
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const addSchema = z.object({
   channel: z.string().max(40),
   title: z.string().min(1).max(200),

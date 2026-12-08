@@ -18,6 +18,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { examWorkspace } from '../../exam-profiles/_shared'
 
+const access = { public: false, scope: 'actor', capabilities: ['exam.read', 'exam.sit'] } as const
+
 const bodySchema = z.object({
   attemptId: z.coerce.number().int().positive(),
   rule: z.enum(['single_sitting', 'best_of_paper', 'latest_of_paper']).default('single_sitting'),

@@ -6,6 +6,8 @@ import { evaluateSpokenAnswer } from '@learning-hub/core/audio'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const speechGradeSchema = z.object({
   spoken: z.string(),
   expected: z.string(),

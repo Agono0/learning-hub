@@ -12,6 +12,8 @@ import * as journalPrivacyRepo from '@learning-hub/db/repos/journal-privacy'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor' } as const
+
 const PRIVACY_CAPABILITY = 'journal.privacy'
 
 const noStore = { 'cache-control': 'no-store' }

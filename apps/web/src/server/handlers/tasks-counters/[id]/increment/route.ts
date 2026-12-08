@@ -11,6 +11,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, type IdContext } from '../../../tasks/_shared'
 
+const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const bodySchema = z.object({
   day: calendarDay.optional(),
   // Negative values undo taps (spec 16/116 CNW-002); zero changes nothing and is refused.

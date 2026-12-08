@@ -39,6 +39,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { decodeBase64 } from './base64'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.create', 'content.read'],
+} as const
+
 /** 32 MiB: a vault or a spreadsheet far beyond this is a wrong folder, not an import. */
 const MAX_IMPORT_BODY_BYTES = 32 * 1024 * 1024
 

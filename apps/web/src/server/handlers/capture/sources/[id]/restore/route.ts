@@ -10,6 +10,8 @@ import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'capture.rules' } as const
+
 type Ctx = { params: Promise<{ id: string }> }
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {

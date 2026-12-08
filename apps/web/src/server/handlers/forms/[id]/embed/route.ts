@@ -28,6 +28,12 @@ import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { formInScope, formScopeFor, notFound } from '../../guard'
 import { formHasFileUpload, plainQuestionsOf } from '../../../f/[publicId]/plain/questions'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** The settings as the panel reads them, plus the snippet when it may be offered. */
 function embedState(req: Request, form: FormRow, hasFileUpload: boolean) {
   const embed = readFormEmbed(form.id)

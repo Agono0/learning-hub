@@ -12,6 +12,8 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourceFor } from '../../../guard'
 
+const access = { public: false, scope: 'actor' } as const
+
 const bodySchema = z.object({
   highlightIds: z.array(z.number().int().positive()).max(500).optional(),
 })

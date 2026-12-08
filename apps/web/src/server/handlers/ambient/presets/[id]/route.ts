@@ -10,6 +10,12 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit'],
+} as const
+
 const renameSchema = z.object({
   name: z.string().trim().min(1).max(MIXER_PRESET_NAME_MAX),
 })

@@ -9,6 +9,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'
 import type { IdContext } from '../../_workflow'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const workspaceId = pageScope(req, 'content.read')
   const principal = requirePrincipal(req, { workspaceId })

@@ -40,6 +40,8 @@ import { DEFAULT_LOCALE } from '@learning-hub/core/i18n'
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const id = z.number().int().positive()
 const kind = z.enum(['text', 'file', 'files', 'project_stage'])
 

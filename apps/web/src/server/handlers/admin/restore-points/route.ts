@@ -43,6 +43,8 @@ import { workspaceNameOf } from '@/server/admin-console'
 import { appDataDir, nodeFs, nodePath } from '../../../backup-shared'
 import { pageAction, requireWorkspaceOwner } from '../../pages/route'
 
+const access = { public: false, scope: 'workspace-member' } as const
+
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 const bodySchema = z.discriminatedUnion('action', [

@@ -7,6 +7,8 @@ import { listFormVersions } from '@learning-hub/db/repos/forms'
 import { withRoute } from '@/lib/api'
 import { formInScope, notFound } from '../../guard'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+
 export const GET = withRoute(async (req: Request) => {
   const form = formInScope(req, 'content.read')
   if (!form) return notFound()

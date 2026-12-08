@@ -27,6 +27,8 @@ import { notFound, routeId, type IdContext } from '../../../_shared'
 import { courseActor } from '@/server/curriculum-identity'
 import { courseRoleOf } from '@/server/classroom'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   // `courseActor` is the member door (#5163); the capability is not course-scoped, so the course in
   // the path decides whether the caller is on it before the syllabus is built.

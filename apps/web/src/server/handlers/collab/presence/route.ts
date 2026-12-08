@@ -31,6 +31,8 @@ import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 import { pageAction, pageScope, requirePageAccess } from '../../pages/route'
 import { scopedPage } from '../../pages/_collab'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+
 /**
  * Without this a caller is a read-only viewer: counted, never shown as editing. The id comes from
  * the catalog (`ROUTE_CAPABILITIES`) so the roles screen and this gate name the same power; an

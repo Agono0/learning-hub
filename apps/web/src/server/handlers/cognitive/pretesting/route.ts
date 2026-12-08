@@ -28,6 +28,12 @@ import { cards } from '@learning-hub/db/schema/01-content'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 const pretestInputSchema = z.object({
   /** Card protocol states built by the studio (attempts + study episodes) */
   cards: z.array(

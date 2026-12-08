@@ -34,6 +34,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { courseActor } from '@/server/curriculum-identity'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 /** This app is single-user: the learner is the local account. */
 const id = z.number().int().positive()
 

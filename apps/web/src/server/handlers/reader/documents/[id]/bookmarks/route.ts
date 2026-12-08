@@ -26,6 +26,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOnly } from '../../../../api-keys/_session'
 import { sourceFor } from '../../../../reading/guard'
 
+const access = { public: false, scope: 'actor' } as const
+
 const noStore = { 'cache-control': 'no-store' }
 const keySchema = z.string().min(1).max(64)
 const postSchema = z.object({

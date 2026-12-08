@@ -5,6 +5,8 @@ import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
+const access = { public: false, scope: 'actor' } as const
+
 /** GET /api/habits?all=1&tzOffset=N — habits with chain order, today's state, solidifying stage and 90-day log dates. */
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsRead })

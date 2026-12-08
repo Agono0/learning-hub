@@ -22,6 +22,12 @@ import { courseActor } from '@/server/curriculum-identity'
 import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 const courseId = z.number().int().positive()
 
 const bodySchema = z.discriminatedUnion('action', [

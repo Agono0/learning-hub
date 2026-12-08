@@ -6,6 +6,12 @@ import { createMindmap, listMindmaps } from '@learning-hub/db/repos/visual'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const createMindmapSchema = z.object({
   title: z.string().min(1).max(200),
   nodesJson: z.string().min(2),

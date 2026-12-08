@@ -52,6 +52,8 @@ import {
   type IdContext,
 } from '../../_collab'
 
+const access = { public: false, scope: 'workspace-member', capability: 'sharing.publish' } as const
+
 /** A token nothing has used: an address is never handed to a second page (PGS-290 rule 4). */
 function freshToken(): string {
   for (let attempt = 0; attempt < 8; attempt += 1) {

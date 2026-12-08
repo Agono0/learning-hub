@@ -36,6 +36,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
 
+const access = { public: false, scope: 'actor' } as const
+
 // Same capability name as /api/devices/pairing: the owner's session holds `*`, a scoped key must name it.
 const PAIR_CAPABILITY = 'devices.pair'
 

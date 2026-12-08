@@ -17,6 +17,12 @@ import { withTransaction } from '@learning-hub/db/transaction'
 import type { LearningHubDB } from '@learning-hub/db/client'
 import { pageAction, pageScope } from '../../pages/route'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.create', 'content.read'],
+} as const
+
 const schema = z
   .object({
     title: z.string().max(200).default(''),

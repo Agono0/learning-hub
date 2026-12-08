@@ -12,6 +12,8 @@ import { mastery, skills } from '@learning-hub/db/schema/04-curriculum'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const checkRemedialSchema = z.object({
   conceptId: z.string().min(1),
   nodes: z

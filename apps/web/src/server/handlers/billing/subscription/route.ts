@@ -61,6 +61,8 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../workspace'
 
+const access = { public: false, scope: 'actor', capability: 'billing.manage' } as const
+
 const querySchema = z.object({ workspaceId: z.string().min(1).max(64).optional() }).strict()
 
 // The scope rides on the body as well as the query: the screen posts to one address and names the

@@ -13,6 +13,8 @@ import { normalizeStaleDays } from '@learning-hub/core/capture/organize-digest'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
+
 const postSchema = z.object({ days: z.number().int() })
 
 function daysFrom(url: string): number | null {

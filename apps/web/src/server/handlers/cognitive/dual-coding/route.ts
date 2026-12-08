@@ -10,6 +10,12 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireCardInWorkspace } from '@/server/deck-scope'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 const analyzeQuerySchema = z.object({
   cardId: z.coerce.number().int().positive().optional(),
   text: z.string().default(''),

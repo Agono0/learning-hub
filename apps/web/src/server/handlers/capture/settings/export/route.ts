@@ -21,6 +21,8 @@ import { buildTransferFile, forbiddenKeysIn } from '@learning-hub/core/capture/s
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'capture.read' } as const
+
 const deviceSchema = z.object({
   preferences: z.record(z.string().max(80), z.string().max(500)).default({}),
   templates: z.array(z.unknown()).max(50).default([]),

@@ -22,6 +22,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { appDataDir, nodeFs, nodePath } from '../../../backup-shared'
 import { pageAction, requireWorkspaceOwner } from '../../pages/route'
 
+const access = { public: false, scope: 'workspace-member' } as const
+
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 const DAY_MS = 24 * 60 * 60 * 1000

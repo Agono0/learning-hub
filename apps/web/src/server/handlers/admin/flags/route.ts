@@ -13,6 +13,12 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['settings.read', 'settings.write'],
+} as const
+
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 const patchSchema = z.object({

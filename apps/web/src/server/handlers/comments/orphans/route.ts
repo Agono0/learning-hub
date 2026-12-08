@@ -17,6 +17,12 @@ import {
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.comment', 'content.read'],
+} as const
+
 const bodySchema = z
   .object({
     threadId: z.string().min(1),

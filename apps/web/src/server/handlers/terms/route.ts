@@ -48,6 +48,8 @@ import {
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
+const access = { public: false, scope: 'workspace-member' } as const
+
 /** The deck a term's card lands in, so the reader finds every glossary card in one place. */
 const GLOSSARY_DECK = 'Glossary'
 const GLOSSARY_DECK_EMOJI = '\u{1F4D6}'

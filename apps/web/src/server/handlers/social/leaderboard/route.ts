@@ -12,6 +12,8 @@ import {
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'social.leaderboard' } as const
+
 const addFriendSchema = z.object({
   alias: z.string().min(1).max(50),
   gistUrl: z.string().url(),

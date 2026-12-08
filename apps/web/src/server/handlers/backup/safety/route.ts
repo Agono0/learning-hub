@@ -12,6 +12,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { restoreKeepingAuth } from '../keep-auth'
 import { SafetyRefusal, listSafety, readSafety, takeSafety } from '../safety-store'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['backup.read', 'backup.restore'],
+} as const
+
 const NO_STORE = { 'cache-control': 'no-store' }
 
 export const GET = withRoute(async (req: Request) => {

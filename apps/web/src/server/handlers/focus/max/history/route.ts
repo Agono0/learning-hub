@@ -11,6 +11,8 @@ import { listMaxFocusExits, listMaxFocusSessions } from '@learning-hub/db/repos/
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const historyQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).optional().default(20),
 })

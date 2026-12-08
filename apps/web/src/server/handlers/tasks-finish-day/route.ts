@@ -16,6 +16,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../tasks/_shared'
 
+const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const bodySchema = z.object({
   day: calendarDay.optional(),
   /** The reader's zone. The day boundary is theirs, not the server's (#3143). */

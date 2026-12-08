@@ -25,6 +25,12 @@ import {
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertClaim, requireKeyHolds, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const querySchema = z.object({
   databaseId: z.string().trim().min(1).max(200),
   // An over-long query is trimmed by the box long before it reaches here; the

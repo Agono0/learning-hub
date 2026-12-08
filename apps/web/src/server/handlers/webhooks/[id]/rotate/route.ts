@@ -11,6 +11,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireEndpointWorkspace } from '../../_seat'
 import { emitWebhookManageEvent } from '../../manage-events'
 
+const access = { public: false, scope: 'workspace-member', capability: 'webhooks.secrets' } as const
+
 const schema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {

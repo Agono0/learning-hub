@@ -9,6 +9,8 @@ import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { guard, pageScope } from '../_shared'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const workspaceId = pageScope(req, 'content.read')

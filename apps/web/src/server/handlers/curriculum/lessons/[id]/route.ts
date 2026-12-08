@@ -29,6 +29,8 @@ import { courseRoleForWrite, courseRoleOf } from '@/server/classroom'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { keyedRandom, publicExercise } from '@/server/exam-public'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   // `courseActor` is the member door (#5163): without `allowMember` a member session is refused as
   // an owner-only route before `content.read` is ever read.

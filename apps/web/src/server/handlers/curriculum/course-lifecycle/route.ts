@@ -37,10 +37,7 @@ import { callerRefusal } from '@/server/authority'
 import { courseDeleteResponse } from '@/server/course-delete'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = {
-  visibility: 'workspace' as const,
-  capability: 'courses.staff',
-}
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const bodySchema = z.discriminatedUnion('action', [
   z.object({

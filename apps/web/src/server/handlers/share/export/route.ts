@@ -11,6 +11,12 @@ import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.export', 'content.read'],
+} as const
+
 const exportSchema = z.object({
   type: z.enum(['deck', 'course']),
   id: z.number().int().positive(),

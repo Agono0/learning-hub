@@ -3,6 +3,9 @@ import { mergeStoredRows, undoStoredMerge } from '@learning-hub/db/repos/databas
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../route'
+
+const access = { public: false, scope: 'workspace-member' } as const
+
 const schema = z.union([
   z
     .object({

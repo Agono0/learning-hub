@@ -4,6 +4,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, type DatabaseContext } from '../../route'
 
+const access = { public: false, scope: 'workspace-member' } as const
+
 /** GET /api/databases/[id]/lock?workspaceId= - the level this database is held at (DBS-090). */
 export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
   requirePrincipal(req)

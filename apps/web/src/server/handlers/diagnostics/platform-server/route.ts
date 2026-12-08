@@ -104,6 +104,8 @@ import { appRouteTable } from '@/server/platform/app-route-table'
 import { withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
+const access = { public: false, scope: 'actor' } as const
+
 /**
  * A webhook as this screen may print it: scheme and host only.
  *

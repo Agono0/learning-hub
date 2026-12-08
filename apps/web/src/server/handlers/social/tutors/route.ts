@@ -29,6 +29,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { DEFAULT_LOCALE } from '@learning-hub/core/i18n'
 
+const access = { public: false, scope: 'actor' } as const
+
 const alias = z.string().trim().min(1).max(60)
 const course = z.string().trim().min(1).max(120)
 

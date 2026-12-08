@@ -17,6 +17,12 @@ import { silenceTipFor } from '@learning-hub/db/repos/onboarding-tips'
 import { getWorkspaceWelcome, markWorkspaceEntered } from '@learning-hub/db/repos/workspace-welcome'
 import { WELCOME_TIP_ID, firstEntryPlan } from '@learning-hub/core/workspace-onboarding'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const querySchema = z.object({ token: z.string().trim().min(10).max(300) })
 const bodySchema = z.object({
   token: z.string().trim().min(10).max(300),

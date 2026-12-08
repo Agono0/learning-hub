@@ -25,6 +25,12 @@ import {
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 const nodeIdSchema = z.string().trim().min(1).max(120)
 
 const gktPostSchema = z.discriminatedUnion('action', [

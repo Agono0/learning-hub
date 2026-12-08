@@ -61,6 +61,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { safeMessage } from '../errors'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+
 const bool = (v: string | null) => v === '1' || v === 'true'
 const LICENSES = ['cc0', 'cc-by', 'all-rights'] as const
 const SOURCES = ['builtin', 'own', 'imported'] as const

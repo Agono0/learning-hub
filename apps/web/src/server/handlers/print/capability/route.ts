@@ -43,6 +43,8 @@ import { hasCapability } from '@learning-hub/core/auth/index'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
+const access = { public: false, scope: 'workspace-member' } as const
+
 /** The power that takes content out of the app. Declared in the catalog; asked by nothing until now. */
 export const PRINT_CAPABILITY = 'content.export'
 

@@ -16,6 +16,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { routeId, type IdContext } from '../../exam-dates/_shared'
 import { upsertAcademicCalendarSchema } from '../../exam-dates/schema'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 /** GET /api/academic-calendars/[id]. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req, { capability: 'content.read' })

@@ -11,6 +11,8 @@ import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { guardHostedWrite } from '@/server/plan-guard'
 import { l7Guard } from '../../l7-errors'
 
+const access = { public: false, scope: 'workspace-member', capability: 'audit.read' } as const
+
 const idPart = z.string().trim().min(1).max(200)
 const querySchema = z.object({ workspaceId: idPart, actorId: idPart })
 

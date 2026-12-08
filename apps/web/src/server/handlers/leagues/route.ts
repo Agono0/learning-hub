@@ -43,6 +43,8 @@ import { DIVISION_ORDER } from '@learning-hub/core/leagues/engine'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+
 const tierEnum = z.enum(['bronze', 'silver', 'gold', 'platinum', 'diamond'])
 
 /** GET /api/leagues?view=…&slug=… — read surface for the leagues UI. */

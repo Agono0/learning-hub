@@ -24,6 +24,12 @@ import { AIUnavailableError, requireAI, type AIClient } from '@/lib/ai'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '@/server/handlers/pages/_collab'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['ai:invoke', 'content.edit'],
+} as const
+
 const schema = z
   .object({
     workspaceId: z.string().min(1).max(200),

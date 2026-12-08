@@ -12,6 +12,12 @@ import { createSavedSelection, listSavedSelections } from '@learning-hub/db/repo
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const createSchema = z
   .object({ name: z.string().min(1).max(60), query: z.record(z.string(), z.string()) })
   .strict()

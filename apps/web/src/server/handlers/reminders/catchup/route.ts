@@ -20,6 +20,12 @@ import { MISSED_WINDOW_HOURS } from '@learning-hub/core/reminders/schedule'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const acknowledgeSchema = z.object({
   ids: z.array(z.string().min(3).max(80)).min(1).max(200),
 })

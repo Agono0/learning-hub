@@ -13,6 +13,12 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const addEdgeSchema = z.object({
   sourceConcept: z.string().trim().min(1).max(200),
   targetConcept: z.string().trim().min(1).max(200),

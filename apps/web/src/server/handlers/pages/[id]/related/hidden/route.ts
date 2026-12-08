@@ -17,6 +17,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../route'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 type IdContext = { params: Promise<{ id: string }> }
 
 const bodySchema = z.object({ otherId: z.string().min(1).max(80) })

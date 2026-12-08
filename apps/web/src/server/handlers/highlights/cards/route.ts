@@ -15,6 +15,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 import { sourcesWorkspace } from '@/server/handlers/reading/_workspace'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+
 const schema = z
   .object({
     deckId: z.number().int().positive(),

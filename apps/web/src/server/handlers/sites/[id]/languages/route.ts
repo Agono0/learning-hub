@@ -17,6 +17,12 @@ import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { requirePageAccess } from '../../../pages/_collab'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** A language code is a short tag, never a sentence: two to ten letters. */
 const languageCode = z
   .string()

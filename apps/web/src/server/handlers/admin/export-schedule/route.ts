@@ -8,6 +8,8 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
 
+const access = { public: false, scope: 'workspace-member', capability: 'audit.read' } as const
+
 const idPart = z.string().trim().min(1).max(200)
 const querySchema = z.object({ workspaceId: idPart, actorId: idPart })
 const putSchema = querySchema.extend({

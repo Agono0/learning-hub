@@ -8,6 +8,8 @@ import { requestDeletion } from '@learning-hub/db/repos/forms'
 import { withRoute } from '@/lib/api'
 import { notFound, segmentAfter } from '../../../guard'
 
+const access = { public: true, scope: 'possession' } as const
+
 export const POST = withRoute(async (req: Request) => {
   const request = requestDeletion(segmentAfter(req, 'submission'))
   if (!request) return notFound()

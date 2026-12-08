@@ -16,6 +16,8 @@ import * as examDatesRepo from '@learning-hub/db/repos/exam-dates'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
 
 const rangeSchema = z.object({

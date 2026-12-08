@@ -3,6 +3,9 @@ import { createStoredDatabaseRow, queryStoredDatabase } from '@learning-hub/db/r
 import { createStoredRowFromTemplate } from '@learning-hub/db/repos/database-templates'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { databaseAction, databaseScope, entityId, cell, type DatabaseContext } from '../../route'
+
+const access = { public: false, scope: 'workspace-member' } as const
+
 export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
   const { id } = await ctx.params
   const q = new URL(req.url).searchParams

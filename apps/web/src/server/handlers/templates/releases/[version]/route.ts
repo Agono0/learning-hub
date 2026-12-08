@@ -19,6 +19,12 @@ import {
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const querySchema = z.object({ templateId: z.string().min(1).max(120) })
 
 const changeEntry = z.object({

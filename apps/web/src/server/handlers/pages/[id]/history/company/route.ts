@@ -4,6 +4,8 @@ import { pageScope } from '../../../route'
 import { pageCompany } from '../../../_history-company'
 import { historyAction } from '../route'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+
 /**
  * GET /api/pages/:id/history/company?workspaceId= - who else is on the page right now, so the
  * restore dialog can offer to wait or to tell them (HIS-021 rule 7). Empty `choices` means the

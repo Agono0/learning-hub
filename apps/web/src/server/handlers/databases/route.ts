@@ -4,6 +4,9 @@ import { DatabaseError } from '@learning-hub/core/databases/index'
 import { PageError } from '@learning-hub/core/pages/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+
+const access = { public: false, scope: 'workspace-member' } as const
+
 export const entityId = z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/)
 export const name = z.string().trim().min(1).max(4096)
 export const propertyConfig = z

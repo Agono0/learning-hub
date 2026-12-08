@@ -10,6 +10,8 @@ import { SITE_DATABASE_LIMITS, visitorMay } from '@learning-hub/core/sites'
 import { readQuery, withRoute } from '@/lib/api'
 import { notFound } from '../../../../sites/guard'
 
+const access = { public: true, scope: 'possession' } as const
+
 const querySchema = z.object({
   offset: z.coerce.number().int().min(0).optional(),
   limit: z.coerce.number().int().min(1).max(SITE_DATABASE_LIMITS.maxRows).optional(),

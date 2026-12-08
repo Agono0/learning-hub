@@ -23,6 +23,8 @@ import { courseRoleForWrite } from '@/server/classroom'
 import { notFound } from '../_shared'
 import { requireCardInWorkspace } from '@/server/deck-scope'
 
+const access = { public: false, scope: 'workspace-member' } as const
+
 const practiceSchema = z.object({
   cardId: z.number().int().positive(),
   answer: z.unknown(),

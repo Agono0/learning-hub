@@ -19,6 +19,8 @@ import { eq } from 'drizzle-orm'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const idSchema = z.coerce.number().int().positive()
 
 /** A query number, or undefined when absent or not a number: the core builder clamps both. */

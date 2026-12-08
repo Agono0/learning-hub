@@ -9,6 +9,12 @@ import { computeLevel } from '@learning-hub/core/motivation'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 function getStreakRow() {
   const [row] = db.select().from(streaks).limit(1).all()
   if (row) return row

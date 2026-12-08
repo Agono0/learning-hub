@@ -13,6 +13,8 @@ import { adminReadings } from '@/server/admin-console'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'workspace-member', capability: 'members.read' } as const
+
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
   /** The window timezone for meters; the screen sends the viewer's own. */

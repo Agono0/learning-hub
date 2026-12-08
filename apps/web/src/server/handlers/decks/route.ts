@@ -15,6 +15,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sameDeckWorkspace } from '@/server/deck-scope'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.create', 'content.read'],
+} as const
+
 const createDeckSchema = z.object({
   name: z.string().trim().min(1, 'name required'),
   description: z.string().optional(),

@@ -23,6 +23,8 @@ import { NOTE_CARD_LINK_LIMIT, summarizeNoteCardLinks } from '@learning-hub/core
 import { readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
+const access = { public: false, scope: 'actor' } as const
+
 export const GET = withRoute(async (req: Request) => {
   requireSessionOnly(req, { message: "The diagnostics screens report this install's own state. Use a signed-in session." })
   const findings = findDanglingNoteCardLinks(db)

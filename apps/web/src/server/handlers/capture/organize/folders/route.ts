@@ -15,6 +15,8 @@ import { buildFolderTree } from '@learning-hub/core/capture/folders-tags'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
+
 const postSchema = z.object({
   action: z.discriminatedUnion('kind', [
     z.object({

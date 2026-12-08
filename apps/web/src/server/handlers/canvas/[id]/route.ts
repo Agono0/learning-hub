@@ -7,6 +7,12 @@ import { deleteCanvas, getCanvas, updateCanvas } from '@learning-hub/db/repos/ca
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 /** One draggable board element, as produced by the canvas page. */
 const canvasItemSchema = z.object({
   id: z.string().min(1),

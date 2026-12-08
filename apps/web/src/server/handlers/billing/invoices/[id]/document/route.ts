@@ -23,6 +23,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../../../workspace'
 import { loadDocumentSource } from '../../document-source'
 
+const access = { public: false, scope: 'actor' } as const
+
 const querySchema = z
   .object({
     workspaceId: z.string().min(1).max(64).optional(),

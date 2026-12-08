@@ -22,6 +22,12 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 // Every field is bounded: the route evaluates whatever it is handed, so an unbounded string or
 // array is work a client can ask for without limit. The limits are generous for real submissions
 // (the canonical cases carry nine data values and eight sub-goals) and reject the rest with a 400.

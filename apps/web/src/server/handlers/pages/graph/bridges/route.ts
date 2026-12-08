@@ -4,6 +4,8 @@ import { cachedGraphCompute } from '../_compute'
 import { bridgeReport } from '../_reports'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+
 /**
  * GET /api/pages/graph/bridges?workspaceId=  pages whose removal splits the graph.
  * Served from the compute cache while the stored graph is unchanged (KNW-209).

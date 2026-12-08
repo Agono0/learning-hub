@@ -14,6 +14,12 @@ import * as plannerDayStoreRepo from '@learning-hub/db/repos/planner-day-store'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /**
  * The largest one of the three documents may be, in bytes of JSON. They are small settings objects
  * (a guard time, a list of exam windows, an energy profile), so 16 KiB is generous for the real

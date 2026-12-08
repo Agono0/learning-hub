@@ -13,6 +13,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { notFound, pageScope } from '../../../pages/_collab'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+
 const bodySchema = z
   .object({
     threadIds: z.array(z.string().min(1)).max(200).optional(),

@@ -20,6 +20,8 @@ import {
   type TemplateIdContext,
 } from '../../_shared'
 
+const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 /** POST /api/task-templates/[id]/use — 201 with the task, its subtask ids and the template. */
 export const POST = withRoute(async (req: Request, ctx: TemplateIdContext) => {
   requirePrincipal(req, { capability: 'content.edit' })

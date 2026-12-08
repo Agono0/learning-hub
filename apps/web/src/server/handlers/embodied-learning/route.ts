@@ -22,6 +22,12 @@ import {
   validateFadingLadder,
 } from '@learning-hub/core/embodied-learning'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** GET /api/embodied-learning — the scenario library plus studio phase order. */
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })

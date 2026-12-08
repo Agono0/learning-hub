@@ -16,6 +16,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { createAppTranslator } from '@/lib/app-translator'
 import './duels-lane-catalogs'
 
+const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const recordDuelSchema = z.object({
   player1Alias: z.string().min(1),
   player2Alias: z.string().min(1),

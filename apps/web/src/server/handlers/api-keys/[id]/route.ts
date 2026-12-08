@@ -10,6 +10,8 @@ import { assertClaim } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
 import { requireSessionPrincipal } from '../_session'
 
+const access = { public: false, scope: 'actor' } as const
+
 type Ctx = { params: Promise<{ id: string }> }
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 const patchSchema = z.object({

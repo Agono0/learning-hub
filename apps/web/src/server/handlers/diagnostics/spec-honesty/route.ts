@@ -19,6 +19,8 @@ import { withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { artifactPath, readJsonArtifact } from '@/server/artifact-file'
 
+const access = { public: false, scope: 'actor' } as const
+
 /**
  * Written by packages/core/tests/spec-honesty-ratchet.test.ts with UPDATE_SPEC_HONESTY=1, until that
  * ratchet was retired with the folder in `97ddee9`: a build with no artifact answers from the

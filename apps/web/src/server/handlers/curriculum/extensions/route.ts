@@ -24,14 +24,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { classroomStaff } from '@/server/classroom'
 import { courseActor } from '@/server/curriculum-identity'
 
-/** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = {
-  visibility: 'workspace' as const,
-  // What the gate asks. It said `courses.staff` while the route asked for that capability; the gate
-  // is the course's roster now, and the capability it reads is `content.read`, so the declaration
-  // says the same thing the route does rather than overstating it.
-  capability: 'content.read',
-}
+/**
+ * Access declaration (PRM-080): denied by default. The gate is the course's roster through
+ * `classroomStaff`, which proves a verified caller and reads `content.read`; the roster row, not a
+ * workspace membership, is what decides who may extend a course.
+ */
+const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const bodySchema = z.discriminatedUnion('action', [
   z.object({

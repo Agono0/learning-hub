@@ -17,6 +17,8 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+
 const body = z
   .object({
     templateId: z.string().min(1),

@@ -11,6 +11,9 @@ import {
   viewConfigInput,
   type DatabaseContext,
 } from '../../route'
+
+const access = { public: false, scope: 'workspace-member' } as const
+
 const layout = z.enum([
   'table',
   'board',

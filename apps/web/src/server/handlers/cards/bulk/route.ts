@@ -47,6 +47,8 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 
+const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+
 const idList = z.array(z.number().int().positive()).min(1).max(MAX_BULK_CARDS)
 
 /** The query the screen ran, as the browser's own parameters. */

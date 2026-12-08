@@ -15,6 +15,8 @@ import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireVaultHistoryScope, versionQuerySchema } from '../_shared'
 
+const access = { public: false, scope: 'workspace-member', capability: 'vault.read' } as const
+
 export const GET = withRoute(async (req: Request) => {
   // Identity first: an anonymous caller is refused before its request is read, so the
   // shape of this route is not readable by asking it for a malformed one (#3305).

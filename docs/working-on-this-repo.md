@@ -229,6 +229,38 @@ your merge — say that in the PR instead of adding the route by hand.
 The `_comment` field inside the fixture is copied through by the generator, so it still names open
 PRs 351-387 and is stale.
 
+### `apps/web/src/server/handlers/**/route.ts` — every handler declares its access
+
+Each handler module carries one declaration, derived from the gate call it already makes:
+
+```ts
+const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+```
+
+It is a plain `const` and not an export. Nothing imports it - the check reads the file and a reader
+reads the file - and an unused export is exactly what knip counts, so exporting one per handler
+would raise the unused-exports ceiling by a thousand and hide the next real finding under it. The
+check fails a declaration that carries `export`.
+
+- `public: false` when the file, the handler it re-exports, or a helper it calls one hop down
+  resolves a caller; `true` only for a surface that answers before anyone has a session.
+- `scope` is what the gate call proves, not what the handler later reads: `workspace-member` (a gate
+  proves membership of, or a seat in, a named workspace), `possession` (a token or hash in the
+  address is the credential), `actor` (a verified caller and nothing more), `public` (no gate).
+- `capability` is the id the gate names; several ids are `capabilities: ['content.read', 'content.edit']`.
+
+`npm run check:access-declarations` fails for a handler with no declaration, and the message carries
+the declaration to add. Write it with the same script, which derives it from the gate:
+
+```bash
+node scripts/check-access-declarations.mjs --write             # every handler, from its own gate
+node scripts/check-access-declarations.mjs --print 'pages/[id]' # what one handler would say
+```
+
+A handler that calls no gate the check knows is left alone and named on the last line: it has nothing
+to derive from, and a declaration invented for it would state an access nobody proved. Declare it
+public with a reason in `scripts/access-exemptions.json`, or add the gate.
+
 ### The lane catalogs — one hand-written file per lane, the rest generated
 
 A new string is authored in exactly one place: its lane module,

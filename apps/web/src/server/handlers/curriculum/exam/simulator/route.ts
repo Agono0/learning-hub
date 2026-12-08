@@ -17,6 +17,12 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['exam.read', 'exam.sit'],
+} as const
+
 const examSimQuerySchema = z.object({
   deckId: z.coerce.number().int().positive().optional(),
   count: z.coerce.number().int().min(1).max(50).default(10),
