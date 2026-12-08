@@ -1,4 +1,8 @@
-/** Arabic half of the `settings-updates` lane. Same keys as `settings-updates.ts`, every one. */
+/**
+ * Arabic half of the `settings-updates` lane. Same keys as `settings-updates.ts`, every one.
+ * القيم اللاتينية داخل جملة عربية تُحاط بـ U+2068/U+2069 في القيمة نفسها حول الحقل
+ * (`facts.channels.value`)، وكل كتلة تحتاج `other`، والجمع العربي يحتاج الفئات الست.
+ */
 export const ar: Record<string, string> = {
   'settingsUpdates.number.runningVersion': 'النسخة الحالية',
   'settingsUpdates.number.offeredVersion': 'النسخة المعروضة',
@@ -134,4 +138,49 @@ export const ar: Record<string, string> = {
     'إعادة التثبيت بعد تنظيف كامل',
   'settingsUpdates.facts.reinstall.value':
     '{actionLabel}: {firstRun, select, skip {يجوز للتثبيت المُدار أن يتخطى التشغيل الأول الخاص بالأفراد بحسب السياسة} always {يظهر التشغيل الأول دائمًا} other {يظهر التشغيل الأول دائمًا}}.',
+  // مجموعة «release» والقواعد الثابتة (#7556)، آخر ما بقي من نسج الوحدة.
+  'settingsUpdates.facts.cert.label':
+    'المتبقي من شهادة التوقيع: {days, plural, zero {# يومًا} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يومًا}}',
+  'settingsUpdates.facts.cert.alerts':
+    'يُنبَّه عند بقاء {at} (بالأيام)؛ والتجديد لا يغيّر هوية التطبيق أبدًا ({identity, select, yes {يغيّرها} no {لا يغيّرها} other {لا يغيّرها}}).',
+  'settingsUpdates.facts.cert.noAlert':
+    'لا تنبيه بعد؛ يبدأ التنبيه عند بقاء {first, plural, zero {# يومًا} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يومًا}}.',
+  'settingsUpdates.facts.cert.dayCount':
+    '{days, number}',
+  'settingsUpdates.facts.cert.listSeparator':
+    ' و',
+  'settingsUpdates.facts.slots.label':
+    'أين يُوضع التحديث',
+  'settingsUpdates.facts.slots.value':
+    'في الخانة غير النشطة (⁨{slotLabel}⁩ بينما تعمل ⁨{runningLabel}⁩)؛ والترقية تبدّل المؤشر، وأي إقلاع غير مؤكَّد يعود إلى الخانة التي كانت تعمل.',
+  'settingsUpdates.facts.androidVariant.label':
+    'جهاز بلا حزمة أندرويد مطابقة',
+  'settingsUpdates.facts.androidVariant.namedFailure':
+    'إخفاق مسمّى، ولا يُثبَّت أبدًا ما بُني لمعمارية معالج أخرى.',
+  'settingsUpdates.facts.androidVariant.installs':
+    'تُثبَّت الحزمة المطابقة.',
+  'settingsUpdates.facts.notarization.label':
+    'التوثيق والبيانات الوصفية',
+  'settingsUpdates.facts.notarization.value':
+    'التوثيق {notarization, select, skippable {يمكن تخطيه} never {لا يُتخطى أبدًا كحل بديل} other {لا يُتخطى أبدًا كحل بديل}}؛ ورفض البيانات الوصفية {metadata, select, build {يستلزم بناءً جديدًا} fix {يُصلح دون بناء جديد حيث يسمح المتجر} other {يستلزم بناءً جديدًا}}.',
+  'settingsUpdates.facts.sideload.label':
+    'نسخة مثبّتة خارج المتجر',
+  'settingsUpdates.facts.sideload.value':
+    '{signing, select, unsigned {غير موقّعة} signed {موقّعة ومعها بصمة تحقق مثل نسخة المتجر} other {موقّعة ومعها بصمة تحقق مثل نسخة المتجر}}، وتختلف فقط في {differs}.',
+  'settingsUpdates.facts.sideload.listSeparator':
+    '، ',
+  'settingsUpdates.facts.keyRotation.label':
+    'تدوير مفتاح التوقيع',
+  'settingsUpdates.facts.keyRotation.value':
+    '{rehearsalLabel}: يُجرَّب قبل أن يمس أي قناة منشورة.',
+  'settingsUpdates.facts.beta.label':
+    'نسخة تجريبية',
+  'settingsUpdates.facts.beta.value':
+    '{reports, select, yes {تذكر قناتها} no {تُخفي قناتها} other {تُخفي قناتها}} في التشخيص، وتُوزَّع عبر {channelLabel} للتثبيتات المُدارة.',
+  'settingsUpdates.facts.notices.label':
+    'إشعارات الأطراف الثالثة',
+  'settingsUpdates.facts.notices.value':
+    'تُولَّد من جديد {sourceLabel}، من قائمة الاعتمادات لا يدويًا.',
+  'settingsUpdates.facts.summary.heading':
+    'ما تقرره طبقة المنصة بشأن التحديث',
 }

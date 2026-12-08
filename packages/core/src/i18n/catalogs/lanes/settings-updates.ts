@@ -4,6 +4,15 @@
  *
  * They used to be inline `{ en, ar }` pairs inside `apps/web/src/components/PlatformUpdatePanel.tsx`,
  * so no lane could lint them and no gate counted their Arabic. Add keys here, both halves, nowhere else.
+ *
+ * A Latin value inside an Arabic sentence carries its U+2068/U+2069 isolates in the Arabic value
+ * itself, around the placeholder: `settingsUpdates.facts.channels.value` is the first. Without them a
+ * path reverses inside the sentence, and the Arabic test reads the unwrapped Latin as stray English.
+ *
+ * Every block needs an `other` clause (`packages/core/src/i18n/plural.ts`), an Arabic `plural` needs
+ * all six CLDR categories, and a `select` case is a bare word. A `select` whose cases the code always
+ * passes exactly still carries `other`, repeating the cautious branch, so a stray value cannot
+ * over-promise. `pr-checks` does not run the parser that enforces this; #8086.
  */
 export const en: Record<string, string> = {
   'settingsUpdates.number.runningVersion': 'Running version',
@@ -143,4 +152,49 @@ export const en: Record<string, string> = {
     'Reinstalling after a full cleanup',
   'settingsUpdates.facts.reinstall.value':
     '{action}: {firstRun, select, skip {a managed install may skip the consumer first run per policy} always {first run always shows} other {first run always shows}}.',
+  // The `release` group and the standing rules (#7556), the last of the module's own copy.
+  'settingsUpdates.facts.cert.label':
+    '{days, plural, one {# day on the signing certificate} other {# days on the signing certificate}}',
+  'settingsUpdates.facts.cert.alerts':
+    'Alerts, at {at} days; renewal never changes the app\'s identity ({identity, select, yes {it does} no {it does not} other {it does not}}).',
+  'settingsUpdates.facts.cert.noAlert':
+    'No alert yet; alerts start at {first, plural, one {# day} other {# days}}.',
+  'settingsUpdates.facts.cert.dayCount':
+    '{days, number}',
+  'settingsUpdates.facts.cert.listSeparator':
+    ', ',
+  'settingsUpdates.facts.slots.label':
+    'Where an update lands',
+  'settingsUpdates.facts.slots.value':
+    'In the inactive slot ({slot} while {running} runs); promotion flips the pointer, and an unconfirmed boot rolls back to the slot that was running.',
+  'settingsUpdates.facts.androidVariant.label':
+    'A device with no matching Android package',
+  'settingsUpdates.facts.androidVariant.namedFailure':
+    'A named failure, never an install built for another ABI.',
+  'settingsUpdates.facts.androidVariant.installs':
+    'Installs the matching variant.',
+  'settingsUpdates.facts.notarization.label':
+    'Notarization and metadata',
+  'settingsUpdates.facts.notarization.value':
+    'Notarization is {notarization, select, skippable {skippable} never {never skipped as a workaround} other {never skipped as a workaround}}; a metadata rejection {metadata, select, build {needs a new build} fix {is fixed without a new build where the store allows} other {needs a new build}}.',
+  'settingsUpdates.facts.sideload.label':
+    'A sideloaded build',
+  'settingsUpdates.facts.sideload.value':
+    '{signing, select, unsigned {Unsigned} signed {Signed and checksummed like a store build} other {Signed and checksummed like a store build}}, differing only in {differs}.',
+  'settingsUpdates.facts.sideload.listSeparator':
+    ', ',
+  'settingsUpdates.facts.keyRotation.label':
+    'Rotating a signing key',
+  'settingsUpdates.facts.keyRotation.value':
+    '{rehearsal}: rehearsed before it touches a shipping channel.',
+  'settingsUpdates.facts.beta.label':
+    'A beta build',
+  'settingsUpdates.facts.beta.value':
+    '{reports, select, yes {Reports its channel} no {Hides its channel} other {Hides its channel}} in diagnostics, and ships through {channel} for managed installs.',
+  'settingsUpdates.facts.notices.label':
+    'Third-party notices',
+  'settingsUpdates.facts.notices.value':
+    'Regenerated {source} - from the manifest, not by hand.',
+  'settingsUpdates.facts.summary.heading':
+    'What the platform layer decides about an update',
 }
