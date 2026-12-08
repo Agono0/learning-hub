@@ -22,6 +22,7 @@ import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
 import { getExamDate, type ExamDateReadOptions } from './exam-dates'
 import { acceptSeatOf } from './exam-plan-accepts'
+import { blockSeatOf } from './planned-blocks'
 import { inCurriculumWorkspace } from './curriculum-scope'
 import type { ContentScope } from './content-scope'
 import { withTransaction } from '../transaction'
@@ -142,12 +143,9 @@ export interface DiscardSavedPlanResult {
  * The acceptance goes too, because a plan that was discarded must be acceptable again; the count of
  * removed blocks is what the screen states. One transaction, so a failure leaves the plan intact.
  *
- * The saved row and the acceptance this deletes are the caller's own (#8213, #8212), so one member's
- * discard no longer takes another member's plan or their acceptance. **The block delete is still by
- * exam id, and that is unfinished on purpose rather than overlooked:** `planned_blocks` cannot say
- * whose focus time a row is until #8209 gives it a seat, and that number is what narrows this
- * statement. Until it lands, a member's discard still removes the exam's blocks - stated here and on
- * #8213, instead of a comment claiming a fix this does not make.
+ * All three deletes are the caller's own now (#8213, #8212, #8209): the saved plan, the acceptance, and
+ * the exam-prep blocks, which carry the accepting seat since #8209 gave `planned_blocks` a column for
+ * it. A member's discard removes their plan and their blocks and leaves another member's alone.
  */
 export function discardSavedPlan(
   examId: number,
@@ -157,7 +155,13 @@ export function discardSavedPlan(
   return withTransaction((tx) => {
     const removedBlocks = tx
       .delete(plannedBlocks)
-      .where(and(eq(plannedBlocks.examId, examId), eq(plannedBlocks.source, 'exam-prep')))
+      .where(
+        and(
+          eq(plannedBlocks.examId, examId),
+          eq(plannedBlocks.source, 'exam-prep'),
+          blockSeatOf(seat),
+        ),
+      )
       .run()
     tx.delete(examPlanAccepts)
       .where(and(eq(examPlanAccepts.examId, examId), acceptSeatOf(seat)))

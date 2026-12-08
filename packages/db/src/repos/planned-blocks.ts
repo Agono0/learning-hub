@@ -2,6 +2,14 @@
  * Planned study blocks (spec 19.2 PLN-110, 19.24 PLN-323). The placement rules live in
  * `@learning-hub/core/planner`; this file stores the blocks a learner confirmed.
  *
+ * Whose block (#8209). The table carried `workspace_id` and no learner column, and both unique indexes
+ * were global, so a second seat's 09:00 block was refused at the index and an imported file's UID
+ * collided across seats. A row now belongs to a seat, `learnerId` NULL being the install's own - the
+ * row every install already has and the row a one-seat install writes. **There is no read fallback from
+ * a member to the install's rows**, unlike the planner day documents of 804: a day document is a
+ * setting, these rows are somebody's plan, and a member who has never planned anything reads an empty
+ * week with the action that plans one rather than another person's frame.
+ *
  * Invariants kept here:
  * - a week is replaced, never edited in place: the delete and the inserts share one transaction, so
  *   a failure leaves the previous week exactly as it was;
@@ -19,6 +27,34 @@ import { withTransaction } from '../transaction'
 import { focusSessionRecords, plannedBlocks, type PlannedBlockRow } from '../schema'
 import { sessionScope } from './sessions'
 import { inCurriculumWorkspace } from './curriculum-scope'
+
+/** Whose block a caller reads or writes (#8209). `learnerId` null is the install's own seat. */
+export interface PlannedBlockSeat {
+  learnerId: string | null
+  /** The workspace the row belongs to; null on the install's own rows, as the column has always been. */
+  workspaceId?: string | null
+}
+
+/** The install's own blocks: the rows every install already has. */
+export const INSTALL_BLOCK_SEAT: PlannedBlockSeat = { learnerId: null }
+
+/**
+ * The rows this seat names, as a condition rather than a post-hoc filter.
+ *
+ * The seat is the **person**, so this matches `learner_id` alone and never the workspace: 769's
+ * backfill stamped every row of a one-workspace install with that workspace's id, so a predicate that
+ * also required a NULL workspace would hide the owner's whole history the moment it ran. A member's
+ * rows are theirs whichever workspace they are standing in, which is also what keeps a block with them
+ * when they switch.
+ *
+ * Exported because `planned-block-removal.ts` and `saved-exam-plans.ts` narrow their deletes with the
+ * same rule.
+ */
+export function blockSeatOf(seat: PlannedBlockSeat) {
+  return seat.learnerId === null
+    ? isNull(plannedBlocks.learnerId)
+    : eq(plannedBlocks.learnerId, seat.learnerId)
+}
 
 interface BlockState {
   status: string | null
@@ -73,10 +109,15 @@ export interface PlannedBlockInput {
 export function replacePlannedBlocks(
   blocks: readonly PlannedBlockInput[],
   range: { from: string; to: string },
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; seat?: PlannedBlockSeat } = {},
 ): { deleted: number; created: number } {
+  const seat = opts.seat ?? INSTALL_BLOCK_SEAT
   return withTransaction((tx) => {
-    const inRange = and(gte(plannedBlocks.date, range.from), lte(plannedBlocks.date, range.to))
+    const inRange = and(
+      gte(plannedBlocks.date, range.from),
+      lte(plannedBlocks.date, range.to),
+      blockSeatOf(seat),
+    )
     const kept = new Map<string, BlockState>()
     // A row a person moved is not the template's to delete. It stays where it was moved to, and the
     // rebuild fills the rest of that day around it rather than putting the block back.
@@ -92,6 +133,9 @@ export function replacePlannedBlocks(
           isNotNull(plannedBlocks.movedFromDate),
           gte(plannedBlocks.movedFromDate, range.from),
           lte(plannedBlocks.movedFromDate, range.to),
+          // A rebuild reads its own seat's origins only: another seat's moved block must not keep
+          // this week's template out of a slot (#8209).
+          blockSeatOf(seat),
         ),
       )
       .all()
@@ -123,6 +167,7 @@ export function replacePlannedBlocks(
           gte(plannedBlocks.date, range.from),
           lte(plannedBlocks.date, range.to),
           isNull(plannedBlocks.movedFromDate),
+          blockSeatOf(seat),
         ),
       )
       .run()
@@ -142,6 +187,10 @@ export function replacePlannedBlocks(
         examId: b.examId ?? null,
         label: b.label,
         source: b.source ?? 'study-plan',
+        learnerId: seat.learnerId,
+        // The install's own rows keep a NULL workspace, which is the shape their partial index
+        // constrains; a member's rows name their workspace, which is the shape theirs does.
+        workspaceId: seat.learnerId === null ? null : (seat.workspaceId ?? null),
       }))
     // Nothing left to place: every slot the template would fill is one a moved row already holds, so
     // the rebuild keeps the rows where the person put them and inserts nothing.
@@ -161,9 +210,10 @@ export function replacePlannedBlocks(
  */
 export function listPlannedBlocks(
   range: { from: string; to: string },
-  opts: { db?: LearningHubDB; scope?: ContentScope } = {},
+  opts: { db?: LearningHubDB; scope?: ContentScope; seat?: PlannedBlockSeat } = {},
 ): PlannedBlockRow[] {
   const db = opts.db ?? getDb()
+  const seat = opts.seat ?? INSTALL_BLOCK_SEAT
   return db
     .select()
     .from(plannedBlocks)
@@ -172,6 +222,12 @@ export function listPlannedBlocks(
         gte(plannedBlocks.date, range.from),
         lte(plannedBlocks.date, range.to),
         opts.scope ? inCurriculumWorkspace(plannedBlocks.workspaceId, opts.scope.workspaceId) : undefined,
+        // `seat` says whose week it is (#8209). There is deliberately **no fallback** to the install's
+        // rows for a member: on a multi-seat install those are the owner's own plan, so a fallback
+        // would serve one person's week to another - the same leak as a missing predicate, arriving
+        // through a default. A member with no plan reads an empty range and the surface draws the
+        // empty state with the action that plans a week, the answer /planner was given in #8106.
+        blockSeatOf(seat),
       ),
     )
     .orderBy(asc(plannedBlocks.date), asc(plannedBlocks.startMinute))
@@ -179,19 +235,35 @@ export function listPlannedBlocks(
 }
 
 /** Delete every block of one day (PLN-325 rule 5: discarding a plan says how many went). */
-export function deletePlannedBlocksOn(date: string, opts: { db?: LearningHubDB } = {}): number {
+export function deletePlannedBlocksOn(
+  date: string,
+  opts: { db?: LearningHubDB; seat?: PlannedBlockSeat } = {},
+): number {
   const db = opts.db ?? getDb()
-  const res = db.delete(plannedBlocks).where(eq(plannedBlocks.date, date)).run()
+  const seat = opts.seat ?? INSTALL_BLOCK_SEAT
+  const res = db
+    .delete(plannedBlocks)
+    .where(and(eq(plannedBlocks.date, date), blockSeatOf(seat)))
+    .run()
   return res?.changes ?? 0
 }
 
 /** One block by id, or null when it is gone (a re-place can remove it). */
 export function getPlannedBlock(
   id: number,
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; seat?: PlannedBlockSeat } = {},
 ): PlannedBlockRow | null {
   const db = opts.db ?? getDb()
-  return db.select().from(plannedBlocks).where(eq(plannedBlocks.id, id)).get() ?? null
+  const seat = opts.seat ?? INSTALL_BLOCK_SEAT
+  // The id comes from the request, so the seat is what makes the row the caller's (#8209): without it
+  // a member could read, move, re-state or delete any block in the install by id.
+  return (
+    db
+      .select()
+      .from(plannedBlocks)
+      .where(and(eq(plannedBlocks.id, id), blockSeatOf(seat)))
+      .get() ?? null
+  )
 }
 
 /** The seconds a block's session writes carry (F15). Omitted fields are left as they are. */
@@ -210,15 +282,23 @@ export interface PlannedBlockTimes {
 export function setPlannedBlockStatus(
   id: number,
   status: string | null,
-  opts: { db?: LearningHubDB; times?: PlannedBlockTimes } = {},
+  opts: { db?: LearningHubDB; times?: PlannedBlockTimes; seat?: PlannedBlockSeat } = {},
 ): { block: PlannedBlockRow; previousStatus: string | null } | null {
+  const seat = opts.seat ?? INSTALL_BLOCK_SEAT
   return withTransaction((tx) => {
-    const before = tx.select().from(plannedBlocks).where(eq(plannedBlocks.id, id)).get()
+    const before = tx
+      .select()
+      .from(plannedBlocks)
+      .where(and(eq(plannedBlocks.id, id), blockSeatOf(seat)))
+      .get()
     if (!before) return null
     const set: Partial<PlannedBlockRow> = { status }
     if (opts.times?.partialSeconds !== undefined) set.partialSeconds = opts.times.partialSeconds
     if (opts.times?.actualSeconds !== undefined) set.actualSeconds = opts.times.actualSeconds
-    tx.update(plannedBlocks).set(set).where(eq(plannedBlocks.id, id)).run()
+    tx.update(plannedBlocks)
+      .set(set)
+      .where(and(eq(plannedBlocks.id, id), blockSeatOf(seat)))
+      .run()
     return { block: { ...before, ...set }, previousStatus: before.status }
   }, opts.db ?? getDb())
 }
@@ -238,10 +318,15 @@ export function setPlannedBlockStatus(
 export function movePlannedBlock(
   id: number,
   to: { date: string; startMinute: number; endMinute: number },
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; seat?: PlannedBlockSeat } = {},
 ): PlannedBlockRow | null {
+  const seat = opts.seat ?? INSTALL_BLOCK_SEAT
   return withTransaction((tx) => {
-    const before = tx.select().from(plannedBlocks).where(eq(plannedBlocks.id, id)).get()
+    const before = tx
+      .select()
+      .from(plannedBlocks)
+      .where(and(eq(plannedBlocks.id, id), blockSeatOf(seat)))
+      .get()
     if (!before) return null
     const set: Partial<PlannedBlockRow> = {
       date: to.date,
@@ -254,7 +339,10 @@ export function movePlannedBlock(
       movedFromStartMinute: before.movedFromStartMinute ?? before.startMinute,
       movedAt: new Date().toISOString(),
     }
-    tx.update(plannedBlocks).set(set).where(eq(plannedBlocks.id, id)).run()
+    tx.update(plannedBlocks)
+      .set(set)
+      .where(and(eq(plannedBlocks.id, id), blockSeatOf(seat)))
+      .run()
     return { ...before, ...set }
   }, opts.db ?? getDb())
 }
@@ -345,7 +433,7 @@ export interface PlanImportApplied {
  * imported from (null when the app placed it). The import needs both halves: the UID decides
  * update-versus-add, and the slot decides whether an item from a file would double-book a block.
  */
-export function listPlanImportExisting(opts: { db?: LearningHubDB } = {}): {
+export function listPlanImportExisting(opts: { db?: LearningHubDB; seat?: PlannedBlockSeat } = {}): {
   uid: string | null
   day: string
   startMinute: number | null
@@ -353,6 +441,9 @@ export function listPlanImportExisting(opts: { db?: LearningHubDB } = {}): {
   title: string
 }[] {
   const db = opts.db ?? getDb()
+  const seat = opts.seat ?? INSTALL_BLOCK_SEAT
+  // This seat's blocks only (#8209): the UID decides update-versus-add, so another seat's import of
+  // the same file must not make this one think it has already added the event.
   return db
     .select({
       uid: plannedBlocks.sourceUid,
@@ -362,6 +453,7 @@ export function listPlanImportExisting(opts: { db?: LearningHubDB } = {}): {
       title: plannedBlocks.label,
     })
     .from(plannedBlocks)
+    .where(blockSeatOf(seat))
     .all()
 }
 
@@ -376,9 +468,10 @@ export function listPlanImportExisting(opts: { db?: LearningHubDB } = {}): {
  */
 export function applyPlanImport(
   writes: readonly PlanImportWrite[],
-  opts: { zone?: string | null; db?: LearningHubDB } = {},
+  opts: { zone?: string | null; db?: LearningHubDB; seat?: PlannedBlockSeat } = {},
 ): PlanImportApplied {
   const applied: PlanImportApplied = { added: 0, updated: 0, unchanged: 0, refused: 0 }
+  const seat = opts.seat ?? INSTALL_BLOCK_SEAT
   return withTransaction((tx) => {
     for (const w of writes) {
       if (w.action === 'refuse') {
@@ -399,7 +492,7 @@ export function applyPlanImport(
             label: w.title,
             planningZone: opts.zone ?? null,
           })
-          .where(eq(plannedBlocks.sourceUid, w.uid))
+          .where(and(eq(plannedBlocks.sourceUid, w.uid), blockSeatOf(seat)))
           .run()
         applied.updated += 1
         continue
@@ -415,6 +508,8 @@ export function applyPlanImport(
           source: 'import',
           sourceUid: w.uid,
           planningZone: opts.zone ?? null,
+          learnerId: seat.learnerId,
+          workspaceId: seat.learnerId === null ? null : (seat.workspaceId ?? null),
         })
         .run()
       applied.added += 1

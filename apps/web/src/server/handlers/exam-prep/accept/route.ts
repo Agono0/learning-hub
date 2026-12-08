@@ -27,6 +27,7 @@ import { writeScope } from '@/server/write-scope'
 import { requireDeckInCallerScope } from '@/server/deck-scope'
 import { readJson, withRoute } from '@/lib/api'
 import { examInWorkspace, examScope, planSeat } from '../_shared'
+import { blockSeat } from '@/server/seat-scope'
 
 export const access = {
   public: false,
@@ -93,7 +94,8 @@ export const POST = withRoute(async (req: Request) => {
   const occupied: Record<string, { startMinute: number; endMinute: number }[]> = {}
   for (const row of listPlannedBlocks(
     { from: dates[0]!, to: dates[dates.length - 1]! },
-    { scope: writeScope(principal) },
+    // The caller's own blocks (#8209): another member's 09:00 does not occupy this seat's day.
+    { scope: writeScope(principal), seat: blockSeat(principal) },
   )) {
     ;(occupied[row.date] ??= []).push({ startMinute: row.startMinute, endMinute: row.endMinute })
   }

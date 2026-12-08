@@ -14,6 +14,7 @@ import { listPlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { listTimeLogs } from '@learning-hub/db/repos/tasks'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
+import { blockSeat } from '@/server/seat-scope'
 import { readQuery, withRoute } from '@/lib/api'
 
 const querySchema = z.object({
@@ -30,7 +31,10 @@ export const GET = withRoute(async (req: Request) => {
   const q = readQuery(req, querySchema)
   const start = planWeekStart(q.day, q.weekStart)
   const end = planDayAdd(start, 6)
-  const blocks = listPlannedBlocks({ from: start, to: end }, { scope: writeScope(principal) })
+  const blocks = listPlannedBlocks(
+    { from: start, to: end },
+    { scope: writeScope(principal), seat: blockSeat(principal) },
+  )
   const logs = listTimeLogs({ from: start, to: end, workspaceId })
   const days: WeekDayFigures[] = planDayRange(start, end).map((date) => ({
     date,
