@@ -307,9 +307,14 @@ export function WatchedFolderPanel() {
    * imports its files again as new. `afterRemoval` answers the same question as a count and has no
    * place to render yet, so the write below applies the plan's own filter rather than a second rule.
    */
+  /** The records this watch owns, which is what the question is about. */
+  const mine = useMemo(
+    () => (watch === null ? [] : records.filter((record) => record.watchId === watch.id)),
+    [records, watch],
+  )
+
   const removeWatch = () => {
     if (watch === null) return
-    const mine = records.filter((record) => record.watchId === watch.id)
     const plan = watchRemovalPlan(
       'remove',
       mine.map((record) => ({ id: record.path, edited: false, source: 'watch' as const })),
@@ -410,13 +415,7 @@ export function WatchedFolderPanel() {
           <Button
             variant="ghost"
             onClick={() =>
-              setRemoval(
-                watchRemovalCounts(
-                  records
-                    .filter((record) => record.watchId === watch.id)
-                    .map(() => ({ edited: false })),
-                ),
-              )
+              setRemoval(watchRemovalCounts(mine.map(() => ({ edited: false }))))
             }
           >
             {t('a16.watch.action.remove')}
@@ -429,6 +428,15 @@ export function WatchedFolderPanel() {
           <p className="font-medium">{t('a16.watch.remove.question')}</p>
           <p className="mt-1 text-sm">{t('a16.watch.remove.kept', { count: removal.items })}</p>
           <p className="mt-1 text-sm">{t('a16.watch.remove.records', { count: removal.items })}</p>
+          {mine.length > 0 && (
+            // The names the watch imported, so the question is about something the person can see.
+            // The counts above carry the total; this is the first few of them, not a second count.
+            <ul className="mt-2 space-y-1 text-xs opacity-80">
+              {mine.slice(0, 8).map((record) => (
+                <li key={record.path}>{record.path.split('/').pop() ?? record.path}</li>
+              ))}
+            </ul>
+          )}
           <div className="mt-2 flex flex-wrap gap-2">
             <Button variant="secondary" onClick={() => setRemoval(null)}>
               {t('a16.watch.remove.keep')}
