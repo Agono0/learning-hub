@@ -1,4 +1,3 @@
-import { z } from 'zod'
 /**
  * Threshold Concepts & Liminal Space Navigation Engine
  *
@@ -609,9 +608,86 @@ export function bridgeThresholdToCurriculum(
 
 // ── Route-level input schemas (TD-02) ──────────────────────────────────────
 
-export const liminalEvaluateInputSchema = z.object({
-  conceptId: z.string().default('tc_pointers_memory'),
-  probeResponses: z.record(z.string(), z.string()),
-  baseMastery: z.number().min(0).max(1),
-})
-export type LiminalEvaluateInput = z.infer<typeof liminalEvaluateInputSchema>
+/** One validation problem: the field, and what is wrong with it. */
+export interface LiminalIssue {
+  path: (string | number)[]
+  message: string
+}
+
+export type LiminalParseResult<T> =
+  | { success: true; data: T }
+  | { success: false; error: { issues: LiminalIssue[] } }
+
+/** What a host may send to evaluate one liminal transition. */
+export interface LiminalEvaluateInput {
+  /** Defaults to the pointer-concept id when the field is absent. */
+  conceptId: string
+  /** Probe id to the learner's answer; every answer is a string. */
+  probeResponses: Record<string, string>
+  /** Mastery of the concept before this evaluation, 0..1. */
+  baseMastery: number
+}
+
+const CONCEPT_ID_DEFAULT = 'tc_pointers_memory'
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+function validateLiminalEvaluateInput(raw: unknown): LiminalParseResult<LiminalEvaluateInput> {
+  if (!isPlainObject(raw)) {
+    return { success: false, error: { issues: [{ path: [], message: 'Expected an object' }] } }
+  }
+  const issues: LiminalIssue[] = []
+  const conceptId = raw.conceptId === undefined ? CONCEPT_ID_DEFAULT : raw.conceptId
+  if (typeof conceptId !== 'string') {
+    issues.push({ path: ['conceptId'], message: 'Expected a string' })
+  }
+  const responses: Record<string, string> = {}
+  if (!isPlainObject(raw.probeResponses)) {
+    issues.push({ path: ['probeResponses'], message: 'Expected an object' })
+  } else {
+    for (const [key, value] of Object.entries(raw.probeResponses)) {
+      if (typeof value !== 'string') {
+        issues.push({ path: ['probeResponses', key], message: 'Expected a string' })
+      } else {
+        responses[key] = value
+      }
+    }
+  }
+  const mastery = raw.baseMastery
+  if (typeof mastery !== 'number' || !Number.isFinite(mastery)) {
+    issues.push({ path: ['baseMastery'], message: 'Expected a finite number' })
+  } else if (mastery < 0) {
+    issues.push({ path: ['baseMastery'], message: 'Number must be greater than or equal to 0' })
+  } else if (mastery > 1) {
+    issues.push({ path: ['baseMastery'], message: 'Number must be less than or equal to 1' })
+  }
+  if (issues.length > 0) return { success: false, error: { issues } }
+  return {
+    success: true,
+    data: {
+      conceptId: conceptId as string,
+      probeResponses: responses,
+      baseMastery: mastery as number,
+    },
+  }
+}
+
+/**
+ * The route-level input, kept as the same exported name with the same pair of methods: `parse`
+ * returns the value and throws on a refusal, `safeParse` returns the value or its issues.
+ */
+export const liminalEvaluateInputSchema = {
+  parse(raw: unknown): LiminalEvaluateInput {
+    const result = validateLiminalEvaluateInput(raw)
+    if (!result.success) {
+      const detail = result.error.issues
+        .map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
+        .join('; ')
+      throw new Error(detail)
+    }
+    return result.data
+  },
+  safeParse: validateLiminalEvaluateInput,
+}
