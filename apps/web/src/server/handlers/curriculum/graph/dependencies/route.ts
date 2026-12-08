@@ -12,6 +12,7 @@ import {
 } from '@learning-hub/db/repos/knowledge-graph'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireInstallContentWrite } from '../_install-content'
 
 export const access = {
   public: false,
@@ -38,7 +39,10 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  // `content.edit` says the caller may change content somewhere; this graph is the install's own and
+  // every workspace reads it, so the door names the content (#8296).
+  requireInstallContentWrite(principal)
   const body = await readJson(req, addEdgeSchema)
 
   // The repo checks for cycles in the same transaction as the insert.
@@ -58,7 +62,10 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
+  // The id is any edge's: an edge written by another workspace's member is not this caller's to
+  // remove, and the graph has no workspace column to compare against (#8296).
+  requireInstallContentWrite(principal)
   const url = new URL(req.url)
   const id = queryId(url.searchParams, 'id')
   if (id === null) {
