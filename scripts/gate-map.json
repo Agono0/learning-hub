@@ -808,7 +808,7 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "4abd08df9f835be63ed7a02021bfab33c5d7eb87353d1ba6fec70bf59f5cf2f8",
+      "sha256": "e2c0892f97890d04b532aa8369831fdd96da853dc21b8e31d36da2d2dfb21924",
       "directScriptReferences": [
         "check:land-ready"
       ]

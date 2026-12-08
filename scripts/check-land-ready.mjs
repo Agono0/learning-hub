@@ -79,8 +79,35 @@ const failures = []
 const couldNotRun = []
 const lines = []
 
+/**
+ * Where the time goes. A landing pass costs eleven minutes and nobody could say which part, so the
+ * number that decided the door's shape was a guess. `--timing` prints the sections and the ten
+ * slowest child processes; without the flag this records and prints nothing.
+ */
+const timingOn = args.includes('--timing')
+const timings = []
+const sections = []
+function mark(label, startedAt) {
+  sections.push({ label, ms: Date.now() - startedAt })
+}
+function reportTiming() {
+  if (!timingOn) return
+  const total = sections.reduce((sum, entry) => sum + entry.ms, 0)
+  console.log(`land-ready: timing: ${(total / 1000).toFixed(1)}s across ${sections.length} section(s)`)
+  for (const entry of sections) console.log(`land-ready: timing: section ${(entry.ms / 1000).toFixed(1)}s ${entry.label}`)
+  for (const entry of timings.sort((a, b) => b.ms - a.ms).slice(0, 10)) {
+    console.log(`land-ready: timing: child ${(entry.ms / 1000).toFixed(1)}s ${entry.label}`)
+  }
+}
+
 function run(command, commandArgs, options = {}) {
-  return spawnSync(command, commandArgs, { cwd: root, encoding: 'utf8', ...options })
+  const startedAt = Date.now()
+  const result = spawnSync(command, commandArgs, { cwd: root, encoding: 'utf8', ...options })
+  timings.push({
+    label: `${command.split('/').pop()} ${commandArgs.map((arg) => (arg.startsWith('/') ? arg.split('/').pop() : arg)).join(' ').slice(0, 90)}`,
+    ms: Date.now() - startedAt,
+  })
+  return result
 }
 
 /**
@@ -696,7 +723,8 @@ async function checkTouchedFiles() {
     console.error(
       `land-ready: could not diff against ${from} (${(diff.stderr ?? '').trim() || `exit ${diff.status}`}), so no touched file was checked`,
     )
-    process.exit(2)
+    reportTiming()
+  process.exit(2)
   }
   const touched = diff.stdout
     .split('\n')
@@ -878,6 +906,7 @@ for (const warning of testCaseDelta()) lines.push(warning)
 if (args.includes('--deletions-only')) {
   for (const line of lines) console.log(`land-ready: ${line}`)
   for (const failure of failures) console.error(`land-ready: FAIL ${failure}`)
+  reportTiming()
   process.exit(failures.length ? 1 : 0)
 }
 
@@ -890,6 +919,7 @@ if (args.includes('--touched-only')) {
     `land-ready: ${touched.length} touched file(s), diffed from ${from}${from === base ? ' (the base; no merge base)' : ` (the merge base with ${base})`}`,
   )
   for (const file of touched) console.log(`land-ready:   ${file}`)
+  reportTiming()
   process.exit(0)
 }
 
@@ -903,21 +933,35 @@ if (args.includes('--template-only')) {
   for (const failure of failures) console.error(`land-ready: FAIL ${failure}`)
   for (const blocked of couldNotRun) console.error(`land-ready: COULD-NOT-RUN ${blocked}`)
   console.log(`land-ready: template-only pass took ${((Date.now() - startedAt) / 1000).toFixed(1)}s`)
+  reportTiming()
   process.exit(failures.length ? 1 : couldNotRun.length ? 2 : 0)
 }
 
+let sectionStart = Date.now()
 checkGenerators()
+mark('generators', sectionStart)
+sectionStart = Date.now()
 checkBuild()
+mark('build', sectionStart)
+sectionStart = Date.now()
 checkTemplateGates()
+mark('template gates', sectionStart)
+sectionStart = Date.now()
 checkCommitIdentity()
+mark('commit identity', sectionStart)
+sectionStart = Date.now()
 await checkTouchedFiles()
+mark('touched files', sectionStart)
+sectionStart = Date.now()
 checkLint(touchedFiles())
+mark('lint', sectionStart)
 
 for (const line of lines) console.log(`land-ready: ${line}`)
 if (!failures.length && !couldNotRun.length) {
   console.log(
     `land-ready: ok - nothing this landing would push is stale, unbound, duplicated or unlinted (base ${base})`,
   )
+  reportTiming()
   process.exit(0)
 }
 for (const failure of failures) console.error(`land-ready: FAIL ${failure}`)
@@ -926,7 +970,9 @@ if (!failures.length) {
   console.error(
     `land-ready: could not run - ${couldNotRun.length} check(s) did not fit, so this landing is unverified rather than clean`,
   )
+  reportTiming()
   process.exit(2)
 }
 console.error(`land-ready: ${failures.length} failure(s)`)
-process.exit(1)
+reportTiming()
+  process.exit(1)

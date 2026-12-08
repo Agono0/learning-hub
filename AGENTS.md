@@ -357,6 +357,27 @@ bun install --frozen-lockfile --ignore-scripts
 
 A result you cannot reproduce on a known-clean tree is not evidence about the machine.
 
+## 6a. The landing lock
+
+Two doors land on this repository: ours (`instinct`) and bro's. Both write `main`, so both take the
+same lock. This is the whole protocol; implement against it rather than against either door's code.
+
+1. **Ref.** `refs/heads/landing-lock`. A branch, not a tag or a custom namespace, because release is
+   a REST delete and only `refs/heads` and `refs/tags` can be deleted that way.
+2. **Take.** A create-only push, never forced: `--force-with-lease=refs/heads/landing-lock:` with an
+   empty expected value. If that push succeeds you hold the lock; if the ref exists, you do not.
+3. **Payload.** The lock's tip is a commit whose parent is the `main` sha the gates ran against and
+   whose message is `<side> <utc> <head-sha>`, `side` being `instinct` or `bro`.
+4. **Hold.** Taken immediately before the gate pass that produces the verdict, held through the push,
+   released in a `finally` on every exit path including the refusal and the crash.
+5. **Release.** `DELETE /repos/Agono0/learning-hub/git/refs/heads/landing-lock`. `git push --delete`
+   does not work for this ref and will leave the lock held until it expires.
+6. **Wait.** If the ref exists, wait and retry. Never take a live lock, and never push over one.
+7. **Break, only these two.** The lock is older than 45 minutes, or the `main` sha it was taken
+   against is no longer an ancestor of `main`. A break says so in the landing comment.
+8. **Comment.** Every landing comment carries the pull request number, the sha the gates ran against,
+   and the time the lock was taken.
+
 ## 7. Where to learn more
 
 Start from the [docs/README.md](docs/README.md) index, then:
