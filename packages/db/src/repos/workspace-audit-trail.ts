@@ -200,6 +200,9 @@ export function appendAuditEvent(db: LearningHubDB, input: AppendAuditInput): nu
     let clientMetaJson: string | null = null
     if (
       input.clientMeta &&
+      // A chain with no workspace (a certificate, a pass mark: migration 767) has no workspace
+      // setting to consult, so the detail stays off rather than being read under a null key.
+      input.workspaceId &&
       readWorkspaceSettingValue<boolean>(
         tx as unknown as LearningHubDB,
         input.workspaceId,

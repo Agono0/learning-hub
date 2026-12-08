@@ -128,13 +128,13 @@ export const GET = withRoute(async (req: Request) => {
       // in any other workspace is told ink was not searched rather than handed this one's.
       ink: () =>
         inkSearchable
-          ? inkSearchRepo.listSearchableInk({ workspaceId: sourceWorkspace }).map((page) => ({
+          ? inkSearchRepo.listSearchableInk({ install: true }).map((page) => ({
               ...page,
               title: page.ownerId,
             }))
           : [],
       inkPagesUnrecognized: () =>
-        inkSearchable ? inkSearchRepo.inkPagesUnrecognized({ workspaceId: sourceWorkspace }) : 0,
+        inkSearchable ? inkSearchRepo.inkPagesUnrecognized({ install: true }) : 0,
       attachments: () =>
         workspaceId === '' ? [] : listAttachmentIndexRows({ workspaceId, siteId, includeTrash }),
       extras: searchSources.providers(),

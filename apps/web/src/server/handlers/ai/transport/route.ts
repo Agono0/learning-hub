@@ -48,7 +48,7 @@ async function buildPrompt(
   feature: AIFeatureDef,
   params: URLSearchParams,
   tzOffset: number,
-  workspaceId: string,
+  workspaceId: string | null,
   userId: string,
 ): Promise<string> {
   const text = (key: string): string => (params.get(key) ?? '').trim()

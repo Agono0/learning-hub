@@ -14,6 +14,7 @@ import { ApiError } from '@/lib/api'
 import { requireSeat, requireWorkspaceMember, type Principal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
 import { LOCAL_WORKSPACE_ID, isInstallScope } from '@learning-hub/db/repos/plans-usage'
+import { installScopeValueMatches } from '@learning-hub/db/repos/install-scope'
 
 /**
  * The decks that belong to the caller's workspace, for a lookup by name or for "the first deck".
@@ -122,14 +123,14 @@ export function requireDeckInCallerScope(deckId: number, principal: Principal): 
  * belongs to the install, which every workspace on the install already has, so it is admitted: the
  * cards created into it are shared content, not a leak.
  */
-export function requireDeckInReadingWorkspace(deckId: number, workspaceId: string): void {
+export function requireDeckInReadingWorkspace(deckId: number, workspaceId: string | null): void {
   const deck = db
     .select({ workspaceId: decks.workspaceId })
     .from(decks)
     .where(eq(decks.id, deckId))
     .get()
   if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
-  if (deck.workspaceId !== null && deck.workspaceId !== workspaceId)
+  if (deck.workspaceId !== null && !installScopeValueMatches(deck.workspaceId, workspaceId))
     throw new ApiError(
       403,
       'That deck is not in this workspace',

@@ -9,6 +9,7 @@
 import { and, eq, isNotNull, isNull, or } from 'drizzle-orm'
 import type { SQLiteColumn } from 'drizzle-orm/sqlite-core'
 import { courses } from '../schema/04-curriculum'
+import { installScopeMatches } from './install-scope'
 
 /**
  * The rows of one curriculum table that belong to a scope.
@@ -45,8 +46,11 @@ export function courseReadable(scope: CourseReadScope) {
     eq(courses.ownerActorId, scope.actorId),
     and(
       // Install content carries a null workspace and belongs to every workspace on the install, the
-      // rule #6433 settled for the course slug; the caller's own workspace is the other half.
-      or(isNull(courses.workspaceId), eq(courses.workspaceId, scope.workspaceId)),
+      // rule #6433 settled for the course slug; the caller's own workspace is the other half. The
+      // second half asks `installScopeMatches` rather than `eq` because a scope of `null` used to
+      // compile to `eq(column, null)`, which matches nothing: an install caller saw the null rows
+      // and none of the `'local'` ones, and a tenant caller saw neither (#8304).
+      or(isNull(courses.workspaceId), installScopeMatches(courses.workspaceId, scope.workspaceId)),
       isNotNull(courses.publishedAt),
     ),
   )
