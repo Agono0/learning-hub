@@ -24,6 +24,7 @@ import { listPlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 import { readJson, withRoute } from '@/lib/api'
+import { examInWorkspace } from '../_shared'
 
 const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
 
@@ -45,7 +46,8 @@ function fail(status: number, body: Record<string, unknown>) {
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
-  // Every deck the plan is built over is the caller's (#2421).
+  // The exam is the caller's, and so is every deck the plan is built over (#2421).
+  if (!examInWorkspace(body.examId, principal)) return fail(404, { error: 'exam not found' })
   for (const deckId of body.deckIds ?? []) requireDeckInWorkspace(deckId, principal.workspaceId)
 
   const run = await runExamPrep({
