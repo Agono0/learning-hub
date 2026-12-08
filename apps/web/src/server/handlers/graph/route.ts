@@ -23,11 +23,7 @@ import { ideas } from '@learning-hub/db/schema/05-human-systems'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
-import {
-  courseReadable,
-  inCurriculumWorkspace,
-  type CourseReadScope,
-} from '@learning-hub/db/repos/curriculum-scope'
+import { courseReadable, type CourseReadScope } from '@learning-hub/db/repos/curriculum-scope'
 import { inReadScope, type ContentScope } from '@learning-hub/db/repos/content-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
@@ -192,10 +188,15 @@ async function knowledgeGraph(scope: ContentScope) {
     .from(ideas)
     .where(inReadScope(ideas.workspaceId, scope.workspaceId))
     .limit(200)
+  // The same read rule as the nodes above, and not the strict one (#7089). Hiding the install's skill
+  // catalog from someone who can already read the install's notes, ideas and cards protects nothing
+  // and produces a graph whose content nodes have no skills attached to them, which reads as broken
+  // rather than as strict. This is the asymmetry the course mind map had in the same shape: every
+  // predicate right on its own, the pair wrong together.
   const skillRows = await db
     .select({ id: skills.id, name: skills.name })
     .from(skills)
-    .where(inCurriculumWorkspace(skills.workspaceId, scope.workspaceId))
+    .where(inReadScope(skills.workspaceId, scope.workspaceId))
     .limit(100)
   const cardRows = await db
     .select({ id: cards.id, type: cards.type, deckId: cards.deckId, noteId: cards.noteId })
@@ -215,7 +216,7 @@ async function knowledgeGraph(scope: ContentScope) {
   const skillEdgeRows = await db
     .select()
     .from(skillEdges)
-    .where(inCurriculumWorkspace(skillEdges.workspaceId, scope.workspaceId))
+    .where(inReadScope(skillEdges.workspaceId, scope.workspaceId))
     .limit(200)
 
   const nodes = [
