@@ -19,12 +19,12 @@ export const ar: Record<string, string> = {
   'focPhone.protocol.one_task': 'مهمة واحدة على المكتب وكل ما سواها مغلق',
 
   'focPhone.running.tabSwitches': 'مرات تبديل التبويب:',
-  'focPhone.running.tabSwitchesNote': '(عدّ صادق عبر رؤية الصفحة)',
-  'focPhone.running.endEarly': 'إنهاء مبكر ← بوابة الاحتكاك',
-  'focPhone.running.logRelapse': 'تسجيل انتكاسة ← بوابة الاحتكاك',
+  'focPhone.running.endEarly': 'إنهاء مبكر',
+  'focPhone.running.logRelapse': 'تسجيل تعثّر',
+  'focPhone.running.gateNote': 'كلاهما يسألك سؤالًا أولًا.',
   'focPhone.running.forest3d': 'الغابة ثلاثية الأبعاد',
   'focPhone.running.calm2d': 'هدوء ثنائي الأبعاد',
-  'focPhone.running.sanctuary': 'الملاذ ثلاثي الأبعاد ←',
+  'focPhone.running.sanctuary': 'الملاذ ثلاثي الأبعاد',
   // الاتجاه الأول: بلوك واحد.
   'focPhone.block.title': 'التركيز',
   'focPhone.block.task': 'على ماذا ستعمل (اختياري)',

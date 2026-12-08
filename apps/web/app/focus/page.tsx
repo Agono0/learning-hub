@@ -1180,8 +1180,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                       className={leaks > 0 ? 'font-semibold text-status-warning-text' : ''}
                     >
                       {leaks}
-                    </span>{' '}
-                    {tShared('focPhone.running.tabSwitchesNote')}
+                    </span>
                   </span>
                 </div>
 
@@ -1201,6 +1200,9 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                     {tShared('focPhone.running.logRelapse')}
                   </Button>
                 </div>
+                {/* What both buttons do, said once and in a person's words: the buttons used to
+                    name the mechanism ("friction gate") instead of what pressing them does. */}
+                <p className="text-xs text-tertiary">{tShared('focPhone.running.gateNote')}</p>
               </div>
             </MotionSurface>
           )}
