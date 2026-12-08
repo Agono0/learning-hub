@@ -1740,7 +1740,11 @@ export const PRESETS = {
         )
       const screenText = () =>
         page.evaluate(() => document.getElementById('screen')?.innerText || '')
-      const pressSave = () => page.getByRole('button', { name: /^(Save|حفظ)$/ }).first().click()
+      const pressSave = () =>
+        page
+          .getByRole('button', { name: /^(Save|حفظ)$/ })
+          .first()
+          .click()
 
       if (label.startsWith('share-held')) {
         await pressSave()
@@ -1759,7 +1763,10 @@ export const PRESETS = {
         return { probe: { queuedRows: await outboxRows() } }
       }
       if (label.startsWith('share-scan')) {
-        await page.getByRole('tab', { name: /Scan a code|امسح رمزًا/ }).first().click()
+        await page
+          .getByRole('tab', { name: /Scan a code|امسح رمزًا/ })
+          .first()
+          .click()
         await page.waitForTimeout(250)
         await page
           .getByLabel(/Type or paste the code|اكتب الرمز|ألصق/)
@@ -1786,7 +1793,11 @@ export const PRESETS = {
           .setInputFiles({ name: 'page.png', mimeType: 'image/png', buffer: png })
         await page.waitForTimeout(700)
         const text = await screenText()
-        return { probe: { ingestPages: /page\.png/.test(text) || /1 page/.test(text) || /صفحة/.test(text) } }
+        return {
+          probe: {
+            ingestPages: /page\.png/.test(text) || /1 page/.test(text) || /صفحة/.test(text),
+          },
+        }
       }
       return {}
     },
@@ -1840,7 +1851,8 @@ export const PRESETS = {
       )
       await page.waitForTimeout(300)
       const candidates = page.locator('#screen ul li')
-      if ((await candidates.count()) === 0) return { probe: { candidates: 0, rows: [], typeWords: [] } }
+      if ((await candidates.count()) === 0)
+        return { probe: { candidates: 0, rows: [], typeWords: [] } }
       await candidates.first().locator('button').first().click()
       await page.waitForTimeout(200)
       if ((await candidates.count()) > 0) await candidates.first().locator('button').nth(1).click()
@@ -1870,7 +1882,8 @@ export const PRESETS = {
     check: (probe, ctx) => {
       const failures = []
       const rows = probe.rows || []
-      if (rows.length < 2) failures.push(`expected a card row and a cloze row, found ${rows.length}`)
+      if (rows.length < 2)
+        failures.push(`expected a card row and a cloze row, found ${rows.length}`)
       for (const row of rows) {
         if (row.row > 0 && row.front < row.row * 0.6)
           failures.push(`card front squeezed to ${row.front}px of its ${row.row}px row`)
@@ -1990,7 +2003,8 @@ export const PRESETS = {
             correct: run.correct,
             score: run.score,
           })),
-          resultsScore: document.querySelector('[data-testid="results-score"]')?.textContent ?? null,
+          resultsScore:
+            document.querySelector('[data-testid="results-score"]')?.textContent ?? null,
         }
       })
       return { probe: { ...probe, ...read } }
@@ -2095,7 +2109,9 @@ export const PRESETS = {
           () => {
             const card = document.querySelector('section[aria-label="Next up"]')
             const text = card?.textContent ?? ''
-            return text.length > 0 && !/One focus block/.test(text) && /Review 18 due cards/.test(text)
+            return (
+              text.length > 0 && !/One focus block/.test(text) && /Review 18 due cards/.test(text)
+            )
           },
           null,
           { timeout: 15000 },
@@ -2114,7 +2130,9 @@ export const PRESETS = {
         problems.push('the "Not today" control was not there to press')
       const kinds = probe.agendaKinds || []
       if (kinds.includes('focus'))
-        problems.push(`the agenda the read answers from still holds the focus row: ${kinds.join(', ')}`)
+        problems.push(
+          `the agenda the read answers from still holds the focus row: ${kinds.join(', ')}`,
+        )
       if (!/Review 18 due cards/.test(String(probe.cardText)))
         problems.push(`the card does not name the row that is now next up: ${probe.cardText}`)
       if (/One focus block/.test(String(probe.cardText)))
@@ -3067,7 +3085,10 @@ export const PRESETS = {
       for (let attempt = 0; attempt < 5; attempt += 1) {
         const later = page.getByRole('button', { name: 'Later' })
         if ((await later.count()) === 0) break
-        await later.first().click({ timeout: 2000 }).catch(() => {})
+        await later
+          .first()
+          .click({ timeout: 2000 })
+          .catch(() => {})
         await page.waitForTimeout(200)
       }
       return {}
@@ -3236,6 +3257,124 @@ export const PRESETS = {
         else if (probe.primaryTop > 844)
           failures.push(`first primary action at ${probe.primaryTop}px, below one phone screen`)
       }
+      return failures
+    },
+  },
+  /**
+   * The three states a block only reaches by running one, photographed from the real page.
+   *
+   * This is the answer to "did moving the session panel out of the drawer fix the page": the running
+   * bar, the break and the wrap-up are the states the old layout hid behind a shut disclosure, and a
+   * claim about them that rests on a unit test is not the same as a picture of them.
+   *
+   * Nothing is posed. The fixture presses the page's own Start button, and then moves the clock, which
+   * is what a phone does when it comes back to a block it has been away from: the bar, the break and
+   * the wrap-up are drawn by the app's own machine from that. `clock` installs the fake clock before
+   * the page's first script, so the start time and the jump are the same clock.
+   *
+   * The two writes are declared because the page really sends them: the start creates the session row
+   * and the end PATCHes it. `focus-directions-entry.tsx` answers exactly those two paths, so the run
+   * follows the success path a person's device follows rather than the 404 a server-less fixture gives.
+   */
+  'focus-session-states': {
+    writes: [
+      { state: 'running', method: 'POST', path: '/api/focus' },
+      { state: 'break-due', method: 'POST', path: '/api/focus' },
+      { state: 'wrap-up', method: 'POST', path: '/api/focus' },
+      { state: 'wrap-up', method: 'PATCH', path: '/api/focus/1' },
+      { state: 'wrap-up', method: 'POST', path: '/api/sessions' },
+      // The notification centre logs the block's completion on its way out.
+      { state: 'wrap-up', method: 'POST', path: '/api/notifications/log' },
+    ],
+    legacy: null,
+    page: 'focus-directions.html',
+    clock: '2026-12-08T09:00:00',
+    states: [
+      // Started, nothing else: the clock and the bar under it.
+      {
+        label: 'running',
+        query: 'd=baseline&lang=en&phase=running&fixture=session',
+        vars: { phase: 'running' },
+      },
+      // The break the 20-minute rhythm brings due inside a 25-minute block.
+      {
+        label: 'break-due',
+        query: 'd=baseline&lang=en&phase=break&fixture=session',
+        vars: { phase: 'break-due' },
+      },
+      // The block over, with no breaks, so the wrap-up is the next thing on the page.
+      {
+        label: 'wrap-up',
+        query: 'd=baseline&lang=en&phase=wrap&fixture=session',
+        vars: { phase: 'wrap-up' },
+      },
+    ],
+    widths: [{ width: 390, height: 844 }],
+    themes: ['light'],
+    themeMode: 'both',
+    settle: 1400,
+    touch: true,
+    name: 'focus-session-states/{state}-{width}.png',
+    interact: async (page, ctx) => {
+      const phase = ctx.state.vars.phase
+      // The choices are made on the page's own controls: the summary's break select and the block
+      // card's one start button. Writing the draft straight into the store would photograph a screen
+      // nobody can produce.
+      if (phase === 'wrap-up') await page.selectOption('select[aria-label="Break interval"]', '0')
+      if (phase === 'break-due')
+        await page.selectOption('select[aria-label="Break interval"]', '20')
+      await page.getByTestId('focus-start').click()
+      await page.waitForSelector('[data-testid="focus-running-bar"]', { timeout: 20000 })
+      // Time is moved with `fastForward`, not by setting the system time: the block's length is
+      // measured against the monotonic clock (AMB-5300), so a wall-clock-only jump is deliberately
+      // ignored and would photograph a block that never ends. Each call fires the page's own
+      // one-second ticks, and the stages stay separate because a phase change re-creates that
+      // interval in a React effect, which only runs between stages.
+      const forward = async (minutes) => {
+        await page.clock.fastForward(minutes * 60_000)
+        await page.waitForTimeout(400)
+      }
+      if (phase === 'break-due') {
+        await forward(21)
+        await page.waitForSelector('section[aria-label="Break"]', { timeout: 20000 })
+      }
+      if (phase === 'wrap-up') {
+        // The block's 25 minutes, then the break the engine starts on its own, then idle: the wrap-up
+        // arrives when the block is over, which is after the break rather than at its last second.
+        await forward(26)
+        await forward(2)
+        await forward(2)
+        await page.waitForSelector('section[aria-label="Session wrap-up"]', { timeout: 20000 })
+      }
+    },
+    probe: (page) =>
+      page.evaluate(() => {
+        const root = document.getElementById('root')
+        const text = root?.innerText || ''
+        const clock = document.querySelector('[data-testid="focus-clock"]')
+        return {
+          bar: document.querySelector('[data-testid="focus-running-bar"]') !== null,
+          breakPanel: document.querySelector('section[aria-label="Break"]') !== null,
+          wrapPanel: document.querySelector('section[aria-label="Session wrap-up"]') !== null,
+          summary: document.querySelector('[data-testid="focus-start-summary"]') !== null,
+          clock: (clock?.innerText || '').trim().slice(0, 12),
+          rawKeys: [
+            ...new Set(text.match(/\b[a-z][a-zA-Z0-9]*(?:\.[a-z][a-zA-Z0-9]*){2,}\b/g) || []),
+          ],
+          blank: text.trim().length === 0,
+        }
+      }),
+    check: (probe, ctx) => {
+      const failures = []
+      if (probe.blank) failures.push('rendered nothing')
+      if (probe.rawKeys.length) failures.push(`raw keys visible: ${probe.rawKeys.join(', ')}`)
+      const phase = ctx.state.vars.phase
+      if (phase === 'running' && !probe.bar)
+        failures.push('no running bar: the block never started')
+      if (phase === 'break-due' && !probe.breakPanel) failures.push('the break never came due')
+      if (phase === 'wrap-up' && !probe.wrapPanel) failures.push('no wrap-up panel')
+      if (phase === 'wrap-up' && probe.summary)
+        failures.push('the pre-start summary is still on the page under the wrap-up')
       return failures
     },
   },
