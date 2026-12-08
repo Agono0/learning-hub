@@ -160,11 +160,6 @@
     "text": "Remove reminder"
   },
   {
-    "file": "apps/web/src/components/ui/dialog.tsx",
-    "rule": "prop",
-    "text": "Close dialog"
-  },
-  {
     "file": "apps/web/src/components/WorkspacePrincipalsStudio.tsx",
     "rule": "template",
     "text": ": role"
