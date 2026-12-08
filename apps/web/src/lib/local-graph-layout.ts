@@ -42,7 +42,6 @@ function runOnMainThread(input: LayoutInput): Map<string, LayoutPoint> {
 }
 
 const WORKER_SOURCE = `
-import { layoutForceGraph } from '@learning-hub/core/pages/index'
 self.onmessage = (ev) => {
   const { nodes, edges, steps } = ev.data
   const out = layoutForceGraph(nodes, edges, steps)

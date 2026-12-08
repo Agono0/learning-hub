@@ -9,6 +9,7 @@
  */
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ChevronDown, GripVertical, Plus, Redo2, Undo2, Wand2, X } from 'lucide-react'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import {
   addPlacement,
   applySlots,
@@ -37,7 +38,6 @@ import { Button, Callout, TextField, useToast } from '@/ui'
 import { WIDGET_SIZE, readDraft, writeDraft, type WidgetMeta } from '@/lib/dashboard-layout'
 import '../dashboard-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
-import { GlassPanel } from '@/components/ui/glass-panel'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 const ROW_PX = 24
