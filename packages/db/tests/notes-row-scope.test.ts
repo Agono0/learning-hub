@@ -20,6 +20,8 @@ import {
   getNoteDetail,
   getNoteDetailInScope,
   initDb,
+  listNotes,
+  listNotesInScope,
   setDb,
   updateNoteInScope,
   type LearningHubDB,
@@ -175,5 +177,28 @@ describe('a wikilink resolved while writing a note', () => {
       { db },
     )
     expect(res.linksCreated).toEqual([sibling.note.id])
+  })
+})
+
+describe('the note list', () => {
+  it('lists one workspace and not the others', () => {
+    createNote({ workspaceId: workspaceA }, { title: 'Listed in A' }, { db })
+    createNote({ workspaceId: workspaceB }, { title: 'Listed in B' }, { db })
+    const titles = listNotesInScope({ workspaceId: workspaceA }, { db }).map((n) => n.title)
+    expect(titles).toContain('Listed in A')
+    expect(titles).not.toContain('Listed in B')
+  })
+
+  it('lists the install’s own notes under a null scope and no workspace note', () => {
+    createNote({ workspaceId: null }, { title: 'Install list' }, { db })
+    const titles = listNotesInScope({ workspaceId: null }, { db }).map((n) => n.title)
+    expect(titles).toContain('Install list')
+    expect(titles).not.toContain('Listed in B')
+  })
+
+  it('keeps the unscoped list as it was, for the callers that have no workspace', () => {
+    const titles = listNotes({ db }).map((n) => n.title)
+    expect(titles).toContain('Listed in A')
+    expect(titles).toContain('Listed in B')
   })
 })
