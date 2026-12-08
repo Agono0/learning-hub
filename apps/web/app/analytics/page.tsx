@@ -1,6 +1,6 @@
 'use client'
 
-import { formatAppPercent } from '@/lib/format'
+import { formatAppClock, formatAppPercent } from '@/lib/format'
 import React from 'react'
 
 import { useQuery } from '@tanstack/react-query'
@@ -116,7 +116,7 @@ function bestHoursSentence(t: T, hours: { hour: number; correctPct: number | nul
   if (eligible.length === 0) {
     return t('s4.el.analytics.bestHours.insufficient', { n: 10 })
   }
-  const fmt = (h: number) => `${String(h).padStart(2, '0')}:00`
+  const fmt = (h: number) => formatAppClock(h * 60)
   const win = (h: number) => `${fmt(h)}–${fmt((h + 1) % 24)}`
   const best = eligible.reduce((a, b) => (b.correctPct > a.correctPct ? b : a))
   const worst = eligible.reduce((a, b) => (b.correctPct < a.correctPct ? b : a))

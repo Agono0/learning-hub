@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  formatClockMinute,
   formatDate,
+  formatElapsed,
   formatMinutes,
   formatNumber,
   formatTime,
@@ -93,5 +95,42 @@ describe('numeral preference (LAN-006)', () => {
     expect(formatDate(d, 'ar', { calendar: 'islamic-umalqura' }, 'arab')).toBe('٢٦ رجب ١٤٤٧ هـ')
     expect(formatDate(d, 'en', undefined, 'arab')).toContain('٢٠٢٦')
     expect(formatTime(d, 'en', undefined, 'arab')).toContain('٠٩')
+  })
+})
+
+describe('clock formatting (spec 13.11: a clock time is a quantity)', () => {
+  it('writes a minute of the day in the reader digits, padding included', () => {
+    expect(formatClockMinute(0, 'en', 'latn')).toBe('00:00')
+    expect(formatClockMinute(9 * 60 + 5, 'en', 'latn')).toBe('09:05')
+    expect(formatClockMinute(18 * 60 + 30, 'en', 'latn')).toBe('18:30')
+    expect(formatClockMinute(18 * 60 + 30, 'ar', 'arab')).toBe('١٨:٣٠')
+    // The pad is the reader's own zero. `padStart(2, '0')` wrote this one as "١٨:0٥": one figure
+    // in two numbering systems, which is what the hand-built clock strings did on every screen.
+    expect(formatClockMinute(18 * 60 + 5, 'ar', 'arab')).toBe('١٨:٠٥')
+    expect(formatClockMinute(0, 'ar', 'arab')).toBe('٠٠:٠٠')
+    // auto is the registry default and follows the Arabic reader; an explicit value wins both ways.
+    expect(formatClockMinute(18 * 60 + 30, 'ar')).toBe('١٨:٣٠')
+    expect(formatClockMinute(18 * 60 + 30, 'ar', 'latn')).toBe('18:30')
+    expect(formatClockMinute(18 * 60 + 30, 'en', 'arab')).toBe('١٨:٣٠')
+  })
+
+  it('keeps the end of the day at 24:00 and a missing value as one dash', () => {
+    expect(formatClockMinute(24 * 60, 'en', 'latn')).toBe('24:00')
+    expect(formatClockMinute(1441, 'en', 'latn')).toBe('24:00')
+    expect(formatClockMinute(-5, 'en', 'latn')).toBe('00:00')
+    expect(formatClockMinute(Number.NaN, 'en', 'latn')).toBe('\u2014')
+    // A duration in minutes pads its own digits: 65 minutes used to read "١:0٥".
+    expect(formatMinutes(65, 'ar', 'arab')).toBe('١:٠٥')
+    expect(formatMinutes(65, 'en', 'latn')).toBe('1:05')
+  })
+
+  it('writes an elapsed timer as mm:ss, or h:mm:ss past an hour, in the reader digits', () => {
+    expect(formatElapsed(25 * 60, 'en', 'latn')).toBe('25:00')
+    expect(formatElapsed(25 * 60, 'ar', 'arab')).toBe('٢٥:٠٠')
+    expect(formatElapsed(65, 'en', 'latn')).toBe('01:05')
+    expect(formatElapsed(65, 'ar', 'arab')).toBe('٠١:٠٥')
+    expect(formatElapsed(3661, 'en', 'latn')).toBe('1:01:01')
+    expect(formatElapsed(3661, 'ar', 'arab')).toBe('١:٠١:٠١')
+    expect(formatElapsed(Number.NaN, 'en', 'latn')).toBe('\u2014')
   })
 })

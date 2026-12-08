@@ -9,7 +9,7 @@
  * cue playlist, per-card consolidation audits, an acoustic-safety audit, and
  * the modelling assumptions — all honest, all labelled as advisory.
  */
-import { formatAppPercent } from '@/lib/format'
+import { formatAppClock, formatAppPercent } from '@/lib/format'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import {
@@ -333,9 +333,7 @@ export function TonightConsolidationPanel({
                     >
                       <div className="min-w-0">
                         <span className="font-mono font-semibold text-neutral-800 dark:text-neutral-100">
-                          {String(Math.floor(cue.offsetMinutes / 60)).padStart(2, '0')}:
-                          {String(Math.round(cue.offsetMinutes % 60)).padStart(2, '0')} · card #
-                          {cue.cardId}
+                          {formatAppClock(Math.round(cue.offsetMinutes))} · card #{cue.cardId}
                         </span>
                         <span className="block text-tertiary dark:text-faint">
                           cycle {cue.cycleIndex} · Δ weight {cue.blockDeltaWeight} ·{' '}

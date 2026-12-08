@@ -17,6 +17,7 @@ import { Flame, Timer } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatAppClock } from '@/lib/format'
 import './metrics-lane-catalogs'
 
 interface FocusMetrics {
@@ -156,7 +157,7 @@ export function FocusMetricsSection() {
             .slice(0, 3)
             .map(
               (b) =>
-                `${String(b.hour).padStart(2, '0')}:00 (${fmtMin(b.minutes)}, ${b.sessions} sessions)`,
+                `${formatAppClock(b.hour * 60)} (${fmtMin(b.minutes)}, ${b.sessions} sessions)`,
             )
             .join(' · ')}
         </p>

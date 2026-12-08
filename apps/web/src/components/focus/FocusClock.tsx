@@ -24,14 +24,10 @@ import {
   secondsUpdateStyle,
 } from '@learning-hub/core/focus/clock/clock-a11y'
 import { useReducedMotion } from '@/lib/useReducedMotion'
+import { formatElapsed } from '@learning-hub/core/i18n/format-dates'
+import { currentNumerals } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
-
-/** `mm:ss` for a remaining time; negative or fractional input never reaches the display. */
-function formatClockTime(secondsLeft: number): string {
-  const safe = Math.max(0, Math.floor(secondsLeft))
-  return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`
-}
 
 /** The text size in effect: the app writes it as a multiplier on `--lh-font-scale`. */
 function readFontScale(): number {
@@ -64,7 +60,9 @@ export function FocusClock({
   const [appScale, setAppScale] = useState(1)
   useEffect(() => setAppScale(readFontScale()), [])
 
-  const text = formatClockTime(secondsLeft)
+  // The remaining time in the reader's digits: a timer is a quantity, so an Arabic-Indic reader
+  // meets ٢٥:٠٠ here rather than Latin digits beside Arabic-Indic everywhere else.
+  const text = formatElapsed(Math.max(0, Math.floor(secondsLeft)), locale, currentNumerals())
   const rule = clockAccessibility(text)
   const scale = clockScale(textScale ?? appScale)
   const update = secondsUpdateStyle(reducedMotion ?? prefersReducedMotion)
