@@ -491,6 +491,7 @@ import { promotedProjectWorkspaceBackfillMigration } from './775-promoted-projec
 import { billingQuotesMigration } from './776-billing-quotes'
 import { revlogActorAttributionMigration } from './778-revlog-actor-attribution'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
+import { skillsCatalogKeysMigration } from './782-skills-catalog-keys'
 
 import { courseStaffGrantsMigration } from './777-course-staff-grants'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
@@ -1265,6 +1266,11 @@ export const MIGRATIONS: readonly Migration[] = [
 
   // 777: a staff seat that names the courses it covers (#7580). One table, no backfill.
   courseStaffGrantsMigration,
+  // The skills catalog's keys name a workspace (#7707). Until this, `skills_name_idx` was unique on the
+  // name alone and `skill_edges_pair_idx` on the pair alone, so two workspaces could not both hold a
+  // skill called "Fractions" - a write that refuses on a row the writer cannot see. No data and no
+  // backfill: the narrowed keys constrain a subset of the rows the old ones did. Number 782.
+  skillsCatalogKeysMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
