@@ -10,6 +10,8 @@ import { courseWorkspaceId, exportCurriculum } from '@learning-hub/db/repos/curr
 import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
+import { requireDeckInReadingWorkspace } from '@/server/deck-scope'
+import { sourcesWorkspace } from '@/server/handlers/reading/_workspace'
 
 export const access = {
   public: false,
@@ -34,6 +36,12 @@ export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, exportSchema)
 
   if (body.type === 'deck') {
+    // The deck id comes from the body, so nothing in the request binds the caller to this deck
+    // (#6433). `mayExportDeck` is not that check: it reads a flag the deck's owner set about their
+    // own content, and a deck with no opinion exports. Tenancy is the reading family's rule, the
+    // same one /api/export uses: another named workspace's deck is refused, the install's own
+    // content (a null workspace) belongs to every workspace on the install.
+    requireDeckInReadingWorkspace(body.id, sourcesWorkspace(principal))
     const deck = db.select().from(decks).where(eq(decks.id, body.id)).get()
     if (!deck) throw new ApiError(404, 'Deck not found')
     // PRK-002: printing and exporting answer to the same permission, so paper is not a back door.

@@ -65,8 +65,9 @@ import { CARD_NEW, newCardsAllowed, planReviewCap } from '@learning-hub/core/dec
 import { readJson, withRoute } from '@/lib/api'
 import { intervalRecord } from '@/lib/interval-label'
 import { requirePrincipal } from '@/lib/auth'
-import { requireCardInWorkspace } from '@/server/deck-scope'
+import { requireCardInWorkspace, requireDeckInReadingWorkspace } from '@/server/deck-scope'
 import { ensureEnginesLoaded } from '@/server/engine'
+import { sourcesWorkspace } from '@/server/handlers/reading/_workspace'
 import { parseCardIds } from './card-ids'
 import { isCorrectGrade } from '@learning-hub/core/grades'
 
@@ -109,6 +110,15 @@ export const GET = withRoute(async (req: Request) => {
 
   const filters = [eq(cards.suspended, false)]
 
+  // A deck id in the query is an id from the request, so `content.read` says nothing about it
+  // (#6433): the queue is built only over decks this caller can read. Reads resolve their
+  // workspace through the reading family's rule - the install's own content carries a null
+  // workspace and belongs to every workspace on the install, another named workspace's deck is
+  // refused - which is the reference /api/export uses too. The write below keeps its own, stricter
+  // check (requireCardInWorkspace): a write may be stricter than a read, a read may not be
+  // narrower than the rest of the app.
+  const workspaceId = sourcesWorkspace(principal)
+
   // Multi-deck request support (interleaved queue across selected decks)
   const requestedDeckIds = deckIdsParam
     ? deckIdsParam
@@ -118,6 +128,7 @@ export const GET = withRoute(async (req: Request) => {
     : deckId
       ? [Number(deckId)]
       : []
+  for (const id of requestedDeckIds) requireDeckInReadingWorkspace(id, workspaceId)
 
   // Mixed practice: a whole-course session ignores due dates (cram semantics)
   // and interleaves lessons — course cards live in the course's own deck.
@@ -132,6 +143,9 @@ export const GET = withRoute(async (req: Request) => {
     if (!row || row.deckId == null) {
       return Response.json({ ok: true, cards: [], mode, course: null })
     }
+    // A course is reached through its own deck, so the same rule answers for it: a course whose
+    // deck sits in another named workspace is refused before any card is read.
+    requireDeckInReadingWorkspace(row.deckId, workspaceId)
     course = row
     filters.push(eq(cards.deckId, row.deckId))
   } else if (requestedDeckIds.length === 1) {
