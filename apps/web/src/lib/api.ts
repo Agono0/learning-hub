@@ -47,6 +47,7 @@ import { BlockOpError } from '@learning-hub/core/blocks/tree'
 import { BlockLimitError } from '@learning-hub/db/repos/blocks'
 import { TemplateStoreError } from '@learning-hub/db/repos/template-builder'
 import { TemplateUpdateError } from '@learning-hub/db/repos/template-updates'
+import { PresetError } from '@learning-hub/db/repos/graph-presets'
 import { recordRouteTiming } from '@/server/route-timing'
 import { principalOf } from './request-principal'
 import {
@@ -489,6 +490,13 @@ export function withRoute<C = unknown>(
         return finish(
           jsonError(coded.status, (err as Error).message, undefined, coded.code),
         )
+      // A graph preset names its refusal in `problem` rather than `code` (#6601). Same rule as the
+      // rest of the table: absent, forbidden, taken and capped answer a status, and a problem the
+      // table does not name keeps the 500 path.
+      if (err instanceof PresetError) {
+        const status = repoErrorStatus(err.problem)
+        if (status !== null) return finish(jsonError(status, err.message, undefined, err.problem))
+      }
       if (err instanceof CardNotFoundError) return finish(jsonError(404, err.message))
       // The code is additive (#2901 follow-up): a ValidationError without one answers exactly as it
       // always did, and the two refusals a members screen has to explain now carry one.

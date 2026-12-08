@@ -242,6 +242,16 @@ export const REPO_ERROR_STATUS: Readonly<Record<string, number>> = {
   'page-full': 400,
   'props-too-large': 400,
   'text-too-long': 400,
+  // The graph presets name their refusal in `problem`, not `code` (#6601). Absent, forbidden,
+  // taken and capped are the four answers a person acts on; the rest is their own input.
+  'bad-name': 400,
+  'bad-filter': 400,
+  'bad-groups': 400,
+  'bad-depth': 400,
+  'bad-direction': 400,
+  'preset-cap': 409,
+  'name-taken': 409,
+  forbidden: 403,
 }
 
 /** The status a code answers with, or null when the code is not one a route may map. */
