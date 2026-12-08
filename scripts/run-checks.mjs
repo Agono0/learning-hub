@@ -522,6 +522,10 @@ export const NOT_IN_RUNNER = {
     'reports and baselines, deliberately not a runner member: it compares the nullability the schema declares with the nullability an ALTER TABLE ADD COLUMN gives the same column, and the class is empty at the sha it landed at (49 added columns, all 49 agreeing, no baseline file needed). It exits 1 only on a disagreement, so wiring it into MEMBERS is one line here and one there whenever the merger wants it gating a landing',
   'test:vendor-sqlite-wasm': 'native build tooling test, not a repo guard',
   'test:update-manifest': 'native build tooling test, not a repo guard',
+  'check:seat-surface':
+    'not a member until its baseline is regenerated: the baseline was written at 456d94016 (2026-12-08 03:48) and two member-serving routes were added after it - apps/web/src/server/handlers/auth/seat/route.ts and billing/quotes/route.ts, both allowMember: true - which the 130-entry baseline does not carry, so the gate exits 1 on main today. Wiring it first turns check:members red on the first run. The decision it needs is the two-member case each converted route is meant to carry (docs/design/member-seats.md). Tracked in #8054',
+  'check:merged-content':
+    'needs a GitHub token and a schedule: it reads the newest merged pull requests over the API (--token-file) and asks whether the lines they added are on main. No automated workflow in this tree has both - nightly.yml is manual-only on purpose ("releases are built on request") and ci.yml runs per push on one commit, not an audit of what already merged. Its home is a scheduled audit workflow, which is an owner decision rather than a workflow edit. Tracked in #8054',
 }
 
 const NO_TOOL_OUTPUT = /command not found|: not found|spawn \S+ ENOENT/
