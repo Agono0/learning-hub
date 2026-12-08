@@ -48,6 +48,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
 import { pagesRequest } from '@/lib/pages-api'
 import { BlockAppearanceControls } from './BlockAppearance'
+import { CopyBlockPagePicker } from './CopyBlockPagePicker'
 import { BlockTextLine } from './BlockTextLine'
 import { BlockKindPicker, type DesignerKindChoice } from './BlockKindPicker'
 import { BlockLockEntry } from './BlockLockEntry'
@@ -112,6 +113,8 @@ export function PageDesigner() {
   const [blocks, setBlocks] = useState<Block[]>([])
   /** Which block's appearance controls are open, if any. One at a time, so the row stays a row. */
   const [appearanceFor, setAppearanceFor] = useState<string | null>(null)
+  /** Which block's "copy to another page" picker is open, if any. */
+  const [copyFor, setCopyFor] = useState<string | null>(null)
   const [loaded, setLoaded] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -546,6 +549,16 @@ export function PageDesigner() {
               <button
                 type="button"
                 className={btn}
+                aria-pressed={copyFor === block.id}
+                aria-label={t('designer.copy.title')}
+                title={t('designer.copy.title')}
+                onClick={() => setCopyFor(copyFor === block.id ? null : block.id)}
+              >
+                {t('designer.copy.title')}
+              </button>
+              <button
+                type="button"
+                className={btn}
                 aria-label={t('editor.block.delete')}
                 title={t('editor.block.delete')}
                 disabled={block.props.locked === true}
@@ -562,6 +575,38 @@ export function PageDesigner() {
                 gap={typeof props.gap === 'string' ? props.gap : ''}
                 onChange={(patch) => updateProps(block, { ...patch })}
                 onGap={(gap) => updateProps(block, { gap })}
+              />
+            </div>
+          ) : null}
+          {copyFor === block.id ? (
+            <div className="mt-2">
+              <CopyBlockPagePicker
+                pages={pages
+                  .filter((candidate) => candidate.deletedAt === null)
+                  .map((candidate) => ({
+                    id: candidate.id,
+                    title: candidate.title,
+                    editable: editable && !candidate.locked,
+                    lastOpenedAt: candidate.updatedAt,
+                  }))}
+                currentPageId={pageId}
+                onCopy={async (targetId) => {
+                  // A copy carries the text and the props but never the lock: a block that was
+                  // locked on its own page arrives unlocked, the same rule core applies to a
+                  // clipboard copy (`packages/core/src/blocks/copy.ts:64-69`).
+                  const copied = { ...(props as Record<string, unknown>) }
+                  delete copied.locked
+                  await sendBlockOps(targetId, workspaceId, [
+                    {
+                      kind: 'insert',
+                      type: block.type,
+                      text: block.text ?? [],
+                      props: copied,
+                    },
+                  ])
+                  setCopyFor(null)
+                }}
+                onClose={() => setCopyFor(null)}
               />
             </div>
           ) : null}
