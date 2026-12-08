@@ -30,6 +30,7 @@ import { listPlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { examDates } from '@learning-hub/db/schema/04-curriculum'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -45,14 +46,14 @@ const querySchema = z.object({
 const DEFAULT_DAYS = 365
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   if (!isValidZone(q.zone)) throw new ApiError(400, 'zone is not a time zone this app knows')
   const now = new Date()
   const from = q.from ?? dayKeyInZone(now, q.zone)
   const to = q.to ?? planDayAdd(from, DEFAULT_DAYS)
 
-  const items: PlanIcsItem[] = listPlannedBlocks({ from, to }).map((b) => ({
+  const items: PlanIcsItem[] = listPlannedBlocks({ from, to }, { scope: writeScope(principal) }).map((b) => ({
     id: b.id,
     kind: 'block',
     title: b.label,
