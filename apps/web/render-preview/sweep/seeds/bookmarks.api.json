@@ -1,0 +1,29 @@
+{
+  "/api/tags": { "tags": [{ "id": "t1", "name": "Algebra", "color": "#8a7" }] },
+  "/api/pages": { "pages": [] },
+  "/api/bookmarks": {
+    "ungrouped": [
+      {
+        "id": "b1",
+        "kind": "page",
+        "target": "p1",
+        "title": "Algebra notes",
+        "groupId": null,
+        "orderIndex": "a0",
+        "broken": false,
+        "createdAt": "2026-12-01T09:00:00.000Z"
+      },
+      {
+        "id": "b2",
+        "kind": "page",
+        "target": "p2",
+        "title": "Quadratic forms",
+        "groupId": null,
+        "orderIndex": "a1",
+        "broken": false,
+        "createdAt": "2026-12-02T09:00:00.000Z"
+      }
+    ],
+    "groups": []
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "/api/search/result-link": {
+    "state": "gone",
+    "messageKey": "collab.search.link.gone",
+    "openPath": null,
+    "showTitle": true,
+    "requestAccess": false,
+    "prefilledQuery": "algebra"
+  }
+}

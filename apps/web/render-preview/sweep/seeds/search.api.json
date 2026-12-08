@@ -1,0 +1,50 @@
+{
+  "/api/search": {
+    "ok": true,
+    "mode": "fts5",
+    "hasMore": false,
+    "nextOffset": null,
+    "filters": [{ "key": "kind", "value": "all" }],
+    "counts": { "all": "4", "page": "2", "task": "1", "bookmark": "1" },
+    "kinds": null,
+    "unsupported": [],
+    "hits": [
+      {
+        "kind": "page",
+        "id": 1,
+        "title": "Algebra notes",
+        "snippet": "Algebra notes: quadratic forms, eigenvalues and the change of basis.",
+        "href": "/pages/1",
+        "snippetRanges": [{ "start": 0, "end": 7 }],
+        "matchCount": 2
+      },
+      {
+        "kind": "page",
+        "id": 2,
+        "title": "Quadratic forms",
+        "snippet": "A quadratic form is a polynomial where every term has degree two, over algebra.",
+        "href": "/pages/2",
+        "snippetRanges": [{ "start": 68, "end": 75 }],
+        "matchCount": 1
+      },
+      {
+        "kind": "task",
+        "id": 3,
+        "title": "Rewrite the algebra summary",
+        "snippet": "Due Friday: tighten the algebra summary to one page.",
+        "href": "/tasks/3",
+        "matchCount": 1,
+        "done": false
+      },
+      {
+        "kind": "bookmark",
+        "id": 4,
+        "title": "Linear algebra, chapter 4",
+        "snippet": "Saved from the reading list: linear algebra, chapter 4, change of basis.",
+        "href": "/reading/book/4",
+        "matchCount": 1
+      }
+    ]
+  },
+  "/api/ai/transport": { "manual": null }
+}

@@ -1,0 +1,201 @@
+{
+  "/api/billing/summary": {
+    "workspaceId": "ws-sweep",
+    "year": 2026,
+    "earliestYear": 2025,
+    "role": "owner",
+    "canRead": true,
+    "plan": "Pro",
+    "currency": "USD",
+    "timeZone": "Africa/Cairo",
+    "seats": {
+      "used": 3,
+      "limit": 10
+    },
+    "counts": {
+      "invoices": 4,
+      "paid": 2,
+      "due": 1,
+      "overdue": 1
+    },
+    "nextDueOn": "2027-01-05",
+    "recordOnly": false,
+    "summary": {
+      "ok": true,
+      "year": 2026,
+      "subtotals": [
+        {
+          "currency": "USD",
+          "net": "1200.00",
+          "tax": "168.00",
+          "gross": "1368.00",
+          "invoiceCount": 4
+        }
+      ],
+      "splitByCurrency": false,
+      "emptyLine": null
+    },
+    "corrections": []
+  },
+  "/api/billing/invoices": {
+    "rows": [
+      {
+        "number": "INV-2026-004",
+        "issuedOn": "2026-11-05",
+        "status": "past-due",
+        "buyerReference": "PO-4471",
+        "amountMinor": 34200,
+        "currency": "USD",
+        "dueOn": "2026-11-19",
+        "kind": "invoice",
+        "disputeOpen": false,
+        "invoiceId": "inv-4",
+        "handSettledOn": null,
+        "paymentState": {
+          "state": "overdue",
+          "daysOverdue": 19
+        }
+      },
+      {
+        "number": "INV-2026-003",
+        "issuedOn": "2026-10-05",
+        "status": "open",
+        "buyerReference": null,
+        "amountMinor": 34200,
+        "currency": "USD",
+        "dueOn": "2026-10-19",
+        "kind": "invoice",
+        "disputeOpen": false,
+        "invoiceId": "inv-3",
+        "handSettledOn": null,
+        "paymentState": {
+          "state": "due",
+          "daysOverdue": 0
+        }
+      },
+      {
+        "number": "INV-2026-002",
+        "issuedOn": "2026-09-05",
+        "status": "paid",
+        "buyerReference": null,
+        "amountMinor": 34200,
+        "currency": "USD",
+        "dueOn": "2026-09-19",
+        "kind": "invoice",
+        "disputeOpen": false,
+        "invoiceId": "inv-2",
+        "handSettledOn": null,
+        "paymentState": {
+          "state": "paid",
+          "daysOverdue": 0
+        }
+      },
+      {
+        "number": "INV-2026-001",
+        "issuedOn": "2026-08-05",
+        "status": "paid",
+        "buyerReference": null,
+        "amountMinor": 34200,
+        "currency": "USD",
+        "dueOn": "2026-08-19",
+        "kind": "invoice",
+        "disputeOpen": false,
+        "invoiceId": "inv-1",
+        "handSettledOn": null,
+        "paymentState": {
+          "state": "paid",
+          "daysOverdue": 0
+        }
+      }
+    ],
+    "totalCount": 4,
+    "page": 1,
+    "pageCount": 1,
+    "timeZone": "Africa/Cairo"
+  },
+  "/api/billing/subscription": {
+    "workspaceId": "ws-sweep",
+    "subscription": {
+      "planId": "pro",
+      "state": "active",
+      "billingPeriod": "annual",
+      "periodStart": "2026-01-05",
+      "periodEnd": "2027-01-05",
+      "renewalAt": "2027-01-05T00:00:00.000Z",
+      "cancelAtPeriodEnd": false,
+      "pauseUntil": null
+    },
+    "renewalOn": "2027-01-05",
+    "line": {
+      "key": "s6l.billing.renewsOn",
+      "date": "2027-01-05"
+    },
+    "daysLeft": 28,
+    "paidFeaturesActive": true,
+    "renewalPaused": false,
+    "pause": {
+      "periods": [
+        1,
+        2,
+        3
+      ],
+      "providerSupportsPause": true,
+      "note": null
+    },
+    "statement": "Annual plan, renews 5 January 2027."
+  },
+  "/api/usage": {
+    "plan": "Pro",
+    "meters": [
+      {
+        "limitKey": "hosted_storage_bytes",
+        "unit": "bytes",
+        "value": 1073741824,
+        "measured": true,
+        "state": "near",
+        "effectiveLimit": 2147483648,
+        "resetAt": "2027-01-05T00:00:00.000Z"
+      },
+      {
+        "limitKey": "published_pages",
+        "unit": "pages",
+        "value": 12,
+        "measured": true,
+        "state": "under",
+        "effectiveLimit": 50,
+        "resetAt": "2027-01-05T00:00:00.000Z"
+      },
+      {
+        "limitKey": "automation_runs_monthly",
+        "unit": "runs",
+        "value": 812,
+        "measured": true,
+        "state": "over",
+        "effectiveLimit": 500,
+        "resetAt": "2027-01-05T00:00:00.000Z"
+      }
+    ]
+  },
+  "/api/usage/warnings": {
+    "warnings": [
+      {
+        "limitKey": "hosted_storage_bytes",
+        "share": 0.5,
+        "cycle": "monthly",
+        "usage": 1073741824,
+        "limit": 2147483648,
+        "visible": true
+      }
+    ]
+  },
+  "/api/admin/members": {
+    "members": [
+      {
+        "id": "u1",
+        "role": "owner",
+        "displayName": "Ag Lok",
+        "email": "ag@example.com"
+      }
+    ]
+  }
+}
