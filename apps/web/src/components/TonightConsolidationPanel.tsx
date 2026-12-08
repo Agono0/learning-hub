@@ -177,7 +177,9 @@ export function TonightConsolidationPanel({
             />
           </label>
           <label className="text-xs text-tertiary dark:text-faint">
-            <span className="mb-1">Chronotype (owl −1 … lark +1)</span>
+            <span className="mb-1">
+              {t('l11b.consolidation.chronotype.label', { min: -1, max: 1 })}
+            </span>
             <input
               type="range"
               min={-1}
@@ -191,7 +193,9 @@ export function TonightConsolidationPanel({
             <span className="font-mono text-11 text-tertiary">{chronotype.toFixed(1)}</span>
           </label>
           <label className="text-xs text-tertiary dark:text-faint">
-            <span className="mb-1">Sleep debt (hours, 0–12)</span>
+            <span className="mb-1">
+              {t('l11b.consolidation.sleepDebt.label', { min: 0, max: 12 })}
+            </span>
             <input
               type="range"
               min={0}

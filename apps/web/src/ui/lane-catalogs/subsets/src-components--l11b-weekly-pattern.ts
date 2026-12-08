@@ -11,7 +11,9 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "l11b-weekly-pattern": {
     "l11b.consolidation.chronotype.aria": "Chronotype",
+    "l11b.consolidation.chronotype.label": "Chronotype (owl {min} … lark {max})",
     "l11b.consolidation.maxDb.aria": "Maximum acoustic dBa",
     "l11b.consolidation.sleepDebt.aria": "Sleep debt hours",
+    "l11b.consolidation.sleepDebt.label": "Sleep debt (hours, {min}–{max})",
   },
 })
