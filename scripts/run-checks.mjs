@@ -430,6 +430,8 @@ export const NOT_IN_RUNNER = {
   'test:ui': 'its own CI job (release-ci.yml ui)',
   'check:tooling:sharded':
     'the same file list as check:tooling, in shards, because the whole list is about two minutes on a one-CPU box and a tool call caps at 120s (#5012). check:tooling is the runner member; this is the lane-box form of the same files, and it prints the shard boundaries and ANDs the exit codes so a shard that did not run cannot pass',
+  'check:schema-migration-parity':
+    'reports and baselines, deliberately not a runner member: it compares the nullability the schema declares with the nullability an ALTER TABLE ADD COLUMN gives the same column, and the class is empty at the sha it landed at (49 added columns, all 49 agreeing, no baseline file needed). It exits 1 only on a disagreement, so wiring it into MEMBERS is one line here and one there whenever the merger wants it gating a landing',
   'test:vendor-sqlite-wasm': 'native build tooling test, not a repo guard',
   'test:update-manifest': 'native build tooling test, not a repo guard',
 }

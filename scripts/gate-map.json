@@ -1087,6 +1087,13 @@
       ]
     },
     {
+      "path": "scripts/check-schema-migration-parity.mjs",
+      "sha256": "15921251f7e8520d52f29dc009cbf7b648df1da1248f0fb5734900cd018ee2a5",
+      "directScriptReferences": [
+        "check:schema-migration-parity"
+      ]
+    },
+    {
       "path": "scripts/check-scope-order.mjs",
       "sha256": "247d2f73488476824f0ffab19fb1e5bf14cecedcd2e2417be4948cd629bff90f",
       "directScriptReferences": [
@@ -2614,6 +2621,13 @@
         ".github/workflows/ci.yml",
         ".github/workflows/release-ci.yml"
       ]
+    },
+    {
+      "name": "check:schema-migration-parity",
+      "command": "node scripts/check-schema-migration-parity.mjs",
+      "groups": [],
+      "exclusionReason": "reports and baselines, deliberately not a runner member: it compares the nullability the schema declares with the nullability an ALTER TABLE ADD COLUMN gives the same column, and the class is empty at the sha it landed at (49 added columns, all 49 agreeing, no baseline file needed). It exits 1 only on a disagreement, so wiring it into MEMBERS is one line here and one there whenever the merger wants it gating a landing",
+      "workflowReferences": []
     },
     {
       "name": "check:scope-order",
