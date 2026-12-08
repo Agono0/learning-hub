@@ -39,7 +39,7 @@ import { isCorrectGrade } from '@learning-hub/core/grades'
 const access = {
   public: false,
   scope: 'actor',
-  capabilities: ['content.read', 'study.state'],
+  capabilities: ['cognitive.metacognition', 'content.read', 'study.state'],
 } as const
 
 const metacognitionInputSchema = z.object({

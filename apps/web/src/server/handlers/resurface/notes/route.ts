@@ -35,7 +35,7 @@ import { pageScope } from '../../pages/route'
 const access = {
   public: false,
   scope: 'workspace-member',
-  capabilities: ['content.edit', 'content.read'],
+  capabilities: ['content.edit', 'content.read', 'study.state'],
 } as const
 
 const SURFACE = 'resurface-notes'

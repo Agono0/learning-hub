@@ -11,7 +11,11 @@ import {
   type DatabaseContext,
 } from '../../route'
 
-const access = { public: false, scope: 'workspace-member', capability: 'row.read' } as const
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['row.read', 'row.write'],
+} as const
 
 const schema = z
   .object({

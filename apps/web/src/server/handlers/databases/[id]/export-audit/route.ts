@@ -7,7 +7,11 @@ import { listExportAudit } from '@learning-hub/db/repos/database-import-runs'
 import { withRoute } from '@/lib/api'
 import { databaseAction, databaseScope, type DatabaseContext } from '../../route'
 
-const access = { public: false, scope: 'workspace-member', capability: 'audit.read' } as const
+const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['audit.read', 'row.read'],
+} as const
 
 export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
   const { id } = await ctx.params
