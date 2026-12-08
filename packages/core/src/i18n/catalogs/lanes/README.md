@@ -110,14 +110,10 @@ belongs to the owner, not a tidy-up.
 | `a4-knowledge-links` | 1 |
 | `a4-passage-links` | 5 |
 | `api-scopes` | 20 |
-| `ar` | 0 |
-| `ar-lanes` | 0 |
 | `backup-legacy-scan` | 18 |
 | `backup-safety` | 22 |
 | `cap-i18n-core` | 5 |
 | `editor-mixed-S6-V` | 5 |
-| `en-lanes` | 0 |
-| `index` | 0 |
 | `l11b-unsubscribe` | 16 |
 | `l26-timezone` | 7 |
 | `l4c-search-copy` | 7 |
