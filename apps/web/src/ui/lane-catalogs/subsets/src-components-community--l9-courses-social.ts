@@ -51,6 +51,8 @@ registerLaneCatalogs({
     "l9.shared.notFoundBody": "It may have been withdrawn, or it may never have existed. If you enrolled through it, your course is still yours.",
     "l9.shared.readFailed": "The link could not be read",
     "l9.shared.readFailedBody": "Nothing was changed. Trying again is safe.",
+    "l9.shared.requested": "Your request is in",
+    "l9.shared.requestedBody": "This course takes enrolments by approval, so the request is with the course team. You are not enrolled until they accept it.",
     "l9.shared.tryAgain": "Try again",
   },
 })

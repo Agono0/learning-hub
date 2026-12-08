@@ -2861,7 +2861,7 @@
       "DELETE": "capability:courses.staff"
     },
     "/api/courses/shared/[token]/enrol": {
-      "POST": "capability:content.edit"
+      "POST": "capability:study.state"
     },
     "/api/courses/shared/[token]": {
       "GET": "public"

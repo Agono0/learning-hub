@@ -45,6 +45,7 @@ function SharedCourse() {
   const [preview, setPreview] = useState<SharedCoursePreview | null>(null)
   const [access, setAccess] = useState<SharedCourseAccess | null>(null)
   const [enrolled, setEnrolled] = useState(false)
+  const [requested, setRequested] = useState(false)
   const [busy, setBusy] = useState(false)
   const [enrolFailed, setEnrolFailed] = useState(false)
 
@@ -74,8 +75,12 @@ function SharedCourse() {
     setBusy(true)
     setEnrolFailed(false)
     try {
-      await apiSend(`/api/courses/shared/${token}/enrol`, 'POST', {})
-      setEnrolled(true)
+      const body = (await apiSend(`/api/courses/shared/${token}/enrol`, 'POST', {})) as
+        { state?: 'active' | 'requested' } | undefined
+      // A course by approval answers `requested`: the row exists and waits, so the screen says the
+      // request is in rather than showing an enrolment that is not there yet.
+      setEnrolled(body?.state === 'active')
+      setRequested(body?.state === 'requested')
     } catch {
       // A refused enrolment is not a withdrawn link. Replacing the course with "this link was
       // withdrawn" told the reader their link had died when the course was still open in front of them.
@@ -91,6 +96,7 @@ function SharedCourse() {
       access={access}
       busy={busy}
       enrolled={enrolled}
+      requested={requested}
       enrolFailed={enrolFailed}
       onEnrol={() => void enrol()}
       onRetry={() => void load()}
