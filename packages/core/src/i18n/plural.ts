@@ -257,7 +257,7 @@ function render(
           const literal = after === '{' || (after === undefined && next?.kind === 'arg')
           return literal
             ? hash
-            : iso(write ? write(counted) : formatNumber(counted, locale, undefined, numerals))
+            : iso(write ? write(counted) : writeCounted(counted, locale, numerals))
         })
   let out = ''
   for (let index = 0; index < pieces.length; index += 1) {
@@ -409,6 +409,24 @@ function render(
     }
   }
   return out
+}
+
+/**
+ * The digits a message's own numbers are written in.
+ *
+ * One rule for both paths: a number in a message follows the reader's stored numerals preference,
+ * and with no preference it is written the way it always was - plain digits, no grouping - which is
+ * what the translator's `write` does for a flat message. The counted value used to fall back to
+ * `formatNumber(counted, locale, ...)` instead, so a plural message called directly printed the
+ * locale's digits (Arabic-Indic for `ar`) while the same message through the translator printed
+ * Latin ones: which function the caller reached decided the digits, not the preference.
+ */
+function writeCounted(
+  counted: number,
+  locale: string,
+  numerals?: NumeralPreference | string | null,
+): string {
+  return numerals === undefined ? String(counted) : formatNumber(counted, locale, undefined, numerals)
 }
 
 /** Renders a template. A template that fails to parse is returned unchanged. */
