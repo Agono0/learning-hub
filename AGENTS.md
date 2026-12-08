@@ -163,6 +163,20 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     sent nothing at all. The merge succeeded, so nothing failed loudly; the only
     trace was the shape of the commit on `main`.
 
+25. **Set the repo-local identity before the first commit.** `/etc/gitconfig` on this box
+    carries `Instinct Agent <agent@instinct.com>`, which `check-commit-identity` refuses. Amend
+    to the owner address, and set it in the clone before the first commit rather than after the
+    refusal:
+
+    ```
+    git config user.name "Abdelrhman Mohamed"
+    git config user.email "100796146+Agono0@users.noreply.github.com"
+    ```
+
+    It is the same class as rule 24: a default that is silently wrong, caught only by a gate, or
+    worse, not caught at all. Two lanes hit it in one afternoon and one nearly landed a refused
+    commit.
+
 ### Rule enforcement table
 
 | Rule | Statement                           | Enforcement mechanism                                                                                                                           |
@@ -189,6 +203,7 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
 | 20   | A filter can distinguish            | Code review: count what the filter matched before reading it as cleared                                                                         |
 | 21   | A folded close lands once           | Read the file, not the diff: exactly one of each returning block. A parse check proves it compiles, not that it runs                            |
 | 24   | Merge payload is a file, validated  | `jq -e` on the payload file before every `PUT /pulls/<n>/merge`; a squash merge's commit subject ends `(#<n>)`, a merge commit's starts `Merge pull request` |
+| 25   | Commit identity is the owner's      | `check-commit-identity` refuses the `Instinct Agent <agent@instinct.com>` default; `git config user.email` in the clone is the owner address |
 
 ## 4. Workflow
 
