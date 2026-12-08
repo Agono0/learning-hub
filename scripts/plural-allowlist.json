@@ -805,6 +805,7 @@
   "s4m.feynman.gaps.title": "a bare tally in parentheses after the noun it counts; no second counted noun in the sentence",
   "s4m.feynman.ioed.pts": "a score difference in points; the abbreviated unit does not agree with the number",
   "s4m.feynman.socratic.title": "a bare tally in parentheses after the noun it counts; no second counted noun in the sentence",
+  "s4m.inquiry.cards.title": "a bare tally in parentheses after the noun it counts",
   "s4m.interleaving.progress": "a position in a series (\"المسألة {current} من {total}\"); an ordinal label, no counted noun",
   "s4m.interleaving.tab.deck": "a bare tally in parentheses beside a label that already names the set; the number counts nothing the sentence names",
   "s4m.mindmap.09": "a bare tally in parentheses beside an already-plural label; the label carries its own plurality and no word agrees with the number",
