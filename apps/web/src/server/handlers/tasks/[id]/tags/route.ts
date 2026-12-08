@@ -11,7 +11,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, taskNotFound, type IdContext } from '../../_shared'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 const bodySchema = z.object({
   tagIds: z.array(z.number().int().positive()).max(50),

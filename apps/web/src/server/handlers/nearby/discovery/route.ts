@@ -14,7 +14,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireOwnerPrincipal } from '../access'
 import { discoveryService } from '@/server/nearby/discovery-singleton'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

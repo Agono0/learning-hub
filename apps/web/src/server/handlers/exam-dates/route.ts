@@ -16,7 +16,7 @@ import { examDatesWorkspace } from './_workspace'
 import { reconcileRemindersForDate } from './_shared'
 import { upsertExamDateSchema } from './schema'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

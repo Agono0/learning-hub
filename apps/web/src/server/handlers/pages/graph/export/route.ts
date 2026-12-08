@@ -18,7 +18,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../_collab'
 import { graphFacts } from '../insights/route'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
 
 const querySchema = z
   .object({ workspaceId: z.string().optional(), format: z.enum(['csv', 'markdown']) })

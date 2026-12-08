@@ -70,7 +70,7 @@ import { ensureEnginesLoaded } from '@/server/engine'
 import { parseCardIds } from './card-ids'
 import { isCorrectGrade } from '@learning-hub/core/grades'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.read', 'study.state'],

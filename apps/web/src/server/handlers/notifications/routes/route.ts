@@ -16,7 +16,7 @@ import * as collabNotificationRoutesRepo from '@learning-hub/db/repos/collab-not
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.delete', 'content.edit', 'content.read'],

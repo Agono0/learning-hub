@@ -17,7 +17,7 @@ import { readQuery, withRoute } from '@/lib/api'
 import { ApiError } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
-const access = { public: false, scope: 'workspace-member', capability: 'members.read' } as const
+export const access = { public: false, scope: 'workspace-member', capability: 'members.read' } as const
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),

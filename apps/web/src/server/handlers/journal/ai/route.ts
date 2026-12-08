@@ -12,7 +12,7 @@ import { getAISettingsFromDb, getActiveAIClientFromDb, type AIClient } from '@/l
 import { aiErrorResponse, readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['ai:invoke', 'content.edit', 'content.read'],

@@ -18,7 +18,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { readablePageIds } from '@learning-hub/db/repos/page-access'
 import { pageAction, pageScope, requireWorkspaceOwner } from '../../pages/route'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req, 'content.read')

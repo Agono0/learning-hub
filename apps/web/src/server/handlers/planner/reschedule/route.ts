@@ -213,5 +213,5 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 

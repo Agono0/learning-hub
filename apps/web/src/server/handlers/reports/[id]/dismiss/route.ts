@@ -10,7 +10,7 @@ import { cardReports } from '@learning-hub/db/schema/20-shared-material-channels
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'channel.moderate' } as const
+export const access = { public: false, scope: 'actor', capability: 'channel.moderate' } as const
 
 const asReport = (row: typeof cardReports.$inferSelect): CardReport => ({
   id: row.id,

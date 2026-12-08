@@ -24,7 +24,7 @@ import { AIUnavailableError, requireAI, type AIClient } from '@/lib/ai'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '@/server/handlers/pages/_collab'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['ai:invoke', 'content.edit'],

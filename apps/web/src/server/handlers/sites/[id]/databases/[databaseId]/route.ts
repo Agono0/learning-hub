@@ -10,7 +10,7 @@ import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound } from '../../../guard'
 import { emitSiteEvent } from '../../../events'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.delete', 'content.edit'],

@@ -34,7 +34,7 @@ import {
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['capture.organize', 'capture.read'],

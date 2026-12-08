@@ -10,7 +10,7 @@ import { getPassMarkView, percentToFraction, setPassMark } from '@learning-hub/d
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.read', 'courses.staff'],

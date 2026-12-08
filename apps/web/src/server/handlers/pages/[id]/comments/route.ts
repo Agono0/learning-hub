@@ -36,7 +36,7 @@ import {
   type IdContext,
 } from '../../_collab'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.comment', 'content.read'],

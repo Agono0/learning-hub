@@ -11,7 +11,7 @@ import { eventBus } from '@learning-hub/core/events'
 import { readJson, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'study.state' } as const
+export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
 
 type Params = { params: Promise<{ id: string }> }
 

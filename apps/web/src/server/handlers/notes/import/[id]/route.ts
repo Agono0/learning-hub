@@ -9,7 +9,7 @@ import { getImportJobInScope } from '@learning-hub/db/repos/notes-import'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const principal = requirePrincipal(req, { capability: 'content.read' })

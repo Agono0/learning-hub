@@ -17,7 +17,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { getPinnedSender } from '@/server/pinned-sender'
 
-const access = { public: false, scope: 'actor', capability: 'webhooks.deliver' } as const
+export const access = { public: false, scope: 'actor', capability: 'webhooks.deliver' } as const
 
 const schema = z.object({ workspaceId: z.string().trim().min(1).max(200).optional() })
 

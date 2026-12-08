@@ -5,7 +5,7 @@ import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
 
 /** History errors keep their code; page errors go through the shared page mapping. */
 export async function historyAction<T>(fn: () => T | Promise<T>): Promise<T> {

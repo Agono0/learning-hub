@@ -23,7 +23,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { classroomStaff, readCourseId } from '@/server/classroom'
 import { courseActor } from '@/server/curriculum-identity'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const id = z.number().int().positive()
 const category = z.object({

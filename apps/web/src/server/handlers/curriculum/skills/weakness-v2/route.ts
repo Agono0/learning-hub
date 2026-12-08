@@ -24,7 +24,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { inCallerWorkspace, requireDeckInWorkspace, sameDeckWorkspace } from '@/server/deck-scope'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.read', 'study.state'],

@@ -16,7 +16,7 @@ import {
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 
-const access = { public: false, scope: 'actor', capability: 'courses.staff' } as const
+export const access = { public: false, scope: 'actor', capability: 'courses.staff' } as const
 
 const bodySchema = z.discriminatedUnion('action', [
   z

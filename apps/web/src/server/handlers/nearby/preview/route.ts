@@ -12,7 +12,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { z } from 'zod'
 import { requireOwnerPrincipal } from '../access'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

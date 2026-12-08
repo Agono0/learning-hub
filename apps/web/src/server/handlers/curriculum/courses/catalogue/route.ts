@@ -21,7 +21,7 @@ import {
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
   // `allowMember` is the member door (#5163): without it a member session is refused as an

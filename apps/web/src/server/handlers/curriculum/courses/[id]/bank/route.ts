@@ -27,7 +27,7 @@ import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.read', 'courses.staff'],

@@ -8,7 +8,7 @@ import { undoStoredVaultImport } from '@learning-hub/db/repos/vault'
 import { withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../../pages/route'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.delete', 'settings.workspace'],

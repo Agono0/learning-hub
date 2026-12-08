@@ -19,7 +19,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { errorJson } from '@/server/handlers/errors'
 import { existingFromTasks } from '@/server/handlers/tasks/import/_shared'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.create', 'content.read'],

@@ -31,7 +31,7 @@ import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { requirePageAccess } from '../../pages/route'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
 
 type Caller = ReturnType<typeof requirePrincipal>
 

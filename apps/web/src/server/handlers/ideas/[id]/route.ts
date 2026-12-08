@@ -7,7 +7,7 @@ import { deleteIdea, getIdeaDetail, updateIdea } from '@learning-hub/db/repos/id
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.delete', 'content.edit', 'content.read'],

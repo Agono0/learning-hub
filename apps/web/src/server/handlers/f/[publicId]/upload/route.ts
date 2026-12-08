@@ -33,7 +33,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { clientHashOf, notFound, publicIdParam, rateTracker } from '../../../forms/guard'
 import { publicPhaseOf } from '../plain/questions'
 
-const access = { public: true, scope: 'possession' } as const
+export const access = { public: true, scope: 'possession' } as const
 
 const MAX_BODY_BYTES = 15 * 1024 * 1024
 

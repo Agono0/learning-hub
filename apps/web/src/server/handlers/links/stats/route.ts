@@ -8,7 +8,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { requirePageAccess } from '../../pages/_collab'
 import { guard, pageIdParam, pageScope } from '../_shared'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })

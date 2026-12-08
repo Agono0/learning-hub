@@ -17,7 +17,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../_workspace'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 const importSchema = z.object({
   html: z.string().min(1).max(8_000_000),

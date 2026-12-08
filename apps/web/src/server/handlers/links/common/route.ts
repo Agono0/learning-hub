@@ -4,7 +4,7 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { guard, pageIdParam, pageScope } from '../_shared'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { allowMember: true })

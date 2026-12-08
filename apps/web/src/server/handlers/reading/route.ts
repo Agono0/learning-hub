@@ -24,7 +24,7 @@ import { outlineFromPdf, type PdfOutlineSource } from '@/server/pdf-outline'
 import { persistImportedBook } from '@/server/reading-book'
 import { configuredRecognizer, runRecognition, seedNativeLayers } from '@/server/page-text-layers'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.create', 'content.delete', 'content.read'],

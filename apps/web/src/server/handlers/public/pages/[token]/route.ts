@@ -44,7 +44,7 @@ import { resolvePrincipal } from '@/lib/auth'
 import { allowRead, clientAddress, clientKey } from '@/server/public-limits'
 import { withRoute } from '@/lib/api'
 
-const access = { public: true, scope: 'possession' } as const
+export const access = { public: true, scope: 'possession' } as const
 
 type TokenContext = { params: Promise<{ token: string }> }
 

@@ -13,7 +13,7 @@ import { previewRules, RULES_PREVIEW_CAPTURES } from '@learning-hub/core/capture
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'capture.rules' } as const
+export const access = { public: false, scope: 'actor', capability: 'capture.rules' } as const
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'capture.rules' })

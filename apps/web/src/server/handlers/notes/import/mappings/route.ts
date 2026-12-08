@@ -11,7 +11,7 @@ import { listImportMappings, saveImportMapping } from '@learning-hub/db/repos/no
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.create', 'content.read'],

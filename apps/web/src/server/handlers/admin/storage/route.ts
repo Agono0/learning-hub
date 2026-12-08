@@ -22,7 +22,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { appDataDir, nodeFs, nodePath } from '../../../backup-shared'
 import { pageAction, requireWorkspaceOwner } from '../../pages/route'
 
-const access = { public: false, scope: 'workspace-member', capability: 'members.read' } as const
+export const access = { public: false, scope: 'workspace-member', capability: 'members.read' } as const
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 

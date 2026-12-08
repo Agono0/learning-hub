@@ -28,7 +28,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 import { createAppTranslator } from '@/lib/app-translator'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.create', 'content.delete'],

@@ -15,7 +15,7 @@ import { newBlockId } from '@learning-hub/core/blocks/index'
 import { readJson, withRoute } from '@/lib/api'
 import { databaseAction, databaseScope } from '../route'
 
-const access = { public: false, scope: 'workspace-member', capability: 'row.write' } as const
+export const access = { public: false, scope: 'workspace-member', capability: 'row.write' } as const
 
 /** The file is sent as a JSON string, so allow for escaping on top of its character cap. */
 const MAX_TRANSFER_BODY_BYTES = MAX_TRANSFER_CHARS * 4 + 4096

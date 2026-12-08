@@ -15,7 +15,7 @@ import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { filterFromParams } from '@/server/handlers/study-session/preview/route'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.edit' })

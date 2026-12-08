@@ -40,7 +40,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
 import { notUndoneReview } from '@learning-hub/db/repos/cards'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 /** Days the ledger covers by default: a quarter, long enough to show a run. */
 export const CONSISTENCY_WINDOW_DAYS = 91

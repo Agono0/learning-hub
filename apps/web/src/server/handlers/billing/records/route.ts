@@ -59,7 +59,7 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../workspace'
 
-const access = { public: false, scope: 'actor', capability: 'billing.manage' } as const
+export const access = { public: false, scope: 'actor', capability: 'billing.manage' } as const
 
 const idPart = z.string().trim().min(1).max(200)
 const dayKey = z

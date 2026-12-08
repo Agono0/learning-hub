@@ -32,7 +32,7 @@ import {
 } from '@learning-hub/db/repos/workspace-admin'
 import { HandleTakenError } from '@learning-hub/db/repos/principal-errors'
 
-const access = { public: false, scope: 'actor', capability: 'sharing.invite' } as const
+export const access = { public: false, scope: 'actor', capability: 'sharing.invite' } as const
 
 const bodySchema = z.object({ inviteId: z.string().min(1).max(120) })
 

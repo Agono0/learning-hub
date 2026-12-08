@@ -10,7 +10,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOwner } from '@/server/session-claim'
 
-const access = { public: false, scope: 'actor' } as const
+export const access = { public: false, scope: 'actor' } as const
 
 const bodySchema = z.object({
   sessionId: z.string().trim().min(1).max(200),

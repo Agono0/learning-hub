@@ -24,7 +24,7 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../workspace'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['billing.manage', 'billing.view'],

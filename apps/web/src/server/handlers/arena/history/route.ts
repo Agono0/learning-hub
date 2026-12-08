@@ -25,7 +25,7 @@ import { requirePrincipal } from '@/lib/auth'
 
 // ─── Weekly trial ───────────────────────────────────────────────────────────
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 /** Monday 00:00 UTC of the week containing `now`, plus its YYYY-Www key. */
 function weekStart(now: Date): { start: Date; weekKey: string } {

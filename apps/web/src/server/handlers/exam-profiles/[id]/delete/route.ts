@@ -11,7 +11,7 @@ import { withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { examProfileId, examWorkspace, type IdContext } from '../../_shared'
 
-const access = { public: false, scope: 'actor', capability: 'exam.sit' } as const
+export const access = { public: false, scope: 'actor', capability: 'exam.sit' } as const
 
 /** POST /api/exam-profiles/[id]/delete. */
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {

@@ -13,7 +13,7 @@ import { assertClaim } from '@/lib/auth'
 import { l7Guard } from '../l7-errors'
 import { requireSessionPrincipal } from './_session'
 
-const access = { public: false, scope: 'actor' } as const
+export const access = { public: false, scope: 'actor' } as const
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 const postSchema = z.object({

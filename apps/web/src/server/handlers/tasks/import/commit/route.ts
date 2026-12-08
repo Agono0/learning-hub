@@ -32,7 +32,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { errorJson } from '@/server/handlers/errors'
 import { existingFromTasks, minutesToMs } from '@/server/handlers/tasks/import/_shared'
 
-const access = { public: false, scope: 'actor', capability: 'content.create' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.create' } as const
 
 const EXISTING_LIMIT = 5000
 

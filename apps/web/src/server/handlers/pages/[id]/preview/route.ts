@@ -17,7 +17,7 @@ import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope, routeId, type IdContext } from '../../_collab'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
 
 /** The excerpt length a caller may ask for: shorter than the default, never longer. */
 function excerptLimit(req: Request): number {

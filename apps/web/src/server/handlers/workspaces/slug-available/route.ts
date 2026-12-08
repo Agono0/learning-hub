@@ -9,7 +9,7 @@ import { validateSlug } from '@learning-hub/core/workspace'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'settings.workspace' } as const
+export const access = { public: false, scope: 'actor', capability: 'settings.workspace' } as const
 
 const querySchema = z.object({ slug: z.string().trim().min(1).max(40) })
 

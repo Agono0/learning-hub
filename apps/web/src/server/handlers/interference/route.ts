@@ -20,7 +20,7 @@ import {
   setPairStatus,
 } from '@learning-hub/db/repos/interference'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

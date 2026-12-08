@@ -18,7 +18,7 @@ import { heldEventQueue } from '@/server/nearby/held-event-singleton'
 import { runHistoryMaintenance } from '@/server/nearby/history-maintenance'
 import { requireOwnerPrincipal } from '../access'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

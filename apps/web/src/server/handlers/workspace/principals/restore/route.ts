@@ -8,7 +8,7 @@ import { restorePrincipal } from '@learning-hub/db/repos/principals'
 import { readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'settings.workspace' } as const
+export const access = { public: false, scope: 'actor', capability: 'settings.workspace' } as const
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),

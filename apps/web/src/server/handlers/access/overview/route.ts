@@ -26,7 +26,7 @@ import {
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
-const access = { public: false, scope: 'workspace-member' } as const
+export const access = { public: false, scope: 'workspace-member' } as const
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200).optional(),

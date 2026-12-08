@@ -27,7 +27,7 @@ import { listStoredPages } from '@learning-hub/db/repos/pages'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.read', 'settings.workspace'],

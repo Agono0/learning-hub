@@ -38,7 +38,7 @@ import { generateFSRSDebiasingDeck } from '@learning-hub/core/dualprocess/cognit
 // state and the engine scoring functions' parameters)
 // -----------------------------------------------------------------------------
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

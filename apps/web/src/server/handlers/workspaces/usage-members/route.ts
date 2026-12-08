@@ -12,7 +12,7 @@ import { memberUsageCsv } from '@learning-hub/core/admin/member-usage'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'billing.view' } as const
+export const access = { public: false, scope: 'actor', capability: 'billing.view' } as const
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),

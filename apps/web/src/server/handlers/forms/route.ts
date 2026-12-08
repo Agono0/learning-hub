@@ -25,7 +25,7 @@ import {
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertClaim, requireKeyHolds, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.edit', 'content.read'],

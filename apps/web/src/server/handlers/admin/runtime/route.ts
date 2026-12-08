@@ -14,7 +14,7 @@ import {
 import { ApiError, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'settings.workspace' } as const
+export const access = { public: false, scope: 'actor', capability: 'settings.workspace' } as const
 
 export const GET = withRoute(async (req: Request) => {
   // An anonymous caller is refused for its identity before anything about this install is read.

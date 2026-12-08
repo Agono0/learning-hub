@@ -63,7 +63,7 @@ import {
   updateDesign,
 } from '@learning-hub/db/repos/designs'
 
-const access = { public: false, scope: 'actor' } as const
+export const access = { public: false, scope: 'actor' } as const
 
 /**
  * The version an exported file declares. Designs carry no separate item version, so the metadata

@@ -18,7 +18,7 @@ import { databaseSizeReport, lowSpaceAdvice, type TableSize } from '@learning-hu
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'settings.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'settings.read' } as const
 
 /** How many tables the page names. The rest are counted in the file total, not listed. */
 const LARGEST_TABLES = 8

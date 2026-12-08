@@ -15,7 +15,7 @@ import { requireDeckInNamedWorkspace } from '@/server/deck-scope'
 import { examProfileId, examWorkspace, type IdContext } from '../../_shared'
 import { startAttemptSchema } from '../../schema'
 
-const access = { public: false, scope: 'actor', capabilities: ['exam.read', 'exam.sit'] } as const
+export const access = { public: false, scope: 'actor', capabilities: ['exam.read', 'exam.sit'] } as const
 
 /** GET /api/exam-profiles/[id]/attempts. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {

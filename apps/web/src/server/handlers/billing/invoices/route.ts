@@ -28,7 +28,7 @@ import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../workspace'
 
-const access = { public: false, scope: 'actor', capability: 'billing.view' } as const
+export const access = { public: false, scope: 'actor', capability: 'billing.view' } as const
 
 const querySchema = z
   .object({

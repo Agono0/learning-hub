@@ -12,7 +12,7 @@ import { buildCourseOutline, summariseOutlineHealth } from '@learning-hub/core/c
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const MAX_COURSES = 100
 

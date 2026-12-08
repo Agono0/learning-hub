@@ -13,7 +13,7 @@ import { buildPack, sanitizePackName } from '@learning-hub/core/templates/pack'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { pageScope } from '../../../pages/_collab'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
 
 const querySchema = z
   .object({

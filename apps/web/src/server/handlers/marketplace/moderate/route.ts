@@ -18,7 +18,7 @@ import { safeMessage } from '@/server/handlers/errors'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { moderationRefusal } from '../moderator'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 const ACTIONS = ['hide', 'restore', 'remove', 'takedown'] as const
 

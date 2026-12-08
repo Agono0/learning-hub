@@ -6,7 +6,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import type { CapabilityId } from '@learning-hub/core/workspace/capabilities'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['row.read', 'row.write'],

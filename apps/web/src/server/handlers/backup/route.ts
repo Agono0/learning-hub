@@ -22,7 +22,7 @@ import { exportableBackup } from './export-filter'
 import { restoreKeepingAuth } from './keep-auth'
 import { SafetyRefusal, takeSafety } from './safety-store'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['backup.read', 'backup.restore'],

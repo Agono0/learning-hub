@@ -18,7 +18,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { z } from 'zod'
 
-const access = { public: false, scope: 'actor', capability: 'courses.staff' } as const
+export const access = { public: false, scope: 'actor', capability: 'courses.staff' } as const
 
 const bodySchema = z.object({ slug: z.string().min(1) })
 

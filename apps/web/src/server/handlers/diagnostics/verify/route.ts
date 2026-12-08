@@ -14,7 +14,7 @@ import { withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { artifactPath, readJsonArtifact } from '@/server/artifact-file'
 
-const access = { public: false, scope: 'actor', capability: 'settings.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'settings.read' } as const
 
 /** Written by `node scripts/verify-changed.mjs`; gitignored, and absent on a fresh checkout. */
 export const REPORT_PATH = artifactPath('..', '..', '.verify-changed', 'report.json')

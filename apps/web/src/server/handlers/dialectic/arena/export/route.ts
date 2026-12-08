@@ -9,7 +9,7 @@ import { getDialecticDebate } from '@learning-hub/db/repos/dialectic'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const exportQuerySchema = z.object({
   id: z.coerce.number().int().positive(),

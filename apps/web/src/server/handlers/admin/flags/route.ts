@@ -13,7 +13,7 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['settings.read', 'settings.write'],

@@ -8,7 +8,7 @@ import { withRoute } from '@/lib/api'
 import { routeId, taskErrorResponse, type IdContext } from '../../../tasks/_shared'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req, { capability: 'content.edit' })

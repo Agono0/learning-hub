@@ -19,7 +19,7 @@ import { readSharedPlan } from '@learning-hub/db/repos/plan-shares'
 import { SHARE_HEADERS, shareNotFound } from '@/server/share-headers'
 import { viewerHandle } from '@/server/share-viewer-handle'
 
-const access = { public: true, scope: 'possession' } as const
+export const access = { public: true, scope: 'possession' } as const
 
 const querySchema = z.object({
   token: z.string().min(1).max(200),

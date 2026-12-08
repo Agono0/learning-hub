@@ -32,7 +32,7 @@ import { getPinnedSender, type PinnedSender } from '@/server/pinned-sender'
 import { signWorkerRequest } from '@/server/online-signing'
 import { marketState } from '@/server/online-status'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.edit', 'content.read'],

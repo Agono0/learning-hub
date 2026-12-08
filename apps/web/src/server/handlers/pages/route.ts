@@ -32,7 +32,7 @@ import { requireKeyHolds, requirePrincipal, requireWorkspaceMember } from '@/lib
 import { markCapabilityChecked } from '@/lib/key-scope-mark'
 import type { Principal } from '@learning-hub/core/auth/index'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['audit.read', 'content.edit', 'content.read'],

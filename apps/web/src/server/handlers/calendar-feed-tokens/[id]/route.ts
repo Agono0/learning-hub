@@ -10,7 +10,7 @@ import { listFeedTokens, revokeFeedToken } from '@learning-hub/db/repos/calendar
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.delete' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.delete' } as const
 
 type Context = { params: Promise<{ id: string }> }
 

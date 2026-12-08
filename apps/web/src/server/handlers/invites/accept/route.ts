@@ -19,7 +19,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal, sessionCookie } from '@/lib/auth'
 import { seatLimit } from '@/server/admin-console'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 const bodySchema = z.object({
   token: z.string().trim().min(10).max(300),

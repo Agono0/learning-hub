@@ -20,7 +20,7 @@ import { decideSavedSearchRun } from '@learning-hub/core/search/saved-run'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const postSchema = z.object({
   workspaceId: z.string().min(1).max(200),

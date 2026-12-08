@@ -25,7 +25,7 @@ import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../../reading/_workspace'
 import { insertGeneratedCourse } from '@/lib/curriculum-server'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['ai:invoke', 'content.edit'],

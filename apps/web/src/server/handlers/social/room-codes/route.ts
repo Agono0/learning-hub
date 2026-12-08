@@ -10,7 +10,7 @@ import { codeFor, issueCode, joinByCode, releaseCode } from '@learning-hub/db/re
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, callerAlias, withSessionAlias } from '@/server/social/identity'
 
-const access = { public: false, scope: 'actor' } as const
+export const access = { public: false, scope: 'actor' } as const
 
 const alias = z.string().trim().min(1).max(60)
 const guildId = z.number().int().positive()

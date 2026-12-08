@@ -14,7 +14,7 @@ import * as syncConflictsRepo from '@learning-hub/db/repos/sync-conflicts'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireOwnerPrincipal } from '../access'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

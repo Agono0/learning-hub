@@ -22,7 +22,7 @@ import {
   storeRecognizedLayers,
 } from '@/server/page-text-layers'
 
-const access = { public: false, scope: 'actor', capability: 'reading.write' } as const
+export const access = { public: false, scope: 'actor', capability: 'reading.write' } as const
 
 const noStore = { 'cache-control': 'no-store' }
 

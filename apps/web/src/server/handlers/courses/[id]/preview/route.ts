@@ -18,7 +18,7 @@ import { buildCoursePreview, type PreviewInput } from '@learning-hub/core/course
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 /** Restates the certificate rule the course carries, in a sentence rather than three booleans. */
 function completionRuleOf(spec: {

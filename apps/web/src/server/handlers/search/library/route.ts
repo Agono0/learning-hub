@@ -41,7 +41,7 @@ import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { sourcesWorkspace } from '../../reading/_workspace'
 import { searchSources } from '@/server/search-sources'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
 
 const MAX_QUERY = 400
 

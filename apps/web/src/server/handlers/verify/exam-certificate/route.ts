@@ -18,7 +18,7 @@ import * as examCertificatesRepo from '@learning-hub/db/repos/exam-certificates'
 import { withRoute } from '@/lib/api'
 import { clientHashOf } from '../../forms/guard'
 
-const access = { public: true, scope: 'public' } as const
+export const access = { public: true, scope: 'public' } as const
 
 const limiter = createVerifyLimiter()
 

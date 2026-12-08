@@ -24,7 +24,7 @@ import { guardHostedWrite, publishedPageLevel, recordPublishedPageLevel } from '
 import { safeMessage } from '../../../errors'
 import { formScopeFor, notFound } from '../../guard'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 const bodySchema = z.object({ actorId: z.string().trim().min(1).max(200) })
 

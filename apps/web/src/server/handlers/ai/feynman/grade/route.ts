@@ -21,7 +21,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { sameDeckWorkspace } from '@/server/deck-scope'
 import { buildFeynmanTranscript } from './transcript'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['ai:invoke', 'content.edit'],

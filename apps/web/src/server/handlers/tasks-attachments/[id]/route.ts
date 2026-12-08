@@ -7,7 +7,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { deleteTaskAttachment } from '@learning-hub/db/repos/tasks'
 import { routeId, type IdContext } from '../../tasks/_shared'
 
-const access = { public: false, scope: 'actor', capability: 'content.delete' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.delete' } as const
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req, { capability: 'content.delete' })

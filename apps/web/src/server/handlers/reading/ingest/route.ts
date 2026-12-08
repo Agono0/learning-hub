@@ -25,7 +25,7 @@ import {
   refuseOversizedPagePlan,
 } from '@/server/reading-book'
 
-const access = { public: false, scope: 'actor', capability: 'content.create' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.create' } as const
 
 /** Article HTML cap: real pages are well under 5 MB; larger bodies are refused, not truncated. */
 const MAX_ARTICLE_BYTES = 5 * 1024 * 1024

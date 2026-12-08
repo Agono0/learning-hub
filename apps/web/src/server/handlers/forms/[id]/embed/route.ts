@@ -28,7 +28,7 @@ import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { formInScope, formScopeFor, notFound } from '../../guard'
 import { formHasFileUpload, plainQuestionsOf } from '../../../f/[publicId]/plain/questions'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.edit', 'content.read'],

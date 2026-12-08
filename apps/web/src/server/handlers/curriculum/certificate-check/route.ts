@@ -10,7 +10,7 @@ import { checkCode } from '@learning-hub/db/repos/certificate-lifecycle'
 import { withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 
-const access = { public: false, scope: 'actor', capability: 'exam.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'exam.read' } as const
 
 const recent = new Map<string, number[]>()
 

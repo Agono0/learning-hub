@@ -36,7 +36,7 @@ import {
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'study.state' } as const
+export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
 
 /** Failed PIN attempts allowed per session inside the window before 429. */
 const MAX_PIN_ATTEMPTS = 5
