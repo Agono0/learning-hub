@@ -10,6 +10,7 @@
  * write are the ones a browser action owns: `deck_id`, `tags`, `suspended`, `bury_until`.
  */
 import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
+import { writeSeatBury } from './card-learner-state'
 import {
   planBulk,
   planUndo,
@@ -194,6 +195,16 @@ export function applyCardBulk(
         })
         .where(eq(cards.id, change.id))
         .run()
+      // Burying is per learner (#6794): the seat that ran the action records its own, so a member's
+      // bury does not hide the card from another seat. `cards.bury_until` above stays the install's.
+      if (opts.actor && change.after.buryUntil !== change.before.buryUntil) {
+        writeSeatBury(handle, {
+          cardId: change.id,
+          seat: opts.actor,
+          buryUntil: change.after.buryUntil,
+          now,
+        })
+      }
     }
 
     if (request.action === 'delete' && plan.changed.length > 0) {
@@ -286,6 +297,15 @@ export function undoCardBulk(
         })
         .where(eq(cards.id, change.id))
         .run()
+      // The undo puts back the seat's bury as well as the install's (#6794), so a member's undo does
+      // not leave their own row holding a bury the action took back.
+      if (opts.actor && change.after.buryUntil !== change.before.buryUntil) {
+        writeSeatBury(handle, {
+          cardId: change.id,
+          seat: opts.actor,
+          buryUntil: change.after.buryUntil,
+        })
+      }
     }
     if (plan.restore.length > 0 && opts.workspaceId && opts.actor) {
       appendAuditEvent(handle, {

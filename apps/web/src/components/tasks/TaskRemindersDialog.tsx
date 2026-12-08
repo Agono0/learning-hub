@@ -198,7 +198,7 @@ export function TaskRemindersDialog({
                   )}
                 </span>
                 <IconButton
-                  label="Remove reminder"
+                  label={t('taskspanels.detail-reminder-remove')}
                   size="sm"
                   className="text-tertiary hover:text-danger-text"
                   onClick={() => {

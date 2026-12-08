@@ -808,7 +808,7 @@ export default function DecksPage() {
                   })
                 }
               >
-                Reset weights
+                {t('l7.decks.resetWeights')}
               </Button>
             )}
             <Button

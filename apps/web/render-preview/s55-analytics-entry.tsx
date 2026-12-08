@@ -11,6 +11,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import AnalyticsPage from '../app/analytics/page'
 import { registerCatalog, registerWholeEnglish } from '@learning-hub/core/i18n/index'
@@ -190,8 +191,6 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   return json({})
 }
 
-const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-
 void (async () => {
   // Arabic is registered by hand, the way `src/server/register-catalogs.ts` and the app's boot do
   // it: `ensureCatalog` loads it through a dynamic import a `file://` bundle does not carry.
@@ -201,11 +200,13 @@ void (async () => {
   // The whole English catalog, registered the way `src/server/register-catalogs.ts` does it: the
   // browser only fills lanes in after mount, so a shot taken at once would photograph key names.
   registerWholeEnglish(englishCatalog)
+  // The route this entry stands in for, so the shell highlights it (#8002).
+  setHarnessPathname('/analytics')
   createRoot(document.getElementById('root') as HTMLElement).render(
-    <QueryClientProvider client={client}>
+    <LayoutTree>
       <main className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
         <AnalyticsPage />
       </main>
-    </QueryClientProvider>,
+    </LayoutTree>,
   )
 })()

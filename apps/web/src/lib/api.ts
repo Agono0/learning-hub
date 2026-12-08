@@ -35,6 +35,30 @@ import {
 import { CardNotFoundError, ValidationError } from '@learning-hub/db/review-errors'
 import { RepoError, repoErrorStatus } from '@learning-hub/db/repo-error'
 import { PageError } from '@learning-hub/core/pages/index'
+import { SiteError } from '@learning-hub/core/sites'
+import { HistoryError } from '@learning-hub/core/history/index'
+import { WebhookError } from '@learning-hub/core/webhooks'
+import { ApiKeyError } from '@learning-hub/core/publicapi'
+import { AdminExportError } from '@learning-hub/core/admin-export'
+import { MindmapImportError } from '@learning-hub/db/repos/visual'
+import { DatabaseError } from '@learning-hub/core/databases/index'
+import { TaskDomainError } from '@learning-hub/core/tasks/shared'
+import { BlockOpError } from '@learning-hub/core/blocks/tree'
+import { BlockLimitError } from '@learning-hub/db/repos/blocks'
+import { TemplateStoreError } from '@learning-hub/db/repos/template-builder'
+import { TemplateUpdateError } from '@learning-hub/db/repos/template-updates'
+import { PresetError } from '@learning-hub/db/repos/graph-presets'
+import { MarketplaceGateError, MarketplaceStateError } from '@learning-hub/db/repos/marketplace'
+import { DesignConflictError, DesignLimitError } from '@learning-hub/db/repos/designs'
+import { ContextLimitError, ContextValidationError } from '@learning-hub/db/repos/context-variability'
+import { InterferenceLimitError, InterferenceValidationError } from '@learning-hub/db/repos/interference'
+import { PackConflictError } from '@learning-hub/db/repos/template-packs'
+import { LayoutConflictError } from '@learning-hub/db/repos/designer-layouts'
+import { ReportConflictError } from '@learning-hub/db/repos/marketplace-trust'
+import { CanvasViewError } from '@learning-hub/db/repos/canvas-views'
+import { AccessRefusal } from '@learning-hub/db/repos/access-grants'
+import { UndoConflictError } from '@learning-hub/db/repos/fsrs'
+import { ItemNotPurchasableError } from '@learning-hub/db/repos/world'
 import { recordRouteTiming } from '@/server/route-timing'
 import { principalOf } from './request-principal'
 import {
@@ -91,6 +115,36 @@ export function aiErrorResponse(err: unknown): Response {
     { ok: false, error: 'AI request failed', detail: err instanceof Error ? err.name : 'unknown' },
     { status: 502 },
   )
+}
+
+/**
+ * The status and code of a refusal class the table names, or null (#6601).
+ *
+ * Each of these carries a machine `code` its own handlers already turn into a status; the table
+ * holds the same answers so a route that never wrote a map cannot answer 500 for a refusal. A code
+ * the table does not name returns null and the caller's 500 path keeps it - `invalid` and `cycle`
+ * are left out on purpose because two classes mean different things by them.
+ */
+function codedRefusal(err: unknown): { status: number; code: string } | null {
+  if (
+    !(
+      err instanceof SiteError ||
+      err instanceof HistoryError ||
+      err instanceof WebhookError ||
+      err instanceof ApiKeyError ||
+      err instanceof AdminExportError ||
+      err instanceof MindmapImportError ||
+      err instanceof DatabaseError ||
+      err instanceof TaskDomainError ||
+      err instanceof BlockOpError ||
+      err instanceof BlockLimitError ||
+      err instanceof TemplateStoreError ||
+      err instanceof TemplateUpdateError
+    )
+  )
+    return null
+  const status = repoErrorStatus(err.code)
+  return status === null ? null : { status, code: err.code }
 }
 
 /**
@@ -438,6 +492,62 @@ export function withRoute<C = unknown>(
       if (err instanceof PageError) {
         const status = repoErrorStatus(err.code)
         if (status !== null) return finish(jsonError(status, err.message, undefined, err.code))
+      }
+      // The next coded families (#6601), one check because they share the shape: a class with a
+      // stable `code` and a table entry, whose handlers already map it by hand. The table carries
+      // the answer those handlers give, so this changes only the routes that had no map at all.
+      const coded = codedRefusal(err)
+      if (coded !== null)
+        return finish(
+          jsonError(coded.status, (err as Error).message, undefined, coded.code),
+        )
+      // A graph preset names its refusal in `problem` rather than `code` (#6601). Same rule as the
+      // rest of the table: absent, forbidden, taken and capped answer a status, and a problem the
+      // table does not name keeps the 500 path.
+      if (err instanceof PresetError) {
+        const status = repoErrorStatus(err.problem)
+        if (status !== null) return finish(jsonError(status, err.message, undefined, err.problem))
+      }
+      // Four classes carry their answer without a table (#6601). A marketplace refusal states its own
+      // status; a gate refusal is 422 and a design conflict or limit is 409, which is what the
+      // marketplace and designs handlers already answer. No code goes in the envelope because none of
+      // these classes has one to give.
+      if (err instanceof MarketplaceStateError) return finish(jsonError(err.status, err.message))
+      if (err instanceof MarketplaceGateError) return finish(jsonError(422, err.message))
+      if (err instanceof DesignConflictError || err instanceof DesignLimitError)
+        return finish(jsonError(409, err.message))
+      // Two more pairs whose answer is uniform (#6601): the validation refusal is 400 and the cap is
+      // 409, exactly as the context and interference handlers answer them. Neither carries a machine
+      // code, and one invented here would have no consumer - a screen keys off the message today.
+      if (err instanceof ContextValidationError || err instanceof InterferenceValidationError)
+        return finish(jsonError(400, err.message))
+      if (err instanceof ContextLimitError || err instanceof InterferenceLimitError)
+        return finish(jsonError(409, err.message))
+      // Seven classes that carry their own answer (#6601): a `status` on the error, or a problem whose
+      // status the one handler that maps it already fixes. Each branch copies that handler, including
+      // the words it chooses - an access refusal says only "Not allowed" there, so it says only that
+      // here too, and the reason travels as the code the surface already keys off.
+      if (
+        err instanceof PackConflictError ||
+        err instanceof LayoutConflictError ||
+        err instanceof ReportConflictError
+      )
+        return finish(jsonError(err.status, err.message))
+      if (err instanceof AccessRefusal)
+        return finish(jsonError(err.status, 'Not allowed', undefined, err.reason))
+      if (err instanceof UndoConflictError) return finish(jsonError(409, err.message))
+      if (err instanceof ItemNotPurchasableError)
+        return finish(
+          jsonError(
+            409,
+            'That item cannot be purchased.',
+            { itemId: err.itemId, reason: err.reason },
+            'not_purchasable',
+          ),
+        )
+      if (err instanceof CanvasViewError) {
+        const status = err.problem === 'cap' || err.problem === 'name-taken' ? 409 : 400
+        return finish(jsonError(status, err.message, undefined, err.problem))
       }
       if (err instanceof CardNotFoundError) return finish(jsonError(404, err.message))
       // The code is additive (#2901 follow-up): a ValidationError without one answers exactly as it

@@ -10,6 +10,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
 import { ToastProvider } from '@/ui/Toast'
@@ -53,12 +54,14 @@ const queryClient = new QueryClient({
  */
 async function start(): Promise<void> {
   if (lang === 'ar') await ensureCatalog('ar')
+  // The route this entry stands in for, so the shell highlights it (#8002).
+  setHarnessPathname('/online')
   createRoot(document.getElementById('root') as HTMLElement).render(
-    <QueryClientProvider client={queryClient}>
+    <LayoutTree>
       <ToastProvider>
         <OnlinePage />
       </ToastProvider>
-    </QueryClientProvider>,
+    </LayoutTree>,
   )
   /** The tab strip is the page's own control, so the shot picks the mode the way a reader does. */
   window.setTimeout(() => {

@@ -144,19 +144,23 @@ function main() {
   const rootFlag = args.indexOf('--root')
   const root = rootFlag >= 0 ? resolve(args[rootFlag + 1]) : DEFAULT_ROOT
   const result = check({ root })
-  if (result.problems.length) {
-    for (const problem of result.problems) console.error(`migration registry ids: ${problem}`)
-    console.error(
-      'migration registry ids: the registry could not be read, which is a failure, not a skip',
-    )
-    process.exit(1)
-  }
-  if (!result.ok) {
-    for (const finding of result.findings) console.error(`migration registry ids: ${finding}`)
+  for (const problem of result.problems) console.error(`migration registry ids: ${problem}`)
+  for (const finding of result.findings) console.error(`migration registry ids: ${finding}`)
+  // A finding outranks a could-not-run: a run that also found an id problem is a measured red, and
+  // a red is never softened into "I could not look". Only a run that measured nothing exits 2, the
+  // repo's could-not-run code (`run-checks.mjs:567` reports it as COULD-NOT-RUN, not FAIL), so a
+  // lane that broke nothing is not told it broke something (#7560, #7998).
+  if (result.findings.length > 0) {
     console.error(
       `migration registry ids: FAIL (${result.findings.length} problem(s) in ${result.checked} file(s))`,
     )
     process.exit(1)
+  }
+  if (result.problems.length > 0) {
+    console.error(
+      'migration registry ids: the registry could not be read, so nothing was measured - exit 2 is could-not-run, not a finding',
+    )
+    process.exit(2)
   }
   console.log(`migration registry ids: ${result.checked} file(s), no id problem`)
 }

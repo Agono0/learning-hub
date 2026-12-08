@@ -172,14 +172,14 @@ export const ar: Record<string, string> = {
   'online.hub.library.panel.insights.installed':
     'مثبّت على {count, plural, zero {لا أجهزة} one {جهاز واحد} two {جهازين} few {# أجهزة} many {# جهازًا} other {# جهاز}}',
   'online.hub.library.panel.insights.underFive': 'مثبّت على أقل من خمسة أجهزة',
-  'online.hub.library.panel.bundle.title': 'استيراد حزمة',
+  'online.hub.library.panel.bundle.title': 'استيراد رزمة',
   'online.hub.library.panel.bundle.intro':
-    'الحزمة عدة عناصر في ملف واحد. يحتفظ كل عنصر بالترخيص الذي منحه مؤلفه، ويُرفض العنصر المحفوظ الحقوق وحده دون أن يوقف بقية العناصر.',
-  'online.hub.library.panel.bundle.file': 'ملف الحزمة',
+    'الرزمة عدة عناصر في ملف واحد. يحتفظ كل عنصر بالترخيص الذي منحه مؤلفه، ويُرفض العنصر المحفوظ الحقوق وحده دون أن يوقف بقية الرزمة.',
+  'online.hub.library.panel.bundle.file': 'ملف الرزمة',
   'online.hub.library.panel.bundle.deck': 'المجموعة التي توضع فيها',
   'online.hub.library.panel.bundle.busy': 'جارٍ الاستيراد…',
-  'online.hub.library.panel.bundle.action': 'استيراد الحزمة',
-  'online.hub.library.panel.bundle.unreadable': 'هذا ليس ملف حزمة يستطيع التطبيق قراءته.',
+  'online.hub.library.panel.bundle.action': 'استيراد الرزمة',
+  'online.hub.library.panel.bundle.unreadable': 'هذا ليس ملف رزمة يستطيع التطبيق قراءته.',
   'online.hub.library.panel.bundle.result':
     '{imported, plural, zero {لم يُستورد أي عنصر.} one {تم استيراد عنصر واحد.} two {تم استيراد عنصرين.} few {تم استيراد # عناصر.} many {تم استيراد # عنصرًا.} other {تم استيراد # عنصر.}} لم يتم تفعيل أي شيء ولم تتغير مجموعتك الافتراضية.',
   'online.hub.library.panel.bundle.resultFailed':

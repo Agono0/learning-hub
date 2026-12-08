@@ -127,13 +127,15 @@ test('a numbered file with no readable id fails instead of passing', () => {
   })
 })
 
-test('a registry that is not there fails instead of passing', () => {
+test('a registry that is not there is a could-not-run, not a finding', () => {
+  // A registry this run could not read measured nothing, so it exits 2, which `run-checks.mjs:567`
+  // reports as COULD-NOT-RUN rather than FAIL (#7560, #7998).
   const root = mkdtempSync(join(tmpdir(), 'lh-migration-ids-empty-'))
   withRoot(root, (dir) => {
     const result = run(dir)
-    assert.equal(result.status, 1)
+    assert.equal(result.status, 2)
     assert.match(result.stderr, /cannot read .*index\.ts/)
-    assert.match(result.stderr, /failure, not a skip/)
+    assert.match(result.stderr, /nothing was measured/)
   })
 })
 

@@ -527,29 +527,29 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const tip = rev ? git(['rev-parse', '--verify', `${rev}^{commit}`]) : null
     if (!tip) {
       console.error(
-        `commit identity: --audit cannot resolve ${JSON.stringify(rev ?? '')}. Fetch first (git fetch origin main), then retry.`,
+        `commit identity: --audit cannot resolve ${JSON.stringify(rev ?? '')}. Fetch first (git fetch origin main), then retry. Nothing was measured, so this is exit 2, not a finding.`,
       )
-      process.exit(1)
+      process.exit(2)
     }
     const watermark = readAuditWatermark(watermarkPath)
     if (!watermark) {
       console.error(
         `commit identity: --audit needs one watermark sha in ${watermarkPath}, and that file holds none. ` +
-          'A watermark that cannot be read excuses nothing, so this fails instead of reporting zero debt.',
+          'A watermark that cannot be read excuses nothing: this is a could-not-run (exit 2), never a pass that reports zero debt.',
       )
-      process.exit(1)
+      process.exit(2)
     }
     if (git(['rev-parse', '--verify', `${watermark}^{commit}`]) === null) {
       console.error(
-        `commit identity: the watermark ${watermark.slice(0, 8)} in ${watermarkPath} is not a commit in this clone.`,
+        `commit identity: the watermark ${watermark.slice(0, 8)} in ${watermarkPath} is not a commit in this clone, so nothing was measured (exit 2, not a finding).`,
       )
-      process.exit(1)
+      process.exit(2)
     }
     if (git(['merge-base', '--is-ancestor', watermark, tip]) === null) {
       console.error(
-        `commit identity: the watermark ${watermark.slice(0, 8)} is not an ancestor of ${rev}, so it excuses nothing in that history.`,
+        `commit identity: the watermark ${watermark.slice(0, 8)} is not an ancestor of ${rev}, so it excuses nothing in that history and nothing was measured (exit 2, not a finding).`,
       )
-      process.exit(1)
+      process.exit(2)
     }
     const total = commitsInRange(tip)
     const allowed = readAllowedCoAuthors(allowedPath)
@@ -564,8 +564,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       after === null ||
       mergesAfter === null
     ) {
-      console.error(`commit identity: cannot read the history of ${rev}. Fetch first, then retry.`)
-      process.exit(1)
+      console.error(
+        `commit identity: cannot read the history of ${rev}. Fetch first, then retry. Nothing was measured (exit 2, not a finding).`,
+      )
+      process.exit(2)
     }
     console.log(
       `commit identity audit: ${total} commit(s) in ${rev}; watermark ${watermark.slice(0, 8)} (${watermarkPath}).`,
@@ -620,9 +622,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         : allMerges.filter((merge) => !forward.some((f) => f.sha === merge.sha))
     if (checked === null || wrong === null || merges === null) {
       console.error(
-        `commit identity: cannot read the commits in ${range}. Fetch first (git fetch origin main), then retry.`,
+        `commit identity: cannot read the commits in ${range}. Fetch first (git fetch origin main), then retry. Nothing was measured (exit 2, not a finding).`,
       )
-      process.exit(1)
+      process.exit(2)
     }
     if (checked === 0) {
       // A range with no commits verified nothing. It passed here until 2026-12-06, which made an
@@ -630,9 +632,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       // nothing. That is the same shape as every silent pass this repo has found this month.
       console.error(
         `commit identity: 0 commits checked in ${range}. A range that holds no commits verified ` +
-          'nothing, so this fails rather than passing: an empty range is a broken range, not a clean branch.',
+          'nothing, so this is a could-not-run (exit 2) rather than a pass: an empty range is a broken range, not a clean branch.',
       )
-      process.exit(1)
+      process.exit(2)
     }
     if (wrong.length === 0 && merges.length === 0) {
       const forwardNote =

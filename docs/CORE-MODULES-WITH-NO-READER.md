@@ -2,7 +2,7 @@
 
 Companion to issue #8000. It lists every module under `packages/core/src` that a test imports and nothing else does, and sorts each one by what wiring it would actually take. When this file and the code disagree, the code wins, then fix this file in the same change.
 
-Nothing here was measured by running a script in the repository: the lists come from parsing import statements across the tree at `origin/main` (`ceaafc09d`), and the rules below say exactly how, so any row can be re-derived or contradicted.
+Nothing here was measured by running a script in the repository: the lists come from parsing import statements across the tree at `origin/main` (`2f6a79322`), and the rules below say exactly how, so any row can be re-derived or contradicted.
 
 ## How the population was found
 

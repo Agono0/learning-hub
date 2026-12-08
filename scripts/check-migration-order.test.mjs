@@ -113,13 +113,16 @@ test('an id that repeats is not strictly increasing either', () => {
   })
 })
 
-test('a registry file that is not there fails instead of passing', () => {
+test('a registry file that is not there is a could-not-run, not a finding', () => {
+  // Exit 2 says the gate did not measure. Exit 1 would tell a lane its diff broke something when
+  // the only fault was a file this run could not open, and `run-checks.mjs:567` reports 2 as
+  // COULD-NOT-RUN rather than FAIL (#7560, #7998).
   const root = mkdtempSync(join(tmpdir(), 'lh-migration-order-empty-'))
   withRoot(root, (dir) => {
     const result = run(dir)
-    assert.equal(result.status, 1)
+    assert.equal(result.status, 2)
     assert.match(result.stderr, /cannot read .*index\.ts/)
-    assert.match(result.stderr, /failure, not a skip/)
+    assert.match(result.stderr, /nothing was measured/)
   })
 })
 

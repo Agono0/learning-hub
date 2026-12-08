@@ -86,7 +86,7 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
 12. **Never commit secrets or build output** — keystores, `.env`, `target/`, `.next*/` (see `.gitignore`).
 13. **Don't weaken tests to make them pass.** Fix the code, or explain in the PR why the test was wrong.
 14. **Autonomous push & zero breakage.** Always push changes autonomously without waiting for routine confirmation. Strictly verify before pushing with the LOCAL gate (rule 17): `npm run typecheck`, `npm run lint`, `npm run format:check` (advisory today - see rule 17), plus the tests for what you changed while CI is paused. When CI is re-enabled the tests go back to CI and the local gate is typecheck, lint and format again.
-15. **A green gate before merge.** While CI is paused (since 2026-12-03), merge only on a green local gate. A PR body states what was run and what was not, plainly: "verified by reading, nothing run, counts come from the door at landing" is a correct and complete body. Pass counts in a landing record come from the door at landing — the door's output is the record, and the author's claim is not. A check that could not complete is reported as killed with the reason it died — killed is neither a pass nor a failure, so say which. When CI is re-enabled this rule returns to CI green before merge: wait for every GitHub Actions check on the head commit to finish and verify that it succeeded, and never merge while CI is running, failing or cancelled.
+15. **A green gate before merge.** While CI is paused (since 2026-12-03), merge only on a green local gate. A PR body states what was run and what was not, plainly: "verified by reading, nothing run, counts come from the door at landing" is a correct and complete body. Pass counts in a landing record come from the door at landing — the door's output is the record, and the author's claim is not. A check that could not complete is reported as killed with the reason it died — killed is neither a pass nor a failure, so say which. When CI is re-enabled this rule returns to CI green before merge: wait for every GitHub Actions check on the head commit to finish and verify that it succeeded, and never merge while CI is running, failing or cancelled. While CI is paused a PR's head commit has zero check-runs - `GET /repos/<owner>/<repo>/commits/<sha>/check-runs` returns `total_count: 0` - which is the paused state and not a pass, so a lane that says it is waiting on checks is waiting on nothing.
 16. **Continuous pipelined productivity.** While a check runs — CI while it is enabled, or a long local suite while it is paused — do not wait idly. Immediately advance to the next priority task, feature, or verification on the project in parallel.
 17. **The local gate while CI is paused (applies to every agent).**
     CI has been paused on this repo since 2026-12-03, so the local gate is the gate. It is a
@@ -121,7 +121,11 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
     merged on GitHub, delete the branch locally (`git branch -d <branch>` or
     `git branch -D <branch>`) to save space and keep the repository clean.
     Never delete branches on GitHub — only clean up the local clone, leaving
-    `main` as the sole persistent local branch.
+    `main` as the sole persistent local branch. The reason is that a remote
+    branch is the only pointer to its commits if a merge is later reverted, a
+    squash is redone, or someone needs the original shape of a change; a stale
+    branch costs nothing, and deleting one through the API is irreversible. A
+    cleanup instruction that does not say local means local.
 20. **A filter that can match everything proves nothing.** When a check filters on a field that can be
     null or empty, the empty value matches every row and the check clears work it never looked at.
     Confirm the filter can tell the two apart before you trust what it cleared. Example: `git log
@@ -176,6 +180,14 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
     It is the same class as rule 24: a default that is silently wrong, caught only by a gate, or
     worse, not caught at all. Two lanes hit it in one afternoon and one nearly landed a refused
     commit.
+
+### A grep hit is a mention, not a fact
+
+**Open the file and find the line that acts.** A string appearing where the answer was is not the
+answer. Two cases produced this rule in one day: a repo file that mentions `workspace_page_bodies`
+and only ever reads it, taken for a writer and nearly chosen as the place to test a trigger; and a
+test whose name says it covers a gate that no code invokes. Both are the same error at different
+layers.
 
 ### Rule enforcement table
 

@@ -20,8 +20,8 @@
  *  - a hue fill under 100% alpha is a wash, and a wash cannot be measured against white, so it fails
  *    as `white-on-tint`. Neutral and black washes (`bg-slate-900/80`, `bg-neutral-900/90`) are the
  *    glass-on-dark scrim idiom and are left to the hardcoded-white gate;
- *  - a fill that is not in the table fails as `unmeasured`, so the next fill someone reaches for gets
- *    a measurement instead of a guess.
+ *  - a fill that is not in the table reports as `unmeasured`, which is a could-not-run (exit 2) and
+ *    not a pass: the next fill someone reaches for gets a measurement instead of a guess.
  *
  * How the numbers were taken: `apps/web/app/globals.css` through the Tailwind v4 compiler in both
  * palettes, each fill painted into a 1x1 canvas and read back in Chrome (a computed colour comes
@@ -292,14 +292,22 @@ async function main(argv) {
     return 0
   }
   const files = new Set(detail.map((hit) => hit.path))
+  const measured = detail.filter((hit) => hit.kind !== 'unmeasured')
+  const unmeasured = detail.filter((hit) => hit.kind === 'unmeasured')
   console.log(
-    `ink on fill: ${detail.length} white words on a fill that cannot carry them, in ${files.size} files` +
+    `ink on fill: ${detail.length} white word(s) on a fill this check cannot vouch for, in ${files.size} files` +
       (argv.includes('--list') ? '' : ' (--list prints the same detail)'),
   )
   for (const hit of detail) {
     console.log(`  ${hit.path}:${hit.line}  ${hit.token}  <${hit.element}>  ${describe(hit)}`)
   }
-  return 1
+  // A measured contrast failure is a finding and exits 1 even when another fill is unmeasured: a red
+  // is never softened into "I could not look". A fill the table does not name measured nothing, so a
+  // run holding only those exits 2, the repo's could-not-run code, which `run-checks.mjs:567`
+  // reports as COULD-NOT-RUN rather than FAIL - and it is still not a pass (#7560, #7998).
+  if (measured.length > 0) return 1
+  if (unmeasured.length > 0) return 2
+  return 0
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

@@ -189,13 +189,20 @@ export function checkRegistry({ root }) {
     return {
       ok: false,
       entries: [],
-      problems: [`cannot read ${file}: ${error.message}`],
+      problems: [],
+      unreadable: [`cannot read ${file}: ${error.message}`],
       offender: null,
     }
   }
   const clean = stripComments(source)
   const imports = importMap(clean)
   const problems = []
+  // Two different non-passes, kept apart on purpose. `problems` is a measured defect in the
+  // registry - an element with no import, an id nothing can parse, an empty array - and exits 1.
+  // `unreadable` is a file this run could not open, so it measured nothing about it and exits 2
+  // (#7560, #7998). One code for both told a lane it broke something when its only fault was a
+  // module it could not read.
+  const unreadable = []
   const elements = registryElements(clean, problems)
   const entries = []
   for (const identifier of elements) {
@@ -217,7 +224,7 @@ export function checkRegistry({ root }) {
     try {
       moduleSource = stripComments(readFileSync(moduleFile, 'utf8'))
     } catch (error) {
-      problems.push(`${identifier}: cannot read ${moduleFile}: ${error.message}`)
+      unreadable.push(`${identifier}: cannot read ${moduleFile}: ${error.message}`)
       continue
     }
     const id = migrationId(moduleSource, identifier)
@@ -227,18 +234,20 @@ export function checkRegistry({ root }) {
     }
     entries.push({ identifier, id, file: `${specifier.replace(/^\.\//, '')}.ts` })
   }
-  if (problems.length) return { ok: false, entries, problems, offender: null }
+  if (problems.length || unreadable.length)
+    return { ok: false, entries, problems, unreadable, offender: null }
   for (let i = 1; i < entries.length; i++) {
     if (entries[i].id <= entries[i - 1].id) {
       return {
         ok: false,
         entries,
         problems: [],
+        unreadable: [],
         offender: { previous: entries[i - 1], current: entries[i] },
       }
     }
   }
-  return { ok: true, entries, problems: [], offender: null }
+  return { ok: true, entries, problems: [], unreadable: [], offender: null }
 }
 
 function main() {
@@ -247,17 +256,24 @@ function main() {
   const root = rootFlag >= 0 ? resolve(args[rootFlag + 1]) : DEFAULT_ROOT
   const result = checkRegistry({ root })
   for (const problem of result.problems) console.error(`migration registry: ${problem}`)
+  for (const line of result.unreadable) console.error(`migration registry: ${line}`)
+  // A measured disorder or a defect in the registry is a finding and exits 1, even when another
+  // entry could not be read: a red is never softened into "I could not look". Only a run that read
+  // nothing exits 2, the repo's could-not-run code, which `run-checks.mjs:567` reports as
+  // COULD-NOT-RUN rather than FAIL (#7560, #7998).
   if (result.offender) {
     const { previous, current } = result.offender
     console.error(
       `migration registry is out of order: ${previous.id} (${previous.identifier}, ${previous.file}) then ${current.id} (${current.identifier}, ${current.file})`,
     )
-  }
-  if (!result.ok) {
-    console.error(
-      'migration registry: the order could not be established, which is a failure, not a skip',
-    )
     process.exit(1)
+  }
+  if (result.problems.length > 0) process.exit(1)
+  if (result.unreadable.length > 0) {
+    console.error(
+      'migration registry: the registry or a module it names could not be read, so the order was not established and nothing was measured - exit 2 is could-not-run, not a finding',
+    )
+    process.exit(2)
   }
   const ids = result.entries.map((entry) => entry.id)
   console.log(

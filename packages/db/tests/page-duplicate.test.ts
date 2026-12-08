@@ -10,6 +10,8 @@ import { join } from 'node:path'
 import { eq } from 'drizzle-orm'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { initDb, pageWorkspaces, workspacePages, type LearningHubDB } from '../src/index'
+import { workspacePageBodies } from '../src/schema'
+import { bumpEpoch, currentEpoch } from '../src/repos/workspace-vault-epochs'
 import { createStoredPage, getStoredPage, listStoredPages } from '../src/repos/pages'
 import { readPageBlocks } from '../src/repos/blocks'
 import { duplicateStoredPage } from '../src/repos/page-duplicate'
@@ -130,5 +132,55 @@ describe('duplicateStoredPage', () => {
     expect(source).toContain(`page.duplicated:${done.pageId}`)
     const copy = listPageAudit(done.pageId, {}, db).map((e) => e.detail)
     expect(copy).toContain(`page.duplicated-from:${siblingId}`)
+  })
+})
+
+/**
+ * The trigger, not the writer (#7990).
+ *
+ * `duplicateStoredPage` inserts the copy's body with `{ pageId, blocks, updatedAt }` and no
+ * `vault_epoch` (`page-duplicate.ts:135`), so the column can only be filled by
+ * `workspace_page_bodies_vault_epoch_ins`. If that trigger is dropped, the copy comes back with
+ * whatever the column defaults to and this fails. A test through a writer that states the epoch
+ * itself - `blocks.ts` does - would pass either way, which is why this one exists.
+ *
+ * The column defaults to 1, so the assertion that carries the proof is the second one: after the
+ * bump, a copy with no trigger reads 1 and a copy with one reads the new epoch.
+ */
+describe('a duplicated body is stamped by the trigger (#7990)', () => {
+  const bodyEpoch = (db: LearningHubDB, pageId: string): number | undefined =>
+    db
+      .select({ epoch: workspacePageBodies.vaultEpoch })
+      .from(workspacePageBodies)
+      .where(eq(workspacePageBodies.pageId, pageId))
+      .get()?.epoch
+
+  it('carries the epoch in force when it is written, and moves when the epoch does', async () => {
+    const db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'lh-dup-epoch-')), 'e.db') })
+    db.insert(pageWorkspaces).values({ id: WS, name: 'Epoch', createdAt: 1 }).run()
+    const source = createStoredPage({ workspaceId: WS, title: 'Source', markdown: 'one' }, db)
+
+    const epochAtFirst = currentEpoch(WS, { db })
+    const first = duplicateStoredPage({ workspaceId: WS, pageId: source.id, actorId: 'me' }, db)
+    expect(first.ok).toBe(true)
+    if (!first.ok) return
+    expect(bodyEpoch(db, first.pageId)).toBe(epochAtFirst)
+
+    const bumped = bumpEpoch(
+      { workspaceId: WS, actorId: 'me', reason: 'rotation', at: new Date().toISOString() },
+      { db },
+    )
+    expect(bumped.epoch).toBeGreaterThan(epochAtFirst)
+
+    // A different source for the second copy, so the test is about the stamp and not about whether a
+    // page may be duplicated twice under the same name.
+    const later = createStoredPage({ workspaceId: WS, title: 'Later', markdown: 'two' }, db)
+    const second = duplicateStoredPage({ workspaceId: WS, pageId: later.id, actorId: 'me' }, db)
+    expect(second.ok).toBe(true)
+    if (!second.ok) return
+    expect(bodyEpoch(db, second.pageId)).toBe(bumped.epoch)
+
+    // The copy written before the bump keeps the epoch it was written under.
+    expect(bodyEpoch(db, first.pageId)).toBe(epochAtFirst)
   })
 })

@@ -17,7 +17,7 @@ export const ar: Record<string, string> = {
   'terms.csv.import': 'استورد CSV',
   'terms.csv.import.hint':
     'ملف CSV عموده الأول المصطلح. يُتخطّى سطر العناوين، ويُذكر السطر الذي لا مصطلح فيه برقمه.',
-  'terms.csv.imported': 'أُضيف {added}، وموجود {existing}، وتعذّرت قراءة {errors} سطرًا.',
+  'terms.csv.imported': 'المُضاف: {added, plural, zero {لا سطر} one {سطر واحد} two {سطران} few {# أسطر} many {# سطرًا} other {# سطر}}، والموجود: {existing, plural, zero {لا سطر} one {سطر واحد} two {سطران} few {# أسطر} many {# سطرًا} other {# سطر}}، وتعذّرت قراءة {errors, plural, zero {لا سطر} one {سطر واحد} two {سطران} few {# أسطر} many {# سطرًا} other {# سطر}}.',
   'terms.course.pick': 'المقرر',
   'terms.course.empty': 'لا مصطلح يذكر هذا المقرر بعد',
   'terms.course.empty.hint': 'قاموس المقرر يجمع مصطلحات كل مستند مرتبط بالمقرر.',

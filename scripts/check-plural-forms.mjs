@@ -160,15 +160,24 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       )
       .map(([key]) => key)
       .sort()
+    // An absent baseline used to be read as "everything is baselined" - `recorded` became the count
+    // it was compared against, so a missing file could never rise and the ratchet could not fire.
+    // Absent is a could-not-run: there is nothing to compare against, and the run must say so
+    // instead of passing (docs/checks-without-install.md).
     const recorded = existsSync(UNCLASSIFIED_BASELINE)
       ? JSON.parse(readFileSync(UNCLASSIFIED_BASELINE, 'utf8')).count
-      : unclassified.length
+      : null
     if (process.argv.includes('--update-unclassified')) {
       writeFileSync(
         UNCLASSIFIED_BASELINE,
         JSON.stringify({ count: unclassified.length }, null, 2) + '\n',
       )
       console.log(`plural: unclassified baseline written: ${unclassified.length}`)
+    } else if (recorded === null) {
+      console.error(
+        `plural: no ${UNCLASSIFIED_BASELINE} to compare against, so nothing was measured - exit 2 is could-not-run, not a pass. Write one with --update-unclassified in the PR that adds it.`,
+      )
+      process.exit(2)
     } else if (unclassified.length > recorded) {
       // The list may only fall. A rise means a new value arrived that the rule cannot see, and that is
       // the failure - not the absolute number, which is a tranche to shrink family by family.
@@ -181,7 +190,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const listed = process.argv.includes('--list-unclassified')
       if (listed) for (const key of unclassified) console.log(`plural: unclassified ${key}`)
       console.log(
-        `plural: unclassified ${unclassified.length} value(s) carry a placeholder and no plural block, against a baseline of ${recorded} - a list to classify, and it may only fall. Each is a counted noun to fix with its plural categories or a non-count to allowlist with a reason someone can disagree with${listed ? '' : ' (--list-unclassified to print them)'}`,
+        `plural: unclassified ${unclassified.length} value(s) carry a placeholder and no plural block, against a baseline of ${recorded ?? unclassified.length} - a list to classify, and it may only fall. Each is a counted noun to fix with its plural categories or a non-count to allowlist with a reason someone can disagree with${listed ? '' : ' (--list-unclassified to print them)'}`,
       )
     }
     // A count whose noun sits further from it than one word is neither a finding nor a clean value:
@@ -210,9 +219,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
           `plural: unclassified counts fell from ${windowRecorded.ceiling} to ${windowUnclassified.length}: lower scripts/plural-unclassified.json`,
         )
     } else {
-      console.log(
-        `plural: ${windowUnclassified.length} value(s) sit beside a counted noun this rule cannot classify; no ceiling recorded in scripts/plural-unclassified.json, so this is reported and not enforced`,
+      // The ceiling is the only thing that enforces the window rule, so an absent one left the rule
+      // unenforced and the run green. Reported-and-not-enforced is the shape this repo keeps finding:
+      // a measurement that did not happen read as a pass. It is a could-not-run (#7560, #7998).
+      console.error(
+        `plural: ${windowUnclassified.length} value(s) sit beside a counted noun this rule cannot classify, and no ceiling is recorded in scripts/plural-unclassified.json, so the window rule was not enforced - exit 2 is could-not-run, not a pass`,
       )
+      process.exit(2)
     }
     const { keys: pluralKeys, blocks: pluralBlocks } = pluralisedCounts(ALL_AR)
     console.log(

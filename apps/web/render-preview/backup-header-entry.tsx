@@ -10,7 +10,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { ensureCatalog } from '@learning-hub/core/i18n/catalogs/registry'
 import BackupPage from '../app/backup/page'
 
@@ -63,11 +63,11 @@ window.fetch = async (input: RequestInfo | URL) => {
 }
 
 void (ar ? ensureCatalog('ar') : Promise.resolve(true)).then(() => {
+  // The route this entry stands in for, so the shell highlights it (#8002).
+  setHarnessPathname('/backup')
   createRoot(document.getElementById('root') as HTMLElement).render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
+    <LayoutTree>
       <BackupPage />
-    </QueryClientProvider>,
+    </LayoutTree>,
   )
 })

@@ -274,6 +274,17 @@ The rest of `knip.json` carries the same kind of reason, written here because JS
   the card used to print numbers nobody measured (#2258). knip reporting it as an unused file is
   true, and that test is what keeps the state honest, so the ignore keeps the ratchet counting what
   it was built to count instead of re-reporting a known state.
+- **`ignoreIssues` silences one issue type in two files.**
+  `apps/web/src/components/diagnostics/unchecked-copy.ts` exports `UncheckedCopyShape` and
+  `apps/web/src/components/pages/PublishDialog.tsx` exports `PublishState`, and each one's only
+  reader is a test (`apps/web/tests/unchecked-copy-inventory.test.ts`,
+  `apps/web/tests/pages-publish-control.test.ts`). `apps/web/tests/**` is not in that workspace's
+  `project` list, so a test's import never counts and knip reports both as unused exported types.
+  `testFacing` in the baseline is the sanctioned place for an export whose only reader is a test,
+  but it already holds the five entries `TEST_FACING_LIMIT` allows, and it subtracts from
+  `Unused exports` rather than from `Unused exported types`; a sixth and seventh entry would make
+  the list the finding instead of the exemption. The ignore is scoped to `types` rather than to the
+  files: an unused file, dependency, value export or duplicate export in either one still reports.
 - **`apps/web/src/ui/lane-catalogs/subsets/src-components--t1-schedule-sitting.ts`.** Generator
   output: `scripts/gen-surface-catalogs.mjs` writes that directory, and the lane it is named for is
   registered in `packages/core/src/i18n/catalogs/lanes/files.ts:965`. No specifier reaches a subset,

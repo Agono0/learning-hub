@@ -28,10 +28,16 @@ const ID_CHUNK = 500
  * tombstones, ADR 0004), so a card whose last review was undone reports the
  * review before it. An empty input returns an empty map without touching the
  * database.
+ *
+ * `actorId` asks for one seat's latest review rather than the card's (#6794). A member's queue needs
+ * its own: the hypercorrection signal is "this person was confident and wrong last time", and the
+ * card's last review may be somebody else's, which would put a card the owner missed at the top of a
+ * member's session and call it their lapse. Omitted means the card's, which is what the install's own
+ * queue and every caller without a seat want.
  */
 export function latestActiveRevlogByCard(
   cardIds: readonly number[],
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; actorId?: string } = {},
 ): Map<number, RecentRevlogRow> {
   const out = new Map<number, RecentRevlogRow>()
   if (cardIds.length === 0) return out
@@ -51,6 +57,7 @@ export function latestActiveRevlogByCard(
         FROM revlog
         WHERE card_id IN (${ids})
           AND ${notUndoneReview(sql`revlog.id`)}
+          ${opts.actorId ? sql`AND revlog.actor_id = ${opts.actorId}` : sql``}
         GROUP BY card_id
       ) latest ON latest.id = r.id
     `)

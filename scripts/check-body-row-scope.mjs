@@ -525,6 +525,19 @@ function baselineAtMergeBase(root, ref) {
   }
 }
 
+/**
+ * The exit code for a run, from what it measured. Pure, and exported so a test can assert it without
+ * a checkout: `main()` returns 1 from every finding and baseline branch before it reaches here, so
+ * the ordering that matters - a finding is exit 1 even when the same run could not judge other
+ * calls, and only a run with no finding and an unjudged call is the could-not-run - is the whole of
+ * this function. Exit 2 is what `run-checks.mjs:567` reports as COULD-NOT-RUN rather than a pass.
+ */
+export function verdictFor({ findings = 0, unjudged = 0 }) {
+  if (findings > 0) return 1
+  if (unjudged > 0) return 2
+  return 0
+}
+
 function main() {
   const argv = process.argv.slice(2)
   const flag = (name) => {
@@ -693,9 +706,9 @@ function main() {
     console.log(
       '  a call whose callee signature cannot be found is not a pass: give the callee a signature this scan can read, or make the call one it can see through',
     )
-    return 2
+    return verdictFor({ unjudged: scan.unjudged.length })
   }
-  return 0
+  return verdictFor({})
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

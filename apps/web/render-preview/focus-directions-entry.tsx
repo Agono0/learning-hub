@@ -9,6 +9,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from '@/motion'
 import { ToastProvider } from '@/ui/Toast'
@@ -105,8 +106,10 @@ void (async () => {
     openDisclosures()
     new MutationObserver(openDisclosures).observe(document.body, { childList: true, subtree: true })
   }
+  // The route this entry stands in for, so the shell highlights it (#8002).
+  setHarnessPathname('/focus')
   createRoot(document.getElementById('root') as HTMLElement).render(
-    <QueryClientProvider client={qc}>
+    <LayoutTree>
       {/* The three providers the page cannot mount without, as app/layout.tsx supplies them:
           the global timer (the session clock lives in it), the toast host and the motion
           config. Without the timer the page throws on first render and photographs blank. */}
@@ -126,6 +129,6 @@ void (async () => {
           </ToastProvider>
         </MotionConfig>
       </GlobalTimerProvider>
-    </QueryClientProvider>,
+    </LayoutTree>,
   )
 })()

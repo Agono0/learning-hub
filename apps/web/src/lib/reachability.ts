@@ -123,7 +123,7 @@ export function useReachability(): Reachability {
  * message added here fails to typecheck at the switch until it is named there as well - instead of
  * reaching a screen as a raw key because no manifest could ever name its lane.
  */
-export type BannerKey =
+type BannerKey =
   | 'reachabilityBanner.offline'
   | 'reachabilityBanner.offline.waiting'
   | 'reachabilityBanner.sending'

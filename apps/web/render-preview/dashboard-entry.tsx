@@ -23,7 +23,7 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import DashboardPage from '../app/page'
-import { Providers } from '@/components/Providers'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
 import { layoutFromLegacyOrder } from '@learning-hub/core/layout-engine'
 import { BUILT_IN_WIDGETS } from '@/components/dashboard/widgets'
@@ -348,14 +348,15 @@ document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
 document.body.className =
   'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
 
+// The dashboard is `/`; without this the shell would highlight the row for dashboard.html (#8002).
+setHarnessPathname('/')
+
 void ensureCatalog(lang).then(() => {
   const root = createRoot(document.getElementById('root') as HTMLElement)
   root.render(
-    <Providers>
-      <div className="mx-auto w-full max-w-5xl px-4 py-6">
-        <DashboardPage />
-      </div>
-    </Providers>,
+    <LayoutTree>
+      <DashboardPage />
+    </LayoutTree>,
   )
   // `?edit=1` opens the system's edit control the way a person would, so the shot shows the real
   // editing chrome rather than a forced flag.

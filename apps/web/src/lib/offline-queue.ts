@@ -136,7 +136,7 @@ function queueBytes(entries: QueuedWrite[]): number {
   return entries.reduce((total, entry) => total + entryBytes(entry), 0)
 }
 
-export type DroppedReason = 'writes' | 'bytes' | 'expired'
+type DroppedReason = 'writes' | 'bytes' | 'expired'
 
 /** A write the queue could not keep. The body is not stored: this says what was lost. */
 export interface DroppedWrite {

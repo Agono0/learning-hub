@@ -31,6 +31,18 @@ The runner preflights bun, node, git, tsx, knip, depcruise and vitest, and print
 missing before a step starts. Its table has five states and only one of them means the machine
 cannot: `NO-TOOL`. `COULD-NOT-RUN` is the check's own exit 2, which means nothing was checked.
 
+### Exit 2 is "did not measure", exit 1 is "measured and this tree fails"
+
+A check that could not perform its measurement exits 2, whatever stopped it: no token, no
+install, no checkout, a registry it could not read, a discovery that looked in the wrong place,
+an export that produced no pages, a rule that could not classify a value. A check that measured
+and found a problem exits 1.
+
+Findings outrank could-not-run. A gate that has both prints both and exits 1, so a real red is
+never softened into "I could not look". The two codes are not a ranking of severity: they say
+which of two different things happened, and a lane reads 2 as "nothing here is your diff" and 1
+as "something in this tree is wrong".
+
 For a single file, which is what a lane usually needs:
 
 ```bash
