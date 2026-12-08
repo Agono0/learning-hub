@@ -6,7 +6,14 @@
  * renewal. New subscriptions see the new price from the announcement. Pure; it holds no prices (PLN-005).
  */
 
-/** Days of notice before a rise applies. Proposal: the spec marks the exact length [unverified]. */
+/**
+ * Days of notice before a rise applies.
+ *
+ * 30 is the number the product states, and it is the only place it is stated: the length is a legal
+ * question about the notice a price change must give, not something this module can establish, and it
+ * must be confirmed against the actual requirement before the first price change ships. Keeping it
+ * named here means the confirmation changes one line rather than every call site.
+ */
 export const PRICE_NOTICE_DAYS = 30
 
 export interface PriceChange {
