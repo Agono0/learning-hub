@@ -20,6 +20,7 @@ import {
 } from '@learning-hub/db/repos/palace3d'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = {
   public: false,
@@ -43,9 +44,10 @@ const sceneQuerySchema = z.object({
 const DEFAULT_CAMERA = { x: 0, y: 1.6, z: 5, pitch: 0, yaw: 0 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const { palaceId, archetype } = readQuery(req, sceneQuerySchema)
-  const palace = getPalaceForScene(palaceId)
+  // A palace id from the query said nothing about the row (#7089).
+  const palace = getPalaceForScene(palaceId, undefined, writeScope(principal))
   if (!palace) throw new ApiError(404, 'palace not found')
 
   const saved = getPalace3dScene(palaceId)
@@ -65,9 +67,11 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, palace3dSceneSchema)
-  if (!getPalaceForScene(body.palaceId)) throw new ApiError(404, 'palace not found')
+  // The same question before a write (#7089): the scene is saved onto a palace the caller can reach.
+  if (!getPalaceForScene(body.palaceId, undefined, writeScope(principal)))
+    throw new ApiError(404, 'palace not found')
 
   const saved = upsertPalace3dScene({
     palaceId: body.palaceId,

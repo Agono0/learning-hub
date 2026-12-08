@@ -10,6 +10,7 @@ import { evolveIdeas, manualHybrid } from '@learning-hub/core/ideas'
 import { getActiveAIClientFromDb } from '@/lib/ai'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
@@ -21,10 +22,13 @@ const evolveSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, evolveSchema)
-  const a = getIdea(body.aId)
-  const b = getIdea(body.bId)
+  // Two ids from the body said nothing about the rows (#7089): an idea in another named workspace
+  // answers the same "idea not found" as an id that names nothing.
+  const scope = writeScope(principal)
+  const a = getIdea(body.aId, { scope })
+  const b = getIdea(body.bId, { scope })
   if (!a || !b) return Response.json({ error: 'idea not found' }, { status: 404 })
 
   const { system, prompt, guidance } = evolveIdeas(a, b)
