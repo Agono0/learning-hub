@@ -160,6 +160,23 @@ describe('the tab that takes the session (F22)', () => {
     )
   })
 
+  it('offers a move that arrives after the tab was opened, when the person comes back to it', async () => {
+    // The other device publishes while this one sits open in the draft state: the read on arrival
+    // happened before the move existed, so the offer has to come from the re-read on returning.
+    let waiting: typeof MOVE | null = null
+    net.apiGet.mockImplementation(async (url: string) =>
+      url === '/api/focus/moves' ? { move: waiting } : { sessions: [], notes: [], scenes: [] },
+    )
+    mount(props())
+    await waitFor(() => expect(net.apiGet).toHaveBeenCalledWith('/api/focus/moves'))
+    expect(screen.queryByText(focPhoneEn['focPhone.move.waitingTitle'])).toBeNull()
+    waiting = MOVE
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(await screen.findByText(focPhoneEn['focPhone.move.waitingTitle'])).toBeTruthy()
+  })
+
   it('says the session is gone when the claim loses the race', async () => {
     net.apiGet.mockImplementation(async (url: string) =>
       url === '/api/focus/moves' ? { move: MOVE } : { sessions: [], notes: [], scenes: [] },
