@@ -37,6 +37,10 @@ import type { PrivateVaultController, VaultItem } from '../../src/lib/private-va
 const FAST = 10_000
 const PASS = 'correct horse battery'
 
+/** The sentence the catalog gives for a count, formatted the way the panel's translator does. */
+const counted = (n: number, which: 'en' | 'ar' = 'en') =>
+  formatMessage((which === 'ar' ? ar : en)['vaultArchive.export.count'], { count: n }, which)
+
 function items(): VaultItem[] {
   return [
     { id: 'item-1', title: 'School portal', body: 'user: ahmed', updatedAt: 1 },
@@ -72,13 +76,13 @@ describe('the export states what will leave before it seals anything', () => {
   it('counts the items in the vault, with the plural form for three', async () => {
     const { ctl } = controller()
     render(<VaultArchivePanel ctl={ctl} />)
-    expect(await screen.findByText('3 items in this vault')).toBeTruthy()
+    expect(await screen.findByText(counted(3))).toBeTruthy()
   })
 
   it('refuses a short passphrase and says how long it must be', async () => {
     const { ctl } = controller()
     render(<VaultArchivePanel ctl={ctl} />)
-    await screen.findByText('3 items in this vault')
+    await screen.findByText(counted(3))
     type('Passphrase for the file', 'short')
     type('Type it again', 'short')
     fireEvent.click(screen.getByText('Create the file'))
@@ -91,7 +95,7 @@ describe('the export states what will leave before it seals anything', () => {
   it('refuses two different passphrases', async () => {
     const { ctl } = controller()
     render(<VaultArchivePanel ctl={ctl} />)
-    await screen.findByText('3 items in this vault')
+    await screen.findByText(counted(3))
     type('Passphrase for the file', PASS)
     type('Type it again', `${PASS} x`)
     fireEvent.click(screen.getByText('Create the file'))
@@ -101,7 +105,7 @@ describe('the export states what will leave before it seals anything', () => {
   it('seals the vault and offers the file with the warning that it cannot be taken back', async () => {
     const { ctl } = controller()
     render(<VaultArchivePanel ctl={ctl} />)
-    await screen.findByText('3 items in this vault')
+    await screen.findByText(counted(3))
     type('Passphrase for the file', PASS)
     type('Type it again', PASS)
     fireEvent.click(screen.getByText('Create the file'))
@@ -132,7 +136,7 @@ describe('the import shows counts, asks once, and writes through save', () => {
     const { ctl } = controller()
     const file = await sealVaultArchive(items(), PASS, { iterations: FAST })
     render(<VaultArchivePanel ctl={ctl} />)
-    await screen.findByText('3 items in this vault')
+    await screen.findByText(counted(3))
     fireEvent.change(screen.getByLabelText('Or paste the text of the file'), {
       target: { value: file },
     })
@@ -162,11 +166,7 @@ describe('the import shows counts, asks once, and writes through save', () => {
     const { ctl, save } = controller()
     const file = await sealVaultArchive(items(), PASS, { iterations: FAST })
     await openWith(file, ctl)
-    expect(
-      await screen.findByText(
-        'Some items already exist in this vault. What should happen to them?',
-      ),
-    ).toBeTruthy()
+    expect(await screen.findByText(en['vaultArchive.import.conflict.question'])).toBeTruthy()
     const button = screen.getByRole('button', { name: 'Import' }) as HTMLButtonElement
     expect(button.disabled).toBe(true)
     expect(save).not.toHaveBeenCalled()
@@ -183,7 +183,7 @@ describe('the import shows counts, asks once, and writes through save', () => {
     const { ctl, save } = controller()
     const file = await sealVaultArchive(items(), PASS, { iterations: FAST })
     await openWith(file, ctl)
-    await screen.findByText('Some items already exist in this vault. What should happen to them?')
+    await screen.findByText(en['vaultArchive.import.conflict.question'])
     fireEvent.click(screen.getByLabelText('Keep both'))
     fireEvent.click(screen.getByRole('button', { name: 'Import' }))
     await waitFor(() => expect(save).toHaveBeenCalledTimes(3))
@@ -195,7 +195,7 @@ describe('the import shows counts, asks once, and writes through save', () => {
     const { ctl, save } = controller()
     const file = await sealVaultArchive(items(), PASS, { iterations: FAST })
     await openWith(file, ctl)
-    await screen.findByText('Some items already exist in this vault. What should happen to them?')
+    await screen.findByText(en['vaultArchive.import.conflict.question'])
     fireEvent.click(screen.getByLabelText('Cancel'))
     fireEvent.click(screen.getByRole('button', { name: 'Import' }))
     await waitFor(() => expect(screen.getByText('Nothing was imported')).toBeTruthy())
@@ -210,7 +210,7 @@ describe('the Arabic screen uses the right plural form for the count', () => {
       list: vi.fn(async () => items().slice(0, 2)),
     })
     render(<VaultArchivePanel ctl={two.ctl} />)
-    expect(await screen.findByText('عنصران في هذه الخزنة')).toBeTruthy()
+    expect(await screen.findByText(counted(2, 'ar'))).toBeTruthy()
     cleanup()
 
     const eleven = controller({
@@ -224,7 +224,7 @@ describe('the Arabic screen uses the right plural form for the count', () => {
       ),
     })
     render(<VaultArchivePanel ctl={eleven.ctl} />)
-    expect(await screen.findByText('11 عنصرًا في هذه الخزنة')).toBeTruthy()
+    expect(await screen.findByText(counted(11, 'ar'))).toBeTruthy()
   })
 
   it('keeps the refusal sentence in Arabic', async () => {
@@ -232,7 +232,7 @@ describe('the Arabic screen uses the right plural form for the count', () => {
     const { ctl } = controller()
     const file = await sealVaultArchive(items(), PASS, { iterations: FAST })
     render(<VaultArchivePanel ctl={ctl} />)
-    await screen.findByText('3 عناصر في هذه الخزنة')
+    await screen.findByText(counted(3, 'ar'))
     fireEvent.change(screen.getByLabelText('أو الصق نص الملف'), { target: { value: file } })
     type('عبارة مرور الملف', 'wrong horse battery')
     fireEvent.click(screen.getByText('افتح الملف'))

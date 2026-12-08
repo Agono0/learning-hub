@@ -140,6 +140,8 @@ describe('the history on the vault screen', () => {
   it('offers restore, because the device holds the key the revision was sealed with', async () => {
     seedBrowser(await seedVault())
     await openTheNote()
+    // The rows arrive after the panel's first frame; the controls come with them.
+    await screen.findAllByText(/^v\d+$/)
     expect(screen.getAllByText(vaultLane['vaultitems.history.restoreAction']).length).toBeGreaterThan(
       0,
     )
