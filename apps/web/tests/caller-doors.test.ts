@@ -1,5 +1,5 @@
 /**
- * The six doors that settle who is calling, held to one contract (#2848).
+ * The doors that settle who is calling, held to one contract (#2848).
  *
  * The issue counted six vocabularies for "who is asking" and found that no grep and no reviewer can
  * tell what a route enforces, because the words a route uses never appear in the route. One function
@@ -23,6 +23,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 import { keyWorkspace, mintRestrictedKey } from './helpers/restricted-principal'
 
@@ -31,11 +32,17 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-caller-doors-'
 let auth: typeof import('../src/lib/auth')
 let social: typeof import('../src/server/social/identity')
 let curriculum: typeof import('../src/server/curriculum-identity')
-let classroom: typeof import('../src/server/classroom')
 let study: typeof import('../src/server/study-state')
 let databases: typeof import('../src/server/handlers/databases/route')
 
 let owner: TestOwner
+
+/** What a study route does at its top since #2848: the gate, then the key-only scope check. */
+const studyDoor = (req: Request) => {
+  const principal = auth.requirePrincipal(req, { allowMember: true })
+  auth.requireKeyHolds(principal, ROUTE_CAPABILITIES.studyState)
+  return principal
+}
 
 /**
  * One door, and what a route that calls it may rely on having been checked.
@@ -72,13 +79,16 @@ const DOORS: readonly Door[] = [
     probe: (req) => auth.requirePrincipal(req),
   },
   {
-    symbol: 'requireLearner',
-    module: 'apps/web/src/server/study-state.ts',
+    // The study routes (chunks, resurface) write the two steps out at the route since #2848: the
+    // gate with the member seat allowed, then the key-only check for `study.state`. The probe runs
+    // the same two steps in the same order, because that composition is the contract now.
+    symbol: 'requirePrincipal + requireKeyHolds',
+    module: 'apps/web/src/server/handlers/chunks/route.ts',
     hands: 'principal',
     capability: 'key-only',
     guarantees:
       'the same identity, a member session allowed, and `study.state` asked of a key and of no session',
-    probe: (req) => study.requireLearner(req),
+    probe: studyDoor,
   },
   {
     symbol: 'databaseScope',
@@ -106,15 +116,6 @@ const DOORS: readonly Door[] = [
     guarantees: 'the identity and the capability the route names, asked of the principal',
     probe: (req) => curriculum.courseActor(req, 'content.read'),
   },
-  {
-    symbol: 'classroomCaller',
-    module: 'apps/web/src/server/classroom.ts',
-    hands: 'caller',
-    capability: 'fixed',
-    guarantees:
-      'the identity and `content.read`; not `courses.staff`, which `classroomStaff` asks after the roster',
-    probe: (req) => classroom.classroomCaller(req),
-  },
 ]
 
 const anon = (url = 'http://localhost:3000/api/x') => new Request(url)
@@ -126,7 +127,6 @@ beforeAll(async () => {
   auth = await import('../src/lib/auth')
   social = await import('../src/server/social/identity')
   curriculum = await import('../src/server/curriculum-identity')
-  classroom = await import('../src/server/classroom')
   study = await import('../src/server/study-state')
   databases = await import('../src/server/handlers/databases/route')
   const { updateOnlineIdentity } = await import('@learning-hub/db')
@@ -190,12 +190,10 @@ describe('a capability the key does not hold', () => {
     await expect(
       Promise.resolve().then(() => curriculum.courseActor(request(), 'content.read')),
     ).rejects.toMatchObject({ status: 403, code: 'capability_missing' })
-    await expect(
-      Promise.resolve().then(() => classroom.classroomCaller(request())),
-    ).rejects.toMatchObject({ status: 403, code: 'capability_missing' })
-    await expect(
-      Promise.resolve().then(() => study.requireLearner(request())),
-    ).rejects.toMatchObject({ status: 403, code: 'capability_missing' })
+    await expect(Promise.resolve().then(() => studyDoor(request()))).rejects.toMatchObject({
+      status: 403,
+      code: 'capability_missing',
+    })
   })
 
   it('is let through by the door that leaves capabilities to the route', async () => {
@@ -220,8 +218,8 @@ describe('a capability the key does hold', () => {
 })
 
 describe('a session is not a key', () => {
-  it('requireLearner asks nothing of a session, so the owner passes', () => {
-    expect(study.requireLearner(owner.request('/api/x')).actorId).toBe(owner.actorId)
+  it('the study gate asks nothing of a session, so the owner passes', () => {
+    expect(studyDoor(owner.request('/api/x')).actorId).toBe(owner.actorId)
   })
 })
 
