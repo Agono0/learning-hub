@@ -67,10 +67,10 @@ export function Certificate() {
   if (id === null)
     return (
       <EmptyState
-        title="No course selected"
+        title={t.t('cls.exam.noCourse')}
         action={
           <Link className="btn" href="/courses">
-            All courses
+            {t.t('cls.exam.allCourses')}
           </Link>
         }
       />
@@ -86,7 +86,7 @@ export function Certificate() {
     return (
       <LoadFailure error={error} what="failure.what.currentCourse" onRetry={() => void refetch()} />
     )
-  if (!data) return <Callout tone="danger">Course not found</Callout>
+  if (!data) return <Callout tone="danger">{t.t('cls.course.notFound')}</Callout>
 
   const issued = data.issued ?? claim.data?.issued ?? null
   const snap = (issued?.snapshot ?? {}) as SheetSnapshot
