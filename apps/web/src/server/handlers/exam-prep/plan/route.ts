@@ -63,7 +63,9 @@ function marksFor(
   return savedPlanMarks(
     {
       computedAt: saved.computedAt,
-      acceptedAt: getPlanAcceptance(examId, { scope: examScope(principal) })?.acceptedAt ?? null,
+      acceptedAt:
+        getPlanAcceptance(examId, { scope: examScope(principal), seat: planSeat(principal) })
+          ?.acceptedAt ?? null,
       reviewsSince: countCardsReviewedSince(saved.computedAt, { scope: writeScope(principal) }),
       cardsAddedSince: countCardsAddedSince(saved.computedAt, { scope: writeScope(principal) }),
       examDay: exam ? exam.date.slice(0, 10) : null,
@@ -132,7 +134,9 @@ export const POST = withRoute(async (req: Request) => {
       examId: body.examId,
       computedAt: new Date().toISOString(),
       assumptions,
-      acceptedAt: getPlanAcceptance(body.examId, { scope: examScope(principal) })?.acceptedAt ?? null,
+      acceptedAt:
+        getPlanAcceptance(body.examId, { scope: examScope(principal), seat: planSeat(principal) })
+          ?.acceptedAt ?? null,
     },
     // Saved into the caller's own seat (#8213), so computing a plan cannot replace another member's.
     { ...planSeat(principal), workspaceId: writeScope(principal).workspaceId },
