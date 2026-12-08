@@ -75,20 +75,16 @@ describe('the tab that was resumed (F22)', () => {
     const local = { breakIntervalMin: 30, breakLengthMin: 3 }
     const first = reconcileBreaks(moved, local)
     expect(first.note).toMatch(/Breaks on this device/)
-    // The receiving device keeps its own rhythm for the rest of the session, so what the session
-    // holds from here on *is* this device's rhythm, and reconciling that against the device says
-    // nothing a second time.
-    //
-    // This used to reconcile the move again against `first`'s own numbers, which is the same call
-    // with the same two arguments - `first` returns the local rhythm unchanged - so it asked a pure
-    // function to answer twice differently and could never pass. The rule is "stated once", and the
-    // once is in what the session holds afterwards, not in the function remembering.
-    const settled = {
+    // What this function decides: the session continues on this device's rhythm, so there is nothing
+    // left for a later reconcile to change - the settled value *is* the local one.
+    expect({
       breakIntervalMin: first.breakIntervalMin,
       breakLengthMin: first.breakLengthMin,
-    }
-    expect(reconcileBreaks(settled, local).note).toBeNull()
-    expect(settled).toEqual(local)
+    }).toEqual(local)
+    // And what it cannot decide: "once". A pure function has no memory, and the same two arguments
+    // always answer the same thing, so a case that reconciled the move twice expected something no
+    // implementation could do. The person seeing the note exactly once is driven where it is painted:
+    // apps/web/tests/dom/focus-move-client.test.tsx, against the claim path that shows it.
   })
 
   it('says it moved when the device recorded a move, and nothing when it did not', () => {

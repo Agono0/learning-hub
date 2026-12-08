@@ -1284,6 +1284,8 @@ export function FocusLifecycle({
     }
     controller.machine.discard()
     controllerRef.current = null
+    // The note about the moved session's breaks was about that session; it does not outlive it.
+    setMoveBreakNote(false)
     setPhase('draft')
     onRequestLegacyEnd()
   }, [inRoom, lockRunning, lockStrict, onLeaveRoom, onRequestLegacyEnd, t, ask])
@@ -1300,6 +1302,7 @@ export function FocusLifecycle({
     setReflectionOpen(false)
     setStartNotice(null)
     setDiscardNotice(null)
+    setMoveBreakNote(false)
     setPhase('draft')
   }, [])
 
@@ -1652,6 +1655,13 @@ export function FocusLifecycle({
             {moveLine}
           </p>
         )}
+        {moveBreakNote && (
+          // Rule 4, once: this device's breaks apply for the rest of the session. The claim sets the
+          // flag and this is where the session is, so the sentence is on screen while it is true.
+          <p className="w-full text-center text-sm text-tertiary" role="status">
+            {t('focPhone.move.breaks')}
+          </p>
+        )}
         <button
           type="button"
           onClick={() => void offerToOtherDevice()}
@@ -1686,11 +1696,6 @@ export function FocusLifecycle({
       {moveLine !== null && (
         <p className="mb-2 text-sm text-tertiary" role="status">
           {moveLine}
-        </p>
-      )}
-      {moveBreakNote && (
-        <p className="mb-2 text-sm text-tertiary" role="status">
-          {t('focPhone.move.breaks')}
         </p>
       )}
       {moveOffer !== null && (

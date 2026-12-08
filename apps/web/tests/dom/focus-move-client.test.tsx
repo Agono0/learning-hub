@@ -179,6 +179,41 @@ describe('the tab that takes the session (F22)', () => {
     expect(await screen.findByText(focPhoneEn['focPhone.move.waitingTitle'])).toBeTruthy()
   })
 
+  it('says once that this device keeps its own breaks, when the move carries a different rhythm', async () => {
+    // Rule 4: the receiving device's break settings win for the rest of the session, stated once. The
+    // move says 30/10 and this device's draft says 45/5, so the sentence is due - and it has to be on
+    // screen while the session runs, not in a state the person is no longer in.
+    // Half a minute in, so ending the session afterwards is the one action a discard is.
+    const moved = { ...MOVE, elapsedSeconds: 30, breakIntervalMin: 30, breakLengthMin: 10 }
+    net.apiGet.mockImplementation(async (url: string) =>
+      url === '/api/focus/moves' ? { move: moved } : { sessions: [], notes: [], scenes: [] },
+    )
+    net.apiSend.mockImplementation(async (url: string) => {
+      if (url.endsWith('/claim')) return { ok: true, move: moved }
+      throw Object.assign(new Error('pending'), { code: 'move_pending' })
+    })
+    const p = props()
+    mount(p)
+    const press = await screen.findByRole('button', { name: focPhoneEn['focPhone.move.resume'] })
+    await act(async () => {
+      fireEvent.click(press)
+    })
+    await waitFor(() => expect(p.onResumeMoved).toHaveBeenCalled())
+    expect(screen.getAllByText(focPhoneEn['focPhone.move.breaks'])).toHaveLength(1)
+    // A refused second move re-renders the bar; the sentence is still said once, not once per render.
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: focPhoneEn['focPhone.move.continue'] }))
+    })
+    await waitFor(() => expect(screen.getByText(focPhoneEn['focPhone.move.pending'])).toBeTruthy())
+    expect(screen.getAllByText(focPhoneEn['focPhone.move.breaks'])).toHaveLength(1)
+    // The sentence is about the session that is running. Once it is over the person is back in a
+    // draft, and it must not be there: said once means once, not once per state.
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: mergedEn['focus.session.discard'] }))
+    })
+    expect(screen.queryByText(focPhoneEn['focPhone.move.breaks'])).toBeNull()
+  })
+
   it('says the session is gone when the claim loses the race', async () => {
     net.apiGet.mockImplementation(async (url: string) =>
       url === '/api/focus/moves' ? { move: MOVE } : { sessions: [], notes: [], scenes: [] },
