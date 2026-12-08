@@ -5,13 +5,14 @@
  * mark a lesson complete (awards lesson XP).
  */
 import { safeMessage } from '../errors'
-import { desc, eq } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
 import { completeLesson, reopenLesson } from '@learning-hub/db/repos/learning'
+import { listCurriculumTree } from '@learning-hub/db/repos/curriculum'
 import { getSource } from '@learning-hub/db/repos/reading'
 import { awardXp } from '@learning-hub/db/repos/xp'
-import { courses, lessons, tracks, units } from '@learning-hub/db/schema/04-curriculum'
+import { lessons } from '@learning-hub/db/schema/04-curriculum'
 import {
   generateCoursePrompt,
   generatedCourseSchema,
@@ -23,6 +24,7 @@ import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { ApiError, aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { insertGeneratedCourse } from '@/lib/curriculum-server'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { sourcesWorkspace } from '../reading/_workspace'
 
 export const access = {
@@ -77,16 +79,11 @@ function groupBy<T, K>(rows: readonly T[], key: (row: T) => K | null | undefined
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  // Four independent reads, started together, then bucketed by parent once each. The tree used to
-  // re-filter the whole lesson list inside the unit loop and the whole unit list inside the course
-  // loop, so one page cost T x C x U x L comparisons over every row in the database.
-  const [trackRows, courseRows, unitRows, lessonRows] = await Promise.all([
-    db.select().from(tracks).orderBy(desc(tracks.createdAt)),
-    db.select().from(courses),
-    db.select().from(units).orderBy(units.order),
-    db.select().from(lessons).orderBy(lessons.order),
-  ])
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // The caller's workspace, not the install's tree (#7074). The four reads still run together and are
+  // still bucketed by parent once each; what changed is that every one of them names a workspace, so a
+  // caller from another workspace gets nothing back at any level.
+  const { trackRows, courseRows, unitRows, lessonRows } = listCurriculumTree(writeScope(principal))
   const coursesByTrack = groupBy(courseRows, (c) => c.trackId)
   const unitsByCourse = groupBy(unitRows, (u) => u.courseId)
   const lessonsByUnit = groupBy(lessonRows, (l) => l.unitId)

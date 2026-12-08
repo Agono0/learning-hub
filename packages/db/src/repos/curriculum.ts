@@ -15,7 +15,7 @@
  *   are suspended first).
  * Everything happens in one transaction: an import fully lands or not at all.
  */
-import { and, eq, inArray, like } from 'drizzle-orm'
+import { and, desc, eq, inArray, like } from 'drizzle-orm'
 import {
   isBloomVerb,
   slugify,
@@ -25,7 +25,7 @@ import {
 import { canDeleteCourse, deleteGuard } from '@learning-hub/core/courses'
 import { diffCourseItems } from '@learning-hub/core/authoring/item-diff'
 import { courseRecords } from './lifecycle'
-import type { LearningHubDB } from '../client'
+import { getDb, type LearningHubDB } from '../client'
 import {
   authoringLog,
   cards,
@@ -43,6 +43,52 @@ import {
 } from '../schema'
 import { withTransaction, type Transaction } from '../transaction'
 import { requireContentScope, type ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
+
+/**
+ * The four levels of the tree, each filtered to one workspace (#7074).
+ *
+ * The tree used to be read install-wide: four selects with no filter on any of them, so every
+ * workspace's tracks, courses, units and lessons came back to every caller. The filter belongs here,
+ * beside the rows, so the handler cannot read the tree without naming a workspace.
+ */
+export function listCurriculumTree(
+  scope: ContentScope,
+  database?: LearningHubDB,
+): {
+  trackRows: (typeof tracks.$inferSelect)[]
+  courseRows: (typeof courses.$inferSelect)[]
+  unitRows: (typeof units.$inferSelect)[]
+  lessonRows: (typeof lessons.$inferSelect)[]
+} {
+  const db = database ?? getDb()
+  const workspaceId = requireContentScope(scope, 'listCurriculumTree')
+  return {
+    trackRows: db
+      .select()
+      .from(tracks)
+      .where(inCurriculumWorkspace(tracks.workspaceId, workspaceId))
+      .orderBy(desc(tracks.createdAt))
+      .all(),
+    courseRows: db
+      .select()
+      .from(courses)
+      .where(inCurriculumWorkspace(courses.workspaceId, workspaceId))
+      .all(),
+    unitRows: db
+      .select()
+      .from(units)
+      .where(inCurriculumWorkspace(units.workspaceId, workspaceId))
+      .orderBy(units.order)
+      .all(),
+    lessonRows: db
+      .select()
+      .from(lessons)
+      .where(inCurriculumWorkspace(lessons.workspaceId, workspaceId))
+      .orderBy(lessons.order)
+      .all(),
+  }
+}
 
 /** What an import changed — shown to the learner after importing. */
 export interface CurriculumImportReport {

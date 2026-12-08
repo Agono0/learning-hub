@@ -487,6 +487,7 @@ import { savedSearchRunsMigration } from './765-saved-search-runs'
 import { focusSessionWorkspaceScopeMigration } from './768-focus-session-workspace-scope'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { offlineExamPacksWorkspaceMigration } from './769-offline-exam-packs-workspace'
+import { curriculumTenancyExpandMigration } from './768-curriculum-tenancy-expand'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1196,6 +1197,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // next free number above 765.
   actorContentExpandMigration,
   auditChainScopeMigration,
+  // A curriculum row says which workspace owns it, so a read of the tree can name one (#7074).
+  curriculumTenancyExpandMigration,
   // The focus-session record's workspace dimension, so the session routes can say whose record they
   // read or delete (#5493). One nullable column and one index, no backfill: an old record belongs to
   // the install and stays readable exactly as it was. Number 768: 766 is the content expand
