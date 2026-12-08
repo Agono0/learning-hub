@@ -37,8 +37,14 @@ export interface BlockRenderProps {
   dir: 'ltr' | 'rtl'
   /** Parsed hint for the kind, e.g. callout kind and title, or math display mode. */
   meta: BlockMeta
-  /** Ask the editor to make this block active (shows raw Markdown). Call on click or Enter. */
-  activate: () => void
+  /**
+   * Ask the editor to make this block active (shows raw Markdown). Call on click or Enter.
+   *
+   * `at` is a character offset inside this block's own source, and the editor clamps it to that
+   * source. A block nested in a column or a tab passes the offset of the line that was clicked, so
+   * the caret lands on that block rather than at the end of its container (#4733).
+   */
+  activate: (at?: number) => void
   /** Read-only pages and locked pages set this; renderers must not offer edit controls. */
   readOnly: boolean
   /** Replace this block's raw Markdown (the toggle writes its shared open state here). */

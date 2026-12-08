@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   COLUMN_MIN_RATIO,
+  columnBodyLineOffset,
   equalRatios,
   newColumnsMarkdown,
   normalizeRatios,
@@ -182,5 +183,20 @@ describe('setColumnBodyKeepingShape', () => {
   it('refuses an index the list does not have, and a source that is not a list', () => {
     expect(setColumnBodyKeepingShape(REAL, 2, 'x')).toBeNull()
     expect(setColumnBodyKeepingShape('plain', 0, 'x')).toBeNull()
+  })
+})
+
+describe('columnBodyLineOffset', () => {
+  it('points at the first character of a body line', () => {
+    const offset = columnBodyLineOffset(REAL, 0, 0)!
+    expect(REAL.slice(offset).startsWith('> [!note] Read this')).toBe(true)
+    const last = columnBodyLineOffset(REAL, 1, 3)!
+    expect(REAL.slice(last).startsWith('Second paragraph')).toBe(true)
+  })
+
+  it('answers null for a line the column does not have, and for a source that is not a list', () => {
+    expect(columnBodyLineOffset(REAL, 0, 99)).toBeNull()
+    expect(columnBodyLineOffset(REAL, 5, 0)).toBeNull()
+    expect(columnBodyLineOffset('plain', 0, 0)).toBeNull()
   })
 })
