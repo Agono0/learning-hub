@@ -31,7 +31,10 @@
  *   'public'            - the method resolves an identity it does not need, because the credential
  *                         is in the request itself: a share link's token, not who is calling. No key
  *                         is admitted by asking, so the answer says that instead of `refuse`
- *   'none'              - the method resolves no identity at all (its own credential, or no reader)
+ *   'unrecognised'      - no identity call was found in the method. This is a statement about the
+ *                         generator, not about the route: a handler that authenticates through a
+ *                         door the list below does not name lands here, so it is never a verdict
+ *                         that the route is public.
  *
  * A method that gates through a page bound (`pageScope`, `requirePageAccess`) needs one thing more
  * than its policy string can say: which capabilities a key is judged on. The bound is the page need
@@ -100,7 +103,7 @@ function publicByDesign(method, path, read) {
   if (why === undefined) return read
   // Only the two answers that say nothing bounds the caller can be overridden. A method the code now
   // bounds keeps what the code says, and the seed is reported as stale at the end of the build.
-  return read === 'refuse' || read === 'none' ? 'public' : read
+  return read === 'refuse' || read === 'unrecognised' ? 'public' : read
 }
 
 export const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']
@@ -152,6 +155,18 @@ const IDENTITY_CALLS = [
   'resolvePrincipal(',
   'requireSessionPrincipal(',
   'principalRefusal(',
+  // The social family's door and its wrappers: `bindCaller` resolves the caller and compares a
+  // claimed handle to it, `callerAlias` and `withSessionAlias` go through it. None reads the key's
+  // scopes, and a body check is not a key bound, so the route is identity-only rather than
+  // unmeasured.
+  'bindCaller(',
+  'callerAlias(',
+  'withSessionAlias(',
+  // The exam family's door: `examRequest` resolves the caller and the workspace from it.
+  'examRequest(',
+  // Resolves the principal and asks whether it holds the course-staff capability: the caller's
+  // role, not the key's scopes.
+  'callerRefusal(',
 ]
 
 function walk(dir, out = []) {
@@ -794,7 +809,7 @@ function sameFileBounds(handlerFile, body, root) {
 
 /** The policy one method's body declares. */
 export function policyOfBody(body, root = defaultRoot, handlerFile = null) {
-  if (body === undefined) return 'none'
+  if (body === undefined) return 'unrecognised'
   const calls = body.match(/requirePrincipal\([\s\S]*?\)/g) ?? []
   const capability = calls.map((call) => /capability:\s*'([^']+)'/.exec(call)?.[1]).find(Boolean)
   if (capability) return `capability:${capability}`
@@ -808,7 +823,7 @@ export function policyOfBody(body, root = defaultRoot, handlerFile = null) {
     if (helper) return verdictOf(helper)
   }
   if (IDENTITY_CALLS.some((call) => body.includes(call))) return 'refuse'
-  return 'none'
+  return 'unrecognised'
 }
 
 /** The handler module an app route re-exports, resolved to a file, or null. */
@@ -884,7 +899,7 @@ export function buildKeyRoutePolicy(root = defaultRoot) {
     scopes: 0,
     seat: 0,
     capability: 0,
-    none: 0,
+    unrecognised: 0,
   }
   const unresolved = []
   const unreadable = []

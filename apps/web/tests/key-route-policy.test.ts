@@ -57,7 +57,7 @@ describe('the generated key-route policy is current', () => {
       expect(path.startsWith('/'), path).toBe(true)
       expect(Object.keys(methods).length, path).toBeGreaterThan(0)
       for (const verdict of Object.values(methods)) {
-        expect(['capability', 'scopes', 'seat', 'refuse', 'public', 'none']).toContain(
+        expect(['capability', 'scopes', 'seat', 'refuse', 'public', 'unrecognised']).toContain(
           verdict.split(':')[0],
         )
       }
@@ -154,17 +154,16 @@ describe('the classification matches what the handlers do', () => {
     expect(verdict('/api/databases', 'GET')).toBe('seat:databaseScope')
   })
 
-  it('leaves no `refuse`, and the last control was public by design all along', () => {
-    // `/api/focus`, then `/api/ambient/presets`, then `/api/settings/at-rest`, then the reader's
-    // page-order route were this control until their handlers named a capability at the identity
-    // call. The last one, the public form submit, was never a hole: it refuses an API key outright
-    // (`key_route_ungated`) before it reads the body, and `PUBLIC_ROUTES` in core already lists the
-    // route, so the table calls it `public` and the seed carries the reason. Nothing is left: no
-    // route-method in this tree answers a key on identity alone.
+  it('names the methods that answer a key on identity alone, and leaves none unmeasured', () => {
+    // `refuse` alone is the word for a method that resolves an identity and reads nothing of the
+    // key's scopes: the key is admitted on identity alone. `refuse:key-refused` is its opposite, the
+    // method that throws for every key (#5530), and the two are counted separately below.
     //
-    // `refuse` alone is that answer, and no row reads it. `refuse:key-refused` is the other one:
-    // the method throws for every key before it asks anything, which is the strongest bound in the
-    // table rather than an admission (#5530). The eleven rows counted below are that answer.
+    // 81 methods read `refuse` here, and they are the finding of this change rather than a
+    // regression: the doors it adds (bindCaller and its two wrappers, examRequest, courseActor,
+    // readCourseJson, callerRefusal) turned them from `unrecognised` - unmeasured - into the answer
+    // they always were. Before the doors, the table could not tell them apart from a route that
+    // resolves nobody.
     const identityOnly = Object.entries(committed.routes).flatMap(([path, methods]) =>
       Object.entries(methods)
         .filter(([, row]) => row === 'refuse')
@@ -175,9 +174,19 @@ describe('the classification matches what the handlers do', () => {
         .filter(([, row]) => row === 'refuse:key-refused')
         .map(([method]) => `${method} ${path}`),
     )
-    expect(identityOnly).toEqual([])
+    const unmeasured = Object.entries(committed.routes).flatMap(([path, methods]) =>
+      Object.entries(methods)
+        .filter(([, row]) => row === 'none' || row === 'unrecognised')
+        .map(([method]) => `${method} ${path}`),
+    )
+    expect(identityOnly.length).toBe(81)
     expect(refusedEveryKey.length).toBe(11)
-    expect(committed.counts.refuse).toBe(refusedEveryKey.length)
+    expect(committed.counts.refuse).toBe(identityOnly.length + refusedEveryKey.length)
+    expect(unmeasured.length).toBe(50)
+    expect(committed.counts.unrecognised).toBe(unmeasured.length)
+    // The last control: the public form submit was never a hole. It refuses an API key outright
+    // (`key_route_ungated`) before it reads the body, and `PUBLIC_ROUTES` in core lists the route,
+    // so the table calls it `public` and the seed carries the reason.
     expect(verdict('/api/f/[publicId]/submit', 'POST')).toBe('public')
     expect(verdict('/api/reader/documents/[id]/pages/[page]/order', 'GET')).toBe(
       'capability:content.read',
