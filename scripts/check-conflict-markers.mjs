@@ -54,8 +54,10 @@ export function trackedFiles(cwd = process.cwd()) {
     let text
     try {
       text = readFileSync(`${cwd}/${path}`, 'utf8')
-    } catch {
-      continue
+    } catch (err) {
+      // A file that cannot be read is not a binary file: the NUL-byte skip below is the binary
+      // exclusion, and this catch used to do its job for it. Skipping here hides a marker.
+      throw new Error(`check-conflict-markers: could not read ${path}: ${err.message}`)
     }
     if (text.includes('\0')) continue
     files.push({ path, text })
