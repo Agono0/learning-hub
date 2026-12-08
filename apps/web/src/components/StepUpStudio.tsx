@@ -1,9 +1,16 @@
 'use client'
 
 /**
- * Proof of identity (PRM-351 to PRM-353). Every action in STEP_UP_ACTIONS, each showing whether it
- * is open, needs proof or is locked. No form is offered: the route refuses until a credential can
- * be verified, and the row says so.
+ * Proof of identity (PRM-351 to PRM-353, and the password from #8506). Every action in
+ * STEP_UP_ACTIONS, each showing whether it is open, needs proof or is locked, and a password field
+ * on the rows that need one.
+ *
+ * The password is set out of band, by `learning-hub auth password`, because setting it is the act
+ * that would need a proof. This screen only spends one: the password goes to
+ * `POST /api/auth/step-up`, which compares it against the scrypt hash on file and, when it matches,
+ * records a five minute proof for that one action. A wrong password costs one of three attempts
+ * before the action locks for half an hour, so the sentence the route answers with is shown as it
+ * comes rather than rewritten here: the attempts left and the lock time are the server's answer.
  *
  * The five minute window and the lock live in `@learning-hub/core/auth`, the API answers with a
  * decision, and `@/lib/step-up-controller` turns that into the line under each action.
@@ -14,7 +21,7 @@ import { KeyRound, Lock, TriangleAlert } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppFormatters } from '@/lib/format'
-import { apiGet } from '@/lib/transport'
+import { apiGet, apiSend } from '@/lib/transport'
 import {
   actionLabelKey,
   attemptsNote,
@@ -43,6 +50,9 @@ export function StepUpStudio() {
   const [failed, setFailed] = useState(false)
 
   const [selected, setSelected] = useState<string | null>(null)
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState<string | null>(null)
+  const [note, setNote] = useState<string | null>(null)
 
   // The id the screen is waiting on: a slow answer for an id the reader has since changed is dropped.
   const latest = useRef('')
@@ -86,8 +96,28 @@ export function StepUpStudio() {
     return () => clearTimeout(timer)
   }, [sessionId, load])
 
-  // There is no prove() here on purpose: /api/auth/step-up refuses until a credential can be
-  // verified, so the row says that instead of offering a field whose answer could only be refused.
+  // One proof, one action, five minutes. The password is dropped after the attempt whether it worked
+  // or not, and the list is re-read either way: the attempts left and the lock time are the server's
+  // answer, so a screen that guessed them would be wrong exactly when it mattered.
+  const prove = useCallback(
+    async (action: string) => {
+      const id = sessionId.trim()
+      if (!id || password.length === 0) return
+      setBusy(action)
+      setNote(null)
+      try {
+        await apiSend('/api/auth/step-up', 'POST', { sessionId: id, action, password })
+        setPassword('')
+        setSelected(null)
+      } catch (err) {
+        setNote((err as Error).message)
+      } finally {
+        setBusy(null)
+        void load(id)
+      }
+    },
+    [sessionId, password, load],
+  )
 
   // Each row names its own lock time; a shared label would print the open row's time on every row.
   const lockedUntilLabel = (decision: StepUpDecision | undefined): string => {
@@ -208,12 +238,41 @@ export function StepUpStudio() {
                 </div>
 
                 {open && tone !== 'allowed' && tone !== 'locked' ? (
-                  <p
-                    role="status"
-                    className="mt-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-status-warning-text"
+                  <form
+                    className="mt-3 flex flex-col gap-2 rounded-2xl border border-black/10 p-3 dark:border-white/15"
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      void prove(action)
+                    }}
                   >
-                    {t('stepup.unavailable')}
-                  </p>
+                    <label className="flex flex-col gap-1 text-xs">
+                      <span className="font-medium">{t('stepup.method.password')}</span>
+                      <input
+                        type="password"
+                        autoComplete="current-password"
+                        dir="ltr"
+                        className="w-full rounded-2xl border border-black/10 bg-white/70 px-3 py-2 text-start text-sm outline-none focus-visible:ring-2 focus-visible:ring-sky-400 dark:border-white/15 dark:bg-white/5"
+                        value={password}
+                        onChange={(e) => {
+                          setPassword(e.target.value)
+                          setNote(null)
+                        }}
+                      />
+                    </label>
+                    {note ? (
+                      <p role="alert" className="text-xs text-danger-text">
+                        {note}
+                      </p>
+                    ) : null}
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      loading={busy === action}
+                      disabled={password.length === 0}
+                    >
+                      {t('stepup.submit')}
+                    </Button>
+                  </form>
                 ) : null}
 
                 {open && tone === 'locked' ? (
