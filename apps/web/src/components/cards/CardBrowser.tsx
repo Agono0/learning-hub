@@ -23,6 +23,7 @@ import {
   toggleRowSelection,
   type RowSelection,
 } from '@/lib/database-selection'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
@@ -1071,13 +1072,27 @@ export function CardBrowser() {
         }
       >
         <div className="space-y-3">
-          {(decks.data?.decks ?? []).length === 0 ? (
+          {/* A deck list that did not load is not "no decks": `decks.data?.decks ?? []` is empty
+              for a failed read, for a read still in flight and for an account with none, so the
+              sheet told a person who has decks to go and create one. Only an answer may make that
+              claim; a failure says so and offers the read again; nothing is drawn while the read
+              has not answered. The retry label comes from this surface's own lane, because the
+              component's default label lives in a lane the cards manifest does not declare. */}
+          {!decks.data && decks.isError && (
+            <LocalizedLoadFailure
+              error={decks.error}
+              what={t('failure.what.decks')}
+              onRetry={() => void decks.refetch()}
+              retryLabel={t('cards.browser.retry')}
+            />
+          )}
+          {decks.data && (decks.data.decks ?? []).length === 0 ? (
             <Callout tone="info" title={t('cards.browser.addCard.noDeck')}>
               <a className="underline" href="/decks">
                 {t('cards.browser.addCard.openDecks')}
               </a>
             </Callout>
-          ) : (
+          ) : decks.data ? (
             <>
               <SelectField
                 label={t('cards.browser.targetDeck')}
@@ -1106,7 +1121,7 @@ export function CardBrowser() {
                 onChange={(event) => setBack(event.target.value)}
               />
             </>
-          )}
+          ) : null}
           {addIssues.length > 0 && (
             <Callout tone="danger" title={t('cards.browser.addCard.failed')}>
               <ul className="list-disc ps-4">
