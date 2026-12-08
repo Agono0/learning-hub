@@ -26,7 +26,7 @@ This body is the index: every task with its id, title, size and dependencies. Ea
 - **Where the spec and the tree disagree, the tree is what is true**, and the spec entry is corrected in the same PR that touches it.
 - **A task is done when its screen has been looked at**: 360 and 1280, light and dark, and Arabic at 360. A DOM test is evidence about behaviour, not about layout. Three lanes could not merge tonight for want of a rendered page, and the runner in RV-10 is what makes it cheap.
 - **Sizes** describe the PR, not the feature: `S` about a day, `M` two to three days, `L` a week or more or a schema change.
-- **Spec citations name a path at commit `42ecf671e`.** `docs/product-spec` is not in the tree; `docs/spec-inventory.md` is the in-tree record of every path it named. A citation carries the commit so a reader can `git show 42ecf671e:<path>` from the row.
+- **Spec citations name a page, never a path in the tree.** The token form and the recovery command are in "The task index" below, so there is one place to change them; `docs/spec-inventory.md` is the in-tree record of every path the folder named.
 - **A settled row here names a line, not a commit.** Every row this audit calls done was proved by reading the file and the line at the tip. The audit ran on a shallow clone, where `git log -S` returns the graft commit for every file, so the commit that settled a row is not named below. Where that commit matters, get it from a full clone or the API. Do not read the absence as an assertion.
 
 ## Start here: the ten things that are worse than unfinished
@@ -90,6 +90,8 @@ The gate is a DOM test, not a script. `check:design-laws` is not a script in `pa
 ## The task index
 
 156 tasks in six areas. Ids are unique across the whole board: section 1 uses `BUNDLE-`, `READ-`, `AMB-`; section 2 keeps its own bare `A1`-`E1`, which are its automations, billing, exam, security and screens groups in that order; section 3 uses `F`; section 4 uses `CAP-`; section 5 uses `DT-`, `MO-`, `RV-`; the product areas use `DEF-`, `SET-`, `SRCH-`, `PAGE-`, `WS-`, `OPS-`, `SUB-`, `PLAT-`, `LEARN-`, `INK-`, `SNAP-`, `LIB-`, `PRINT-`, `ONB-`, `AUDIO-`, `CONV-`, `MOTION-`. Labels `[broken]`, `[missing]`, `[unseen]` are section 5's own reading of the three kinds.
+
+**A spec citation is one token: `spec:<file>@97ddee95b^`.** `docs/product-spec` was deleted at `97ddee95b` and stays deleted, so a row names the page rather than a path no checkout has: `docs/spec-inventory.md` resolves the token to the page, and `git show 97ddee95b^:docs/product-spec/<folder>/<file>` recovers the text. A folder is cited as `spec:<folder>/@97ddee95b^`. **A "built" claim cites a code path, never an id scan.** Searching the tree for a rule id finds that id only in these rows, because the pages that would have carried it are not in the tree, so the scan proves nothing either way: AMB-6400/1400/5501/4900/6600 read as entirely unbuilt while AMB-6401 and AMB-6403 are built in `packages/core/src/ambient/scene-states.ts`.
 
 ### Reading, ambient and the three bundle costs (17 tasks)
 
@@ -519,7 +521,20 @@ Open again, because the tick did not trace:
 - [ ] DEF-2 - half-true, and the half that is wrong is the one the task named. `apps/web/app/print/page.tsx` exists, but `components/AppShell.tsx` still renders its nav with `print:hidden` (lines 307, 447, 701, 751), so the `navigation` landmark the task says `print-shots.spec.ts` finds is still in the DOM on `/print`. The screen exists; the defect is still there.
 - [ ] LIB-2 - not verified in this pass: the onboarding-a-shared-workspace flow the task describes was not found as a surface, and I would rather leave the box empty than carry a tick I did not check.
 
-The board now carries twenty-five ticks in one place: these sixteen, C1, and the eight the Start-here re-rank found, below.
+The board now carries twenty-eight ticks in one place: these sixteen, C1, and the eleven the Start-here re-rank found, below.
+
+## Sections 1-5, row by row
+
+**A row is a lead, not a fact.** Three of the first three rows checked in section 3 named work that had already landed, and the board's own warning says why: a row that names an artefact decays when a later PR builds it, while a row that names a behaviour survives. So this table is the check, filled a pass at a time in board order. Verdicts are **built** (with the line that proves it), **missing** (the row stands as written), **wrong** (the row misdescribes the tree), and **needs a run** (the claim is a measurement or a render, and no amount of reading settles it - parked rather than guessed).
+
+| id | verdict | the line that settles it |
+| --- | --- | --- |
+| BUNDLE-3 | built | `packages/core/src/index.ts` carries 273 export lines and not one `export * as`; the 56 namespace exports the row names are gone. |
+| BUNDLE-4 | built | `apps/web/src/components/AppShell.tsx:34` imports one symbol from core, by subpath (`@learning-hub/core/print-route/shell`), not through the barrel. |
+| READ-6 | built | `scripts/ux-shots.mjs:5` derives its routes from every `page.tsx` under `apps/web/app`, at 360 and 1280 in dark and light, so there is no fixed shot list for a reading or ambient route to be missing from. |
+| C11 | built | `packages/db/src/repos/exam-profiles.ts:18-21` imports `copyNames`, `draftFromSnapshot` and `duplicateDraft`; `draftFromAttempt` appears nowhere in `apps` or `packages`. Landed in `9f91cf5be`. |
+| D3 | built | `SCOPE_CAPABILITIES` and `capabilitiesForScopes` at `packages/core/src/publicapi/scopes.ts:106` and `:192`; the scopes the row asks for are in `SCOPE_CATALOG`; routes pass `{ capability }` (`apps/web/src/server/handlers/academic-calendars/[id]/route.ts:27`). Completed by `3af8e3270`. |
+| D4 | built | `packages/core/src/workspace/tokens.ts` is deleted and `apps/web/tests/tokens-removed.test.ts` fails if it returns. Landed in `9f91cf5be`. |
 
 - [x] CAP-1 - the share handoff is a bounded on-disk container, ten items and 20 MB with the oldest dropped first (`apps/web/app/capture/share-target/route.ts:5`, `:88-118`). Landed in `8591fc622`.
 - [x] CAP-4 - the outbox is IndexedDB, one store keyed by `clientId`, and the old `lh.capture.outbox.v1` value is migrated in and deleted (`apps/web/src/lib/capture-outbox-idb.ts:2-8`). Landed in `81782741e`.
@@ -529,3 +544,6 @@ The board now carries twenty-five ticks in one place: these sixteen, C1, and the
 - [x] CAP-30 - the settings home takes each row's label from the catalog instead of rendering the key, as its own docblock now says (`apps/web/src/components/capture/CaptureSettingsPanel.tsx:7-8`). Landed in `5b6c27d7e`.
 - [x] A1 - the automation quota fails closed on an unreadable limit: `{ limit: null, unreadable: true }` becomes `limit_unreadable` and the drop is recorded (`packages/db/src/repos/automation-quota.ts:36-37`, `packages/db/src/automation-engine.ts:197`). Landed in `9f91cf5be`.
 - [x] D1 - a device records its wrap through `POST /api/vault/epoch`, so the revocation audit has wraps to audit (`apps/web/src/server/handlers/vault/epoch/route.ts:10-14`). Landed in `9f91cf5be`.
+- [x] C11 - the repo calls the rule module instead of repeating it: `packages/db/src/repos/exam-profiles.ts:18-21` imports `copyNames`, `draftFromSnapshot` and `duplicateDraft`, and `draftFromAttempt` appears nowhere in `apps` or `packages`. Landed in `9f91cf5be`.
+- [x] D4 - one credential model: `packages/core/src/workspace/tokens.ts` is deleted and `apps/web/tests/tokens-removed.test.ts` fails if it comes back. Landed in `9f91cf5be`.
+- [x] D3 - a key's scopes bound it through a capability table rather than being its own capabilities: `SCOPE_CAPABILITIES` and `capabilitiesForScopes` are at `packages/core/src/publicapi/scopes.ts:106` and `:192`, the scopes the row asks for (`automation:*`, `billing:read`, `usage:read`, `exam:*`, `webhooks:*`, `ai:invoke`) are in `SCOPE_CATALOG`, and routes do pass a capability - `apps/web/src/server/handlers/academic-calendars/[id]/route.ts:27`. The module header states the old defect in the past tense. Completed by `3af8e3270`.

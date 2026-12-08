@@ -293,7 +293,28 @@ function ensureSchema(sqlite: RawSqliteHandle) {
     migrationRegistry().apply(sqlite)
     ensureSchemaIndexes(sqlite)
   }
-  sqlite.transaction(createPass).immediate()
+  // `PRAGMA foreign_keys` is ignored inside a transaction, and the create pass is one. A step that
+  // rebuilds a table other tables reference drops the parent, and SQLite's implicit `DELETE FROM`
+  // before that drop cascades into the children - so the pragma has to be set out here, before the
+  // transaction opens, and only when such a step is actually pending: an ordinary pass keeps its
+  // foreign key checks. `foreignKeysOff` on the migration says which steps need this.
+  const rebuildsPending = migrationRegistry().pendingForeignKeysOff?.(sqlite) ?? []
+  const foreignKeysWereOn =
+    (sqlite.pragma('foreign_keys') as { foreign_keys?: number }[])[0]?.foreign_keys === 1
+  if (rebuildsPending.length > 0 && foreignKeysWereOn) sqlite.pragma('foreign_keys = OFF')
+  try {
+    sqlite.transaction(createPass).immediate()
+  } finally {
+    if (rebuildsPending.length > 0 && foreignKeysWereOn) {
+      sqlite.pragma('foreign_keys = ON')
+      const restored = (sqlite.pragma('foreign_keys') as { foreign_keys?: number }[])[0]?.foreign_keys
+      if (restored !== 1) {
+        throw new Error(
+          `the create pass left PRAGMA foreign_keys off after migration(s) ${rebuildsPending.join(', ')}`,
+        )
+      }
+    }
+  }
   const tables = sqlite.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as {
     name: string
   }[]
@@ -424,6 +445,15 @@ const g = globalThis as unknown as {
 export interface MigrationRegistry {
   /** Bring this handle up to the schema this build expects. Idempotent. */
   apply(sqlite: RawSqliteHandle): void
+  /**
+   * The pending steps that rebuild a table other tables reference, by id.
+   *
+   * Optional because the registry is a shape this module declares and another registers: a caller
+   * that wraps the pass in one transaction needs the answer *before* it opens that transaction, and
+   * a registry that cannot answer gets the behaviour it had (the runner's own toggle, which only
+   * works outside a transaction).
+   */
+  pendingForeignKeysOff?(sqlite: RawSqliteHandle): number[]
 }
 
 /** What a caller sees when a database needs migrating and nothing registered the list. */

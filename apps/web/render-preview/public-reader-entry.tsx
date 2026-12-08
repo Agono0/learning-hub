@@ -13,6 +13,7 @@ import { createRoot } from 'react-dom/client'
 import { PublicReader } from '@/components/public/Reader'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { applyHarnessLocale } from './harness-locale'
 
 const params = new URLSearchParams(window.location.search)
 const state = params.get('state') ?? 'guest-off'
@@ -93,8 +94,7 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   })
 }
 
-document.documentElement.lang = 'en'
-document.documentElement.dir = 'ltr'
+applyHarnessLocale()
 
 function Reader() {
   const locale = useStoredSetting<string>('language.locale')

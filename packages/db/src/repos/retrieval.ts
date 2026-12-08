@@ -48,7 +48,7 @@ function hrefFor(kind: UntestedKind): string {
  * Read-only — never writes. Empty list = everything tested; the panel says so.
  */
 export function listUntestedMaterial(opts: {
-  workspaceId: string
+  workspaceId: string | null
   limit?: number
   db?: LearningHubDB
 }): { items: UntestedMaterialItem[]; notesExcluded: boolean } {

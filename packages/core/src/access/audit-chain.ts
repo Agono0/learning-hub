@@ -37,7 +37,13 @@ export function isAuditSurface(v: string): v is AuditSurface {
 /** The fields that go into an event's canonical JSON. Order does not matter; keys are sorted. */
 export interface AuditChainFields {
   id: number
-  workspaceId: string
+  /**
+   * Null on a row whose change is not about a workspace - a certificate belongs to a learner and a
+   * pass mark to a course - which `workspace_audit_log.workspace_id` has allowed since migration
+   * 767. The type said `string` and the column did not, so the hash was already written from a
+   * null and the declaration was the part that was wrong (#8304).
+   */
+  workspaceId: string | null
   actor: string
   actorType: string
   actorTokenId: string | null

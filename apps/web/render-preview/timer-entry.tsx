@@ -20,6 +20,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import StudyTimerPage from '../app/study-session/timer/page'
 import { LocaleBootstrap } from '../src/components/LocaleBootstrap'
 import { installTimerStub, type TimerState } from './timer-stub'
+import { applyHarnessLocale } from './harness-locale'
+
+applyHarnessLocale()
 
 const params = new URLSearchParams(window.location.search)
 const state = (params.get('state') ?? 'form') as TimerState

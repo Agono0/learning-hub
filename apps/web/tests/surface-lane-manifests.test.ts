@@ -7,9 +7,13 @@
  *
  *  - each manifest is derived from its own files, not guessed: the list equals the lanes those files
  *    mention, so a lane the surface pays for and never paints fails here,
- *  - a key that no lane and no legacy entry defines fails here rather than being skipped, because
- *    the gate skips those on purpose (they are `check-i18n-keys-used.mjs`'s business) and a silent
- *    skip would make the first check vacuous,
+ *  - a key that no lane, no legacy entry and no catalog of the surface's own defines fails here
+ *    rather than being skipped, because the gate skips those on purpose (they are
+ *    `check-i18n-keys-used.mjs`'s business) and a silent skip would make the first check vacuous.
+ *    A surface catalog is found by the convention that script already reads - a `strings.ts`,
+ *    `*-strings.ts` or `*-copy.ts` beside the components, or a module that layers catalogs itself -
+ *    and its keys belong to the surface whose manifest directory owns it, so a catalog in a
+ *    directory with no manifest owns nothing and a call site painting its keys still fails,
  *  - the tags are real lanes, once each, in order, and never an eager one, which the registry loads
  *    anyway,
  *  - every manifest loads through `ensureLanes` without rejecting, so a name the gate accepts is a
@@ -30,6 +34,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { codeWithoutComments } from '../../../scripts/lib/surface-lane-keys.mjs'
 import { resolveSurfaceRegistrations } from '../../../scripts/lib/surface-lane-registrations.mjs'
+import { isSurfaceCatalog, surfaceCatalogKeys } from '../../../scripts/lib/i18n-surface-catalog.mjs'
 // The fixture below registers this lane, and it names the real module rather than a bare `en`: a
 // registration the source scan cannot resolve to a module is a second source for the tag, which is
 // what `check:lane-registrations` refuses.
@@ -202,6 +207,28 @@ for (const file of manifests) {
 }
 
 /**
+ * Keys a surface declares in a catalog of its own, by the convention `check-i18n-keys-used.mjs`
+ * reads: a `strings.ts`, a `*-strings.ts` or a `*-copy.ts` beside the components, or a module that
+ * layers catalogs itself. The keys belong to the surface whose manifest directory owns the module,
+ * which is `owner`'s answer and not the module's own directory, so `practice-studio/strings.ts`
+ * answers for `src/components` and a catalog under a directory with no manifest owns nothing at all.
+ * Ownership is the whole guard: a key declared here classifies for that surface and for no other,
+ * so a catalog cannot be parked somewhere and painted from anywhere.
+ */
+const localCatalogKeys = new Map<string, Set<string>>()
+for (const file of scanned) {
+  const text = readFileSync(file, 'utf8')
+  if (!isSurfaceCatalog(file, text)) continue
+  const surfaceDir = owner(file)
+  if (!surfaceDir) continue
+  const keys = surfaceCatalogKeys(text, (key) => KEY.test(key))
+  if (keys.size === 0) continue
+  const owned = localCatalogKeys.get(surfaceDir) ?? new Set<string>()
+  for (const key of keys) owned.add(key)
+  localCatalogKeys.set(surfaceDir, owned)
+}
+
+/**
  * Does this reason name anything the tree carries: a file by name, a path that exists, or an
  * identifier that appears in a file the scan already read. Loose on purpose - it is here to catch a
  * reason that names nothing at all ("kept pending owner review"), not to judge whether the thing it
@@ -359,16 +386,25 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
       expect(uncovered).toEqual([])
     })
 
-    it('classifies every key its files call as a lane key or a legacy key', () => {
+    it('classifies every key its files call as a lane key, a legacy key or a key of its own catalog', () => {
       // The pre-widening pattern on purpose. Widening `KEY` above is about which lanes a surface
       // declares; this assertion is about a key existing in a catalog at all, which is
       // check-i18n-keys-used.mjs's job. Widening it here would turn a surface-lane gate into a
       // missing-translation gate and hide the missing keys behind a lane baseline.
+      //
+      // A catalog the surface keeps itself is the one addition, and it is not a widening of that
+      // kind: the key is defined, just not in a lane, and the reading is the one the surface makes
+      // at runtime - its own translator layers the catalog before the screen paints. The keys are
+      // this surface's alone (see `localCatalogKeys`), so a key declared next door still fails.
       const CLASSIFIED = /^[a-z][a-z0-9]*(\.[a-z0-9][a-z0-9_-]*)+$/
+      const own = localCatalogKeys.get(surface.dir) ?? new Set<string>()
       const unclassified = [...surface.called.keys()].filter(
-        (key) => CLASSIFIED.test(key) && !lanesOfKey.has(key) && !legacy.has(key),
+        (key) => CLASSIFIED.test(key) && !lanesOfKey.has(key) && !legacy.has(key) && !own.has(key),
       )
-      expect(unclassified, 'a key no lane and no legacy entry defines').toEqual([])
+      expect(
+        unclassified,
+        'a key no lane, no legacy entry and no catalog of this surface defines',
+      ).toEqual([])
     })
 
     it('loads through the registry without rejecting', async () => {
@@ -409,6 +445,8 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
   'app/review': {
     'u1-duration-units':
       'the interval badge is built by formatIntervalParts (src/lib/interval-label), which picks unit.duration.* at runtime from the unit on the interval, so this surface holds no literal key the derivation can see (#3222)',
+    'm1-state-messages':
+      "no m1 key is painted by any file reachable from this surface, and the lane's painters (src/components/comments/OrphanReviewSection.tsx, src/components/ElementInteractivityStudio.tsx) are rendered from elsewhere: app/comments/page.tsx renders OrphanReviewSection, and its panel imports comments-lane-catalogs, which registers the lane, so the lane is alive and painted on that route. The open question is #8486: whether this surface needs the registration at all, or inherited it from the comments work",
   },
   'app/practice': {
     'u1-duration-units':
@@ -433,6 +471,10 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
       'settings/page.tsx imports Toggle from the kit, and src/ui/Toggle.tsx paints ui.toggle.on/off as t(toggleStateKey(checked)), so this surface holds no literal key of the lane',
     'a16-capture-scan':
       'settings/capture/page.tsx renders CaptureSettingsPanel (src/components/capture/CaptureSettingsPanel.tsx), which paints the capture.scan.* keys; no a16 key is visible to the derivation under this surface',
+    'c4-focus-scene':
+      "packages/core/src/settings/registry.ts carries sixteen of the lane's keys and this surface renders the settings registry, so no focScene literal sits under app/settings for the derivation to read",
+    's6am-surgery-prefs':
+      'packages/core/src/blocks/editor-prefs-rows.ts paints the s6am passage copy for the block editor preference rows reachable from this surface; the derivation reads only files under app/settings, where no s6am key is painted',
   },
   'app/workspace-admin': {
     'l7-forms-export':
@@ -453,6 +495,8 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
   'src/components/planner': {
     'axs-planner-keyboard':
       'its keys are painted by src/components/tasks/TaskPlannerBoard.tsx and planner-keyboard.ts, which this surface renders',
+    'foc-block-start':
+      'the lane is painted by src/components/focus/FocusLifecycle.tsx and app/focus/page.tsx, neither of which any planner component imports, so no focBlockStart key is painted here. The open question is #8486: a planner block start panel was meant to render the lifecycle copy, or the registration is a fossil',
   },
   'src/components/reading': {
     'l18-ocr-text-layer':
@@ -464,6 +508,14 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
   },
   'src/lib': {
     '*': 'the manifest cannot name this directory: lib modules hold no route of their own, they are imported by the surfaces that paint them, so a lane they register has no key literal the derivation can see here. One reason for the whole directory rather than seventeen variations of it.',
+  },
+  'app/games': {
+    's4-english-leftovers':
+      'games-lane-catalogs.ts registers it for failure copy this surface renders but never spells: <LoadFailure> builds its retry label in src/lib/load-failure.ts and src/lib/localized-failure.ts, which the derivation cannot see from app/games',
+  },
+  'app/schedule': {
+    's4-english-leftovers':
+      'the same shape as app/games: <LoadFailure> reads its retry label from src/lib/load-failure.ts and src/lib/localized-failure.ts, so the surface pays for the lane without holding a literal the derivation can see',
   },
 }
 
@@ -481,6 +533,34 @@ const CATALOGS_NOT_NEEDED: Record<string, Record<string, string>> = {
  * module belongs to the surface whose manifest is nearest at or above it - the same rule the
  * derivation uses for the files themselves.
  */
+/** The generator's slug, kept identical so the test cannot look in the wrong file. */
+const subsetSlug = (dir: string): string =>
+  relative(WEB, dir)
+    .split(sep)
+    .join('-')
+    .replace(/[^a-zA-Z0-9-]/g, '-') || 'root'
+
+const surfaceBySlug = new Map(
+  [...surfaces.values()].map((surface) => [subsetSlug(surface.dir), surface.dir]),
+)
+
+/**
+ * A subset belongs to the surface its own filename names, not to the manifest nearest above it.
+ *
+ * The subsets live under `src/ui/lane-catalogs/subsets`, whose nearest manifest at or above is
+ * `src/ui`'s, so attributing by directory made all 583 of them `src/ui` registrations: the `src/ui`
+ * row could never fail, and a subset belonging to one surface silently satisfied another surface's
+ * assertion. The filename already carries the surface - `app--failure-what`, `src-components--l16-foo`
+ * - so the surface comes from the slug before the last `--`.
+ */
+const subsetOwner = (file: string): string | undefined => {
+  const match = /lane-catalogs[\\/]subsets[\\/](.+)\.ts$/.exec(file)
+  if (!match) return undefined
+  const stem = match[1]
+  const cut = stem.lastIndexOf('--')
+  return cut > 0 ? surfaceBySlug.get(stem.slice(0, cut)) : undefined
+}
+
 const catalogsFiles = files.filter(
   (file) =>
     /-lane-catalogs\.ts$/.test(file.split(sep).pop() ?? '') ||
@@ -488,7 +568,7 @@ const catalogsFiles = files.filter(
 )
 const registrations = new Map<string, string[]>()
 for (const file of catalogsFiles) {
-  const surface = owner(file)
+  const surface = subsetOwner(file) ?? owner(file)
   if (!surface) continue
   const text = readFileSync(file, 'utf8')
   const registered = registrations.get(surface) ?? []
@@ -539,6 +619,7 @@ it('every lane catalogs file belongs to a surface with a manifest', () => {
 for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(b.dir))) {
   const label = relative(WEB, surface.dir) || '.'
   const manifest = new Set(surface.lanes)
+  const dirRel = relative(WEB, surface.dir)
   const registered = new Set(registrations.get(surface.dir) ?? [])
   const allowed = CATALOGS_EXTRAS[label] ?? {}
   const notNeeded = CATALOGS_NOT_NEEDED[label] ?? {}
@@ -614,13 +695,6 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
  * in a lane its subset declares, must be in that subset. Deleting a key from a subset fails here.
  */
 const SUBSETS = join(WEB, 'src', 'ui', 'lane-catalogs', 'subsets')
-/** The generator's slug, kept identical so the test cannot look in the wrong file. */
-const subsetSlug = (dir: string): string =>
-  relative(WEB, dir)
-    .split(sep)
-    .join('-')
-    .replace(/[^a-zA-Z0-9-]/g, '-') || 'root'
-
 for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(b.dir))) {
   const prefix = `${subsetSlug(surface.dir)}--`
   const files = existsSync(SUBSETS)

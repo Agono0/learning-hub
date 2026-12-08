@@ -621,9 +621,13 @@ function checkGenerators() {
     // Which rung ran is printed, not just the outcome: "ran under strip-types" is the difference
     // between working on the landing box and working on a box with a toolchain.
     const HOOK = join(root, 'scripts', 'lib', 'ts-extensionless.mjs')
+    // The workspace-package hook is the second half: a generator that imports `@learning-hub/core` dies on
+    // the package itself, which no relative-import retry answers.
+    const PACKAGES = join(root, 'scripts', 'lib', 'workspace-packages.mjs')
+    const packages = existsSync(PACKAGES) ? ['--import', PACKAGES] : []
     const rungs = [
-      { name: 'strip-types', command: process.execPath, args: ['--experimental-strip-types', '--import', HOOK] },
-      { name: 'transform-types', command: process.execPath, args: ['--experimental-transform-types', '--import', HOOK] },
+      { name: 'strip-types', command: process.execPath, args: ['--experimental-strip-types', '--import', HOOK, ...packages] },
+      { name: 'transform-types', command: process.execPath, args: ['--experimental-transform-types', '--import', HOOK, ...packages] },
     ]
     if (existsSync(tsxBinary)) rungs.push({ name: 'tsx', command: tsxBinary, args: [] })
     let result = null
@@ -804,28 +808,87 @@ function checkTemplateGates() {
       failures.push(`${gate.label}: could not run - ${gate.script} is missing`)
       continue
     }
-    if (gate.runner === 'tsx' && !existsSync(tsx)) {
+    if (gate.runner === 'tsx' && !existsSync(tsx) && !existsSync(join(root, 'scripts', 'lib', 'ts-extensionless.mjs'))) {
       couldNotRun.push(
-        `${gate.label}: could not run - node_modules/.bin/tsx is missing (${gate.script})`,
+        `${gate.label}: could not run - node_modules/.bin/tsx is missing and so is the resolver hook (${gate.script})`,
       )
       continue
     }
-    const result = run(
-      gate.runner === 'tsx' ? tsx : process.execPath,
-      [script, ...(gate.args ?? [])],
+    // Four rungs, the same ones the generator loop above runs (#8451). The landing box has no tsx and
+    // no node_modules/.bin, and these gates were skipped for want of a loader: they import the lane
+    // modules themselves, and the repo's hook retries an extensionless import with `.ts`, which is the
+    // whole of what was missing. Same promotion rule as the generators - only a strip-only syntax
+    // limit or a load failure promotes, so a gate that ran and found something is never retried and a
+    // finding cannot become a skip. A gate that genuinely cannot run still says so by name.
+    const HOOK = join(root, 'scripts', 'lib', 'ts-extensionless.mjs')
+    // The workspace-package hook is the second half: a gate that imports `@learning-hub/core` used to die
+    // on the package, not on an extensionless import, and no relative-import retry answers that.
+    const PACKAGES = join(root, 'scripts', 'lib', 'workspace-packages.mjs')
+    const preload = [
+      ...(existsSync(HOOK) ? ['--import', HOOK] : []),
+      ...(existsSync(PACKAGES) ? ['--import', PACKAGES] : []),
+    ]
+    const rungs = [
       {
-        env: { ...process.env, NODE_OPTIONS: GATE_NODE_OPTIONS },
+        name: 'strip-types',
+        command: process.execPath,
+        args: ['--experimental-strip-types', ...preload],
       },
-    )
+      {
+        name: 'transform-types',
+        command: process.execPath,
+        args: ['--experimental-transform-types', ...preload],
+      },
+    ]
+    if (existsSync(tsx)) rungs.push({ name: 'tsx', command: tsx, args: [] })
+    let result = null
+    let ranUnder = null
+    for (const rung of rungs) {
+      result = run(rung.command, [...rung.args, script, ...(gate.args ?? [])], {
+        env: { ...process.env, NODE_OPTIONS: GATE_NODE_OPTIONS },
+      })
+      ranUnder = rung.name
+      if (result.status === 0) break
+      const said = `${result.stdout ?? ''}${result.stderr ?? ''}`
+      const stripOnlyLimit = /ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX/.test(said)
+      const loadFailure =
+        result.status === 2 ||
+        Boolean(result.signal) ||
+        /^(?:ERR_[A-Z_]+|Cannot find (?:module|package)|SyntaxError|TypeError|ReferenceError)\b|^node:internal|^\s+at\s/m.test(
+          said,
+        )
+      if (!stripOnlyLimit && !loadFailure) break
+      if (rung.name === 'tsx') break
+    }
     ran += 1
+    // Which rung ran is printed when it was not the first, because "ran under transform-types" is the
+    // difference between working on a landing box and working on a box with a toolchain.
+    if (ranUnder && ranUnder !== 'strip-types')
+      lines.push(
+        `template gates: ${gate.label} ran under ${ranUnder} - strip-types could not load ${gate.script}`,
+      )
     if (result.status === 0) continue
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
     const first = output
       .split('\n')
       .map((line) => line.trim())
       .find(Boolean)
-    if (result.status === 2) {
-      couldNotRun.push(`${gate.label}: ${first || 'exited 2'} (${gate.script})`)
+    // A stack is an import-time death: the gate's own code never ran, so it cannot have found anything,
+    // and reading it as a finding puts a dead gate in the "found something" column. It is also the
+    // shape a gate takes when it imports a workspace package the landing box has no node_modules for,
+    // which no loader answers - so it stays a could-not-run and names the package.
+    const stack =
+      Boolean(result.signal) ||
+      /^(?:ERR_[A-Z_]+|Cannot find (?:module|package)|SyntaxError|TypeError|ReferenceError)\b|^node:internal|^\s+at\s/m.test(
+        output,
+      )
+    if (result.status === 2 || stack) {
+      const named =
+        output
+          .split('\n')
+          .map((line) => line.trim())
+          .find((line) => /^(?:Error \[|Cannot find (?:module|package))/.test(line)) ?? first
+      couldNotRun.push(`${gate.label}: could not run - ${named || 'exited 2'} (${gate.script})`)
       continue
     }
     // A red the gate names in a file this landing does not touch belongs to the base. A landing is

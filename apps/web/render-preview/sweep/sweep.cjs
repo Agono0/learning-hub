@@ -704,32 +704,21 @@ import { Providers } from '../../../src/components/Providers'
 import { GlobalErrorBoundary } from '../../../src/components/GlobalErrorBoundary'
 import { AppShell } from '../../../src/components/AppShell'
 import { LocaleBootstrap } from '../../../src/components/LocaleBootstrap'
-import { LastPathTracker } from '../../../src/components/LastPathTracker'
-import { TelemetryBeacon } from '../../../src/components/TelemetryBeacon'
-import { RouteTitle } from '../../../src/components/RouteTitle'
-import { GlassField } from '../../../src/components/ambient/glass-field'
-${gatesImport}${importLine}
+import { GlobalTimerProvider } from '../../../src/lib/use-global-timer'
+${importLine}
 ${propsLine}
 ${state && state.lang === 'ar' ? "import { ar as __ar } from '@learning-hub/core/i18n/catalogs/ar'\nimport { registerCatalog as __reg } from '@learning-hub/core/i18n/catalogs/registry'\n__reg('ar', __ar)\n" : ''}
 const el = document.getElementById('root') as HTMLElement
 try {
   createRoot(el).render(
-    <>
-      {/* The layout's own order: the device-level bits first, the floor the panes refract, then the
-          error boundary, the providers and the shell the route is drawn inside. */}
-      <LocaleBootstrap />
-      <LastPathTracker />
-      <TelemetryBeacon />
-      <RouteTitle />
-      <GlassField />
-      <GlobalErrorBoundary>
-        <Providers>
-${gatesMarkup}          <AppShell>
-            <Page${propsSpread} />
-          </AppShell>
-        </Providers>
-      </GlobalErrorBoundary>
-    </>,
+    <QueryClientProvider client={client}>
+      {/* The app mounts the one focus timer above every route (components/Providers.tsx); a page
+          that reads it is mounted the same way here, or it would report the missing provider. */}
+      <GlobalTimerProvider>
+        <LocaleBootstrap />
+        <Page${propsSpread} />
+      </GlobalTimerProvider>
+    </QueryClientProvider>,
   )
 } catch (e) {
   el.textContent = 'MOUNT_THREW: ' + String(e)
@@ -1222,11 +1211,19 @@ const contexts = new Map()
 
 async function shoot(browser, slug, params, state) {
   const results = []
-  const viewports = (state && state.viewports) || [
-    [1280, 900],
-    [360, 800],
-  ]
-  const themes = (state && state.themes) || ['light', 'dark']
+  const viewports = args.viewports
+    ? String(args.viewports)
+        .split(',')
+        .map((pair) => pair.split('x').map(Number))
+        .filter((pair) => pair.length === 2 && pair.every((n) => Number.isFinite(n)))
+    : (state && state.viewports) || [
+        [1280, 900],
+        [360, 800],
+      ]
+  // A state may narrow its themes (the arabic state asks for light only); `--themes` widens one
+  // back for a run that needs both, without editing the state file another lane owns.
+  const themes =
+    (args.themes ? String(args.themes).split(',') : state && state.themes) || ['light', 'dark']
   const motion = (state && state.motion) || 'no-preference'
   for (const [width, height] of viewports) {
     for (const theme of themes) {
@@ -1334,6 +1331,18 @@ async function shoot(browser, slug, params, state) {
           await page.pdf({ path: path.join(shots, `${name}.pdf`), format: 'A4' })
         } catch {
           /* a PDF is a second view of the same page, not the evidence itself */
+        }
+      }
+      let latin = null
+      let register = null
+      if (args.latin || args.register) {
+        try {
+          const text = await page.evaluate(LATIN_PROBE)
+          latin = text.latin
+          register = text.register
+        } catch {
+          latin = null
+          register = null
         }
       }
       results.push({
@@ -1781,6 +1790,8 @@ if (args.manifest) {
   if (browser) await browser.close()
   const out = '/tmp/sweep-results.json'
   fs.writeFileSync(out, JSON.stringify(rows, null, 1))
+  // `--latin` runs are long (a language sweep is 284 routes), and a run that is cut off must keep
+  // what it photographed. The rows are written after every page, not only at the end.
   if (args.baseline) writeBaseline(rows, path.resolve(process.cwd(), String(args.baseline)))
   const counts = rows.reduce((a, r) => ((a[r.status] = (a[r.status] || 0) + 1), a), {})
   console.log('counts', JSON.stringify(counts), 'rows', rows.length, 'out', out)

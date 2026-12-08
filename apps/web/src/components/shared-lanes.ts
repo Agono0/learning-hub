@@ -21,6 +21,7 @@ export const SHARED_COMPONENT_LANES = [
   'a15-route-focus',
   'a16-capture-quick',
   'a16-privacy-lock',
+  'a16-private-vault-offline',
   'a16-shared-device',
   'a16-support-surface',
   'a17-shell-mobile',

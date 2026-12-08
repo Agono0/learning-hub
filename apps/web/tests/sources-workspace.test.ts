@@ -1,6 +1,6 @@
 /**
  * The workspace a new reading source is written to follows the exam rule: a pin wins, the unpinned
- * install owner gets 'local', anyone else is refused.
+ * install owner acts in the install's own rows and answers `null`, anyone else is refused.
  */
 import { describe, expect, it } from 'vitest'
 import type { Principal } from '@learning-hub/core/auth/index'
@@ -16,8 +16,8 @@ const principal = (over: Partial<Principal>): Principal => ({
 })
 
 describe('sourcesWorkspace', () => {
-  it('the unpinned owner writes to local', () => {
-    expect(sourcesWorkspace(principal({}))).toBe('local')
+  it('the unpinned owner answers null, the one spelling of no workspace', () => {
+    expect(sourcesWorkspace(principal({}))).toBeNull()
   })
   it('a pinned principal writes to its pin, owner or not', () => {
     expect(sourcesWorkspace(principal({ workspaceId: 'ws-1' }))).toBe('ws-1')

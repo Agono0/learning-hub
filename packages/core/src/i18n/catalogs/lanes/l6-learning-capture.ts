@@ -630,6 +630,11 @@ export const en: Record<string, string> = {
   // Spec 17.70 IRS-001 rule 8: why an import dropped cards.
   'l6.importRejections.title': 'Why cards were not imported',
   'l6.importRejections.more': 'and {n} more not shown',
+  'l6.importRejections.reason.field':
+    'This card does not match its format: the ⁨{field}⁩ field is not what that format expects.',
+  'l6.importRejections.reason.unknownFormat':
+    'This card is in a format this app does not know, so it was not imported.',
+  'l6.importRejections.reason.whole': 'This card does not match the format it claims.',
   // 18.22 cleanup and notes export (ARV-007, ARV-008).
   'l6.cleanup.duplicate': 'Duplicates',
   'l6.cleanup.empty': 'Empty notes',

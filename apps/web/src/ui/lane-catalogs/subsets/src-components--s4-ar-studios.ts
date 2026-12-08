@@ -1654,6 +1654,28 @@ registerLaneCatalogs({
     "s4m.skills.46": "{n} Deliberate Practice Flashcards Synthesized",
     "s4m.skills.47": "Zero violations detected. Code satisfies all 18 hard engineering rules of AGENTS.md (no raw fetch, runtime neutrality, Rule 7 grading invariants, and untrusted markdown sanitization).",
     "s4m.skills.48": "{n} Hard Invariant Violation(s) Found:",
+    "s4m.skills.rule.header": "Rule {id}: {name}",
+    "s4m.skills.rule.line": "Line {line}",
+    "s4m.skills.rule1.message":
+      "Raw `fetch(...)` detected in UI component. Silently breaks native apps.",
+    "s4m.skills.rule1.name": "No raw fetch in UI code",
+    "s4m.skills.rule1.remedy":
+      "Import and use `apiGet`, `apiSend`, `apiUpload`, or `apiStream` from `@/lib/transport`.",
+    "s4m.skills.rule11.message":
+      "`dangerouslySetInnerHTML` detected. Breaches untrusted content sanitization invariant.",
+    "s4m.skills.rule11.name": "Untrusted content never raw HTML",
+    "s4m.skills.rule11.remedy":
+      "Use `<Markdown>` sanitizer from `@/ui` (ReactMarkdown with no dangerous HTML).",
+    "s4m.skills.rule2.message":
+      "Static Node.js built-in import (`node:*` or `better-sqlite3`) in runtime-neutral handler.",
+    "s4m.skills.rule2.name": "Handlers are runtime-neutral",
+    "s4m.skills.rule2.remedy":
+      "Use injected dependencies, dynamic import() behind a runtime check, or core abstraction.",
+    "s4m.skills.rule7.message":
+      "Direct update of card FSRS stability or difficulty detected outside review-service.",
+    "s4m.skills.rule7.name": "One grading path",
+    "s4m.skills.rule7.remedy":
+      "Grade cards exclusively via `executeReview` / `executeBatchReview` in `@learning-hub/db`.",
     "s4m.sleepconsolidation.01": "Targeted Memory Reactivation (TMR) Night Lab",
     "s4m.sleepconsolidation.02": "SWS Slow-Wave Replay",
     "s4m.sleepconsolidation.03": "Melatonin Shield",

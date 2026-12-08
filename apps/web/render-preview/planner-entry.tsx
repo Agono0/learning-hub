@@ -25,11 +25,12 @@ import { plannerFixtures } from './planner-fixtures'
 import { DirectionA } from './planner-directions/direction-a'
 import { DirectionB } from './planner-directions/direction-b'
 import { DirectionC } from './planner-directions/direction-c'
+import { harnessLocale } from './harness-locale'
 
 registerCatalog('ar', ar)
 
 const params = new URLSearchParams(window.location.search)
-const locale = params.get('locale') === 'ar' ? 'ar' : 'en'
+const locale = harnessLocale()
 const variant = params.get('variant') ?? 'baseline'
 
 // The stored settings the page reads through `useStoredSetting`. Written before the first render so

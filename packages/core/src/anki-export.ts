@@ -144,7 +144,12 @@ export interface ParsedHubDeck {
    * say which cards were dropped; this says why, so the import response can let a learner fix the
    * file instead of guessing. Same order, same 1-based positions.
    */
-  invalidCards: { index: number; errors: string[] }[]
+  invalidCards: {
+    index: number
+    errors: string[]
+    /** The same errors keyed by code, so a reader's catalog can word the refusal. */
+    issues?: { code?: string; path?: string }[]
+  }[]
 }
 
 /**
@@ -169,19 +174,32 @@ export function parseHubDeckJson(text: string): ParsedHubDeck {
 
   const cards: ParsedHubDeck['cards'] = []
   const invalidCardIndices: number[] = []
-  const invalidCards: { index: number; errors: string[] }[] = []
+  const invalidCards: {
+    index: number
+    errors: string[]
+    issues?: { code?: string; path?: string }[]
+  }[] = []
   parsed.data.cards.forEach((card, i) => {
     // The envelope's `type` is a free string, so the union is checked here rather than cast in:
     // an unknown format skips its card the same way a bad payload does, and a format that the
     // schema map and the union ever disagree about still cannot reach the deck.
     if (!isCardFormat(card.type)) {
       invalidCardIndices.push(i + 1)
+      // A card whose format this build does not know used to be counted and never explained: the
+      // learner saw a refusal count with no line under it for this card, in any language. Word it
+      // the way the validator words an unknown format, so one refusal reads the same wherever it
+      // came from (cards.ts, `validateCardContent`'s unknown-format branch).
+      invalidCards.push({
+        index: i + 1,
+        errors: [`unknown format: ${String(card.type)}`],
+        issues: [{ code: 'unknown_format', path: '' }],
+      })
       return
     }
     const validated = validateCardContent(card.type, card.content)
     if (!validated.ok) {
       invalidCardIndices.push(i + 1)
-      invalidCards.push({ index: i + 1, errors: validated.errors })
+      invalidCards.push({ index: i + 1, errors: validated.errors, issues: validated.issues })
       return
     }
     cards.push({ type: card.type, content: validated.data, tags: card.tags ?? [] })

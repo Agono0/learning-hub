@@ -19,7 +19,7 @@ import { type DailyReviewsRow } from '@learning-hub/core/journal'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { notUndoneReview } from '@learning-hub/db/repos/cards'
-import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
+import { inCallerWorkspace } from '@/server/deck-scope'
 import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
@@ -34,8 +34,13 @@ export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.read' })
   // Every row this route counts belongs to one workspace, and until now none of the queries said so:
   // the handler resolved the caller and then read the whole install, so a seat in one workspace saw
-  // the study history of another (#7637). A null scope matches the install's own rows, which is what
-  // a caller with no workspace is.
+  // the study history of another (#7637).
+  //
+  // The predicate is `inCallerWorkspace`, not an equality (#8494). The install's own scope has two
+  // spellings while the backfill is pending - null, and the 'local' sentinel the reading and exam
+  // families still write - and a predicate that matches one of them loses every row written in the
+  // other. A single-device install reads with a null scope, so an `isNull`-only filter answered
+  // charts that left out the focus sessions and reviews written under 'local'.
   const scope = writeScope(principal)
   const tz = tzOffsetFromQuery(req)
   const today = dayKey(new Date(), tz)
@@ -46,7 +51,7 @@ export const GET = withRoute(async (req: Request) => {
   const cardRows = db
     .select({ due: cards.due, suspended: cards.suspended })
     .from(cards)
-    .where(inCurriculumWorkspace(cards.workspaceId, scope.workspaceId))
+    .where(inCallerWorkspace(cards.workspaceId, scope.workspaceId))
     .all()
   const forecast = forecastHistogram(cardRows, 30, today)
   // Additive field (spec 06/DSG-39901): cards the forecast hides in 'later' because they are past due.
@@ -63,7 +68,7 @@ export const GET = withRoute(async (req: Request) => {
       retrievability: revlog.retrievability,
     })
     .from(revlog)
-    .where(and(notUndoneReview(revlog.id), inCurriculumWorkspace(revlog.workspaceId, scope.workspaceId)))
+    .where(and(notUndoneReview(revlog.id), inCallerWorkspace(revlog.workspaceId, scope.workspaceId)))
     .orderBy(desc(revlog.reviewedAt))
     .limit(5000)
     .all()
@@ -92,7 +97,7 @@ export const GET = withRoute(async (req: Request) => {
       ? db
           .select({ id: cards.id, type: cards.type, content: cards.content, deckId: cards.deckId })
           .from(cards)
-          .where(and(inArray(cards.id, drillIds), inCurriculumWorkspace(cards.workspaceId, scope.workspaceId)))
+          .where(and(inArray(cards.id, drillIds), inCallerWorkspace(cards.workspaceId, scope.workspaceId)))
           .all()
       : []
   const previewById = new Map(previewRows.map((c) => [c.id, c]))
@@ -149,7 +154,7 @@ export const GET = withRoute(async (req: Request) => {
       and(
         gte(focusSessions.startedAt, weekAgo),
         eq(focusSessions.completed, true),
-        inCurriculumWorkspace(focusSessions.workspaceId, scope.workspaceId),
+        inCallerWorkspace(focusSessions.workspaceId, scope.workspaceId),
       ),
     )
     .all()
@@ -167,7 +172,7 @@ export const GET = withRoute(async (req: Request) => {
     .where(
       and(
         gte(focusSessions.startedAt, dayKey(new Date(Date.now() - 30 * 86_400_000), tz)),
-        inCurriculumWorkspace(focusSessions.workspaceId, scope.workspaceId),
+        inCallerWorkspace(focusSessions.workspaceId, scope.workspaceId),
       ),
     )
     .all()

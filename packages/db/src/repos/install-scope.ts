@@ -9,14 +9,23 @@
  * So a filter asks this instead of `eq(column, scope)`. A tenant scope compiles to exactly the
  * comparison it did before; the install's own scope matches both spellings.
  */
-import { eq, isNull, or } from 'drizzle-orm'
+import { eq, isNull, or, type SQL } from 'drizzle-orm'
 import { isInstallScope, LOCAL_WORKSPACE_ID } from './plans-usage'
 
+/**
+ * Always a fragment, never `undefined`: callers build `const filters: SQL[]` from it, and `or()`'s
+ * type admits `undefined` only because it accepts a variadic list (#8304). The `??` is the type's
+ * shape being satisfied rather than a case that happens - `or()` with two operands always returns
+ * a fragment - and returning the null check alone keeps the fallback one of the two the caller
+ * already meant.
+ */
 export function installScopeMatches(
   column: Parameters<typeof isNull>[0],
   scope: string | null | undefined,
-) {
-  if (isInstallScope(scope)) return or(isNull(column), eq(column, LOCAL_WORKSPACE_ID))
+): SQL {
+  if (isInstallScope(scope)) {
+    return or(isNull(column), eq(column, LOCAL_WORKSPACE_ID)) ?? isNull(column)
+  }
   return eq(column, scope)
 }
 

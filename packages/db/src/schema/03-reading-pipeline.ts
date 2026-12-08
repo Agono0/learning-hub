@@ -37,7 +37,9 @@ export const sources = table(
     lastReadAt: text('last_read_at'),
     // The workspace the source belongs to (migration 716). 'local' is the install's own workspace,
     // the value the other workspace_id columns default to; no foreign key, as for those.
-    workspaceId: text('workspace_id').notNull().default('local'),
+    // Nullable since 816/817: the install's own rows answer null (#8304). A fresh database is
+    // built from this file, so the constraint and the default have to be absent here too.
+    workspaceId: text('workspace_id'),
   },
   (t) => [index('sources_priority_idx').on(t.priority)],
 )
@@ -115,7 +117,9 @@ export const sourceTrash = table(
     // The workspace the source was in when it was trashed (migration 728). The snapshot keeps the
     // same value inside its JSON, where it is unindexed and not guaranteed to be present; this is
     // the column a listing filters on.
-    workspaceId: text('workspace_id').notNull().default('local'),
+    // Nullable since 816/817: the install's own rows answer null (#8304). A fresh database is
+    // built from this file, so the constraint and the default have to be absent here too.
+    workspaceId: text('workspace_id'),
   },
   (t) => [
     index('source_trash_expires_idx').on(t.expiresAt),
@@ -341,7 +345,9 @@ export const readingQueue = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
     readAt: text('read_at'),
-    workspaceId: text('workspace_id').notNull().default('local'),
+    // Nullable since 816/817: the install's own rows answer null (#8304). A fresh database is
+    // built from this file, so the constraint and the default have to be absent here too.
+    workspaceId: text('workspace_id'),
   },
   (t) => [
     index('reading_queue_reason_idx').on(t.reason),

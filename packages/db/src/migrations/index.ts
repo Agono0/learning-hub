@@ -11,7 +11,7 @@
  * See AGENTS.md → "Change the database".
  */
 import { registerMigrations } from '../client'
-import { runMigrations } from './runner'
+import { pendingForeignKeysOff, runMigrations } from './runner'
 import { examAttemptDiacriticsPolicyMigration } from './528-exam-attempt-diacritics-policy'
 import { planShareSnapshotMigration } from './730-plan-share-snapshot'
 import { learnerStudyStateMigration } from './607-learner-study-state'
@@ -1522,4 +1522,7 @@ export const LATEST_MIGRATION_ID: number = Math.max(...MIGRATIONS.map((m) => m.i
  * `@learning-hub/db/client` alone and opens a database that needs migrating gets the client's
  * specific error naming this module, not a schema-less database.
  */
-registerMigrations({ apply: (sqlite) => runMigrations(sqlite, MIGRATIONS) })
+registerMigrations({
+  apply: (sqlite) => runMigrations(sqlite, MIGRATIONS),
+  pendingForeignKeysOff: (sqlite) => pendingForeignKeysOff(sqlite, MIGRATIONS),
+})

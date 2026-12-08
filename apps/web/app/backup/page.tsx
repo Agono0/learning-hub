@@ -126,7 +126,7 @@ interface ImportPreviewResult {
   deckName: string
   wouldImport: number
   wouldReject: number
-  rejections?: { index: number; reason: string }[]
+  rejections?: { index: number; reason: string; codes?: string[]; path?: string }[]
   rejectionsTruncated?: boolean
   duplicateCards?: number
   samples: { type: string; front: string }[]
@@ -141,7 +141,7 @@ interface ImportResult {
   rejectedCards?: number
   skippedModels?: string[]
   /** The first refusals with the validator's own reasons (spec 17.70, IRS-001 rule 8). */
-  rejections?: { index: number; reason: string }[]
+  rejections?: { index: number; reason: string; codes?: string[]; path?: string }[]
   rejectionsTruncated?: boolean
   error?: string
   /** The server's stable reason, when it named one (#6445). */
@@ -1180,6 +1180,9 @@ export default function BackupPage() {
             moreLabel={t('l6.importRejections.more', {
               n: lastRejections.total - lastRejections.rows.length,
             })}
+            reasonFieldLabel={(field) => t('l6.importRejections.reason.field', { field })}
+            reasonWholeLabel={t('l6.importRejections.reason.whole')}
+            reasonUnknownLabel={t('l6.importRejections.reason.unknownFormat')}
           />
         )}
       </div>
