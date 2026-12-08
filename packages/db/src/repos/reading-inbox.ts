@@ -24,7 +24,7 @@ import { getDb, type LearningHubDB } from '../client'
 import { readingQueue } from '../schema'
 import { installScopeMatches } from './install-scope'
 
-type Opts = { db?: LearningHubDB; now?: Date; workspaceId: string }
+type Opts = { db?: LearningHubDB; now?: Date; workspaceId: string | null }
 
 interface QueueRow {
   id: number

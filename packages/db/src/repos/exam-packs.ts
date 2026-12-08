@@ -29,7 +29,7 @@ export interface ExamPackOptions {
   db?: LearningHubDB
   now?: Date
   /** The workspace the pack belongs to. Every statement below names it. */
-  workspaceId: string
+  workspaceId: string | null
 }
 
 const nowIso = (opts: ExamPackOptions) => (opts.now ?? new Date()).toISOString()

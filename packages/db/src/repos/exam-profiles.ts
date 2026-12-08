@@ -65,7 +65,7 @@ export const EXAM_WORKSPACE_DEFAULT = 'local'
  * it, so a row is never reached by its id alone.
  */
 export interface ExamWorkspaceOptions extends ExamProfileOptions {
-  workspaceId: string
+  workspaceId: string | null
 }
 
 const nowIso = (opts: ExamProfileOptions) => (opts.now ?? new Date()).toISOString()
