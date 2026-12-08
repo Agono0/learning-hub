@@ -55,6 +55,7 @@ import {
   TextField,
 } from '@/ui'
 import { Tabs } from '@/ui/Tabs'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { GenerationMatrixHUD } from '@/ui/GenerationMatrixHUD'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
@@ -225,6 +226,15 @@ function MatchingGameSection() {
           <Skeleton className="h-12 w-full" />
           <Skeleton className="h-12 w-4/5" />
         </div>
+      )}
+      {/* The board is drawn from the game read. When that read failed the area below stayed empty,
+          and the only thing on screen was a deck picker that looked like it had worked. */}
+      {deckId !== null && game.isError && (
+        <LoadFailure
+          error={game.error}
+          what="failure.what.cards"
+          onRetry={() => void game.refetch()}
+        />
       )}
       {deckId !== null && game.data?.pairs && (
         <MatchingBoard
