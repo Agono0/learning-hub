@@ -655,6 +655,7 @@
   "platform.links.share.limits": "a list of limit names with their numbers; no counted noun",
   "platform.links.share.refused": "the reason code substituted into the sentence; no counted noun",
   "platform.links.share.refusedLimit": "a reason code and a byte limit substituted into the sentence; no counted noun",
+  "platform.outbox.refused": "a failure reason substituted into the sentence; no counted noun",
   "pln.mx.block": "an ordinal identifier (\"Block #3\"): the number names which block, it does not count blocks, so no Arabic noun agrees with it",
   "pln.mx.blockMeta": "an ordinal identifier (\"Block #3\") beside a counted duration; the duration is pluralised, the block number names which block",
   "pln.page.subs.remove": "a feed name substituted into the sentence; no counted noun",

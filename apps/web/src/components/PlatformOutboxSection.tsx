@@ -14,6 +14,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { usePendingWrites } from '@/lib/offline-writes'
 import { useStoredSetting } from '@/lib/settings-store'
 import { LoadFailure } from '@/ui/LoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface OutboxRow {
   id: string
@@ -52,6 +53,7 @@ function useOnline(): boolean {
 }
 
 export function PlatformOutboxSection() {
+  const { t } = useAppTranslator()
   const online = useOnline()
   // The reader's own numerals, sent on both reads: the server writes the drain lines with a
   // translator, and without this the mount read answered in Latin digits whatever the reader chose
@@ -105,20 +107,29 @@ export function PlatformOutboxSection() {
     <article className="panel-inset p-4">
       <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold">Outbox on this device</h3>
+          <h3 className="text-sm font-semibold">{t('platform.outbox.title')}</h3>
           <p className="mt-1 text-xs text-tertiary">
             {view
-              ? `${view.counts.pending} waiting, ${view.counts.failed} refused${view.staleIds.length > 0 ? `, ${view.staleIds.length} older than a month` : ''}`
-              : 'Reading the queue…'}
+              ? view.staleIds.length > 0
+                ? t('platform.outbox.countsStale', {
+                    pending: view.counts.pending,
+                    failed: view.counts.failed,
+                    stale: view.staleIds.length,
+                  })
+                : t('platform.outbox.counts', {
+                    pending: view.counts.pending,
+                    failed: view.counts.failed,
+                  })
+              : t('platform.outbox.reading')}
           </p>
         </div>
         <Button
           size="sm"
           onClick={() => void sendNow()}
           disabled={sending || !view?.canDrain}
-          aria-label="Send the queued writes now"
+          aria-label={t('platform.outbox.sendLabel')}
         >
-          {sending ? 'Sending…' : 'Send now'}
+          {sending ? t('platform.outbox.sending') : t('platform.outbox.send')}
         </Button>
       </header>
 
@@ -131,10 +142,7 @@ export function PlatformOutboxSection() {
       ) : null}
 
       {view && view.rows.length === 0 ? (
-        <p className="text-sm text-tertiary">
-          Nothing is waiting. A write made while the connection is down appears here, with the
-          reason it failed if the server refuses it.
-        </p>
+        <p className="text-sm text-tertiary">{t('platform.outbox.empty')}</p>
       ) : null}
 
       {view && view.rows.length > 0 ? (
@@ -148,12 +156,18 @@ export function PlatformOutboxSection() {
                 <p className="text-sm">{row.kind}</p>
                 <p className="text-xs text-tertiary">
                   {row.age}
-                  {row.reason ? ` · refused: ${row.reason}` : ''}
+                  {row.reason ? ` · ${t('platform.outbox.refused', { reason: row.reason })}` : ''}
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                {row.stale ? <Badge tone="neutral">older than a month</Badge> : null}
-                <Badge tone={row.state === 'failed' ? 'danger' : 'neutral'}>{row.state}</Badge>
+                {row.stale ? (
+                  <Badge tone="neutral">{t('platform.outbox.stale')}</Badge>
+                ) : null}
+                <Badge tone={row.state === 'failed' ? 'danger' : 'neutral'}>
+                  {row.state === 'failed'
+                    ? t('platform.outbox.state.failed')
+                    : t('platform.outbox.state.pending')}
+                </Badge>
               </div>
             </li>
           ))}

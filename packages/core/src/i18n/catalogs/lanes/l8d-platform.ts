@@ -346,4 +346,19 @@ export const en: Record<string, string> = {
   'platform.links.share.limits': 'Limits: {list}',
   'platform.links.share.nothing': 'none',
   'platform.links.share.listSeparator': ', ',
+  'platform.outbox.title': 'Outbox on this device',
+  'platform.outbox.counts':
+    '{pending, plural, one {# write waiting} other {# writes waiting}}, {failed, plural, one {# refused} other {# refused}}',
+  'platform.outbox.countsStale':
+    '{pending, plural, one {# write waiting} other {# writes waiting}}, {failed, plural, one {# refused} other {# refused}}, {stale, plural, one {# older than a month} other {# older than a month}}',
+  'platform.outbox.reading': 'Reading the queue…',
+  'platform.outbox.send': 'Send now',
+  'platform.outbox.sending': 'Sending…',
+  'platform.outbox.sendLabel': 'Send the queued writes now',
+  'platform.outbox.empty':
+    'Nothing is waiting. A write made while the connection is down appears here, with the reason it failed if the server refuses it.',
+  'platform.outbox.refused': 'refused: {reason}',
+  'platform.outbox.stale': 'older than a month',
+  'platform.outbox.state.pending': 'pending',
+  'platform.outbox.state.failed': 'failed',
 }

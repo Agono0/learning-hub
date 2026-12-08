@@ -340,4 +340,19 @@ export const ar: Record<string, string> = {
   'platform.links.share.limits': 'الحدود: {list}',
   'platform.links.share.nothing': 'لا شيء',
   'platform.links.share.listSeparator': '، ',
+  'platform.outbox.title': 'صندوق الصادر على هذا الجهاز',
+  'platform.outbox.counts':
+    '{pending, plural, zero {لا كتابات منتظرة} one {كتابة واحدة منتظرة} two {كتابتان منتظرتان} few {# كتابات منتظرة} many {# كتابة منتظرة} other {# كتابة منتظرة}}، و{failed, plural, zero {لا مرفوضة} one {واحدة مرفوضة} two {اثنتان مرفوضتان} few {# مرفوضة} many {# مرفوضة} other {# مرفوضة}}',
+  'platform.outbox.countsStale':
+    '{pending, plural, zero {لا كتابات منتظرة} one {كتابة واحدة منتظرة} two {كتابتان منتظرتان} few {# كتابات منتظرة} many {# كتابة منتظرة} other {# كتابة منتظرة}}، و{failed, plural, zero {لا مرفوضة} one {واحدة مرفوضة} two {اثنتان مرفوضتان} few {# مرفوضة} many {# مرفوضة} other {# مرفوضة}}، و{stale, plural, zero {لا شيء أقدم من شهر} one {واحد أقدم من شهر} two {اثنان أقدم من شهر} few {# أقدم من شهر} many {# أقدم من شهر} other {# أقدم من شهر}}',
+  'platform.outbox.reading': 'جارٍ قراءة قائمة الانتظار…',
+  'platform.outbox.send': 'أرسل الآن',
+  'platform.outbox.sending': 'جارٍ الإرسال…',
+  'platform.outbox.sendLabel': 'أرسل الكتابات المنتظرة الآن',
+  'platform.outbox.empty':
+    'لا شيء في الانتظار. الكتابة التي تُجرى والاتصال منقطع تظهر هنا، مع سبب فشلها إن رفضها الخادم.',
+  'platform.outbox.refused': 'مرفوض: {reason}',
+  'platform.outbox.stale': 'أقدم من شهر',
+  'platform.outbox.state.pending': 'قيد الانتظار',
+  'platform.outbox.state.failed': 'فشلت',
 }
