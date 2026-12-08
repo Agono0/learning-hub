@@ -653,4 +653,11 @@ export const en: Record<string, string> = {
   'compliance.workspace.missing':
     'Open a page first. The checklist reads the controls of a workspace.',
   'compliance.action.label': 'Next step:',
+  'privatevault.search.locked': 'The vault is locked. Unlock it to search.',
+  'privatevault.search.placeholder': 'Search the vault',
+  'privatevault.search.label': 'Search the vault',
+  'privatevault.search.inside': 'Also search inside items (this session only)',
+  'privatevault.search.match.title': 'title',
+  'privatevault.search.match.content': 'inside',
+  'privatevault.search.nothing': 'Nothing found.',
 }

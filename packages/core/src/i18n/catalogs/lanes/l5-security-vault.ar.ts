@@ -643,4 +643,11 @@ export const ar: Record<string, string> = {
   'compliance.error.retry': 'حاول مرة أخرى',
   'compliance.workspace.missing': 'افتح صفحة أولًا. تقرأ القائمة ضوابط مساحة العمل.',
   'compliance.action.label': 'الخطوة التالية:',
+  'privatevault.search.locked': 'الخزنة مقفلة. افتحها للبحث.',
+  'privatevault.search.placeholder': 'ابحث في الخزنة',
+  'privatevault.search.label': 'البحث في الخزنة',
+  'privatevault.search.inside': 'ابحث أيضًا داخل العناصر (هذه الجلسة فقط)',
+  'privatevault.search.match.title': 'العنوان',
+  'privatevault.search.match.content': 'المحتوى',
+  'privatevault.search.nothing': 'لا نتائج.',
 }

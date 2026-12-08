@@ -244,7 +244,6 @@ export const INLINE_COPY_SOURCES: readonly InlineCopySource[] = [
   { path: 'src/components/ui/dialog.tsx', count: 4 },
   { path: 'src/components/UniversalIngestStudio.tsx', count: 7 },
   { path: 'src/components/UpdateBanner.tsx', count: 2 },
-  { path: 'src/components/VaultSearch.tsx', count: 4 },
   { path: 'src/components/WidgetSettingsPanel.tsx', count: 1 },
   { path: 'src/components/WorkedExampleStudio.tsx', count: 28 },
   { path: 'src/components/WorkloadBalancerModal.tsx', count: 6 },

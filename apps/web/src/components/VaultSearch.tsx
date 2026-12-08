@@ -12,11 +12,11 @@
 import React, { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
 import {
-  VAULT_LOCKED_MESSAGE,
   buildVaultIndex,
   vaultSearchState,
   type VaultSearchDoc,
 } from '@learning-hub/core/vault/search'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface VaultSearchProps {
   locked: boolean
@@ -35,6 +35,7 @@ export function VaultSearch({
   initialSearchInside = false,
   onOpen,
 }: VaultSearchProps) {
+  const { t } = useAppTranslator()
   const [query, setQuery] = useState(initialQuery)
   const [searchInside, setSearchInside] = useState(initialSearchInside)
   const index = useMemo(
@@ -46,7 +47,7 @@ export function VaultSearch({
   if (state.state === 'locked')
     return (
       <p role="status" className="text-sm text-tertiary">
-        {VAULT_LOCKED_MESSAGE}
+        {t('privatevault.search.locked')}
       </p>
     )
 
@@ -57,10 +58,10 @@ export function VaultSearch({
         <input
           type="search"
           className="input input-icon-start"
-          placeholder="Search the vault"
+          placeholder={t('privatevault.search.placeholder')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          aria-label="Search the vault"
+          aria-label={t('privatevault.search.label')}
         />
       </div>
       <label className="flex items-center gap-2 text-xs text-tertiary py-0.5 [@media(pointer:coarse)]:min-h-11">
@@ -69,7 +70,7 @@ export function VaultSearch({
           checked={searchInside}
           onChange={(event) => setSearchInside(event.target.checked)}
         />
-        Also search inside items (this session only)
+        {t('privatevault.search.inside')}
       </label>
       {state.state === 'results' && (
         <ul className="space-y-1">
@@ -83,12 +84,14 @@ export function VaultSearch({
                 <span className="truncate">{hit.title}</span>
                 {/* Where it matched, never what matched (ENC-033 rule 4). */}
                 <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-tertiary dark:bg-(--hub-panel-2)">
-                  {hit.matched === 'title' ? 'title' : 'inside'}
+                  {hit.matched === 'title'
+                    ? t('privatevault.search.match.title')
+                    : t('privatevault.search.match.content')}
                 </span>
               </button>
             </li>
           ))}
-          {state.hits.length === 0 && <li className="text-sm text-tertiary">Nothing found.</li>}
+          {state.hits.length === 0 && <li className="text-sm text-tertiary">{t('privatevault.search.nothing')}</li>}
         </ul>
       )}
     </div>
