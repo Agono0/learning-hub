@@ -93,8 +93,14 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     permission, never an obligation: lanes may run `npm run typecheck`, `npm run lint`,
     `npm run format:check` and the tests for the files they changed, and a body that says none of
     them was run is still a complete body (rule 15).
-    No agent runs a build locally: `npm run build`, `web:tauri`, `app:build`, `android:build`,
-    `worker:deploy` have no local gate and do not run on the machine.
+    **`npm run format:check` is advisory today, not part of the gate.** The tree
+    fails it, so no push is failed by it, and `scripts/run-checks.mjs` does not
+    run it. Run it if you like, and say what it reported rather than leaving it
+    out; the whitespace-only pass that makes the tree pass is tracked on #3419,
+    and it adds `format:check` to the gate in the same change. Remove this
+    paragraph there.
+    No agent runs a build locally: `npm run build`, `web:tauri`, `app:build`,
+    `android:build`, `worker:deploy` have no local gate and do not run on the machine.
     On a box with about 2 GB of RAM the `apps/web` typecheck cannot complete (every partition is
     killed, exit 137, before any diagnostics). Report it as did-not-fit, not as clean; see
     `docs/BUILD-MEMORY-CEILING.md`. A check that cannot complete on the machine is reported as
