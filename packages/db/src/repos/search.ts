@@ -72,6 +72,13 @@ export interface SearchHit {
 }
 
 export interface ScopedSearchOptions {
+  /**
+   * The workspace a search must stay inside (#7867). When set, every kind the call asks for must
+   * be scopable - see {@link UNSCOPABLE_SEARCH_KINDS} - and a call that names an unscopable kind
+   * throws rather than answering with that kind's rows from every workspace. Leaving it undefined
+   * keeps the historical install-wide behaviour for the callers that have no workspace to pass.
+   */
+  workspaceId?: string
   /** Optional: a caller may pass options for `matchExpression`/`idClause` alone, which is not a scope. */
   kind?: SearchKind
   /**
@@ -295,6 +302,45 @@ export function ftsExpression(query: string): string {
   return tokens.map((t) => `"${t}"*`).join(' OR ')
 }
 
+/**
+ * The kinds a workspace scope cannot reach. `highlights` and `sq3r_sessions` are scopable through
+ * their `source_id`; these five have no `workspace_id` and no foreign key to a table that has one
+ * (audited against `packages/db/tests/fixtures/schema-ddl.snapshot.sql`), so a search over them is
+ * install-wide whatever the caller asks for.
+ */
+export const UNSCOPABLE_SEARCH_KINDS: readonly SearchKind[] = [
+  'journal',
+  'mindmap',
+  'canvas',
+  'capture',
+  'chat',
+]
+
+/**
+ * One predicate per scopable kind, written against the alias the engine hands it: the row id must
+ * appear in its own table under the caller's workspace. Kept beside the SPECS rather than inside
+ * them so a kind that gains a workspace column is one entry here, not two query edits.
+ */
+const SCOPE_PREDICATES: Partial<
+  Record<SearchKind, (alias: string, ws: string) => ReturnType<typeof sql>>
+> = {
+  note: (a, ws) => sql`${sql.raw(a)}.id IN (SELECT id FROM notes WHERE workspace_id = ${ws})`,
+  card: (a, ws) => sql`${sql.raw(a)}.id IN (SELECT id FROM cards WHERE workspace_id = ${ws})`,
+  lesson: (a, ws) => sql`${sql.raw(a)}.id IN (SELECT id FROM lessons WHERE workspace_id = ${ws})`,
+  idea: (a, ws) => sql`${sql.raw(a)}.id IN (SELECT id FROM ideas WHERE workspace_id = ${ws})`,
+  quote: (a, ws) => sql`${sql.raw(a)}.id IN (SELECT id FROM quotes WHERE workspace_id = ${ws})`,
+  source: (a, ws) => sql`${sql.raw(a)}.id IN (SELECT id FROM sources WHERE workspace_id = ${ws})`,
+  project: (a, ws) => sql`${sql.raw(a)}.id IN (SELECT id FROM projects WHERE workspace_id = ${ws})`,
+  palace: (a, ws) => sql`${sql.raw(a)}.id IN (SELECT id FROM palaces WHERE workspace_id = ${ws})`,
+  goal: (a, ws) => sql`${sql.raw(a)}.id IN (SELECT id FROM goals WHERE workspace_id = ${ws})`,
+  habit: (a, ws) => sql`${sql.raw(a)}.id IN (SELECT id FROM habits WHERE workspace_id = ${ws})`,
+  // Both reach a workspace through the source they were made from.
+  highlight: (a, ws) =>
+    sql`${sql.raw(a)}.id IN (SELECT h.id FROM highlights h JOIN sources s2 ON s2.id = h.source_id WHERE s2.workspace_id = ${ws})`,
+  sq3r: (a, ws) =>
+    sql`${sql.raw(a)}.id IN (SELECT q.id FROM sq3r_sessions q JOIN sources s2 ON s2.id = q.source_id WHERE s2.workspace_id = ${ws})`,
+}
+
 export function searchAll(
   db: LearningHubDB,
   query: string,
@@ -314,6 +360,22 @@ export function searchAll(
         : null
   const scoped = kindList !== null
   const specs = kindList === null ? visible : visible.filter((spec) => kindList.includes(spec.kind))
+  // A scoped call over a kind that cannot be scoped would answer with every workspace's rows and
+  // look correct, so it is refused instead (#7867).
+  const workspaceId = options?.workspaceId
+  if (workspaceId !== undefined && workspaceId !== '') {
+    const refused = specs.filter((spec) => !SCOPE_PREDICATES[spec.kind]).map((spec) => spec.kind)
+    if (refused.length > 0) {
+      throw new Error(
+        `searchAll: cannot scope ${refused.join(', ')} to a workspace: no workspace_id and no path to one (#7867)`,
+      )
+    }
+  }
+  /** The workspace predicate for one kind, or null when the call is not scoped. */
+  const scopeFor = (spec: KindSpec, alias: string) =>
+    workspaceId === undefined || workspaceId === ''
+      ? null
+      : (SCOPE_PREDICATES[spec.kind]?.(alias, workspaceId) ?? null)
   const boundedLimit = Number.isFinite(limit) ? Math.max(1, Math.min(100, Math.floor(limit))) : 24
   const offset =
     scoped && Number.isFinite(options!.offset)
@@ -357,6 +419,7 @@ export function searchAll(
       )
       if (exists.length === 0) continue
       const clause = options?.idClause?.(spec, 's')
+      const scope = scopeFor(spec, 's')
       // QRY-005 rule 6/7: the engine marks what it matched with private-use markers over a
       // 24-token window; the 160-character cut happens in code, on word boundaries.
       const rows = db.all<{ id: number; title: string; marked: string }>(
@@ -366,6 +429,7 @@ export function searchAll(
             JOIN (${spec.title}) s ON s.id = f.ref
             WHERE ${sql.raw(spec.fts)} MATCH ${match}
             ${clause ? sql`AND (${clause})` : sql``}
+            ${scope ? sql`AND (${scope})` : sql``}
             ORDER BY bm25(${sql.raw(spec.fts)}) ASC, f.rowid ASC
             LIMIT ${take} OFFSET ${offset}`,
       )
@@ -390,8 +454,11 @@ export function searchAll(
   const hits: SearchHit[] = []
   for (const spec of specs) {
     const clause = options?.idClause?.(spec, 'x')
+    const scope = scopeFor(spec, 'x')
+    const where =
+      clause && scope ? sql`(${clause}) AND (${scope})` : (clause ?? scope)
     const rows = db.all<{ id: number; title: string }>(
-      sql`SELECT * FROM (${spec.like(like)}) x ${clause ? sql`WHERE ${clause}` : sql``} ORDER BY id ASC LIMIT ${scoped ? take : boundedLimit} OFFSET ${offset}`,
+      sql`SELECT * FROM (${spec.like(like)}) x ${where ? sql`WHERE ${where}` : sql``} ORDER BY id ASC LIMIT ${scoped ? take : boundedLimit} OFFSET ${offset}`,
     )
     for (const r of rows) {
       // No FTS, so no engine marks: the title is the snippet and the shared builder marks the
