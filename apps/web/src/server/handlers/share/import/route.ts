@@ -25,7 +25,11 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace, sameDeckWorkspace } from '@/server/deck-scope'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
 
 /** A shared deck is text; 16 MiB is far above any real share and well below the .apkg path. */
 const MAX_SHARE_IMPORT_BODY_BYTES = 16 * 1024 * 1024

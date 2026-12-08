@@ -10,7 +10,11 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope, routeId, type IdContext } from '../../../pages/_collab'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 /** The code is the answer: the client maps it to catalog copy (the server has no locale). */
 const NOT_FOUND = 'submission.not_found'

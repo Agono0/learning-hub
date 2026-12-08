@@ -13,7 +13,11 @@ import { guardHostedWrite, publishedPageLevel } from '@/server/plan-guard'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 import { emitSiteEvent } from '../../events'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
 
 const bodySchema = z.object({
   pages: z

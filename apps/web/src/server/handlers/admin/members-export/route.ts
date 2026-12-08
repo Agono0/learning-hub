@@ -9,7 +9,11 @@ import { readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'members.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'members.read',
+} as const
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),

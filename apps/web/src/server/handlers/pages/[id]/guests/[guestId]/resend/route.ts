@@ -7,7 +7,11 @@ import { GUEST_INVITE_TTL_MS } from '@learning-hub/core/pages/guests'
 import { withRoute } from '@/lib/api'
 import { notFound, pageAction, pageScope } from '../../../../_collab'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'sharing.invite' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'sharing.invite',
+} as const
 
 type Context = { params: Promise<{ id: string; guestId: string }> }
 

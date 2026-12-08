@@ -5,7 +5,11 @@ import { readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../../l7-errors'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'audit.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'audit.read',
+} as const
 
 type Ctx = { params: Promise<{ id: string }> }
 const idPart = z.string().trim().min(1).max(200)

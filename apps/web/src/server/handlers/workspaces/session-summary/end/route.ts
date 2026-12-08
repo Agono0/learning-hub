@@ -15,7 +15,11 @@ import { endMemberSessions } from '@learning-hub/db/repos/auth-sessions'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'session.manage' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'session.manage',
+} as const
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 const bodySchema = z

@@ -9,7 +9,11 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireEndpointWorkspace } from '../../_seat'
 import { emitWebhookManageEvent } from '../../manage-events'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'webhooks.write' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'webhooks.write',
+} as const
 
 const schema = z.object({
   workspaceId: z.string().trim().min(1).max(200),

@@ -14,7 +14,11 @@ import { requirePrincipal } from '@/lib/auth'
 import { forYoungMember, nextUnreadBlockId } from '@learning-hub/core/pages/unread'
 import { pageAction, pageScope, routeId, scopedPage, type IdContext } from '../../_collab'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 const querySchema = z
   .object({

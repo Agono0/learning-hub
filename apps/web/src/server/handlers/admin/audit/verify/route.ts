@@ -11,7 +11,11 @@ import { verifyWorkspaceAuditChain } from '@learning-hub/db/repos/workspace-audi
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'audit.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'audit.read',
+} as const
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),

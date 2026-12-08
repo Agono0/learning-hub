@@ -15,7 +15,11 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 import { dayKeyFrom, deckIdOf } from '../route'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'content.create' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.create',
+} as const
 
 const previewSchema = z.object({ pattern: z.array(z.unknown()).max(14) }).strict()
 

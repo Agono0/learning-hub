@@ -17,7 +17,11 @@ import {
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-export const access = { public: false, scope: 'workspace-member', capability: 'audit.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'audit.read',
+} as const
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
