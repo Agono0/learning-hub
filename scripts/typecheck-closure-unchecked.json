@@ -1,0 +1,28 @@
+{
+  "_why": "Files whose closure cannot be typechecked on this box, with the measurement that says why. A file here reports NOT CHECKED in the landing body; a file that exits 2 and is NOT here fails the landing, so this list has to grow deliberately. Measured 2026-12-08 at bace2e13 on a 1993 MB box, one program per file: every other file in the same 60-file diff exited 0 in 0.4-9.1 s.",
+  "measuredAt": "2026-12-08",
+  "measuredAtSha": "bace2e13",
+  "boxMb": 1993,
+  "files": {
+    "apps/mcp/src/tools/curriculum.ts": {
+      "closureFiles": 3661,
+      "reason": "killed",
+      "why": "an mcp tool pulls the db closure: 3661 files, SIGKILLed for memory, 14.3 s"
+    },
+    "apps/mcp/src/tools/learning-path.ts": {
+      "closureFiles": 3661,
+      "reason": "killed",
+      "why": "an mcp tool pulls the db closure: 3661 files, SIGKILLed for memory, 11.1 s"
+    },
+    "apps/mcp/src/tools/readiness.ts": {
+      "closureFiles": 3661,
+      "reason": "killed",
+      "why": "an mcp tool pulls the db closure: 3661 files, SIGKILLed for memory, 11.8 s"
+    },
+    "apps/web/render-preview/seed-harness-data.ts": {
+      "closureFiles": null,
+      "reason": "killed",
+      "why": "exit 2 after 10.9 s; the wrapper's sentence was a SIGKILL, and the closure was not printed"
+    }
+  }
+}
