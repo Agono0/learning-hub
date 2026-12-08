@@ -128,7 +128,7 @@ describe('the curriculum routes that refused a member at the door', () => {
     expect(((await publish.json()) as { code?: string }).code).toBe('not_owner')
   })
 
-  it('refuses a key the learner actions, which are the caller's own', async () => {
+  it("refuses a key the learner actions, which are the caller's own", async () => {
     const { makeTestOwner } = await import('./helpers/principal')
     const { mintRestrictedKey } = await import('./helpers/restricted-principal')
     const owner = await makeTestOwner()
@@ -146,7 +146,7 @@ describe('the curriculum routes that refused a member at the door', () => {
     expect(((await res.json()) as { code?: string }).code).toBe('session_required')
   })
 
-  it('lets a member ask for their own result and not another learner's', async () => {
+  it("lets a member ask for their own result and not another learner's", async () => {
     const missing = await RESULT.GET(member.request('/api/curriculum/result'))
     expect(missing.status).toBe(400)
 
