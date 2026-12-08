@@ -55,6 +55,25 @@ function pageKeys(): { file: string; key: string }[] {
   return found
 }
 
+/**
+ * Every catalog key literal anywhere in the source, whatever it is handed to.
+ *
+ * The census above reads `text(...)` and the pages' `data-i18n` attributes. That is not every way a
+ * screen asks for a key: `blocked-view.ts` picks its title and body through a ternary, `popup.ts`
+ * keeps the pairing errors in a map, and `i18n.ts` holds the port-range fallback in a constant. A
+ * key reached through one of those is as visible to the user as any other, and eight keys were
+ * invisible to this file until this scan existed.
+ */
+function keyLiterals(): { file: string; key: string }[] {
+  const found: { file: string; key: string }[] = []
+  for (const { file, text } of sources) {
+    for (const match of text.matchAll(/['"`](capture\.[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*)['"`]/g)) {
+      found.push({ file, key: match[1]! })
+    }
+  }
+  return found
+}
+
 function matches(pattern: string, keys: string[]): string[] {
   if (!pattern.includes('\u0000')) return keys.includes(pattern) ? [pattern] : []
   const re = new RegExp(
@@ -92,6 +111,15 @@ describe('the extension reads one catalog in both languages', () => {
       expect(EXTENSION_CATALOGS.en[key], `${file}: ${key}`).toBeTruthy()
       expect(EXTENSION_CATALOGS.ar[key], `${file}: ${key}`).toBeTruthy()
     }
+  })
+
+  it('resolves every key literal in the source, not only the ones text() is handed', () => {
+    const missing: string[] = []
+    for (const { file, key } of keyLiterals()) {
+      const lacks = (['en', 'ar'] as const).filter((locale) => !EXTENSION_CATALOGS[locale][key])
+      if (lacks.length > 0) missing.push(`${file}: ${key} (${lacks.join(', ')})`)
+    }
+    expect(missing).toEqual([])
   })
 
   it('keeps a sentence out of the source: no key reads back as itself', () => {
