@@ -14,6 +14,7 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { eq } from 'drizzle-orm'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 
@@ -27,11 +28,17 @@ type Route = Record<string, (req: Request, ctx?: unknown) => Promise<Response>>
 let owner: TestOwner
 let deckElsewhere: number
 let deckInInstall: number
+let db: typeof import('@learning-hub/db')
+
+/** How many cards the deck holds, so a refusal can be shown to have left them alone. */
+function cardsIn(deckId: number): number {
+  return db.getDb().select().from(db.cards).where(eq(db.cards.deckId, deckId)).all().length
+}
 
 const post = (path: string, json: unknown) => owner.request(path, { method: 'POST', json })
 
 beforeAll(async () => {
-  const db = await import('@learning-hub/db')
+  db = await import('@learning-hub/db')
   db.initDb({ path: process.env.LEARNING_HUB_DB })
   owner = await makeTestOwner({ origin: ORIGIN })
   db.getDb()
@@ -54,6 +61,18 @@ beforeAll(async () => {
         .all()[0] as { id: number }
     ).id
   deckElsewhere = deck({ name: 'Deck elsewhere', workspaceId: OTHER_WS })
+  for (const front of ['q one', 'q two']) {
+    db.getDb()
+      .insert(db.cards)
+      .values({
+        deckId: deckElsewhere,
+        workspaceId: OTHER_WS,
+        type: 'basic',
+        content: { basic: { front, back: 'a' } },
+        due: new Date().toISOString(),
+      } as never)
+      .run()
+  }
   deckInInstall = deck({ name: 'Deck in the install' })
 })
 
@@ -85,25 +104,32 @@ describe('a deck in another workspace', () => {
     expect(await res.json()).toMatchObject({ code: 'deck_not_in_workspace' })
   })
 
-  it('cannot have its cards replaced', async () => {
+  it('cannot have its cards replaced, and keeps every card it had', async () => {
     const r = await route('@/server/handlers/cards/bulk-replace/route')
+    const before = cardsIn(deckElsewhere)
+    expect(before).toBeGreaterThan(0)
     const res = await r.POST!(
       post('/api/cards/bulk-replace', {
         deckId: deckElsewhere,
         field: 'front',
-        find: 'a',
-        replace: 'b',
+        find: 'q',
+        replace: 'replaced',
       }),
     )
     expect(res.status).toBe(403)
     expect(await res.json()).toMatchObject({ code: 'deck_not_in_workspace' })
+    // The refusal is not enough on its own: a partial replace would also refuse.
+    expect(cardsIn(deckElsewhere)).toBe(before)
   })
 
-  it('cannot have an import undone inside it', async () => {
+  it('cannot have an import undone inside it, and keeps every card it had', async () => {
     const r = await route('@/server/handlers/import/undo/route')
+    const before = cardsIn(deckElsewhere)
+    expect(before).toBeGreaterThan(0)
     const res = await r.POST!(post('/api/import/undo', { deckId: deckElsewhere, mode: 'delete-all' }))
     expect(res.status).toBe(403)
     expect(await res.json()).toMatchObject({ code: 'deck_not_in_workspace' })
+    expect(cardsIn(deckElsewhere)).toBe(before)
   })
 
   it('is not planned over by exam prep', async () => {
