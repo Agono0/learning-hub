@@ -280,6 +280,16 @@ is absent.
     rule covers the merge: a default that fills a gap you did not look at is the failure, whether it
     is `-A` picking files or a merge message that carries no trailers because nobody passed one.
 
+15. **Removing a member from an exported type is a tree-wide edit, not a directory edit.** A search
+    scoped to the directories you happened to have open is a claim about those directories, not about
+    the tree, and it misses the reader you did not think of. When you delete a field, a method or an
+    export, grep the whole tree for the member's name with no scope before you write the change
+    (`rg -n '\breason\b' --glob '*.ts' --glob '*.tsx' apps packages`), and read the hits. Why: on
+    2026-12-08 three type errors reached `main` in one day - one from a `t()` with no binding, two
+    from duplicate bindings, and one from a removed member that a directory-scoped search could not
+    see - and every one of them was invisible, because the only thing that typechecks `apps/web` is
+    disabled. A member removal searched in two directories is how the third one survives.
+
 ## 5. Recipes
 
 ### Add a feature (page + API + logic)
