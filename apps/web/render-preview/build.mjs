@@ -128,7 +128,9 @@ async function buildGenerator(name, spec) {
 
 function usage(message) {
   if (message) console.error(message)
-  console.error('usage: node render-preview/build.mjs <entry>... [--no-css] [--all] [--list]')
+  console.error(
+    'usage: node render-preview/build.mjs <entry>... [--no-css] [--all] [--list] [--allow-missing-fonts]',
+  )
   process.exit(2)
 }
 
@@ -146,6 +148,9 @@ async function main(argv) {
     else if (arg === '--css') css = true
     else if (arg === '--all') all = true
     else if (arg === '--list') list = true
+    // Accepted here only so it reaches build-css.mjs, which reads process.argv itself: it is the
+    // explicit way to build a frame you already know is fallback type (#8044).
+    else if (arg === '--allow-missing-fonts') continue
     else if (arg.startsWith('--')) usage(`unknown option ${arg}`)
     else requested.push(arg)
   }

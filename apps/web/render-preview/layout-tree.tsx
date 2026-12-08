@@ -30,7 +30,40 @@ import { RouteTitle } from '@/components/RouteTitle'
 import { TrackedTaskTitle } from '@/components/tasks/TrackedTaskTitle'
 import { GlassField } from '@/components/ambient/glass-field'
 
+/**
+ * The five faces `app/layout.tsx` asks `next/font` for, with a weight that only exists if the file
+ * arrived. Used to stamp the document, so a frame carries the fact rather than leaving it in a log.
+ */
+const FACES: readonly string[] = [
+  '600 16px Sora',
+  '400 16px Inter',
+  '400 16px Newsreader',
+  '400 16px "IBM Plex Sans Arabic"',
+  '400 16px "Noto Naskh Arabic"',
+]
+
+/**
+ * Records which faces the document actually has: `data-fonts="real"`, or `data-fonts="fallback:..."`
+ * naming what is missing (#8044). The files are vendored and the build fails without them, but a
+ * checkout can still exclude them, and a frame in fallback type looks like any other frame.
+ */
+function useFontStamp(): void {
+  React.useEffect(() => {
+    let cancelled = false
+    void document.fonts.ready.then(() => {
+      if (cancelled) return
+      const missing = FACES.filter((face) => !document.fonts.check(face))
+      document.documentElement.dataset.fonts =
+        missing.length === 0 ? 'real' : `fallback:${missing.join('|')}`
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+}
+
 export function LayoutTree({ children }: { children: React.ReactNode }) {
+  useFontStamp()
   return (
     <>
       <LocaleBootstrap />

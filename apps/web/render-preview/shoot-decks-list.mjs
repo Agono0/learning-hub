@@ -31,6 +31,9 @@ for (const lang of ['en', 'ar']) {
       }
     })
     const file = `/downloads/decks-list-${lang}-${theme}.png`
+    // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+    // the font load is the right family at the wrong weight, which looks entirely right.
+    await page.evaluate(() => document.fonts.ready)
     await page.screenshot({ path: file, fullPage: false })
     console.log(lang, theme, JSON.stringify(seen), file)
     await page.close()

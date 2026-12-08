@@ -22,6 +22,9 @@ for (const hud of huds)
       const over = await p.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
+      // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+      // the font load is the right family at the wrong weight, which looks entirely right.
+      await p.evaluate(() => document.fonts.ready)
       await p.screenshot({ path: `${out}/${hud}-${w}-${theme}.png`, fullPage: true })
       console.log(hud, w, theme, 'overflow', over, errs.join(';'))
       await p.close()

@@ -33,7 +33,6 @@ const result = await postcss([tailwind()]).process(`${source}\n${sources}\n`, { 
 // A face that could not be fetched keeps its variable on the system stack and says so, rather than
 // staying quiet: an undefined --font-body invalidates the whole :lang(ar) font-family declaration.
 const fontsDir = path.join(import.meta.dirname, 'fonts')
-fs.mkdirSync(fontsDir, { recursive: true })
 
 const FAMILIES = [
   { pkg: 'sora', family: 'Sora', subset: 'latin', weights: [500, 600, 700], cssVar: '--font-heading', fallback: 'ui-sans-serif, system-ui, sans-serif' },
@@ -45,21 +44,22 @@ const FAMILIES = [
 
 const fontFile = (f, w) => path.join(fontsDir, `${f.pkg}-${w}.woff2`)
 
-for (const f of FAMILIES) {
-  const missing = f.weights.filter((w) => !fs.existsSync(fontFile(f, w)))
-  try {
-    for (const w of missing) {
-      const res = await fetch(
-        `https://cdn.jsdelivr.net/npm/@fontsource/${f.pkg}@5/files/${f.pkg}-${f.subset}-${w}-normal.woff2`,
-      )
-      if (!res.ok) throw new Error(`HTTP ${res.status} for weight ${w}`)
-      fs.writeFileSync(fontFile(f, w), Buffer.from(await res.arrayBuffer()))
-    }
-  } catch (err) {
-    console.warn(
-      `warn: ${f.family} could not be fetched (${err.message}); ${f.cssVar} falls back to the system stack and shots under-report type`,
-    )
+// The files are committed (#8044), so the build reads them and never the network. A missing file is
+// a broken checkout, not a slow network: it fails the build by default, because the alternative is a
+// frame in fallback type that looks like any other frame. `--allow-missing-fonts` is the explicit way
+// to take that frame, and it still names every face it lost.
+const allowMissingFonts = process.argv.includes('--allow-missing-fonts')
+const missing = FAMILIES.flatMap((f) =>
+  f.weights.filter((w) => !fs.existsSync(fontFile(f, w))).map((w) => `${f.family} ${w} (${path.relative(web, fontFile(f, w))})`),
+)
+if (missing.length > 0) {
+  const message = `warn: ${missing.length} vendored face(s) missing; their variables fall back to the system stack and shots under-report type:\n  ${missing.join('\n  ')}`
+  if (!allowMissingFonts) {
+    console.error(message)
+    console.error('error: fonts are vendored in render-preview/fonts (#8044). Restore them, or pass --allow-missing-fonts to build a frame you know is fallback type.')
+    process.exit(1)
   }
+  console.warn(message)
 }
 
 const fontCss = FAMILIES.flatMap((f) =>

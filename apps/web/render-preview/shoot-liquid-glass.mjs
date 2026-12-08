@@ -112,6 +112,9 @@ async function measureContrast(page) {
   for (const probe of probes) {
     const measured = []
     for (const point of probe.samples) {
+      // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+      // the font load is the right family at the wrong weight, which looks entirely right.
+      await page.evaluate(() => document.fonts.ready)
       const png = await page.screenshot({
         clip: { x: point.x - 8, y: point.y - 3, width: 16, height: 6 },
       })
@@ -162,6 +165,9 @@ async function shot(browser, { name, mode, ua, width = W, height = H, query = ''
   await waitForGlass(page, ua ? 'false' : 'true')
   await page.waitForTimeout(400)
   const file = path.join(out, `${name}.png`)
+  // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+  // the font load is the right family at the wrong weight, which looks entirely right.
+  await page.evaluate(() => document.fonts.ready)
   await page.screenshot({ path: file, fullPage: false })
   const refract = await page.evaluate(() =>
     Array.from(document.querySelectorAll('[data-refract]')).map((el) => el.dataset.refract),

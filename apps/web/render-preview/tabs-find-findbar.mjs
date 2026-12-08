@@ -73,6 +73,9 @@ while (waited < 20000) {
 }
 
 const out = path.join(here, 'tabs-find-findbar.png')
+// Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+// the font load is the right family at the wrong weight, which looks entirely right.
+await page.evaluate(() => document.fonts.ready)
 await page.screenshot({ path: out, fullPage: true })
 console.log(
   JSON.stringify({ version: browser.version(), before, after, waitedMs: waited, out, errors }, null, 2),

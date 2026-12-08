@@ -548,6 +548,9 @@ export const PRESETS = {
           .locator('[role="dialog"] .sheet-panel')
           .evaluate((el) => getComputedStyle(el).backgroundColor)
         probe.aidsPanel = await page.locator('[role="dialog"]').innerText()
+        // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+        // the font load is the right family at the wrong weight, which looks entirely right.
+        await page.evaluate(() => document.fonts.ready)
         await page.screenshot({
           path: ctx.shotPath('exam-a11y-aids-{width}-{theme}.png'),
           fullPage: true,
@@ -562,6 +565,9 @@ export const PRESETS = {
         .locator('[role="dialog"] .sheet-panel')
         .evaluate((el) => getComputedStyle(el).backgroundColor)
       probe.selfCheck = await page.locator('[data-testid="exam-self-check"]').innerText()
+      // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+      // the font load is the right family at the wrong weight, which looks entirely right.
+      await page.evaluate(() => document.fonts.ready)
       await page.screenshot({
         path: ctx.shotPath('exam-a11y-pre-start-{width}-{theme}.png'),
         fullPage: true,
@@ -569,6 +575,9 @@ export const PRESETS = {
       await page.getByRole('button', { name: AR.fail }).first().click()
       await page.waitForTimeout(150)
       probe.selfCheckAfter = await page.locator('[data-testid="exam-self-check"]').innerText()
+      // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+      // the font load is the right family at the wrong weight, which looks entirely right.
+      await page.evaluate(() => document.fonts.ready)
       await page.screenshot({
         path: ctx.shotPath('exam-a11y-pre-start-failed-{width}-{theme}.png'),
         fullPage: true,
@@ -1491,6 +1500,9 @@ export const PRESETS = {
       for (const [index, name] of names.entries()) {
         if (!/Delivery and retry|Ask the rules/i.test(name)) continue
         const file = path.join(ctx.out, `page-section-${ctx.width}-${index}.png`)
+        // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+        // the font load is the right family at the wrong weight, which looks entirely right.
+        await page.evaluate(() => document.fonts.ready)
         await sections[index].screenshot({ path: file })
         console.log(`  section ${index} ${name}: ${path.basename(file)}`)
       }
@@ -1570,6 +1582,9 @@ export const PRESETS = {
         console.log(`  ${needle} NOT FOUND`)
         return {}
       }
+      // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+      // the font load is the right family at the wrong weight, which looks entirely right.
+      await page.evaluate(() => document.fonts.ready)
       await page.screenshot({
         path: ctx.shotPath('measure-{state}-clip.png'),
         clip: {
@@ -2419,6 +2434,9 @@ export const PRESETS = {
         // What the confirm says is the subject here, not only that it appeared: it used to give a
         // count and no name, which left a person at 390 unable to tell which card was changing.
         probe.preview = (await panel.innerText()).replace(/\s+/g, ' ').trim()
+        // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+        // the font load is the right family at the wrong weight, which looks entirely right.
+        await page.evaluate(() => document.fonts.ready)
         await page.screenshot({
           path: ctx.shotPath('cards/preview-{width}-{theme}.png'),
           fullPage: false,
@@ -2447,6 +2465,9 @@ export const PRESETS = {
             }
           }),
         )
+        // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+        // the font load is the right family at the wrong weight, which looks entirely right.
+        await page.evaluate(() => document.fonts.ready)
         await page.screenshot({ path: ctx.shotPath('cards/ticked-row-{width}-{theme}.png') })
       }
       if (ctx.state.label === 'delete') {
@@ -2506,6 +2527,9 @@ export const PRESETS = {
             }
           }),
         )
+        // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+        // the font load is the right family at the wrong weight, which looks entirely right.
+        await page.evaluate(() => document.fonts.ready)
         await page.screenshot({ path: ctx.shotPath('cards/deleted-{width}-{theme}.png') })
       }
       if (ctx.state.label === 'suspend' || ctx.state.label === 'select-all') {
@@ -2561,6 +2585,9 @@ export const PRESETS = {
             }
           }),
         )
+        // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+        // the font load is the right family at the wrong weight, which looks entirely right.
+        await page.evaluate(() => document.fonts.ready)
         await page.screenshot({
           path: ctx.shotPath(`cards/${ctx.state.label}-applied-{width}-{theme}.png`),
           fullPage: false,
@@ -2587,6 +2614,9 @@ export const PRESETS = {
         probe.totalAfterAdd = (
           await page.locator('p[aria-live="polite"]').first().innerText()
         ).trim()
+        // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+        // the font load is the right family at the wrong weight, which looks entirely right.
+        await page.evaluate(() => document.fonts.ready)
         await page.screenshot({
           path: ctx.shotPath('cards/added-{width}-{theme}.png'),
           fullPage: false,
