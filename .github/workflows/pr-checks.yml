@@ -40,6 +40,24 @@ name: PR checks
 # second one until 2026-12-06.
 
 #
+# A PR whose entire diff is `.github/workflows/**` does not pay for any of that. It cannot move a
+# route byte, change a plural form, alter a page's render manifest or break a package's types, and
+# before 2026-12-08 it still paid the install, the merge-base worktree and eight measurements to
+# learn nothing about the file it changed. The `changes` job reads the diff against the merge base
+# and gates the two heavy jobs on it. Two limits keep that honest: a PR that touches a workflow and
+# anything else runs everything, because then the suites can be broken; and if `changes` cannot name
+# a merge base - a first push, a force-push that rewrote history, a base that is gone - it reports
+# `workflows_only=false` so the full path runs, because a gate whose failure mode is "skip the
+# checks" is worse than the gate this replaces.
+#
+# What a workflow-only PR runs instead is `workflow-shape`: `check-workflow-shape` (a `needs.<job>`
+# or an output nobody declares, an expression that never closes, a `run:` naming a package script
+# that does not exist), `check-workflow-routing` (a `.yml` a workflow or a doc routes work to that is
+# not in the tree), and the commit-identity range check, which is about the branch's messages rather
+# than its code and so is not a suite a workflow-only diff can skip. Both workflow checks existed
+# before this job and ran only from `ci.yml`'s static job on main, which is after the merge: a broken
+# workflow file caught on main is a broken main.
+#
 # The small JavaScript programs the steps below need live in scripts/pr-checks/*.cjs and are
 # called by path. They used to be `node -e '...'` strings inside the shell blocks, where one
 # apostrophe added to a comment closed the quote and handed the rest of the program to bash,
@@ -59,11 +77,64 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Which paths this PR touches. Read by the two heavy jobs below and by `workflow-shape`.
+  changes:
+    name: Which paths this PR touches
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      workflows: ${{ steps.paths.outputs.workflows }}
+      workflows_only: ${{ steps.paths.outputs.workflows_only }}
+      base: ${{ steps.paths.outputs.base }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      # Fails safe. No merge base means "not workflow-only", which runs every job including the
+      # workflow checks: the cheap answer here would be to skip the suites on a diff nobody could
+      # compute, and that is the one failure this shape invites.
+      - name: Changed paths against the merge base
+        id: paths
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          base=$(git merge-base "$PR_BASE" "$PR_HEAD" 2>/dev/null || true)
+          if [ -z "$base" ]; then
+            echo "no merge base for $PR_BASE..$PR_HEAD - running every job, workflow checks included"
+            {
+              echo "workflows=true"
+              echo "workflows_only=false"
+              echo "base=$PR_BASE"
+            } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only "$base" "$PR_HEAD")
+          echo "merge base $base"
+          printf '%s\n' "$changed" | sed 's/^/  /'
+          workflows=false
+          if printf '%s\n' "$changed" | grep -q '^\.github/workflows/'; then workflows=true; fi
+          workflows_only=false
+          if [ -n "$changed" ] && ! printf '%s\n' "$changed" | grep -qv '^\.github/workflows/'; then
+            workflows_only=true
+          fi
+          {
+            echo "workflows=$workflows"
+            echo "workflows_only=$workflows_only"
+            echo "base=$base"
+          } >> "$GITHUB_OUTPUT"
+
   added:
     name: What this PR added
     # Same-repo PRs only. These checks read this repository's own tree, a fork's is not this tree,
     # and no secret is used here: the guard keeps the job to the case the owner approved.
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false
+    # And skipped when the whole diff is workflow files, which none of these four checks reads.
+    needs: changes
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false && needs.changes.outputs.workflows_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -197,8 +268,9 @@ jobs:
   typecheck:
     name: Typecheck the packages this PR can break
     # Same-repo PRs only, for the same reason as `added`: this reads this repository's own tree, and
-    # no secret is used here.
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false
+    # no secret is used here. Skipped for the same reason too: a workflow file is not a package.
+    needs: changes
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false && needs.changes.outputs.workflows_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -225,3 +297,76 @@ jobs:
 
       - name: Typecheck @learning-hub/db
         run: bun run --filter @learning-hub/db typecheck
+
+  # The check a workflow-only PR actually needs, and the reason the narrowing above is safe.
+  workflow-shape:
+    name: The workflow files this PR changes
+    needs: changes
+    # Any workflow change, not only a workflow-only one: a PR that edits a workflow and code still
+    # has to pass the check written for the workflow file it edited.
+    if: needs.changes.outputs.workflows == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+
+      # No install on purpose. Both checks read the tree and package.json and nothing else, so a
+      # workflow-only PR costs seconds here instead of a cold bun install.
+      - name: Workflow shape
+        run: |
+          set -euo pipefail
+          set +e
+          node scripts/check-workflow-shape.mjs > /tmp/shape.out 2>&1
+          echo $? > /tmp/shape.exit
+          set -e
+          cat /tmp/shape.out
+          { echo "### Workflow shape"; echo ""; sed 's/^/    /' /tmp/shape.out; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Workflow routing
+        run: |
+          set -euo pipefail
+          set +e
+          node scripts/check-workflow-routing.mjs > /tmp/routing.out 2>&1
+          echo $? > /tmp/routing.exit
+          set -e
+          cat /tmp/routing.out
+          { echo "### Workflow routing"; echo ""; sed 's/^/    /' /tmp/routing.out; } >> "$GITHUB_STEP_SUMMARY"
+
+      # Carried here rather than left with the suites: this check reads the branch's commit messages,
+      # not its code, so a workflow-only PR must still run it.
+      - name: Commit identity in this pull request's range
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          set +e
+          node scripts/check-commit-identity.mjs --range "${{ needs.changes.outputs.base }}..$PR_HEAD" --no-merge-check > /tmp/identity.out 2>&1
+          echo $? > /tmp/identity.exit
+          set -e
+          cat /tmp/identity.out
+          { echo "### Commit identity"; echo ""; sed 's/^/    /' /tmp/identity.out; } >> "$GITHUB_STEP_SUMMARY"
+
+      # Every check runs even when an earlier one fails, so one push shows everything it broke.
+      - name: Verdict
+        run: |
+          set -euo pipefail
+          fail=0
+          for name in shape routing identity; do
+            code=$(cat "/tmp/$name.exit")
+            echo "== $name: exit $code"
+            if [ "$code" != "0" ]; then fail=1; fi
+          done
+          if [ "$fail" != "0" ]; then
+            echo "A workflow file this PR changes does not pass its own shape check, or this branch's commits do not satisfy the identity rule."
+          else
+            echo "Workflow shape and routing pass for the files this PR changes, and the branch's commits satisfy the identity rule."
+          fi
+          exit "$fail"

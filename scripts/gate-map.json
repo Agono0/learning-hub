@@ -286,14 +286,16 @@
     },
     {
       "path": ".github/workflows/pr-checks.yml",
-      "sha256": "eb05e36a762a0cfe91246740b194788552849d8ed9bed126676168d978f56834",
+      "sha256": "265bfb54eaa5c7b7a4869079b592cc6d66bca32929620dbf09d738e36755b758",
       "directScripts": [
         "--filter"
       ],
       "directScriptPaths": [
         "scripts/check-commit-identity.mjs",
         "scripts/check-render-manifest.mjs",
-        "scripts/check-route-bytes.mjs"
+        "scripts/check-route-bytes.mjs",
+        "scripts/check-workflow-routing.mjs",
+        "scripts/check-workflow-shape.mjs"
       ],
       "scriptClosure": [
         "--filter"
@@ -3311,6 +3313,7 @@
       "exclusionReason": null,
       "workflowReferences": [
         ".github/workflows/ci.yml",
+        ".github/workflows/pr-checks.yml",
         ".github/workflows/release-ci.yml"
       ]
     },
@@ -3323,6 +3326,7 @@
       "exclusionReason": null,
       "workflowReferences": [
         ".github/workflows/ci.yml",
+        ".github/workflows/pr-checks.yml",
         ".github/workflows/release-ci.yml"
       ]
     },
