@@ -213,6 +213,7 @@ export const POST = withRoute(async (req: Request) => {
       now,
     })
     captureMailRepo.insertAddress({
+      ownerId: principal.actorId,
       id: created.id,
       localPart: created.localPart,
       label: created.label,
@@ -329,7 +330,11 @@ export const POST = withRoute(async (req: Request) => {
       text: held.body,
       sourceUrl: null,
       sourceTitle: held.subject,
-      ownerId: principal.actorId,
+      // The address's owner, not the person pressing release (#7725): a message released from hold and
+      // the same message received live must end up owned by the same person. The fallback is the
+      // releasing principal, for an address row that is gone or still carries no owner, because a
+      // capture with no owner would be invisible to the person who just released it.
+      ownerId: captureMailRepo.addressById(held.addressId)?.ownerId ?? principal.actorId,
       clientId: `mail-release:${held.id}`,
     })
     captureMailRepo.recordMessage({

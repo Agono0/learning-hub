@@ -499,6 +499,7 @@ import { readingPrefsPerWorkspaceMigration } from './785-reading-prefs-per-works
 import { commitmentsOwnerMigration } from './793-commitments-owner'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
+import { captureMailAddressOwnerMigration } from './789-capture-mail-address-owner'
 import { revlogWorkspaceBackfillMigration } from './786-revlog-workspace-backfill'
 import { studyDayOwnerMigration } from './787-study-day-owner'
 import { journalTombstoneOwnerKeyMigration } from './790-journal-tombstone-owner-key'
@@ -1287,6 +1288,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // one index, no SQL backfill because the install owner's handle is not a row in the database.
   // Recorded in docs/migrations/reserved.md.
   prototypeSessionActorMigration,
+
+  // 789: whose mail an inbound address files for (#7725). One nullable `owner_id`, no backfill, and the
+  // release path reads it rather than the releasing principal. Recorded in docs/migrations/reserved.md.
+  captureMailAddressOwnerMigration,
 
   // The skills catalog's keys name a workspace (#7707). Until this, `skills_name_idx` was unique on the
   // name alone and `skill_edges_pair_idx` on the pair alone, so two workspaces could not both hold a
