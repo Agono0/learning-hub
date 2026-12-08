@@ -252,6 +252,15 @@ is absent.
 11. **Post-merge local cleanup:** After any branch is successfully merged on GitHub, switch to `main`, pull latest, and delete the branch locally (`git branch -d <branch>`) to conserve disk space (rule 19). Do not delete the branch on GitHub.
 12. **A draft PR is marked ready with GraphQL, not REST.** `POST /repos/{owner}/{repo}/pulls/{n}/ready_for_review` does not exist and answers 404; the `markPullRequestReadyForReview` mutation is the only path, so a 404 there is a missing endpoint rather than a permission problem.
 
+13. **Whoever merges writes the four trailers, and nothing else that looks like one.** A squash message
+    on `main` ends with `Landed-By: Agono0`, `Landed-Side: instinct` (or `bro`), `Landed-PR: #<n>`,
+    `Landed-Head: <the full 40-character head sha>`, in that order, as its own final paragraph. This
+    binds the lane that merges its own PR, not only the shared lander: `.github/workflows/landing-stamp.yml`
+    walks every first-parent commit after `CUTOVER_SHA` on each push, so one unstamped merge is a red
+    job on every push from then on, and `main` is not rewritten to fix it. Nothing else that looks like a
+    trailer may appear anywhere in the message - no `Co-authored-by`, `Signed-off-by`, `Reviewed-by` or
+    `Change-Id`; `scripts/land.mjs` refuses the landing on that shape rather than let one through.
+
 ## 5. Recipes
 
 ### Add a feature (page + API + logic)
