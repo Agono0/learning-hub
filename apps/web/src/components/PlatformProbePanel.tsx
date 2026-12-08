@@ -163,10 +163,11 @@ function Field({
 
 export function PlatformProbePanel() {
   const { t } = useAppTranslator()
-  // Two literal calls on purpose (#3454). A `Record<code, key>` lookup is invisible to
-  // `scripts/gen-surface-catalogs.mjs`, which reads literal keys and template stems only, so this
-  // surface's subset would not carry the words and the row would paint the dotted key.
-  // `scripts/check-i18n-dynamic-keys.mjs` ratchets that class, so it is not one to add to.
+  // Two literal calls on purpose (#3454). `keyMapKeys` in `scripts/gen-surface-catalogs.mjs` reads a
+  // map only when the binding name contains KEY and every entry is a bare identifier; these codes
+  // carry a hyphen, so a map here would be invisible to the generator, the surface subset would miss
+  // both words, and the row would paint the dotted key in both locales.
+  // `scripts/check-i18n-dynamic-keys.mjs` ratchets that class, so it is not one to add to either.
   const giveUpReason = (raw: string): string =>
     raw === 'not-retryable'
       ? t('s4.el.platformServer.reason.not-retryable')
