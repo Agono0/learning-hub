@@ -24,6 +24,7 @@ import { Badge, Button, Callout, IconButton, Panel, SelectField, TextArea, TextF
 import { Tabs } from '@/ui/Tabs'
 import { MathText } from '@/ui/MathText'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { trackEvent } from '@/lib/analytics'
 import { bucketCount } from '@learning-hub/core/telemetry'
 import '@/ui/lane-catalogs/subsets/src-components--c1-capture-intake'
@@ -440,6 +441,15 @@ export function UniversalIngestStudio() {
           }
         >
           <div className="space-y-4">
+            {/* The deck select's options are this read. A failed read drew "no decks" inside the
+                select and left Save disabled, with nothing saying the read had failed. */}
+            {decks.isError ? (
+              <LocalizedLoadFailure
+                error={decks.error}
+                what={t('failure.what.decks')}
+                onRetry={() => void decks.refetch()}
+              />
+            ) : null}
             <div className="panel-inset flex flex-col gap-3 sm:flex-row sm:items-end p-4">
               <SelectField
                 label={t('studios.ingest.deckLabel')}
@@ -450,7 +460,7 @@ export function UniversalIngestStudio() {
                   setDeckId(e.target.value ? Number(e.target.value) : '')
                 }}
               >
-                {(decks.data?.decks ?? []).length === 0 ? (
+                {decks.data !== undefined && decks.data.decks.length === 0 ? (
                   <option value="">{t('studios.ingest.noDecks')}</option>
                 ) : null}
                 {(decks.data?.decks ?? []).map((d) => (
