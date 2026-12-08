@@ -591,3 +591,19 @@ test('a not-run shrink guard exits 3, a failure still exits 1', () => {
   assert.equal(exitCodeFor([{ kind: 'grew' }], true), 1)
   assert.equal(exitCodeFor([{ kind: 'grew' }], false), 1)
 })
+
+test('the unrecorded tolerance is the number in the baseline, not a constant', () => {
+  const rows = [{ route: '/a', bytes: 1000 }]
+  // One route with no entry against a recorded tolerance of zero is the finding.
+  const strict = baselineGuards(rows, { routes: {}, unrecorded: 0 })
+  assert.equal(strict.length, 1)
+  assert.equal(strict[0].kind, 'baseline-unrecorded')
+  assert.equal(strict[0].count, 1)
+  assert.equal(strict[0].allowed, 0)
+  // The same tree against a tolerance that records the one route passes, which is what makes the
+  // number a ratchet: it moves only when someone writes it down.
+  assert.deepEqual(baselineGuards(rows, { routes: {}, unrecorded: 1 }), [])
+  // A baseline written before the field existed keeps the old constant rather than failing every
+  // route the moment this lands.
+  assert.deepEqual(baselineGuards(rows, { routes: {} }), [])
+})
