@@ -14,7 +14,7 @@ import './lane-catalogs/l9-courses-social'
  */
 export function OutlineProgressView({
   progress,
-  locale = 'en',
+  locale,
   courseId,
 }: {
   progress: OutlineProgress
