@@ -283,6 +283,7 @@ export * as vaultKeysRepo from './vault-keys'
 export * as vaultAtRestRepo from './vault-at-rest'
 export * as workspaceVaultRepo from './workspace-vault-epochs'
 export * from './invoices'
+export * from './billing-quotes'
 export * from './invoice-settlements'
 export * from './tax-exemption-claims'
 // ==== lane A9 / spec 15 additions ================================================
