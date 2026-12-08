@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-08",
-  "unreachable": 465,
+  "unreachable": 464,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/access/expiry-notice.ts",
@@ -280,7 +280,6 @@
     "packages/core/src/platform-focus-notifier/index.ts",
     "packages/core/src/platform-global-timer/index.ts",
     "packages/core/src/platform-headless-composition/index.ts",
-    "packages/core/src/platform-host-guard/index.ts",
     "packages/core/src/platform-host-parity/index.ts",
     "packages/core/src/platform-hub-db-recipe/index.ts",
     "packages/core/src/platform-hub-protocol/index.ts",
