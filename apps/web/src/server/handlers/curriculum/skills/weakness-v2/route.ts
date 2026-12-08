@@ -22,7 +22,7 @@ import {
 import { cardPreviewText } from '@learning-hub/core/cards'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { sameDeckWorkspace } from '@/server/deck-scope'
+import { requireDeckInWorkspace, sameDeckWorkspace } from '@/server/deck-scope'
 
 function extractCardQandA(c: { id: number; type: string; content: unknown }): {
   front: string
@@ -157,6 +157,8 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, postSchema)
   let targetDeckId = body.deckId
+  // A deck named by the body is the caller's to write into, or it is refused (#2421).
+  if (targetDeckId) requireDeckInWorkspace(targetDeckId, principal.workspaceId)
 
   // If targetDeckId is not explicitly provided, look up the original card's deck
   if (!targetDeckId && body.originalCardId) {
@@ -166,6 +168,8 @@ export const POST = withRoute(async (req: Request) => {
       .where(eq(cards.id, body.originalCardId))
       .limit(1)
     if (orig.length > 0 && orig[0].deckId) {
+      // The original card's deck is checked the same way: its id came from the body too.
+      requireDeckInWorkspace(orig[0].deckId, principal.workspaceId)
       targetDeckId = orig[0].deckId
     }
   }
