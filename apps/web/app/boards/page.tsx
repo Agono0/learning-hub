@@ -45,6 +45,7 @@ import {
 } from '@learning-hub/core/boards'
 import { type TaskItem } from '@learning-hub/core/tasks'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { columnLabel } from '@/lib/board-column-labels'
 import {
   loadBoardViews,
   putBoardView,
@@ -122,32 +123,6 @@ const PRESET_CHIPS: Array<{ labelKey: string; chip: BoardRuleChip }> = [
     },
   },
 ]
-
-/** The built-in columns' labels live in the catalog; a custom view's own label is used as it is. */
-const COLUMN_KEYS: Record<string, string> = {
-  'kanban-none': 'boards.column.none',
-  'kanban-low': 'boards.column.low',
-  'kanban-medium': 'boards.column.medium',
-  'kanban-high': 'boards.column.high',
-  'kanban-done': 'boards.column.done',
-  'eisenhower-q1': 'boards.column.q1',
-  'eisenhower-q2': 'boards.column.q2',
-  'eisenhower-q3': 'boards.column.q3',
-  'eisenhower-q4': 'boards.column.q4',
-  // A saved custom view stores the preset chip beside each column, so the column can be named
-  // from the catalog at read time instead of showing the English label it was built with (#5198).
-  'preset:high': 'boards.column.high',
-  'preset:medium': 'boards.column.medium',
-  'preset:overdue': 'boards.column.overdue',
-  'preset:week': 'boards.column.dueSoon',
-  'preset:someday': 'boards.column.someday',
-  'preset:done': 'boards.column.done',
-}
-
-function columnLabel(t: (key: string) => string, id: string, fallback: string): string {
-  const key = COLUMN_KEYS[id]
-  return key === undefined ? fallback : t(key)
-}
 
 /** Device-local flag for the board-only view (same storage family as the custom views). */
 const BOARD_ONLY_KEY = 'boards.only'
