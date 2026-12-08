@@ -205,9 +205,9 @@ export function appealRemoval(
 
 /** The publisher's answer to an appeal. The row keeps who decided and when, never a body. */
 export function discussionDecideAppeal(
-  input: { appealId: string; actorId: string; at?: number },
+  input: { appealId: string; courseId: number; actorId: string; at?: number },
   db: LearningHubDB = getDb(),
-): { ok: true } | { ok: false; refused: 'not-found' | 'already-answered' } {
+): { ok: true } | { ok: false; refused: 'not-found' | 'already-answered' | 'wrong-course' } {
   const at = input.at ?? Date.now()
   const row = db
     .select()
@@ -215,6 +215,8 @@ export function discussionDecideAppeal(
     .where(eq(discussionAppeals.id, input.appealId))
     .all()[0]
   if (!row) return { ok: false, refused: 'not-found' }
+  // The appeal's own course is the one the publisher's standing was checked against (#8245).
+  if (row.courseId !== input.courseId) return { ok: false, refused: 'wrong-course' }
   if (row.state === 'answered') return { ok: false, refused: 'already-answered' }
   db.update(discussionAppeals)
     .set({ state: 'answered', decidedAt: at, decidedBy: input.actorId })
@@ -320,9 +322,9 @@ export function discussionOpenReports(courseId: number, db: LearningHubDB = getD
 }
 
 export function resolveReport(
-  input: { reportId: string; actorId: string; at?: number },
+  input: { reportId: string; courseId: number; actorId: string; at?: number },
   db: LearningHubDB = getDb(),
-): { ok: true } | { ok: false; refused: 'not-found' } {
+): { ok: true } | { ok: false; refused: 'not-found' | 'wrong-course' } {
   const at = input.at ?? Date.now()
   const row = db
     .select()
@@ -330,6 +332,10 @@ export function resolveReport(
     .where(eq(discussionReports.id, input.reportId))
     .all()[0]
   if (!row) return { ok: false, refused: 'not-found' }
+  // The report's course is the course the caller was checked against, the comparison
+  // `discussionRemoveItem` makes one function above (#8245). Without it the roster check named one
+  // course and the row came from another.
+  if (row.courseId !== input.courseId) return { ok: false, refused: 'wrong-course' }
   db.update(discussionReports)
     .set({ resolvedAt: at, resolvedBy: input.actorId })
     .where(eq(discussionReports.id, input.reportId))
