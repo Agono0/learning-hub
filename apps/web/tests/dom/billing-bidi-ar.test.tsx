@@ -60,6 +60,26 @@ const summary = {
   corrections: ['CN-2026-0002: credit note, shown with its effect on the totals'],
 }
 
+/**
+ * One invoice, so the table is on screen: the totals and the row must format the same amount the
+ * same way, and the row's date is where `day()` proves it reaches the table rather than being
+ * imported and unused.
+ */
+const invoiceRow = {
+  number: 'INV-2026-0104',
+  issuedOn: '2026-11-05',
+  status: 'open',
+  buyerReference: null,
+  amountMinor: 22_300,
+  currency: 'EGP',
+  dueOn: '2026-11-19',
+  kind: 'invoice',
+  disputeOpen: false,
+  invoiceId: 'inv-1',
+  handSettledOn: null,
+  paymentState: { state: 'due', daysOverdue: 0 },
+}
+
 beforeEach(async () => {
   cleanup()
   apiGet.mockReset()
@@ -68,7 +88,7 @@ beforeEach(async () => {
   await ensureCatalog('ar')
   apiGet.mockImplementation(async (path: string) =>
     String(path).includes('/api/billing/invoices')
-      ? { rows: [], totalCount: 0, page: 1, pageCount: 1, timeZone: 'Africa/Cairo' }
+      ? { rows: [invoiceRow], totalCount: 1, page: 1, pageCount: 1, timeZone: 'Africa/Cairo' }
       : summary,
   )
 })
@@ -94,6 +114,19 @@ describe('the billing screen in Arabic', () => {
     for (const amount of [net, tax, gross]) {
       expect(container.textContent).toContain(`\u2068${amount}\u2069`)
     }
+    // The row's amount carries the same isolate as the totals: one formatter, both places, which is
+    // what the "$US against US$" split was.
+    const rowAmount = formatAppNumber(223, { style: 'currency', currency: 'EGP' })
+    expect(container.textContent).toContain(`\u2068${rowAmount}\u2069`)
+    // The row's issue date goes through day(), not the stored ISO: an Arabic month name is the
+    // proof the formatter reaches the table, and the raw key appearing would mean it was imported
+    // and unused.
+    const issueDate = new Intl.DateTimeFormat('ar-u-nu-latn', {
+      dateStyle: 'long',
+      timeZone: 'UTC',
+    }).format(new Date('2026-11-05'))
+    expect(container.textContent).toContain(issueDate)
+    expect(container.textContent).not.toContain('2026-11-05')
     // The correction is keyed Arabic, so it is page-direction text with the number isolated by
     // the translator, not an auto-direction island (which would take its direction from the
     // Latin number and read the Arabic sentence left to right).
