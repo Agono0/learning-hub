@@ -9,6 +9,11 @@
  * rendered text, so a sentence that stops reaching the screen fails here instead of passing
  * silently in a unit test of the values.
  *
+ * The expected sentence is built through the copy layer from the catalog, never written out here:
+ * a sentence copied into the test is a second place for it to drift from the one a reader sees, and
+ * `check-copy-literals` counts it as a copy literal for that reason. What this pins is the path
+ * (rule -> catalog -> screen) and that the verdict word comes from the catalog.
+ *
  * Proven in jsdom, not in a browser.
  */
 import React from 'react'
@@ -23,17 +28,31 @@ vi.mock('@/lib/use-app-translator', () => ({
 }))
 
 import { PlatformBrowserPanel } from '@/components/PlatformBrowserPanel'
+import { browserFactLines, type BrowserTranslate } from '@/components/platform-browser-copy'
+import { defaultBrowserCase, type BrowserCase } from '@/lib/platform-browser-facts'
 
 afterEach(cleanup)
+
+const t = createTranslator('en', { en: platformEn }).t as BrowserTranslate
 
 /** Everything the panel has printed, with the bidi isolates taken out. */
 const printed = () => stripIsolates(document.body.textContent ?? '')
 
+/** The install-prompt sentence the copy layer builds for this case, which the panel must show. */
+function installPromptLine(over: Partial<BrowserCase> = {}): string {
+  const line = browserFactLines({ ...defaultBrowserCase(), ...over }, t).find(
+    (each) => each.key === 'install-prompt',
+  )
+  if (!line) throw new Error('the copy layer returned no install-prompt line')
+  return stripIsolates(line.value)
+}
+
 describe('the browser panel sentences', () => {
   it('says why the prompt waits, on the first visit', () => {
     render(<PlatformBrowserPanel />)
-    expect(printed()).toContain('it takes 3 visits')
-    expect(printed()).toContain('the prompt is refused')
+    const line = installPromptLine()
+    expect(printed()).toContain(line)
+    expect(line).toContain(t('platform.browser.phrase.refused'))
   })
 
   it('says the prompt is allowed once the visit count is met', () => {
@@ -41,15 +60,17 @@ describe('the browser panel sentences', () => {
     fireEvent.change(screen.getByLabelText(platformEn['platform.browser.visits']!), {
       target: { value: '3' },
     })
-    expect(printed()).toContain('the visit count is met and nothing is pending')
-    expect(printed()).toContain('the prompt is allowed')
+    const line = installPromptLine({ visits: 3 })
+    expect(printed()).toContain(line)
+    expect(line).toContain(t('platform.browser.phrase.allowed'))
   })
 
   it('says the prompt is refused once the app is installed', () => {
     render(<PlatformBrowserPanel />)
     fireEvent.click(screen.getByLabelText(platformEn['platform.browser.check.installed']!))
-    expect(printed()).toContain('the app is already installed')
-    expect(printed()).toContain('the prompt is refused')
+    const line = installPromptLine({ installed: true })
+    expect(printed()).toContain(line)
+    expect(line).toContain(t('platform.browser.phrase.refused'))
   })
 
   it('prints no catalog key and no bare core token', () => {
