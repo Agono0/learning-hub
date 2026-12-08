@@ -34,6 +34,7 @@ import {
 } from '@learning-hub/db/repos/principal-errors'
 import { CardNotFoundError, ValidationError } from '@learning-hub/db/review-errors'
 import { RepoError, repoErrorStatus } from '@learning-hub/db/repo-error'
+import { PageError } from '@learning-hub/core/pages/index'
 import { recordRouteTiming } from '@/server/route-timing'
 import { principalOf } from './request-principal'
 import {
@@ -427,6 +428,14 @@ export function withRoute<C = unknown>(
       // surface. A code the table does not name is a bug in the repo rather than the caller's
       // mistake, so it falls through to the 500 path below and is logged with everything else.
       if (err instanceof RepoError) {
+        const status = repoErrorStatus(err.code)
+        if (status !== null) return finish(jsonError(status, err.message, undefined, err.code))
+      }
+      // The page family has carried a code since before #6601 and nothing mapped it, so every page
+      // refusal answered 500 and two handlers worked around it by hand (#7941). Same rule as the
+      // repos: a code the table does not name - `slug_exhausted` today - is a fault, not the
+      // caller's mistake, so it falls through to the 500 path and is logged there.
+      if (err instanceof PageError) {
         const status = repoErrorStatus(err.code)
         if (status !== null) return finish(jsonError(status, err.message, undefined, err.code))
       }
