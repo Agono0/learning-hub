@@ -702,8 +702,10 @@ function assertLandReady(commit, base, log, repo) {
   const worktree = mkdtempSync(join(tmpdir(), 'land-ready-'))
   git(['worktree', 'add', '--detach', '--quiet', worktree, commit], { cwd: repo })
   try {
-    // The gate runs the repo's own generators and eslint; the worktree is a checkout of the same
-    // repository, so it borrows the one dependency tree rather than installing a second.
+    // The gate is reads-only: the generators, the esbuild bundle and eslint live behind
+    // `--with-toolchain` because running them here made the door itself a run, and a lane is not
+    // allowed to run a build. The worktree is a checkout of the same repository, so the dependency
+    // tree is borrowed rather than installed twice.
     symlinkSync(join(repo, 'node_modules'), join(worktree, 'node_modules'), 'dir')
     const gate = join(worktree, 'scripts', 'check-land-ready.mjs')
     const result = spawnSync(process.execPath, [gate, '--root', worktree, '--base', base], {

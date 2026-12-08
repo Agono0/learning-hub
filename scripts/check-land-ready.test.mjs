@@ -45,7 +45,7 @@ function plantedRepo(generatorSource) {
 function landReady({ root, base }) {
   const result = spawnSync(
     process.execPath,
-    [join(root, 'scripts', 'check-land-ready.mjs'), '--root', root, '--base', base],
+    [join(root, 'scripts', 'check-land-ready.mjs'), '--with-toolchain', '--root', root, '--base', base],
     { cwd: root, encoding: 'utf8' },
   )
   return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
@@ -183,6 +183,7 @@ function deletionRepo({ ageDays = 0, cases_ = 24 } = {}) {
 function deletionsOnly(repo, prBody) {
   const args = [
     join(repo.root, 'scripts', 'check-land-ready.mjs'),
+    '--with-toolchain',
     '--root',
     repo.root,
     '--base',
@@ -272,6 +273,7 @@ test('a file that replaces recent lines with as many of its own is a note, not a
     process.execPath,
     [
       join(root, 'scripts', 'check-land-ready.mjs'),
+      '--with-toolchain',
       '--root',
       root,
       '--base',
