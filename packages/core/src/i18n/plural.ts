@@ -47,7 +47,10 @@ function parseCases(body: string): Map<string, string> {
   const cases = new Map<string, string>()
   let i = 0
   while (i < body.length) {
-    while (i < body.length && /\s/.test(body[i]!)) i++
+    // A comma between two cases is legal ICU (`one {a}, other {b}`) and this parser used to read it
+    // as the first character of the next case name, then fail with "plural case without a block".
+    // Accept it and never require it: the house style writes the cases space-separated.
+    while (i < body.length && /[\s,]/.test(body[i]!)) i++
     if (i >= body.length) break
     const start = i
     while (i < body.length && !/[\s{]/.test(body[i]!)) i++
