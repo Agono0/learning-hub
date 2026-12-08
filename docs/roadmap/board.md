@@ -369,7 +369,6 @@ measure this section are reported as read-not-run, not as green.
 | MO-1 | The motion report tells the truth about the 26 ids it calls unrendered [broken] | one PR | — |
 | MO-2 | The six ids that claim a render site they do not have [broken] | one PR for ingest/pretest, one for the `gsap.reveal` registration and the blueprint rows | MO-1 (the audit rule and the three-bucket report). |
 | MO-3 | The motion law has no gate for its own numbers [missing] | one PR | — |
-| MO-4 | Seven motion rule modules have no reader at all [missing] | one PR for the `cue` gate, one for the delete/wire decisions | MO-1 for the notes type it extends. |
 | RV-1 | One sweep that covers every route, at 360 and 1280, in both themes [missing] | one PR for the sweep and the manifest; expect the first full run to take a while (258 | — |
 | RV-2 | The states the sweep cannot reach: tabs, empty, error, e-ink, reduced motion, Arabic, dynamic routes [missing] | two PRs: the mechanism, then the first pass of states over the ten routes that matter most | RV-1. |
 | RV-3 | The settings cluster, 30 routes, shot and judged at 360 and 1280 in both themes [unseen] | one PR, and it is mostly looking | RV-1 (and RV-2 for the sections behind a tab: `/settings` itself renders sections |
@@ -482,3 +481,282 @@ Open again, because the tick did not trace:
 - [ ] LIB-2 - not verified in this pass: the onboarding-a-shared-workspace flow the task describes was not found as a surface, and I would rather leave the box empty than carry a tick I did not check.
 
 The board now carries seventeen ticks in one place: these sixteen and C1.
+
+## What traces in sections 1, 2, 3 and 5, and what is still open
+
+Checked against `origin/main` at `e269c12b13` on 2026-12-08, not against the counts in the 2026-12-04
+reports. Fifty-five of the ninety-two tasks in these four sections trace to the file and the line that
+do the work. Twenty-five are still gaps and say what is missing. Eleven need one measurement that
+this box cannot run. One is deleted. No task in these four sections is left without a usable Verify
+line.
+
+Nothing below was measured by running a gate, except where a line names a command and quotes its
+output. Every other line is a read of the tree: a file that exists, the symbol inside it, and where a
+test exists, the test that asserts it. The gates that measure these sections are reported
+read-not-run, not green.
+
+| section | tasks | built | gap | needs a measurement | Verify unusable | deleted |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 Reading, ambient, bundle costs | 17 | 8 | 7 | 2 | 0 | 0 |
+| 2 Billing, automations, exam, security | 27 | 14 | 4 | 9 | 0 | 0 |
+| 3 Focus | 25 | 19 | 6 | 0 | 0 | 0 |
+| 5 Design, motion, render | 23 | 14 | 8 | 0 | 0 | 1 |
+| **total** | **92** | **55** | **25** | **11** | **0** | **1** |
+
+### Section 1: reading, ambient and the bundle costs
+
+- [x] BUNDLE-1 - `scripts/check-perf-budget.mjs` lists zod in its heavy table with its route and
+  importer counts and fails when the reach grows. Today's run reports zod direct at 261 routes and 29
+  importers against an accepted 258 and 57, and fails on the difference: the measurement exists and
+  it measures.
+- [x] BUNDLE-2 - `apps/web/src/lib/lib-lanes.ts:1-22` is a per-surface lane manifest,
+  `ensureLanes` lives in `packages/core/src/i18n/catalogs/registry.ts`, `npm run check:surface-lanes`
+  fails a call site whose key its surface does not name, and
+  `apps/web/tests/surface-lane-manifests.test.ts` holds the other direction, a lane paid for and
+  never painted.
+- [x] BUNDLE-3 - `packages/core/src/index.ts` has no `export * as` line at all, so the 56 namespace
+  exports are gone rather than trimmed; `scripts/check-core-barrel-imports.mjs` is the gate that
+  keeps them out.
+- [x] BUNDLE-4 - `apps/web/src/components/AppShell.tsx:34` imports
+  `@learning-hub/core/print-route/shell`, a subpath, not the barrel.
+- [x] READ-1 - `apps/web/src/components/reading/ReadingSubNav.tsx:25` carries `/reading/studio`, and
+  the file's own comment records the defect it closes: the href appeared nowhere and
+  `/reading/tools` linked to itself.
+- [x] READ-2 - `apps/web/src/components/reading/reading-lanes.ts` and
+  `apps/web/src/components/reading/reading-lane-catalogs.ts` give the reading surface its own lanes,
+  so its copy resolves through the catalog rather than being typed in English.
+- [x] READ-6 - `apps/web/render-preview/sweep/baseline.json` holds 68 shots over 12 pages: 11 reading
+  routes and `/scene`, at 1280 and 360 in both themes.
+- [x] AMB-5 - `apps/web/app/scene/page.tsx:32,78` renders through `useAppTranslator` with 26 `t()`
+  calls and no English literal left on the page.
+- [ ] BUNDLE-5 - gap: zod reaches 261 routes against an accepted 258. Six routes joined
+  (`/focus/max`, `/pages`, `/pages/print`, `/search/result`, `/secrets`, `/settings/text-display`) and
+  three left (`/feynman`, `/private-vault`, `/settings/account-deletion`). The accepted numbers stay
+  where they are; the six come back down.
+- [ ] READ-5 - gap: the keys are still device-only and still unexportable.
+  `apps/web/src/components/reading/lists/use-lists.ts:30-31` holds `reading.lists.pinned` and
+  `reading.lists.skipped` beside a main `KEY`; `ListsState` has `replaceAll` and there is no export
+  or import pair anywhere; the only reset is the guest sign-out sweeping all of localStorage
+  (`apps/web/src/lib/reading-guest.ts:76-81`). Missing: an export/import round trip and the screen
+  controls that use it.
+- [ ] AMB-1 - gap: `node scripts/module-callers.mjs --dir packages/core/src/motion --json` reports 2
+  modules and 2 with no reader (`claims.ts`, `cues.ts`). The task asks for 7 to 0; it is 2, so the app
+  still does not animate from the core law.
+- [ ] AMB-2 - gap: no surface renders the shortcut sheet, and there is no statement of what the
+  desktop build shows. Missing: the sheet, and the recorded target it was built for.
+- [ ] AMB-3 - gap: `node scripts/module-callers.mjs --dir packages/core/src/ambient --json` reports 37
+  modules and 7 with no reader (`fallbacks.ts`, `image-provenance.ts`, `image-rules.ts`,
+  `presets.ts`, `scene-engine.ts`, `scene-meta.ts`, `storage-budget.ts`). The leftover set was neither
+  deleted nor wired, and it is seven now rather than the four the task names.
+- [ ] AMB-4 - gap: the sweep carries `/scene` in its default state only, so the failure and edge
+  states still have specs and no surface.
+- [ ] AMB-6 - gap: `/scene` reads 1,356,460 bytes in `scripts/route-bytes-baseline.json:33`, and no
+  before-and-after in the tree shows it come down.
+- [ ] READ-3 - needs a measurement: the rule-id scan over the reading spec. Its Verify line names a
+  script by description rather than by path, so the instrument has to be found before it can run.
+- [ ] READ-4 - needs a measurement: the callers ratchet. `scripts/callers-baseline.json`, which its
+  Verify line names, is not in the tree.
+
+### Section 2: billing, automations, exam and the security underneath
+
+- [x] C1 - `eb1308ac2e` on main: the files that import the same name twice compile again.
+- [x] A1 - `packages/db/src/repos/automation-quota.ts:14-25`: a limit table with no
+  `automation_runs_monthly` key, or a value that is not a number, comes back `unreadable` and the
+  engine refuses the run, so a cap that cannot be read is never silently unlimited. `quotaFromLimit`
+  is exported so a test can hand it the key-less table.
+- [x] A2 - `apps/web/src/server/automation-usage.ts:1-25`: the count is `countRunsSince` from the
+  period start, which is the same set of rows the engine refuses on, and a quota that cannot be read
+  answers null rather than zero. The count was made the enforced one rather than the spec's, which is
+  why a reading and a refusal cannot disagree. Do not "fix" this back to a separate meter.
+- [x] A3 - `apps/web/src/components/automations/OverviewPanel.tsx:14-17,50-61` renders
+  `fetchAutomationUsage` and `runsFor`: the runs used, the drops and the reset date.
+- [x] A4 - `packages/core/src/plans/automation-limit.ts`: the plan's `automations_enabled` cap refuses
+  at the moment a rule is switched on, with the `automation_limit` code, and a cap that cannot be
+  read refuses rather than allows.
+- [x] A5 - `packages/db/tests/l7-engine.test.ts` carries the multi-workspace fixture (`w2`), so a
+  dispatch is attributed to its own workspace rather than to `local`.
+- [x] B1 - `apps/web/src/components/BillingSettings.tsx` is the seller block form, and
+  `apps/web/src/server/handlers/billing/records/route.ts:197-202` reads the four seller settings the
+  document prints, in one place so the preview and the write cannot drift apart.
+- [ ] B2 - gap, half built: invoices are documents now
+  (`apps/web/src/server/handlers/billing/invoices/document-source.ts` and
+  `decideDocument` in `packages/core/src/billing/invoice-document`), and the mail path does not
+  exist. The tree says so itself at
+  `apps/web/src/server/handlers/billing/invoices/[id]/document/route.ts:7-8`: the download always
+  works whatever the mail did, because there is no mail. Missing: the mail path, and the buyer
+  reference and mail language the records route still fills with null
+  (`records/route.ts:203-204`).
+- [x] B3 - `apps/web/src/server/handlers/billing/settlements/route.ts:17,70-72` takes its identity
+  from `requirePrincipal` and `resolveBillingWorkspace`, and gates the write on
+  `requireKeyHolds(principal, 'billing.manage')`, so a session cookie is not proof of anything.
+- [x] B6 - `apps/web/app/billing/page.tsx:2,16` renders `BillingUsageSection` beside the subscription
+  section, and `apps/web/tests/plans-usage-api.test.ts` covers the routes behind it.
+- [x] C11 - one copy rule, in one place: `packages/core/src/exam-profiles/duplicate.ts` holds
+  `copyNames` and `draftFromSnapshot`, `lifecycle.ts:11` names it as the only one, and
+  `packages/db/src/repos/exam-profiles.ts:395-401` points at `duplicateDraft` in core instead of
+  keeping a second rule.
+- [x] D1 - `packages/db/src/repos/workspace-vault-epochs.ts:234-281`: `recordUnlockWrap` is the caller
+  `saveWrap` never had, and it calls `saveWrap` at `:272`; `apps/web/src/lib/vault-epoch-reporter.ts`
+  supplies the bytes at unlock, and `packages/db/tests/workspace-vault-epoch-wraps.test.ts` opens with
+  the defect it closes. Content epochs came with migration 622.
+- [x] D2 - `apps/web/app/settings/vault-erasure/vault-epoch-section.tsx` is the screen that shows the
+  epoch, the wraps and the device that never came back.
+- [x] D3 - `packages/core/src/auth/principal.ts:222-227`: scopes translate through
+  `SCOPE_CAPABILITIES` before a route asks for a capability, and the comment records the old failure,
+  a key that answered no to every capability so no route could be gated by a scope at all.
+- [x] E1 - `.github/workflows/ui-shots.yml:3,191,210` shoots the studio screens at 1280 and 360, light
+  and dark, English and Arabic, and uploads them as an artifact.
+- [ ] B4 - gap: two modules still answer "how long do we keep this invoice" and still disagree. The
+  surviving test file has to cover an invoice inside its period, one at the boundary, one past it, and
+  a jurisdiction with no stated period; the tree has one answer, not one rule.
+- [ ] B5 - gap: the second half of the billing spec still has no prerequisite in this tree. The
+  decision has to be written once, in the PR that takes it, and the unread count in
+  `packages/core/src/billing` has to drop by exactly the modules the row unblocks.
+- [ ] D4 - gap: workspace personal access tokens have rules and no table, no route and no screen.
+  Either they are deleted, and `check:callers` drops by one with the key model's tests still passing,
+  or they are built with a route test for mint, use and revoke and a screen test for the one-time
+  reveal.
+- [ ] C2 to C10 - needs a measurement: nine tasks, one rule-coverage scan of the exam spec per task.
+  The instrument exists in the tree (840 test titles already carry spec rule ids); what is unknown is
+  how many rules each of the nine areas still lacks.
+
+### Section 3: focus
+
+- [x] F2 - one length: the input at `apps/web/src/components/focus/SessionStartSummary.tsx:85-101`
+  writes `draft.plannedMinutes`, and both start paths send it
+  (`apps/web/app/focus/page.tsx:952`, `:1104`).
+- [x] F3 - the interruption count is summed in `packages/core/src/focus` and asserted by
+  `packages/core/tests/focus-interruption-record.test.ts` and `focus-interrupted-end.test.ts`; the
+  wrap-up's interrupted shape is `apps/web/tests/dom/focus-wrap-up.test.tsx`.
+- [x] F4 - `apps/web/src/components/focus/FocusLifecycle.tsx:1329-1330`: an interrupted session
+  offers `remainingMinutes(wrapUp.plannedMinutes, wrapUp.focusedSeconds)` through `continueOffer`,
+  and the offer defaults to no.
+- [x] F5 - `FocusLifecycle.tsx:1046` discards through `discardPlan`, with the room membership and its
+  `roomId` at `:163-171`, where the comment records the rule: a discard leaves the room and says only
+  that (AMB-2706 rule 4).
+- [x] F6 - `apps/web/src/components/focus/SessionNotes.tsx:81-83,265` carries `subjectLabel`,
+  `subjectId` and `subjectKind` from `@learning-hub/core/focus/notes/note-subject` (`:32-34`), so a
+  note is attached to its subject.
+- [x] F7 - `packages/core/src/focus/session.ts:92` carries `movementPrompts`, and
+  `FocusLifecycle.tsx:80,304-305` walks the prompts with `nextPrompt` and `promptAt` from
+  `@learning-hub/core/focus/breaks/movement`.
+- [x] F8 - `apps/web/src/components/focus/SessionNotes.tsx:104,122-137`: a note written offline
+  stays queued, a failed send stays queued, and two callers at one moment share one run.
+- [x] F9 - `SessionNotes.tsx:185,192` clears the shared device's notes through `clearSharedNotes` on
+  session end and on sign-out, and the cleared count it reports at `:614` is the number it shows
+  back.
+- [x] F10 - `FocusLifecycle.tsx:76,197,237-251`: `restoredSession` from
+  `@learning-hub/core/focus/resume/restore-notes` sets the record's `restored` flag, and the wrap-up
+  prints the restored line beside the scene fallback and the day's count.
+- [x] F11 - `FocusLifecycle.tsx:124-129` gives each device problem its own catalog line
+  (`START_PROBLEM_KEYS`, AMB-2704 rule 2), `:920` carries the `retry` flag into the notice, and
+  `:1008-1016` is `retryStart`, which asks the device again and drops the line when it answers clean
+  (AMB-2704 rule 5).
+- [x] F12 - `apps/web/src/components/focus/WeeklyReviewCard.tsx` with
+  `apps/web/app/focus/review/page.tsx`.
+- [x] F13 - `packages/db/tests/planned-block-zone.test.ts`, `planned-block-moved-survives.test.ts` and
+  `planned-block-moved-marker-migration.test.ts`: the migration carries block state and the replace
+  does not wipe it.
+- [x] F14 - `apps/web/app/focus/page.tsx:478-489`: `blockId` from the query starts a session from a
+  plan block, read through `/api/planner/blocks/${blockId}`.
+- [x] F15 - `apps/web/src/components/focus/FocusLifecycle.tsx:583-605`: the record writes itself back
+  to its block once through `blockWriteBackSender`, and a failed write is queued and retried on the
+  next open (`retryPending`).
+- [x] F16 - `apps/web/src/components/focus/FocusPlanStrip.tsx`, mounted at
+  `apps/web/app/focus/page.tsx:978`.
+- [x] F17 - `apps/web/src/lib/focus-plan.ts:193,253`: `applyPlanRefresh` is what a session applies
+  when the plan changes under it, and the hook form at `:262` refreshes the day's blocks quietly.
+- [x] F18 - `FocusPlanStrip.tsx:211-224` calls `suggest` from
+  `packages/core/src/focus/plan-handoff/suggestion` through `suggestionStateKey`, and
+  `apps/web/tests/dom/focus-plan-hook.test.tsx` covers the hook.
+- [x] F23 - `apps/web/tests/ui/focus-session-states.spec.ts` shoots the session states at 390 and in
+  Arabic.
+- [x] F24 - the same spec at `:95`, with `check:direction` and `check:touch-targets` in
+  `package.json`: the start screen has one primary action and no overflow at 390.
+- [ ] F1 - gap: there are still two start paths. `apps/web/app/focus/page.tsx:952` starts from the
+  standard tab and `:1104` from the legacy one, and the lifecycle runs on neither until the session
+  exists. Missing: one start control, and the case in `apps/web/tests/focus-start-summary.test.ts`
+  that asserts a single element carries the start accessible name.
+- [ ] F19 - gap: there is no planned-versus-done week view, so there is nothing to hold a parity test
+  against the stats aggregates and no empty or busy week to shoot.
+- [ ] F20 - gap: paired sessions have no code under `packages/core/src/focus` or
+  `apps/web/app/focus`. Missing: a realtime transport, and the decision on the pairing model that
+  area 4's own closing note says this task waits on.
+- [ ] F21 - gap: the room is not a session. `apps/web/tests/dom/online-room-host-tools.test.tsx`
+  covers the host tools, and nothing joins a room to a session: no `joinRoom` or room code reaches
+  `apps/web/src/lib/focus` or `packages/core/src/focus`, and no client reads `room.timer`. Missing:
+  the bridge, its DOM test with a stubbed socket, and the shot at 390.
+- [ ] F25 - gap: the empty and broken states are still unrendered. `focus-session-states.spec.ts` names
+  empty, error and broken once each and shoots none of them; F23's spec has to grow the four states.
+- [ ] F22 - gap: the client half is built and tested (`apps/web/tests/dom/focus-moved-session.test.tsx`
+  makes the moved line appear from the flag and clear itself, and
+  `packages/core/tests/focus-device-move.test.ts` reconciles a moved session's breaks once), and
+  nothing in the tree moves a session between two devices, so the flag has no writer in production.
+  Missing: the transport. Its Verify line, which this audit found absent, was written by another lane
+  while the audit ran.
+
+### Section 5: design, motion and render
+
+- [x] DT-1 - the debt read file by file, which is how the other eight were grouped: no unprefixed `--hub-*` token survives there.
+  `apps/web/tests/design-laws-dark-token-baseline.json` is `{}`, so the ratchet fails the next
+  one anywhere in the tree rather than accepting a row for it.
+- [x] DT-2 - the template renderer, which painted dark cards on light pages: no unprefixed `--hub-*` token survives there.
+  `apps/web/tests/design-laws-dark-token-baseline.json` is `{}`, so the ratchet fails the next
+  one anywhere in the tree rather than accepting a row for it.
+- [x] DT-3 - the three HUDs: no unprefixed `--hub-*` token survives there.
+  `apps/web/tests/design-laws-dark-token-baseline.json` is `{}`, so the ratchet fails the next
+  one anywhere in the tree rather than accepting a row for it.
+- [x] DT-4 - the template studio's four panels: no unprefixed `--hub-*` token survives there.
+  `apps/web/tests/design-laws-dark-token-baseline.json` is `{}`, so the ratchet fails the next
+  one anywhere in the tree rather than accepting a row for it.
+- [x] DT-5 - the dashboard shell and the planner: no unprefixed `--hub-*` token survives there.
+  `apps/web/tests/design-laws-dark-token-baseline.json` is `{}`, so the ratchet fails the next
+  one anywhere in the tree rather than accepting a row for it.
+- [x] DT-6 - the 18 learning-method routes and their 47 sites: no unprefixed `--hub-*` token survives there.
+  `apps/web/tests/design-laws-dark-token-baseline.json` is `{}`, so the ratchet fails the next
+  one anywhere in the tree rather than accepting a row for it.
+- [x] DT-7 - the six focus, reading, analytics and settings pages and their 16 sites: no unprefixed `--hub-*` token survives there.
+  `apps/web/tests/design-laws-dark-token-baseline.json` is `{}`, so the ratchet fails the next
+  one anywhere in the tree rather than accepting a row for it.
+- [x] DT-8 - the 11 reading panels and their 17 sites: no unprefixed `--hub-*` token survives there.
+  `apps/web/tests/design-laws-dark-token-baseline.json` is `{}`, so the ratchet fails the next
+  one anywhere in the tree rather than accepting a row for it.
+- [x] DT-9 - the nineteen single-use files and their 21 sites: no unprefixed `--hub-*` token survives there.
+  `apps/web/tests/design-laws-dark-token-baseline.json` is `{}`, so the ratchet fails the next
+  one anywhere in the tree rather than accepting a row for it.
+- [x] MO-1 - `node scripts/motion-report.mjs` prints `unrendered: 0`: the report no longer calls 26
+  ids unrendered.
+- [x] MO-2 - `node scripts/motion-map.mjs --check` reports "1 route(s) with no row, 0 row(s) with no
+  route": the six ids that claimed a render site are gone, and `/focus/max` is a route waiting for a
+  row rather than a row claiming a route.
+- [x] MO-3 - the motion law has a gate for its own numbers: `check:motion-numbers`
+  (`scripts/check-motion-numbers.mjs`) and `check:motion`
+  (`scripts/check-motion-adoption.mjs --strict`) in `package.json:169,183`.
+- [x] RV-9 - `.github/workflows/route-shots.yml:16-17` shoots the named routes and uploads the shots
+  and the manifest it rewrote as artifacts, with the full sweep in `release-ci.yml`.
+- [x] RV-10 - `scripts/check-shot-manifest.mjs` and its test are the one runner for the component
+  harness, and `apps/web/render-preview/sweep/sweep.cjs:307` shoots 360 by 800.
+- [ ] RV-1 - gap: the sweep exists and its baseline covers 16 pages, not every route, and no run
+  against a dev server has been read by a person.
+- [ ] RV-2 - gap: the baseline is 68 shots over 16 pages at 1280 and 360 in both themes, plus four
+  small frames. There is no Arabic shot, no empty or error state, no e-ink, no reduced motion and no
+  dynamic-route shot anywhere in it.
+- [ ] RV-3 - gap: the 30 settings routes are unshot and unjudged at either width in either theme.
+- [ ] RV-4 - gap: the 44 courses and reading routes are unshot and unjudged.
+- [ ] RV-5 - gap: the 27 exam, practice and public-share routes are unshot, and no print layout has
+  been opened as a PDF.
+- [ ] RV-6 - gap: the 41 system, admin and diagnostics routes are unshot, and no palette has been
+  shot through `/themes/harness`.
+- [ ] RV-7 - gap: the 18 canvas, 3D and world routes are unshot, and the reduced-motion shots that
+  matter most there do not exist.
+- [ ] RV-8 - gap: the 80-route learning-method tail is unshot and unjudged.
+
+### Deleted
+
+- **MO-4 deleted.** It asks for a decision on "seven motion rule modules" with no reader. Five of the
+  seven it named (`budget`, `degradation`, `reduced-motion`, `shared-display`, `transitions`) are gone
+  from `packages/core/src/motion`, and the two that remain (`claims.ts`, `cues.ts`) still have no
+  production reader. A task about seven modules in a directory of two is a task about a world that no
+  longer exists, so it is deleted rather than replaced: replacing it would invent a task nobody asked
+  for. If the last two modules need a decision, that is a new task with its own Verify line, and it
+  should be written when someone can say what the decision is.

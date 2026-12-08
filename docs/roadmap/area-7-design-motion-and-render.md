@@ -33,9 +33,10 @@ Every file path, line number and count below was read on `main` at `8a3e1184124f
 
 - **Dark tokens, 9 tasks (DT-1 to DT-9):** all 69 files, 204 sites, one task per cluster, each with
   its files, counts and (for the large ones) line numbers.
-- **Motion, 4 tasks (MO-1 to MO-4):** the registry's honesty about its 26 unused ids, the six ids
-  that claim a render site they do not have, the two motion numbers nothing enforces, and the seven
-  `core/motion/*` rule modules with no reader.
+- **Motion, 3 tasks (MO-1 to MO-3):** the registry's honesty about its 26 unused ids, the six ids
+  that claim a render site they do not have, and the two motion numbers nothing enforces. MO-4, the
+  seven `core/motion/*` rule modules with no reader, is deleted: five of the seven are gone and the
+  two that remain are `claims.ts` and `cues.ts` (see the board's note under Deleted).
 - **Render, 10 tasks (RV-1 to RV-10):** the sweep itself, the states it cannot reach, seven
   looking-passes that cover all 240 unseen routes, one shared runner for the component harness, and a
   CI job that keeps the pictures.
@@ -280,7 +281,7 @@ rows.
 
 ---
 
-### MO-1 to MO-4: the motion system's honesty [broken / missing]
+### MO-1 to MO-3: the motion system's honesty [broken / missing]
 
 Context, so nobody re-derives it: the registry is two files. `apps/web/src/motion/surfaces.ts` holds
 what the browser reads (`archetype`, and `tier`/`reduced` when they differ from the default) and is
@@ -444,40 +445,6 @@ Net: 26 ids → 23. Four page ids are removed (`canvas.page`, `games.page`, `pal
   the stat card's progress fill to prove the 400 ms change is invisible.
 - **Depends on:** nothing.
 - **Size:** one PR.
-
-#### MO-4: Seven motion rule modules have no reader at all [missing]
-
-- **Why:** `packages/core/src/motion/{budget,claims,cues,degradation,reduced-motion,shared-display,transitions}.ts`
-  are seven tested rule modules with **no production importer** (verified by `grep` across `apps` and
-  `packages`, excluding `packages/core/tests`). They are not decoration: `cues.ts` says every
-  meaningful motion is paired with a cue that is not motion; `shared-display.ts` says a display other
-  people can see keeps the calmest motion the scene allows; `transitions.ts` says a scene change is a
-  600 ms crossfade and never a slide or a strobe; `degradation.ts` says motion degrades before the
-  session does. The app meanwhile implements its own tier logic in `apps/web/src/motion/capability.ts`
-  (`readMotionCapability`, `off/low/std/high`) and its own reduced-motion fallback in
-  `platform-accessibility`. So the rule and the behaviour are two things, and only one of them is
-  real. `docs/wiring-backlog.md` lists all seven as "as group note", which is the backlog's way of
-  saying no reader was found.
-- **What to change:** decide per module, and write the decision in the PR body:
-  - `cues.ts` → **wire it**: add a required `cue` to the registry note type in
-    `apps/web/src/motion/surface-notes.ts` for every non-`static` archetype, and fail
-    `tests/motion-audit.test.ts` when a moving surface has no cue. That is a gate that makes the rule
-    true instead of a document nobody reads.
-  - `degradation.ts` and `budget.ts` → **wire or delete**: compare their thresholds with
-    `capability.ts` and `core/ambient/budget.ts` (which `SceneQualityNotice` already reads). If they
-    disagree, one of them is wrong and the live one wins; delete the dead copy and say so.
-  - `shared-display.ts` and `transitions.ts` → **wire to the scene screen** (`app/scene`,
-    `SceneScreen.tsx`) if the scene has a public/display mode today; if it does not, delete them and
-    record the rule in the blueprint so it is not re-invented.
-  - `claims.ts` and `reduced-motion.ts` → **delete** if `scripts/check-copy-literals.mjs` and
-    `platform-accessibility` already carry the same rules; a second copy of a rule is the debt this
-    repo keeps paying twice.
-- **Done when:** all seven are either imported by production code or deleted, with the reason in the
-  PR; nothing is left in the "tested and uncalled" state.
-- **Verify:** `npm run check:callers` shows the seven gone from the unread list (or the deletion
-  recorded); the new `cue` gate red on a planted moving surface without a cue.
-- **Depends on:** MO-1 for the notes type it extends.
-- **Size:** one PR for the `cue` gate, one for the delete/wire decisions.
 
 ---
 
@@ -766,9 +733,9 @@ wait.
 - **Which of the 240 routes render a registered motion surface.** The blueprint's §6.2 map has 258
   rows and every row names an archetype, but I did not cross-check row by row against what each page
   mounts. MO-1's three-bucket report is what makes that checkable; do not take the map as proof.
-- **The public/display mode of the scene screen.** MO-4's verdict for `shared-display.ts` depends on
-  whether `/scene` has a mode other people can see. I did not read `SceneScreen.tsx` closely enough to
-  say; read it before deciding to wire or delete.
+- **The public/display mode of the scene screen.** The deleted MO-4 would have decided
+  `shared-display.ts` on whether `/scene` has a mode other people can see. The module is gone, so this
+  only matters if someone re-opens the question.
 - **`/settings/direction` and `/settings/windows`.** Both are in RV-3's list and both are new to me;
   I do not know what they render, so the verdict lines are genuinely unknown rather than assumed.
 - **The four widthless runners.** I verified they set no `viewport`, not that their shots are useless;
