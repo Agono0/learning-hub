@@ -152,6 +152,8 @@
         "check:route-bytes",
         "check:route-handlers",
         "check:route-wiring",
+        "check:row-scope",
+        "check:row-scope:test",
         "check:schema-ddl",
         "check:schema-drift",
         "check:scope-order",
@@ -442,6 +444,8 @@
         "check:route-bytes",
         "check:route-handlers",
         "check:route-wiring",
+        "check:row-scope",
+        "check:row-scope:test",
         "check:schema-ddl",
         "check:schema-drift",
         "check:scope-order",
@@ -1081,6 +1085,13 @@
       "sha256": "cf3798f84fcf108c48665d4a952f14e5c3f9b792a19740322cb706e5e173446d",
       "directScriptReferences": [
         "check:route-wiring"
+      ]
+    },
+    {
+      "path": "scripts/check-row-scope.mjs",
+      "sha256": "f8f2851d8082d74e3dc0a1a7577f9bc370869ff1b17d418f954021d6eb9bd8e2",
+      "directScriptReferences": [
+        "check:row-scope"
       ]
     },
     {
@@ -2595,6 +2606,30 @@
     {
       "name": "check:route-wiring",
       "command": "node scripts/check-route-wiring.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:row-scope",
+      "command": "node scripts/check-row-scope.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:row-scope:test",
+      "command": "node --test scripts/check-row-scope.test.mjs",
       "groups": [
         "members"
       ],
