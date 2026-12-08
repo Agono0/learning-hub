@@ -2039,7 +2039,7 @@
     },
     "/api/admin/flags": {
       "GET": "capability:settings.workspace",
-      "PATCH": "capability:settings.workspace"
+      "PATCH": "capability:settings.write"
     },
     "/api/admin/health": {
       "GET": "capability:members.read"
