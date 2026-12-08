@@ -1641,18 +1641,20 @@ export const PRESETS = {
     // returns and every 30 seconds while open"), and every queued row carries
     // `path: '/api/hud/capture'`. `capture-entry.tsx` seeds that outbox for the `outbox` states
     // (`seedOutbox`, one row `waiting`), so the two `share-outbox` shots send a real
-    // `POST /api/hud/capture` before the picture is taken. The other six states load with an empty
-    // outbox and send nothing; the `queue` screen's panel only reads
+    // `POST /api/hud/capture` before the picture is taken, and the two `share-offline` shots attempt
+    // one that the entry's stub rejects. The `queue` screen's panel only reads
     // (`CaptureQueuePanel`: `apiGet('/api/capture/queue')`, and its Retry is a click this preset
     // never makes), and `CaptureSettingsPanel` sends no request at all.
     writes: [
       { state: 'share-outbox-en', method: 'POST', path: '/api/hud/capture' },
       { state: 'share-outbox-ar', method: 'POST', path: '/api/hud/capture' },
+      { state: 'share-offline-en', method: 'POST', path: '/api/hud/capture' },
+      { state: 'share-offline-ar', method: 'POST', path: '/api/hud/capture' },
     ],
-    // The three click-path share states never leave the page: `held` is refused by the storage guard
-    // before any write, `offline`'s capture request is rejected by the stub in `capture-entry.tsx`,
-    // and the scan state types a code and saves nothing. `/ingest` reads `/api/decks` and writes
-    // nothing until a person saves a card.
+    // The other click-path share states never leave the page: `held` is refused by the storage guard
+    // before any write (the device has less free space than the payload needs, which is the only
+    // thing `guardCapture` refuses on), and the scan state types a code and saves nothing. `/ingest`
+    // reads `/api/decks` and writes nothing until a person saves a card.
     page: 'capture.html',
     states: ['en', 'ar'].flatMap((lang) =>
       [
@@ -1660,10 +1662,15 @@ export const PRESETS = {
         ['share', 'outbox', ''],
         // CAP-36: the three share states the harness could only build are reached by acting now,
         // with the payload a real share carries in the address.
+        // `held` needs a payload bigger than the device's free space: the entry leaves 1.5 KB free
+        // and this text is about 4 KB, so the write cannot fit and the guard refuses it. A short
+        // share on the same device would fit and be saved, correctly.
         [
           'share',
           'held',
-          'text=The mitochondrion makes ATP through oxidative phosphorylation.&url=https%3A%2F%2Fexample.org%2Fmito&app=Chrome',
+          `text=${encodeURIComponent(
+            'The mitochondrion makes ATP through oxidative phosphorylation. '.repeat(60),
+          )}&url=https%3A%2F%2Fexample.org%2Fmito&app=Chrome`,
         ],
         ['share', 'scan', ''],
         ['share', 'offline', 'text=Mitochondria make ATP through oxidative phosphorylation.'],

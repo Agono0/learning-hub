@@ -16,7 +16,12 @@ vi.mock('../../src/lib/capture-outbox-store', () => ({
   OUTBOX_ACCOUNT: 'acct',
   clearOfflineCaches: async () => true,
   drainLocalOutbox: async () => ({ sent: 0 }),
-  localOutboxStore: { list: async () => [], remove: async () => {}, isHeld: () => false },
+  localOutboxStore: {
+    list: async () => [],
+    remove: async () => {},
+    onChange: () => () => {},
+    isHeld: () => false,
+  },
 }))
 
 import CaptureSharePage from '../../app/capture/share/page'

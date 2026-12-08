@@ -199,6 +199,13 @@ function createHeldStore(rows: OutboxRowBackend, env: StorageEnv = deviceStorage
   const held = new Map<string, HeldCapture>()
   const freed = new Map<string, number>()
   const listeners = new Set<() => void>()
+  /**
+   * Surfaces that read this store. More than one does: the share sheet writes the outbox and the
+   * share page's "Waiting to send" panel lists it, so a row the sheet queued used to stay invisible
+   * to the panel until it remounted, and the page said "Nothing is waiting" over a row the store
+   * held. Every surface reads the store through this instead of its own mount-time snapshot.
+   */
+  const changeListeners = new Set<() => void>()
   let hydrated: Promise<void> | null = null
 
   function notify(): void {
@@ -209,6 +216,18 @@ function createHeldStore(rows: OutboxRowBackend, env: StorageEnv = deviceStorage
         // A listener that throws is the surface's problem, not the store's.
       }
     }
+  }
+
+  /** Any change a surface can see: a row written, sent or removed, or a held row appearing. */
+  function notifyChange(): void {
+    for (const listener of changeListeners) {
+      try {
+        listener()
+      } catch {
+        // Same: a listener that throws is the surface's problem, not the store's.
+      }
+    }
+    notify()
   }
 
   /**
@@ -233,7 +252,7 @@ function createHeldStore(rows: OutboxRowBackend, env: StorageEnv = deviceStorage
             freedBytes: row.freedBytes,
           })
         }
-        if (kept.length > 0) notify()
+        if (kept.length > 0) notifyChange()
       } catch {
         // A held row that cannot be read is not a reason to fail the page.
       }
@@ -253,7 +272,7 @@ function createHeldStore(rows: OutboxRowBackend, env: StorageEnv = deviceStorage
     // The row outlives the page: the device keeps it, so a reload still says held, not saved.
     const keeping = rows.putHeld?.({ clientId: item.clientId, ...record })
     if (keeping !== undefined) void keeping.catch(() => {})
-    notify()
+    notifyChange()
   }
 
   async function put(item: OutboxItem): Promise<void> {
@@ -284,11 +303,11 @@ function createHeldStore(rows: OutboxRowBackend, env: StorageEnv = deviceStorage
     const written = await rows.put(row)
     const landed = written && (await rows.list()).some((i) => i.clientId === row.clientId)
     if (landed) {
-      const wasHeld = held.delete(row.clientId)
+      held.delete(row.clientId)
       if (freedBytes > 0) freed.set(row.clientId, freedBytes)
       const dropped = rows.removeHeld?.(row.clientId)
       if (dropped !== undefined) void dropped.catch(() => {})
-      if (wasHeld) notify()
+      notifyChange()
       return
     }
     hold(row, neededBytes, free ?? 0, freedBytes)
@@ -323,7 +342,7 @@ function createHeldStore(rows: OutboxRowBackend, env: StorageEnv = deviceStorage
       freed.delete(clientId)
       const dropped = rows.removeHeld?.(clientId)
       if (dropped !== undefined) void dropped.catch(() => {})
-      notify()
+      notifyChange()
     },
     /** Items the device refused to store: the page says held, not saved, while these exist. */
     held(): HeldCapture[] {
@@ -336,6 +355,16 @@ function createHeldStore(rows: OutboxRowBackend, env: StorageEnv = deviceStorage
       listeners.add(listener)
       return () => {
         listeners.delete(listener)
+      }
+    },
+    /**
+     * Told when anything in the store changes: a row queued, sent, removed or held, including a
+     * write another surface made. Returns the unsubscribe.
+     */
+    onChange(listener: () => void): () => void {
+      changeListeners.add(listener)
+      return () => {
+        changeListeners.delete(listener)
       }
     },
     isHeld(clientId: string): boolean {

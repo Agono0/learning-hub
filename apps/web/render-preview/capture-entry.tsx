@@ -9,10 +9,16 @@
  * <html>). Network answers come from a fetch stub, the outbox from the real IndexedDB store, so the
  * panels render what they render for a person, not a fixture-shaped copy.
  *
+ * Every screen is wrapped in a `QueryClientProvider` built from the app's own `QUERY_DEFAULTS` (the
+ * client `components/Providers.tsx` creates), the way `s64-entry.tsx` does it. Without it `/ingest`
+ * threw "No QueryClient set" on mount and every one of its shots was a blank page, which is what
+ * made all of the committed /ingest images worthless as evidence.
+ *
  * The pages' default exports are mounted as they are; nothing here is a copy of a screen.
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import CaptureSharePage from '../app/capture/share/page'
 import UniversalIngestPage from '../app/ingest/page'
 import { CaptureSettingsPanel } from '../src/components/capture/CaptureSettingsPanel'
@@ -20,6 +26,7 @@ import { ScanToCards } from '../src/components/capture/ScanToCards'
 import { ToastProvider } from '../src/ui/Toast'
 import { CaptureQueuePanel } from '../src/components/capture/CaptureQueuePanel'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
+import { QUERY_DEFAULTS } from '@/lib/query-policy'
 import { localOutboxStore } from '../src/lib/capture-outbox-store'
 
 const params = new URLSearchParams(window.location.search)
@@ -30,8 +37,12 @@ const state = params.get('state') ?? 'loaded'
 /**
  * The two share states a person reaches by acting, and the device they need under them (CAP-36).
  * Both stub the environment, not the screen: the sheet's own code still decides what happens.
- * - `held`: the device has almost no room, so `guardCapture` refuses the write and the sheet keeps
- *   the text on screen with both numbers, which is CAP-1's own scenario.
+ * - `held`: the device has less free space than the capture needs, which is the only thing the
+ *   storage guard refuses on (CRL-005; `guardCapture` writes whenever
+ *   `availableBytes >= neededBytes`). 40,000 bytes of quota with 38,500 used leaves 1.5 KB free and
+ *   the `share-held` state carries about 4 KB of text, so the write cannot fit and the sheet keeps
+ *   the text on screen with both numbers, which is CAP-1's own scenario. A patch that leaves 4 KB
+ *   free is not this state: a short share fits in 4 KB and is written, correctly.
  * - `offline`: the capture request fails the way a dead network fails and `navigator.onLine` says
  *   so, so the item is queued instead of sent.
  */
@@ -39,7 +50,7 @@ if (state === 'held') {
   try {
     Object.defineProperty(navigator.storage, 'estimate', {
       configurable: true,
-      value: async () => ({ quota: 40_000, usage: 36_000 }),
+      value: async () => ({ quota: 40_000, usage: 38_500 }),
     })
   } catch {
     // A browser that refuses the patch shoots the saved screen, and the preset's check says so.
@@ -212,22 +223,27 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 const root = createRoot(document.getElementById('root')!)
+// The app's own query defaults, so a screen that reads through `useQuery` mounts the way it does in
+// the app instead of throwing "No QueryClient set" and photographing an error boundary.
+const queryClient = new QueryClient({ defaultOptions: { queries: { ...QUERY_DEFAULTS } } })
 void Promise.all([seedOutbox(), ensureCatalog(lang)]).then(() => {
   root.render(
-    <Shell>
-      {screen === 'ingest' ? (
-        <UniversalIngestPage />
-      ) : screen === 'scan' ? (
-        <ToastProvider>
-          <ScanToCards />
-        </ToastProvider>
-      ) : screen === 'settings' ? (
-        <CaptureSettingsPanel />
-      ) : screen === 'queue' ? (
-        <CaptureQueuePanel />
-      ) : (
-        <CaptureSharePage />
-      )}
-    </Shell>,
+    <QueryClientProvider client={queryClient}>
+      <Shell>
+        {screen === 'ingest' ? (
+          <UniversalIngestPage />
+        ) : screen === 'scan' ? (
+          <ToastProvider>
+            <ScanToCards />
+          </ToastProvider>
+        ) : screen === 'settings' ? (
+          <CaptureSettingsPanel />
+        ) : screen === 'queue' ? (
+          <CaptureQueuePanel />
+        ) : (
+          <CaptureSharePage />
+        )}
+      </Shell>
+    </QueryClientProvider>,
   )
 })

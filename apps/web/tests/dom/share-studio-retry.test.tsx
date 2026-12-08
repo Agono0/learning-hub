@@ -31,6 +31,8 @@ vi.mock('../../src/lib/capture-outbox-store', () => ({
     list: async () => rows,
     put: (row: (typeof rows)[number]) => put(row),
     remove: async () => {},
+    // The real store notifies its readers on every change; this fake keeps the surface it is used by.
+    onChange: () => () => {},
     isHeld: () => false,
   },
 }))
