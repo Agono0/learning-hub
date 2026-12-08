@@ -13,7 +13,7 @@ import { queryLimit } from '@/lib/query-params'
 import { and, inArray } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { listSettledGradeLogs } from '@learning-hub/db/repos/arena'
-import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
+import { inCallerWorkspace } from '@/server/deck-scope'
 import { cards } from '@learning-hub/db/schema/01-content'
 import { ARENA_GRADE_LOG_WINDOW } from '@learning-hub/core/arena/card-timeline'
 import { cardFormatLabel, cardFrontText } from '@learning-hub/core/cards-text'
@@ -69,7 +69,7 @@ export const GET = withRoute(async (req: Request) => {
     ? await db
         .select({ id: cards.id, content: cards.content, type: cards.type })
         .from(cards)
-        .where(and(inArray(cards.id, ids), inCurriculumWorkspace(cards.workspaceId, scope.workspaceId)))
+        .where(and(inArray(cards.id, ids), inCallerWorkspace(cards.workspaceId, scope.workspaceId)))
     : []
   const byId = new Map(rows.map((r) => [r.id, r]))
   const decorate = (s: CardArenaStats) => ({
