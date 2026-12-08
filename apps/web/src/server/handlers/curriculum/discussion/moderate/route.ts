@@ -19,7 +19,6 @@ import {
 } from '@learning-hub/db/repos/discussion-moderation'
 import { REASONS } from '@learning-hub/core/discussion'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { discussionViewer } from '@/server/curriculum-discussion'
 
 export const access = { public: false, scope: 'actor', capability: 'courses.staff' } as const
@@ -57,7 +56,10 @@ const fail = (code: string) =>
   Response.json({ ok: false, error: code }, { status: STATUS[code] ?? 400 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'courses.staff' })
+  // #7803: the course decides, and it decided one line below already. The install-wide capability
+  // in front of it refused a teacher on this course's roster who does not hold it, while
+  // `viewer.teacher` is the answer the route wants. `discussionViewer` resolves the caller through
+  // `courseActor`, so an anonymous caller is still refused there.
   const body = await readJson(req, bodySchema)
   const viewer = await discussionViewer(req, body.courseId)
   if (!viewer.teacher) return fail('not-a-teacher-of-this-course')
