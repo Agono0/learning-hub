@@ -90,7 +90,8 @@ export const GET = withRoute(async (req: Request) => {
     line,
     roster: listTeachingRoster(id),
     audit: teachingAudit(id),
-    // Managing the roster is the course staff capability, derived from the principal.
+    // Managing the roster is a seat on THIS course (#7580), which `canManageRoster` above asks:
+    // the install owner, a teacher on the roster, or a live staff grant.
     canManage: canManageRoster(actor, id),
   })
 })
