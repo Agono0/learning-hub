@@ -33,6 +33,7 @@ type CheckId =
   | 'orphan-bullets'
   | 'dangling-note-links'
   | 'broken-relation-cell'
+  | 'stale-link-index'
 
 interface PublicCheck {
   id: CheckId
@@ -115,6 +116,7 @@ const CHECK_KEY: Record<CheckId, string> = {
   'orphan-bullets': 'orphanBullets',
   'dangling-note-links': 'danglingNoteLinks',
   'broken-relation-cell': 'brokenRelationCell',
+  'stale-link-index': 'staleLinkIndex',
 }
 
 const REASON_KEY: Record<string, string> = {
@@ -126,6 +128,9 @@ const REASON_KEY: Record<string, string> = {
   'row-gone': 'rowGone',
   'note-gone': 'noteGone',
   'target-gone': 'targetGone',
+  'missing-link-row': 'missingLinkRow',
+  'stale-link-row': 'staleLinkRow',
+  'pages-not-checked': 'pagesNotChecked',
 }
 
 export default function DataIntegrityPage() {

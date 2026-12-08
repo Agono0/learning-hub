@@ -433,6 +433,9 @@ export const ar: Record<string, string> = {
   'diagnostics.integrity.check.brokenRelationCell.title': 'خلايا ارتباط تشير إلى صف ذهب',
   'diagnostics.integrity.check.brokenRelationCell.body':
     'خلية ارتباط تسمي صفا لم يبق. تُعرض فقط هنا: الإصلاح يخص مسار ارتباطات قواعد البيانات، الذي يكتب الخلية كما تكتبها الشبكة، بتحققها وسجلها.',
+  'diagnostics.integrity.check.staleLinkIndex.title': 'صفوف فهرس روابط تخالف صفحتها',
+  'diagnostics.integrity.check.staleLinkIndex.body':
+    'الصفحة تسمّي روابطها والفهرس يحملها. حيث يختلف الاثنان، قد يوجد رابط لا تُظهره الروابط الخلفية، أو يشير رابط خلفي إلى نص لم يعد في الصفحة. يُعرض فقط: الإصلاح إعادة بناء الفهرس، لا حذف صف.',
   'diagnostics.integrity.reason.noLiveFileRow': 'لا صف ملف حي يسميها',
   'diagnostics.integrity.reason.noFileRow': 'لا ملف بهذا المعرّف',
   'diagnostics.integrity.reason.fileDeleted': 'الملف حُذف من الخزنة',
@@ -441,6 +444,9 @@ export const ar: Record<string, string> = {
   'diagnostics.integrity.reason.rowGone': 'الصف ذهب',
   'diagnostics.integrity.reason.noteGone': 'الملاحظة ذهبت',
   'diagnostics.integrity.reason.targetGone': 'الصف الهدف ذهب',
+  'diagnostics.integrity.reason.missingLinkRow': 'رابط تسمّيه الصفحة ولا يحمله الفهرس',
+  'diagnostics.integrity.reason.staleLinkRow': 'صف في الفهرس لم تعد الصفحة تسمّيه',
+  'diagnostics.integrity.reason.pagesNotChecked': 'صفحات لم يبلغها الفحص',
   'diagnostics.integrity.reason.unknown': 'سبب آخر',
   'diagnostics.integrity.outcome.cleared':
     '{count, plural, zero {لم يتغير شيء} one {تغيّر صف واحد} two {تغيّر صفان} few {تغيرت # صفوف} many {تغيّر # صفا} other {تغيّر # صف}}',

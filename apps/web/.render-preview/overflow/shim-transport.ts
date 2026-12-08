@@ -1,7 +1,7 @@
 const report = {
   checkedAt: '2026-12-05T01:00:00Z',
   limit: 500,
-  summary: { problems: 14, repairable: 11, reported: 3, bytes: 5242880, failing: 3, scanIncomplete: false },
+  summary: { problems: 16, repairable: 11, reported: 5, bytes: 5242880, failing: 4, scanIncomplete: false },
   report: {
     scanIncomplete: false,
     checks: [
@@ -12,6 +12,7 @@ const report = {
       { id: 'orphan-bullets', count: 0, bytes: 0, mode: 'repair', reasons: [] },
       { id: 'dangling-note-links', count: 0, bytes: 0, mode: 'report', reasons: [] },
       { id: 'broken-relation-cell', count: 0, bytes: 0, mode: 'report', reasons: [] },
+      { id: 'stale-link-index', count: 2, bytes: 0, mode: 'report', reasons: [{ reason: 'missing-link-row', count: 1 }, { reason: 'stale-link-row', count: 1 }] },
     ],
   },
 }

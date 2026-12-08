@@ -23,6 +23,14 @@ export interface PageText {
   id: string
   text: string
   editedAt: number
+  /**
+   * The targets this page names, when the caller's links are structured rather than written as
+   * `[[...]]` text (#4859). Present, the text is not parsed and these are used as they are; absent,
+   * `parse` reads the text exactly as it did before, so a text-shaped caller is unaffected. The
+   * diagnostics check passes the targets its own extractor produced, because this app stores a link
+   * as a run ref and its plain text carries the target's title, not its brackets.
+   */
+  targets?: readonly string[]
 }
 
 export interface LinkFinding {
@@ -68,15 +76,19 @@ export interface CheckInput {
   indexRows: LinkRow[]
   /** When the check runs, in epoch milliseconds. */
   now: number
-  /** Parser for one page; defaults to `linksInText`, and may throw. */
+  /**
+   * Parser for one page; defaults to `linksInText`, and may throw. Not called for a page that
+   * carries its own `targets`.
+   */
   parse?: (text: string) => string[]
 }
 
 /**
- * Compare stored index rows with the links the page text names (KNW-420 rule 1).
- * A link in the text with no row is missing, a row with no link in the text is
- * stale (rule 2). Pages edited in the last minute are skipped (rule 6), a page
- * that fails to parse is listed and not counted as stale (rule 7), and each
+ * Compare stored index rows with the links the page text names (KNW-420 rule 1). A page that carries
+ * its own `targets` is compared against those instead of its text, which is how a caller whose links
+ * are structured rather than written as `[[...]]` uses this check (#4859). A link in the text with no
+ * row is missing, a row with no link in the text is stale (rule 2). Pages edited in the last minute are
+ * skipped (rule 6), a page that fails to parse is listed and not counted as stale (rule 7), and each
  * finding list carries at most fifty examples while the counts stay exact (rule 3).
  */
 export function checkLinkIndex(input: CheckInput): IntegrityReport {
@@ -101,7 +113,7 @@ export function checkLinkIndex(input: CheckInput): IntegrityReport {
     }
     let targets: string[]
     try {
-      targets = parse(page.text)
+      targets = page.targets ? [...page.targets] : parse(page.text)
     } catch (error) {
       parseErrors.push({
         pageId: page.id,
