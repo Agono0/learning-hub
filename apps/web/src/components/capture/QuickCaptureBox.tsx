@@ -20,7 +20,9 @@ import {
   showsSpinner,
   type QuickBox,
 } from '@learning-hub/core/capture/quick'
+import { quotaShare } from '@learning-hub/core/platform-storage/quota'
 import { OUTBOX_ACCOUNT, drainLocalOutbox, localOutboxStore } from '@/lib/capture-outbox-store'
+import { formatAppPercent } from '@/lib/format'
 import { Button } from '@/ui/Button'
 import { Badge, Callout } from '@/ui/Feedback'
 import { TextField } from '@/ui/Field'
@@ -45,6 +47,12 @@ export function QuickCaptureBox() {
   const [openMs, setOpenMs] = useState<number | null>(null)
   const [shortcut, setShortcut] = useState('')
   const [conflict, setConflict] = useState<string | null>(null)
+  /**
+   * How full the browser's storage is, read once. The warning this feeds is the only one in the
+   * capture surfaces that is useless late: by the time a write fails the person has already lost
+   * the capture they were making, so the line has to be on screen before they press Save.
+   */
+  const [storage, setStorage] = useState<{ share: number; warn: boolean } | null>(null)
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -57,6 +65,29 @@ export function QuickCaptureBox() {
       // A storage that cannot be read is the same as no draft.
     }
     return () => window.cancelAnimationFrame(frame)
+  }, [])
+
+  // The quota share, once per mount: the browser answers it asynchronously and a capture box that
+  // waited for it would not open fast. `quotaShare` is the same rule the settings row reads, so the
+  // two surfaces cannot disagree about what 80 percent means.
+  useEffect(() => {
+    let cancelled = false
+    const store = typeof navigator === 'undefined' ? undefined : navigator.storage
+    if (store === undefined || typeof store.estimate !== 'function') return
+    void store
+      .estimate()
+      .then((estimate) => {
+        if (cancelled) return
+        const { share, warn } = quotaShare(estimate)
+        if (share === null) return
+        setStorage({ share, warn })
+      })
+      .catch(() => {
+        // A browser that refuses the estimate has nothing to warn about yet.
+      })
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const save = useCallback(async () => {
@@ -162,6 +193,11 @@ export function QuickCaptureBox() {
               }
             }}
           />
+          {storage?.warn === true && (
+            <Callout tone="warning">
+              {t('capture.storage.warnConsequence', { percent: formatAppPercent(storage.share) })}
+            </Callout>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             <Button onClick={() => void save()} loading={showsSpinner(box.state)}>
               {t('capture.i18n.quick.save')}
