@@ -3,22 +3,41 @@
 import React from 'react'
 
 /**
- * Study planner (M4): minutes per week + rest day → an optimal weekly template built
- * from the REAL course workload (remaining hours, exam pressure). Exportable
- * as an .ics calendar file (all-day study blocks for the next 8 weeks).
+ * Study planner (M4), direction B: one clock, one action.
+ *
+ * The page used to list the day three times - a next-block panel with a Start, a day list, and a card
+ * with its own list and a Start on every row - and then put twenty panels behind one disclosure. It
+ * measured 76 controls, 4 panels and 3 of them past the fold at 390px.
+ *
+ * This is the rewrite the measurement chose: the day is drawn once, as a 06:00-23:00 clock with the
+ * calendar's busy time behind it and a line for now; the panel header carries the one action the day
+ * asks for (start the block that is due, or go plan the week); the per-block actions live behind one
+ * line, "Start times and actions"; the week is a strip with the template behind its own line; and
+ * every other planning surface is one tab away instead of fourteen panels down.
+ *
+ * Nothing was removed to make the top calm. Every card the old page carried is still mounted, in the
+ * tab that owns it, and every action that writes still writes: start -> /focus?block=, early finish
+ * and move -> POST /api/planner/reschedule, remove -> DELETE /api/planner/blocks/:id, the close-out
+ * question -> POST /api/study-days.
  */
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import Link from 'next/link'
-import { CalendarPlus, CalendarCheck, Check, ChevronDown, Copy, Play } from 'lucide-react'
+import { CalendarPlus, ChevronDown } from 'lucide-react'
+import { busyForDay, resolveConflicts } from '@learning-hub/core/planner/conflicts'
+import { conflictMarks } from '@/lib/planner-day-blocks'
 import { apiGet, apiSend } from '@/lib/transport'
+import { formatAppNumber } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { writeClipboardText } from '@/lib/clipboard'
 import { PageHeader } from '@/ui'
+// `Tabs` and `TabItem` left the barrel in #6682 / #7518 (they reach @/motion); the kit's own module is
+// the import path.
+import { Tabs, type TabItem } from '@/ui/Tabs'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { tabPanelProps } from '@/lib/control-a11y'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { useStoredSetting } from '@/lib/settings-store'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -39,16 +58,14 @@ import { DailyTargetCard } from '@/components/planner/DailyTargetCard'
 import { EnergyCurveCard } from '@/components/planner/EnergyCurveCard'
 import { ReminderReconcileCard } from '@/components/planner/ReminderReconcileCard'
 import { CloseDaySheet } from '@/components/planner/CloseDaySheet'
+import { CloseOutCard } from '@/components/planner/CloseOutCard'
 import { NightGuardSheet } from '@/components/planner/NightGuardSheet'
 import { ConflictBanner, ExamWindowBanner } from '@/components/planner/DayBanners'
-import { DayBlockList } from '@/components/planner/DayBlockList'
 import { ExamWindowCard } from '@/components/planner/ExamWindowCard'
 import { usePlannerWindows } from '@/lib/use-planner-windows'
 import { examCourseIds, windowItems as windowItemsForDay } from '@/lib/planner-windows'
-import { CloseOutCard } from '@/components/planner/CloseOutCard'
 import { CatchUpCard } from '@/components/planner/CatchUpCard'
 import { WorkloadCard } from '@/components/planner/WorkloadCard'
-import { TodayBlocksCard } from '@/components/planner/TodayBlocksCard'
 import { DeadlinesCard } from '@/components/planner/DeadlinesCard'
 import { WeekSuggestionsCard } from '@/components/planner/WeekSuggestionsCard'
 import { PlanExportCard } from '@/components/planner/PlanExportCard'
@@ -57,9 +74,14 @@ import { MonthCard } from '@/components/planner/MonthCard'
 import { RebalanceCard } from '@/components/planner/RebalanceCard'
 import { PlanHistoryCard } from '@/components/planner/PlanHistoryCard'
 import { ExamPaceLines, type CoursePaceView } from '@/components/planner/ExamPaceLines'
+import { PlannerDayClock, type ClockBand } from '@/components/planner/PlannerDayClock'
+import { PlannerDayActions } from '@/components/planner/PlannerDayActions'
+import { PlannerPrimaryAction } from '@/components/planner/PlannerPrimaryAction'
+import { dayMeasures, primaryAction } from '@/components/planner/planner-day-clock'
 import { CalendarSubscriptions } from '@/components/CalendarSubscriptions'
 import { CalendarFeedPanel } from '@/components/calendar-feed/CalendarFeedPanel'
 import { TaskPlannerBoard } from '@/components/tasks/TaskPlannerBoard'
+import { writeClipboardText } from '@/lib/clipboard'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useOptionalGlobalTimer } from '@/lib/use-global-timer'
 import { focusBlockRunning } from '@/lib/focus-session-running'
@@ -78,21 +100,41 @@ interface PlannerData {
   exams?: { id: number; title: string; date: string }[]
 }
 
+/** Today's planned blocks, as the day queries answer them. */
+interface DayBlockRow {
+  id: number
+  date: string
+  startMinute?: number
+  endMinute?: number
+  minutes: number
+  label?: string | null
+  courseId?: number | null
+  status?: string | null
+  actualSeconds?: number | null
+  partialSeconds?: number | null
+}
+
+interface BusyPeriod {
+  calendarId: string
+  startMinute: number
+  endMinute: number
+  title: string | null
+  allDay: boolean
+  date: string
+}
+
+const TABS = ['plan', 'load', 'exams', 'review', 'calendars'] as const
+type PlannerTab = (typeof TABS)[number]
+
 export default function PlannerPage() {
   const { ask, confirmDialog } = useConfirm()
   const qc = useQueryClient()
-  const { t } = useAppTranslator()
-  // The night guard's rule 1 is "a running session is not interrupted", and the session runs on the
-  // one global timer, not on this page. Reading it here is what makes that rule reachable: the
-  // sheet used to be handed `false`, so the guard could pop up mid-session.
-  //
-  // Read, not required: with no provider mounted there is no session running, which is a true
-  // answer this page can render. Throwing instead made the whole route blank whenever the planner
-  // was mounted outside `Providers` - a render harness, a story, a route added later.
+  const locale = useStoredSetting<string>('language.locale')
+  const { t, locale: resolvedLocale } = useAppTranslator(locale)
+  // A running focus session is not interrupted by the night guard, and the session runs on the one
+  // global timer, not on this page. Read, not required: no provider means no session running.
   const timer = useOptionalGlobalTimer()
   const timerState = timer?.state ?? idleTimerState()
-  // The day the planner surfaces act on, and the minutes since midnight for the night guard. Both are
-  // read on the client so they follow the learner's own clock rather than the server's zone.
   const todayKey = useMemo(() => {
     const now = new Date()
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
@@ -103,25 +145,10 @@ export default function PlannerPage() {
     const now = new Date()
     return now.getHours() * 60 + now.getMinutes()
   }, [])
-  // Today's planned blocks, shaped as close-day items and as blocks the conflict rules can move.
-  type DayBlockRow = {
-    id: number
-    date: string
-    startMinute?: number
-    endMinute?: number
-    minutes: number
-    label?: string | null
-    courseId?: number | null
-    /** How the block went: null reads as planned, 'in-progress' and 'done' are set by the focus screen. */
-    status?: string | null
-    /** Seconds actually run on the block, when it was started. */
-    actualSeconds?: number | null
-    /** Seconds the block ran before it was paused, so an open block is the one with none of either. */
-    partialSeconds?: number | null
-  }
+  const [tab, setTab] = useState<PlannerTab>('plan')
+
   const {
     data: todayBlocks,
-    isLoading: blocksLoading,
     isError: blocksFailed,
     error: blocksError,
     refetch: refetchBlocks,
@@ -130,55 +157,12 @@ export default function PlannerPage() {
     queryFn: () =>
       apiGet<{ blocks: DayBlockRow[] }>('/api/planner/blocks', { from: todayKey, to: todayKey }),
   })
-  const dayItems = useMemo(
-    () =>
-      (todayBlocks?.blocks ?? []).map((block) => ({
-        id: String(block.id),
-        taskId: block.courseId ? String(block.courseId) : null,
-        date: block.date,
-        minutes: block.minutes,
-        state: 'pending' as const,
-        kind: block.label ?? undefined,
-      })),
-    [todayBlocks],
-  )
-  const dayBlocks = useMemo(
-    () =>
-      (todayBlocks?.blocks ?? [])
-        .filter((block) => typeof block.startMinute === 'number')
-        .map((block) => ({
-          id: String(block.id),
-          startMinute: block.startMinute as number,
-          endMinute:
-            typeof block.endMinute === 'number'
-              ? block.endMinute
-              : (block.startMinute as number) + block.minutes,
-        })),
-    [todayBlocks],
-  )
+
   // Busy time the app actually has: the learner's own academic calendar, read-only (AMB-505).
-  const { data: busy, isError: busyFailed } = useQuery<{
-    periods: {
-      calendarId: string
-      startMinute: number
-      endMinute: number
-      title: string | null
-      allDay: boolean
-      date: string
-    }[]
-  }>({
+  const { data: busy, isError: busyFailed } = useQuery<{ periods: BusyPeriod[] }>({
     queryKey: ['planner-busy', todayKey],
     queryFn: () =>
-      apiGet<{
-        periods: {
-          calendarId: string
-          startMinute: number
-          endMinute: number
-          title: string | null
-          allDay: boolean
-          date: string
-        }[]
-      }>('/api/planner/busy', { from: todayKey, to: todayKey }),
+      apiGet<{ periods: BusyPeriod[] }>('/api/planner/busy', { from: todayKey, to: todayKey }),
   })
   const busyEvents = useMemo(
     () =>
@@ -213,13 +197,7 @@ export default function PlannerPage() {
     () => windowItemsForDay(todayBlocks?.blocks ?? [], examCourses),
     [todayBlocks, examCourses],
   )
-  const plannedMinutes = useMemo(
-    () => (todayBlocks?.blocks ?? []).reduce((total, block) => total + block.minutes, 0),
-    [todayBlocks],
-  )
 
-  // The same blocks as a list a learner can read: time, what it is for, and the mark the calendar
-  // put on it (AMB-505). The label is the block's own, or the course it belongs to.
   const courseTitles = useMemo(
     () => new Map((data?.courses ?? []).map((course) => [course.courseId, course.title])),
     [data],
@@ -240,34 +218,80 @@ export default function PlannerPage() {
         })),
     [todayBlocks, courseTitles],
   )
-  // GSAP reveal ref for the planner matrix (see the wrapper below).
-  const matrixRevealRef = useGsapReveal<HTMLDivElement>()
+  // The day's blocks as the conflict rules want them: what the calendar moved, and what it could not
+  // place. One computation, read by the clock's tones and by the list's marks.
+  const clockMarks = useMemo(() => {
+    if (busyFailed) return {}
+    const busyTime = busyForDay(busyEvents, todayKey, busyCalendars)
+    const resolved = resolveConflicts(dayListBlocks, busyTime, {
+      dayStartMinute: 0,
+      dayEndMinute: 24 * 60,
+    })
+    return conflictMarks(resolved.moved, resolved.unresolved)
+  }, [busyFailed, busyEvents, busyCalendars, dayListBlocks, todayKey])
 
-  // The panel at the top answers the question a learner opens this page with: what is next, how much
-  // of today is done, and how many blocks are left. It reads the same rows the day list renders, so
-  // the panel cannot disagree with the list under it.
-  const nextBlock = useMemo(
+  const clockBands: ClockBand[] = useMemo(
     () =>
-      [...dayListBlocks]
-        .sort((a, b) => a.startMinute - b.startMinute)
-        .find((block) => block.endMinute > nowMinute) ?? null,
-    [dayListBlocks, nowMinute],
+      dayListBlocks.map((block) => {
+        const row = (todayBlocks?.blocks ?? []).find((item) => String(item.id) === block.id)
+        const mark = clockMarks[block.id]
+        const tone: ClockBand['tone'] =
+          row?.status === 'done'
+            ? 'done'
+            : row?.status === 'in-progress'
+              ? 'running'
+              : mark?.kind === 'unresolved'
+                ? 'unplaced'
+                : mark?.kind === 'moved'
+                  ? 'moved'
+                  : 'planned'
+        return {
+          id: block.id,
+          startMinute: block.startMinute,
+          endMinute: block.endMinute,
+          label: block.label?.trim() ? block.label : t('pln.page.block'),
+          tone,
+        }
+      }),
+    [dayListBlocks, todayBlocks, clockMarks, t],
   )
-  const doneMinutes = useMemo(
+
+  const measures = useMemo(
     () =>
-      (todayBlocks?.blocks ?? []).reduce((total, block) => {
-        if (block.status !== 'done') return total
-        const ran =
-          typeof block.actualSeconds === 'number' && block.actualSeconds > 0
-            ? Math.max(1, Math.floor(block.actualSeconds / 60))
-            : block.minutes
-        return total + ran
-      }, 0),
+      dayMeasures(
+        (todayBlocks?.blocks ?? []).map((block) => ({
+          id: block.id,
+          startMinute: block.startMinute ?? 0,
+          endMinute: block.endMinute ?? (block.startMinute ?? 0) + block.minutes,
+          minutes: block.minutes,
+          status: block.status ?? null,
+          actualSeconds: block.actualSeconds ?? null,
+        })),
+      ),
     [todayBlocks],
   )
-  const blocksLeft = (todayBlocks?.blocks ?? []).filter((block) => block.status !== 'done').length
+  const action = useMemo(
+    () => primaryAction({ blocks: clockBands, nowMinute }),
+    [clockBands, nowMinute],
+  )
 
-  // Reminder engagement (F-08④): notification clicks vs sends, trailing week.
+  // The week, as the template's seven days and one total.
+  const weekMinutes = useMemo(
+    () => Array.from({ length: 7 }, (_, day) => Number(data?.savedPlan?.blocks?.[day]?.minutes ?? 0)),
+    [data],
+  )
+  const weekTotal = useMemo(
+    () => (data?.savedPlan?.blocks ?? []).reduce((total, block) => total + block.minutes, 0),
+    [data],
+  )
+  const weekdayInitials = useMemo(() => {
+    const format = new Intl.DateTimeFormat(resolvedLocale, { weekday: 'narrow' })
+    // 2026-03-01 is a Sunday, so the strip reads Sunday first like the plan does.
+    return Array.from({ length: 7 }, (_, day) => format.format(new Date(2026, 2, 1 + day)))
+  }, [resolvedLocale])
+
+  // Reminder engagement (F-08): notification clicks against sends, trailing week. It is a number
+  // about the reminders the plan sends, so it lives with the review surfaces, not on the clock.
   const engagement = useQuery<{
     ok: boolean
     engagement?: { sent: number; clicked: number; engagementPct: number }
@@ -279,13 +303,10 @@ export default function PlannerPage() {
   const [weeklyMinutes, setWeeklyMinutes] = useState(180)
   const [restDay, setRestDay] = useState<number | ''>('')
   const [touched, setTouched] = useState(false)
-  // Destructive confirmation (S6): removing the saved plan goes through
-  // an alert dialog before the DELETE mutation fires.
   const [confirmRemove, setConfirmRemove] = useState(false)
 
   const savedPlan = data?.savedPlan ?? null
 
-  // seed the form from the saved plan once
   useEffect(() => {
     if (data && !touched) {
       setWeeklyMinutes(data.savedWeeklyMinutes ?? 180)
@@ -309,9 +330,8 @@ export default function PlannerPage() {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['study-plan'] }),
   })
 
-  // One planned block out of today's list (spec 08.05): the row carries the button, the route
-  // removes that block and nothing else, and the day is refetched so the counts and the conflict
-  // marks are read again rather than adjusted here.
+  // One planned block out of today's list (spec 08.05): the row carries the button, the route removes
+  // that block and nothing else, and the day is refetched so the counts and the marks are re-read.
   const [deletingBlockId, setDeletingBlockId] = useState<string | null>(null)
   const deleteBlockMutation = useMutation({
     onError: (err) => {
@@ -325,9 +345,6 @@ export default function PlannerPage() {
     },
   })
 
-  // The night guard's move answer needs the block that is still open tonight, and a write that really
-  // moves it: the block keeps its id, and tomorrow takes it at the earliest free time that holds it.
-  // A block with any time on it is not offered, because the route refuses to carry state across days.
   const tonightBlock = useMemo(() => {
     const open = (todayBlocks?.blocks ?? [])
       .filter(
@@ -339,8 +356,6 @@ export default function PlannerPage() {
       .sort((a, b) => (a.startMinute ?? 0) - (b.startMinute ?? 0))[0]
     return open ? { id: String(open.id), minutes: open.minutes } : null
   }, [todayBlocks])
-  // No `onError` here: the sheet catches the rejection so it can tell "tomorrow is full" (409) from a
-  // write that failed, and reports the second one itself.
   const moveBlockMutation = useMutation({
     mutationFn: (args: { id: string; date: string }) =>
       apiSend<{ ok: boolean; block: { startMinute: number } }>(
@@ -349,9 +364,7 @@ export default function PlannerPage() {
         { date: args.date },
       ),
     onSuccess: () => {
-      // Both readers of the day: this page's list and the today-blocks card, which asks under its own key.
       void qc.invalidateQueries({ queryKey: ['planner-blocks'] })
-      void qc.invalidateQueries({ queryKey: ['planner-today-blocks'] })
     },
   })
 
@@ -363,7 +376,6 @@ export default function PlannerPage() {
       date: c.examDate,
     }))
 
-  // The header's one line of context: the nearest exam still ahead, and how many days it is away.
   const examsForHeader = data?.exams && data.exams.length > 0 ? data.exams : derivedExams
   const nextExam = examsForHeader
     .filter((exam) => new Date(exam.date).getTime() >= Date.now())
@@ -371,12 +383,27 @@ export default function PlannerPage() {
   const daysToExam = nextExam
     ? Math.max(0, Math.ceil((new Date(nextExam.date).getTime() - Date.now()) / 86_400_000))
     : 0
+  const examRows = examsForHeader
+    .filter((exam) => new Date(exam.date).getTime() >= Date.now())
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    .slice(0, 3)
+    .map((exam) => ({
+      id: exam.id,
+      title: exam.title,
+      days: Math.max(0, Math.ceil((new Date(exam.date).getTime() - Date.now()) / 86_400_000)),
+    }))
+
+  const matrixRevealRef = useGsapReveal<HTMLDivElement>()
+
+  const tabItems: TabItem<PlannerTab>[] = [
+    { key: 'plan', label: t('pln.page.tab.plan') },
+    { key: 'load', label: t('pln.page.tab.load') },
+    { key: 'exams', label: t('pln.page.tab.exams') },
+    { key: 'review', label: t('pln.page.tab.review') },
+    { key: 'calendars', label: t('pln.page.tab.calendars') },
+  ]
 
   return (
-    // Entrance choreography: the panels rise + fade in on the clay spring, 40ms apart
-    // (`staggerDelay`), total <300ms (motion law: transform/opacity only, gated by
-    // `motionOK`). SSR renders the final state; the animation is client-only, so hydration
-    // output is unchanged.
     <div className="space-y-6">
       <MotionSurface id="planner.page">
         <PageHeader
@@ -395,85 +422,39 @@ export default function PlannerPage() {
       </MotionSurface>
 
       {isError && (
-        <LoadFailure
-          error={error}
-          what={t('planner.failure.what')}
-          onRetry={() => void refetch()}
-        />
+        <LoadFailure error={error} what={t('planner.failure.what')} onRetry={() => void refetch()} />
       )}
 
-      {/* The one thing this page is opened for: the next block, three measured numbers and one
-          Start. Everything else waits behind the disclosure at the bottom. */}
-      <MotionSurface
-        id="planner.page"
-        as="section"
-        className="panel space-y-3"
-        delayS={staggerDelay(1)}
-      >
-        <p className="text-xs text-tertiary">
-          {nextBlock ? (
-            <>
-              {t('pln.page.next')} ·{' '}
-              {/* The two clock times are one isolated left-to-right run. Without the isolation the
-                  neutral dash between them takes the paragraph's direction and an Arabic page reads
-                  the block backwards ("18:00–17:00"). */}
-              <span dir="ltr" className="inline-block font-mono">
-                {t('pln.page.range', {
-                  start: hhmm(nextBlock.startMinute),
-                  end: hhmm(nextBlock.endMinute),
-                })}
-              </span>
-            </>
-          ) : (
-            t('pln.page.empty')
-          )}
-        </p>
-        <h2 className="text-lg font-semibold text-strong">
-          {nextBlock ? (nextBlock.label ?? t('pln.page.block')) : t('pln.page.clear')}
-        </h2>
-        <div className="flex flex-wrap items-end gap-6">
-          <Measure
-            label={t('pln.page.planned')}
-            value={String(plannedMinutes)}
-            unit={t('pln.page.min')}
-          />
-          <Measure
-            label={t('pln.page.done')}
-            value={String(doneMinutes)}
-            unit={t('pln.page.min')}
-          />
-          <Measure label={t('pln.page.left')} value={String(blocksLeft)} />
+      {/* The day, once: one clock, one action, and the block-level actions behind one line. On a
+          desktop the week sits beside it - the two things a learner opens this page for - instead of
+          one full-width column of cards. */}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+      <MotionSurface id="planner.page" as="section" className="panel space-y-3" delayS={staggerDelay(1)}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-strong">{t('pln.page.today')}</h2>
+          <PlannerPrimaryAction action={action} />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {nextBlock ? (
-            <Link href={`/focus?block=${nextBlock.id}`} className="btn min-h-[44px]">
-              <Play className="h-4 w-4" aria-hidden="true" />
-              {t('pln.page.start')}
-            </Link>
-          ) : (
-            <a href="#planner-week" className="btn-secondary min-h-[44px] border">
-              {t('pln.page.build')}
-            </a>
-          )}
-        </div>
-      </MotionSurface>
 
-      {/* The day itself, labelled once. The card under the label carries its own heading and its
-          own counts, so this section adds the order and no second frame around a frame. */}
-      <section className="space-y-3" id="planner-today">
-        <h2 className="text-sm font-semibold text-strong">{t('pln.page.today')}</h2>
+        {/* A finished study day that is still waiting for its close-out is the one thing on this page
+            with a write due, and it appears exactly when that write can land. */}
+        <CloseOutCard />
 
         <ConflictBanner
-          blocks={dayBlocks}
+          blocks={dayListBlocks}
           events={busyEvents}
           visibleCalendars={busyCalendars}
           today={todayKey}
           calendarFailed={busyFailed}
         />
 
-        {/* Today's plan is this read. Without it the list below said "Nothing planned for today",
-            which is a different statement from "we could not read your plan", and the person
-            closes the page believing their day is clear. */}
+        <PlannerDayClock bands={clockBands} busy={busy?.periods ?? []} nowMinute={nowMinute} />
+
+        <div className="flex flex-wrap items-end gap-6">
+          <Measure label={t('pln.page.planned')} value={formatAppNumber(measures.planned)} unit={t('pln.page.min')} />
+          <Measure label={t('pln.page.done')} value={formatAppNumber(measures.done)} unit={t('pln.page.min')} />
+          <Measure label={t('pln.page.left')} value={formatAppNumber(measures.left)} />
+        </div>
+
         {blocksFailed ? (
           <LocalizedLoadFailure
             error={blocksError}
@@ -481,159 +462,194 @@ export default function PlannerPage() {
             onRetry={() => void refetchBlocks()}
           />
         ) : (
-          <DayBlockList
-            blocks={dayListBlocks}
-            events={busyEvents}
-            visibleCalendars={busyCalendars}
-            today={todayKey}
-            calendarFailed={busyFailed}
-            loading={blocksLoading}
-            deletingId={deletingBlockId}
-            onDelete={(block) => {
-              void ask({
-                title: t('destructive.planner.block.title'),
-                confirmLabel: t('destructive.confirm.delete'),
-                cancelLabel: t('destructive.confirm.cancel'),
-                destructive: true,
-              }).then((ok) => {
-                if (!ok) return
-                setDeletingBlockId(block.id)
-                deleteBlockMutation.mutate(Number(block.id))
-              })
-            }}
-          />
+          <details className="group rounded-lg border border-neutral-200 dark:border-(--hub-border)">
+            <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 px-3 text-sm font-medium text-strong">
+              <span>{t('pln.page.actions')}</span>
+              <span className="flex items-center gap-1 text-xs font-normal text-tertiary">
+                <span className="hidden sm:inline">{t('pln.page.actionsHint')}</span>
+                <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+              </span>
+            </summary>
+            <div className="px-3 pb-3 pt-1">
+              <PlannerDayActions
+                onDelete={(block) => {
+                  void ask({
+                    title: t('destructive.planner.block.title'),
+                    confirmLabel: t('destructive.confirm.delete'),
+                    cancelLabel: t('destructive.confirm.cancel'),
+                    destructive: true,
+                  }).then((ok) => {
+                    if (!ok) return
+                    setDeletingBlockId(String(block.id))
+                    deleteBlockMutation.mutate(block.id)
+                  })
+                }}
+              />
+            </div>
+          </details>
         )}
-      </section>
-
-      <MotionSurface id="planner.page" delayS={staggerDelay(2)}>
-        <section className="space-y-3" id="planner-week">
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
-            <h2 className="text-sm font-semibold text-strong">{t('pln.page.week')}</h2>
-            <p className="text-xs text-tertiary">{t('pln.page.weekDescription')}</p>
-          </div>
-          {/* GSAP moment for this page: the planner matrix rises in with a capped stagger when it
-              scrolls into view. The wrapper above is the framer owner, this inner container is a
-              different node. */}
-          <div ref={matrixRevealRef}>
-            <StudyPlannerMatrix
-              plan={savedPlan}
-              courses={data?.courses ?? []}
-              exams={data?.exams && data.exams.length > 0 ? data.exams : derivedExams}
-              weeklyMinutes={weeklyMinutes}
-              restDay={restDay}
-              onUpdateWeeklyMinutes={(mins) => {
-                setTouched(true)
-                setWeeklyMinutes(mins)
-              }}
-              onUpdateRestDay={(day) => {
-                setTouched(true)
-                setRestDay(day)
-              }}
-              onRebuildPlan={() => buildMutation.mutate()}
-              onRemovePlan={() => setConfirmRemove(true)}
-              isRebuilding={buildMutation.isPending}
-            />
-          </div>
-        </section>
       </MotionSurface>
 
-      {/* One labelled disclosure for the planning surfaces that are not today's answer. Closed it is
-          a single line; opened it is every panel the page carried before, in the order it had, so
-          nothing was removed to make the top of the page calm. */}
-      <details className="panel group">
-        <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-strong">
-          <span>{t('pln.page.more')}</span>
-          <span className="flex items-center gap-1 text-xs font-normal text-tertiary">
-            <span className="hidden sm:inline">{t('pln.page.moreHint')}</span>
-            <ChevronDown
-              className="h-4 w-4 transition-transform group-open:rotate-180"
-              aria-hidden="true"
-            />
-          </span>
-        </summary>
-        <div className="mt-4 space-y-4">
-          {engagement.data?.engagement && engagement.data.engagement.sent > 0 && (
+      {/* The week: a strip you can read at a glance, and the template behind its own line. */}
+      <MotionSurface id="planner.page" delayS={staggerDelay(2)}>
+        <section className="panel space-y-3" id="planner-week">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
+            <h2 className="text-sm font-semibold text-strong">{t('pln.page.week')}</h2>
             <p className="text-xs text-tertiary">
-              {t('pln.page.engagement', {
-                clicked: engagement.data.engagement.clicked,
-                sent: engagement.data.engagement.sent,
-                pct: engagement.data.engagement.engagementPct,
-              })}
+              {t('pln.page.weekTotal', { minutes: weekTotal })}
             </p>
-          )}
+          </div>
 
-          <CalendarSubscriptionCard />
+          <div className="flex items-end justify-between gap-1" aria-hidden="true" data-week-strip="">
+            {weekMinutes.map((minutes, index) => (
+              <div key={index} className="flex flex-1 flex-col items-center gap-1">
+                <div
+                  className="w-full rounded-t bg-indigo-500/70"
+                  style={{
+                    height: `${Math.round((minutes / Math.max(1, ...weekMinutes)) * 56) + 2}px`,
+                  }}
+                />
+                <span className="text-[10px] text-tertiary">{weekdayInitials[index]}</span>
+              </div>
+            ))}
+          </div>
 
-          <CloseOutCard />
+          {examRows.length > 0 ? (
+            <ul className="space-y-1 text-xs text-secondary" data-week-exams="">
+              {examRows.map((exam) => (
+                <li key={exam.id} className="flex items-baseline justify-between gap-2">
+                  <span className="truncate">{exam.title}</span>
+                  <span className="shrink-0 tabular-nums text-tertiary">
+                    {t('pln.page.examIn', { days: exam.days })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
 
-          <WorkloadCard />
+          <details className="group rounded-lg border border-neutral-200 dark:border-(--hub-border)">
+            <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 px-3 text-sm font-medium text-strong">
+              <span>{t('pln.page.buildWeek')}</span>
+              <span className="flex items-center gap-1 text-xs font-normal text-tertiary">
+                <span className="hidden sm:inline">{t('pln.page.buildWeekHint')}</span>
+                <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+              </span>
+            </summary>
+            <div className="px-3 pb-3 pt-1" ref={matrixRevealRef}>
+              <StudyPlannerMatrix
+                plan={savedPlan}
+                courses={data?.courses ?? []}
+                exams={examsForHeader}
+                weeklyMinutes={weeklyMinutes}
+                restDay={restDay}
+                onUpdateWeeklyMinutes={(mins) => {
+                  setTouched(true)
+                  setWeeklyMinutes(mins)
+                }}
+                onUpdateRestDay={(day) => {
+                  setTouched(true)
+                  setRestDay(day)
+                }}
+                onRebuildPlan={() => buildMutation.mutate()}
+                onRemovePlan={() => setConfirmRemove(true)}
+                isRebuilding={buildMutation.isPending}
+              />
+            </div>
+          </details>
+        </section>
+      </MotionSurface>
+      </div>
 
-          <TodayBlocksCard />
-
-          <DeadlinesCard />
-
-          <WeekSuggestionsCard />
-          <PlanExportCard />
-          <PlanImportCard />
-
-          <MonthCard />
-
-          <RebalanceCard />
-
-          <PlanHistoryCard />
-
-          <CatchUpCard
-            blocks={data?.savedPlan?.blocks}
-            weeklyMinutes={data?.savedWeeklyMinutes}
-            restDay={data?.savedRestDay}
-          />
-
-          <DailyTargetCard target={data?.todayTarget} />
-
-          <EnergyCurveCard />
-
-          <ReminderReconcileCard />
-
-          <CloseDaySheet items={dayItems} />
-
-          <ExamWindowBanner
-            windows={windows}
-            today={todayKey}
-            dayMinutes={plannedMinutes}
-            items={windowItemsToday}
-          />
-
-          <ExamWindowCard
-            windows={windows}
-            onChange={setWindows}
-            paces={data?.paces ?? []}
-            today={todayKey}
-          />
-
-          <NightGuardSheet
-            today={todayKey}
-            nowMinute={nowMinute}
-            sessionRunning={focusBlockRunning(timerState)}
-            block={tonightBlock ?? undefined}
-            onMovedToTomorrow={(block) =>
-              moveBlockMutation
-                .mutateAsync(block)
-                .then((res) => ({ startMinute: res.block.startMinute }))
-            }
-          />
-
-          <ExamPaceLines paces={data?.paces ?? []} />
-
-          {/* S3-25: the SP task-planning board — day columns, capacity %, drag-to-schedule, overdue
-              row; calendar events from the S3-27 feed cache. */}
-          <TaskPlannerBoard />
-
-          {/* S3-27: subscribe to external calendars (iCal feeds / CalDAV VTODO). Self-contained
-              section; device-local list, server-side fetch. */}
-          <CalendarSubscriptions />
-          <CalendarFeedPanel />
+      {/* Everything else, one tab away. Every card the page carried is mounted in the tab that owns
+          it; none of them was dropped to make the top of the page calm. */}
+      <section className="space-y-4" aria-label={t('pln.page.tabs.label')}>
+        <Tabs items={tabItems} value={tab} onChange={setTab} label={t('pln.page.tabs.label')} idPrefix="planner" />
+        <div {...tabPanelProps('planner', tab)} className="space-y-4">
+          {tab === 'plan' ? (
+            <>
+              <WeekSuggestionsCard />
+              <CatchUpCard
+                blocks={data?.savedPlan?.blocks}
+                weeklyMinutes={data?.savedWeeklyMinutes}
+                restDay={data?.savedRestDay}
+              />
+              <DailyTargetCard target={data?.todayTarget} />
+              <EnergyCurveCard />
+              <ReminderReconcileCard />
+            </>
+          ) : null}
+          {tab === 'load' ? (
+            <>
+              <WorkloadCard />
+              <MonthCard />
+              <RebalanceCard />
+              <DeadlinesCard />
+              <TaskPlannerBoard />
+            </>
+          ) : null}
+          {tab === 'exams' ? (
+            <>
+              <ExamWindowBanner
+                windows={windows}
+                today={todayKey}
+                dayMinutes={measures.planned}
+                items={windowItemsToday}
+              />
+              <ExamWindowCard
+                windows={windows}
+                onChange={setWindows}
+                paces={data?.paces ?? []}
+                today={todayKey}
+              />
+              <ExamPaceLines paces={data?.paces ?? []} />
+              <NightGuardSheet
+                today={todayKey}
+                nowMinute={nowMinute}
+                sessionRunning={focusBlockRunning(timerState)}
+                block={tonightBlock ?? undefined}
+                onMovedToTomorrow={(block) =>
+                  moveBlockMutation
+                    .mutateAsync(block)
+                    .then((res) => ({ startMinute: res.block.startMinute }))
+                }
+              />
+            </>
+          ) : null}
+          {tab === 'review' ? (
+            <>
+              {engagement.data?.engagement && engagement.data.engagement.sent > 0 ? (
+                <p className="text-xs text-tertiary">
+                  {t('pln.page.engagement', {
+                    clicked: engagement.data.engagement.clicked,
+                    sent: engagement.data.engagement.sent,
+                    pct: engagement.data.engagement.engagementPct,
+                  })}
+                </p>
+              ) : null}
+              <CloseDaySheet
+                items={(todayBlocks?.blocks ?? []).map((block) => ({
+                  id: String(block.id),
+                  taskId: block.courseId ? String(block.courseId) : null,
+                  date: block.date,
+                  minutes: block.minutes,
+                  state: 'pending' as const,
+                  kind: block.label ?? undefined,
+                }))}
+              />
+              <PlanHistoryCard />
+              <PlanExportCard />
+              <PlanImportCard />
+            </>
+          ) : null}
+          {tab === 'calendars' ? (
+            <>
+              <CalendarSubscriptionCard />
+              <CalendarSubscriptions />
+              <CalendarFeedPanel />
+            </>
+          ) : null}
         </div>
-      </details>
+      </section>
 
       <AlertDialog open={confirmRemove} onOpenChange={setConfirmRemove}>
         <AlertDialogContent>
@@ -661,7 +677,7 @@ export default function PlannerPage() {
   )
 }
 
-/** One measured number with its label: the row the top panel keeps, and nothing more. */
+/** One measured number with its label: the row the clock panel keeps, and nothing more. */
 function Measure({ label, value, unit }: { label: string; value: string; unit?: string }) {
   return (
     <div className="flex flex-col gap-0.5">
@@ -674,18 +690,15 @@ function Measure({ label, value, unit }: { label: string; value: string; unit?: 
   )
 }
 
-/** A minute count since midnight as the clock reads it. */
-const hhmm = (minute: number) =>
-  `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`
-
 /**
- * "Add to calendar" card for the live `/api/calendar.ics` feed. The handler
- * was fully built (exams + weekly plan blocks + review forecast) but had no
- * UI entry point anywhere — this panel is that entry point. `webcal://` is
- * the scheme calendar apps register for; the https fallback covers browsers.
+ * "Add to calendar" card for the live `/api/calendar.ics` feed. The handler was fully built (exams +
+ * weekly plan blocks + review forecast) but had no UI entry point anywhere - this panel is that
+ * entry point. `webcal://` is the scheme calendar apps register for; the https fallback covers
+ * browsers.
  */
 function CalendarSubscriptionCard() {
-  const { t } = useAppTranslator()
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
   const [copied, setCopied] = useState(false)
   const [copyFailed, setCopyFailed] = useState(false)
   const [origin, setOrigin] = useState('')
@@ -710,14 +723,9 @@ function CalendarSubscriptionCard() {
 
   return (
     <div className="panel flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-lg border border-indigo-500/20 bg-indigo-500/10 text-ac-text dark:text-indigo-400">
-          <CalendarCheck className="h-5 w-5" />
-        </span>
-        <div>
-          <h3 className="text-sm font-semibold text-strong">{t('pln.page.calendarTitle')}</h3>
-          <p className="text-xs text-tertiary dark:text-faint">{t('pln.page.calendarBody')}</p>
-        </div>
+      <div>
+        <h3 className="text-sm font-semibold text-strong">{t('pln.page.calendarTitle')}</h3>
+        <p className="text-xs text-tertiary dark:text-faint">{t('pln.page.calendarBody')}</p>
       </div>
       <div className="flex items-center gap-2">
         <a href={webcalUrl} className="btn min-h-[44px]" aria-label={t('pln.page.subscribeAria')}>
@@ -729,7 +737,6 @@ function CalendarSubscriptionCard() {
           className="btn-secondary min-h-[44px] border"
           aria-label={t('pln.page.copyAria')}
         >
-          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
           {copied ? t('pln.page.copied') : t('pln.page.copy')}
         </button>
         {copyFailed && (

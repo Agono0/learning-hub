@@ -59,6 +59,7 @@ registerLaneCatalogs({
     "planner.day.guardTitle": "Past your stop time",
     "planner.day.guardTomorrow": "Schedule for tomorrow",
     "planner.day.target": "Daily target",
+    "planner.day.targetAria": "{lessons} lessons, {review} review",
     "planner.day.windowAdd": "Add the window",
     "planner.day.windowBadge": "{name}, until {date}",
     "planner.day.windowDeferred": "{count} items moved to {date}",

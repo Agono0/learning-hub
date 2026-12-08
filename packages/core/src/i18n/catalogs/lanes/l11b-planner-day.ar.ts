@@ -1,6 +1,13 @@
 export const ar: Record<string, string> = {
   'planner.day.coveragePace': 'وتيرة التغطية',
   'planner.day.target': 'الهدف اليومي',
+  'planner.day.targetRest': 'يوم راحة: لا شيء مخطط ولا شيء مستحق.',
+  'planner.day.targetTitle': 'اليوم: {total} دقيقة من {capacity}',
+  'planner.day.targetLessons': 'الدروس {minutes} دقيقة',
+  'planner.day.targetReview': 'المراجعة {minutes} دقيقة',
+  'planner.day.targetReviewFills': 'المراجعات تملأ {minutes} دقيقة اليوم، لذا الدروس متوقفة.',
+  'planner.day.targetTrimmed': 'قُصّرت الدروس لتناسب {minutes} دقيقة يوميًا.',
+  'planner.day.targetAria': '{lessons} دروس، {review} مراجعة',
   'planner.day.energyTitle': 'ملاءمة الطاقة',
   'planner.day.energyDefault': 'منحنى افتراضي. هو افتراض منّا، وليس قراءة لك.',
   'planner.day.energyFitted': 'مضبوط على آخر {sessions} جلسة قيّمتها.',

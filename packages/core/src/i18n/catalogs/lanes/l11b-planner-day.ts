@@ -6,6 +6,14 @@
 export const en: Record<string, string> = {
   'planner.day.coveragePace': 'Coverage pace',
   'planner.day.target': 'Daily target',
+  'planner.day.targetRest': 'Rest day: nothing planned and nothing due.',
+  'planner.day.targetTitle': 'Today: {total} min of {capacity}',
+  'planner.day.targetLessons': 'Lessons {minutes} min',
+  'planner.day.targetReview': 'Review {minutes} min',
+  'planner.day.targetReviewFills':
+    'Reviews fill your {minutes} min for today, so lessons are paused.',
+  'planner.day.targetTrimmed': 'Lessons are trimmed to fit your {minutes} min per day.',
+  'planner.day.targetAria': '{lessons} lessons, {review} review',
   'planner.day.energyTitle': 'Energy fit',
   'planner.day.energyDefault': 'Default curve. It is a default, not a reading of you.',
   'planner.day.energyFitted': 'Fitted from your last {sessions} rated sessions.',

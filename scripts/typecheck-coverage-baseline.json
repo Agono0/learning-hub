@@ -2310,7 +2310,6 @@
     "apps/web/src/ui/lane-catalogs/subsets/src-components-pages--s6d-page-shell.ts",
     "apps/web/src/ui/lane-catalogs/subsets/src-components-perf--l8e-perf.ts",
     "apps/web/src/ui/lane-catalogs/subsets/src-components-permissions--l11-access-notice.ts",
-    "apps/web/src/ui/lane-catalogs/subsets/src-components-planner--foc-block-start.ts",
     "apps/web/src/ui/lane-catalogs/subsets/src-components-planner--foc-week.ts",
     "apps/web/src/ui/lane-catalogs/subsets/src-components-planner--foc-writeback.ts",
     "apps/web/src/ui/lane-catalogs/subsets/src-components-planner--l11b-planner-day.ts",
