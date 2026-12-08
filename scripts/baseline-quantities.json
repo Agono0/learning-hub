@@ -15,6 +15,18 @@
       "measured": "2026-12-08",
       "note": "Sixteen rows: seven open holes, three checked inline, three gated behind a scoped read, three documented install-level. The open seven are also pinned by the test's third case, so the number cannot grow quietly. The rows sat inside the test file, so this entry registered them with shape \"map\" over a TypeScript module and the check could not parse them: the number was recorded and never measured. The rows now live in apps/web/tests/deck-check-baseline.ts, which this entry reads as an export."
     },
+    "scripts/copy-modules-baseline.json": {
+      "quantity": "surface copy modules (*-copy.ts, *-strings.ts, strings.ts) that no gate reads, against a ceiling of 22",
+      "unit": "modules",
+      "shape": "entries",
+      "path": "entries",
+      "count": 22,
+      "measuredBy": "scripts/check-copy-modules.mjs",
+      "command": "node scripts/check-copy-modules.mjs",
+      "measured": "2026-12-08",
+      "compared": "per-entry",
+      "note": "The ceiling is a separate key in the file; the count here is the modules it lists, which the check compares one by one. The 22 were counted by reading the tree at 45e7c6884 with the gate's own rule, not by running the gate."
+    },
     "scripts/copy-object-baseline.json": {
       "quantity": "copy objects (string literals in JSX) allowed to stay, against a ceiling of 15",
       "unit": "entries",

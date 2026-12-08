@@ -196,6 +196,11 @@ export const MEMBERS = [
   // test plants a sixteenth object and proves the ratchet fails on it.
   'check:copy-objects',
   'check:copy-objects:test',
+  // The surface copy modules (#2587, mechanism three): the same gap one level out, a `.ts` data
+  // module beside the surface rather than an object inside the component. Its own test plants a
+  // twenty-third module and proves the ratchet fails on it.
+  'check:copy-modules',
+  'check:copy-modules:test',
   'check:raw-local-storage',
   'check:route-bytes',
   // The gate's own unit cases. They sat in NOT_IN_RUNNER under "covered by check:tooling

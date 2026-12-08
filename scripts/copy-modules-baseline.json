@@ -1,0 +1,27 @@
+{
+  "ceiling": 22,
+  "entries": [
+    "apps/web/app/settings/sections/pause-precheck-copy.ts",
+    "apps/web/src/components/backup/legacy-scan-strings.ts",
+    "apps/web/src/components/backup/safety-strings.ts",
+    "apps/web/src/components/diagnostics/inline-copy.ts",
+    "apps/web/src/components/diagnostics/unchecked-copy.ts",
+    "apps/web/src/components/notification-channel-copy.ts",
+    "apps/web/src/components/pages/aliases-strings.ts",
+    "apps/web/src/components/platform-browser-copy.ts",
+    "apps/web/src/components/platform-direction-copy.ts",
+    "apps/web/src/components/practice-studio/strings.ts",
+    "apps/web/src/components/quality-checks-copy.ts",
+    "apps/web/src/components/reading/reading-direction-copy.ts",
+    "apps/web/src/components/retention-planner/strings.ts",
+    "apps/web/src/components/teaching-copy.ts",
+    "apps/web/src/lib/dashboard-copy.ts",
+    "apps/web/src/lib/form-strings.ts",
+    "apps/web/src/lib/habit-delete-copy.ts",
+    "apps/web/src/lib/interference-pair-copy.ts",
+    "apps/web/src/lib/marketplace-offline-copy.ts",
+    "apps/web/src/lib/permission-copy.ts",
+    "apps/web/src/lib/skill-graph-copy.ts",
+    "apps/web/src/ui/offline-banner-strings.ts"
+  ]
+}

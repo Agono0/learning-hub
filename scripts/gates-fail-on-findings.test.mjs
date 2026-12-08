@@ -90,6 +90,17 @@ const GATES = [
     stale: 'apps/web/src/lib/does-not-exist.tsx:COPY',
   },
   {
+    name: 'check-copy-modules',
+    script: 'check-copy-modules.mjs',
+    baseline: [
+      'scripts/copy-modules-baseline.json',
+      (entries) => JSON.stringify({ ceiling: entries.length, entries }),
+    ],
+    clean: { 'apps/web/src/Ok.ts': 'export const a = 1\n' },
+    planted: { 'apps/web/src/Bad-copy.ts': "export const COPY = { en: {}, ar: {} }\n" },
+    stale: 'apps/web/src/lib/does-not-exist-copy.ts',
+  },
+  {
     name: 'check-plural-args',
     script: 'check-plural-args.mjs',
     baseline: ['scripts/plural-args-baseline.json', (entries) => JSON.stringify({ entries })],
