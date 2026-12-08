@@ -8,6 +8,7 @@
 import { z } from 'zod'
 import { getPassMarkView, percentToFraction, setPassMark } from '@learning-hub/db/repos/pass-marks'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { isCourseStaff } from '@/server/classroom'
 import { courseActor } from '@/server/curriculum-identity'
 import { requireCourseStanding } from '@/server/course-scope'
 
@@ -40,19 +41,22 @@ export const GET = withRoute(async (req: Request) => {
   requireCourseStanding(actor, id)
   const view = getPassMarkView(id)
   if (!view) return Response.json({ ok: false, error: 'unknown_course' }, { status: 404 })
-  const staff = actor.role === 'publisher'
+  const staff = isCourseStaff(actor, id)
   return Response.json({ ok: true, staff, view: staff ? view : { ...view, history: [] } })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const actor = await courseActor(req, 'courses.staff')
-  if (actor.role !== 'publisher') {
-    throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
-  }
+  const actor = await courseActor(req, 'content.read')
   const body = await readJson(req, bodySchema)
   requireCourseStanding(actor, body.courseId)
+  // #7580: the question is the course, not the capability. A rostered teacher or a holder of a
+  // staff grant on THIS course may set its pass mark; the install-wide capability may not.
+  if (!isCourseStaff(actor, body.courseId)) {
+    throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
+  }
   const mark = body.percent === null ? null : percentToFraction(body.percent)
-  const res = setPassMark(body.courseId, mark, { id: actor.actorId, role: actor.role })
+  // The guard above proved the seat, so the repo is told the actor is staff of this course.
+  const res = setPassMark(body.courseId, mark, { id: actor.actorId, role: 'publisher' })
   if (res.ok) return Response.json({ ok: true, result: res.value })
   return Response.json(
     { ok: false, error: res.error.code },

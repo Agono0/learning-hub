@@ -16,6 +16,7 @@ import {
   withdrawAnnouncement,
 } from '@learning-hub/db/repos/announcements'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { isCourseStaff } from '@/server/classroom'
 import { courseActor } from '@/server/curriculum-identity'
 import { requireCourseStanding } from '@/server/course-scope'
 import { requirePrincipal } from '@/lib/auth'
@@ -66,7 +67,7 @@ export const GET = withRoute(async (req: Request) => {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
   requireCourseStanding(actor, courseId)
-  const staff = actor.role === 'publisher'
+  const staff = isCourseStaff(actor, courseId)
   const announcements = listAnnouncements(courseId)
   return Response.json({
     ok: true,
@@ -100,7 +101,7 @@ export const POST = withRoute(async (req: Request) => {
     })
     return res.ok ? Response.json({ ok: true, level: res.level }) : fail(res.error)
   }
-  if (actor.role !== 'publisher') {
+  if (!isCourseStaff(actor, body.courseId)) {
     throw new ApiError(403, 'Only course staff may post', undefined, 'staff_only')
   }
   if (body.action === 'post') {
