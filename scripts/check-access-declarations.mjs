@@ -318,8 +318,16 @@ export function methodsOf(src) {
  * so a handler that calls it needs `row.read` for a read and `row.write` for anything else. A call
  * that names a capability instead - `databaseScope(req, 'audit.read')` - is the route overriding
  * that rule, and the override wins.
+ *
+ * `databaseAction` used to be on this list and is not a gate. It is a `try/catch` around the handler
+ * body that turns a `DatabaseError` into an `ApiError`
+ * (`apps/web/src/server/handlers/databases/route.ts`), and it asks for nothing. With it here, every
+ * read-only POST under `databases/` derived `row.write` from its method alone, so three routes
+ * declared a capability their code never asks for: the declaration matched the invention rather than
+ * the gate. It is off the list, and the capability comes from the `databaseScope` call that every one
+ * of those files already makes - all 25 files calling `databaseAction` call it too.
  */
-const HELPER_CAPABILITIES = { databaseScope: 'database', databaseAction: 'database' }
+const HELPER_CAPABILITIES = { databaseScope: 'database' }
 
 /** Every capability id these gates ask for: literals, constants and the helper rules together. */
 export function capabilitiesFor(gates, file) {

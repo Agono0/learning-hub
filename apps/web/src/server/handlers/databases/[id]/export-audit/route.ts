@@ -10,7 +10,7 @@ import { databaseAction, databaseScope, type DatabaseContext } from '../../route
 export const access = {
   public: false,
   scope: 'workspace-member',
-  capabilities: ['audit.read', 'row.read'],
+  capabilities: ['audit.read'],
 } as const
 
 export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
