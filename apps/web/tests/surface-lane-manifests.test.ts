@@ -539,6 +539,10 @@ it('every lane catalogs file belongs to a surface with a manifest', () => {
 for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(b.dir))) {
   const label = relative(WEB, surface.dir) || '.'
   const manifest = new Set(surface.lanes)
+  // The derivation loop above names this for the same surface, and `literalOnlyLanes` is keyed by
+  // it. Reading the binding there instead of here left it out of scope in every catalogs assertion,
+  // so the literal-only check threw `ReferenceError` once per surface instead of comparing anything.
+  const dirRel = relative(WEB, surface.dir)
   const registered = new Set(registrations.get(surface.dir) ?? [])
   const allowed = CATALOGS_EXTRAS[label] ?? {}
   const notNeeded = CATALOGS_NOT_NEEDED[label] ?? {}
