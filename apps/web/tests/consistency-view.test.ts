@@ -3,6 +3,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { ConsistencyView } from '@/components/consistency/ConsistencyView'
 import { stripIsolates } from '@learning-hub/core/i18n/isolate'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 
 /**
  * The screen is rendered to markup here the way the repo tests other views: no
@@ -96,10 +97,14 @@ describe('ConsistencyView markup', () => {
     // Each number in this sentence is an isolated run; the marks are correct, so the assertions on
     // the counted lines strip them and compare the words.
     const text = stripIsolates(html)
+    // The digits come from the app's formatter, not from this file: an Arabic base language with no
+    // numeral preference stored means Arabic-Indic (resolveNumberingSystem), and typing a Latin
+    // digit here would pin the bug this asserts is gone.
+    const digit = (n: number) => formatNumber(n, 'ar')
     expect(text).toContain('أيام متتابعة')
-    expect(text).toContain('3 أيام متتابعة')
-    expect(text).toContain('سلسلتك تقول 5')
-    expect(text).toContain('3 أيام فقط')
+    expect(text).toContain(`${digit(3)} أيام متتابعة`)
+    expect(text).toContain(`سلسلتك تقول ${digit(5)}`)
+    expect(text).toContain(`${digit(3)} أيام فقط`)
   })
 
   it('switches Arabic to the two and many forms for those counts', () => {
