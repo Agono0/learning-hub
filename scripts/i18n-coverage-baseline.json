@@ -21,7 +21,7 @@
   "apps/web/src/components/DualCodingStudio.tsx": 3,
   "apps/web/src/components/DualProcessStudio.tsx": 61,
   "apps/web/src/components/DynamicAssessmentStudio.tsx": 0,
-  "apps/web/src/components/ElementInteractivityStudio.tsx": 60,
+  "apps/web/src/components/ElementInteractivityStudio.tsx": 1,
   "apps/web/src/components/EmbodiedLearningStudio.tsx": 4,
   "apps/web/src/components/EpistemicNetworkStudio.tsx": 3,
   "apps/web/src/components/FeedbackStudio.tsx": 1,
