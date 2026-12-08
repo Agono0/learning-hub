@@ -135,7 +135,7 @@ test('a baseline entry naming a file that does not exist fails', () => {
   assert.match(out, /gone\.ts/)
 })
 
-test('a call through an alias is not seen — the blind spot, pinned so it is not mistaken for coverage', () => {
+test('a call through an alias is not seen — the blind spot is a could-not-run, not a pass', () => {
   const root = scratch({
     'apps/web/src/server/handlers/notes/route.ts': route(
       'export function post(input: CreateNoteInput, db: unknown) {\n  const note = createNote\n  return note(input, { db })\n}\n',
@@ -143,7 +143,23 @@ test('a call through an alias is not seen — the blind spot, pinned so it is no
   })
   const { status, out } = run(root)
   rmSync(root, { recursive: true })
-  assert.equal(status, 0, out)
+  // The call is never examined, so the run cannot call the tree clean. It used to print the count and
+  // exit 0, which is a report wearing a gate's exit code.
+  assert.equal(status, 2, out)
+  assert.match(out, /no ceiling recorded/)
+})
+
+test('a ceiling recorded, and one more unresolved binding than it allows, fails', () => {
+  const root = scratch({
+    'apps/web/src/server/handlers/notes/route.ts': route(
+      'export function post(input: CreateNoteInput, db: unknown) {\n  const note = createNote\n  return note(input, { db })\n}\n',
+    ),
+    'scripts/arg-order-skipped-baseline.json': JSON.stringify({ skipped: 0, byFile: {} }),
+  })
+  const { status, out } = run(root)
+  rmSync(root, { recursive: true })
+  assert.equal(status, 1, out)
+  assert.match(out, /unresolved binding\(s\), 0 recorded, \+1/)
 })
 
 test('a swap where neither name resembles a parameter is not seen', () => {

@@ -38,7 +38,8 @@
  * the number has ever been measured is a gate someone turns off.
  *
  * Exit codes: 0 clean, 1 a finding, a stale baseline entry, or unresolved bindings past the recorded
- * ceiling, 2 the scan could not run.
+ * ceiling, 2 the scan could not run - which includes a tree with unresolved bindings and no ceiling
+ * recorded, because those calls are exactly the ones the run cannot speak for.
  *
  * `LH_GATE_ROOT` points the scan at another tree, which is how `check-arg-order.test.mjs` plants a
  * swap in a scratch copy. The baseline is `scripts/arg-order-baseline.json`; its own `rule` field
@@ -555,6 +556,11 @@ function main() {
   const { entries } = readBaseline(ROOT)
   const { unexcused, stale } = compare(findings, entries, ROOT)
   const growth = skippedGrowth(skipped, readSkippedBaseline(ROOT))
+  // A tree with unresolved bindings and no ceiling recorded is a could-not-run, not a pass: the
+  // count is the number of calls whose argument order this scan never examined, and a run that
+  // prints it and exits 0 reports success for the thing it could not check. A ceiling of 0 is a
+  // measurement; a missing file is not.
+  const noCeiling = growth.recorded === null && growth.measured > 0
 
   if (process.argv.includes('--write-skipped-baseline')) {
     const path = skippedBaselinePath(ROOT)
@@ -596,12 +602,12 @@ function main() {
         2,
       ),
     )
-    return unexcused.length || stale.length || growth.growth > 0 ? 1 : 0
+    return unexcused.length || stale.length ? 1 : noCeiling ? 2 : growth.growth > 0 ? 1 : 0
   }
   console.log(summary)
-  if (growth.recorded === null) {
-    console.log(
-      `  ${growth.measured} call(s) are not checked for argument order because their binding could not be resolved, and no ceiling is recorded yet. Seed it from a measurement with: node scripts/check-arg-order.mjs --write-skipped-baseline`,
+  if (noCeiling) {
+    console.error(
+      `\ncheck:arg-order: no ceiling recorded, and ${growth.measured} call(s) are not checked for argument order because their binding could not be resolved. A run that cannot speak for ${growth.measured} call(s) is a could-not-run, not a pass. Seed the ceiling from a measurement with: node scripts/check-arg-order.mjs --write-skipped-baseline`,
     )
   } else if (growth.growth > 0) {
     console.error(
@@ -637,6 +643,7 @@ function main() {
     return 1
   }
   if (growth.growth > 0) return 1
+  if (noCeiling) return 2
   console.log('check:arg-order: every flagged call is a baselined name coincidence, nothing new')
   return 0
 }
