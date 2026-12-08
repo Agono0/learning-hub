@@ -476,6 +476,23 @@ test('check-ink-on-fill: a fill the table does not name is a could-not-run, not 
   assert.match(out, /not in WHITE_ON_FILL/)
 })
 
+test('check-ink-on-fill: a class map whose name does not say CLASS is a finding, not silence', () => {
+  const gate = GATES.find((g) => g.name === 'check-ink-on-fill')
+  assert.ok(gate, 'the ink-on-fill gate is in GATES')
+  // The first class-map rule keyed on the variable's name, so a `Record<DayMark, string>` named
+  // anything else was read by nothing and the gate reported green on it: a pass that observed
+  // nothing. This plants that shape in a file with no className in it and reads the exit code,
+  // because the exit code is the only thing that proves the name is not the rule again.
+  const root = scratch({
+    ...gate.clean,
+    'apps/web/src/Marks.tsx':
+      "export const MARK_LABEL: Record<string, string> = {\n  amulet: 'bg-violet-500 text-white',\n}\n",
+  })
+  const { status, out } = run(gate.script, root)
+  rmSync(root, { recursive: true })
+  assert.equal(status, 1, out)
+})
+
 test('check-access-declarations: a gated handler that declares nothing exits 1 and names the paste', () => {
   const gate = GATES.find((g) => g.name === 'check-access-declarations')
   assert.ok(gate, 'the access-declarations gate is in GATES')
