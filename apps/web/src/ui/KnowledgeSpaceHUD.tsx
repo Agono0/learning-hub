@@ -182,7 +182,7 @@ export function KnowledgeSpaceHUD({
         <span className="font-medium text-neutral-600 dark:text-neutral-300">
           {t('s57.knowledgespacehud.23')}
         </span>
-        <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+        <span className="inline-flex items-center gap-1 text-status-success-text">
           <span className="w-2 h-2 rounded-full bg-emerald-500" />
           {t('s57.knowledgespacehud.24', { count: innerFringeCount })}:{' '}
           {diagnosis?.innerFringe.join(', ') || t('s57.knowledgespacehud.26')}

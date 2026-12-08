@@ -40,7 +40,7 @@ interface PacksResponse {
 
 const STATE_TONES: Record<ExamPackState, string> = {
   downloaded:
-    'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-status-success-text',
+    'bg-emerald-100 text-status-success-text dark:bg-emerald-950/60',
   started: 'bg-indigo-50 text-ac-text dark:bg-indigo-950/60 dark:text-indigo-300',
   synced: 'bg-neutral-100 text-faint dark:bg-neutral-800',
   expired: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-status-warning-text',

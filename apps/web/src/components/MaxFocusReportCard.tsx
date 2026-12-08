@@ -107,7 +107,7 @@ export function MaxFocusReportCard() {
           />
         ) : (
           <CheckCircle2
-            className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-status-success-text"
+            className="mt-0.5 h-5 w-5 shrink-0 text-status-success-text"
             aria-hidden
           />
         )}

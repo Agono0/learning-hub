@@ -134,7 +134,7 @@ export function useGridEdit({
           data-testid="grid-status"
           className={`mt-2 flex min-w-0 flex-wrap items-center gap-2 rounded-lg border p-2 text-sm ${
             status.error
-              ? 'border-rose-400 text-rose-800 dark:border-rose-500 dark:text-rose-200'
+              ? 'border-rose-400 text-danger-text dark:border-rose-500 dark:text-rose-200'
               : 'border-neutral-300 dark:border-neutral-600'
           }`}
         >

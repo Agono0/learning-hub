@@ -91,7 +91,7 @@ export function DatabaseDanglingRepair({
         </div>
       ))}
       {error && (
-        <p role="alert" className="text-rose-700 dark:text-rose-300">
+        <p role="alert" className="text-danger-text">
           {error}
         </p>
       )}

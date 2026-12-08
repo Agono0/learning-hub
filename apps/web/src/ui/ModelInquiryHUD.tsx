@@ -21,7 +21,7 @@ const MATURITY_CONFIG: Record<
 > = {
   folk_intuition: {
     label: 's57.modelinquiryhud.01',
-    tone: 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30',
+    tone: 'bg-rose-500/10 text-danger-text border-rose-500/30',
     description: 's57.modelinquiryhud.02',
   },
   qualitative_mechanist: {
@@ -36,7 +36,7 @@ const MATURITY_CONFIG: Record<
   },
   gedanken_theorist: {
     label: 's57.modelinquiryhud.07',
-    tone: 'bg-emerald-500/10 text-emerald-700 dark:text-status-success-text border-emerald-500/30',
+    tone: 'bg-emerald-500/10 text-status-success-text border-emerald-500/30',
     description: 's57.modelinquiryhud.08',
   },
 }

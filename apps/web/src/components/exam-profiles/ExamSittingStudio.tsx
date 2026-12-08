@@ -1200,7 +1200,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
                         : isFlagged
                           ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-status-warning-text'
                           : answered
-                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-status-success-text'
+                            ? 'bg-emerald-100 text-status-success-text dark:bg-emerald-950/60'
                             : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-faint'
                   }`}
                 >

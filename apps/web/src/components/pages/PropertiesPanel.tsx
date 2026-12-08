@@ -179,7 +179,7 @@ function Row({
         )}
       </div>
       {row.mismatch && (
-        <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
+        <p role="alert" className="text-sm text-danger-text">
           {t('notes.props.mismatch')}
         </p>
       )}

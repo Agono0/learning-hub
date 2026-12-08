@@ -561,7 +561,7 @@ export function ModelInquiryStudio() {
                       Step {step.stepOrder}
                     </span>
                     {step.revealedContradiction && (
-                      <span className="px-2 py-0.5 rounded text-10 font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/30 flex items-center gap-1">
+                      <span className="px-2 py-0.5 rounded text-10 font-semibold bg-rose-500/10 text-danger-text border border-rose-500/30 flex items-center gap-1">
                         <AlertTriangle className="h-3 w-3 text-rose-500" />
                         {t('s4m.modelinquiry.22')}
                       </span>
@@ -595,7 +595,7 @@ export function ModelInquiryStudio() {
                   </div>
 
                   {step.revealedContradiction && (
-                    <div className="p-2.5 rounded bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-400 font-medium">
+                    <div className="p-2.5 rounded bg-rose-500/10 border border-rose-500/30 text-xs text-danger-text font-medium">
                       <span className="font-bold">{t('s4m.modelinquiry.25')} </span>
                       {step.revealedContradiction}
                     </div>

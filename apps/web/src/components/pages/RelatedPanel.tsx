@@ -189,7 +189,7 @@ export function RelatedPanel({
           {t('related.title')}
         </h2>
         {failed ? (
-          <div role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
+          <div role="alert" className="mt-3 text-sm text-danger-text">
             <p>{t('related.error')}</p>
             <button
               type="button"
@@ -351,7 +351,7 @@ export function RelatedPanel({
             </button>
           </div>
           {message ? (
-            <p role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+            <p role="alert" className="mt-2 text-xs text-danger-text">
               {message}
             </p>
           ) : null}

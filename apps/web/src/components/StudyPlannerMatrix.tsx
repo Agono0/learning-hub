@@ -374,7 +374,7 @@ export function StudyPlannerMatrix({
                     </div>
 
                     {isUrgent ? (
-                      <div className="mt-2 rounded-lg bg-rose-100/60 dark:bg-rose-900/30 p-2.5 text-11 text-rose-800 dark:text-rose-200 space-y-1">
+                      <div className="mt-2 rounded-lg bg-rose-100/60 dark:bg-rose-900/30 p-2.5 text-11 text-danger-text space-y-1">
                         <div className="flex items-center gap-1 font-bold">
                           <AlertTriangle className="h-3.5 w-3.5" /> {t('pln.mx.stakes')}
                         </div>

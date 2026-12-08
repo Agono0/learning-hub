@@ -222,7 +222,7 @@ export function FeynmanExplanationCard({
       {/* Jargon Words Section */}
       {report.jargonTerms.length > 0 && (
         <div className="mt-4 rounded-xl border border-rose-200/50 bg-rose-50/40 p-3.5 dark:border-rose-900/30 dark:bg-rose-950/20">
-          <div className="flex items-center gap-2 text-xs font-semibold text-rose-800 dark:text-danger-text">
+          <div className="flex items-center gap-2 text-xs font-semibold text-danger-text">
             <AlertTriangle className="h-3.5 w-3.5" />
             <span>{t('s4m.feynman.card.jargon.heading')}</span>
           </div>

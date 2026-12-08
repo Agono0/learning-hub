@@ -365,7 +365,7 @@ export function SystemDynamicsStudio() {
                       </select>
                     </div>
                     <p className="text-xs text-secondary">{flow.formulaDescription}</p>
-                    <div className="text-11 font-medium text-emerald-700 dark:text-emerald-400">
+                    <div className="text-11 font-medium text-status-success-text">
                       {t('s4m.systemdynamics.51', { rate: flow.defaultRate, unit: flow.unit })}
                     </div>
                   </div>

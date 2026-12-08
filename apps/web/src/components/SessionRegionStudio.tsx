@@ -216,7 +216,7 @@ export function SessionRegionStudio() {
                     )}
                   </div>
                   {error ? (
-                    <p role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+                    <p role="alert" className="mt-2 text-xs text-danger-text">
                       {t(error)}
                     </p>
                   ) : null}

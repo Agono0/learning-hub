@@ -489,14 +489,14 @@ export function RepresentationalFluencyStudio() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-xs">
                 <div className="p-2.5 rounded-lg bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/30">
-                  <div className="font-bold text-emerald-800 dark:text-status-success-text mb-0.5">
+                  <div className="font-bold text-status-success-text mb-0.5">
                     {t('studios.repr.cognitive_affordance')}
                   </div>
                   <div className="text-secondary">{primaryArtifact.cognitiveAffordance}</div>
                 </div>
 
                 <div className="p-2.5 rounded-lg bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/30">
-                  <div className="font-bold text-rose-800 dark:text-danger-text mb-0.5">
+                  <div className="font-bold text-danger-text mb-0.5">
                     {t('studios.repr.cognitive_limitation')}
                   </div>
                   <div className="text-secondary">{primaryArtifact.cognitiveLimitation}</div>
@@ -550,14 +550,14 @@ export function RepresentationalFluencyStudio() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-xs">
                   <div className="p-2.5 rounded-lg bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/30">
-                    <div className="font-bold text-emerald-800 dark:text-status-success-text mb-0.5">
+                    <div className="font-bold text-status-success-text mb-0.5">
                       {t('studios.repr.cognitive_affordance')}
                     </div>
                     <div className="text-secondary">{secondaryArtifact.cognitiveAffordance}</div>
                   </div>
 
                   <div className="p-2.5 rounded-lg bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/30">
-                    <div className="font-bold text-rose-800 dark:text-danger-text mb-0.5">
+                    <div className="font-bold text-danger-text mb-0.5">
                       {t('studios.repr.cognitive_limitation')}
                     </div>
                     <div className="text-secondary">{secondaryArtifact.cognitiveLimitation}</div>
@@ -666,9 +666,9 @@ export function RepresentationalFluencyStudio() {
                           className={`p-3 rounded-xl border text-start text-xs font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                             isCompleted
                               ? opt === challenge.correctTargetElement
-                                ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-bold'
+                                ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-status-success-text font-bold'
                                 : isThisSelected
-                                  ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200'
+                                  ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-danger-text'
                                   : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-tertiary opacity-50'
                               : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-secondary hover:border-sky-500 hover:text-strong'
                           }`}

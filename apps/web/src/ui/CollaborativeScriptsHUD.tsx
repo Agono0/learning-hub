@@ -27,7 +27,7 @@ const MATURITY_CONFIG: Record<
 > = {
   dialectical_synthesizer: {
     label: 's54.collab.band-synthesizer',
-    tone: 'bg-emerald-500/15 text-emerald-800 dark:text-status-success-text border-emerald-500/30',
+    tone: 'bg-emerald-500/15 text-status-success-text border-emerald-500/30',
     description: 's54.collab.band-synthesizer-desc',
   },
   transactive_critic: {
@@ -177,7 +177,7 @@ export function CollaborativeScriptsHUD({
                   className="rounded border border-emerald-500/20 bg-emerald-500/10 p-2.5 flex items-start gap-2"
                 >
                   <CheckCircle2 className="h-4 w-4 text-status-success-text shrink-0 mt-0.5" />
-                  <span className="text-xs font-medium text-emerald-800 dark:text-status-success-text">
+                  <span className="text-xs font-medium text-status-success-text">
                     {inv}
                   </span>
                 </div>

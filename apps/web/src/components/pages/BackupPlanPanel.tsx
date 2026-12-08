@@ -174,7 +174,7 @@ export function BackupPlanPanelView({
             className="mt-1 min-h-11 w-full rounded-xl border border-neutral-200/80 bg-white/80 px-3 text-sm dark:border-neutral-700/70 dark:bg-neutral-900/70"
           />
           {keep.ok ? null : (
-            <p role="alert" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+            <p role="alert" className="mt-1 text-xs text-danger-text">
               {t('backup.plan.keep-range', { min: keep.range[0], max: keep.range[1] })}
             </p>
           )}
@@ -193,7 +193,7 @@ export function BackupPlanPanelView({
             className="mt-1 min-h-11 w-full rounded-xl border border-neutral-200/80 bg-white/80 px-3 text-sm text-start dark:border-neutral-700/70 dark:bg-neutral-900/70"
           />
           {destination.ok ? null : (
-            <p role="alert" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+            <p role="alert" className="mt-1 text-xs text-danger-text">
               {t('backup.plan.destination-problem')}
             </p>
           )}
@@ -246,8 +246,8 @@ export function BackupPlanPanelView({
             aria-live="polite"
             className={
               run.verdict === 'verified'
-                ? 'text-emerald-700 dark:text-emerald-400'
-                : 'text-rose-600 dark:text-rose-400'
+                ? 'text-status-success-text'
+                : 'text-danger-text'
             }
           >
             {run.verdict === 'verified'

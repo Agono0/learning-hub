@@ -1586,7 +1586,7 @@ export function BlockEditor({
                 <button
                   type="button"
                   role="menuitem"
-                  className="block w-full rounded-md px-2 py-1.5 text-start text-rose-600 hover:bg-neutral-100 dark:text-danger-text dark:hover:bg-neutral-800"
+                  className="block w-full rounded-md px-2 py-1.5 text-start text-danger-text hover:bg-neutral-100 dark:hover:bg-neutral-800"
                   onClick={() => {
                     setHandleMenu(null)
                     void save([{ kind: 'delete', id: block.id }])

@@ -767,7 +767,7 @@ export function ProductiveFailureStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-danger-text dark:text-danger-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-danger-text">
                   {t('s4.pf.impasse.kicker')}
                 </span>
                 <h2 className="text-base font-bold text-strong">{t('s4.pf.impasse.title')}</h2>
@@ -907,7 +907,7 @@ export function ProductiveFailureStudio() {
                   <Flame className="w-3.5 h-3.5 text-danger-text" />
                   {t('s4.pf.impasse.friction')}
                 </span>
-                <span className="font-mono font-bold text-danger-text dark:text-danger-text">
+                <span className="font-mono font-bold text-danger-text">
                   {t('s4.pf.impasse.tier', { count: affectiveRating })}{' '}
                   {affectiveRating === 1
                     ? t('s4.pf.impasse.tier.mild')
@@ -1094,7 +1094,7 @@ export function ProductiveFailureStudio() {
                 {/* Why Intuition Failed vs How Expert Model Solves It */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                   <div className="p-3.5 rounded-xl border border-rose-200 dark:border-rose-900/40 bg-rose-50/20 dark:bg-rose-950/20 space-y-1.5">
-                    <span className="text-xs font-bold text-danger-text dark:text-danger-text flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-danger-text flex items-center gap-1.5">
                       <XCircle className="w-3.5 h-3.5" />
                       {t('s4.pf.juxt.whyFailed')}
                     </span>
@@ -1104,7 +1104,7 @@ export function ProductiveFailureStudio() {
                   </div>
 
                   <div className="p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-900/40 bg-emerald-50/20 dark:bg-emerald-950/20 space-y-1.5">
-                    <span className="text-xs font-bold text-status-success-text dark:text-status-success-text flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-status-success-text flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       {t('s4.pf.juxt.howExpert')}
                     </span>
@@ -1260,7 +1260,7 @@ export function ProductiveFailureStudio() {
                               {t('s4.pf.transfer.validated')}
                             </span>
                           ) : (
-                            <span className="text-xs font-semibold text-danger-text dark:text-danger-text flex items-center gap-1">
+                            <span className="text-xs font-semibold text-danger-text flex items-center gap-1">
                               <XCircle className="w-3.5 h-3.5" />
                               {t('s4.pf.transfer.trap')}
                             </span>
@@ -1280,10 +1280,10 @@ export function ProductiveFailureStudio() {
                         if (isSubmitted) {
                           if (opt.isCorrect) {
                             optionStyle =
-                              'border-emerald-500 bg-emerald-50/30 dark:bg-emerald-950/20 text-emerald-950 dark:text-emerald-200'
+                              'border-emerald-500 bg-emerald-50/30 dark:bg-emerald-950/20 text-status-success-text'
                           } else if (isSelected && !opt.isCorrect) {
                             optionStyle =
-                              'border-rose-500 bg-rose-50/30 dark:bg-rose-950/20 text-rose-950 dark:text-rose-200'
+                              'border-rose-500 bg-rose-50/30 dark:bg-rose-950/20 text-danger-text'
                           }
                         } else if (isSelected) {
                           optionStyle = 'border-indigo-500 bg-indigo-50/20 dark:bg-indigo-950/20'

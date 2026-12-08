@@ -81,7 +81,7 @@ export function CognitiveLoadBannerCheck({ input }: { input: BannerCheckInput })
       </button>
       <div aria-live="polite">
         {state.kind === 'error' && (
-          <p role="alert" className="text-xs text-rose-700 dark:text-rose-300">
+          <p role="alert" className="text-xs text-danger-text">
             {t('studios.load.banner.error')}
           </p>
         )}

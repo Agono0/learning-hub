@@ -244,7 +244,7 @@ export function HistoryPanelView({
         </p>
       ) : null}
       {repairResult !== null ? (
-        <p role="status" className="mt-3 text-xs text-emerald-700 dark:text-emerald-400">
+        <p role="status" className="mt-3 text-xs text-status-success-text">
           {t('history.repair-done', { count: repairResult })}
         </p>
       ) : null}
@@ -270,7 +270,7 @@ export function HistoryPanelView({
                     {t('history.version', { version: item.row.version })}
                   </span>
                   {item.row.version === newest ? (
-                    <span className="rounded-full bg-emerald-600/10 px-2 text-xs text-emerald-700 dark:text-emerald-400">
+                    <span className="rounded-full bg-emerald-600/10 px-2 text-xs text-status-success-text">
                       {t('history.current')}
                     </span>
                   ) : null}
@@ -374,7 +374,7 @@ export function HistoryPanelView({
                 ) : null}
                 {confirmVersion === item.row.version ? (
                   <div role="alert" className="mt-2 flex flex-wrap items-center gap-2">
-                    <span className="text-xs text-rose-600 dark:text-rose-400">
+                    <span className="text-xs text-danger-text">
                       {t('history.restore-confirm', { version: item.row.version })}
                     </span>
                     {waitingVersion === item.row.version && company !== null ? (
@@ -450,7 +450,7 @@ export function HistoryPanelView({
         </button>
       ) : null}
       {restoredVersion === null ? null : (
-        <p role="status" className="mt-3 text-xs text-emerald-700 dark:text-emerald-400">
+        <p role="status" className="mt-3 text-xs text-status-success-text">
           {t('history.restored', { version: restoredVersion })}
         </p>
       )}
@@ -467,7 +467,7 @@ export function HistoryPanelView({
           <p className="mt-2 text-xs opacity-70">{t('history.cleanup-none')}</p>
         ) : cleanupConfirm ? (
           <div role="alert" className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="text-xs text-rose-600 dark:text-rose-400">
+            <span className="text-xs text-danger-text">
               {t('history.cleanup-confirm', { count: cleanup.remove.length })}
             </span>
             <button
@@ -491,7 +491,7 @@ export function HistoryPanelView({
           </p>
         )}
         {cleanupResult === null ? null : (
-          <p role="status" className="mt-2 text-xs text-emerald-700 dark:text-emerald-400">
+          <p role="status" className="mt-2 text-xs text-status-success-text">
             {t('history.cleanup-done', { count: cleanupResult })}
           </p>
         )}
@@ -745,7 +745,7 @@ export function HistoryPanel({
     <>
       {readFailed || actionFailed ? (
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
+          <p role="alert" className="text-xs text-danger-text">
             {translate('history.failed')}
           </p>
           {/* The retry belongs to the version read. A failed pin, restore, cleanup or repair keeps

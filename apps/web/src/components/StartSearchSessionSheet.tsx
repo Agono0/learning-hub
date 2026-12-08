@@ -198,7 +198,7 @@ export function StartSearchSessionSheet({
             className="w-24 rounded-xl border border-neutral-200 bg-white/70 px-2 py-1 text-sm tabular-nums dark:border-(--hub-border) dark:bg-(--hub-panel)/60"
           />
           {capTooHigh && (
-            <p className="text-xs text-rose-600 dark:text-rose-400">
+            <p className="text-xs text-danger-text">
               {t('l6.searchSession.size.tooHigh', { cap: SEARCH_SESSION_CAP })}
             </p>
           )}
@@ -239,7 +239,7 @@ export function StartSearchSessionSheet({
               {t('l6.searchSession.excluded.body')}
             </EmptyState>
           ) : error ? (
-            <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
+            <p role="alert" className="text-sm text-danger-text">
               {t('l6.searchSession.error')}
             </p>
           ) : plan ? (

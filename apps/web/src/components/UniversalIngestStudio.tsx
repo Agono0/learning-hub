@@ -611,7 +611,7 @@ export function UniversalIngestStudio() {
                         <div className="whitespace-pre-wrap break-words font-medium text-neutral-900 dark:text-neutral-100">
                           <MathText text={card.front} />
                         </div>
-                        <div className="whitespace-pre-wrap break-words rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 p-2 font-mono text-emerald-800 dark:text-status-success-text">
+                        <div className="whitespace-pre-wrap break-words rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 p-2 font-mono text-status-success-text">
                           <MathText text={card.back} />
                         </div>
                       </>

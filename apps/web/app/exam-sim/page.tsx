@@ -545,7 +545,7 @@ export default function ExamSimulatorPage() {
                 aria-label={t('exam.sim.remaining')}
                 className={`flex items-center gap-1.5 font-mono text-base font-bold tabular-nums px-2.5 py-1 rounded-md ${
                   isUrgent
-                    ? 'bg-rose-100 text-danger-text animate-pulse dark:bg-rose-950/60 dark:text-danger-text'
+                    ? 'bg-rose-100 text-danger-text animate-pulse dark:bg-rose-950/60'
                     : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200'
                 }`}
               >
@@ -641,7 +641,7 @@ export default function ExamSimulatorPage() {
                         : isFlg
                           ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-status-warning-text'
                           : hasAns
-                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-status-success-text'
+                            ? 'bg-emerald-100 text-status-success-text dark:bg-emerald-950/60'
                             : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-faint'
                     }`}
                   >
@@ -820,7 +820,7 @@ export default function ExamSimulatorPage() {
                 </div>
                 <div>
                   <div
-                    className={`text-4xl font-extrabold ${passed ? 'text-status-success-text dark:text-status-success-text' : 'text-status-warning-text dark:text-status-warning-text'}`}
+                    className={`text-4xl font-extrabold ${passed ? 'text-status-success-text' : 'text-status-warning-text dark:text-status-warning-text'}`}
                   >
                     <CountUp value={gradedReport.score} />%
                   </div>
@@ -900,7 +900,7 @@ export default function ExamSimulatorPage() {
                     {t('examsim.misses.voiceDrill')}
                   </Link>
                   {cardsAdded ? (
-                    <span className="flex items-center gap-1.5 text-xs font-semibold text-status-success-text dark:text-status-success-text">
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-status-success-text">
                       <CheckCircle2 className="h-4 w-4" /> {t('examsim.misses.added')}
                     </span>
                   ) : (
@@ -966,11 +966,11 @@ export default function ExamSimulatorPage() {
                       {t('examsim.review.q', { index: idx + 1 })} · {bloomLabel(res.bloomLevel)}
                     </span>
                     {res.correct ? (
-                      <span className="flex items-center gap-1 text-xs font-semibold text-status-success-text dark:text-status-success-text">
+                      <span className="flex items-center gap-1 text-xs font-semibold text-status-success-text">
                         <CheckCircle2 className="h-3.5 w-3.5" /> {t('exam.review.right')}
                       </span>
                     ) : (
-                      <span className="flex items-center gap-1 text-xs font-semibold text-danger-text dark:text-danger-text">
+                      <span className="flex items-center gap-1 text-xs font-semibold text-danger-text">
                         <XCircle className="h-3.5 w-3.5" /> {t('exam.review.wrong')}
                       </span>
                     )}
@@ -986,8 +986,8 @@ export default function ExamSimulatorPage() {
                       <span
                         className={
                           res.correct
-                            ? 'text-status-success-text dark:text-status-success-text'
-                            : 'text-danger-text dark:text-danger-text'
+                            ? 'text-status-success-text'
+                            : 'text-danger-text'
                         }
                       >
                         {res.userAnswer || t('exam.review.blank')}

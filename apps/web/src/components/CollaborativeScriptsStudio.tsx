@@ -357,7 +357,7 @@ export function CollaborativeScriptsStudio() {
                   </div>
                   <p className="text-xs text-secondary">{persp.corePremise}</p>
                   <div className="text-11 space-y-1 pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
-                    <div className="text-status-success-text dark:text-status-success-text">
+                    <div className="text-status-success-text">
                       <strong>{t('s4m.collaborative.dilemma.evidence')}</strong>{' '}
                       {persp.primaryEvidence}
                     </div>
@@ -620,7 +620,7 @@ export function CollaborativeScriptsStudio() {
                   </Button>
                 </div>
               ) : (
-                <div className="rounded border border-emerald-500/20 bg-emerald-500/10 p-2.5 text-xs text-emerald-800 dark:text-status-success-text flex items-center gap-2">
+                <div className="rounded border border-emerald-500/20 bg-emerald-500/10 p-2.5 text-xs text-status-success-text flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-status-success-text shrink-0" />
                   <span>{t('studios.cscri.transferSubmitted')}</span>
                 </div>

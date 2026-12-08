@@ -309,7 +309,7 @@ export default function PhysiologyPage() {
               })}
             </p>
             {errorMsg && (
-              <p role="alert" className="text-xs text-rose-700 dark:text-rose-400">
+              <p role="alert" className="text-xs text-danger-text">
                 {errorMsg}
               </p>
             )}
@@ -549,7 +549,7 @@ export default function PhysiologyPage() {
                         <td className="py-1.5 whitespace-nowrap">
                           <button
                             type="button"
-                            className="text-xs text-rose-700 dark:text-rose-400 underline"
+                            className="text-xs text-danger-text underline"
                             disabled={remove.isPending}
                             onClick={() => void confirmDelete(h.date)}
                           >

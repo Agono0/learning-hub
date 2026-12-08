@@ -252,7 +252,7 @@ export function NoteGraphView() {
         )}
       </div>
       {failed && (
-        <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-rose-600">
+        <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-danger-text">
           {t('graph.failed')}
           <button
             type="button"

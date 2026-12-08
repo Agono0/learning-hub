@@ -311,7 +311,7 @@ export function KnowledgeSpaceStudio() {
           }`}
         >
           <span className="flex items-center justify-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+            <Sparkles className="w-4 h-4 text-status-success-text" aria-hidden="true" />
             {t('s4m.knownspace.06', { total: deck.length ?? 0 })}
           </span>
         </button>
@@ -325,7 +325,7 @@ export function KnowledgeSpaceStudio() {
           }`}
         >
           <span className="flex items-center justify-center gap-1.5">
-            <BookOpen className="w-4 h-4 text-rose-600" aria-hidden="true" />
+            <BookOpen className="w-4 h-4 text-danger-text" aria-hidden="true" />
             {t('s4m.knownspace.07')}
           </span>
         </button>
@@ -444,7 +444,7 @@ export function KnowledgeSpaceStudio() {
                     <div
                       className={`p-3 rounded-lg text-xs leading-relaxed ${
                         feedback.isCorrect
-                          ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/30 text-status-success-text border border-emerald-200 dark:border-emerald-800'
                           : 'bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
                       }`}
                     >
@@ -589,7 +589,7 @@ export function KnowledgeSpaceStudio() {
                         {st.stateId === '∅' ? t('s4m.knownspace.22') : st.stateId}
                       </td>
                       <td className="py-2.5 px-3">{st.level}</td>
-                      <td className="py-2.5 px-3 text-emerald-700 dark:text-emerald-400">
+                      <td className="py-2.5 px-3 text-status-success-text">
                         {st.itemIds.slice(0, 2).join(', ') || '∅'}
                       </td>
                       <td className="py-2.5 px-3 text-status-success-text font-medium">
@@ -642,7 +642,7 @@ export function KnowledgeSpaceStudio() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-3">
             <div>
               <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-emerald-600" />
+                <Sparkles className="w-5 h-5 text-status-success-text" />
                 {t('s4m.knownspace.40', { total: deck.length ?? 0 })}
               </h4>
               <p className="text-xs text-neutral-500">{t('s4m.knownspace.41')}</p>
