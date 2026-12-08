@@ -309,7 +309,13 @@ export default function ReadingPage() {
   // GSAP reveal ref for the reading-queue sidebar (see the aside below).
   const queueRevealRef = useGsapReveal<HTMLElement>()
 
-  const { data: detail } = useQuery<{
+  const {
+    data: detail,
+    isPending: detailPending,
+    isError: detailFailed,
+    error: detailError,
+    refetch: refetchDetail,
+  } = useQuery<{
     source: Source
     highlights: Highlight[]
     fragment: Fragment
@@ -1658,6 +1664,16 @@ export default function ReadingPage() {
                   )}
                 </div>
               </>
+            ) : activeId !== null && detailPending ? (
+              <div className="panel h-24" aria-hidden />
+            ) : activeId !== null && detailFailed ? (
+              /* A source is picked and its read failed. The else below used to catch this case and
+                 tell the reader to pick a source, which is the one thing they had already done. */
+              <LocalizedLoadFailure
+                error={detailError}
+                what={tIdle('failure.what.readingSource')}
+                onRetry={() => void refetchDetail()}
+              />
             ) : (
               <div className="panel text-sm text-tertiary">
                 {tIdle('l6x.page.pickPrefix')} <strong>{tIdle('l6x.page.addSource')}</strong>{' '}

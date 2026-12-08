@@ -12,5 +12,6 @@ registerLaneCatalogs({
   "failure-what": {
     "failure.what.exposure": "your vocabulary ledger",
     "failure.what.readingSession": "your reading session",
+    "failure.what.readingSource": "your reading source",
   },
 })

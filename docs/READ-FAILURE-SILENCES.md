@@ -21,6 +21,7 @@ Each has a DOM test that fails on the pre-fix file and passes on the fixed one.
 | `apps/web/src/components/capture/inbox/CaptureAttachments.tsx` | ambient/capture | `tests/dom/capture-attachments-read-failure.test.tsx`  | an empty attachment list draws nothing, which is right for a capture that kept no photo, so a failed read drew nothing too and photos that exist were absent            |
 | `apps/web/src/components/reading/ReaderBook.tsx`               | reading         | `tests/dom/reader-marks-read-failure.test.tsx`         | ReaderLostMarks reports marks whose anchor moved or did not survive a re-import; a failed read handed it an empty list, so a lost highlight was reported nowhere        |
 | `apps/web/app/reading/page.tsx` exposure panel                 | reading         | `tests/dom/reading-exposure-read-failure.test.tsx`     | the ledger counted 0 words and said "no encounters recorded yet" from `exposureQuery.data?.words ?? []`, which a failed read leaves empty too                           |
+| `apps/web/app/reading/page.tsx` open source                    | reading         | `tests/dom/reading-source-read-failure.test.tsx`       | the body is drawn from `source && fragment`, so a failed document read fell to the idle panel and told a reader to pick a source, the one thing they had already done   |
 | `apps/web/app/settings/page.tsx` fsrs section                  | settings        | `tests/dom/settings-fsrs-comparison-failure.test.tsx`  | the heading and intro come from the settings read; a failed fsrs read left a section that looked complete and dropped the comparison it exists to show                  |
 | `apps/web/app/inbox/organize/page.tsx` stale section           | ambient/capture | `tests/dom/inbox-organize-stale-read-failure.test.tsx` | the heading and days control draw unconditionally, so a failed read drew a section that looked empty and the reader concluded nothing was stale                         |
 | `apps/web/app/boards/page.tsx` tasks                           | tasks           | `tests/dom/boards-tasks-read-failure.test.tsx`         | the empty state above the columns is a statement that the person has no tasks; a failed read leaves the list empty too, so it was drawn from a read that never answered |
@@ -152,7 +153,6 @@ The two shapes the sweep found outside this class are noted rather than fixed he
 | `apps/web/src/components/focus/FocusPlanStrip.tsx`:194 | history        |
 | `apps/web/src/components/MaxFocusAllowlistEditor.tsx`:48 | presets      |
 | `apps/web/app/review/page.tsx`:389                    | settingsData    |
-| `apps/web/app/reading/page.tsx`:307                   | detail          |
 | `apps/web/app/curriculum/page.tsx`:162                | sourcesData     |
 | `apps/web/app/boards/page.tsx`:219, :223              | tagsQuery, projectsQuery |
 
