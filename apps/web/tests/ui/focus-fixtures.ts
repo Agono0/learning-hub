@@ -111,7 +111,13 @@ export function legacyRunning(minutesAgo: number, plannedMinutes: number): Legac
  * The saved lifecycle state of a session that was running when the page closed: it started
  * `startedMinutesAgo` before T0 and the last save came `focusedMinutes` later.
  */
-export function savedSession(startedMinutesAgo: number, focusedSeconds: number, planned: number) {
+export function savedSession(
+  startedMinutesAgo: number,
+  focusedSeconds: number,
+  planned: number,
+  /** The scene the session was in, when the test needs a scene that no longer exists (F25). */
+  sceneName?: string,
+) {
   const startedAt = T0.getTime() - startedMinutesAgo * 60_000
   return {
     draft: {
@@ -121,6 +127,7 @@ export function savedSession(startedMinutesAgo: number, focusedSeconds: number, 
       breakLengthMin: 5,
       countdownSeconds: 0,
       keepRecords: true,
+      ...(sceneName === undefined ? {} : { sceneName }),
     },
     snapshot: {
       savedAtMs: startedAt + focusedSeconds * 1000,
