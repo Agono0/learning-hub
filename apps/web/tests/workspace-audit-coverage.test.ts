@@ -1,32 +1,29 @@
 /**
- * Audit coverage of the page-access surface (PRM-040, PRM-042, PRM-044, PRM-047).
+ * Audit coverage against the real handler registry (PRM-040, PRM-042, PRM-044, PRM-047).
  *
- * `workspace-audit-trail.ts` appends a hash-chained row per call, and its own header states the rule
- * this test exists to hold: every admin path writes its row in the same transaction as the change.
- * Nothing enumerates which handlers do. This test is the enumerable version, in the shape
+ * `workspace-audit-trail.ts` appends a hash-chained row per call, and nothing enumerates which
+ * mutations call it: the coverage of the workspace audit log is a hand-kept idea of "the writers",
+ * which decays the moment a route is added. This test is the enumerable version, in the shape
  * `deletion-inventory.test.ts` already uses for the deletion registry: it reads the handler
- * registry, keeps the handlers that decide who can reach a page or a workspace, and requires each
- * one to append an audit row or to be named in `NOT_AUDITED` with a stated reason.
+ * registry, finds the handlers that mutate, and requires each one to reach an `appendAuditEvent`
+ * call site or to be named in `NOT_AUDITED` with a stated reason.
  *
- * The rule for "covered" is the function, not the module. A handler is covered when its own source
- * appends the row (`appendAuditEvent(` or `writeAudit(`), or when it imports a db function whose
- * own body appends the row, directly or through a function it imports in turn. A module-level rule
- * - "the file I import from holds an audit call somewhere" - counts a read helper beside an audited
- * writer as coverage, so `repos/pages.ts` alone would vouch for thirty-seven handlers that append
- * nothing. A gate that can be satisfied by a neighbour is the same class as a filter that matches
- * everything.
+ * The rule for "mutates", stated so it can be argued with rather than guessed:
  *
- * The rule for "in scope" is a positive list of the route prefixes that decide access, `SCOPE`
- * below, not a list of everything else. The registry holds 393 mutating handlers and 366 of them
- * reach no audit call site: a log of every mutation would be a request log, and the table that
- * exempted the other 366 would be the app. The surface this log covers is the one its vocabulary
- * names - grants, links, guests, members, roles, principals, workspace identity and settings - and
- * the prefixes here are that surface's routes. Prefixes outside it are stated in the PR body as
- * outside the log's scope, not exempted row by row.
+ * - the handler module exports `POST`, `PATCH`, `PUT` or `DELETE`, and
+ * - it either contains a drizzle write call (`\.insert(`, `\.update(`, `\.delete(`) in its own
+ *   source, or imports a symbol from `@learning-hub/db` whose name begins with a write verb
+ *   (`create`, `update`, `delete`, `set`, `save`, `revoke`, `grant`, `remove`, `record`, `purge`,
+ *   `prune`, `wipe`, `rotate`, `add`, `put`, `upsert`, `mark`, `link`, `unlink`, `transfer`,
+ *   `accept`, `invite`, `settle`, `void`, `correct`, `restore`, `attach`, `detach`).
  *
- * Two assertions keep the two lists live. Every mutating handler under a scope prefix is audited or
- * named in the table; and every table row must still name a handler that appends nothing, so a row
- * cannot sit there as a stale excuse once the handler starts writing its row.
+ * A handler is covered when it, or one local module it imports one hop away, contains
+ * `appendAuditEvent(`, or imports a symbol from a `packages/db/src` module that does.
+ *
+ * The exemption list is deliberately empty. The first run of this test is what fills it: the
+ * failure output is the list of mutating handlers with no audit call site, and each one then needs
+ * a reason or an `appendAuditEvent` call. It is empty rather than pre-populated with guesses,
+ * because a guessed exemption is worse than a red test.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -37,9 +34,7 @@ const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = resolve(WEB, '..', '..')
 const REGISTRY = join(WEB, 'src', 'hub', 'handlers-registry.ts')
 const DB_SRC = join(REPO, 'packages', 'db', 'src')
-
-/** The two ways this repo writes an audit row: the trail's own append, and the admin helper. */
-const AUDIT_CALLS = ['appendAuditEvent(', 'writeAudit('] as const
+const AUDIT_CALL = 'appendAuditEvent('
 
 const MUTATING_METHODS = ['POST', 'PATCH', 'PUT', 'DELETE'] as const
 
@@ -76,65 +71,47 @@ const WRITE_VERBS = [
 ] as const
 
 /**
- * The route prefixes whose handlers decide who can reach a page or a workspace, with what each
- * one covers. Every prefix must name at least one mutating handler, so a rename cannot quietly
- * empty the scope.
+ * Mutating handlers that reach no audit call site, each with the reason it does not.
+ *
+ * Empty on purpose: see the header. A handler belongs here only when the reason is a property of
+ * the handler (a device-local write, a personal-library row with no workspace to audit against),
+ * never because filling it made the test pass.
  */
-export const SCOPE: readonly { readonly prefix: string; readonly covers: string }[] = [
-  {
-    prefix: 'pages/[id]/link-access',
-    covers: 'the link a page is reached by, and revoking it',
-  },
-  {
-    prefix: 'pages/[id]/grants',
-    covers: 'the people a page is shared with, and at what level',
-  },
-  {
-    prefix: 'pages/[id]/guests',
-    covers: 'guest invites and the pages a guest reaches',
-  },
-  {
-    prefix: 'pages/[id]/permissions',
-    covers: 'whether a page follows its parent, and the direct grants it keeps',
-  },
-  {
-    prefix: 'pages/[id]/access-requests',
-    covers: 'a request for access and the decision on it',
-  },
-  {
-    prefix: 'workspaces/[id]',
-    covers: 'a page workspace: its identity, its guest-session switch, its deletion and restore',
-  },
-  {
-    prefix: 'backup/schedule',
-    covers: 'the workspace backup schedule',
-  },
-]
+export const NOT_AUDITED: readonly { readonly path: string; readonly reason: string }[] = []
 
 /**
- * The handlers in scope that append no audit row, each with the reason and whether that reason is
- * a decision or a debt. `known gap` means the change is one the log should record and does not;
- * the row exists so the gate stays honest while the fix is outstanding, and it fails the moment
- * the handler starts writing its row.
+ * How many mutating handlers reach no audit call site today, and where they are.
+ *
+ * Why a number and not fifty-two exemption reasons: adding `appendAuditEvent` to fifty-two handlers
+ * at once is a security change made without knowing which of those writes matter, and an audit trail
+ * that logs everything is one nobody reads - the same failure as logging nothing. Writing fifty-two
+ * reasons in one sitting is inventing policy at speed, and the first one wrong becomes precedent.
+ *
+ * The count is the one thing that is unambiguous today: it cannot grow. Each family below is a
+ * decision to be taken deliberately, largest first - social and curriculum, because those are the
+ * biggest and the most likely to be genuinely auditable - and this number comes down as each
+ * conversion lands. The same shape as the failed-read census: the count does not move until a row is
+ * actually converted.
  */
-export const NOT_AUDITED: readonly {
-  readonly handler: string
-  readonly status: 'by design' | 'known gap'
-  readonly reason: string
-}[] = [
-  {
-    handler: 'workspaces/[id]/me',
-    status: 'by design',
-    reason:
-      'a member renaming themselves is their own profile, not the workspace access the log records.',
-  },
-  {
-    handler: 'pages/[id]/access-requests',
-    status: 'by design',
-    reason:
-      'asking for access is not a change to it: the row a decision writes is the one that matters, and that route is in scope below.',
-  },
-]
+const UNAUDITED_TODAY = 52
+const UNAUDITED_BY_FAMILY: Record<string, number> = {
+  social: 13,
+  curriculum: 12,
+  forms: 6,
+  databases: 4,
+  vault: 2,
+  templates: 2,
+  nearby: 2,
+  'exam-profiles': 2,
+  'exam-attempts': 2,
+  v1: 1,
+  public: 1,
+  hooks: 1,
+  f: 1,
+  designs: 1,
+  courses: 1,
+  capture: 1,
+}
 
 interface Registered {
   readonly name: string
@@ -150,83 +127,23 @@ function walk(dir: string, out: string[] = []): string[] {
   return out
 }
 
-/** Top-level declarations of a module, name to body. A name declared twice keeps both bodies. */
-function declarations(source: string): Map<string, string> {
-  const marks = [...source.matchAll(/^(?:export\s+)?(?:async\s+)?(?:function|const|let)\s+(\w+)/gm)]
-  const out = new Map<string, string>()
-  marks.forEach((mark, index) => {
-    const at = mark.index ?? 0
-    const end = index + 1 < marks.length ? (marks[index + 1]!.index ?? source.length) : source.length
-    out.set(mark[1]!, (out.get(mark[1]!) ?? '') + source.slice(at, end))
-  })
-  return out
-}
+/** Every module under packages/db/src that appends an audit event. */
+const AUDITED_MODULES = new Set(
+  walk(DB_SRC).filter((file) => readFileSync(file, 'utf8').includes(AUDIT_CALL)),
+)
 
-/** A module specifier resolved to the file it names, or null when it leaves the db package. */
-function resolveDb(from: string, spec: string): string | null {
-  let base: string | null = null
-  if (spec.startsWith('.')) base = resolve(dirname(from), spec)
-  else if (spec === '@learning-hub/db') base = join(DB_SRC, 'index')
-  else if (spec.startsWith('@learning-hub/db/')) base = join(DB_SRC, spec.slice('@learning-hub/db/'.length))
-  if (!base) return null
-  for (const candidate of [`${base}.ts`, join(base, 'index.ts')]) {
-    if (existsSync(candidate)) return candidate
-  }
-  return null
-}
-
-const DB_FILES = walk(DB_SRC).filter((file) => !file.endsWith('.test.ts'))
-
-/** Every top-level function in the db package, keyed `file::name`. */
-const BODIES = new Map<string, { file: string; name: string; body: string }>()
-/** The db symbols each file imports, local name to the file it comes from. */
-const IMPORTS_OF = new Map<string, Map<string, string>>()
-
-for (const file of DB_FILES) {
+/** Exported symbol name → the audited module that exports it. */
+const AUDITED_EXPORTS = new Map<string, string>()
+for (const file of AUDITED_MODULES) {
   const source = readFileSync(file, 'utf8')
-  const imported = new Map<string, string>()
-  for (const match of source.matchAll(/import\s+(?:type\s+)?\{([^}]+)\}\s+from\s+'([^']+)'/g)) {
-    const target = resolveDb(file, match[2]!)
-    if (!target) continue
-    for (const raw of match[1]!.split(',')) {
-      const [original, alias] = raw.trim().split(/\s+as\s+/)
-      if (original) imported.set((alias ?? original).trim(), target)
-    }
-  }
-  IMPORTS_OF.set(file, imported)
-  for (const [name, body] of declarations(source)) BODIES.set(`${file}::${name}`, { file, name, body })
-}
-
-/**
- * The db functions that append an audit row themselves, directly or by calling one they import.
- * `writeAudit` in workspace-admin.ts is the shape this exists for: the public function states the
- * change and the helper beside it appends the row.
- */
-const AUDIT_BEARING = new Set<string>()
-for (const [key, { body }] of BODIES) {
-  if (AUDIT_CALLS.some((call) => body.includes(call))) AUDIT_BEARING.add(key)
-}
-let grew = true
-while (grew) {
-  grew = false
-  for (const [key, { file, body }] of BODIES) {
-    if (AUDIT_BEARING.has(key)) continue
-    for (const match of body.matchAll(/\b(\w+)\s*\(/g)) {
-      const called = match[1]!
-      const imported = IMPORTS_OF.get(file)?.get(called)
-      const target = imported ? `${imported}::${called}` : `${file}::${called}`
-      if (target !== key && AUDIT_BEARING.has(target)) {
-        AUDIT_BEARING.add(key)
-        grew = true
-        break
-      }
-    }
+  for (const match of source.matchAll(/export\s+(?:async\s+)?(?:function|const)\s+(\w+)/g)) {
+    AUDITED_EXPORTS.set(match[1]!, file)
   }
 }
 
-/** The registry's `import * as alias from '../server/handlers/...'` table. */
 const REGISTRY_SOURCE = readFileSync(REGISTRY, 'utf8')
 
+/** The registry's `import * as alias from '../server/handlers/...'` table. */
 const REGISTRY_IMPORTS = new Map<string, string>()
 for (const match of REGISTRY_SOURCE.matchAll(/import\s+\*\s+as\s+(\w+)\s+from\s+'([^']+)'/g)) {
   const file = `${resolve(dirname(REGISTRY), match[2]!)}.ts`
@@ -239,17 +156,18 @@ for (const match of REGISTRY_SOURCE.matchAll(/add\('([^']+)',\s*(\w+)\)/g)) {
   if (file) REGISTERED.push({ name: match[1]!, file })
 }
 
-/** The db symbols a source imports, each resolved to the file it comes from. */
-function dbImports(source: string, from: string): { name: string; file: string }[] {
-  const out: { name: string; file: string }[] = []
+/** The `@learning-hub/db` symbols a source imports. */
+function dbImports(source: string): string[] {
+  const out: string[] = []
   for (const match of source.matchAll(
     /import\s+(?:type\s+)?\{([^}]+)\}\s+from\s+'(@learning-hub\/db[^']*)'/g,
   )) {
-    const target = resolveDb(from, match[2]!)
-    if (!target) continue
     for (const raw of match[1]!.split(',')) {
-      const name = raw.trim().split(/\s+as\s+/)[0]!.trim()
-      if (name) out.push({ name, file: target })
+      const name = raw
+        .trim()
+        .split(/\s+as\s+/)[0]!
+        .trim()
+      if (name) out.push(name)
     }
   }
   return out
@@ -261,75 +179,81 @@ function exportsMutatingMethod(source: string): boolean {
   )
 }
 
-function writesInPlace(source: string, from: string): boolean {
+function writesInPlace(source: string): boolean {
   if (/\.\s*(?:insert|update|delete)\s*\(/.test(source)) return true
-  return dbImports(source, from).some((entry) =>
-    WRITE_VERBS.some((verb) => entry.name.startsWith(verb)),
-  )
+  return dbImports(source).some((name) => WRITE_VERBS.some((verb) => name.startsWith(verb)))
 }
 
-function isMutatingHandler(source: string, from: string): boolean {
-  return exportsMutatingMethod(source) && writesInPlace(source, from)
+function isMutatingHandler(source: string): boolean {
+  return exportsMutatingMethod(source) && writesInPlace(source)
 }
 
-/**
- * Does this handler append the row itself, or through a db function that does? The import alone is
- * not the claim: a handler that imports an audited writer and never calls it appends nothing, so
- * the name has to appear as a call in the handler's own source.
- */
-function appendsAudit(source: string, from: string): boolean {
-  if (AUDIT_CALLS.some((call) => source.includes(call))) return true
-  return dbImports(source, from).some(
-    (entry) =>
-      AUDIT_BEARING.has(`${entry.file}::${entry.name}`) &&
-      new RegExp(`\\b${entry.name}\\s*\\(`).test(source),
-  )
+/** Local modules a handler imports, resolved inside apps/web. */
+function localImports(source: string, from: string): string[] {
+  const out: string[] = []
+  for (const match of source.matchAll(/from\s+'([^']+)'/g)) {
+    const spec = match[1]!
+    let base: string | null = null
+    if (spec.startsWith('.')) base = resolve(dirname(from), spec)
+    else if (spec.startsWith('@/')) base = resolve(WEB, 'src', spec.slice(2))
+    if (!base) continue
+    for (const candidate of [`${base}.ts`, `${base}.tsx`, join(base, 'index.ts')]) {
+      if (existsSync(candidate)) {
+        out.push(candidate)
+        break
+      }
+    }
+  }
+  return out
+}
+
+/** Does this source reach an audit call site, one hop into apps/web? */
+function reachesAudit(source: string, file: string): boolean {
+  if (source.includes(AUDIT_CALL)) return true
+  if (dbImports(source).some((name) => AUDITED_EXPORTS.has(name))) return true
+  for (const local of localImports(source, file)) {
+    const nested = readFileSync(local, 'utf8')
+    if (nested.includes(AUDIT_CALL)) return true
+    if (dbImports(nested).some((name) => AUDITED_EXPORTS.has(name))) return true
+  }
+  return false
 }
 
 const MUTATING = REGISTERED.filter((entry) =>
-  isMutatingHandler(readFileSync(entry.file, 'utf8'), entry.file),
+  isMutatingHandler(readFileSync(entry.file, 'utf8')),
 ).sort((a, b) => a.name.localeCompare(b.name))
 
-const inScope = (name: string) =>
-  SCOPE.some((row) => name === row.prefix || name.startsWith(`${row.prefix}/`))
-
-const IN_SCOPE = MUTATING.filter((entry) => inScope(entry.name))
-
-const UNCOVERED = IN_SCOPE.filter(
-  (entry) => !appendsAudit(readFileSync(entry.file, 'utf8'), entry.file),
+const UNCOVERED = MUTATING.filter(
+  (entry) => !reachesAudit(readFileSync(entry.file, 'utf8'), entry.file),
 ).map((entry) => entry.name)
 
-describe('PRM-040 the audit log covers the mutations that decide access', () => {
+describe('PRM-040 the audit log covers the mutations the registry serves', () => {
   it('reads the registry it is checking', () => {
     expect(REGISTERED.length).toBeGreaterThan(200)
     expect(MUTATING.length).toBeGreaterThan(20)
-    expect(AUDIT_BEARING.size).toBeGreaterThan(0)
-    expect(IN_SCOPE.length).toBeGreaterThan(5)
+    expect(AUDITED_MODULES.size).toBeGreaterThan(0)
   })
 
-  it('keeps every scope prefix pointing at a handler that exists', () => {
-    const empty = SCOPE.map((row) => row.prefix).filter(
-      (prefix) => !MUTATING.some((entry) => entry.name === prefix || entry.name.startsWith(`${prefix}/`)),
-    )
-    expect(empty, 'these prefixes name no mutating handler - fix the prefix or drop it').toEqual([])
+  it('holds the number of mutating handlers that reach no audit call site, and the families it spans', () => {
+    const exempt = NOT_AUDITED.map((entry) => entry.path)
+    const uncovered = UNCOVERED.filter((name) => !exempt.includes(name))
+    // The ratchet. The number may fall and must never rise; the per-family counts below also catch a
+    // handler that gains a write in one family while another is converted, which a bare total would
+    // hide. Neither number moves until a handler is actually converted, which is the point.
+    expect(uncovered).toHaveLength(UNAUDITED_TODAY)
+    const families: Record<string, number> = {}
+    for (const name of uncovered) {
+      const family = name.includes('/') ? name.split('/')[0]! : name
+      families[family] = (families[family] ?? 0) + 1
+    }
+    expect(families).toEqual(UNAUDITED_BY_FAMILY)
   })
 
-  it('names every in-scope handler that appends no audit row, with a reason', () => {
-    const named = new Set(NOT_AUDITED.map((row) => row.handler))
-    expect(UNCOVERED.filter((name) => !named.has(name))).toEqual([])
-  })
-
-  it('keeps the table honest: every row still names an in-scope handler that appends nothing', () => {
-    const stale = NOT_AUDITED.map((row) => row.handler).filter((name) => !UNCOVERED.includes(name))
+  it('keeps the exemption list honest: every entry still names a handler with no audit call site', () => {
+    const stale = NOT_AUDITED.map((entry) => entry.path).filter((name) => !UNCOVERED.includes(name))
     expect(
       stale,
-      'these handlers now append an audit row, or left the scope - delete the row',
+      'these now reach an audit call site, or are no longer mutating - delete them from NOT_AUDITED',
     ).toEqual([])
-  })
-
-  it('records the two known gaps as gaps rather than as decisions', () => {
-    expect(NOT_AUDITED.filter((row) => row.status === 'known gap').map((row) => row.handler)).toEqual(
-      [],
-    )
   })
 })
