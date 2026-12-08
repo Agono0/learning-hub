@@ -18,7 +18,7 @@ export const POST = withRoute(async (req: Request) => {
   // A session is what this route acts on, and a key has none: no catalog capability stands for
   // session management, so the gate is the credential itself, the same refusal audit retention uses.
   if (principal.via === 'api_key')
-    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+    throw new ApiError(403, 'Not allowed', undefined, 'session_required')
   const body = await readJson(req, bodySchema)
   // The challenge id is a claim, like the session ids the report route takes: the answer is written
   // only when the session the check belongs to is the caller's own. The sibling route checks the
