@@ -2582,4 +2582,13 @@ export const en: Record<string, string> = {
   's4m.constellation.route.minutes': '{minutes} min total',
   's4m.constellation.route.clear': 'Clear Route',
   's4m.constellation.bridge.title': 'Analogy Bridge: {a} ↔ {b}',
+  's4m.cognitiveload.interactivity': 'Sweller Element Interactivity: {score}/10',
+  's4m.cognitiveload.preset.underload': 'Underload',
+  's4m.cognitiveload.stage.tab': 'Phase {number}: {phase}',
+  's4m.cognitiveload.stage.badge': 'Phase {number} of 3',
+  's4m.cognitiveload.stage.targetAnswer': 'Target Answer: {answer}',
+  's4m.cognitiveload.grade.again': 'Again (1)',
+  's4m.cognitiveload.grade.hard': 'Hard (2)',
+  's4m.cognitiveload.grade.good': 'Good (3)',
+  's4m.cognitiveload.grade.easy': 'Easy (4)',
 }

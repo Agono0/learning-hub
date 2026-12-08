@@ -2570,4 +2570,13 @@ export const ar: Record<string, string> = {
   's4m.constellation.route.minutes': '{minutes} دقيقة إجمالًا',
   's4m.constellation.route.clear': 'امسح المسار',
   's4m.constellation.bridge.title': 'جسر التناظر: {a} ↔ {b}',
+  's4m.cognitiveload.interactivity': 'تفاعل عناصر سويلر: {score}/١٠',
+  's4m.cognitiveload.preset.underload': 'حمل ناقص',
+  's4m.cognitiveload.stage.tab': 'المرحلة {number}: {phase}',
+  's4m.cognitiveload.stage.badge': 'المرحلة {number} من ٣',
+  's4m.cognitiveload.stage.targetAnswer': 'الإجابة المستهدفة: {answer}',
+  's4m.cognitiveload.grade.again': 'أعد (١)',
+  's4m.cognitiveload.grade.hard': 'صعب (٢)',
+  's4m.cognitiveload.grade.good': 'جيد (٣)',
+  's4m.cognitiveload.grade.easy': 'سهل (٤)',
 }
