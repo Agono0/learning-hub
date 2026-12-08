@@ -67,7 +67,7 @@ export function createStoredDatabaseRow(
     const handle = tx as unknown as LearningHubDB
     const state = getStoredDatabase(id, workspaceId, handle)
     assertDatabaseEditable(state, handle)
-    assertRowEditAllowed(id, 'add_row', handle)
+    assertRowEditAllowed(id, workspaceId, 'add_row', handle)
     const page = createStoredPage(
       {
         workspaceId,
@@ -131,7 +131,7 @@ export function updateStoredDatabaseCell(
     const handle = tx as unknown as LearningHubDB
     const state = getStoredDatabase(id, workspaceId, handle)
     assertDatabaseEditable(state, handle)
-    assertRowEditAllowed(id, 'edit_cell', handle)
+    assertRowEditAllowed(id, workspaceId, 'edit_cell', handle)
     const after = setCell(state, rowId, propertyId, value, Date.now())
     const row = after.rows.find((r) => r.id === rowId)!
     // The same edge policy row creation runs: a commit surface refuses a cell edit that empties a
@@ -177,7 +177,7 @@ export function deleteStoredDatabaseRow(
     const handle = tx as unknown as LearningHubDB
     const state = getStoredDatabase(id, workspaceId, handle)
     assertDatabaseEditable(state, handle)
-    assertRowEditAllowed(id, deleted ? 'delete_row' : 'restore_row', handle)
+    assertRowEditAllowed(id, workspaceId, deleted ? 'delete_row' : 'restore_row', handle)
     const after = setRowDeleted(state, rowId, deleted, Date.now())
     const row = after.rows.find((r) => r.id === rowId)!
     // Page tree operations preserve the operation-scoped trash/restore semantics.

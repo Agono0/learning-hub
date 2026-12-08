@@ -127,17 +127,29 @@ export function getStoredDatabase(
 }
 
 /** Calendar and other layouts share page-tree locks; no layout grants write permission. */
-/** The lock level an owner chose for this database; a database with no row reads as open. */
+/**
+ * The lock level an owner chose for this database, read inside the workspace the caller named.
+ *
+ * The workspace is part of the read rather than a check beside it (#8181). Reading by id alone let a
+ * route pass the seat check on the workspace in its query string and then name another workspace's
+ * database id: the row was never asked which workspace it belonged to, so a lock level came back
+ * across the boundary. `setDatabaseLock` below never had that shape - it proves the row with
+ * `getStoredDatabase` first - and this now matches it. A database that is not in the named workspace
+ * answers `database_not_found` instead of the `open` default, because `open` is a level an owner
+ * chose, not a stand-in for an unknown row.
+ */
 export function databaseLockLevel(
   databaseId: string,
+  workspaceId: string,
   db: LearningHubDB = getDb(),
 ): DatabaseLockLevel {
   const row = db
     .select({ level: databases.lockLevel })
     .from(databases)
-    .where(eq(databases.id, databaseId))
+    .where(and(eq(databases.id, databaseId), eq(databases.workspaceId, workspaceId)))
     .get()
-  return row?.level ?? 'open'
+  dbAssert(row, 'database_not_found', 'Database is unavailable')
+  return row.level ?? 'open'
 }
 
 /** Sets the level, after checking the database belongs to the workspace the caller named. */
@@ -161,9 +173,13 @@ function refuseLock(code: 'structure_locked' | 'database_locked'): never {
  * Refuses a shape change the lock refuses (DBS-090 rule 1). Every property and view action is a
  * structure change, so one check stands for all of them; the rule reads only the level.
  */
-export function assertStructureOpen(databaseId: string, db: LearningHubDB = getDb()): void {
+export function assertStructureOpen(
+  databaseId: string,
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+): void {
   const decision = checkStructureChange(
-    { level: databaseLockLevel(databaseId, db) },
+    { level: databaseLockLevel(databaseId, workspaceId, db) },
     'add_property',
   )
   if (!decision.allowed) refuseLock(decision.code)
@@ -172,10 +188,11 @@ export function assertStructureOpen(databaseId: string, db: LearningHubDB = getD
 /** Refuses a row edit the lock refuses: a full lock refuses these too (DBS-090 rule 3). */
 export function assertRowEditAllowed(
   databaseId: string,
+  workspaceId: string,
   edit: RowEdit,
   db: LearningHubDB = getDb(),
 ): void {
-  const decision = checkRowEdit({ level: databaseLockLevel(databaseId, db) }, edit)
+  const decision = checkRowEdit({ level: databaseLockLevel(databaseId, workspaceId, db) }, edit)
   if (!decision.allowed) refuseLock(decision.code)
 }
 
@@ -323,7 +340,7 @@ export function changeStoredProperty(
   db: LearningHubDB = getDb(),
 ) {
   // A locked structure refuses the change before anything is read into a new state.
-  assertStructureOpen(id, db)
+  assertStructureOpen(id, workspaceId, db)
   return mutateStoredDatabase(
     id,
     workspaceId,
