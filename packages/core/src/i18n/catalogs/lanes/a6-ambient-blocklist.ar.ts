@@ -27,7 +27,7 @@ export const ar: Record<string, string> = {
   'focus.block.reason.allowed': 'لا شيء يحظر هذا الموقع الآن.',
   'focus.block.limit':
     '{count, plural, zero {لا يمكنك إضافة مواقع إلى هذه القائمة.} one {يمكنك الاحتفاظ بموقع واحد فقط في هذه القائمة.} two {يمكنك الاحتفاظ بموقعين فقط في هذه القائمة.} few {يمكنك الاحتفاظ بما يصل إلى # مواقع في هذه القائمة.} many {يمكنك الاحتفاظ بما يصل إلى # موقعًا في هذه القائمة.} other {يمكنك الاحتفاظ بما يصل إلى # موقع في هذه القائمة.}}',
-  'scenes.order.limit': 'يمكنك الاحتفاظ بما يصل إلى {count} مشهدًا.',
+  'scenes.order.limit': 'يمكنك الاحتفاظ بما يصل إلى {count, plural, zero {صفر مشاهد} one {مشهد واحد} two {مشهدين} few {# مشاهد} many {# مشهدًا} other {# مشهد}}.',
   'scenes.name.tooLong': 'استخدم 80 حرفًا أو أقل.',
   'ambient.presets.nameTooLong': 'استخدم 60 حرفًا أو أقل لاسم الإعداد.',
   'ambient.scenes.hidden.control':
