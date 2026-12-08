@@ -140,7 +140,30 @@ works. `node render-preview/shoot.mjs --preset <name>` is the equivalent invocat
 | `measure-contrast.cjs`     | `contrast`       | the contrast of two labels on the admin page         |
 | — (missing until RV-10)    | `schedule`       | `/schedule` and its overdue "Move to today" pill     |
 
-`shoot-focus-plan.cjs` is not ported: section 2 owns the focus-plan entry and shell.
+`shoot-focus-plan.cjs` is not ported: section 2 owns the focus-plan entry and shell. It is one of the seven runners below.
+
+### Runners that are not presets
+
+Seven `shoot-*.cjs` runners have no preset: they were written after RV-10, or they cover a surface
+the port table does not reach. Each one sets its own viewport, so a frame from any of them can be
+compared against a width the app ships to, and each stays a `.cjs` because `RUN.md` and
+`docs/renders` name its path. `node render-preview/shoot.mjs --list` is the list of what is ported;
+this is the list of what is not.
+
+| runner                      | widths             | what it photographs                                                  | why it is not a preset                                      |
+| --------------------------- | ------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `shoot-focus-plan.cjs`      | 1280, 360          | the focus-plan entry, ar and en                                      | section 2 owns that entry and shell                         |
+| `shoot-operator.cjs`        | 1280, 360          | the operator areas harness, light and dark, en and ar                | its own entry, fixtures and bundle (see above)              |
+| `shoot-reading-parts.cjs`   | 360, 1280          | the empty states and the highlight legend, both languages and modes  | it fails the run on the words it reads back, not the pixels |
+| `shoot-s5-rv5a.cjs`         | 360, 1280          | the reader find-in-document panel: a query, the list, the second hit | needs `s5-rv5a-search-bundle.js` built first                |
+| `shoot-settings-drawer.cjs` | 390, 667x375, 1280 | the settings drawer inside the real shell                            | the drawer is a phone surface, see below                    |
+| `shoot-shortcut-sheet.cjs`  | 360, 1280          | the shortcut sheet in the tab, desktop and phone shells              | three shells in one run, with an overflow check at 360      |
+| `shoot-wlc.cjs`             | 360, 1280          | the first-reading surface with the stored choice applied             | needs `wlc-bundle.js`, and checks the choice wrote through  |
+
+`shoot-settings-drawer.cjs` does not shoot 360 on purpose: the drawer is a phone-only surface
+(`md:hidden`), so it is photographed at 390 and at 667x375 in landscape, and the 1280 frame is a
+negative control that asserts no dialog mounts at that width. That frame is evidence for the rule,
+not a layout shot.
 
 ### A stub is a claim about the app
 
